@@ -56,8 +56,8 @@ Two questions sort everything in our product documentation:
 ### What each page holds
 
 - **Flow page:** in order, the title and user story; the blueprint scenario and path; the kind (Happy path, Variant or Exception) and the role; "Starts from" (the Screen the first step opens); numbered steps that each link their Parts and show the Screen live in the state the step reaches; "Done when"; "Play the walk" when a walk is recorded; "What changes for others" when the record names it; and "Related Flows" (the other Flows on the same scenario and path). A block with no source in the record is left out, not filled.
-- **Screen page:** its purpose, the live Screen with a grouped state picker (Default, Empty, Loading, Errors, then the moments Flows reach), its Parts, and the Flows that cross it. One page per Screen. State stories share that title, tagged `!dev` and `!autodocs`, so the sidebar has no Docs or States entry.
-- **Part page:** The part, Anatomy, Built from, States and Rules. Where used appears only on a Shared part.
+- **Screen page:** its purpose, the live Screen with a grouped state picker (Default, Empty, Loading, Errors, then the moments Flows reach), its Parts, and the Flows that cross it. One page per Screen. State stories share that title, tagged `!dev` and `!autodocs` in the states file's meta, so the sidebar has no Docs, States or state entry.
+- **Part page:** The part, Anatomy, Built from, States and Rules. Where used appears only on a Shared part. The page is the Part's one sidebar entry: its page story and every state story carry `!dev`, so the states render on the page and the Part never opens as a folder (`check:storybook-categories`).
   1. **The part**: the Part rendered live in its default state, with a "Flow-local" or "Core component" tag.
   2. **Anatomy**: the live Part with numbered markers and a numbered legend. Marker targets and labels are authored beside the Part.
      A marker's box is the part's visible element, cut to the figure and to any scrolling ancestor; an element with no box (`display: contents`) or hidden names nothing, so target the element that draws. A selector may match many elements (a cell in every row): each part takes the first one its gutter has room beside, so cells of one row land on neighboring rows. A part that renders only in some states gets no marker in the default one and says so in its legend. A Part page's play asserts the figure with `anatomyFigureIsSound` (`storybook-docs/lib/anatomy-asserts.js`).
@@ -86,7 +86,7 @@ A block with nothing to show prints a gap row ("No states declared") rather than
 2. Add `<PascalFlow>.stories.jsx` beside it: title `Flows/<Phase>/<Scenario>/<Flow>`, the docs page rendered by `FlowPage`, the Screen's states and links passed in (`CallOffASession.stories.jsx` is the pattern to copy).
 3. A Variant or Exception is a second record and a second story, never a section of the Happy path page.
 4. Add the Flow to its scenario in `storybook.taxonomy.json` (then `node scripts/sync-storybook-sort.mjs`), and remove it from `design-system/src/flows/notBuiltFlows.js` if it was listed there.
-5. Run `npm run generate:flow-parts && npm run generate:flow-views`, then `npm run check:flow-drift`. `check:storybook-categories` fails a Flow page titled directly in its phase folder, `check:flow-drift` a record with no scenario.
+5. Run `npm run generate:flow-parts && npm run generate:flow-views`, then `npm run check:flow-drift`. `check:storybook-categories` fails a Flow page titled directly in its phase folder, a Screen or Part with a visible child story, `check:flow-drift` a record with no scenario.
 
 ### Adding a Screen state
 

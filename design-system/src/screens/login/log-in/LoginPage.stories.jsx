@@ -55,6 +55,7 @@ function renderPage() {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'Login page',
     render: renderPage,

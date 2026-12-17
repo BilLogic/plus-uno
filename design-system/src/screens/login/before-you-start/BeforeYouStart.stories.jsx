@@ -10,7 +10,7 @@ import { LOGIN_USER } from '@/flows/login/fixtures.js';
 export default {
     title: 'Screens/Login/Before you start',
     component: BeforeYouStartPage,
-    tags: ['!autodocs'],
+    tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },
     args: {
         firstName: LOGIN_USER.firstName,

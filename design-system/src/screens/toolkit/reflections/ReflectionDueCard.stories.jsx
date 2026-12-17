@@ -59,6 +59,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'Reflection due card',
     render: renderPage,
@@ -78,6 +79,7 @@ export const PartPageStory = {
 /* ---------- Declared state stories for the Part ---------- */
 
 export const Owed = {
+    tags: ['!dev'],
     name: 'Owed',
     args: {
         owedCount: 4,
@@ -88,6 +90,7 @@ export const Owed = {
 };
 
 export const CaughtUp = {
+    tags: ['!dev'],
     name: 'Caught up',
     args: {
         owedCount: 0,

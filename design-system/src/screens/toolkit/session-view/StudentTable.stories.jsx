@@ -84,6 +84,7 @@ export default {
 
 /** The full Part page. */
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'Student table',
     render: renderPage,
@@ -101,6 +102,7 @@ export const PartPageStory = {
 
 /** To do: present, partially engaged, the goal update due. */
 export const ToDo = {
+    tags: ['!dev'],
     name: 'To do',
     args: { students: [IRIS] },
     play: async ({ canvasElement }) => {
@@ -112,6 +114,7 @@ export const ToDo = {
 
 /** Done: the goal check-in finished. */
 export const Done = {
+    tags: ['!dev'],
     name: 'Done',
     args: { students: [MATEO] },
     play: async ({ canvasElement }) => {
@@ -121,6 +124,7 @@ export const Done = {
 
 /** Before attendance: attendance not set, engagement waiting for it. */
 export const BeforeAttendance = {
+    tags: ['!dev'],
     name: 'Before attendance',
     args: { students: [WREN] },
     play: async ({ canvasElement }) => {
@@ -133,6 +137,7 @@ export const BeforeAttendance = {
 
 /** Absent: no engagement; the goal tag and the row action stay. */
 export const Absent = {
+    tags: ['!dev'],
     name: 'Absent',
     args: { students: [LENA] },
     play: async ({ canvasElement }) => {
@@ -145,6 +150,7 @@ export const Absent = {
 
 /** The attendance list open: three choices. */
 export const AttendanceListOpen = {
+    tags: ['!dev'],
     name: 'Attendance list open',
     args: { students: [WREN] },
     play: async ({ canvasElement }) => {
@@ -156,6 +162,7 @@ export const AttendanceListOpen = {
 
 /** The engagement list open: the level only. */
 export const EngagementListOpen = {
+    tags: ['!dev'],
     name: 'Engagement list open',
     parameters: {
         a11y: {
@@ -175,6 +182,7 @@ export const EngagementListOpen = {
 
 /** No students yet: the lead assigns them before the session. */
 export const NoStudents = {
+    tags: ['!dev'],
     name: 'No students yet',
     args: { students: [] },
     play: async ({ canvasElement }) => {
@@ -184,6 +192,7 @@ export const NoStudents = {
 
 /** Loading: placeholder rows under the column heads. */
 export const Loading = {
+    tags: ['!dev'],
     name: 'Loading',
     args: { status: 'loading' },
     play: async ({ canvasElement }) => {
@@ -193,6 +202,7 @@ export const Loading = {
 
 /** Error: the danger message with Try again under the column heads. */
 export const LoadError = {
+    tags: ['!dev'],
     name: 'Error',
     args: { status: 'error' },
     play: async ({ canvasElement, args }) => {
@@ -208,6 +218,7 @@ export const LoadError = {
 
 /** Peak: eleven students; the list grows and nothing else changes. */
 export const Peak = {
+    tags: ['!dev'],
     name: 'Peak: 11 students',
     args: { students: PEAK_ROSTER, recorded: PEAK_RECORDED },
     play: async ({ canvasElement }) => {

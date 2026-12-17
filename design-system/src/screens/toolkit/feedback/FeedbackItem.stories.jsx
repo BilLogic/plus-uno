@@ -69,6 +69,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
+    tags: ['!dev'],
     name: 'Feedback item',
     parameters: {
         redline: { gallery: true },
@@ -96,35 +97,41 @@ export const PartPageStory = {
 /* ---------- Declared state stories for the Part ---------- */
 
 export const TryNextClosed = {
+    tags: ['!dev'],
     name: 'Try next, closed',
     args: { defaultOpen: false },
     render: (args) => <FeedbackItem {...args} />,
 };
 
 export const SupervisorClosed = {
+    tags: ['!dev'],
     name: 'Supervisor item, closed',
     args: { item: FEEDBACK_ITEMS.firstStep, defaultOpen: false },
     render: (args) => <FeedbackItem {...args} />,
 };
 
 export const TryNextOpen = {
+    tags: ['!dev'],
     name: 'Try next, open',
     render: (args) => <FeedbackItem {...args} />,
 };
 
 export const DoingWellOpen = {
+    tags: ['!dev'],
     name: 'Doing well, open',
     args: { item: FEEDBACK_ITEMS.greetedKiera },
     render: (args) => <FeedbackItem {...args} />,
 };
 
 export const SupervisorOpen = {
+    tags: ['!dev'],
     name: 'Supervisor item, open',
     args: { item: FEEDBACK_ITEMS.firstStep },
     render: (args) => <FeedbackItem {...args} />,
 };
 
 export const ExampleItems = {
+    tags: ['!dev'],
     name: 'Example items',
     args: { defaultOpen: false },
     render: (args) => (

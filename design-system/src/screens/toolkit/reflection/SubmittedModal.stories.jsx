@@ -74,6 +74,7 @@ export default {
 };
 
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'Submitted modal',
     render: renderPage,
@@ -84,6 +85,7 @@ export const PartPageStory = {
 };
 
 export const Submitted = {
+    tags: ['!dev'],
     name: 'Submitted',
     args: {
         session: REFLECTION_SESSION,
@@ -100,6 +102,7 @@ export const Submitted = {
 };
 
 export const WithAnEscalation = {
+    tags: ['!dev'],
     name: 'With an escalation',
     args: {
         session: REFLECTION_SESSION,
@@ -122,6 +125,7 @@ export const WithAnEscalation = {
 };
 
 export const FromReflections = {
+    tags: ['!dev'],
     name: 'From Reflections',
     args: {
         session: REFLECTION_SESSION,
