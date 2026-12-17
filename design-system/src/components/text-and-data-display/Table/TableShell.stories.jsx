@@ -55,7 +55,7 @@ const emptyStateSlot = (
         icon="folder"
         header="No members yet"
         description="Members you invite show up here."
-        primaryAction={<Button text="Add member" appearance="default" spacing="compact" onClick={() => {}} />}
+        primaryAction={<Button text="Add member" appearance="default" onClick={() => {}} />}
     />
 );
 
@@ -195,7 +195,6 @@ const FilteredMembersTable = () => {
                             <Button
                                 text="Reset filters"
                                 appearance="default"
-                                spacing="compact"
                                 onClick={() => setFiltered(false)}
                             />
                         )}

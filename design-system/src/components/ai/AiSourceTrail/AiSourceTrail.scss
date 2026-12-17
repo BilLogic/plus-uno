@@ -23,7 +23,7 @@
         align-items: center;
         gap: var(--inline-lg);
 
-        &:not(:last-child) { padding-block-end: var(--pad-y-md); }
+        &:not(:last-child) { padding-block-end: var(--pad-y-lg); }
 
         // The line to the next source; it fills once this one is read.
         &:not(:last-child)::after {
@@ -129,6 +129,9 @@
         color: var(--ds-text-subtle);
 
         &--hit {
+            // Inner radius is the frame's radius minus the frame's padding and border.
+            // The frame is 8, inset 6 plus a 1px border, so the hit line is 1.
+            border-radius: calc(var(--radius-control-md) - var(--pad-y-md) - var(--border-width-default));
             background: var(--ds-background-discovery-subtler);
             color: var(--ds-text);
             animation: plus-ai-trail-hit var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) calc(var(--ai-trail-step) * 0.6) backwards;

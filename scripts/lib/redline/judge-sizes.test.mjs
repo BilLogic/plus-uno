@@ -81,6 +81,19 @@ test('four-grid: fail: off-grid line height, row, control and fixed box', () => 
   assert.equal(findings[3].offset, -1);
 });
 
+test('four-grid: tag initials keep a 7px line box; any other 7px line box fails', () => {
+  const initials = el({
+    textOnly: true,
+    classes: [PART_CLASSES.tagInitials],
+    lineHeight: 7,
+    box: { width: 16, height: 16 },
+  });
+  assert.deepEqual(run([initials], 'four-grid'), []);
+
+  const other = run([el({ lineHeight: 7, box: { width: 16, height: 16 } })], 'four-grid');
+  assert.equal(other.length, 1);
+});
+
 test('four-grid: edge: within half a pixel of 4 grid passes; past it fails', () => {
   const pass = run([el({ lineHeight: 19.6 })], 'four-grid');
   assert.deepEqual(pass, []);
@@ -273,6 +286,22 @@ test('pointer-target: fail: under 32 outside; under 24 inside table rows/toolbar
   assert.equal(findings.length, 2);
   assert.match(findings[0].expected, /at least 32 × 32/);
   assert.match(findings[1].expected, /at least 24 × 24/);
+});
+
+test('pointer-target: inline message trigger at 24 passes; under 24 fails', () => {
+  const pass = el({
+    control: 'button',
+    classes: ['plus-inline-message-trigger'],
+    box: { width: 24, height: 24 },
+  });
+  assert.deepEqual(run([pass], 'pointer-target'), []);
+
+  const fail = el({
+    control: 'button',
+    classes: ['plus-inline-message-trigger'],
+    box: { width: 20, height: 20 },
+  });
+  assert.equal(run([fail], 'pointer-target').length, 1);
 });
 
 test('pointer-target: edge: within tolerance of minimum target passes; past it fails', () => {

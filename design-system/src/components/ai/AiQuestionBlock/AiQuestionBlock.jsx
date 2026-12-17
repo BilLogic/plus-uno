@@ -220,7 +220,6 @@ const AiQuestionBlock = ({
                                                 render={(
                                                     <Button
                                                         appearance="subtle"
-                                                        spacing="compact"
                                                         iconBefore="chevron-down"
                                                         text={`Thought through ${sources.length} ${sources.length === 1 ? 'source' : 'sources'}`}
                                                     />

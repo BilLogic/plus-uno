@@ -8,11 +8,14 @@ const row = (spacing) => compileString(`@use 'row-spacing'; .row { @include row-
 const rowLayout = () => compileString(`@use 'row-spacing'; .row { @include row-spacing.row; }`, { loadPaths }).css;
 
 describe('row spacing interface', () => {
-    it.each([['default', 'md'], ['compact', 'sm'], ['spacious', 'lg']])('%s owns the height and vertical padding without capping content', (spacing, step) => {
+    it.each([['default', 'md'], ['compact', 'sm'], ['spacious', 'lg']])('%s is the control height, and a description row grows', (spacing, step) => {
         const css = row(spacing);
+        expect(css).toContain(`height: var(--control-${step})`);
         expect(css).toContain(`min-height: var(--control-${step})`);
         expect(css).toContain(`padding-block: var(--pad-y-${step})`);
-        expect(css).not.toMatch(/(?:^|[;{])\s*(?:height|max-height|padding-inline):/);
+        expect(css).toContain('height: auto');
+        expect(css).toContain(':has(.plus-option-row-description, .plus-menu-item-description)');
+        expect(css).not.toMatch(/(?:^|[;{])\s*(?:max-height|padding-inline):/);
     });
     it('shares row layout, padding, gap, radius and typography', () => {
         const css = rowLayout();

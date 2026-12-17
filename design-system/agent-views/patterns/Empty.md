@@ -185,7 +185,7 @@ function EmptyExample() {
     return (
         <Table title="Sessions" empty emptyState={
             <EmptyState spacing="compact" header="No matching sessions" description="Try another search or reset the filters."
-                secondaryAction={<Button text="Reset filters" spacing="compact" />} />
+                secondaryAction={<Button text="Reset filters" />} />
         }>
             <StaticTable headers={['Student', 'Status']} rows={[]} />
         </Table>

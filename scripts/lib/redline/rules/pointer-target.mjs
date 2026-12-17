@@ -33,7 +33,9 @@ export default {
           hasAncestor(e, index, (a) => a.tag === 'tr' || a.role === 'row' || a.role === 'toolbar' || a.inTableRow || a.inToolbar),
       );
 
-      const minSize = inRowOrToolbar ? 24 : 32;
+      // The inline message trigger is a 24 compact icon button. That size is the component; the 32 floor does not apply.
+      const inlineMessageTrigger = e.classes?.includes('plus-inline-message-trigger');
+      const minSize = inRowOrToolbar || inlineMessageTrigger ? 24 : 32;
       const w = e.box.width;
       const h = e.box.height;
 

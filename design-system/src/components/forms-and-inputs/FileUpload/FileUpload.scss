@@ -120,16 +120,18 @@
 
 .plus-file-upload-inline-action.plus-btn {
     --_button-fg: var(--ds-text-brand);
-    display: inline;
-    height: auto;
-    min-height: 0;
+    display: inline-flex;
+    align-items: center;
+    height: var(--control-sm);
+    min-height: var(--control-sm);
     padding: 0;
     background-color: transparent;
     border: 0;
     font: inherit;
+    font-weight: var(--type-weight-medium);
     color: var(--ds-text-brand);
     text-decoration: underline;
-    vertical-align: baseline;
+    vertical-align: middle;
 
     @include plus-state(
         $states: (

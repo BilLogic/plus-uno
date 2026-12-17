@@ -195,6 +195,8 @@ export function buildSemantics(basePalette, atlassian = loadAtlassian()) {
       'One half-step darker than Atlassian (700) so meta text keeps 4.5:1 on hovered and selected rows and on dark overlays. icon.subtlest stays on 700.'],
     'color.border.input': [N(600), D(700), N(800), D(800),
       'One step darker than Atlassian (500) so a field edge keeps 3:1 on hovered grounds and overlays.'],
+    'color.text.code.gutter': [N(800), null, null, null,
+      'One step darker than Atlassian (700) so line numbers clear 4.5:1 on the code gutter. Dark already clears it at 700.'],
   };
   overrides['color.border'] = [LINE(), DLINE(), NA(49), DA(50),
     'The line alpha (slot 300) is set per plan: Notion draws dividers at about 7% warm ink, claude.ai at 8-12%. Increased contrast: 49%, which clears 3:1.'];

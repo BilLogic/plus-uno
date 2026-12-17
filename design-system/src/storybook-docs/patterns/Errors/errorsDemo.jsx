@@ -86,7 +86,7 @@ export const LoadFailure = ({ onRetry, padded = true }) => {
                     icon="triangle-exclamation"
                     header="Couldn't load this week's sessions"
                     description="Check your connection and try again."
-                    primaryAction={<Button text="Try again" appearance="default" spacing="compact" onClick={handleRetry} />}
+                    primaryAction={<Button text="Try again" appearance="default" onClick={handleRetry} />}
                 />
             )}
         </Section>

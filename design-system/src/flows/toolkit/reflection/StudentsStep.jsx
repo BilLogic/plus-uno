@@ -349,7 +349,7 @@ StudentsView.propTypes = {
 
 /** Who sees what, beside the title: a tooltip only, never a help line. */
 const VisibilityTip = () => (
-    <IconButton icon="circle-info" label="Who sees this" tooltip={VISIBILITY_TIP} appearance="subtle" spacing="compact" />
+    <IconButton icon="circle-info" label="Who sees this" tooltip={VISIBILITY_TIP} appearance="subtle" />
 );
 
 const StudentsStep = {

@@ -139,7 +139,7 @@ Use `EvidenceBlock` beside an AI proposal, so a supervisor can check the claim w
 
 ## Parts
 
-1. **Title.** "Evidence", the Card's heading.
+1. **Title.** "Evidence", the block's heading.
 2. **Lines.** Speaker and time, then the words. The claim line is a highlight.
 3. **Conversation toggle.** A link button that opens and closes the surrounding lines.
 4. **Recording link.** "Open recording at 4:09", or "Open recording" for a chart.
@@ -163,7 +163,7 @@ Use `EvidenceBlock` beside an AI proposal, so a supervisor can check the claim w
 <tr><th>Part</th><th>Token</th></tr>
 </thead>
 <tbody>
-<tr><td>Surface</td><td>The sunken Card's own.</td></tr>
+<tr><td>Surface</td><td>Sunken: <code>--card-surface-sunken</code>, radius <code>--card-radius</code>, padding <code>--card-pad</code>.</td></tr>
 <tr><td>Claim line</td><td><code>--ds-background-accent-yellow-subtlest</code>.</td></tr>
 <tr><td>Words</td><td><code>--ds-text</code>, with the speaker and time in <code>--ds-text-subtle</code>, in <code>--body-default</code>.</td></tr>
 <tr><td>Gaps</td><td><code>--stack-sm</code> between lines, <code>--stack-md</code> before the links and <code>--inline-md</code> between them.</td></tr>
@@ -231,7 +231,7 @@ Pass the span so the link opens the recording where the claim is.
 
 ## Related
 
-- `Card`: the sunken surface the block is built on.
+- `Card`: a quote that is not evidence for a proposal.
 - `ProvenanceIndicator`: says who suggested the proposal the evidence supports.
 
 </div>
