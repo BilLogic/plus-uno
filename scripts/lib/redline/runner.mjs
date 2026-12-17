@@ -10,7 +10,7 @@
  *
  * A story that shows many examples side by side marks itself with
  * `parameters: { redline: { gallery: true } }`; one-h1, one-primary and
- * one-raised-card skip it.
+ * one-raised-card skip it, and control-height skips its one-height-per-row check.
  *
  * ## Story exceptions (`parameters.redline.accept`)
  *
@@ -67,9 +67,18 @@ export const areaOf = (title) => {
   return first || '(unknown)';
 };
 
+/** Doc areas whose stories are specimens and guides, not product screens. */
+const DOCS_STORY_PREFIXES = ['foundations-', 'get-started-'];
+
+/** The one docs story that stays measured: the known-bad fixtures the rules must keep catching. */
+const FIXTURE_STORY_PREFIX = 'get-started-redline-fixtures--';
+
+const isDocsStory = (id) => DOCS_STORY_PREFIXES.some((p) => id.startsWith(p)) && !id.startsWith(FIXTURE_STORY_PREFIX);
+
 /**
  * Selects runnable stories from a built Storybook `index.json`, skipping docs
- * entries and optionally filtering by string substring or RegExp against story
+ * entries, Foundations and Get started specimen stories (not product; the
+ * redline fixtures stay) and optionally filtering by string substring or RegExp against story
  * id or title.
  *
  * @param {{ entries?: Record<string, object> }} index
@@ -85,7 +94,7 @@ export const selectStories = (index, { filter = null } = {}) => {
     return entry.id.toLowerCase().includes(needle) || (entry.title ?? '').toLowerCase().includes(needle);
   };
   return entries
-    .filter((entry) => entry?.type === 'story' && typeof entry.id === 'string' && matchesFilter(entry))
+    .filter((entry) => entry?.type === 'story' && typeof entry.id === 'string' && !isDocsStory(entry.id) && matchesFilter(entry))
     .map((entry) => ({
       id: entry.id,
       title: entry.title ?? '',

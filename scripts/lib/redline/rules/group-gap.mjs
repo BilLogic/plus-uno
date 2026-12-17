@@ -9,6 +9,9 @@
  * out two or more of them: a heading above one list is a different relation,
  * judged by another rule.
  *
+ * A Section header's filter row (search field and filter buttons) is one group,
+ * and a Tag, checkbox or radio wrapper lays out its own content.
+ *
  * A gap between groups equal to or smaller than the gap inside them fails:
  * the groups do not read apart, as in the pre-redesign Reflection form's
  * equal 12s. Larger by less than 8 is reported as weak separation. There is
@@ -25,7 +28,8 @@ import { TOLERANCE, groupBy, indexById, mainGap, round } from './shared.mjs';
 const CLEAR_MARGIN = 8;
 
 /** A control's own inline content (a tab's label and count, a button's icon and text) is laid out by the control, not a group of its own. */
-const isControlContent = (e) => Boolean(e.control || e.role === 'tab' || e.role === 'button' || e.role === 'menuitem' || e.tag === 'button' || e.nav?.part === 'row');
+const OWN_CONTENT = ['plus-tag', 'plus-form-checkbox-wrapper', 'plus-form-checkbox-row', 'plus-form-radio-wrapper', 'plus-form-radio-row'];
+const isControlContent = (e) => Boolean(e.control || e.classes?.some((c) => OWN_CONTENT.includes(c)) || e.role === 'tab' || e.role === 'button' || e.role === 'menuitem' || e.tag === 'button' || e.nav?.part === 'row');
 
 export default {
   id: 'group-gap',
@@ -45,6 +49,8 @@ export default {
     for (const [id, groups] of groupsOf) {
       const outer = index.get(id);
       const between = mainGap(outer);
+      // A Section header's search field and filter buttons are one group, not two.
+      if (outer.classes?.includes('plus-section-row--filters')) continue;
       if (groups.length < 2 || !(between > 0)) continue;
       // The widest gap inside any group is the one the gap between them must clear.
       const widest = groups.reduce((a, b) => (mainGap(b) > mainGap(a) ? b : a));

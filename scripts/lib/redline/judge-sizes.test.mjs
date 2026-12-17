@@ -345,8 +345,8 @@ test('avatar-size: edge: within tolerance of 32 passes; past it fails', () => {
 // 8. corner-radius (includes acceptance test for suggestion & standalone button)
 // =============================================================================
 
-test('corner-radius: ACCEPTANCE CASE: suggestion follows height ÷ 4 (8) and standalone button follows --button-radius-default / --button-radius-compact', () => {
-  // A suggestion at height 32 with radius 6 fails and reports expected 8.
+test('corner-radius: ACCEPTANCE CASE: suggestion follows the Tag radius (4) and standalone button follows --button-radius-default / --button-radius-compact', () => {
+  // A suggestion with radius 6 fails and reports the Tag radius, 4 (Suggestion.mdx § Tokens).
   const badSuggestion = el({
     suggestion: true,
     classes: [PART_CLASSES.suggestion],
@@ -355,9 +355,9 @@ test('corner-radius: ACCEPTANCE CASE: suggestion follows height ÷ 4 (8) and sta
   });
   const failFindings = run([badSuggestion], 'corner-radius');
   assert.equal(failFindings.length, 1);
-  assert.equal(failFindings[0].expected, 'control radius = height ÷ 4 (8)');
+  assert.equal(failFindings[0].expected, 'Suggestion radius = Tag radius (4)');
   assert.equal(failFindings[0].measured, 6);
-  assert.equal(failFindings[0].offset, -2);
+  assert.equal(failFindings[0].offset, 2);
   assert.match(failFindings[0].conflict, /Radius\.mdx § Buttons/);
 
   // A standalone button at height 32 with radius 8 fails against --button-radius-default (6) and carries the conflict note.
@@ -372,12 +372,12 @@ test('corner-radius: ACCEPTANCE CASE: suggestion follows height ÷ 4 (8) and sta
   assert.equal(btnFindings[0].measured, 8);
   assert.match(btnFindings[0].conflict, /Radius\.mdx § Buttons/);
 
-  // Suggestion at height 32 with radius 8 passes; standalone buttons at 32 (radius 6) and 24 (radius 4) pass.
+  // Suggestion with the Tag radius (4) passes; standalone buttons at 32 (radius 6) and 24 (radius 4) pass.
   const goodSuggestion = el({
     suggestion: true,
     classes: [PART_CLASSES.suggestion],
     box: { width: 80, height: 32 },
-    radius: 8,
+    radius: 4,
   });
   const goodBtn32 = el({ control: 'button', classes: ['plus-btn'], box: { width: 80, height: 32 }, radius: 6 });
   const goodBtn24 = el({ control: 'button', classes: ['plus-btn'], box: { width: 60, height: 24 }, radius: 4 });
@@ -415,10 +415,10 @@ test('corner-radius: fail: button in field, nested inner, focus ring outline and
 });
 
 test('corner-radius: edge: suggestion radius within tolerance passes; past it fails', () => {
-  const pass = run([el({ suggestion: true, box: { width: 80, height: 32 }, radius: 8.4 })], 'corner-radius');
+  const pass = run([el({ suggestion: true, box: { width: 80, height: 32 }, radius: 4.4 })], 'corner-radius');
   assert.deepEqual(pass, []);
 
-  const fail = run([el({ suggestion: true, box: { width: 80, height: 32 }, radius: 8.6 })], 'corner-radius');
+  const fail = run([el({ suggestion: true, box: { width: 80, height: 32 }, radius: 4.6 })], 'corner-radius');
   assert.equal(fail.length, 1);
   assert.equal(fail[0].offset, 0.6);
 });

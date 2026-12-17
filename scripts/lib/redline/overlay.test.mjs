@@ -254,7 +254,8 @@ test('every rule in RULES produces findings with an at that resolves to a box', 
   checkRule('z-order', [panel]);
 
   // 18. repeated-facts
-  const phrase = (text) => ({ phrase: text, phraseId: text.toLowerCase().replace(/\s+/g, '-') });
+  let phraseCount = 0; // each place is its own phrase: a text is never a repeat of the phrase it sits in
+  const phrase = (text) => ({ phrase: text, phraseId: `${text.toLowerCase().replace(/\s+/g, '-')}-${(phraseCount += 1)}` });
   const say = (text) =>
     el({
       text,

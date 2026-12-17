@@ -93,15 +93,16 @@ export default {
             at: e.id,
           });
         }
-      } else if (btn && e.box?.height && e.radius !== undefined && !isPill) {
+      } else if (btn && e.box?.height && e.radius !== undefined && !isPill && !(e.splitJoined && e.radius === 0)) {
         const variant =
           e.box.height <= radii.controlSm + TOLERANCE
             ? 'compact'
             : e.box.height >= radii.controlXl - TOLERANCE
               ? 'spacious'
               : 'default';
-        const expected =
-          variant === 'compact'
+        const expected = e.inSidebar
+          ? radii.sidebarRow // a Button in the Sidebar is a row: Radius.mdx § Controls
+          : variant === 'compact'
             ? radii.buttonCompact
             : variant === 'spacious'
               ? radii.buttonSpacious
@@ -122,12 +123,13 @@ export default {
       const isOtherControl = Boolean(!btn && !isButtonInField && (suggestion || fld));
       if (isOtherControl && e.box?.height && e.radius !== undefined && !isPill) {
         // Multi-line fields / textareas cap at the default field radius (--radius-control-lg).
-        const expected = fld && e.box.height > 40 ? radii.controlLg : e.box.height / 4;
+        // A Suggestion takes the Tag radius (Suggestion.mdx § Tokens): height ÷ 4 is off the scale at 20.
+        const expected = suggestion ? radii.tag : fld && e.box.height > 40 ? radii.controlLg : e.box.height / 4;
         if (Math.abs(e.radius - expected) > TOLERANCE) {
           findings.push({
             selector: e.selector,
             label: e.label,
-            expected: `control radius = height ÷ 4 (${round(expected)})`,
+            expected: suggestion ? `Suggestion radius = Tag radius (${round(expected)})` : `control radius = height ÷ 4 (${round(expected)})`,
             measured: round(e.radius),
             offset: round(e.radius - expected),
             at: e.id,
@@ -169,6 +171,7 @@ export default {
       // A row inside a scrolling Popup or list draws the ring 2 inside, so a clipped scroller never cuts it (Radius.mdx § Focus ring).
       const insideRow =
         ROW_ROLES.has(e.role) ||
+        Boolean(e.inSidebar) || // a Sidebar row scrolls in its list
         hasAncestor(e, index, (a) => is(a, 'popup') || is(a, 'menu') || is(a, 'listbox'));
       const ringInside = insideRow && Math.abs(ringOffset + radii.focusRingOffset) <= TOLERANCE;
       if (ringOffset !== undefined && !ringInside && Math.abs(ringOffset - radii.focusRingOffset) > TOLERANCE) {

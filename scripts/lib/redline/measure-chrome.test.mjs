@@ -28,6 +28,10 @@ const PAGE = `<!doctype html><html><head><style>
     <div class="plus-page-view__bar flex" id="bar"><button id="bar-btn">100%</button><button>Fit</button></div>
     <div class="plus-anatomy-legend flex" id="legend"><span>1</span><span>2</span></div>
     <div class="sb-ds-dodont-card flex" id="dodont"><button id="dodont-btn">Do</button><button>Don't</button></div>
+    <p class="sb-ds-demo-label" id="demo-label"><em id="demo-label-text">Default</em></p>
+    <figcaption class="sb-ds-dodont-caption" id="caption"><em id="caption-text">Do keep it short</em></figcaption>
+    <span data-anatomy-marker="1" id="marker" style="display:grid"><i id="marker-num">1</i></span>
+    <span data-anatomy-leader="1" id="leader" style="display:flex"></span>
     <article class="sb-ds-component-docs"><header class="flex" id="docs-header"><span>Flow</span><h1>Overview</h1></header><section class="flex" id="docs-section"><ul><li>Related</li></ul></section></article>
     <div class="product flex" id="product"><button id="save">Save</button><button>Cancel</button></div>
   </div>
@@ -42,7 +46,7 @@ test('measure: docs chrome is not measured; the product beside it is', { skip },
     await page.setContent(PAGE);
     const elements = await page.evaluate(measure, MEASURE_PARTS);
     const has = (selector) => elements.some((e) => e.selector.includes(selector));
-    for (const skipped of ['plus-browser-frame__chrome', 'plus-page-view__bar', 'plus-anatomy-legend', 'sb-ds-dodont-card', '#docs-header', '#docs-section', 'Overview']) {
+    for (const skipped of ['plus-browser-frame__chrome', 'plus-page-view__bar', 'plus-anatomy-legend', 'sb-ds-dodont-card', '#docs-header', '#docs-section', 'Overview', 'sb-ds-demo-label', 'demo-label-text', 'caption-text', '#marker', '#leader']) {
       assert.equal(has(skipped), false, `${skipped} is docs chrome and is not measured`);
     }
     assert.equal(elements.some((e) => e.label === 'x' || e.label === '100%' || e.label === 'Do'), false, 'controls inside docs chrome are not measured');

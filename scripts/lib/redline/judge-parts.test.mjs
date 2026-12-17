@@ -60,3 +60,10 @@ test('text-contrast: text of a disabled control, its label or a disabled item is
   assert.equal(plain.length, 1);
   assert.equal(plain[0].expected, 'contrast at least 4.5:1');
 });
+
+test('shadow-floats: an elevated Tag, a Flag and every Carousel card may lift; a plain Tag in the flow may not', () => {
+  for (const cls of ['plus-tag--elevated', 'plus-flag', 'plus-carousel-card']) {
+    assert.deepEqual(run([el({ classes: [cls], shadow: SHADOW, floats: false })], 'shadow-floats'), [], cls);
+  }
+  assert.equal(run([el({ classes: ['plus-tag'], shadow: SHADOW, floats: false })], 'shadow-floats').length, 1);
+});

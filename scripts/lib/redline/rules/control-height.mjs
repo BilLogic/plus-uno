@@ -9,7 +9,9 @@
  * through wrappers that hold no other control (a field inside its label
  * stack sits in the row the stack sits in). One positioned out of flow, like
  * a button laid over a row, is not laid out by it. The height most of a row's
- * controls share is the row's, and each one off it is named.
+ * controls share is the row's, and each one off it is named. A gallery story
+ * (`parameters.redline.gallery`) shows sizes side by side, so only the allowed
+ * heights are judged there.
  */
 
 import { TOLERANCE, indexById, isButton, nearest, round } from './shared.mjs';
@@ -34,7 +36,7 @@ export default {
   description: 'Each control is one of the heights its kind binds; controls on one row share a height.',
   severity: 'report',
   source: 'design-system/src/styles/Dimensions.mdx § Controls side by side',
-  judge({ elements }, { heights }) {
+  judge({ elements }, { heights, gallery = false }) {
     const findings = [];
     // A bare <button> is a tab, a row or a day: its height is its own spec's, not a Button's.
     const controls = elements.filter((e) => heights[e.control] && (e.control !== 'button' || isButton(e)));
@@ -53,6 +55,8 @@ export default {
         });
       }
     }
+    // A gallery story (`parameters.redline.gallery`) sets sizes side by side on purpose: no row shares one height there.
+    if (gallery) return findings;
     const index = indexById(elements);
     const controlsWithin = new Map();
     for (const c of controls) for (let a = index.get(c.parent); a; a = index.get(a.parent)) controlsWithin.set(a.id, (controlsWithin.get(a.id) ?? 0) + 1);

@@ -94,6 +94,11 @@ export function measure(parts = {}) {
     '.plus-anatomy-legend',
     '.sb-ds-dodont-card',
     '.sb-ds-dodont-pair',
+    '.sb-ds-dodont-caption',
+    '.sb-ds-demo-label',
+    '[data-anatomy-marker]',
+    '[data-anatomy-leader]',
+    '[data-anatomy-outline]',
     'article.sb-ds-component-docs > header',
     'article.sb-ds-component-docs > section',
   ].join(', ');
@@ -495,7 +500,7 @@ export function measure(parts = {}) {
   const GROUP = 'nav, [role=navigation], [role=tablist], [role=menu]';
   const ROW = 'li, tr, [role=row], [role=listitem], [role=option], [role=treeitem]';
   // A repeated object: a row, a Card, or a form, select or menu trigger the same label can sit in separately.
-  const OBJECT = `${ROW}, .plus-template-card, .plus-template-section, .plus-accordion-item, form, fieldset, select, [role=combobox], [role=listbox], [role=radiogroup], [aria-haspopup]:not([aria-haspopup=false])`;
+  const OBJECT = `${ROW}, .plus-tile, .plus-choice-tile, .plus-field, .plus-template-card, .plus-template-section, .plus-accordion-item, form, fieldset, select, [role=combobox], [role=listbox], [role=radiogroup], [aria-haspopup]:not([aria-haspopup=false])`;
   const objectIds = new Map();
   const assignId = (map, node, prefix) => {
     if (!map.has(node)) map.set(node, `${prefix}${map.size + 1}`);
@@ -532,7 +537,11 @@ export function measure(parts = {}) {
       rows: Boolean(el.closest(ROW)),
       section: sectionId(el),
       heading: Boolean(el.closest('h1, h2, h3, h4, h5, h6, [role=heading]')),
-      tab: Boolean(el.closest('[role=tab]')),
+      tab: Boolean(el.closest('[role=tab], .plus-tab-label')),
+      filter: Boolean(el.closest('.plus-filter-btn, .plus-filter-btn__label')),
+      segmented: Boolean(el.closest('.plus-segmented-control')),
+      description: Boolean(el.closest('[class*="-description"], [class*="__description"]')),
+      button: Boolean(el.closest('button, a.plus-btn, [role=button]')),
       dialog: dialog ? assignId(objectIds, dialog, 'g') : null,
       objects,
       disclosure,
@@ -545,9 +554,32 @@ export function measure(parts = {}) {
    * in a field or choice label, in a table head or a title or heading part (Heading/xsmall),
    * or in an unread notification.
    */
+  /** The size, line height and tracking each bound medium text style resolves to, read once off a probe. */
+  const BOUND_STYLES = (() => {
+    const probe = document.createElement('span');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none';
+    probe.textContent = 'x';
+    document.body.appendChild(probe);
+    const resolved = ['heading-xs', 'heading-xxs', 'label-eyebrow'].map((name) => {
+      probe.className = name;
+      const cs = getComputedStyle(probe);
+      return [cs.fontSize, cs.lineHeight, cs.letterSpacing];
+    });
+    probe.remove();
+    return resolved;
+  })();
+  /** Whether the text is set in a bound style (heading xs, heading xxs or eyebrow): size, line height and tracking all match. */
+  const boundStyleOf = (el) => {
+    const cs = getComputedStyle(el);
+    return BOUND_STYLES.some(([size, line, tracking]) => size === cs.fontSize && line === cs.lineHeight && tracking === cs.letterSpacing);
+  };
   const textContextOf = (el) => ({
     besideIcon: Boolean(el.querySelector(ICON) || el.parentElement?.querySelector(ICON)),
-    inLabel: Boolean(el.closest('label, legend, .plus-field-label')),
+    inLabel: Boolean(el.closest('label, legend, .plus-field-label, .plus-fieldset-legend, .plus-datetime-section-label, .plus-option-row--group, .plus-setting-row__label, .plus-section-message-action')),
+    boundStyle: boundStyleOf(el),
+    inChart: Boolean(el.closest('.highcharts-container, .highcharts-tooltip-container, .plus-chart-value')),
+    tableLink: Boolean(el.closest('.plus-btn--link') && el.closest('td, th, [role=cell], [role=gridcell], [role=columnheader]')),
     inHead: Boolean(el.closest('th, [role=columnheader]')),
     titled: Boolean(el.closest('[class*="-title"], [class*="__title"], [class*="-heading"]')),
     unread: Boolean(el.closest('.plus-notification-item--unread')),
@@ -662,6 +694,9 @@ export function measure(parts = {}) {
       isDot: el.classList.contains('plus-count--dot') || source.classList.contains('plus-count--dot'),
       framed: Boolean(paints(el)),
       ownRadius: Boolean(el.closest(OWN_RADIUS)),
+      // Where a corner is meant to differ from the control's radius: the Sidebar rounds its rows, a split button's seam is square.
+      inSidebar: Boolean(el.closest('.plus-template-sidebar')),
+      splitJoined: Boolean(el.parentElement?.classList.contains('plus-split-btn') && el.matches(':last-child')),
       inTableRow: Boolean(source.closest('tr, [role=row]') || el.closest('tr, [role=row]')),
       inTableHead: Boolean(source.closest('th, [role=columnheader]')),
       inPagination: Boolean(source.closest('.plus-pagination')),

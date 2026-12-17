@@ -364,10 +364,15 @@ corpus:
   to fit its well is laid out at real size. A story that renders Storybook's
   error page (or its "no preview" page) is recorded as an error. Docs chrome is skipped: the browser frame's tab bar, the page view's
   bar, anatomy legends, example-pair cards and the header and sections of a docs
-  article; Storybook wrappers lay the story out and are skipped themselves.
+  article, the demo labels, example-pair captions and anatomy markers;
+  Storybook wrappers lay the story out and are skipped themselves. Stories under
+  Foundations and Get started are specimens and guides for readers, so the
+  runner skips them (the redline fixtures stay: they are the known-bad cases).
 - **Galleries (`parameters.redline.gallery`):** a story that shows many examples
   side by side sets `gallery: true`; the one-per-view rules (`one-h1`,
-  `one-primary`, `one-raised-card`) skip it.
+  `one-primary`, `one-raised-card`) skip it, and `control-height` skips only its
+  one-height-per-row check there. Part pages (`PartPageStory`) and the size and
+  appearance galleries set it.
 - **CI job (`.github/workflows/redline-stories.yml`):** runs
   `npm run redline:stories` on pull requests touching `design-system/**`,
   `scripts/redline*.mjs`, `scripts/lib/redline/**`, `.storybook/**`,

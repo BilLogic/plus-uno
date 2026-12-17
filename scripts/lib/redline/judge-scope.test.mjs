@@ -95,3 +95,30 @@ test('four-grid: a pagination page is judged on its 32 pill, not its 30 button; 
 test('pointer-target: Section action rows take compact buttons', () => {
   assert.deepEqual(run([btn({ box: { width: 24, height: 24 }, inHeaderRow: true })], 'pointer-target'), []);
 });
+
+test('group-gap: a Section header\'s search field and filter buttons are one group; the same two boxes in another row still report', () => {
+  const row = (classes) => el({ id: 'hdr', classes, direction: 'row', display: 'flex', columnGap: 8, children: 2 });
+  const group = (id) => el({ id, parent: 'hdr', direct: true, direction: 'row', display: 'flex', columnGap: 8, children: 2 });
+  assert.deepEqual(run([row(['plus-section-row--filters']), group('g1'), group('g2')], 'group-gap'), []);
+  assert.equal(run([row([]), group('g1'), group('g2')], 'group-gap').length, 1);
+});
+
+test('group-gap: a Tag, checkbox or radio wrapper lays out its own content, not a group', () => {
+  const row = el({ id: 'wrap', direction: 'row', display: 'flex', columnGap: 8, children: 2 });
+  for (const cls of ['plus-tag', 'plus-form-checkbox-wrapper', 'plus-form-radio-wrapper', 'plus-form-checkbox-row', 'plus-form-radio-row']) {
+    const inner = (id) => el({ id, parent: 'wrap', direct: true, classes: [cls], direction: 'row', display: 'flex', columnGap: 8, children: 2 });
+    assert.deepEqual(run([row, inner('c1'), inner('c2')], 'group-gap'), [], cls);
+  }
+});
+
+test('control-height: a gallery story skips "one height per row" but each control is still judged against its allowed heights', () => {
+  const row = el({ id: 'galrow', direction: 'row', display: 'flex', children: 2 });
+  const buttons = [
+    btn({ parent: 'galrow', box: { left: 0, top: 0, width: 80, height: 32 } }),
+    btn({ parent: 'galrow', box: { left: 90, top: 0, width: 80, height: 48 } }),
+  ];
+  assert.equal(run([row, ...buttons], 'control-height').length, 1, 'a normal story names the odd one out');
+  assert.deepEqual(run([row, ...buttons], 'control-height', { gallery: true }), []);
+  const off = btn({ parent: 'galrow', box: { left: 0, top: 0, width: 80, height: 40 } });
+  assert.equal(run([row, off], 'control-height', { gallery: true }).length, 1, 'an off-scale height still reports');
+});

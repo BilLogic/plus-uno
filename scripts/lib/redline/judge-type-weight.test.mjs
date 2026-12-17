@@ -44,3 +44,17 @@ test('type-weight: a button, tab, menu or segmented label and a pagination page 
   assert.deepEqual(run([nav, page, label], 'type-weight'), []);
   assert.equal(run([text({ fontWeight: '500', textContext: {} })], 'type-weight').length, 1);
 });
+
+test('type-weight: text set in a bound medium style (heading xs / xxs, eyebrow) and chart text are medium; unbound medium body still reports', () => {
+  assert.deepEqual(run([text({ fontWeight: '500', textContext: { boundStyle: true } })], 'type-weight'), []);
+  assert.deepEqual(run([text({ fontWeight: '500', textContext: { inChart: true } })], 'type-weight'), []);
+  assert.equal(run([text({ fontWeight: '500', textContext: { boundStyle: false, inChart: false } })], 'type-weight').length, 1);
+});
+
+test('type-weight: a link button in a table row is a control label (medium), not a navigation row; a real nav row at 500 unselected still reports', () => {
+  const nav = el({ id: 'tnav', tag: 'nav' });
+  const row = el({ id: 'trow', nav: { region: 'tnav', depth: 1, part: 'row' }, text: null, children: 1 });
+  const link = (textContext) => text({ parent: 'trow', fontWeight: '500', classes: ['plus-btn', 'plus-btn--link'], textContext });
+  assert.deepEqual(run([nav, row, link({ inControl: true, tableLink: true })], 'type-weight'), []);
+  assert.equal(run([nav, row, link({ inControl: true })], 'type-weight').length, 1);
+});

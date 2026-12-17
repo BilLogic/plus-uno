@@ -50,6 +50,11 @@ export const PART_CLASSES = {
   rangeThumb: 'plus-form-range-thumb',
   // components/images-and-icons/Carousel: the current slide is the one Raised.
   carouselSlideActive: 'plus-carousel-slide--active',
+  // The Carousel raises every card in its cover-flow row, not only the current one (Carousel.scss).
+  carouselCard: 'plus-carousel-card',
+  // An elevated Tag lifts (Tag.mdx § Elevated); a Flag is a Layer 3 overlay even when a story shows it in the flow.
+  tagElevated: 'plus-tag--elevated',
+  flag: 'plus-flag',
   // components/labels/Tag/Tag.jsx and components/labels/CountTag/CountTag.jsx.
   tag: 'plus-tag',
   tagLabel: 'plus-tag__label',

@@ -64,8 +64,11 @@ export default {
       const navRow = findAncestor(e, index, (a) => a.nav?.part === 'row');
       const rowTarget = e.nav?.part === 'row' ? e : navRow;
       const navRegion = rowTarget?.nav?.region ? index.get(rowTarget.nav.region) : null;
+      // A link Button in a table cell is a control label, not a navigation row.
+      const isTableLink = Boolean(e.textContext?.tableLink);
       const isNavRow = Boolean(
         rowTarget &&
+          !isTableLink &&
           !isCountOrTagLabel &&
           !isInitials &&
           (!navRegion ||

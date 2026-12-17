@@ -217,3 +217,44 @@ test('repeated-facts: a Section title matching one of its own view tabs is wayfi
   const para = say('To do', { place: { section: 's1', objects: ['s1'] } });
   assert.equal(run([title, para]).length, 1);
 });
+
+// fresh-sample changes
+
+test('repeated-facts: a text is never compared with the phrase it sits in', () => {
+  const tag = say('New', { phrase: 'Ana New', phraseId: 'cell1' });
+  const name = say('New', { phrase: 'Ana New', phraseId: 'cell1', selector: 'span.name' });
+  assert.deepEqual(run([tag, name]), []);
+  assert.equal(run([say('Unexcused absences', { phraseId: 'c1' }), say('Unexcused absences', { phraseId: 'c2' })]).length, 1);
+});
+
+test('repeated-facts: a denominator is not a fact; a count still is', () => {
+  const a = say('10 of 60 min', { place: { objects: ['c1'] } });
+  const b = say('25 of 60 min', { place: { objects: ['c1'] } });
+  assert.deepEqual(run([a, b]), []);
+  assert.equal(run([say('12 unexcused absences', { place: { objects: ['c1'] } }), say('12 unexcused absences', { place: { objects: ['c1'] } })]).length, 1);
+});
+
+test('repeated-facts: view tabs, filter buttons and segmented options name where the reader is, against a heading, a row or a description', () => {
+  for (const kind of ['tab', 'filter', 'segmented']) {
+    const label = say('Late', { place: { [kind]: true, nav: false } });
+    assert.deepEqual(run([label, say('Late', { place: { heading: true } })]), [], `${kind} against a heading`);
+    assert.deepEqual(run([label, say('Late', { place: { rows: true } })]), [], `${kind} against a row`);
+    assert.deepEqual(run([label, say('Late', { place: { description: true } })]), [], `${kind} against a description`);
+    assert.equal(run([label, say('Late')]).length, 1, `${kind} against plain body text still repeats`);
+  }
+});
+
+test('repeated-facts: a Section titled like the selected page tab is wayfinding; a tab against plain text is still a repeat', () => {
+  const heading = say('To do', { place: { heading: true } });
+  const selected = say('To do', { place: { tab: true, nav: true, selectedNav: true } });
+  assert.deepEqual(run([selected, heading]), []);
+  assert.deepEqual(run([heading, selected]), [], 'whichever comes first');
+  assert.equal(run([say('To do', { place: { tab: true, nav: true, selectedNav: true } }), say('To do')]).length, 1, 'against plain text it still repeats');
+});
+
+test('repeated-facts: a Button label is an action, not a fact the title repeats; two Buttons with one label still repeat', () => {
+  const title = say('Delete session', { place: { heading: true, dialog: null } });
+  const confirm = say('Delete session', { place: { button: true } });
+  assert.deepEqual(run([title, confirm]), []);
+  assert.equal(run([say('Delete session', { place: { button: true } }), say('Delete session', { place: { button: true } })]).length, 1);
+});

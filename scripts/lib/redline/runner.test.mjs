@@ -118,6 +118,23 @@ test('selectStories keeps only story entries and skips docs entries', () => {
   );
 });
 
+test('selectStories skips Foundations and Get started docs stories but keeps the redline fixtures', () => {
+  const entry = (id, title) => [id, { id, title, name: 'One', type: 'story' }];
+  const index = {
+    entries: Object.fromEntries([
+      entry('foundations-color--swatches', 'Foundations/Color'),
+      entry('get-started-tokens--specimen', 'Get started/Tokens'),
+      entry('get-started-redline-fixtures--reflection-before-redesign', 'Get started/Redline fixtures'),
+      entry('get-started-redline-fixtures-extra--one', 'Get started/Redline fixtures extra'),
+      entry('components-button--one', 'Components/Button'),
+    ]),
+  };
+  assert.deepEqual(
+    selectStories(index).map((s) => s.id),
+    ['get-started-redline-fixtures--reflection-before-redesign', 'components-button--one'],
+  );
+});
+
 test('selectStories supports optional string or RegExp filter against id and title', () => {
   const index = {
     entries: {

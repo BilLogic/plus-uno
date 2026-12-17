@@ -13,7 +13,9 @@
  * selected filter naming what its rows show (a row of the list), and the same
  * label on separate objects (each in its own row, Section, accordion item,
  * Card, form or select), a Section title that matches one of its own view tabs
- * (wayfinding), and a generic word ("All", "Cancel") that names no fact. Telling
+ * (wayfinding), a view tab, filter button or segmented option against a heading,
+ * row or description (wayfinding), a Button label (an action) against a title,
+ * a text against the phrase it sits in, a shared denominator ("of 60 min" twice), and a generic word ("All", "Cancel") that names no fact. Telling
  * a summary from a repeat takes judgement, so the rule only reports: it is not
  * a candidate for the gate.
  *
@@ -53,7 +55,7 @@ function countsIn(phrase) {
     if (/^(19|20)\d\d$/.test(m[0])) continue; // a year
     const word = (after.match(/^\s*(\p{L}+)/u) ?? (after.trim() ? [] : before.match(/(\p{L}+)\s*$/u) ?? []))[1]?.toLowerCase();
     if (!word || word.length < 2 || STOP.has(word)) continue;
-    out.push({ number: m[0].replace(/,/g, ''), noun: stem(word) });
+    out.push({ number: m[0].replace(/,/g, ''), noun: stem(word), denominator: /\bof\s*$|\/\s*$/i.test(before) });
   }
   return out;
 }
@@ -71,6 +73,14 @@ function exempt(a, b) {
   if ((p.nav && p.selectedNav && !q.nav && q.rows) || (q.nav && q.selectedNav && !p.nav && p.rows)) return true; // a selected filter naming what its rows show
   // Wayfinding: a Section's title and one of its own view tabs say where the reader is, not a fact twice.
   if (p.section && p.section === q.section && ((p.tab && q.heading) || (q.tab && p.heading))) return true;
+  // Wayfinding: a view tab, filter button or segmented option says where the reader is, against a heading, a row or a description.
+  const way = (x) => Boolean(x.tab || x.filter || x.segmented);
+  const names = (x) => Boolean(x.heading || x.rows || x.description);
+  if ((way(p) && names(q)) || (way(q) && names(p))) return true;
+  // A Section titled like the selected page tab is wayfinding too.
+  if ((p.tab && p.selectedNav && q.heading) || (q.tab && q.selectedNav && p.heading)) return true;
+  // A Button label is an action, not a fact a title repeats.
+  if (Boolean(p.button) !== Boolean(q.button)) return true;
   const [pa] = p.objects;
   const [qa] = q.objects;
   return pa !== undefined && qa !== undefined && pa !== qa && !q.objects.includes(pa) && !p.objects.includes(qa); // separate objects
@@ -114,7 +124,8 @@ export default {
       const taken = new Set();
       for (const [i, a] of group.entries()) {
         if (taken.has(a)) continue;
-        const partners = group.slice(i + 1).filter((b) => !taken.has(b) && !exempt(a, b));
+        // A text is compared with other texts, never with the phrase it sits in.
+        const partners = group.slice(i + 1).filter((b) => !taken.has(b) && b.phraseId !== a.phraseId && !exempt(a, b));
         if (!partners.length) continue;
         for (const b of [a, ...partners]) taken.add(b);
         for (const b of partners) paired.add(pair(a, b));
@@ -129,16 +140,16 @@ export default {
       if (seen.has(t.phraseId)) continue;
       seen.add(t.phraseId);
       const sameScope = places.filter((o) => o.phraseId === t.phraseId);
-      for (const { number, noun } of countsIn(t.phrase)) {
+      for (const { number, noun, denominator } of countsIn(t.phrase)) {
         const holder = sameScope.find((o) => says(o.text, number)) ?? t;
-        facts.push({ number, noun, selector: holder.selector, holder, phrase: t.phrase, phraseId: t.phraseId });
+        facts.push({ number, noun, denominator, selector: holder.selector, holder, phrase: t.phrase, phraseId: t.phraseId });
       }
     }
     const taken = new Set();
     for (const [i, a] of facts.entries()) {
       if (taken.has(a)) continue;
       const partners = facts.slice(i + 1).filter(
-        (b) => !taken.has(b) && b.number === a.number && b.noun === a.noun && b.phraseId !== a.phraseId && !paired.has(pair(a.holder, b.holder)) && !exempt(a.holder, b.holder),
+        (b) => !taken.has(b) && b.number === a.number && b.noun === a.noun && b.phraseId !== a.phraseId && !(a.denominator && b.denominator) && !paired.has(pair(a.holder, b.holder)) && !exempt(a.holder, b.holder),
       );
       if (!partners.length) continue;
       for (const b of [a, ...partners]) taken.add(b);

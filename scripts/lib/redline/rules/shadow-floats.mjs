@@ -12,8 +12,8 @@
 import { OVERLAY_PARTS, is } from '../parts.mjs';
 import { dropsShadow, hasAncestor, indexById } from './shared.mjs';
 
-// ElevationUsage.mdx names these as Raised: the Range thumb and the current Carousel slide; a Dialog surface floats on its own.
-const LIFTS = [...OVERLAY_PARTS, 'dialog', 'rangeThumb', 'carouselSlideActive'];
+// ElevationUsage.mdx names these as Raised: the Range thumb and the Carousel cards; an elevated Tag lifts; a Flag is an overlay; a Dialog surface floats on its own.
+const LIFTS = [...OVERLAY_PARTS, 'dialog', 'rangeThumb', 'carouselSlideActive', 'carouselCard', 'tagElevated', 'flag'];
 const overlay = (e) => LIFTS.some((part) => is(e, part));
 
 export default {

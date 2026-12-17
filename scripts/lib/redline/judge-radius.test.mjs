@@ -39,3 +39,30 @@ test('corner-radius: a row inside a scrolling Popup or list draws its focus ring
   // A row's ring drawn some other distance is still off.
   assert.equal(run([popup, el({ parent: 'pop', role: 'option', radius: 8, outline: { style: 'solid', width: 2, offset: 5 } })], 'corner-radius').length, 1);
 });
+
+test('corner-radius: a Button in the Sidebar takes the Sidebar row radius (8); one outside it still takes its own', () => {
+  const sized = { box: { width: 200, height: 32 } };
+  assert.deepEqual(run([el({ ...sized, control: 'button', classes: ['plus-btn'], radius: 8, inSidebar: true })], 'corner-radius'), []);
+  // At 24 a Sidebar Button is still 8, not the compact 4.
+  assert.deepEqual(run([el({ box: { width: 200, height: 24 }, control: 'button', classes: ['plus-btn'], radius: 8, inSidebar: true })], 'corner-radius'), []);
+  assert.equal(run([el({ ...sized, control: 'button', classes: ['plus-btn'], radius: 12, inSidebar: true })], 'corner-radius').length, 1);
+  assert.equal(run([el({ ...sized, control: 'button', classes: ['plus-btn'], radius: 12 })], 'corner-radius').length, 1);
+});
+
+test('corner-radius: a Suggestion takes the Tag radius (4) at its height; another radius still reports', () => {
+  const chip = (radius) => el({ box: { width: 120, height: 20 }, classes: ['plus-suggestion'], radius });
+  assert.deepEqual(run([chip(4)], 'corner-radius'), []);
+  assert.equal(run([chip(5)], 'corner-radius').length, 1);
+});
+
+test('corner-radius: the joined corner of a split button is 0; a lone Button at 0 still reports', () => {
+  const half = (props) => el({ box: { width: 32, height: 32 }, control: 'button', classes: ['plus-btn'], radius: 0, ...props });
+  assert.deepEqual(run([half({ splitJoined: true })], 'corner-radius'), []);
+  assert.equal(run([half({})], 'corner-radius').length, 1);
+});
+
+test('corner-radius: a Sidebar row draws its focus ring 2 inside; a plain box outside the Sidebar still does not', () => {
+  const ring = { style: 'solid', width: 2, offset: -2 };
+  assert.deepEqual(run([el({ box: { width: 200, height: 32 }, control: 'button', classes: ['plus-btn'], radius: 8, inSidebar: true, outline: ring })], 'corner-radius'), []);
+  assert.equal(run([el({ radius: 8, outline: ring })], 'corner-radius').length, 1);
+});
