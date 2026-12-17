@@ -30,6 +30,15 @@ WholeFlow, SessionInformation, SessionInformationUploading, SessionInformationUp
 
 ## Flows
 
+- [Wrap up the session and go to Reflect](../../In-session/Wrap up the session and go to Reflect.md) — Happy path; 2 steps
+- [Write a reflection](../../Post-session/Write a reflection.md) — Happy path; 5 steps
+- [Save a reflection and finish it later](../../Post-session/Save a reflection and finish it later.md) — Happy path; 3 steps
+- [Upload my session recording](../../Post-session/Upload my session recording.md) — Happy path; 3 steps
+- [Retry a recording upload that failed](../../Post-session/Retry a recording upload that failed.md) — Exception; 2 steps
+- [Say I did not record the session](../../Post-session/Say I did not record the session.md) — Exception; 2 steps
+- [Flag a concern about a student](../../Post-session/Flag a concern about a student.md) — Happy path; 3 steps
+- [Fix a student I could not find on the roster](../../Post-session/Fix a student I could not find on the roster.md) — Exception; 1 step
+- [Edit a reflection I submitted](../../Post-session/Edit a reflection I submitted.md) — Variant; 2 steps
 - [Move between areas of the app](../../Program Administration/Move between areas of the app.md) — Happy path; 13 steps
 
 ## Screen frame

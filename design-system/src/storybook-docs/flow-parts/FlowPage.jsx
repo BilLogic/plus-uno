@@ -2,11 +2,18 @@ import React from 'react';
 import PropTypes from 'prop-types';
 
 import { Heading, Link, Tag } from '@/components';
-import { PART_LINKS } from '@/flows/toolkit/ToolkitKeyFlows.jsx';
+import { PART_LINKS } from './partLinks.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { GapRow } from './PartPage.jsx';
 import ScaledScreenFrame from './ScaledScreenFrame.jsx';
 import { getScreenStoryId } from './ScreenPage.jsx';
+
+/** Resolves the Tag color for a Flow kind. */
+export const kindColorOf = (kind) => {
+    if (kind === 'Happy path') return 'green';
+    if (kind === 'Variant') return 'blue';
+    return 'orange';
+};
 
 /**
  * Flow documentation page component.
@@ -29,6 +36,7 @@ export const FlowPage = ({
         role = 'Tutor',
         kind = 'Happy path',
         steps = [],
+        notBuilt,
         doneWhen,
         walk,
     } = flow;
@@ -58,7 +66,7 @@ export const FlowPage = ({
                     {story}
                 </p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', marginTop: 'var(--stack-sm)' }}>
-                    <Tag text={kind} color={kind === 'Happy path' ? 'green' : 'orange'} />
+                    <Tag text={kind} color={kindColorOf(kind)} />
                     <span style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
                         Role: {role}
                     </span>
@@ -73,7 +81,7 @@ export const FlowPage = ({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)', marginTop: 'var(--stack-md)' }}>
                     {steps.map((st, idx) => {
                         const stepNum = st.number || idx + 1;
-                        const stateStory = screenStories[st.state];
+                        const stateStory = screenStories[st.screen]?.[st.state] ?? screenStories[st.state];
                         const statesPrefix = statesPrefixes[st.screen];
                         const stateId = getScreenStoryId(statesPrefix, st.state);
                         const screenDocsId = screenLinks[st.screen];
@@ -141,6 +149,19 @@ export const FlowPage = ({
                         );
                     })}
                 </div>
+                {notBuilt ? (
+                    <p
+                        data-testid="flow-not-built"
+                        style={{
+                            margin: 'var(--stack-md) 0 0',
+                            ...typeStyle('body-default'),
+                            color: 'var(--ds-text-subtle)',
+                            maxInlineSize: 'var(--content-max-width-reading)',
+                        }}
+                    >
+                        {notBuilt}
+                    </p>
+                ) : null}
             </section>
 
             {/* Block 2: Done when */}
@@ -209,6 +230,7 @@ FlowPage.propTypes = {
                 parts: PropTypes.arrayOf(PropTypes.string),
             }),
         ).isRequired,
+        notBuilt: PropTypes.string,
         doneWhen: PropTypes.string.isRequired,
         walk: PropTypes.shape({ screen: PropTypes.string, state: PropTypes.string }),
     }).isRequired,

@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { checkFlowDrift } from './flow-drift.mjs';
+import { checkFlowDrift, titleOf } from './flow-drift.mjs';
 import { REPO_ROOT } from './corpus.mjs';
 
 function createFixture(files) {
@@ -256,6 +256,28 @@ test('rule (d): fails when a Flow step part name is not one of its Screen\'s Par
   const findings = checkFlowDrift(root);
   assert.equal(findings.length, 1);
   assert.match(findings[0].message, /Flow "Pick up a fill-in" step 1 names part "ImaginaryPart" which is not a Part of Screen "Sessions"/);
+});
+
+test('titleOf and checkFlowDrift preserve apostrophes in double-quoted titles', () => {
+  assert.equal(
+    titleOf('export default {\n  title: "Flows/In-session/Switch to another of today\'s sessions",\n};\n'),
+    "Flows/In-session/Switch to another of today's sessions",
+  );
+  assert.equal(
+    titleOf('<Meta title="Flows/Post-session/Reply to my supervisor\'s feedback" />\n'),
+    "Flows/Post-session/Reply to my supervisor's feedback",
+  );
+
+  const root = createFixture({
+    ...GOOD_FIXTURE_FILES,
+    'design-system/src/screens/toolkit/sessions/TutorSchedule.stories.jsx': `
+      export default {
+        title: "Screens/Toolkit/Sessions/Tutor's schedule",
+        component: () => null,
+      };
+    `,
+  });
+  assert.deepEqual(checkFlowDrift(root), []);
 });
 
 test('the real repo passes flow drift check with zero findings', () => {

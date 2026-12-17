@@ -5429,6 +5429,20 @@
   force = true
 
 [[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-toolkit-key-flows--docs" }
+  to = "/storybook/?path=/docs/flows-toolkit-overview--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-key-flows--key-flows-page" }
+  to = "/storybook/?path=/docs/flows-toolkit-overview--docs"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/storybook/*"
   to = "/storybook/:splat"
   status = 200

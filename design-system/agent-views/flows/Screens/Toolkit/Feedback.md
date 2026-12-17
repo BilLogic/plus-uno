@@ -23,7 +23,10 @@ Current, Earlier, NewTutor, NoRecordings, Loading, LoadError
 
 ## Flows
 
-No flows pass through this screen.
+- [Read my feedback](../../Post-session/Read my feedback.md) — Happy path; 2 steps
+- [Rate an AI feedback item](../../Post-session/Rate an AI feedback item.md) — Happy path; 1 step
+- [Reply to my supervisor's feedback](../../Post-session/Reply to my supervisor's feedback.md) — Happy path; 2 steps
+- [Look back at an earlier feedback period](../../Post-session/Look back at an earlier feedback period.md) — Variant; 2 steps
 
 ## Screen frame
 
