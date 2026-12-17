@@ -2,18 +2,17 @@ import React from 'react';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import HomeKeyFlows, { KEY_FLOWS, PART_LINKS } from './HomeKeyFlows.jsx';
 import HomeOverview from './HomeOverview.jsx';
-import * as tutorStories from './Home.stories.jsx';
-import * as supervisorStories from './SupervisorHome.stories.jsx';
-import * as todayCardStories from './TodayCard.stories.jsx';
-import * as todayLeadCardStories from './TodayLeadCard.stories.jsx';
-import * as noticeStories from './Notice.stories.jsx';
-import * as toDoStories from './ToDo.stories.jsx';
-import * as supervisorToDoStories from './SupervisorToDo.stories.jsx';
-import * as studentsCardStories from './StudentsCard.stories.jsx';
-import * as inboxStories from './Inbox.stories.jsx';
-import * as profileMenuStories from './ProfileMenu.stories.jsx';
+import * as homeStories from '@/screens/home/home/Home.stories.jsx';
+import * as todayCardStories from '@/screens/home/home/TodayCard.stories.jsx';
+import * as todayCardLeadTutorStories from '@/screens/home/home/TodayCardLeadTutor.stories.jsx';
+import * as noticeMessageStories from '@/screens/home/home/NoticeMessage.stories.jsx';
+import * as toDoSectionStories from '@/screens/home/home/ToDoSection.stories.jsx';
+import * as toDoSectionSupervisorStories from '@/screens/home/home/ToDoSectionSupervisor.stories.jsx';
+import * as studentsCardStories from '@/screens/home/home/StudentsCard.stories.jsx';
+import * as inboxPanelStories from '@/screens/home/home/InboxPanel.stories.jsx';
+import * as profileMenuStories from '@/screens/home/home/ProfileMenu.stories.jsx';
+import { HOME_FLOWS_BY_PHASE, HOME_PARTS, HOME_PART_LINKS } from '@/screens/home/home/homeScreen.js';
 
 afterEach(() => {
     cleanup();
@@ -27,74 +26,80 @@ const kebab = (value) => value
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-const storyIdsOf = (module) => Object.keys(module)
-    .filter((key) => key !== 'default' && !(module.default.excludeStories ?? []).includes(key))
-    .map((key) => `${kebab(module.default.title)}--${kebab(key)}`);
-
-const HOME_STORY_IDS = new Set([...storyIdsOf(tutorStories), ...storyIdsOf(supervisorStories)]);
-const PART_STORY_IDS = new Set([
+const HOME_STATE_KEYS = new Set(
+    Object.entries(homeStories)
+        .filter(([key, story]) => key !== 'default' && !(story.tags ?? []).includes('!dev'))
+        .map(([key]) => key),
+);
+const PART_DOCS_IDS = new Set([
     todayCardStories,
-    todayLeadCardStories,
-    noticeStories,
-    toDoStories,
-    supervisorToDoStories,
+    todayCardLeadTutorStories,
+    noticeMessageStories,
+    toDoSectionStories,
+    toDoSectionSupervisorStories,
     studentsCardStories,
-    inboxStories,
+    inboxPanelStories,
     profileMenuStories,
-].flatMap(storyIdsOf));
+].map((module) => `${kebab(module.default.title)}--docs`));
+
+const HOME_FLOWS = HOME_FLOWS_BY_PHASE.flatMap(({ flows }) => flows);
 
 /** Shipped docs name stories and Parts, never a board file or a ruling date. */
 const BOARD_WORDS = /\.dc\.html|HM-[A-Z]|Final, \d|\b\d{1,2} (Nov|Dec)\b/;
 
 describe('Flows › Home › Overview', () => {
-    it('renders the screens, the parts and the patterns, in the shape every Flow Overview shares', () => {
+    it('renders the purpose, roles, scenarios, Flows and Screens, in the shape every Flow Overview shares', () => {
         render(<HomeOverview />);
 
         expect(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
         expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent))
-            .toEqual(['Screens', 'Flow-local parts', 'Patterns']);
-
-        const parts = document.querySelector('section[aria-labelledby="heading-parts"]');
-        for (const name of ['Today card', 'Today card, lead tutor', 'Notice', 'To do', 'Supervisor To do', 'Students card', 'Inbox', 'Profile menu']) {
-            expect(within(parts).getByRole('heading', { level: 3, name })).toBeInTheDocument();
-        }
+            .toEqual(['Roles', 'Blueprint scenarios', 'Flows', 'Screens']);
+        expect(screen.getByText(/^Home is the landing page after logging in/)).toBeInTheDocument();
 
         expect(document.body.textContent).not.toMatch(BOARD_WORDS);
     });
 
-    it('describes each Home screen from the computed flow data', () => {
+    it('lists every Home Flow with its phase and kind, and the Home Screen', () => {
         render(<HomeOverview />);
-        const screens = document.querySelector('section[aria-labelledby="heading-screens"]');
+        const flows = document.querySelector('section[aria-labelledby="heading-flows"]');
 
-        expect(within(screens).getAllByRole('heading', { level: 3 }).map((h) => h.textContent))
-            .toEqual(['Tutor', 'Supervisor']);
-        expect(within(screens).getByText(/^The tutor's landing page after logging in\./)).toBeInTheDocument();
-        expect(within(screens).getByText(/^The supervisor's landing page after logging in\./)).toBeInTheDocument();
-        expect(screens.textContent).not.toMatch(/Flows ›/);
+        for (const { phase, flows: phaseFlows } of HOME_FLOWS_BY_PHASE) {
+            for (const flow of phaseFlows) {
+                const row = within(flows).getByText(flow.name).closest('tr');
+                expect(within(row).getByText(phase)).toBeInTheDocument();
+                expect(within(row).getByText(flow.kind)).toBeInTheDocument();
+                expect(within(row).getByRole('link', { name: `Open ${flow.name}` })).toHaveAttribute('href', `./?path=/docs/${flow.docsId}`);
+            }
+        }
+
+        const screens = document.querySelector('section[aria-labelledby="heading-screens"]');
+        expect(within(screens).getByText('Home')).toBeInTheDocument();
+        expect(within(screens).getByRole('link', { name: 'Open Home' })).toHaveAttribute('href', './?path=/docs/screens-home-home--docs');
     });
 });
 
-describe('Flows › Home › Key flows', () => {
-    it('renders each walk with its steps and Done when line', () => {
-        render(<HomeKeyFlows />);
-
-        expect(screen.getByRole('heading', { level: 1, name: 'Key flows' })).toBeInTheDocument();
-        expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(KEY_FLOWS.length);
-        for (const flow of KEY_FLOWS) {
-            expect(screen.getByText(flow.doneWhen)).toBeInTheDocument();
+describe('Flows › Home › Flow records', () => {
+    it('gives each Flow a story, steps and a Done when line', () => {
+        expect(HOME_FLOWS).toHaveLength(12);
+        for (const flow of HOME_FLOWS) {
+            expect(flow.story, `${flow.name} has no user story`).toMatch(/^As an? /);
+            expect(flow.steps.length, `${flow.name} has no steps`).toBeGreaterThan(0);
+            expect(flow.doneWhen).toMatch(/^Done when /);
         }
         expect(document.body.textContent).not.toMatch(BOARD_WORDS);
     });
 
-    it('points every walk at a Home story and every Part at its Part page', () => {
-        for (const flow of KEY_FLOWS) {
-            expect(HOME_STORY_IDS.has(flow.storyId), `${flow.storyId} is not a Home story`).toBe(true);
+    it('points every step at a state the Home picker offers and every Part at its Part page', () => {
+        for (const flow of HOME_FLOWS) {
+            for (const step of [...flow.steps, ...(flow.walk ? [{ ...flow.walk, parts: [] }] : [])]) {
+                expect(HOME_STATE_KEYS.has(step.state), `${flow.name}: ${step.state} is not a Home state`).toBe(true);
+            }
             for (const part of flow.steps.flatMap((step) => step.parts)) {
-                expect(PART_LINKS[part], `${part} has no Part link`).toBeTruthy();
+                expect(HOME_PART_LINKS[part], `${part} has no Part link`).toBeTruthy();
             }
         }
-        for (const id of Object.values(PART_LINKS)) {
-            expect(PART_STORY_IDS.has(id), `${id} is not a Part page story`).toBe(true);
+        for (const { name, docsId } of HOME_PARTS) {
+            expect(PART_DOCS_IDS.has(docsId), `${name}: ${docsId} is not a Part docs page`).toBe(true);
         }
     });
 });
