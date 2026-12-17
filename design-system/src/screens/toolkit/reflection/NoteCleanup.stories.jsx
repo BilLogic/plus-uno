@@ -53,7 +53,7 @@ const renderPage = () => (
  * inside the note, and the tutor keeps or undoes each one.
  */
 export default {
-    title: 'Screens/Toolkit/Reflection/AI note cleanup',
+    title: 'Screens/Toolkit/Reflections/AI note cleanup',
     component: AiNoteCleanup,
     tags: ['autodocs'],
     parameters: {

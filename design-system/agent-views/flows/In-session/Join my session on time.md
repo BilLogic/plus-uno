@@ -13,7 +13,7 @@ As a tutor, I want to join my session on time so that I arrive prepared.
 ## Steps
 
 1. Select Open session before the join window opens; 15 minutes before the session, select Join Zoom when it appears, or Back to the session while live.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `Tutor`
    - **Parts:** Today card
 
@@ -23,5 +23,5 @@ Done when the tutor opens the session, joins Zoom, or returns to the live sessio
 
 ## Walk
 
-- **Screen:** Home
+- **Screen:** Home/Overview
 - **State:** `Tutor`

@@ -31,7 +31,7 @@ const renderScreenDocs = () => (
  * rate, and footer actions. Answers live in memory.
  */
 export default {
-    title: 'Screens/Training/Lesson',
+    title: 'Screens/Training/Lessons/Detail',
     component: LessonView,
     tags: ['autodocs'],
     parameters: {
@@ -43,8 +43,8 @@ export default {
 };
 
 /** The full Screen page showing purpose, one-canvas state picker, owned parts, and passing flows. */
-export const Lesson = {
-    name: 'Lesson',
+export const ScreenPageStory = {
+    name: 'Screen page',
     tags: ['!dev'],
     render: renderScreenDocs,
     play: async ({ canvasElement }) => {
@@ -59,12 +59,12 @@ export const Lesson = {
 
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-training-lesson-states--lesson');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-training-lessons-detail--lesson');
 
         await userEvent.click(combobox);
         const nextOption = await within(document.body).findByRole('option', { name: /^Feedback to rate$/ });
         await userEvent.click(nextOption);
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-training-lesson-states--feedback-to-rate');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-training-lessons-detail--feedback-to-rate');
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'Flows' })).toBeInTheDocument();

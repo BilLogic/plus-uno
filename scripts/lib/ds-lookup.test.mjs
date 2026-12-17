@@ -680,13 +680,13 @@ test('guide returns a phase Flow and a Screen by name, lists both, and disambigu
   assert.match(render('guide', unknown), /is not a PLUS flow/);
   assert.equal(lookup.guide('flow layout').topic, lookup.guide('layout').topic, 'a guideline asked for in words is still reached');
 
-  const screen = lookup.guide('screen toolkit/sessions');
-  assert.equal(screen.path, 'design-system/agent-views/flows/Screens/Toolkit/Sessions.md');
+  const screen = lookup.guide('screen toolkit/sessions/overview');
+  assert.equal(screen.path, 'design-system/agent-views/flows/Screens/Toolkit/Sessions/Overview.md');
   assert.equal(screen.text, fs.readFileSync(path.join(REPO_ROOT, screen.path), 'utf8'));
-  assert.match(lookup.guide('screens').text, /Toolkit\/Sessions → ds_guide\("screen toolkit\/sessions"\)/);
-  const ambiguous = lookup.guide('screen sessions');
+  assert.match(lookup.guide('screens').text, /Toolkit\/Sessions\/Overview → ds_guide\("screen toolkit\/sessions\/overview"\)/);
+  const ambiguous = lookup.guide('screen sessions/overview');
   assert.equal(ambiguous.status, 'unknown');
-  assert.match(ambiguous.next, /ambiguous.*Admin\/Sessions.*Toolkit\/Sessions/i);
+  assert.match(ambiguous.next, /ambiguous.*Admin\/Sessions\/Overview.*Toolkit\/Sessions\/Overview/i);
 });
 
 test('Screens live in the index\'s flows list, so a copy that empties the list drops both shelves', () => {

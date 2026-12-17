@@ -12,17 +12,17 @@ As a new tutor, I want to finish my onboarding steps and sign up for weekly sess
 ## Steps
 
 1. Check how many items are left before session sign-up (while Toolkit stays locked), then select Continue on onboarding modules, Start lesson on assigned lessons, Edit on optional profile, or Open on the Tutor Slack invite.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `NewTutor`
    - **Parts:** To do section
 
 2. Once onboarding is done, select Sign up for sessions (or Take fill-in to start with a fill-in, or Start lesson toward Certified Tutor).
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `Onboarded`
    - **Parts:** To do section
 
 3. Confirm the first session date, time, school, and teacher, or select See it in Sessions or Take fill-in before then.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `Waiting`
    - **Parts:** Today card
 
@@ -32,5 +32,5 @@ Done when onboarding items are finished and the tutor's first weekly session or 
 
 ## Walk
 
-- **Screen:** Home
+- **Screen:** Home/Overview
 - **State:** `NewTutor`

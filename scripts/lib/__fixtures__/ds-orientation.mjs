@@ -78,7 +78,7 @@ export default {
         "properties": {
           "topic": {
             "type": "string",
-            "description": "A guideline topic (\"layout\", \"filter\", \"toolbar\"), a rule id (\"ds/no-raw-literal\") or a flow (\"flow call-off-a-session\") or screen (\"screen toolkit/sessions\"); leave out for the orientation."
+            "description": "A guideline topic (\"layout\", \"filter\", \"toolbar\"), a rule id (\"ds/no-raw-literal\") or a flow (\"flow call-off-a-session\") or screen (\"screen toolkit/sessions/overview\"); leave out for the orientation."
           },
           "section": {
             "type": "string",

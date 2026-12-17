@@ -10,7 +10,7 @@
  *   titled `Flows/<Phase>/<Scenario>/<Flow>`, with flow data records naming ordered steps,
  *   Screens, states, and Parts.
  * - Screens by area: story files under `design-system/src/screens/<area>/<screen>/`
- *   titled `Screens/<Area>/<Screen>` with state stories under `Screens/<Area>/<Screen>/States`
+ *   titled `Screens/<Area>/<Screen>` with state stories under `Screens/<Area>/<Screen>`
  *   and Parts nested under `Screens/<Area>/<Screen>/<Part>`.
  * - Legacy area flows: folders under `design-system/src/flows/<area>/<flow>/`
  *   whose whole-flow story is titled `Flows/<Area>/<Flow>`, kept until they move.
@@ -157,8 +157,9 @@ export function builtFrom(root, file, dir, skip = new Set()) {
   return { templates, components, files: seen };
 }
 
-/** A Screen's whole-screen title on the Screens shelf. */
-const SCREEN_TITLE = /^Screens\/([^/]+)\/([^/]+)$/;
+/** A shelf Screen is the `*Screen.stories.jsx` page, whatever depth its title has. */
+const isShelfScreenStory = (story) =>
+  story.file.startsWith(`${SCREENS_ROOT}/`) && !story.file.endsWith('.mdx') && /Screen\.stories\.jsx$/.test(story.file);
 
 /** The Flow's Frame: the component the whole-flow story names, resolved through its imports. */
 function frameOf(root, storyFile, storyText) {
@@ -193,14 +194,25 @@ export function buildFlows(root = REPO_ROOT, { patternNames = null } = {}) {
 
   const flows = [];
   const wholeStories = stories.filter(
-    (s) => (s.title.startsWith('Flows/') && s.title.split('/').length === 3 && !isDocsPage(s)) || (!s.file.endsWith('.mdx') && SCREEN_TITLE.test(s.title)),
+    (s) => (s.title.startsWith('Flows/') && s.title.split('/').length === 3 && !isDocsPage(s)) || isShelfScreenStory(s),
   );
   for (const whole of wholeStories) {
-    const screenMatch = whole.title.match(SCREEN_TITLE);
-    const area = screenMatch ? screenMatch[1] : whole.title.split('/')[1];
-    const name = screenMatch ? screenMatch[2] : whole.title.split('/')[2];
-    if (!screenMatch && RETIRED_JOURNEYS.has(name) && hasHiddenMetaTag(whole.src)) continue;
-    const statesStory = screenMatch ? stories.find((s) => s.title === `${whole.title}/States`) : null;
+    const shelf = isShelfScreenStory(whole);
+    let area;
+    let name;
+    if (shelf) {
+      const rest = whole.title.startsWith('Screens/') ? whole.title.slice('Screens/'.length) : whole.title;
+      const slash = rest.indexOf('/');
+      area = slash === -1 ? rest : rest.slice(0, slash);
+      name = slash === -1 ? rest : rest.slice(slash + 1);
+    } else {
+      area = whole.title.split('/')[1];
+      name = whole.title.split('/')[2];
+    }
+    if (!shelf && RETIRED_JOURNEYS.has(name) && hasHiddenMetaTag(whole.src)) continue;
+    const statesStory = shelf
+      ? stories.find((s) => s.file !== whole.file && (s.title === whole.title || s.title === `${whole.title}/States`))
+      : null;
     const statesSource = statesStory ? statesStory.src : whole.src;
     const statesFile = statesStory ? statesStory.file : whole.file;
     // A Screen on the area shelf keeps its code in the flow folder: read it from where its component lives.
@@ -422,7 +434,8 @@ export function renderScreenView(screen) {
   if (screen.flows && screen.flows.length) {
     for (const f of screen.flows) {
       const stepsCount = f.steps ? f.steps.length : 0;
-      d += `- [${f.name}](../../${phaseViewPathOf(f)}) — ${f.kind || 'Happy path'}; ${stepsCount} step${stepsCount === 1 ? '' : 's'}\n`;
+      const up = '../'.repeat(`Screens/${screen.area}/${screen.name}`.split('/').length - 1);
+      d += `- [${f.name}](${up}${phaseViewPathOf(f)}) — ${f.kind || 'Happy path'}; ${stepsCount} step${stepsCount === 1 ? '' : 's'}\n`;
     }
     d += '\n';
   } else {
@@ -599,7 +612,7 @@ export function buildShelfData(root = REPO_ROOT) {
 /** The existence list of flows, linking each view. */
 export function renderFlowsIndex(flowsOrData) {
   let d = `${FLOW_VIEWS_HEADER}\n\n# Flows\n\n`;
-  d += 'A Flow is one user story as a series of Screens built from Core, with a Storybook face: Flows by phase (`Flows/<Phase>/<Scenario>/<Flow>`) and Screens by area (`Screens/<Area>/<Screen>`) with Parts nested. This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow\'s Screens and what each is built from.\n\n';
+  d += 'A Flow is one user story as a series of Screens built from Core, with a Storybook face: Flows by phase and scenario (`Flows/<Phase>/<Scenario>/<Flow>`) and Screens by area and tab (`Screens/<Area>/<Tab>/<Page>`). This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow\'s Screens and what each is built from.\n\n';
 
   let phaseFlows = [];
   let shelfScreens = [];
@@ -1001,7 +1014,7 @@ export function nearestFlow(kit, flows) {
   // brief could score, so the reading keeps its scale as flows are added and as briefs get longer.
   // A name is also read closed up, so "Log in" answers a brief that says "login".
   const closed = (name) => name.replace(/[\s-]+/g, '');
-  const text = (flow) => ({ name: [flow.area, flow.name, closed(flow.name) === flow.name ? '' : closed(flow.name)].filter(Boolean).join(' '), summary: flow.purpose ?? '', usage: [...(flow.parts ?? []), ...declaredBy(flow), ...flow.screens.map((s) => s.name)].join(' ') });
+  const text = (flow) => ({ name: [flow.area, flow.name, closed(flow.name) === flow.name ? '' : closed(flow.name)].filter(Boolean).join(' '), summary: flow.purpose ?? flow.story ?? '', usage: [...(flow.parts ?? []), ...declaredBy(flow), ...flow.screens.map((s) => s.name)].join(' ') });
   const said = flows.map((flow) => new Set(tokenize(Object.values(text(flow)).join(' '))));
   const rarity = (word) => {
     const k = said.filter((set) => set.has(word)).length;

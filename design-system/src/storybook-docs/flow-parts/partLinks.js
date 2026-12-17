@@ -11,28 +11,28 @@ export const PART_LINKS = {
     'Calendar sync modal': 'screens-toolkit-sessions-calendar-sync-modal--docs',
 
     // Session view
-    'Student table': 'screens-toolkit-session-view-student-table--docs',
-    'Student modal': 'screens-toolkit-session-view-student-modal--docs',
-    'Checklist row': 'screens-toolkit-session-view-checklist-row--docs',
-    'Goal check-in section': 'screens-toolkit-session-view-goal-check-in-section--docs',
-    'Roster changes section': 'screens-toolkit-session-view-roster-changes-section--docs',
+    'Student table': 'screens-toolkit-sessions-student-table--docs',
+    'Student modal': 'screens-toolkit-sessions-student-modal--docs',
+    'Checklist row': 'screens-toolkit-sessions-checklist-row--docs',
+    'Goal check-in section': 'screens-toolkit-sessions-goal-check-in-section--docs',
+    'Roster changes section': 'screens-toolkit-sessions-roster-changes-section--docs',
 
     // Reflection
-    'Session info card': 'screens-toolkit-reflection-session-info-card--docs',
-    'Student questions section': 'screens-toolkit-reflection-student-questions-section--docs',
-    'Whole session section': 'screens-toolkit-reflection-whole-session-section--docs',
-    'Form feedback section': 'screens-toolkit-reflection-form-feedback-section--docs',
-    'Roster recap section': 'screens-toolkit-reflection-roster-recap-section--docs',
-    'Recording upload section': 'screens-toolkit-reflection-recording-upload-section--docs',
-    'Submitted modal': 'screens-toolkit-reflection-submitted-modal--docs',
-    'AI question block': 'screens-toolkit-reflection-ai-question-block--docs',
-    'AI note cleanup': 'screens-toolkit-reflection-ai-note-cleanup--docs',
+    'Session info card': 'screens-toolkit-reflections-session-info-card--docs',
+    'Student questions section': 'screens-toolkit-reflections-student-questions-section--docs',
+    'Whole session section': 'screens-toolkit-reflections-whole-session-section--docs',
+    'Form feedback section': 'screens-toolkit-reflections-form-feedback-section--docs',
+    'Roster recap section': 'screens-toolkit-reflections-roster-recap-section--docs',
+    'Recording upload section': 'screens-toolkit-reflections-recording-upload-section--docs',
+    'Submitted modal': 'screens-toolkit-reflections-submitted-modal--docs',
+    'AI question block': 'screens-toolkit-reflections-ai-question-block--docs',
+    'AI note cleanup': 'screens-toolkit-reflections-ai-note-cleanup--docs',
 
     // No-show
-    'No-show modal': 'screens-toolkit-no-show-no-show-modal--docs',
+    'No-show modal': 'screens-toolkit-reflections-no-show-modal--docs',
 
     // Report what happened
-    'Report card': 'screens-toolkit-report-what-happened-report-card--docs',
+    'Report card': 'screens-toolkit-reflections-report-card--docs',
 
     // Reflections
     'Reflections table': 'screens-toolkit-reflections-reflections-table--docs',

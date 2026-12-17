@@ -11,7 +11,7 @@ const renderFlowDocs = () => (
         flow={FIND_A_LESSON_TO_TAKE}
         screenStories={{ Lessons: lessonsStates }}
         partLinks={{}}
-        screenLinks={{ Lessons: 'screens-training-lessons--docs' }}
+        screenLinks={{ Lessons: 'screens-training-lessons-overview--docs' }}
         statesPrefixes={{ Lessons: LESSONS_STATES_PREFIX }}
         area="Post-session"
     />
@@ -42,13 +42,13 @@ export const FindALessonToTake = {
         const rows = [1, 2, 3].map((n) => canvas.getByTestId(`step-row-${n}`));
         const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-training-lessons-states--lessons',
-            'screens-training-lessons-states--many-lessons-assigned',
-            'screens-training-lessons-states--nothing-assigned',
+            'screens-training-lessons-overview--lessons',
+            'screens-training-lessons-overview--many-lessons-assigned',
+            'screens-training-lessons-overview--nothing-assigned',
         ]);
 
         await expect(canvas.getByText(FIND_A_LESSON_TO_TAKE.doneWhen)).toBeInTheDocument();
         const screenLink = canvas.getByRole('link', { name: 'Lessons' });
-        await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-training-lessons--docs');
+        await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-training-lessons-overview--docs');
     },
 };

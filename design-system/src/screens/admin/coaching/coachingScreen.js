@@ -10,10 +10,10 @@ export { purposeOf, flowsForScreen };
 export const COACHING_PURPOSE = purposeOf(screenStoriesRaw);
 
 /** The Storybook story prefix for Coaching state stories */
-export const COACHING_STATES_PREFIX = 'screens-admin-coaching-states';
+export const COACHING_STATES_PREFIX = 'screens-admin-coaching-overview';
 
 /** The Screen's docs page id. */
-export const COACHING_DOCS_ID = 'screens-admin-coaching--docs';
+export const COACHING_DOCS_ID = 'screens-admin-coaching-overview--docs';
 
 /**
  * Owned parts for the Coaching screen, with purposes read directly from flow-parts.json.
@@ -30,4 +30,4 @@ export const COACHING_PARTS = [
 export const COACHING_PART_LINKS = Object.fromEntries(COACHING_PARTS.map((p) => [p.name, p.docsId]));
 
 /** The Flows that cross the Coaching screen */
-export const COACHING_FLOWS = flowsForScreen('Coaching', [postSessionFlows]);
+export const COACHING_FLOWS = flowsForScreen('Admin/Coaching/Overview', [postSessionFlows]);

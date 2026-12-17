@@ -13,22 +13,22 @@ As a lead tutor, I want to track the countdown for the session I lead, check the
 ## Steps
 
 1. Open Home to check the countdown, school, teacher, You lead tag, day timeline, and Next 5 days.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `Lead`
    - **Parts:** Today card (Lead tutor)
 
 2. If sessions fail to load, select Try again or get the Zoom link in Slack.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `LeadError`
    - **Parts:** Today card (Lead tutor)
 
 3. Review the Tutor roster seat count, likely students, and open To do items on Home.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `Lead`
    - **Parts:** To do section, Students card
 
 4. Select Open session before the join window opens; 15 minutes before start, select Join Zoom, or Back to the session while live.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `Lead`
    - **Parts:** Today card (Lead tutor)
 
@@ -38,5 +38,5 @@ Done when the lead tutor opens the session, joins Zoom, or returns to the live s
 
 ## Walk
 
-- **Screen:** Home
+- **Screen:** Home/Overview
 - **State:** `Lead`

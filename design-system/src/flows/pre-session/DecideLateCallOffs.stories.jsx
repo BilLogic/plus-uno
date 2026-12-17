@@ -12,8 +12,8 @@ const renderFlowDocs = () => (
         flow={DECIDE_LATE_CALL_OFFS}
         screenStories={sessionsStates}
         partLinks={SESSIONS_PART_LINKS}
-        screenLinks={{ 'Admin/Sessions': 'screens-admin-sessions--docs' }}
-        statesPrefixes={{ 'Admin/Sessions': ADMIN_SESSIONS_STATES_PREFIX }}
+        screenLinks={{ 'Admin/Sessions/Overview': 'screens-admin-sessions-overview--docs' }}
+        statesPrefixes={{ 'Admin/Sessions/Overview': ADMIN_SESSIONS_STATES_PREFIX }}
         area="Pre-session"
     />
 );
@@ -37,12 +37,12 @@ export const DecideLateCallOffs = {
         await expect(canvas.getByRole('heading', { level: 1, name: 'Decide late call-offs' })).toBeInTheDocument();
         const shown = [1, 2, 3].map((n) => canvas.getByTestId(`step-row-${n}`).querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-admin-sessions-states--call-offs-to-decide',
-            'screens-admin-sessions-states--decide-in-the-panel',
-            'screens-admin-sessions-states--count-several-as-unexcused',
+            'screens-admin-sessions-overview--call-offs-to-decide',
+            'screens-admin-sessions-overview--decide-in-the-panel',
+            'screens-admin-sessions-overview--count-several-as-unexcused',
         ]);
         await expect(canvas.getByText(DECIDE_LATE_CALL_OFFS.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Sessions' })).toHaveAttribute('href', './?path=/docs/screens-admin-sessions--docs');
+        await expect(canvas.getByRole('link', { name: 'Sessions' })).toHaveAttribute('href', './?path=/docs/screens-admin-sessions-overview--docs');
         await expect(canvas.getAllByRole('link', { name: 'Open the Sessions screen' })).toHaveLength(3);
     },
 };

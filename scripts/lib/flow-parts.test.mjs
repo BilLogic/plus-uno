@@ -30,7 +30,7 @@ test('buildFlowParts discovers Login flow Parts and computes Built from, Where u
   assert.deepEqual(LoginCard.builtFrom.components, ['Button', 'Link', 'SectionMessage']);
   assert.deepEqual(LoginCard.builtFrom.templates, ['Card']);
   assert.deepEqual(LoginCard.builtFrom.patterns, []);
-  assert.deepEqual(LoginCard.whereUsed, ['Log in']);
+  assert.deepEqual(LoginCard.whereUsed, ['Overview']);
   assert.ok(Array.isArray(LoginCard.states));
   assert.equal(LoginCard.states.length, 7);
 
@@ -39,7 +39,7 @@ test('buildFlowParts discovers Login flow Parts and computes Built from, Where u
   assert.deepEqual(LoginPage.builtFrom.components, ['Heading', 'Link', 'Logo']);
   assert.deepEqual(LoginPage.builtFrom.templates, ['Page']);
   assert.deepEqual(LoginPage.builtFrom.patterns, []);
-  assert.deepEqual(LoginPage.whereUsed, ['Before you start', 'Log in', 'Try a demo']);
+  assert.deepEqual(LoginPage.whereUsed, ['Before you start', 'Overview', 'Try a demo']);
   assert.deepEqual(LoginPage.states, []);
 });
 

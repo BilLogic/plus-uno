@@ -31,7 +31,7 @@ const renderScreenDocs = () => (
  * Lead Tutor Onboarding above their onboarding record.
  */
 export default {
-    title: 'Screens/Training/Onboarding',
+    title: 'Screens/Training/Onboarding/Overview',
     component: OnboardingPage,
     tags: ['autodocs'],
     parameters: {
@@ -43,8 +43,8 @@ export default {
 };
 
 /** The full Screen page showing purpose, one-canvas state picker, owned parts, and passing flows. */
-export const Onboarding = {
-    name: 'Onboarding',
+export const ScreenPageStory = {
+    name: 'Screen page',
     tags: ['!dev'],
     render: renderScreenDocs,
     play: async ({ canvasElement }) => {
@@ -59,12 +59,12 @@ export const Onboarding = {
 
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-training-onboarding-states--onboarding');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-training-onboarding-overview--onboarding');
 
         await userEvent.click(combobox);
         const doneOption = await within(document.body).findByRole('option', { name: /^Onboarding done$/ });
         await userEvent.click(doneOption);
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-training-onboarding-states--done');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-training-onboarding-overview--done');
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
         const table = canvas.getByRole('table');

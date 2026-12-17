@@ -43,7 +43,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Toolkit/No-show/No-show modal',
+    title: 'Screens/Toolkit/Reflections/No-show modal',
     component: NoShowModal,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],

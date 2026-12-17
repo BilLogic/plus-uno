@@ -10,7 +10,7 @@ export { purposeOf };
 export const ONBOARDING_PURPOSE = purposeOf(screenStoriesRaw);
 
 /** The Screen's docs page id, which Training Flows and Overview link to. */
-export const ONBOARDING_DOCS_ID = 'screens-training-onboarding--docs';
+export const ONBOARDING_DOCS_ID = 'screens-training-onboarding-overview--docs';
 
 /** Owned parts for the Onboarding screen, with purposes read directly from flow-parts.json. */
 export const ONBOARDING_PARTS = [
@@ -35,7 +35,7 @@ export const ONBOARDING_PARTS = [
 export const ONBOARDING_PART_LINKS = Object.fromEntries(ONBOARDING_PARTS.map((p) => [p.name, p.docsId]));
 
 /** Flows that cross the Onboarding screen. */
-export const ONBOARDING_FLOWS = flowsForScreen('Onboarding', onboardingFlows);
+export const ONBOARDING_FLOWS = flowsForScreen('Training/Onboarding/Overview', onboardingFlows);
 
 /** The Storybook story prefix for Onboarding state stories. */
-export const ONBOARDING_STATES_PREFIX = 'screens-training-onboarding-states';
+export const ONBOARDING_STATES_PREFIX = 'screens-training-onboarding-overview';

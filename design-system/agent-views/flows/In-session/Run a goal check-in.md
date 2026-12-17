@@ -13,17 +13,17 @@ As a tutor, I want to review a student's weekly Effort and Progress goals, updat
 ## Steps
 
 1. Open the Goals tab in the Student modal to review Effort and Progress for the week, then click Start goal check-in.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `GoalCheckinReview`
    - **Parts:** Student modal, Goal check-in section
 
 2. In the shareable check-in view, step through Progress and Effort to set or update the weekly goals and click Next.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `GoalCheckinUpdate`
    - **Parts:** Student modal, Goal check-in section
 
 3. On the Strategy step, pick options for "If I…" and "Then I will…", read the plan back, and click Finish goal check-in.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `GoalCheckinPlan`
    - **Parts:** Student modal, Goal check-in section
 
@@ -33,5 +33,5 @@ Done when Finish goal check-in returns to the Goals tab and marks the student Ch
 
 ## Walk
 
-- **Screen:** Session view
+- **Screen:** Toolkit/Sessions/Detail
 - **State:** `TestFinishGoalCheckin`

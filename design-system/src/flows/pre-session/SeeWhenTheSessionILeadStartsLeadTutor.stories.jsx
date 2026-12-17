@@ -46,10 +46,10 @@ export const SeeWhenTheSessionILeadStartsLeadTutor = {
         const rows = SEE_WHEN_THE_SESSION_I_LEAD_STARTS.steps.map((step) => canvas.getByTestId(`step-row-${step.number}`));
         const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-home-home-states--lead',
-            'screens-home-home-states--lead-error',
-            'screens-home-home-states--lead',
-            'screens-home-home-states--lead',
+            'screens-home-overview--lead',
+            'screens-home-overview--lead-error',
+            'screens-home-overview--lead',
+            'screens-home-overview--lead',
         ]);
 
         // 3. Done when text

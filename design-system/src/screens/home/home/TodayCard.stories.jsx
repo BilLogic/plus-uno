@@ -67,7 +67,7 @@ const renderPage = () => (
  * session with its countdown and day timeline beside Next 5 days.
  */
 export default {
-    title: 'Screens/Home/Home/Today card',
+    title: 'Screens/Home/Today card',
     component: TodayCard,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],

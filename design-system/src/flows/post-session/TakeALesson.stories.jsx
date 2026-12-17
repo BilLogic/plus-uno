@@ -17,8 +17,8 @@ const renderFlowDocs = () => (
         screenStories={{ Lessons: lessonsStates, Lesson: lessonStates }}
         partLinks={{}}
         screenLinks={{
-            Lessons: 'screens-training-lessons--docs',
-            Lesson: 'screens-training-lesson--docs',
+            Lessons: 'screens-training-lessons-overview--docs',
+            Lesson: 'screens-training-lessons-detail--docs',
         }}
         statesPrefixes={{
             Lessons: LESSONS_STATES_PREFIX,
@@ -53,21 +53,22 @@ export const TakeALesson = {
         const rows = [1, 2, 3, 4, 5, 6].map((n) => canvas.getByTestId(`step-row-${n}`));
         const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-training-lessons-states--lessons',
-            'screens-training-lesson-states--lesson',
-            'screens-training-lesson-states--reading-the-answer',
-            'screens-training-lesson-states--feedback-to-rate',
-            'screens-training-lesson-states--rating-submitted',
-            'screens-training-lessons-states--lesson-complete',
+            'screens-training-lessons-overview--lessons',
+            'screens-training-lessons-detail--lesson',
+            'screens-training-lessons-detail--reading-the-answer',
+            'screens-training-lessons-detail--feedback-to-rate',
+            'screens-training-lessons-detail--rating-submitted',
+            'screens-training-lessons-overview--lesson-complete',
         ]);
 
         await expect(canvas.getByText(TAKE_A_LESSON.doneWhen)).toBeInTheDocument();
 
         const walkSection = canvas.getByRole('heading', { level: 2, name: 'Play the walk' }).closest('section');
         await expect(walkSection.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id')).toBe(
-            'screens-training-lessons-states--whole-flow',
+            'screens-training-lessons-overview--whole-flow',
         );
 
-        await expect(canvas.getByRole('link', { name: 'Lessons' })).toHaveAttribute('href', './?path=/docs/screens-training-lessons--docs');
+        await expect(canvas.getByRole('link', { name: 'Lessons' })).toHaveAttribute('href', './?path=/docs/screens-training-lessons-overview--docs');
+        await expect(within(canvas.getByTestId('step-row-2')).getByRole('link', { name: 'Open the Lesson screen' })).toHaveAttribute('href', './?path=/docs/screens-training-lessons-detail--docs');
     },
 };

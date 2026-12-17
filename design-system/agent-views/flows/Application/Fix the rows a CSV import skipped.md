@@ -13,17 +13,17 @@ As a supervisor, I want to fix or skip rows that need attention in a CSV import 
 ## Steps
 
 1. Open Add tutors, switch to Multiple tutors, and choose a CSV file.
-   - **Screen:** Tutors
+   - **Screen:** Admin/Tutors/Overview
    - **State:** `ChooseACSV`
    - **Parts:** none
 
 2. When rows need attention, fix each row or click Skip duplicate, then click Import.
-   - **Screen:** Tutors
+   - **Screen:** Admin/Tutors/Overview
    - **State:** `RowsNeedAttention`
    - **Parts:** none
 
 3. Read the Done Flag and use Download skipped rows for any skipped entries.
-   - **Screen:** Tutors
+   - **Screen:** Admin/Tutors/Overview
    - **State:** `Done`
    - **Parts:** none
 

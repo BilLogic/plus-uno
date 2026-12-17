@@ -11,7 +11,7 @@ import {
     NO_SHOW_STATES_PREFIX,
 } from './noShowScreen.js';
 
-const NO_SHOW_FLOWS = flowsForScreen('No-show');
+const NO_SHOW_FLOWS = flowsForScreen('Toolkit/Reflections/No-show');
 
 const renderScreenDocs = () => (
     <ScreenPage
@@ -30,7 +30,7 @@ const renderScreenDocs = () => (
  * Toolkit › No-show: the short form a tutor who was not marked present sends Sam R. in place of a reflection, then the sent confirmation.
  */
 export default {
-    title: 'Screens/Toolkit/No-show',
+    title: 'Screens/Toolkit/Reflections/No-show',
     component: NoShowFlow,
     tags: ['autodocs'],
     parameters: {
@@ -55,12 +55,12 @@ export const NoShow = {
 
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-no-show-states--whole-flow');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-reflections-no-show--whole-flow');
 
         await userEvent.click(combobox);
         const option = await within(document.body).findByRole('option', { name: /^Sent$/ });
         await userEvent.click(option);
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-no-show-states--sent');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-reflections-no-show--sent');
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
         for (const part of NO_SHOW_PARTS) {

@@ -13,7 +13,7 @@ const renderFlowDocs = () => (
         flow={COMPLETE_LEAD_TUTOR_ONBOARDING}
         screenStories={{ Onboarding: onboardingStates }}
         partLinks={ONBOARDING_PART_LINKS}
-        screenLinks={{ Onboarding: 'screens-training-onboarding--docs' }}
+        screenLinks={{ Onboarding: 'screens-training-onboarding-overview--docs' }}
         statesPrefixes={{ Onboarding: ONBOARDING_STATES_PREFIX }}
         area="Onboarding"
     />
@@ -43,11 +43,11 @@ export const CompleteLeadTutorOnboarding = {
 
         const step1 = canvas.getByTestId('step-row-1');
         await expect(step1.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id')).toBe(
-            'screens-training-onboarding-states--lead-tutor',
+            'screens-training-onboarding-overview--lead-tutor',
         );
 
         await expect(canvas.getByText(COMPLETE_LEAD_TUTOR_ONBOARDING.doneWhen)).toBeInTheDocument();
         const screenLink = canvas.getByRole('link', { name: 'Onboarding' });
-        await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-training-onboarding--docs');
+        await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-training-onboarding-overview--docs');
     },
 };

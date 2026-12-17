@@ -7,6 +7,9 @@ import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { ALL_FLOWS, NO_SCENARIO, relatedFlowsOf } from '@/flows/flowRecords.js';
 import ScaledScreenFrame from './ScaledScreenFrame.jsx';
 import { getScreenStoryId } from './ScreenPage.jsx';
+import { displayScreenName } from './screenLabels.mjs';
+
+export { displayScreenName };
 
 /** Resolves the Tag color for a Flow kind. */
 export const kindColorOf = (kind) => {
@@ -14,19 +17,6 @@ export const kindColorOf = (kind) => {
     if (kind === 'Variant') return 'blue';
     return 'orange';
 };
-
-/**
- * Returns the plain display name for a Screen key, stripping an optional
- * `Area/` disambiguator (e.g. `"Admin/Sessions"` → `"Sessions"`).
- *
- * @param {string} screenKey
- * @returns {string}
- */
-export const displayScreenName = (screenKey) => (
-    typeof screenKey === 'string' && screenKey.includes('/')
-        ? screenKey.slice(screenKey.indexOf('/') + 1)
-        : screenKey
-);
 
 /** Looks up a Screen entry by qualified key first, falling back to its plain display name. */
 const lookupScreen = (map, screenKey) => map?.[screenKey] ?? map?.[displayScreenName(screenKey)];

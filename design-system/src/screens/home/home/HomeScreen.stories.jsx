@@ -33,7 +33,7 @@ const renderScreenDocs = () => (
  * Inbox and the Profile menu are shared across every role.
  */
 export default {
-    title: 'Screens/Home/Home',
+    title: 'Screens/Home/Overview',
     component: HomePage,
     tags: ['autodocs'],
     parameters: {
@@ -65,18 +65,18 @@ export const Home = {
         // The default state frame is rendered
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-home-home-states--tutor');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-home-overview--tutor');
 
         // Pick a supervisor state, then a lead tutor state, via the combobox
         await userEvent.click(combobox);
         const supervisorOption = await within(document.body).findByRole('option', { name: /^Supervisor filter$/ });
         await userEvent.click(supervisorOption);
-        await waitFor(() => expect(frame.getAttribute('data-story-id')).toBe('screens-home-home-states--supervisor-filter'));
+        await waitFor(() => expect(frame.getAttribute('data-story-id')).toBe('screens-home-overview--supervisor-filter'));
 
         await userEvent.click(combobox);
         const leadOption = await within(document.body).findByRole('option', { name: /^Lead error$/ });
         await userEvent.click(leadOption);
-        await waitFor(() => expect(frame.getAttribute('data-story-id')).toBe('screens-home-home-states--lead-error'));
+        await waitFor(() => expect(frame.getAttribute('data-story-id')).toBe('screens-home-overview--lead-error'));
 
         // 3. Parts table lists owned parts
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();

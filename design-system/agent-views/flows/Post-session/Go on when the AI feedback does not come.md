@@ -12,12 +12,12 @@ As a tutor, I want to go on when the AI feedback does not come so that my answer
 ## Steps
 
 1. Choose Get feedback on a written answer; the answer locks under Your answer while Reading your answer… shows.
-   - **Screen:** Lesson
+   - **Screen:** Training/Lessons/Detail
    - **State:** `ReadingTheAnswer`
    - **Parts:** none
 
 2. When feedback fails to arrive, the answer is kept in the editable field, the count shows nothing used, a warning SectionMessage explains, Try again is offered, and Next stays enabled so the tutor can go on.
-   - **Screen:** Lesson
+   - **Screen:** Training/Lessons/Detail
    - **State:** `FeedbackDidntCome`
    - **Parts:** none
 

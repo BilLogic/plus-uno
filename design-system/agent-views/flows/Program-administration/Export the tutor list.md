@@ -13,12 +13,12 @@ As a supervisor, I want to export the current tutor view or selected rows as a C
 ## Steps
 
 1. Open More actions and choose Export this list to export the current view as a CSV.
-   - **Screen:** Tutors
+   - **Screen:** Admin/Tutors/Overview
    - **State:** `ExportThisList`
    - **Parts:** none
 
 2. Or select rows and click Export in the bulk bar to export only the selected tutors.
-   - **Screen:** Tutors
+   - **Screen:** Admin/Tutors/Overview
    - **State:** `ExportSelectedRows`
    - **Parts:** none
 

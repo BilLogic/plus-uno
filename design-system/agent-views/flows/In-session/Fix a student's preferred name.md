@@ -13,17 +13,17 @@ As a tutor, I want to edit a student's preferred name from their Student modal s
 ## Steps
 
 1. Open the More menu inside the Student modal.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `RosterPopupMore`
    - **Parts:** Student modal, Roster changes section
 
 2. Choose Edit preferred name, type the name in Preferred name (their legal name stays underneath), and click Save.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `RosterEditName`
    - **Parts:** Student modal, Roster changes section
 
 3. Confirm the updated name on the Student table row and the "Preferred name saved." Flag offering Undo.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `RosterNameSaved`
    - **Parts:** Student modal, Roster changes section
 
@@ -33,5 +33,5 @@ Done when the "Preferred name saved." Flag appears and the updated name shows on
 
 ## Walk
 
-- **Screen:** Session view
+- **Screen:** Toolkit/Sessions/Detail
 - **State:** `TestUndoPreferredName`

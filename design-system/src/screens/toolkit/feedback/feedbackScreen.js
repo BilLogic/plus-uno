@@ -19,4 +19,4 @@ export const FEEDBACK_PARTS = [
     },
 ];
 
-export const FEEDBACK_STATES_PREFIX = 'screens-toolkit-feedback-states';
+export const FEEDBACK_STATES_PREFIX = 'screens-toolkit-feedback-overview';

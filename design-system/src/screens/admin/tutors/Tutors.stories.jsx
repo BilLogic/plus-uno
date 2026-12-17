@@ -19,7 +19,7 @@ const TEST = ['!dev'];
  * walkthroughs are `Test: …` stories kept out of the sidebar via `TEST`.
  */
 export default {
-    title: 'Screens/Admin/Tutors/States',
+    title: 'Screens/Admin/Tutors/Overview',
     component: TutorsPage,
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },

@@ -11,7 +11,7 @@ import {
     REFLECTION_STATES_PREFIX,
 } from './reflectionScreen.js';
 
-const REFLECTION_FLOWS = flowsForScreen('Reflection');
+const REFLECTION_FLOWS = flowsForScreen('Toolkit/Reflections/Detail');
 
 const renderScreenDocs = () => (
     <ScreenPage
@@ -30,7 +30,7 @@ const renderScreenDocs = () => (
  * Toolkit › Reflection: the tutor's three-step Reflect form for one past session (Session information, Students, Wrap-up), then the submitted confirmation.
  */
 export default {
-    title: 'Screens/Toolkit/Reflection',
+    title: 'Screens/Toolkit/Reflections/Detail',
     component: ReflectionFlow,
     tags: ['autodocs'],
     parameters: {
@@ -55,12 +55,12 @@ export const Reflection = {
 
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-reflection-states--whole-flow');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-reflections-detail--whole-flow');
 
         await userEvent.click(combobox);
         const option = await within(document.body).findByRole('option', { name: /^Add recording$/ });
         await userEvent.click(option);
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-reflection-states--session-information');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-reflections-detail--session-information');
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
         for (const part of REFLECTION_PARTS) {

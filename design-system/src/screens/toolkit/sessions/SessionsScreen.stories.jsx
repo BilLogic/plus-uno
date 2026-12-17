@@ -31,7 +31,7 @@ const renderScreenDocs = () => (
  * fill-in, Sign up on a weekly slot.
  */
 export default {
-    title: 'Screens/Toolkit/Sessions',
+    title: 'Screens/Toolkit/Sessions/Overview',
     component: SessionsPage,
     tags: ['autodocs'],
     parameters: {
@@ -63,13 +63,13 @@ export const Sessions = {
         // Check the default state frame is rendered
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-sessions-states--open-to-you-schedule');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-sessions-overview--open-to-you-schedule');
 
         // Pick another state via the combobox
         await userEvent.click(combobox);
         const takenOption = await within(document.body).findByRole('option', { name: /^Taken$/ });
         await userEvent.click(takenOption);
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-sessions-states--taken');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-sessions-overview--taken');
 
         // 3. Parts table lists owned parts
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();

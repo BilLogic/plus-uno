@@ -15,6 +15,7 @@ import path from 'node:path';
 import { REPO_ROOT } from './lib/corpus.mjs';
 import { parseDsIndex, serializeDsIndex } from './lib/ds-lookup.mjs';
 import { isEntry } from './lib/findings.mjs';
+import { displayScreenName } from '../design-system/src/storybook-docs/flow-parts/screenLabels.mjs';
 import { generate } from './generate-registry.mjs';
 
 export const PACKAGE_DIR = path.join(REPO_ROOT, 'packages/cli');
@@ -92,7 +93,17 @@ export function build(root = REPO_ROOT, dist = DIST) {
         flows: (index.flows ?? []).map((record) => {
           if (record.type === 'screen') return record;
           const { text, ...flow } = record;
-          return flow;
+          // The shelf id already lives on `id`. A step whose name repeats that id
+          // stores the label the app shows, so the snapshot keeps the id once.
+          // `purpose` copies `story` on every phase Flow, so the snapshot keeps the story once.
+          const packed = {
+            ...flow,
+            screens: (flow.screens ?? []).map((screen) => (
+              screen.name === screen.id ? { ...screen, name: displayScreenName(screen.id) } : screen
+            )),
+          };
+          if (packed.purpose === packed.story) delete packed.purpose;
+          return packed;
         }),
       };
       fs.writeFileSync(target, serializeDsIndex(pruned));

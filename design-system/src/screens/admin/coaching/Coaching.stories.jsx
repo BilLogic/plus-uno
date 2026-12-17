@@ -35,7 +35,7 @@ import {
  * Run: npx vitest run --project=storybook design-system/src/flows/admin/coaching
  */
 export default {
-    title: 'Screens/Admin/Coaching/States',
+    title: 'Screens/Admin/Coaching/Overview',
     component: CoachingPage,
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },

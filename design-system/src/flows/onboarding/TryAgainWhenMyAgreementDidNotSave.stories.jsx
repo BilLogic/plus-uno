@@ -46,7 +46,7 @@ export const TryAgainWhenMyAgreementDidNotSave = {
 
         const step1 = canvas.getByTestId('step-row-1');
         const shown = step1.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id');
-        await expect(shown).toBe('screens-login-before-you-start-states--did-not-save');
+        await expect(shown).toBe('screens-login-before-you-start--did-not-save');
 
         await expect(canvas.getByText(TRY_AGAIN_WHEN_MY_AGREEMENT_DID_NOT_SAVE.doneWhen)).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Before you start' })).toHaveAttribute('href', './?path=/docs/screens-login-before-you-start--docs');

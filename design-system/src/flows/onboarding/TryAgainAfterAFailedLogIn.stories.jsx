@@ -46,9 +46,9 @@ export const TryAgainAfterAFailedLogIn = {
 
         const step1 = canvas.getByTestId('step-row-1');
         const shown = step1.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id');
-        await expect(shown).toBe('screens-login-log-in-states--login-failed');
+        await expect(shown).toBe('screens-login-overview--login-failed');
 
         await expect(canvas.getByText(TRY_AGAIN_AFTER_A_FAILED_LOG_IN.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-log-in--docs');
+        await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-overview--docs');
     },
 };

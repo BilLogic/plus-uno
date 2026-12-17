@@ -197,7 +197,9 @@ PartProperties.propTypes = {
 
 /**
  * Shared Part page template for flow-local Parts.
- * Renders the six blocks: The part, Anatomy, Built from, Where used, States, Rules.
+ * Renders The part, Anatomy, Built from, States and Rules. Where used appears only
+ * on a Shared part. States come from this Part's own stories. A Part with fewer
+ * than two states shows them with no picker.
  */
 export const PartPage = ({
     part: partKey,
@@ -211,6 +213,7 @@ export const PartPage = ({
     rules = [],
     stateRenders,
     statePicker = false,
+    shared = false,
     customData,
 }) => {
     // Flow comes from data; do not default flowKey to 'Login'
@@ -240,6 +243,7 @@ export const PartPage = ({
         (builtFrom.patterns?.length > 0);
     const hasWhereUsed = Array.isArray(whereUsed) && whereUsed.length > 0;
     const hasStates = Array.isArray(states) && states.length > 0;
+    const showPicker = Boolean(statePicker) && Array.isArray(states) && states.length >= 2;
 
     return (
         <article
@@ -432,24 +436,25 @@ export const PartPage = ({
                 )}
             </section>
 
-            {/* Block 4: Where used */}
-            <section aria-labelledby="heading-where-used">
-                <Heading id="heading-where-used" as="h2" size="md">Where used</Heading>
-                {hasWhereUsed ? (
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-sm)' }}>
-                        {whereUsed.map((screen) => (
-                            <Tag key={screen} text={screen} color="gray" />
-                        ))}
-                    </div>
-                ) : (
-                    <GapRow message="No screens use this part" />
-                )}
-            </section>
+            {shared ? (
+                <section aria-labelledby="heading-where-used">
+                    <Heading id="heading-where-used" as="h2" size="md">Where used</Heading>
+                    {hasWhereUsed ? (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-sm)' }}>
+                            {whereUsed.map((screen) => (
+                                <Tag key={screen} text={screen} color="gray" />
+                            ))}
+                        </div>
+                    ) : (
+                        <GapRow message="No screens use this part" />
+                    )}
+                </section>
+            ) : null}
 
             {/* Block 5: States */}
             <section aria-labelledby="heading-states">
                 <Heading id="heading-states" as="h2" size="md">States</Heading>
-                {hasStates && statePicker ? (
+                {showPicker ? (
                     <div style={{ marginBottom: 'var(--stack-xl)', marginTop: 'var(--stack-md)' }}>
                         <StatePicker
                             key={states.map((s) => (typeof s === 'string' ? s : s.exportName || s.name)).join(',')}
@@ -580,8 +585,10 @@ export const PartPage = ({
 };
 
 PartPage.propTypes = {
-    /** Shows the states in one canvas with a picker, for a screen on the three shelves. Without it each state is listed in turn. */
+    /** Shows two or more states in one canvas with a picker. One state, or none, has no picker. */
     statePicker: PropTypes.bool,
+    /** Shared parts are the only pages that list where the Part is used. */
+    shared: PropTypes.bool,
     part: PropTypes.string.isRequired,
     flow: PropTypes.string,
     component: PropTypes.elementType,

@@ -14,7 +14,7 @@ const renderFlowDocs = () => (
         flow={GO_ON_WHEN_THE_AI_FEEDBACK_DOES_NOT_COME}
         screenStories={{ Lesson: lessonStates }}
         partLinks={{}}
-        screenLinks={{ Lesson: 'screens-training-lesson--docs' }}
+        screenLinks={{ Lesson: 'screens-training-lessons-detail--docs' }}
         statesPrefixes={{ Lesson: LESSON_STATES_PREFIX }}
         area="Post-session"
     />
@@ -45,11 +45,11 @@ export const GoOnWhenTheAiFeedbackDoesNotCome = {
         const rows = [1, 2].map((n) => canvas.getByTestId(`step-row-${n}`));
         const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-training-lesson-states--reading-the-answer',
-            'screens-training-lesson-states--feedback-didnt-come',
+            'screens-training-lessons-detail--reading-the-answer',
+            'screens-training-lessons-detail--feedback-didnt-come',
         ]);
 
         await expect(canvas.getByText(GO_ON_WHEN_THE_AI_FEEDBACK_DOES_NOT_COME.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Lesson' })).toHaveAttribute('href', './?path=/docs/screens-training-lesson--docs');
+        await expect(canvas.getByRole('link', { name: 'Lesson' })).toHaveAttribute('href', './?path=/docs/screens-training-lessons-detail--docs');
     },
 };

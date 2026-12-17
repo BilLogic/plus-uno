@@ -10,7 +10,7 @@ export { purposeOf };
 export const CLIPS_PURPOSE = purposeOf(screenStoriesRaw);
 
 /** The Screen's docs page id, which Training Flows and Overview link to. */
-export const CLIPS_DOCS_ID = 'screens-training-clips--docs';
+export const CLIPS_DOCS_ID = 'screens-training-clips-overview--docs';
 
 /** Owned parts for the Clips screen, with purposes read directly from flow-parts.json. */
 export const CLIPS_PARTS = [
@@ -25,7 +25,7 @@ export const CLIPS_PARTS = [
 export const CLIPS_PART_LINKS = Object.fromEntries(CLIPS_PARTS.map((p) => [p.name, p.docsId]));
 
 /** Flows that cross the Clips screen. */
-export const CLIPS_FLOWS = flowsForScreen('Clips', postSessionFlows);
+export const CLIPS_FLOWS = flowsForScreen('Training/Clips/Overview', postSessionFlows);
 
 /** The Storybook story prefix for Clips state stories. */
-export const CLIPS_STATES_PREFIX = 'screens-training-clips-states';
+export const CLIPS_STATES_PREFIX = 'screens-training-clips-overview';

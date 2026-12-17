@@ -12,7 +12,7 @@ As a visitor whose Google account has no invitation, I want to see why I cannot 
 ## Steps
 
 1. Google account has no corresponding invitation; displays a warning SectionMessage with a link to contact support.
-   - **Screen:** Log in
+   - **Screen:** Login/Overview
    - **State:** `NoInvitation`
    - **Parts:** Login card
 

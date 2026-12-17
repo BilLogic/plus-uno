@@ -19,7 +19,7 @@ import { answerWrapUp } from "@/flows/toolkit/reflection/WrapUpStep.play.js";
  * Session information, Students, Wrap-up, and Submitted.
  */
 export default {
-    title: "Screens/Toolkit/Reflection/States",
+    title: "Screens/Toolkit/Reflections/Detail",
     component: ReflectionFlow,
     tags: ["!dev", "!autodocs"],
     parameters: { layout: "fullscreen", fullPage: true },

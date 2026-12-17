@@ -13,12 +13,12 @@ As a tutor, I want to catch up a returning student's goals from Work with studen
 ## Steps
 
 1. Locate the student and their goal status tag (To set, Update due, or Check due) in Work with students, then click Notes and goals to open their Student modal.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `WorkWithStudents`
    - **Parts:** Student table
 
 2. Click Start goal check-in and update their Progress and Effort goals in the Goal check-in section.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `GoalCheckinUpdate`
    - **Parts:** Student modal, Goal check-in section
 

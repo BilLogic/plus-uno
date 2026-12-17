@@ -46,9 +46,9 @@ export const AskForAccessWhenIHaveNoInvitation = {
 
         const step1 = canvas.getByTestId('step-row-1');
         const shown = step1.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id');
-        await expect(shown).toBe('screens-login-log-in-states--no-invitation');
+        await expect(shown).toBe('screens-login-overview--no-invitation');
 
         await expect(canvas.getByText(ASK_FOR_ACCESS_WHEN_I_HAVE_NO_INVITATION.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-log-in--docs');
+        await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-overview--docs');
     },
 };

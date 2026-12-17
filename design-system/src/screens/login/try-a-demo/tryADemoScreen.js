@@ -12,7 +12,7 @@ export const TRY_A_DEMO_PURPOSE = purposeOf(screenStoriesRaw);
 export const TRY_A_DEMO_PARTS = [];
 
 /** The Onboarding flows that cross the Try a demo screen */
-export const TRY_A_DEMO_FLOWS = flowsForScreen('Try a demo', onboardingFlowsRecords);
+export const TRY_A_DEMO_FLOWS = flowsForScreen('Login/Try a demo', onboardingFlowsRecords);
 
 /** The Storybook story prefix for Try a demo state stories */
-export const TRY_A_DEMO_STATES_PREFIX = 'screens-login-try-a-demo-states';
+export const TRY_A_DEMO_STATES_PREFIX = 'screens-login-try-a-demo';

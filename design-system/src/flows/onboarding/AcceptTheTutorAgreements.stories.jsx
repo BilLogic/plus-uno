@@ -52,13 +52,14 @@ export const AcceptTheTutorAgreements = {
         const step3 = canvas.getByTestId('step-row-3');
         const shown = [step1, step2, step3].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-login-log-in-states--login',
-            'screens-login-before-you-start-states--before-you-start',
-            'screens-login-before-you-start-states--saving',
+            'screens-login-overview--login',
+            'screens-login-before-you-start--before-you-start',
+            'screens-login-before-you-start--saving',
         ]);
 
         await expect(canvas.getByText(ACCEPT_THE_TUTOR_AGREEMENTS.doneWhen)).toBeInTheDocument();
 
-        await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-log-in--docs');
+        await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-overview--docs');
+        await expect(within(step2).getByRole('link', { name: 'Open the Before you start screen' })).toHaveAttribute('href', './?path=/docs/screens-login-before-you-start--docs');
     },
 };

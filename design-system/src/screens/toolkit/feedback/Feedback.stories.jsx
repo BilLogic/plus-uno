@@ -23,7 +23,7 @@ import FeedbackPage from '@/flows/toolkit/feedback/FeedbackPage.jsx';
  * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/feedback/Feedback.stories.jsx
  */
 export default {
-    title: 'Screens/Toolkit/Feedback/States',
+    title: 'Screens/Toolkit/Feedback/Overview',
     component: FeedbackPage,
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },

@@ -45,7 +45,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Toolkit/Reflection/Recording upload section',
+    title: 'Screens/Toolkit/Reflections/Recording upload section',
     component: RecordingUploadSection,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],

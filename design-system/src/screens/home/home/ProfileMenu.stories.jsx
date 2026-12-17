@@ -62,7 +62,7 @@ const assertOpenMenu = async (canvasElement, expectedHeader) => {
 };
 
 export default {
-    title: 'Screens/Home/Home/Profile menu',
+    title: 'Screens/Home/Profile menu',
     component: ProfileMenu,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],

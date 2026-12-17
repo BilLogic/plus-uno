@@ -46,9 +46,9 @@ export const GetStartedAsANewTutor = {
         const rows = GET_STARTED_AS_A_NEW_TUTOR.steps.map((step) => canvas.getByTestId(`step-row-${step.number}`));
         const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-home-home-states--new-tutor',
-            'screens-home-home-states--onboarded',
-            'screens-home-home-states--waiting',
+            'screens-home-overview--new-tutor',
+            'screens-home-overview--onboarded',
+            'screens-home-overview--waiting',
         ]);
 
         // 3. Done when text

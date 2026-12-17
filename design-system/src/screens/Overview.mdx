@@ -11,45 +11,131 @@ import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
 <FoundationHero
     kind="Screens"
     title="Screens"
-    summary="A Screen is one page of the app with all its states, filed under the area of the app it lives in, with the Parts it is built from."
+    summary="One index of every area, tab, Screen and Shared part. A Screen is one page of the app with all its states. Overview is a tab's main screen. Detail is the item opened from it."
 />
 
 <FoundationContents />
 
-<FoundationSection title="Three layers">
+<FoundationSection title="Home">
 
 <DocsTable>
 <thead>
-<tr><th>Layer</th><th>What it is</th><th>Grouped by</th></tr>
+<tr><th>Page</th><th>Kind</th></tr>
 </thead>
 <tbody>
-<tr><td>Components</td><td>The design system's building blocks.</td><td>Kind of component</td></tr>
-<tr><td>Screens</td><td>A page of the app, its states, and its Parts.</td><td>App area</td></tr>
-<tr><td>Flows</td><td>One user goal, start to finish, across Screens.</td><td>Phase of the tutor's journey (see [Flows](?path=/docs/flows-overview--docs))</td></tr>
+<tr><td>[Overview](?path=/docs/screens-home-overview--docs)</td><td>Screen</td></tr>
+<tr><td>[Today card](?path=/docs/screens-home-today-card--docs)</td><td>Part</td></tr>
+<tr><td>[Today card (Lead tutor)](?path=/docs/screens-home-today-card-lead-tutor--docs)</td><td>Part</td></tr>
+<tr><td>[Notice message](?path=/docs/screens-home-notice-message--docs)</td><td>Part</td></tr>
+<tr><td>[To do section](?path=/docs/screens-home-to-do-section--docs)</td><td>Part</td></tr>
+<tr><td>[To do section (Supervisor)](?path=/docs/screens-home-to-do-section-supervisor--docs)</td><td>Part</td></tr>
+<tr><td>[Students card](?path=/docs/screens-home-students-card--docs)</td><td>Part</td></tr>
+<tr><td>[Inbox panel](?path=/docs/screens-home-inbox-panel--docs)</td><td>Part</td></tr>
+<tr><td>[Profile menu](?path=/docs/screens-home-profile-menu--docs)</td><td>Part</td></tr>
 </tbody>
 </DocsTable>
 
 </FoundationSection>
 
-<FoundationSection title="The five areas">
+<FoundationSection title="Login">
 
 <DocsTable>
 <thead>
-<tr><th>Area</th><th>Holds</th></tr>
+<tr><th>Page</th><th>Kind</th></tr>
 </thead>
 <tbody>
-<tr><td>Login</td><td>Logging in, the agreements before first use, and the demo.</td></tr>
-<tr><td>Home</td><td>Each role's start page, the Inbox, and the profile menu with log out.</td></tr>
-<tr><td>Training</td><td>Onboarding, lessons, and session clips.</td></tr>
-<tr><td>Toolkit</td><td>Sessions, students, reflections, and feedback.</td></tr>
-<tr><td>Admin</td><td>The supervisor's sessions, tutors, and coaching.</td></tr>
+<tr><td>[Overview](?path=/docs/screens-login-overview--docs)</td><td>Screen</td></tr>
+<tr><td>[Before you start](?path=/docs/screens-login-before-you-start--docs)</td><td>Screen</td></tr>
+<tr><td>[Try a demo](?path=/docs/screens-login-try-a-demo--docs)</td><td>Screen</td></tr>
+<tr><td>[Login card](?path=/docs/screens-login-login-card--docs)</td><td>Part</td></tr>
+<tr><td>[Login page](?path=/docs/screens-login-shared-parts-login-page--docs)</td><td>Shared part</td></tr>
 </tbody>
 </DocsTable>
 
 </FoundationSection>
 
-<FoundationSection title="Where a Part goes">
+<FoundationSection title="Training">
 
-A Part used by one Screen sits under that Screen. A Part shared by two or more Screens in an area sits in that area's Shared parts. A Part used across areas is a candidate for Components, proposed rather than moved.
+<DocsTable>
+<thead>
+<tr><th>Tab</th><th>Page</th><th>Kind</th></tr>
+</thead>
+<tbody>
+<tr><td>Lessons</td><td>[Overview](?path=/docs/screens-training-lessons-overview--docs)</td><td>Screen</td></tr>
+<tr><td>Lessons</td><td>[Detail](?path=/docs/screens-training-lessons-detail--docs)</td><td>Screen</td></tr>
+<tr><td>Clips</td><td>[Overview](?path=/docs/screens-training-clips-overview--docs)</td><td>Screen</td></tr>
+<tr><td>Clips</td><td>[Clip library section](?path=/docs/screens-training-clips-clip-library-section--docs)</td><td>Part</td></tr>
+<tr><td>Onboarding</td><td>[Overview](?path=/docs/screens-training-onboarding-overview--docs)</td><td>Screen</td></tr>
+<tr><td>Onboarding</td><td>[Onboarding steps table](?path=/docs/screens-training-onboarding-onboarding-steps-table--docs)</td><td>Part</td></tr>
+<tr><td>Onboarding</td><td>[Certificate card](?path=/docs/screens-training-onboarding-certificate-card--docs)</td><td>Part</td></tr>
+<tr><td>Onboarding</td><td>[Onboarding module card (Lead tutor)](?path=/docs/screens-training-onboarding-onboarding-module-card-lead-tutor--docs)</td><td>Part</td></tr>
+</tbody>
+</DocsTable>
+
+</FoundationSection>
+
+<FoundationSection title="Toolkit">
+
+<DocsTable>
+<thead>
+<tr><th>Tab</th><th>Page</th><th>Kind</th></tr>
+</thead>
+<tbody>
+<tr><td>Sessions</td><td>[Overview](?path=/docs/screens-toolkit-sessions-overview--docs)</td><td>Screen</td></tr>
+<tr><td>Sessions</td><td>[Detail](?path=/docs/screens-toolkit-sessions-detail--docs)</td><td>Screen</td></tr>
+<tr><td>Sessions</td><td>[Sessions table](?path=/docs/screens-toolkit-sessions-sessions-table--docs)</td><td>Part</td></tr>
+<tr><td>Sessions</td><td>[Sign-up modal](?path=/docs/screens-toolkit-sessions-sign-up-modal--docs)</td><td>Part</td></tr>
+<tr><td>Sessions</td><td>[Call-off modal](?path=/docs/screens-toolkit-sessions-call-off-modal--docs)</td><td>Part</td></tr>
+<tr><td>Sessions</td><td>[Fill-in flag](?path=/docs/screens-toolkit-sessions-fill-in-flag--docs)</td><td>Part</td></tr>
+<tr><td>Sessions</td><td>[Calendar sync modal](?path=/docs/screens-toolkit-sessions-calendar-sync-modal--docs)</td><td>Part</td></tr>
+<tr><td>Sessions</td><td>[Student table](?path=/docs/screens-toolkit-sessions-student-table--docs)</td><td>Part</td></tr>
+<tr><td>Sessions</td><td>[Student modal](?path=/docs/screens-toolkit-sessions-student-modal--docs)</td><td>Part</td></tr>
+<tr><td>Sessions</td><td>[Checklist row](?path=/docs/screens-toolkit-sessions-checklist-row--docs)</td><td>Part</td></tr>
+<tr><td>Sessions</td><td>[Goal check-in section](?path=/docs/screens-toolkit-sessions-goal-check-in-section--docs)</td><td>Part</td></tr>
+<tr><td>Sessions</td><td>[Roster changes section](?path=/docs/screens-toolkit-sessions-roster-changes-section--docs)</td><td>Part</td></tr>
+<tr><td>Reflections</td><td>[Overview](?path=/docs/screens-toolkit-reflections-overview--docs)</td><td>Screen</td></tr>
+<tr><td>Reflections</td><td>[Detail](?path=/docs/screens-toolkit-reflections-detail--docs)</td><td>Screen</td></tr>
+<tr><td>Reflections</td><td>[No-show](?path=/docs/screens-toolkit-reflections-no-show--docs)</td><td>Screen</td></tr>
+<tr><td>Reflections</td><td>[Report what happened](?path=/docs/screens-toolkit-reflections-report-what-happened--docs)</td><td>Screen</td></tr>
+<tr><td>Reflections</td><td>[Reflections table](?path=/docs/screens-toolkit-reflections-reflections-table--docs)</td><td>Part</td></tr>
+<tr><td>Reflections</td><td>[Reflection charts card](?path=/docs/screens-toolkit-reflections-reflection-charts-card--docs)</td><td>Part</td></tr>
+<tr><td>Reflections</td><td>[Reflection due card](?path=/docs/screens-toolkit-reflections-reflection-due-card--docs)</td><td>Part</td></tr>
+<tr><td>Reflections</td><td>[Session info card](?path=/docs/screens-toolkit-reflections-session-info-card--docs)</td><td>Part</td></tr>
+<tr><td>Reflections</td><td>[Student questions section](?path=/docs/screens-toolkit-reflections-student-questions-section--docs)</td><td>Part</td></tr>
+<tr><td>Reflections</td><td>[Whole session section](?path=/docs/screens-toolkit-reflections-whole-session-section--docs)</td><td>Part</td></tr>
+<tr><td>Reflections</td><td>[Form feedback section](?path=/docs/screens-toolkit-reflections-form-feedback-section--docs)</td><td>Part</td></tr>
+<tr><td>Reflections</td><td>[Roster recap section](?path=/docs/screens-toolkit-reflections-roster-recap-section--docs)</td><td>Part</td></tr>
+<tr><td>Reflections</td><td>[Recording upload section](?path=/docs/screens-toolkit-reflections-recording-upload-section--docs)</td><td>Part</td></tr>
+<tr><td>Reflections</td><td>[Submitted modal](?path=/docs/screens-toolkit-reflections-submitted-modal--docs)</td><td>Part</td></tr>
+<tr><td>Reflections</td><td>[AI question block](?path=/docs/screens-toolkit-reflections-ai-question-block--docs)</td><td>Part</td></tr>
+<tr><td>Reflections</td><td>[AI note cleanup](?path=/docs/screens-toolkit-reflections-ai-note-cleanup--docs)</td><td>Part</td></tr>
+<tr><td>Reflections</td><td>[No-show modal](?path=/docs/screens-toolkit-reflections-no-show-modal--docs)</td><td>Part</td></tr>
+<tr><td>Reflections</td><td>[Report card](?path=/docs/screens-toolkit-reflections-report-card--docs)</td><td>Part</td></tr>
+<tr><td>Students</td><td>[Overview](?path=/docs/screens-toolkit-students-overview--docs)</td><td>Screen</td></tr>
+<tr><td>Students</td><td>[Students table](?path=/docs/screens-toolkit-students-students-table--docs)</td><td>Part</td></tr>
+<tr><td>Feedback</td><td>[Overview](?path=/docs/screens-toolkit-feedback-overview--docs)</td><td>Screen</td></tr>
+<tr><td>Feedback</td><td>[Feedback item](?path=/docs/screens-toolkit-feedback-feedback-item--docs)</td><td>Part</td></tr>
+<tr><td>Feedback</td><td>[Feedback streak](?path=/docs/screens-toolkit-feedback-feedback-streak--docs)</td><td>Part</td></tr>
+</tbody>
+</DocsTable>
+
+</FoundationSection>
+
+<FoundationSection title="Admin">
+
+<DocsTable>
+<thead>
+<tr><th>Tab</th><th>Page</th><th>Kind</th></tr>
+</thead>
+<tbody>
+<tr><td>Tutors</td><td>[Overview](?path=/docs/screens-admin-tutors-overview--docs)</td><td>Screen</td></tr>
+<tr><td>Tutors</td><td>[Detail](?path=/docs/screens-admin-tutors-detail--docs)</td><td>Screen</td></tr>
+<tr><td>Tutors</td><td>[Attendance strip](?path=/docs/screens-admin-tutors-attendance-strip--docs)</td><td>Part</td></tr>
+<tr><td>Sessions</td><td>[Overview](?path=/docs/screens-admin-sessions-overview--docs)</td><td>Screen</td></tr>
+<tr><td>Sessions</td><td>[Approvals table](?path=/docs/screens-admin-sessions-approvals-table--docs)</td><td>Part</td></tr>
+<tr><td>Coaching</td><td>[Overview](?path=/docs/screens-admin-coaching-overview--docs)</td><td>Screen</td></tr>
+<tr><td>Coaching</td><td>[Flags table](?path=/docs/screens-admin-coaching-flags-table--docs)</td><td>Part</td></tr>
+</tbody>
+</DocsTable>
 
 </FoundationSection>

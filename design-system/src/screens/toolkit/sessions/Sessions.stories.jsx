@@ -52,7 +52,7 @@ import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
  * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/sessions/Sessions.stories.jsx
  */
 export default {
-    title: 'Screens/Toolkit/Sessions/States',
+    title: 'Screens/Toolkit/Sessions/Overview',
     component: SessionsPage,
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },

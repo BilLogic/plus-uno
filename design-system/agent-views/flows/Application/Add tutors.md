@@ -13,17 +13,17 @@ As a supervisor, I want to add tutors one at a time or from a CSV so that new tu
 ## Steps
 
 1. Open Tutors and click Add tutors.
-   - **Screen:** Tutors
+   - **Screen:** Admin/Tutors/Overview
    - **State:** `MyTutors`
    - **Parts:** none
 
 2. Add one tutor (or switch to Multiple tutors and choose a CSV file); duplicate email or field errors keep entries.
-   - **Screen:** Tutors
+   - **Screen:** Admin/Tutors/Overview
    - **State:** `AddOneTutor`
    - **Parts:** none
 
 3. Confirm Add tutor (or Import) to add the Pending row and show the confirmation Flag.
-   - **Screen:** Tutors
+   - **Screen:** Admin/Tutors/Overview
    - **State:** `Done`
    - **Parts:** none
 

@@ -4,12 +4,24 @@ import PropTypes from 'prop-types';
 import { Link, Select } from '@/components';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
-const PRIORITY_GROUPS = ['Default', 'Empty', 'Loading', 'Error'];
+const PRIORITY_GROUPS = ['Default', 'Empty', 'Loading', 'Errors'];
+
+/**
+ * The group a prefix belongs in. Error and Errors are one group.
+ *
+ * @param {string} prefix
+ * @returns {string}
+ */
+function namedGroup(prefix) {
+    const lower = prefix.toLowerCase();
+    if (lower === 'error' || lower === 'errors') return 'Errors';
+    return PRIORITY_GROUPS.find((group) => group.toLowerCase() === lower) || prefix;
+}
 
 /**
  * Extracts the group and label for a state story name.
  * Uses story name's prefix before colon (e.g. "Call off: the form" -> group "Call off", label "the form").
- * If no colon, checks Default, Empty, Loading, Error, otherwise "Other".
+ * If no colon, checks Default, Empty, Loading, Errors, otherwise "Other".
  */
 export function groupAndLabel(name) {
     if (!name) return { group: 'Default', label: 'Default' };
@@ -17,9 +29,10 @@ export function groupAndLabel(name) {
         const idx = name.indexOf(':');
         const prefix = name.slice(0, idx).trim();
         const rest = name.slice(idx + 1).trim();
-        return { group: prefix, label: rest || prefix };
+        return { group: namedGroup(prefix), label: rest || prefix };
     }
     const lower = name.trim().toLowerCase();
+    if (lower === 'error' || lower === 'errors') return { group: 'Errors', label: name.trim() };
     for (const pg of PRIORITY_GROUPS) {
         if (lower === pg.toLowerCase()) {
             return { group: pg, label: name.trim() };

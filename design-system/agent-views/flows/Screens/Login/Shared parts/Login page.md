@@ -16,7 +16,7 @@ The shell login screens share: a centered column capped at --field-width-xl, the
 
 ## Where used
 
-Before you start, Log in, Try a demo
+Before you start, Overview, Try a demo
 
 ## States
 

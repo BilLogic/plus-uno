@@ -48,13 +48,13 @@ export const LogIn = {
         const step2 = canvas.getByTestId('step-row-2');
         const shown = [step1, step2].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-login-log-in-states--login',
-            'screens-login-log-in-states--clever-pending',
+            'screens-login-overview--login',
+            'screens-login-overview--clever-pending',
         ]);
 
         await expect(canvas.getByText(LOG_IN.doneWhen)).toBeInTheDocument();
 
         const screenLink = canvas.getByRole('link', { name: 'Log in' });
-        await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-login-log-in--docs');
+        await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-login-overview--docs');
     },
 };

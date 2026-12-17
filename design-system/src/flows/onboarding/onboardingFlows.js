@@ -5,25 +5,25 @@
  */
 
 export const ONBOARDING_STATES_PREFIXES = {
-    'Log in': 'screens-login-log-in-states',
-    'Before you start': 'screens-login-before-you-start-states',
-    'Try a demo': 'screens-login-try-a-demo-states',
-    Home: 'screens-home-home-states',
+    'Log in': 'screens-login-overview',
+    'Before you start': 'screens-login-before-you-start',
+    'Try a demo': 'screens-login-try-a-demo',
+    Home: 'screens-home-overview',
     Journey: 'flows-login-journey',
     AppJourney: 'flows-app-app-journey',
 };
 
 export const LOGIN_PART_LINKS = {
-    'Login card': 'screens-login-log-in-login-card--docs',
+    'Login card': 'screens-login-login-card--docs',
     'Login page': 'screens-login-shared-parts-login-page--docs',
-    'Profile menu': 'screens-home-home-profile-menu--docs',
+    'Profile menu': 'screens-home-profile-menu--docs',
 };
 
 export const LOGIN_SCREEN_LINKS = {
-    'Log in': 'screens-login-log-in--docs',
+    'Log in': 'screens-login-overview--docs',
     'Before you start': 'screens-login-before-you-start--docs',
     'Try a demo': 'screens-login-try-a-demo--docs',
-    Home: 'screens-home-home--docs',
+    Home: 'screens-home-overview--docs',
 };
 
 export const LOG_IN = {
@@ -39,14 +39,14 @@ export const LOG_IN = {
         {
             number: 1,
             text: 'Continue with Google or log in with Clever.',
-            screen: 'Log in',
+            screen: 'Login/Overview',
             state: 'Login',
             parts: ['Login page', 'Login card'],
         },
         {
             number: 2,
             text: 'Returning tutors who previously accepted agreements and school administrators using Clever skip Before you start and land directly on Home.',
-            screen: 'Log in',
+            screen: 'Login/Overview',
             state: 'CleverPending',
             parts: ['Login card'],
         },
@@ -68,21 +68,21 @@ export const ACCEPT_THE_TUTOR_AGREEMENTS = {
         {
             number: 1,
             text: 'First login for an invited tutor who has not accepted agreements yet. Continues with Google.',
-            screen: 'Log in',
+            screen: 'Login/Overview',
             state: 'Login',
             parts: ['Login card'],
         },
         {
             number: 2,
             text: 'Accepts agreements on Before you start.',
-            screen: 'Before you start',
+            screen: 'Login/Before you start',
             state: 'BeforeYouStart',
             parts: [],
         },
         {
             number: 3,
             text: 'Saves the acceptance and lands on Home.',
-            screen: 'Before you start',
+            screen: 'Login/Before you start',
             state: 'Saving',
             parts: [],
         },
@@ -104,7 +104,7 @@ export const TRY_AGAIN_AFTER_A_FAILED_LOG_IN = {
         {
             number: 1,
             text: 'Google authentication fails; a warning SectionMessage ("Login didn\'t complete. Try again.") displays on the Log in card, dismissible by the user.',
-            screen: 'Log in',
+            screen: 'Login/Overview',
             state: 'LoginFailed',
             parts: ['Login card'],
         },
@@ -126,7 +126,7 @@ export const ASK_FOR_ACCESS_WHEN_I_HAVE_NO_INVITATION = {
         {
             number: 1,
             text: 'Google account has no corresponding invitation; displays a warning SectionMessage with a link to contact support.',
-            screen: 'Log in',
+            screen: 'Login/Overview',
             state: 'NoInvitation',
             parts: ['Login card'],
         },
@@ -148,7 +148,7 @@ export const TRY_AGAIN_WHEN_MY_AGREEMENT_DID_NOT_SAVE = {
         {
             number: 1,
             text: 'Agreement save request fails on Before you start; displays an error SectionMessage and allows retrying the submission.',
-            screen: 'Before you start',
+            screen: 'Login/Before you start',
             state: 'DidNotSave',
             parts: [],
         },
@@ -170,14 +170,14 @@ export const LOG_BACK_IN_AFTER_A_TIMEOUT = {
         {
             number: 1,
             text: 'Log in opens with the session-ended notice ("Your session ended. Log in again.") on the Log in card.',
-            screen: 'Log in',
+            screen: 'Login/Overview',
             state: 'SessionEnded',
             parts: ['Login card'],
         },
         {
             number: 2,
             text: 'Continue with Google routes to Before you start if agreements are not yet accepted, or directly to Home if already accepted.',
-            screen: 'Before you start',
+            screen: 'Login/Before you start',
             state: 'BeforeYouStart',
             parts: [],
         },
@@ -199,14 +199,14 @@ export const TRY_A_DEMO = {
         {
             number: 1,
             text: 'Demo visitor opens the demo picker.',
-            screen: 'Log in',
+            screen: 'Login/Overview',
             state: 'Login',
             parts: ['Login card'],
         },
         {
             number: 2,
             text: 'Demo visitor selects supervisor in the demo picker and continues to Home in the supervisor view with supervisor banner, or clicks Back, returning to the Log in screen with focus returned to the Try a demo button.',
-            screen: 'Try a demo',
+            screen: 'Login/Try a demo',
             state: 'Demo',
             parts: [],
         },
@@ -228,21 +228,21 @@ export const LOG_OUT = {
         {
             number: 1,
             text: 'Select the account row at the foot of the Sidebar to open the account menu.',
-            screen: 'Home',
+            screen: 'Home/Overview',
             state: 'TutorMenu',
             parts: ['Profile menu'],
         },
         {
             number: 2,
             text: 'Confirm your name and role in the header, then select Profile to open your profile or Log out to end the session.',
-            screen: 'Home',
+            screen: 'Home/Overview',
             state: 'TutorMenu',
             parts: ['Profile menu'],
         },
         {
             number: 3,
             text: 'Logging out returns to Log in.',
-            screen: 'Log in',
+            screen: 'Login/Overview',
             state: 'LoggedOut',
             parts: ['Login card'],
         },
@@ -264,27 +264,27 @@ export const GET_STARTED_AS_A_NEW_TUTOR = {
         {
             number: 1,
             text: 'Check how many items are left before session sign-up (while Toolkit stays locked), then select Continue on onboarding modules, Start lesson on assigned lessons, Edit on optional profile, or Open on the Tutor Slack invite.',
-            screen: 'Home',
+            screen: 'Home/Overview',
             state: 'NewTutor',
             parts: ['To do section'],
         },
         {
             number: 2,
             text: 'Once onboarding is done, select Sign up for sessions (or Take fill-in to start with a fill-in, or Start lesson toward Certified Tutor).',
-            screen: 'Home',
+            screen: 'Home/Overview',
             state: 'Onboarded',
             parts: ['To do section'],
         },
         {
             number: 3,
             text: 'Confirm the first session date, time, school, and teacher, or select See it in Sessions or Take fill-in before then.',
-            screen: 'Home',
+            screen: 'Home/Overview',
             state: 'Waiting',
             parts: ['Today card'],
         },
     ],
     doneWhen: "Done when onboarding items are finished and the tutor's first weekly session or fill-in appears on Waiting once signed up.",
-    walk: { screen: 'Home', state: 'NewTutor' },
+    walk: { screen: 'Home/Overview', state: 'NewTutor' },
 };
 
 export const FINISH_ONBOARDING_TO_UNLOCK_SIGN_UP = {
@@ -300,20 +300,20 @@ export const FINISH_ONBOARDING_TO_UNLOCK_SIGN_UP = {
         {
             number: 1,
             text: 'Check how many items are left before session sign-up (while Toolkit stays locked), then select Continue on onboarding modules, Start lesson on assigned lessons, Edit on optional profile, or Open on the Tutor Slack invite.',
-            screen: 'Home',
+            screen: 'Home/Overview',
             state: 'LockedToolkitRow',
             parts: ['To do section'],
         },
         {
             number: 2,
             text: 'Once onboarding is done, select Sign up for sessions (or Take fill-in to start with a fill-in, or Start lesson toward Certified Tutor).',
-            screen: 'Home',
+            screen: 'Home/Overview',
             state: 'Onboarded',
             parts: ['To do section'],
         },
     ],
     doneWhen: 'Done when onboarding items are finished.',
-    walk: { screen: 'Home', state: 'LockedToolkitRow' },
+    walk: { screen: 'Home/Overview', state: 'LockedToolkitRow' },
 };
 
 export const FINISH_MY_ONBOARDING_MODULES = {
@@ -329,21 +329,21 @@ export const FINISH_MY_ONBOARDING_MODULES = {
         {
             number: 1,
             text: 'Take the ten modules in strict order and the five lessons open beside them, behind one progress gate: choose Continue module on the current module or Start on a lesson not started; later modules stay locked until the module before them is done. Not built yet: the module itself (reading, in-app quiz, and Finish) has no screen.',
-            screen: 'Onboarding',
+            screen: 'Training/Onboarding/Overview',
             state: 'Onboarding',
             parts: ['Onboarding steps table'],
         },
         {
             number: 2,
             text: 'Once all 15 steps are done, the certificate of onboarding takes the progress gate\'s place with one next step, Pick your first session, and the finished modules and lessons fold away under it.',
-            screen: 'Onboarding',
+            screen: 'Training/Onboarding/Overview',
             state: 'Done',
             parts: ['Certificate card'],
         },
         {
             number: 3,
             text: 'To refresh on a procedure, open the finished modules fold and open a module from the list.',
-            screen: 'Onboarding',
+            screen: 'Training/Onboarding/Overview',
             state: 'DoneModulesOpen',
             parts: ['Certificate card'],
         },
@@ -365,7 +365,7 @@ export const COMPLETE_LEAD_TUTOR_ONBOARDING = {
         {
             number: 1,
             text: 'Open Onboarding to see Lead Tutor Onboarding (Module 11), which gates nothing, above the flat record of the onboarding finished first, and choose Start module. Not built yet: opening Module 11 itself has no screen and the story stops at the card.',
-            screen: 'Onboarding',
+            screen: 'Training/Onboarding/Overview',
             state: 'LeadTutor',
             parts: ['Onboarding module card (Lead tutor)'],
         },
