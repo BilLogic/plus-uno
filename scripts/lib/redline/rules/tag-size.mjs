@@ -27,7 +27,7 @@ export default {
     for (const e of elements) {
       if (isTag(e)) {
         // The spacious tag (beside a page, panel or module title) is 32 with pad-x 12.
-        const spacious = Boolean(e.classes?.some((c) => /spacious/.test(c)) || (e.box?.height && Math.abs(e.box.height - 32) <= TOLERANCE));
+        const spacious = is(e, 'tagSpacious');
         const height = spacious ? 32 : 20;
         const pad = spacious ? 12 : 4;
         if (e.box?.height) {

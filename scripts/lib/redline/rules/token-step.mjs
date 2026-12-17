@@ -9,6 +9,7 @@
  * judged there and not twice.
  */
 
+import { is } from '../parts.mjs';
 import { TOLERANCE, nearest, round } from './shared.mjs';
 
 /** The steps either side of a value, as the finding's expected text. */
@@ -20,10 +21,29 @@ function between(value, steps) {
   return `a token step: ${below} or ${above}`;
 }
 
-function judgeValue(value, what, element, steps, second = null, at = element.id, alsoPasses = null) {
+const onStep = (value, steps) => value > 0 && Math.abs(value - nearest(value, steps)) <= TOLERANCE;
+
+/** The stage a story lays its examples out in: the first box under Storybook's root, no product spacing. */
+const isStage = (element) => /(^|> )#storybook-root > div$/.test(element.selector ?? '');
+
+/**
+ * The paddings that stand for an inset's token step. The token step is the
+ * padding: a border drawn outside it may leave the drawn inset off a step.
+ * A clear border counts its width (InlineEdit's read view pads one less than
+ * a step and keeps a transparent 1 border), and a selected choice tile grows
+ * its border by 1 and trims its padding by 1.
+ */
+function paddingsOf(element, i) {
+  const padding = element.padding?.[i];
+  if (!(padding > 0)) return [];
+  const own = [padding, padding + (element.clearBorder?.[i] ?? 0)];
+  if (is(element, 'choiceTile') && element.borderWidth?.[i] > 1) own.push(padding + element.borderWidth[i] - 1);
+  return own;
+}
+
+function judgeValue(value, what, element, steps, second = null, at = element.id, alsoPasses = []) {
   if (!(value > 0)) return null;
-  // The token step is the padding: a border drawn outside it may leave the drawn inset off a step.
-  if (alsoPasses > 0 && Math.abs(alsoPasses - nearest(alsoPasses, steps)) <= TOLERANCE) return null;
+  if (alsoPasses.some((candidate) => onStep(candidate, steps))) return null;
   const offset = round(value - nearest(value, steps));
   if (Math.abs(offset) <= TOLERANCE) return null;
   return {
@@ -47,6 +67,7 @@ export default {
   judge({ elements }, { steps }) {
     const findings = [];
     for (const element of elements) {
+      if (isStage(element)) continue;
       const flexOrGrid = element.direction || element.display?.includes('grid');
       if (flexOrGrid && element.children >= 2) {
         let first = null;
@@ -66,7 +87,7 @@ export default {
       }
       // The layout boxes and controls are judged; the parts measured for other rules (a list item, a shadowed box) are not.
       if (!/flex|grid/.test(element.display ?? '') && !element.control) continue;
-      element.inset.forEach((value, i) => findings.push(judgeValue(value, SIDES[i], element, steps, null, element.id, element.padding?.[i] ?? null)));
+      element.inset.forEach((value, i) => findings.push(judgeValue(value, SIDES[i], element, steps, null, element.id, paddingsOf(element, i))));
     }
     return findings.filter(Boolean);
   },

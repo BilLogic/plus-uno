@@ -6,6 +6,7 @@
  * allowed-heights list in `control-height`.
  */
 
+import { is } from '../parts.mjs';
 import { round, TOLERANCE } from './shared.mjs';
 
 export default {
@@ -17,7 +18,8 @@ export default {
   judge({ elements }) {
     const findings = [];
     for (const e of elements) {
-      if (e.lineHeight > 0) {
+      // The initials disc sets its 7 line box on purpose (Tag.scss: the size that fits two letters in the 16 disc).
+      if (e.lineHeight > 0 && !is(e, 'tagInitials')) {
         const nearest4 = Math.round(e.lineHeight / 4) * 4;
         const offset = round(e.lineHeight - nearest4);
         if (Math.abs(offset) > TOLERANCE) {

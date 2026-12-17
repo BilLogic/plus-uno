@@ -9,8 +9,8 @@
  * ## Galleries (`parameters.redline.gallery`)
  *
  * A story that shows many examples side by side marks itself with
- * `parameters: { redline: { gallery: true } }`; one-h1, one-primary and
- * one-raised-card skip it, and control-height skips its one-height-per-row check.
+ * `parameters: { redline: { gallery: true } }`; the rules marked `perView` (one-h1, one-primary and
+ * one-raised-card) skip it, and control-height skips its one-height-per-row check.
  *
  * ## Story exceptions (`parameters.redline.accept`)
  *

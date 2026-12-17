@@ -42,7 +42,7 @@ export default {
           hasAncestor(
             e,
             index,
-            (a) => is(a, 'tag') || is(a, 'countTag') || a.classes?.includes('plus-status') || (isButton(a) && a.box && a.box.height <= 24 + TOLERANCE),
+            (a) => is(a, 'tag') || is(a, 'countTag') || is(a, 'status') || (isButton(a) && a.box && a.box.height <= 24 + TOLERANCE),
           ),
       );
 

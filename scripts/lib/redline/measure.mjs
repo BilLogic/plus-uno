@@ -71,12 +71,15 @@
  *
  * The selector helper is the one the usage eval's render probe uses.
  *
- * @param {{ pick?: string[], edges?: string[], popups?: string[] }} [parts] `MEASURE_PARTS` from parts.mjs
+ * @param {{ pick?: string[], edges?: string[], popups?: string[], selectors?: Record<string, string> }} [parts] `MEASURE_PARTS` from parts.mjs
  */
 export function measure(parts = {}) {
   const PICK = new Set(parts.pick ?? []);
   const EDGES = parts.edges ?? [];
   const POPUPS = parts.popups ?? [];
+  const SELECTORS = parts.selectors ?? {};
+  /** The nearest element at or above `el` that matches the named context selector (from parts.mjs), or null. */
+  const within = (el, name) => (SELECTORS[name] ? el.closest(SELECTORS[name]) : null);
   const round = (n) => Math.round(n * 100) / 100;
   const px = (v) => {
     const n = parseFloat(v);
@@ -168,14 +171,6 @@ export function measure(parts = {}) {
     return el;
   };
 
-  /** Components that set their own radius from their own token: a Tile, a Tag, an Avatar, a Checkbox, a choice. */
-  const OWN_RADIUS = '[class*="plus-tile"], [class*="plus-tag"], [class*="plus-count"], [class*="plus-avatar"], [class*="plus-date-tag"], [class*="plus-status"], [class*="checkbox"], [class*="radio"]';
-  /** The header rows a compact (24) button is right in: Section, Card, Modal and Panel. */
-  const HEADER_ROWS = '.plus-template-section-header, .plus-template-section-title-row, .plus-template-section-actions, .plus-template-card-header, .plus-dialog-header, .plus-panel-header';
-  /** A component's own row or inline action bar and a Card footer: Flag actions, file rows, field trailing actions, Calendar header, Sidebar tab close, AI feedback bar, Inline message, FeedbackRating, list rows. */
-  const ACTION_BARS = '.plus-flag-actions, .plus-flag-controls, .plus-file-item, .plus-file-upload-inline-action, [class*="trailing"], .plus-calendar-header, .plus-sidebar-tab, .plus-ai-feedback, .plus-inline-message-content, .plus-feedback-rating, .plus-template-card-footer, .plus-template-card-actions, li, [role=listitem]';
-  /** What clips a ring drawn outside it: a segmented track, a pagination pill, a table head row. */
-  const CLIP_TRACKS = '.plus-segmented-control, .plus-pagination, th, [role=columnheader]';
   const INLINE = new Set(['inline', 'contents', 'none']);
   const inFlow = (el) =>
     [...el.children].filter((c) => {
@@ -545,7 +540,9 @@ export function measure(parts = {}) {
       filter: Boolean(el.closest('.plus-filter-btn, .plus-filter-btn__label')),
       segmented: Boolean(el.closest('.plus-segmented-control')),
       description: Boolean(el.closest('[class*="-description"], [class*="__description"]')),
-      button: Boolean(el.closest('button, a.plus-btn, [role=button]')),
+      // A tab is a navigation label (a view name), not an action: its words still count against a sentence.
+      button: Boolean(el.closest('button, a.plus-btn, [role=button]')) && !el.closest('[role=tab]'),
+      part: Boolean(within(el, 'chips')),
       dialog: dialog ? assignId(objectIds, dialog, 'g') : null,
       objects,
       disclosure,
@@ -553,11 +550,6 @@ export function measure(parts = {}) {
   };
 
   const ICON = ':scope > .plus-icon, :scope > i[class*="fa-"], :scope > svg';
-  /**
-   * Why a piece of text may be medium weight: it sits beside an icon (Body/default/medium),
-   * in a field or choice label, in a table head or a title or heading part (Heading/xsmall),
-   * or in an unread notification.
-   */
   /** The size, line height and tracking each bound medium text style resolves to, read once off a probe. */
   const BOUND_STYLES = (() => {
     const probe = document.createElement('span');
@@ -579,19 +571,27 @@ export function measure(parts = {}) {
     return BOUND_STYLES.some(([size, line, tracking]) => size === cs.fontSize && line === cs.lineHeight && tracking === cs.letterSpacing);
   };
   /** The list row, tile or comment this text sits in, as a key; null outside one. */
-  const itemIds = new WeakMap();
+  const ITEM = 'li, [role=listitem], article.plus-comment, .plus-tile, .plus-choice-tile, .plus-template-card';
+  const itemIds = new Map(); // a Map, not a WeakMap: the key count names the next item
   const itemKeyOf = (el) => {
-    const item = el.closest('li, [role=listitem], .plus-tile, .plus-choice-tile, [class*="comment"]');
+    let item = el.closest(ITEM);
+    // A row of a list that sets no item role (Home rows are plain divs) is the list's direct child.
+    for (let node = el; !item && node && node !== document.body; node = node.parentElement) if (node.parentElement?.matches('[role=list]')) item = node;
     if (!item) return null;
     if (!itemIds.has(item)) itemIds.set(item, `item${itemIds.size + 1}`);
     return itemIds.get(item);
   };
+  /**
+   * Why a piece of text may be medium weight: it sits beside an icon (Body/default/medium),
+   * in a field or choice label, in a table head or a title or heading part (Heading/xsmall),
+   * or in an unread notification.
+   */
   const textContextOf = (el) => ({
     besideIcon: Boolean(el.querySelector(ICON) || el.parentElement?.querySelector(ICON)),
-    inLabel: Boolean(el.closest('label, legend, .plus-field-label, .plus-fieldset-legend, .plus-datetime-section-label, .plus-option-row--group, .plus-setting-row__label, .plus-section-message-action')),
+    inLabel: Boolean(el.closest('label, legend, .plus-field-label, .plus-fieldset-legend, .plus-datetime-section-label, .plus-option-row--group, .plus-setting-row__label, .plus-section-message-action, .plus-section-message-text a')),
     boundStyle: boundStyleOf(el),
     inChart: Boolean(el.closest('.highcharts-container, .highcharts-tooltip-container, .plus-chart-value')),
-    tableLink: Boolean(el.closest('.plus-btn--link') && el.closest('td, th, [role=cell], [role=gridcell], [role=columnheader]')),
+    linkButton: Boolean(el.closest('.plus-btn--link')),
     inHead: Boolean(el.closest('th, [role=columnheader]')),
     titled: Boolean(el.closest('[class*="-title"], [class*="__title"], [class*="-heading"]')),
     unread: Boolean(el.closest('.plus-notification-item--unread')),
@@ -675,6 +675,9 @@ export function measure(parts = {}) {
       rowGap: px(cs.rowGap),
       columnGap: px(cs.columnGap),
       inset: SIDES.map((side) => round(px(cs[`padding${side}`]) + (framed(cs) ? px(cs[`border${side}Width`]) : 0))),
+      // A clear border still takes its width off the padding (InlineEdit's read view), and a choice tile grows its border when selected: the rules read both beside the inset.
+      clearBorder: SIDES.map((side) => (parseFloat(cs[`border${side}Width`]) > 0 && cs[`border${side}Style`] !== 'none' && !drawn(cs, side) ? px(cs[`border${side}Width`]) : 0)),
+      borderWidth: SIDES.map((side) => (cs[`border${side}Style`] !== 'none' ? px(cs[`border${side}Width`]) : 0)),
       children: inFlowChildren(el),
       positioned: cs.position === 'absolute' || cs.position === 'fixed',
       control,
@@ -707,17 +710,18 @@ export function measure(parts = {}) {
       ring: ringOf(el, cs),
       isDot: el.classList.contains('plus-count--dot') || source.classList.contains('plus-count--dot'),
       framed: Boolean(paints(el)),
-      ownRadius: Boolean(el.closest(OWN_RADIUS)),
-      // Where a corner is meant to differ from the control's radius: the Sidebar rounds its rows, a split button's seam is square.
-      inSidebar: Boolean(el.closest('.plus-template-sidebar')),
+      ownRadius: Boolean(within(el, 'ownRadius')),
+      // Where a corner is meant to differ from the control's radius: the Sidebar rounds its rows (not its logo toggle or Inbox bell), a split button's seam is square.
+      inSidebar: Boolean(within(el, 'sidebarRows')),
+      inSidebarArea: Boolean(within(el, 'sidebarArea')),
       splitJoined: Boolean(el.parentElement?.classList.contains('plus-split-btn') && el.matches(':last-child')),
       inTableRow: Boolean(source.closest('tr, [role=row]') || el.closest('tr, [role=row]')),
       inTableHead: Boolean(source.closest('th, [role=columnheader]')),
       inPagination: Boolean(source.closest('.plus-pagination')),
-      inHeaderRow: Boolean(source.closest(HEADER_ROWS)),
-      inActionBar: Boolean(source.closest(ACTION_BARS)),
-      inClipTrack: Boolean(source.closest(CLIP_TRACKS)),
-      inPopup: Boolean(source.closest('.plus-popup, .plus-dropdown-menu, .plus-listbox')),
+      inHeaderRow: Boolean(within(source, 'headerRows')),
+      inActionBar: Boolean(within(source, 'actionBars')),
+      inClipTrack: Boolean(within(source, 'clipTracks')),
+      inPopup: Boolean(within(source, 'inlinePopups')),
       bullets: Boolean(nav && getComputedStyle(source.matches('li') ? source : (source.closest('li') ?? source)).listStyleType !== 'none' && source.closest('li')),
       inToolbar: Boolean(source.closest('[role=toolbar]') || el.closest('[role=toolbar]')),
       outline: {

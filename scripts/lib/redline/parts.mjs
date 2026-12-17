@@ -50,22 +50,31 @@ export const PART_CLASSES = {
   rangeThumb: 'plus-form-range-thumb',
   // components/images-and-icons/Carousel: the current slide is the one Raised.
   carouselSlideActive: 'plus-carousel-slide--active',
-  // The Carousel raises every card in its cover-flow row, not only the current one (Carousel.scss).
-  carouselCard: 'plus-carousel-card',
   // An elevated Tag lifts (Tag.mdx § Elevated); a Flag is a Layer 3 overlay even when a story shows it in the flow.
   tagElevated: 'plus-tag--elevated',
   flag: 'plus-flag',
   // components/labels/Tag/Tag.jsx and components/labels/CountTag/CountTag.jsx.
   tag: 'plus-tag',
+  tagSpacious: 'plus-tag--spacious',
   tagLabel: 'plus-tag__label',
   tagInitials: 'plus-tag__initials',
   countTag: 'plus-count',
+  status: 'plus-status',
+  date: 'plus-date-tag',
   // components/images-and-icons/Icon/Icon.jsx, Avatar/Avatar.jsx, AvatarGroup/AvatarGroup.jsx, Tile/Tile.jsx.
   icon: 'plus-icon',
   avatar: 'plus-avatar',
   avatarInitials: 'plus-avatar__initials',
   avatarGroup: 'plus-avatar-group',
   tile: 'plus-tile',
+  choiceTile: 'plus-choice-tile',
+  // forms-and-inputs: the choice wrappers a group-gap leaves to their own layout.
+  checkboxWrapper: 'plus-form-checkbox-wrapper',
+  checkboxRow: 'plus-form-checkbox-row',
+  radioWrapper: 'plus-form-radio-wrapper',
+  radioRow: 'plus-form-radio-row',
+  // templates/Section: the filter row of a Section header.
+  sectionFilterRow: 'plus-section-row--filters',
   // components/ai/Suggestion/Suggestion.jsx.
   suggestion: 'plus-suggestion',
   // components/forms-and-inputs/FileItem/FileItem.jsx.
@@ -127,11 +136,40 @@ export const SECTION_EDGES = [
   'plus-template-section-content',
 ];
 
-/** What the measure step is handed: the classes to measure, the Section edges, the Popup surfaces. */
+/** A selector list of classes, as the measure step matches them in the page. */
+const sel = (...classes) => classes.map((c) => `.${c}`).join(', ');
+const partSel = (...parts) => sel(...parts.map((p) => PART_CLASSES[p]));
+
+/**
+ * The selectors the measure step matches a context by. They are built here from
+ * the part classes, so a rename in a component lands in one place; classes with
+ * no part of their own (a Section header row, a Flag's action bar) are named in
+ * this list and nowhere else.
+ */
+export const MEASURE_SELECTORS = {
+  sidebarArea: sel('plus-template-sidebar'),
+  // The Sidebar's rows: Sidebar.scss sets --frame-sidebar-row-radius on exactly these.
+  sidebarRows: sel('plus-template-sidebar__row', 'plus-template-sidebar__back', 'plus-template-sidebar__switcher-trigger', 'plus-template-sidebar__title', 'plus-template-sidebar__brand'),
+  // Components that set their own radius from their own token: a Tile, a Tag, an Avatar, a Checkbox, a choice.
+  ownRadius: [...['tile', 'tag', 'countTag', 'avatar', 'date', 'status'].map((p) => `[class*="${PART_CLASSES[p]}"]`), '[class*="checkbox"]', '[class*="radio"]'].join(', '),
+  // The header rows a compact (24) button is right in: Section, Card, Modal and Panel.
+  headerRows: sel('plus-template-section-header', 'plus-template-section-title-row', 'plus-template-section-actions', 'plus-template-card-header', PART_CLASSES.dialog + '-header', 'plus-panel-header'),
+  // A component's own row or inline action bar and a Card footer, and a list row (Dimensions.mdx § Accessibility).
+  actionBars: [sel('plus-flag-actions', 'plus-flag-controls', PART_CLASSES.fileItem, 'plus-file-upload-inline-action', 'plus-calendar-header', 'plus-sidebar-tab', 'plus-ai-feedback', 'plus-inline-message-content', 'plus-feedback-rating', 'plus-template-card-footer', 'plus-template-card-actions'), '[class*="trailing"]', 'li', '[role=listitem]'].join(', '),
+  // What clips a ring drawn outside it: a segmented track, a pagination pill, a table head row.
+  clipTracks: [sel('plus-segmented-control', 'plus-pagination'), 'th', '[role=columnheader]'].join(', '),
+  // The inline Popup (docs: Button § Spacing): not a dropdown menu or a listbox.
+  inlinePopups: partSel('popup'),
+  // A tag, status, avatar or flag label: the chips a gallery repeats side by side.
+  chips: ['tag', 'status', 'avatar', 'flag', 'countTag'].map((p) => `[class*="${PART_CLASSES[p]}"]`).join(', '),
+};
+
+/** What the measure step is handed: the classes to measure, the Section edges, the Popup surfaces, the context selectors. */
 export const MEASURE_PARTS = {
   pick: [...new Set(Object.values(PART_CLASSES))],
   edges: SECTION_EDGES,
   popups: POPUP_SURFACES,
+  selectors: MEASURE_SELECTORS,
 };
 
 /** Whether a measured element carries a part's class. */

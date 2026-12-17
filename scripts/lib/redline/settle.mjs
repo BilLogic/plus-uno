@@ -9,12 +9,14 @@
 
 /**
  * Lays a scaled docs stage out at its real size. The docs scale a page to fit
- * its well with an inline `transform: scale(...)` and clamp the well's height
- * to the scaled page; a rule judging pixels must see the page the product draws.
- * Injected as a stylesheet, so it holds through every resize.
+ * its well with an inline `transform: scale(...)` (the PageView's page, and a
+ * fit stage's inner box) and clamp the well's height to the scaled page; a rule
+ * judging pixels must see the page the product draws. Only those two are
+ * unscaled: a prototype's own inline scale is the product's. Injected as a
+ * stylesheet, so it holds through every resize.
  */
 export const REAL_SCALE_CSS = [
-  '[style*="transform"][style*="scale("] { transform: none !important; }',
+  '.plus-page-view__page[style*="transform"][style*="scale("], [data-stage-layout][style*="transform"][style*="scale("] { transform: none !important; }',
   '[data-fit-stage], .plus-page-view__well { block-size: auto !important; overflow: visible !important; }',
 ].join('\n');
 

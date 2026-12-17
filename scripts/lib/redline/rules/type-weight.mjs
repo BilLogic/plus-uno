@@ -14,6 +14,9 @@
 import { is } from '../parts.mjs';
 import { ancestors, findAncestor, hasAncestor, indexById, isButton, round } from './shared.mjs';
 
+/** What makes a medium (500) body line right: each is a source in Typography.mdx or a component doc. A control, pagination or menu context is not one; those are judged by their own branches. */
+const MEDIUM_CONTEXTS = ['besideIcon', 'inLabel', 'boundStyle', 'inHead', 'titled', 'unread', 'inChart'];
+
 const isHeadingElement = (e) => Boolean(e.headingRole || e.role === 'heading' || /^h[1-6]$/.test(e.tag ?? ''));
 
 const isIconGlyph = (e) =>
@@ -67,7 +70,7 @@ export default {
       const rowTarget = e.nav?.part === 'row' ? e : navRow;
       const navRegion = rowTarget?.nav?.region ? index.get(rowTarget.nav.region) : null;
       // A link Button in a table cell is a control label, not a navigation row.
-      const isTableLink = Boolean(e.textContext?.tableLink);
+      const isTableLink = Boolean(e.textContext?.linkButton);
       const isNavRow = Boolean(
         rowTarget &&
           !isTableLink &&
@@ -193,7 +196,8 @@ export default {
             if (a === rowTarget) break;
           }
         }
-        const expected = isSelected ? 500 : 400;
+        // A menu row stays regular even when selected: its selection shows in a check and a fill.
+        const expected = e.textContext?.inMenu ? 400 : isSelected ? 500 : 400;
         // A pagination page is a button label: medium.
         if (weight !== expected && !(weight === 500 && e.textContext?.pagination)) {
           findings.push({
@@ -206,12 +210,13 @@ export default {
           });
         }
       } else if (isControlLabel) {
-        // A menu row reads like a navigation row: regular, its selection shown by check and fill.
-        if (weight !== 500 && !(weight === 400 && e.textContext?.inMenu)) {
+        // A menu row reads like a navigation row: exactly regular, its selection shown by check and fill.
+        const expected = e.textContext?.inMenu ? 400 : 500;
+        if (weight !== expected) {
           findings.push({
             selector: e.selector,
             label: e.label,
-            expected: 'control label weight 500',
+            expected: `control label weight ${expected}`,
             measured: weight,
             offset: weight - 500,
             at: e.id,
@@ -223,7 +228,7 @@ export default {
         const itemKey = e.textContext?.itemName;
         const nameLine = weight === 500 && Boolean(itemKey) && !named.has(itemKey);
         if (nameLine) named.add(itemKey);
-        const mediumOk = weight === 500 && (nameLine || Object.entries(e.textContext ?? {}).some(([k, v]) => k !== 'itemName' && Boolean(v)));
+        const mediumOk = weight === 500 && !e.textContext?.inMenu && (nameLine || MEDIUM_CONTEXTS.some((key) => e.textContext?.[key]));
         if (weight !== 400 && !mediumOk) {
           findings.push({
             selector: e.selector,

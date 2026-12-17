@@ -100,8 +100,9 @@ export default {
             : e.box.height >= radii.controlXl - TOLERANCE
               ? 'spacious'
               : 'default';
+        // A Button that is a Sidebar row (not its logo toggle or Inbox bell) takes the row radius: Radius.mdx § Tokens.
         const expected = e.inSidebar
-          ? radii.sidebarRow // a Button in the Sidebar is a row: Radius.mdx § Controls
+          ? radii.sidebarRow
           : variant === 'compact'
             ? radii.buttonCompact
             : variant === 'spacious'
@@ -111,7 +112,7 @@ export default {
           findings.push({
             selector: e.selector,
             label: e.label,
-            expected: `button radius = ${expected} (--button-radius-${variant})`,
+            expected: `button radius = ${expected} (${e.inSidebar ? '--frame-sidebar-row-radius' : `--button-radius-${variant}`})`,
             measured: round(e.radius),
             offset: round(e.radius - expected),
             at: e.id,
@@ -171,7 +172,7 @@ export default {
       // A row inside a scrolling Popup or list draws the ring 2 inside, so a clipped scroller never cuts it (Radius.mdx § Focus ring).
       const insideRow =
         ROW_ROLES.has(e.role) ||
-        Boolean(e.inSidebar) || // a Sidebar row scrolls in its list
+        Boolean(e.inSidebar || e.inSidebarArea) || // a Sidebar row scrolls in its list
         Boolean(e.inClipTrack) || // a part flush inside a clipping track or head row
         hasAncestor(e, index, (a) => is(a, 'popup') || is(a, 'menu') || is(a, 'listbox'));
       const ringInside = insideRow && Math.abs(ringOffset + radii.focusRingOffset) <= TOLERANCE;

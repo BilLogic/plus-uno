@@ -17,11 +17,10 @@ export default {
   id: 'one-h1',
   description: 'At most one h1 heading per page.',
   severity: 'report',
+  perView: true, // the judge skips it for a gallery story (`parameters.redline.gallery`)
   source: 'design-system/src/styles/Typography.mdx § Accessibility',
   text: true,
-  judge({ elements }, { gallery = false } = {}) {
-    // A gallery story (`parameters.redline.gallery`) shows many examples side by side, not one view.
-    if (gallery) return [];
+  judge({ elements }) {
     const findings = [];
     const h1s = elementsInView(elements, (e) => is(e, 'blanket') || is(e, 'blanketInline')).filter(isH1);
 

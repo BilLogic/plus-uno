@@ -252,9 +252,11 @@ test('repeated-facts: a Section titled like the selected page tab is wayfinding;
   assert.equal(run([say('To do', { place: { tab: true, nav: true, selectedNav: true } }), say('To do')]).length, 1, 'against plain text it still repeats');
 });
 
-test('repeated-facts: a Button label is an action, not a fact the title repeats; two Buttons with one label still repeat', () => {
+test('repeated-facts: a Button label is an action, not a fact the title repeats; two Buttons with one label are two actions', () => {
   const title = say('Delete session', { place: { heading: true, dialog: null } });
   const confirm = say('Delete session', { place: { button: true } });
   assert.deepEqual(run([title, confirm]), []);
-  assert.equal(run([say('Delete session', { place: { button: true } }), say('Delete session', { place: { button: true } })]).length, 1);
+  assert.deepEqual(run([say('Delete session', { place: { button: true } }), say('Delete session', { place: { button: true } })]), []);
+  // Two plain texts with the same words still repeat.
+  assert.equal(run([say('Delete session'), say('Delete session')]).length, 1);
 });

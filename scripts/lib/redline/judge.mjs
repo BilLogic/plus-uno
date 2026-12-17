@@ -31,6 +31,8 @@ export function judgeWithPasses(measurement, { rules = RULES, ...values }) {
   const passes = [];
   const layout = { ...measurement, elements: measurement.elements.filter((e) => !e.textOnly) };
   for (const rule of rules) {
+    // A gallery story (`parameters.redline.gallery`) shows many examples side by side, not one view: a per-view rule has nothing to say.
+    if (rule.perView && values.gallery) continue;
     // An element measured only for its text is no layout box: layout rules never see it; a rule with `text: true` (repeated-facts) gets every element.
     const result = rule.judge(rule.text ? measurement : layout, values);
     const ruleFindings = Array.isArray(result) ? result : (result?.findings ?? []);

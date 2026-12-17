@@ -37,7 +37,8 @@ test('type-weight: initials have no weight clause; 600 on them still reports', (
 });
 
 test('type-weight: a button, tab, menu or segmented label and a pagination page are medium (Typography § Labels); plain body at 500 still reports', () => {
-  assert.deepEqual(run([text({ fontWeight: '500', textContext: { inControl: true } })], 'type-weight'), []);
+  const button = el({ id: 'b1', control: 'button', tag: 'button', classes: ['plus-btn'], text: null, children: 1 });
+  assert.deepEqual(run([button, text({ parent: 'b1', fontWeight: '500', textContext: { inControl: true } })], 'type-weight'), []);
   const page = el({ id: 'pg', nav: { region: 'pgnav', depth: 1, part: 'row' }, text: null, children: 1 });
   const nav = el({ id: 'pgnav', tag: 'nav' });
   const label = text({ parent: 'pg', fontWeight: '500', textContext: { inControl: true, pagination: true } });
@@ -55,7 +56,7 @@ test('type-weight: a link button in a table row is a control label (medium), not
   const nav = el({ id: 'tnav', tag: 'nav' });
   const row = el({ id: 'trow', nav: { region: 'tnav', depth: 1, part: 'row' }, text: null, children: 1 });
   const link = (textContext) => text({ parent: 'trow', fontWeight: '500', classes: ['plus-btn', 'plus-btn--link'], textContext });
-  assert.deepEqual(run([nav, row, link({ inControl: true, tableLink: true })], 'type-weight'), []);
+  assert.deepEqual(run([nav, row, link({ inControl: true, linkButton: true })], 'type-weight'), []);
   assert.equal(run([nav, row, link({ inControl: true })], 'type-weight').length, 1);
 });
 

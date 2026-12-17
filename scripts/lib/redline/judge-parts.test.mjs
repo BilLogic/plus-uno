@@ -45,7 +45,7 @@ test('avatar-size: the Avatar.mdx sizes are 16, 24, 32, 40, 96 and 128', () => {
 test('tag-size: a Tag is 20 with pad 4, or spacious 32 with pad 12; anything between is off', () => {
   const tag = (height, padX, extra = {}) => el({ classes: [PART_CLASSES.tag], box: { width: 80, height }, padX, ...extra });
   assert.deepEqual(run([tag(20, 4)], 'tag-size'), []);
-  assert.deepEqual(run([tag(32, 12)], 'tag-size'), []);
+  assert.equal(run([tag(32, 12)], 'tag-size').length, 2, 'a 32 tag that is not the spacious tag is a wrong size');
   assert.deepEqual(run([tag(32, 12, { classes: [PART_CLASSES.tag, 'plus-tag--spacious'] })], 'tag-size'), []);
   // Known bad: 24 tall is neither; a 20 tag with pad 12 is off its pad.
   assert.equal(run([tag(24, 4)], 'tag-size').length, 1);
@@ -61,9 +61,10 @@ test('text-contrast: text of a disabled control, its label or a disabled item is
   assert.equal(plain[0].expected, 'contrast at least 4.5:1');
 });
 
-test('shadow-floats: an elevated Tag, a Flag and every Carousel card may lift; a plain Tag in the flow may not', () => {
-  for (const cls of ['plus-tag--elevated', 'plus-flag', 'plus-carousel-card']) {
+test('shadow-floats: an elevated Tag and a Flag may lift, a Carousel card that is not the current slide may not; a plain Tag in the flow may not', () => {
+  for (const cls of ['plus-tag--elevated', 'plus-flag']) {
     assert.deepEqual(run([el({ classes: [cls], shadow: SHADOW, floats: false })], 'shadow-floats'), [], cls);
   }
   assert.equal(run([el({ classes: ['plus-tag'], shadow: SHADOW, floats: false })], 'shadow-floats').length, 1);
+  assert.equal(run([el({ classes: ['plus-carousel-card'], shadow: SHADOW, floats: false })], 'shadow-floats').length, 1);
 });

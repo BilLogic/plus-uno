@@ -737,6 +737,19 @@ test('template-spec: a closed Sidebar frame wider than its content column is mea
   assert.equal(bad[0].offset, 4);
 });
 
+test('template-spec: a closed Sidebar frame with a docked Panel is measured from its content column\'s live left edge', () => {
+  // A 400 Panel docks at the right: the 720 column centers in the 1040 left of it, so it starts at 160 and its origin is 136.
+  const docked = (toggleLeft) => [
+    makeEl({ id: 'frame', selector: 'div.plus-frame', hook: 'data-redline=sidebar.closed', box: { left: 0, top: 0, width: 1440, height: 760 } }),
+    makeEl({ id: 'closed-toggle', parent: 'frame', hook: 'data-redline=sidebar.closed.toggle', control: 'button', classes: ['plus-btn'], box: { left: toggleLeft, top: 26, width: 32, height: 32 } }),
+    makeEl({ id: 'closed-content', parent: 'frame', hook: 'data-redline=sidebar.closed.content', box: { left: 160, top: 76, width: 720, height: 660 } }),
+  ];
+  assert.deepEqual(runSpec(docked(136 + 16)), []);
+  const bad = runSpec(docked(136 + 20));
+  assert.equal(bad.length, 1);
+  assert.equal(bad[0].offset, 4);
+});
+
 test('template-spec overlay: draws the three column guides (32, 48, 208) and row rhythm guides on the Sidebar', () => {
   const elements = buildOuterSidebar({ originX: 40 });
   const { findings, passes } = runSpecWithPasses(elements);

@@ -124,12 +124,14 @@ test('REAL_SCALE_CSS: a story scaled to fit measures at its real size', { skip }
     const page = await browser.newPage({ viewport: { width: 600, height: 400 } });
     await page.setContent(`<!doctype html><body style="margin:0">
       <div class="plus-page-view__well" style="block-size:90px;overflow-x:clip">
-        <div id="stage" style="inline-size:400px;transform:scale(0.9);transform-origin:top left"><div id="row" style="height:100px;width:200px"></div></div>
+        <div id="stage" data-stage-layout="400" style="inline-size:400px;transform:scale(0.9);transform-origin:top left"><div id="row" style="height:100px;width:200px"></div><div id="own" style="height:100px;width:100px;transform:scale(0.5);transform-origin:top left"></div></div>
       </div></body>`);
     const read = () => page.evaluate(() => document.getElementById('row').getBoundingClientRect().height);
     assert.equal(await read(), 90, 'scaled before the fix');
     await page.addStyleTag({ content: REAL_SCALE_CSS });
     assert.equal(await read(), 100, 'real size after');
+    // A prototype's own inline scale is the product's, and stays.
+    assert.equal(await page.evaluate(() => document.getElementById('own').getBoundingClientRect().height), 50, 'an inline scale outside the stages is kept');
   } finally {
     await browser.close();
   }

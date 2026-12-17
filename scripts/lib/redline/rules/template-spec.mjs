@@ -131,8 +131,9 @@ const scopeElements = (root, elements, index, rootHook) =>
 /**
  * Where a spec's columns start: the template root's left, or when the spec
  * names an `origin` part (the content column) and the root is wider than that
- * column plus its own x, the column's left edge: half the room the column
- * leaves, since the head and content center in their max width.
+ * column plus its own x, the column's live left edge less its own x. The head
+ * and content center in their max width, and a docked Panel or a narrow page
+ * moves the column, so its drawn edge is the one to read, not a fixed origin.
  *
  * @param {object} spec Template spec object.
  * @param {object} root Template root element.
@@ -144,7 +145,7 @@ const originLeftOf = (spec, root, scoped) => {
   const column = scoped.find((el) => el.box && redlineHookOf(el) === spec.origin.part);
   if (!column) return root.box.left;
   const spare = root.box.width - (column.box.width + 2 * spec.origin.x);
-  return round(root.box.left + Math.max(0, spare / 2));
+  return spare > 0 ? round(column.box.left - spec.origin.x) : root.box.left;
 };
 
 /**

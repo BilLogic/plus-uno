@@ -1,9 +1,10 @@
 /**
- * Pointer targets are at least 24 × 24, and at least 32 outside table rows, inline toolbars,
- * Section, Card, Modal and Panel header rows and inline popups.
+ * Pointer targets are at least 24 × 24, and at least 32 outside table rows (a list row
+ * counts as one), inline toolbars, Section, Card, Modal and Panel header rows, a
+ * component's own row or action bar, Card footers and inline Popups, where 24 is right.
  *
- * A control is never smaller than 24 × 24, the minimum pointer target; 32 or
- * more outside a table row or inline toolbar.
+ * Dimensions.mdx § Accessibility holds the list; Button.mdx § Spacing points to it.
+ * The rule judges the drawn box: a small target is a component bug, not a rule gap.
  */
 
 import { hasAncestor, indexById, isButton, round, TOLERANCE } from './shared.mjs';
@@ -28,7 +29,7 @@ export default {
     for (const e of elements) {
       if (!isPointerTarget(e, index) || !e.box) continue;
 
-      // Button.mdx: compact (24) is right in table rows, inline toolbars, Section, Card, Modal and Panel header rows and inline popups.
+      // Dimensions.mdx § Accessibility: the places compact (24) is right.
       const inRowOrToolbar = Boolean(
         e.inTableRow ||
           e.inToolbar ||
