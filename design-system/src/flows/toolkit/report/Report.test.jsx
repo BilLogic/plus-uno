@@ -2,7 +2,7 @@ import { composeStories } from '@storybook/react';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import * as stories from './Report.stories.jsx';
+import * as stories from '@/screens/toolkit/report-what-happened/Report.stories.jsx';
 
 /**
  * Flows › Toolkit › Report what happened on jsdom, beside the Storybook

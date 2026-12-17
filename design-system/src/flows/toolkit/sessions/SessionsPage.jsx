@@ -7,21 +7,21 @@ import { Frame, Page } from '@/templates';
 
 import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TODAY_SESSION_TAB, TUTOR, slotDays } from '../fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS } from '../reflections/ReflectionsPage.jsx';
-import SessionsList, {
+import SessionsTable, {
     FORMATS, OPEN_TITLE, RANGES, VIEWS, actionLabel, useControllable,
-} from './SessionsList.jsx';
+} from './SessionsTable.jsx';
 import CalendarSyncModal from './CalendarSyncModal.jsx';
 import CallOffModal from './CallOffModal.jsx';
 import { callOffShape } from './callOff.js';
 import { moreLabel } from './CallOffMenu.jsx';
 import SignUpModal from './SignUpModal.jsx';
-import TakeFillInFlag, { TAKE_FILL_IN_FLAGS } from './TakeFillInFlag.jsx';
+import FillInFlag, { TAKE_FILL_IN_FLAGS } from './FillInFlag.jsx';
 import useSessionsSession from './useSessionsSession.js';
 import { mondayOf } from './slotDates.js';
 import { weekOfNow } from './weekGrid.js';
 
 export {
-    CalendarSyncModal, CallOffModal, FORMATS, RANGES, SessionsList, SignUpModal, TakeFillInFlag, VIEWS, useSessionsSession,
+    CalendarSyncModal, CallOffModal, FORMATS, RANGES, SessionsTable, SessionsTable as SessionsList, SignUpModal, FillInFlag, FillInFlag as TakeFillInFlag, VIEWS, useSessionsSession,
 };
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -326,7 +326,7 @@ const SessionsPageContent = ({
     return (
         <div ref={pageRef} style={{ display: 'contents' }}>
             <div inert={covered || undefined} aria-hidden={covered || undefined} style={{ display: 'contents' }}>
-                <TakeFillInFlag
+                <FillInFlag
                     results={session.flags}
                     onUndo={undo}
                     onSeeOpen={seeOpen}
@@ -334,7 +334,7 @@ const SessionsPageContent = ({
                     onAddToCalendar={addToCalendar}
                     onDismiss={dismiss}
                 />
-                <SessionsList
+                <SessionsTable
                     open={session.open}
                     mine={session.mine}
                     earlier={session.earlier ?? SESSIONS_PAGE[state].earlier}

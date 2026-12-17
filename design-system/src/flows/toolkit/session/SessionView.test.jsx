@@ -2,7 +2,7 @@ import { composeStories } from '@storybook/react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import * as stories from './SessionView.stories.jsx';
+import * as stories from '@/screens/toolkit/session-view/SessionView.stories.jsx';
 
 /**
  * Flows › Toolkit › Session view on jsdom: the view opens on its own, and

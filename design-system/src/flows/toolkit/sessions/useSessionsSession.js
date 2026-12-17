@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { useFlagQueue } from '@/components';
 
 import { SUPERVISOR, TUTOR_WEEKLY, signedUpSession, slotDays, takenFillIn } from '../fixtures.js';
-import { actionLabel } from './SessionsList.jsx';
+import { actionLabel } from './SessionsTable.jsx';
 import { isLate } from './callOff.js';
 import {
     dateLabel as labelOf, dateOf, mondayOf, toDate, weekLabel as bandOf, weekdayOf, weekdaysOf,

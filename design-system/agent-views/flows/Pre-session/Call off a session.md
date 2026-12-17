@@ -14,17 +14,17 @@ As a tutor, I want to call off a session I cannot attend so that Sam R. is notif
 1. Open the row menu (⋯) on a scheduled session and choose Call off this session.
    - **Screen:** Sessions
    - **State:** `CallOffMenu`
-   - **Parts:** Sessions list, Call off
+   - **Parts:** Sessions table, Call-off modal
 
 2. In the Can't make it? modal, select Call off, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Call off session.
    - **Screen:** Sessions
    - **State:** `CallOffForm`
-   - **Parts:** Call off
+   - **Parts:** Call-off modal
 
 3. Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu.
    - **Screen:** Sessions
    - **State:** `CallOffSent`
-   - **Parts:** Call off
+   - **Parts:** Call-off modal
 
 ## Done when
 

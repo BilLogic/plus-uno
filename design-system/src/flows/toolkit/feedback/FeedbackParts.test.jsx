@@ -2,8 +2,8 @@ import React from 'react';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { ANATOMY as ItemAnatomy, PartPageStory as ItemStory } from './FeedbackItem.stories.jsx';
-import { ANATOMY as StreakAnatomy, PartPageStory as StreakStory } from './FeedbackStreak.stories.jsx';
+import { ANATOMY as ItemAnatomy, PartPageStory as ItemStory } from '@/screens/toolkit/feedback/FeedbackItem.stories.jsx';
+import { ANATOMY as StreakAnatomy, PartPageStory as StreakStory } from '@/screens/toolkit/feedback/FeedbackStreak.stories.jsx';
 
 afterEach(() => {
     cleanup();

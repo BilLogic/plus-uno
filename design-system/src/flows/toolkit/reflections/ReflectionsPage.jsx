@@ -5,12 +5,12 @@ import { Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
 
 import { REFLECTIONS_PAGE, TODAY_SESSION_TAB, TUTOR } from '../fixtures.js';
-import DueBanner, { BANNER } from './DueBanner.jsx';
-import Charts, { NeedsSupportBars } from './Charts.jsx';
+import ReflectionDueCard, { BANNER } from './ReflectionDueCard.jsx';
+import ReflectionChartsCard, { NeedsSupportBars } from './ReflectionChartsCard.jsx';
 import ReflectionsTable, { VIEWS } from './ReflectionsTable.jsx';
 
-export { BANNER, DueBanner };
-export { Charts, Charts as PastWeek, NeedsSupportBars };
+export { BANNER, ReflectionDueCard, ReflectionDueCard as DueBanner };
+export { ReflectionChartsCard, ReflectionChartsCard as PastWeek, ReflectionChartsCard as Charts, NeedsSupportBars };
 export { ReflectionsTable, ReflectionsTable as AllReflections, VIEWS };
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -84,13 +84,13 @@ export const ReflectionsPageBody = ({
 
     return (
         <Page title="Reflections">
-            <DueBanner
+            <ReflectionDueCard
                 owedCount={owedCount}
                 oldestOwed={data.oldestOwed}
                 onTime={data.onTime}
                 onWriteReflection={() => onWriteReflection?.(firstOwed)}
             />
-            <Charts pastWeek={data.pastWeek} />
+            <ReflectionChartsCard pastWeek={data.pastWeek} />
             <ReflectionsTable
                 key={state}
                 reflections={data.reflections}

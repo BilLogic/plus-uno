@@ -4,14 +4,14 @@ import PropTypes from 'prop-types';
 import { Fieldset, Heading, Icon, Tile, Toggle } from '@/components';
 import { Card } from '@/templates';
 
-import RecordingUpload from './RecordingUpload.jsx';
-import SessionInfoSection, {
+import RecordingUploadSection from './RecordingUploadSection.jsx';
+import SessionInfoCard, {
     STUDENTS_TITLE_ID,
     attendanceGaps,
     attendanceId,
     engagementId,
     missingPhrase,
-} from './SessionInfoSection.jsx';
+} from './SessionInfoCard.jsx';
 
 /**
  * Step 1, Session information: the tutor verifies the carried-over attendance
@@ -80,7 +80,7 @@ const RecordingSection = ({ session, recording, onChange, showErrors }) => {
             )}
         >
             <Fieldset aria-labelledby={RECORDING_TITLE_ID} error={invalid ? recordingMessage(state) : undefined}>
-                <RecordingUpload
+                <RecordingUploadSection
                     id={RECORDING_FIELD_ID}
                     aria-labelledby={RECORDING_TITLE_ID}
                     files={session.recording.files}
@@ -94,7 +94,7 @@ const RecordingSection = ({ session, recording, onChange, showErrors }) => {
                         isChecked={notRecorded}
                         onChange={(event) => onChange(event.target.checked ? { state: 'not-recorded', percent: 0 } : { state: 'none', percent: 0 })}
                     />
-                </RecordingUpload>
+                </RecordingUploadSection>
             </Fieldset>
         </Card>
     );
@@ -109,7 +109,7 @@ RecordingSection.propTypes = {
 
 const SessionInformationScreen = ({ session, answers, onAnswersChange, showErrors }) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
-        <SessionInfoSection
+        <SessionInfoCard
             session={session}
             attendance={answers.attendance ?? {}}
             onChange={(attendance) => onAnswersChange({ ...answers, attendance })}

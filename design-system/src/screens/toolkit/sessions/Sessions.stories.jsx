@@ -49,7 +49,7 @@ import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
  * picker. A story with a play is a test: `Sessions.test.jsx` runs each one
  * on jsdom, and the Storybook run in the browser.
  *
- * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/sessions/Sessions.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/sessions/Sessions.stories.jsx
  */
 export default {
     title: 'Screens/Toolkit/Sessions/States',

@@ -3,7 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import StudentPopup from './StudentPopup.jsx';
+import StudentModal from './StudentModal.jsx';
 import PastNotes, { pastNotesOf } from './PastNotes.jsx';
 
 /**
@@ -46,7 +46,7 @@ const FOUR_OWN_NOTES = [
 
 const open = ({ student, notes }, props = {}) => render(
     <div style={{ position: 'relative', blockSize: '100vh' }}>
-        <StudentPopup show student={student} notes={notes} note="" {...props} />
+        <StudentModal show student={student} notes={notes} note="" {...props} />
     </div>,
 );
 const toggle = (count) => screen.getByRole('button', { name: `Your past notes (${count})` });

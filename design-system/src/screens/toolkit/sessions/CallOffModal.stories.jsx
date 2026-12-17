@@ -9,7 +9,7 @@ import { callOffShape, callOffTag } from '@/flows/toolkit/sessions/callOff.js';
 import CallOffMenu from '@/flows/toolkit/sessions/CallOffMenu.jsx';
 import CallOffModal from '@/flows/toolkit/sessions/CallOffModal.jsx';
 import { TipTag } from '@/flows/toolkit/sessions/describedControls.jsx';
-import TakeFillInFlag, { TAKE_FILL_IN_FLAGS } from '@/flows/toolkit/sessions/TakeFillInFlag.jsx';
+import FillInFlag, { TAKE_FILL_IN_FLAGS } from '@/flows/toolkit/sessions/FillInFlag.jsx';
 import * as stories from './CallOffModal.stories.jsx';
 
 export const ANATOMY = [
@@ -73,7 +73,7 @@ Stack.propTypes = { children: PropTypes.node };
 
 /** The Flag a sent call-off leaves, held in place. */
 const SentFlag = ({ result }) => (
-    <TakeFillInFlag
+    <FillInFlag
         containerPosition="static"
         autohide={false}
         results={[{ id: result, result, session: MONDAY, supervisor: SUPERVISOR.name }]}
@@ -97,7 +97,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Toolkit/Sessions/Call off',
+    title: 'Screens/Toolkit/Sessions/Call-off modal',
     component: CallOffModal,
     tags: ['autodocs'],
     parameters: {
@@ -112,7 +112,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
-    name: 'Call off',
+    name: 'Call-off modal',
     tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {

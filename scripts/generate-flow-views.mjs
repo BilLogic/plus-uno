@@ -23,7 +23,7 @@ import path from 'node:path';
 import { componentContext } from './lib/component-context.mjs';
 import { REPO_ROOT, documents, text } from './lib/corpus.mjs';
 import { loadFacts } from './lib/ds-facts.mjs';
-import { FLOW_VIEWS, FLOW_VIEWS_HEADER, buildFlows, flowArtifactsOf, flowProblems } from './lib/flows.mjs';
+import { FLOW_VIEWS, FLOW_VIEWS_HEADER, buildFlows, buildShelfData, flowArtifactsOf, flowProblems } from './lib/flows.mjs';
 import { isEntry, main } from './lib/findings.mjs';
 
 /** The real pattern names a declaration is held to: the Patterns pages, as the component docs know them. */
@@ -68,9 +68,14 @@ export function run({ repoRoot = REPO_ROOT, patternNames } = {}) {
 /** The green line, which carries what the views were measured to hold. */
 export function summary({ repoRoot = REPO_ROOT, patternNames } = {}) {
   const { flows } = read(repoRoot, patternNames);
-  const screens = flows.reduce((n, f) => n + f.screens.length, 0);
+  const { shelfScreens, phaseFlows } = buildShelfData(repoRoot);
+  const shelfScreenNames = new Set(shelfScreens.map((s) => `${s.area}/${s.name}`));
+  const legacyFlows = flows.filter((f) => !f.title.startsWith('Screens/') && !shelfScreenNames.has(`${f.area}/${f.name}`));
+  const flowCount = phaseFlows.length + legacyFlows.length;
+  // Prefer shelf Screens; fixtures with only legacy nested Screens fall back to those.
+  const screenCount = shelfScreens.length || flows.reduce((n, f) => n + f.screens.length, 0);
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-  return `${FLOW_VIEWS}/ up to date (${plural(flows.length, 'flow')}, ${plural(screens, 'Screen')}).`;
+  return `${FLOW_VIEWS}/ up to date (${plural(flowCount, 'flow')}, ${plural(screenCount, 'Screen')}).`;
 }
 
 /** Write every view, and take away the generated ones whose flow is gone. Returns the files and the problems found. */

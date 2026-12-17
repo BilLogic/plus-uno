@@ -78,6 +78,17 @@ Parts are the building blocks of Screens:
 - A Part shared by two or more Screens in an area sits in that area's `Shared parts`.
 - A Part used across areas is proposed for Core, not moved there.
 
+### Naming standard for Screens and Parts
+
+A Screen behind a sidebar tab is named for the tab label, word for word (Sessions, Students, Lessons, Onboarding, Compliance). A Screen with no tab takes its page title (Session view, No-show) and sits right after the tab it opens from, in the same area. Two tabs with the same label in two areas (Sessions, Students) are told apart by their area, not a longer name.
+
+A Part reads like a component name: sentence case, `<subject> <kind>`, kind last, and the display name is the export name in sentence case, one to one (`CallOffModal` is "Call-off modal"; renaming one renames the other).
+
+- Subject: a product noun, not a task ("Call-off modal", not "Call off").
+- Kind: the design-system piece its outer box is: modal, card, table, panel, section, menu, flag, message or row.
+- A Part only one role sees carries the role in brackets, as Flow names do: "Today card (Lead tutor)" (export `TodayLeadCard`).
+- A design-system component used as a Part keeps its own name ("AI question block").
+
 ### Redirects for moved pages
 
 A moved page keeps a redirect, as the tree's Foundations rule above sets out.

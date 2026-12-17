@@ -2,7 +2,7 @@ import { composeStories } from '@storybook/react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import * as stories from './Students.stories.jsx';
+import * as stories from '@/screens/toolkit/students/Students.stories.jsx';
 
 /**
  * Flows › Toolkit › Students on jsdom: the page opens on its own, and every

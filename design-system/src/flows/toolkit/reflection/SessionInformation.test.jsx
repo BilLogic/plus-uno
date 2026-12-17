@@ -2,7 +2,7 @@ import { composeStories } from '@storybook/react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import * as stories from './SessionInformation.stories.jsx';
+import * as stories from '@/screens/toolkit/reflection/Reflection.stories.jsx';
 
 /**
  * Flows › Toolkit › Reflection › Session information on jsdom: the screen opens on its own,
@@ -18,11 +18,11 @@ afterEach(() => {
 
 describe('Flows › Toolkit › Reflection › Session information', () => {
     it('opens on its own', async () => {
-        render(<composed.Default />);
+        render(<composed.SessionInformation />);
         expect(await screen.findByRole('heading', { level: 1, name: 'Session information' })).toBeInTheDocument();
     });
 
     for (const [key, Story] of Object.entries(composed)) {
-        if (Story.play) it(Story.storyName ?? key, async () => { await Story.run(); }, 20000);
+        if (key.startsWith("SessionInformation") && Story.play) it(Story.storyName ?? key, async () => { await Story.run(); }, 20000);
     }
 });
