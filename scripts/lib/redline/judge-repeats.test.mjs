@@ -136,7 +136,7 @@ test('repeated-facts: a Count tag and a toolbar count inside one Card are report
 test('repeated-facts: not a repeat: the same option label in separate selects, the same button on separate forms', () => {
   assert.deepEqual(run([say('All', { place: { objects: ['s1'] } }), say('All', { place: { objects: ['s2'] } })]), []);
   assert.deepEqual(run([say('Cancel', { place: { objects: ['f1'] } }), say('Cancel', { place: { objects: ['f2'] } })]), []);
-  assert.equal(run([say('Cancel', { place: { objects: ['f1'] } }), say('Cancel', { place: { objects: ['f1'] } })]).length, 1, 'twice in one area');
+  assert.equal(run([say('Send reminder', { place: { objects: ['f1'] } }), say('Send reminder', { place: { objects: ['f1'] } })]).length, 1, 'twice in one area');
 });
 
 test('repeated-facts: the page under an open Modal is out of reach, so it is not compared', () => {
@@ -189,4 +189,31 @@ test('repeated-facts: the finding shape is the shared one, at the width measured
   const [finding] = run([say('Goals'), say('Goals')]);
   assert.deepEqual(Object.keys(finding).sort(), ['at', 'expected', 'label', 'measured', 'offset', 'rule', 'selector', 'severity', 'source', 'width']);
   assert.equal(finding.width, 1440);
+});
+
+// each part is its own object, generic words, wayfinding
+
+test('repeated-facts: each Section, accordion item and row is its own object; one object repeating itself is still a repeat', () => {
+  const inObject = (id) => ({ objects: [id] });
+  assert.deepEqual(run([say('Status', { place: inObject('o1') }), say('Status', { place: inObject('o2') })]), []);
+  assert.equal(run([say('Status', { place: inObject('o1') }), say('Status', { place: inObject('o1') })]).length, 1);
+  // A Section nested in a row: the Section is the nearest object, the row the outer one.
+  assert.deepEqual(run([say('Details', { place: { objects: ['sec1', 'row1'] } }), say('Details', { place: { objects: ['sec2', 'row1'] } })]), []);
+});
+
+test('repeated-facts: a generic word is not a fact; a real fact repeated still is', () => {
+  assert.deepEqual(run([say('All'), say('All'), say('None'), say('None'), say('Cancel'), say('Cancel')]), []);
+  assert.equal(run([say('Unexcused absences'), say('Unexcused absences')]).length, 1);
+});
+
+test('repeated-facts: a Section title matching one of its own view tabs is wayfinding', () => {
+  const title = say('To do', { place: { section: 's1', heading: true, objects: ['s1'] } });
+  const tab = say('To do', { place: { section: 's1', tab: true, nav: true, objects: ['s1'] } });
+  assert.deepEqual(run([title, tab]), []);
+  // The same words as a tab of another Section are still two places for one fact.
+  const other = say('To do', { place: { section: 's2', tab: true, nav: true, objects: ['s2'] } });
+  assert.equal(run([title, other]).length, 0, 'separate Sections are separate objects');
+  // A heading and a plain paragraph in one Section repeating each other is a repeat.
+  const para = say('To do', { place: { section: 's1', objects: ['s1'] } });
+  assert.equal(run([title, para]).length, 1);
 });

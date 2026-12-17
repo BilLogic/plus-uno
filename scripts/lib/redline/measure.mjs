@@ -467,7 +467,7 @@ export function measure(parts = {}) {
   const GROUP = 'nav, [role=navigation], [role=tablist], [role=menu]';
   const ROW = 'li, tr, [role=row], [role=listitem], [role=option], [role=treeitem]';
   // A repeated object: a row, a Card, or a form, select or menu trigger the same label can sit in separately.
-  const OBJECT = `${ROW}, .plus-template-card, form, fieldset, select, [role=combobox], [role=listbox], [role=radiogroup], [aria-haspopup]:not([aria-haspopup=false])`;
+  const OBJECT = `${ROW}, .plus-template-card, .plus-template-section, .plus-accordion-item, form, fieldset, select, [role=combobox], [role=listbox], [role=radiogroup], [aria-haspopup]:not([aria-haspopup=false])`;
   const objectIds = new Map();
   const assignId = (map, node, prefix) => {
     if (!map.has(node)) map.set(node, `${prefix}${map.size + 1}`);
@@ -481,6 +481,11 @@ export function measure(parts = {}) {
       if (target) assignId(disclosed, target, 'd');
     }
   }
+  /** The Section a piece of text sits in, as the object id its repeats are compared by, or null. */
+  const sectionId = (el) => {
+    const section = el.closest('.plus-template-section');
+    return section ? assignId(objectIds, section, 'o') : null;
+  };
   /** Where a piece of text sits: what the exemptions for a repeat read. */
   const placeOf = (el) => {
     const group = el.closest(GROUP);
@@ -497,6 +502,9 @@ export function measure(parts = {}) {
       selectedNav: Boolean(group) && Boolean(el.closest('[aria-current]:not([aria-current=false]), [aria-selected=true]')),
       title: Boolean(el.closest('h1, [role=heading][aria-level="1"]')),
       rows: Boolean(el.closest(ROW)),
+      section: sectionId(el),
+      heading: Boolean(el.closest('h1, h2, h3, h4, h5, h6, [role=heading]')),
+      tab: Boolean(el.closest('[role=tab]')),
       dialog: dialog ? assignId(objectIds, dialog, 'g') : null,
       objects,
       disclosure,

@@ -11,7 +11,9 @@
  * wayfinding (the selected navigation item and the page title), a Dialog
  * naming what it acts on (one place inside the Dialog, one outside it), a
  * selected filter naming what its rows show (a row of the list), and the same
- * label on separate objects (each in its own row, Card, form or select). Telling
+ * label on separate objects (each in its own row, Section, accordion item,
+ * Card, form or select), a Section title that matches one of its own view tabs
+ * (wayfinding), and a generic word ("All", "Cancel") that names no fact. Telling
  * a summary from a repeat takes judgement, so the rule only reports: it is not
  * a candidate for the gate.
  *
@@ -25,6 +27,8 @@ import { elementsInView } from './shared.mjs';
 
 /** Words that carry no fact: they are not the noun a number counts. */
 const STOP = new Set(['the', 'and', 'for', 'with', 'from', 'your', 'you', 'all', 'new', 'more', 'than', 'this', 'that', 'are', 'was', 'were', 'of', 'in', 'on', 'at', 'to', 'a', 'an']);
+/** Words that name no fact: a quantifier, a yes or no, a verb every control carries. */
+const GENERIC = new Set(['all', 'any', 'none', 'other', 'others', 'more', 'less', 'yes', 'no', 'ok', 'back', 'next', 'previous', 'close', 'cancel', 'done', 'view', 'show', 'hide', 'open', 'clear', 'reset', 'apply', 'edit', 'add', 'delete', 'remove', 'save', 'search', 'filter', 'sort', 'select', 'selected', 'today']);
 const MONTHS = new Set(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'sept', 'oct', 'nov', 'dec']);
 
 const norm = (text) => text.toLowerCase().replace(/\s+/g, ' ').replace(/[:.]+$/, '').trim();
@@ -65,6 +69,8 @@ function exempt(a, b) {
   if ((p.selectedNav && q.title && !q.nav) || (q.selectedNav && p.title && !p.nav)) return true; // wayfinding: the selected item and the page title
   if (p.dialog !== q.dialog) return true; // a Dialog naming what it acts on
   if ((p.nav && p.selectedNav && !q.nav && q.rows) || (q.nav && q.selectedNav && !p.nav && p.rows)) return true; // a selected filter naming what its rows show
+  // Wayfinding: a Section's title and one of its own view tabs say where the reader is, not a fact twice.
+  if (p.section && p.section === q.section && ((p.tab && q.heading) || (q.tab && p.heading))) return true;
   const [pa] = p.objects;
   const [qa] = q.objects;
   return pa !== undefined && qa !== undefined && pa !== qa && !q.objects.includes(pa) && !p.objects.includes(qa); // separate objects
@@ -100,7 +106,7 @@ export default {
     const byText = new Map();
     for (const t of places) {
       const key = norm(t.text);
-      if (letters(key) < 2) continue;
+      if (letters(key) < 2 || GENERIC.has(key)) continue;
       if (!byText.has(key)) byText.set(key, []);
       byText.get(key).push(t);
     }
