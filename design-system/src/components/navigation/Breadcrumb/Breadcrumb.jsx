@@ -23,7 +23,18 @@ const FOLD_AT = 5;
  * `separator` is what first rendered a Breadcrumb with no items, and the crash
  * had been reachable by any caller all along.
  */
+/**
+ * Extracts only `data-*` attributes from extra component props so non-data
+ * props are never widened onto the underlying `<nav>` element.
+ *
+ * @param {Record<string, unknown>} props Extra props passed to Breadcrumb.
+ * @returns {Record<string, unknown>} Subset containing only `data-*` entries.
+ */
+const pickDataProps = (props) =>
+    Object.fromEntries(Object.entries(props).filter(([key]) => key.startsWith('data-')));
+
 const Breadcrumb = ({ items = [], id, separator = '/', label = 'breadcrumb', className = '', style, ...rest }) => {
+    const dataProps = pickDataProps(rest);
     // Five or more levels keep the root and the last two; the rest fold behind "…".
     const folds = items.length >= FOLD_AT;
     const hidden = folds ? items.slice(1, -2) : [];
@@ -36,7 +47,7 @@ const Breadcrumb = ({ items = [], id, separator = '/', label = 'breadcrumb', cla
         : items.map((item, index) => ({ item, index }));
     return (
     <nav
-        {...rest}
+        {...dataProps}
         aria-label={label}
         className={`plus-breadcrumb ${className}`}
         style={{ ...style, '--plus-breadcrumb-divider': typeof separator === 'string' ? `'${separator}'` : separator }}

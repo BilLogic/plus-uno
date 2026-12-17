@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { useState } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { Breadcrumb } from '@/components';
 import { ComponentExample, exampleSlug } from '@/storybook-docs/ds-docs-layout.jsx';
 import { TypeCard } from '@/storybook-docs/lib/template-page.jsx';
 import { BarInOrder, BarScrambled, BareColumn, BareWithSidebar, CODE, MultiStepInnerSidebar, MultiStepStepsInPage } from './FrameCases.jsx';
@@ -380,5 +381,32 @@ describe('Frame live cases', () => {
         for (const title of exampleTitles) {
             expect(within(document.body).getByRole('heading', { level: 3, name: title })).toHaveAttribute('id', exampleSlug(title));
         }
+    });
+
+    it('tags a closed-Sidebar header as sidebar.closed.breadcrumb only when it is a Breadcrumb, and Breadcrumb forwards only data-* props', () => {
+        const { container: withCrumb } = render(
+            <Frame
+                sidebar={<div />}
+                sidebarDocked={false}
+                header={<Breadcrumb items={[{ text: 'Toolkit', href: '#toolkit' }]} data-custom="keep" title="ignore-me" />}
+            >
+                <p>Body</p>
+            </Frame>,
+        );
+        const nav = withCrumb.querySelector('nav.plus-breadcrumb');
+        expect(nav).toHaveAttribute('data-redline', 'sidebar.closed.breadcrumb');
+        expect(nav).toHaveAttribute('data-custom', 'keep');
+        expect(nav).not.toHaveAttribute('title');
+
+        const { container: withTitle } = render(
+            <Frame
+                sidebar={<div />}
+                sidebarDocked={false}
+                header={<h1>Page title</h1>}
+            >
+                <p>Body</p>
+            </Frame>,
+        );
+        expect(withTitle.querySelector('[data-redline="sidebar.closed.breadcrumb"]')).toBeNull();
     });
 });

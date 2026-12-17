@@ -5,7 +5,7 @@ import { openOverlayCount, subscribeOverlays } from '@/lib/overlay';
 import { useOverlayPresence } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { AreaStage } from '@/lib/navigationMotion';
-import { IconButton } from '@/components';
+import { Breadcrumb, IconButton } from '@/components';
 import { PanelHostContext } from '../Panel';
 import { SidebarControlContext, useSidebarControl } from '@/lib/sidebarControl';
 import { PageWidthContext } from '@/lib/pageWidth';
@@ -677,7 +677,7 @@ const Frame = ({
             console.warn('Frame: `toggleInPage` is set but no `FrameToggle` is mounted, so nothing opens the Sidebar.');
         }
     }, [toggleDue]);
-    const hookedHeader = ownToggle && React.isValidElement(header) && header.type !== React.Fragment
+    const hookedHeader = ownToggle && React.isValidElement(header) && header.type === Breadcrumb
         ? React.cloneElement(header, { 'data-redline': 'sidebar.closed.breadcrumb' })
         : header;
     const pageHead = ownToggle || header ? (

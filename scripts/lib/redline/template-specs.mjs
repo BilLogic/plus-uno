@@ -36,5 +36,5 @@ export const redlineHookOf = (element) => {
  */
 export const matchingTemplateSpecs = (elements, specs = TEMPLATE_SPECS) => {
   const present = new Set(elements.map(redlineHookOf).filter(Boolean));
-  return specs.filter((spec) => present.has(spec.root));
+  return specs.filter((spec) => present.has(spec.root) && (!spec.when || present.has(spec.when)));
 };

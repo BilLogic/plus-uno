@@ -17,6 +17,87 @@ import { TOLERANCE, findAncestor, groupBy, indexById, round } from './shared.mjs
 const INSET_SIDES = ['top', 'right', 'bottom', 'left'];
 
 /**
+ * Extracts the part name from a string or `{ part, required }` descriptor.
+ *
+ * @param {string | { part: string, required?: boolean }} entry Part reference.
+ * @returns {string} Part name.
+ */
+const partNameOf = (entry) => (typeof entry === 'string' ? entry : entry.part);
+
+/**
+ * Returns whether a part reference explicitly opts out of being required.
+ *
+ * @param {string | { part: string, required?: boolean }} entry Part reference.
+ * @returns {boolean} True when `required: false` is set on the entry.
+ */
+const isOptionalEntry = (entry) => typeof entry === 'object' && entry !== null && entry.required === false;
+
+/**
+ * Collects every declared part in a template spec that is required by default
+ * (every part in `columns`, `parts`, and `gaps`, excluding `spec.root` and any
+ * part explicitly marked `required: false`).
+ *
+ * @param {object} spec Template spec object.
+ * @returns {string[]} Required part names in declaration order.
+ */
+const requiredPartsOf = (spec) => {
+  const declared = new Set();
+  const optional = new Set();
+  const record = (entry, parentOptional = false) => {
+    if (!entry) return;
+    const name = partNameOf(entry);
+    if (!name || name === spec.root) return;
+    declared.add(name);
+    if (parentOptional || isOptionalEntry(entry)) {
+      optional.add(name);
+    }
+  };
+
+  for (const col of spec.columns ?? []) {
+    const colOptional = col.required === false;
+    for (const entry of col.parts ?? []) record(entry, colOptional);
+  }
+  for (const partRule of spec.parts ?? []) {
+    record(partRule);
+  }
+  for (const gap of spec.gaps ?? []) {
+    const gapOptional = gap.required === false;
+    if (gap.from) record(gap.from, gapOptional);
+    for (const entry of gap.to ?? []) record(entry, gapOptional);
+    if (gap.within) record(gap.within, gapOptional);
+    for (const entry of gap.parts ?? []) record(entry, gapOptional);
+  }
+
+  return [...declared].filter((name) => !optional.has(name));
+};
+
+/**
+ * Reports any required part declared by `spec` that is missing from `scoped`.
+ *
+ * @param {object} spec Template spec object.
+ * @param {object} root Template root element.
+ * @param {object[]} scoped Elements belonging to `root`.
+ * @returns {{ findings: object[], passes: object[] }} Missing-part findings.
+ */
+const judgeRequired = (spec, root, scoped) => {
+  const present = new Set(scoped.filter((el) => el.box).map(redlineHookOf).filter(Boolean));
+  const findings = [];
+  for (const part of requiredPartsOf(spec)) {
+    if (present.has(part)) continue;
+    findings.push({
+      selector: root.selector,
+      label: root.label,
+      expected: `${spec.name} required part ${part}`,
+      measured: 'missing',
+      offset: null,
+      source: spec.source,
+      at: root.id,
+    });
+  }
+  return { findings, passes: [] };
+};
+
+/**
  * Computes the horizontal coordinate of a box relative to a root's left edge.
  *
  * @param {{ left: number, width: number }} box Element box in page coordinates.
@@ -61,7 +142,7 @@ const judgeColumns = (spec, root, scoped) => {
   const rootBox = root.box;
 
   for (const col of spec.columns ?? []) {
-    const partSet = new Set(col.parts ?? []);
+    const partSet = new Set((col.parts ?? []).map(partNameOf));
     const align = col.align ?? 'left';
     const guide = col.guide
       ? {
@@ -194,7 +275,22 @@ const rhythmGuide = (prevBox, nextBox, atY) => ({
 });
 
 /**
- * Judges vertical rhythm rules (`siblings` and `after`) for one template root.
+ * Computes a bounded vertical guide between two side-by-side boxes.
+ *
+ * @param {{ left: number, top: number, width: number, height: number }} prevBox Leading box.
+ * @param {{ left: number, top: number, width: number, height: number }} nextBox Trailing box.
+ * @param {number} atX X coordinate in page space.
+ * @returns {{ axis: 'x', at: number, start: number, end: number }} Bounded x guide.
+ */
+const inlineGuide = (prevBox, nextBox, atX) => ({
+  axis: 'x',
+  at: round(atX),
+  start: round(Math.min(prevBox.top, nextBox.top)),
+  end: round(Math.max(prevBox.top + prevBox.height, nextBox.top + nextBox.height)),
+});
+
+/**
+ * Judges vertical and horizontal rhythm rules (`siblings` and `after`) for one template root.
  *
  * @param {object} spec Template spec object.
  * @param {object} root Template root element.
@@ -208,44 +304,57 @@ const judgeGaps = (spec, root, scoped, index) => {
 
   for (const gap of spec.gaps ?? []) {
     if (gap.kind === 'after') {
-      const fromEl = scoped.find((el) => redlineHookOf(el) === gap.from && el.box);
+      const fromPart = partNameOf(gap.from);
+      const fromEl = scoped.find((el) => redlineHookOf(el) === fromPart && el.box);
       if (!fromEl) continue;
-      const toSet = new Set(gap.to ?? []);
+      const toSet = new Set((gap.to ?? []).map(partNameOf));
+      const horizontal = gap.axis === 'x';
       const targets = scoped
         .filter((el) => toSet.has(redlineHookOf(el)) && el.box)
-        .sort((a, b) => a.box.top - b.box.top);
+        .sort((a, b) => (horizontal ? a.box.left - b.box.left : a.box.top - b.box.top));
       const first = targets[0];
       if (!first) continue;
 
-      const measured = round(first.box.top - (fromEl.box.top + fromEl.box.height));
+      const measured = horizontal
+        ? round(first.box.left - (fromEl.box.left + fromEl.box.width))
+        : round(first.box.top - (fromEl.box.top + fromEl.box.height));
       const offset = round(measured - gap.expected);
       if (Math.abs(offset) <= TOLERANCE) {
         if (gap.guide) {
           passes.push({
             at: fromEl.id,
             second: first.id,
-            guide: rhythmGuide(fromEl.box, first.box, first.box.top),
+            guide: horizontal
+              ? inlineGuide(fromEl.box, first.box, first.box.left)
+              : rhythmGuide(fromEl.box, first.box, first.box.top),
           });
         }
         continue;
       }
 
+      const guide = gap.guide
+        ? (horizontal
+            ? inlineGuide(fromEl.box, first.box, fromEl.box.left + fromEl.box.width + gap.expected)
+            : rhythmGuide(fromEl.box, first.box, fromEl.box.top + fromEl.box.height + gap.expected))
+        : undefined;
       findings.push({
         selector: first.selector,
         label: first.label,
-        expected: `${spec.name} ${gap.id} ${gap.expected} below ${gap.from}`,
+        expected: horizontal
+          ? `${spec.name} ${gap.id} ${gap.expected} after ${fromPart}`
+          : `${spec.name} ${gap.id} ${gap.expected} below ${fromPart}`,
         measured,
         offset,
         source: spec.source,
         at: first.id,
         second: fromEl.id,
-        guide: rhythmGuide(fromEl.box, first.box, fromEl.box.top + fromEl.box.height + gap.expected),
+        ...(guide ? { guide } : {}),
       });
       continue;
     }
 
     if (gap.kind === 'siblings') {
-      const partSet = new Set(gap.parts ?? []);
+      const partSet = new Set((gap.parts ?? []).map(partNameOf));
       const matching = scoped.filter((el) => partSet.has(redlineHookOf(el)) && el.box);
       const buckets = gap.within
         ? groupBy(matching, (el) => {
@@ -295,7 +404,7 @@ export default {
   id: 'template-spec',
   description: 'Hooked template parts sit on their anchor file columns, row rhythm, indents, heights and radii within 0.5 px.',
   severity: 'report',
-  source: 'design-system/src/components/navigation/Sidebar/Sidebar.mdx § Parts',
+  source: 'scripts/lib/redline/template-specs.mjs',
   /**
    * Judges all matching template specs present on the page.
    *
@@ -315,11 +424,15 @@ export default {
       const roots = elements.filter((el) => redlineHookOf(el) === spec.root && el.box);
       for (const root of roots) {
         const scoped = scopeElements(root, elements, index, spec.root);
+        const present = new Set(scoped.filter((el) => el.box).map(redlineHookOf).filter(Boolean));
+        if (spec.when && !present.has(spec.when)) continue;
+        if (spec.whenAbsent && present.has(spec.whenAbsent)) continue;
+        const reqResult = judgeRequired(spec, root, scoped);
         const colResult = judgeColumns(spec, root, scoped);
         const partResult = judgeParts(spec, root, scoped);
         const gapResult = judgeGaps(spec, root, scoped, index);
-        findings.push(...colResult.findings, ...partResult.findings, ...gapResult.findings);
-        passes.push(...colResult.passes, ...partResult.passes, ...gapResult.passes);
+        findings.push(...reqResult.findings, ...colResult.findings, ...partResult.findings, ...gapResult.findings);
+        passes.push(...reqResult.passes, ...colResult.passes, ...partResult.passes, ...gapResult.passes);
       }
     }
 

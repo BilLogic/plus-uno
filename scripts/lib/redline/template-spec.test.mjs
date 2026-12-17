@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { SIDEBAR_CLOSED_SPEC, SIDEBAR_SPEC } from '../../../design-system/src/components/navigation/Sidebar/Sidebar.redline.mjs';
+import {
+  SIDEBAR_CLOSED_SPEC,
+  SIDEBAR_INNER_SPEC,
+  SIDEBAR_SPEC,
+} from '../../../design-system/src/components/navigation/Sidebar/Sidebar.redline.mjs';
 import { judge, judgeWithPasses } from './judge.mjs';
 import { overlayOf } from './overlay.mjs';
 import templateSpecRule from './rules/template-spec.mjs';
 import { TEMPLATE_SPECS } from './template-specs.mjs';
 
-const SPECS = [SIDEBAR_SPEC, SIDEBAR_CLOSED_SPEC];
+const SPECS = [SIDEBAR_SPEC, SIDEBAR_INNER_SPEC, SIDEBAR_CLOSED_SPEC];
 
 /**
  * Creates a measured element fixture with defaults for template-spec tests.
@@ -237,7 +241,8 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
     selector: 'span.plus-sidebar-account__name',
     label: 'Maya K.',
     hook: 'data-redline=sidebar.account-name',
-    box: { left: originX + 48, top: originY + 722, width: 80, height: 20 },
+    // Avatar sits at left 20..44; fixed 8 px gap puts the account name at x 52.
+    box: { left: originX + 52, top: originY + 722, width: 80, height: 20 },
   });
   const bell = apply('account-bell', {
     parent: 'sb',
@@ -441,9 +446,11 @@ const buildClosedSidebar = ({ originX = 0, overrides = {} } = {}) => {
   ];
 };
 
-test('TEMPLATE_SPECS registers the Sidebar outer/inner and closed specs', () => {
+test('TEMPLATE_SPECS registers the Sidebar outer, inner, and closed specs', () => {
   assert.ok(TEMPLATE_SPECS.some((s) => s.id === 'sidebar'));
+  assert.ok(TEMPLATE_SPECS.some((s) => s.id === 'sidebar-inner'));
   assert.ok(TEMPLATE_SPECS.some((s) => s.id === 'sidebar-closed'));
+  assert.equal(templateSpecRule.source, 'scripts/lib/redline/template-specs.mjs');
 });
 
 test('template-spec: clean outer Sidebar fixture reports zero findings', () => {
@@ -552,21 +559,127 @@ test('template-spec: row gap 2, group gap 16, and first row 12 below logo row ar
   assert.equal(groupGap?.offset, -4);
 });
 
-test('template-spec: titles, mark, and icon slot are checked on x 20', () => {
+test('template-spec: titles and mark are checked on x 20; nudged icon slot reports once on center x 32', () => {
   const elements = buildOuterSidebar({
     originX: 0,
     overrides: {
       'title-text-training': { box: { left: 22 } },
       mark: { box: { left: 18 } },
-      'slot-home': { box: { left: 21.5 } }, // shifts both left (21.5 vs 20) and center (33.5 vs 32)
+      'slot-home': { box: { left: 21.5 } }, // center 33.5 (+1.5 from 32)
     },
   });
   const findings = runSpec(elements);
   assert.equal(findings.find((f) => f.at === 'title-text-training')?.offset, 2);
   assert.equal(findings.find((f) => f.at === 'mark')?.offset, -2);
   const slotFindings = findings.filter((f) => f.at === 'slot-home');
-  assert.ok(slotFindings.some((f) => f.measured === 21.5 && f.offset === 1.5));
-  assert.ok(slotFindings.some((f) => f.measured === 33.5 && f.offset === 1.5));
+  assert.equal(slotFindings.length, 1);
+  assert.equal(slotFindings[0].measured, 33.5);
+  assert.equal(slotFindings[0].offset, 1.5);
+});
+
+test('template-spec: account avatar to account name fixed gap is 8 px (8 passes; 4 and 12 report)', () => {
+  // Clean fixture places avatar at 20..44 and account name at 52 (gap = 8).
+  assert.deepEqual(runSpec(buildOuterSidebar({ originX: 0 })), []);
+
+  const tooClose = buildOuterSidebar({
+    originX: 0,
+    overrides: {
+      'account-name': { box: { left: 48 } }, // gap = 4 (-4 from 8)
+    },
+  });
+  const closeFindings = runSpec(tooClose);
+  assert.equal(closeFindings.length, 1);
+  assert.equal(closeFindings[0].at, 'account-name');
+  assert.equal(closeFindings[0].measured, 4);
+  assert.equal(closeFindings[0].offset, -4);
+  assert.match(closeFindings[0].expected, /account-avatar-name-gap.*8/);
+
+  const tooFar = buildOuterSidebar({
+    originX: 0,
+    overrides: {
+      'account-name': { box: { left: 56 } }, // gap = 12 (+4 from 8)
+    },
+  });
+  const farFindings = runSpec(tooFar);
+  assert.equal(farFindings.length, 1);
+  assert.equal(farFindings[0].at, 'account-name');
+  assert.equal(farFindings[0].measured, 12);
+  assert.equal(farFindings[0].offset, 4);
+});
+
+test('template-spec: missing required part is reported; optional child rows may be omitted', () => {
+  // Removing a required hook from the outer Sidebar reports a template-spec finding.
+  const withoutMark = buildOuterSidebar().filter((el) => el.id !== 'mark');
+  const markFindings = runSpec(withoutMark);
+  assert.equal(markFindings.length, 1);
+  assert.equal(markFindings[0].rule, 'template-spec');
+  assert.equal(markFindings[0].measured, 'missing');
+  assert.equal(markFindings[0].offset, null);
+  assert.match(markFindings[0].expected, /sidebar\.mark/);
+
+  // Removing a required hook from the closed Sidebar reports it.
+  const withoutCrumb = buildClosedSidebar().filter((el) => el.id !== 'closed-breadcrumb');
+  const crumbFindings = runSpec(withoutCrumb);
+  assert.equal(crumbFindings.length, 1);
+  assert.equal(crumbFindings[0].rule, 'template-spec');
+  assert.equal(crumbFindings[0].measured, 'missing');
+  assert.match(crumbFindings[0].expected, /sidebar\.closed\.breadcrumb/);
+
+  // Inner Sidebar renders no child rows yet: omitting child-row and child-label passes.
+  const innerNoChildren = buildInnerSidebar().filter(
+    (el) => el.id !== 'child-1' && el.id !== 'child-1-label',
+  );
+  // Adjust step-2 top to sit 2 px below step-1 (106 + 32 + 2 = 140) when child-1 is absent.
+  const adjustedInner = innerNoChildren.map((el) =>
+    el.id === 'step-2' ? { ...el, box: { ...el.box, top: 140 } } : el,
+  );
+  assert.deepEqual(runSpec(adjustedInner), []);
+
+  // Removing a required inner hook (back button) reports a missing-part finding.
+  const withoutBack = adjustedInner.filter((el) => el.id !== 'back');
+  const backFindings = runSpec(withoutBack);
+  assert.ok(backFindings.some((f) => f.rule === 'template-spec' && f.measured === 'missing' && /sidebar\.inner\.back\b/.test(f.expected)));
+});
+
+test('template-spec: element with matching class name but no data-redline hook is ignored', () => {
+  // Off-grid element carrying the Sidebar label class name without a data-redline hook.
+  const elements = [
+    ...buildOuterSidebar({ originX: 40 }),
+    makeEl({
+      id: 'stray-class-only',
+      parent: 'row-home',
+      selector: 'span.plus-template-sidebar__label',
+      classes: ['plus-template-sidebar__label'],
+      label: 'Unhooked label',
+      hook: null,
+      box: { left: 40 + 120, top: 78, width: 80, height: 20 },
+    }),
+  ];
+  assert.deepEqual(runSpec(elements), []);
+
+  // Standalone Sidebar-classed elements with bad geometry and no hooks produce zero findings.
+  const classOnlyPage = [
+    makeEl({
+      id: 'sb-class',
+      selector: 'div.plus-template-sidebar',
+      classes: ['plus-template-sidebar'],
+      label: 'Sidebar',
+      hook: null,
+      inset: [20, 20, 20, 20],
+      box: { left: 0, top: 0, width: 240, height: 500 },
+    }),
+    makeEl({
+      id: 'row-class',
+      parent: 'sb-class',
+      selector: 'button.plus-template-sidebar__row',
+      classes: ['plus-template-sidebar__row'],
+      label: 'Home',
+      hook: null,
+      radius: 2,
+      box: { left: 30, top: 40, width: 180, height: 40 },
+    }),
+  ];
+  assert.deepEqual(runSpec(classOnlyPage), []);
 });
 
 test('template-spec: clean inner Sidebar fixture passes; Back, step rows, and child rows report drift', () => {
