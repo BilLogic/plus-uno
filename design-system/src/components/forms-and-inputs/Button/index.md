@@ -69,7 +69,7 @@ Don't: A second AI button competes with the first, and Save notes is not an AI a
 
 ### Pick the spacing for the surrounding space. {#pick-the-spacing-for-the-surrounding-space}
 
-Use `default` spacing in most places, `compact` for tables, headers and inline popups, and `spacious` in modal and panel footers.
+Use `default` spacing in most places, `compact` where Dimensions § Accessibility lists it (tables and list rows, inline toolbars, Section, Card, Modal and Panel headers, a component's own action bar, Card footers and inline popups), and `spacious` in modal and panel footers.
 
 ### Keep an action enabled and explain on press. {#keep-an-action-enabled-and-explain-on-press}
 

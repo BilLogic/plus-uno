@@ -68,6 +68,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'Fill-in flag',
     tags: ['!dev'],
     render: renderPage,

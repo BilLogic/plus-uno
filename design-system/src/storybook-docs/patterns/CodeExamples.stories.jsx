@@ -5,6 +5,7 @@ import {
 } from '@/components';
 import { expect } from 'storybook/test';
 import { Card, Frame, Page, Section, Table } from '@/templates';
+import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
 
 export default {
     title: 'Patterns/Overview/Code examples',
@@ -81,7 +82,7 @@ export const Forms = {
         };
         // A page that is one form: the page-level Section header is its title, with no PageHeader.
         return (
-            <Frame sidebar={<Sidebar user="tutor" activeId="students" />}>
+            <Frame sidebar={<Sidebar user="tutor" activeId="students" account={ACCOUNT} />}>
                 <Page>
                     <Section level="page" title="Add a student">
                         <form noValidate onSubmit={submit}>

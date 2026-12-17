@@ -85,6 +85,7 @@ export const PartPageStory = {
     name: 'Sessions table',
     tags: ['!dev'],
     parameters: {
+        redline: { gallery: true },
         a11y: {
             config: {
                 // The Part page draws the list several times (the part, anatomy, states), so their pagers share one name, colliding under landmark-unique.

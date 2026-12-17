@@ -212,7 +212,7 @@ export const Interactive = {
  * following the chosen surface.
  */
 export const Elevation = {
-    parameters: { docs: { disable: true } },
+    parameters: { docs: { disable: true }, redline: { gallery: true } },
     render: () => (
         <div style={{ display: 'flex', gap: 'var(--inline-2xl)', flexWrap: 'wrap' }}>
             <Card title="Sunken" minWidth={200 /* token gap: 200px */}>

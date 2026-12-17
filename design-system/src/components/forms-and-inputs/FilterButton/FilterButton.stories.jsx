@@ -89,6 +89,7 @@ export const Appearances = {
 };
 
 export const Spacing = {
+    parameters: { redline: { gallery: true } },
     render: () => (
         <div style={row}>
             <FilterButton text="Default spacing" />

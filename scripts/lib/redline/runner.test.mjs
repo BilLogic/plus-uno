@@ -118,6 +118,23 @@ test('selectStories keeps only story entries and skips docs entries', () => {
   );
 });
 
+test('selectStories skips Foundations and Get started docs stories but keeps the redline fixtures', () => {
+  const entry = (id, title) => [id, { id, title, name: 'One', type: 'story' }];
+  const index = {
+    entries: Object.fromEntries([
+      entry('foundations-color--swatches', 'Foundations/Color'),
+      entry('get-started-tokens--specimen', 'Get started/Tokens'),
+      entry('get-started-redline-fixtures--reflection-before-redesign', 'Get started/Redline fixtures'),
+      entry('get-started-redline-fixtures-extra--one', 'Get started/Redline fixtures extra'),
+      entry('components-button--one', 'Components/Button'),
+    ]),
+  };
+  assert.deepEqual(
+    selectStories(index).map((s) => s.id),
+    ['get-started-redline-fixtures--reflection-before-redesign', 'components-button--one'],
+  );
+});
+
 test('selectStories supports optional string or RegExp filter against id and title', () => {
   const index = {
     entries: {
@@ -339,7 +356,7 @@ test('switching one rule to fail makes the known-bad fixture fail, and switching
         inset: [6, 12, 6, 12],
         children: 0,
         positioned: false,
-        control: 'button',
+        control: 'button', classes: ['plus-btn'],
         classes: ['plus-btn', 'plus-btn--primary'],
         disabled: false,
       },
@@ -361,7 +378,7 @@ test('switching one rule to fail makes the known-bad fixture fail, and switching
         inset: [6, 12, 6, 12],
         children: 0,
         positioned: false,
-        control: 'button',
+        control: 'button', classes: ['plus-btn'],
         classes: ['plus-btn', 'plus-btn--primary'],
         disabled: false,
       },
@@ -530,4 +547,13 @@ test('pickOverlayWidth prefers widest width with fail finding, then unaccepted f
     pickOverlayWidth(widths, new Map([[1440, []], [1280, []], [1024, []], [768, []]])),
     1440,
   );
+});
+
+test('valuesForStory: a story marked as a gallery is judged with gallery; any other keeps the values as they are', async () => {
+  const { valuesForStory } = await import('./runner.mjs');
+  const values = { steps: [4, 8] };
+  assert.deepEqual(valuesForStory(values, { gallery: true }), { steps: [4, 8], gallery: true });
+  assert.equal(valuesForStory(values, null), values);
+  assert.equal(valuesForStory(values, { gallery: 'yes' }), values, 'only true marks a gallery');
+  assert.equal(valuesForStory(values, { accept: [] }), values);
 });

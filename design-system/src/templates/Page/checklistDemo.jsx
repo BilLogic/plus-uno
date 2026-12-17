@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Button, Heading, Icon, IconButton, PageHeader, ProgressBar, Sidebar } from '@/components';
 import { Frame, Card, Page, Section } from '@/templates';
 import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
+import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
 import { typeStyle } from '../../storybook-docs/lib/type-style.js';
 
 /**
@@ -380,6 +381,7 @@ export const ChecklistInSidebar = ({ defaultSteps = HOME_CHECKLIST_STEPS }) => {
         <div style={{ display: 'flex', flexDirection: 'column', blockSize: '100%', minBlockSize: 0 }}>
             <Sidebar
                 user="tutor"
+                account={ACCOUNT}
                 activeTabId={activePage}
                 onHomeClick={() => setActivePage('home')}
                 onTabClick={(id) => setActivePage(id)}

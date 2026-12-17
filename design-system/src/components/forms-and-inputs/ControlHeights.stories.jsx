@@ -217,3 +217,6 @@ Tabs.play = async ({ canvasElement }) => {
         await expectLabel(link, link.textContent, '500');
     }
 };
+
+// Side-by-side examples, not one view: the one-per-view redline rules skip them.
+Buttons.parameters = { redline: { gallery: true } };

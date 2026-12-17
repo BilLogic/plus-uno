@@ -92,7 +92,7 @@ HomeSegmentedMeter.propTypes = {
 
 /**
  * A repeated row in new-tutor stages: a leading Tile (or custom element),
- * semibold title and subtle subtitle, and an optional trailing Button.
+ * medium title and subtle subtitle, and an optional trailing Button.
  */
 const HomeStageRow = ({
     icon,
@@ -128,7 +128,7 @@ const HomeStageRow = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', minInlineSize: 0 }}>
                 {beforeNode}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minInlineSize: 0 }}>
-                    <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-semibold)', color: 'var(--ds-text)' }}>
+                    <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
                         {title}
                     </span>
                     {subtitle ? (
@@ -358,7 +358,7 @@ export const HomePageBody = ({
                                 {/* Onboarding modules block */}
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--inline-md)' }}>
-                                        <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-semibold)', color: 'var(--ds-text)' }}>
+                                        <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
                                             {newTodo.modules.title}
                                         </span>
                                         <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>
@@ -385,7 +385,7 @@ export const HomePageBody = ({
                                 {/* Assigned lessons block */}
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--inline-md)' }}>
-                                        <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-semibold)', color: 'var(--ds-text)' }}>
+                                        <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
                                             {newTodo.lessons.title}
                                         </span>
                                         <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>
@@ -508,7 +508,7 @@ export const HomePageBody = ({
                         <Card surface="sunken" title={onboardedFillIn.title} gap="md">
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                    <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-semibold)', color: 'var(--ds-text)' }}>
+                                    <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
                                         {onboardedFillIn.time}
                                     </span>
                                     <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>
@@ -567,7 +567,7 @@ export const HomePageBody = ({
                         <Card surface="sunken" title={waitingFillIn.title} gap="md">
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                    <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-semibold)', color: 'var(--ds-text)' }}>
+                                    <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
                                         {waitingFillIn.time}
                                     </span>
                                     <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>

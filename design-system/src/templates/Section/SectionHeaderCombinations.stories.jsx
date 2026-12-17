@@ -123,6 +123,7 @@ const caseItem = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-s
 
 /** Every combination: S1–S6 with several Sections, O1–O9 with one, and the modifiers M1–M3. */
 export const Catalog = {
+    parameters: { redline: { gallery: true } },
     name: 'Header combinations',
     render: () => (
         <div style={caseList}>
