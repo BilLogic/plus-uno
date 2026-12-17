@@ -496,7 +496,7 @@ const fitFaults = (dialog, container) => {
 
 const fitStory = (width) => ({
     name: `Test: past notes fit at ${width}`,
-    tags: ['!dev', 'measures-layout'],
+    tags: [...TEST, 'measures-layout'],
     args: {
         ...forStudent(IRIS),
         initialPastNotes: 'all',
