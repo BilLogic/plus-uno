@@ -32,6 +32,14 @@ export const markersLevelWithParts = async (canvasElement, parts) => {
             expect(rect(marker).bottom, `marker ${i + 1} (${label}) sits above its part`).toBeLessThanOrEqual(box.top);
             return;
         }
+        // No clear way in: the marker sits on a corner of its part, with no gutter and no leader.
+        if (canvasElement.querySelector(`[data-anatomy-leader="${i + 1}"]`)?.hasAttribute('data-anatomy-corner')) {
+            const m = rect(marker);
+            const cx = m.left + m.width / 2;
+            const cy = m.top + m.height / 2;
+            expect(m.right > box.left && m.left < box.right && m.bottom > box.top && m.top < box.bottom && (cx < box.left + 1 || cx > box.right - 1 || cy < box.top + 1 || cy > box.bottom - 1), `marker ${i + 1} (${label}) sits on a corner of its part`).toBe(true);
+            return;
+        }
         // In a gutter, over no content: clear of the picture's box on one side.
         const picture = rect(marker.offsetParent);
         expect(rect(marker).right <= picture.left + 1 || rect(marker).left >= picture.right - 1, `marker ${i + 1} (${label}) sits in a gutter, over no content`).toBe(true);
@@ -81,10 +89,43 @@ export const fitsCanvas = (canvasElement) => {
     expect(Math.abs((r.left - box.left) - (box.right - r.right)), 'equal insets on both sides').toBeLessThanOrEqual(1);
 };
 
+/** Every run of text inside `root` that is not a marker's number, and every icon: its text and the box it fills. */
+const textBoxes = (root) => {
+    const boxes = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const holder = node.parentElement;
+        if (!node.nodeValue.trim() || !holder || holder.closest('[data-anatomy-marker]')) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5).forEach((r) => boxes.push({ text: node.nodeValue.trim(), r }));
+    }
+    // Icons and images count as ink too.
+    root.querySelectorAll('svg, img, i[class*="fa-"]').forEach((icon) => {
+        const r = rect(icon);
+        if (!icon.closest('[data-anatomy-marker]') && r.width > 0.5 && r.height > 0.5) boxes.push({ text: icon.getAttribute('aria-label') ?? icon.className?.baseVal ?? icon.className ?? 'an icon', r });
+    });
+    return boxes;
+};
+
+/** The drawn segments of a leader: each dashed border it has, as a box. */
+const leaderSegments = (leader) => {
+    const r = rect(leader);
+    const style = getComputedStyle(leader);
+    const has = (side) => style[`border${side}Style`] !== 'none' && parseFloat(style[`border${side}Width`]) > 0;
+    const w = (side) => parseFloat(style[`border${side}Width`]);
+    const segments = [];
+    if (has('Top')) segments.push({ left: r.left, right: r.right, top: r.top, bottom: r.top + w('Top') });
+    if (has('Bottom')) segments.push({ left: r.left, right: r.right, top: r.bottom - w('Bottom'), bottom: r.bottom });
+    if (has('Left')) segments.push({ left: r.left, right: r.left + w('Left'), top: r.top, bottom: r.bottom });
+    if (has('Right')) segments.push({ left: r.right - w('Right'), right: r.right, top: r.top, bottom: r.bottom });
+    return segments;
+};
+
 /**
  * A Part page's Anatomy figure, read as drawn: every part has a dashed box, each box sits inside the picture's own
  * box (a part wider than its canvas is clipped to it, never outlined past it) on an element its selector names, each
- * marker is level with (or above) its box, and no leader crosses another part's box.
+ * marker is level with (or above) its box, and no leader crosses another part's box or runs through a line of text.
  */
 export const anatomyFigureIsSound = async (canvasElement, parts) => {
     const figure = canvasElement.querySelector('section[aria-labelledby="heading-anatomy"] figure');
@@ -92,6 +133,7 @@ export const anatomyFigureIsSound = async (canvasElement, parts) => {
     await waitFor(() => expect(figure.querySelectorAll('[data-anatomy-marker]'), 'a marker for each part').toHaveLength(parts.length));
     const canvas = rect(figure.querySelector('[data-anatomy-marker]').offsetParent);
     const boxes = parts.map((_, i) => figure.querySelector(`[data-anatomy-box="${i + 1}"]`));
+    const texts = textBoxes(figure);
     parts.forEach(({ selector, label, side, holds }, i) => {
         const n = i + 1;
         const box = boxes[i];
@@ -107,16 +149,30 @@ export const anatomyFigureIsSound = async (canvasElement, parts) => {
         ));
         expect(named, `${n} (${label}): its box sits on an element its selector names`).toBe(true);
         const marker = rect(figure.querySelector(`[data-anatomy-marker="${n}"]`));
-        if (side === 'top') {
+        // A table column's marker sits over its head, above the first body cell its box is on.
+        const drawn = figure.querySelector(`[data-anatomy-leader="${n}"]`);
+        if (drawn.hasAttribute('data-anatomy-corner')) {
+            // No clear way in: the marker sits on a corner of the part, over its box edge.
+            const cx = marker.left + marker.width / 2;
+            const cy = marker.top + marker.height / 2;
+            const touches = marker.right > b.left && marker.left < b.right && marker.bottom > b.top && marker.top < b.bottom && (cx < b.left + 1 || cx > b.right - 1 || cy < b.top + 1 || cy > b.bottom - 1);
+            expect(touches, `${n} (${label}): marker sits on a corner of its part`).toBe(true);
+        } else if (side === 'top' || drawn.hasAttribute('data-anatomy-column')) {
             expect(marker.bottom, `${n} (${label}): marker sits above its part`).toBeLessThanOrEqual(b.top + 1);
         } else {
             const middle = marker.top + marker.height / 2;
             expect(middle, `${n} (${label}): marker is level with its part`).toBeGreaterThanOrEqual(b.top - 1);
             expect(middle, `${n} (${label}): marker is level with its part`).toBeLessThanOrEqual(b.bottom + 1);
         }
-        const leader = rect(figure.querySelector(`[data-anatomy-leader="${n}"]`));
+        const leaderEl = figure.querySelector(`[data-anatomy-leader="${n}"]`);
+        const leader = rect(leaderEl);
+        // A leader runs through empty space: no segment of it touches a run of text, so no text reads as struck through.
+        leaderSegments(leaderEl).forEach((seg) => texts.forEach(({ text, r: t }) => {
+            const strikes = seg.right > t.left + 1 && seg.left < t.right - 1 && seg.bottom > t.top + 1 && seg.top < t.bottom - 1;
+            expect(strikes, `leader ${n} (${label}) does not run through the text "${text}"`).toBe(false);
+        }));
         parts.forEach((other, j) => {
-            if (j === i || other.holds || holds) return;
+            if (j === i || other.holds || holds || leaderEl.hasAttribute('data-anatomy-column')) return;
             const o = rect(boxes[j]);
             const crosses = leader.right > o.left + 1 && leader.left < o.right - 1 && leader.bottom > o.top + 1 && leader.top < o.bottom - 1;
             expect(crosses, `leader ${n} (${label}) does not cross ${j + 1} (${other.label})`).toBe(false);
