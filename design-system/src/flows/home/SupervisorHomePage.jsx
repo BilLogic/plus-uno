@@ -262,7 +262,7 @@ export const SupervisorHomePageBody = ({
                     <span
                         style={{
                             font: 'var(--body-sm)',
-                            fontWeight: 'var(--type-weight-semibold)',
+                            fontWeight: 'var(--type-weight-medium)',
                             color: 'var(--ds-text-inverse)',
                             backgroundColor: 'var(--ds-text)',
                             paddingInline: 'var(--pad-x-sm)',
@@ -437,7 +437,7 @@ export const SupervisorHomePageBody = ({
                                     <span
                                         style={{
                                             font: 'var(--body-sm)',
-                                            fontWeight: 'var(--type-weight-semibold)',
+                                            fontWeight: 'var(--type-weight-medium)',
                                             color: 'var(--ds-text)',
                                         }}
                                     >
@@ -536,7 +536,7 @@ export const SupervisorHomePageBody = ({
                                                 <span
                                                     style={{
                                                         font: 'var(--body-default)',
-                                                        fontWeight: 'var(--type-weight-semibold)',
+                                                        fontWeight: 'var(--type-weight-medium)',
                                                         color: 'var(--ds-text)',
                                                     }}
                                                 >

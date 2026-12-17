@@ -218,14 +218,14 @@ $-dragging: (
     .plus-template-card--image-end > .plus-template-card-image { order: 1; }
 }
 
-/* `_Card header`: the title block and the actions on one row */
+/* `_Card header`: the title block and the actions on one center line */
 .plus-template-card-header {
     min-width: 0;
 }
 
 .plus-template-card-header--default {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--card-inline-md);
 }
 

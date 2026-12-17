@@ -183,6 +183,7 @@ export const KeyBlocksAction = {
 
 /** Self-evident: Back on the first step and Danger until the name matches need no reason of their own. */
 export const KeySelfEvident = {
+    parameters: { redline: { gallery: true } },
     name: 'Key case: Self-evident',
     render: () => staged(<SelfEvident />),
     play: async ({ canvas, canvasElement }) => {

@@ -63,6 +63,7 @@ export const Overview = {
 };
 
 export const Spacing = {
+    parameters: { redline: { gallery: true } },
     render: () => (
         <div style={row}>
             <CloseButton label="Close default" />

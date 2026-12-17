@@ -89,6 +89,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'Today card',
     // The docs page is the entry a reader opens; this story is how the page is tested.
     tags: ['!dev'],

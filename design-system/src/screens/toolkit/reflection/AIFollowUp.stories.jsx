@@ -66,6 +66,7 @@ export default {
 };
 
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'AI question block',
     render: renderPage,
     play: async ({ canvasElement }) => {

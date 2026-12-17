@@ -207,6 +207,7 @@ export default {
 
 /** The full Part page. */
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'Roster changes section',
     render: renderPage,
     play: async ({ canvasElement }) => {

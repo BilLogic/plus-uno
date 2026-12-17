@@ -1,23 +1,22 @@
 /**
- * Avatars use sizes 24, 32, 40 or 48, with a 2 ring when stacked.
+ * Avatars use the Avatar.mdx sizes, with a 2 ring when stacked.
  *
- * Avatars 24 / 32 / 40 / 48; a stacked group overlaps with a 2 white ring.
+ * Avatars 16 / 24 / 32 / 40 / 96 / 128; a stacked group overlaps with a 2 white ring.
  */
 
 import { is } from '../parts.mjs';
 import { hasAncestor, indexById, nearest, round, TOLERANCE } from './shared.mjs';
 
-const ALLOWED_SIZES = [24, 32, 40, 48];
+// Avatar.mdx § Sizes.
+const ALLOWED_SIZES = [16, 24, 32, 40, 96, 128];
 
 const isAvatar = (e) => Boolean(e.avatar || is(e, 'avatar'));
 
 export default {
   id: 'avatar-size',
-  description: 'Avatars use sizes 24, 32, 40 or 48, with a 2 ring when stacked in a group.',
+  description: 'Avatars use the Avatar.mdx sizes (16, 24, 32, 40, 96, 128), with a 2 ring when stacked in a group.',
   severity: 'report',
   source: 'design-system/src/components/images-and-icons/Avatar/Avatar.mdx § Sizes',
-  conflict:
-    'Avatar.mdx § Sizes lists sizes 16 to 40 (16, 24, 32, 40, 96, 128), whereas the sizing spec specifies avatars 24 / 32 / 40 / 48.',
   judge({ elements }) {
     const index = indexById(elements);
     const findings = [];
@@ -32,7 +31,7 @@ export default {
         findings.push({
           selector: e.selector,
           label: e.label,
-          expected: 'avatar size 24, 32, 40 or 48',
+          expected: 'avatar size 16, 24, 32, 40, 96 or 128',
           measured: round(size),
           offset: offsetSize,
           at: e.id,

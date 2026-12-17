@@ -38,7 +38,7 @@ const el = (props = {}) => ({
 const column = (gap, props = {}) => el({ display: 'flex', direction: 'column', rowGap: gap, children: 2, ...props });
 const row = (gap, props = {}) => el({ display: 'flex', direction: 'row', columnGap: gap, children: 2, ...props });
 const control = (kind, height, props = {}) =>
-  el({ tag: kind === 'button' ? 'button' : 'input', control: kind, box: { left: 0, top: 0, width: 80, height }, ...props });
+  el({ tag: kind === 'button' ? 'button' : 'input', control: kind, classes: kind === 'button' ? ['plus-btn'] : [], box: { left: 0, top: 0, width: 80, height }, ...props });
 
 const run = (elements, only) =>
   judge({ width: 1440, height: 900, elements }, { steps: STEPS, heights: HEIGHTS, rules: only ? RULES.filter((r) => r.id === only) : RULES });
@@ -143,7 +143,7 @@ test('token-step: within half a pixel of a step is on it; just past is not', () 
 
 test('token-step: a box measured for another rule (a list row, a shadowed block) is not a layout box, so its inset is not judged', () => {
   assert.deepEqual(run([el({ inset: [7, 12, 6, 12] })], 'token-step'), []);
-  assert.equal(run([el({ control: 'button', inset: [7, 12, 6, 12] })], 'token-step').length, 1);
+  assert.equal(run([el({ control: 'button', classes: ['plus-btn'], inset: [7, 12, 6, 12] })], 'token-step').length, 1);
 });
 
 test('token-step: a gap on a container with one child lays nothing out, so it is not judged', () => {

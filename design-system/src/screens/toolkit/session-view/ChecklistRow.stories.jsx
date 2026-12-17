@@ -64,6 +64,7 @@ export default {
 
 /** The full Part page. */
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'Checklist row',
     render: renderPage,
     play: async ({ canvasElement }) => {

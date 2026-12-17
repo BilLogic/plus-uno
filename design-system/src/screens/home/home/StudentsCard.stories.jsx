@@ -74,6 +74,7 @@ export default {
 };
 
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'Students card',
     // The docs page is the entry a reader opens; this story is how the page is tested.
     tags: ['!dev'],

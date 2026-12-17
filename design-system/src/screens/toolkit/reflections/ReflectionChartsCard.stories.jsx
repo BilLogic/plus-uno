@@ -56,6 +56,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'Reflection charts card',
     render: renderPage,
     play: async ({ canvasElement }) => {

@@ -93,6 +93,7 @@ export const PartPageStory = {
     name: 'Flags table',
     tags: ['!dev'],
     parameters: {
+        redline: { gallery: true },
         a11y: {
             config: {
                 // The Part page draws the table several times (the part, anatomy, states), so their pagers share one name, colliding under landmark-unique.

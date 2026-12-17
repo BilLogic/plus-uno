@@ -169,7 +169,7 @@ const QuestionBlock = ({
                 style={{
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: 'var(--stack-md)',
+                    gap: 'var(--stack-xl)',
                 }}
             >
                 <Heading as="h3" size="sm">

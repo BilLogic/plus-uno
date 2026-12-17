@@ -58,6 +58,7 @@ export default {
 };
 
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'Recording upload section',
     render: renderPage,
     play: async ({ canvasElement }) => {

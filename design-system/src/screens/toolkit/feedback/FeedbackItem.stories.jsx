@@ -71,6 +71,7 @@ export default {
 export const PartPageStory = {
     name: 'Feedback item',
     parameters: {
+        redline: { gallery: true },
         a11y: {
             config: {
                 // The Part page draws the item several times (the part, anatomy, states), so their open bodies share one name.

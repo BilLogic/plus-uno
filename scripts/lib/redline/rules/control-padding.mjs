@@ -28,6 +28,9 @@ export default {
 
       const { padY, padX } = pad;
 
+      // A control that sets its height and no padding-block centers its content: the 1 on top is its border.
+      if (e.padBlock === 0) continue;
+
       // Skip icon-only / unpadded controls, and controls laying out stacked or multi-line content
       // (Spacing.mdx § Pad / § A control derives pad-y from a single 20px label line).
       if (padY === 0 && padX === 0) continue;

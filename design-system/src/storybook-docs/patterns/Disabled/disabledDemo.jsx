@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 
 import { Button, ButtonItem, IconButton, RadioGroup, SectionMessage, Select, Sidebar, TextField } from '@/components';
 import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
+import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
 import { LiveMenu } from '@/storybook-docs/lib/dropdown-menu-cases.jsx';
 
 /**
@@ -285,6 +286,7 @@ export const LockedToolkitDemo = () => {
                         storageKey={null}
                         onToggle={noop}
                         groups={LOCKED_SIDEBAR_GROUPS}
+                        account={ACCOUNT}
                         modulesLeft={3}
                         activeId={activeId}
                         onSelect={setActiveId}

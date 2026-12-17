@@ -113,6 +113,7 @@ export const PlaceFullPage = {
 
 /** A table: the empty state replaces the whole table (no head row, no footer); the header rows stay. */
 export const PlaceTable = {
+    parameters: { redline: { gallery: true } },
     name: 'Place: In a table',
     render: () => staged(<InTable />),
     play: async ({ canvasElement }) => {

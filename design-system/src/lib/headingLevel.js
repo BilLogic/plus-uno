@@ -10,7 +10,9 @@ import PropTypes from 'prop-types';
  *
  * The page and a dialog are level 1 — their title is the h1 — and that is the
  * default, so a section with no page around it (a story canvas) still opens at
- * h2. Each section provides its own level to what it holds.
+ * h2. Each section provides its own level to what it holds. A panel that sits
+ * beside the page is not its own page: its host sets level 2, so the title is
+ * an h2. A panel that blocks the page is a dialog and stays level 1.
  */
 export const HeadingLevelContext = createContext(1);
 

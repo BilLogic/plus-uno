@@ -113,7 +113,7 @@ Don't: 40, 32 and 24 in one toolbar.
 
 ## Accessibility
 
-- A control is never smaller than 24 × 24, the minimum pointer target; 32 or more outside a table row or inline toolbar.
+- A control is never smaller than 24 × 24, the minimum pointer target. Compact (24) is right in table rows, inline toolbars, Section, Card, Modal and Panel header rows, inline popups (the Popup, not a dropdown menu or a listbox), a component's own row or inline action bar (Flag actions, file rows, a field's trailing actions, the Calendar month buttons, a Sidebar tab's close, the AI message feedback bar, the Inline message trigger, FeedbackRating) and a Card footer; a list row counts as a table row. Everywhere else a control is 32 or more. Button § Spacing carries the same list.
 - Sizes are rem, so they follow the reader’s font setting.
 - A tag is never the only way to act: a removable tag’s remove button has a name.
 

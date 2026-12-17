@@ -355,6 +355,7 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                         <span
                             aria-hidden="true"
                             data-anatomy-box={i + 1}
+                            data-anatomy-outline={i + 1}
                             style={{
                                 position: 'absolute',
                                 top: m.top,

@@ -619,3 +619,6 @@ export const Overflow = {
         await expectReachableByFocus(canvasElement, input, LONG_TUTOR);
     },
 };
+
+// Side-by-side examples, not one view: the one-per-view redline rules skip them.
+Spacing.parameters = { redline: { gallery: true } };

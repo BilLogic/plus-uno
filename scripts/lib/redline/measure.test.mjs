@@ -50,7 +50,7 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
       <div class="form" data-redline="form">
         <div class="question"><label>Name</label><div class="frame"><input placeholder="Your name"></div></div>
         <div class="question"><label>Notes</label><label>Optional</label></div>
-        <div class="row"><span class="wrap"><button>Save</button></span><button>Send</button><button class="over" aria-label="Close">x</button></div>
+        <div class="row"><span class="wrap"><button class="plus-btn">Save</button></span><button class="plus-btn">Send</button><button class="plus-btn over" aria-label="Close">x</button></div>
         <div class="divided">Account</div>
         <textarea>not a single-line field</textarea>
       </div>

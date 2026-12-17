@@ -9,7 +9,7 @@ Choose elevation by what a surface does, never by how strong a shadow looks.
 | Blocks the page | **Layer 4 · Blocking** | Modal on the Blanket |
 | Floats, page stays usable | **Layer 3 · Non-blocking** | Floating Sidebar and Panel, Popup types, Inline edit, Flag, Spotlight, a dragged Card |
 | Stays put while content scrolls | **Layer 2 · Navigation** | Sticky table header and column |
-| The one object the view is about | **Page · Raised** | Primary card, a clickable card on hover, Range thumb, current Carousel slide |
+| The one object the view is about | **Page · Raised** | Primary card, a clickable card on hover, Range thumb, current Carousel slide, elevated Tag |
 | Groups static content | **Page · Sunken** | Card (default), empty box, a clickable card at rest |
 | Everything else in the flow | **Page · Default** | Section and its side, table, list, form; a Default card, bordered |
 | Holds the app | **Layer 0 · Frame** | The Frame and the docked Sidebar |
