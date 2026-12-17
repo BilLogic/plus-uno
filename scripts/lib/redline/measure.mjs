@@ -62,8 +62,12 @@
  * `Sidebar.redline.mjs`), regardless of display type, so columns, labels,
  * icon slots, and row rhythm are judged by data hooks rather than class names.
  *
- * The docs chrome Storybook mounts beside every story (`#plus-docs-fab-root`)
- * is not the page, and is not measured.
+ * Docs chrome is not the page, and is not measured: the docs chrome Storybook
+ * mounts beside every story (`#plus-docs-fab-root`), the browser frame's tab
+ * bar, the page view's control bar, an anatomy legend, a Do / Don't card, and
+ * the header and sections of a docs article. A Storybook wrapper (a `sb-*`
+ * class, the browser frame and page view boxes) lays the story out and is not
+ * itself measured, but the product inside it is.
  *
  * The selector helper is the one the usage eval's render probe uses.
  *
@@ -83,6 +87,19 @@ export function measure(parts = {}) {
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
   };
+  const CHROME = [
+    '#plus-docs-fab-root',
+    '.plus-browser-frame__chrome',
+    '.plus-page-view__bar',
+    '.plus-anatomy-legend',
+    '.sb-ds-dodont-card',
+    '.sb-ds-dodont-pair',
+    'article.sb-ds-component-docs > header',
+    'article.sb-ds-component-docs > section',
+  ].join(', ');
+  const WRAPPER = '[class^="sb-"], [class*=" sb-"], .docs-story, .plus-browser-frame, .plus-browser-frame__page, .plus-page-view, .plus-page-view__well, .plus-page-view__page';
+  /** Docs chrome: the element is, or sits inside, something the docs draw around the product. */
+  const inChrome = (el) => Boolean(el.closest(CHROME));
   const selectorOf = (el) => {
     const one = (node) => {
       // A generated id (`base-ui-_r_5u_`, `:r1:`) differs per render; a class names the part.
@@ -346,7 +363,7 @@ export function measure(parts = {}) {
   };
   const navOf = new Map();
   for (const item of document.body.querySelectorAll(ITEM_ROLES)) {
-    if (item.closest('#plus-docs-fab-root') || !visible(item)) continue;
+    if (inChrome(item) || !visible(item)) continue;
     const region = regionOf(item) ?? (item.matches('li') ? null : item.parentElement);
     if (!region) continue;
     const row = rowOf(item);
@@ -354,7 +371,7 @@ export function measure(parts = {}) {
   }
   const headings = new Map();
   for (const list of document.body.querySelectorAll(LIST)) {
-    if (list.closest('#plus-docs-fab-root') || !visible(list)) continue;
+    if (inChrome(list) || !visible(list)) continue;
     const heading = headingOf(list);
     if (!heading) continue;
     headings.set(list, heading);
@@ -394,7 +411,7 @@ export function measure(parts = {}) {
       if (labelled && !el.contains(labelled)) trigger = labelled;
     }
     if (!trigger) {
-      const expanded = [...document.querySelectorAll('[aria-expanded="true"]')].filter((t) => !t.closest('#plus-docs-fab-root') && !el.contains(t) && visible(t));
+      const expanded = [...document.querySelectorAll('[aria-expanded="true"]')].filter((t) => !inChrome(t) && !el.contains(t) && visible(t));
       if (expanded.length === 1) [trigger] = expanded;
     }
     return {
@@ -494,14 +511,14 @@ export function measure(parts = {}) {
   const picked = new Map();
   const textOnly = [];
   for (const el of document.body.querySelectorAll('*')) {
-    if (el.closest('svg') || el.closest('#plus-docs-fab-root') || !visible(el)) continue;
+    if (el.closest('svg') || inChrome(el) || !visible(el)) continue;
     const kind = kindOf(el);
     if (kind) {
       const box = kind === 'field' ? frameOf(el) : el;
       if (!picked.has(box) || !picked.get(box).control) picked.set(box, { control: kind, source: el });
       continue;
     }
-    if (picked.has(el)) continue;
+    if (picked.has(el) || el.matches(WRAPPER)) continue;
     const cs = getComputedStyle(el);
     const wanted =
       el.hasAttribute('data-redline') ||

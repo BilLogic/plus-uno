@@ -41,6 +41,8 @@ const DEFAULT_PROPS = {
     onOpenTutor: fn(),
     onSeeAutomated: fn(),
     onViewChange: fn(),
+    onQueueChange: fn(),
+    onCoverChange: fn(),
 };
 
 const renderPage = () => (

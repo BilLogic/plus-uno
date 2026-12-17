@@ -1,5 +1,5 @@
 import React from 'react';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { AiChat, AI_CHAT_STORAGE_KEY, Breadcrumb, Button, Sidebar } from '@/components';
 import { Modal, PANEL_STORAGE_KEY } from '@/templates';
@@ -75,6 +75,8 @@ export default {
         window.sessionStorage.removeItem(PANEL_STORAGE_KEY);
     },
     render: (args) => <ChatPage {...args} />,
+    // Called while a story plays or renders: an explicit spy, so Storybook has no implicit action to flag.
+    args: { onModeChange: fn(), onFeedback: fn() },
     argTypes: {
         defaultMode: { control: 'select', options: ['popup', 'panel', 'fullscreen'], table: { category: 'Design' } },
         withModal: {

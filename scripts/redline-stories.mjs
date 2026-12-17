@@ -73,6 +73,7 @@ import {
   selectStories,
   summarizeRun,
 } from './lib/redline/runner.mjs';
+import { REAL_SCALE_CSS, errorPageOf, readStoryError, settle } from './lib/redline/settle.mjs';
 import {
   drawAndCaptureOverlay,
   loadRedlineValues,
@@ -332,19 +333,17 @@ const readRedlineParameters = (page) =>
     .catch(() => null);
 
 /**
- * Waits two animation frames after a viewport resize so responsive layout and
- * ResizeObserver hooks settle before measuring.
+ * Waits for the page to stop moving after a viewport resize: responsive
+ * layout and ResizeObserver hooks run, then every finite animation and
+ * transition is finished (a resize restarts them), so a rule never measures
+ * a box on its way somewhere.
  *
  * @param {import('playwright').Page} page
  * @returns {Promise<void>}
  */
-const waitForResizeSettle = (page) =>
-  page.evaluate(
-    () =>
-      new Promise((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(resolve));
-      }),
-  );
+const waitForResizeSettle = async (page) => {
+  await page.evaluate(settle);
+};
 
 /**
  * Measures one story across every configured width, applies its
@@ -367,10 +366,18 @@ const evaluateStory = async (page, story, { base, widths, values, rules, outDir,
   const storyUrl = `${base}/iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story`;
   const firstWidth = widths[0];
 
+  // Motion is emulated off, so the product's own transitions are short and the settle wait is brief.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: firstWidth, height: DEFAULT_HEIGHT });
   await page.goto(storyUrl, { waitUntil: 'domcontentloaded', timeout: 20_000 });
   await waitForStoryReady(page, { timeoutMs: 10_000, settleMs: 0 });
+  // A docs stage scaled to fit its well is measured at its real size.
+  await page.addStyleTag({ content: REAL_SCALE_CSS });
   await waitForResizeSettle(page);
+
+  // Storybook's error page is not the story: record the story as an error, not as clean findings on the error page.
+  const storyError = errorPageOf(await page.evaluate(readStoryError));
+  if (storyError) throw new Error(storyError);
 
   const redlineParam = await readRedlineParameters(page);
   const acceptList = normalizeExceptions(redlineParam);
