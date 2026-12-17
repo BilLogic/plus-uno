@@ -1388,13 +1388,47 @@
     }
   },
   "Training": {
-    "ClipLibrary": {
-      "name": "Clip library",
-      "componentName": "ClipLibrary",
+    "CertificateCard": {
+      "name": "Certificate card",
+      "componentName": "CertificateCard",
+      "flow": "Training",
+      "description": "Certificate and completed steps: what a tutor sees once all 15 onboarding steps are done. The certificate takes the progress gate's place with one next step, and the finished modules and lessons fold away under it.",
+      "source": "design-system/src/flows/training/onboarding/CertificateCard.jsx",
+      "storyFile": "design-system/src/screens/training/onboarding/CertificateCard.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Accordion",
+          "Button",
+          "DynamicTable",
+          "Heading",
+          "HeadingContextProvider",
+          "Icon",
+          "Skeleton",
+          "StatusTag",
+          "Tile",
+          "Tooltip",
+          "VisuallyHidden"
+        ],
+        "templates": [
+          "Card",
+          "Table"
+        ],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Onboarding"
+      ],
+      "states": [
+        "Done"
+      ]
+    },
+    "ClipLibrarySection": {
+      "name": "Clip library section",
+      "componentName": "ClipLibrarySection",
       "flow": "Training",
       "description": "The library of clips: view tabs (All, Saved), then Search and the Competency filter on one bar, then one group of clips for each competency. Filtering, searching or the Saved view drops the groups for one grid whose cards carry their competency tag; the count follows the bar once a competency is picked. Suggest a clip sits in the page header, outside the library.",
-      "source": "design-system/src/flows/training/clips/ClipLibrary.jsx",
-      "storyFile": "design-system/src/flows/training/clips/ClipLibrary.stories.jsx",
+      "source": "design-system/src/flows/training/clips/ClipLibrarySection.jsx",
+      "storyFile": "design-system/src/screens/training/clips/ClipLibrarySection.stories.jsx",
       "builtFrom": {
         "components": [
           "Button",
@@ -1434,13 +1468,13 @@
         "LoadError"
       ]
     },
-    "LeadTutorModule": {
-      "name": "Lead tutor onboarding",
-      "componentName": "LeadTutorModule",
+    "OnboardingModuleCard": {
+      "name": "Onboarding module card (Lead tutor)",
+      "componentName": "OnboardingModuleCard",
       "flow": "Training",
       "description": "Lead tutor onboarding: Module 11, for leads only, as a raised card with its one action, above the flat record of the onboarding the lead finished first. The module gates nothing, so it carries no lock line or count.",
-      "source": "design-system/src/flows/training/onboarding/LeadTutorModule.jsx",
-      "storyFile": "design-system/src/flows/training/onboarding/LeadTutorModule.stories.jsx",
+      "source": "design-system/src/flows/training/onboarding/OnboardingModuleCard.jsx",
+      "storyFile": "design-system/src/screens/training/onboarding/OnboardingModuleCard.stories.jsx",
       "builtFrom": {
         "components": [
           "Button",
@@ -1460,47 +1494,13 @@
         "ModuleToStart"
       ]
     },
-    "OnboardingCertificate": {
-      "name": "Certificate and completed steps",
-      "componentName": "OnboardingCertificate",
-      "flow": "Training",
-      "description": "Certificate and completed steps: what a tutor sees once all 15 onboarding steps are done. The certificate takes the progress gate's place with one next step, and the finished modules and lessons fold away under it.",
-      "source": "design-system/src/flows/training/onboarding/OnboardingCertificate.jsx",
-      "storyFile": "design-system/src/flows/training/onboarding/OnboardingCertificate.stories.jsx",
-      "builtFrom": {
-        "components": [
-          "Accordion",
-          "Button",
-          "DynamicTable",
-          "Heading",
-          "HeadingContextProvider",
-          "Icon",
-          "Skeleton",
-          "StatusTag",
-          "Tile",
-          "Tooltip",
-          "VisuallyHidden"
-        ],
-        "templates": [
-          "Card",
-          "Table"
-        ],
-        "patterns": []
-      },
-      "whereUsed": [
-        "Onboarding"
-      ],
-      "states": [
-        "Done"
-      ]
-    },
-    "OnboardingSteps": {
-      "name": "Onboarding steps",
-      "componentName": "OnboardingSteps",
+    "OnboardingStepsTable": {
+      "name": "Onboarding steps table",
+      "componentName": "OnboardingStepsTable",
       "flow": "Training",
       "description": "Onboarding steps: the ten modules in strict order, then the five lessons open alongside them. A done or current module opens; a later one is locked, and its title says which module unlocks it.",
-      "source": "design-system/src/flows/training/onboarding/OnboardingSteps.jsx",
-      "storyFile": "design-system/src/flows/training/onboarding/OnboardingSteps.stories.jsx",
+      "source": "design-system/src/flows/training/onboarding/OnboardingStepsTable.jsx",
+      "storyFile": "design-system/src/screens/training/onboarding/OnboardingStepsTable.stories.jsx",
       "builtFrom": {
         "components": [
           "Button",

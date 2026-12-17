@@ -5,9 +5,9 @@ import { Button, Icon, Link, ProgressBar, Sidebar, Skeleton, VisuallyHidden } fr
 import { Frame, Page, Section } from '@/templates';
 
 import { INBOX_COUNT, ONBOARDING_PAGE } from './fixtures.js';
-import LeadTutorModule from './LeadTutorModule.jsx';
-import OnboardingCertificate from './OnboardingCertificate.jsx';
-import OnboardingSteps from './OnboardingSteps.jsx';
+import OnboardingModuleCard from './OnboardingModuleCard.jsx';
+import CertificateCard from './CertificateCard.jsx';
+import OnboardingStepsTable from './OnboardingStepsTable.jsx';
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Indicators', 'Loading', 'Disabled', 'Navigation'];
@@ -211,13 +211,13 @@ export const OnboardingPageBody = ({
             <div style={pageStack} aria-busy="true">
                 <ProgressSkeleton />
                 <Columns side={<AlsoBefore isLoading />}>
-                    <OnboardingSteps isLoading />
+                    <OnboardingStepsTable isLoading />
                 </Columns>
             </div>
         );
     } else if (state === 'done') {
         content = (
-            <OnboardingCertificate
+            <CertificateCard
                 certificate={data.certificate}
                 modules={data.modules}
                 lessons={data.lessons}
@@ -227,13 +227,13 @@ export const OnboardingPageBody = ({
             />
         );
     } else if (state === 'lead') {
-        content = <LeadTutorModule leadModule={data.leadModule} record={data.record} onStartLeadModule={onStartLeadModule} />;
+        content = <OnboardingModuleCard leadModule={data.leadModule} record={data.record} onStartLeadModule={onStartLeadModule} />;
     } else {
         content = (
             <div style={pageStack}>
                 <ProgressGate progress={data.progress} />
                 <Columns side={<AlsoBefore items={data.also} onAction={onAlsoAction} />}>
-                    <OnboardingSteps modules={data.modules} lessons={data.lessons} {...stepHandlers} />
+                    <OnboardingStepsTable modules={data.modules} lessons={data.lessons} {...stepHandlers} />
                 </Columns>
             </div>
         );

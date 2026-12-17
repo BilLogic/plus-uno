@@ -187,7 +187,7 @@ export function buildFlows(root = REPO_ROOT, { patternNames = null } = {}) {
 
   const flows = [];
   const wholeStories = stories.filter(
-    (s) => (s.title.startsWith('Flows/') && s.title.split('/').length === 3 && !isDocsPage(s)) || SCREEN_TITLE.test(s.title),
+    (s) => (s.title.startsWith('Flows/') && s.title.split('/').length === 3 && !isDocsPage(s)) || (!s.file.endsWith('.mdx') && SCREEN_TITLE.test(s.title)),
   );
   for (const whole of wholeStories) {
     const screenMatch = whole.title.match(SCREEN_TITLE);

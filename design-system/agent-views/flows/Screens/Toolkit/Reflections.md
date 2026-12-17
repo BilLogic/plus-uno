@@ -24,7 +24,12 @@ Owed, Submitted, WholeFlow
 
 ## Flows
 
-No flows pass through this screen.
+- [See which reflections I owe](../../Post-session/See which reflections I owe.md) — Happy path; 4 steps
+- [Write a reflection](../../Post-session/Write a reflection.md) — Happy path; 5 steps
+- [Save a reflection and finish it later](../../Post-session/Save a reflection and finish it later.md) — Happy path; 3 steps
+- [Report a session that did not happen](../../Post-session/Report a session that did not happen.md) — Exception; 4 steps
+- [Explain why I missed a session](../../Post-session/Explain why I missed a session.md) — Exception; 4 steps
+- [Edit a reflection I submitted](../../Post-session/Edit a reflection I submitted.md) — Variant; 2 steps
 
 ## Screen frame
 

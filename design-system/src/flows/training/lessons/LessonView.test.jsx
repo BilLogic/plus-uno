@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import LessonView from './LessonView';
-import * as stories from './Lesson.stories';
+import * as stories from '@/screens/training/lesson/Lesson.stories.jsx';
 import {
     DRAWN_ANSWER,
     DRAWN_CHECK_YOURSELF_ANSWER,

@@ -11,34 +11,79 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ## In-session
 
+- [Add a student who joined unexpectedly](In-session/Add a student who joined unexpectedly.md) — 1 step
+- [Ask the lead tutor for help](In-session/Ask the lead tutor for help.md) — 3 steps
+- [Catch up goals for a student who missed last session](In-session/Catch up goals for a student who missed last session.md) — 2 steps
+- [Fix a student's preferred name](In-session/Fix a student's preferred name.md) — 3 steps
+- [Get ready for a session](In-session/Get ready for a session.md) — 3 steps
 - [Join my session on time](In-session/Join my session on time.md) — 1 step
+- [Mark attendance and engagement](In-session/Mark attendance and engagement.md) — 4 steps
+- [Read what works for a student](In-session/Read what works for a student.md) — 3 steps
+- [Report a student in the wrong class](In-session/Report a student in the wrong class.md) — 4 steps
+- [Run a goal check-in](In-session/Run a goal check-in.md) — 3 steps
+- [Switch to another of today's sessions](In-session/Switch to another of today's sessions.md) — 2 steps
+- [Take notes on a student](In-session/Take notes on a student.md) — 4 steps
+- [Try again when my students did not load](In-session/Try again when my students did not load.md) — 2 steps
+- [Wrap up the session and go to Reflect](In-session/Wrap up the session and go to Reflect.md) — 2 steps
 
 ## Onboarding
 
+- [Complete lead tutor onboarding (Lead tutor)](Onboarding/Complete lead tutor onboarding (Lead tutor).md) — 1 step
+- [Finish my onboarding modules](Onboarding/Finish my onboarding modules.md) — 3 steps
 - [Finish onboarding to unlock sign-up](Onboarding/Finish onboarding to unlock sign-up.md) — 2 steps
 - [Get started as a new tutor](Onboarding/Get started as a new tutor.md) — 3 steps
 
 ## Post-session
 
+- [Browse session clips](Post-session/Browse session clips.md) — 3 steps
 - [Claim and share my Certified Tutor certificate](Post-session/Claim and share my Certified Tutor certificate.md) — 1 step
+- [Edit a reflection I submitted](Post-session/Edit a reflection I submitted.md) — 2 steps
+- [Explain why I missed a session](Post-session/Explain why I missed a session.md) — 4 steps
+- [Find a lesson to take](Post-session/Find a lesson to take.md) — 3 steps
+- [Fix a student I could not find on the roster](Post-session/Fix a student I could not find on the roster.md) — 1 step
+- [Flag a concern about a student](Post-session/Flag a concern about a student.md) — 3 steps
+- [Go on when the AI feedback does not come](Post-session/Go on when the AI feedback does not come.md) — 2 steps
+- [Look back at an earlier feedback period](Post-session/Look back at an earlier feedback period.md) — 2 steps
+- [Rate an AI feedback item](Post-session/Rate an AI feedback item.md) — 1 step
+- [Read my feedback](Post-session/Read my feedback.md) — 2 steps
+- [Reply to my supervisor's feedback](Post-session/Reply to my supervisor's feedback.md) — 2 steps
+- [Report a session that did not happen](Post-session/Report a session that did not happen.md) — 4 steps
+- [Retry a recording upload that failed](Post-session/Retry a recording upload that failed.md) — 2 steps
+- [Review a lesson I finished](Post-session/Review a lesson I finished.md) — 2 steps
 - [Review flagged recordings](Post-session/Review flagged recordings.md) — 2 steps
+- [Save a clip for later](Post-session/Save a clip for later.md) — 2 steps
+- [Save a reflection and finish it later](Post-session/Save a reflection and finish it later.md) — 3 steps
+- [Say I did not record the session](Post-session/Say I did not record the session.md) — 2 steps
+- [See which reflections I owe](Post-session/See which reflections I owe.md) — 4 steps
+- [Take a lesson](Post-session/Take a lesson.md) — 6 steps
+- [Try again when my answer did not save](Post-session/Try again when my answer did not save.md) — 2 steps
+- [Upload a recording after I submitted](Post-session/Upload a recording after I submitted.md) — 1 step
+- [Upload my session recording](Post-session/Upload my session recording.md) — 3 steps
 - [Work through what I owe](Post-session/Work through what I owe.md) — 2 steps
+- [Write a reflection](Post-session/Write a reflection.md) — 5 steps
 
 ## Pre-session
 
 - [Act on my latest notice](Pre-session/Act on my latest notice.md) — 1 step
 - [Ask for a swap](Pre-session/Ask for a swap.md) — 3 steps
 - [Call off a session](Pre-session/Call off a session.md) — 3 steps
+- [Call off a session at short notice](Pre-session/Call off a session at short notice.md) — 3 steps
+- [Check my schedule](Pre-session/Check my schedule.md) — 3 steps
 - [Check today's sessions and fill-ins (Supervisor)](Pre-session/Check today's sessions and fill-ins (Supervisor).md) — 1 step
 - [Decide late call-offs](Pre-session/Decide late call-offs.md) — 3 steps
 - [Decide weekly slot changes](Pre-session/Decide weekly slot changes.md) — 2 steps
+- [Find another fill-in when someone took mine first](Pre-session/Find another fill-in when someone took mine first.md) — 2 steps
 - [Name a new lead before deciding a lead's call-off](Pre-session/Name a new lead before deciding a lead's call-off.md) — 2 steps
+- [Pick another slot when mine filled](Pre-session/Pick another slot when mine filled.md) — 3 steps
 - [Pick up a fill-in](Pre-session/Pick up a fill-in.md) — 2 steps
+- [See how my students are doing](Pre-session/See how my students are doing.md) — 2 steps
+- [See how the students in my groups are doing](Pre-session/See how the students in my groups are doing.md) — 1 step
 - [See when my next session starts](Pre-session/See when my next session starts.md) — 2 steps
 - [See when the session I lead starts (Lead tutor)](Pre-session/See when the session I lead starts (Lead tutor).md) — 4 steps
 - [Settle my To do list (Supervisor)](Pre-session/Settle my To do list (Supervisor).md) — 3 steps
 - [Sign up for a weekly slot](Pre-session/Sign up for a weekly slot.md) — 2 steps
 - [Sync sessions to my calendar](Pre-session/Sync sessions to my calendar.md) — 2 steps
+- [Take back a call-off](Pre-session/Take back a call-off.md) — 2 steps
 - [Try again when call-offs did not load (Supervisor)](Pre-session/Try again when call-offs did not load (Supervisor).md) — 1 step
 - [Try again when my sessions did not load](Pre-session/Try again when my sessions did not load.md) — 1 step
 
@@ -115,16 +160,22 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Students](Screens/Toolkit/Students.md) — Toolkit; 1 part
   - [Students table](Screens/Toolkit/Students/Students table.md)
 
+### Training
+
+- [Clips](Screens/Training/Clips.md) — Training; 1 part
+  - [Clip library section](Screens/Training/Clips/Clip library section.md)
+- [Lesson](Screens/Training/Lesson.md) — Training; 0 parts
+- [Lessons](Screens/Training/Lessons.md) — Training; 0 parts
+- [Onboarding](Screens/Training/Onboarding.md) — Training; 3 parts
+  - [Certificate card](Screens/Training/Onboarding/Certificate card.md)
+  - [Onboarding module card (Lead tutor)](Screens/Training/Onboarding/Onboarding module card (Lead tutor).md)
+  - [Onboarding steps table](Screens/Training/Onboarding/Onboarding steps table.md)
+
 ## Legacy flows
 
 - [App journey](App/App journey.md) — App; one page
 - [Before you start](Login/Before you start.md) — Login; one page
-- [Clips](Training/Clips.md) — Training; one page
 - [Journey](Login/Journey.md) — Login; one page
-- [Lesson](Training/Lesson.md) — Training; one page
-- [Lessons](Training/Lessons.md) — Training; one page
-- [Lessons journey](Training/Lessons journey.md) — Training; one page
 - [Log in](Login/Log in.md) — Login; one page
-- [Onboarding](Training/Onboarding.md) — Training; one page
 - [Try a demo](Login/Try a demo.md) — Login; one page
 - [Tutors journey](Admin/Tutors journey.md) — Admin; one page

@@ -271,6 +271,7 @@ test('a Screen on the area shelf is indexed, its code read from the flow folder 
     ...FILES,
     'design-system/src/screens/area/demo/DemoScreen.stories.jsx': "import DemoFlow from '@/flows/area/demo/DemoFlow.jsx';\n\n/** Area › Demo screen: the page on its shelf. */\nexport default { title: 'Screens/Area/Demo screen', component: DemoFlow, tags: ['autodocs'], parameters: { docs: { page: () => null } } };\nexport const Doc = {};\n",
     'design-system/src/screens/Overview.mdx': "import { Meta } from '@storybook/addon-docs/blocks';\n<Meta title=\"Screens/Overview\" />\n# Overview\n",
+    'design-system/src/screens/area/Overview.mdx': "import { Meta } from '@storybook/addon-docs/blocks';\n<Meta title=\"Screens/Area/Overview\" />\n# Overview\n",
   });
   const flows = buildFlows(root, { patternNames: PATTERNS });
   const shelf = flows.find((f) => f.title === 'Screens/Area/Demo screen');
@@ -282,6 +283,7 @@ test('a Screen on the area shelf is indexed, its code read from the flow folder 
   assert.deepEqual(shelf.patterns, ['Errors', 'Forms', 'AI suggests, you decide']);
   assert.deepEqual(shelf.problems, []);
   assert.equal(flows.some((f) => f.title === 'Screens/Overview'), false);
+  assert.equal(flows.some((f) => f.title === 'Screens/Area/Overview'), false);
 });
 
 test('the view leads with a summary, shows patterns with their guide pointer, and points each Screen at the Flow frame', (t) => {
@@ -587,6 +589,17 @@ export const OpenToYouSchedule = {};
   const sessions = shelfScreens.find((s) => s.name === 'Sessions');
   assert.ok(sessions);
   assert.deepEqual([...sessions.parts.map((p) => p.name)].sort(), ['Call-off modal', 'Fill-in flag']);
+});
+
+test('titleOf reads double-quoted story and Meta titles containing an apostrophe', () => {
+  assert.equal(
+    titleOf('export default {\n  title: "Flows/In-session/Switch to another of today\'s sessions",\n};\n'),
+    "Flows/In-session/Switch to another of today's sessions",
+  );
+  assert.equal(
+    titleOf('<Meta title="Flows/In-session/Fix a student\'s preferred name" />\n'),
+    "Flows/In-session/Fix a student's preferred name",
+  );
 });
 
 
