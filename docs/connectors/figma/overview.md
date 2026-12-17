@@ -52,6 +52,8 @@ A card's file is titled `<Project> / Card <n> & <m> / <designers>`, e.g. `AI Ind
 - Libraries, templates and reference kits keep plain names, e.g. `Design System (S23)`.
 - A bare number (`… / 2204 & 2251 / …`) or the `Card #` placeholder is corrected to the full form.
 
+Where Screens and Flows sit in the Flows file: `design-system/guidelines/figma/mcp-guide.md` § Figma Flows structure.
+
 ## Page sections
 
 Inside a file, pages sit under six divider pages, named exactly `- - - 🖼️ Cover - - -`, `- - - 📐 Specs - - -`, `- - - ⏳ WIP - - -`, `- - - 🕹️ Playground - - -`, `- - - 🔍 For Review - - -` and `- - - 🗂️ Archive - - -`.

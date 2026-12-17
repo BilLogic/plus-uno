@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
   ATLASSIAN_CATEGORIES,
@@ -13,7 +14,10 @@ import {
   folderOf,
   isSentenceCase,
   run,
+  shelfNames,
+  staleLegacyFlowTitles,
 } from './check-storybook-categories.mjs';
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('sentence case allows a capitalized first word and acronyms, and refuses Title Case', () => {
   for (const ok of ['Text field', 'AI label', 'Declared API', 'Label & caption', '_Field', 'Date time picker']) {
@@ -49,6 +53,7 @@ function fixture(files) {
       'Templates',
       'AI UI',
       'Flows',
+      ['Overview', 'Application', [], 'Onboarding', [], 'Pre-session', [], 'In-session', [], 'Post-session', [], 'Program Administration', []],
       '*',
     ],
   };
@@ -70,6 +75,7 @@ function fixture(files) {
   return root;
 }
 
+const SCREEN_SORT = ['Overview', 'Login', [], 'Home', [], 'Training', [], 'Toolkit', [], 'Admin', []];
 const story = (title) => `export default {\n    title: '${title}',\n};\n`;
 const messages = (root) => run({ repoRoot: root }).map((f) => f.message);
 
@@ -423,29 +429,70 @@ function editTaxonomy(root, edit) {
   edit(taxonomy);
   fs.writeFileSync(file, JSON.stringify(taxonomy));
 }
-const flowPage = '<Meta title="Flows/Toolkit/Reflection" />\n';
+const phaseFlowPage = '<Meta title="Flows/Pre-session/Check my schedule" />\n';
+const screenPage = '<Meta title="Screens/Toolkit/Reflection" />\n';
 
 test('a page under Flows, from the flows source folder, is green', () => {
-  const root = fixture({ 'design-system/src/flows/toolkit/reflection/Reflection.mdx': flowPage });
+  const root = fixture({ 'design-system/src/flows/pre-session/check-my-schedule/CheckMySchedule.mdx': phaseFlowPage });
   assert.deepEqual(messages(root), []);
 });
 
 test('a page under a root the sidebar sort does not list goes red', () => {
-  const root = fixture({ 'design-system/src/flows/toolkit/reflection/Reflection.mdx': flowPage });
+  const root = fixture({ 'design-system/src/flows/pre-session/check-my-schedule/CheckMySchedule.mdx': phaseFlowPage });
   editTaxonomy(root, (t) => {
     t.storySortOrder = t.storySortOrder.filter((e) => e !== 'Flows');
   });
-  assert.ok(messages(root).some((m) => m.includes('Reflection.mdx') && m.includes('which the sidebar sort does not list')));
+  assert.ok(messages(root).some((m) => m.includes('CheckMySchedule.mdx') && m.includes('which the sidebar sort does not list')));
 });
 
 test('a Flows page outside the flows source folder, and a flows-folder page outside Flows, go red', () => {
   const root = fixture({
-    'design-system/src/somewhere/Loose.mdx': flowPage,
+    'design-system/src/somewhere/Loose.mdx': phaseFlowPage,
     'design-system/src/flows/Stray.mdx': '<Meta title="Templates/Stray" />\n',
   });
   const found = messages(root);
   assert.ok(found.some((m) => m.includes('Loose.mdx') && m.includes('not under a source folder listed for "Flows"')));
   assert.ok(found.some((m) => m.includes('Stray.mdx') && m.includes('belongs under "Flows"')));
+});
+
+test('a Flow title outside the six blueprint phases goes red', () => {
+  const root = fixture({
+    'design-system/src/flows/toolkit/reflection/Reflection.mdx': '<Meta title="Flows/Toolkit/Reflection" />\n',
+  });
+  const found = messages(root);
+  assert.ok(found.some((m) => m.includes('Reflection.mdx') && m.includes('Flows/<Phase>/<Flow>')));
+});
+
+test('a Screen title outside the five app areas goes red', () => {
+  const root = fixture({
+    'design-system/src/screens/support/inbox/Inbox.mdx': '<Meta title="Screens/Support/Inbox" />\n',
+  });
+  editTaxonomy(root, (t) => {
+    t.rootSources.Screens = ['design-system/src/screens/'];
+    t.storySortOrder.splice(t.storySortOrder.indexOf('Flows') + 2, 0, 'Screens', SCREEN_SORT);
+  });
+  const found = messages(root);
+  assert.ok(found.some((m) => m.includes('Inbox.mdx') && m.includes('Screens/<Area>/<Screen>')));
+});
+
+test('valid Screen shelf titles are green', () => {
+  const root = fixture({
+    'design-system/src/screens/toolkit/reflection/Reflection.mdx': screenPage,
+    'design-system/src/screens/toolkit/reflection/States.mdx': '<Meta title="Screens/Toolkit/Reflection/States" />\n',
+    'design-system/src/screens/toolkit/reflection/AiQuestionBlock.mdx': '<Meta title="Screens/Toolkit/Reflection/AI question block" />\n',
+    'design-system/src/screens/login/log-in/LoginPage.mdx': '<Meta title="Screens/Login/Shared parts/Login page" />\n',
+  });
+  editTaxonomy(root, (t) => {
+    t.rootSources.Screens = ['design-system/src/screens/'];
+    t.storySortOrder.splice(t.storySortOrder.indexOf('Flows') + 2, 0, 'Screens', SCREEN_SORT);
+  });
+  assert.deepEqual(messages(root), []);
+});
+
+test('every current Flow and Screen title passes the shelf-title checks', () => {
+  const found = run({ repoRoot: REPO_ROOT }).map((f) => f.message)
+    .filter((m) => m.includes('outside the Flow shelf phases') || m.includes('outside the Screen shelf'));
+  assert.deepEqual(found, []);
 });
 
 test('the real taxonomy lists the Flows root, its source folder, and no Specs root', () => {
@@ -455,4 +502,29 @@ test('the real taxonomy lists the Flows root, its source folder, and no Specs ro
   assert.ok(tax.titlePrefixes.includes('Flows/'));
   assert.ok(!tax.storySortOrder.includes('Specs'));
   assert.ok(!('specTypeOrder' in tax));
+});
+
+test('shelf names come from the taxonomy: Screen areas, and Flow phases without the legacy area names', () => {
+  const tax = JSON.parse(fs.readFileSync(new URL('../storybook.taxonomy.json', import.meta.url), 'utf8'));
+  const { phases, areas } = shelfNames(tax);
+  assert.deepEqual(areas, ['Login', 'Home', 'Training', 'Toolkit', 'Admin']);
+  assert.deepEqual(phases, ['Application', 'Onboarding', 'Pre-session', 'In-session', 'Post-session', 'Program Administration']);
+});
+
+test('a Flow outside the phases passes only while the legacy exceptions list names it', () => {
+  const root = fixture({
+    'design-system/src/flows/login/Overview.mdx': '<Meta title="Flows/Login/Overview" />\n',
+    'design-system/src/flows/login/Other.mdx': '<Meta title="Flows/Login/Other" />\n',
+  });
+  const found = messages(root);
+  assert.ok(!found.some((m) => m.includes('Overview.mdx')));
+  assert.ok(found.some((m) => m.includes('Other.mdx') && m.includes('outside the Flow shelf phases')));
+});
+
+test('every legacy Flow title in the exceptions list matches a current title; one that matches none is reported', () => {
+  assert.deepEqual(staleLegacyFlowTitles({ repoRoot: REPO_ROOT }), []);
+  // A tree holding none of the titles reports every entry as stale.
+  const stale = staleLegacyFlowTitles({ repoRoot: fixture({}) });
+  assert.ok(stale.length > 0);
+  assert.ok(stale.includes('Flows/Login/Overview'));
 });

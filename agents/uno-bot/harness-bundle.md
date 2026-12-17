@@ -15,22 +15,22 @@ one escaped string. To change what the bot is told, edit the doc, then run
 
 ## Manifest
 
-Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` list. **102,574 chars from 9 files**, against an assembled budget of 175,500 (72,926 to spare), and a floor of 16,384 + 4,000 (implicit cache, GEMINI_REGION global), 82,190 above it. The floor is the minimum the cache in force will hold — Google's implicit cache on the `global` endpoint, the explicit `cachedContents` cache on a regional one — chosen by `GEMINI_REGION` in `agents/uno-bot/wrangler.toml`; a bundle cut under it ships uncached.
+Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` list. **102,826 chars from 9 files**, against an assembled budget of 175,500 (72,674 to spare), and a floor of 16,384 + 4,000 (implicit cache, GEMINI_REGION global), 82,442 above it. The floor is the minimum the cache in force will hold — Google's implicit cache on the `global` endpoint, the explicit `cachedContents` cache on a regional one — chosen by `GEMINI_REGION` in `agents/uno-bot/wrangler.toml`; a bundle cut under it ships uncached.
 
 | # | Section | Doc | Chars | Running total | Budget |
 |--:|---------|-----|------:|--------------:|--------|
 | 1 | constitution | [`AGENTS.md`](../../AGENTS.md) | 4,885 (−3,203 ide-only) | 4,885 | 20,000 (constitution) |
-| 2 | constitution | [`GLOSSARY.md`](../../GLOSSARY.md) | 19,968 | 24,882 | 20,000 (constitution) |
-| 3 | persona | [`agents/uno-bot/AGENT.md`](../../agents/uno-bot/AGENT.md) | 21,702 | 46,625 | 22,048 (persona) |
-| 4 | bot-skills | pointer lines (bot-skills — read_reference by name) | 1,593 | 48,271 | — |
-| 5 | scheduled-actions | pointer lines (scheduled-actions — read_reference by name) | 1,188 | 49,519 | — |
-| 6 | connectors | [`docs/connectors/figma/overview.md`](../../docs/connectors/figma/overview.md) | 5,282 (−203 ide-only) | 54,852 | — |
-| 7 | connectors | [`docs/connectors/notion/overview.md`](../../docs/connectors/notion/overview.md) | 11,377 (−369 ide-only) | 66,281 | — |
-| 8 | connectors | [`docs/connectors/slack/overview.md`](../../docs/connectors/slack/overview.md) | 20,902 (−8,489 ide-only) | 87,234 | — |
-| 9 | connectors | [`docs/connectors/supabase/blueprint-navigation.md`](../../docs/connectors/supabase/blueprint-navigation.md) | 3,037 | 90,337 | — |
-| 10 | connectors | [`docs/connectors/supabase/blueprint.md`](../../docs/connectors/supabase/blueprint.md) | 6,522 | 96,914 | — |
-| 11 | connectors | [`docs/connectors/supabase/overview.md`](../../docs/connectors/supabase/overview.md) | 4,750 (−1,734 ide-only) | 101,718 | — |
-| 12 | connectors | pointer lines (connectors — read_reference by name) | 803 | 102,574 | — |
+| 2 | constitution | [`GLOSSARY.md`](../../GLOSSARY.md) | 20,101 | 25,015 | 20,000 (constitution) ⚠️ **over by 101** |
+| 3 | persona | [`agents/uno-bot/AGENT.md`](../../agents/uno-bot/AGENT.md) | 21,702 | 46,758 | 22,048 (persona) |
+| 4 | bot-skills | pointer lines (bot-skills — read_reference by name) | 1,593 | 48,404 | — |
+| 5 | scheduled-actions | pointer lines (scheduled-actions — read_reference by name) | 1,188 | 49,652 | — |
+| 6 | connectors | [`docs/connectors/figma/overview.md`](../../docs/connectors/figma/overview.md) | 5,401 (−203 ide-only) | 55,104 | — |
+| 7 | connectors | [`docs/connectors/notion/overview.md`](../../docs/connectors/notion/overview.md) | 11,377 (−369 ide-only) | 66,533 | — |
+| 8 | connectors | [`docs/connectors/slack/overview.md`](../../docs/connectors/slack/overview.md) | 20,902 (−8,489 ide-only) | 87,486 | — |
+| 9 | connectors | [`docs/connectors/supabase/blueprint-navigation.md`](../../docs/connectors/supabase/blueprint-navigation.md) | 3,037 | 90,589 | — |
+| 10 | connectors | [`docs/connectors/supabase/blueprint.md`](../../docs/connectors/supabase/blueprint.md) | 6,522 | 97,166 | — |
+| 11 | connectors | [`docs/connectors/supabase/overview.md`](../../docs/connectors/supabase/overview.md) | 4,750 (−1,734 ide-only) | 101,970 | — |
+| 12 | connectors | pointer lines (connectors — read_reference by name) | 803 | 102,826 | — |
 
 `Chars` is the body as it ships, after `<!-- ide-only -->` regions are dropped; the strip is shown
 where it happened. Per-file budgets are asserted on the body BEFORE that strip, so an IDE-only
@@ -247,7 +247,7 @@ A GitHub issue under a **Build spec**: one slice, one PR.
 _Avoid_: "ticket" for a Roadmap card, "task"
 
 **Flow spec**:
-One user story's page in **Figma Flows**, and only that: lanes per user type and annotated screens built from current components. The Figma face of a **Flow**.
+One user story's section on a `↳ <scenario>` sub-page in **Figma Flows**: `Step N` and `Arrow` frames that instance Screen-state variants drawn from Storybook stories. The Figma face of a **Flow**.
 _Avoid_: bare "spec", "wireframe"
 
 **Phase**:
@@ -327,7 +327,7 @@ The Figma component library; it follows **uno-storybook** on conflict.
 _Avoid_: "the library file"
 
 **Figma Flows**:
-The Figma file of **Flow spec**s and **Ticket draft**s, the source of truth for how the shipped product looks, **Flow** by **Flow**. For a redesign, the canvas boards plus the logged rulings are the source until its **Flow spec**s catch up.
+The Figma file of **Flow spec**s and **Ticket draft**s. It has Screens pages by app area and Flow pages by blueprint phase; the canonical structure lives in `design-system/guidelines/figma/mcp-guide.md` § Figma Flows structure. For a redesign, the canvas boards plus the logged rulings are the source until its **Flow spec**s catch up.
 _Avoid_: "Spec file"
 
 **Vibe app**:
@@ -747,6 +747,8 @@ A card's file is titled `<Project> / Card <n> & <m> / <designers>`, e.g. `AI Ind
 - Work from before the Roadmap is titled `<Project> / Legacy / <term>`.
 - Libraries, templates and reference kits keep plain names, e.g. `Design System (S23)`.
 - A bare number (`… / 2204 & 2251 / …`) or the `Card #` placeholder is corrected to the full form.
+
+Where Screens and Flows sit in the Flows file: `design-system/guidelines/figma/mcp-guide.md` § Figma Flows structure.
 
 ## Page sections
 

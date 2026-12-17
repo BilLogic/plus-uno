@@ -27,18 +27,22 @@
  *   5. No tracked file names a retired folder path.
  *   6. The sidebar's roots lead with the benchmark site's sections plus our
  *      Patterns and Templates, in order: Get started, Foundations, Components,
- *      Patterns, Templates, AI UI. Our own extras (Flows, Data visualizations,
- *      Tech stack) follow.
+ *      Patterns, Templates, AI UI. Our own extras (Flows, Screens, Data
+ *      visualizations, Tech stack) follow.
  *   7. Every docs page and story file under `design-system/src/` is titled
  *      under a root the sidebar sort lists, so a page left under a retired
  *      root (`Getting started/…`, `Foundations/Patterns/…`) cannot open a
  *      stray top-level entry of its own.
  *   8. A page lives under the root its source folder belongs to. The taxonomy's
  *      `rootSources` lists the source folders (or file prefixes) of each of
- *      Templates, Patterns and Flows: a page titled under one of those roots sits in
- *      one of that root's sources, and a page in one of a root's sources is
- *      titled under that root.
- *   9. Foundations › Expression › Motion is exactly the pages the sidebar sort lists under
+ *      Templates, Patterns, Flows and Screens: a page titled under one of those
+ *      roots sits in one of that root's sources, and a page in one of a root's
+ *      sources is titled under that root.
+ *   9. Flows are titled under one of the six blueprint phases (`Flows/<Phase>/<Flow>`,
+ *      plus `Flows/Overview`), and Screens under one of the five app areas
+ *      (`Screens/<Area>/<Screen>`, `.../States`, `.../<Part>`, or
+ *      `Screens/<Area>/Shared parts/<Part>`).
+ *  10. Foundations › Expression › Motion is exactly the pages the sidebar sort lists under
  *      Foundations > Expression > Motion, Library among them: a page titled
  *      `Foundations/Expression/Motion/<name>` is listed, and a listed name has a page.
  *      This is where the first-pass "Durations and easings" page was caught.
@@ -90,6 +94,7 @@ export const AI_COMPONENTS = 'Components';
 
 /** The sidebar's leading sections, in order: the benchmark site's, with our Patterns and Templates after Components. */
 export const SITE_SECTIONS = ['Get started', 'Foundations', 'Components', 'Patterns', 'Templates', 'AI UI'];
+const LEGACY_FLOWS_LIST = 'legacy-flow-titles';
 
 /**
  * Folders that held components before the move, as the repo path or the `@/`
@@ -145,6 +150,66 @@ function sortGroups(taxonomy) {
   const order = taxonomy.storySortOrder ?? [];
   const nested = order[order.indexOf('Components') + 1];
   return Array.isArray(nested) ? nested.filter((e) => typeof e === 'string') : [];
+}
+
+/**
+ * The names the sidebar sort lists as groups under a root: the strings that
+ * are followed by their own sub-list.
+ */
+function sortGroupsUnder(taxonomy, root) {
+  const order = taxonomy.storySortOrder ?? [];
+  const nested = order[order.indexOf(root) + 1];
+  if (!Array.isArray(nested)) return [];
+  return nested.filter((e, i) => typeof e === 'string' && Array.isArray(nested[i + 1]));
+}
+
+/**
+ * The Screen areas and the Flow phases, read from the sidebar sort. The Flows
+ * list still holds the app areas the legacy pages sit under, so those names
+ * are left out of the phases.
+ */
+export function shelfNames(taxonomy) {
+  const areas = sortGroupsUnder(taxonomy, 'Screens');
+  const phases = sortGroupsUnder(taxonomy, 'Flows').filter((name) => !areas.includes(name));
+  return { phases, areas };
+}
+
+/** Flow titles outside the phases that stay on purpose, from the exceptions list. */
+const legacyFlowTitles = () => loadExceptions('check:storybook-categories', LEGACY_FLOWS_LIST).map((e) => e.at);
+
+/** Legacy Flow titles in the exceptions list that no current page carries. */
+export function staleLegacyFlowTitles({ repoRoot = REPO_ROOT } = {}) {
+  const { pages } = inputs(repoRoot);
+  const titles = new Set(pages.map((p) => p.title));
+  return legacyFlowTitles().filter((title) => !titles.has(title));
+}
+
+function flowShelfMessage(rel, title, segs, { phases }, legacy) {
+  if (title === 'Flows/Overview' || legacy.includes(title)) return null;
+  if (segs.length >= 3 && phases.includes(segs[1])) return null;
+  return (
+    `${rel}  is titled "${title}", outside the Flow shelf phases.\n` +
+    `      -> Title Flow pages as Flows/<Phase>/<Flow>, with <Phase> in ${phases.join(' · ')}.`
+  );
+}
+
+function screenShelfMessage(rel, title, segs, { areas }) {
+  if (title === 'Screens/Overview') return null;
+  const area = segs[1];
+  if (!areas.includes(area)) {
+    return (
+      `${rel}  is titled "${title}", outside the Screen shelf areas.\n` +
+      `      -> Title Screen pages as Screens/<Area>/<Screen>, with <Area> in ${areas.join(' · ')}.`
+    );
+  }
+  if (segs.length === 3 && segs[2] !== 'Shared parts') return null; // overview or a screen page
+  // Any fourth segment passes: a screen's States page, a screen part, and a name under it are not told apart.
+  if (segs.length === 4) return null;
+  return (
+    `${rel}  is titled "${title}", outside the Screen shelf path shapes.\n` +
+    '      -> Use Screens/<Area>/<Screen>, Screens/<Area>/<Screen>/States, ' +
+    'Screens/<Area>/<Screen>/<Part>, or Screens/<Area>/Shared parts/<Part>.'
+  );
 }
 
 const inputs = byRoot((repoRoot) => {
@@ -265,7 +330,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
     }
   }
 
-  // (8) Templates, Patterns and Flows pages live in their own root's sources.
+  // (8) Templates, Patterns, Flows and Screens pages live in their own root's sources.
   const sources = taxonomy.rootSources ?? {};
   const rootOf = (rel) =>
     Object.keys(sources).find((r) => (sources[r] ?? []).some((prefix) => rel.startsWith(prefix)));
@@ -286,7 +351,22 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
     }
   }
 
-  // (9) Foundations › Expression › Motion and Foundations › Expression › Sound: the listed pages, and no others.
+  // (9) Shelf title shapes for Flows and Screens.
+  const names = shelfNames(taxonomy);
+  const legacy = legacyFlowTitles();
+  for (const { rel, title } of pages) {
+    if (!title) continue;
+    const segs = title.split('/');
+    if (segs[0] === 'Flows') {
+      const message = flowShelfMessage(rel, title, segs, names, legacy);
+      if (message) found.push(message);
+    } else if (segs[0] === 'Screens') {
+      const message = screenShelfMessage(rel, title, segs, names);
+      if (message) found.push(message);
+    }
+  }
+
+  // (10) Foundations › Expression › Motion and Foundations › Expression › Sound: the listed pages, and no others.
   const listed = (name, rootPath) => {
     const entries = sortFoundation(taxonomy, name);
     if (!entries) return;
@@ -315,7 +395,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
   }
   listed('Sound', SOUND_ROOT);
 
-  // (10) No component page is titled a path-prefix of another: a page that is also a folder
+  // (11) No component page is titled a path-prefix of another: a page that is also a folder
   // shows up in the sidebar as a "Docs" child. The parent's own page is titled Name/Name.
   const titles = new Set(stories.map(({ title }) => title).filter(Boolean));
   for (const { rel, title } of stories) {
@@ -329,7 +409,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
     }
   }
 
-  // (11) No same-name single-child wrapper folder in the visible sidebar.
+  // (12) No same-name single-child wrapper folder in the visible sidebar.
   const visibleTitles = new Set(
     pages
       .filter(({ rel, title, tags }) => title && (rel.endsWith('.mdx') || !tags.includes('!dev') || !tags.includes('!autodocs')))

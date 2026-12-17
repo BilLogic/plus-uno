@@ -82,7 +82,7 @@ const DEFAULT_PROPS = {
 const Framed = ({ note: initialNote = '', onNoteChange, isFocused = false, ...props }) => {
     const [note, setNote] = useState(initialNote);
     return (
-        <div inert={!isFocused || undefined} style={{ position: 'relative', blockSize: 'var(--size-5400)', width: '100%' }}>
+        <div inert={!isFocused || undefined} style={{ position: 'relative', blockSize: 'calc(var(--height-2000) * 2.7)', width: '100%' }}>
             <StudentModal
                 {...props}
                 note={note}

@@ -54,6 +54,8 @@ export const CONSUMER_ROOTS = ['prototypes'];
 
 /** The coded Flows: product screens built from the system, so they are held to the usage rules as consumer code is. */
 export const FLOWS_ROOT = 'design-system/src/flows';
+/** The coded Screens shelf: product screens and parts built from the system, held like the coded Flows. */
+export const SCREENS_ROOT = 'design-system/src/screens';
 
 /*
  * A check that reads more or less than consumer code says so by composing
