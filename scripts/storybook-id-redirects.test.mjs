@@ -1030,7 +1030,7 @@ test('every retired Login and App docs and story id redirects to its new shelf p
   }
   assert.equal(
     redirectMap.get('/story/flows-app-app-journey--test-supervisor-record-journey'),
-    '/story/flows-admin-tutors-journey--whole-flow',
+    '/story/flows-program-administration-tutors-journey--whole-flow',
   );
 });
 

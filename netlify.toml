@@ -6761,7 +6761,7 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/flows-app-app-journey--test-supervisor-record-journey" }
-  to = "/storybook/?path=/story/flows-admin-tutors-journey--whole-flow"
+  to = "/storybook/?path=/story/flows-program-administration-tutors-journey--whole-flow"
   status = 301
   force = true
 
