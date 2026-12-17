@@ -6,7 +6,8 @@ As a supervisor, I want to inspect AI-flagged session recordings in my scope so 
 
 - **Kind:** Variant
 - **Role:** Supervisor
-- **Storybook:** `Flows/Post-session/Review flagged recordings`
+- **Path:** AI compliance flag review
+- **Storybook:** `Flows/Post-session/Supervisor Program Administration/Review flagged recordings`
 - **Source:** `design-system/src/flows/post-session/ReviewFlaggedRecordings.stories.jsx`
 
 ## Steps

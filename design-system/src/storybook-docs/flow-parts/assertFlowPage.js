@@ -10,7 +10,7 @@ const lookupToolkit = (map, screenKey) => map[screenKey] ?? map[displayScreenNam
 /**
  * Shared play-function assertions for a Toolkit Flow documentation page.
  * Verifies the heading, ordered step rows and their live state frames, optional
- * not-built note, Done when text, optional walk frame, and Screen links.
+ * not-built note, Done when text, optional walk frame, scenario and path, and the Starts from link.
  *
  * @param {HTMLElement} canvasElement - Story canvas root element.
  * @param {object} flow - Flow record from a phase `*Flows.js` module.
@@ -39,12 +39,15 @@ export const assertFlowPage = async (canvasElement, flow) => {
         await expect(canvas.getByRole('heading', { level: 2, name: 'Play the walk' })).toBeInTheDocument();
     }
 
-    const uniqueScreens = [...new Set(flow.steps.map((st) => st.screen).filter(Boolean))];
-    for (const screenKey of uniqueScreens) {
-        const screenLabel = displayScreenName(screenKey);
-        const screenLink = canvas.getByRole('link', { name: screenLabel });
-        await expect(screenLink).toHaveAttribute('href', `./?path=/docs/${lookupToolkit(TOOLKIT_SCREEN_LINKS, screenKey)}`);
-    }
+    // Scenario and path, as the record carries them
+    const scenarioLine = canvas.getByTestId('flow-scenario');
+    await expect(scenarioLine).toHaveTextContent(flow.scenario);
+    if (flow.path) await expect(scenarioLine).toHaveTextContent(flow.path);
+
+    // Starts from: the Screen the first step opens, linked to its page
+    const startKey = flow.steps[0].screen;
+    const startLink = canvas.getByRole('link', { name: displayScreenName(startKey) });
+    await expect(startLink).toHaveAttribute('href', `./?path=/docs/${lookupToolkit(TOOLKIT_SCREEN_LINKS, startKey)}`);
 };
 
 export default assertFlowPage;

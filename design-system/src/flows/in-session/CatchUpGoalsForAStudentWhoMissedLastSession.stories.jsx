@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/In-session/Catch up goals for a student who missed last session',
+    title: 'Flows/In-session/Goal Setting/Catch up goals for a student who missed last session',
     component: SessionFlow,
     tags: ['autodocs'],
     parameters: {

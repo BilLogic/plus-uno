@@ -6,7 +6,8 @@ As a tutor, I want to wrap up Work with students and move into Reflect so that t
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/In-session/Wrap up the session and go to Reflect`
+- **Path:** Rooms close on time
+- **Storybook:** `Flows/In-session/Wrap-Up/Wrap up the session and go to Reflect`
 - **Source:** `design-system/src/flows/in-session/WrapUpTheSessionAndGoToReflect.stories.jsx`
 
 ## Steps

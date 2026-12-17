@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Say I did not record the session',
+    title: 'Flows/Post-session/Session Reflection/Say I did not record the session',
     component: ReflectionFlow,
     tags: ['autodocs'],
     parameters: {

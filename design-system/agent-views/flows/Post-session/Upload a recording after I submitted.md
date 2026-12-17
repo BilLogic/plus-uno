@@ -6,7 +6,7 @@ As a tutor, I want to find an earlier session whose recording upload stopped and
 
 - **Kind:** Variant
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Upload a recording after I submitted`
+- **Storybook:** `Flows/Post-session/Session Reflection/Upload a recording after I submitted`
 - **Source:** `design-system/src/flows/post-session/UploadARecordingAfterISubmitted.stories.jsx`
 
 ## Steps

@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Pre-session/Check my schedule',
+    title: 'Flows/Pre-session/Standard Scheduling/Check my schedule',
     component: SessionsPage,
     tags: ['autodocs'],
     parameters: {

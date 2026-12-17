@@ -6,7 +6,8 @@ As a tutor, I want to call off a session under 12 hours before it starts so that
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/Pre-session/Call off a session at short notice`
+- **Path:** Under 12 hours
+- **Storybook:** `Flows/Pre-session/Call-off Request/Call off a session at short notice`
 - **Source:** `design-system/src/flows/pre-session/CallOffASessionAtShortNotice.stories.jsx`
 
 ## Steps

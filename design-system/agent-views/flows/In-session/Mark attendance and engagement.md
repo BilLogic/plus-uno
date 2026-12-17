@@ -6,7 +6,8 @@ As a tutor, I want to mark attendance and engagement for each student in the Stu
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/In-session/Mark attendance and engagement`
+- **Path:** Full room, on time
+- **Storybook:** `Flows/In-session/Student Just Joined/Mark attendance and engagement`
 - **Source:** `design-system/src/flows/in-session/MarkAttendanceAndEngagement.stories.jsx`
 
 ## Steps

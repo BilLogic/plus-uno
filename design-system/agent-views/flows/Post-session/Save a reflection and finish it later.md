@@ -6,7 +6,8 @@ As a tutor, I want to leave an in-progress reflection with Save and exit or the 
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Save a reflection and finish it later`
+- **Path:** Filed in one sitting
+- **Storybook:** `Flows/Post-session/Session Reflection/Save a reflection and finish it later`
 - **Source:** `design-system/src/flows/post-session/SaveAReflectionAndFinishItLater.stories.jsx`
 
 ## Steps

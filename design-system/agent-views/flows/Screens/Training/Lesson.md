@@ -26,7 +26,7 @@ No parts declared.
 - [Go on when the AI feedback does not come](../../Post-session/Go on when the AI feedback does not come.md) — Exception; 2 steps
 - [Try again when my answer did not save](../../Post-session/Try again when my answer did not save.md) — Exception; 2 steps
 - [Review a lesson I finished](../../Post-session/Review a lesson I finished.md) — Happy path; 2 steps
-- [Move between areas of the app](../../Program Administration/Move between areas of the app.md) — Happy path; 13 steps
+- [Move between areas of the app](../../Program-administration/Move between areas of the app.md) — Happy path; 13 steps
 
 ## Screen frame
 

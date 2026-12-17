@@ -6,7 +6,8 @@ As a tutor, I want to answer the usual-class prompt for a walk-in student tagged
 
 - **Kind:** Variant
 - **Role:** Tutor
-- **Storybook:** `Flows/In-session/Add a student who joined unexpectedly`
+- **Path:** Tutor adds a student seen in Zoom
+- **Storybook:** `Flows/In-session/Roster Changes/Add a student who joined unexpectedly`
 - **Source:** `design-system/src/flows/in-session/AddAStudentWhoJoinedUnexpectedly.stories.jsx`
 
 ## Steps

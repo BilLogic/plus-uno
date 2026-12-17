@@ -6,7 +6,8 @@ As a supervisor, I want to name another tutor as lead before deciding a lead tut
 
 - **Kind:** Exception
 - **Role:** Supervisor
-- **Storybook:** `Flows/Pre-session/Name a new lead before deciding a lead's call-off`
+- **Path:** Under 12 hours
+- **Storybook:** `Flows/Pre-session/Call-off Request/Name a new lead before deciding a lead's call-off`
 - **Source:** `design-system/src/flows/pre-session/NameANewLeadBeforeDecidingALeadsCallOff.stories.jsx`
 
 ## Steps

@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { Heading, Link, Tag } from '@/components';
 import { PART_LINKS } from './partLinks.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
-import { GapRow } from './PartPage.jsx';
+import { ALL_FLOWS, NO_SCENARIO, relatedFlowsOf } from '@/flows/flowRecords.js';
 import ScaledScreenFrame from './ScaledScreenFrame.jsx';
 import { getScreenStoryId } from './ScreenPage.jsx';
 
@@ -33,8 +33,9 @@ const lookupScreen = (map, screenKey) => map?.[screenKey] ?? map?.[displayScreen
 
 /**
  * Flow documentation page component.
- * Displays user story, kind tag, role, numbered steps with live scaled screen thumbnails,
- * Done when condition, walk player (when recorded), and screens in the flow.
+ * Displays the user story, its blueprint scenario and path, kind tag, role, where it starts,
+ * numbered steps with live scaled screen thumbnails, Done when, what changes for others and the
+ * related Flows (each only when the record has the facts), and the walk player (when recorded).
  */
 export const FlowPage = ({
     flow,
@@ -43,6 +44,7 @@ export const FlowPage = ({
     screenLinks = {},
     statesPrefixes = {},
     area = 'Toolkit',
+    allFlows = ALL_FLOWS,
 }) => {
     if (!flow) return null;
 
@@ -51,13 +53,19 @@ export const FlowPage = ({
         story,
         role = 'Tutor',
         kind = 'Happy path',
+        scenario,
+        path,
         steps = [],
         notBuilt,
         doneWhen,
+        changesForOthers,
         walk,
     } = flow;
 
-    const uniqueScreens = [...new Set(steps.map((s) => s.screen).filter(Boolean))];
+    const startScreen = steps[0]?.screen;
+    const startLabel = startScreen ? displayScreenName(startScreen) : null;
+    const startDocsId = startScreen ? lookupScreen(screenLinks, startScreen) : null;
+    const related = relatedFlowsOf(flow, allFlows);
 
     return (
         <article
@@ -81,6 +89,10 @@ export const FlowPage = ({
                 <p style={{ ...typeStyle('body-lg'), color: 'var(--ds-text-subtle)', margin: 0 }}>
                     {story}
                 </p>
+                <p data-testid="flow-scenario" style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)', margin: 0 }}>
+                    {scenario === NO_SCENARIO ? scenario : <>Scenario: {scenario}</>}
+                    {path ? <> · Path: {path}</> : null}
+                </p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', marginTop: 'var(--stack-sm)' }}>
                     <Tag text={kind} color={kindColorOf(kind)} />
                     <span style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
@@ -88,6 +100,18 @@ export const FlowPage = ({
                     </span>
                 </div>
             </header>
+
+            {/* Starts from: the Screen the first step opens */}
+            {startLabel ? (
+                <section aria-labelledby="heading-starts-from">
+                    <Heading id="heading-starts-from" as="h2" size="md">
+                        Starts from
+                    </Heading>
+                    <p style={{ margin: 'var(--stack-sm) 0 0', ...typeStyle('body-default') }}>
+                        {startDocsId ? <Link href={`./?path=/docs/${startDocsId}`}>{startLabel}</Link> : startLabel}
+                    </p>
+                </section>
+            ) : null}
 
             {/* Block 1: Steps */}
             <section aria-labelledby="heading-steps">
@@ -209,29 +233,33 @@ export const FlowPage = ({
                 </section>
             ) : null}
 
-            {/* Block 4: Screens in this Flow */}
-            <section aria-labelledby="heading-screens-in-flow">
-                <Heading id="heading-screens-in-flow" as="h2" size="md">
-                    Screens in this Flow
-                </Heading>
-                <ul style={{ margin: 'var(--stack-sm) 0 0', paddingLeft: 'var(--pad-x-lg)', display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    {uniqueScreens.map((sName) => {
-                        const label = displayScreenName(sName);
-                        const docsId = lookupScreen(screenLinks, sName);
-                        return (
-                            <li key={sName} style={{ ...typeStyle('body-default') }}>
-                                {docsId ? (
-                                    <Link href={`./?path=/docs/${docsId}`}>
-                                        {label}
-                                    </Link>
-                                ) : (
-                                    <GapRow message={`No docs page for ${label}`} />
-                                )}
+            {/* What changes for others: only when the record says */}
+            {changesForOthers ? (
+                <section aria-labelledby="heading-changes-for-others">
+                    <Heading id="heading-changes-for-others" as="h2" size="md">
+                        What changes for others
+                    </Heading>
+                    <p style={{ margin: 'var(--stack-sm) 0 0', ...typeStyle('body-default'), color: 'var(--ds-text-subtle)', maxInlineSize: 'var(--content-max-width-reading)' }}>
+                        {changesForOthers}
+                    </p>
+                </section>
+            ) : null}
+
+            {/* Related Flows: the other Flows on this scenario and path */}
+            {related.length ? (
+                <section aria-labelledby="heading-related-flows">
+                    <Heading id="heading-related-flows" as="h2" size="md">
+                        Related Flows
+                    </Heading>
+                    <ul style={{ margin: 'var(--stack-sm) 0 0', paddingLeft: 'var(--pad-x-lg)', display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                        {related.map((f) => (
+                            <li key={f.id} style={{ ...typeStyle('body-default') }}>
+                                <Link href={`./?path=/docs/${f.docsId}`}>{f.name}</Link>
                             </li>
-                        );
-                    })}
-                </ul>
-            </section>
+                        ))}
+                    </ul>
+                </section>
+            ) : null}
         </article>
     );
 };
@@ -253,6 +281,9 @@ FlowPage.propTypes = {
         ).isRequired,
         notBuilt: PropTypes.string,
         doneWhen: PropTypes.string.isRequired,
+        scenario: PropTypes.string.isRequired,
+        path: PropTypes.string,
+        changesForOthers: PropTypes.string,
         walk: PropTypes.shape({ screen: PropTypes.string, state: PropTypes.string }),
     }).isRequired,
     screenStories: PropTypes.object,
@@ -260,6 +291,7 @@ FlowPage.propTypes = {
     screenLinks: PropTypes.object,
     statesPrefixes: PropTypes.object,
     area: PropTypes.string,
+    allFlows: PropTypes.arrayOf(PropTypes.object),
 };
 
 export default FlowPage;

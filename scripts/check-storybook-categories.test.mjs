@@ -428,7 +428,7 @@ function editTaxonomy(root, edit) {
   edit(taxonomy);
   fs.writeFileSync(file, JSON.stringify(taxonomy));
 }
-const phaseFlowPage = '<Meta title="Flows/Pre-session/Check my schedule" />\n';
+const phaseFlowPage = '<Meta title="Flows/Pre-session/Standard Scheduling/Check my schedule" />\n';
 const screenPage = '<Meta title="Screens/Toolkit/Reflection" />\n';
 
 test('a page under Flows, from the flows source folder, is green', () => {
@@ -459,7 +459,17 @@ test('a Flow title outside the six blueprint phases goes red', () => {
     'design-system/src/flows/toolkit/reflection/Reflection.mdx': '<Meta title="Flows/Toolkit/Reflection" />\n',
   });
   const found = messages(root);
-  assert.ok(found.some((m) => m.includes('Reflection.mdx') && m.includes('Flows/<Phase>/<Flow>')));
+  assert.ok(found.some((m) => m.includes('Reflection.mdx') && m.includes('Flows/<Phase>/<Scenario>/<Flow>')));
+});
+
+test('a Flow page directly in a phase folder goes red, and one in a scenario folder stays green', () => {
+  const root = fixture({
+    'design-system/src/flows/pre-session/CheckMySchedule.mdx': '<Meta title="Flows/Pre-session/Check my schedule" />\n',
+    'design-system/src/flows/pre-session/CallOff.mdx': '<Meta title="Flows/Pre-session/Call-off Request/Call off a session" />\n',
+  });
+  const found = messages(root);
+  assert.ok(found.some((m) => m.includes('CheckMySchedule.mdx') && m.includes('directly in the Pre-session folder')));
+  assert.ok(!found.some((m) => m.includes('CallOff.mdx')));
 });
 
 test('a Screen title outside the five app areas goes red', () => {
@@ -519,5 +529,5 @@ test('a Flow title under an app area goes red', () => {
   const found = messages(root);
   assert.ok(found.some((m) => m.includes('Overview.mdx') && m.includes('outside the Flow shelf phases')));
   assert.ok(found.some((m) => m.includes('Other.mdx') && m.includes('outside the Flow shelf phases')));
-  assert.ok(found.some((m) => m.includes('App.mdx') && m.includes('Flows/<Phase>/<Flow>')));
+  assert.ok(found.some((m) => m.includes('App.mdx') && m.includes('Flows/<Phase>/<Scenario>/<Flow>')));
 });

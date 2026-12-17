@@ -6,7 +6,8 @@ As a tutor, I want to ask for a swap on a session I cannot attend so that anothe
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Pre-session/Ask for a swap`
+- **Path:** Swap offered instead
+- **Storybook:** `Flows/Pre-session/Call-off Request/Ask for a swap`
 - **Source:** `design-system/src/flows/pre-session/AskForASwap.stories.jsx`
 
 ## Steps

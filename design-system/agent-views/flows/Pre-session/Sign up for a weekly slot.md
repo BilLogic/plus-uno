@@ -6,7 +6,8 @@ As a tutor, I want to sign up for a weekly slot so that I can add sessions that 
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Pre-session/Sign up for a weekly slot`
+- **Path:** No conflicts
+- **Storybook:** `Flows/Pre-session/Session Sign Up/Sign up for a weekly slot`
 - **Source:** `design-system/src/flows/pre-session/SignUpForAWeeklySlot.stories.jsx`
 
 ## Steps

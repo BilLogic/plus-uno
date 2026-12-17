@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/In-session/Try again when my students did not load',
+    title: 'Flows/In-session/Student Just Joined/Try again when my students did not load',
     component: SessionFlow,
     tags: ['autodocs'],
     parameters: {

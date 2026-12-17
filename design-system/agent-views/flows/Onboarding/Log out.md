@@ -6,7 +6,7 @@ As a logged-in user, I want to open the Profile menu from the Sidebar footer so 
 
 - **Kind:** Happy path
 - **Role:** Every role
-- **Storybook:** `Flows/Onboarding/Log out`
+- **Storybook:** `Flows/Onboarding/No blueprint scenario/Log out`
 - **Source:** `design-system/src/flows/onboarding/LogOut.stories.jsx`
 
 ## Steps

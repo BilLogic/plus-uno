@@ -6,7 +6,8 @@ As a tutor, I want to complete the Get ready checklist before students join so t
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/In-session/Get ready for a session`
+- **Path:** Setup goes to plan
+- **Storybook:** `Flows/In-session/Before Students Join/Get ready for a session`
 - **Source:** `design-system/src/flows/in-session/GetReadyForASession.stories.jsx`
 
 ## Steps

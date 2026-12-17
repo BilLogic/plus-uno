@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Pre-session/See how the students in my groups are doing',
+    title: 'Flows/Pre-session/Session Prep & Resources/See how the students in my groups are doing',
     component: StudentsPage,
     tags: ['autodocs'],
     parameters: {

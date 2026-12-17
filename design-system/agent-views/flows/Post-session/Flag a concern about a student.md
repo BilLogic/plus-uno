@@ -6,7 +6,8 @@ As a tutor, I want to flag a concern about a student in Reflection and describe 
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Flag a concern about a student`
+- **Path:** Standard
+- **Storybook:** `Flows/Post-session/Reporting an Issue/Flag a concern about a student`
 - **Source:** `design-system/src/flows/post-session/FlagAConcernAboutAStudent.stories.jsx`
 
 ## Steps

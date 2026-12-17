@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Flag a concern about a student',
+    title: 'Flows/Post-session/Reporting an Issue/Flag a concern about a student',
     component: ReflectionFlow,
     tags: ['autodocs'],
     parameters: {

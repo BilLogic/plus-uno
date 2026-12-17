@@ -6,7 +6,8 @@ As a tutor, I want to rate an AI feedback item as Helpful, Not helpful, or Inacc
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Rate an AI feedback item`
+- **Path:** After a reflection
+- **Storybook:** `Flows/Post-session/Personalized Coaching/Rate an AI feedback item`
 - **Source:** `design-system/src/flows/post-session/RateAnAiFeedbackItem.stories.jsx`
 
 ## Steps

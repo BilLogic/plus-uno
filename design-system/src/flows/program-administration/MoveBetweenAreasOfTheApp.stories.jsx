@@ -35,7 +35,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Program Administration/Move between areas of the app',
+    title: 'Flows/Program Administration/No blueprint scenario/Move between areas of the app',
     component: HomePage,
     tags: ['autodocs'],
     parameters: {

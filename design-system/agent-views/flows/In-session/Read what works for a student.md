@@ -6,7 +6,8 @@ As a tutor, I want to read a student's tips and past notes in the Student modal 
 
 - **Kind:** Variant
 - **Role:** Tutor
-- **Storybook:** `Flows/In-session/Read what works for a student`
+- **Path:** Student AI insights
+- **Storybook:** `Flows/In-session/Before Students Join/Read what works for a student`
 - **Source:** `design-system/src/flows/in-session/ReadWhatWorksForAStudent.stories.jsx`
 
 ## Steps

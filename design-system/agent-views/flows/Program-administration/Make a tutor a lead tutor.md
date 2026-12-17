@@ -6,8 +6,9 @@ As a supervisor, I want to promote a tutor to lead tutor from their record so th
 
 - **Kind:** Happy path
 - **Role:** Supervisor
-- **Storybook:** `Flows/Program Administration/Make a tutor a lead tutor`
-- **Source:** `design-system/src/flows/program-administration/MakeATutorALeadTutor.stories.jsx`
+- **Path:** Standard
+- **Storybook:** `Flows/Program-administration/Supervisor Program Administration/Make a tutor a lead tutor`
+- **Source:** `design-system/src/flows/program-administration/programAdministrationFlows.js`
 
 ## Steps
 

@@ -23,7 +23,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Program Administration/Read my updates in the Inbox',
+    title: 'Flows/Program Administration/No blueprint scenario/Read my updates in the Inbox',
     component: HomePage,
     tags: ['autodocs'],
     parameters: {

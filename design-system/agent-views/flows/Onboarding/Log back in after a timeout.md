@@ -6,7 +6,7 @@ As a tutor whose session ended, I want to see the session-ended notice and log b
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/Onboarding/Log back in after a timeout`
+- **Storybook:** `Flows/Onboarding/Employment & Access/Log back in after a timeout`
 - **Source:** `design-system/src/flows/onboarding/LogBackInAfterATimeout.stories.jsx`
 
 ## Steps

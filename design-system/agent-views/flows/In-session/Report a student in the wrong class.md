@@ -6,7 +6,8 @@ As a tutor, I want to report a student who moved or is in the wrong class from t
 
 - **Kind:** Variant
 - **Role:** Tutor
-- **Storybook:** `Flows/In-session/Report a student in the wrong class`
+- **Path:** Change request → review queue
+- **Storybook:** `Flows/In-session/Roster Changes/Report a student in the wrong class`
 - **Source:** `design-system/src/flows/in-session/ReportAStudentInTheWrongClass.stories.jsx`
 
 ## Steps

@@ -6,7 +6,8 @@ As a supervisor, I want to fix or skip rows that need attention in a CSV import 
 
 - **Kind:** Exception
 - **Role:** Supervisor
-- **Storybook:** `Flows/Application/Fix the rows a CSV import skipped`
+- **Path:** Supervisor-registered clearance
+- **Storybook:** `Flows/Application/Interview & Offer/Fix the rows a CSV import skipped`
 - **Source:** `design-system/src/flows/application/FixTheRowsACsvImportSkipped.stories.jsx`
 
 ## Steps

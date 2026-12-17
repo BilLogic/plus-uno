@@ -6,11 +6,13 @@
 
 export const CHECK_WHETHER_TUTORS_ARE_KEEPING_UP = {
     id: 'program-administration-check-whether-tutors-are-keeping-up',
-    docsId: 'flows-program-administration-check-whether-tutors-are-keeping-up-supervisor--docs',
+    docsId: 'flows-program-administration-supervisor-program-administration-check-whether-tutors-are-keeping-up-supervisor--docs',
     name: 'Check whether tutors are keeping up (Supervisor)',
     story: 'As a supervisor, I want to check tutor keeping-up rates so that I can spot what needs attention today.',
     role: 'Supervisor',
     kind: 'Happy path',
+    scenario: 'Supervisor Program Administration',
+    path: 'Standard',
     steps: [
         {
             number: 1,
@@ -29,11 +31,13 @@ export const TUTOR_RECORD_STATES_PREFIX = 'screens-admin-tutor-record-states';
 
 export const FIND_A_TUTOR_AND_OPEN_THEIR_RECORD = {
     id: 'program-administration-find-a-tutor-and-open-their-record',
-    docsId: 'flows-program-administration-find-a-tutor-and-open-their-record--docs',
+    docsId: 'flows-program-administration-supervisor-program-administration-find-a-tutor-and-open-their-record--docs',
     name: 'Find a tutor and open their record',
     story: 'As a supervisor, I want to find a tutor in the roster and open their record so that I can review their details.',
     role: 'Supervisor',
     kind: 'Happy path',
+    scenario: 'Supervisor Program Administration',
+    path: 'Standard',
     steps: [
         {
             number: 1,
@@ -60,6 +64,8 @@ export const SEE_A_TUTORS_ATTENDANCE = {
     story: "As a supervisor, I want to see a tutor's term attendance, status, and schedule on their record so that I can check how they are doing.",
     role: 'Supervisor',
     kind: 'Happy path',
+    scenario: 'Supervisor Program Administration',
+    path: 'Standard',
     steps: [
         {
             number: 1,
@@ -86,6 +92,8 @@ export const EDIT_A_TUTORS_PROFILE = {
     story: "As a supervisor, I want to edit and save a tutor's profile so that their contact and affiliation details stay current.",
     role: 'Supervisor',
     kind: 'Happy path',
+    scenario: 'Tutor Profile & Maintenance',
+    path: null,
     steps: [
         {
             number: 1,
@@ -114,11 +122,13 @@ export const EDIT_A_TUTORS_PROFILE = {
 
 export const REMOVE_A_TUTOR = {
     id: 'program-administration-remove-a-tutor',
-    docsId: 'flows-program-administration-remove-a-tutor--docs',
+    docsId: 'flows-program-administration-supervisor-program-administration-remove-a-tutor--docs',
     name: 'Remove a tutor',
     story: 'As a supervisor, I want to remove a tutor from PLUS when they leave so that their seats go to fill-ins.',
     role: 'Supervisor',
     kind: 'Happy path',
+    scenario: 'Supervisor Program Administration',
+    path: 'Standard',
     steps: [
         {
             number: 1,
@@ -140,11 +150,13 @@ export const REMOVE_A_TUTOR = {
 
 export const REMIND_TUTORS_WHO_OWE_WORK = {
     id: 'program-administration-remind-tutors-who-owe-work',
-    docsId: 'flows-program-administration-remind-tutors-who-owe-work--docs',
+    docsId: 'flows-program-administration-supervisor-program-administration-remind-tutors-who-owe-work--docs',
     name: 'Remind tutors who owe work',
     story: 'As a supervisor, I want to remind tutors who owe reflections, recordings, or lessons so that they catch up.',
     role: 'Supervisor',
     kind: 'Happy path',
+    scenario: 'Supervisor Program Administration',
+    path: 'Standard',
     steps: [
         {
             number: 1,
@@ -173,11 +185,13 @@ export const REMIND_TUTORS_WHO_OWE_WORK = {
 
 export const EXPORT_THE_TUTOR_LIST = {
     id: 'program-administration-export-the-tutor-list',
-    docsId: 'flows-program-administration-export-the-tutor-list--docs',
+    docsId: 'flows-program-administration-supervisor-program-administration-export-the-tutor-list--docs',
     name: 'Export the tutor list',
     story: 'As a supervisor, I want to export the current tutor view or selected rows as a CSV so that I can share or inspect the list.',
     role: 'Supervisor',
     kind: 'Happy path',
+    scenario: 'Supervisor Program Administration',
+    path: 'Standard',
     steps: [
         {
             number: 1,
@@ -199,11 +213,13 @@ export const EXPORT_THE_TUTOR_LIST = {
 
 export const MAKE_A_TUTOR_A_LEAD_TUTOR = {
     id: 'program-administration-make-a-tutor-a-lead-tutor',
-    docsId: 'flows-program-administration-make-a-tutor-a-lead-tutor--docs',
+    docsId: 'flows-program-administration-supervisor-program-administration-make-a-tutor-a-lead-tutor--docs',
     name: 'Make a tutor a lead tutor',
     story: 'As a supervisor, I want to promote a tutor to lead tutor from their record so that they can lead sessions.',
     role: 'Supervisor',
     kind: 'Happy path',
+    scenario: 'Supervisor Program Administration',
+    path: 'Standard',
     steps: [
         {
             number: 1,
@@ -218,11 +234,13 @@ export const MAKE_A_TUTOR_A_LEAD_TUTOR = {
 
 export const MOVE_A_TUTOR_TO_ANOTHER_SUPERVISOR = {
     id: 'program-administration-move-a-tutor-to-another-supervisor',
-    docsId: 'flows-program-administration-move-a-tutor-to-another-supervisor--docs',
+    docsId: 'flows-program-administration-supervisor-program-administration-move-a-tutor-to-another-supervisor--docs',
     name: 'Move a tutor to another supervisor',
     story: 'As a supervisor, I want to move a tutor to another supervisor from their record so that roster ownership stays accurate.',
     role: 'Supervisor',
     kind: 'Happy path',
+    scenario: 'Supervisor Program Administration',
+    path: 'Standard',
     steps: [
         {
             number: 1,
@@ -259,11 +277,13 @@ export const PROGRAM_ADMIN_STATES_PREFIXES = {
 
 export const READ_MY_UPDATES_IN_THE_INBOX = {
     id: 'program-administration-read-my-updates-in-the-inbox',
-    docsId: 'flows-program-administration-read-my-updates-in-the-inbox--docs',
+    docsId: 'flows-program-administration-no-blueprint-scenario-read-my-updates-in-the-inbox--docs',
     name: 'Read my updates in the Inbox',
     story: 'As a logged-in user, I want to open my Inbox, review or open updates by day, and mark items read without reflowing Home so that I stay informed.',
     role: 'Every role',
     kind: 'Happy path',
+    scenario: 'No blueprint scenario',
+    path: null,
     steps: [
         {
             number: 1,
@@ -293,11 +313,13 @@ export const READ_MY_UPDATES_IN_THE_INBOX = {
 
 export const MOVE_BETWEEN_AREAS_OF_THE_APP = {
     id: 'program-administration-move-between-areas-of-the-app',
-    docsId: 'flows-program-administration-move-between-areas-of-the-app--docs',
+    docsId: 'flows-program-administration-no-blueprint-scenario-move-between-areas-of-the-app--docs',
     name: 'Move between areas of the app',
     story: 'As a tutor, I want to move between areas of the app via the Sidebar and account menu so that I can complete tasks across Home, Reflections and Lessons.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'No blueprint scenario',
+    path: null,
     steps: [
         {
             number: 1,

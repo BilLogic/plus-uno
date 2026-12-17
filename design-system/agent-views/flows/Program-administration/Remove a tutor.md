@@ -6,8 +6,9 @@ As a supervisor, I want to remove a tutor from PLUS when they leave so that thei
 
 - **Kind:** Happy path
 - **Role:** Supervisor
-- **Storybook:** `Flows/Program Administration/Remove a tutor`
-- **Source:** `design-system/src/flows/program-administration/RemoveATutor.stories.jsx`
+- **Path:** Standard
+- **Storybook:** `Flows/Program-administration/Supervisor Program Administration/Remove a tutor`
+- **Source:** `design-system/src/flows/program-administration/programAdministrationFlows.js`
 
 ## Steps
 

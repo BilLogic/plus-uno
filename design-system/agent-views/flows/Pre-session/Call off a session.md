@@ -6,7 +6,8 @@ As a tutor, I want to call off a session I cannot attend so that Sam R. is notif
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Pre-session/Call off a session`
+- **Path:** 12+ hours ahead
+- **Storybook:** `Flows/Pre-session/Call-off Request/Call off a session`
 - **Source:** `design-system/src/flows/pre-session/CallOffASession.stories.jsx`
 
 ## Steps

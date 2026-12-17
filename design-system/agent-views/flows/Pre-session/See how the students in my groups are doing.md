@@ -6,7 +6,7 @@ As a lead tutor, I want to view, filter, search, and page through students acros
 
 - **Kind:** Variant
 - **Role:** Lead tutor
-- **Storybook:** `Flows/Pre-session/See how the students in my groups are doing`
+- **Storybook:** `Flows/Pre-session/Session Prep & Resources/See how the students in my groups are doing`
 - **Source:** `design-system/src/flows/pre-session/SeeHowTheStudentsInMyGroupsAreDoing.stories.jsx`
 
 ## Steps

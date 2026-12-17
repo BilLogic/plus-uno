@@ -6,7 +6,7 @@ As a tutor at first login, I want to accept the Terms of use and tutor agreement
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Onboarding/Accept the tutor agreements`
+- **Storybook:** `Flows/Onboarding/Employment & Access/Accept the tutor agreements`
 - **Source:** `design-system/src/flows/onboarding/AcceptTheTutorAgreements.stories.jsx`
 
 ## Steps

@@ -6,7 +6,7 @@ As a tutor or school admin, I want to log in with Google or Clever so that I can
 
 - **Kind:** Happy path
 - **Role:** Tutor, Supervisor, School admin
-- **Storybook:** `Flows/Onboarding/Log in`
+- **Storybook:** `Flows/Onboarding/Employment & Access/Log in`
 - **Source:** `design-system/src/flows/onboarding/LogIn.stories.jsx`
 
 ## Steps

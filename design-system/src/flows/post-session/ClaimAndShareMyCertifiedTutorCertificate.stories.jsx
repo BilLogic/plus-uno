@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Claim and share my Certified Tutor certificate',
+    title: 'Flows/Post-session/Personalized Coaching/Claim and share my Certified Tutor certificate',
     component: HomePage,
     tags: ['autodocs'],
     parameters: {
@@ -52,7 +52,7 @@ export const ClaimAndShareMyCertifiedTutorCertificate = {
         // 3. Done when text
         await expect(canvas.getByText(CLAIM_AND_SHARE_MY_CERTIFIED_TUTOR_CERTIFICATE.doneWhen)).toBeInTheDocument();
 
-        // 4. Screen link in "Screens in this Flow"
+        // 4. Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Home' });
         await expect(screenLink).toHaveAttribute('href', `./?path=/docs/${HOME_DOCS_ID}`);
     },

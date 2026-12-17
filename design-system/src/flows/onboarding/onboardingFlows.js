@@ -28,11 +28,13 @@ export const LOGIN_SCREEN_LINKS = {
 
 export const LOG_IN = {
     id: 'onboarding-log-in',
-    docsId: 'flows-onboarding-log-in--docs',
+    docsId: 'flows-onboarding-employment-access-log-in--docs',
     name: 'Log in',
     story: 'As a tutor or school admin, I want to log in with Google or Clever so that I can reach Home.',
     role: 'Tutor, Supervisor, School admin',
     kind: 'Happy path',
+    scenario: 'Employment & Access',
+    path: null,
     steps: [
         {
             number: 1,
@@ -55,11 +57,13 @@ export const LOG_IN = {
 
 export const ACCEPT_THE_TUTOR_AGREEMENTS = {
     id: 'onboarding-accept-the-tutor-agreements',
-    docsId: 'flows-onboarding-accept-the-tutor-agreements--docs',
+    docsId: 'flows-onboarding-employment-access-accept-the-tutor-agreements--docs',
     name: 'Accept the tutor agreements',
     story: 'As a tutor at first login, I want to accept the Terms of use and tutor agreements so that I can continue to PLUS.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Employment & Access',
+    path: null,
     steps: [
         {
             number: 1,
@@ -89,11 +93,13 @@ export const ACCEPT_THE_TUTOR_AGREEMENTS = {
 
 export const TRY_AGAIN_AFTER_A_FAILED_LOG_IN = {
     id: 'onboarding-try-again-after-a-failed-log-in',
-    docsId: 'flows-onboarding-try-again-after-a-failed-log-in--docs',
+    docsId: 'flows-onboarding-employment-access-try-again-after-a-failed-log-in--docs',
     name: 'Try again after a failed log-in',
     story: 'As a tutor, I want to see when Google authentication fails and dismiss the notice so that I can try logging in again.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Employment & Access',
+    path: null,
     steps: [
         {
             number: 1,
@@ -109,11 +115,13 @@ export const TRY_AGAIN_AFTER_A_FAILED_LOG_IN = {
 
 export const ASK_FOR_ACCESS_WHEN_I_HAVE_NO_INVITATION = {
     id: 'onboarding-ask-for-access-when-i-have-no-invitation',
-    docsId: 'flows-onboarding-ask-for-access-when-i-have-no-invitation--docs',
+    docsId: 'flows-onboarding-employment-access-ask-for-access-when-i-have-no-invitation--docs',
     name: 'Ask for access when I have no invitation',
     story: 'As a visitor whose Google account has no invitation, I want to see why I cannot log in and how to contact support so that I can ask for access.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Employment & Access',
+    path: null,
     steps: [
         {
             number: 1,
@@ -129,11 +137,13 @@ export const ASK_FOR_ACCESS_WHEN_I_HAVE_NO_INVITATION = {
 
 export const TRY_AGAIN_WHEN_MY_AGREEMENT_DID_NOT_SAVE = {
     id: 'onboarding-try-again-when-my-agreement-did-not-save',
-    docsId: 'flows-onboarding-try-again-when-my-agreement-did-not-save--docs',
+    docsId: 'flows-onboarding-employment-access-try-again-when-my-agreement-did-not-save--docs',
     name: 'Try again when my agreement did not save',
     story: 'As a tutor, I want to see when my agreement save request fails and retry submitting so that I can finish logging in.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Employment & Access',
+    path: null,
     steps: [
         {
             number: 1,
@@ -149,11 +159,13 @@ export const TRY_AGAIN_WHEN_MY_AGREEMENT_DID_NOT_SAVE = {
 
 export const LOG_BACK_IN_AFTER_A_TIMEOUT = {
     id: 'onboarding-log-back-in-after-a-timeout',
-    docsId: 'flows-onboarding-log-back-in-after-a-timeout--docs',
+    docsId: 'flows-onboarding-employment-access-log-back-in-after-a-timeout--docs',
     name: 'Log back in after a timeout',
     story: 'As a tutor whose session ended, I want to see the session-ended notice and log back in so that I can continue using PLUS.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Employment & Access',
+    path: null,
     steps: [
         {
             number: 1,
@@ -176,11 +188,13 @@ export const LOG_BACK_IN_AFTER_A_TIMEOUT = {
 
 export const TRY_A_DEMO = {
     id: 'onboarding-try-a-demo',
-    docsId: 'flows-onboarding-try-a-demo--docs',
+    docsId: 'flows-onboarding-no-blueprint-scenario-try-a-demo--docs',
     name: 'Try a demo',
     story: 'As a visitor, I want to pick a Supervisor or Tutor demo view so that I can explore PLUS without logging in.',
     role: 'Visitor',
     kind: 'Happy path',
+    scenario: 'No blueprint scenario',
+    path: null,
     steps: [
         {
             number: 1,
@@ -203,11 +217,13 @@ export const TRY_A_DEMO = {
 
 export const LOG_OUT = {
     id: 'onboarding-log-out',
-    docsId: 'flows-onboarding-log-out--docs',
+    docsId: 'flows-onboarding-no-blueprint-scenario-log-out--docs',
     name: 'Log out',
     story: 'As a logged-in user, I want to open the Profile menu from the Sidebar footer so that I can view my profile or log out.',
     role: 'Every role',
     kind: 'Happy path',
+    scenario: 'No blueprint scenario',
+    path: null,
     steps: [
         {
             number: 1,
@@ -237,11 +253,13 @@ export const LOG_OUT = {
 
 export const GET_STARTED_AS_A_NEW_TUTOR = {
     id: 'onboarding-get-started-as-a-new-tutor',
-    docsId: 'flows-onboarding-get-started-as-a-new-tutor--docs',
+    docsId: 'flows-onboarding-onboarding-modules-get-started-as-a-new-tutor--docs',
     name: 'Get started as a new tutor',
     story: 'As a new tutor, I want to finish my onboarding steps and sign up for weekly sessions so that I can start tutoring.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Onboarding Modules',
+    path: null,
     steps: [
         {
             number: 1,
@@ -271,11 +289,13 @@ export const GET_STARTED_AS_A_NEW_TUTOR = {
 
 export const FINISH_ONBOARDING_TO_UNLOCK_SIGN_UP = {
     id: 'onboarding-finish-onboarding-to-unlock-sign-up',
-    docsId: 'flows-onboarding-finish-onboarding-to-unlock-sign-up--docs',
+    docsId: 'flows-onboarding-session-sign-up-finish-onboarding-to-unlock-sign-up--docs',
     name: 'Finish onboarding to unlock sign-up',
     story: 'As a new tutor, I want to finish my onboarding steps so that I can sign up for weekly sessions.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Session Sign Up',
+    path: 'Onboarding incomplete',
     steps: [
         {
             number: 1,
@@ -298,11 +318,13 @@ export const FINISH_ONBOARDING_TO_UNLOCK_SIGN_UP = {
 
 export const FINISH_MY_ONBOARDING_MODULES = {
     id: 'onboarding-finish-my-onboarding-modules',
-    docsId: 'flows-onboarding-finish-my-onboarding-modules--docs',
+    docsId: 'flows-onboarding-onboarding-modules-finish-my-onboarding-modules--docs',
     name: 'Finish my onboarding modules',
     story: 'As a tutor, I want to finish my onboarding modules so that all 15 onboarding steps are done and the Toolkit unlocks.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Onboarding Modules',
+    path: 'Standard',
     steps: [
         {
             number: 1,
@@ -332,11 +354,13 @@ export const FINISH_MY_ONBOARDING_MODULES = {
 
 export const COMPLETE_LEAD_TUTOR_ONBOARDING = {
     id: 'onboarding-complete-lead-tutor-onboarding-lead-tutor',
-    docsId: 'flows-onboarding-complete-lead-tutor-onboarding-lead-tutor--docs',
+    docsId: 'flows-onboarding-onboarding-modules-complete-lead-tutor-onboarding-lead-tutor--docs',
     name: 'Complete lead tutor onboarding (Lead tutor)',
     story: 'As a lead tutor, I want to complete lead tutor onboarding so that I finish Module 11 above my onboarding record.',
     role: 'Lead tutor',
     kind: 'Variant',
+    scenario: 'Onboarding Modules',
+    path: 'Standard',
     steps: [
         {
             number: 1,

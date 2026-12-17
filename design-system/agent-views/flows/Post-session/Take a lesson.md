@@ -6,7 +6,7 @@ As a tutor, I want to take a lesson so that I can answer its questions, get and 
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Take a lesson`
+- **Storybook:** `Flows/Post-session/Continued learning/Take a lesson`
 - **Source:** `design-system/src/flows/post-session/TakeALesson.stories.jsx`
 
 ## Steps

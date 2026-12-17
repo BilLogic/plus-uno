@@ -6,7 +6,8 @@ As a tutor, I want to request help from the lead tutor inside Session view so th
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/In-session/Ask the lead tutor for help`
+- **Path:** Resolved in the room
+- **Storybook:** `Flows/In-session/Help Request/Ask the lead tutor for help`
 - **Source:** `design-system/src/flows/in-session/AskTheLeadTutorForHelp.stories.jsx`
 
 ## Steps

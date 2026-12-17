@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/In-session/Run a goal check-in',
+    title: 'Flows/In-session/Goal Setting/Run a goal check-in',
     component: SessionFlow,
     tags: ['autodocs'],
     parameters: {

@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Save a clip for later',
+    title: 'Flows/Post-session/Continued learning/Save a clip for later',
     component: ClipsPage,
     tags: ['autodocs'],
     parameters: {

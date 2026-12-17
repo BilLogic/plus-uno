@@ -6,8 +6,8 @@ As a logged-in user, I want to open my Inbox, review or open updates by day, and
 
 - **Kind:** Happy path
 - **Role:** Every role
-- **Storybook:** `Flows/Program Administration/Read my updates in the Inbox`
-- **Source:** `design-system/src/flows/program-administration/ReadMyUpdatesInTheInbox.stories.jsx`
+- **Storybook:** `Flows/Program-administration/No blueprint scenario/Read my updates in the Inbox`
+- **Source:** `design-system/src/flows/program-administration/programAdministrationFlows.js`
 
 ## Steps
 

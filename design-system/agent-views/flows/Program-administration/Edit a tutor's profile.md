@@ -6,8 +6,8 @@ As a supervisor, I want to edit and save a tutor's profile so that their contact
 
 - **Kind:** Happy path
 - **Role:** Supervisor
-- **Storybook:** `Flows/Program Administration/Edit a tutor's profile`
-- **Source:** `design-system/src/flows/program-administration/EditATutorsProfile.stories.jsx`
+- **Storybook:** `Flows/Program-administration/Tutor Profile & Maintenance/Edit a tutor's profile`
+- **Source:** `design-system/src/flows/program-administration/programAdministrationFlows.js`
 
 ## Steps
 

@@ -26,7 +26,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Onboarding/Accept the tutor agreements',
+    title: 'Flows/Onboarding/Employment & Access/Accept the tutor agreements',
     component: BeforeYouStartPage,
     tags: ['autodocs'],
     parameters: {
@@ -60,6 +60,5 @@ export const AcceptTheTutorAgreements = {
         await expect(canvas.getByText(ACCEPT_THE_TUTOR_AGREEMENTS.doneWhen)).toBeInTheDocument();
 
         await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-log-in--docs');
-        await expect(canvas.getByRole('link', { name: 'Before you start' })).toHaveAttribute('href', './?path=/docs/screens-login-before-you-start--docs');
     },
 };

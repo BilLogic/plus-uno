@@ -6,7 +6,7 @@ As a tutor, I want to view, filter, and search everyone I have tutored this seme
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Pre-session/See how my students are doing`
+- **Storybook:** `Flows/Pre-session/Session Prep & Resources/See how my students are doing`
 - **Source:** `design-system/src/flows/pre-session/SeeHowMyStudentsAreDoing.stories.jsx`
 
 ## Steps

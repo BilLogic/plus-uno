@@ -6,7 +6,7 @@ As a supervisor, I want to check today's sessions and open fill-ins so that I ca
 
 - **Kind:** Happy path
 - **Role:** Supervisor
-- **Storybook:** `Flows/Pre-session/Check today's sessions and fill-ins (Supervisor)`
+- **Storybook:** `Flows/Pre-session/Standard Scheduling/Check today's sessions and fill-ins (Supervisor)`
 - **Source:** `design-system/src/flows/pre-session/CheckTodaysSessionsAndFillInsSupervisor.stories.jsx`
 
 ## Steps

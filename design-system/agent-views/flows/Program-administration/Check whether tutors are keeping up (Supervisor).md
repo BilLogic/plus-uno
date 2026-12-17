@@ -6,8 +6,9 @@ As a supervisor, I want to check tutor keeping-up rates so that I can spot what 
 
 - **Kind:** Happy path
 - **Role:** Supervisor
-- **Storybook:** `Flows/Program Administration/Check whether tutors are keeping up (Supervisor)`
-- **Source:** `design-system/src/flows/program-administration/CheckWhetherTutorsAreKeepingUpSupervisor.stories.jsx`
+- **Path:** Standard
+- **Storybook:** `Flows/Program-administration/Supervisor Program Administration/Check whether tutors are keeping up (Supervisor)`
+- **Source:** `design-system/src/flows/program-administration/programAdministrationFlows.js`
 
 ## Steps
 

@@ -6,8 +6,9 @@ As a supervisor, I want to find a tutor in the roster and open their record so t
 
 - **Kind:** Happy path
 - **Role:** Supervisor
-- **Storybook:** `Flows/Program Administration/Find a tutor and open their record`
-- **Source:** `design-system/src/flows/program-administration/FindATutorAndOpenTheirRecord.stories.jsx`
+- **Path:** Standard
+- **Storybook:** `Flows/Program-administration/Supervisor Program Administration/Find a tutor and open their record`
+- **Source:** `design-system/src/flows/program-administration/programAdministrationFlows.js`
 
 ## Steps
 

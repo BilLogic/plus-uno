@@ -6,7 +6,8 @@ As a lead tutor, I want to track the countdown for the session I lead, check the
 
 - **Kind:** Variant
 - **Role:** Lead tutor
-- **Storybook:** `Flows/Pre-session/See when the session I lead starts (Lead tutor)`
+- **Path:** Schedule as issued
+- **Storybook:** `Flows/Pre-session/Standard Scheduling/See when the session I lead starts (Lead tutor)`
 - **Source:** `design-system/src/flows/pre-session/SeeWhenTheSessionILeadStartsLeadTutor.stories.jsx`
 
 ## Steps

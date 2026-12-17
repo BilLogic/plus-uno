@@ -6,8 +6,8 @@ As a tutor, I want to move between areas of the app via the Sidebar and account 
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Program Administration/Move between areas of the app`
-- **Source:** `design-system/src/flows/program-administration/MoveBetweenAreasOfTheApp.stories.jsx`
+- **Storybook:** `Flows/Program-administration/No blueprint scenario/Move between areas of the app`
+- **Source:** `design-system/src/flows/program-administration/programAdministrationFlows.js`
 
 ## Steps
 

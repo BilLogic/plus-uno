@@ -6,7 +6,8 @@ As a tutor, I want to complete the three-step session reflection from Toolkit â€
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Write a reflection`
+- **Path:** Filed in one sitting
+- **Storybook:** `Flows/Post-session/Session Reflection/Write a reflection`
 - **Source:** `design-system/src/flows/post-session/WriteAReflection.stories.jsx`
 
 ## Steps

@@ -11,7 +11,7 @@ import LoginFlow from './LoginFlow.jsx';
  * demo selection to landing on Home or Home as a supervisor.
  */
 export default {
-    title: 'Flows/Onboarding/Journey',
+    title: 'Flows/Onboarding/Employment & Access/Journey',
     component: LoginFlow,
     tags: ['!autodocs', '!dev'],
     parameters: { layout: 'fullscreen', fullPage: true },

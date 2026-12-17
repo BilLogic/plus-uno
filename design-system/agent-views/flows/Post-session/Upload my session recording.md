@@ -6,7 +6,8 @@ As a tutor, I want to upload my session recording on Session information so that
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Upload my session recording`
+- **Path:** Filed in one sitting
+- **Storybook:** `Flows/Post-session/Session Reflection/Upload my session recording`
 - **Source:** `design-system/src/flows/post-session/UploadMySessionRecording.stories.jsx`
 
 ## Steps

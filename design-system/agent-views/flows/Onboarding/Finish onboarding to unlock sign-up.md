@@ -6,7 +6,8 @@ As a new tutor, I want to finish my onboarding steps so that I can sign up for w
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/Onboarding/Finish onboarding to unlock sign-up`
+- **Path:** Onboarding incomplete
+- **Storybook:** `Flows/Onboarding/Session Sign Up/Finish onboarding to unlock sign-up`
 - **Source:** `design-system/src/flows/onboarding/FinishOnboardingToUnlockSignUp.stories.jsx`
 
 ## Steps

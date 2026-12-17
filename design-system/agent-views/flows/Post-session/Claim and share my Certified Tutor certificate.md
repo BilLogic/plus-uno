@@ -6,7 +6,8 @@ As a tutor, I want to copy the link, download a copy, or add my earned Certified
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Claim and share my Certified Tutor certificate`
+- **Path:** After a reflection
+- **Storybook:** `Flows/Post-session/Personalized Coaching/Claim and share my Certified Tutor certificate`
 - **Source:** `design-system/src/flows/post-session/ClaimAndShareMyCertifiedTutorCertificate.stories.jsx`
 
 ## Steps

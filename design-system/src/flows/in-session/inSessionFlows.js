@@ -6,11 +6,13 @@
 
 export const GET_READY_FOR_A_SESSION = {
     id: 'in-session-get-ready-for-a-session',
-    docsId: 'flows-in-session-get-ready-for-a-session--docs',
+    docsId: 'flows-in-session-before-students-join-get-ready-for-a-session--docs',
     name: 'Get ready for a session',
     story: 'As a tutor, I want to complete the Get ready checklist before students join so that I am prepared to start the session.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Before Students Join',
+    path: 'Setup goes to plan',
     steps: [
         {
             number: 1,
@@ -40,11 +42,13 @@ export const GET_READY_FOR_A_SESSION = {
 
 export const SWITCH_TO_ANOTHER_OF_TODAY_S_SESSIONS = {
     id: 'in-session-switch-to-another-of-today-s-sessions',
-    docsId: 'flows-in-session-switch-to-another-of-today-s-sessions--docs',
+    docsId: 'flows-in-session-before-students-join-switch-to-another-of-today-s-sessions--docs',
     name: "Switch to another of today's sessions",
     story: "As a tutor, I want to switch sessions from the session switcher in the Sidebar so that I can move to another of today's sessions.",
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Before Students Join',
+    path: null,
     steps: [
         {
             number: 1,
@@ -67,11 +71,13 @@ export const SWITCH_TO_ANOTHER_OF_TODAY_S_SESSIONS = {
 
 export const MARK_ATTENDANCE_AND_ENGAGEMENT = {
     id: 'in-session-mark-attendance-and-engagement',
-    docsId: 'flows-in-session-mark-attendance-and-engagement--docs',
+    docsId: 'flows-in-session-student-just-joined-mark-attendance-and-engagement--docs',
     name: 'Mark attendance and engagement',
     story: 'As a tutor, I want to mark attendance and engagement for each student in the Student table so that every student\'s participation is recorded during the session.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Student Just Joined',
+    path: 'Full room, on time',
     steps: [
         {
             number: 1,
@@ -108,11 +114,13 @@ export const MARK_ATTENDANCE_AND_ENGAGEMENT = {
 
 export const TRY_AGAIN_WHEN_MY_STUDENTS_DID_NOT_LOAD = {
     id: 'in-session-try-again-when-my-students-did-not-load',
-    docsId: 'flows-in-session-try-again-when-my-students-did-not-load--docs',
+    docsId: 'flows-in-session-student-just-joined-try-again-when-my-students-did-not-load--docs',
     name: 'Try again when my students did not load',
     story: 'As a tutor, I want to see a clear error and try again when my students fail to load so that I can recover my roster.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Student Just Joined',
+    path: null,
     steps: [
         {
             number: 1,
@@ -135,11 +143,13 @@ export const TRY_AGAIN_WHEN_MY_STUDENTS_DID_NOT_LOAD = {
 
 export const TAKE_NOTES_ON_A_STUDENT = {
     id: 'in-session-take-notes-on-a-student',
-    docsId: 'flows-in-session-take-notes-on-a-student--docs',
+    docsId: 'flows-in-session-no-blueprint-scenario-take-notes-on-a-student--docs',
     name: 'Take notes on a student',
     story: 'As a tutor, I want to open a student\'s modal and type a note that saves automatically so that observations carry forward to reflection and future sessions.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'No blueprint scenario',
+    path: null,
     steps: [
         {
             number: 1,
@@ -176,11 +186,13 @@ export const TAKE_NOTES_ON_A_STUDENT = {
 
 export const READ_WHAT_WORKS_FOR_A_STUDENT = {
     id: 'in-session-read-what-works-for-a-student',
-    docsId: 'flows-in-session-read-what-works-for-a-student--docs',
+    docsId: 'flows-in-session-before-students-join-read-what-works-for-a-student--docs',
     name: 'Read what works for a student',
     story: 'As a tutor, I want to read a student\'s tips and past notes in the Student modal so that I know what works best for them.',
     role: 'Tutor',
     kind: 'Variant',
+    scenario: 'Before Students Join',
+    path: 'Student AI insights',
     steps: [
         {
             number: 1,
@@ -210,11 +222,13 @@ export const READ_WHAT_WORKS_FOR_A_STUDENT = {
 
 export const RUN_A_GOAL_CHECK_IN = {
     id: 'in-session-run-a-goal-check-in',
-    docsId: 'flows-in-session-run-a-goal-check-in--docs',
+    docsId: 'flows-in-session-goal-setting-run-a-goal-check-in--docs',
     name: 'Run a goal check-in',
     story: 'As a tutor, I want to review a student\'s weekly Effort and Progress goals, update them during a check-in, and pick a Strategy plan so that goal check-ins stay current during the session.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Goal Setting',
+    path: 'All conditions',
     steps: [
         {
             number: 1,
@@ -244,11 +258,13 @@ export const RUN_A_GOAL_CHECK_IN = {
 
 export const CATCH_UP_GOALS_FOR_A_STUDENT_WHO_MISSED_LAST_SESSION = {
     id: 'in-session-catch-up-goals-for-a-student-who-missed-last-session',
-    docsId: 'flows-in-session-catch-up-goals-for-a-student-who-missed-last-session--docs',
+    docsId: 'flows-in-session-goal-setting-catch-up-goals-for-a-student-who-missed-last-session--docs',
     name: 'Catch up goals for a student who missed last session',
     story: 'As a tutor, I want to catch up a returning student\'s goals from Work with students so that their goal check-in reflects where they are now.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Goal Setting',
+    path: 'Missed last session, has goals / no goals',
     steps: [
         {
             number: 1,
@@ -272,11 +288,13 @@ export const CATCH_UP_GOALS_FOR_A_STUDENT_WHO_MISSED_LAST_SESSION = {
 
 export const ADD_A_STUDENT_WHO_JOINED_UNEXPECTEDLY = {
     id: 'in-session-add-a-student-who-joined-unexpectedly',
-    docsId: 'flows-in-session-add-a-student-who-joined-unexpectedly--docs',
+    docsId: 'flows-in-session-roster-changes-add-a-student-who-joined-unexpectedly--docs',
     name: 'Add a student who joined unexpectedly',
     story: 'As a tutor, I want to answer the usual-class prompt for a walk-in student tagged Added today so that my supervisor can keep the class roster accurate.',
     role: 'Tutor',
     kind: 'Variant',
+    scenario: 'Roster Changes',
+    path: 'Tutor adds a student seen in Zoom',
     steps: [
         {
             number: 1,
@@ -292,11 +310,13 @@ export const ADD_A_STUDENT_WHO_JOINED_UNEXPECTEDLY = {
 
 export const FIX_A_STUDENT_S_PREFERRED_NAME = {
     id: 'in-session-fix-a-student-s-preferred-name',
-    docsId: 'flows-in-session-fix-a-student-s-preferred-name--docs',
+    docsId: 'flows-in-session-roster-changes-fix-a-student-s-preferred-name--docs',
     name: "Fix a student's preferred name",
     story: "As a tutor, I want to edit a student's preferred name from their Student modal so that the roster shows the name they use.",
     role: 'Tutor',
     kind: 'Variant',
+    scenario: 'Roster Changes',
+    path: 'Remove / transfer / preferred name via Slack',
     steps: [
         {
             number: 1,
@@ -326,11 +346,13 @@ export const FIX_A_STUDENT_S_PREFERRED_NAME = {
 
 export const REPORT_A_STUDENT_IN_THE_WRONG_CLASS = {
     id: 'in-session-report-a-student-in-the-wrong-class',
-    docsId: 'flows-in-session-report-a-student-in-the-wrong-class--docs',
+    docsId: 'flows-in-session-roster-changes-report-a-student-in-the-wrong-class--docs',
     name: 'Report a student in the wrong class',
     story: 'As a tutor, I want to report a student who moved or is in the wrong class from the Student modal so that Sam R. can review and update the roster.',
     role: 'Tutor',
     kind: 'Variant',
+    scenario: 'Roster Changes',
+    path: 'Change request → review queue',
     steps: [
         {
             number: 1,
@@ -367,11 +389,13 @@ export const REPORT_A_STUDENT_IN_THE_WRONG_CLASS = {
 
 export const ASK_THE_LEAD_TUTOR_FOR_HELP = {
     id: 'in-session-ask-the-lead-tutor-for-help',
-    docsId: 'flows-in-session-ask-the-lead-tutor-for-help--docs',
+    docsId: 'flows-in-session-help-request-ask-the-lead-tutor-for-help--docs',
     name: 'Ask the lead tutor for help',
     story: 'As a tutor, I want to request help from the lead tutor inside Session view so that I can get support during a live session.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Help Request',
+    path: 'Resolved in the room',
     steps: [
         {
             number: 1,
@@ -401,11 +425,13 @@ export const ASK_THE_LEAD_TUTOR_FOR_HELP = {
 
 export const WRAP_UP_THE_SESSION_AND_GO_TO_REFLECT = {
     id: 'in-session-wrap-up-the-session-and-go-to-reflect',
-    docsId: 'flows-in-session-wrap-up-the-session-and-go-to-reflect--docs',
+    docsId: 'flows-in-session-wrap-up-wrap-up-the-session-and-go-to-reflect--docs',
     name: 'Wrap up the session and go to Reflect',
     story: 'As a tutor, I want to wrap up Work with students and move into Reflect so that the attendance and engagement I marked carry into the reflection.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Wrap-Up',
+    path: 'Rooms close on time',
     steps: [
         {
             number: 1,
@@ -428,11 +454,13 @@ export const WRAP_UP_THE_SESSION_AND_GO_TO_REFLECT = {
 
 export const JOIN_MY_SESSION_ON_TIME = {
     id: 'in-session-join-my-session-on-time',
-    docsId: 'flows-in-session-join-my-session-on-time--docs',
+    docsId: 'flows-in-session-before-students-join-join-my-session-on-time--docs',
     name: 'Join my session on time',
     story: 'As a tutor, I want to join my session on time so that I arrive prepared.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Before Students Join',
+    path: 'Setup goes to plan',
     steps: [
         {
             number: 1,

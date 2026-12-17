@@ -6,7 +6,7 @@ As a tutor, I want to switch sessions from the session switcher in the Sidebar s
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/In-session/Switch to another of today's sessions`
+- **Storybook:** `Flows/In-session/Before Students Join/Switch to another of today's sessions`
 - **Source:** `design-system/src/flows/in-session/SwitchToAnotherOfTodaysSessions.stories.jsx`
 
 ## Steps

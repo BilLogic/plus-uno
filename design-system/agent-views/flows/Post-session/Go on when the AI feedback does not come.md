@@ -6,7 +6,7 @@ As a tutor, I want to go on when the AI feedback does not come so that my answer
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Go on when the AI feedback does not come`
+- **Storybook:** `Flows/Post-session/Continued learning/Go on when the AI feedback does not come`
 - **Source:** `design-system/src/flows/post-session/GoOnWhenTheAiFeedbackDoesNotCome.stories.jsx`
 
 ## Steps

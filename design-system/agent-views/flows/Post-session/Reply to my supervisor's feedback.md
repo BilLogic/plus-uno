@@ -6,7 +6,8 @@ As a tutor, I want to reply to my supervisor's feedback item so that my response
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Reply to my supervisor's feedback`
+- **Path:** After a reflection
+- **Storybook:** `Flows/Post-session/Personalized Coaching/Reply to my supervisor's feedback`
 - **Source:** `design-system/src/flows/post-session/ReplyToMySupervisorsFeedback.stories.jsx`
 
 ## Steps

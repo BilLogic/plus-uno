@@ -6,7 +6,7 @@ As a visitor, I want to pick a Supervisor or Tutor demo view so that I can explo
 
 - **Kind:** Happy path
 - **Role:** Visitor
-- **Storybook:** `Flows/Onboarding/Try a demo`
+- **Storybook:** `Flows/Onboarding/No blueprint scenario/Try a demo`
 - **Source:** `design-system/src/flows/onboarding/TryADemo.stories.jsx`
 
 ## Steps

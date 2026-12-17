@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Pre-session/Pick another slot when mine filled',
+    title: 'Flows/Pre-session/Session Sign Up/Pick another slot when mine filled',
     component: SessionsPage,
     tags: ['autodocs'],
     parameters: {

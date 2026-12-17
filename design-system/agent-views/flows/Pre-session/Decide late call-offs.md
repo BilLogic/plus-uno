@@ -6,7 +6,8 @@ As a supervisor, I want to decide call-offs under 12 hours as Excused or Unexcus
 
 - **Kind:** Exception
 - **Role:** Supervisor
-- **Storybook:** `Flows/Pre-session/Decide late call-offs`
+- **Path:** Under 12 hours
+- **Storybook:** `Flows/Pre-session/Call-off Request/Decide late call-offs`
 - **Source:** `design-system/src/flows/pre-session/DecideLateCallOffs.stories.jsx`
 
 ## Steps

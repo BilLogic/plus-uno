@@ -6,7 +6,8 @@ As a tutor, I want to sync sessions to my calendar so that all of my sessions sh
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Pre-session/Sync sessions to my calendar`
+- **Path:** Schedule as issued
+- **Storybook:** `Flows/Pre-session/Standard Scheduling/Sync sessions to my calendar`
 - **Source:** `design-system/src/flows/pre-session/SyncSessionsToMyCalendar.stories.jsx`
 
 ## Steps

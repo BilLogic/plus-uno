@@ -6,7 +6,7 @@ As a tutor, I want to work through open reflections and lessons in To do so that
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Work through what I owe`
+- **Storybook:** `Flows/Post-session/Session Reflection/Work through what I owe`
 - **Source:** `design-system/src/flows/post-session/WorkThroughWhatIOwe.stories.jsx`
 
 ## Steps

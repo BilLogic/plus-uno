@@ -6,8 +6,9 @@ As a supervisor, I want to export the current tutor view or selected rows as a C
 
 - **Kind:** Happy path
 - **Role:** Supervisor
-- **Storybook:** `Flows/Program Administration/Export the tutor list`
-- **Source:** `design-system/src/flows/program-administration/ExportTheTutorList.stories.jsx`
+- **Path:** Standard
+- **Storybook:** `Flows/Program-administration/Supervisor Program Administration/Export the tutor list`
+- **Source:** `design-system/src/flows/program-administration/programAdministrationFlows.js`
 
 ## Steps
 

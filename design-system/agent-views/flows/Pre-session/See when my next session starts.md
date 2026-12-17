@@ -6,7 +6,8 @@ As a tutor, I want to see when my next session starts and review my student grou
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Pre-session/See when my next session starts`
+- **Path:** Schedule as issued
+- **Storybook:** `Flows/Pre-session/Standard Scheduling/See when my next session starts`
 - **Source:** `design-system/src/flows/pre-session/SeeWhenMyNextSessionStarts.stories.jsx`
 
 ## Steps

@@ -6,7 +6,8 @@ As a lead tutor, I want to complete lead tutor onboarding so that I finish Modul
 
 - **Kind:** Variant
 - **Role:** Lead tutor
-- **Storybook:** `Flows/Onboarding/Complete lead tutor onboarding (Lead tutor)`
+- **Path:** Standard
+- **Storybook:** `Flows/Onboarding/Onboarding Modules/Complete lead tutor onboarding (Lead tutor)`
 - **Source:** `design-system/src/flows/onboarding/CompleteLeadTutorOnboarding.stories.jsx`
 
 ## Steps

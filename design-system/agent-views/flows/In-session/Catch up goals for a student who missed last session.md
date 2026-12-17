@@ -6,7 +6,8 @@ As a tutor, I want to catch up a returning student's goals from Work with studen
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/In-session/Catch up goals for a student who missed last session`
+- **Path:** Missed last session, has goals / no goals
+- **Storybook:** `Flows/In-session/Goal Setting/Catch up goals for a student who missed last session`
 - **Source:** `design-system/src/flows/in-session/CatchUpGoalsForAStudentWhoMissedLastSession.stories.jsx`
 
 ## Steps

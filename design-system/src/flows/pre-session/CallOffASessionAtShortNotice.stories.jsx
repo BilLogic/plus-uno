@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Pre-session/Call off a session at short notice',
+    title: 'Flows/Pre-session/Call-off Request/Call off a session at short notice',
     component: SessionsPage,
     tags: ['autodocs'],
     parameters: {

@@ -4,6 +4,8 @@
  * (b) Screen state story not offered by Screen page or mismatched state prefix
  * (c) Part with no owning Screen on the new shelves
  * (d) Flow step naming a part not owned by its Screen
+ * (e) Flow record without a scenario field
+ * (f) Flow page titled directly in its phase folder, or outside its scenario folder
  */
 import { REPO_ROOT } from './corpus.mjs';
 import {
@@ -22,7 +24,8 @@ export const REMEDY =
   '     - Flow steps must name Screen states offered in the Screen\'s state picker.\n' +
   '     - Screen state stories must be under the screen\'s states prefix and offered in the state picker.\n' +
   '     - Every Part on the new shelves must belong to an owning Screen.\n' +
-  '     - Flow steps must only name Parts owned by the Screen.';
+  '     - Flow steps must only name Parts owned by the Screen.\n' +
+  '     - Every Flow record carries a scenario, and its page is titled Flows/<Phase>/<Scenario>/<Flow>.';
 
 /**
  * Checks consistency across Flows, Screens, and Parts on the new shelves.
@@ -47,6 +50,29 @@ export function checkFlowDrift(repoRoot = REPO_ROOT) {
     }
     return { screen: matches[0] ?? null, ambiguous: null };
   };
+
+  // Rule (e) & Rule (f): every Flow names its blueprint scenario and sits in its scenario folder, never in the phase folder.
+  for (const flow of flows) {
+    if (!flow.scenario) {
+      findings.push({
+        file: flow.recordFile,
+        message: `Flow "${flow.name}" has no scenario field. Add \`scenario\` and \`path\` from the Flow map (\`path: null\` when the scenario has no path; the scenario is "No blueprint scenario" when the map names none).`,
+      });
+      continue;
+    }
+    if (flow.path !== null && typeof flow.path !== 'string') {
+      findings.push({ file: flow.recordFile, message: `Flow "${flow.name}" has a path that is not text or null.` });
+    }
+    if (flow.actualTitle && flow.actualTitle !== flow.title) {
+      const directlyInPhase = flow.actualTitle.split('/').length === 3;
+      findings.push({
+        file: flow.file,
+        message: directlyInPhase
+          ? `Flow "${flow.name}" sits directly in the ${flow.phase} folder ("${flow.actualTitle}"). Title it "${flow.title}".`
+          : `Flow "${flow.name}" is titled "${flow.actualTitle}" but its scenario is "${flow.scenario}". Title it "${flow.title}".`,
+      });
+    }
+  }
 
   // Rule (a) & Rule (d): Flow steps
   for (const flow of flows) {
