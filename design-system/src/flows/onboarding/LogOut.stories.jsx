@@ -5,6 +5,7 @@ import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as logInStates from '@/screens/login/log-in/LogIn.stories.jsx';
 import * as homeStates from '@/screens/home/home/Home.stories.jsx';
 import LoginView from '@/flows/login/LoginView.jsx';
+import { HOME_DOCS_ID } from '@/screens/home/home/homeScreen.js';
 import {
     LOG_OUT,
     LOGIN_PART_LINKS,
@@ -19,14 +20,14 @@ const renderFlowDocs = () => (
         flow={LOG_OUT}
         screenStories={allScreenStories}
         partLinks={LOGIN_PART_LINKS}
-        screenLinks={LOGIN_SCREEN_LINKS}
+        screenLinks={{ ...LOGIN_SCREEN_LINKS, Home: HOME_DOCS_ID }}
         statesPrefixes={ONBOARDING_STATES_PREFIXES}
         area="Onboarding"
     />
 );
 
 export default {
-    title: 'Flows/Onboarding/Log out',
+    title: 'Flows/Onboarding/No blueprint scenario/Log out',
     component: LoginView,
     tags: ['autodocs'],
     parameters: {
@@ -58,6 +59,6 @@ export const LogOut = {
         ]);
 
         await expect(canvas.getByText(LOG_OUT.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-overview--docs');
+        await expect(within(step3).getByRole('link', { name: 'Open the Log in screen' })).toHaveAttribute('href', './?path=/docs/screens-login-overview--docs');
     },
 };

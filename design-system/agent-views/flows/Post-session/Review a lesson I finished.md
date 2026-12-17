@@ -6,7 +6,7 @@ As a tutor, I want to review a lesson I finished so that I can revisit its secti
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Review a lesson I finished`
+- **Storybook:** `Flows/Post-session/Continued learning/Review a lesson I finished`
 - **Source:** `design-system/src/flows/post-session/ReviewALessonIFinished.stories.jsx`
 
 ## Steps

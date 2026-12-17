@@ -6,7 +6,8 @@ As a tutor, I want to explain why I missed a session from Reflections so that th
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Explain why I missed a session`
+- **Path:** No-show, marked Absent
+- **Storybook:** `Flows/Post-session/Call-off Request/Explain why I missed a session`
 - **Source:** `design-system/src/flows/post-session/ExplainWhyIMissedASession.stories.jsx`
 
 ## Steps

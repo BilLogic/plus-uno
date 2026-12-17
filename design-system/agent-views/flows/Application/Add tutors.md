@@ -6,7 +6,8 @@ As a supervisor, I want to add tutors one at a time or from a CSV so that new tu
 
 - **Kind:** Variant
 - **Role:** Supervisor
-- **Storybook:** `Flows/Application/Add tutors`
+- **Path:** Supervisor-registered clearance
+- **Storybook:** `Flows/Application/Interview & Offer/Add tutors`
 - **Source:** `design-system/src/flows/application/AddTutors.stories.jsx`
 
 ## Steps

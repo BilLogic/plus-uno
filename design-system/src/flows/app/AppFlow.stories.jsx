@@ -35,7 +35,7 @@ import AppFlow from './AppFlow.jsx';
  * the sidebar leaves the page out.
  */
 export default {
-    title: 'Flows/Program Administration/App journey',
+    title: 'Flows/Program Administration/No blueprint scenario/App journey',
     component: AppFlow,
     tags: ['!autodocs', '!dev'],
     parameters: { layout: 'fullscreen', fullPage: true },

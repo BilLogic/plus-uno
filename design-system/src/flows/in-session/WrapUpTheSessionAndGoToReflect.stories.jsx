@@ -20,7 +20,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/In-session/Wrap up the session and go to Reflect',
+    title: 'Flows/In-session/Wrap-Up/Wrap up the session and go to Reflect',
     component: SessionFlow,
     tags: ['autodocs'],
     parameters: {

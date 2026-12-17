@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Pre-session/Settle my To do list (Supervisor)',
+    title: 'Flows/Pre-session/Supervisor Program Administration/Settle my To do list (Supervisor)',
     component: HomePage,
     tags: ['autodocs'],
     parameters: {
@@ -54,7 +54,7 @@ export const SettleMyToDoListSupervisor = {
         // 3. Done when text
         await expect(canvas.getByText(SETTLE_MY_TO_DO_LIST.doneWhen)).toBeInTheDocument();
 
-        // 4. Screen link in "Screens in this Flow"
+        // 4. Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Home' });
         await expect(screenLink).toHaveAttribute('href', `./?path=/docs/${HOME_DOCS_ID}`);
     },

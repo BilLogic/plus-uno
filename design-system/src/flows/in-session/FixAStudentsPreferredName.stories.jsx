@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: "Flows/In-session/Fix a student's preferred name",
+    title: "Flows/In-session/Roster Changes/Fix a student's preferred name",
     component: SessionFlow,
     tags: ['autodocs'],
     parameters: {

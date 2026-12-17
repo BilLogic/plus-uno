@@ -6,7 +6,8 @@ As a tutor, I want to join my session on time so that I arrive prepared.
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/In-session/Join my session on time`
+- **Path:** Setup goes to plan
+- **Storybook:** `Flows/In-session/Before Students Join/Join my session on time`
 - **Source:** `design-system/src/flows/in-session/JoinMySessionOnTime.stories.jsx`
 
 ## Steps

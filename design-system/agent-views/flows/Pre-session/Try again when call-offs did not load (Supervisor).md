@@ -6,7 +6,7 @@ As a supervisor, I want to select Try again if call-offs fail to load so that I 
 
 - **Kind:** Exception
 - **Role:** Supervisor
-- **Storybook:** `Flows/Pre-session/Try again when call-offs did not load (Supervisor)`
+- **Storybook:** `Flows/Pre-session/Call-off Request/Try again when call-offs did not load (Supervisor)`
 - **Source:** `design-system/src/flows/pre-session/TryAgainWhenCallOffsDidNotLoadSupervisor.stories.jsx`
 
 ## Steps

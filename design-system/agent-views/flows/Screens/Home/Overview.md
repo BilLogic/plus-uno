@@ -42,9 +42,9 @@ Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, LockedToolkitRow,
 - [Check today's sessions and fill-ins (Supervisor)](../../Pre-session/Check today's sessions and fill-ins (Supervisor).md) — Happy path; 1 step
 - [Settle my To do list (Supervisor)](../../Pre-session/Settle my To do list (Supervisor).md) — Happy path; 3 steps
 - [Try again when call-offs did not load (Supervisor)](../../Pre-session/Try again when call-offs did not load (Supervisor).md) — Exception; 1 step
-- [Check whether tutors are keeping up (Supervisor)](../../Program Administration/Check whether tutors are keeping up (Supervisor).md) — Happy path; 1 step
-- [Read my updates in the Inbox](../../Program Administration/Read my updates in the Inbox.md) — Happy path; 3 steps
-- [Move between areas of the app](../../Program Administration/Move between areas of the app.md) — Happy path; 13 steps
+- [Check whether tutors are keeping up (Supervisor)](../../Program-administration/Check whether tutors are keeping up (Supervisor).md) — Happy path; 1 step
+- [Read my updates in the Inbox](../../Program-administration/Read my updates in the Inbox.md) — Happy path; 3 steps
+- [Move between areas of the app](../../Program-administration/Move between areas of the app.md) — Happy path; 13 steps
 
 ## Screen frame
 

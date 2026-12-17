@@ -23,7 +23,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Onboarding/Log in',
+    title: 'Flows/Onboarding/Employment & Access/Log in',
     component: LoginView,
     tags: ['autodocs'],
     parameters: {

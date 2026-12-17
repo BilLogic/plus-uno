@@ -21,7 +21,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Try again when my answer did not save',
+    title: 'Flows/Post-session/Continued learning/Try again when my answer did not save',
     component: LessonView,
     tags: ['autodocs'],
     parameters: {

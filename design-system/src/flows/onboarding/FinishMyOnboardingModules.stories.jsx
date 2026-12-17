@@ -20,7 +20,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Onboarding/Finish my onboarding modules',
+    title: 'Flows/Onboarding/Onboarding Modules/Finish my onboarding modules',
     component: OnboardingPage,
     tags: ['autodocs'],
     parameters: {

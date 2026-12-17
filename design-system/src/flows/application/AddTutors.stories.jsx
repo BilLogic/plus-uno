@@ -18,7 +18,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Application/Add tutors',
+    title: 'Flows/Application/Interview & Offer/Add tutors',
     component: TutorsPage,
     tags: ['autodocs'],
     parameters: {

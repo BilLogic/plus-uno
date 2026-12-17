@@ -6,8 +6,9 @@ As a supervisor, I want to move a tutor to another supervisor from their record 
 
 - **Kind:** Happy path
 - **Role:** Supervisor
-- **Storybook:** `Flows/Program Administration/Move a tutor to another supervisor`
-- **Source:** `design-system/src/flows/program-administration/MoveATutorToAnotherSupervisor.stories.jsx`
+- **Path:** Standard
+- **Storybook:** `Flows/Program-administration/Supervisor Program Administration/Move a tutor to another supervisor`
+- **Source:** `design-system/src/flows/program-administration/programAdministrationFlows.js`
 
 ## Steps
 

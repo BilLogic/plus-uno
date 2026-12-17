@@ -6,7 +6,7 @@ As a tutor, I want to review roster changes I sent during the session in Reflect
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Fix a student I could not find on the roster`
+- **Storybook:** `Flows/Post-session/Roster Changes/Fix a student I could not find on the roster`
 - **Source:** `design-system/src/flows/post-session/FixAStudentICouldNotFindOnTheRoster.stories.jsx`
 
 ## Steps

@@ -6,7 +6,8 @@ As a tutor, I want to read my two-week feedback wrap, reflection streak, and Doi
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Read my feedback`
+- **Path:** After a reflection
+- **Storybook:** `Flows/Post-session/Personalized Coaching/Read my feedback`
 - **Source:** `design-system/src/flows/post-session/ReadMyFeedback.stories.jsx`
 
 ## Steps

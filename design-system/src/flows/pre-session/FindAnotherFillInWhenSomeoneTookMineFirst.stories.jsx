@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Pre-session/Find another fill-in when someone took mine first',
+    title: 'Flows/Pre-session/Fill-in Request/Find another fill-in when someone took mine first',
     component: SessionsPage,
     tags: ['autodocs'],
     parameters: {

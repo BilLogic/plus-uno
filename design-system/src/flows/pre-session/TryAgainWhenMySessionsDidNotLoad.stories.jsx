@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Pre-session/Try again when my sessions did not load',
+    title: 'Flows/Pre-session/Standard Scheduling/Try again when my sessions did not load',
     component: HomePage,
     tags: ['autodocs'],
     parameters: {
@@ -52,7 +52,7 @@ export const TryAgainWhenMySessionsDidNotLoad = {
         // 3. Done when text
         await expect(canvas.getByText(TRY_AGAIN_WHEN_MY_SESSIONS_DID_NOT_LOAD.doneWhen)).toBeInTheDocument();
 
-        // 4. Screen link in "Screens in this Flow"
+        // 4. Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Home' });
         await expect(screenLink).toHaveAttribute('href', `./?path=/docs/${HOME_DOCS_ID}`);
     },

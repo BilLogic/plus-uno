@@ -6,7 +6,7 @@ As a tutor, I want to save a clip for later so that I can keep saved clips under
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Save a clip for later`
+- **Storybook:** `Flows/Post-session/Continued learning/Save a clip for later`
 - **Source:** `design-system/src/flows/post-session/SaveAClipForLater.stories.jsx`
 
 ## Steps

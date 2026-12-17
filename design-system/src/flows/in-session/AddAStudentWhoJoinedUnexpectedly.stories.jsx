@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/In-session/Add a student who joined unexpectedly',
+    title: 'Flows/In-session/Roster Changes/Add a student who joined unexpectedly',
     component: SessionFlow,
     tags: ['autodocs'],
     parameters: {

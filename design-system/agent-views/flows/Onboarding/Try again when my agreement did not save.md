@@ -6,7 +6,7 @@ As a tutor, I want to see when my agreement save request fails and retry submitt
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/Onboarding/Try again when my agreement did not save`
+- **Storybook:** `Flows/Onboarding/Employment & Access/Try again when my agreement did not save`
 - **Source:** `design-system/src/flows/onboarding/TryAgainWhenMyAgreementDidNotSave.stories.jsx`
 
 ## Steps

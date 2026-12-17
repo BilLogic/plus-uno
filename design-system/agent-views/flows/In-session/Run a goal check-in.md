@@ -6,7 +6,8 @@ As a tutor, I want to review a student's weekly Effort and Progress goals, updat
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/In-session/Run a goal check-in`
+- **Path:** All conditions
+- **Storybook:** `Flows/In-session/Goal Setting/Run a goal check-in`
 - **Source:** `design-system/src/flows/in-session/RunAGoalCheckIn.stories.jsx`
 
 ## Steps

@@ -6,7 +6,7 @@ As a tutor, I want to withdraw a call-off from More actions so that my session r
 
 - **Kind:** Variant
 - **Role:** Tutor
-- **Storybook:** `Flows/Pre-session/Take back a call-off`
+- **Storybook:** `Flows/Pre-session/Call-off Request/Take back a call-off`
 - **Source:** `design-system/src/flows/pre-session/TakeBackACallOff.stories.jsx`
 
 ## Steps

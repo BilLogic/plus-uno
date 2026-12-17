@@ -6,7 +6,8 @@ As a tutor, I want to see when the last spot in a weekly slot filled while I was
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/Pre-session/Pick another slot when mine filled`
+- **Path:** No conflicts
+- **Storybook:** `Flows/Pre-session/Session Sign Up/Pick another slot when mine filled`
 - **Source:** `design-system/src/flows/pre-session/PickAnotherSlotWhenMineFilled.stories.jsx`
 
 ## Steps

@@ -6,7 +6,7 @@ As a new tutor, I want to finish my onboarding steps and sign up for weekly sess
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Onboarding/Get started as a new tutor`
+- **Storybook:** `Flows/Onboarding/Onboarding Modules/Get started as a new tutor`
 - **Source:** `design-system/src/flows/onboarding/GetStartedAsANewTutor.stories.jsx`
 
 ## Steps

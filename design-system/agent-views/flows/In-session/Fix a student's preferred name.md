@@ -6,7 +6,8 @@ As a tutor, I want to edit a student's preferred name from their Student modal s
 
 - **Kind:** Variant
 - **Role:** Tutor
-- **Storybook:** `Flows/In-session/Fix a student's preferred name`
+- **Path:** Remove / transfer / preferred name via Slack
+- **Storybook:** `Flows/In-session/Roster Changes/Fix a student's preferred name`
 - **Source:** `design-system/src/flows/in-session/FixAStudentsPreferredName.stories.jsx`
 
 ## Steps

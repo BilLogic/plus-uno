@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Look back at an earlier feedback period',
+    title: 'Flows/Post-session/Personalized Coaching/Look back at an earlier feedback period',
     component: FeedbackPage,
     tags: ['autodocs'],
     parameters: {

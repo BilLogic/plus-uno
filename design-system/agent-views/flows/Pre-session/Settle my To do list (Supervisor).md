@@ -6,7 +6,8 @@ As a supervisor, I want to filter my To do list and settle call-offs, weekly cha
 
 - **Kind:** Happy path
 - **Role:** Supervisor
-- **Storybook:** `Flows/Pre-session/Settle my To do list (Supervisor)`
+- **Path:** Standard
+- **Storybook:** `Flows/Pre-session/Supervisor Program Administration/Settle my To do list (Supervisor)`
 - **Source:** `design-system/src/flows/pre-session/SettleMyToDoListSupervisor.stories.jsx`
 
 ## Steps

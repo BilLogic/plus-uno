@@ -6,7 +6,7 @@ As a visitor whose Google account has no invitation, I want to see why I cannot 
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/Onboarding/Ask for access when I have no invitation`
+- **Storybook:** `Flows/Onboarding/Employment & Access/Ask for access when I have no invitation`
 - **Source:** `design-system/src/flows/onboarding/AskForAccessWhenIHaveNoInvitation.stories.jsx`
 
 ## Steps

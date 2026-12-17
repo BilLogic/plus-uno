@@ -6,7 +6,7 @@ As a tutor, I want to find a lesson to take so that I can resume an unfinished l
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Find a lesson to take`
+- **Storybook:** `Flows/Post-session/Continued learning/Find a lesson to take`
 - **Source:** `design-system/src/flows/post-session/FindALessonToTake.stories.jsx`
 
 ## Steps

@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Pre-session/Take back a call-off',
+    title: 'Flows/Pre-session/Call-off Request/Take back a call-off',
     component: SessionsPage,
     tags: ['autodocs'],
     parameters: {

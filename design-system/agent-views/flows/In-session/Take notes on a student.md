@@ -6,7 +6,7 @@ As a tutor, I want to open a student's modal and type a note that saves automati
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/In-session/Take notes on a student`
+- **Storybook:** `Flows/In-session/No blueprint scenario/Take notes on a student`
 - **Source:** `design-system/src/flows/in-session/TakeNotesOnAStudent.stories.jsx`
 
 ## Steps

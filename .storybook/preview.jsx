@@ -495,108 +495,192 @@ const preview = {
             "Overview",
             "Application",
             [
-              "Add tutors",
-              "Fix the rows a CSV import skipped"
+              "Interview & Offer",
+              [
+                "Add tutors",
+                "Fix the rows a CSV import skipped"
+              ]
             ],
             "Onboarding",
             [
-              "Log in",
-              "Accept the tutor agreements",
-              "Try again after a failed log-in",
-              "Ask for access when I have no invitation",
-              "Try again when my agreement did not save",
-              "Log back in after a timeout",
-              "Try a demo",
-              "Log out",
-              "Get started as a new tutor",
-              "Finish onboarding to unlock sign-up",
-              "Finish my onboarding modules",
-              "Complete lead tutor onboarding (Lead tutor)"
+              "Employment & Access",
+              [
+                "Log in",
+                "Accept the tutor agreements",
+                "Try again after a failed log-in",
+                "Ask for access when I have no invitation",
+                "Try again when my agreement did not save",
+                "Log back in after a timeout"
+              ],
+              "Onboarding Modules",
+              [
+                "Get started as a new tutor",
+                "Finish my onboarding modules",
+                "Complete lead tutor onboarding (Lead tutor)"
+              ],
+              "Session Sign Up",
+              [
+                "Finish onboarding to unlock sign-up"
+              ],
+              "No blueprint scenario",
+              [
+                "Try a demo",
+                "Log out"
+              ]
             ],
             "Pre-session",
             [
-              "Pick up a fill-in",
-              "Sign up for a weekly slot",
-              "Call off a session",
-              "Ask for a swap",
-              "Sync sessions to my calendar",
-              "Pick another slot when mine filled",
-              "Check my schedule",
-              "Find another fill-in when someone took mine first",
-              "Call off a session at short notice",
-              "Take back a call-off",
-              "See how my students are doing",
-              "See how the students in my groups are doing",
-              "See when my next session starts",
-              "Try again when my sessions did not load",
-              "See when the session I lead starts (Lead tutor)",
-              "Act on my latest notice",
-              "Check today's sessions and fill-ins (Supervisor)",
-              "Settle my To do list (Supervisor)",
-              "Try again when call-offs did not load (Supervisor)",
-              "Decide late call-offs",
-              "Name a new lead before deciding a lead's call-off",
-              "Decide weekly slot changes"
+              "Session Sign Up",
+              [
+                "Sign up for a weekly slot",
+                "Pick another slot when mine filled"
+              ],
+              "Standard Scheduling",
+              [
+                "See when my next session starts",
+                "Try again when my sessions did not load",
+                "See when the session I lead starts (Lead tutor)",
+                "Check my schedule",
+                "Sync sessions to my calendar",
+                "Check today's sessions and fill-ins (Supervisor)"
+              ],
+              "Fill-in Request",
+              [
+                "Act on my latest notice",
+                "Pick up a fill-in",
+                "Find another fill-in when someone took mine first"
+              ],
+              "Call-off Request",
+              [
+                "Call off a session",
+                "Call off a session at short notice",
+                "Take back a call-off",
+                "Ask for a swap",
+                "Try again when call-offs did not load (Supervisor)",
+                "Decide late call-offs",
+                "Name a new lead before deciding a lead's call-off",
+                "Decide weekly slot changes"
+              ],
+              "Session Prep & Resources",
+              [
+                "See how my students are doing",
+                "See how the students in my groups are doing"
+              ],
+              "Supervisor Program Administration",
+              [
+                "Settle my To do list (Supervisor)"
+              ]
             ],
             "In-session",
             [
-              "Get ready for a session",
-              "Switch to another of today's sessions",
-              "Mark attendance and engagement",
-              "Try again when my students did not load",
-              "Take notes on a student",
-              "Read what works for a student",
-              "Run a goal check-in",
-              "Catch up goals for a student who missed last session",
-              "Add a student who joined unexpectedly",
-              "Fix a student's preferred name",
-              "Report a student in the wrong class",
-              "Ask the lead tutor for help",
-              "Wrap up the session and go to Reflect",
-              "Join my session on time"
+              "Before Students Join",
+              [
+                "Get ready for a session",
+                "Join my session on time",
+                "Switch to another of today's sessions",
+                "Read what works for a student"
+              ],
+              "Student Just Joined",
+              [
+                "Mark attendance and engagement",
+                "Try again when my students did not load"
+              ],
+              "Goal Setting",
+              [
+                "Run a goal check-in",
+                "Catch up goals for a student who missed last session"
+              ],
+              "Roster Changes",
+              [
+                "Add a student who joined unexpectedly",
+                "Fix a student's preferred name",
+                "Report a student in the wrong class"
+              ],
+              "Help Request",
+              [
+                "Ask the lead tutor for help"
+              ],
+              "Wrap-Up",
+              [
+                "Wrap up the session and go to Reflect"
+              ],
+              "No blueprint scenario",
+              [
+                "Take notes on a student"
+              ]
             ],
             "Post-session",
             [
-              "See which reflections I owe",
-              "Write a reflection",
-              "Save a reflection and finish it later",
-              "Upload my session recording",
-              "Retry a recording upload that failed",
-              "Upload a recording after I submitted",
-              "Say I did not record the session",
-              "Report a session that did not happen",
-              "Explain why I missed a session",
-              "Flag a concern about a student",
-              "Fix a student I could not find on the roster",
-              "Edit a reflection I submitted",
-              "Read my feedback",
-              "Rate an AI feedback item",
-              "Reply to my supervisor's feedback",
-              "Look back at an earlier feedback period",
-              "Work through what I owe",
-              "Claim and share my Certified Tutor certificate",
-              "Find a lesson to take",
-              "Take a lesson",
-              "Go on when the AI feedback does not come",
-              "Try again when my answer did not save",
-              "Review a lesson I finished",
-              "Browse session clips",
-              "Save a clip for later",
-              "Review flagged recordings"
+              "Session Reflection",
+              [
+                "See which reflections I owe",
+                "Work through what I owe",
+                "Write a reflection",
+                "Save a reflection and finish it later",
+                "Upload my session recording",
+                "Retry a recording upload that failed",
+                "Upload a recording after I submitted",
+                "Say I did not record the session",
+                "Report a session that did not happen",
+                "Edit a reflection I submitted"
+              ],
+              "Call-off Request",
+              [
+                "Explain why I missed a session"
+              ],
+              "Reporting an Issue",
+              [
+                "Flag a concern about a student"
+              ],
+              "Roster Changes",
+              [
+                "Fix a student I could not find on the roster"
+              ],
+              "Personalized Coaching",
+              [
+                "Read my feedback",
+                "Rate an AI feedback item",
+                "Reply to my supervisor's feedback",
+                "Look back at an earlier feedback period",
+                "Claim and share my Certified Tutor certificate"
+              ],
+              "Continued learning",
+              [
+                "Find a lesson to take",
+                "Take a lesson",
+                "Go on when the AI feedback does not come",
+                "Try again when my answer did not save",
+                "Review a lesson I finished",
+                "Browse session clips",
+                "Save a clip for later"
+              ],
+              "Supervisor Program Administration",
+              [
+                "Review flagged recordings"
+              ]
             ],
             "Program Administration",
             [
-              "Check whether tutors are keeping up (Supervisor)",
-              "Find a tutor and open their record",
-              "See a tutor's attendance",
-              "Edit a tutor's profile",
-              "Remove a tutor",
-              "Remind tutors who owe work",
-              "Export the tutor list",
-              "Make a tutor a lead tutor",
-              "Move a tutor to another supervisor",
-              "Read my updates in the Inbox",
-              "Move between areas of the app"
+              "Supervisor Program Administration",
+              [
+                "Check whether tutors are keeping up (Supervisor)",
+                "Find a tutor and open their record",
+                "See a tutor's attendance",
+                "Remove a tutor",
+                "Remind tutors who owe work",
+                "Export the tutor list",
+                "Make a tutor a lead tutor",
+                "Move a tutor to another supervisor"
+              ],
+              "Tutor Profile & Maintenance",
+              [
+                "Edit a tutor's profile"
+              ],
+              "No blueprint scenario",
+              [
+                "Read my updates in the Inbox",
+                "Move between areas of the app"
+              ]
             ]
           ],
           "Screens",

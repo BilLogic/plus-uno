@@ -6,7 +6,7 @@ As a tutor, I want to see which reflections I owe, my 24-hour on-time progress, 
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/See which reflections I owe`
+- **Storybook:** `Flows/Post-session/Session Reflection/See which reflections I owe`
 - **Source:** `design-system/src/flows/post-session/SeeWhichReflectionsIOwe.stories.jsx`
 
 ## Steps

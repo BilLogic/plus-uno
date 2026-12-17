@@ -18,7 +18,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: "Flows/Program Administration/Edit a tutor's profile",
+    title: "Flows/Program Administration/Tutor Profile & Maintenance/Edit a tutor's profile",
     component: TutorRecordPage,
     tags: ['autodocs'],
     parameters: {

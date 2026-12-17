@@ -6,7 +6,8 @@ As a tutor, I want to select Try again or get the Zoom link in Slack if sessions
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/Pre-session/Try again when my sessions did not load`
+- **Path:** Schedule as issued
+- **Storybook:** `Flows/Pre-session/Standard Scheduling/Try again when my sessions did not load`
 - **Source:** `design-system/src/flows/pre-session/TryAgainWhenMySessionsDidNotLoad.stories.jsx`
 
 ## Steps

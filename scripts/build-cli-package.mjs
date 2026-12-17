@@ -95,12 +95,15 @@ export function build(root = REPO_ROOT, dist = DIST) {
           const { text, ...flow } = record;
           // The shelf id already lives on `id`. A step whose name repeats that id
           // stores the label the app shows, so the snapshot keeps the id once.
-          return {
+          // `purpose` copies `story` on every phase Flow, so the snapshot keeps the story once.
+          const packed = {
             ...flow,
             screens: (flow.screens ?? []).map((screen) => (
               screen.name === screen.id ? { ...screen, name: displayScreenName(screen.id) } : screen
             )),
           };
+          if (packed.purpose === packed.story) delete packed.purpose;
+          return packed;
         }),
       };
       fs.writeFileSync(target, serializeDsIndex(pruned));

@@ -6,7 +6,8 @@ As a tutor, I want to view my sessions on the Calendar week grid, scan Schedule 
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Pre-session/Check my schedule`
+- **Path:** Schedule as issued
+- **Storybook:** `Flows/Pre-session/Standard Scheduling/Check my schedule`
 - **Source:** `design-system/src/flows/pre-session/CheckMySchedule.stories.jsx`
 
 ## Steps

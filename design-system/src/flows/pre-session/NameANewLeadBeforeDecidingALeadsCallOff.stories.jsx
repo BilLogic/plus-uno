@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: "Flows/Pre-session/Name a new lead before deciding a lead's call-off",
+    title: "Flows/Pre-session/Call-off Request/Name a new lead before deciding a lead's call-off",
     component: SessionsPage,
     tags: ['autodocs'],
     parameters: {

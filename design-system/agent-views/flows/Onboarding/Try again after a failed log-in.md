@@ -6,7 +6,7 @@ As a tutor, I want to see when Google authentication fails and dismiss the notic
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/Onboarding/Try again after a failed log-in`
+- **Storybook:** `Flows/Onboarding/Employment & Access/Try again after a failed log-in`
 - **Source:** `design-system/src/flows/onboarding/TryAgainAfterAFailedLogIn.stories.jsx`
 
 ## Steps

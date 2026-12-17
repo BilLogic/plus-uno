@@ -6,7 +6,7 @@ As a tutor, I want to try again when my answer did not save so that I stay on th
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Try again when my answer did not save`
+- **Storybook:** `Flows/Post-session/Continued learning/Try again when my answer did not save`
 - **Source:** `design-system/src/flows/post-session/TryAgainWhenMyAnswerDidNotSave.stories.jsx`
 
 ## Steps

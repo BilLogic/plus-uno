@@ -6,7 +6,7 @@ As a tutor, I want to see a clear error and try again when my students fail to l
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/In-session/Try again when my students did not load`
+- **Storybook:** `Flows/In-session/Student Just Joined/Try again when my students did not load`
 - **Source:** `design-system/src/flows/in-session/TryAgainWhenMyStudentsDidNotLoad.stories.jsx`
 
 ## Steps

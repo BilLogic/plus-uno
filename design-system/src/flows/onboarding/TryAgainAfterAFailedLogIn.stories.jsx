@@ -23,7 +23,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Onboarding/Try again after a failed log-in',
+    title: 'Flows/Onboarding/Employment & Access/Try again after a failed log-in',
     component: LoginView,
     tags: ['autodocs'],
     parameters: {

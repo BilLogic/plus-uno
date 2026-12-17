@@ -359,16 +359,26 @@ export function readShelves(repoRoot = REPO_ROOT) {
 
         for (const rec of records) {
           const flowName = rec.name;
-          const expectedTitle = `Flows/${phaseName}/${flowName}`;
+          const scenario = typeof rec.scenario === 'string' && rec.scenario.trim() ? rec.scenario.trim() : null;
+          // The title the record asks for: phase, then blueprint scenario, then the Flow. A record with no scenario has none to name.
+          const expectedTitle = scenario ? `Flows/${phaseName}/${scenario}/${flowName}` : `Flows/${phaseName}/${flowName}`;
 
-          // Match a Flow to its story file by exact title only
+          // Match a Flow to its story file by exact title; failing that, by the phase and the Flow's name, so a page
+          // titled in the wrong place is read and named rather than missed.
           let storyFile = null;
+          let actualTitle = null;
           for (const cand of storyCandidates) {
             const candPath = posix.join(subDir, cand);
             const candSrc = text(candPath, { root: repoRoot });
-            if (titleOf(candSrc) === expectedTitle) {
+            const candTitle = titleOf(candSrc);
+            if (candTitle === expectedTitle) {
               storyFile = candPath;
+              actualTitle = candTitle;
               break;
+            }
+            if (!actualTitle && candTitle?.startsWith(`Flows/${phaseName}/`) && candTitle.endsWith(`/${flowName}`) && candSrc.includes('FlowPage')) {
+              storyFile = candPath;
+              actualTitle = candTitle;
             }
           }
 
@@ -378,6 +388,10 @@ export function readShelves(repoRoot = REPO_ROOT) {
             phaseFolder: entry.name,
             file: storyFile || rel,
             title: expectedTitle,
+            actualTitle,
+            scenario,
+            path: rec.path ?? null,
+            recordFile: rel,
             sourceFile: storyFile || rel,
             story: rec.story || '',
             role: rec.role || '',

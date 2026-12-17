@@ -38,8 +38,9 @@
  *      Templates, Patterns, Flows and Screens: a page titled under one of those
  *      roots sits in one of that root's sources, and a page in one of a root's
  *      sources is titled under that root.
- *   9. Flows are titled under one of the six blueprint phases (`Flows/<Phase>/<Flow>`,
- *      plus `Flows/Overview`). Screens sit under one of the five app areas:
+ *   9. Flows are titled under one of the six blueprint phases and one blueprint scenario
+ *      (`Flows/<Phase>/<Scenario>/<Flow>`, plus `Flows/Overview`); a Flow page directly in
+ *      a phase folder is red. Screens sit under one of the five app areas:
  *      Home and Login are `Screens/<Area>/<Page>`, Training, Toolkit and Admin
  *      are `Screens/<Area>/<Tab>/<Page>`, and a shared Part is
  *      `Screens/<Area>/Shared parts/<Part>`. One `Screens/Overview` lists the
@@ -177,10 +178,16 @@ export function shelfNames(taxonomy) {
 
 function flowShelfMessage(rel, title, segs, { phases }) {
   if (title === 'Flows/Overview') return null;
-  if (segs.length >= 3 && phases.includes(segs[1])) return null;
+  if (segs.length === 4 && phases.includes(segs[1]) && segs[2].trim()) return null;
+  if (segs.length === 3 && phases.includes(segs[1])) {
+    return (
+      `${rel}  is titled "${title}", directly in the ${segs[1]} folder.\n` +
+      `      -> Title Flow pages as Flows/<Phase>/<Scenario>/<Flow>: a Flow sits in its blueprint scenario's folder.`
+    );
+  }
   return (
     `${rel}  is titled "${title}", outside the Flow shelf phases.\n` +
-    `      -> Title Flow pages as Flows/<Phase>/<Flow>, with <Phase> in ${phases.join(' · ')}.`
+    `      -> Title Flow pages as Flows/<Phase>/<Scenario>/<Flow>, with <Phase> in ${phases.join(' · ')}.`
   );
 }
 

@@ -18,7 +18,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Pre-session/Ask for a swap',
+    title: 'Flows/Pre-session/Call-off Request/Ask for a swap',
     component: SessionsPage,
     tags: ['autodocs'],
     parameters: {
@@ -60,7 +60,7 @@ export const AskForASwap = {
         // Done when text
         await expect(canvas.getByText(ASK_FOR_A_SWAP.doneWhen)).toBeInTheDocument();
 
-        // Screen link in "Screens in this Flow"
+        // Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Sessions' });
         await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-toolkit-sessions-overview--docs');
     },

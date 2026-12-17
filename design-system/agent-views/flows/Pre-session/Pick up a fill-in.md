@@ -6,7 +6,8 @@ As a tutor, I want to pick up an open fill-in so that I can add sessions that fi
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Pre-session/Pick up a fill-in`
+- **Path:** Slot gets covered
+- **Storybook:** `Flows/Pre-session/Fill-in Request/Pick up a fill-in`
 - **Source:** `design-system/src/flows/pre-session/PickUpAFillIn.stories.jsx`
 
 ## Steps

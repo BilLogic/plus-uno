@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Pre-session/See when my next session starts',
+    title: 'Flows/Pre-session/Standard Scheduling/See when my next session starts',
     component: HomePage,
     tags: ['autodocs'],
     parameters: {
@@ -53,7 +53,7 @@ export const SeeWhenMyNextSessionStarts = {
         // 3. Done when text
         await expect(canvas.getByText(SEE_WHEN_MY_NEXT_SESSION_STARTS.doneWhen)).toBeInTheDocument();
 
-        // 4. Screen link in "Screens in this Flow"
+        // 4. Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Home' });
         await expect(screenLink).toHaveAttribute('href', `./?path=/docs/${HOME_DOCS_ID}`);
     },

@@ -6,7 +6,8 @@ As a tutor, I want to finish my onboarding modules so that all 15 onboarding ste
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Onboarding/Finish my onboarding modules`
+- **Path:** Standard
+- **Storybook:** `Flows/Onboarding/Onboarding Modules/Finish my onboarding modules`
 - **Source:** `design-system/src/flows/onboarding/FinishMyOnboardingModules.stories.jsx`
 
 ## Steps

@@ -6,7 +6,7 @@ As a tutor, I want to browse session clips so that I can find clips by competenc
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Browse session clips`
+- **Storybook:** `Flows/Post-session/Continued learning/Browse session clips`
 - **Source:** `design-system/src/flows/post-session/BrowseSessionClips.stories.jsx`
 
 ## Steps

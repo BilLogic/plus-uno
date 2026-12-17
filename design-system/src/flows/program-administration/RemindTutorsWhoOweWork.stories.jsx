@@ -18,7 +18,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Program Administration/Remind tutors who owe work',
+    title: 'Flows/Program Administration/Supervisor Program Administration/Remind tutors who owe work',
     component: TutorsPage,
     tags: ['autodocs'],
     parameters: {

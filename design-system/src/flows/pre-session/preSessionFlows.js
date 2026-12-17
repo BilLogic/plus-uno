@@ -9,11 +9,13 @@ export const SESSIONS_STATES_PREFIX = 'screens-toolkit-sessions-overview';
 
 export const PICK_UP_A_FILL_IN = {
     id: 'pre-session-pick-up-a-fill-in',
-    docsId: 'flows-pre-session-pick-up-a-fill-in--docs',
+    docsId: 'flows-pre-session-fill-in-request-pick-up-a-fill-in--docs',
     name: 'Pick up a fill-in',
     story: 'As a tutor, I want to pick up an open fill-in so that I can add sessions that fit my week.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Fill-in Request',
+    path: 'Slot gets covered',
     steps: [
         {
             number: 1,
@@ -36,11 +38,13 @@ export const PICK_UP_A_FILL_IN = {
 
 export const SIGN_UP_FOR_A_WEEKLY_SLOT = {
     id: 'pre-session-sign-up-for-a-weekly-slot',
-    docsId: 'flows-pre-session-sign-up-for-a-weekly-slot--docs',
+    docsId: 'flows-pre-session-session-sign-up-sign-up-for-a-weekly-slot--docs',
     name: 'Sign up for a weekly slot',
     story: 'As a tutor, I want to sign up for a weekly slot so that I can add sessions that fit my week.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Session Sign Up',
+    path: 'No conflicts',
     steps: [
         {
             number: 1,
@@ -63,11 +67,13 @@ export const SIGN_UP_FOR_A_WEEKLY_SLOT = {
 
 export const CALL_OFF_A_SESSION = {
     id: 'pre-session-call-off-a-session',
-    docsId: 'flows-pre-session-call-off-a-session--docs',
+    docsId: 'flows-pre-session-call-off-request-call-off-a-session--docs',
     name: 'Call off a session',
     story: 'As a tutor, I want to call off a session I cannot attend so that Sam R. is notified and another tutor can cover.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Call-off Request',
+    path: '12+ hours ahead',
     steps: [
         {
             number: 1,
@@ -96,11 +102,13 @@ export const CALL_OFF_A_SESSION = {
 
 export const ASK_FOR_A_SWAP = {
     id: 'pre-session-ask-for-a-swap',
-    docsId: 'flows-pre-session-ask-for-a-swap--docs',
+    docsId: 'flows-pre-session-call-off-request-ask-for-a-swap--docs',
     name: 'Ask for a swap',
     story: 'As a tutor, I want to ask for a swap on a session I cannot attend so that another tutor can cover.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Call-off Request',
+    path: 'Swap offered instead',
     steps: [
         {
             number: 1,
@@ -129,11 +137,13 @@ export const ASK_FOR_A_SWAP = {
 
 export const SYNC_SESSIONS_TO_MY_CALENDAR = {
     id: 'pre-session-sync-sessions-to-my-calendar',
-    docsId: 'flows-pre-session-sync-sessions-to-my-calendar--docs',
+    docsId: 'flows-pre-session-standard-scheduling-sync-sessions-to-my-calendar--docs',
     name: 'Sync sessions to my calendar',
     story: 'As a tutor, I want to sync sessions to my calendar so that all of my sessions show in my calendar app.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Standard Scheduling',
+    path: 'Schedule as issued',
     steps: [
         {
             number: 1,
@@ -155,11 +165,13 @@ export const SYNC_SESSIONS_TO_MY_CALENDAR = {
 
 export const PICK_ANOTHER_SLOT_WHEN_MINE_FILLED = {
     id: 'pre-session-pick-another-slot-when-mine-filled',
-    docsId: 'flows-pre-session-pick-another-slot-when-mine-filled--docs',
+    docsId: 'flows-pre-session-session-sign-up-pick-another-slot-when-mine-filled--docs',
     name: 'Pick another slot when mine filled',
     story: 'As a tutor, I want to see when the last spot in a weekly slot filled while I was deciding and return to Open to you so that I can pick another slot.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Session Sign Up',
+    path: 'No conflicts',
     steps: [
         {
             number: 1,
@@ -189,11 +201,13 @@ export const PICK_ANOTHER_SLOT_WHEN_MINE_FILLED = {
 
 export const CHECK_MY_SCHEDULE = {
     id: 'pre-session-check-my-schedule',
-    docsId: 'flows-pre-session-check-my-schedule--docs',
+    docsId: 'flows-pre-session-standard-scheduling-check-my-schedule--docs',
     name: 'Check my schedule',
     story: 'As a tutor, I want to view my sessions on the Calendar week grid, scan Schedule in List view alongside Open to you, and check the Earlier band so that I know my upcoming, open, and past sessions.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Standard Scheduling',
+    path: 'Schedule as issued',
     steps: [
         {
             number: 1,
@@ -223,11 +237,13 @@ export const CHECK_MY_SCHEDULE = {
 
 export const FIND_ANOTHER_FILL_IN_WHEN_SOMEONE_TOOK_MINE_FIRST = {
     id: 'pre-session-find-another-fill-in-when-someone-took-mine-first',
-    docsId: 'flows-pre-session-find-another-fill-in-when-someone-took-mine-first--docs',
+    docsId: 'flows-pre-session-fill-in-request-find-another-fill-in-when-someone-took-mine-first--docs',
     name: 'Find another fill-in when someone took mine first',
     story: 'As a tutor, I want to see a warning Flag when another tutor took a fill-in first so that I can pick another open fill-in.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Fill-in Request',
+    path: 'Slot gets covered',
     steps: [
         {
             number: 1,
@@ -250,11 +266,13 @@ export const FIND_ANOTHER_FILL_IN_WHEN_SOMEONE_TOOK_MINE_FIRST = {
 
 export const CALL_OFF_A_SESSION_AT_SHORT_NOTICE = {
     id: 'pre-session-call-off-a-session-at-short-notice',
-    docsId: 'flows-pre-session-call-off-a-session-at-short-notice--docs',
+    docsId: 'flows-pre-session-call-off-request-call-off-a-session-at-short-notice--docs',
     name: 'Call off a session at short notice',
     story: 'As a tutor, I want to call off a session under 12 hours before it starts so that Sam R. is notified and can record Excused or Unexcused.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Call-off Request',
+    path: 'Under 12 hours',
     steps: [
         {
             number: 1,
@@ -284,11 +302,13 @@ export const CALL_OFF_A_SESSION_AT_SHORT_NOTICE = {
 
 export const TAKE_BACK_A_CALL_OFF = {
     id: 'pre-session-take-back-a-call-off',
-    docsId: 'flows-pre-session-take-back-a-call-off--docs',
+    docsId: 'flows-pre-session-call-off-request-take-back-a-call-off--docs',
     name: 'Take back a call-off',
     story: 'As a tutor, I want to withdraw a call-off from More actions so that my session returns to scheduled.',
     role: 'Tutor',
     kind: 'Variant',
+    scenario: 'Call-off Request',
+    path: null,
     steps: [
         {
             number: 1,
@@ -311,11 +331,13 @@ export const TAKE_BACK_A_CALL_OFF = {
 
 export const SEE_HOW_MY_STUDENTS_ARE_DOING = {
     id: 'pre-session-see-how-my-students-are-doing',
-    docsId: 'flows-pre-session-see-how-my-students-are-doing--docs',
+    docsId: 'flows-pre-session-session-prep-resources-see-how-my-students-are-doing--docs',
     name: 'See how my students are doing',
     story: 'As a tutor, I want to view, filter, and search everyone I have tutored this semester by name and weekly status so that I can see how my students are doing before a session.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Session Prep & Resources',
+    path: null,
     steps: [
         {
             number: 1,
@@ -339,11 +361,13 @@ export const SEE_HOW_MY_STUDENTS_ARE_DOING = {
 
 export const SEE_HOW_THE_STUDENTS_IN_MY_GROUPS_ARE_DOING = {
     id: 'pre-session-see-how-the-students-in-my-groups-are-doing',
-    docsId: 'flows-pre-session-see-how-the-students-in-my-groups-are-doing--docs',
+    docsId: 'flows-pre-session-session-prep-resources-see-how-the-students-in-my-groups-are-doing--docs',
     name: 'See how the students in my groups are doing',
     story: 'As a lead tutor, I want to view, filter, search, and page through students across the groups I lead this semester so that I can see how the students in my groups are doing.',
     role: 'Lead tutor',
     kind: 'Variant',
+    scenario: 'Session Prep & Resources',
+    path: null,
     steps: [
         {
             number: 1,
@@ -360,11 +384,13 @@ export const SEE_HOW_THE_STUDENTS_IN_MY_GROUPS_ARE_DOING = {
 
 export const SEE_WHEN_MY_NEXT_SESSION_STARTS = {
     id: 'pre-session-see-when-my-next-session-starts',
-    docsId: 'flows-pre-session-see-when-my-next-session-starts--docs',
+    docsId: 'flows-pre-session-standard-scheduling-see-when-my-next-session-starts--docs',
     name: 'See when my next session starts',
     story: 'As a tutor, I want to see when my next session starts and review my student group so that I arrive prepared.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Standard Scheduling',
+    path: 'Schedule as issued',
     steps: [
         {
             number: 1,
@@ -387,11 +413,13 @@ export const SEE_WHEN_MY_NEXT_SESSION_STARTS = {
 
 export const TRY_AGAIN_WHEN_MY_SESSIONS_DID_NOT_LOAD = {
     id: 'pre-session-try-again-when-my-sessions-did-not-load',
-    docsId: 'flows-pre-session-try-again-when-my-sessions-did-not-load--docs',
+    docsId: 'flows-pre-session-standard-scheduling-try-again-when-my-sessions-did-not-load--docs',
     name: 'Try again when my sessions did not load',
     story: 'As a tutor, I want to select Try again or get the Zoom link in Slack if sessions fail to load so that I arrive prepared.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Standard Scheduling',
+    path: 'Schedule as issued',
     steps: [
         {
             number: 1,
@@ -407,11 +435,13 @@ export const TRY_AGAIN_WHEN_MY_SESSIONS_DID_NOT_LOAD = {
 
 export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
     id: 'pre-session-see-when-the-session-i-lead-starts',
-    docsId: 'flows-pre-session-see-when-the-session-i-lead-starts-lead-tutor--docs',
+    docsId: 'flows-pre-session-standard-scheduling-see-when-the-session-i-lead-starts-lead-tutor--docs',
     name: 'See when the session I lead starts (Lead tutor)',
     story: 'As a lead tutor, I want to track the countdown for the session I lead, check the tutor roster and students, and join on time so that the session starts smoothly.',
     role: 'Lead tutor',
     kind: 'Variant',
+    scenario: 'Standard Scheduling',
+    path: 'Schedule as issued',
     steps: [
         {
             number: 1,
@@ -448,11 +478,13 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
 
 export const ACT_ON_MY_LATEST_NOTICE = {
     id: 'pre-session-act-on-my-latest-notice',
-    docsId: 'flows-pre-session-act-on-my-latest-notice--docs',
+    docsId: 'flows-pre-session-fill-in-request-act-on-my-latest-notice--docs',
     name: 'Act on my latest notice',
     story: 'As a tutor, I want to act on my current notice so that nothing owed falls behind.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Fill-in Request',
+    path: null,
     steps: [
         {
             number: 1,
@@ -468,11 +500,13 @@ export const ACT_ON_MY_LATEST_NOTICE = {
 
 export const CHECK_TODAYS_SESSIONS_AND_FILL_INS = {
     id: 'pre-session-check-todays-sessions-and-fill-ins',
-    docsId: 'flows-pre-session-check-today-s-sessions-and-fill-ins-supervisor--docs',
+    docsId: 'flows-pre-session-standard-scheduling-check-today-s-sessions-and-fill-ins-supervisor--docs',
     name: "Check today's sessions and fill-ins (Supervisor)",
     story: "As a supervisor, I want to check today's sessions and open fill-ins so that I can spot what needs attention today.",
     role: 'Supervisor',
     kind: 'Happy path',
+    scenario: 'Standard Scheduling',
+    path: null,
     steps: [
         {
             number: 1,
@@ -488,11 +522,13 @@ export const CHECK_TODAYS_SESSIONS_AND_FILL_INS = {
 
 export const SETTLE_MY_TO_DO_LIST = {
     id: 'pre-session-settle-my-to-do-list',
-    docsId: 'flows-pre-session-settle-my-to-do-list-supervisor--docs',
+    docsId: 'flows-pre-session-supervisor-program-administration-settle-my-to-do-list-supervisor--docs',
     name: 'Settle my To do list (Supervisor)',
     story: "As a supervisor, I want to filter my To do list and settle call-offs, weekly changes, debrief prep, and reminders so that nothing blocks today's sessions.",
     role: 'Supervisor',
     kind: 'Happy path',
+    scenario: 'Supervisor Program Administration',
+    path: 'Standard',
     steps: [
         {
             number: 1,
@@ -522,11 +558,13 @@ export const SETTLE_MY_TO_DO_LIST = {
 
 export const TRY_AGAIN_WHEN_CALL_OFFS_DID_NOT_LOAD = {
     id: 'pre-session-try-again-when-call-offs-did-not-load',
-    docsId: 'flows-pre-session-try-again-when-call-offs-did-not-load-supervisor--docs',
+    docsId: 'flows-pre-session-call-off-request-try-again-when-call-offs-did-not-load-supervisor--docs',
     name: 'Try again when call-offs did not load (Supervisor)',
     story: 'As a supervisor, I want to select Try again if call-offs fail to load so that I can spot what needs attention today.',
     role: 'Supervisor',
     kind: 'Exception',
+    scenario: 'Call-off Request',
+    path: null,
     steps: [
         {
             number: 1,
@@ -544,11 +582,13 @@ export const ADMIN_SESSIONS_STATES_PREFIX = 'screens-admin-sessions-overview';
 
 export const DECIDE_LATE_CALL_OFFS = {
     id: 'pre-session-decide-late-call-offs',
-    docsId: 'flows-pre-session-decide-late-call-offs--docs',
+    docsId: 'flows-pre-session-call-off-request-decide-late-call-offs--docs',
     name: 'Decide late call-offs',
     story: 'As a supervisor, I want to decide call-offs under 12 hours as Excused or Unexcused so that tutor attendance records stay accurate.',
     role: 'Supervisor',
     kind: 'Exception',
+    scenario: 'Call-off Request',
+    path: 'Under 12 hours',
     steps: [
         {
             number: 1,
@@ -582,6 +622,8 @@ export const NAME_A_NEW_LEAD_BEFORE_DECIDING_A_LEADS_CALL_OFF = {
     story: 'As a supervisor, I want to name another tutor as lead before deciding a lead tutor call-off so that the session still has a lead.',
     role: 'Supervisor',
     kind: 'Exception',
+    scenario: 'Call-off Request',
+    path: 'Under 12 hours',
     steps: [
         {
             number: 1,
@@ -603,11 +645,13 @@ export const NAME_A_NEW_LEAD_BEFORE_DECIDING_A_LEADS_CALL_OFF = {
 
 export const DECIDE_WEEKLY_SLOT_CHANGES = {
     id: 'pre-session-decide-weekly-slot-changes',
-    docsId: 'flows-pre-session-decide-weekly-slot-changes--docs',
+    docsId: 'flows-pre-session-call-off-request-decide-weekly-slot-changes--docs',
     name: 'Decide weekly slot changes',
     story: 'As a supervisor, I want to approve or decline weekly slot change requests in the Approvals queue so that recurring schedules stay accurate.',
     role: 'Supervisor',
     kind: 'Variant',
+    scenario: 'Call-off Request',
+    path: 'Recurring withdrawal',
     steps: [
         {
             number: 1,

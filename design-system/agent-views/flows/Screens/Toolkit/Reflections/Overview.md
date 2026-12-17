@@ -30,7 +30,7 @@ Owed, Submitted, WholeFlow
 - [Report a session that did not happen](../../../Post-session/Report a session that did not happen.md) — Exception; 4 steps
 - [Explain why I missed a session](../../../Post-session/Explain why I missed a session.md) — Exception; 4 steps
 - [Edit a reflection I submitted](../../../Post-session/Edit a reflection I submitted.md) — Variant; 2 steps
-- [Move between areas of the app](../../../Program Administration/Move between areas of the app.md) — Happy path; 13 steps
+- [Move between areas of the app](../../../Program-administration/Move between areas of the app.md) — Happy path; 13 steps
 
 ## Screen frame
 

@@ -20,7 +20,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Edit a reflection I submitted',
+    title: 'Flows/Post-session/Session Reflection/Edit a reflection I submitted',
     component: ReflectionFlow,
     tags: ['autodocs'],
     parameters: {

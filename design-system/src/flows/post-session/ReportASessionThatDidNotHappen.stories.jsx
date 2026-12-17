@@ -20,7 +20,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Report a session that did not happen',
+    title: 'Flows/Post-session/Session Reflection/Report a session that did not happen',
     component: ReportFlow,
     tags: ['autodocs'],
     parameters: {

@@ -6,7 +6,7 @@ As a tutor, I want to mark that I did not record the session on Session informat
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Say I did not record the session`
+- **Storybook:** `Flows/Post-session/Session Reflection/Say I did not record the session`
 - **Source:** `design-system/src/flows/post-session/SayIDidNotRecordTheSession.stories.jsx`
 
 ## Steps

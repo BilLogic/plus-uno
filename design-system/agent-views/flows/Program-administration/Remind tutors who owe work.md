@@ -6,8 +6,9 @@ As a supervisor, I want to remind tutors who owe reflections, recordings, or les
 
 - **Kind:** Happy path
 - **Role:** Supervisor
-- **Storybook:** `Flows/Program Administration/Remind tutors who owe work`
-- **Source:** `design-system/src/flows/program-administration/RemindTutorsWhoOweWork.stories.jsx`
+- **Path:** Standard
+- **Storybook:** `Flows/Program-administration/Supervisor Program Administration/Remind tutors who owe work`
+- **Source:** `design-system/src/flows/program-administration/programAdministrationFlows.js`
 
 ## Steps
 

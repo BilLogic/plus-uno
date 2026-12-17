@@ -6,7 +6,8 @@ As a tutor, I want to report why a session did not happen when no attendance was
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Report a session that did not happen`
+- **Path:** Session did not happen
+- **Storybook:** `Flows/Post-session/Session Reflection/Report a session that did not happen`
 - **Source:** `design-system/src/flows/post-session/ReportASessionThatDidNotHappen.stories.jsx`
 
 ## Steps

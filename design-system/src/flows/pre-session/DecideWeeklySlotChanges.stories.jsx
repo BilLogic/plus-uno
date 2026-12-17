@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Pre-session/Decide weekly slot changes',
+    title: 'Flows/Pre-session/Call-off Request/Decide weekly slot changes',
     component: SessionsPage,
     tags: ['autodocs'],
     parameters: {

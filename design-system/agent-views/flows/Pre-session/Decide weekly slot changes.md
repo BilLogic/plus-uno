@@ -6,7 +6,8 @@ As a supervisor, I want to approve or decline weekly slot change requests in the
 
 - **Kind:** Variant
 - **Role:** Supervisor
-- **Storybook:** `Flows/Pre-session/Decide weekly slot changes`
+- **Path:** Recurring withdrawal
+- **Storybook:** `Flows/Pre-session/Call-off Request/Decide weekly slot changes`
 - **Source:** `design-system/src/flows/pre-session/DecideWeeklySlotChanges.stories.jsx`
 
 ## Steps

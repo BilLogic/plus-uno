@@ -7,7 +7,7 @@
  *
  * THE SHAPES IT READS.
  * - Flows by phase: individual stories under `design-system/src/flows/<phase>/`
- *   titled `Flows/<Phase>/<Flow>`, with flow data records naming ordered steps,
+ *   titled `Flows/<Phase>/<Scenario>/<Flow>`, with flow data records naming ordered steps,
  *   Screens, states, and Parts.
  * - Screens by area: story files under `design-system/src/screens/<area>/<screen>/`
  *   titled `Screens/<Area>/<Screen>` with state stories under `Screens/<Area>/<Screen>`
@@ -361,12 +361,17 @@ export const viewPathOf = (flow) =>
     ? `${FLOW_VIEWS}/Screens/${flow.area}/${flow.name}.md`
     : `${FLOW_VIEWS}/${flow.area}/${flow.name}.md`;
 
+/** A phase Flow view's path under the views folder: phase, then the Flow. The scenario is in the view's Storybook title and Path line. */
+export const phaseViewPathOf = (flow) => `${flow.phase}/${flow.name}.md`;
+
 /** Renders a phase Flow view. */
 export function renderPhaseFlowView(flow) {
   let d = `${FLOW_VIEWS_HEADER}\n\n# ${flow.name}\n\n`;
   if (flow.story) d += `${flow.story}\n\n`;
   d += `- **Kind:** ${flow.kind || 'Happy path'}\n`;
   d += `- **Role:** ${flow.role || 'Tutor'}\n`;
+  // The scenario is the third segment of the Storybook title below; only the path is not read from it.
+  if (flow.path) d += `- **Path:** ${flow.path}\n`;
   d += `- **Storybook:** \`${flow.title || `Flows/${flow.phase}/${flow.name}`}\`\n`;
   d += `- **Source:** \`${flow.sourceFile}\`\n\n`;
 
@@ -430,7 +435,7 @@ export function renderScreenView(screen) {
     for (const f of screen.flows) {
       const stepsCount = f.steps ? f.steps.length : 0;
       const up = '../'.repeat(`Screens/${screen.area}/${screen.name}`.split('/').length - 1);
-      d += `- [${f.name}](${up}${f.phase}/${f.name}.md) — ${f.kind || 'Happy path'}; ${stepsCount} step${stepsCount === 1 ? '' : 's'}\n`;
+      d += `- [${f.name}](${up}${phaseViewPathOf(f)}) — ${f.kind || 'Happy path'}; ${stepsCount} step${stepsCount === 1 ? '' : 's'}\n`;
     }
     d += '\n';
   } else {
@@ -488,7 +493,7 @@ export function buildShelfData(root = REPO_ROOT) {
     const phaseDir = path.join(root, 'design-system/src/flows', phaseFolder);
     let storyFile = rawFlow.file && rawFlow.file.endsWith('.stories.jsx') ? rawFlow.file : null;
     let storyTitle = rawFlow.title || null;
-    const expectedTitle = `Flows/${rawFlow.phase}/${rawFlow.name}`;
+    const expectedTitle = rawFlow.title ?? `Flows/${rawFlow.phase}/${rawFlow.name}`;
     if (!storyFile && fs.existsSync(phaseDir)) {
       const candidates = fs.readdirSync(phaseDir).filter((f) => f.endsWith('.stories.jsx'));
       for (const cand of candidates) {
@@ -506,6 +511,8 @@ export function buildShelfData(root = REPO_ROOT) {
     phaseFlows.push({
       name: rawFlow.name,
       phase: storyPhase,
+      scenario: rawFlow.scenario ?? null,
+      path: rawFlow.path ?? null,
       story: rawFlow.story,
       kind: rawFlow.kind || 'Happy path',
       role: rawFlow.role || 'Tutor',
@@ -605,7 +612,7 @@ export function buildShelfData(root = REPO_ROOT) {
 /** The existence list of flows, linking each view. */
 export function renderFlowsIndex(flowsOrData) {
   let d = `${FLOW_VIEWS_HEADER}\n\n# Flows\n\n`;
-  d += 'A Flow is one user story as a series of Screens built from Core, with a Storybook face: Flows by phase (`Flows/<Phase>/<Flow>`) and Screens by area and tab (`Screens/<Area>/<Tab>/<Page>`). This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow\'s Screens and what each is built from.\n\n';
+  d += 'A Flow is one user story as a series of Screens built from Core, with a Storybook face: Flows by phase and scenario (`Flows/<Phase>/<Scenario>/<Flow>`) and Screens by area and tab (`Screens/<Area>/<Tab>/<Page>`). This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow\'s Screens and what each is built from.\n\n';
 
   let phaseFlows = [];
   let shelfScreens = [];
@@ -637,12 +644,21 @@ export function renderFlowsIndex(flowsOrData) {
     }
     for (const [phase, fls] of byPhase.entries()) {
       d += `## ${phase}\n\n`;
-      fls.sort((a, b) => a.name.localeCompare(b.name));
+      const scenarios = [];
       for (const f of fls) {
-        const stepsCount = f.steps ? f.steps.length : 0;
-        d += `- [${f.name}](${f.phase}/${f.name}.md) — ${stepsCount} step${stepsCount === 1 ? '' : 's'}\n`;
+        const scenario = f.scenario ?? null;
+        if (!scenarios.includes(scenario)) scenarios.push(scenario);
       }
-      d += '\n';
+      scenarios.sort((x, y) => (x === 'No blueprint scenario') - (y === 'No blueprint scenario') || (x ?? '').localeCompare(y ?? ''));
+      for (const scenario of scenarios) {
+        const group = fls.filter((f) => (f.scenario ?? null) === scenario).sort((x, y) => x.name.localeCompare(y.name));
+        if (scenario) d += `### ${scenario}\n\n`;
+        for (const f of group) {
+          const stepsCount = f.steps ? f.steps.length : 0;
+          d += `- [${f.name}](${phaseViewPathOf(f)}) — ${stepsCount} step${stepsCount === 1 ? '' : 's'}\n`;
+        }
+        d += '\n';
+      }
     }
   }
 
@@ -759,7 +775,7 @@ export const flowIndexEntries = (flows, { repoRoot = REPO_ROOT, phaseOnly = fals
       doneWhen: flow.doneWhen,
       walk: flow.walk ?? null,
       purpose: flow.story,
-      view: `${FLOW_VIEWS}/${flow.phase}/${flow.name}.md`,
+      view: `${FLOW_VIEWS}/${phaseViewPathOf(flow)}`,
       sourceFile: flow.sourceFile ?? null,
       source: flow.sourceFile ? posix.dirname(flow.sourceFile) : null,
       templates: [...new Set(matchedScreens.flatMap((screen) => screen.frame?.templates ?? []))].sort(),
@@ -813,7 +829,7 @@ export const flowArtifactsOf = (flows, { repoRoot = REPO_ROOT } = {}) => {
   // Phase flows
   for (const flow of phaseFlows) {
     artifacts.push({
-      file: `${FLOW_VIEWS}/${flow.phase}/${flow.name}.md`,
+      file: `${FLOW_VIEWS}/${phaseViewPathOf(flow)}`,
       content: renderPhaseFlowView(flow),
     });
   }
@@ -998,7 +1014,7 @@ export function nearestFlow(kit, flows) {
   // brief could score, so the reading keeps its scale as flows are added and as briefs get longer.
   // A name is also read closed up, so "Log in" answers a brief that says "login".
   const closed = (name) => name.replace(/[\s-]+/g, '');
-  const text = (flow) => ({ name: [flow.area, flow.name, closed(flow.name) === flow.name ? '' : closed(flow.name)].filter(Boolean).join(' '), summary: flow.purpose ?? '', usage: [...(flow.parts ?? []), ...declaredBy(flow), ...flow.screens.map((s) => s.name)].join(' ') });
+  const text = (flow) => ({ name: [flow.area, flow.name, closed(flow.name) === flow.name ? '' : closed(flow.name)].filter(Boolean).join(' '), summary: flow.purpose ?? flow.story ?? '', usage: [...(flow.parts ?? []), ...declaredBy(flow), ...flow.screens.map((s) => s.name)].join(' ') });
   const said = flows.map((flow) => new Set(tokenize(Object.values(text(flow)).join(' '))));
   const rarity = (word) => {
     const k = said.filter((set) => set.has(word)).length;

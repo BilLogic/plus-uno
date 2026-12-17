@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/In-session/Join my session on time',
+    title: 'Flows/In-session/Before Students Join/Join my session on time',
     component: HomePage,
     tags: ['autodocs'],
     parameters: {
@@ -52,7 +52,7 @@ export const JoinMySessionOnTime = {
         // 3. Done when text
         await expect(canvas.getByText(JOIN_MY_SESSION_ON_TIME.doneWhen)).toBeInTheDocument();
 
-        // 4. Screen link in "Screens in this Flow"
+        // 4. Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Home' });
         await expect(screenLink).toHaveAttribute('href', `./?path=/docs/${HOME_DOCS_ID}`);
     },

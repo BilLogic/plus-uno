@@ -6,7 +6,8 @@ As a tutor, I want to see a warning Flag when another tutor took a fill-in first
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/Pre-session/Find another fill-in when someone took mine first`
+- **Path:** Slot gets covered
+- **Storybook:** `Flows/Pre-session/Fill-in Request/Find another fill-in when someone took mine first`
 - **Source:** `design-system/src/flows/pre-session/FindAnotherFillInWhenSomeoneTookMineFirst.stories.jsx`
 
 ## Steps

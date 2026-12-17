@@ -6,7 +6,7 @@ As a tutor, I want to retry a failed recording upload on Session information so 
 
 - **Kind:** Exception
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Retry a recording upload that failed`
+- **Storybook:** `Flows/Post-session/Session Reflection/Retry a recording upload that failed`
 - **Source:** `design-system/src/flows/post-session/RetryARecordingUploadThatFailed.stories.jsx`
 
 ## Steps

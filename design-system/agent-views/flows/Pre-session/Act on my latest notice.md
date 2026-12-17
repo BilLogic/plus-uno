@@ -6,7 +6,7 @@ As a tutor, I want to act on my current notice so that nothing owed falls behind
 
 - **Kind:** Happy path
 - **Role:** Tutor
-- **Storybook:** `Flows/Pre-session/Act on my latest notice`
+- **Storybook:** `Flows/Pre-session/Fill-in Request/Act on my latest notice`
 - **Source:** `design-system/src/flows/pre-session/ActOnMyLatestNotice.stories.jsx`
 
 ## Steps

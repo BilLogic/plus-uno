@@ -26,7 +26,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Onboarding/Try a demo',
+    title: 'Flows/Onboarding/No blueprint scenario/Try a demo',
     component: DemoPage,
     tags: ['autodocs'],
     parameters: {
@@ -57,6 +57,6 @@ export const TryADemo = {
 
         await expect(canvas.getByText(TRY_A_DEMO.doneWhen)).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-overview--docs');
-        await expect(canvas.getByRole('link', { name: 'Try a demo' })).toHaveAttribute('href', './?path=/docs/screens-login-try-a-demo--docs');
+        await expect(within(step2).getByRole('link', { name: 'Open the Try a demo screen' })).toHaveAttribute('href', './?path=/docs/screens-login-try-a-demo--docs');
     },
 };

@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Onboarding/Finish onboarding to unlock sign-up',
+    title: 'Flows/Onboarding/Session Sign Up/Finish onboarding to unlock sign-up',
     component: HomePage,
     tags: ['autodocs'],
     parameters: {
@@ -53,7 +53,7 @@ export const FinishOnboardingToUnlockSignUp = {
         // 3. Done when text
         await expect(canvas.getByText(FINISH_ONBOARDING_TO_UNLOCK_SIGN_UP.doneWhen)).toBeInTheDocument();
 
-        // 4. Screen link in "Screens in this Flow"
+        // 4. Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Home' });
         await expect(screenLink).toHaveAttribute('href', `./?path=/docs/${HOME_DOCS_ID}`);
     },

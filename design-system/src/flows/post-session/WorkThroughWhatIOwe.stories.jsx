@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Work through what I owe',
+    title: 'Flows/Post-session/Session Reflection/Work through what I owe',
     component: HomePage,
     tags: ['autodocs'],
     parameters: {
@@ -53,7 +53,7 @@ export const WorkThroughWhatIOwe = {
         // 3. Done when text
         await expect(canvas.getByText(WORK_THROUGH_WHAT_I_OWE.doneWhen)).toBeInTheDocument();
 
-        // 4. Screen link in "Screens in this Flow"
+        // 4. Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Home' });
         await expect(screenLink).toHaveAttribute('href', `./?path=/docs/${HOME_DOCS_ID}`);
     },

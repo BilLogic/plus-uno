@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Program Administration/Check whether tutors are keeping up (Supervisor)',
+    title: 'Flows/Program Administration/Supervisor Program Administration/Check whether tutors are keeping up (Supervisor)',
     component: HomePage,
     tags: ['autodocs'],
     parameters: {
@@ -52,7 +52,7 @@ export const CheckWhetherTutorsAreKeepingUpSupervisor = {
         // 3. Done when text
         await expect(canvas.getByText(CHECK_WHETHER_TUTORS_ARE_KEEPING_UP.doneWhen)).toBeInTheDocument();
 
-        // 4. Screen link in "Screens in this Flow"
+        // 4. Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Home' });
         await expect(screenLink).toHaveAttribute('href', `./?path=/docs/${HOME_DOCS_ID}`);
     },

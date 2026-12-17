@@ -6,7 +6,8 @@ As a tutor, I want to pick an earlier two-week period from the Period selector o
 
 - **Kind:** Variant
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Look back at an earlier feedback period`
+- **Path:** Monthly Reviews list
+- **Storybook:** `Flows/Post-session/Personalized Coaching/Look back at an earlier feedback period`
 - **Source:** `design-system/src/flows/post-session/LookBackAtAnEarlierFeedbackPeriod.stories.jsx`
 
 ## Steps

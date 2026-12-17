@@ -127,8 +127,8 @@ const MOVED_HOME_DOCS = {
 
 const MOVED_PILOT_DOCS = {
   'flows-toolkit-screens-sessions': 'Screens/Toolkit/Sessions/Overview',
-  'flows-toolkit-flows-pick-up-a-fill-in-or-sign-up': 'Flows/Pre-session/Pick up a fill-in',
-  'flows-toolkit-flows-call-off-or-ask-for-a-swap': 'Flows/Pre-session/Call off a session',
+  'flows-toolkit-flows-pick-up-a-fill-in-or-sign-up': 'Flows/Pre-session/Fill-in Request/Pick up a fill-in',
+  'flows-toolkit-flows-call-off-or-ask-for-a-swap': 'Flows/Pre-session/Call-off Request/Call off a session',
   'flows-toolkit-parts-sessions-sessions-list': 'Screens/Toolkit/Sessions/Sessions table',
   'flows-toolkit-parts-sessions-sign-up': 'Screens/Toolkit/Sessions/Sign-up modal',
   'flows-toolkit-parts-sessions-take-a-fill-in': 'Screens/Toolkit/Sessions/Fill-in flag',
@@ -184,21 +184,21 @@ const MOVED_TOOLKIT_DOCS = {
 const MOVED_LOGIN_APP_DOCS = {
   'flows-login-overview': 'Flows/Overview',
   'flows-login-key-flows': 'Flows/Overview',
-  'flows-login-journey': 'Flows/Onboarding/Log in',
+  'flows-login-journey': 'Flows/Onboarding/Employment & Access/Log in',
   'flows-login-log-in': 'Screens/Login/Overview',
   'flows-login-before-you-start': 'Screens/Login/Before you start',
   'flows-login-try-a-demo': 'Screens/Login/Try a demo',
   'flows-login-parts-log-in-card': 'Screens/Login/Login card',
   'flows-login-parts-login-shell': 'Screens/Login/Shared parts/Login page',
-  'flows-app-overview': 'Flows/Program Administration/Move between areas of the app',
-  'flows-app-key-flows': 'Flows/Program Administration/Move between areas of the app',
-  'flows-app-app-journey': 'Flows/Program Administration/Move between areas of the app',
+  'flows-app-overview': 'Flows/Program Administration/No blueprint scenario/Move between areas of the app',
+  'flows-app-key-flows': 'Flows/Program Administration/No blueprint scenario/Move between areas of the app',
+  'flows-app-app-journey': 'Flows/Program Administration/No blueprint scenario/Move between areas of the app',
 };
 
 const MOVED_TRAINING_DOCS = {
   'flows-training-lessons': 'Screens/Training/Lessons/Overview',
   'flows-training-lesson': 'Screens/Training/Lessons/Detail',
-  'flows-training-lessons-journey': 'Flows/Post-session/Take a lesson',
+  'flows-training-lessons-journey': 'Flows/Post-session/Continued learning/Take a lesson',
   'flows-training-onboarding': 'Screens/Training/Onboarding/Overview',
   'flows-training-parts-onboarding-steps': 'Screens/Training/Onboarding/Onboarding steps table',
   'flows-training-parts-certificate-and-completed-steps': 'Screens/Training/Onboarding/Certificate card',
@@ -261,6 +261,39 @@ const MOVED_SCREEN_SHELF = {
   'screens-home-home': 'Screens/Home/Overview',
   'screens-training-overview': 'Screens/Overview',
 };
+/** Flow docs ids that moved when the Flows shelf grouped each phase by blueprint scenario: the title the Flow had, and the title it has. */
+function flowShelfMoves() {
+  const root = new URL('../design-system/src/flows/', import.meta.url).pathname;
+  const moves = [];
+  for (const phaseDir of fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory())) {
+    for (const file of fs.readdirSync(root + phaseDir.name).filter((f) => f.endsWith('.stories.jsx'))) {
+      const src = fs.readFileSync(`${root}${phaseDir.name}/${file}`, 'utf8');
+      const title = src.match(/export default \{[\s\S]*?title: (['"])((?:(?!\1).)+)\1/)?.[2];
+      const segs = title?.split('/') ?? [];
+      if (segs[0] === 'Flows' && segs.length === 4 && src.includes('FlowPage')) {
+        moves.push({ oldTitle: `Flows/${segs[1]}/${segs[3]}`, newTitle: title });
+      }
+    }
+  }
+  return moves;
+}
+
+test('every Flow docs id from before the scenario folders redirects to the Flow page now in its scenario folder', async () => {
+  const { storybookId } = await import('./lib/storybook-id.mjs');
+  const redirectMap = new Map(rules.map((r) => [r.from, r.to]));
+  const moves = flowShelfMoves();
+  assert.equal(moves.length, 87);
+  for (const { oldTitle, newTitle } of moves) {
+    const from = storybookId(oldTitle, 'Docs').replace(/--docs$/, '');
+    assert.equal(redirectMap.get(from), storybookId(newTitle, 'Docs').replace(/--docs$/, ''), `redirect target for ${oldTitle}`);
+  }
+});
+
+test('no Flow overview of a single phase has a page: the old per-phase overview ids are not live', () => {
+  for (const phase of ['application', 'onboarding', 'pre-session', 'in-session', 'post-session', 'program-administration']) {
+    assert.ok(!ids.has(`flows-${phase}-overview`), `flows-${phase}-overview is a live page`);
+  }
+});
 
 const storyRules = [
   ...toml.matchAll(
@@ -269,8 +302,12 @@ const storyRules = [
 ].map((m) => ({ from: m[1], to: m[2] }));
 
 test('the renamed and folded docs ids each redirect to a live page', () => {
-  assert.equal(rules.length, 196);
+  const movedFlowIds = new Set(
+    flowShelfMoves().flatMap(({ oldTitle, newTitle }) => [toId(oldTitle), toId(newTitle)]),
+  );
+  assert.equal(rules.length, 283);
   for (const r of rules) {
+    if (movedFlowIds.has(r.from) && movedFlowIds.has(r.to)) continue;
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
     if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS || r.from in MOVED_TRAINING_DOCS || r.from in MOVED_LOGIN_APP_DOCS || r.from in MOVED_ADMIN_DOCS || r.from in MOVED_SCREEN_SHELF) continue;
     assert.ok(ids.has(r.to), `${r.from} redirects to ${r.to}, which is not a page`);
@@ -561,10 +598,10 @@ const RETIRED_PILOT_2_STORIES = {
     'flows-toolkit-parts-sessions-call-off--status-in-the-row',
     'flows-toolkit-parts-sessions-call-off--unexcused-row-status',
   ],
-  'flows-pre-session-call-off-a-session--docs': [
+  'flows-pre-session-call-off-request-call-off-a-session--docs': [
     'flows-toolkit-flows-call-off-or-ask-for-a-swap--call-off-or-ask-for-a-swap',
   ],
-  'flows-pre-session-pick-up-a-fill-in--docs': [
+  'flows-pre-session-fill-in-request-pick-up-a-fill-in--docs': [
     'flows-toolkit-flows-pick-up-a-fill-in-or-sign-up--pick-up-a-fill-in-or-sign-up',
   ],
   'screens-toolkit-sessions-overview--docs': [
@@ -1011,20 +1048,20 @@ test('every retired Login and App docs and story id redirects to its new shelf p
       'flows-login-overview--overview',
       'flows-login-key-flows--key-flows-page',
     ],
-    'flows-onboarding-log-in--docs': [
+    'flows-onboarding-employment-access-log-in--docs': [
       'flows-login-journey--whole-flow',
       'flows-login-journey--test-logging-back-in-when-already-accepted',
       'flows-login-journey--test-clever-for-school-admin',
     ],
-    'flows-onboarding-accept-the-tutor-agreements--docs': ['flows-login-journey--test-first-login'],
-    'flows-onboarding-log-back-in-after-a-timeout--docs': ['flows-login-journey--test-logging-back-in-when-not-accepted'],
-    'flows-onboarding-try-a-demo--docs': [
+    'flows-onboarding-employment-access-accept-the-tutor-agreements--docs': ['flows-login-journey--test-first-login'],
+    'flows-onboarding-employment-access-log-back-in-after-a-timeout--docs': ['flows-login-journey--test-logging-back-in-when-not-accepted'],
+    'flows-onboarding-no-blueprint-scenario-try-a-demo--docs': [
       'flows-login-journey--test-demo-as-supervisor',
       'flows-login-journey--test-demo-then-back',
     ],
-    'flows-onboarding-try-again-after-a-failed-log-in--docs': ['flows-login-journey--test-login-failed'],
-    'flows-onboarding-ask-for-access-when-i-have-no-invitation--docs': ['flows-login-journey--test-no-invitation'],
-    'flows-onboarding-try-again-when-my-agreement-did-not-save--docs': ['flows-login-journey--test-agreement-save-rejected'],
+    'flows-onboarding-employment-access-try-again-after-a-failed-log-in--docs': ['flows-login-journey--test-login-failed'],
+    'flows-onboarding-employment-access-ask-for-access-when-i-have-no-invitation--docs': ['flows-login-journey--test-no-invitation'],
+    'flows-onboarding-employment-access-try-again-when-my-agreement-did-not-save--docs': ['flows-login-journey--test-agreement-save-rejected'],
     'screens-login-overview--docs': [
       'flows-login-log-in--login',
       'flows-login-log-in--no-invitation',
@@ -1049,10 +1086,10 @@ test('every retired Login and App docs and story id redirects to its new shelf p
       'flows-login-parts-log-in-card--default',
     ],
     'screens-login-shared-parts-login-page--docs': ['flows-login-parts-login-shell--part-page-story'],
-    'flows-onboarding-log-out--docs': [
+    'flows-onboarding-no-blueprint-scenario-log-out--docs': [
       'flows-app-app-journey--test-log-out-returns-to-log-in',
     ],
-    'flows-program-administration-move-between-areas-of-the-app--docs': [
+    'flows-program-administration-no-blueprint-scenario-move-between-areas-of-the-app--docs': [
       'flows-app-overview--overview-page',
       'flows-app-key-flows--key-flows-page',
       'flows-app-app-journey--whole-app',
@@ -1081,7 +1118,7 @@ test('every retired Login and App docs and story id redirects to its new shelf p
     ],
     'screens-toolkit-reflections-no-show--docs': ['flows-app-app-journey--test-drill-explain-absence-and-ways-out'],
     'screens-toolkit-reflections-report-what-happened--docs': ['flows-app-app-journey--test-drill-report-and-ways-out'],
-    'flows-post-session-claim-and-share-my-certified-tutor-certificate--docs': [
+    'flows-post-session-personalized-coaching-claim-and-share-my-certified-tutor-certificate--docs': [
       'flows-app-app-journey--test-claim-certificate-from-home',
     ],
   };
@@ -1097,11 +1134,11 @@ test('every retired Login and App docs and story id redirects to its new shelf p
     'flows-app-app-journey--test-drill-lesson-done-read-only',
     'flows-app-app-journey--test-drill-lesson-reduced-motion',
   ]) {
-    assert.equal(redirectMap.get(`/story/${id}`), '/docs/flows-post-session-take-a-lesson--docs', `redirect target for /story/${id}`);
+    assert.equal(redirectMap.get(`/story/${id}`), '/docs/flows-post-session-continued-learning-take-a-lesson--docs', `redirect target for /story/${id}`);
   }
   assert.equal(
     redirectMap.get('/story/flows-app-app-journey--test-supervisor-record-journey'),
-    '/story/flows-program-administration-tutors-journey--whole-flow',
+    '/story/flows-program-administration-supervisor-program-administration-tutors-journey--whole-flow',
   );
 });
 
@@ -1165,7 +1202,7 @@ const RETIRED_TRAINING_MOVE_STORIES = {
     'flows-training-lesson--test-done-lesson-read-only',
     'flows-training-lesson--test-last-section-reads-finish',
   ],
-  'flows-post-session-take-a-lesson--docs': [
+  'flows-post-session-continued-learning-take-a-lesson--docs': [
     'flows-training-lessons-journey--whole-flow',
     'flows-training-lessons-journey--test-resume-to-finish',
     'flows-training-lessons-journey--test-save-and-exit',

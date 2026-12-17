@@ -6,7 +6,8 @@ As a tutor, I want to open a submitted reflection read-only from Reflections and
 
 - **Kind:** Variant
 - **Role:** Tutor
-- **Storybook:** `Flows/Post-session/Edit a reflection I submitted`
+- **Path:** Edits a submitted reflection
+- **Storybook:** `Flows/Post-session/Session Reflection/Edit a reflection I submitted`
 - **Source:** `design-system/src/flows/post-session/EditAReflectionISubmitted.stories.jsx`
 
 ## Steps

@@ -29,7 +29,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Take a lesson',
+    title: 'Flows/Post-session/Continued learning/Take a lesson',
     component: LessonView,
     tags: ['autodocs'],
     parameters: {
@@ -69,6 +69,6 @@ export const TakeALesson = {
         );
 
         await expect(canvas.getByRole('link', { name: 'Lessons' })).toHaveAttribute('href', './?path=/docs/screens-training-lessons-overview--docs');
-        await expect(canvas.getByRole('link', { name: 'Lesson' })).toHaveAttribute('href', './?path=/docs/screens-training-lessons-detail--docs');
+        await expect(within(canvas.getByTestId('step-row-2')).getByRole('link', { name: 'Open the Lesson screen' })).toHaveAttribute('href', './?path=/docs/screens-training-lessons-detail--docs');
     },
 };

@@ -18,7 +18,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Application/Fix the rows a CSV import skipped',
+    title: 'Flows/Application/Interview & Offer/Fix the rows a CSV import skipped',
     component: TutorsPage,
     tags: ['autodocs'],
     parameters: {

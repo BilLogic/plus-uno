@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Onboarding/Get started as a new tutor',
+    title: 'Flows/Onboarding/Onboarding Modules/Get started as a new tutor',
     component: HomePage,
     tags: ['autodocs'],
     parameters: {
@@ -54,7 +54,7 @@ export const GetStartedAsANewTutor = {
         // 3. Done when text
         await expect(canvas.getByText(GET_STARTED_AS_A_NEW_TUTOR.doneWhen)).toBeInTheDocument();
 
-        // 4. Screen link in "Screens in this Flow"
+        // 4. Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Home' });
         await expect(screenLink).toHaveAttribute('href', `./?path=/docs/${HOME_DOCS_ID}`);
     },
