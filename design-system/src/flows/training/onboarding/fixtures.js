@@ -6,8 +6,19 @@
 
 import { LEAD_ACCOUNT } from '../../home/fixtures.js';
 import { ANA_SOTO } from '../lessons/fixtures.js';
+import { lessonBanner } from '../lessons/lessonBanners.js';
 
 export { ANA_SOTO, LEAD_ACCOUNT };
+
+// Placeholder covers: lesson banners stand in until each module's art lands
+// in assets/images/onboarding/banners/<module-id>.png. A module with no cover
+// shows no thumbnail.
+const COVERS = {
+    'welcome-to-plus': lessonBanner('getting-to-know-students'),
+    'your-role-at-plus': lessonBanner('establishing-norms'),
+    'tutoring-session-overview': lessonBanner('using-motivational-strategies'),
+    'tutoring-session-responsibilities': lessonBanner('building-cultural-competence'),
+};
 
 /** The ten modules that gate the Toolkit, in the order they unlock. */
 export const MODULES = [
@@ -70,7 +81,7 @@ export const progressOf = (modulesDone, lessonsDone) => {
  */
 export const moduleRowsOf = (modulesDone) => MODULES.map((module, index) => {
     const position = index + 1;
-    const base = { ...module, number: position, time: formatMinutes(module.minutes) };
+    const base = { ...module, number: position, time: formatMinutes(module.minutes), cover: COVERS[module.id] };
     if (index < modulesDone) return { ...base, status: 'done' };
     if (index === modulesDone) {
         return modulesDone
