@@ -495,17 +495,38 @@ const preview = {
             "Overview",
             "Application",
             "Onboarding",
+            [
+              "Get started as a new tutor",
+              "Finish onboarding to unlock sign-up"
+            ],
             "Pre-session",
             [
               "Pick up a fill-in",
               "Sign up for a weekly slot",
               "Call off a session",
               "Ask for a swap",
-              "Sync sessions to my calendar"
+              "Sync sessions to my calendar",
+              "See when my next session starts",
+              "Try again when my sessions did not load",
+              "See when the session I lead starts (Lead tutor)",
+              "Act on my latest notice",
+              "Check today’s sessions and fill-ins (Supervisor)",
+              "Settle my To do list (Supervisor)",
+              "Try again when call-offs did not load (Supervisor)"
             ],
             "In-session",
+            [
+              "Join my session on time"
+            ],
             "Post-session",
+            [
+              "Work through what I owe",
+              "Claim and share my Certified Tutor certificate"
+            ],
             "Program Administration",
+            [
+              "Check whether tutors are keeping up (Supervisor)"
+            ],
             "App",
             [
               "Overview",
@@ -569,6 +590,17 @@ const preview = {
             "Home",
             [
               "Overview",
+              "Home",
+              [
+                "Today card",
+                "Today card (Lead tutor)",
+                "Notice message",
+                "To do section",
+                "To do section (Supervisor)",
+                "Students card",
+                "Inbox panel",
+                "Profile menu"
+              ],
               "*",
               "Shared parts"
             ],

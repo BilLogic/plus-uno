@@ -377,6 +377,16 @@ test('a same-name single-child wrapper folder goes red even when !dev sub-storie
   assert.ok(!messages(flat).some((m) => m.includes('wrapper')));
 });
 
+test('a Screen named for its area (Screens/Home/Home) is not a same-name wrapper, a component folder still is', () => {
+  const screen = fixture({
+    'design-system/src/screens/home/home/HomeScreen.stories.jsx':
+      "export default {\n    title: 'Screens/Home/Home',\n    tags: ['autodocs'],\n};\n",
+    'design-system/src/screens/home/home/TodayCard.stories.jsx':
+      "export default {\n    title: 'Screens/Home/Home/Today card',\n    tags: ['autodocs'],\n};\n",
+  });
+  assert.ok(!messages(screen).some((m) => m.includes('wrapper')));
+});
+
 /** Findings are the same on a plain tree, a tracked one, and a tracked one beside a second copy of itself under `.claude/worktrees`. */
 function sameAcrossCopies(root, read) {
   const key = (found) => JSON.stringify(found, null, 1).split('\n').sort().join('\n');

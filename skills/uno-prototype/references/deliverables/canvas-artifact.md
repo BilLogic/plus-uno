@@ -40,7 +40,7 @@ Confirm the plan before producing.
 The first board is the **anatomy breakdown**, drawn before any hi-fi artboard,
 one per part in scope, in the house format of the Storybook Parts page
 (`design-system/src/storybook-docs/flow-parts/PartPage.jsx`; a finished
-example is `design-system/src/flows/home/Notice.stories.jsx`, its `ANATOMY`
+example is `design-system/src/screens/home/home/NoticeMessage.stories.jsx`, its `ANATOMY`
 and `RULES`). The board shows:
 
 - the live part, drawn as the system renders it;
