@@ -64,7 +64,7 @@ export const RULES = [
 const Framed = ({ student, goals, sessionsLeft, initialCheckin, initialShareHidden = false, onFinishCheckin, onHideShare }) => {
     const [shareHidden, setShareHidden] = useState(initialShareHidden);
     return (
-        <div inert style={{ position: 'relative', blockSize: 'var(--size-5400)', width: '100%' }}>
+        <div inert style={{ position: 'relative', blockSize: 'calc(var(--height-2000) * 2.7)', width: '100%' }}>
             <StudentModal
                 show
                 student={student}

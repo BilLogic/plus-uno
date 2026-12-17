@@ -196,6 +196,7 @@ export function escapes(repoRoot, files, factsRoot = repoRoot) {
       // An untagged story is a docs demo: only its Frames are judged, since an agent copies one as a page shell.
       return escapesIn({ ...file, page: true }, ctx).filter((f) => UNTAGGED_STORY_RULES.has(f.rule));
     }
+    // A shelf story renders a Part (a Card, a Modal), not a page, so it is exempt from ds/page-starts-from-pattern.
     return escapesIn({ ...file, page: !shelfStory && (docsStory(file.path) || pages.has(file.path)) }, ctx);
   });
 }

@@ -14,6 +14,8 @@ import {
   folderOf,
   isSentenceCase,
   run,
+  shelfNames,
+  staleLegacyFlowTitles,
 } from './check-storybook-categories.mjs';
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -51,6 +53,7 @@ function fixture(files) {
       'Templates',
       'AI UI',
       'Flows',
+      ['Overview', 'Application', [], 'Onboarding', [], 'Pre-session', [], 'In-session', [], 'Post-session', [], 'Program Administration', []],
       '*',
     ],
   };
@@ -72,6 +75,7 @@ function fixture(files) {
   return root;
 }
 
+const SCREEN_SORT = ['Overview', 'Login', [], 'Home', [], 'Training', [], 'Toolkit', [], 'Admin', []];
 const story = (title) => `export default {\n    title: '${title}',\n};\n`;
 const messages = (root) => run({ repoRoot: root }).map((f) => f.message);
 
@@ -465,7 +469,7 @@ test('a Screen title outside the five app areas goes red', () => {
   });
   editTaxonomy(root, (t) => {
     t.rootSources.Screens = ['design-system/src/screens/'];
-    t.storySortOrder.splice(t.storySortOrder.indexOf('Flows') + 1, 0, 'Screens');
+    t.storySortOrder.splice(t.storySortOrder.indexOf('Flows') + 2, 0, 'Screens', SCREEN_SORT);
   });
   const found = messages(root);
   assert.ok(found.some((m) => m.includes('Inbox.mdx') && m.includes('Screens/<Area>/<Screen>')));
@@ -480,7 +484,7 @@ test('valid Screen shelf titles are green', () => {
   });
   editTaxonomy(root, (t) => {
     t.rootSources.Screens = ['design-system/src/screens/'];
-    t.storySortOrder.splice(t.storySortOrder.indexOf('Flows') + 1, 0, 'Screens');
+    t.storySortOrder.splice(t.storySortOrder.indexOf('Flows') + 2, 0, 'Screens', SCREEN_SORT);
   });
   assert.deepEqual(messages(root), []);
 });
@@ -498,4 +502,29 @@ test('the real taxonomy lists the Flows root, its source folder, and no Specs ro
   assert.ok(tax.titlePrefixes.includes('Flows/'));
   assert.ok(!tax.storySortOrder.includes('Specs'));
   assert.ok(!('specTypeOrder' in tax));
+});
+
+test('shelf names come from the taxonomy: Screen areas, and Flow phases without the legacy area names', () => {
+  const tax = JSON.parse(fs.readFileSync(new URL('../storybook.taxonomy.json', import.meta.url), 'utf8'));
+  const { phases, areas } = shelfNames(tax);
+  assert.deepEqual(areas, ['Login', 'Home', 'Training', 'Toolkit', 'Admin']);
+  assert.deepEqual(phases, ['Application', 'Onboarding', 'Pre-session', 'In-session', 'Post-session', 'Program Administration']);
+});
+
+test('a Flow outside the phases passes only while the legacy exceptions list names it', () => {
+  const root = fixture({
+    'design-system/src/flows/login/Overview.mdx': '<Meta title="Flows/Login/Overview" />\n',
+    'design-system/src/flows/login/Other.mdx': '<Meta title="Flows/Login/Other" />\n',
+  });
+  const found = messages(root);
+  assert.ok(!found.some((m) => m.includes('Overview.mdx')));
+  assert.ok(found.some((m) => m.includes('Other.mdx') && m.includes('outside the Flow shelf phases')));
+});
+
+test('every legacy Flow title in the exceptions list matches a current title; one that matches none is reported', () => {
+  assert.deepEqual(staleLegacyFlowTitles({ repoRoot: REPO_ROOT }), []);
+  // A tree holding none of the titles reports every entry as stale.
+  const stale = staleLegacyFlowTitles({ repoRoot: fixture({}) });
+  assert.ok(stale.length > 0);
+  assert.ok(stale.includes('Flows/Login/Overview'));
 });

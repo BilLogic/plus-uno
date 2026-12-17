@@ -94,17 +94,7 @@ export const AI_COMPONENTS = 'Components';
 
 /** The sidebar's leading sections, in order: the benchmark site's, with our Patterns and Templates after Components. */
 export const SITE_SECTIONS = ['Get started', 'Foundations', 'Components', 'Patterns', 'Templates', 'AI UI'];
-const FLOW_PHASES = ['Application', 'Onboarding', 'Pre-session', 'In-session', 'Post-session', 'Program Administration'];
-const SCREEN_AREAS = ['Login', 'Home', 'Training', 'Toolkit', 'Admin'];
-const LEGACY_FLOW_TITLES = new Set([
-  'Flows/Admin/Overview',
-  'Flows/Admin/Tutors journey',
-  'Flows/App/App journey',
-  'Flows/Home/Overview',
-  'Flows/Login/Journey',
-  'Flows/Login/Overview',
-  'Flows/Toolkit/Overview',
-]);
+const LEGACY_FLOWS_LIST = 'legacy-flow-titles';
 
 /**
  * Folders that held components before the move, as the repo path or the `@/`
@@ -162,28 +152,59 @@ function sortGroups(taxonomy) {
   return Array.isArray(nested) ? nested.filter((e) => typeof e === 'string') : [];
 }
 
-function flowShelfMessage(rel, title, segs) {
-  if (title === 'Flows/Overview' || LEGACY_FLOW_TITLES.has(title)) return null;
-  if (segs.length >= 3 && FLOW_PHASES.includes(segs[1])) return null;
+/**
+ * The names the sidebar sort lists as groups under a root: the strings that
+ * are followed by their own sub-list.
+ */
+function sortGroupsUnder(taxonomy, root) {
+  const order = taxonomy.storySortOrder ?? [];
+  const nested = order[order.indexOf(root) + 1];
+  if (!Array.isArray(nested)) return [];
+  return nested.filter((e, i) => typeof e === 'string' && Array.isArray(nested[i + 1]));
+}
+
+/**
+ * The Screen areas and the Flow phases, read from the sidebar sort. The Flows
+ * list still holds the app areas the legacy pages sit under, so those names
+ * are left out of the phases.
+ */
+export function shelfNames(taxonomy) {
+  const areas = sortGroupsUnder(taxonomy, 'Screens');
+  const phases = sortGroupsUnder(taxonomy, 'Flows').filter((name) => !areas.includes(name));
+  return { phases, areas };
+}
+
+/** Flow titles outside the phases that stay on purpose, from the exceptions list. */
+const legacyFlowTitles = () => loadExceptions('check:storybook-categories', LEGACY_FLOWS_LIST).map((e) => e.at);
+
+/** Legacy Flow titles in the exceptions list that no current page carries. */
+export function staleLegacyFlowTitles({ repoRoot = REPO_ROOT } = {}) {
+  const { pages } = inputs(repoRoot);
+  const titles = new Set(pages.map((p) => p.title));
+  return legacyFlowTitles().filter((title) => !titles.has(title));
+}
+
+function flowShelfMessage(rel, title, segs, { phases }, legacy) {
+  if (title === 'Flows/Overview' || legacy.includes(title)) return null;
+  if (segs.length >= 3 && phases.includes(segs[1])) return null;
   return (
     `${rel}  is titled "${title}", outside the Flow shelf phases.\n` +
-    `      -> Title Flow pages as Flows/<Phase>/<Flow>, with <Phase> in ${FLOW_PHASES.join(' · ')}.`
+    `      -> Title Flow pages as Flows/<Phase>/<Flow>, with <Phase> in ${phases.join(' · ')}.`
   );
 }
 
-function screenShelfMessage(rel, title, segs) {
+function screenShelfMessage(rel, title, segs, { areas }) {
   if (title === 'Screens/Overview') return null;
   const area = segs[1];
-  if (!SCREEN_AREAS.includes(area)) {
+  if (!areas.includes(area)) {
     return (
       `${rel}  is titled "${title}", outside the Screen shelf areas.\n` +
-      `      -> Title Screen pages as Screens/<Area>/<Screen>, with <Area> in ${SCREEN_AREAS.join(' · ')}.`
+      `      -> Title Screen pages as Screens/<Area>/<Screen>, with <Area> in ${areas.join(' · ')}.`
     );
   }
   if (segs.length === 3 && segs[2] !== 'Shared parts') return null; // overview or a screen page
-  if (segs.length === 4 && segs[2] === 'Shared parts') return null; // area shared part
-  if (segs.length === 4 && segs[3] === 'States') return null; // screen states page
-  if (segs.length === 4) return null; // screen part page
+  // Any fourth segment passes: a screen's States page, a screen part, and a name under it are not told apart.
+  if (segs.length === 4) return null;
   return (
     `${rel}  is titled "${title}", outside the Screen shelf path shapes.\n` +
     '      -> Use Screens/<Area>/<Screen>, Screens/<Area>/<Screen>/States, ' +
@@ -331,14 +352,16 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
   }
 
   // (9) Shelf title shapes for Flows and Screens.
+  const names = shelfNames(taxonomy);
+  const legacy = legacyFlowTitles();
   for (const { rel, title } of pages) {
     if (!title) continue;
     const segs = title.split('/');
     if (segs[0] === 'Flows') {
-      const message = flowShelfMessage(rel, title, segs);
+      const message = flowShelfMessage(rel, title, segs, names, legacy);
       if (message) found.push(message);
     } else if (segs[0] === 'Screens') {
-      const message = screenShelfMessage(rel, title, segs);
+      const message = screenShelfMessage(rel, title, segs, names);
       if (message) found.push(message);
     }
   }
