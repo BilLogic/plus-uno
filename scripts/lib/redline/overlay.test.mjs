@@ -67,9 +67,9 @@ const box = (left, top, width, height) => ({ left, top, width, height });
 const part = (name, props = {}) => el({ ...props, classes: [...(props.classes ?? []), PART_CLASSES[name]] });
 const column = (gap, props = {}) => el({ display: 'flex', direction: 'column', rowGap: gap, children: 2, ...props });
 const control = (kind, height, props = {}) =>
-  el({ tag: kind === 'button' ? 'button' : 'input', control: kind, box: box(0, 0, 80, height), ...props });
+  el({ tag: kind === 'button' ? 'button' : 'input', control: kind, classes: kind === 'button' ? ['plus-btn'] : [], box: box(0, 0, 80, height), ...props });
 const button = (appearance, props = {}) =>
-  control('button', 32, { classes: [`plus-btn--${appearance}`], ...props });
+  control('button', 32, { classes: ['plus-btn', `plus-btn--${appearance}`], ...props });
 const item = (left, top, width, height, props = {}) => ({
   ...box(left, top, width, height),
   selector: props.selector ?? `i${left}-${top}`,
@@ -270,7 +270,7 @@ test('every rule in RULES produces findings with an at that resolves to a box', 
   // 20. control-padding
   checkRule('control-padding', [
     el({
-      control: 'button',
+      control: 'button', classes: ['plus-btn'],
       box: box(0, 0, 100, 32),
       inset: [4, 12, 4, 12],
     }),
@@ -279,7 +279,7 @@ test('every rule in RULES produces findings with an at that resolves to a box', 
   // 21. inner-gap
   checkRule('inner-gap', [
     el({
-      control: 'button',
+      control: 'button', classes: ['plus-btn'],
       direction: 'row',
       children: 2,
       columnGap: 16,
@@ -300,7 +300,7 @@ test('every rule in RULES produces findings with an at that resolves to a box', 
   // 23. pointer-target
   checkRule('pointer-target', [
     el({
-      control: 'button',
+      control: 'button', classes: ['plus-btn'],
       box: box(0, 0, 20, 20),
     }),
   ]);

@@ -12,7 +12,7 @@
  * controls share is the row's, and each one off it is named.
  */
 
-import { TOLERANCE, indexById, nearest, round } from './shared.mjs';
+import { TOLERANCE, indexById, isButton, nearest, round } from './shared.mjs';
 
 const list = (values) => `${values.slice(0, -1).join(', ')} or ${values.at(-1)}`;
 
@@ -36,7 +36,8 @@ export default {
   source: 'design-system/src/styles/Dimensions.mdx § Controls side by side',
   judge({ elements }, { heights }) {
     const findings = [];
-    const controls = elements.filter((e) => heights[e.control]);
+    // A bare <button> is a tab, a row or a day: its height is its own spec's, not a Button's.
+    const controls = elements.filter((e) => heights[e.control] && (e.control !== 'button' || isButton(e)));
     for (const c of controls) {
       const allowed = heights[c.control];
       const height = c.box.height;

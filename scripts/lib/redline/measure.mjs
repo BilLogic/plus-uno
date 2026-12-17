@@ -591,6 +591,8 @@ export function measure(parts = {}) {
       fontSize: px(cs.fontSize),
       lineHeight: cs.lineHeight === 'normal' ? null : px(cs.lineHeight),
       fontVariantNumeric: cs.fontVariantNumeric,
+      padding: SIDES.map((side) => px(cs[`padding${side}`])),
+      padBlock: round((px(cs.paddingTop) + px(cs.paddingBottom)) / 2),
       padX: round((px(cs.paddingLeft) + px(cs.paddingRight)) / 2),
       radius: px(cs.borderTopLeftRadius),
       color: cs.color,

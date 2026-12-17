@@ -20,8 +20,10 @@ function between(value, steps) {
   return `a token step: ${below} or ${above}`;
 }
 
-function judgeValue(value, what, element, steps, second = null, at = element.id) {
+function judgeValue(value, what, element, steps, second = null, at = element.id, alsoPasses = null) {
   if (!(value > 0)) return null;
+  // The token step is the padding: a border drawn outside it may leave the drawn inset off a step.
+  if (alsoPasses > 0 && Math.abs(alsoPasses - nearest(alsoPasses, steps)) <= TOLERANCE) return null;
   const offset = round(value - nearest(value, steps));
   if (Math.abs(offset) <= TOLERANCE) return null;
   return {
@@ -64,7 +66,7 @@ export default {
       }
       // The layout boxes and controls are judged; the parts measured for other rules (a list item, a shadowed box) are not.
       if (!/flex|grid/.test(element.display ?? '') && !element.control) continue;
-      element.inset.forEach((value, i) => findings.push(judgeValue(value, SIDES[i], element, steps)));
+      element.inset.forEach((value, i) => findings.push(judgeValue(value, SIDES[i], element, steps, null, element.id, element.padding?.[i] ?? null)));
     }
     return findings.filter(Boolean);
   },

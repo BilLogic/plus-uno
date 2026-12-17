@@ -107,7 +107,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
     selector: 'button.plus-template-sidebar__toggle',
     label: 'Close sidebar',
     hook: 'data-redline=sidebar.toggle',
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     box: { left: originX + 192, top: originY + 26, width: 32, height: 32 },
   });
 
@@ -124,7 +124,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
     selector: 'button.plus-template-sidebar__row',
     label: 'Home',
     hook: 'data-redline=sidebar.row',
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     radius: 8,
     box: { left: originX + 12, top: originY + 72, width: 216, height: 32 },
   });
@@ -186,7 +186,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
     selector: 'button.plus-template-sidebar__title',
     label: 'Training',
     hook: 'data-redline=sidebar.title',
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     radius: 8,
     box: { left: originX + 12, top: originY + 154, width: 216, height: 32 },
   });
@@ -202,7 +202,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
     selector: 'button.plus-template-sidebar__row',
     label: 'Lessons',
     hook: 'data-redline=sidebar.row',
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     radius: 8,
     box: { left: originX + 12, top: originY + 188, width: 216, height: 32 },
   });
@@ -249,7 +249,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
     selector: 'button.plus-sidebar-account__bell',
     label: 'Inbox',
     hook: 'data-redline=sidebar.bell',
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     box: { left: originX + 192, top: originY + 716, width: 32, height: 32 },
   });
 
@@ -322,7 +322,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
       selector: 'button.plus-template-sidebar__toggle',
       label: 'Close sidebar',
       hook: 'data-redline=sidebar.toggle',
-      control: 'button',
+      control: 'button', classes: ['plus-btn'],
       box: { left: originX + 192, top: 26, width: 32, height: 32 },
     }),
     apply('inner', {
@@ -337,7 +337,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
       selector: 'button.plus-template-sidebar__back',
       label: 'Sessions',
       hook: 'data-redline=sidebar.inner.back',
-      control: 'button',
+      control: 'button', classes: ['plus-btn'],
       radius: 8,
       box: { left: originX + 12, top: 72, width: 216, height: 32 },
     }),
@@ -353,7 +353,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
       selector: 'button.plus-template-sidebar__row',
       label: 'Prep',
       hook: 'data-redline=sidebar.inner.step-row',
-      control: 'button',
+      control: 'button', classes: ['plus-btn'],
       radius: 8,
       box: { left: originX + 12, top: 106, width: 216, height: 32 },
     }),
@@ -369,7 +369,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
       selector: 'button.plus-template-sidebar__row',
       label: 'Notes',
       hook: 'data-redline=sidebar.inner.child-row',
-      control: 'button',
+      control: 'button', classes: ['plus-btn'],
       radius: 8,
       box: { left: originX + 12, top: 140, width: 216, height: 28 },
     }),
@@ -385,7 +385,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
       selector: 'button.plus-template-sidebar__row',
       label: 'Session',
       hook: 'data-redline=sidebar.inner.step-row',
-      control: 'button',
+      control: 'button', classes: ['plus-btn'],
       radius: 8,
       box: { left: originX + 12, top: 170, width: 216, height: 32 },
     }),
@@ -426,7 +426,7 @@ const buildClosedSidebar = ({ originX = 0, overrides = {} } = {}) => {
       selector: 'button.plus-frame__toggle',
       label: 'Open sidebar',
       hook: 'data-redline=sidebar.closed.toggle',
-      control: 'button',
+      control: 'button', classes: ['plus-btn'],
       box: { left: originX + 16, top: 26, width: 32, height: 32 },
     }),
     apply('closed-breadcrumb', {
