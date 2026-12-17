@@ -161,6 +161,8 @@ export function measure(parts = {}) {
     return el;
   };
 
+  /** Components that set their own radius from their own token: a Tile, a Tag, an Avatar, a Checkbox, a choice. */
+  const OWN_RADIUS = '[class*="plus-tile"], [class*="plus-tag"], [class*="plus-count"], [class*="plus-avatar"], [class*="plus-date-tag"], [class*="plus-status"], [class*="checkbox"], [class*="radio"]';
   const INLINE = new Set(['inline', 'contents', 'none']);
   const inFlow = (el) =>
     [...el.children].filter((c) => {
@@ -615,6 +617,8 @@ export function measure(parts = {}) {
       textOverflow: cs.textOverflow,
       ring: ringOf(el, cs),
       isDot: el.classList.contains('plus-count--dot') || source.classList.contains('plus-count--dot'),
+      framed: Boolean(paints(el)),
+      ownRadius: Boolean(el.closest(OWN_RADIUS)),
       inTableRow: Boolean(source.closest('tr, [role=row]') || el.closest('tr, [role=row]')),
       inTableHead: Boolean(source.closest('th, [role=columnheader]')),
       inToolbar: Boolean(source.closest('[role=toolbar]') || el.closest('[role=toolbar]')),

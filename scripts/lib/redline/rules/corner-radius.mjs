@@ -3,11 +3,19 @@
  *
  * Control radius = height ÷ 4. A button in a field = field radius − 4.
  * Nested inner = outer − padding. Focus ring drawn 2 outside.
- * Modal and Card 16; Popup, menu, Flag and Table 12.
+ * Modal and Card 16; Popup, menu and Table 12.
+ *
+ * Only a framed box (a border, a fill or a shadow) has a corner to judge, and
+ * a component with its own radius token (a Tile, a Checkbox, a Date tag) is
+ * judged by that token, not by its parent's. The Flag positioner is no Flag:
+ * the Flag inside it is.
  */
 
 import { is } from '../parts.mjs';
 import { findAncestor, hasAncestor, indexById, isButton, isField, round, TOLERANCE } from './shared.mjs';
+
+/** The rows a list or menu lays out. */
+const ROW_ROLES = new Set(['option', 'menuitem', 'menuitemradio', 'menuitemcheckbox', 'treeitem']);
 
 export default {
   id: 'corner-radius',
@@ -27,8 +35,11 @@ export default {
       const isPopup = is(e, 'popup') || is(e, 'menu') || is(e, 'listbox');
       const isFlag = is(e, 'flagContainer');
       const isTable = is(e, 'table') || is(e, 'tableTemplate');
+      const unframed = e.framed === false;
 
-      if ((isCard || isModal) && e.radius !== undefined) {
+      if (unframed || isFlag) {
+        // Nothing drawn, nothing rounded: no template radius to judge.
+      } else if ((isCard || isModal) && e.radius !== undefined) {
         const expected = isCard ? radii.card : radii.modal;
         if (Math.abs(e.radius - expected) > TOLERANCE) {
           findings.push({
@@ -40,10 +51,10 @@ export default {
             at: e.id,
           });
         }
-      } else if ((isPopup || isFlag || isTable) && e.radius !== undefined) {
+      } else if ((isPopup || isTable) && e.radius !== undefined) {
         const expected = isTable ? radii.table : radii.popup;
         if (Math.abs(e.radius - expected) > TOLERANCE) {
-          const name = isPopup ? 'Popup' : isFlag ? 'Flag' : 'Table';
+          const name = isPopup ? 'Popup' : 'Table';
           findings.push({
             selector: e.selector,
             label: e.label,
@@ -130,6 +141,8 @@ export default {
       if (
         (e.nestedInner || (e.parentRadius !== undefined && parentPad !== undefined)) &&
         !isTemplate &&
+        !unframed &&
+        !e.ownRadius &&
         !btn &&
         !fld &&
         !suggestion &&
@@ -153,7 +166,12 @@ export default {
       const ringOffset =
         e.focusRing?.offset ??
         (e.outline?.style && e.outline.style !== 'none' && e.outline.width >= 2 ? e.outline.offset : undefined);
-      if (ringOffset !== undefined && Math.abs(ringOffset - radii.focusRingOffset) > TOLERANCE) {
+      // A row inside a scrolling Popup or list draws the ring 2 inside, so a clipped scroller never cuts it (Radius.mdx § Focus ring).
+      const insideRow =
+        ROW_ROLES.has(e.role) ||
+        hasAncestor(e, index, (a) => is(a, 'popup') || is(a, 'menu') || is(a, 'listbox'));
+      const ringInside = insideRow && Math.abs(ringOffset + radii.focusRingOffset) <= TOLERANCE;
+      if (ringOffset !== undefined && !ringInside && Math.abs(ringOffset - radii.focusRingOffset) > TOLERANCE) {
         findings.push({
           selector: e.selector,
           label: e.label,
