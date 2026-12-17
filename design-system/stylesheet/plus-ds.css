@@ -1075,7 +1075,7 @@
     --ds-text-code-comments: var(--palette-neutral-800);
     --ds-text-code-default: var(--palette-neutral-800);
     --ds-text-code-functions: var(--palette-green-800);
-    --ds-text-code-gutter: var(--palette-neutral-700);
+    --ds-text-code-gutter: var(--palette-neutral-800);
     --ds-text-code-keywords: var(--palette-red-800);
     --ds-text-code-numbers: var(--palette-yellow-800);
     --ds-text-code-operators: var(--palette-neutral-1000);
@@ -5564,8 +5564,6 @@
     /* Count tag */
     --count-tag-dot-size: var(--space-050);
     --count-tag-ring-width: var(--stroke-2);
-    /* Date time picker */
-    --date-time-picker-section-gap: var(--space-0625);
     /* Field */
     --field-gap: var(--space-0625);
     /* Radio group */
@@ -5781,7 +5779,7 @@
     line-height: 1;
     flex-shrink: 0;
   }
-  .plus-btn .plus-btn-visual:has(> .plus-icon--size-12) {
+  .plus-btn .plus-btn-visual:has(> .plus-icon--size-12), .plus-btn .plus-btn-visual:has(> [class*=fa-angle]), .plus-btn .plus-btn-visual:has(> [class*=fa-chevron]) {
     font-size: var(--icon-sm);
   }
   .plus-btn .plus-btn-visual i,
@@ -5791,6 +5789,12 @@
     font-size: inherit;
     width: auto;
     line-height: inherit;
+  }
+  .plus-btn .plus-btn-visual > .plus-icon[class*=fa-angle],
+  .plus-btn .plus-btn-visual > .plus-icon[class*=fa-chevron] {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    font-size: var(--icon-sm);
   }
   .plus-btn.plus-btn--fit-container {
     display: flex;
@@ -9711,7 +9715,7 @@
     gap: var(--inline-lg);
   }
   .plus-ai-trail__step:not(:last-child) {
-    padding-block-end: var(--pad-y-md);
+    padding-block-end: var(--pad-y-lg);
   }
   .plus-ai-trail__step:not(:last-child)::after {
     content: "";
@@ -9804,6 +9808,7 @@
     color: var(--ds-text-subtle);
   }
   .plus-ai-trail__line--hit {
+    border-radius: calc(var(--radius-control-md) - var(--pad-y-md) - var(--border-width-default));
     background: var(--ds-background-discovery-subtler);
     color: var(--ds-text);
     animation: plus-ai-trail-hit var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) calc(var(--ai-trail-step) * 0.6) backwards;
@@ -9921,10 +9926,28 @@
     }
   }
   /*
-   * EvidenceBlock: a sunken Card holding the excerpt, its claim line and the
-   * links. The Card paints the surface; this lays the lines out and highlights
-   * the claim in the subtlest yellow accent.
+   * EvidenceBlock: a sunken block holding the excerpt, its claim line and the
+   * links. It is not a Card. This paints the surface and highlights the claim
+   * in the subtlest yellow accent.
    */
+  .plus-evidence {
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-stack-md);
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--card-pad);
+    background-color: var(--card-surface-sunken);
+    color: var(--card-text);
+    border: var(--card-border-width) solid transparent;
+    border-radius: var(--card-radius);
+  }
+  .plus-evidence__title {
+    margin: 0;
+    font: var(--heading-xs);
+    letter-spacing: var(--heading-xs-tracking);
+    color: var(--card-text);
+  }
   .plus-evidence__body {
     display: flex;
     flex-direction: column;
@@ -11049,15 +11072,17 @@
   /* ============================================
      SECTIONS
      ============================================ */
+  /* The Date and Time sections sit further apart than the gap inside either one. */
+  .plus-datetime-sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-xl);
+  }
   .plus-datetime-section {
     display: flex;
     flex-direction: column;
     gap: var(--stack-md);
     width: 100%;
-    margin-bottom: var(--date-time-picker-section-gap);
-  }
-  .plus-datetime-section:last-child {
-    margin-bottom: 0;
   }
   .plus-datetime-section-label {
     color: var(--ds-text);
@@ -11310,6 +11335,9 @@
     margin-inline-start: auto;
     gap: var(--inline-sm);
   }
+  .plus-field:not(.plus-field--compact) .plus-file-item__end > .plus-btn {
+    border-radius: calc(var(--radius-control-lg) - var(--pad-x-xs));
+  }
   .plus-file-item__confirm {
     display: flex;
     flex-direction: column;
@@ -11434,16 +11462,18 @@
   }
   .plus-file-upload-inline-action.plus-btn {
     --_button-fg: var(--ds-text-brand);
-    display: inline;
-    height: auto;
-    min-height: 0;
+    display: inline-flex;
+    align-items: center;
+    height: var(--control-sm);
+    min-height: var(--control-sm);
     padding: 0;
     background-color: transparent;
     border: 0;
     font: inherit;
+    font-weight: var(--type-weight-medium);
     color: var(--ds-text-brand);
     text-decoration: underline;
-    vertical-align: baseline;
+    vertical-align: middle;
   }
   .plus-file-upload-inline-action.plus-btn:hover, .plus-file-upload-inline-action.plus-btn[data-hovered] {
     background-color: transparent;
@@ -12305,7 +12335,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--stack-md);
+    gap: var(--stack-lg);
     padding: var(--pad-x-xs);
     border-bottom: var(--border-width-default) solid var(--ds-border);
   }
@@ -12316,9 +12346,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--stack-sm);
-  }
-  .plus-rich-text-editor-block-toggle.plus-btn {
-    font-weight: var(--type-weight-regular);
   }
   .plus-rich-text-editor-readonly .plus-rich-text-editor-toolbar,
   .plus-rich-text-editor-disabled .plus-rich-text-editor-toolbar {
@@ -13667,8 +13694,14 @@
     color: var(--ds-text);
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
+    height: var(--control-md);
     min-height: var(--control-md);
     padding-block: var(--pad-y-md);
+  }
+  .plus-option-row:has(.plus-option-row-description, .plus-menu-item-description) {
+    height: auto;
+  }
+  .plus-option-row {
     background-color: transparent;
     text-align: left;
     cursor: pointer;
@@ -13725,8 +13758,12 @@
   }
   /* Matches a compact field (32): Menu row Item 24 rather than Item 32. */
   .plus-option-row--compact {
+    height: var(--control-sm);
     min-height: var(--control-sm);
     padding-block: var(--pad-y-sm);
+  }
+  .plus-option-row--compact:has(.plus-option-row-description, .plus-menu-item-description) {
+    height: auto;
   }
   /*
    * Reordering (Figma state=dragging and `drop indicator?`): the lifted row on
@@ -13763,6 +13800,7 @@
     bottom: 0;
   }
   .plus-option-row--group {
+    height: auto;
     min-height: 0;
     color: var(--ds-text-subtle);
     font: var(--label-eyebrow);
@@ -16669,7 +16707,7 @@
   }
   .plus-spotlight-header {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: var(--spotlight-gap);
   }
@@ -18459,6 +18497,9 @@
     height: var(--control-md);
     border-radius: var(--radius-control-md);
   }
+  .plus-field--compact.plus-field--multiline {
+    border-radius: var(--radius-control-lg);
+  }
   .plus-field--multiline {
     align-items: flex-start;
     height: auto;
@@ -18812,12 +18853,20 @@
     padding: var(--dropdown-menu-pad);
   }
   .plus-menu-group--compact .plus-menu-item {
+    height: var(--control-sm);
     min-height: var(--control-sm);
     padding-block: var(--pad-y-sm);
   }
+  .plus-menu-group--compact .plus-menu-item:has(.plus-option-row-description, .plus-menu-item-description) {
+    height: auto;
+  }
   .plus-menu-group--spacious .plus-menu-item {
+    height: var(--control-lg);
     min-height: var(--control-lg);
     padding-block: var(--pad-y-lg);
+  }
+  .plus-menu-group--spacious .plus-menu-item:has(.plus-option-row-description, .plus-menu-item-description) {
+    height: auto;
   }
   .plus-menu-section--separated {
     border-top: var(--border-width-default) solid var(--ds-border);
@@ -18845,8 +18894,14 @@
     color: var(--ds-text);
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
+    height: var(--control-md);
     min-height: var(--control-md);
     padding-block: var(--pad-y-md);
+  }
+  .plus-menu-item:has(.plus-option-row-description, .plus-menu-item-description) {
+    height: auto;
+  }
+  .plus-menu-item {
     background: none;
     text-decoration: none;
     cursor: pointer;

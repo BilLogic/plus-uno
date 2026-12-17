@@ -2,7 +2,7 @@
 
 # EvidenceBlock
 
-`EvidenceBlock` — what a proposal rests on, close enough to check without opening another page: a sunken Card titled "Evidence". - **excerpt** (the default) shows `lines`, the claim line highlighted, and a link button, "Show conversation around it", that opens the `before` and `after` lines around them ("Hide conversation around it" closes them again, and `aria-expanded` follows). Without surrounding lines there is no button. - **chart** holds a chart passed as `children`, for a point that compares things. - **recording** adds a link to the recording at the span: "Open recording at 9:09" for an excerpt, "Open recording" for a chart. The address carries the span as `#t=start,end`.
+`EvidenceBlock` — what a proposal rests on, close enough to check without opening another page: a sunken block titled "Evidence". - **excerpt** (the default) shows `lines`, the claim line highlighted, and a link button, "Show conversation around it", that opens the `before` and `after` lines around them ("Hide conversation around it" closes them again, and `aria-expanded` follows). Without surrounding lines there is no button. - **chart** holds a chart passed as `children`, for a point that compares things. - **recording** adds a link to the recording at the span: "Open recording at 9:09" for an excerpt, "Open recording" for a chart. The address carries the span as `#t=start,end`.
 
 **Import:** `import { EvidenceBlock } from '@/components';`
 
@@ -55,14 +55,14 @@ Don't: A link to the start of the recording.
 
 ## Related
 
-- `Card`: the sunken surface the block is built on.
+- `Card`: a quote that is not evidence for a proposal.
 - `ProvenanceIndicator`: says who suggested the proposal the evidence supports.
 
 Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `AiSourceTrail` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`
 
 ## Parts
 
-1. **Title.** "Evidence", the Card's heading.
+1. **Title.** "Evidence", the block's heading.
 2. **Lines.** Speaker and time, then the words. The claim line is a highlight.
 3. **Conversation toggle.** A link button that opens and closes the surrounding lines.
 4. **Recording link.** "Open recording at 4:09", or "Open recording" for a chart.
@@ -78,7 +78,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 
 | Part | Token |
 | --- | --- |
-| Surface | The sunken Card's own. |
+| Surface | Sunken: `--card-surface-sunken`, radius `--card-radius`, padding `--card-pad`. |
 | Claim line | `--ds-background-accent-yellow-subtlest`. |
 | Words | `--ds-text`, with the speaker and time in `--ds-text-subtle`, in `--body-default`. |
 | Gaps | `--stack-sm` between lines, `--stack-md` before the links and `--inline-md` between them. |
@@ -114,7 +114,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--ds-background-accent-yellow-subtlest` · `--ds-text` · `--ds-text-subtle` · `--inline-md` · `--stack-md` · `--stack-sm`
+`--body-default` · `--body-default-tracking` · `--card-border-width` · `--card-pad` · `--card-radius` · `--card-stack-md` · `--card-surface-sunken` · `--card-text` · `--ds-background-accent-yellow-subtlest` · `--ds-text` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--inline-md` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/ai/EvidenceBlock/EvidenceBlock.scss`. Override these through the token layer, never with a literal.
 

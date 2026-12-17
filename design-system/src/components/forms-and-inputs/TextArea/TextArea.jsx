@@ -208,7 +208,7 @@ TextArea.propTypes = {
     placeholder: PropTypes.string,
     /** Visible lines of text. One row is the short textarea. */
     rows: PropTypes.number,
-    /** `default` starts at 80 high with 10 corners; `compact` has 8 corners, to sit beside a 32 field. */
+    /** `default` starts at 80 high with 10 corners; `compact` is the same box at the 10 radius, beside a 32 field. */
     spacing: PropTypes.oneOf(TEXT_AREA_SPACINGS),
     /** `subtle` is borderless until hovered or edited, with Save and Cancel while editing. */
     appearance: PropTypes.oneOf(TEXT_AREA_APPEARANCES),

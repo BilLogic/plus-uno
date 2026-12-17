@@ -174,7 +174,6 @@ Tokens one component owns, named for it.
 --comment-replies-stack  /* Vertical gap above nested replies in a Comment. */
 --count-tag-dot-size  /* Size of the dot in a CountTag. */
 --count-tag-ring-width  /* Cutout ring width around a CountTag pinned to an icon or avatar. */
---date-time-picker-section-gap  /* Vertical gap between the date and time sections of a DateTimePicker. */
 --dialog-body-min-height  /* Minimum height of a Dialog's body, so a short body does not collapse the dialog. */
 --dialog-inline-lg  /* Horizontal gap between columns in a Dialog. */
 --dialog-inline-md  /* Horizontal gap between the actions in a Dialog footer. */

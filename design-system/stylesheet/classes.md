@@ -57,7 +57,7 @@ and markup come from the component's source and docs
 | `DropdownMenu` | `.plus-dropdown-menu` |  | `-loading` `-positioner` |
 | `DynamicTable` | `.plus-dynamic-table` | `--frozen-pair` | `-bulk` `-bulk--sortable` `-caption` `-col--fill` `-col--fit` `-col--select` `-head--returned` `-message` `-overlay` `-row--highlighted` `-select` `-sizer` `-table` `-table--fixed` |
 | `EmptyState` | `.plus-empty-state` | `--compact` `--default` | `__actions` `__description` `__header` `__icon` `__image` `__text` |
-| `EvidenceBlock` | `.plus-evidence` |  | `__actions` `__body` `__claim` `__line` `__lines` `__meta` |
+| `EvidenceBlock` | `.plus-evidence` |  | `__actions` `__body` `__claim` `__line` `__lines` `__meta` `__title` |
 | `Facts` | `.plus-facts` |  | `__label` `__row` `__value` |
 | `FeedbackRating` | `.plus-feedback-rating` |  | `__actions` `__ask` `__buttons` |
 | `Fieldset` | `.plus-fieldset` |  | `-error` `-legend` |
@@ -100,7 +100,7 @@ and markup come from the component's source and docs
 | `RadioGroup` | `.plus-radio-group-fit` |  |  |
 | `Range` | `.plus-form-range` |  | `-control` `-indicator` `-label` `-row` `-thumb` `-track` `-wrapper` |
 | `Rating` | `.plus-rating-item` |  | `-disabled` `-label` `-selected` `-unselected` `-wrapper` |
-| `RichTextEditor` | `.plus-rich-text-editor` | `--compact` `--full` | `-biu-cluster` `-block-toggle` `-box` `-content` `-disabled` `-full-group` `-ghost-tools` `-has-value` `-label` `-readonly` `-toolbar` |
+| `RichTextEditor` | `.plus-rich-text-editor` | `--compact` `--full` | `-biu-cluster` `-box` `-content` `-disabled` `-full-group` `-ghost-tools` `-has-value` `-label` `-readonly` `-toolbar` |
 | `ScrollBar` | `.plus-scrollbar` |  | `-horizontal` `-vertical` |
 | `SearchField` | `.plus-search-field` | `--closed` `--grow` `--open` `--shrink` | `__field` `__icon` `__none` `__panel` `__popup` `__scope` `__spinner` |
 | `Section` | `.plus-section-row` | `--views` | `__applied` `__count` `__end` `__filters` `__search` `__search--fill` `__views` |

@@ -10630,11 +10630,11 @@
       "TEXT_FILL"
      ],
      "hiddenFromPublishing": true,
-     "description": "Line numbers and other code gutter text",
+     "description": "Line numbers and other code gutter text PLUS: One step darker than Atlassian (700) so line numbers clear 4.5:1 on the code gutter. Dark already clears it at 700.",
      "values": {
       "Light": {
        "alias": "color / primitives",
-       "name": "neutral/700"
+       "name": "neutral/800"
       },
       "Dark": {
        "alias": "color / primitives",
@@ -10642,7 +10642,7 @@
       },
       "Light IC": {
        "alias": "color / primitives",
-       "name": "neutral/700"
+       "name": "neutral/800"
       },
       "Dark IC": {
        "alias": "color / primitives",

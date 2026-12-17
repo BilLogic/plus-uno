@@ -133,8 +133,9 @@ $btn-link-pressed: (
         border-radius: var(--radius-full);
     }
 
-    // The label is Body/default at the medium weight; icons draw at 16. A
-    // label that does not fit ends in an ellipsis.
+    // The label is Body/default at the medium weight. Angles and chevrons
+    // draw at 12; every other icon draws at 16. A label that does not fit
+    // ends in an ellipsis.
     .plus-btn-text {
         color: inherit;
         overflow: hidden;
@@ -151,7 +152,11 @@ $btn-link-pressed: (
         line-height: 1;
         flex-shrink: 0;
 
-        &:has(> .plus-icon--size-12) {
+        // `fa-angle` matches angle and angles; `fa-chevron` matches chevron
+        // and chevrons. A size class on the glyph does not keep those at 16.
+        &:has(> .plus-icon--size-12),
+        &:has(> [class*='fa-angle']),
+        &:has(> [class*='fa-chevron']) {
             font-size: var(--icon-sm);
         }
 
@@ -162,6 +167,13 @@ $btn-link-pressed: (
             font-size: inherit;
             width: auto;
             line-height: inherit;
+        }
+
+        > .plus-icon[class*='fa-angle'],
+        > .plus-icon[class*='fa-chevron'] {
+            width: var(--icon-sm);
+            height: var(--icon-sm);
+            font-size: var(--icon-sm);
         }
     }
 

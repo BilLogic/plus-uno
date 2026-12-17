@@ -10928,7 +10928,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--date-time-picker-section-gap` · `--ds-text` · `--ds-text-subtle` · `--stack-md` · `--stack-sm` · `--type-weight-medium`\n",
+					"`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--ds-text` · `--ds-text-subtle` · `--stack-md` · `--stack-sm` · `--stack-xl` · `--type-weight-medium`\n",
 					"\n",
 					"From `design-system/src/components/forms-and-inputs/DateTimePicker/DateTimePicker.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -13086,7 +13086,7 @@
 			"import": "import { EvidenceBlock } from '@/components';",
 			"source": "design-system/src/components/ai/EvidenceBlock/EvidenceBlock.jsx",
 			"aliasOf": null,
-			"summary": "`EvidenceBlock` — what a proposal rests on, close enough to check without opening another page: a sunken Card titled \"Evidence\". - **excerpt** (the default) shows `lines`, the claim line highlighted, and a link button, \"Show conversation around it\", that opens the `before` and `after` lines around them (\"Hide conversation around it\" closes them again, and `aria-expanded` follows). Without surrounding lines there is no button. - **chart** holds a chart passed as `children`, for a point that compares things. - **recording** adds a link to the recording at the span: \"Open recording at 9:09\" for an excerpt, \"Open recording\" for a chart. The address carries the span as `#t=start,end`.",
+			"summary": "`EvidenceBlock` — what a proposal rests on, close enough to check without opening another page: a sunken block titled \"Evidence\". - **excerpt** (the default) shows `lines`, the claim line highlighted, and a link button, \"Show conversation around it\", that opens the `before` and `after` lines around them (\"Hide conversation around it\" closes them again, and `aria-expanded` follows). Without surrounding lines there is no button. - **chart** holds a chart passed as `children`, for a point that compares things. - **recording** adds a link to the recording at the span: \"Open recording at 9:09\" for an excerpt, \"Open recording\" for a chart. The address carries the span as `#t=start,end`.",
 			"aliases": [],
 			"props": [
 				{
@@ -13202,7 +13202,7 @@
 					"\n",
 					"# EvidenceBlock\n",
 					"\n",
-					"`EvidenceBlock` — what a proposal rests on, close enough to check without opening another page: a sunken Card titled \"Evidence\". - **excerpt** (the default) shows `lines`, the claim line highlighted, and a link button, \"Show conversation around it\", that opens the `before` and `after` lines around them (\"Hide conversation around it\" closes them again, and `aria-expanded` follows). Without surrounding lines there is no button. - **chart** holds a chart passed as `children`, for a point that compares things. - **recording** adds a link to the recording at the span: \"Open recording at 9:09\" for an excerpt, \"Open recording\" for a chart. The address carries the span as `#t=start,end`.\n",
+					"`EvidenceBlock` — what a proposal rests on, close enough to check without opening another page: a sunken block titled \"Evidence\". - **excerpt** (the default) shows `lines`, the claim line highlighted, and a link button, \"Show conversation around it\", that opens the `before` and `after` lines around them (\"Hide conversation around it\" closes them again, and `aria-expanded` follows). Without surrounding lines there is no button. - **chart** holds a chart passed as `children`, for a point that compares things. - **recording** adds a link to the recording at the span: \"Open recording at 9:09\" for an excerpt, \"Open recording\" for a chart. The address carries the span as `#t=start,end`.\n",
 					"\n",
 					"**Import:** `import { EvidenceBlock } from '@/components';`\n",
 					"\n",
@@ -13255,14 +13255,14 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- `Card`: the sunken surface the block is built on.\n",
+					"- `Card`: a quote that is not evidence for a proposal.\n",
 					"- `ProvenanceIndicator`: says who suggested the proposal the evidence supports.\n",
 					"\n",
 					"Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `AiSourceTrail` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`\n",
 					"\n",
 					"## Parts\n",
 					"\n",
-					"1. **Title.** \"Evidence\", the Card's heading.\n",
+					"1. **Title.** \"Evidence\", the block's heading.\n",
 					"2. **Lines.** Speaker and time, then the words. The claim line is a highlight.\n",
 					"3. **Conversation toggle.** A link button that opens and closes the surrounding lines.\n",
 					"4. **Recording link.** \"Open recording at 4:09\", or \"Open recording\" for a chart.\n",
@@ -13278,7 +13278,7 @@
 					"\n",
 					"| Part | Token |\n",
 					"| --- | --- |\n",
-					"| Surface | The sunken Card's own. |\n",
+					"| Surface | Sunken: `--card-surface-sunken`, radius `--card-radius`, padding `--card-pad`. |\n",
 					"| Claim line | `--ds-background-accent-yellow-subtlest`. |\n",
 					"| Words | `--ds-text`, with the speaker and time in `--ds-text-subtle`, in `--body-default`. |\n",
 					"| Gaps | `--stack-sm` between lines, `--stack-md` before the links and `--inline-md` between them. |\n",
@@ -13314,7 +13314,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default` · `--body-default-tracking` · `--ds-background-accent-yellow-subtlest` · `--ds-text` · `--ds-text-subtle` · `--inline-md` · `--stack-md` · `--stack-sm`\n",
+					"`--body-default` · `--body-default-tracking` · `--card-border-width` · `--card-pad` · `--card-radius` · `--card-stack-md` · `--card-surface-sunken` · `--card-text` · `--ds-background-accent-yellow-subtlest` · `--ds-text` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--inline-md` · `--stack-md` · `--stack-sm`\n",
 					"\n",
 					"From `design-system/src/components/ai/EvidenceBlock/EvidenceBlock.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -13372,7 +13372,7 @@
 				},
 				"related": {
 					"$lines": [
-						"- `Card`: the sunken surface the block is built on.\n",
+						"- `Card`: a quote that is not evidence for a proposal.\n",
 						"- `ProvenanceIndicator`: says who suggested the proposal the evidence supports."
 					]
 				}
@@ -14413,7 +14413,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-background-disabled` · `--ds-border` · `--ds-border-disabled` · `--ds-icon-disabled` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-surface` · `--ds-text` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--file-item-height` · `--image-md` · `--inline-lg` · `--inline-md` · `--inline-sm` · `--pad-x-lg` · `--radius-control-md` · `--stack-md`\n",
+					"`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-background-disabled` · `--ds-border` · `--ds-border-disabled` · `--ds-icon-disabled` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-surface` · `--ds-text` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--file-item-height` · `--image-md` · `--inline-lg` · `--inline-md` · `--inline-sm` · `--pad-x-lg` · `--pad-x-xs` · `--radius-control-lg` · `--radius-control-md` · `--stack-md`\n",
 					"\n",
 					"From `design-system/src/components/forms-and-inputs/FileItem/FileItem.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -14862,7 +14862,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--card-pad` · `--card-radius` · `--ds-background-brand-subtlest` · `--ds-background-danger-subtler` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-success-subtler` · `--ds-border` · `--ds-border-brand` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-focused` · `--ds-border-success` · `--ds-icon-danger` · `--ds-icon-success` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text` · `--ds-text-brand` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--ds-text-success` · `--focus-ring-width` · `--icon-sm` · `--inline-md` · `--stack-md` · `--stack-sm`\n",
+					"`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--card-pad` · `--card-radius` · `--control-sm` · `--ds-background-brand-subtlest` · `--ds-background-danger-subtler` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-success-subtler` · `--ds-border` · `--ds-border-brand` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-focused` · `--ds-border-success` · `--ds-icon-danger` · `--ds-icon-success` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text` · `--ds-text-brand` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--ds-text-success` · `--focus-ring-width` · `--icon-sm` · `--inline-md` · `--stack-md` · `--stack-sm` · `--type-weight-medium`\n",
 					"\n",
 					"From `design-system/src/components/forms-and-inputs/FileUpload/FileUpload.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -29479,7 +29479,7 @@
 					"| Part | Token |\n",
 					"| --- | --- |\n",
 					"| Fill, edge | `--ds-background-input`; `--ds-border-input` at `--border-width-default`; corner `--radius-control-lg`, the same as the 40-high fields. |\n",
-					"| Toolbar | Subtle icon buttons; gap `--stack-md` between clusters, `--stack-sm` inside one; padding `--pad-x-xs`; keyline `--ds-border`. |\n",
+					"| Toolbar | Subtle icon buttons; gap `--stack-lg` between clusters, `--stack-sm` inside one; padding `--pad-x-xs`; keyline `--ds-border`. |\n",
 					"| Writing area | Body default in `--ds-text`; padding `--pad-y-lg` and `--pad-x-md`; minimum height `--field-min-height-lg` (120). |\n",
 					"| Placeholder | `--ds-text-subtlest`. |\n",
 					"| Maximum width | `--rich-text-editor-max-width` unless `fullWidth` is set. |\n",
@@ -29526,7 +29526,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-background-disabled` · `--ds-background-input` · `--ds-background-neutral` · `--ds-border` · `--ds-border-disabled` · `--ds-border-input` · `--ds-opacity-disabled` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtlest` · `--field-min-height-lg` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--pad-y-lg` · `--pad-y-md` · `--radius-control-lg` · `--rich-text-editor-max-width` · `--rte-content-pad-x` · `--rte-content-pad-y` · `--stack-md` · `--stack-sm` · `--type-weight-regular`\n",
+					"`--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-background-disabled` · `--ds-background-input` · `--ds-background-neutral` · `--ds-border` · `--ds-border-disabled` · `--ds-border-input` · `--ds-opacity-disabled` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtlest` · `--field-min-height-lg` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--pad-y-lg` · `--pad-y-md` · `--radius-control-lg` · `--rich-text-editor-max-width` · `--rte-content-pad-x` · `--rte-content-pad-y` · `--stack-lg` · `--stack-sm`\n",
 					"\n",
 					"From `design-system/src/components/forms-and-inputs/RichTextEditor/RichTextEditor.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -39198,7 +39198,7 @@
 						"default",
 						"compact"
 					],
-					"description": "`default` starts at 80 high with 10 corners; `compact` has 8 corners, to sit beside a 32 field.",
+					"description": "`default` starts at 80 high with 10 corners; `compact` is the same box at the 10 radius, beside a 32 field.",
 					"deprecated": null
 				},
 				{
@@ -39478,7 +39478,7 @@
 					"| --- | --- |\n",
 					"| Box | `--ds-background-input` fill, `--border-width-default` edge in `--ds-border-input`. |\n",
 					"| Height | At least `--field-min-height-sm` (80). |\n",
-					"| Radius | 10: `--radius-control-lg`. Compact 8: `--radius-control-md`. |\n",
+					"| Radius | 10: `--radius-control-lg`, including compact. A compact text area is taller than 40. |\n",
 					"| Padding | `--pad-y-md` top and bottom, `--pad-x-md` either side. |\n",
 					"| Text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |\n",
 					"| Label and caption | `--body-sm`; label `--ds-text`, caption `--ds-text-subtle`; the count `--ds-text-subtle`, over the limit `--ds-text-danger`. |\n",
@@ -39509,7 +39509,7 @@
 					"| `defaultValue` | string | — | The text to start with when the field is uncontrolled. |\n",
 					"| `placeholder` | string | — | Hint text shown while the field is empty. |\n",
 					"| `rows` | number | `3` | Visible lines of text. One row is the short textarea. |\n",
-					"| `spacing` | enum | `'default'` | `default` starts at 80 high with 10 corners; `compact` has 8 corners, to sit beside a 32 field. |\n",
+					"| `spacing` | enum | `'default'` | `default` starts at 80 high with 10 corners; `compact` is the same box at the 10 radius, beside a 32 field. |\n",
 					"| `appearance` | enum | `'standard'` | `subtle` is borderless until hovered or edited, with Save and Cancel while editing. |\n",
 					"| `isDisabled` | bool | `false` | Dims the field and blocks focus and editing. |\n",
 					"| `isReadOnly` | bool | `false` | Shows the text and keeps it focusable, but it cannot be changed. |\n",
@@ -69227,13 +69227,6 @@
 			"intent": "Cutout ring width around a CountTag pinned to an icon or avatar."
 		},
 		{
-			"name": "--date-time-picker-section-gap",
-			"tier": "component",
-			"group": "Ladder Components",
-			"value": "var(--space-0625)",
-			"intent": "Vertical gap between the date and time sections of a DateTimePicker."
-		},
-		{
 			"name": "--dialog-body-min-height",
 			"tier": "component",
 			"group": "Ladder Components",
@@ -72450,7 +72443,7 @@
 			"name": "--ds-text-code-gutter",
 			"tier": "semantic",
 			"group": "Color Tokens (--ds-)",
-			"value": "var(--palette-neutral-700)",
+			"value": "var(--palette-neutral-800)",
 			"intent": "Line numbers and other code gutter text"
 		},
 		{
@@ -80812,7 +80805,7 @@
 				"    return (\n",
 				"        <Table title=\"Sessions\" empty emptyState={\n",
 				"            <EmptyState spacing=\"compact\" header=\"No matching sessions\" description=\"Try another search or reset the filters.\"\n",
-				"                secondaryAction={<Button text=\"Reset filters\" spacing=\"compact\" />} />\n",
+				"                secondaryAction={<Button text=\"Reset filters\" />} />\n",
 				"        }>\n",
 				"            <StaticTable headers={['Student', 'Status']} rows={[]} />\n",
 				"        </Table>\n",

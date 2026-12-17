@@ -379,7 +379,6 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Option row', new: '--option-row-dot-size', old: null, ref: 'var(--space-050)', use: 'Size of the dot in an option row, such as a radio\'s selected mark.' },
   { tier: 'components', group: 'Count tag', new: '--count-tag-dot-size', old: null, ref: 'var(--space-050)', use: 'Size of the dot in a CountTag.' },
   { tier: 'components', group: 'Count tag', new: '--count-tag-ring-width', old: null, ref: 'var(--stroke-2)', use: 'Cutout ring width around a CountTag pinned to an icon or avatar.' },
-  { tier: 'components', group: 'Date time picker', new: '--date-time-picker-section-gap', old: null, ref: 'var(--space-0625)', use: 'Vertical gap between the date and time sections of a DateTimePicker.' },
   { tier: 'components', group: 'Field', new: '--field-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between slots inside a field.' },
   { tier: 'components', group: 'Radio group', new: '--radio-group-inline-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between inline options and between scale ends in a RadioGroup.' },
   { tier: 'components', group: 'Rating', new: '--rating-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between rating items in a Rating.' },
@@ -557,6 +556,8 @@ export const RETIRED_NO_STEP = new Set([
   '--card-max-height-sm',
   '--card-max-height-md',
   '--card-max-height-lg',
+  /* Date and time sections use --stack-xl. The old 10px gap has no role token. */
+  '--date-time-picker-section-gap',
 ]);
 
 /** Retired name -> its replacement: the explicit table above, then each ladder row's `old` (first row wins). */

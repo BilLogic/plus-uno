@@ -98,7 +98,7 @@ export const EmptyType = ({ kind, spacing = 'default', action = true, onAction }
 
     const handleAction = onAction ?? (() => setActed(true));
     const primaryAction = action && copy.actionLabel
-        ? <Button text={copy.actionLabel} appearance={copy.appearance} spacing={spacing} onClick={handleAction} />
+        ? <Button text={copy.actionLabel} appearance={copy.appearance} onClick={handleAction} />
         : undefined;
 
     return (
@@ -240,7 +240,6 @@ export const EmptyTableBoxCase = ({ variant }) => {
                                     <Button
                                         text="Reset filters"
                                         appearance="default"
-                                        spacing="compact"
                                         onClick={() => {
                                             setResolved(true);
                                             setFilters(CLEARED_FILTERS);
@@ -276,7 +275,6 @@ export const EmptyTableBoxCase = ({ variant }) => {
                                 <Button
                                     text="Add students"
                                     appearance="default"
-                                    spacing="compact"
                                     onClick={() => setResolved(true)}
                                 />
                             )}

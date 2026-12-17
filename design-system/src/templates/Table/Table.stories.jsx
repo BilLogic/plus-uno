@@ -76,7 +76,7 @@ const emptyStateSlot = (
         icon="folder"
         header="No members yet"
         description="Members you invite show up here."
-        primaryAction={<Button text="Add member" appearance="default" spacing="compact" onClick={() => {}} />}
+        primaryAction={<Button text="Add member" appearance="default" onClick={() => {}} />}
     />
 );
 
@@ -252,7 +252,7 @@ const FilteredMembers = () => {
                     icon="magnifying-glass"
                     header="No members match this filter"
                     description="Nothing matches Role: Admin. Reset filters to see every member."
-                    primaryAction={<Button text="Reset filters" appearance="default" spacing="compact" onClick={() => setFiltered(false)} />}
+                    primaryAction={<Button text="Reset filters" appearance="default" onClick={() => setFiltered(false)} />}
                 />
             )}
         >

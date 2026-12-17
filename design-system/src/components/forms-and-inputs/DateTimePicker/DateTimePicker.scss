@@ -38,16 +38,18 @@
    SECTIONS
    ============================================ */
 
+/* The Date and Time sections sit further apart than the gap inside either one. */
+.plus-datetime-sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-xl);
+}
+
 .plus-datetime-section {
     display: flex;
     flex-direction: column;
     gap: var(--stack-md);
     width: 100%;
-    margin-bottom: var(--date-time-picker-section-gap);
-
-    &:last-child {
-        margin-bottom: 0;
-    }
 }
 
 .plus-datetime-section-label {

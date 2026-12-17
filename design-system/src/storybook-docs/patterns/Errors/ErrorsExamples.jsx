@@ -62,7 +62,7 @@ export const FailureInSlot = () => (
             icon="triangle-exclamation"
             header="Couldn't load this week's sessions"
             description="Check your connection and try again."
-            primaryAction={<Button text="Try again" spacing="compact" onClick={() => {}} />}
+            primaryAction={<Button text="Try again" onClick={() => {}} />}
         />
     </Section>
 );

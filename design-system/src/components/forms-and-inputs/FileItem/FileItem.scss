@@ -110,6 +110,12 @@
     gap: var(--inline-sm);
 }
 
+// A file row inside a 40-tall field nests its button: the field's radius
+// minus the 4px slot inset. A standalone file row keeps the compact button radius.
+.plus-field:not(.plus-field--compact) .plus-file-item__end > .plus-btn {
+    border-radius: calc(var(--radius-control-lg) - var(--pad-x-xs));
+}
+
 .plus-file-item__confirm {
     display: flex;
     flex-direction: column;

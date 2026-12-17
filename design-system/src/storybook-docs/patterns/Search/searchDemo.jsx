@@ -81,7 +81,7 @@ const Results = ({ shown, total, query, loading, onReset, noun = 'students', hea
                 icon="user-group"
                 header="No matches"
                 description={`No ${noun} match "${query.trim()}".`}
-                primaryAction={<Button text="Reset filters" spacing="compact" onClick={onReset} />}
+                primaryAction={<Button text="Reset filters" onClick={onReset} />}
             />
         )}
     </div>

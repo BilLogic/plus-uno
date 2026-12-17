@@ -43,6 +43,8 @@ export const PART_CLASSES = {
   cardDragging: 'plus-template-card--dragging',
   // components/messaging/SectionMessage/SectionMessage.jsx: the column that stacks its title, text and actions.
   sectionMessageContent: 'plus-section-message-content',
+  // components/messaging/InlineMessage/InlineMessage.jsx: the compact trigger stays a 24 target.
+  inlineMessageTrigger: 'plus-inline-message-trigger',
   // components/forms-and-inputs/Button/Button.jsx and lib/field/FieldBox.jsx.
   button: 'plus-btn',
   field: 'plus-field',
