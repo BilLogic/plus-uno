@@ -17,10 +17,10 @@ export const ANATOMY = [
     { label: 'Sources summary', selector: '.plus-ai-question__thought button', component: 'Button, subtle', description: 'Says how many sources were read: "Thought through 4 sources"', side: 'start', at: 'middle' },
     { label: 'Question', selector: '.plus-ai-question__question', component: 'Page-specific, body large', description: 'One open question about this student', side: 'top', at: 'middle' },
     { label: 'Answer', selector: '.plus-ai-question textarea', component: 'TextArea', description: 'Two rows, with the placeholder "Write what you noticed"', side: 'end', at: 'middle' },
-    { label: 'Status', selector: '.plus-ai-question__status', component: 'Page-specific, small', description: 'Names the source being read right now', side: 'start', at: 'middle' },
-    { label: 'Source trail', selector: '.plus-ai-trail', component: 'Page-specific, uses Icon', description: 'Your notes, previous reflections, past transcript, past recording, in that order', side: 'start', at: 'middle' },
-    { label: 'Evidence preview', selector: '.plus-ai-trail__frame', component: 'Page-specific, sunken frame', description: 'The lines being read, with the one that matters highlighted', side: 'end', at: 'middle' },
-    { label: 'Finding', selector: '.plus-ai-trail__finding', component: 'Page-specific, small, AI color', description: 'One line on what that source showed', side: 'end', at: 'middle' },
+    { label: 'Status', selector: '.plus-ai-question__status', component: 'Page-specific, small', description: 'While it reads: names the source being read right now', side: 'start', at: 'middle' },
+    { label: 'Source trail', selector: '.plus-ai-trail', component: 'Page-specific, uses Icon', description: 'While it reads: your notes, previous reflections, past transcript, past recording, in that order', side: 'start', at: 'middle' },
+    { label: 'Evidence preview', selector: '.plus-ai-trail__frame', component: 'Page-specific, sunken frame', description: 'While it reads: the lines being read, with the one that matters highlighted', side: 'end', at: 'middle' },
+    { label: 'Finding', selector: '.plus-ai-trail__finding', component: 'Page-specific, small, AI color', description: 'While it reads: one line on what that source showed', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [];

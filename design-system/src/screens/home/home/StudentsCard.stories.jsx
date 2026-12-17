@@ -9,7 +9,7 @@ import { DEFAULT_STUDENTS } from '@/flows/home/fixtures.js';
 export const ANATOMY = [
     { label: 'Card', selector: '[data-testid="students-card"]', component: 'Card', description: 'Sunken card with its title inside', side: 'top', at: 'start', holds: true },
     { label: 'Heading', selector: '[data-testid="students-card"] h2', component: 'Heading', description: '"6 students in your group", or "Student progress" with no history', side: 'start', at: 'middle' },
-    { label: 'Caption', selector: '[data-testid="students-card"] .plus-template-card__description span', component: 'Page-specific', description: '"Next session" or "This session"', side: 'start', at: 'middle' },
+    { label: 'Caption', selector: '[data-testid="students-card"] .plus-template-card-description span', component: 'Page-specific', description: '"Next session" or "This session"', side: 'start', at: 'middle' },
     { label: 'Likely', selector: '[data-testid="likely-label"]', component: 'Page-specific', description: 'Says the group comes from past pairings and is set when the session starts', side: 'top', at: 'middle' },
     { label: 'All students', selector: '[data-testid="all-students-link"]', component: 'Link', description: 'Opens the Students page', side: 'end', at: 'top' },
     { label: 'Student row', selector: '[data-testid="students-card"] [data-testid^="student-row-"]', component: 'Page-specific', description: 'One link per student', side: 'bottom', at: 'start' },

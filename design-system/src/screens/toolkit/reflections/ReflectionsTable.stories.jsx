@@ -12,8 +12,8 @@ export const ANATOMY = [
     { label: 'View pills', selector: '[data-testid="reflections-table"] .plus-tabs', component: 'Tabs, pill', description: 'All, To write, Submitted', side: 'start', at: 'end' },
     { label: 'Header row', selector: '[data-testid="reflections-table"] thead tr', component: 'Table', description: 'Column names: Date, Time, School and period, Students, Status, and a hidden Action', side: 'top', at: 'middle' },
     { label: 'Row', selector: '[data-testid="reflections-table"] tbody tr:first-child', component: 'DynamicTable', description: 'One session: date, time, school and period, students, status, action. Date in semibold, school in medium weight, period and students in subtle text', side: 'start', at: 'middle', holds: true },
-    { label: 'Status', selector: '[data-testid="reflections-table"] tbody tr:first-child .plus-status', component: 'StatusTag', description: 'Due in 5 h (warning), Overdue (danger), Submitted (success)', side: 'end', at: 'middle' },
-    { label: 'Action', selector: '[data-testid="reflections-table"] tbody tr:first-child button', component: 'Button, compact', description: 'Write on an owed row, View on a submitted one', side: 'end', at: 'middle' },
+    { label: 'Status', selector: '[data-testid="reflections-table"] tbody .plus-status', component: 'StatusTag', description: 'Due in 5 h (warning), Overdue (danger), Submitted (success)', side: 'end', at: 'middle' },
+    { label: 'Action', selector: '[data-testid="reflections-table"] tbody button', component: 'Button, compact', description: 'Write on an owed row, View on a submitted one', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
