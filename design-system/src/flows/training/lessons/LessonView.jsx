@@ -5,6 +5,7 @@ import {
     Button,
     EmptyState,
     Heading,
+    Illustration,
     PageHeader,
     Popup,
     SectionMessage,
@@ -300,6 +301,7 @@ export const LessonViewBody = ({
                 )}
             >
                 <EmptyState
+                    image={<Illustration scene="couldnt-load" size={240} />}
                     header="Couldn't load this lesson"
                     description="Check your connection and try again."
                     primaryAction={(

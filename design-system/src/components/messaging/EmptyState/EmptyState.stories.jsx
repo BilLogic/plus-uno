@@ -50,7 +50,7 @@ const secondary = <Button text="Import a list" />;
 
 export const Overview = () => (
     <EmptyState
-        image={<Illustration character="relationships" size={160} />}
+        image={<Illustration scene="no-students-yet" size={240} />}
         header="No students yet"
         description="Add a student to start planning sessions and tracking progress."
         primaryAction={primary}
@@ -60,7 +60,7 @@ export const Overview = () => (
 
 /**
  * The header is a heading in Google Sans Flex regular at 20, the description sits under it in
- * the subtle ink, the two actions follow in order, and the character is hidden
+ * the subtle ink, the two actions follow in order, and the scene is hidden
  * from assistive technology. Text and header ink resolve from tokens in every mode.
  */
 Overview.play = async ({ canvasElement }) => {
