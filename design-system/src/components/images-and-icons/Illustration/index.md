@@ -12,20 +12,21 @@ Also asked as: mascot.
 
 **Source:** `design-system/src/components/images-and-icons/Illustration/Illustration.jsx`
 
-**Stories:** `design-system/src/components/images-and-icons/Illustration/Illustration.stories.jsx` — Gallery, CompetencyAreaCharacters, MathCharacters, Sizes, Size48, Size96, Size160, Size240, DefaultSize, Rest, Decorative, Titled, MasteringContent, Advocacy, Technology, Relationships, SocialEmotional, Dot, ApproximatelyEqual, Root, All, Pi, Equal, Divider, Interactive, WidthCappedStaysSquare
+**Stories:** `design-system/src/components/images-and-icons/Illustration/Illustration.stories.jsx` — Gallery, Scenes, TitledScene, CompetencyAreaCharacters, MathCharacters, Sizes, Size48, Size96, Size160, Size240, DefaultSize, Rest, Decorative, Titled, MasteringContent, Advocacy, Technology, Relationships, SocialEmotional, Dot, ApproximatelyEqual, Root, All, Pi, Equal, Divider, Interactive, WidthCappedStaysSquare
 
 **Storybook page:** `design-system/src/components/images-and-icons/Illustration/Illustration.mdx`
 
 ## Usage
 
-Use `Illustration` in empty states, onboarding and feature moments where a PLUS
-character sets the tone. In an empty state, the header and action do the work; the illustration is decorative and hidden from assistive technology. Pass a `title` only when the character sits alone with no heading beside it. Which character pairs with which competency area or math
-moment is on Illustrations.
+Use `Illustration` with `scene` on a full view a person meets once: a full-view
+empty or error state, or a lesson cover, at 240 (160 where space is tight).
+Below 160 a scene stops reading, so small slots such as choice tiles keep a
+legacy `character`. In an empty state, the header and action do the work; the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene or character fits which moment is on Illustrations.
 
 ```jsx
 import { Illustration } from '@/components';
 
-<Illustration character="technology" size={160} />
+<Illustration scene="couldnt-load" size={240} />
 <Illustration character="advocacy" size={96} title="Advocacy" />
 ```
 
@@ -104,7 +105,8 @@ Illustrations.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `character` | enum | `'mastering-content'` | Which character. The first five are the competency areas; the rest are math characters. |
-| `size` | number | `96` | The frame's width and height in pixels: 48, 96, 160 or 240, or any number. Limbs reach past it. |
+| `scene` | enum | — | A scene instead of a character: a drawn moment of online tutoring, for a full view met once. Takes precedence over `character`. |
+| `size` | number | `96` | The frame's width and height in pixels: 48, 96, 160 or 240, or any number. Limbs reach past it. A scene takes this width and its own height; use 160 or 240. |
 | `title` | string | — | Makes the character an image with this name. Without it the character is decorative and hidden. |
 | `className` | string | `''` | Extra class names added to the character's frame element beside the component's own. |
 | `style` | object | — | Inline styles for the frame element. They are applied after its width and height, so they can override `size`. |

@@ -9,6 +9,7 @@ import {
     EmptyState,
     FilterButton,
     IconButton,
+    Illustration,
     PopupSelect,
     SearchField,
     Skeleton,
@@ -313,6 +314,7 @@ const FlagsTable = ({
     const waiting = recordings.filter((r) => r.supervisor === otherSupervisor).length;
     const caughtUpView = (
         <EmptyState
+            image={<Illustration scene="all-caught-up" size={240} />}
             header="You’re caught up"
             description={`Every recording in your scope (${scopes[supervisor]}) is decided. ${waiting} recordings wait in ${otherSupervisor}’s scope (${scopes[otherSupervisor]}).`}
             primaryAction={<Button appearance="primary" text="See all tutors" onClick={() => setFilters({ ...filters, scope: 'All tutors' })} />}

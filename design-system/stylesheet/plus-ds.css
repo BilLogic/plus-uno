@@ -14207,6 +14207,23 @@
   .plus-illustration--divider .plus-illustration__body {
     background-color: var(--ds-background-accent-green-subtle);
   }
+  /*
+   * A scene is one picture at the frame's width, its height from its own
+   * proportions. It carries its own colors, so nothing here paints it.
+   */
+  .plus-illustration--scene {
+    aspect-ratio: auto;
+  }
+  .plus-illustration__scene {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+  .plus-illustration__scene > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
   .plus-image {
     display: block;
   }

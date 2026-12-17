@@ -6,6 +6,8 @@ This directory contains all static image assets for the PLUS Design System, orga
 
 - `icons/` - Custom icon images (if not using Font Awesome)
 - `kit/` - Static light/dark SVGs exported from `design-system/src/storybook-docs/illustrations/` via `scripts/export-kit-art.mjs`
+- `illustrations/` - Body masks of the 12 legacy illustration characters, used by the `Illustration` component
+- `illustrations/scenes/` - The PLUS scene illustrations (Direction 2), flat-color SVGs traced from the approved drawings by `scripts/illustrations/trace-scene.py`. The paper outside each drawing is transparent and its soft blob takes `--ds-surface-sunken`; every other color belongs to the drawing. Trace a changed drawing again; never edit the paths by hand
 - `lessons/` - Training lesson illustrations for lesson card thumbnails (decorative, used with `alt=""`)
 
 **Note**: Logo images are handled by the Logo component (`design-system/src/assets/Logo/`), which uses inline SVG. For logo usage, use `<Logo />` from `@/assets/Logo` instead of static image files.
