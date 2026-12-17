@@ -4886,11 +4886,11 @@
         "--body-default-tracking",
         "--body-sm",
         "--body-sm-tracking",
-        "--date-time-picker-section-gap",
         "--ds-text",
         "--ds-text-subtle",
         "--stack-md",
         "--stack-sm",
+        "--stack-xl",
         "--type-weight-medium"
       ]
     },
@@ -5903,7 +5903,7 @@
       "import": "import { EvidenceBlock } from '@/components';",
       "group": "ai",
       "source": "design-system/src/components/ai/EvidenceBlock/EvidenceBlock.jsx",
-      "summary": "`EvidenceBlock` — what a proposal rests on, close enough to check without opening another page: a sunken Card titled \"Evidence\". - **excerpt** (the default) shows `lines`, the claim line highlighted, and a link button, \"Show conversation around it\", that opens the `before` and `after` lines around them (\"Hide conversation around it\" closes them again, and `aria-expanded` follows). Without surrounding lines there is no button. - **chart** holds a chart passed as `children`, for a point that compares things. - **recording** adds a link to the recording at the span: \"Open recording at 9:09\" for an excerpt, \"Open recording\" for a chart. The address carries the span as `#t=start,end`.",
+      "summary": "`EvidenceBlock` — what a proposal rests on, close enough to check without opening another page: a sunken block titled \"Evidence\". - **excerpt** (the default) shows `lines`, the claim line highlighted, and a link button, \"Show conversation around it\", that opens the `before` and `after` lines around them (\"Hide conversation around it\" closes them again, and `aria-expanded` follows). Without surrounding lines there is no button. - **chart** holds a chart passed as `children`, for a point that compares things. - **recording** adds a link to the recording at the span: \"Open recording at 9:09\" for an excerpt, \"Open recording\" for a chart. The address carries the span as `#t=start,end`.",
       "props": [
         {
           "name": "kind",
@@ -6020,9 +6020,17 @@
       "tokens": [
         "--body-default",
         "--body-default-tracking",
+        "--card-border-width",
+        "--card-pad",
+        "--card-radius",
+        "--card-stack-md",
+        "--card-surface-sunken",
+        "--card-text",
         "--ds-background-accent-yellow-subtlest",
         "--ds-text",
         "--ds-text-subtle",
+        "--heading-xs",
+        "--heading-xs-tracking",
         "--inline-md",
         "--stack-md",
         "--stack-sm"
@@ -6452,6 +6460,8 @@
         "--inline-md",
         "--inline-sm",
         "--pad-x-lg",
+        "--pad-x-xs",
+        "--radius-control-lg",
         "--radius-control-md",
         "--stack-md"
       ]
@@ -6680,6 +6690,7 @@
         "--border-width-default",
         "--card-pad",
         "--card-radius",
+        "--control-sm",
         "--ds-background-brand-subtlest",
         "--ds-background-danger-subtler",
         "--ds-background-disabled",
@@ -6705,7 +6716,8 @@
         "--icon-sm",
         "--inline-md",
         "--stack-md",
-        "--stack-sm"
+        "--stack-sm",
+        "--type-weight-medium"
       ]
     },
     {
@@ -13052,9 +13064,8 @@
         "--rich-text-editor-max-width",
         "--rte-content-pad-x",
         "--rte-content-pad-y",
-        "--stack-md",
-        "--stack-sm",
-        "--type-weight-regular"
+        "--stack-lg",
+        "--stack-sm"
       ]
     },
     {
@@ -17707,7 +17718,7 @@
             "default",
             "compact"
           ],
-          "description": "`default` starts at 80 high with 10 corners; `compact` has 8 corners, to sit beside a 32 field.",
+          "description": "`default` starts at 80 high with 10 corners; `compact` is the same box at the 10 radius, beside a 32 field.",
           "deprecated": null
         },
         {

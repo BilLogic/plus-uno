@@ -212,6 +212,7 @@ const DateTimePicker = ({
                 </label>
             )}
 
+            <div className="plus-datetime-sections">
             {/* Date: the real DatePicker, as its own page draws it. */}
             {showDate && <div className="plus-datetime-section">
                 {showSectionLabels && <div id={dateSectionLabelId} className="plus-datetime-section-label">Date</div>}
@@ -262,6 +263,7 @@ const DateTimePicker = ({
                 {showCaption && (
                     <div id={timeZoneId} className="plus-datetime-time-zone">{caption}</div>
                 )}
+            </div>
             </div>
 
             {message && (

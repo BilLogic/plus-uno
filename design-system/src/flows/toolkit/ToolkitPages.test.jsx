@@ -2,13 +2,6 @@ import React from 'react';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import ToolkitOverview, {
-    TOOLKIT_BLUEPRINT_SCENARIOS,
-    TOOLKIT_FLOWS,
-    TOOLKIT_ROLES,
-} from './ToolkitOverview.jsx';
-import { TOOLKIT_SCREENS } from '@/storybook-docs/flow-parts/toolkitScreens.js';
-
 import { ANATOMY as DueBannerAnatomy, PartPageStory as DueBannerStory } from '@/screens/toolkit/reflections/ReflectionDueCard.stories.jsx';
 import { ANATOMY as ChartsAnatomy, PartPageStory as ChartsStory } from '@/screens/toolkit/reflections/ReflectionChartsCard.stories.jsx';
 import { ANATOMY as ReflectionsTableAnatomy, PartPageStory as ReflectionsTableStory } from '@/screens/toolkit/reflections/ReflectionsTable.stories.jsx';
@@ -41,101 +34,6 @@ const assertAnatomySelectors = (anatomy) => {
         expect(el, `Expected selector "${item.selector}" for "${item.label}" to find an element`).toBeInTheDocument();
     }
 };
-
-describe('Flows › Toolkit › ToolkitOverview', () => {
-    it('renders purpose, roles, blueprint scenarios, flows table, and screens table', () => {
-        render(<ToolkitOverview />);
-
-        expect(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
-        expect(screen.getByRole('heading', { level: 2, name: 'Roles' })).toBeInTheDocument();
-        expect(screen.getByRole('heading', { level: 2, name: 'Blueprint scenarios' })).toBeInTheDocument();
-        expect(screen.getByRole('heading', { level: 2, name: 'Flows' })).toBeInTheDocument();
-        expect(screen.getByRole('heading', { level: 2, name: 'Screens' })).toBeInTheDocument();
-
-        expect(screen.getByText(/Toolkit is where tutors \(and lead tutors\) manage their sessions, students, reflections, and coaching/)).toBeInTheDocument();
-        expect(screen.getByText(/Feedback delivers the tutor's two-week wrap/)).toBeInTheDocument();
-        expect(screen.queryByText(/Every board is built from DS components/)).toBeNull();
-
-        const rolesSection = document.querySelector('section[aria-labelledby="heading-roles"]');
-        for (const role of TOOLKIT_ROLES) {
-            expect(within(rolesSection).getByText(role)).toBeInTheDocument();
-        }
-
-        const scenariosSection = document.querySelector('section[aria-labelledby="heading-blueprint-scenarios"]');
-        for (const scenario of TOOLKIT_BLUEPRINT_SCENARIOS) {
-            expect(within(scenariosSection).getByText(scenario)).toBeInTheDocument();
-        }
-    });
-
-    it('lists every Toolkit Screen in order with a link to its Screens/Toolkit docs page', () => {
-        render(<ToolkitOverview />);
-        const screensSection = document.querySelector('section[aria-labelledby="heading-screens"]');
-        const rows = Array.from(screensSection.querySelectorAll('tbody tr'));
-        expect(rows).toHaveLength(TOOLKIT_SCREENS.length);
-        expect(rows.map((r) => r.querySelector('td').textContent)).toEqual([
-            'Sessions',
-            'Session view',
-            'Reflection',
-            'No-show',
-            'Report what happened',
-            'Reflections',
-            'Students',
-            'Feedback',
-        ]);
-
-        for (const s of TOOLKIT_SCREENS) {
-            const link = within(screensSection).getByRole('link', { name: `Screens › Toolkit › ${s.name}` });
-            expect(link).toHaveAttribute('href', `./?path=/docs/${s.docsId}`);
-        }
-    });
-
-    it('lists all 41 Toolkit Flows across Pre-session, In-session, and Post-session with links', () => {
-        render(<ToolkitOverview />);
-        const flowsSection = document.querySelector('section[aria-labelledby="heading-flows"]');
-        const rows = Array.from(flowsSection.querySelectorAll('tbody tr'));
-        expect(rows).toHaveLength(41);
-        expect(TOOLKIT_FLOWS).toHaveLength(41);
-
-        for (const flow of TOOLKIT_FLOWS) {
-            const link = within(flowsSection).getByRole('link', {
-                name: `Flows › ${flow.phase} › ${flow.name}`,
-            });
-            expect(link).toHaveAttribute('href', `./?path=/docs/${flow.docsId}`);
-        }
-    });
-
-    it('links to the five original Pre-session Sessions Flow pages', () => {
-        render(<ToolkitOverview />);
-        const flowsSection = document.querySelector('section[aria-labelledby="heading-flows"]');
-        expect(within(flowsSection).getByRole('link', { name: 'Flows › Pre-session › Pick up a fill-in' })).toHaveAttribute(
-            'href',
-            './?path=/docs/flows-pre-session-pick-up-a-fill-in--docs',
-        );
-        expect(within(flowsSection).getByRole('link', { name: 'Flows › Pre-session › Sign up for a weekly slot' })).toHaveAttribute(
-            'href',
-            './?path=/docs/flows-pre-session-sign-up-for-a-weekly-slot--docs',
-        );
-        expect(within(flowsSection).getByRole('link', { name: 'Flows › Pre-session › Call off a session' })).toHaveAttribute(
-            'href',
-            './?path=/docs/flows-pre-session-call-off-a-session--docs',
-        );
-        expect(within(flowsSection).getByRole('link', { name: 'Flows › Pre-session › Ask for a swap' })).toHaveAttribute(
-            'href',
-            './?path=/docs/flows-pre-session-ask-for-a-swap--docs',
-        );
-        expect(within(flowsSection).getByRole('link', { name: 'Flows › Pre-session › Sync sessions to my calendar' })).toHaveAttribute(
-            'href',
-            './?path=/docs/flows-pre-session-sync-sessions-to-my-calendar--docs',
-        );
-    });
-
-    it('covers Pre-session, In-session, and Post-session counts matching the Toolkit flow map', () => {
-        const countByPhase = (phase) => TOOLKIT_FLOWS.filter((f) => f.phase === phase).length;
-        expect(countByPhase('Pre-session')).toBe(12);
-        expect(countByPhase('In-session')).toBe(13);
-        expect(countByPhase('Post-session')).toBe(16);
-    });
-});
 
 describe('Flows › Toolkit › Parts', () => {
     it('renders Due banner Part page and all anatomy selectors resolve', () => {

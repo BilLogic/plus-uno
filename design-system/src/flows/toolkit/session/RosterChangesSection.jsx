@@ -320,7 +320,7 @@ export const WalkInPrompt = ({ student, teacher, onAnswer }) => {
                 <p style={LINE}>{`Helps your supervisor keep ${teacher}'s roster right.`}</p>
                 <ButtonGroup label={question}>
                     {WALK_IN_ANSWERS.map((answer) => (
-                        <Button key={answer} text={answer} spacing="compact" onClick={() => onAnswer?.(student.id, answer)} />
+                        <Button key={answer} text={answer} spacing="default" onClick={() => onAnswer?.(student.id, answer)} />
                     ))}
                 </ButtonGroup>
             </div>

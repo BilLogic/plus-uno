@@ -27,14 +27,15 @@ import { logIn, logOut, openSessions, walkSupervisor, walkTutor } from './AppFlo
 import AppFlow from './AppFlow.jsx';
 
 /**
- * Flows › App › App journey: the connected app hosting the built Flows under
- * one Frame. State is in memory: reload starts at Log in, the URL never
- * changes. Log in leads into the app; a tutor lands on Home; the
- * Sidebar moves between Home, Sessions, Reflections and Lessons with Go to another area fade;
- * rows for unbuilt areas do nothing; Log out returns to Log in.
+ * App journey tests: the connected app hosting the built Flows under one
+ * Frame. State is in memory: reload starts at Log in, the URL never changes.
+ * Log in leads into the app; a tutor lands on Home; the Sidebar moves between
+ * Home, Sessions, Reflections and Lessons; rows for unbuilt areas do nothing;
+ * Log out returns to Log in. Tagged !dev so the Storybook tests run them and
+ * the sidebar leaves the page out.
  */
 export default {
-    title: 'Flows/App/App journey',
+    title: 'Flows/Program Administration/App journey',
     component: AppFlow,
     tags: ['!autodocs', '!dev'],
     parameters: { layout: 'fullscreen', fullPage: true },
@@ -81,7 +82,7 @@ const TEST = ['!dev'];
  */
 export const WholeApp = {
     name: 'Whole app',
-    render: (args) => <AppFlow {...args} />,
+    tags: TEST,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const loginH1 = await canvas.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
@@ -829,7 +830,7 @@ export const TestDrillLessonReducedMotion = {
  */
 export const WholeAppSupervisor = {
     name: 'Whole app as a supervisor',
-    render: (args) => <AppFlow {...args} />,
+    tags: TEST,
     args: {
         role: 'supervisor',
         account: SUPERVISOR_ACCOUNT,

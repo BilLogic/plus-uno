@@ -130,7 +130,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | --- | --- |
 | Box | `--ds-background-input` fill, `--border-width-default` edge in `--ds-border-input`. |
 | Height | At least `--field-min-height-sm` (80). |
-| Radius | 10: `--radius-control-lg`. Compact 8: `--radius-control-md`. |
+| Radius | 10: `--radius-control-lg`, including compact. A compact text area is taller than 40. |
 | Padding | `--pad-y-md` top and bottom, `--pad-x-md` either side. |
 | Text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
 | Label and caption | `--body-sm`; label `--ds-text`, caption `--ds-text-subtle`; the count `--ds-text-subtle`, over the limit `--ds-text-danger`. |
@@ -161,7 +161,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `defaultValue` | string | — | The text to start with when the field is uncontrolled. |
 | `placeholder` | string | — | Hint text shown while the field is empty. |
 | `rows` | number | `3` | Visible lines of text. One row is the short textarea. |
-| `spacing` | enum | `'default'` | `default` starts at 80 high with 10 corners; `compact` has 8 corners, to sit beside a 32 field. |
+| `spacing` | enum | `'default'` | `default` starts at 80 high with 10 corners; `compact` is the same box at the 10 radius, beside a 32 field. |
 | `appearance` | enum | `'standard'` | `subtle` is borderless until hovered or edited, with Save and Cancel while editing. |
 | `isDisabled` | bool | `false` | Dims the field and blocks focus and editing. |
 | `isReadOnly` | bool | `false` | Shows the text and keeps it focusable, but it cannot be changed. |

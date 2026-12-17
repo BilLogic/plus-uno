@@ -1,10 +1,28 @@
 /*
- * EvidenceBlock: a sunken Card holding the excerpt, its claim line and the
- * links. The Card paints the surface; this lays the lines out and highlights
- * the claim in the subtlest yellow accent.
+ * EvidenceBlock: a sunken block holding the excerpt, its claim line and the
+ * links. It is not a Card. This paints the surface and highlights the claim
+ * in the subtlest yellow accent.
  */
 
 .plus-evidence {
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-stack-md);
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--card-pad);
+    background-color: var(--card-surface-sunken);
+    color: var(--card-text);
+    border: var(--card-border-width) solid transparent;
+    border-radius: var(--card-radius);
+
+    &__title {
+        margin: 0;
+        font: var(--heading-xs);
+        letter-spacing: var(--heading-xs-tracking);
+        color: var(--card-text);
+    }
+
     &__body {
         display: flex;
         flex-direction: column;

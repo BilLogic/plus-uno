@@ -125,7 +125,7 @@ export const Compact = () => (
         icon="user-group"
         header="No students yet"
         description="Add a student to see them here."
-        primaryAction={<Button text="Add student" appearance="primary" spacing="compact" />}
+        primaryAction={<Button text="Add student" appearance="primary" />}
     />
 );
 
@@ -158,7 +158,7 @@ export const InATable = () => (
                 icon="user-group"
                 header="No students yet"
                 description="Add a student to see them here."
-                primaryAction={<Button text="Add student" appearance="primary" spacing="compact" />}
+                primaryAction={<Button text="Add student" appearance="primary" />}
             />
         )}
     />

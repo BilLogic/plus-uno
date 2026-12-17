@@ -5,12 +5,13 @@ import { LOGIN_USER } from './fixtures.js';
 import LoginFlow from './LoginFlow.jsx';
 
 /**
- * Flows › Login › Journey: the Login journey wiring Log in, Before you start,
- * and Try a demo with in-memory state. Walks each key flow from initial login
- * or demo selection to landing on Home or Home as a supervisor.
+ * Login journey tests: Log in, Before you start, and Try a demo wired with
+ * in-memory state. Tagged !dev so the Storybook tests run them and the
+ * sidebar leaves the page out. Walks each key flow from initial login or
+ * demo selection to landing on Home or Home as a supervisor.
  */
 export default {
-    title: 'Flows/Login/Journey',
+    title: 'Flows/Onboarding/Journey',
     component: LoginFlow,
     tags: ['!autodocs', '!dev'],
     parameters: { layout: 'fullscreen', fullPage: true },
@@ -61,6 +62,7 @@ const TEST = ['!dev'];
  */
 export const WholeFlow = {
     name: 'Whole flow',
+    tags: TEST,
     render: (args) => {
         const key = [
             args.role,

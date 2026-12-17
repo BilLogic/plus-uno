@@ -82,7 +82,7 @@ Rows.play = async ({ canvasElement }) => {
     await expect(height(6)).toBeGreaterThan(80);
 };
 
-/** Spacing: the same 80 minimum, with 10 corners by default and 8 compact, like the single-line field beside it. */
+/** Spacing: the same 80 minimum, with 10 corners at both spacings. A compact text area is taller than 40. */
 export const Spacing = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)', maxWidth: '600px' /* token gap: 600px */ }}>
         {['default', 'compact'].map((spacing) => (
@@ -97,7 +97,7 @@ export const Spacing = () => (
 Spacing.play = async ({ canvasElement }) => {
     const box = (spacing) => canvasElement.querySelector(`#text-area-spacing-${spacing}`).closest('.plus-field');
     await expect(px(getComputedStyle(box('default')).borderTopLeftRadius)).toBe(10);
-    await expect(px(getComputedStyle(box('compact')).borderTopLeftRadius)).toBe(8);
+    await expect(px(getComputedStyle(box('compact')).borderTopLeftRadius)).toBe(10);
 };
 
 

@@ -54,6 +54,12 @@
     &--compact {
         height: var(--control-md);
         border-radius: var(--radius-control-md);
+
+        // A compact single line is 32, so its radius stays 8. A compact text
+        // area is taller than 40, so it takes the 40-field radius, 10.
+        &.plus-field--multiline {
+            border-radius: var(--radius-control-lg);
+        }
     }
 
     &--multiline {

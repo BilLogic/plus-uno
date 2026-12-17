@@ -225,7 +225,7 @@ const AiNoteCleanup = ({
                             ) : (
                                 text.trim() !== '' && (
                                     <div className="plus-ai-note__actions">
-                                        <Button appearance="subtle" spacing="compact" iconBefore={<AiIcon name="generate" size={12} className="plus-ai-note__ai" />} text="Tidy up" onClick={onTidy} />
+                                        <Button appearance="subtle" iconBefore={<AiIcon name="generate" size={12} className="plus-ai-note__ai" />} text="Tidy up" onClick={onTidy} />
                                     </div>
                                 )
                             )}

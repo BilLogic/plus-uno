@@ -1,9 +1,9 @@
 import React, { useId, useState } from 'react';
 import PropTypes from 'prop-types';
+import { headingTag, useHeadingLevel } from '@/lib/headingLevel';
 import Button from '../../forms-and-inputs/Button';
 import LinkButton from '../../forms-and-inputs/LinkButton';
 import VisuallyHidden from '../../text-and-data-display/VisuallyHidden';
-import Card from '@/templates/Card';
 import './EvidenceBlock.scss';
 
 export const EVIDENCE_KINDS = ['excerpt', 'chart'];
@@ -46,7 +46,7 @@ const LINE_SHAPE = PropTypes.shape({
 
 /**
  * `EvidenceBlock` — what a proposal rests on, close enough to check without
- * opening another page: a sunken Card titled "Evidence".
+ * opening another page: a sunken block titled "Evidence".
  *
  * - **excerpt** (the default) shows `lines`, the claim line highlighted, and a
  *   link button, "Show conversation around it", that opens the `before` and
@@ -70,6 +70,7 @@ const EvidenceBlock = ({
     children,
     className = '',
 }) => {
+    const Title = headingTag(useHeadingLevel() + 1);
     const controlled = isExpanded !== undefined;
     const [own, setOwn] = useState(defaultExpanded);
     const expanded = controlled ? isExpanded : own;
@@ -88,7 +89,8 @@ const EvidenceBlock = ({
     const recordingName = !isChart && at ? `Open recording at ${at}` : 'Open recording';
 
     return (
-        <Card surface="sunken" title={title} className={['plus-evidence', className].filter(Boolean).join(' ')}>
+        <div className={['plus-evidence', className].filter(Boolean).join(' ')}>
+            <Title className="plus-evidence__title">{title}</Title>
             <div className="plus-evidence__body">
                 {isChart ? children : (
                     <ul id={regionId} className="plus-evidence__lines">
@@ -112,7 +114,7 @@ const EvidenceBlock = ({
                     </div>
                 )}
             </div>
-        </Card>
+        </div>
     );
 };
 

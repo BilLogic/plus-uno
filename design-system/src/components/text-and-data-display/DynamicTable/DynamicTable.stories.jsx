@@ -214,7 +214,7 @@ export const NoResults = {
                 icon="magnifying-glass"
                 header="No matching students"
                 description="Try another search or reset the filters."
-                primaryAction={<Button text="Reset filters" appearance="default" spacing="compact" onClick={() => {}} />}
+                primaryAction={<Button text="Reset filters" appearance="default" onClick={() => {}} />}
             />
         ),
     },
@@ -252,7 +252,7 @@ export const EmptyNothingYet = {
                             icon="user-group"
                             header="No students yet"
                             description="Add students to schedule sessions and track their progress."
-                            primaryAction={<Button text="Add student" appearance="default" spacing="compact" onClick={() => {}} />}
+                            primaryAction={<Button text="Add student" appearance="default" onClick={() => {}} />}
                         />
                     )}
                 />
@@ -308,7 +308,6 @@ const FilteredDynamicTable = () => {
                                 <Button
                                     text="Reset filters"
                                     appearance="default"
-                                    spacing="compact"
                                     onClick={() => setFiltered(false)}
                                 />
                             )}

@@ -30,7 +30,7 @@ export const WhatBelongsHere = () => {
                     icon="user-group"
                     header="No students in this group yet"
                     description="Add students to schedule sessions and track their progress."
-                    primaryAction={<Button text="Add students" appearance="primary" spacing="compact" onClick={() => setAdded(true)} />}
+                    primaryAction={<Button text="Add students" appearance="primary" onClick={() => setAdded(true)} />}
                 />
             )}
         </Section>
@@ -77,7 +77,7 @@ export const ReplacedTable = () => {
                         icon="magnifying-glass"
                         header="No students match these filters"
                         description="Nothing matches Grade 6 and Math. Reset the filters to see every student."
-                        primaryAction={<Button text="Reset filters" spacing="compact" onClick={() => setIsFiltered(false)} />}
+                        primaryAction={<Button text="Reset filters" onClick={() => setIsFiltered(false)} />}
                     />
                 )}
                 isFixedSize

@@ -48,9 +48,26 @@
     td {
         padding: 0 var(--table-pad-x-cell);
         border: none;
-        border-bottom: var(--border-width-default) solid var(--ds-border);
+        // The rule is drawn inside the row, not as a layout border. A layout
+        // border adds its own pixel once the content grows past the row-height
+        // token, and the row leaves the 4 px grid. The zero-width border keeps
+        // the rule's color for checks.
+        --plus-table-rule: var(--ds-border);
+        border-bottom: 0 solid var(--plus-table-rule);
+        position: relative;
         vertical-align: middle;
         background-color: transparent;
+
+        &::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: var(--border-width-default);
+            background: var(--plus-table-rule);
+            pointer-events: none;
+        }
     }
 
     // The head row is quiet: a group label (Heading/xxsmall 12/16, muted) over
@@ -61,6 +78,7 @@
         letter-spacing: var(--heading-xxs-tracking);
         color: var(--ds-text-subtle);
         text-align: left;
+        --plus-table-rule: var(--ds-border-bold);
         border-bottom-color: var(--ds-border-bold);
     }
 
@@ -130,9 +148,10 @@
         white-space: nowrap;
 
         // A link that names the record shrinks with the cell, so its label
-        // ends in an ellipsis instead of being cut off mid-letter.
+        // ends in an ellipsis instead of being cut off mid-letter. It stays
+        // at least the compact control wide, the pointer-target floor.
         :is(.plus-btn--link, .plus-btn--danger-link) {
-            min-width: 0;
+            min-width: var(--control-sm);
             max-width: 100%;
         }
 
@@ -251,11 +270,13 @@
 }
 
 .plus-table tbody tr.plus-table-row--no-divider td {
+    --plus-table-rule: transparent;
     border-bottom-color: transparent;
 }
 
 // The last row's hairline would double the frame's edge.
 .plus-table-framed .plus-table tbody tr:last-child td {
+    --plus-table-rule: transparent;
     border-bottom-color: transparent;
 }
 
@@ -305,10 +326,26 @@
 // Muted, one calculation per column, no rule under it.
 .plus-table tfoot .plus-table-summary-row td {
     height: var(--plus-table-row-height);
+    --plus-table-rule: transparent;
     border-bottom: none;
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
     color: var(--ds-text-subtle);
+}
+
+// Forced colors repaint a background to Canvas, which hides the hairline.
+// CanvasText is a system color, so the rule stays. Rows that draw no rule
+// keep none.
+@media (forced-colors: active) {
+    .plus-table :is(th, td)::after {
+        background: CanvasText;
+    }
+
+    .plus-table tbody tr.plus-table-row--no-divider td::after,
+    .plus-table-framed .plus-table tbody tr:last-child td::after,
+    .plus-table tfoot .plus-table-summary-row td::after {
+        background: transparent;
+    }
 }
 
 // ------------------------------------------------------------------ footer

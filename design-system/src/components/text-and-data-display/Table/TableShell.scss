@@ -57,7 +57,9 @@
     td {
         padding: var(--table-pad-y-cell) var(--table-pad-x-cell);
         text-align: left;
-        border-bottom: var(--border-width-default) solid var(--ds-border);
+        // Width 0 keeps the rule color. The line is the cell's ::after, so it
+        // does not add a pixel once the row grows past its height token.
+        border-bottom: 0 solid var(--plus-table-rule, var(--ds-border));
         font: var(--body-default);
         letter-spacing: var(--body-default-tracking);
         color: var(--ds-text);

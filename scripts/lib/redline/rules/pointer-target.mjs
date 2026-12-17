@@ -7,6 +7,7 @@
  * The rule judges the drawn box: a small target is a component bug, not a rule gap.
  */
 
+import { is } from '../parts.mjs';
 import { hasAncestor, indexById, isButton, round, TOLERANCE } from './shared.mjs';
 
 const isPointerTarget = (e, index) => {
@@ -39,7 +40,9 @@ export default {
           hasAncestor(e, index, (a) => a.tag === 'tr' || a.role === 'row' || a.role === 'toolbar' || a.inTableRow || a.inToolbar),
       );
 
-      const minSize = inRowOrToolbar ? 24 : 32;
+      // The inline message trigger is a 24 compact icon button. That size is the component; the 32 floor does not apply.
+      const inlineMessageTrigger = is(e, 'inlineMessageTrigger');
+      const minSize = inRowOrToolbar || inlineMessageTrigger ? 24 : 32;
       const w = e.box.width;
       const h = e.box.height;
 

@@ -17,14 +17,19 @@
     letter-spacing: var(--body-default-tracking);
 }
 
-// Shared by option and menu rows. Horizontal insets belong to the row mixin above;
-// min-height lets a description grow past the single-line sizing floor.
+// Shared by option and menu rows. Horizontal insets belong to the row mixin above.
+// A single-line row is the control height. A description lets the row grow past it.
 @mixin size($spacing: 'default') {
     $steps: ('default': 'md', 'compact': 'sm', 'spacious': 'lg');
     @if not map.has-key($steps, $spacing) {
         @error 'Unknown row spacing: #{$spacing}';
     }
     $step: map.get($steps, $spacing);
+    height: var(--control-#{$step});
     min-height: var(--control-#{$step});
     padding-block: var(--pad-y-#{$step});
+
+    &:has(.plus-option-row-description, .plus-menu-item-description) {
+        height: auto;
+    }
 }

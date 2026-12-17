@@ -67,7 +67,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--stack-md);
+    gap: var(--stack-lg);
     padding: var(--pad-x-xs);
     border-bottom: var(--border-width-default) solid var(--ds-border);
 }
@@ -80,11 +80,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--stack-sm);
-}
-
-// The block-style menu reads as the current style, not as an action.
-.plus-rich-text-editor-block-toggle.plus-btn {
-    font-weight: var(--type-weight-regular);
 }
 
 .plus-rich-text-editor-readonly .plus-rich-text-editor-toolbar,

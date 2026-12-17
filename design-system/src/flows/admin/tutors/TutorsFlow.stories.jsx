@@ -10,15 +10,16 @@ import {
 const TEST = ['!dev'];
 
 /**
- * Flows › Admin › Tutors journey: a supervisor finds a tutor in the Tutor
- * list, opens the Tutor record and comes back to the same list, reminds
- * tutors who owe reflections or recordings, exports the list, and adds tutors
- * one at a time or from a CSV. State lives in memory.
+ * Tutors journey tests: a supervisor finds a tutor in the Tutor list, opens
+ * the Tutor record and comes back to the same list, reminds tutors who owe
+ * reflections or recordings, exports the list, and adds tutors one at a time
+ * or from a CSV. State lives in memory. Tagged !dev so the Storybook tests
+ * run them and the sidebar leaves the page out.
  *
  * Board stories rest; only Test stories interact.
  */
 export default {
-    title: 'Flows/Admin/Tutors journey',
+    title: 'Flows/Program Administration/Tutors journey',
     component: TutorsFlow,
     tags: ['!dev', '!autodocs'],
     parameters: {

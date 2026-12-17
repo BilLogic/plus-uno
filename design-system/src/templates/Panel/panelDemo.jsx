@@ -128,7 +128,7 @@ export const GonePanel = ({ onClose = () => {} }) => (
                 icon="calendar-xmark"
                 header="This session no longer exists"
                 description="Someone removed it, or it moved to another week."
-                primaryAction={<Button text="Back to sessions" appearance="primary" spacing="compact" onClick={onClose} />}
+                primaryAction={<Button text="Back to sessions" appearance="primary" onClick={onClose} />}
             />
         </PanelBody>
     </PanelContainer>
