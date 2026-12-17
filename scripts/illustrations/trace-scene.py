@@ -18,7 +18,10 @@ the drawing (a page, a screen) is ever lost.
 Steps: a median filter folds the paper grain; the image is quantized to at most
 K colors (near-whites kept apart so paper, blob and cream stay distinct); a
 mode filter cleans what grain is left, keeping the INK darkest colors exact;
-each color becomes one potrace layer, stacked light to dark with no seams.
+dark shapes are taken from a lightly filtered second pass (FINE, DARK) so
+eyes, key caps and line ends keep their shape; specks under TURD pixels are
+dropped; each color becomes one potrace layer, stacked light to dark with no
+seams.
 
 On white-paper scenes the paper outside the drawing (flood-filled from the
 corners named in SEEDS) is left transparent, and the soft blob behind the
@@ -58,7 +61,22 @@ if min(cols[li])>235: cols[li]=(255,255,255)
 pim=Image.new('L',(W,H)); pim.putdata(idx)
 for _ in range(2): pim=pim.filter(ImageFilter.ModeFilter(MODE))
 ink=set(sorted(range(K),key=lambda k:sum(cols[k]))[:INK])
-idx=[o if o in ink else f for o,f in zip(idx,pim.get_flattened_data())]
+# Two passes, so detail and grain stop trading off: the shape of every dark
+# area (outlines, eyes, key caps) comes from a lightly filtered pass, which
+# keeps small features; its color, and every light color, comes from the
+# heavily smoothed pass, so paper grain cannot blotch flat areas. FINE=0
+# goes back to the single smoothed pass.
+FINE=int(os.environ.get('FINE','3'))
+if FINE:
+    DARK=int(os.environ.get('DARK','130'))  # luminance below this counts as dark
+    dark=set(k for k in range(K) if 0.2126*cols[k][0]+0.7152*cols[k][1]+0.0722*cols[k][2]<DARK)|ink
+    pal=Image.new('P',(1,1)); flat=[]
+    for c in cols: flat+=list(c)
+    pal.putpalette(flat+list(cols[0])*(256-K))
+    fine=[v if v<K else 0 for v in im.filter(ImageFilter.MedianFilter(FINE)).quantize(palette=pal,dither=Image.Dither.NONE).get_flattened_data()]
+    idx=[(f if f in dark else o) if o in dark else (f if f not in dark else o) for o,f in zip(fine,pim.get_flattened_data())]
+else:
+    idx=[o if o in ink else f for o,f in zip(idx,pim.get_flattened_data())]
 B=6
 paper=li if cols[li]==(255,255,255) else None
 BLOB=int(os.environ.get('BLOB','226'))  # lightest channel above this: a paper tint, not a drawn color
@@ -82,13 +100,13 @@ if paper is not None:
         if p>=W: dq.append(p-W)
         if p<W*(H-1): dq.append(p+W)
 # Paper trapped inside the drawing (between legs and a chair, around shoulders)
-# is background too: a paper or paper-tint patch larger than HOLE of the image goes
+# is background too: a paper-white patch larger than HOLE of the image goes
 # transparent like the outside, so dark mode shows no white cut-outs. Eye
 # whites and highlights are far smaller and stay white.
 if paper is not None:
     from collections import deque
     HOLE=float(os.environ.get('HOLE','0.002'))*W*H
-    bg={paper}|blobs
+    bg={paper}  # paper white only: a cream screen or a glow is part of the drawing
     seen=bytearray(W*H)
     for s0 in range(W*H):
         if seen[s0] or ext[s0] or idx[s0] not in bg: continue
@@ -111,7 +129,7 @@ tmp = out+'.tmp'
 def trace(maskfn):
     m = Image.new('1',(W,H)); m.putdata([0 if maskfn(p) else 1 for p in range(W*H)])
     m.save(tmp+'.pbm')
-    subprocess.run(['potrace','-b','svg','-t','40','-a','1.0','-O','0.4','-o',tmp+'.svg',tmp+'.pbm'],check=True)
+    subprocess.run(['potrace','-b','svg','-t',os.environ.get('TURD','12'),'-a','1.0','-O','0.4','-o',tmp+'.svg',tmp+'.pbm'],check=True)
     sv=open(tmp+'.svg').read()
     g=re.search(r'<g transform="([^"]+)"[^>]*>(.*?)</g>',sv,re.S)
     return g.group(1),' '.join(re.findall(r'd="([^"]+)"',g.group(2)))
