@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import FlagsTable from './FlagsTable.jsx';
+import FlagsTable from '@/flows/admin/coaching/FlagsTable.jsx';
 import {
     CAUGHT_UP_RECORDINGS,
     COACHING_TODAY,
@@ -11,7 +11,7 @@ import {
     OPEN_RECORDINGS,
     SCOPE_OPTIONS,
     SCOPES,
-} from './fixtures.js';
+} from '@/flows/admin/coaching/fixtures.js';
 import * as stories from './FlagsTable.stories.jsx';
 
 const PART = '[data-testid="flags-table"]';
@@ -61,6 +61,7 @@ const DEFAULT_PROPS = {
 const renderPage = () => (
     <PartPage
         part="FlagsTable"
+        statePicker
         flow="Admin"
         component={FlagsTable}
         stories={stories}
@@ -72,7 +73,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Admin/Parts/Flags table',
+    title: 'Screens/Admin/Coaching/Flags table',
     component: FlagsTable,
     tags: ['autodocs'],
     parameters: {
@@ -88,6 +89,7 @@ export default {
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
     name: 'Flags table',
+    tags: ['!dev'],
     parameters: {
         a11y: {
             config: {
@@ -113,35 +115,41 @@ export const PartPageStory = {
 /* ---------- Declared state stories for the Part ---------- */
 
 export const Mine = {
+    tags: ['!dev'],
     name: 'Mine',
     render: (args) => <FlagsTable {...args} />,
 };
 
 export const RecordingOpen = {
+    tags: ['!dev'],
     name: 'Recording open',
     args: { openId: 'm1' },
     render: (args) => <FlagsTable {...args} />,
 };
 
 export const Decided = {
+    tags: ['!dev'],
     name: 'Decided',
     args: { defaultFilters: { status: 'Decided', scope: 'All tutors' } },
     render: (args) => <FlagsTable {...args} />,
 };
 
 export const Loading = {
+    tags: ['!dev'],
     name: 'Loading',
     args: { status: 'loading' },
     render: (args) => <FlagsTable {...args} />,
 };
 
 export const CouldntLoad = {
+    tags: ['!dev'],
     name: 'Error',
     args: { status: 'error' },
     render: (args) => <FlagsTable {...args} />,
 };
 
 export const CaughtUp = {
+    tags: ['!dev'],
     name: 'Caught up',
     args: { recordings: CAUGHT_UP_RECORDINGS },
     render: (args) => <FlagsTable {...args} />,

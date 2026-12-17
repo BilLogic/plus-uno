@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import TutorRecordPage from './TutorRecordPage.jsx';
-import { BEN_CARTER_RECORD, BEN_CARTER_SAVED_RECORD } from './fixtures.js';
+import TutorRecordPage from '@/flows/admin/tutors/TutorRecordPage.jsx';
+import { BEN_CARTER_RECORD, BEN_CARTER_SAVED_RECORD } from '@/flows/admin/tutors/fixtures.js';
 
 const TEST = ['!dev'];
 
@@ -17,9 +17,9 @@ const TEST = ['!dev'];
  * Interactive walkthroughs are `Test: …` stories kept out of the sidebar via `TEST`.
  */
 export default {
-    title: 'Flows/Admin/Tutors/Tutor record',
+    title: 'Screens/Admin/Tutor record/States',
     component: TutorRecordPage,
-    tags: ['!autodocs'],
+    tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },
     args: {
         tutor: BEN_CARTER_RECORD,

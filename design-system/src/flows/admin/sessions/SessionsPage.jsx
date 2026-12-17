@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { Button, ButtonItem, DropdownMenu, Heading, PageHeader, Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
 
-import ApprovalsQueue from './ApprovalsQueue.jsx';
+import ApprovalsTable from './ApprovalsTable.jsx';
 import { AUTOMATED, CALL_OFFS, DECIDED, INBOX_COUNT, SUPERVISOR_ACCOUNT, sessionsSidebarGroups } from './fixtures.js';
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -97,7 +97,7 @@ const SessionsPage = ({
                 >
                     <Page header={<SessionsHeader onLoadTerm={onLoadTerm} onExportView={onExportView} />}>
                         {host && (
-                            <ApprovalsQueue
+                            <ApprovalsTable
                                 callOffs={callOffs}
                                 decided={decided}
                                 automated={automated}
@@ -126,11 +126,11 @@ const SessionsPage = ({
 
 SessionsPage.propTypes = {
     /** Every request waiting for a decision. Defaults to the fixtures' six, three of them the supervisor's own. */
-    callOffs: ApprovalsQueue.propTypes.callOffs,
+    callOffs: ApprovalsTable.propTypes.callOffs,
     /** This week's decided call-offs, for the Decided view. Defaults to the fixtures' nine, eight of them the supervisor's own. */
-    decided: ApprovalsQueue.propTypes.decided,
+    decided: ApprovalsTable.propTypes.decided,
     /** The call-offs the rule approved, for the Automated view. Defaults to the fixtures' eighteen, fourteen of them the supervisor's own. */
-    automated: ApprovalsQueue.propTypes.automated,
+    automated: ApprovalsTable.propTypes.automated,
     /** The view the queue opens on: `to-decide`, `decided` or `automated`. */
     defaultView: PropTypes.oneOf(['to-decide', 'decided', 'automated']),
     /** The signed-in supervisor. */

@@ -418,7 +418,7 @@ UnexcusedModal.propTypes = {
  * Decided (this week's decisions, with who decided) and Automated (the
  * rule's approvals). Decided and Automated are read only.
  */
-const ApprovalsQueue = ({
+const ApprovalsTable = ({
     callOffs = [],
     decided: decidedRows = [],
     automated = [],
@@ -1121,7 +1121,7 @@ const ApprovalsQueue = ({
     );
 };
 
-ApprovalsQueue.propTypes = {
+ApprovalsTable.propTypes = {
     /** Every request waiting for a decision, the supervisor's own and other supervisors' (`isMine` tells them apart). See `CALL_OFFS` in the fixtures for the shape. */
     callOffs: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,
@@ -1193,4 +1193,4 @@ ApprovalsQueue.propTypes = {
     onCoverChange: PropTypes.func,
 };
 
-export default ApprovalsQueue;
+export default ApprovalsTable;
