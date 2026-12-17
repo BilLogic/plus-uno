@@ -84,6 +84,7 @@ export const PartPageStory = {
     name: 'Clip library section',
     tags: TEST,
     parameters: {
+        redline: { gallery: true },
         a11y: {
             config: {
                 // The Part page draws the library several times (the part, anatomy, states), so their search fields and groups repeat.

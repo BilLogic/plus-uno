@@ -67,6 +67,7 @@ export default {
 export const PartPageStory = {
     name: 'Whole session section',
     parameters: {
+        redline: { gallery: true },
         a11y: {
             config: {
                 // Multiple open accordion sections share the identical header text on this Part doc page, colliding under landmark-unique.

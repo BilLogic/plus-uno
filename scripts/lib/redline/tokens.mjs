@@ -147,12 +147,13 @@ const resolvePx = (corpus, name, seen = []) => {
  * `--button-radius-compact`, `--button-radius-spacious`) and their control
  * heights (`--control-sm`, `--control-md`, `--control-xl`), control cap
  * (`--radius-control-lg`), pill (`--radius-full`), field-button inset
- * (`--pad-x-xs`), and focus ring offset (`--focus-ring-offset`).
+ * (`--pad-x-xs`), the Tag radius (`--radius-md`, which a Suggestion shares), the
+ * Sidebar row radius (`--frame-sidebar-row-radius`) and focus ring offset (`--focus-ring-offset`).
  */
 export function cornerRadii(options = {}) {
   const corpus = tokenCorpus({
     ...options,
-    prefix: ['--card-', '--modal-', '--dialog-', '--popup-', '--table-', '--button-', '--control-', '--radius-', '--pad-x-', '--focus-ring-'],
+    prefix: ['--card-', '--modal-', '--dialog-', '--popup-', '--table-', '--button-', '--control-', '--radius-', '--pad-x-', '--focus-ring-', '--frame-sidebar-row-'],
   });
   return {
     card: resolvePx(corpus, '--card-radius'),
@@ -168,6 +169,8 @@ export function cornerRadii(options = {}) {
     controlXl: resolvePx(corpus, '--control-xl'),
     controlLg: resolvePx(corpus, '--radius-control-lg'),
     full: resolvePx(corpus, '--radius-full'),
+    tag: resolvePx(corpus, '--radius-md'),
+    sidebarRow: resolvePx(corpus, '--frame-sidebar-row-radius'),
     fieldButtonInset: resolvePx(corpus, '--pad-x-xs'),
     focusRingOffset: resolvePx(corpus, '--focus-ring-offset'),
   };

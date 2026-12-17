@@ -91,6 +91,7 @@ export const CarrierSectionMessage = {
 
 /** The Inbox: a 360px (--inbox-width) Panel at the start beside the Sidebar, with Unread and All tabs and NotificationItem rows grouped by day. */
 export const CarrierInbox = {
+    parameters: { redline: { gallery: true } },
     name: 'Carrier: The Inbox',
     render: () => staged(<InboxInSidebar />, INBOX_STAGE),
     play: async ({ canvas, canvasElement }) => {
@@ -292,6 +293,7 @@ export const KeyFlagOnPage = {
 
 /** When Unread is cleared, the Inbox shows a compact EmptyState ("You are all caught up."). */
 export const KeyInboxCaughtUp = {
+    parameters: { redline: { gallery: true } },
     name: 'Key case: All caught up in the Inbox',
     render: () => staged(<InboxInSidebar initialAllRead />, INBOX_STAGE),
     play: async ({ canvas, canvasElement }) => {

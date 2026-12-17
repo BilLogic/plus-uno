@@ -19,9 +19,12 @@ export function padOf(element) {
   };
 }
 
-/** Whether a measured element is a button control. */
-export const isButton = (element) =>
-  Boolean(element.control === 'button' || element.role === 'button' || element.tag === 'button' || is(element, 'button'));
+/**
+ * Whether a measured element is a PLUS Button (`.plus-btn`). Another
+ * `<button>` is a different part (a Sidebar row, a tab, a menu row, a Calendar
+ * day, a Tag, a pagination page) and answers to the rule its own spec names.
+ */
+export const isButton = (element) => is(element, 'button');
 
 /** Whether a measured element is a field control. */
 export const isField = (element) =>

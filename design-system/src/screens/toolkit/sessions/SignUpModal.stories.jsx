@@ -80,6 +80,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'Sign-up modal',
     tags: ['!dev'],
     render: renderPage,

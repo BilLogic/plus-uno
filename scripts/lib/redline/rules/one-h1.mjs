@@ -17,6 +17,7 @@ export default {
   id: 'one-h1',
   description: 'At most one h1 heading per page.',
   severity: 'report',
+  perView: true, // the judge skips it for a gallery story (`parameters.redline.gallery`)
   source: 'design-system/src/styles/Typography.mdx § Accessibility',
   text: true,
   judge({ elements }) {

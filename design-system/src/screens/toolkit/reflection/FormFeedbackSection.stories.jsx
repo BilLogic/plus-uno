@@ -56,6 +56,7 @@ export default {
 };
 
 export const PartPageStory = {
+    parameters: { redline: { gallery: true } },
     name: 'Form feedback section',
     render: renderPage,
     play: async ({ canvasElement }) => {

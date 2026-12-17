@@ -403,3 +403,6 @@ export const InteractiveContentInPopup = {
 
 /** The link a tooltip must not hold, on the tooltip's dark ground. */
 const TooltipLinkFigure = () => <Link href="#help" appearance="inverse">Read the guide</Link>;
+
+// Side-by-side examples, not one view: the one-per-view redline rules skip them.
+Placements.parameters = { redline: { gallery: true } };

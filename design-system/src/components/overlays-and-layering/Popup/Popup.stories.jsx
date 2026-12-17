@@ -355,6 +355,7 @@ export const WidthAutoCaps = {
  * One more column adds one column and one gutter, whatever the screen.
  */
 export const WidthColumns = {
+    parameters: { redline: { gallery: true } },
     render: () => (
         <div style={{ padding: 'calc(var(--pad-x-lg) * 16) calc(var(--pad-x-lg) * 4)', display: 'flex', gap: 'calc(var(--inline-xl) * 4)' /* 64px fixed */, justifyContent: 'center' }}>
             {['3-col', '4-col'].map((width) => (
@@ -490,3 +491,6 @@ export const TriggerClick = { render: () => <TriggerStory triggerType="click" te
 export const TriggerHover = { render: () => <TriggerStory triggerType="hover" text="Hover me" /> };
 export const TriggerFocus = { render: () => <TriggerStory triggerType="focus" text="Tab to me" /> };
 export const TriggerHoverAndClick = { render: () => <TriggerStory triggerType={['hover', 'click']} text="Hover or click me" /> };
+
+// Side-by-side examples, not one view: the one-per-view redline rules skip them.
+InteractionStates.parameters = { redline: { gallery: true } };

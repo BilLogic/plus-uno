@@ -72,6 +72,7 @@ export const PartPageStory = {
     name: 'Onboarding steps table',
     tags: TEST,
     parameters: {
+        redline: { gallery: true },
         a11y: {
             config: {
                 // The Part page draws the tables several times (the part, anatomy, states), so their names repeat.

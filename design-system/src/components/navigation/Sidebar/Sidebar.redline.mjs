@@ -195,6 +195,9 @@ export const SIDEBAR_CLOSED_SPEC = {
   id: 'sidebar-closed',
   name: 'Sidebar (closed)',
   root: 'sidebar.closed',
+  // The head and content center in `--content-max-width`, so on a frame wider than the content column the
+  // columns start where the column does: the content part's left less its own x.
+  origin: { part: 'sidebar.closed.content', x: 24 },
   source: 'design-system/src/components/navigation/Sidebar/Sidebar.mdx § Parts',
   columns: [
     {
@@ -209,6 +212,8 @@ export const SIDEBAR_CLOSED_SPEC = {
       x: 56,
       align: 'left',
       guide: true,
+      // Frame renders the breadcrumb only when its header is a Breadcrumb.
+      required: false,
       parts: ['sidebar.closed.breadcrumb'],
     },
     {
@@ -216,6 +221,8 @@ export const SIDEBAR_CLOSED_SPEC = {
       x: 24,
       align: 'left',
       guide: true,
+      // Frame renders the content part only with a Content wrapper (a page may draw its own main).
+      required: false,
       parts: ['sidebar.closed.content'],
     },
   ],

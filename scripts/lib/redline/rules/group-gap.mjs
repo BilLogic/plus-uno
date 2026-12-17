@@ -9,6 +9,9 @@
  * out two or more of them: a heading above one list is a different relation,
  * judged by another rule.
  *
+ * A Section header's filter row (search field and filter buttons) is one group,
+ * and a Tag, checkbox or radio wrapper lays out its own content.
+ *
  * A gap between groups equal to or smaller than the gap inside them fails:
  * the groups do not read apart, as in the pre-redesign Reflection form's
  * equal 12s. Larger by less than 8 is reported as weak separation. There is
@@ -19,10 +22,15 @@
  * as clear, so 7.6 passes and 7.4 is weak.
  */
 
+import { is } from '../parts.mjs';
 import { TOLERANCE, groupBy, indexById, mainGap, round } from './shared.mjs';
 
 /** Below this margin over the inside gap, groups separate only weakly. */
 const CLEAR_MARGIN = 8;
+
+/** A control's own inline content (a tab's label and count, a button's icon and text) is laid out by the control, not a group of its own. */
+const OWN_CONTENT = ['tag', 'checkboxWrapper', 'checkboxRow', 'radioWrapper', 'radioRow'];
+const isControlContent = (e) => Boolean(e.control || OWN_CONTENT.some((part) => is(e, part)) || e.role === 'tab' || e.role === 'button' || e.role === 'menuitem' || e.tag === 'button' || e.nav?.part === 'row');
 
 export default {
   id: 'group-gap',
@@ -34,7 +42,7 @@ export default {
     const groupsOf = groupBy(
       elements.filter((inner) => {
         const outer = index.get(inner.parent);
-        return outer && inner.direct && inner.direction && outer.direction === inner.direction && mainGap(inner) > 0;
+        return outer && !isControlContent(inner) && inner.direct && inner.direction && outer.direction === inner.direction && mainGap(inner) > 0;
       }),
       (inner) => inner.parent,
     );
@@ -42,6 +50,10 @@ export default {
     for (const [id, groups] of groupsOf) {
       const outer = index.get(id);
       const between = mainGap(outer);
+      // A Section header's search field and filter buttons are one group, not two.
+      if (is(outer, 'sectionFilterRow')) continue;
+      // A list item is one object: the blocks inside it belong to it, whatever gap lays them out.
+      if (outer.role === 'listitem' || outer.tag === 'li') continue;
       if (groups.length < 2 || !(between > 0)) continue;
       // The widest gap inside any group is the one the gap between them must clear.
       const widest = groups.reduce((a, b) => (mainGap(b) > mainGap(a) ? b : a));

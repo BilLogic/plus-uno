@@ -28,7 +28,9 @@ export default {
     for (const row of elements) {
       if (row.direction !== 'row' || row.wrap || !row.items) continue;
       if (row.align && /baseline/.test(row.align)) continue;
-      const items = row.items.filter((i) => !i.stack && (i.lines ?? 0) <= 1 && i.height > 0);
+      // A leading avatar or dot beside multi-line text sits at the top of it by design, so it has no center line to share.
+      const tall = row.items.some((i) => i.stack || (i.lines ?? 0) > 1);
+      const items = row.items.filter((i, at) => !i.stack && (i.lines ?? 0) <= 1 && i.height > 0 && !(tall && at === 0));
       if (items.length < 2) continue;
       const lines = modes(items.map(center));
       if (lines.length > 1) {

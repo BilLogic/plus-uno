@@ -43,6 +43,7 @@ export const Overview = {
 };
 
 export const Appearances = {
+    parameters: { redline: { gallery: true } },
     render: () => (
         <div style={row}>
             {ICON_BUTTON_APPEARANCES.map((appearance) => (
@@ -58,6 +59,7 @@ export const Appearances = {
 };
 
 export const Spacing = {
+    parameters: { redline: { gallery: true } },
     render: () => (
         <div style={row}>
             <IconButton icon="trash" label="Delete default" />
@@ -190,6 +192,7 @@ export const Loading = {
 
 /** A filter trigger with filters on: the count follows the icon on the selected fill. */
 export const FilterCount = {
+    parameters: { redline: { gallery: true } },
     render: () => (
         <div style={{ ...row, justifyContent: 'flex-end' }}>
             <IconButton icon="filter" label="Filters" />
@@ -219,7 +222,7 @@ export const FilterCount = {
 
 /** Hovered takes the appearance's hovered step, laid straight on the container. */
 export const HoveredState = {
-    parameters: { docs: { disable: true } },
+    parameters: { docs: { disable: true }, redline: { gallery: true } },
     render: () => (
         <div style={row}>
             {ICON_BUTTON_APPEARANCES.map((appearance) => (
@@ -237,7 +240,7 @@ export const HoveredState = {
 
 /** Pressed takes the appearance's pressed step. */
 export const PressedState = {
-    parameters: { docs: { disable: true } },
+    parameters: { docs: { disable: true }, redline: { gallery: true } },
     render: () => (
         <div style={row}>
             {ICON_BUTTON_APPEARANCES.map((appearance) => (

@@ -13,6 +13,7 @@ import { typeStyle } from './type-style.js';
 /** A demo's caption: a group name above an example, in the subtle text color. */
 export const DemoLabel = ({ children }) => (
     <span
+        className="sb-ds-demo-label"
         style={{
             display: 'block',
             marginBottom: 'var(--stack-md)',
