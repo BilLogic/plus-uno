@@ -5,7 +5,7 @@
 // Point COLOR_REFERENCE_DIR at the folder that holds `generator/` and `out/` to
 // run it from another checkout.
 //
-// Six departures from the reference are deliberate, and the comparison is
+// Seven departures from the reference are deliberate, and the comparison is
 // shaped around them:
 // - PLUS adds tokens the reference never had: `opacity.chart.*`, `color.background.smart.<subject>.subtle`,
 //   the mid-strength SMART fill for illustration bodies. They are dropped from
@@ -28,6 +28,8 @@
 // - Lagoon was retuned toward Notion's teal after the reference was cut (plan-a.json
 //   `accents`). The reference's Lagoon hexes are swapped for ours, step for step,
 //   before any comparison, so every other value is still held to the reference.
+// - `color.text.code.gutter` is one neutral step darker in light (`semantics.mjs`) so line
+//   numbers clear 4.5:1 on the code gutter. It is left out of every comparison.
 // - Surface elevation moved after the reference was cut: `elevation.surface.container*`
 //   was retired, and dark `elevation.surface.raised` moved to the page tone
 //   (`darkNeutral.100`), held by `semantics.test.mjs` and `check:color-system`.
@@ -65,7 +67,8 @@ const withoutPlusOnly = (spec) => ({
 /** Top-level blocks of a stylesheet body (each ends with a `}` in column 0). */
 const CHART_DEPARTURE = /^color\.chart\.(categorical|smart)\.|^color\.chart\.(neutral|gray\.bold)$/;
 const SURFACE_DEPARTURE = /^elevation\.surface\.(container(\.|$)|raised$)/;
-const isDeparture = (name) => CHART_DEPARTURE.test(name) || SURFACE_DEPARTURE.test(name);
+const CONTRAST_DEPARTURE = /^color\.text\.code\.gutter$/;
+const isDeparture = (name) => CHART_DEPARTURE.test(name) || SURFACE_DEPARTURE.test(name) || CONTRAST_DEPARTURE.test(name);
 const keptRows = (rows) => rows.filter((r) => !isDeparture(r.name));
 /** A Figma spec without the departed variables (`color/chart/neutral/default` is `color.chart.neutral`). */
 const keptSpec = (spec) => ({
@@ -89,7 +92,7 @@ const withoutElevation2Lines = (css) => css.split('\n').filter((l) => !ELEVATION
 const keptCss = (css) =>
   css
     .split('\n')
-    .filter((l) => !/--chart-(categorical|smart)-|--chart-(neutral|gray-bold):|--ds-surface-(container(-hovered|-pressed)?|raised):/.test(l))
+    .filter((l) => !/--chart-(categorical|smart)-|--chart-(neutral|gray-bold):|--ds-surface-(container(-hovered|-pressed)?|raised):|--ds-text-code-gutter:/.test(l))
     .join('\n');
 /** Rewrites the reference's Lagoon values (hex, bare hex and rgb triplets) to ours, for the plan's retuned steps. */
 function lagoonSwap(key) {
