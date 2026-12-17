@@ -952,7 +952,7 @@ const renderSupervisor = (args) => <SupervisorHomePage {...args} />;
  */
 export const Supervisor = {
     name: 'Supervisor',
-    tags: ['supervisor'],
+    parameters: { homeRole: 'supervisor' },
     render: renderSupervisor,
     args: SUPERVISOR_ARGS,
     argTypes: SUPERVISOR_ARG_TYPES,
@@ -1006,7 +1006,7 @@ export const Supervisor = {
  */
 export const SupervisorFilter = {
     name: 'Supervisor filter',
-    tags: ['supervisor'],
+    parameters: { homeRole: 'supervisor' },
     render: renderSupervisor,
     args: {
         ...SUPERVISOR_ARGS,
@@ -1033,7 +1033,7 @@ export const SupervisorFilter = {
  */
 export const SupervisorLoading = {
     name: 'Supervisor loading',
-    tags: ['supervisor'],
+    parameters: { homeRole: 'supervisor' },
     render: renderSupervisor,
     args: {
         ...SUPERVISOR_ARGS,
@@ -1062,7 +1062,7 @@ export const SupervisorLoading = {
  */
 export const SupervisorError = {
     name: 'Supervisor error',
-    tags: ['supervisor'],
+    parameters: { homeRole: 'supervisor' },
     render: renderSupervisor,
     args: {
         ...SUPERVISOR_ARGS,
@@ -1100,7 +1100,8 @@ export const TestKindFilterNarrowsAndCounts = {
     render: renderSupervisor,
     args: SUPERVISOR_ARGS,
     argTypes: SUPERVISOR_ARG_TYPES,
-    tags: ['supervisor', '!dev'],
+    tags: ['!dev'],
+    parameters: { homeRole: 'supervisor' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
 
@@ -1152,7 +1153,7 @@ export const TestKindFilterNarrowsAndCounts = {
  */
 export const SupervisorInbox = {
     name: 'Supervisor inbox',
-    tags: ['supervisor'],
+    parameters: { homeRole: 'supervisor' },
     render: renderSupervisor,
     args: SUPERVISOR_ARGS,
     argTypes: SUPERVISOR_ARG_TYPES,
@@ -1185,7 +1186,7 @@ export const SupervisorInbox = {
  */
 export const SupervisorMenu = {
     name: 'Supervisor menu',
-    tags: ['supervisor'],
+    parameters: { homeRole: 'supervisor' },
     render: renderSupervisor,
     args: SUPERVISOR_ARGS,
     argTypes: SUPERVISOR_ARG_TYPES,

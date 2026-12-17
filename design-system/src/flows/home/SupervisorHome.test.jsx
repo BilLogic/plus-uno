@@ -18,7 +18,7 @@ import {
 } from './fixtures.js';
 
 const composed = composeStories(stories);
-const isSupervisorStory = (key) => (stories[key]?.tags ?? []).includes('supervisor');
+const isSupervisorStory = (key) => stories[key]?.parameters?.homeRole === 'supervisor';
 
 const originalRemoveChild = Node.prototype.removeChild;
 beforeAll(() => {

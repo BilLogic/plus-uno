@@ -19,8 +19,8 @@ import * as stories from '@/screens/home/home/Home.stories.jsx';
  * story in `Home.stories.jsx` that has a play (a drawn board or a drawn
  * interaction) runs here as its own test.
  */
-/** The supervisor's stories are tagged 'supervisor' in Home.stories.jsx and run in SupervisorHome.test.jsx. */
-const isSupervisorStory = (key) => (stories[key]?.tags ?? []).includes('supervisor');
+/** The supervisor's stories carry parameters.homeRole 'supervisor' in Home.stories.jsx and run in SupervisorHome.test.jsx. */
+const isSupervisorStory = (key) => stories[key]?.parameters?.homeRole === 'supervisor';
 const composed = composeStories(stories);
 
 const origRemove = Node.prototype.removeChild;
