@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 
 import { PAGES } from './check-docs-landing.mjs';
+import { storybookId } from './lib/storybook-id.mjs';
 
 const toml = fs.readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
 
@@ -174,6 +176,11 @@ const MOVED_TOOLKIT_DOCS = {
   'flows-toolkit-parts-feedback-streak': 'Screens/Toolkit/Feedback/Feedback streak',
 };
 
+const MOVED_ADMIN_DOCS = {
+  'flows-admin-parts-flags-table': 'Screens/Admin/Coaching/Flags table',
+  'flows-admin-parts-approvals': 'Screens/Admin/Sessions/Approvals table',
+};
+
 const storyRules = [
   ...toml.matchAll(
     /from = "\/storybook\/"\n\s+query = \{ path = "\/story\/([a-z0-9-]+--[a-z0-9-]+)" \}\n\s+to = "\/storybook\/\?path=\/story\/([a-z0-9-]+--[a-z0-9-]+)"/g,
@@ -181,10 +188,10 @@ const storyRules = [
 ].map((m) => ({ from: m[1], to: m[2] }));
 
 test('the renamed and folded docs ids each redirect to a live page', () => {
-  assert.equal(rules.length, 125);
+  assert.equal(rules.length, 127);
   for (const r of rules) {
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
-    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS) continue;
+    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS || r.from in MOVED_ADMIN_DOCS) continue;
     assert.ok(ids.has(r.to), `${r.from} redirects to ${r.to}, which is not a page`);
   }
 });
@@ -875,4 +882,202 @@ test('the Submitted modal Part page name change keeps a story-level redirect', (
     redirectMap.get('/story/screens-toolkit-reflection-submitted-modal--part-page'),
     '/docs/screens-toolkit-reflection-submitted-modal--docs',
   );
+});
+
+
+/** Ids retired when Admin moved to the three shelves, by the docs page each now opens. */
+const RETIRED_ADMIN = {
+  "screens-admin-coaching--docs": {
+    "docs": [],
+    "stories": [
+      "flows-admin-coaching--mine",
+      "flows-admin-coaching--recordingopen",
+      "flows-admin-coaching--openandstep",
+      "flows-admin-coaching--sortandstep",
+      "flows-admin-coaching--reviewactions",
+      "flows-admin-coaching--alltutorshigh",
+      "flows-admin-coaching--nothingclippedat1280",
+      "flows-admin-coaching--searchandreset",
+      "flows-admin-coaching--decided",
+      "flows-admin-coaching--exportcsv",
+      "flows-admin-coaching--caughtupseeall"
+    ]
+  },
+  "screens-admin-coaching-flags-table--docs": {
+    "docs": [
+      "flows-admin-parts-flags-table--docs"
+    ],
+    "stories": [
+      "flows-admin-parts-flags-table--anatomy",
+      "flows-admin-parts-flags-table--rules",
+      "flows-admin-parts-flags-table--partpagestory",
+      "flows-admin-parts-flags-table--mine",
+      "flows-admin-parts-flags-table--recordingopen",
+      "flows-admin-parts-flags-table--decided",
+      "flows-admin-parts-flags-table--loading",
+      "flows-admin-parts-flags-table--couldntload",
+      "flows-admin-parts-flags-table--caughtup"
+    ]
+  },
+  "screens-admin-sessions--docs": {
+    "docs": [],
+    "stories": [
+      "flows-admin-sessions--calloffstodecide",
+      "flows-admin-sessions--decideinthepanel",
+      "flows-admin-sessions--nothingtodecide",
+      "flows-admin-sessions--rowsselected",
+      "flows-admin-sessions--countseveralasunexcused",
+      "flows-admin-sessions--decided",
+      "flows-admin-sessions--automated",
+      "flows-admin-sessions--testbulkexcuse",
+      "flows-admin-sessions--testbulkunexcused",
+      "flows-admin-sessions--testviews",
+      "flows-admin-sessions--testexcuseandundo",
+      "flows-admin-sessions--testmakeleadthenunexcused",
+      "flows-admin-sessions--testdecideeverything",
+      "flows-admin-sessions--testscopeandsearch",
+      "flows-admin-sessions--testnoclippedcellsat1280"
+    ]
+  },
+  "screens-admin-sessions-approvals-table--docs": {
+    "docs": [
+      "flows-admin-parts-approvals--docs"
+    ],
+    "stories": [
+      "flows-admin-parts-approvals--anatomy",
+      "flows-admin-parts-approvals--rules",
+      "flows-admin-parts-approvals--partpagestory",
+      "flows-admin-parts-approvals--todecide",
+      "flows-admin-parts-approvals--alltutors",
+      "flows-admin-parts-approvals--decisionpanelnolead",
+      "flows-admin-parts-approvals--decisionpanelfilled",
+      "flows-admin-parts-approvals--weeklychangerequest",
+      "flows-admin-parts-approvals--nothingtodecide",
+      "flows-admin-parts-approvals--rowsselected",
+      "flows-admin-parts-approvals--countseveralasunexcused",
+      "flows-admin-parts-approvals--decided",
+      "flows-admin-parts-approvals--automated"
+    ]
+  },
+  "screens-admin-tutors--docs": {
+    "docs": [],
+    "stories": [
+      "flows-admin-tutors--mytutors",
+      "flows-admin-tutors--loading",
+      "flows-admin-tutors--couldntload",
+      "flows-admin-tutors--filterwithnomatch",
+      "flows-admin-tutors--onboarding",
+      "flows-admin-tutors--notutorsonboarding",
+      "flows-admin-tutors--alltutors",
+      "flows-admin-tutors--missing",
+      "flows-admin-tutors--testfiltermissing",
+      "flows-admin-tutors--testswitchview",
+      "flows-admin-tutors--testsearchandreset",
+      "flows-admin-tutors--testrowandheaderactions",
+      "flows-admin-tutors--bulkselection",
+      "flows-admin-tutors--exportthislist",
+      "flows-admin-tutors--exportselectedrows",
+      "flows-admin-tutors--remindersent",
+      "flows-admin-tutors--reminderdidntsend",
+      "flows-admin-tutors--remindersenttoselectedrows",
+      "flows-admin-tutors--selectedrowswerentreminded",
+      "flows-admin-tutors--testbulkremind",
+      "flows-admin-tutors--testmodalcountandexport",
+      "flows-admin-tutors--testbulkexport",
+      "flows-admin-tutors--testexportmodaldismissalandfocus",
+      "flows-admin-tutors--testdismissflag",
+      "flows-admin-tutors--addonetutor",
+      "flows-admin-tutors--fielderrors",
+      "flows-admin-tutors--duplicateemail",
+      "flows-admin-tutors--adddidntwork",
+      "flows-admin-tutors--chooseacsv",
+      "flows-admin-tutors--readingthefile",
+      "flows-admin-tutors--rowsneedattention",
+      "flows-admin-tutors--done",
+      "flows-admin-tutors--testaddonetutorflow",
+      "flows-admin-tutors--testfixattentionrows",
+      "flows-admin-tutors--testchoosefileflow",
+      "flows-admin-tutors--testimportflow",
+      "flows-admin-tutors--testaddtutorsdismissandfocus"
+    ]
+  },
+  "screens-admin-tutor-record--docs": {
+    "docs": [],
+    "stories": [
+      "flows-admin-tutors-tutor-record--record",
+      "flows-admin-tutors-tutor-record--editprofile",
+      "flows-admin-tutors-tutor-record--saved",
+      "flows-admin-tutors-tutor-record--savedidntwork",
+      "flows-admin-tutors-tutor-record--status",
+      "flows-admin-tutors-tutor-record--schedule",
+      "flows-admin-tutors-tutor-record--removetutor",
+      "flows-admin-tutors-tutor-record--removedidntwork",
+      "flows-admin-tutors-tutor-record--loading",
+      "flows-admin-tutors-tutor-record--couldntload",
+      "flows-admin-tutors-tutor-record--testeditandsave",
+      "flows-admin-tutors-tutor-record--testsavefailureandretry",
+      "flows-admin-tutors-tutor-record--testcanceledit",
+      "flows-admin-tutors-tutor-record--testtabswitching",
+      "flows-admin-tutors-tutor-record--testremovemodalanddismissal",
+      "flows-admin-tutors-tutor-record--testdisabledmenuitems",
+      "flows-admin-tutors-tutor-record--testsidebarclose"
+    ]
+  },
+  "screens-admin-tutor-record-attendance-strip--docs": {
+    "docs": [],
+    "stories": [
+      "flows-admin-tutors-attendance-strip--default",
+      "flows-admin-tutors-attendance-strip--allattended",
+      "flows-admin-tutors-attendance-strip--missedweeks",
+      "flows-admin-tutors-attendance-strip--excusedweek",
+      "flows-admin-tutors-attendance-strip--nosessionsyet"
+    ]
+  },
+  "flows-admin-overview--docs": {
+    "docs": [],
+    "stories": [
+      "flows-admin-tutors-journey--wholeflow",
+      "flows-admin-tutors-journey--testtutorlist",
+      "flows-admin-tutors-journey--testtutorliststates",
+      "flows-admin-tutors-journey--testremindtutors",
+      "flows-admin-tutors-journey--testtutorrecord",
+      "flows-admin-tutors-journey--testtutorrecordstates",
+      "flows-admin-tutors-journey--testaddtutors"
+    ]
+  }
+};
+
+test('every retired Admin id opens the live docs page that now holds it', () => {
+  const redirectMap = new Map(
+    [...toml.matchAll(
+      /from = "\/storybook\/"\s+query = \{ path = "(\/(?:docs|story)\/[^"]+)" \}\s+to = "\/storybook\/\?path=(\/docs\/[^"#]+)"/g,
+    )].map((m) => [m[1], m[2]]),
+  );
+  const live = new Set();
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(stories\.[jt]sx?|mdx)$/.test(entry.name)) {
+        const src = fs.readFileSync(full, 'utf8');
+        const m = src.match(/\btitle:\s*(['"])((?:(?!\1)[^\n])+)\1/);
+        if (m) live.add(`${storybookId(m[2])}--docs`);
+      }
+    }
+  };
+  walk(new URL('../design-system/src', import.meta.url).pathname);
+
+  let rules = 0;
+  for (const [docs, { docs: docsIds = [], stories = [] }] of Object.entries(RETIRED_ADMIN)) {
+    assert.ok(live.has(docs), `${docs} is the docs entry of a live title`);
+    for (const id of docsIds) {
+      assert.equal(redirectMap.get(`/docs/${id}`), `/docs/${docs}`, `redirect target for /docs/${id}`);
+      rules += 1;
+    }
+    for (const id of stories) {
+      assert.equal(redirectMap.get(`/story/${id}`), `/docs/${docs}`, `redirect target for /story/${id}`);
+      rules += 1;
+    }
+  }
+  assert.equal(rules, 116);
 });

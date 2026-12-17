@@ -31,21 +31,34 @@ export function checkFlowDrift(repoRoot = REPO_ROOT) {
   const { screens, parts, flows, loadFailures = [] } = readShelves(repoRoot);
   const findings = [...loadFailures];
 
-  // Helper to find a screen by exact key `${area}/${name}` or just `${name}`
-  const findScreen = (screenName) => {
+  // Helper to find a screen by exact key `${area}/${name}` or just `${name}`.
+  // When multiple areas share a screen name (e.g. Admin/Sessions and Toolkit/Sessions),
+  // prefer the one offering the step's state so neither area shadows the other.
+  const findScreen = (screenName, stepState = null) => {
     if (screens.has(screenName)) return screens.get(screenName);
+    const matches = [];
     for (const [key, scr] of screens.entries()) {
       if (key.endsWith(`/${screenName}`) || scr.name === screenName) {
-        return scr;
+        matches.push(scr);
       }
     }
-    return null;
+    if (matches.length <= 1) return matches[0] ?? null;
+    if (stepState) {
+      const byState = matches.find((scr) => {
+        const offered = scr.offeredStates && scr.offeredStates.length > 0
+          ? scr.offeredStates
+          : (scr.explicitStateKeys && scr.explicitStateKeys.length > 0 ? scr.explicitStateKeys : scr.activeStates);
+        return offered.includes(stepState);
+      });
+      if (byState) return byState;
+    }
+    return matches[0];
   };
 
   // Rule (a) & Rule (d): Flow steps
   for (const flow of flows) {
     for (const step of flow.steps) {
-      const screen = findScreen(step.screen);
+      const screen = findScreen(step.screen, step.state);
       if (!screen) {
         findings.push({
           file: flow.file,
