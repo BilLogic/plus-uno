@@ -79,3 +79,8 @@ As a tutor, I want to move between areas of the app via the Sidebar and account 
 ## Done when
 
 Done when the user returns to Home and logs out to Log in.
+
+## Walk
+
+- **Screen:** AppJourney
+- **State:** `TestTutorWalksTheWholeApp`

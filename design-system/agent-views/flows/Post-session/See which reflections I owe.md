@@ -34,3 +34,8 @@ As a tutor, I want to see which reflections I owe, my 24-hour on-time progress, 
 ## Done when
 
 Done when the tutor knows which reflection is due next (or sees "You're caught up") and has reviewed past-week ratings and students needing support.
+
+## Walk
+
+- **Screen:** Reflections
+- **State:** `WholeFlow`

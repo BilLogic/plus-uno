@@ -19,3 +19,8 @@ As a tutor, I want to see when my agreement save request fails and retry submitt
 ## Done when
 
 Done when the error message appears and the tutor can retry Continue to PLUS.
+
+## Walk
+
+- **Screen:** Journey
+- **State:** `TestAgreementSaveRejected`

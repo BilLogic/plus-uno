@@ -194,3 +194,25 @@ test('buildFlowParts computes Flow-local Part without isCore and with imported c
   assert.deepEqual(ReflectionDueCard.builtFrom.templates, ['Card']);
 });
 
+
+test('where a Part is used leaves out the retired journeys, by name and by story title', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'flow-parts-retired-'));
+  try {
+    const dir = 'design-system/src/flows/area/checkout';
+    const write = (rel, src) => {
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      fs.writeFileSync(path.join(root, rel), src);
+    };
+    write(`${dir}/Summary.jsx`, 'export default () => null;\n');
+    for (const f of ['Review', 'Whole', 'Titled']) write(`${dir}/${f}.jsx`, "import Summary from './Summary.jsx';\nexport default () => <Summary />;\n");
+    const sibling = (name, title, file) => ({ name, title, source: dir, screens: [], frame: { file: `${dir}/${file}.jsx` } });
+    const siblings = [
+      sibling('Review', 'Flows/Area/Review', 'Review'),
+      sibling('App journey', 'Flows/Area/App journey', 'Whole'),
+      sibling('Checkout', 'Flows/Area/Tutors journey', 'Titled'),
+    ];
+    assert.deepEqual(partWhereUsed(root, { source: dir, screens: [] }, `${dir}/Summary.jsx`, siblings), ['Review']);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

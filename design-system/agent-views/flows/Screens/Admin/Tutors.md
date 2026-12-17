@@ -8,7 +8,7 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 Admin › Tutors: a supervisor's roster of tutors.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Search (`ds guide search`), Empty (`ds guide empty`), Loading (`ds guide loading`), Errors (`ds guide errors`), Navigation (`ds guide navigation`), Indicators (`ds guide indicators`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`); 0 Screens.
+**Summary:** main template `Frame`; 23 states; 0 parts.
 
 **Source:** `design-system/src/flows/admin/tutors/`
 

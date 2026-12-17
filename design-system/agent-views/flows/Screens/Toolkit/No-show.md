@@ -8,7 +8,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › No-show: the short form a tutor who was not marked present sends Sam R. in place of a reflection, then the sent confirmation.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`); 0 Screens.
+**Summary:** main template `Frame`; 6 states; 1 part.
 
 **Source:** `design-system/src/flows/toolkit/no-show/`
 

@@ -8,7 +8,7 @@ A Screen in Training: what one page in the app shows across all its states.
 
 Training › Clips: the view-only library of session clips, grouped by the eight tutoring competencies. A tutor browses by competency, opens one competency with See all, searches and filters into one grid, and keeps the clips they saved under Saved.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Search (`ds guide search`), Empty (`ds guide empty`), Loading (`ds guide loading`), Errors (`ds guide errors`), Notifications (`ds guide notifications`), Navigation (`ds guide navigation`); 0 Screens.
+**Summary:** main template `Frame`; 8 states; 1 part.
 
 **Source:** `design-system/src/flows/training/clips/`
 

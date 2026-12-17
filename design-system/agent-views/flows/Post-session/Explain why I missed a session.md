@@ -34,3 +34,8 @@ As a tutor, I want to explain why I missed a session from Reflections so that th
 ## Done when
 
 Done when the "Sent to Sam R." modal confirms the explanation was sent to Sam R. and offers Back to reflections.
+
+## Walk
+
+- **Screen:** Reflections
+- **State:** `JourneyExplainAbsence`

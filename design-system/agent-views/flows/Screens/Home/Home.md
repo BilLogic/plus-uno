@@ -8,7 +8,7 @@ A Screen in Home: what one page in the app shows across all its states.
 
 Home is the landing page after logging in for three roles: Tutor, Lead tutor, and Supervisor.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Indicators (`ds guide indicators`), Navigation (`ds guide navigation`), Filtering (`ds guide filtering`), Common actions (`ds guide common-actions`), Notifications (`ds guide notifications`), Loading (`ds guide loading`), Errors (`ds guide errors`); 0 Screens.
+**Summary:** main template `Frame`; 20 states; 8 parts.
 
 **Source:** `design-system/src/flows/home/`
 

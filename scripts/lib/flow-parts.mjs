@@ -18,6 +18,7 @@ import {
   declared,
   FLOWS_ROOT,
   NOT_SCREEN_SOURCE,
+  RETIRED_JOURNEYS,
   purposeOf,
   resolveLocal,
   STEP_PATTERNS,
@@ -163,7 +164,7 @@ export function partWhereUsed(root, flow, partComponentFile, allFlows = [], comp
   if (dir) {
     const siblingFlows = allFlows.filter((f) => f.source === dir);
     for (const sib of siblingFlows) {
-      if (sib.name === 'Journey' || sib.title.endsWith('/Journey')) continue;
+      if (RETIRED_JOURNEYS.has(sib.name) || RETIRED_JOURNEYS.has(String(sib.title).split('/').at(-1))) continue;
       if (sib.screens.length === 0 && sib.frame?.file) {
         if (reaches(sib.frame.file, sib.source)) {
           if (!used.includes(sib.name)) used.push(sib.name);
@@ -172,7 +173,7 @@ export function partWhereUsed(root, flow, partComponentFile, allFlows = [], comp
     }
   }
 
-  return used;
+  return used.filter((name) => !RETIRED_JOURNEYS.has(name));
 }
 
 /**

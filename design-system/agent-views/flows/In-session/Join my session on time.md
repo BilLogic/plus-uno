@@ -19,3 +19,8 @@ As a tutor, I want to join my session on time so that I arrive prepared.
 ## Done when
 
 Done when the tutor opens the session, joins Zoom, or returns to the live session from the Today card.
+
+## Walk
+
+- **Screen:** Home
+- **State:** `Tutor`

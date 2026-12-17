@@ -24,3 +24,8 @@ As a tutor, I want to sign up for a weekly slot so that I can add sessions that 
 ## Done when
 
 Done when the confirmation Flag appears ("You're signed up for Tuesdays") and the session is added to the schedule.
+
+## Walk
+
+- **Screen:** Toolkit/Sessions
+- **State:** `ViewInSchedule`

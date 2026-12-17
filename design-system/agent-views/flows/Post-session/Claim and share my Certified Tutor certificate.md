@@ -19,3 +19,8 @@ As a tutor, I want to copy the link, download a copy, or add my earned Certified
 ## Done when
 
 Done when the earned certificate is shared on Certificate earned.
+
+## Walk
+
+- **Screen:** Home
+- **State:** `CertificateEarned`

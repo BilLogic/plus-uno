@@ -19,3 +19,8 @@ As a supervisor, I want to check today's sessions and open fill-ins so that I ca
 ## Done when
 
 Done when today's sessions and fill-in counts are reviewed on Home.
+
+## Walk
+
+- **Screen:** Home
+- **State:** `Supervisor`

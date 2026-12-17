@@ -24,3 +24,8 @@ As a tutor, I want to retry a failed recording upload on Session information so 
 ## Done when
 
 Done when the retried upload finishes and shows the Uploaded check.
+
+## Walk
+
+- **Screen:** Reflection
+- **State:** `SessionInformationUploadFailedThenRetry`

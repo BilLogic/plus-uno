@@ -24,3 +24,8 @@ As a tutor, I want to switch sessions from the session switcher in the Sidebar s
 ## Done when
 
 Done when the selected session loads in Session view.
+
+## Walk
+
+- **Screen:** Session view
+- **State:** `TestSwitchSessions`

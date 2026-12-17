@@ -8,7 +8,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Session view: the tutor's view of one session, from Get ready to Reflect.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Navigation (`ds guide navigation`), Common actions (`ds guide common-actions`); 0 Screens.
+**Summary:** main template `Frame`; 42 states; 5 parts.
 
 **Source:** `design-system/src/flows/toolkit/session/`
 

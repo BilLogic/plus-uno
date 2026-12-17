@@ -24,3 +24,8 @@ As a new tutor, I want to finish my onboarding steps so that I can sign up for w
 ## Done when
 
 Done when onboarding items are finished.
+
+## Walk
+
+- **Screen:** Home
+- **State:** `LockedToolkitRow`

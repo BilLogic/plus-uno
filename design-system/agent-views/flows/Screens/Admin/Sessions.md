@@ -8,7 +8,7 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 Admin › Sessions, its Approvals slice: where a supervisor decides late call-offs and weekly changes.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Navigation (`ds guide navigation`), Filtering (`ds guide filtering`), Search (`ds guide search`), Empty (`ds guide empty`), Common actions (`ds guide common-actions`), Notifications (`ds guide notifications`); 0 Screens.
+**Summary:** main template `Frame`; 7 states; 1 part.
 
 **Source:** `design-system/src/flows/admin/sessions/`
 

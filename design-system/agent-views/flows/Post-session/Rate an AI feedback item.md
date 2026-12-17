@@ -19,3 +19,8 @@ As a tutor, I want to rate an AI feedback item as Helpful, Not helpful, or Inacc
 ## Done when
 
 Done when the AI feedback item folds to its "Rated …" tag after submitting the rating.
+
+## Walk
+
+- **Screen:** Feedback
+- **State:** `RateAnItem`

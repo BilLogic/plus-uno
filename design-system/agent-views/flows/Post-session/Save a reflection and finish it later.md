@@ -29,3 +29,8 @@ As a tutor, I want to leave an in-progress reflection with Save and exit or the 
 ## Done when
 
 Done when the tutor returns to the saved reflection, clicks Submit, and sees the Reflection submitted modal with Back to reflections.
+
+## Walk
+
+- **Screen:** Reflections
+- **State:** `JourneyWrite`

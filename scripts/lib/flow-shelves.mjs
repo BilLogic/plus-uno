@@ -17,7 +17,9 @@ import { storybookId } from './storybook-id.mjs';
 const posix = path.posix;
 
 export const titleOf = (src) =>
-  // A title may hold the other quote (a double-quoted title with an apostrophe).
+  // A title may hold the other quote (a double-quoted title with an apostrophe). The default export's own title
+  // comes first: a `title:` in an args object or a fixture above it is a prop, not the story's.
+  src.match(/export\s+default\s*\{[\s\S]*?\btitle:\s*(['"])((?:(?!\1)[^\n])+)\1/)?.[2] ??
   src.match(/\btitle:\s*(['"])((?:(?!\1)[^\n])+)\1/)?.[2] ??
   src.match(/<Meta\b[^>]*?\btitle=(['"])((?:(?!\1)[^\n])+)\1/)?.[2] ??
   null;
@@ -126,8 +128,8 @@ export function flowRecordsOf(src, file = null) {
 /**
  * Reads the three shelves from repoRoot:
  * - screens: map of `${area}/${name}` -> screen details
- * - parts: list of { name, area, screenName, file }
- * - flows: list of { name, phase, file, title, sourceFile, steps: [...] }
+ * - parts: list of { name, area, screenName, file, shared }
+ * - flows: list of { name, phase, phaseFolder, file, title, sourceFile, steps: [...], walk }
  * - loadFailures: list of { file, message } for files that could not be parsed
  */
 export function readShelves(repoRoot = REPO_ROOT) {
@@ -232,7 +234,7 @@ export function readShelves(repoRoot = REPO_ROOT) {
           activeStates: [],
           offeredStates: [],
         });
-      } else if (partMatch && !title.endsWith('/States') && partMatch[2] !== 'Shared parts') {
+      } else if (partMatch && !title.endsWith('/States')) {
         const area = partMatch[1];
         const screenName = partMatch[2];
         const partTitle = partMatch[3];
@@ -240,6 +242,7 @@ export function readShelves(repoRoot = REPO_ROOT) {
           name: partTitle,
           area,
           screenName,
+          shared: screenName === 'Shared parts',
           file,
         });
       }
@@ -358,6 +361,7 @@ export function readShelves(repoRoot = REPO_ROOT) {
           flows.push({
             name: flowName,
             phase: phaseName,
+            phaseFolder: entry.name,
             file: storyFile || rel,
             title: expectedTitle,
             sourceFile: storyFile || rel,
@@ -366,6 +370,7 @@ export function readShelves(repoRoot = REPO_ROOT) {
             kind: rec.kind || 'Happy path',
             steps: rec.steps || [],
             doneWhen: rec.doneWhen || '',
+            walk: rec.walk ?? null,
           });
         }
       }
