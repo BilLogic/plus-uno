@@ -52961,6 +52961,7 @@
 				"Heading",
 				"HeadingContextProvider",
 				"Icon",
+				"Image",
 				"Link",
 				"Onboarding module card (Lead tutor)",
 				"Onboarding steps table",
@@ -53118,6 +53119,7 @@
 				"Heading",
 				"HeadingContextProvider",
 				"Icon",
+				"Image",
 				"Link",
 				"Onboarding module card (Lead tutor)",
 				"Onboarding steps table",
@@ -66052,6 +66054,7 @@
 				"Heading",
 				"HeadingContextProvider",
 				"Icon",
+				"Image",
 				"Link",
 				"ProgressBar",
 				"Sidebar",
@@ -66127,7 +66130,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Template:** `Card`, `Frame`, `Page`, `Section`, `Table`\n",
-					"- **Components:** `Accordion`, `Button`, `DynamicTable`, `Heading`, `HeadingContextProvider`, `Icon`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tile`, `Tooltip`, `VisuallyHidden`\n"
+					"- **Components:** `Accordion`, `Button`, `DynamicTable`, `Heading`, `HeadingContextProvider`, `Icon`, `Image`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tile`, `Tooltip`, `VisuallyHidden`\n"
 				]
 			}
 		}
