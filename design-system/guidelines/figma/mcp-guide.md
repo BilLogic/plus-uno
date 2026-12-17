@@ -24,7 +24,22 @@ Components, styles and variables come from one library: **PLUS Design System - C
 - **Bind to semantic, template or component variables.** The `spacing / primitives` collection and any primitive variable are defects, not options. Count only bindings the build set; one inherited from a library component is a Core fix, logged against Core.
 - **Replace a slot placeholder.** A component's slot holds a placeholder frame named `Slot / …`, with a dashed outline and a bound fill. Put the content in its place; keeping the placeholder as a wrapper leaves a dashed box on every instance.
 
-Flows live in a second file, **PLUS Design System – Flows**, file key `mLU9M7Pnd8ayx3vu1p0xYK`. It subscribes to Core only and mirrors the Storybook Flows: one page per area (App, Login, Toolkit, Admin, Home, Training), one Section per Flow, a frame per distinct state built on Core instances, and a docs block to the right of each Section. It is rebuilt from Storybook, so on a conflict Storybook wins (DS precedence in `AGENTS.md` § Conventions).
+Flows live in a second file, **PLUS Design System – Flows**, file key `mLU9M7Pnd8ayx3vu1p0xYK`. It subscribes to Core only and is rebuilt from Storybook, so on a conflict Storybook wins (DS precedence in `AGENTS.md` § Conventions).
+
+## Figma Flows structure (canonical)
+
+Use this as the one source for where Screens and Flows go in Figma.
+
+- **Screens pages are by area.** The pages are `Login`, `Home`, `Training`, `Toolkit`, and `Admin`.
+- **Each Screen uses a `↳ <Screen>` sub-page.** A Screen sub-page contains:
+  - one `state=<StoryExport>` component set (variants in Storybook order);
+  - variants whose content is the library `Docs / Browser frame` instance with a PLUS Frame built from library components;
+  - one `<Screen> · Parts` section with Crop frames for each Part.
+- **Flow pages are by blueprint phase.** The pages are `Application`, `Onboarding`, `Pre-session`, `In-session`, `Post-session`, and `Program Administration`. Each phase page includes an index frame listing scenario sub-pages.
+- **Each Flow uses a `↳ <scenario>` sub-page.** For Flows with no blueprint scenario, use `↳ No blueprint scenario`.
+- **Each scenario sub-page has one section per Flow.** Each section uses `Step N` frames separated by `Arrow` frames; each step instances the Screen-state variant named in the Flow record and can list the Parts used.
+- **If a referenced state is not drawn yet, use `State not drawn yet`.** Replace it after the state variant exists.
+- **Never invent UI for a new state.** Add or update states from the matching Storybook story export only.
 
 ## Available Tools
 
