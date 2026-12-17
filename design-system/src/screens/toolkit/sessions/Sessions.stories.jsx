@@ -1383,7 +1383,6 @@ export const TestBlockTitlesFit = {
  */
 export const CalendarSyncOpen = {
     name: 'Calendar sync open',
-    tags: TEST,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const headerBtn = await canvas.findByRole('button', { name: 'Calendar sync' });

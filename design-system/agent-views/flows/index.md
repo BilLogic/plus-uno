@@ -2,29 +2,49 @@
 
 # Flows
 
-A Flow is one user story as a series of Screens built from Core, with a Storybook face (`Flows/<Area>/<Flow>`). This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow's Screens and what each is built from.
+A Flow is one user story as a series of Screens built from Core, with a Storybook face: Flows by phase (`Flows/<Phase>/<Flow>`), Screens by area (`Screens/<Area>/<Screen>`) with Parts nested, and legacy area flows until they move. This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow's Screens and what each is built from.
 
-- [Coaching](Admin/Coaching.md) — Admin; one page
-- [Sessions](Admin/Sessions.md) — Admin; one page
-- [Tutors](Admin/Tutors.md) — Admin; 2 Screens: Attendance strip, Tutor record
-- [Tutors journey](Admin/Tutors journey.md) — Admin; one page
+## Pre-session
+
+- [Ask for a swap](Pre-session/Ask for a swap.md) — 3 steps
+- [Call off a session](Pre-session/Call off a session.md) — 3 steps
+- [Pick up a fill-in](Pre-session/Pick up a fill-in.md) — 2 steps
+- [Sign up for a weekly slot](Pre-session/Sign up for a weekly slot.md) — 2 steps
+- [Sync sessions to my calendar](Pre-session/Sync sessions to my calendar.md) — 2 steps
+
+## Screens
+
+### Toolkit
+
+- [Sessions](Screens/Toolkit/Sessions.md) — Toolkit; 5 parts
+  - [Calendar sync](Screens/Toolkit/Sessions/Calendar sync.md)
+  - [Call off](Screens/Toolkit/Sessions/Call off.md)
+  - [Sessions list](Screens/Toolkit/Sessions/Sessions list.md)
+  - [Sign up](Screens/Toolkit/Sessions/Sign up.md)
+  - [Take a fill-in](Screens/Toolkit/Sessions/Take a fill-in.md)
+
+## Legacy flows
+
 - [App journey](App/App journey.md) — App; one page
-- [Supervisor](Home/Supervisor.md) — Home; one page
-- [Tutor](Home/Tutor.md) — Home; one page
 - [Before you start](Login/Before you start.md) — Login; one page
-- [Journey](Login/Journey.md) — Login; one page
-- [Log in](Login/Log in.md) — Login; one page
-- [Try a demo](Login/Try a demo.md) — Login; one page
+- [Clips](Training/Clips.md) — Training; one page
+- [Coaching](Admin/Coaching.md) — Admin; one page
 - [Feedback](Toolkit/Feedback.md) — Toolkit; one page
+- [Journey](Login/Journey.md) — Login; one page
+- [Lesson](Training/Lesson.md) — Training; one page
+- [Lessons](Training/Lessons.md) — Training; one page
+- [Lessons journey](Training/Lessons journey.md) — Training; one page
+- [Log in](Login/Log in.md) — Login; one page
 - [No-show](Toolkit/No-show.md) — Toolkit; 2 Screens: Form, Sent
+- [Onboarding](Training/Onboarding.md) — Training; one page
 - [Reflection](Toolkit/Reflection.md) — Toolkit; 4 Screens: Session information, Students, Wrap-up, Submitted
 - [Reflections](Toolkit/Reflections.md) — Toolkit; one page
 - [Report what happened](Toolkit/Report what happened.md) — Toolkit; one page
 - [Session view](Toolkit/Session view.md) — Toolkit; one page
+- [Sessions](Admin/Sessions.md) — Admin; one page
 - [Students](Toolkit/Students.md) — Toolkit; one page
-- [Clips](Training/Clips.md) — Training; one page
-- [Lesson](Training/Lesson.md) — Training; one page
-- [Lessons](Training/Lessons.md) — Training; one page
-- [Lessons journey](Training/Lessons journey.md) — Training; one page
-- [Onboarding](Training/Onboarding.md) — Training; one page
-- [Sessions](Toolkit/Sessions.md) — Toolkit; one page
+- [Supervisor](Home/Supervisor.md) — Home; one page
+- [Try a demo](Login/Try a demo.md) — Login; one page
+- [Tutor](Home/Tutor.md) — Home; one page
+- [Tutors](Admin/Tutors.md) — Admin; 2 Screens: Attendance strip, Tutor record
+- [Tutors journey](Admin/Tutors journey.md) — Admin; one page

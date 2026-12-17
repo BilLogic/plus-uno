@@ -1,0 +1,264 @@
+/**
+ * Tests for flow-drift check (scripts/lib/flow-drift.mjs):
+ * Rules (a), (b), (c), and (d) on fixture trees, plus real repo verification.
+ */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+import { checkFlowDrift } from './flow-drift.mjs';
+import { REPO_ROOT } from './corpus.mjs';
+
+function createFixture(files) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'flow-drift-fixture-'));
+  for (const [relPath, content] of Object.entries(files)) {
+    const absPath = path.join(root, relPath);
+    fs.mkdirSync(path.dirname(absPath), { recursive: true });
+    fs.writeFileSync(absPath, content, 'utf8');
+  }
+  return root;
+}
+
+const GOOD_FIXTURE_FILES = {
+  // Screen on shelf
+  'design-system/src/screens/toolkit/sessions/SessionsScreen.stories.jsx': `
+    export default {
+      title: 'Screens/Toolkit/Sessions',
+      component: () => null,
+      parameters: {
+        docs: {
+          page: () => null,
+        },
+      },
+    };
+    export const Sessions = { name: 'Sessions' };
+  `,
+  'design-system/src/screens/toolkit/sessions/Sessions.stories.jsx': `
+    export default {
+      title: 'Screens/Toolkit/Sessions/States',
+      component: () => null,
+    };
+    export const OpenToYou = { name: 'Open to you' };
+    export const Taken = { name: 'Taken' };
+    export const TestHidden = { name: 'Test: hidden', tags: ['!dev'] };
+  `,
+  'design-system/src/screens/toolkit/sessions/sessionsScreen.js': `
+    export const SESSIONS_STATES_PREFIX = 'screens-toolkit-sessions-states';
+    export const SESSIONS_PARTS = [
+      { name: 'Sessions list' },
+      { name: 'Take a fill-in' },
+    ];
+  `,
+  // Part on shelf
+  'design-system/src/screens/toolkit/sessions/SessionsList.stories.jsx': `
+    export default {
+      title: 'Screens/Toolkit/Sessions/Sessions list',
+      component: () => null,
+    };
+  `,
+  'design-system/src/screens/toolkit/sessions/TakeFillIn.stories.jsx': `
+    export default {
+      title: 'Screens/Toolkit/Sessions/Take a fill-in',
+      component: () => null,
+    };
+  `,
+  // Phase flow
+  'design-system/src/flows/pre-session/preSessionFlows.js': `
+    export const PICK_UP = {
+      name: 'Pick up a fill-in',
+      story: 'As a tutor...',
+      steps: [
+        {
+          number: 1,
+          screen: 'Sessions',
+          state: 'OpenToYou',
+          parts: ['Sessions list'],
+        },
+        {
+          number: 2,
+          screen: 'Sessions',
+          state: 'Taken',
+          parts: ['Take a fill-in'],
+        },
+      ],
+    };
+  `,
+};
+
+test('good fixture passes with zero findings', () => {
+  const root = createFixture(GOOD_FIXTURE_FILES);
+  const findings = checkFlowDrift(root);
+  assert.deepEqual(findings, []);
+});
+
+test('rule (a): fails when a Flow step names a Screen state no state story exports', () => {
+  // Bad fixture: step names 'NonExistentState'
+  const badFiles = {
+    ...GOOD_FIXTURE_FILES,
+    'design-system/src/flows/pre-session/preSessionFlows.js': `
+      export const PICK_UP = {
+        name: 'Pick up a fill-in',
+        steps: [
+          {
+            number: 1,
+            screen: 'Sessions',
+            state: 'NonExistentState',
+            parts: ['Sessions list'],
+          },
+        ],
+      };
+    `,
+  };
+  const root = createFixture(badFiles);
+  const findings = checkFlowDrift(root);
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].message, /Flow "Pick up a fill-in" step 1 names state "NonExistentState" which is not offered by Screen "Sessions"/);
+});
+
+test('rule (a): fails when a Flow step names a hidden (tags !dev) state', () => {
+  // Bad fixture: step names 'TestHidden' which is tagged with '!dev'
+  const badFiles = {
+    ...GOOD_FIXTURE_FILES,
+    'design-system/src/flows/pre-session/preSessionFlows.js': `
+      export const PICK_UP = {
+        name: 'Pick up a fill-in',
+        steps: [
+          {
+            number: 1,
+            screen: 'Sessions',
+            state: 'TestHidden',
+            parts: ['Sessions list'],
+          },
+        ],
+      };
+    `,
+  };
+  const root = createFixture(badFiles);
+  const findings = checkFlowDrift(root);
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].message, /Flow "Pick up a fill-in" step 1 names state "TestHidden" which is not offered by Screen "Sessions"/);
+});
+
+test('load failure: reports finding when a flow records file fails to parse', () => {
+  const badFiles = {
+    ...GOOD_FIXTURE_FILES,
+    'design-system/src/flows/pre-session/preSessionFlows.js': `
+      export const BROKEN = {
+        // syntax error unclosed
+        name: 'Broken flow'
+    `,
+  };
+  const root = createFixture(badFiles);
+  const findings = checkFlowDrift(root);
+  assert.ok(findings.length >= 1);
+  assert.match(findings[0].message, /Failed to load flow records/);
+});
+
+test('load failure: reports finding when flow-parts.json fails to parse', () => {
+  const badFiles = {
+    ...GOOD_FIXTURE_FILES,
+    'design-system/src/flows/flow-parts.json': `{ bad json syntax `,
+  };
+  const root = createFixture(badFiles);
+  const findings = checkFlowDrift(root);
+  assert.ok(findings.length >= 1);
+  assert.match(findings[0].message, /Failed to parse design-system\/src\/flows\/flow-parts\.json/);
+});
+
+test('load failure: fails if zero phase Flows are found while phase folders exist', () => {
+  const badFiles = {
+    ...GOOD_FIXTURE_FILES,
+    'design-system/src/flows/pre-session/preSessionFlows.js': `
+      export const EMPTY = { notAFlow: true };
+    `,
+  };
+  const root = createFixture(badFiles);
+  const findings = checkFlowDrift(root);
+  assert.ok(findings.length >= 1);
+  assert.match(findings[0].message, /Zero phase Flows found while phase folder/);
+});
+
+test('rule (b): fails when a Screen state story is not offered in state picker or title does not match prefix', () => {
+  // Bad fixture 1: explicit stateKeys omits an exported active state
+  const badFilesPicker = {
+    ...GOOD_FIXTURE_FILES,
+    'design-system/src/screens/toolkit/sessions/SessionsScreen.stories.jsx': `
+      export default {
+        title: 'Screens/Toolkit/Sessions',
+        component: () => null,
+      };
+      export const Sessions = {
+        render: () => <ScreenPage stateKeys={['OpenToYou']} />
+      };
+    `,
+  };
+  const root1 = createFixture(badFilesPicker);
+  const findings1 = checkFlowDrift(root1);
+  assert.ok(findings1.some((f) => f.message.includes('Screen state story "Taken" is not offered by Screen page "Sessions"')));
+
+  // Bad fixture 2: Screen states prefix does not match States title
+  const badFilesPrefix = {
+    ...GOOD_FIXTURE_FILES,
+    'design-system/src/screens/toolkit/sessions/SessionsScreen.stories.jsx': `
+      export default {
+        title: 'Screens/Toolkit/Sessions',
+        component: () => null,
+      };
+      export const Sessions = {
+        render: () => <ScreenPage statesStoryPrefix="wrong-states-prefix" />
+      };
+    `,
+  };
+  const root2 = createFixture(badFilesPrefix);
+  const findings2 = checkFlowDrift(root2);
+  assert.ok(findings2.some((f) => f.message.includes('states prefix') && f.message.includes('does not match States story title')));
+});
+
+test('rule (c): fails when a Part has no owning Screen on the new shelves', () => {
+  // Bad fixture: Part for non-existent screen 'UnknownScreen'
+  const badFiles = {
+    ...GOOD_FIXTURE_FILES,
+    'design-system/src/screens/toolkit/unknown/OrphanPart.stories.jsx': `
+      export default {
+        title: 'Screens/Toolkit/UnknownScreen/Orphan part',
+        component: () => null,
+      };
+    `,
+  };
+  const root = createFixture(badFiles);
+  const findings = checkFlowDrift(root);
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].message, /Part "Orphan part" has no owning Screen "UnknownScreen" in area "Toolkit" on the new shelves/);
+});
+
+test('rule (d): fails when a Flow step part name is not one of its Screen\'s Parts', () => {
+  // Bad fixture: step names 'ImaginaryPart'
+  const badFiles = {
+    ...GOOD_FIXTURE_FILES,
+    'design-system/src/flows/pre-session/preSessionFlows.js': `
+      export const PICK_UP = {
+        name: 'Pick up a fill-in',
+        steps: [
+          {
+            number: 1,
+            screen: 'Sessions',
+            state: 'OpenToYou',
+            parts: ['ImaginaryPart'],
+          },
+        ],
+      };
+    `,
+  };
+  const root = createFixture(badFiles);
+  const findings = checkFlowDrift(root);
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].message, /Flow "Pick up a fill-in" step 1 names part "ImaginaryPart" which is not a Part of Screen "Sessions"/);
+});
+
+test('the real repo passes flow drift check with zero findings', () => {
+  const findings = checkFlowDrift(REPO_ROOT);
+  assert.deepEqual(findings, []);
+});

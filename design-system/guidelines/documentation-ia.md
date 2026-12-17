@@ -46,6 +46,8 @@ and regenerate rather than touching the literal.
 
 Toolkit Sessions is the first content on the new shelves (five Flows under Pre-session, the Sessions Screen and its Parts under Toolkit › Sessions); every other area keeps the first shape until it moves.
 
+The shelves generate agent views under `design-system/agent-views/flows/` via `npm run generate:flow-views`. A phase Flow view (`<Phase>/<Flow>.md`) gives user story, kind, role, ordered steps naming Screen, state, and Parts, and "Done when". A Screen view (`Screens/<Area>/<Screen>.md`) gives purpose, offered states, declared patterns, Parts, passing Flows, and frame details. A Part view (`Screens/<Area>/<Screen>/<Part>.md`) gives description, built-from summary, source, story file, where used, and states. The Flows index (`flows/index.md`) lists every Flow by phase, every Screen by area with nested Parts, and legacy area entries until they move. Consistency is guarded by `npm run check:flow-drift`. It verifies that Flow steps name offered Screen states and owned Parts. It also checks that Screen states match their prefix and picker, and all Parts have an owning Screen.
+
 Two questions sort everything in our product documentation:
 
 - **When in the tutor's journey does it happen?** The blueprint phase. It groups Flows.

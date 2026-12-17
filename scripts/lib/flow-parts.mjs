@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { documents, text } from './corpus.mjs';
-import { blankComments, importsOf, jsxElementsOf } from './jsx-scan.mjs';
+import { blankComments, closeOf, importsOf, jsxElementsOf } from './jsx-scan.mjs';
 import {
   buildFlows,
   builtFrom,
@@ -192,9 +192,27 @@ export function partStates(root, storyFile, storySrc) {
   return exports.filter((name) => {
     if (excludedFromMeta.includes(name)) return false;
     if (name === 'PartPageStory') return false;
+    if (name.startsWith('Test')) return false;
+
     // Check if the export defines or renders PartPage
     const regex = new RegExp(`export\\s+const\\s+${name}\\s*=\\s*\\{[\\s\\S]*?render:\\s*(?:\\(\\)\\s*=>\\s*)?<PartPage\\b`);
     if (regex.test(clean)) return false;
+
+    // Check if story object name starts with 'Test:'
+    const exportPattern = new RegExp(`\\bexport\\s+const\\s+${name}\\s*=`);
+    const exportMatch = exportPattern.exec(clean);
+    if (exportMatch) {
+      const openBrace = clean.indexOf('{', exportMatch.index);
+      if (openBrace !== -1) {
+        const closeBrace = closeOf(clean, openBrace);
+        if (closeBrace !== -1) {
+          const body = clean.slice(openBrace, closeBrace);
+          const nameMatch = body.match(/\bname\s*:\s*['"`]([^'"`]+)['"`]/);
+          if (nameMatch && nameMatch[1].startsWith('Test:')) return false;
+        }
+      }
+    }
+
     return true;
   });
 }
