@@ -178,7 +178,7 @@ export const LessonsPageBody = ({
             ) : null}
 
             {status === 'loading' ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' }}>
                     <Card surface="raised">
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--inline-xl)' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)', flex: 1 }}>
@@ -223,7 +223,7 @@ export const LessonsPageBody = ({
                     </Section>
                 </div>
             ) : status === 'error' ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' }}>
                     <Section
                         title="All lessons"
                         views={(
@@ -243,7 +243,7 @@ export const LessonsPageBody = ({
                     </Section>
                 </div>
             ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' }}>
                     {topLesson ? <LessonsTopCard lesson={topLesson} onResume={onResume} onStart={onStart} /> : null}
 
                     {tableLessons.length > 0 ? (
@@ -277,7 +277,7 @@ export const LessonsPageBody = ({
                                 />
                             )
                         ) : (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' }}>
                                 {groupsToShow.map((group) => (
                                     <SkillGroup
                                         key={group.id}
