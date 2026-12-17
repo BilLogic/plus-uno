@@ -1,0 +1,97 @@
+name: redline:stories
+
+# Runs the redline check across every Storybook story at 1440, 1280, 1024, and
+# 768 on pull requests, starting in report-only mode.
+#
+# Runs as its own concurrent pull-request workflow rather than inside
+# `check:harness` (which installs no root packages and runs in seconds) or
+# inside `storybook-gate.yml` (whose jobs are registry-generated blocking gates).
+# Each rule is report-only by default, so this job passes until rules are
+# promoted to fail severity.
+#
+# Spot-run: `gh workflow run redline-stories.yml`.
+
+on:
+  pull_request:
+    paths:
+      - 'design-system/**'
+      - 'scripts/redline*.mjs'
+      - 'scripts/lib/redline/**'
+      - '.storybook/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/redline-stories.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: redline-stories-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  redline-stories:
+    runs-on: ubuntu-latest
+    # Same Playwright container and user setup as storybook-gate.yml so
+    # Chromium matches package-lock.json (`check:playwright-image`).
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001 --ipc=host
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+
+      - name: npm ci
+        run: npm ci
+
+      - name: Build Storybook
+        run: npm run build-storybook
+
+      - name: Run redline across all Storybook stories
+        run: |
+          set +e
+          overlays_mode="fail"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            overlays_mode="all"
+          fi
+          started=$(date +%s)
+          npm run redline:stories -- --dir dist/storybook --out dist/redline --overlays "$overlays_mode"
+          status=$?
+          elapsed=$(( $(date +%s) - started ))
+          echo "[redline:stories] CI job step elapsed: ${elapsed}s"
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -f dist/redline/summary.json ]; then
+            {
+              echo "## redline:stories (${elapsed}s)"
+              echo ""
+              echo '```'
+              node --input-type=module -e "
+                import fs from 'node:fs';
+                import { formatSummary } from './scripts/lib/redline/runner.mjs';
+                const data = JSON.parse(fs.readFileSync('dist/redline/summary.json', 'utf8'));
+                console.log(formatSummary(data, { elapsedSeconds: data.elapsedSeconds, widths: data.widths }));
+              "
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
+
+      - name: Upload redline findings and overlays
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: redline-stories
+          path: |
+            dist/redline/summary.json
+            dist/redline/stories
+            dist/redline/overlays
+          retention-days: 3

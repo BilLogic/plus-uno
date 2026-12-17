@@ -33,6 +33,7 @@ import { judgeWithPasses, summarize } from './lib/redline/judge.mjs';
 import { measure } from './lib/redline/measure.mjs';
 import { overlayOf } from './lib/redline/overlay.mjs';
 import { LAYER_LADDER, MEASURE_PARTS } from './lib/redline/parts.mjs';
+import { DEFAULT_HEIGHT, DEFAULT_WIDTHS } from './lib/redline/runner.mjs';
 import { TEMPLATE_SPECS } from './lib/redline/template-specs.mjs';
 import { controlHeights, cornerRadii, layerSteps, modalFit, popupPlacement, spacingSteps } from './lib/redline/tokens.mjs';
 
@@ -80,8 +81,77 @@ export function slugOf(pageUrl) {
   }
 }
 
-/** The widths a reader's window produces, as the docs hero fit check measures. */
-const WIDTHS = [1440, 1280, 1024, 768];
+/**
+ * Loads the design-system token values used by the redline judge.
+ *
+ * @returns {{ steps: number[], heights: Record<string, number[]>, layers: object[], popup: object, modal: object, radii: object, templateSpecs: object }}
+ */
+export const loadRedlineValues = () => ({
+  steps: spacingSteps(),
+  heights: controlHeights(),
+  layers: layerSteps(LAYER_LADDER),
+  popup: popupPlacement(),
+  modal: modalFit(),
+  radii: cornerRadii(),
+  templateSpecs: TEMPLATE_SPECS,
+});
+
+/**
+ * Waits for a Storybook story (or standalone page) to finish mounting and for
+ * its web fonts to settle before measuring. Rejects on timeout so a story that
+ * never renders is recorded as an error rather than empty findings.
+ *
+ * @param {import('playwright').Page} page
+ * @param {{ timeoutMs?: number, settleMs?: number }} [options]
+ * @returns {Promise<void>}
+ */
+export const waitForStoryReady = async (page, { timeoutMs = 30_000, settleMs = 300 } = {}) => {
+  await page.waitForFunction(
+    () => {
+      const root = document.querySelector('#storybook-root');
+      if (root) {
+        if (root.childElementCount > 0) return true;
+        const render = window.__STORYBOOK_PREVIEW__?.currentRender;
+        return Boolean(render && render.notYetRendered === false);
+      }
+      return document.body.childElementCount > 0;
+    },
+    null,
+    { timeout: timeoutMs },
+  );
+  if (settleMs > 0) await page.waitForTimeout(settleMs);
+  await page.evaluate(() => document.fonts.ready);
+};
+
+/**
+ * Measures the currently loaded page at `{ width, height }` and judges it
+ * against the configured rule set.
+ *
+ * @param {import('playwright').Page} page
+ * @param {{ width: number, height?: number, values: object, rules?: object[] }} options
+ * @returns {Promise<{ elements: object[], findings: object[], passes: object[] }>}
+ */
+export const measureAndJudgeCurrentView = async (page, { width, height = DEFAULT_HEIGHT, values, rules }) => {
+  const elements = await page.evaluate(measure, MEASURE_PARTS);
+  const judgeOptions = rules ? { ...values, rules } : values;
+  const { findings, passes } = judgeWithPasses({ width, height, elements }, judgeOptions);
+  return { elements, findings, passes };
+};
+
+/**
+ * Draws the redline overlay marks onto the current page and writes a full-page
+ * PNG screenshot to `filePath`.
+ *
+ * @param {import('playwright').Page} page
+ * @param {{ findings: object[], passes?: object[], elements: object[], width: number, height?: number, filePath: string }} options
+ * @returns {Promise<object[]>}
+ */
+export const drawAndCaptureOverlay = async (page, { findings, passes = [], elements, width, height = DEFAULT_HEIGHT, filePath }) => {
+  const marks = overlayOf(findings, { width, height, elements }, { passes });
+  await page.evaluate(drawOverlay, marks);
+  await page.screenshot({ path: filePath, fullPage: true });
+  return marks;
+};
 
 async function main() {
   const args = process.argv.slice(2);
@@ -98,7 +168,7 @@ async function main() {
     console.error('--url needs a page, e.g. --url "http://localhost:4200/iframe.html?id=<story-id>&viewMode=story"');
     process.exit(1);
   }
-  const widths = widthsArg ? widthsArg.split(',').map(Number) : WIDTHS;
+  const widths = widthsArg ? widthsArg.split(',').map(Number) : DEFAULT_WIDTHS;
   if (!widths.length || widths.some((w) => !Number.isInteger(w) || w <= 0)) {
     console.error(`--widths is a comma list of whole pixel widths, e.g. 1440,768 (got ${widthsArg})`);
     process.exit(1);
@@ -116,18 +186,7 @@ async function main() {
     fs.mkdirSync(overlayDir, { recursive: true });
   }
 
-  /** The viewport height every width is measured at. */
-  const HEIGHT = 900;
-
-  const values = {
-    steps: spacingSteps(),
-    heights: controlHeights(),
-    layers: layerSteps(LAYER_LADDER),
-    popup: popupPlacement(),
-    modal: modalFit(),
-    radii: cornerRadii(),
-    templateSpecs: TEMPLATE_SPECS,
-  };
+  const values = loadRedlineValues();
   const browser = await chromium.launch();
   const findings = [];
   let measured = 0;
@@ -135,23 +194,28 @@ async function main() {
 
   try {
     for (const width of widths) {
-      const page = await browser.newPage({ viewport: { width, height: HEIGHT } });
+      const page = await browser.newPage({ viewport: { width, height: DEFAULT_HEIGHT } });
       await page.goto(url, { waitUntil: 'load' });
       await page.waitForLoadState('networkidle').catch(() => {});
-      // Storybook mounts the story after load; wait for its root to hold something, then for the fonts it asked for.
-      await page.waitForFunction(() => (document.querySelector('#storybook-root') ?? document.body).childElementCount > 0, null, { timeout: 30_000 }).catch(() => {});
-      await page.waitForTimeout(300);
-      await page.evaluate(() => document.fonts.ready);
-      const elements = await page.evaluate(measure, MEASURE_PARTS);
+      await waitForStoryReady(page);
+      const { elements, findings: pageFindings, passes: pagePasses } = await measureAndJudgeCurrentView(page, {
+        width,
+        height: DEFAULT_HEIGHT,
+        values,
+      });
       measured += elements.length;
-      const { findings: pageFindings, passes: pagePasses } = judgeWithPasses({ width, height: HEIGHT, elements }, values);
       findings.push(...pageFindings);
 
       if (overlayDir) {
-        const marks = overlayOf(pageFindings, { width, height: HEIGHT, elements }, { passes: pagePasses });
-        await page.evaluate(drawOverlay, marks);
         const filePath = path.join(overlayDir, `${slug}-${width}.png`);
-        await page.screenshot({ path: filePath, fullPage: true });
+        await drawAndCaptureOverlay(page, {
+          findings: pageFindings,
+          passes: pagePasses,
+          elements,
+          width,
+          height: DEFAULT_HEIGHT,
+          filePath,
+        });
         const line = `[redline] overlay ${filePath}`;
         if (json) {
           console.error(line);
