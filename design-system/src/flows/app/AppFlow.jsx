@@ -27,7 +27,7 @@ import useLessonSession from '../training/lessons/useLessonSession.js';
 import { HomePageBody } from '../home/HomePage.jsx';
 import { SupervisorHomePageBody } from '../home/SupervisorHomePage.jsx';
 import { DEFAULT_NOW, HOME_SESSION_DEFAULT, INBOX_ITEMS_SUPERVISOR, INBOX_ITEMS_TUTOR, SUPERVISOR_ACCOUNT, SUPERVISOR_DEFAULT_NOW, TUTOR } from '../home/fixtures.js';
-import Inbox from '../home/Inbox.jsx';
+import InboxPanel from '../home/InboxPanel.jsx';
 import useInbox from '../home/useInbox.js';
 import CertificateModal from '../home/CertificateModal.jsx';
 import useCertificateModal from '../home/useCertificateModal.js';
@@ -887,7 +887,7 @@ const AppFlow = ({
                             container={host}
                             triggerRef={bellRef}
                         >
-                            <Inbox
+                            <InboxPanel
                                 items={inboxItemsState}
                                 onMarkAllRead={handleInboxMarkAllRead}
                                 onClose={handleInboxClose}

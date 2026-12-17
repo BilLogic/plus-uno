@@ -4,15 +4,51 @@
 
 A Flow is one user story as a series of Screens built from Core, with a Storybook face: Flows by phase (`Flows/<Phase>/<Flow>`), Screens by area (`Screens/<Area>/<Screen>`) with Parts nested, and legacy area flows until they move. This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow's Screens and what each is built from.
 
+## In-session
+
+- [Join my session on time](In-session/Join my session on time.md) — 1 step
+
+## Onboarding
+
+- [Finish onboarding to unlock sign-up](Onboarding/Finish onboarding to unlock sign-up.md) — 2 steps
+- [Get started as a new tutor](Onboarding/Get started as a new tutor.md) — 3 steps
+
+## Post-session
+
+- [Claim and share my Certified Tutor certificate](Post-session/Claim and share my Certified Tutor certificate.md) — 1 step
+- [Work through what I owe](Post-session/Work through what I owe.md) — 2 steps
+
 ## Pre-session
 
+- [Act on my latest notice](Pre-session/Act on my latest notice.md) — 1 step
 - [Ask for a swap](Pre-session/Ask for a swap.md) — 3 steps
 - [Call off a session](Pre-session/Call off a session.md) — 3 steps
+- [Check today's sessions and fill-ins (Supervisor)](Pre-session/Check today's sessions and fill-ins (Supervisor).md) — 1 step
 - [Pick up a fill-in](Pre-session/Pick up a fill-in.md) — 2 steps
+- [See when my next session starts](Pre-session/See when my next session starts.md) — 2 steps
+- [See when the session I lead starts (Lead tutor)](Pre-session/See when the session I lead starts (Lead tutor).md) — 4 steps
+- [Settle my To do list (Supervisor)](Pre-session/Settle my To do list (Supervisor).md) — 3 steps
 - [Sign up for a weekly slot](Pre-session/Sign up for a weekly slot.md) — 2 steps
 - [Sync sessions to my calendar](Pre-session/Sync sessions to my calendar.md) — 2 steps
+- [Try again when call-offs did not load (Supervisor)](Pre-session/Try again when call-offs did not load (Supervisor).md) — 1 step
+- [Try again when my sessions did not load](Pre-session/Try again when my sessions did not load.md) — 1 step
+
+## Program Administration
+
+- [Check whether tutors are keeping up (Supervisor)](Program Administration/Check whether tutors are keeping up (Supervisor).md) — 1 step
 
 ## Screens
+
+### Home
+
+- [Home](Screens/Home/Home.md) — Home; 8 parts
+  - [Inbox panel](Screens/Home/Home/Inbox panel.md)
+  - [Notice message](Screens/Home/Home/Notice message.md)
+  - [Profile menu](Screens/Home/Home/Profile menu.md)
+  - [To do section](Screens/Home/Home/To do section.md)
+  - [To do section (Supervisor)](Screens/Home/Home/To do section (Supervisor).md)
+  - [Today card](Screens/Home/Home/Today card.md)
+  - [Today card (Lead tutor)](Screens/Home/Home/Today card (Lead tutor).md)
 
 ### Toolkit
 
@@ -65,8 +101,6 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Log in](Login/Log in.md) — Login; one page
 - [Onboarding](Training/Onboarding.md) — Training; one page
 - [Sessions](Admin/Sessions.md) — Admin; one page
-- [Supervisor](Home/Supervisor.md) — Home; one page
 - [Try a demo](Login/Try a demo.md) — Login; one page
-- [Tutor](Home/Tutor.md) — Home; one page
 - [Tutors](Admin/Tutors.md) — Admin; 2 Screens: Attendance strip, Tutor record
 - [Tutors journey](Admin/Tutors journey.md) — Admin; one page
