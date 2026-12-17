@@ -4,10 +4,10 @@ import PropTypes from 'prop-types';
 import { Button, PageHeader, SectionMessage, Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
 
-import ClipLibrary from './ClipLibrary.jsx';
+import ClipLibrarySection from './ClipLibrarySection.jsx';
 import { CLIPS, CLIPS_PAGE, MALIK_REED } from './fixtures.js';
 
-export { ClipLibrary };
+export { ClipLibrarySection };
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Notifications', 'Navigation'];
@@ -76,7 +76,7 @@ export const ClipsPageBody = ({ state = 'library', clips = CLIPS, onSuggest, onO
                         Short video moments from real PLUS sessions, grouped by competency. Student names are muted and faces are blurred.
                     </SectionMessage>
                 ) : null}
-                <ClipLibrary
+                <ClipLibrarySection
                     // A drawn state starts the library afresh: its view, competency and search.
                     key={state}
                     clips={clips}

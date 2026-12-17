@@ -1,0 +1,55 @@
+import React from 'react';
+import { expect, within } from 'storybook/test';
+
+import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
+import LessonView from '@/flows/training/lessons/LessonView.jsx';
+import * as lessonStates from '@/screens/training/lesson/Lesson.stories.jsx';
+import {
+    LESSON_STATES_PREFIX,
+    TRY_AGAIN_WHEN_MY_ANSWER_DID_NOT_SAVE,
+} from './postSessionFlows.js';
+
+const renderFlowDocs = () => (
+    <FlowPage
+        flow={TRY_AGAIN_WHEN_MY_ANSWER_DID_NOT_SAVE}
+        screenStories={{ Lesson: lessonStates }}
+        partLinks={{}}
+        screenLinks={{ Lesson: 'screens-training-lesson--docs' }}
+        statesPrefixes={{ Lesson: LESSON_STATES_PREFIX }}
+        area="Post-session"
+    />
+);
+
+export default {
+    title: 'Flows/Post-session/Try again when my answer did not save',
+    component: LessonView,
+    tags: ['autodocs'],
+    parameters: {
+        layout: 'padded',
+        docs: {
+            page: renderFlowDocs,
+        },
+    },
+};
+
+/** Flow page story walking through retrying when saving a lesson answer fails. */
+export const TryAgainWhenMyAnswerDidNotSave = {
+    name: 'Try again when my answer did not save',
+    tags: ['!dev'],
+    render: renderFlowDocs,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        await expect(canvas.getByRole('heading', { level: 1, name: 'Try again when my answer did not save' })).toBeInTheDocument();
+
+        const rows = [1, 2].map((n) => canvas.getByTestId(`step-row-${n}`));
+        const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
+        await expect(shown).toEqual([
+            'screens-training-lesson-states--lesson',
+            'screens-training-lesson-states--save-and-exit-didnt-save',
+        ]);
+
+        await expect(canvas.getByText(TRY_AGAIN_WHEN_MY_ANSWER_DID_NOT_SAVE.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByRole('link', { name: 'Lesson' })).toHaveAttribute('href', './?path=/docs/screens-training-lesson--docs');
+    },
+};

@@ -16,9 +16,24 @@ import {
     DRAWN_FEEDBACK_1,
     JOURNEY_LESSON_CONTENT,
 } from './lessonFixtures.js';
-import * as stories from './LessonsFlow.stories.jsx';
+import lessonsMeta, {
+    WholeFlow,
+    TestResumeToFinish,
+    TestSaveAndExit,
+    TestOpenDoneLesson,
+    TestFeedbackFailurePath,
+    TestSaveFailure,
+} from '@/screens/training/lessons/Lessons.stories.jsx';
 
-const composed = composeStories(stories);
+const composed = composeStories({
+    default: lessonsMeta,
+    WholeFlow,
+    TestResumeToFinish,
+    TestSaveAndExit,
+    TestOpenDoneLesson,
+    TestFeedbackFailurePath,
+    TestSaveFailure,
+});
 
 afterEach(() => {
     cleanup();

@@ -25,6 +25,8 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 - [Accept the tutor agreements](Onboarding/Accept the tutor agreements.md) — 3 steps
 - [Ask for access when I have no invitation](Onboarding/Ask for access when I have no invitation.md) — 1 step
+- [Complete lead tutor onboarding (Lead tutor)](Onboarding/Complete lead tutor onboarding (Lead tutor).md) — 1 step
+- [Finish my onboarding modules](Onboarding/Finish my onboarding modules.md) — 3 steps
 - [Finish onboarding to unlock sign-up](Onboarding/Finish onboarding to unlock sign-up.md) — 2 steps
 - [Get started as a new tutor](Onboarding/Get started as a new tutor.md) — 3 steps
 - [Log back in after a timeout](Onboarding/Log back in after a timeout.md) — 2 steps
@@ -36,20 +38,27 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ## Post-session
 
+- [Browse session clips](Post-session/Browse session clips.md) — 3 steps
 - [Claim and share my Certified Tutor certificate](Post-session/Claim and share my Certified Tutor certificate.md) — 1 step
 - [Edit a reflection I submitted](Post-session/Edit a reflection I submitted.md) — 2 steps
 - [Explain why I missed a session](Post-session/Explain why I missed a session.md) — 4 steps
+- [Find a lesson to take](Post-session/Find a lesson to take.md) — 3 steps
 - [Fix a student I could not find on the roster](Post-session/Fix a student I could not find on the roster.md) — 1 step
 - [Flag a concern about a student](Post-session/Flag a concern about a student.md) — 3 steps
+- [Go on when the AI feedback does not come](Post-session/Go on when the AI feedback does not come.md) — 2 steps
 - [Look back at an earlier feedback period](Post-session/Look back at an earlier feedback period.md) — 2 steps
 - [Rate an AI feedback item](Post-session/Rate an AI feedback item.md) — 1 step
 - [Read my feedback](Post-session/Read my feedback.md) — 2 steps
 - [Reply to my supervisor's feedback](Post-session/Reply to my supervisor's feedback.md) — 2 steps
 - [Report a session that did not happen](Post-session/Report a session that did not happen.md) — 4 steps
 - [Retry a recording upload that failed](Post-session/Retry a recording upload that failed.md) — 2 steps
+- [Review a lesson I finished](Post-session/Review a lesson I finished.md) — 2 steps
+- [Save a clip for later](Post-session/Save a clip for later.md) — 2 steps
 - [Save a reflection and finish it later](Post-session/Save a reflection and finish it later.md) — 3 steps
 - [Say I did not record the session](Post-session/Say I did not record the session.md) — 2 steps
 - [See which reflections I owe](Post-session/See which reflections I owe.md) — 4 steps
+- [Take a lesson](Post-session/Take a lesson.md) — 6 steps
+- [Try again when my answer did not save](Post-session/Try again when my answer did not save.md) — 2 steps
 - [Upload a recording after I submitted](Post-session/Upload a recording after I submitted.md) — 1 step
 - [Upload my session recording](Post-session/Upload my session recording.md) — 3 steps
 - [Work through what I owe](Post-session/Work through what I owe.md) — 2 steps
@@ -141,16 +150,22 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Students](Screens/Toolkit/Students.md) — Toolkit; 1 part
   - [Students table](Screens/Toolkit/Students/Students table.md)
 
+### Training
+
+- [Clips](Screens/Training/Clips.md) — Training; 1 part
+  - [Clip library section](Screens/Training/Clips/Clip library section.md)
+- [Lesson](Screens/Training/Lesson.md) — Training; 0 parts
+- [Lessons](Screens/Training/Lessons.md) — Training; 0 parts
+- [Onboarding](Screens/Training/Onboarding.md) — Training; 3 parts
+  - [Certificate card](Screens/Training/Onboarding/Certificate card.md)
+  - [Onboarding module card (Lead tutor)](Screens/Training/Onboarding/Onboarding module card (Lead tutor).md)
+  - [Onboarding steps table](Screens/Training/Onboarding/Onboarding steps table.md)
+
 ## Legacy flows
 
 - [App journey](App/App journey.md) — App; one page
-- [Clips](Training/Clips.md) — Training; one page
 - [Coaching](Admin/Coaching.md) — Admin; one page
 - [Journey](Login/Journey.md) — Login; one page
-- [Lesson](Training/Lesson.md) — Training; one page
-- [Lessons](Training/Lessons.md) — Training; one page
-- [Lessons journey](Training/Lessons journey.md) — Training; one page
-- [Onboarding](Training/Onboarding.md) — Training; one page
 - [Sessions](Admin/Sessions.md) — Admin; one page
 - [Tutors](Admin/Tutors.md) — Admin; 2 Screens: Attendance strip, Tutor record
 - [Tutors journey](Admin/Tutors journey.md) — Admin; one page

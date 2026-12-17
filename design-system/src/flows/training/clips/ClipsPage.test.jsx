@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import ClipLibrary from './ClipLibrary.jsx';
+import ClipLibrarySection from './ClipLibrarySection.jsx';
 import ClipsPage from './ClipsPage.jsx';
 
 afterEach(() => {
@@ -257,16 +257,16 @@ describe('Training › ClipsPage', () => {
         });
 
         it('announces the load in a hidden status beside the busy region, then the loaded wording', async () => {
-            const { rerender } = render(<ClipLibrary status="loading" />);
+            const { rerender } = render(<ClipLibrarySection status="loading" />);
             const status = await screen.findByText('Loading clips…');
             expect(status).toHaveAttribute('role', 'status');
             expect(status.closest('[aria-busy="true"]')).toBeNull();
-            rerender(<ClipLibrary status="ready" />);
+            rerender(<ClipLibrarySection status="ready" />);
             await waitFor(() => expect(status).toHaveTextContent('Clips loaded'));
         });
 
         it('draws a lessons placeholder in each skeleton group header and See all in the first', () => {
-            const { container } = render(<ClipLibrary status="loading" />);
+            const { container } = render(<ClipLibrarySection status="loading" />);
             const headers = [...container.querySelectorAll('[data-skeleton-group-header]')];
             expect(headers.map((h) => h.querySelectorAll('.plus-skeleton').length)).toEqual([4, 3, 3]);
         });

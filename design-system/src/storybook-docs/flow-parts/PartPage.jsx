@@ -483,10 +483,11 @@ export const PartPage = ({
                                 // Storybook makes a story's id from its export, whatever name it shows.
                                 return toId(title, storyNameFromExport(key));
                             }}
-                            renderFrame={(story) => {
+                            renderFrame={(story, activeKey) => {
                                 const renderEl = story?.render ? story.render({}) : null;
                                 return (
                                     <div
+                                        key={activeKey}
                                         className="docs-story not-prose sb-unstyled"
                                         style={{
                                             padding: 'var(--pad-y-lg) var(--pad-x-lg)',

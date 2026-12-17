@@ -4852,7 +4852,601 @@
   status = 301
   force = true
 
-# Login and App shelves move (#3679)
+# Training moved to Flows/<Phase>/ and Screens/Training/ shelves
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-training-lessons--docs" }
+  to = "/storybook/?path=/docs/screens-training-lessons--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons--lessons" }
+  to = "/storybook/?path=/docs/screens-training-lessons--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons--many-lessons-assigned" }
+  to = "/storybook/?path=/docs/screens-training-lessons--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons--first-visit" }
+  to = "/storybook/?path=/docs/screens-training-lessons--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons--nothing-assigned" }
+  to = "/storybook/?path=/docs/screens-training-lessons--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons--every-lesson-done" }
+  to = "/storybook/?path=/docs/screens-training-lessons--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons--loading" }
+  to = "/storybook/?path=/docs/screens-training-lessons--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons--couldnt-load-lessons" }
+  to = "/storybook/?path=/docs/screens-training-lessons--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons--filter-with-no-match" }
+  to = "/storybook/?path=/docs/screens-training-lessons--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons--lesson-complete" }
+  to = "/storybook/?path=/docs/screens-training-lessons--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons--test-filters" }
+  to = "/storybook/?path=/docs/screens-training-lessons--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons--test-sorting-and-pagination" }
+  to = "/storybook/?path=/docs/screens-training-lessons--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons--test-handlers" }
+  to = "/storybook/?path=/docs/screens-training-lessons--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons--test-retry" }
+  to = "/storybook/?path=/docs/screens-training-lessons--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-training-lesson--docs" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--lesson" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--answer-too-short" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--reading-the-answer" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--feedback-to-rate" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--rating-picked" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--rating-submitted" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--all-feedback-used" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--feedback-didnt-come" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--loading" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--couldnt-load-this-lesson" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--save-and-exit-didnt-save" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--check-yourself" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--done-lesson-reopened" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--test-handlers" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--test-get-feedback" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--test-retry" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--test-typing-enables-next" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--test-feedback-transition" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--test-reading-to-failed" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--test-failed-try-again-shown" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--test-pick-submit-and-next" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--test-three-rounds-to-all-used" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--test-failure-then-next" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--test-revise-countdown" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--test-check-yourself-reveal-and-next" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--test-done-lesson-read-only" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lesson--test-last-section-reads-finish" }
+  to = "/storybook/?path=/docs/screens-training-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-training-lessons-journey--docs" }
+  to = "/storybook/?path=/docs/flows-post-session-take-a-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons-journey--whole-flow" }
+  to = "/storybook/?path=/docs/flows-post-session-take-a-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons-journey--test-resume-to-finish" }
+  to = "/storybook/?path=/docs/flows-post-session-take-a-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons-journey--test-save-and-exit" }
+  to = "/storybook/?path=/docs/flows-post-session-take-a-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons-journey--test-open-done-lesson" }
+  to = "/storybook/?path=/docs/flows-post-session-take-a-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons-journey--test-feedback-failure-path" }
+  to = "/storybook/?path=/docs/flows-post-session-take-a-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-lessons-journey--test-save-failure" }
+  to = "/storybook/?path=/docs/flows-post-session-take-a-lesson--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-training-onboarding--docs" }
+  to = "/storybook/?path=/docs/screens-training-onboarding--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-onboarding--onboarding" }
+  to = "/storybook/?path=/docs/screens-training-onboarding--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-onboarding--loading" }
+  to = "/storybook/?path=/docs/screens-training-onboarding--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-onboarding--done" }
+  to = "/storybook/?path=/docs/screens-training-onboarding--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-onboarding--done-modules-open" }
+  to = "/storybook/?path=/docs/screens-training-onboarding--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-onboarding--lead-tutor" }
+  to = "/storybook/?path=/docs/screens-training-onboarding--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-training-parts-onboarding-steps--docs" }
+  to = "/storybook/?path=/docs/screens-training-onboarding-onboarding-steps-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-parts-onboarding-steps--part-page-story" }
+  to = "/storybook/?path=/docs/screens-training-onboarding-onboarding-steps-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-parts-onboarding-steps--modules-in-progress" }
+  to = "/storybook/?path=/docs/screens-training-onboarding-onboarding-steps-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-parts-onboarding-steps--loading" }
+  to = "/storybook/?path=/docs/screens-training-onboarding-onboarding-steps-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-training-parts-certificate-and-completed-steps--docs" }
+  to = "/storybook/?path=/docs/screens-training-onboarding-certificate-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-parts-certificate-and-completed-steps--part-page-story" }
+  to = "/storybook/?path=/docs/screens-training-onboarding-certificate-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-parts-certificate-and-completed-steps--done" }
+  to = "/storybook/?path=/docs/screens-training-onboarding-certificate-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-training-parts-lead-tutor-onboarding--docs" }
+  to = "/storybook/?path=/docs/screens-training-onboarding-onboarding-module-card-lead-tutor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-parts-lead-tutor-onboarding--part-page-story" }
+  to = "/storybook/?path=/docs/screens-training-onboarding-onboarding-module-card-lead-tutor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-parts-lead-tutor-onboarding--module-to-start" }
+  to = "/storybook/?path=/docs/screens-training-onboarding-onboarding-module-card-lead-tutor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-training-clips--docs" }
+  to = "/storybook/?path=/docs/screens-training-clips--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-clips--library" }
+  to = "/storybook/?path=/docs/screens-training-clips--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-clips--see-all" }
+  to = "/storybook/?path=/docs/screens-training-clips--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-clips--filtered" }
+  to = "/storybook/?path=/docs/screens-training-clips--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-clips--saved" }
+  to = "/storybook/?path=/docs/screens-training-clips--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-clips--saved-empty" }
+  to = "/storybook/?path=/docs/screens-training-clips--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-clips--first-visit" }
+  to = "/storybook/?path=/docs/screens-training-clips--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-clips--loading" }
+  to = "/storybook/?path=/docs/screens-training-clips--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-clips--load-error" }
+  to = "/storybook/?path=/docs/screens-training-clips--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-training-parts-clip-library--docs" }
+  to = "/storybook/?path=/docs/screens-training-clips-clip-library-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-parts-clip-library--part-page-story" }
+  to = "/storybook/?path=/docs/screens-training-clips-clip-library-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-parts-clip-library--library" }
+  to = "/storybook/?path=/docs/screens-training-clips-clip-library-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-parts-clip-library--filter-on" }
+  to = "/storybook/?path=/docs/screens-training-clips-clip-library-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-parts-clip-library--saved" }
+  to = "/storybook/?path=/docs/screens-training-clips-clip-library-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-parts-clip-library--no-match" }
+  to = "/storybook/?path=/docs/screens-training-clips-clip-library-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-parts-clip-library--nothing-saved" }
+  to = "/storybook/?path=/docs/screens-training-clips-clip-library-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-parts-clip-library--loading" }
+  to = "/storybook/?path=/docs/screens-training-clips-clip-library-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-training-parts-clip-library--load-error" }
+  to = "/storybook/?path=/docs/screens-training-clips-clip-library-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-toolkit-key-flows--docs" }
+  to = "/storybook/?path=/docs/flows-toolkit-overview--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-key-flows--key-flows-page" }
+  to = "/storybook/?path=/docs/flows-toolkit-overview--docs"
+  status = 301
+  force = true
 
 [[redirects]]
   from = "/storybook/"
@@ -5347,21 +5941,21 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/flows-app-app-journey--test-drill-lesson-resume-to-finish" }
-  to = "/storybook/?path=/story/flows-training-lessons-journey--whole-flow"
+  to = "/storybook/?path=/docs/flows-post-session-take-a-lesson--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/flows-app-app-journey--test-drill-lesson-done-read-only" }
-  to = "/storybook/?path=/story/flows-training-lessons-journey--whole-flow"
+  to = "/storybook/?path=/docs/flows-post-session-take-a-lesson--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/flows-app-app-journey--test-drill-lesson-reduced-motion" }
-  to = "/storybook/?path=/story/flows-training-lessons-journey--whole-flow"
+  to = "/storybook/?path=/docs/flows-post-session-take-a-lesson--docs"
   status = 301
   force = true
 
@@ -5425,20 +6019,6 @@
   from = "/storybook/"
   query = { path = "/story/flows-app-app-journey--test-supervisor-walks-reduced-motion" }
   to = "/storybook/?path=/docs/flows-program-administration-move-between-areas-of-the-app--docs"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/storybook/"
-  query = { path = "/docs/flows-toolkit-key-flows--docs" }
-  to = "/storybook/?path=/docs/flows-toolkit-overview--docs"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/storybook/"
-  query = { path = "/story/flows-toolkit-key-flows--key-flows-page" }
-  to = "/storybook/?path=/docs/flows-toolkit-overview--docs"
   status = 301
   force = true
 

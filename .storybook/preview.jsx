@@ -505,7 +505,9 @@ const preview = {
               "Try a demo",
               "Log out",
               "Get started as a new tutor",
-              "Finish onboarding to unlock sign-up"
+              "Finish onboarding to unlock sign-up",
+              "Finish my onboarding modules",
+              "Complete lead tutor onboarding (Lead tutor)"
             ],
             "Pre-session",
             [
@@ -565,7 +567,14 @@ const preview = {
               "Reply to my supervisor's feedback",
               "Look back at an earlier feedback period",
               "Work through what I owe",
-              "Claim and share my Certified Tutor certificate"
+              "Claim and share my Certified Tutor certificate",
+              "Find a lesson to take",
+              "Take a lesson",
+              "Go on when the AI feedback does not come",
+              "Try again when my answer did not save",
+              "Review a lesson I finished",
+              "Browse session clips",
+              "Save a clip for later"
             ],
             "Program Administration",
             [
@@ -583,7 +592,6 @@ const preview = {
             ],
             "Admin",
             "Home",
-            "Training",
             "*"
           ],
           "Screens",
@@ -615,6 +623,18 @@ const preview = {
             "Training",
             [
               "Overview",
+              "Lessons",
+              "Lesson",
+              "Onboarding",
+              [
+                "Onboarding steps table",
+                "Certificate card",
+                "Onboarding module card (Lead tutor)"
+              ],
+              "Clips",
+              [
+                "Clip library section"
+              ],
               "*",
               "Shared parts"
             ],
