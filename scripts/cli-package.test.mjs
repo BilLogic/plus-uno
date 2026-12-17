@@ -59,6 +59,10 @@ test('the packaged lookup answers a Screen guide with its text, though the packa
     assert.match(screen.text ?? '', /^# /m, 'a Screen answers with its view');
     const flow = lookup.guide('flow write a reflection');
     assert.match(flow.text ?? '', /^# /m, 'a phase Flow answers with its view');
+    const packed = JSON.parse(fs.readFileSync(path.join(dist, 'design-system/agent-views/ds-index.json'), 'utf8'));
+    const step = packed.flows.flatMap((record) => record.screens ?? []).find((screen) => screen.id === 'Toolkit/Sessions/Detail');
+    assert.equal(step.name, 'Session view', 'a repeated shelf id is stored once, and the step keeps the app label');
+    assert.equal(step.id, 'Toolkit/Sessions/Detail');
   } finally {
     fs.rmSync(dist, { recursive: true, force: true });
   }
