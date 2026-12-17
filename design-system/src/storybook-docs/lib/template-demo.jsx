@@ -45,7 +45,9 @@ export const slotContent = (label) => (
 );
 
 export const RECORD_CRUMBS = [{ text: 'Students', href: '#' }];
-const ACCOUNT = { id: 'john-doe', name: 'John Doe', role: 'Lead' };
+
+/** The account row the app shell draws: name and role, so the Sidebar shows its avatar and name. */
+export const ACCOUNT = { id: 'john-doe', name: 'John Doe', role: 'Lead' };
 
 /**
  * The app frame at full height: the tutor Sidebar with `account` in its

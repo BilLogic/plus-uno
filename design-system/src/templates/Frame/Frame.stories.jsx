@@ -940,12 +940,16 @@ const ChatPanel = ({ onSettings }) => {
     );
 };
 
-/** A field in the Panel that keeps its own Escape: with text in it, Escape clears the text and nothing else. */
+/**
+ * A field in the Panel that keeps its own Escape: with text in it, Escape clears the text and nothing else.
+ * TextField supplies the control height and corner radius; the label stays the accessible name when it is hidden.
+ */
 const AskField = () => {
     const [value, setValue] = useState('');
     return (
-        <input
-            aria-label="Ask"
+        <TextField
+            label="Ask"
+            isLabelHidden
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={(e) => {

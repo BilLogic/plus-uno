@@ -9,6 +9,7 @@ import React from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button, Sidebar } from "@/components";
 import { Frame, Page } from "@/templates";
+import { ACCOUNT } from "@/storybook-docs/lib/template-demo.jsx";
 
 export default {
   // A test harness, not a page: `!dev` keeps it out of the sidebar while the
@@ -121,7 +122,7 @@ export const AppPageFillsTheWindow = {
   parameters: { layout: "fullscreen" },
   render: () => (
     <div style={{ blockSize: "100vh" }}>
-      <Frame sidebar={<Sidebar user="tutor" activeId="home" />}>
+      <Frame sidebar={<Sidebar user="tutor" activeId="home" account={ACCOUNT} />}>
         <Page>
           {LINES.map((line) => <p key={line}>{line}</p>)}
           <Button>Save</Button>
