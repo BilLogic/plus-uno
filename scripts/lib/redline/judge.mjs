@@ -49,7 +49,7 @@ export function judgeWithPasses(measurement, { rules = RULES, ...values }) {
         measured: found.measured,
         offset: found.offset,
         width: measurement.width,
-        source: rule.source,
+        source: found.source ?? rule.source,
         at: found.at ?? null,
         ...(conflict ? { conflict } : {}),
         ...(found.second ? { second: found.second } : {}),
@@ -67,6 +67,8 @@ export function judgeWithPasses(measurement, { rules = RULES, ...values }) {
       passes.push({
         rule: p.rule ?? rule.id,
         at: p.at,
+        ...(p.second ? { second: p.second } : {}),
+        ...(p.text ? { text: p.text } : {}),
         ...(p.guide ? { guide: p.guide } : {}),
       });
     }

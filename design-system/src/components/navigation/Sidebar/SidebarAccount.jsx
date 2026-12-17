@@ -50,8 +50,8 @@ const SidebarAccount = ({
             className="plus-sidebar-account__trigger"
             aria-label={`${name}, ${ROLE_IN_FULL[role] ?? role}: account menu`}
         >
-            <Avatar initials={initialsOf(name)} size={24} />
-            <span className="plus-sidebar-account__name">{shown}</span>
+            <Avatar initials={initialsOf(name)} size={24} data-redline="sidebar.account-avatar" />
+            <span className="plus-sidebar-account__name" data-redline="sidebar.account-name">{shown}</span>
         </button>
     );
 
@@ -104,6 +104,7 @@ const SidebarAccount = ({
                     label={`Inbox, ${unread}`}
                     tooltip="Inbox"
                     isSelected={isInboxOpen}
+                    data-redline="sidebar.bell"
                     onClick={onInbox}
                 />
             ) : null}

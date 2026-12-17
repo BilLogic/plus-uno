@@ -133,10 +133,24 @@ function resolveBox(at, index) {
 }
 
 /**
+ * Copies a guide descriptor, keeping optional `start` and `end` bounds when present.
+ *
+ * @param {object | undefined} guide Raw guide descriptor.
+ * @returns {{ axis: 'x' | 'y', at: number, start?: number, end?: number } | null} Normalized guide or null.
+ */
+function copyGuide(guide) {
+  if (!guide?.axis || typeof guide?.at !== 'number') return null;
+  const out = { axis: guide.axis, at: guide.at };
+  if (typeof guide.start === 'number') out.start = guide.start;
+  if (typeof guide.end === 'number') out.end = guide.end;
+  return out;
+}
+
+/**
  * @param {object[]} findings typed findings from judge()
  * @param {{ width: number, height?: number, elements?: object[] }} measurement
  * @param {{ passes?: object[] }} [options] optional pass marks from template specs
- * @returns {Array<{ kind: 'fail' | 'report' | 'pass', rule: string, box: { left: number, top: number, width: number, height: number } | null, text: string, band?: object, tag?: object, guide?: { axis: 'x' | 'y', at: number } }>}
+ * @returns {Array<{ kind: 'fail' | 'report' | 'pass', rule: string, box: { left: number, top: number, width: number, height: number } | null, text: string, band?: object, tag?: object, guide?: { axis: 'x' | 'y', at: number, start?: number, end?: number } }>}
  */
 export function overlayOf(findings, measurement, { passes = [] } = {}) {
   const elements = measurement?.elements ?? [];
@@ -154,18 +168,21 @@ export function overlayOf(findings, measurement, { passes = [] } = {}) {
       text: tagText(f.rule, f.offset, f.measured, f.expected),
     };
     if (band) mark.band = band;
-    if (f.guide?.axis && typeof f.guide?.at === 'number') {
-      mark.guide = { axis: f.guide.axis, at: f.guide.at };
-    }
+    const guide = copyGuide(f.guide);
+    if (guide) mark.guide = guide;
     marks.push(mark);
   }
 
   const seenPasses = new Set();
   for (const p of passes) {
     const box = resolveBox(p.at ?? p.box, index);
+    const secondBox = resolveBox(p.second, index);
+    const band = box && secondBox ? computeBand(box, secondBox) : null;
     const rule = p.rule ?? 'pass';
+    const guide = copyGuide(p.guide);
     const atKey = typeof p.at === 'string' ? p.at : (box ? `${box.left},${box.top}` : null);
-    const passKey = atKey ? `${rule}:${atKey}` : null;
+    const guideSuffix = guide ? `:${guide.axis}:${guide.at}` : '';
+    const passKey = atKey ? `${rule}:${atKey}${guideSuffix}` : null;
     if (passKey && seenPasses.has(passKey)) continue;
     if (passKey) seenPasses.add(passKey);
 
@@ -175,9 +192,8 @@ export function overlayOf(findings, measurement, { passes = [] } = {}) {
       box,
       text: p.text ?? '',
     };
-    if (p.guide?.axis && typeof p.guide?.at === 'number') {
-      mark.guide = { axis: p.guide.axis, at: p.guide.at };
-    }
+    if (band) mark.band = band;
+    if (guide) mark.guide = guide;
     marks.push(mark);
   }
 

@@ -57,6 +57,11 @@
  * one is a row, and which disclosure it
  * is revealed by). The rules that read layout never see a text-only element.
  *
+ * The measure step also collects every visible element carrying a stable
+ * `data-redline="<part>"` hook (used by template specs such as
+ * `Sidebar.redline.mjs`), regardless of display type, so columns, labels,
+ * icon slots, and row rhythm are judged by data hooks rather than class names.
+ *
  * The docs chrome Storybook mounts beside every story (`#plus-docs-fab-root`)
  * is not the page, and is not measured.
  *
@@ -96,7 +101,9 @@ export function measure(parts = {}) {
     return text ? text.slice(0, 60) : el.tagName.toLowerCase();
   };
   const hookOf = (el) => {
-    for (const { name, value } of el.attributes) if (name === 'data-redline' || name === 'data-testid' || name === 'data-part') return `${name}=${value}`;
+    // Stable template-spec hook (`data-redline="<part>"`) takes precedence over test or library hooks.
+    if (el.hasAttribute('data-redline')) return `data-redline=${el.getAttribute('data-redline')}`;
+    for (const { name, value } of el.attributes) if (name === 'data-testid' || name === 'data-part') return `${name}=${value}`;
     return null;
   };
 
@@ -497,6 +504,7 @@ export function measure(parts = {}) {
     if (picked.has(el)) continue;
     const cs = getComputedStyle(el);
     const wanted =
+      el.hasAttribute('data-redline') ||
       /flex|grid/.test(cs.display) ||
       [...el.classList].some((c) => PICK.has(c)) ||
       navOf.has(el) ||

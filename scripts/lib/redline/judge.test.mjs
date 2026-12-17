@@ -84,6 +84,7 @@ test('every rule has an id, a description, a severity, a source and a judge', ()
     'tabular-numbers',
     'truncation-intent',
     'repeated-facts',
+    'template-spec',
   ]);
   // Only group-gap has been seen both ways; every other rule starts as a report.
   assert.deepEqual(RULES.filter((r) => r.severity !== 'report').map((r) => r.id), ['group-gap']);
