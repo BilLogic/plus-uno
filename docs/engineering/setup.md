@@ -358,6 +358,17 @@ corpus:
   `dist/redline/overlays/` (`--overlays all|fail`, `--filter <substr>`,
   `--widths <list>`, `--fail-rule <id>`). Exits 1 when any story errors or has
   an unaccepted fail-severity finding.
+- **What it measures:** the settled, full-size product UI. Each story loads with
+  `prefers-reduced-motion` emulated, and after each resize the runner finishes
+  every running animation and transition before it measures. A docs stage scaled
+  to fit its well is laid out at real size. A story that renders Storybook's
+  error page (or its "no preview" page) is recorded as an error, not as clean
+  findings. Docs chrome is skipped: the browser frame's tab bar, the page view's
+  bar, anatomy legends, Do / Don't cards and the header and sections of a docs
+  article; Storybook wrappers are not measured themselves.
+- **Galleries (`parameters.redline.gallery`):** a story that shows many examples
+  side by side sets `gallery: true`; the one-per-view rules (`one-h1`,
+  `one-primary`, `one-raised-card`) skip it.
 - **CI job (`.github/workflows/redline-stories.yml`):** runs
   `npm run redline:stories` on pull requests touching `design-system/**`,
   `scripts/redline*.mjs`, `scripts/lib/redline/**`, `.storybook/**`,
