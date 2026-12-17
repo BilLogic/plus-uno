@@ -6,6 +6,12 @@
  * No browser or filesystem dependency lives here, so every seam is unit-tested
  * without Playwright (`scripts/lib/redline/runner.test.mjs`).
  *
+ * ## Galleries (`parameters.redline.gallery`)
+ *
+ * A story that shows many examples side by side marks itself with
+ * `parameters: { redline: { gallery: true } }`; one-h1, one-primary and
+ * one-raised-card skip it.
+ *
  * ## Story exceptions (`parameters.redline.accept`)
  *
  * A story can accept a named finding with a written reason in its Storybook
@@ -172,6 +178,17 @@ export const applyExceptions = (findings, acceptList) => {
     return matched ? { ...finding, accepted: true, acceptedReason: matched.reason } : { ...finding };
   });
 };
+
+/**
+ * The values a story is judged with: the token values, and `gallery` when its
+ * `parameters.redline.gallery` says the story shows many examples side by side
+ * (a Part page, a comparison), which the one-per-view rules then skip.
+ *
+ * @param {object} values
+ * @param {{ gallery?: unknown } | null | undefined} redlineParam
+ * @returns {object}
+ */
+export const valuesForStory = (values, redlineParam) => (redlineParam?.gallery === true ? { ...values, gallery: true } : values);
 
 /**
  * Wraps the rule registry for the Storybook runner so only rules in `failRules`

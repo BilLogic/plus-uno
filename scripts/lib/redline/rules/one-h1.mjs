@@ -19,7 +19,9 @@ export default {
   severity: 'report',
   source: 'design-system/src/styles/Typography.mdx § Accessibility',
   text: true,
-  judge({ elements }) {
+  judge({ elements }, { gallery = false } = {}) {
+    // A gallery story (`parameters.redline.gallery`) shows many examples side by side, not one view.
+    if (gallery) return [];
     const findings = [];
     const h1s = elementsInView(elements, (e) => is(e, 'blanket') || is(e, 'blanketInline')).filter(isH1);
 

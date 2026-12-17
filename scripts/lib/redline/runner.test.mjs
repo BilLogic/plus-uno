@@ -531,3 +531,12 @@ test('pickOverlayWidth prefers widest width with fail finding, then unaccepted f
     1440,
   );
 });
+
+test('valuesForStory: a story marked as a gallery is judged with gallery; any other keeps the values as they are', async () => {
+  const { valuesForStory } = await import('./runner.mjs');
+  const values = { steps: [4, 8] };
+  assert.deepEqual(valuesForStory(values, { gallery: true }), { steps: [4, 8], gallery: true });
+  assert.equal(valuesForStory(values, null), values);
+  assert.equal(valuesForStory(values, { gallery: 'yes' }), values, 'only true marks a gallery');
+  assert.equal(valuesForStory(values, { accept: [] }), values);
+});

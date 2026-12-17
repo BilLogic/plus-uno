@@ -52,3 +52,11 @@ test('tag-size: a Tag is 20 with pad 4, or spacious 32 with pad 12; anything bet
   assert.equal(run([tag(20, 12)], 'tag-size').length, 1);
   assert.equal(run([tag(32, 4)], 'tag-size').length, 1);
 });
+
+test('text-contrast: text of a disabled control, its label or a disabled item is exempt; ordinary text at the same contrast reports', () => {
+  const low = { color: 'rgb(200, 200, 200)', background: 'rgb(255, 255, 255)', textOnly: true, text: 'Label' };
+  assert.deepEqual(run([el({ ...low, disabledText: true })], 'text-contrast'), []);
+  const plain = run([el(low)], 'text-contrast');
+  assert.equal(plain.length, 1);
+  assert.equal(plain[0].expected, 'contrast at least 4.5:1');
+});

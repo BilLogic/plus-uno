@@ -72,6 +72,7 @@ import {
   rulesForRunner,
   selectStories,
   summarizeRun,
+  valuesForStory,
 } from './lib/redline/runner.mjs';
 import { REAL_SCALE_CSS, errorPageOf, readStoryError, settle } from './lib/redline/settle.mjs';
 import {
@@ -381,6 +382,7 @@ const evaluateStory = async (page, story, { base, widths, values, rules, outDir,
 
   const redlineParam = await readRedlineParameters(page);
   const acceptList = normalizeExceptions(redlineParam);
+  const storyValues = valuesForStory(values, redlineParam);
 
   const allFindings = [];
   const findingsByWidth = new Map();
@@ -395,7 +397,7 @@ const evaluateStory = async (page, story, { base, widths, values, rules, outDir,
     const { elements, findings, passes } = await measureAndJudgeCurrentView(page, {
       width,
       height: DEFAULT_HEIGHT,
-      values,
+      values: storyValues,
       rules,
     });
     const resolved = applyExceptions(findings, acceptList);

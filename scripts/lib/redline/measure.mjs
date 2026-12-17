@@ -165,6 +165,8 @@ export function measure(parts = {}) {
 
   /** Components that set their own radius from their own token: a Tile, a Tag, an Avatar, a Checkbox, a choice. */
   const OWN_RADIUS = '[class*="plus-tile"], [class*="plus-tag"], [class*="plus-count"], [class*="plus-avatar"], [class*="plus-date-tag"], [class*="plus-status"], [class*="checkbox"], [class*="radio"]';
+  /** The header rows a compact (24) button is right in: Section, Card, Modal and Panel. */
+  const HEADER_ROWS = '.plus-template-section-header, .plus-template-card-header, .plus-dialog-header, .plus-panel-header';
   const INLINE = new Set(['inline', 'contents', 'none']);
   const inFlow = (el) =>
     [...el.children].filter((c) => {
@@ -550,11 +552,14 @@ export function measure(parts = {}) {
     titled: Boolean(el.closest('[class*="-title"], [class*="__title"], [class*="-heading"]')),
     unread: Boolean(el.closest('.plus-notification-item--unread')),
   });
+  /** Text of something switched off: a disabled control, the label of one, or a disabled item or field (exempt from contrast, WCAG 1.4.3). */
+  const disabledTextOf = (el) =>
+    Boolean(el.closest('[disabled]:not(fieldset), [aria-disabled="true"], [data-disabled], [class*="--disabled"]') || el.closest('label')?.control?.disabled);
 
   /** What an element says: its own text, the phrase it sits in and where it sits; null when it sets no text. */
   const textFacts = (el) => {
     const text = ownTextOf(el);
-    return text ? { text, ...phraseOf(el), place: placeOf(el), textContext: textContextOf(el) } : null;
+    return text ? { text, ...phraseOf(el), place: placeOf(el), textContext: textContextOf(el), disabledText: disabledTextOf(el) } : null;
   };
 
   // Pass one: what to measure. A control's drawn box stands in for the control.
@@ -657,6 +662,9 @@ export function measure(parts = {}) {
       ownRadius: Boolean(el.closest(OWN_RADIUS)),
       inTableRow: Boolean(source.closest('tr, [role=row]') || el.closest('tr, [role=row]')),
       inTableHead: Boolean(source.closest('th, [role=columnheader]')),
+      inHeaderRow: Boolean(source.closest(HEADER_ROWS)),
+      inPopup: Boolean(source.closest('.plus-popup, .plus-dropdown-menu, .plus-listbox')),
+      bullets: Boolean(nav && getComputedStyle(source.matches('li') ? source : (source.closest('li') ?? source)).listStyleType !== 'none' && source.closest('li')),
       inToolbar: Boolean(source.closest('[role=toolbar]') || el.closest('[role=toolbar]')),
       outline: {
         width: px(cs.outlineWidth),

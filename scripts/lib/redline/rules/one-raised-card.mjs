@@ -14,7 +14,9 @@ export default {
   description: 'At most one floating (raised or dragged) Card per view.',
   severity: 'report',
   source: 'design-system/src/styles/ElevationLayerSystem.mdx § Raised',
-  judge({ elements }) {
+  judge({ elements }, { gallery = false } = {}) {
+    // A gallery story (`parameters.redline.gallery`) shows many examples side by side, not one view.
+    if (gallery) return [];
     const cards = elementsInView(elements, (e) => is(e, 'blanket')).filter((e) => is(e, 'card') && (is(e, 'cardRaised') || is(e, 'cardDragging')));
     if (cards.length < 2) return [];
     const [first, ...rest] = cards;

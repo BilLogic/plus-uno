@@ -24,6 +24,9 @@ import { TOLERANCE, groupBy, indexById, mainGap, round } from './shared.mjs';
 /** Below this margin over the inside gap, groups separate only weakly. */
 const CLEAR_MARGIN = 8;
 
+/** A control's own inline content (a tab's label and count, a button's icon and text) is laid out by the control, not a group of its own. */
+const isControlContent = (e) => Boolean(e.control || e.role === 'tab' || e.role === 'button' || e.role === 'menuitem' || e.tag === 'button' || e.nav?.part === 'row');
+
 export default {
   id: 'group-gap',
   description: 'The gap between groups is larger than the gap inside them: equal or smaller fails, larger by under 8 is weak.',
@@ -34,7 +37,7 @@ export default {
     const groupsOf = groupBy(
       elements.filter((inner) => {
         const outer = index.get(inner.parent);
-        return outer && inner.direct && inner.direction && outer.direction === inner.direction && mainGap(inner) > 0;
+        return outer && !isControlContent(inner) && inner.direct && inner.direction && outer.direction === inner.direction && mainGap(inner) > 0;
       }),
       (inner) => inner.parent,
     );

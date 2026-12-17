@@ -1,5 +1,6 @@
 /**
- * Pointer targets are at least 24 × 24, and at least 32 outside table rows and inline toolbars.
+ * Pointer targets are at least 24 × 24, and at least 32 outside table rows, inline toolbars,
+ * Section, Card, Modal and Panel header rows and inline popups.
  *
  * A control is never smaller than 24 × 24, the minimum pointer target; 32 or
  * more outside a table row or inline toolbar.
@@ -18,7 +19,7 @@ const isPointerTarget = (e, index) => {
 
 export default {
   id: 'pointer-target',
-  description: 'Pointer targets are at least 24 × 24, and at least 32 outside table rows and inline toolbars.',
+  description: 'Pointer targets are at least 24 × 24, and at least 32 outside table rows, inline toolbars, Section, Card, Modal and Panel header rows and inline popups.',
   severity: 'report',
   source: 'design-system/src/styles/Dimensions.mdx § Accessibility',
   judge({ elements }) {
@@ -27,9 +28,12 @@ export default {
     for (const e of elements) {
       if (!isPointerTarget(e, index) || !e.box) continue;
 
+      // Button.mdx: compact (24) is right in table rows, inline toolbars, Section, Card, Modal and Panel header rows and inline popups.
       const inRowOrToolbar = Boolean(
         e.inTableRow ||
           e.inToolbar ||
+          e.inHeaderRow ||
+          e.inPopup ||
           hasAncestor(e, index, (a) => a.tag === 'tr' || a.role === 'row' || a.role === 'toolbar' || a.inTableRow || a.inToolbar),
       );
 

@@ -1,0 +1,87 @@
+/**
+ * What each rule leaves alone: a control's own inline content is not a group,
+ * a prose list and a trailing item share no row edge, a leading avatar beside
+ * multi-line text is top-aligned, compact buttons are right in their regions,
+ * and a gallery story is not one view.
+ */
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { btn, el, run } from './fixtures.mjs';
+
+// group-gap
+
+test('group-gap: a control\'s own inline content (a tab label and its count) is not a group; real groups still are', () => {
+  const row = el({ id: 'tabs', direction: 'row', display: 'flex', columnGap: 8, children: 2 });
+  const tab = (id) => el({ id, parent: 'tabs', direct: true, role: 'tab', control: 'button', classes: [], direction: 'row', display: 'flex', columnGap: 8, children: 2 });
+  assert.deepEqual(run([row, tab('t1'), tab('t2')], 'group-gap'), []);
+  const group = (id) => el({ id, parent: 'tabs', direct: true, direction: 'row', display: 'flex', columnGap: 8, children: 2 });
+  assert.equal(run([row, group('g1'), group('g2')], 'group-gap').length, 1);
+});
+
+// left-edge
+
+const listRow = (props) => el({ nav: { region: 'list', depth: 1, part: 'row' }, lead: 20, box: { left: 12, top: 0, width: 200, height: 20 }, ...props });
+
+test('left-edge: a prose bullet list is no row edge to share; a navigation list still is', () => {
+  const prose = (lead, top) => listRow({ lead, bullets: true, box: { left: 12, top, width: 200, height: 20 } });
+  assert.deepEqual(run([prose(20, 0), prose(36, 24)], 'left-edge'), []);
+  const nav = (lead, top) => listRow({ lead, box: { left: 12, top, width: 200, height: 32 } });
+  assert.equal(run([nav(20, 0), nav(20, 40), nav(36, 80)], 'left-edge').length, 1);
+});
+
+test('left-edge: an action at the end of a row (an Undo) is trailing, not an outlier, and does not hide a real outlier', () => {
+  const rows = [
+    listRow({ lead: 20, box: { left: 12, top: 0, width: 200, height: 32 } }),
+    listRow({ lead: 20, box: { left: 12, top: 40, width: 200, height: 32 } }),
+    listRow({ lead: 20, box: { left: 12, top: 80, width: 200, height: 32 } }),
+    // The trailing Undo on the third row's line, far right.
+    listRow({ label: 'Undo', lead: 180, box: { left: 170, top: 84, width: 40, height: 24 } }),
+  ];
+  assert.deepEqual(run(rows, 'left-edge'), []);
+  // Known bad: a row off the edge still reports beside the Undo, and only that row.
+  const withOutlier = [...rows, listRow({ label: 'Off', lead: 36, box: { left: 12, top: 120, width: 200, height: 32 } })];
+  const found = run(withOutlier, 'left-edge');
+  assert.equal(found.length, 1);
+  assert.equal(found[0].label, 'Off');
+});
+
+// center-line
+
+test('center-line: a leading avatar beside multi-line text is top-aligned by design', () => {
+  const item = (top, height, extra = {}) => ({ left: 0, top, width: 60, height, selector: 'x', label: 'x', stack: false, lines: 1, ...extra });
+  const row = (items) => el({ direction: 'row', display: 'flex', align: 'flex-start', items });
+  // 32 avatar at the top, 2-line text 40 tall, trailing tag centered on the text.
+  assert.deepEqual(run([row([item(0, 32), item(0, 40, { lines: 2 }), item(10, 20)])], 'center-line'), []);
+  // Known bad: single-line items off one center line still report.
+  assert.equal(run([row([item(0, 32), item(10, 20)])], 'center-line').length, 1);
+});
+
+// pointer-target
+
+test('pointer-target: 24 is right in table rows, inline toolbars, Section, Card, Modal and Panel header rows and inline popups; 32 elsewhere', () => {
+  const small = { box: { width: 24, height: 24 } };
+  for (const where of ['inTableRow', 'inToolbar', 'inHeaderRow', 'inPopup']) {
+    assert.deepEqual(run([btn({ ...small, [where]: true })], 'pointer-target'), [], `${where} takes 24`);
+  }
+  const outside = run([btn(small)], 'pointer-target');
+  assert.equal(outside.length, 1);
+  assert.match(outside[0].expected, /at least 32/);
+  // Under 24 fails even there.
+  assert.equal(run([btn({ box: { width: 20, height: 20 }, inHeaderRow: true })], 'pointer-target').length, 1);
+});
+
+// galleries
+
+test('one-h1, one-primary and one-raised-card skip a story marked as a gallery', () => {
+  const h1s = [el({ tag: 'h1', textOnly: true, text: 'A' }), el({ tag: 'h1', textOnly: true, text: 'B' })];
+  assert.equal(run(h1s, 'one-h1').length, 1);
+  assert.deepEqual(run(h1s, 'one-h1', { gallery: true }), []);
+  const primaries = [btn({ classes: ['plus-btn', 'plus-btn--primary'] }), btn({ classes: ['plus-btn', 'plus-btn--primary'] })];
+  assert.equal(run(primaries, 'one-primary').length, 2);
+  assert.deepEqual(run(primaries, 'one-primary', { gallery: true }), []);
+  const raised = ['a', 'b'].map(() => el({ classes: ['plus-template-card', 'plus-template-card--surface-raised'] }));
+  assert.equal(run(raised, 'one-raised-card').length, 1);
+  assert.deepEqual(run(raised, 'one-raised-card', { gallery: true }), []);
+});
