@@ -107,6 +107,19 @@ const MOVED_FLOW_PARTS = {
   'flows-toolkit-parts-call-off': 'Screens/Toolkit/Sessions/Call-off modal',
 };
 
+/** Home's docs ids that moved with the area, by the page each now opens (the flat Parts list became Parts under the Home Screen; Key flows folded into the Overview). */
+const MOVED_HOME_DOCS = {
+  'flows-home-key-flows': 'Flows/Home/Overview',
+  'flows-home-parts-inbox': 'Screens/Home/Home/Inbox panel',
+  'flows-home-parts-notice': 'Screens/Home/Home/Notice message',
+  'flows-home-parts-profile-menu': 'Screens/Home/Home/Profile menu',
+  'flows-home-parts-to-do': 'Screens/Home/Home/To do section',
+  'flows-home-parts-supervisor-to-do': 'Screens/Home/Home/To do section (Supervisor)',
+  'flows-home-parts-today-card': 'Screens/Home/Home/Today card',
+  'flows-home-parts-today-card-lead-tutor': 'Screens/Home/Home/Today card (Lead tutor)',
+  'flows-home-parts-students-card': 'Screens/Home/Home/Students card',
+};
+
 const MOVED_PILOT_DOCS = {
   'flows-toolkit-screens-sessions': 'Screens/Toolkit/Sessions',
   'flows-toolkit-flows-pick-up-a-fill-in-or-sign-up': 'Flows/Pre-session/Pick up a fill-in',
@@ -169,10 +182,10 @@ const storyRules = [
 ].map((m) => ({ from: m[1], to: m[2] }));
 
 test('the renamed and folded docs ids each redirect to a live page', () => {
-  assert.equal(rules.length, 117);
+  assert.equal(rules.length, 126);
   for (const r of rules) {
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
-    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_TOOLKIT_DOCS) continue;
+    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS) continue;
     assert.ok(ids.has(r.to), `${r.from} redirects to ${r.to}, which is not a page`);
   }
 });
@@ -542,6 +555,214 @@ test('every retired pilot 2 story id opens the docs page that now holds it', () 
   );
   for (const [docs, ids] of Object.entries(RETIRED_PILOT_2_STORIES)) {
     for (const id of ids) assert.equal(redirectMap.get(`/story/${id}`), `/docs/${docs}`, `redirect target for /story/${id}`);
+  }
+});
+
+/** Ids retired when Home moved to the three shelves, by the docs page each now opens: the Tutor and Supervisor state stories, Key flows, and the flat Parts list. */
+const RETIRED_HOME = {
+  'screens-home-home--docs': {
+    stories: [
+      'flows-home-tutor--tutor',
+      'flows-home-tutor--tutor-loading',
+      'flows-home-tutor--tutor-error',
+      'flows-home-tutor--test-try-again-loads-card',
+      'flows-home-tutor--test-write-reflection-climb-back',
+      'flows-home-tutor--test-start-lesson-climb-back',
+      'flows-home-tutor--new-tutor',
+      'flows-home-tutor--onboarded',
+      'flows-home-tutor--waiting',
+      'flows-home-tutor--test-locked-toolkit-row',
+      'flows-home-tutor--lead',
+      'flows-home-tutor--lead-error',
+      'flows-home-tutor--tutor-inbox',
+      'flows-home-tutor--certificate-earned',
+      'flows-home-tutor--lead-inbox',
+      'flows-home-tutor--tutor-menu',
+      'flows-home-tutor--lead-menu',
+      'flows-home-supervisor--supervisor',
+      'flows-home-supervisor--supervisor-filter',
+      'flows-home-supervisor--supervisor-loading',
+      'flows-home-supervisor--supervisor-error',
+      'flows-home-supervisor--test-kind-filter-narrows-and-counts',
+      'flows-home-supervisor--supervisor-inbox',
+      'flows-home-supervisor--supervisor-menu',
+    ],
+  },
+  'flows-home-overview--docs': {
+    docs: [
+      'flows-home-key-flows--docs',
+    ],
+    stories: [
+      'flows-home-key-flows--key-flows-page',
+    ],
+  },
+  'screens-home-home-inbox-panel--docs': {
+    docs: [
+      'flows-home-parts-inbox--docs',
+    ],
+    stories: [
+      'flows-home-parts-inbox--part-page-story',
+      'flows-home-parts-inbox--lead-tutor',
+      'flows-home-parts-inbox--supervisor',
+      'flows-home-parts-inbox--tutor',
+      'flows-home-parts-inbox--all-tab',
+      'flows-home-parts-inbox--empty-unread',
+    ],
+  },
+  'screens-home-home-notice-message--docs': {
+    docs: [
+      'flows-home-parts-notice--docs',
+    ],
+    stories: [
+      'flows-home-parts-notice--part-page-story',
+      'flows-home-parts-notice--fill-in-open',
+      'flows-home-parts-notice--fill-in-taken',
+      'flows-home-parts-notice--fill-ins-this-week',
+      'flows-home-parts-notice--feedback-ready',
+      'flows-home-parts-notice--new-clip',
+      'flows-home-parts-notice--after-cancellation',
+    ],
+  },
+  'screens-home-home-profile-menu--docs': {
+    docs: [
+      'flows-home-parts-profile-menu--docs',
+    ],
+    stories: [
+      'flows-home-parts-profile-menu--part-page-story',
+      'flows-home-parts-profile-menu--lead-tutor',
+      'flows-home-parts-profile-menu--supervisor',
+      'flows-home-parts-profile-menu--tutor',
+    ],
+  },
+  'screens-home-home-to-do-section--docs': {
+    docs: [
+      'flows-home-parts-to-do--docs',
+    ],
+    stories: [
+      'flows-home-parts-to-do--part-page-story',
+      'flows-home-parts-to-do--default',
+      'flows-home-parts-to-do--to-do-view',
+      'flows-home-parts-to-do--done-view',
+      'flows-home-parts-to-do--reflections-owed',
+      'flows-home-parts-to-do--busiest',
+      'flows-home-parts-to-do--all-caught-up',
+      'flows-home-parts-to-do--certificate-earned',
+    ],
+  },
+  'screens-home-home-to-do-section-supervisor--docs': {
+    docs: [
+      'flows-home-parts-supervisor-to-do--docs',
+    ],
+    stories: [
+      'flows-home-parts-supervisor-to-do--part-page-story',
+      'flows-home-parts-supervisor-to-do--default',
+      'flows-home-parts-supervisor-to-do--kind-coaching',
+      'flows-home-parts-supervisor-to-do--call-offs-failed',
+      'flows-home-parts-supervisor-to-do--kind-menu-open',
+      'flows-home-parts-supervisor-to-do--quiet-day',
+      'flows-home-parts-supervisor-to-do--busiest',
+    ],
+  },
+  'screens-home-home-today-card--docs': {
+    docs: [
+      'flows-home-parts-today-card--docs',
+    ],
+    stories: [
+      'flows-home-parts-today-card--part-page-story',
+      'flows-home-parts-today-card--before-the-session',
+      'flows-home-parts-today-card--starts-soon',
+      'flows-home-parts-today-card--starting-now',
+      'flows-home-parts-today-card--live',
+      'flows-home-parts-today-card--ending-soon',
+      'flows-home-parts-today-card--ended',
+      'flows-home-parts-today-card--two-sessions-today',
+      'flows-home-parts-today-card--free-day',
+      'flows-home-parts-today-card--today-canceled',
+      'flows-home-parts-today-card--semester-over',
+      'flows-home-parts-today-card--loading',
+      'flows-home-parts-today-card--sessions-didnt-load',
+    ],
+  },
+  'screens-home-home-today-card-lead-tutor--docs': {
+    docs: [
+      'flows-home-parts-today-card-lead-tutor--docs',
+    ],
+    stories: [
+      'flows-home-parts-today-card-lead-tutor--part-page-story',
+      'flows-home-parts-today-card-lead-tutor--lead-join-opens',
+      'flows-home-parts-today-card-lead-tutor--lead-live',
+      'flows-home-parts-today-card-lead-tutor--lead-done-earlier-today',
+      'flows-home-parts-today-card-lead-tutor--lead-no-session-today',
+      'flows-home-parts-today-card-lead-tutor--lead-before-the-session',
+    ],
+  },
+  'screens-home-home-students-card--docs': {
+    docs: [
+      'flows-home-parts-students-card--docs',
+    ],
+    stories: [
+      'flows-home-parts-students-card--part-page-story',
+      'flows-home-parts-students-card--default',
+      'flows-home-parts-students-card--during-the-session',
+      'flows-home-parts-students-card--no-student-history',
+    ],
+  },
+};
+
+test('every retired Home id opens the docs page that now holds it, and that page is a live title', async () => {
+  const { storybookId } = await import('./lib/storybook-id.mjs');
+  const redirectMap = new Map(
+    [...toml.matchAll(
+      /from = "\/storybook\/"\s+query = \{ path = "(\/(?:story|docs)\/[^"]+)" \}\s+to = "\/storybook\/\?path=(\/docs\/[^"#]+)"/g,
+    )].map((m) => [m[1], m[2]]),
+  );
+
+  // Every docs page a Home id lands on is the docs entry of a title some stories file carries.
+  const live = new Set();
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(stories\.jsx|mdx)$/.test(entry.name)) {
+        const src = fs.readFileSync(full, 'utf8');
+        const title = src.match(/export default\s*\{\s*title:\s*['"]([^'"]+)['"]/)?.[1] ?? src.match(/<Meta\b[^>]*?\btitle=['"]([^'"]+)['"]/)?.[1];
+        if (title) live.add(storybookId(title, 'Docs'));
+      }
+    }
+  };
+  walk(new URL('../design-system/src', import.meta.url).pathname);
+
+  let rules = 0;
+  for (const [docs, { docs: docsIds = [], stories = [] }] of Object.entries(RETIRED_HOME)) {
+    assert.ok(live.has(docs), `${docs} is the docs entry of a live title`);
+    for (const id of docsIds) {
+      assert.equal(redirectMap.get(`/docs/${id}`), `/docs/${docs}`, `redirect target for /docs/${id}`);
+      rules += 1;
+    }
+    for (const id of stories) {
+      assert.equal(redirectMap.get(`/story/${id}`), `/docs/${docs}`, `redirect target for /story/${id}`);
+      rules += 1;
+    }
+  }
+  assert.equal(rules, 89);
+});
+
+test('netlify.toml keeps one from and one to per redirect and the Storybook catch-all after every Storybook id rule', () => {
+  const tables = toml.split('[[redirects]]').slice(1);
+  for (const table of tables) {
+    const keys = table.split('\n').filter((l) => /^\s+(from|to) = /.test(l)).map((l) => l.trim().split(' ')[0]);
+    assert.deepEqual(keys, ['from', 'to'], `one from and one to in: ${table.slice(0, 120)}`);
+  }
+  const catchAll = toml.indexOf('from = "/storybook/*"');
+  const lastIdRule = toml.lastIndexOf('from = "/storybook/"\n  query');
+  assert.ok(catchAll > lastIdRule, 'the catch-all comes after every Storybook id rule');
+});
+
+test('every moved Home docs id redirects to the docs entry of its new title', async () => {
+  const { storybookId } = await import('./lib/storybook-id.mjs');
+  for (const [oldId, newTitle] of Object.entries(MOVED_HOME_DOCS)) {
+    const rule = toml.match(new RegExp(`query = \\{ path = "/docs/${oldId}--docs" \\}\\n\\s+to = "/storybook/\\?path=/docs/([a-z0-9-]+--docs)"`));
+    assert.equal(rule?.[1], storybookId(newTitle, 'Docs'), `redirect target for /docs/${oldId}--docs`);
   }
 });
 

@@ -180,7 +180,7 @@ export function measure(parts = {}) {
   };
   const itemsOf = (el) =>
     inFlow(el).map((c) => ({ ...boxOf(c), selector: selectorOf(c), label: labelOf(c), stack: isStack(c), lines: linesOf(c) }));
-  const plusClasses = (el) => [...el.classList].filter((c) => c.startsWith('plus-'));
+  const plusClasses = (el) => [...el.classList].filter((c) => c.startsWith('plus-') || c.startsWith('fa-'));
   const isDisabled = (el) => el.disabled === true || el.getAttribute('aria-disabled') === 'true';
   const isSelected = (el) => {
     const current = el.getAttribute('aria-current');
@@ -195,6 +195,82 @@ export function measure(parts = {}) {
       if (cs.position === 'absolute' && cs.zIndex !== 'auto') return true;
     }
     return false;
+  };
+
+  const parseColor = (str) => {
+    if (!str || CLEAR.test(str)) return null;
+    const m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+    if (!m) return null;
+    return {
+      r: Number(m[1]),
+      g: Number(m[2]),
+      b: Number(m[3]),
+      a: m[4] !== undefined ? Number(m[4]) : 1,
+    };
+  };
+  const compositeColor = (top, bottom) => {
+    const a = top.a;
+    return {
+      r: Math.round(top.r * a + bottom.r * (1 - a)),
+      g: Math.round(top.g * a + bottom.g * (1 - a)),
+      b: Math.round(top.b * a + bottom.b * (1 - a)),
+      a: 1,
+    };
+  };
+  const resolveBackground = (el) => {
+    let node = el;
+    const stack = [];
+    while (node && node !== document) {
+      const cs = getComputedStyle(node);
+      const c = parseColor(cs.backgroundColor);
+      if (c && c.a > 0) {
+        stack.unshift(c);
+        if (c.a >= 1) break;
+      }
+      node = node.parentElement;
+    }
+    let ground = { r: 255, g: 255, b: 255, a: 1 };
+    for (const layer of stack) {
+      ground = compositeColor(layer, ground);
+    }
+    return `rgb(${ground.r}, ${ground.g}, ${ground.b})`;
+  };
+  const ringOf = (el, cs) => {
+    if (cs.boxShadow && /0(?:px)?\s+0(?:px)?\s+0(?:px)?\s+2px/.test(cs.boxShadow)) return 2;
+    if (el.classList.contains('plus-count--ring')) return 2;
+    return null;
+  };
+  const filePartsOf = (el) => {
+    if (!el.classList.contains('plus-file-item__name')) return null;
+    const headEl = el.querySelector('[data-file-item-part="name-head"]');
+    const tailEl = el.querySelector('[data-file-item-part="name-tail"]');
+    const fullName = el.querySelector('.visually-hidden')?.textContent?.trim() ?? null;
+    const headCs = headEl ? getComputedStyle(headEl) : null;
+    const tailCs = tailEl ? getComputedStyle(tailEl) : null;
+    return {
+      fullName,
+      head: headEl ? normalizeSpace(headEl.textContent) : null,
+      tail: tailEl ? normalizeSpace(tailEl.textContent) : null,
+      headTruncates: Boolean(headCs && headCs.textOverflow === 'ellipsis' && headCs.whiteSpace === 'nowrap'),
+      tailWraps: Boolean(tailCs && tailCs.whiteSpace !== 'nowrap'),
+    };
+  };
+  const nestedRadiusOf = (el, cs) => {
+    const r = px(cs.borderTopLeftRadius);
+    if (!(r > 0) || r >= 9999) return null;
+    let padTop = 0;
+    let padLeft = 0;
+    for (let node = el.parentElement, depth = 0; node && node !== document.body && depth < 3; node = node.parentElement, depth += 1) {
+      const pcs = getComputedStyle(node);
+      padTop += px(pcs.paddingTop) + (drawn(pcs, 'Top') ? px(pcs.borderTopWidth) : 0);
+      padLeft += px(pcs.paddingLeft) + (drawn(pcs, 'Left') ? px(pcs.borderLeftWidth) : 0);
+      const pr = px(pcs.borderTopLeftRadius);
+      if (pr > 0 && pr < 9999) {
+        const pad = round(Math.min(padTop, padLeft));
+        return pad > 0 ? { parentRadius: pr, parentPadding: pad } : null;
+      }
+    }
+    return null;
   };
 
   // Navigation and lists: regions, their rows and their lists' headings.
@@ -426,6 +502,7 @@ export function measure(parts = {}) {
       navOf.has(el) ||
       el.matches(REGION) ||
       el.matches('table, [role=table], [role=grid], [role=treegrid]') ||
+      el.matches('h1, h2, h3, h4, h5, h6, [role=heading]') ||
       headings.has(el) ||
       cs.boxShadow !== 'none' ||
       zOf(cs) !== null ||
@@ -449,6 +526,8 @@ export function measure(parts = {}) {
     const isTable = el.matches('table, [role=table], [role=grid], [role=treegrid]');
     const said = textFacts(source);
     const isPopup = POPUPS.some((c) => el.classList.contains(c));
+    const nestedRadius = nestedRadiusOf(el, cs);
+    const fileParts = filePartsOf(el) ?? filePartsOf(source);
     out.push({
       id: ids.get(el),
       parent,
@@ -457,6 +536,7 @@ export function measure(parts = {}) {
       label: labelOf(source),
       tag: source.tagName.toLowerCase(),
       role: source.getAttribute('role'),
+      level: source.getAttribute('aria-level'),
       hook: hookOf(el) ?? hookOf(source),
       box: { left: round(r.left), top: round(r.top), width: round(r.width), height: round(r.height) },
       display: cs.display,
@@ -482,12 +562,34 @@ export function measure(parts = {}) {
       heading: heading ? { ...boxOf(heading), label: labelOf(heading), id: ids.get(heading) ?? null } : null,
       table: isTable ? tableOf(el) : null,
       popup: isPopup ? popupOf(el) : null,
+      fontWeight: cs.fontWeight,
+      fontSize: px(cs.fontSize),
+      lineHeight: cs.lineHeight === 'normal' ? null : px(cs.lineHeight),
+      fontVariantNumeric: cs.fontVariantNumeric,
+      padX: round((px(cs.paddingLeft) + px(cs.paddingRight)) / 2),
+      radius: px(cs.borderTopLeftRadius),
+      color: cs.color,
+      background: resolveBackground(el),
+      whiteSpace: cs.whiteSpace,
+      textOverflow: cs.textOverflow,
+      ring: ringOf(el, cs),
+      isDot: el.classList.contains('plus-count--dot') || source.classList.contains('plus-count--dot'),
+      inTableRow: Boolean(source.closest('tr, [role=row]') || el.closest('tr, [role=row]')),
+      inToolbar: Boolean(source.closest('[role=toolbar]') || el.closest('[role=toolbar]')),
+      outline: {
+        width: px(cs.outlineWidth),
+        offset: px(cs.outlineOffset),
+        style: cs.outlineStyle,
+      },
+      ...(nestedRadius ?? {}),
+      ...(fileParts ? { fileParts } : {}),
       text: null,
       ...said,
     });
   }
   // Text-only elements: parented to the nearest element measured above, never one of the layout rules' own.
   textOnly.forEach((el, i) => {
+    const cs = getComputedStyle(el);
     let parent = null;
     for (let node = el.parentElement; node && !parent; node = node.parentElement) parent = ids.get(node) ?? null;
     const said = textFacts(el);
@@ -499,7 +601,21 @@ export function measure(parts = {}) {
       label: said.text.slice(0, 60),
       tag: el.tagName.toLowerCase(),
       role: el.getAttribute('role'),
+      level: el.getAttribute('aria-level'),
+      hook: hookOf(el),
+      classes: plusClasses(el),
+      disabled: isDisabled(el),
       box: boxOf(el),
+      fontWeight: cs.fontWeight,
+      fontSize: px(cs.fontSize),
+      lineHeight: cs.lineHeight === 'normal' ? null : px(cs.lineHeight),
+      fontVariantNumeric: cs.fontVariantNumeric,
+      padX: round((px(cs.paddingLeft) + px(cs.paddingRight)) / 2),
+      radius: px(cs.borderTopLeftRadius),
+      color: cs.color,
+      background: resolveBackground(el),
+      whiteSpace: cs.whiteSpace,
+      textOverflow: cs.textOverflow,
       ...said,
     });
   });

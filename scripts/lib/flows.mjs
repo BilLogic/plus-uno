@@ -59,11 +59,9 @@ export const NOT_SCREEN_SOURCE = /\.(stories|test|play|fixtures)\.jsx?$/;
 
 const strings = (src) => [...src.matchAll(/['"]([^'"]*)['"]/g)].map((m) => m[1]);
 
-const quotedMatch = (m) => m?.[1] ?? m?.[2] ?? m?.[3] ?? null;
-
 export const titleOf = (src) =>
-  quotedMatch(src.match(/<Meta\b[^>]*?\btitle\s*=\s*(?:"([^"\n]+)"|'([^'\n]+)'|`([^`\n]+)`)/)) ??
-  quotedMatch(src.match(/export\s+default\s*\{[\s\S]*?\btitle:\s*(?:"([^"\n]+)"|'([^'\n]+)'|`([^`\n]+)`)/)) ??
+  src.match(/<Meta\b[^>]*?\btitle\s*=\s*(['"`])((?:(?!\1)[^\n])+)\1/)?.[2] ??
+  src.match(/export\s+default\s*\{[\s\S]*?\btitle:\s*(['"`])((?:(?!\1)[^\n])+)\1/)?.[2] ??
   null;
 
 /** Whether a file is a documentation page (MDX or autodocs/docs story), not a Flow. */

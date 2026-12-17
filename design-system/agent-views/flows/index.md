@@ -11,6 +11,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Catch up goals for a student who missed last session](In-session/Catch up goals for a student who missed last session.md) — 2 steps
 - [Fix a student's preferred name](In-session/Fix a student's preferred name.md) — 3 steps
 - [Get ready for a session](In-session/Get ready for a session.md) — 3 steps
+- [Join my session on time](In-session/Join my session on time.md) — 1 step
 - [Mark attendance and engagement](In-session/Mark attendance and engagement.md) — 4 steps
 - [Read what works for a student](In-session/Read what works for a student.md) — 3 steps
 - [Report a student in the wrong class](In-session/Report a student in the wrong class.md) — 4 steps
@@ -20,8 +21,14 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Try again when my students did not load](In-session/Try again when my students did not load.md) — 2 steps
 - [Wrap up the session and go to Reflect](In-session/Wrap up the session and go to Reflect.md) — 2 steps
 
+## Onboarding
+
+- [Finish onboarding to unlock sign-up](Onboarding/Finish onboarding to unlock sign-up.md) — 2 steps
+- [Get started as a new tutor](Onboarding/Get started as a new tutor.md) — 3 steps
+
 ## Post-session
 
+- [Claim and share my Certified Tutor certificate](Post-session/Claim and share my Certified Tutor certificate.md) — 1 step
 - [Edit a reflection I submitted](Post-session/Edit a reflection I submitted.md) — 2 steps
 - [Explain why I missed a session](Post-session/Explain why I missed a session.md) — 4 steps
 - [Fix a student I could not find on the roster](Post-session/Fix a student I could not find on the roster.md) — 1 step
@@ -37,24 +44,47 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [See which reflections I owe](Post-session/See which reflections I owe.md) — 4 steps
 - [Upload a recording after I submitted](Post-session/Upload a recording after I submitted.md) — 1 step
 - [Upload my session recording](Post-session/Upload my session recording.md) — 3 steps
+- [Work through what I owe](Post-session/Work through what I owe.md) — 2 steps
 - [Write a reflection](Post-session/Write a reflection.md) — 5 steps
 
 ## Pre-session
 
+- [Act on my latest notice](Pre-session/Act on my latest notice.md) — 1 step
 - [Ask for a swap](Pre-session/Ask for a swap.md) — 3 steps
 - [Call off a session](Pre-session/Call off a session.md) — 3 steps
 - [Call off a session at short notice](Pre-session/Call off a session at short notice.md) — 3 steps
 - [Check my schedule](Pre-session/Check my schedule.md) — 3 steps
+- [Check today's sessions and fill-ins (Supervisor)](Pre-session/Check today's sessions and fill-ins (Supervisor).md) — 1 step
 - [Find another fill-in when someone took mine first](Pre-session/Find another fill-in when someone took mine first.md) — 2 steps
 - [Pick another slot when mine filled](Pre-session/Pick another slot when mine filled.md) — 3 steps
 - [Pick up a fill-in](Pre-session/Pick up a fill-in.md) — 2 steps
 - [See how my students are doing](Pre-session/See how my students are doing.md) — 2 steps
 - [See how the students in my groups are doing](Pre-session/See how the students in my groups are doing.md) — 1 step
+- [See when my next session starts](Pre-session/See when my next session starts.md) — 2 steps
+- [See when the session I lead starts (Lead tutor)](Pre-session/See when the session I lead starts (Lead tutor).md) — 4 steps
+- [Settle my To do list (Supervisor)](Pre-session/Settle my To do list (Supervisor).md) — 3 steps
 - [Sign up for a weekly slot](Pre-session/Sign up for a weekly slot.md) — 2 steps
 - [Sync sessions to my calendar](Pre-session/Sync sessions to my calendar.md) — 2 steps
 - [Take back a call-off](Pre-session/Take back a call-off.md) — 2 steps
+- [Try again when call-offs did not load (Supervisor)](Pre-session/Try again when call-offs did not load (Supervisor).md) — 1 step
+- [Try again when my sessions did not load](Pre-session/Try again when my sessions did not load.md) — 1 step
+
+## Program Administration
+
+- [Check whether tutors are keeping up (Supervisor)](Program Administration/Check whether tutors are keeping up (Supervisor).md) — 1 step
 
 ## Screens
+
+### Home
+
+- [Home](Screens/Home/Home.md) — Home; 8 parts
+  - [Inbox panel](Screens/Home/Home/Inbox panel.md)
+  - [Notice message](Screens/Home/Home/Notice message.md)
+  - [Profile menu](Screens/Home/Home/Profile menu.md)
+  - [To do section](Screens/Home/Home/To do section.md)
+  - [To do section (Supervisor)](Screens/Home/Home/To do section (Supervisor).md)
+  - [Today card](Screens/Home/Home/Today card.md)
+  - [Today card (Lead tutor)](Screens/Home/Home/Today card (Lead tutor).md)
 
 ### Toolkit
 
@@ -107,8 +137,6 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Log in](Login/Log in.md) — Login; one page
 - [Onboarding](Training/Onboarding.md) — Training; one page
 - [Sessions](Admin/Sessions.md) — Admin; one page
-- [Supervisor](Home/Supervisor.md) — Home; one page
 - [Try a demo](Login/Try a demo.md) — Login; one page
-- [Tutor](Home/Tutor.md) — Home; one page
 - [Tutors](Admin/Tutors.md) — Admin; 2 Screens: Attendance strip, Tutor record
 - [Tutors journey](Admin/Tutors journey.md) — Admin; one page

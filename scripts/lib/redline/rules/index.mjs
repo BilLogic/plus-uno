@@ -9,23 +9,36 @@
  * is promoted in the gate ticket.
  */
 
+import avatarSize from './avatar-size.mjs';
 import cardGutter from './card-gutter.mjs';
 import cardInCard from './card-in-card.mjs';
 import centerLine from './center-line.mjs';
 import controlHeight from './control-height.mjs';
+import controlPadding from './control-padding.mjs';
+import cornerRadius from './corner-radius.mjs';
+import fourGrid from './four-grid.mjs';
 import groupGap from './group-gap.mjs';
 import headingGap from './heading-gap.mjs';
+import iconSize from './icon-size.mjs';
+import innerGap from './inner-gap.mjs';
 import leftEdge from './left-edge.mjs';
 import modalFit from './modal-fit.mjs';
+import oneH1 from './one-h1.mjs';
 import onePrimary from './one-primary.mjs';
 import oneRaisedCard from './one-raised-card.mjs';
 import oneSelected from './one-selected.mjs';
+import pointerTarget from './pointer-target.mjs';
 import popupPlacement from './popup-placement.mjs';
 import repeatedFacts from './repeated-facts.mjs';
 import shadowFloats from './shadow-floats.mjs';
 import tableFlush from './table-flush.mjs';
 import tableInCard from './table-in-card.mjs';
+import tabularNumbers from './tabular-numbers.mjs';
+import tagSize from './tag-size.mjs';
+import textContrast from './text-contrast.mjs';
 import tokenStep from './token-step.mjs';
+import truncationIntent from './truncation-intent.mjs';
+import typeWeight from './type-weight.mjs';
 import zOrder from './z-order.mjs';
 
 export const RULES = [
@@ -35,6 +48,13 @@ export const RULES = [
   controlHeight,
   headingGap,
   cardGutter,
+  fourGrid,
+  controlPadding,
+  innerGap,
+  tagSize,
+  pointerTarget,
+  iconSize,
+  avatarSize,
   // Alignment.
   leftEdge,
   centerLine,
@@ -49,6 +69,14 @@ export const RULES = [
   oneRaisedCard,
   oneSelected,
   zOrder,
+  // Radius.
+  cornerRadius,
+  // Type and color.
+  typeWeight,
+  oneH1,
+  textContrast,
+  tabularNumbers,
+  truncationIntent,
   // Content.
   repeatedFacts,
 ];

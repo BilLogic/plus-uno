@@ -495,6 +495,10 @@ const preview = {
             "Overview",
             "Application",
             "Onboarding",
+            [
+              "Get started as a new tutor",
+              "Finish onboarding to unlock sign-up"
+            ],
             "Pre-session",
             [
               "Pick up a fill-in",
@@ -508,7 +512,14 @@ const preview = {
               "Call off a session at short notice",
               "Take back a call-off",
               "See how my students are doing",
-              "See how the students in my groups are doing"
+              "See how the students in my groups are doing",
+              "See when my next session starts",
+              "Try again when my sessions did not load",
+              "See when the session I lead starts (Lead tutor)",
+              "Act on my latest notice",
+              "Check today's sessions and fill-ins (Supervisor)",
+              "Settle my To do list (Supervisor)",
+              "Try again when call-offs did not load (Supervisor)"
             ],
             "In-session",
             [
@@ -524,7 +535,8 @@ const preview = {
               "Fix a student's preferred name",
               "Report a student in the wrong class",
               "Ask the lead tutor for help",
-              "Wrap up the session and go to Reflect"
+              "Wrap up the session and go to Reflect",
+              "Join my session on time"
             ],
             "Post-session",
             [
@@ -543,9 +555,14 @@ const preview = {
               "Read my feedback",
               "Rate an AI feedback item",
               "Reply to my supervisor's feedback",
-              "Look back at an earlier feedback period"
+              "Look back at an earlier feedback period",
+              "Work through what I owe",
+              "Claim and share my Certified Tutor certificate"
             ],
             "Program Administration",
+            [
+              "Check whether tutors are keeping up (Supervisor)"
+            ],
             "App",
             [
               "Overview",
@@ -587,6 +604,17 @@ const preview = {
             "Home",
             [
               "Overview",
+              "Home",
+              [
+                "Today card",
+                "Today card (Lead tutor)",
+                "Notice message",
+                "To do section",
+                "To do section (Supervisor)",
+                "Students card",
+                "Inbox panel",
+                "Profile menu"
+              ],
               "*",
               "Shared parts"
             ],

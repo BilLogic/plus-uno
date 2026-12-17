@@ -357,3 +357,185 @@ export const SEE_HOW_THE_STUDENTS_IN_MY_GROUPS_ARE_DOING = {
     doneWhen: 'Done when the lead tutor can filter, search, and page through students across the groups they lead.',
     walk: { screen: 'Students', state: 'PageLeadView' },
 };
+
+export const SEE_WHEN_MY_NEXT_SESSION_STARTS = {
+    id: 'pre-session-see-when-my-next-session-starts',
+    docsId: 'flows-pre-session-see-when-my-next-session-starts--docs',
+    name: 'See when my next session starts',
+    story: 'As a tutor, I want to see when my next session starts and review my student group so that I arrive prepared.',
+    role: 'Tutor',
+    kind: 'Happy path',
+    steps: [
+        {
+            number: 1,
+            text: 'Open Home and check the next session countdown, school and teacher, day timeline, and Next 5 days.',
+            screen: 'Home',
+            state: 'Tutor',
+            parts: ['Today card'],
+        },
+        {
+            number: 2,
+            text: 'Review the likely student group, notes, minutes, and skills against the goal, or select All students.',
+            screen: 'Home',
+            state: 'Tutor',
+            parts: ['Students card'],
+        },
+    ],
+    doneWhen: 'Done when the next session and student group are reviewed on Home.',
+    walk: { screen: 'Home', state: 'Tutor' },
+};
+
+export const TRY_AGAIN_WHEN_MY_SESSIONS_DID_NOT_LOAD = {
+    id: 'pre-session-try-again-when-my-sessions-did-not-load',
+    docsId: 'flows-pre-session-try-again-when-my-sessions-did-not-load--docs',
+    name: 'Try again when my sessions did not load',
+    story: 'As a tutor, I want to select Try again or get the Zoom link in Slack if sessions fail to load so that I arrive prepared.',
+    role: 'Tutor',
+    kind: 'Exception',
+    steps: [
+        {
+            number: 1,
+            text: 'While Home loads or if sessions fail to load, wait for loading, select Try again, or get the Zoom link in Slack.',
+            screen: 'Home',
+            state: 'TutorError',
+            parts: ['Today card'],
+        },
+    ],
+    doneWhen: 'Done when sessions load after Try again or the tutor gets the Zoom link in Slack.',
+    walk: { screen: 'Home', state: 'TutorError' },
+};
+
+export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
+    id: 'pre-session-see-when-the-session-i-lead-starts',
+    docsId: 'flows-pre-session-see-when-the-session-i-lead-starts-lead-tutor--docs',
+    name: 'See when the session I lead starts (Lead tutor)',
+    story: 'As a lead tutor, I want to track the countdown for the session I lead, check the tutor roster and students, and join on time so that the session starts smoothly.',
+    role: 'Lead tutor',
+    kind: 'Variant',
+    steps: [
+        {
+            number: 1,
+            text: 'Open Home to check the countdown, school, teacher, You lead tag, day timeline, and Next 5 days.',
+            screen: 'Home',
+            state: 'Lead',
+            parts: ['Today card (Lead tutor)'],
+        },
+        {
+            number: 2,
+            text: 'If sessions fail to load, select Try again or get the Zoom link in Slack.',
+            screen: 'Home',
+            state: 'LeadError',
+            parts: ['Today card (Lead tutor)'],
+        },
+        {
+            number: 3,
+            text: 'Review the Tutor roster seat count, likely students, and open To do items on Home.',
+            screen: 'Home',
+            state: 'Lead',
+            parts: ['To do section', 'Students card'],
+        },
+        {
+            number: 4,
+            text: 'Select Open session before the join window opens; 15 minutes before start, select Join Zoom, or Back to the session while live.',
+            screen: 'Home',
+            state: 'Lead',
+            parts: ['Today card (Lead tutor)'],
+        },
+    ],
+    doneWhen: 'Done when the lead tutor opens the session, joins Zoom, or returns to the live session from Today card (Lead tutor) on Home.',
+    walk: { screen: 'Home', state: 'Lead' },
+};
+
+export const ACT_ON_MY_LATEST_NOTICE = {
+    id: 'pre-session-act-on-my-latest-notice',
+    docsId: 'flows-pre-session-act-on-my-latest-notice--docs',
+    name: 'Act on my latest notice',
+    story: 'As a tutor, I want to act on my current notice so that nothing owed falls behind.',
+    role: 'Tutor',
+    kind: 'Happy path',
+    steps: [
+        {
+            number: 1,
+            text: 'Read the single notice under the greeting (fill-in open, fill-in taken, fill-ins picked up this week, feedback ready, new clip, or canceled session) and follow its action link or dismiss it where available.',
+            screen: 'Home',
+            state: 'Tutor',
+            parts: ['Notice message'],
+        },
+    ],
+    doneWhen: 'Done when the notice is acted on or dismissed.',
+    walk: { screen: 'Home', state: 'Tutor' },
+};
+
+export const CHECK_TODAYS_SESSIONS_AND_FILL_INS = {
+    id: 'pre-session-check-todays-sessions-and-fill-ins',
+    docsId: 'flows-pre-session-check-today-s-sessions-and-fill-ins-supervisor--docs',
+    name: "Check today's sessions and fill-ins (Supervisor)",
+    story: "As a supervisor, I want to check today's sessions and open fill-ins so that I can spot what needs attention today.",
+    role: 'Supervisor',
+    kind: 'Happy path',
+    steps: [
+        {
+            number: 1,
+            text: 'Open Home to check the session hero (Open schedule or Needs a fix) and Fill-ins needed today.',
+            screen: 'Home',
+            state: 'Supervisor',
+            parts: ['To do section (Supervisor)'],
+        },
+    ],
+    doneWhen: "Done when today's sessions and fill-in counts are reviewed on Home.",
+    walk: { screen: 'Home', state: 'Supervisor' },
+};
+
+export const SETTLE_MY_TO_DO_LIST = {
+    id: 'pre-session-settle-my-to-do-list',
+    docsId: 'flows-pre-session-settle-my-to-do-list-supervisor--docs',
+    name: 'Settle my To do list (Supervisor)',
+    story: "As a supervisor, I want to filter my To do list and settle call-offs, weekly changes, debrief prep, and reminders so that nothing blocks today's sessions.",
+    role: 'Supervisor',
+    kind: 'Happy path',
+    steps: [
+        {
+            number: 1,
+            text: 'Review decisions and jobs in To do with their due dates and Unexcused this term counts.',
+            screen: 'Home',
+            state: 'Supervisor',
+            parts: ['To do section (Supervisor)'],
+        },
+        {
+            number: 2,
+            text: 'Open the Kind filter to filter by All, Coaching, Training, Session management, or Tutors.',
+            screen: 'Home',
+            state: 'SupervisorFilter',
+            parts: ['To do section (Supervisor)'],
+        },
+        {
+            number: 3,
+            text: 'Settle each row using its trailing action: Excuse or Unexcused on call-offs, Approve or Decline on weekly changes, Prep debrief, Remind on Slack, See who, or Review flags. Prep debrief, Review flags and See who lead to screens that are not built yet.',
+            screen: 'Home',
+            state: 'SupervisorFilter',
+            parts: ['To do section (Supervisor)'],
+        },
+    ],
+    doneWhen: 'Done when each filtered row in To do section (Supervisor) is settled or opened via its trailing action.',
+    walk: { screen: 'Home', state: 'SupervisorFilter' },
+};
+
+export const TRY_AGAIN_WHEN_CALL_OFFS_DID_NOT_LOAD = {
+    id: 'pre-session-try-again-when-call-offs-did-not-load',
+    docsId: 'flows-pre-session-try-again-when-call-offs-did-not-load-supervisor--docs',
+    name: 'Try again when call-offs did not load (Supervisor)',
+    story: 'As a supervisor, I want to select Try again if call-offs fail to load so that I can spot what needs attention today.',
+    role: 'Supervisor',
+    kind: 'Exception',
+    steps: [
+        {
+            number: 1,
+            text: 'While Home loads or if call-offs fail to load, wait for loading or select Try again while tutor requests stay pending.',
+            screen: 'Home',
+            state: 'SupervisorError',
+            parts: ['To do section (Supervisor)'],
+        },
+    ],
+    doneWhen: 'Done when call-offs load after Try again.',
+    walk: { screen: 'Home', state: 'SupervisorError' },
+};

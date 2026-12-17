@@ -36,13 +36,13 @@ import {
     WAITING_FIRST_SESSION,
 } from './fixtures.js';
 import TodayCard, { Next5DaysCard } from './TodayCard.jsx';
-import ToDo from './ToDo.jsx';
+import ToDoSection from './ToDoSection.jsx';
 import StudentsCard from './StudentsCard.jsx';
 import TutorRoster from './TutorRoster.jsx';
-import Notice from './Notice.jsx';
+import NoticeMessage from './NoticeMessage.jsx';
 import SemesterMap from './SemesterMap.jsx';
 import Clips from './Clips.jsx';
-import Inbox from './Inbox.jsx';
+import InboxPanel from './InboxPanel.jsx';
 import useInbox from './useInbox.js';
 import CertificateModal from './CertificateModal.jsx';
 import useCertificateModal from './useCertificateModal.js';
@@ -620,7 +620,7 @@ export const HomePageBody = ({
                         asOf={resolved.asOf ?? (activeSessionsStatus === 'error' ? resolved.failureAsOf : undefined)}
                         isLead={resolved.isLead}
                     />
-                    <ToDo
+                    <ToDoSection
                         items={resolved.todoItems}
                         activeFilter={todoFilter}
                         onFilterChange={onTodoFilterChange}
@@ -699,7 +699,7 @@ export const HomePageBody = ({
                         </p>
                     </div>
                     {activeNotice && (
-                        <Notice
+                        <NoticeMessage
                             notice={activeNotice}
                             onDismiss={handleDismiss}
                             onAction={onNoticeAction}
@@ -1036,7 +1036,7 @@ const HomePage = ({
                     container={host}
                     triggerRef={bellRef}
                 >
-                    <Inbox
+                    <InboxPanel
                         items={currentInboxItems}
                         onMarkAllRead={handleMarkAllReadLocal}
                         onClose={handleInboxClose}

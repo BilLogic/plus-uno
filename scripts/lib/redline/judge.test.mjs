@@ -4,12 +4,13 @@ import { test } from 'node:test';
 
 import { judge, summarize } from './judge.mjs';
 import { RULES } from './rules/index.mjs';
-import { controlHeights, spacingSteps } from './tokens.mjs';
+import { controlHeights, cornerRadii, spacingSteps } from './tokens.mjs';
 
 /** The spacing scale as `_scales.scss` declares it, so the tests read like the redlines. */
 const STEPS = [0, 1, 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48, 64, 80];
 /** The control heights as the `--control-*` roles resolve. */
 const HEIGHTS = { button: [24, 32, 48], field: [32, 40] };
+const RADII = cornerRadii();
 
 let next = 0;
 /** One measured element, with only what a test cares about filled in. */
@@ -57,6 +58,13 @@ test('every rule has an id, a description, a severity, a source and a judge', ()
     'control-height',
     'heading-gap',
     'card-gutter',
+    'four-grid',
+    'control-padding',
+    'inner-gap',
+    'tag-size',
+    'pointer-target',
+    'icon-size',
+    'avatar-size',
     'left-edge',
     'center-line',
     'table-flush',
@@ -69,6 +77,12 @@ test('every rule has an id, a description, a severity, a source and a judge', ()
     'one-raised-card',
     'one-selected',
     'z-order',
+    'corner-radius',
+    'type-weight',
+    'one-h1',
+    'text-contrast',
+    'tabular-numbers',
+    'truncation-intent',
     'repeated-facts',
   ]);
   // Only group-gap has been seen both ways; every other rule starts as a report.
@@ -328,7 +342,7 @@ test('control-height: controls stacked in a column are not one row', () => {
 // summary
 
 test('summarize counts findings by rule and names each distinct element once across widths', () => {
-  const findings = [1440, 768].flatMap((width) => judge({ width, elements: [column(14, { selector: 'div.x', label: 'x' })] }, { steps: STEPS, heights: HEIGHTS }));
+  const findings = [1440, 768].flatMap((width) => judge({ width, elements: [column(14, { selector: 'div.x', label: 'x' })] }, { steps: STEPS, heights: HEIGHTS, radii: RADII }));
   const summary = summarize(findings);
   assert.deepEqual(summary.byRule, { 'token-step': 2 });
   assert.equal(summary.total, 2);
@@ -337,11 +351,38 @@ test('summarize counts findings by rule and names each distinct element once acr
 });
 
 test('summarize keeps two elements apart when they share a selector but not a label', () => {
-  const findings = judge({ width: 1440, elements: [control('field', 38, { selector: 'div.plus-field', label: 'Name' }), control('field', 38, { selector: 'div.plus-field', label: 'Notes' })] }, { steps: STEPS, heights: HEIGHTS });
+  const findings = judge({ width: 1440, elements: [control('field', 38, { selector: 'div.plus-field', label: 'Name' }), control('field', 38, { selector: 'div.plus-field', label: 'Notes' })] }, { steps: STEPS, heights: HEIGHTS, radii: RADII });
   assert.equal(summarize(findings).distinct.length, 2);
 });
 
 test('summarize lists a width once when two like elements share a selector', () => {
-  const findings = judge({ width: 1440, elements: [column(14, { selector: 'li', label: 'x' }), column(14, { selector: 'li', label: 'x' })] }, { steps: STEPS, heights: HEIGHTS });
+  const findings = judge({ width: 1440, elements: [column(14, { selector: 'li', label: 'x' }), column(14, { selector: 'li', label: 'x' })] }, { steps: STEPS, heights: HEIGHTS, radii: RADII });
   assert.deepEqual(summarize(findings).distinct[0].widths, [1440]);
+});
+
+test('conflict notes on rules are copied onto findings and collected into summary.conflicts', () => {
+  const conflictRule = {
+    id: 'test-conflict',
+    description: 'Rule with a doc conflict.',
+    severity: 'report',
+    source: 'design-system/src/styles/Radius.mdx § Overview',
+    conflict: 'Docs say 6; spec says height / 4.',
+    judge({ elements }) {
+      return elements.map((e) => ({
+        selector: e.selector,
+        label: e.label,
+        expected: 'radius 8',
+        measured: 6,
+        offset: -2,
+        at: e.id,
+      }));
+    },
+  };
+  const findings = judge({ width: 1280, elements: [el({ selector: 'button.a', label: 'Save' })] }, { steps: STEPS, heights: HEIGHTS, rules: [conflictRule] });
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].conflict, 'Docs say 6; spec says height / 4.');
+
+  const summary = summarize(findings);
+  assert.deepEqual(summary.conflicts, { 'test-conflict': 'Docs say 6; spec says height / 4.' });
+  assert.equal(summary.distinct[0].conflict, 'Docs say 6; spec says height / 4.');
 });

@@ -1,9 +1,10 @@
 import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
+import { flowsForScreen } from '@/storybook-docs/flow-parts/flowsForScreen.js';
 import { purposeOf } from '@/storybook-docs/flow-parts/purposeOf.js';
-import { flowsForScreen } from '@/storybook-docs/flow-parts/toolkitScreens.js';
+import { TOOLKIT_FLOW_MODULES } from '@/storybook-docs/flow-parts/toolkitScreens.js';
 import screenStoriesRaw from './SessionsScreen.stories.jsx?raw';
 
-export { purposeOf };
+export { purposeOf, flowsForScreen };
 
 /** The Screen's purpose, read from the meta docblock of SessionsScreen.stories.jsx */
 export const SESSIONS_PURPOSE = purposeOf(screenStoriesRaw);
@@ -40,7 +41,7 @@ export const SESSIONS_PARTS = [
 ];
 
 /** The Toolkit flows that cross the Sessions screen */
-export const SESSIONS_FLOWS = flowsForScreen('Sessions');
+export const SESSIONS_FLOWS = flowsForScreen('Sessions', TOOLKIT_FLOW_MODULES);
 
 /** The Storybook story prefix for Sessions state stories */
 export const SESSIONS_STATES_PREFIX = 'screens-toolkit-sessions-states';

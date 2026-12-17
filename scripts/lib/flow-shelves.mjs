@@ -16,11 +16,10 @@ import { storybookId } from './storybook-id.mjs';
 
 const posix = path.posix;
 
-const quotedTitle = (m) => m?.[1] ?? m?.[2] ?? null;
-
 export const titleOf = (src) =>
-  quotedTitle(src.match(/\btitle:\s*(?:"([^"\n]+)"|'([^'\n]+)')/)) ??
-  quotedTitle(src.match(/<Meta\b[^>]*?\btitle=(?:"([^"\n]+)"|'([^'\n]+)')/)) ??
+  // A title may hold the other quote (a double-quoted title with an apostrophe).
+  src.match(/\btitle:\s*(['"])((?:(?!\1)[^\n])+)\1/)?.[2] ??
+  src.match(/<Meta\b[^>]*?\btitle=(['"])((?:(?!\1)[^\n])+)\1/)?.[2] ??
   null;
 
 export const storyExportsOf = (src) =>

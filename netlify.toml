@@ -4227,6 +4227,631 @@
   status = 301
   force = true
 
+# Home moved to the three shelves: its Tutor and Supervisor states are the Home Screen's picker, its
+# Parts sit under that Screen, and Key flows became the Flows pages. Each retired id opens the page that now holds it.
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-tutor--tutor" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-tutor--tutor-loading" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-tutor--tutor-error" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-tutor--test-try-again-loads-card" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-tutor--test-write-reflection-climb-back" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-tutor--test-start-lesson-climb-back" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-tutor--new-tutor" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-tutor--onboarded" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-tutor--waiting" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-tutor--test-locked-toolkit-row" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-tutor--lead" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-tutor--lead-error" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-tutor--tutor-inbox" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-tutor--certificate-earned" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-tutor--lead-inbox" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-tutor--tutor-menu" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-tutor--lead-menu" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-supervisor--supervisor" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-supervisor--supervisor-filter" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-supervisor--supervisor-loading" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-supervisor--supervisor-error" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-supervisor--test-kind-filter-narrows-and-counts" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-supervisor--supervisor-inbox" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-supervisor--supervisor-menu" }
+  to = "/storybook/?path=/docs/screens-home-home--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-home-key-flows--docs" }
+  to = "/storybook/?path=/docs/flows-home-overview--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-key-flows--key-flows-page" }
+  to = "/storybook/?path=/docs/flows-home-overview--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-home-parts-inbox--docs" }
+  to = "/storybook/?path=/docs/screens-home-home-inbox-panel--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-inbox--part-page-story" }
+  to = "/storybook/?path=/docs/screens-home-home-inbox-panel--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-inbox--lead-tutor" }
+  to = "/storybook/?path=/docs/screens-home-home-inbox-panel--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-inbox--supervisor" }
+  to = "/storybook/?path=/docs/screens-home-home-inbox-panel--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-inbox--tutor" }
+  to = "/storybook/?path=/docs/screens-home-home-inbox-panel--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-inbox--all-tab" }
+  to = "/storybook/?path=/docs/screens-home-home-inbox-panel--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-inbox--empty-unread" }
+  to = "/storybook/?path=/docs/screens-home-home-inbox-panel--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-home-parts-notice--docs" }
+  to = "/storybook/?path=/docs/screens-home-home-notice-message--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-notice--part-page-story" }
+  to = "/storybook/?path=/docs/screens-home-home-notice-message--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-notice--fill-in-open" }
+  to = "/storybook/?path=/docs/screens-home-home-notice-message--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-notice--fill-in-taken" }
+  to = "/storybook/?path=/docs/screens-home-home-notice-message--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-notice--fill-ins-this-week" }
+  to = "/storybook/?path=/docs/screens-home-home-notice-message--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-notice--feedback-ready" }
+  to = "/storybook/?path=/docs/screens-home-home-notice-message--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-notice--new-clip" }
+  to = "/storybook/?path=/docs/screens-home-home-notice-message--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-notice--after-cancellation" }
+  to = "/storybook/?path=/docs/screens-home-home-notice-message--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-home-parts-profile-menu--docs" }
+  to = "/storybook/?path=/docs/screens-home-home-profile-menu--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-profile-menu--part-page-story" }
+  to = "/storybook/?path=/docs/screens-home-home-profile-menu--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-profile-menu--lead-tutor" }
+  to = "/storybook/?path=/docs/screens-home-home-profile-menu--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-profile-menu--supervisor" }
+  to = "/storybook/?path=/docs/screens-home-home-profile-menu--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-profile-menu--tutor" }
+  to = "/storybook/?path=/docs/screens-home-home-profile-menu--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-home-parts-to-do--docs" }
+  to = "/storybook/?path=/docs/screens-home-home-to-do-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-to-do--part-page-story" }
+  to = "/storybook/?path=/docs/screens-home-home-to-do-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-to-do--default" }
+  to = "/storybook/?path=/docs/screens-home-home-to-do-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-to-do--to-do-view" }
+  to = "/storybook/?path=/docs/screens-home-home-to-do-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-to-do--done-view" }
+  to = "/storybook/?path=/docs/screens-home-home-to-do-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-to-do--reflections-owed" }
+  to = "/storybook/?path=/docs/screens-home-home-to-do-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-to-do--busiest" }
+  to = "/storybook/?path=/docs/screens-home-home-to-do-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-to-do--all-caught-up" }
+  to = "/storybook/?path=/docs/screens-home-home-to-do-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-to-do--certificate-earned" }
+  to = "/storybook/?path=/docs/screens-home-home-to-do-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-home-parts-supervisor-to-do--docs" }
+  to = "/storybook/?path=/docs/screens-home-home-to-do-section-supervisor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-supervisor-to-do--part-page-story" }
+  to = "/storybook/?path=/docs/screens-home-home-to-do-section-supervisor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-supervisor-to-do--default" }
+  to = "/storybook/?path=/docs/screens-home-home-to-do-section-supervisor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-supervisor-to-do--kind-coaching" }
+  to = "/storybook/?path=/docs/screens-home-home-to-do-section-supervisor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-supervisor-to-do--call-offs-failed" }
+  to = "/storybook/?path=/docs/screens-home-home-to-do-section-supervisor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-supervisor-to-do--kind-menu-open" }
+  to = "/storybook/?path=/docs/screens-home-home-to-do-section-supervisor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-supervisor-to-do--quiet-day" }
+  to = "/storybook/?path=/docs/screens-home-home-to-do-section-supervisor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-supervisor-to-do--busiest" }
+  to = "/storybook/?path=/docs/screens-home-home-to-do-section-supervisor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-home-parts-today-card--docs" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card--part-page-story" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card--before-the-session" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card--starts-soon" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card--starting-now" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card--live" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card--ending-soon" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card--ended" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card--two-sessions-today" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card--free-day" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card--today-canceled" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card--semester-over" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card--loading" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card--sessions-didnt-load" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-home-parts-today-card-lead-tutor--docs" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card-lead-tutor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card-lead-tutor--part-page-story" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card-lead-tutor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card-lead-tutor--lead-join-opens" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card-lead-tutor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card-lead-tutor--lead-live" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card-lead-tutor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card-lead-tutor--lead-done-earlier-today" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card-lead-tutor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card-lead-tutor--lead-no-session-today" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card-lead-tutor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-today-card-lead-tutor--lead-before-the-session" }
+  to = "/storybook/?path=/docs/screens-home-home-today-card-lead-tutor--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-home-parts-students-card--docs" }
+  to = "/storybook/?path=/docs/screens-home-home-students-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-students-card--part-page-story" }
+  to = "/storybook/?path=/docs/screens-home-home-students-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-students-card--default" }
+  to = "/storybook/?path=/docs/screens-home-home-students-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-students-card--during-the-session" }
+  to = "/storybook/?path=/docs/screens-home-home-students-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-home-parts-students-card--no-student-history" }
+  to = "/storybook/?path=/docs/screens-home-home-students-card--docs"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/flows-toolkit-key-flows--docs" }
