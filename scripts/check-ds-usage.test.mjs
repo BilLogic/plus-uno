@@ -68,10 +68,33 @@ test('scope: consumer code only, tests and stories skipped', () => {
   // A Flow is product UI built from the system, so the gate reads it as it reads a prototype.
   assert.ok(inScope('design-system/src/flows/toolkit/reflection/WrapUpStep.jsx'));
   assert.ok(inScope('design-system/src/flows/toolkit/fixtures.js'));
+  // A Screen shelf module is product UI too.
+  assert.ok(inScope('design-system/src/screens/toolkit/reflection/reflectionScreen.js'));
+  assert.ok(inScope('design-system/src/screens/toolkit/reflection/Reflection.stories.jsx'));
   assert.ok(!inScope('design-system/src/flows/toolkit/reflection/WrapUp.test.jsx'));
   assert.ok(!inScope('design-system/src/components/x/X.jsx'));
   assert.ok(!inScope('prototypes/x/src/App.test.jsx'));
   assert.ok(!inScope('prototypes/x/node_modules/y/index.js'));
+});
+
+test('Flow and Screen shelf stories are held to full rules; docs demos stay Frame-only', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-shelves-'));
+  const badStory = 'design-system/src/screens/toolkit/reflection/Reflection.stories.jsx';
+  const goodStory = 'design-system/src/screens/toolkit/reflection/ReflectionClean.stories.jsx';
+  const docsStory = 'design-system/src/storybook-docs/Patterns.stories.jsx';
+  try {
+    fs.mkdirSync(path.dirname(path.join(root, badStory)), { recursive: true });
+    fs.mkdirSync(path.dirname(path.join(root, docsStory)), { recursive: true });
+    fs.writeFileSync(path.join(root, badStory), "export default { title: 'Screens/Toolkit/Reflection/States' };\nexport const Bad = { render: () => <div style={{ color: '#ff0000' }} /> };\n");
+    fs.writeFileSync(path.join(root, goodStory), "export default { title: 'Screens/Toolkit/Reflection/States' };\nexport const Clean = { render: () => <div style={{ color: 'var(--ds-text)' }} /> };\n");
+    fs.writeFileSync(path.join(root, docsStory), "export default { title: 'Patterns/Filtering' };\nexport const Demo = { render: () => <div style={{ color: '#ff0000' }} /> };\n");
+    const findings = escapes(root, [badStory, goodStory, docsStory], ROOT);
+    assert.ok(findings.some((f) => f.file === badStory && f.rule === 'ds/no-raw-literal'));
+    assert.ok(!findings.some((f) => f.file === goodStory && f.rule === 'ds/no-raw-literal'));
+    assert.ok(!findings.some((f) => f.file === docsStory && f.rule === 'ds/no-raw-literal'));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('DS styles are in scope and raw motion fails while semantic motion passes', () => {

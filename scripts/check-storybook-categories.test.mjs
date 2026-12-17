@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
   ATLASSIAN_CATEGORIES,
@@ -14,6 +15,7 @@ import {
   isSentenceCase,
   run,
 } from './check-storybook-categories.mjs';
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('sentence case allows a capitalized first word and acronyms, and refuses Title Case', () => {
   for (const ok of ['Text field', 'AI label', 'Declared API', 'Label & caption', '_Field', 'Date time picker']) {
@@ -423,29 +425,70 @@ function editTaxonomy(root, edit) {
   edit(taxonomy);
   fs.writeFileSync(file, JSON.stringify(taxonomy));
 }
-const flowPage = '<Meta title="Flows/Toolkit/Reflection" />\n';
+const phaseFlowPage = '<Meta title="Flows/Pre-session/Check my schedule" />\n';
+const screenPage = '<Meta title="Screens/Toolkit/Reflection" />\n';
 
 test('a page under Flows, from the flows source folder, is green', () => {
-  const root = fixture({ 'design-system/src/flows/toolkit/reflection/Reflection.mdx': flowPage });
+  const root = fixture({ 'design-system/src/flows/pre-session/check-my-schedule/CheckMySchedule.mdx': phaseFlowPage });
   assert.deepEqual(messages(root), []);
 });
 
 test('a page under a root the sidebar sort does not list goes red', () => {
-  const root = fixture({ 'design-system/src/flows/toolkit/reflection/Reflection.mdx': flowPage });
+  const root = fixture({ 'design-system/src/flows/pre-session/check-my-schedule/CheckMySchedule.mdx': phaseFlowPage });
   editTaxonomy(root, (t) => {
     t.storySortOrder = t.storySortOrder.filter((e) => e !== 'Flows');
   });
-  assert.ok(messages(root).some((m) => m.includes('Reflection.mdx') && m.includes('which the sidebar sort does not list')));
+  assert.ok(messages(root).some((m) => m.includes('CheckMySchedule.mdx') && m.includes('which the sidebar sort does not list')));
 });
 
 test('a Flows page outside the flows source folder, and a flows-folder page outside Flows, go red', () => {
   const root = fixture({
-    'design-system/src/somewhere/Loose.mdx': flowPage,
+    'design-system/src/somewhere/Loose.mdx': phaseFlowPage,
     'design-system/src/flows/Stray.mdx': '<Meta title="Templates/Stray" />\n',
   });
   const found = messages(root);
   assert.ok(found.some((m) => m.includes('Loose.mdx') && m.includes('not under a source folder listed for "Flows"')));
   assert.ok(found.some((m) => m.includes('Stray.mdx') && m.includes('belongs under "Flows"')));
+});
+
+test('a Flow title outside the six blueprint phases goes red', () => {
+  const root = fixture({
+    'design-system/src/flows/toolkit/reflection/Reflection.mdx': '<Meta title="Flows/Toolkit/Reflection" />\n',
+  });
+  const found = messages(root);
+  assert.ok(found.some((m) => m.includes('Reflection.mdx') && m.includes('Flows/<Phase>/<Flow>')));
+});
+
+test('a Screen title outside the five app areas goes red', () => {
+  const root = fixture({
+    'design-system/src/screens/support/inbox/Inbox.mdx': '<Meta title="Screens/Support/Inbox" />\n',
+  });
+  editTaxonomy(root, (t) => {
+    t.rootSources.Screens = ['design-system/src/screens/'];
+    t.storySortOrder.splice(t.storySortOrder.indexOf('Flows') + 1, 0, 'Screens');
+  });
+  const found = messages(root);
+  assert.ok(found.some((m) => m.includes('Inbox.mdx') && m.includes('Screens/<Area>/<Screen>')));
+});
+
+test('valid Screen shelf titles are green', () => {
+  const root = fixture({
+    'design-system/src/screens/toolkit/reflection/Reflection.mdx': screenPage,
+    'design-system/src/screens/toolkit/reflection/States.mdx': '<Meta title="Screens/Toolkit/Reflection/States" />\n',
+    'design-system/src/screens/toolkit/reflection/AiQuestionBlock.mdx': '<Meta title="Screens/Toolkit/Reflection/AI question block" />\n',
+    'design-system/src/screens/login/log-in/LoginPage.mdx': '<Meta title="Screens/Login/Shared parts/Login page" />\n',
+  });
+  editTaxonomy(root, (t) => {
+    t.rootSources.Screens = ['design-system/src/screens/'];
+    t.storySortOrder.splice(t.storySortOrder.indexOf('Flows') + 1, 0, 'Screens');
+  });
+  assert.deepEqual(messages(root), []);
+});
+
+test('every current Flow and Screen title passes the shelf-title checks', () => {
+  const found = run({ repoRoot: REPO_ROOT }).map((f) => f.message)
+    .filter((m) => m.includes('outside the Flow shelf phases') || m.includes('outside the Screen shelf'));
+  assert.deepEqual(found, []);
 });
 
 test('the real taxonomy lists the Flows root, its source folder, and no Specs root', () => {

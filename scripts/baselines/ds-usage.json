@@ -2,7 +2,35 @@
   "why": "Escapes already in consumer code (prototypes/, src/) when check:ds-usage landed, as `<rule> <path>` -> count of fail-level findings. The record only falls; a file a change touches is held to zero when the check runs on changed files or named paths. Regenerate with `npm run check:ds-usage -- --update`; never edit by hand.",
   "sets": {
     "main": {
-      "entries": {}
+      "entries": {
+        "ds/no-primitive-read design-system/src/screens/toolkit/no-show/NoShowModal.stories.jsx": {
+          "count": 1
+        },
+        "ds/no-primitive-read design-system/src/screens/toolkit/reflection/SubmittedModal.stories.jsx": {
+          "count": 4
+        },
+        "ds/no-primitive-read design-system/src/screens/toolkit/report-what-happened/ReportCard.stories.jsx": {
+          "count": 1
+        },
+        "ds/no-primitive-read design-system/src/screens/toolkit/session-view/GoalCheckInSection.stories.jsx": {
+          "count": 1
+        },
+        "ds/no-primitive-read design-system/src/screens/toolkit/session-view/RosterChangesSection.stories.jsx": {
+          "count": 1
+        },
+        "ds/no-primitive-read design-system/src/screens/toolkit/session-view/StudentModal.stories.jsx": {
+          "count": 1
+        },
+        "ds/no-primitive-read design-system/src/screens/toolkit/sessions/CalendarSyncModal.stories.jsx": {
+          "count": 2
+        },
+        "ds/no-primitive-read design-system/src/screens/toolkit/sessions/CallOffModal.stories.jsx": {
+          "count": 1
+        },
+        "ds/no-primitive-read design-system/src/screens/toolkit/sessions/SignUpModal.stories.jsx": {
+          "count": 1
+        }
+      }
     }
   }
 }
