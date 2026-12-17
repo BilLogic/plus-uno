@@ -137,7 +137,7 @@ export const SubmitWithGaps = {
 export const Sent = {
     name: 'Sent',
     render: () => (
-        <div style={{ position: 'relative', minHeight: 'var(--size-3000)' }}>
+        <div style={{ position: 'relative', minHeight: 'calc(var(--height-2000) * 1.5)' }}>
             <ReportCard session={REPORT_SESSION} answers={EMPTY_ANSWERS} onAnswersChange={fn()} />
             <ReportSent session={REPORT_SESSION} onLeave={fn()} />
         </div>

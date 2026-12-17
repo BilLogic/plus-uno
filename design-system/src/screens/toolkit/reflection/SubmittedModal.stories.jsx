@@ -41,7 +41,7 @@ const defaultProps = {
 };
 
 const FramedSubmittedModal = (props) => (
-    <div inert style={{ position: 'relative', minHeight: 'var(--size-4000)', width: '100%' }}>
+    <div inert style={{ position: 'relative', minHeight: 'calc(var(--height-2000) * 2)', width: '100%' }}>
         <SubmittedModal {...props} />
     </div>
 );
@@ -93,7 +93,7 @@ export const Submitted = {
         onLeave: fn(),
     },
     render: (args) => (
-        <div inert style={{ position: 'relative', minHeight: 'var(--size-4000)' }}>
+        <div inert style={{ position: 'relative', minHeight: 'calc(var(--height-2000) * 2)' }}>
             <SubmittedModal {...args} />
         </div>
     ),
@@ -115,7 +115,7 @@ export const WithAnEscalation = {
         onLeave: fn(),
     },
     render: (args) => (
-        <div inert style={{ position: 'relative', minHeight: 'var(--size-4000)' }}>
+        <div inert style={{ position: 'relative', minHeight: 'calc(var(--height-2000) * 2)' }}>
             <SubmittedModal {...args} />
         </div>
     ),
@@ -131,7 +131,7 @@ export const FromReflections = {
         onLeave: fn(),
     },
     render: (args) => (
-        <div inert style={{ position: 'relative', minHeight: 'var(--size-4000)' }}>
+        <div inert style={{ position: 'relative', minHeight: 'calc(var(--height-2000) * 2)' }}>
             <SubmittedModal {...args} />
         </div>
     ),

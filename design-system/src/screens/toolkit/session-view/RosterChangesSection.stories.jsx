@@ -75,7 +75,7 @@ const rowsOf = (students, { reports = {}, walkIn } = {}) => students.map((studen
     return tag ? { ...student, tag } : student;
 });
 
-const FRAME = { position: 'relative', blockSize: 'var(--size-5400)', width: '100%' };
+const FRAME = { position: 'relative', blockSize: 'calc(var(--height-2000) * 2.7)', width: '100%' };
 const LIST = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' };
 
 /**
