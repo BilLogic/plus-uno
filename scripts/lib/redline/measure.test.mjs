@@ -88,7 +88,7 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
     // And the judge reads it: equal gaps and off-scale heights come out.
     const values = { steps: spacingSteps(), heights: controlHeights(), layers: layerSteps(LAYER_LADDER), popup: popupPlacement(), modal: modalFit() };
     const rules = new Set(judge({ width: 800, height: 600, elements }, values).map((f) => f.rule));
-    assert.deepEqual([...rules].sort(), ['control-height', 'group-gap']);
+    assert.deepEqual([...rules].sort(), ['control-height', 'corner-radius', 'group-gap', 'pointer-target', 'type-weight']);
 
     // A second page: navigation, a Section's table, a raised Card, an open menu and the docs chrome.
     await page.setContent(`<!doctype html><html><head><style>

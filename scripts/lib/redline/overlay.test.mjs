@@ -262,6 +262,118 @@ test('every rule in RULES produces findings with an at that resolves to a box', 
     });
   checkRule('repeated-facts', [say('Goals'), say('Goals')]);
 
+  // 19. four-grid
+  checkRule('four-grid', [el({ lineHeight: 22, box: box(0, 0, 100, 30) })]);
+
+  // 20. control-padding
+  checkRule('control-padding', [
+    el({
+      control: 'button',
+      box: box(0, 0, 100, 32),
+      inset: [4, 12, 4, 12],
+    }),
+  ]);
+
+  // 21. inner-gap
+  checkRule('inner-gap', [
+    el({
+      control: 'button',
+      direction: 'row',
+      columnGap: 16,
+      inset: [6, 12, 6, 12],
+      box: box(0, 0, 100, 32),
+    }),
+  ]);
+
+  // 22. tag-size
+  checkRule('tag-size', [
+    el({
+      tagType: 'tag',
+      classes: [PART_CLASSES.tag],
+      box: box(0, 0, 60, 24),
+    }),
+  ]);
+
+  // 23. pointer-target
+  checkRule('pointer-target', [
+    el({
+      control: 'button',
+      box: box(0, 0, 20, 20),
+    }),
+  ]);
+
+  // 24. icon-size
+  checkRule('icon-size', [
+    el({
+      icon: true,
+      classes: [PART_CLASSES.icon],
+      box: box(0, 0, 20, 20),
+    }),
+  ]);
+
+  // 25. avatar-size
+  checkRule('avatar-size', [
+    el({
+      avatar: true,
+      classes: [PART_CLASSES.avatar],
+      box: box(0, 0, 50, 50),
+    }),
+  ]);
+
+  // 26. corner-radius
+  checkRule('corner-radius', [
+    el({
+      chip: true,
+      box: box(0, 0, 80, 32),
+      radius: 6,
+    }),
+  ]);
+
+  // 27. type-weight
+  checkRule('type-weight', [
+    el({
+      tag: 'h2',
+      fontSize: 20,
+      fontWeight: '600',
+      box: box(0, 0, 200, 30),
+    }),
+  ]);
+
+  // 28. one-h1
+  checkRule('one-h1', [
+    el({ tag: 'h1', box: box(0, 0, 200, 40) }),
+    el({ tag: 'h1', box: box(0, 50, 200, 40) }),
+  ]);
+
+  // 29. text-contrast
+  checkRule('text-contrast', [
+    el({
+      color: 'rgb(200, 200, 200)',
+      background: 'rgb(255, 255, 255)',
+      box: box(0, 0, 200, 30),
+    }),
+  ]);
+
+  // 30. tabular-numbers
+  checkRule('tabular-numbers', [
+    el({
+      tagType: 'count',
+      classes: [PART_CLASSES.countTag],
+      fontVariantNumeric: 'normal',
+      box: box(0, 0, 30, 16),
+    }),
+  ]);
+
+  // 31. truncation-intent
+  checkRule('truncation-intent', [
+    el({
+      cardTitle: true,
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      box: box(0, 0, 200, 24),
+    }),
+  ]);
+
   // Confirm that every registered rule in RULES was exercised
   for (const rule of RULES) {
     assert.ok(exercisedRules.has(rule.id), `rule ${rule.id} was exercised and verified`);

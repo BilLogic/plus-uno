@@ -1,0 +1,60 @@
+/**
+ * Line heights, controls, rows and fixed boxes land on a 4 px grid.
+ *
+ * Every line-height, control, row, label and fixed-height box is a multiple of
+ * 4 px (025 rem). Controls that are buttons or fields are held to the stricter
+ * allowed-heights list in `control-height`.
+ */
+
+import { round, TOLERANCE } from './shared.mjs';
+
+export default {
+  id: 'four-grid',
+  description: 'Line heights, controls, rows and fixed boxes land on a 4 px grid.',
+  severity: 'report',
+  source: 'design-system/src/styles/Dimensions.mdx § Heights snap to 4 px (025)',
+  text: true,
+  judge({ elements }) {
+    const findings = [];
+    for (const e of elements) {
+      if (e.lineHeight > 0) {
+        const nearest4 = Math.round(e.lineHeight / 4) * 4;
+        const offset = round(e.lineHeight - nearest4);
+        if (Math.abs(offset) > TOLERANCE) {
+          findings.push({
+            selector: e.selector,
+            label: e.label,
+            expected: `line height a multiple of 4: ${nearest4}`,
+            measured: round(e.lineHeight),
+            offset,
+            at: e.id,
+          });
+        }
+      }
+
+      if (e.textOnly) continue;
+
+      const isRow = Boolean(e.row || e.tag === 'tr' || e.role === 'row' || e.nav?.part === 'row');
+      const isOtherControl = Boolean(e.control && e.control !== 'button' && e.control !== 'field');
+      const isFixed = Boolean(e.fixed || e.fixedHeight);
+
+      if ((isRow || isOtherControl || isFixed) && e.box?.height > 0) {
+        const h = e.box.height;
+        const nearest4 = Math.round(h / 4) * 4;
+        const offset = round(h - nearest4);
+        if (Math.abs(offset) > TOLERANCE) {
+          const kind = isRow ? 'row' : isOtherControl ? 'control' : 'fixed box';
+          findings.push({
+            selector: e.selector,
+            label: e.label,
+            expected: `${kind} height a multiple of 4: ${nearest4}`,
+            measured: round(h),
+            offset,
+            at: e.id,
+          });
+        }
+      }
+    }
+    return findings;
+  },
+};

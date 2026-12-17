@@ -180,7 +180,7 @@ export function measure(parts = {}) {
   };
   const itemsOf = (el) =>
     inFlow(el).map((c) => ({ ...boxOf(c), selector: selectorOf(c), label: labelOf(c), stack: isStack(c), lines: linesOf(c) }));
-  const plusClasses = (el) => [...el.classList].filter((c) => c.startsWith('plus-'));
+  const plusClasses = (el) => [...el.classList].filter((c) => c.startsWith('plus-') || c.startsWith('fa-'));
   const isDisabled = (el) => el.disabled === true || el.getAttribute('aria-disabled') === 'true';
   const isSelected = (el) => {
     const current = el.getAttribute('aria-current');
@@ -195,6 +195,50 @@ export function measure(parts = {}) {
       if (cs.position === 'absolute' && cs.zIndex !== 'auto') return true;
     }
     return false;
+  };
+
+  const parseColor = (str) => {
+    if (!str || CLEAR.test(str)) return null;
+    const m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+    if (!m) return null;
+    return {
+      r: Number(m[1]),
+      g: Number(m[2]),
+      b: Number(m[3]),
+      a: m[4] !== undefined ? Number(m[4]) : 1,
+    };
+  };
+  const compositeColor = (top, bottom) => {
+    const a = top.a;
+    return {
+      r: Math.round(top.r * a + bottom.r * (1 - a)),
+      g: Math.round(top.g * a + bottom.g * (1 - a)),
+      b: Math.round(top.b * a + bottom.b * (1 - a)),
+      a: 1,
+    };
+  };
+  const resolveBackground = (el) => {
+    let node = el;
+    const stack = [];
+    while (node && node !== document) {
+      const cs = getComputedStyle(node);
+      const c = parseColor(cs.backgroundColor);
+      if (c && c.a > 0) {
+        stack.unshift(c);
+        if (c.a >= 1) break;
+      }
+      node = node.parentElement;
+    }
+    let ground = { r: 255, g: 255, b: 255, a: 1 };
+    for (const layer of stack) {
+      ground = compositeColor(layer, ground);
+    }
+    return `rgb(${ground.r}, ${ground.g}, ${ground.b})`;
+  };
+  const ringOf = (el, cs) => {
+    if (cs.boxShadow && /0(?:px)?\s+0(?:px)?\s+0(?:px)?\s+2px/.test(cs.boxShadow)) return 2;
+    if (el.classList.contains('plus-count--ring')) return 2;
+    return null;
   };
 
   // Navigation and lists: regions, their rows and their lists' headings.
@@ -482,12 +526,29 @@ export function measure(parts = {}) {
       heading: heading ? { ...boxOf(heading), label: labelOf(heading), id: ids.get(heading) ?? null } : null,
       table: isTable ? tableOf(el) : null,
       popup: isPopup ? popupOf(el) : null,
+      fontWeight: cs.fontWeight,
+      fontSize: px(cs.fontSize),
+      lineHeight: cs.lineHeight === 'normal' ? null : px(cs.lineHeight),
+      fontVariantNumeric: cs.fontVariantNumeric,
+      radius: px(cs.borderTopLeftRadius),
+      color: cs.color,
+      background: resolveBackground(el),
+      whiteSpace: cs.whiteSpace,
+      textOverflow: cs.textOverflow,
+      ring: ringOf(el, cs),
+      outline: {
+        width: px(cs.outlineWidth),
+        offset: px(cs.outlineOffset),
+        style: cs.outlineStyle,
+      },
+      middleTruncate: Boolean(el.classList.contains('plus-file-item__name') || el.querySelector('.plus-file-item__name')),
       text: null,
       ...said,
     });
   }
   // Text-only elements: parented to the nearest element measured above, never one of the layout rules' own.
   textOnly.forEach((el, i) => {
+    const cs = getComputedStyle(el);
     let parent = null;
     for (let node = el.parentElement; node && !parent; node = node.parentElement) parent = ids.get(node) ?? null;
     const said = textFacts(el);
@@ -499,7 +560,17 @@ export function measure(parts = {}) {
       label: said.text.slice(0, 60),
       tag: el.tagName.toLowerCase(),
       role: el.getAttribute('role'),
+      hook: hookOf(el),
       box: boxOf(el),
+      fontWeight: cs.fontWeight,
+      fontSize: px(cs.fontSize),
+      lineHeight: cs.lineHeight === 'normal' ? null : px(cs.lineHeight),
+      fontVariantNumeric: cs.fontVariantNumeric,
+      radius: px(cs.borderTopLeftRadius),
+      color: cs.color,
+      background: resolveBackground(el),
+      whiteSpace: cs.whiteSpace,
+      textOverflow: cs.textOverflow,
       ...said,
     });
   });
