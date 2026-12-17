@@ -15236,6 +15236,7 @@
         "--frame-sidebar-pad",
         "--frame-sidebar-row-gap",
         "--frame-sidebar-row-radius",
+        "--frame-sidebar-title-gap",
         "--icon-lg",
         "--icon-md",
         "--icon-sm",

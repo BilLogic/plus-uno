@@ -76,7 +76,8 @@ export const SIDEBAR_SPEC = {
       id: 'row-gap',
       kind: 'siblings',
       within: 'sidebar.group',
-      parts: ['sidebar.title', 'sidebar.row'],
+      // Rows only. A section title sits 8 above its list, so it is not part of this 2px rhythm.
+      parts: ['sidebar.row'],
       expected: 2,
       guide: true,
     },
