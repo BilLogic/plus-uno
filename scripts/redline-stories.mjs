@@ -103,7 +103,7 @@ const MIME_TYPES = {
 };
 
 /** How many stories a worker page processes before being recycled to keep memory flat. */
-const RECYCLE_EVERY = 150;
+const RECYCLE_EVERY = 100;
 
 /**
  * Computes the default worker concurrency bounded for stable memory usage.
