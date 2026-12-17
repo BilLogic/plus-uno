@@ -99,7 +99,7 @@ Every page has one `h1` (visually hidden when a tab strip replaces a visible pag
 
 ## Labels
 
-Button, tab and menu labels use `Body/default/medium` (`font: var(--body-default); letter-spacing: var(--body-default-tracking); font-weight: var(--type-weight-medium)`), which pairs with icon stroke weight. Never set regular or bold weight, or a heading style, on a button or tab label. A Sidebar tab is a navigation row: its label is regular weight at rest and medium when selected.
+Button, tab and menu labels use `Body/default/medium` (`font: var(--body-default); letter-spacing: var(--body-default-tracking); font-weight: var(--type-weight-medium)`), which pairs with icon stroke weight. Never set regular or bold weight, or a heading style, on a button or tab label. A Sidebar tab is a navigation row: its label is regular weight at rest and medium when selected. The Sidebar's account name is part of that navigation: it stays regular, like the rows around it.
 
 Do: Body/default/medium on a button or tab label.
 Don't: Regular or bold weight, or a heading style, on a button or tab label.
