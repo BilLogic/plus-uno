@@ -2,16 +2,16 @@
  * Tests for the size, radius, type and color rules.
  *
  * Every rule has pass, fail and tolerance edge tests. Includes the acceptance
- * test: a chip at height 32 is judged against radius 8 (height ÷ 4).
+ * test: a suggestion or standalone button at height 32 is judged against radius 8 (height ÷ 4).
  */
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { judge } from './judge.mjs';
+import { judge, summarize } from './judge.mjs';
 import { PART_CLASSES } from './parts.mjs';
 import { RULES } from './rules/index.mjs';
-import { controlHeights, spacingSteps } from './tokens.mjs';
+import { controlHeights, cornerRadii, spacingSteps } from './tokens.mjs';
 
 let nextId = 0;
 const el = (props = {}) => {
@@ -42,6 +42,7 @@ const el = (props = {}) => {
 const VALUES = {
   steps: spacingSteps(),
   heights: controlHeights(),
+  radii: cornerRadii(),
 };
 
 const run = (elements, ruleId) => {
@@ -59,7 +60,7 @@ test('four-grid: pass: line heights, rows, controls and fixed boxes on multiple 
     el({ lineHeight: 20, box: { width: 100, height: 20 } }),
     el({ lineHeight: 24, box: { width: 100, height: 24 } }),
     el({ row: true, box: { width: 200, height: 32 } }),
-    el({ control: 'chip', box: { width: 80, height: 24 } }),
+    el({ control: 'suggestion', box: { width: 80, height: 24 } }),
     el({ fixed: true, box: { width: 100, height: 40 } }),
   ];
   assert.deepEqual(run(elements, 'four-grid'), []);
@@ -69,7 +70,7 @@ test('four-grid: fail: off-grid line height, row, control and fixed box', () => 
   const elements = [
     el({ lineHeight: 22, box: { width: 100, height: 22 } }),
     el({ row: true, box: { width: 200, height: 30 } }),
-    el({ control: 'chip', box: { width: 80, height: 26 } }),
+    el({ control: 'suggestion', box: { width: 80, height: 26 } }),
     el({ fixed: true, box: { width: 100, height: 35 } }),
   ];
   const findings = run(elements, 'four-grid');
@@ -132,6 +133,16 @@ test('control-padding: edge: within tolerance on pad-y passes; past it fails', (
   assert.equal(fail[0].offset, 0.6);
 });
 
+test('control-padding: controls holding stacked or multi-line content are skipped (Spacing.mdx § A control)', () => {
+  const stackedTrigger = el({
+    control: 'button',
+    box: { width: 400, height: 68 },
+    inset: [16, 16, 16, 16],
+    items: [{ stack: true, lines: 2 }],
+  });
+  assert.deepEqual(run([stackedTrigger], 'control-padding'), []);
+});
+
 // =============================================================================
 // 3. inner-gap
 // =============================================================================
@@ -151,6 +162,7 @@ test('inner-gap: fail: gap between parts exceeds padding', () => {
   const btn = el({
     control: 'button',
     direction: 'row',
+    children: 2,
     columnGap: 12,
     inset: [6, 8, 6, 8], // pad-x is 8, gap is 12
     box: { width: 100, height: 32 },
@@ -159,6 +171,28 @@ test('inner-gap: fail: gap between parts exceeds padding', () => {
   assert.equal(findings.length, 1);
   assert.equal(findings[0].measured, 12);
   assert.equal(findings[0].offset, 4);
+});
+
+test('inner-gap: single-child icon button is skipped and parentPadding does not override inset (Spacing.mdx)', () => {
+  const iconBtn = el({
+    control: 'button',
+    direction: 'row',
+    children: 1,
+    columnGap: 6,
+    inset: [0, 0, 0, 0],
+    box: { width: 32, height: 32 },
+  });
+  const nestedBtn = el({
+    control: 'button',
+    direction: 'row',
+    children: 2,
+    columnGap: 8,
+    inset: [16, 16, 16, 16],
+    parentRadius: 16,
+    parentPadding: 1,
+    box: { width: 200, height: 68 },
+  });
+  assert.deepEqual(run([iconBtn, nestedBtn], 'inner-gap'), []);
 });
 
 test('inner-gap: edge: within tolerance of padding passes; past it fails', () => {
@@ -308,59 +342,78 @@ test('avatar-size: edge: within tolerance of 32 passes; past it fails', () => {
 });
 
 // =============================================================================
-// 8. corner-radius (includes acceptance test for chip at height 32)
+// 8. corner-radius (includes acceptance test for suggestion & standalone button)
 // =============================================================================
 
-test('corner-radius: ACCEPTANCE CASE: chip radius at height 32 is judged against 8 (height ÷ 4)', () => {
-  // A chip at height 32 with radius 6 fails and reports expected 8.
-  const badChip = el({
-    chip: true,
+test('corner-radius: ACCEPTANCE CASE: suggestion and standalone button at height 32 follow height ÷ 4 (8)', () => {
+  // A suggestion at height 32 with radius 6 fails and reports expected 8.
+  const badSuggestion = el({
+    suggestion: true,
+    classes: [PART_CLASSES.suggestion],
     box: { width: 80, height: 32 },
     radius: 6,
   });
-  const failFindings = run([badChip], 'corner-radius');
+  const failFindings = run([badSuggestion], 'corner-radius');
   assert.equal(failFindings.length, 1);
   assert.equal(failFindings[0].expected, 'control radius = height ÷ 4 (8)');
   assert.equal(failFindings[0].measured, 6);
   assert.equal(failFindings[0].offset, -2);
+  assert.match(failFindings[0].conflict, /Radius\.mdx § Buttons/);
 
-  // A chip at height 32 with radius 8 passes.
-  const goodChip = el({
-    chip: true,
+  // A standalone button at height 32 with radius 6 fails with expected 8 and carries the conflict note.
+  const badBtn = el({
+    control: 'button',
+    box: { width: 80, height: 32 },
+    radius: 6,
+  });
+  const btnFindings = run([badBtn], 'corner-radius');
+  assert.equal(btnFindings.length, 1);
+  assert.equal(btnFindings[0].expected, 'control radius = height ÷ 4 (8)');
+  assert.equal(btnFindings[0].measured, 6);
+  assert.match(btnFindings[0].conflict, /Radius\.mdx § Buttons/);
+
+  // A suggestion and standalone button at height 32 with radius 8 pass, and 24 with radius 6 pass.
+  const goodSuggestion = el({
+    suggestion: true,
+    classes: [PART_CLASSES.suggestion],
     box: { width: 80, height: 32 },
     radius: 8,
   });
-  assert.deepEqual(run([goodChip], 'corner-radius'), []);
+  const goodBtn32 = el({ control: 'button', box: { width: 80, height: 32 }, radius: 8 });
+  const goodBtn24 = el({ control: 'button', box: { width: 60, height: 24 }, radius: 6 });
+  assert.deepEqual(run([goodSuggestion, goodBtn32, goodBtn24], 'corner-radius'), []);
 });
 
-test('corner-radius: pass: button in field, nested inner, focus ring, templates', () => {
+test('corner-radius: pass: button in field, nested inner, focus ring outline, templates and hairline 1px outline', () => {
   const field = el({ control: 'field', radius: 10, box: { width: 200, height: 40 } });
   const btnInField = el({ control: 'button', buttonInField: true, radius: 6, box: { width: 60, height: 32 } });
-  const nested = el({ nestedInner: true, parentRadius: 16, padding: 8, radius: 8 });
-  const ring = el({ radius: 8, focusRing: { radius: 10, offset: 2 } });
+  const nested = el({ nestedInner: true, parentRadius: 16, parentPadding: 8, radius: 8 });
+  const ring = el({ radius: 8, outline: { style: 'solid', width: 2, offset: 2 } });
+  const hairlineDialog = el({ classes: [PART_CLASSES.dialog], radius: 16, outline: { style: 'solid', width: 1, offset: -1 } });
   const card = el({ classes: [PART_CLASSES.card], radius: 16 });
   const popup = el({ classes: [PART_CLASSES.popup], radius: 12 });
 
-  assert.deepEqual(run([field, btnInField, nested, ring, card, popup], 'corner-radius'), []);
+  assert.deepEqual(run([field, btnInField, nested, ring, hairlineDialog, card, popup], 'corner-radius'), []);
 });
 
-test('corner-radius: fail: button in field, nested inner, focus ring and templates with wrong radius', () => {
+test('corner-radius: fail: button in field, nested inner, focus ring outline and templates with wrong radius', () => {
   const field = el({ control: 'field', radius: 10, box: { width: 200, height: 40 } });
   const badBtn = el({ control: 'button', buttonInField: true, radius: 8, box: { width: 60, height: 32 } }); // expected 6
-  const badNested = el({ nestedInner: true, parentRadius: 16, padding: 8, radius: 10 }); // expected 8
-  const badRing = el({ radius: 8, focusRing: { radius: 8, offset: 4 } }); // expected radius 10, offset 2
+  const badNested = el({ nestedInner: true, parentRadius: 16, parentPadding: 8, radius: 10 }); // expected 8
+  const badRing = el({ radius: 8, outline: { style: 'solid', width: 2, offset: -2 } }); // expected offset 2
   const badCard = el({ classes: [PART_CLASSES.card], radius: 12 }); // expected 16
   const badPopup = el({ classes: [PART_CLASSES.popup], radius: 16 }); // expected 12
 
   const findings = run([field, badBtn, badNested, badRing, badCard, badPopup], 'corner-radius');
-  assert.equal(findings.length, 6);
+  assert.equal(findings.length, 5);
+  assert.ok(findings.some((f) => /focus ring drawn 2 outside/.test(f.expected)));
 });
 
-test('corner-radius: edge: chip radius within tolerance passes; past it fails', () => {
-  const pass = run([el({ chip: true, box: { width: 80, height: 32 }, radius: 8.4 })], 'corner-radius');
+test('corner-radius: edge: suggestion radius within tolerance passes; past it fails', () => {
+  const pass = run([el({ suggestion: true, box: { width: 80, height: 32 }, radius: 8.4 })], 'corner-radius');
   assert.deepEqual(pass, []);
 
-  const fail = run([el({ chip: true, box: { width: 80, height: 32 }, radius: 8.6 })], 'corner-radius');
+  const fail = run([el({ suggestion: true, box: { width: 80, height: 32 }, radius: 8.6 })], 'corner-radius');
   assert.equal(fail.length, 1);
   assert.equal(fail[0].offset, 0.6);
 });
@@ -400,6 +453,40 @@ test('type-weight: edge: 600 on inline strong passes; 600 outside strong fails',
   assert.match(fail[0].expected, /weight 600 only for inline strong/);
 });
 
+test('type-weight: nav rows, section titles, heading-wrapped triggers, tablist tabs and count tags follow Typography.mdx', () => {
+  const nav = el({ id: 'nav1', tag: 'nav' });
+  const navTitle = el({ id: 'nt1', parent: 'nav1', nav: { region: 'nav1', part: 'title' }, text: null, children: 1 });
+  const navTitleText = el({ id: 'nt1-t', parent: 'nt1', textOnly: true, label: 'Toolkit', text: 'Toolkit', fontSize: 12, fontWeight: '500' });
+  const restRow = el({ id: 'nr1', parent: 'nav1', nav: { region: 'nav1', part: 'row' }, selected: false, text: 'Sessions', fontSize: 14, fontWeight: '400' });
+  const selRow = el({ id: 'nr2', parent: 'nav1', nav: { region: 'nav1', part: 'row' }, selected: false, text: null, children: 1 });
+  const selInner = el({ id: 'nr2-i', parent: 'nr2', selected: true, text: null, children: 1 });
+  const selLabel = el({ id: 'nr2-l', parent: 'nr2-i', textOnly: true, text: 'Students', fontSize: 14, fontWeight: '500' });
+  const countInNav = el({ id: 'ct1', parent: 'nr2', classes: [PART_CLASSES.countTag], text: '3', fontSize: 12, fontWeight: '400' });
+
+  const h2 = el({ id: 'h2-acc', tag: 'h2', fontSize: 16, fontWeight: '400', text: null, children: 1 });
+  const trigger = el({ id: 'btn-acc', parent: 'h2-acc', control: 'button', text: null, children: 1 });
+  const accTitle = el({ id: 't-acc', parent: 'btn-acc', textOnly: true, text: 'Whole session', fontSize: 16, fontWeight: '400' });
+  const accSummary = el({ id: 's-acc', parent: 'btn-acc', textOnly: true, text: '3 questions', fontSize: 12, fontWeight: '400' });
+
+  const h3 = el({ id: 'h3-card', tag: 'h3', fontSize: 14, fontWeight: '500', text: null, children: 0 });
+  const h3Span = el({ id: 'h3-s', parent: 'h3-card', textOnly: true, text: 'Session ratings', fontSize: 14, fontWeight: '500' });
+
+  const tablist = el({ id: 'tl1', tag: 'div', role: 'tablist' });
+  const tab = el({ id: 'tab1', parent: 'tl1', control: 'button', role: 'tab', nav: { region: 'tl1', part: 'row' }, text: 'To write', fontSize: 14, fontWeight: '500' });
+
+  const ol = el({ id: 'ol1', tag: 'ol' });
+  const olRow = el({ id: 'li1', parent: 'ol1', nav: { region: 'ol1', part: 'row' }, text: null, children: 0 });
+  const olLabel = el({ id: 'li1-l', parent: 'ol1', textOnly: true, text: 'Past session transcript', fontSize: 14, fontWeight: '500' });
+
+  const passElements = [nav, navTitle, navTitleText, restRow, selRow, selInner, selLabel, countInNav, h2, trigger, accTitle, accSummary, h3, h3Span, tablist, tab];
+  assert.deepEqual(run(passElements, 'type-weight'), []);
+
+  // Plain ordered list item at 500 outside <nav> still fails as body text.
+  const listFindings = run([ol, olRow, olLabel], 'type-weight');
+  assert.equal(listFindings.length, 1);
+  assert.equal(listFindings[0].expected, 'body weight 400');
+});
+
 // =============================================================================
 // 10. one-h1
 // =============================================================================
@@ -425,6 +512,13 @@ test('one-h1: edge: subview or component without h1 does not raise a false alarm
   assert.deepEqual(run(component, 'one-h1'), []);
 });
 
+test('one-h1: h1 on the page behind an inline modal blanket is ignored', () => {
+  const pageH1 = el({ id: 'h-page', tag: 'h1', label: 'Page Title' });
+  const blanket = el({ id: 'blk', classes: [PART_CLASSES.blanketInline], zIndex: 500 });
+  const modalH1 = el({ id: 'h-modal', parent: 'blk', tag: 'h1', label: 'Reflection submitted' });
+  assert.deepEqual(run([pageH1, blanket, modalH1], 'one-h1'), []);
+});
+
 // =============================================================================
 // 11. text-contrast
 // =============================================================================
@@ -436,9 +530,9 @@ test('text-contrast: pass: text clears 4.5:1 against background', () => {
     label: 'Black on white',
   });
   const exact45 = el({
-    color: 'rgb(89, 89, 89)',
+    color: 'rgb(118, 119, 118)',
     background: 'rgb(255, 255, 255)',
-    label: 'Grey on white',
+    label: 'Gray on white',
   });
   assert.deepEqual(run([highContrast, exact45], 'text-contrast'), []);
 });
@@ -454,32 +548,40 @@ test('text-contrast: fail: text below 4.5:1 contrast against background', () => 
   assert.ok(findings[0].measured < 4.5);
 });
 
-test('text-contrast: edge: within tolerance of 4.5 passes; past it fails', () => {
-  // 4.45 with tolerance 0.5 passes
-  const nearPass = el({
-    color: 'rgb(90, 90, 90)',
+test('text-contrast: edge: 4.5 passes, 4.49 fails, and disabled controls are exempt', () => {
+  // rgb(118, 119, 118) on white = 4.5 exactly; disabled low-contrast text is skipped
+  const pass45 = el({
+    color: 'rgb(118, 119, 118)',
     background: 'rgb(255, 255, 255)',
   });
-  assert.deepEqual(run([nearPass], 'text-contrast'), []);
+  const disabledBtn = el({ id: 'btn-dis', control: 'button', disabled: true, text: null });
+  const disabledLabel = el({
+    parent: 'btn-dis',
+    textOnly: true,
+    color: 'rgb(200, 200, 200)',
+    background: 'rgb(255, 255, 255)',
+    text: 'Back',
+  });
+  assert.deepEqual(run([pass45, disabledBtn, disabledLabel], 'text-contrast'), []);
 
-  // ~2.5:1 fails
-  const clearFail = el({
-    color: 'rgb(160, 160, 160)',
+  // rgb(118, 119, 119) on white = 4.49
+  const fail449 = el({
+    color: 'rgb(118, 119, 119)',
     background: 'rgb(255, 255, 255)',
   });
-  const fail = run([clearFail], 'text-contrast');
+  const fail = run([fail449], 'text-contrast');
   assert.equal(fail.length, 1);
+  assert.equal(fail[0].measured, 4.49);
 });
 
 // =============================================================================
 // 12. tabular-numbers
 // =============================================================================
 
-test('tabular-numbers: pass: changing numbers use tabular figures', () => {
+test('tabular-numbers: pass: changing numbers use tabular-nums', () => {
   const countTag = el({
-    tagType: 'count',
     classes: [PART_CLASSES.countTag],
-    fontVariantNumeric: 'tabular-nums',
+    fontVariantNumeric: 'tabular-nums slashed-zero',
   });
   const metric = el({
     metric: true,
@@ -490,7 +592,6 @@ test('tabular-numbers: pass: changing numbers use tabular figures', () => {
 
 test('tabular-numbers: fail: changing numbers with normal figures', () => {
   const countTag = el({
-    tagType: 'count',
     classes: [PART_CLASSES.countTag],
     fontVariantNumeric: 'normal',
   });
@@ -503,36 +604,43 @@ test('tabular-numbers: fail: changing numbers with normal figures', () => {
   assert.equal(findings[0].expected, 'font-variant-numeric: tabular-nums');
 });
 
-test('tabular-numbers: edge: non-numeric elements are ignored', () => {
+test('tabular-numbers: edge: dot CountTag and generic text without countTag/metric are ignored', () => {
+  const dot = el({ classes: [PART_CLASSES.countTag, 'plus-count--dot'], isDot: true, fontVariantNumeric: 'normal' });
   const normalText = el({ body: true, fontVariantNumeric: 'normal' });
-  assert.deepEqual(run([normalText], 'tabular-numbers'), []);
+  assert.deepEqual(run([dot, normalText], 'tabular-numbers'), []);
 });
 
 // =============================================================================
 // 13. truncation-intent
 // =============================================================================
 
-test('truncation-intent: pass: Card/Modal titles wrap, names truncate, primary content wraps, file names middle-truncate', () => {
+test('truncation-intent: pass: Card/Modal titles wrap, file names middle-truncate keeping extension', () => {
   const cardTitle = el({ cardTitle: true, whiteSpace: 'normal', textOverflow: 'clip' });
-  const name = el({ personName: true, whiteSpace: 'nowrap', textOverflow: 'ellipsis' });
-  const content = el({ primaryContent: true, whiteSpace: 'normal' });
-  const file = el({ fileName: true, middleTruncate: true });
+  const modalTitle = el({ modalTitle: true, whiteSpace: 'normal', textOverflow: 'clip' });
+  const file = el({
+    classes: [PART_CLASSES.fileItemName],
+    fileParts: { fullName: 'session_notes.mp4', head: 'session_', tail: 'otes.mp4', headTruncates: true, tailWraps: false },
+  });
 
-  assert.deepEqual(run([cardTitle, name, content, file], 'truncation-intent'), []);
+  assert.deepEqual(run([cardTitle, modalTitle, file], 'truncation-intent'), []);
 });
 
-test('truncation-intent: fail: Card title truncates, name wraps, content nowrap, file name end-truncates', () => {
+test('truncation-intent: fail: Card title truncates and file name drops extension or fails head ellipsis', () => {
   const badCardTitle = el({ cardTitle: true, whiteSpace: 'nowrap', textOverflow: 'ellipsis' });
-  const badName = el({ personName: true, whiteSpace: 'normal', textOverflow: 'clip' });
-  const badContent = el({ primaryContent: true, whiteSpace: 'nowrap', textOverflow: 'ellipsis' });
-  const badFile = el({ fileName: true, middleTruncate: false });
+  const noEllipsisFile = el({
+    classes: [PART_CLASSES.fileItemName],
+    fileParts: { fullName: 'session_notes.mp4', head: 'session_', tail: 'otes.mp4', headTruncates: false, tailWraps: false },
+  });
+  const droppedExtFile = el({
+    classes: [PART_CLASSES.fileItemName],
+    fileParts: { fullName: 'session_notes.mp4', head: 'session_notes.mp4', tail: '', headTruncates: true, tailWraps: false },
+  });
 
-  const findings = run([badCardTitle, badName, badContent, badFile], 'truncation-intent');
-  assert.equal(findings.length, 4);
+  const findings = run([badCardTitle, noEllipsisFile, droppedExtFile], 'truncation-intent');
+  assert.equal(findings.length, 3);
   assert.match(findings[0].expected, /Card and Modal titles wrap/);
-  assert.match(findings[1].expected, /titles and names truncate/);
-  assert.match(findings[2].expected, /primary content wraps/);
-  assert.match(findings[3].expected, /file names truncate in the middle/);
+  assert.equal(findings[1].measured, 'head does not ellipsize');
+  assert.equal(findings[2].measured, 'tail drops extension');
 });
 
 test('truncation-intent: edge: Modal title with ellipsis fails', () => {

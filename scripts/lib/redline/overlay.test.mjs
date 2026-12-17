@@ -5,7 +5,7 @@ import { judge, judgeWithPasses } from './judge.mjs';
 import { overlayOf } from './overlay.mjs';
 import { LAYER_LADDER, PART_CLASSES } from './parts.mjs';
 import { RULES } from './rules/index.mjs';
-import { controlHeights, layerSteps, modalFit, popupPlacement, spacingSteps } from './tokens.mjs';
+import { controlHeights, cornerRadii, layerSteps, modalFit, popupPlacement, spacingSteps } from './tokens.mjs';
 import { stripForJson } from '../../redline.mjs';
 
 const STEPS = spacingSteps();
@@ -13,6 +13,7 @@ const HEIGHTS = controlHeights();
 const LAYERS = layerSteps(LAYER_LADDER);
 const POPUP = popupPlacement();
 const MODAL = modalFit();
+const RADII = cornerRadii();
 
 const VALUES = {
   steps: STEPS,
@@ -20,6 +21,7 @@ const VALUES = {
   layers: LAYERS,
   popup: POPUP,
   modal: MODAL,
+  radii: RADII,
 };
 
 let next = 0;
@@ -279,6 +281,7 @@ test('every rule in RULES produces findings with an at that resolves to a box', 
     el({
       control: 'button',
       direction: 'row',
+      children: 2,
       columnGap: 16,
       inset: [6, 12, 6, 12],
       box: box(0, 0, 100, 32),
@@ -323,7 +326,7 @@ test('every rule in RULES produces findings with an at that resolves to a box', 
   // 26. corner-radius
   checkRule('corner-radius', [
     el({
-      chip: true,
+      suggestion: true,
       box: box(0, 0, 80, 32),
       radius: 6,
     }),

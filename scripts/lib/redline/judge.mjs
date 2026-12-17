@@ -38,6 +38,7 @@ export function judgeWithPasses(measurement, { rules = RULES, ...values }) {
 
     const findingAtKeys = new Set();
     for (const found of ruleFindings) {
+      const conflict = found.conflict ?? rule.conflict;
       findings.push({
         rule: rule.id,
         // A rule may grade its own findings (a failure and a weaker report); otherwise its default stands.
@@ -50,6 +51,7 @@ export function judgeWithPasses(measurement, { rules = RULES, ...values }) {
         width: measurement.width,
         source: rule.source,
         at: found.at ?? null,
+        ...(conflict ? { conflict } : {}),
         ...(found.second ? { second: found.second } : {}),
         ...(found.guide ? { guide: found.guide } : {}),
       });
@@ -78,9 +80,11 @@ export function judgeWithPasses(measurement, { rules = RULES, ...values }) {
  */
 export function summarize(findings) {
   const byRule = {};
+  const conflicts = {};
   const distinct = new Map();
   for (const f of findings) {
     byRule[f.rule] = (byRule[f.rule] ?? 0) + 1;
+    if (f.conflict && !conflicts[f.rule]) conflicts[f.rule] = f.conflict;
     const key = `${f.rule}|${f.selector}|${f.label}|${f.expected}|${f.measured}`;
     if (!distinct.has(key)) {
       const { width, at, second, guide, ...rest } = f;
@@ -89,5 +93,5 @@ export function summarize(findings) {
     const { widths } = distinct.get(key);
     if (!widths.includes(f.width)) widths.push(f.width);
   }
-  return { total: findings.length, byRule, distinct: [...distinct.values()] };
+  return { total: findings.length, byRule, ...(Object.keys(conflicts).length ? { conflicts } : {}), distinct: [...distinct.values()] };
 }

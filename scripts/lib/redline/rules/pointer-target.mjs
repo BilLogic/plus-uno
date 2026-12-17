@@ -5,28 +5,15 @@
  * more outside a table row or inline toolbar.
  */
 
-import { hasAncestor, indexById, round, TOLERANCE } from './shared.mjs';
+import { hasAncestor, indexById, isButton, round, TOLERANCE } from './shared.mjs';
 
 const isPointerTarget = (e, index) => {
   if (e.textOnly) return false;
   // Inner children inside a button are not the pointer target; the button itself is.
-  if (
-    hasAncestor(
-      e,
-      index,
-      (a) => a.control === 'button' || a.tag === 'button' || a.classes?.includes('plus-btn'),
-    )
-  ) {
+  if (hasAncestor(e, index, isButton)) {
     return false;
   }
-  return Boolean(
-    e.pointerTarget ||
-      e.control === 'button' ||
-      e.role === 'button' ||
-      e.tag === 'button' ||
-      e.classes?.includes('plus-btn') ||
-      e.classes?.some((c) => c.startsWith('plus-btn--')),
-  );
+  return Boolean(e.pointerTarget || isButton(e));
 };
 
 export default {
@@ -43,7 +30,7 @@ export default {
       const inRowOrToolbar = Boolean(
         e.inTableRow ||
           e.inToolbar ||
-          hasAncestor(e, index, (a) => a.tag === 'tr' || a.role === 'row' || a.role === 'toolbar' || a.table !== null),
+          hasAncestor(e, index, (a) => a.tag === 'tr' || a.role === 'row' || a.role === 'toolbar' || a.inTableRow || a.inToolbar),
       );
 
       const minSize = inRowOrToolbar ? 24 : 32;

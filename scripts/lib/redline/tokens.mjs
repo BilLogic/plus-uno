@@ -126,3 +126,28 @@ export function modalFit(options = {}) {
     bodyMin: pxOf(first, '--modal-body-min-height'),
   };
 }
+
+/**
+ * Corner radius values read from the token source: template radii
+ * (`--card-radius`, `--modal-radius`, `--dialog-radius`, `--popup-radius`,
+ * `--table-radius`), control cap (`--radius-control-lg`), pill
+ * (`--radius-full`), field-button inset (`--pad-x-xs`), and focus ring
+ * offset (`--focus-ring-offset`).
+ */
+export function cornerRadii(options = {}) {
+  const corpus = tokenCorpus({
+    ...options,
+    prefix: ['--card-', '--modal-', '--dialog-', '--popup-', '--table-', '--radius-', '--pad-x-', '--focus-ring-'],
+  });
+  return {
+    card: pxOf(corpus, '--card-radius'),
+    modal: pxOf(corpus, '--modal-radius'),
+    dialog: pxOf(corpus, '--dialog-radius'),
+    popup: pxOf(corpus, '--popup-radius'),
+    table: pxOf(corpus, '--table-radius'),
+    controlLg: pxOf(corpus, '--radius-control-lg'),
+    full: pxOf(corpus, '--radius-full'),
+    fieldButtonInset: pxOf(corpus, '--pad-x-xs'),
+    focusRingOffset: pxOf(corpus, '--focus-ring-offset'),
+  };
+}

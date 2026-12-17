@@ -6,14 +6,18 @@
  * purposes may be larger.
  */
 
-import { round, TOLERANCE } from './shared.mjs';
+import { is } from '../parts.mjs';
+import { isButton, isField, padOf, round, TOLERANCE } from './shared.mjs';
 
 const isComponent = (e) =>
   Boolean(
     e.component ||
       e.innerGap !== undefined ||
       e.control ||
-      e.classes?.some((c) => c.startsWith('plus-btn') || c.startsWith('plus-tag') || c === 'plus-field'),
+      isButton(e) ||
+      isField(e) ||
+      is(e, 'tag') ||
+      is(e, 'suggestion'),
   );
 
 export default {
@@ -25,6 +29,8 @@ export default {
     const findings = [];
     for (const e of elements) {
       if (!isComponent(e)) continue;
+      // Only containers laying out two or more parts have a gap between parts.
+      if (e.innerGap === undefined && e.children !== undefined && e.children < 2) continue;
 
       const gap =
         e.innerGap !== undefined
@@ -33,8 +39,9 @@ export default {
             ? (e.rowGap ?? 0)
             : (e.columnGap ?? 0);
 
-      const padY = Array.isArray(e.inset) && e.inset.length >= 4 ? (e.inset[0] + e.inset[2]) / 2 : 0;
-      const padX = Array.isArray(e.inset) && e.inset.length >= 4 ? (e.inset[1] + e.inset[3]) / 2 : 0;
+      const insetPad = padOf(e);
+      const padY = insetPad?.padY ?? 0;
+      const padX = insetPad?.padX ?? 0;
       const pad =
         e.padding !== undefined
           ? e.padding

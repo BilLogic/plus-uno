@@ -1,17 +1,19 @@
 /**
- * Names and titles truncate; primary content, Card and Modal titles wrap; file names truncate in the middle.
+ * Card and Modal titles wrap; file names truncate in the middle keeping the extension.
  *
- * Titles and names truncate to one line with an ellipsis; primary content
- * wraps; Card and Modal titles wrap and never end in an ellipsis; file names
- * truncate in the middle keeping the last 4 characters and the extension.
+ * Card and Modal titles wrap and never end in an ellipsis; file names truncate
+ * in the middle keeping the last 4 characters and the extension. (Generic
+ * title/name truncation and primary-content wrap sub-rules are omitted because
+ * components do not render data hooks or roles for those intents.)
  */
 
-import { is, PART_CLASSES } from '../parts.mjs';
+import { is } from '../parts.mjs';
+
+const HAS_EXTENSION = /\.[a-z0-9]+$/i;
 
 export default {
   id: 'truncation-intent',
-  description:
-    'Names and titles truncate; primary content, Card and Modal titles wrap; file names truncate in the middle.',
+  description: 'Card and Modal titles wrap; file names truncate in the middle keeping the extension.',
   severity: 'report',
   source: 'design-system/src/styles/Typography.mdx § Truncate and wrap',
   text: true,
@@ -23,7 +25,6 @@ export default {
         e.cardTitle ||
           e.modalTitle ||
           is(e, 'cardTitle') ||
-          e.classes?.includes(PART_CLASSES.cardTitle) ||
           (e.place?.dialog && /^h[1-6]$/.test(e.tag ?? '')),
       );
       if (isCardOrModalTitle) {
@@ -40,43 +41,25 @@ export default {
         continue;
       }
 
-      // 2. Titles and names truncate.
-      if (e.titleText || e.personName || e.itemTitle) {
-        if (e.textOverflow !== 'ellipsis' && e.whiteSpace !== 'nowrap') {
-          findings.push({
-            selector: e.selector,
-            label: e.label,
-            expected: 'titles and names truncate with an ellipsis',
-            measured: 'wrap',
-            offset: -1,
-            at: e.id,
-          });
-        }
-      }
+      // 2. File names truncate in the middle keeping the extension.
+      const isFileName = Boolean(e.fileName || is(e, 'fileItemName'));
+      if (!isFileName) continue;
 
-      // 3. Primary content wraps.
-      if (e.primaryContent || e.bodyCopy) {
-        if (e.textOverflow === 'ellipsis' || e.whiteSpace === 'nowrap') {
+      if (e.fileParts) {
+        const { fullName, head, tail, headTruncates, tailWraps } = e.fileParts;
+        const hasExt = HAS_EXTENSION.test(fullName ?? `${head ?? ''}${tail ?? ''}`);
+        const tailKeepsExt = !hasExt || (Boolean(tail) && HAS_EXTENSION.test(tail));
+        if (!headTruncates || !tailKeepsExt || tailWraps) {
           findings.push({
             selector: e.selector,
             label: e.label,
-            expected: 'primary content wraps',
-            measured: 'nowrap',
+            expected: 'file names truncate in the middle keeping the extension',
+            measured: !headTruncates ? 'head does not ellipsize' : !tailKeepsExt ? 'tail drops extension' : 'tail wraps',
             offset: 1,
             at: e.id,
           });
         }
-      }
-
-      // 4. File names truncate in the middle.
-      const isFileName = Boolean(
-        e.fileName ||
-          is(e, 'fileItem') ||
-          is(e, 'fileItemName') ||
-          e.classes?.includes(PART_CLASSES.fileItem) ||
-          e.classes?.includes(PART_CLASSES.fileItemName),
-      );
-      if (isFileName && !e.middleTruncate) {
+      } else if (!e.middleTruncate) {
         findings.push({
           selector: e.selector,
           label: e.label,

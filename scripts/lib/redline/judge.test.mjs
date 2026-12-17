@@ -358,3 +358,30 @@ test('summarize lists a width once when two like elements share a selector', () 
   const findings = judge({ width: 1440, elements: [column(14, { selector: 'li', label: 'x' }), column(14, { selector: 'li', label: 'x' })] }, { steps: STEPS, heights: HEIGHTS });
   assert.deepEqual(summarize(findings).distinct[0].widths, [1440]);
 });
+
+test('conflict notes on rules are copied onto findings and collected into summary.conflicts', () => {
+  const conflictRule = {
+    id: 'test-conflict',
+    description: 'Rule with a doc conflict.',
+    severity: 'report',
+    source: 'design-system/src/styles/Radius.mdx § Overview',
+    conflict: 'Docs say 6; spec says height / 4.',
+    judge({ elements }) {
+      return elements.map((e) => ({
+        selector: e.selector,
+        label: e.label,
+        expected: 'radius 8',
+        measured: 6,
+        offset: -2,
+        at: e.id,
+      }));
+    },
+  };
+  const findings = judge({ width: 1280, elements: [el({ selector: 'button.a', label: 'Save' })] }, { steps: STEPS, heights: HEIGHTS, rules: [conflictRule] });
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].conflict, 'Docs say 6; spec says height / 4.');
+
+  const summary = summarize(findings);
+  assert.deepEqual(summary.conflicts, { 'test-conflict': 'Docs say 6; spec says height / 4.' });
+  assert.equal(summary.distinct[0].conflict, 'Docs say 6; spec says height / 4.');
+});

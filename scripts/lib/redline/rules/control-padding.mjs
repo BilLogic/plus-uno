@@ -5,21 +5,11 @@
  * containers with stacked content may be equal.
  */
 
-import { is } from '../parts.mjs';
-import { round, TOLERANCE } from './shared.mjs';
+import { isButton, padOf, round, TOLERANCE } from './shared.mjs';
 
 const isControl = (e) => {
   if (e.textOnly) return false;
-  // Exclude navigation rows, accordion triggers, progress tracker items, and link buttons.
-  if (e.nav?.part === 'row' || e.classes?.some((c) => c.includes('sidebar__row') || c.includes('sidebar__title') || c.includes('accordion-trigger') || c.includes('progress-tracker') || c === 'plus-btn--link')) {
-    return false;
-  }
-  return Boolean(
-    e.controlPadding ||
-      (e.control === 'button' && !e.classes?.includes('plus-btn--link')) ||
-      e.classes?.includes('plus-btn') ||
-      e.classes?.some((c) => c.startsWith('plus-btn--')),
-  );
+  return Boolean(e.controlPadding || isButton(e));
 };
 
 export default {
@@ -30,15 +20,17 @@ export default {
   judge({ elements }) {
     const findings = [];
     for (const e of elements) {
-      if (!isControl(e) || !e.box || !Array.isArray(e.inset) || e.inset.length < 4) continue;
+      if (!isControl(e) || !e.box) continue;
+      const pad = padOf(e);
+      if (!pad) continue;
       const h = e.box.height;
       if (h < 20) continue;
 
-      const padY = (e.inset[0] + e.inset[2]) / 2;
-      const padX = (e.inset[1] + e.inset[3]) / 2;
+      const { padY, padX } = pad;
 
-      // Skip icon-only / unpadded controls.
+      // Skip icon-only / unpadded controls and controls laying out stacked or multi-line content.
       if (padY === 0 && padX === 0) continue;
+      if (e.controlPadding === undefined && e.items?.some((it) => it.stack || it.lines > 1)) continue;
 
       // If vertical padding is explicitly set (> 0), it must follow the formula.
       // Controls with padY == 0 use flex centering to place content on the line.

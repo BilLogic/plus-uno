@@ -5,16 +5,13 @@
  * line up vertically: table columns, times, and counts in lists and tags.
  */
 
-import { is, PART_CLASSES } from '../parts.mjs';
+import { is } from '../parts.mjs';
 
 const isChangingNumber = (e) =>
   Boolean(
-    e.changingNumber ||
-      e.metric ||
-      is(e, 'countTag') ||
-      e.classes?.includes(PART_CLASSES.countTag) ||
-      e.classes?.includes('num') ||
-      e.classes?.some((c) => c.startsWith('plus-count')),
+    !e.isDot &&
+      !e.classes?.includes('plus-count--dot') &&
+      (e.changingNumber || e.metric || is(e, 'countTag')),
   );
 
 export default {
@@ -28,7 +25,7 @@ export default {
     for (const e of elements) {
       if (!isChangingNumber(e)) continue;
 
-      if (e.fontVariantNumeric !== 'tabular-nums') {
+      if (!/\btabular-nums\b/.test(e.fontVariantNumeric ?? '')) {
         findings.push({
           selector: e.selector,
           label: e.label,

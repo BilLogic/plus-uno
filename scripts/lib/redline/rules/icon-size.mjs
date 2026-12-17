@@ -5,11 +5,11 @@
  * chevrons are always 12; anything above 24 sits in a Tile.
  */
 
-import { is, PART_CLASSES } from '../parts.mjs';
-import { hasAncestor, indexById, round, TOLERANCE } from './shared.mjs';
+import { is } from '../parts.mjs';
+import { hasAncestor, indexById, isButton, isField, round, TOLERANCE } from './shared.mjs';
 
 const isIcon = (e) =>
-  Boolean(e.icon || is(e, 'icon') || e.classes?.includes(PART_CLASSES.icon) || e.classes?.some((c) => c.startsWith('fa-')));
+  Boolean(e.icon || is(e, 'icon') || e.classes?.some((c) => c.startsWith('fa-')));
 
 const isAngleOrChevron = (e) =>
   Boolean(
@@ -34,22 +34,10 @@ export default {
       // Icon font glyphs scale by font-size; box dimensions can be affected by CSS transforms.
       const size = e.fontSize && e.fontSize > 0 ? e.fontSize : Math.max(e.box.width, e.box.height);
       const inTile = Boolean(
-        e.inTile ||
-          is(e, 'tile') ||
-          hasAncestor(e, index, (a) => is(a, 'tile') || a.classes?.includes(PART_CLASSES.tile)),
+        e.inTile || is(e, 'tile') || hasAncestor(e, index, (a) => is(a, 'tile')),
       );
       const inControl = Boolean(
-        e.inControl ||
-          hasAncestor(
-            e,
-            index,
-            (a) =>
-              Boolean(
-                (a.control === 'button' || a.control === 'field' || a.classes?.some((c) => c === 'plus-btn' || c === 'plus-field')) &&
-                  !a.nav &&
-                  !a.classes?.some((c) => c.includes('sidebar') || c.includes('accordion') || c.includes('progress-tracker')),
-              ),
-          ),
+        e.inControl || hasAncestor(e, index, (a) => isButton(a) || isField(a)),
       );
 
       if (size > 24 + TOLERANCE && !inTile) {

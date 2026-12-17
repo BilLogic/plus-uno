@@ -2,43 +2,22 @@
  * Corner radius follows the control, nested, focus ring and template rules.
  *
  * Control radius = height ÷ 4. A button in a field = field radius − 4.
- * Nested inner = outer − padding. Focus ring = radius + 2 drawn 2 outside.
+ * Nested inner = outer − padding. Focus ring drawn 2 outside.
  * Modal and Card 16; Popup, menu, Flag and Table 12.
  */
 
-import { is, PART_CLASSES } from '../parts.mjs';
-import { findAncestor, hasAncestor, indexById, round, TOLERANCE } from './shared.mjs';
-
-const isButton = (e) =>
-  Boolean(
-    (e.control === 'button' ||
-      e.classes?.includes('plus-btn') ||
-      e.classes?.some((c) => c.startsWith('plus-btn--'))) &&
-      !e.nav &&
-      !e.classes?.some((c) => c.includes('sidebar') || c.includes('accordion') || c.includes('nav')),
-  );
-
-const isContainerOrGroup = (e) =>
-  Boolean(
-    e.tag === 'fieldset' ||
-      e.classes?.some(
-        (c) =>
-          c.includes('field-stack') ||
-          c.includes('checkbox-group') ||
-          c.includes('radio-group') ||
-          c.includes('form-checkbox') ||
-          c.includes('form-radio') ||
-          c.includes('accordion') ||
-          c.includes('field__content'),
-      ),
-  );
+import { is } from '../parts.mjs';
+import { findAncestor, hasAncestor, indexById, isButton, isField, round, TOLERANCE } from './shared.mjs';
 
 export default {
   id: 'corner-radius',
   description: 'Corner radius follows the control, nested, focus ring and template rules.',
   severity: 'report',
   source: 'design-system/src/styles/Radius.mdx § Overview and § Controls',
-  judge({ elements }) {
+  conflict:
+    'Radius.mdx § Buttons applies --button-radius-default (6) and --button-radius-compact (4) whether the button sits in a field or not, whereas the sizing spec sets standalone control radius = height ÷ 4 (8 at 32, 6 at 24).',
+  judge({ elements }, { radii }) {
+    if (!radii) return [];
     const index = indexById(elements);
     const findings = [];
     for (const e of elements) {
@@ -50,66 +29,66 @@ export default {
       const isTable = is(e, 'table') || is(e, 'tableTemplate');
 
       if ((isCard || isModal) && e.radius !== undefined) {
-        if (Math.abs(e.radius - 16) > TOLERANCE) {
+        const expected = isCard ? radii.card : radii.modal;
+        if (Math.abs(e.radius - expected) > TOLERANCE) {
           findings.push({
             selector: e.selector,
             label: e.label,
-            expected: `${isCard ? 'Card' : 'Modal'} radius 16`,
+            expected: `${isCard ? 'Card' : 'Modal'} radius ${expected}`,
             measured: round(e.radius),
-            offset: round(e.radius - 16),
+            offset: round(e.radius - expected),
             at: e.id,
           });
         }
       } else if ((isPopup || isFlag || isTable) && e.radius !== undefined) {
-        if (Math.abs(e.radius - 12) > TOLERANCE) {
+        const expected = isTable ? radii.table : radii.popup;
+        if (Math.abs(e.radius - expected) > TOLERANCE) {
           const name = isPopup ? 'Popup' : isFlag ? 'Flag' : 'Table';
           findings.push({
             selector: e.selector,
             label: e.label,
-            expected: `${name} radius 12`,
+            expected: `${name} radius ${expected}`,
             measured: round(e.radius),
-            offset: round(e.radius - 12),
+            offset: round(e.radius - expected),
             at: e.id,
           });
         }
       }
 
-      // Ignore inner elements inside buttons or non-control containers.
-      if (
-        hasAncestor(e, index, (a) => a.control === 'button' || a.classes?.includes('plus-btn')) ||
-        isContainerOrGroup(e)
-      ) {
+      const btn = isButton(e);
+      const fld = isField(e);
+      const suggestion = Boolean(e.suggestion || is(e, 'suggestion'));
+      const isPill = e.radius !== undefined && e.radius >= radii.full;
+      const isSmallPart = is(e, 'tag') || is(e, 'countTag');
+
+      // Ignore inner elements inside a button (e.g., visual/text slots).
+      if (hasAncestor(e, index, isButton)) {
         continue;
       }
 
       // 2. Button in a field (or standalone button).
-      const isButtonInField = Boolean(
-        e.buttonInField ||
-          (isButton(e) &&
-            hasAncestor(e, index, (a) => a.control === 'field' || a.classes?.some((c) => c === 'plus-field' || c === 'plus-field-box'))),
-      );
-      if (isButtonInField && e.radius !== undefined) {
-        const field = findAncestor(e, index, (a) => a.control === 'field' || a.classes?.some((c) => c === 'plus-field' || c === 'plus-field-box'));
-        const fieldRadius = field?.radius ?? 10;
-        const expected = fieldRadius - 4;
+      const fieldAncestor = btn ? findAncestor(e, index, isField) : null;
+      const isButtonInField = Boolean(e.buttonInField || fieldAncestor);
+      if (isButtonInField && e.radius !== undefined && !isPill) {
+        const fieldRadius = fieldAncestor?.radius ?? radii.controlLg;
+        const expected = Math.max(0, fieldRadius - radii.fieldButtonInset);
         if (Math.abs(e.radius - expected) > TOLERANCE) {
           findings.push({
             selector: e.selector,
             label: e.label,
-            expected: `button in field radius = field radius − 4 (${expected})`,
+            expected: `button in field radius = field radius − ${radii.fieldButtonInset} (${expected})`,
             measured: round(e.radius),
             offset: round(e.radius - expected),
             at: e.id,
           });
         }
-      } else if (isButton(e) && e.box?.height && e.radius !== undefined) {
-        // Buttons: 32 has radius 6 (--button-radius-default), 24 has 4 (--button-radius-compact), 48 has 10.
-        const expected = e.box.height <= 24 ? 4 : e.box.height >= 48 ? 10 : 6;
+      } else if (btn && e.box?.height && e.radius !== undefined && !isPill) {
+        const expected = e.box.height / 4;
         if (Math.abs(e.radius - expected) > TOLERANCE) {
           findings.push({
             selector: e.selector,
             label: e.label,
-            expected: `button radius ${expected}`,
+            expected: `control radius = height ÷ 4 (${round(expected)})`,
             measured: round(e.radius),
             offset: round(e.radius - expected),
             at: e.id,
@@ -117,28 +96,11 @@ export default {
         }
       }
 
-      // 3. Other controls, fields and chips.
-      const isField = Boolean(
-        e.control === 'field' ||
-          e.classes?.some((c) => c === 'plus-field' || c === 'plus-field-box' || c === 'plus-input'),
-      );
-      const isOtherControl = Boolean(
-        !isButton(e) &&
-          !isButtonInField &&
-          (e.chip ||
-            is(e, 'chip') ||
-            e.classes?.includes(PART_CLASSES.chip) ||
-            isField ||
-            e.classes?.some(
-              (c) =>
-                c.includes('sidebar__row') ||
-                c.includes('sidebar__title') ||
-                c.includes('sidebar-account__trigger'),
-            )),
-      );
-      if (isOtherControl && e.box?.height && e.radius !== undefined) {
-        // Multi-line fields / textareas cap at the default field radius 10 (--radius-control-lg).
-        const expected = isField && e.box.height > 40 ? 10 : e.box.height / 4;
+      // 3. Other controls, fields and suggestions.
+      const isOtherControl = Boolean(!btn && !isButtonInField && (suggestion || fld));
+      if (isOtherControl && e.box?.height && e.radius !== undefined && !isPill) {
+        // Multi-line fields / textareas cap at the default field radius (--radius-control-lg).
+        const expected = fld && e.box.height > 40 ? radii.controlLg : e.box.height / 4;
         if (Math.abs(e.radius - expected) > TOLERANCE) {
           findings.push({
             selector: e.selector,
@@ -152,8 +114,18 @@ export default {
       }
 
       // 4. Nested inner.
-      if (e.nestedInner || (e.parentRadius !== undefined && e.padding !== undefined)) {
-        const expected = Math.max(0, e.parentRadius - e.padding);
+      const isTemplate = isCard || isModal || isPopup || isFlag || isTable;
+      const parentPad = e.parentPadding ?? e.padding;
+      if (
+        (e.nestedInner || (e.parentRadius !== undefined && parentPad !== undefined)) &&
+        !isTemplate &&
+        !btn &&
+        !fld &&
+        !suggestion &&
+        !isSmallPart &&
+        !isPill
+      ) {
+        const expected = Math.max(0, e.parentRadius - parentPad);
         if (e.radius !== undefined && Math.abs(e.radius - expected) > TOLERANCE) {
           findings.push({
             selector: e.selector,
@@ -166,29 +138,19 @@ export default {
         }
       }
 
-      // 5. Focus ring.
-      if (e.focusRing) {
-        const expectedRadius = (e.radius ?? 0) + 2;
-        if (e.focusRing.radius !== undefined && Math.abs(e.focusRing.radius - expectedRadius) > TOLERANCE) {
-          findings.push({
-            selector: e.selector,
-            label: e.label,
-            expected: `focus ring radius = element radius + 2 (${expectedRadius})`,
-            measured: round(e.focusRing.radius),
-            offset: round(e.focusRing.radius - expectedRadius),
-            at: e.id,
-          });
-        }
-        if (e.focusRing.offset !== undefined && Math.abs(e.focusRing.offset - 2) > TOLERANCE) {
-          findings.push({
-            selector: e.selector,
-            label: e.label,
-            expected: 'focus ring drawn 2 outside',
-            measured: round(e.focusRing.offset),
-            offset: round(e.focusRing.offset - 2),
-            at: e.id,
-          });
-        }
+      // 5. Focus ring offset (from focusRing or captured 2px outline; 1px outlines are inset hairline borders).
+      const ringOffset =
+        e.focusRing?.offset ??
+        (e.outline?.style && e.outline.style !== 'none' && e.outline.width >= 2 ? e.outline.offset : undefined);
+      if (ringOffset !== undefined && Math.abs(ringOffset - radii.focusRingOffset) > TOLERANCE) {
+        findings.push({
+          selector: e.selector,
+          label: e.label,
+          expected: `focus ring drawn ${radii.focusRingOffset} outside`,
+          measured: round(ringOffset),
+          offset: round(ringOffset - radii.focusRingOffset),
+          at: e.id,
+        });
       }
     }
     return findings;

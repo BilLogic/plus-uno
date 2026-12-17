@@ -43,20 +43,23 @@ export const PART_CLASSES = {
   cardDragging: 'plus-template-card--dragging',
   // components/messaging/SectionMessage/SectionMessage.jsx: the column that stacks its title, text and actions.
   sectionMessageContent: 'plus-section-message-content',
-  // components/labels: Tag and CountTag.
+  // components/forms-and-inputs/Button/Button.jsx and lib/field/FieldBox.jsx.
+  button: 'plus-btn',
+  field: 'plus-field',
+  // components/labels/Tag/Tag.jsx and components/labels/CountTag/CountTag.jsx.
   tag: 'plus-tag',
   countTag: 'plus-count',
-  // components/images-and-icons: Icon, Avatar, Tile.
+  // components/images-and-icons/Icon/Icon.jsx, Avatar/Avatar.jsx, AvatarGroup/AvatarGroup.jsx, Tile/Tile.jsx.
   icon: 'plus-icon',
   avatar: 'plus-avatar',
   avatarGroup: 'plus-avatar-group',
   tile: 'plus-tile',
-  // Suggestions and chips.
-  chip: 'plus-suggestion',
-  // components/forms-and-inputs: FileItem.
+  // components/ai/Suggestion/Suggestion.jsx.
+  suggestion: 'plus-suggestion',
+  // components/forms-and-inputs/FileItem/FileItem.jsx.
   fileItem: 'plus-file-item',
   fileItemName: 'plus-file-item__name',
-  // templates/Card: Card title.
+  // templates/Card/Card.jsx.
   cardTitle: 'plus-template-card-title',
 };
 

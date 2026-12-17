@@ -10,7 +10,7 @@ import { judge } from './judge.mjs';
 import { measure } from './measure.mjs';
 import { overlayOf } from './overlay.mjs';
 import { LAYER_LADDER, MEASURE_PARTS } from './parts.mjs';
-import { controlHeights, layerSteps, modalFit, popupPlacement, spacingSteps } from './tokens.mjs';
+import { controlHeights, cornerRadii, layerSteps, modalFit, popupPlacement, spacingSteps } from './tokens.mjs';
 
 /** Why the page cannot be rendered here, or null: playwright will not load, or its Chromium is missing. */
 async function browserMissing() {
@@ -86,7 +86,7 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
     assert.equal(elements.filter((e) => e.tag === 'textarea').length, 0, 'a text area is not a single-line field');
 
     // And the judge reads it: equal gaps and off-scale heights come out.
-    const values = { steps: spacingSteps(), heights: controlHeights(), layers: layerSteps(LAYER_LADDER), popup: popupPlacement(), modal: modalFit() };
+    const values = { steps: spacingSteps(), heights: controlHeights(), layers: layerSteps(LAYER_LADDER), popup: popupPlacement(), modal: modalFit(), radii: cornerRadii() };
     const rules = new Set(judge({ width: 800, height: 600, elements }, values).map((f) => f.rule));
     assert.deepEqual([...rules].sort(), ['control-height', 'corner-radius', 'group-gap', 'pointer-target', 'type-weight']);
 
@@ -166,6 +166,33 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
     assert.ok(found.has('heading-gap'), 'the heading sits as close as the rows');
     assert.ok(!found.has('left-edge'), 'heading and rows share the text edge');
     assert.ok(!found.has('one-selected') && !found.has('table-flush') && !found.has('z-order') && !found.has('one-primary'));
+
+    // Measure also captures table-row context, outlines, nested parent radius/padding and file head/tail parts.
+    await page.setContent(`<!doctype html><html><head><style>
+      .outer { border-radius: 16px; padding: 8px; }
+      .inner { display: flex; border-radius: 8px; width: 40px; height: 24px; }
+      button.ring { outline: 2px solid #00f; outline-offset: 2px; height: 32px; }
+      .plus-file-item__name { display: flex; width: 140px; }
+      [data-file-item-part="name-head"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      [data-file-item-part="name-tail"] { flex-shrink: 0; white-space: nowrap; }
+    </style></head><body>
+      <div class="outer"><div class="inner">inner</div></div>
+      <table><tr><td><button class="ring">Row Action</button></td></tr></table>
+      <span class="plus-file-item__name"><span data-file-item-part="name-head">very_long_file</span><span data-file-item-part="name-tail">.mp4</span></span>
+    </body></html>`);
+    const extra = await page.evaluate(measure, MEASURE_PARTS);
+    const inner = extra.find((e) => !e.textOnly && e.selector.endsWith('div.inner'));
+    assert.ok(inner, 'inner box is measured');
+    assert.equal(inner.parentRadius, 16);
+    assert.equal(inner.parentPadding, 8);
+    const ringBtn = extra.find((e) => e.control === 'button');
+    assert.equal(ringBtn.inTableRow, true);
+    assert.deepEqual(ringBtn.outline, { width: 2, offset: 2, style: 'solid' });
+    const fileName = extra.find((e) => !e.textOnly && e.classes?.includes('plus-file-item__name'));
+    assert.equal(fileName.fileParts.head, 'very_long_file');
+    assert.equal(fileName.fileParts.tail, '.mp4');
+    assert.equal(fileName.fileParts.headTruncates, true);
+    assert.equal(fileName.fileParts.tailWraps, false);
   } finally {
     await browser.close();
   }

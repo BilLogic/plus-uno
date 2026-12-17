@@ -4,6 +4,9 @@
  * Keep one h1 per page and step down one heading level at a time.
  */
 
+import { is } from '../parts.mjs';
+import { elementsInView } from './shared.mjs';
+
 const isH1 = (e) =>
   e.tag === 'h1' ||
   (e.role === 'heading' && String(e['aria-level'] ?? e.level ?? '') === '1');
@@ -16,7 +19,7 @@ export default {
   text: true,
   judge({ elements }) {
     const findings = [];
-    const h1s = elements.filter(isH1);
+    const h1s = elementsInView(elements, (e) => is(e, 'blanket') || is(e, 'blanketInline')).filter(isH1);
 
     if (h1s.length > 1) {
       for (let i = 1; i < h1s.length; i += 1) {

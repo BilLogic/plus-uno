@@ -4,13 +4,12 @@
  * Avatars 24 / 32 / 40 / 48; a stacked group overlaps with a 2 white ring.
  */
 
-import { is, PART_CLASSES } from '../parts.mjs';
+import { is } from '../parts.mjs';
 import { hasAncestor, indexById, nearest, round, TOLERANCE } from './shared.mjs';
 
 const ALLOWED_SIZES = [24, 32, 40, 48];
 
-const isAvatar = (e) =>
-  Boolean(e.avatar || is(e, 'avatar') || e.classes?.includes(PART_CLASSES.avatar));
+const isAvatar = (e) => Boolean(e.avatar || is(e, 'avatar'));
 
 export default {
   id: 'avatar-size',
@@ -41,19 +40,17 @@ export default {
       }
 
       const inGroup = Boolean(
-        e.inGroup ||
-          hasAncestor(e, index, (a) => is(a, 'avatarGroup') || a.classes?.includes(PART_CLASSES.avatarGroup)),
+        e.inGroup || hasAncestor(e, index, (a) => is(a, 'avatarGroup')),
       );
 
       if (inGroup) {
-        const hasRing = e.ring === 2 || (e.shadow && /0(?:px)?\s+0(?:px)?\s+0(?:px)?\s+2px/.test(e.shadow));
-        if (!hasRing) {
+        if (e.ring !== 2) {
           findings.push({
             selector: e.selector,
             label: e.label,
             expected: 'stacked avatar has a 2 ring',
-            measured: e.ring !== undefined ? e.ring : 'no ring',
-            offset: e.ring !== undefined ? round(e.ring - 2) : -2,
+            measured: e.ring != null ? e.ring : 'no ring',
+            offset: e.ring != null ? round(e.ring - 2) : -2,
             at: e.id,
           });
         }

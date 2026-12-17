@@ -5,15 +5,14 @@
  * A numeric Count tag is 16 high and at least 24 wide (status dots are 8 × 8).
  */
 
-import { is, PART_CLASSES } from '../parts.mjs';
-import { round, TOLERANCE } from './shared.mjs';
+import { is } from '../parts.mjs';
+import { padOf, round, TOLERANCE } from './shared.mjs';
 
-const isTag = (e) =>
-  Boolean(e.tagType === 'tag' || is(e, 'tag') || e.classes?.includes(PART_CLASSES.tag));
+const isTag = (e) => Boolean(e.tagType === 'tag' || is(e, 'tag'));
 
 const isCountTag = (e) =>
   Boolean(
-    (e.tagType === 'count' || is(e, 'countTag') || e.classes?.includes(PART_CLASSES.countTag)) &&
+    (e.tagType === 'count' || is(e, 'countTag')) &&
       !e.isDot &&
       !e.classes?.includes('plus-count--dot'),
   );
@@ -40,12 +39,7 @@ export default {
             });
           }
         }
-        const padX =
-          e.padX !== undefined
-            ? e.padX
-            : Array.isArray(e.inset) && e.inset.length >= 4
-              ? (e.inset[1] + e.inset[3]) / 2
-              : null;
+        const padX = e.padX !== undefined ? e.padX : (padOf(e)?.padX ?? null);
         if (padX !== null) {
           const offsetX = round(padX - 4);
           if (Math.abs(offsetX) > TOLERANCE) {
