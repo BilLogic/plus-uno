@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { printReport, slugOf, stripForJson } from './redline.mjs';
+import { printReport, slugOf, stripForJson, waitForStoryReady } from './redline.mjs';
 
 test('--overlay with --json: non-JSON lines go to stderr, stdout parses as JSON', () => {
   const url = 'http://localhost:4377/iframe.html?id=get-started-redline-fixtures--reflection-before-redesign';
@@ -131,4 +131,14 @@ test('printReport surfaces conflict notes in both text and json reports', () => 
   const parsed = JSON.parse(jsonOut[0]);
   assert.equal(parsed.summary.conflicts['corner-radius'], 'Buttons doc says 6; sizing spec says height / 4.');
   assert.equal(parsed.findings[0].conflict, 'Buttons doc says 6; sizing spec says height / 4.');
+});
+
+test('waitForStoryReady rejects when waiting for the story to render times out', async () => {
+  const fakePage = {
+    waitForFunction: () => Promise.reject(new Error('page.waitForFunction: Timeout 10000ms exceeded.')),
+    waitForTimeout: () => Promise.resolve(),
+    evaluate: () => Promise.resolve(),
+  };
+
+  await assert.rejects(() => waitForStoryReady(fakePage, { timeoutMs: 50, settleMs: 0 }), /Timeout/);
 });
