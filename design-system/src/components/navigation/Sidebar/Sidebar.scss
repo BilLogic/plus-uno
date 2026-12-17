@@ -74,7 +74,8 @@ $inset-24: calc((var(--control-md) - var(--icon-lg)) / 2);
     display: flex;
     flex-direction: column;
     flex: 1 1 auto;
-    gap: var(--frame-sidebar-group-gap);
+    // A title sits a group gap above its list, so groups sit a stack step farther apart.
+    gap: calc(var(--frame-sidebar-group-gap) + var(--stack-md));
     min-height: 0;
     margin-top: var(--frame-sidebar-pad);
     overflow-x: hidden;
@@ -107,6 +108,8 @@ $inset-24: calc((var(--control-md) - var(--icon-lg)) / 2);
 .plus-template-sidebar__group {
     position: relative;
     z-index: 1;
+    // The section title sits this far above its list, farther than the rows sit from each other.
+    gap: var(--frame-sidebar-group-gap);
 }
 
 .plus-template-sidebar__group,
@@ -114,11 +117,11 @@ $inset-24: calc((var(--control-md) - var(--icon-lg)) / 2);
 .plus-template-sidebar__tabs {
     display: flex;
     flex-direction: column;
-    gap: var(--frame-sidebar-row-gap);
 }
 
 .plus-template-sidebar__list,
 .plus-template-sidebar__tabs {
+    gap: var(--frame-sidebar-row-gap);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -145,7 +148,7 @@ $inset-24: calc((var(--control-md) - var(--icon-lg)) / 2);
     display: flex;
     flex-direction: column;
     flex: 0 0 auto;
-    gap: var(--frame-sidebar-group-gap);
+    gap: calc(var(--frame-sidebar-group-gap) + var(--stack-md));
     min-width: 0;
     // At rest: no slide, fully shown. The swap's springs write these three.
     --_swap-dir: 0;

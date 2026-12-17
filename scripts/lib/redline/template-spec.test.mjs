@@ -66,7 +66,7 @@ const runSpecWithPasses = (elements, templateSpecs = SPECS, width = 1440) =>
 /**
  * Builds a clean outer Sidebar fixture positioned at `(originX, originY)` that
  * satisfies every Sidebar spec number: pad 12, rows x 12..228, height 32,
- * radius 8, row gap 2, group gap 16, first row 12 below logo row, icon center
+ * radius 8, row gap 2, group gap 24, first row 12 below logo row, icon center
  * x 32, label x 48, trailing center x 208, titles/mark/icon-slot x 20.
  *
  * @param {{ originX?: number, originY?: number, overrides?: Record<string, object> }} [options] Fixture positioning and per-id overrides.
@@ -173,13 +173,13 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
     box: { left: originX + 196, top: originY + 110, width: 24, height: 24 },
   });
 
-  // Group 2 (Training): 16 below group 1 -> y 154..220 (title y 154..186, Lessons y 188..220)
+  // Group 2 (Training): 24 below group 1 -> y 162..228 (title y 162..194, Lessons y 196..228)
   const group2 = apply('group-2', {
     parent: 'sb',
     selector: 'div.plus-template-sidebar__group',
     label: 'Training group',
     hook: 'data-redline=sidebar.group',
-    box: { left: originX + 12, top: originY + 154, width: 216, height: 66 },
+    box: { left: originX + 12, top: originY + 162, width: 216, height: 66 },
   });
   const titleTraining = apply('title-training', {
     parent: 'group-2',
@@ -188,14 +188,14 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
     hook: 'data-redline=sidebar.title',
     control: 'button',
     radius: 8,
-    box: { left: originX + 12, top: originY + 154, width: 216, height: 32 },
+    box: { left: originX + 12, top: originY + 162, width: 216, height: 32 },
   });
   const titleTextTraining = apply('title-text-training', {
     parent: 'title-training',
     selector: 'span.plus-template-sidebar__title-text',
     label: 'Training',
     hook: 'data-redline=sidebar.title-text',
-    box: { left: originX + 20, top: originY + 162, width: 68, height: 16 },
+    box: { left: originX + 20, top: originY + 170, width: 68, height: 16 },
   });
   const rowLessons = apply('row-lessons', {
     parent: 'group-2',
@@ -204,28 +204,28 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
     hook: 'data-redline=sidebar.row',
     control: 'button',
     radius: 8,
-    box: { left: originX + 12, top: originY + 188, width: 216, height: 32 },
+    box: { left: originX + 12, top: originY + 196, width: 216, height: 32 },
   });
   const slotLessons = apply('slot-lessons', {
     parent: 'row-lessons',
     selector: 'span.plus-template-sidebar__slot',
     label: 'Lessons icon',
     hook: 'data-redline=sidebar.icon-slot',
-    box: { left: originX + 20, top: originY + 192, width: 24, height: 24 },
+    box: { left: originX + 20, top: originY + 200, width: 24, height: 24 },
   });
   const labelLessons = apply('label-lessons', {
     parent: 'row-lessons',
     selector: 'span.plus-template-sidebar__label',
     label: 'Lessons',
     hook: 'data-redline=sidebar.label',
-    box: { left: originX + 48, top: originY + 194, width: 120, height: 20 },
+    box: { left: originX + 48, top: originY + 202, width: 120, height: 20 },
   });
   const endLessons = apply('end-lessons', {
     parent: 'row-lessons',
     selector: 'span.plus-template-sidebar__end',
     label: '2 assigned lessons left',
     hook: 'data-redline=sidebar.trailing',
-    box: { left: originX + 196, top: originY + 192, width: 24, height: 24 },
+    box: { left: originX + 196, top: originY + 200, width: 24, height: 24 },
   });
 
   // Account row parts
@@ -532,9 +532,9 @@ test('template-spec: pad 12, row bounds x 12..228, height 32, and radius 8 are c
   assert.equal(byExpected(/sidebar\.row radius 8/i)?.offset, -2);
 });
 
-test('template-spec: row gap 2, group gap 16, and first row 12 below logo row are checked', () => {
+test('template-spec: row gap 2, group gap 24, and first row 12 below logo row are checked', () => {
   // Shift first row to y 76 (+4 below logo row -> 16 instead of 12),
-  // second row to y 112 (gap 4 instead of 2), group 2 to y 156 (group gap 12 instead of 16).
+  // second row to y 112 (gap 4 instead of 2), group 2 to y 156 (group gap 12 instead of 24).
   const elements = buildOuterSidebar({
     originX: 0,
     overrides: {
@@ -556,7 +556,7 @@ test('template-spec: row gap 2, group gap 16, and first row 12 below logo row ar
   assert.equal(rowGap?.measured, 4);
   assert.equal(rowGap?.offset, 2);
   assert.equal(groupGap?.measured, 12);
-  assert.equal(groupGap?.offset, -4);
+  assert.equal(groupGap?.offset, -12);
 });
 
 test('template-spec: titles and mark are checked on x 20; nudged icon slot reports once on center x 32', () => {

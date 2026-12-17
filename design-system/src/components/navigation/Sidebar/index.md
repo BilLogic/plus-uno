@@ -111,7 +111,7 @@ Same group: `Breadcrumb` · `Link` · `Pagination` · `Tabs`
 
 1. **Logo row.** The PLUS `Logo`, which goes Home, and the toggle at the end of the row. It is the top band the Page's header row shares: 36 high from the page pad (y 24), centered on y 42, so the first row starts at y 72.
 2. **Group.** Rows under an optional section title. A group without a title has no title row and never collapses.
-3. **Section title.** A full `--control-md` row in the subtlest text. On hover and focus the collapse angle shows after it.
+3. **Section title.** A full `--control-md` row in the subtlest text, sitting `--frame-sidebar-group-gap` above its list, farther than the rows sit from each other. On hover and focus the collapse angle shows after it.
 4. **Row.** An icon slot, the label, and a trailing slot for a count, a dot, the external icon or Close.
 5. **Open tabs.** Records a person opened, such as a session or a student, under their row on a thread. Three show, then Show n more.
 6. **Account row.** The avatar and the name, which open the account menu (the name and the role as its header, then Profile, Help Center, Log out), and the bell with its unread count, which opens the Inbox beside the Sidebar, under a divider. The main Sidebar only; the inner sidebar has none.
@@ -139,7 +139,7 @@ The Sidebar's width, 240, belongs to the Frame: see Frame.
 | --- | --- |
 | Pad | 12: `--frame-sidebar-pad`. |
 | Row | 32: `--control-md`; radius 8: `--frame-sidebar-row-radius`; 2 apart: `--frame-sidebar-row-gap`. |
-| Groups | 16 apart: `--frame-sidebar-group-gap`. |
+| Groups | 24 apart: `--frame-sidebar-group-gap` plus `--stack-md`. A section title sits `--frame-sidebar-group-gap` above its list. |
 | Row text and icon | `--ds-text-subtle` and `--ds-icon-subtle`, at `--body-default`. |
 | Hovered, pressed | `--ds-background-neutral-subtle-hovered`, `-pressed`. |
 | Selected | `--ds-background-selected` with hovered and pressed steps; `--ds-text-selected`, `--ds-icon-selected`. |
