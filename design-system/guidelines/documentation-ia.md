@@ -28,55 +28,68 @@ and regenerate rather than touching the literal.
 - **Pages follow the Core library's page list.** Inside each group the sidebar shows Figma's pages in Figma's order, named as Figma names them. A Figma page that holds several components becomes a folder of the same name, with one docs page per component in the page's section order: `Button/` (Button, Close button), `Status, count & tag/` (Status, Count, Tag, Tag group), `Loading/` (Spinner, Skeleton). A Figma page with no code has no Storybook page; the gap is recorded where the change is reviewed, not as an empty page. Foundations follow Figma's foundation pages the same way.
 - **Tech stack:** Overview · Base UI · Font Awesome · Highcharts · Motion. One short page per package PLUS builds on: what it is for, which component wraps it and what not to do. Source lives in `design-system/src/storybook-docs/tech-stack/`. Overview is one table of packages and versions read from `package.json`.
 - **Data viz** lives in `design-system/src/dataviz/<purpose>/` — comparison, correlation, distribution, flow-and-relationships, part-to-whole, temporal.
-- **Flows (the shape each area keeps until it moves; the target is [Flows and Screens](#flows-and-screens)):** one **Flow** per user story, a series of screens built from Core, titled `Flows/<Area>/<Flow>` with each screen nested under its flow (`Flows/<Area>/<Flow>/<Screen>`). Title Case area names as the product groups them (Toolkit, Admin, Login and Home, Training); sentence-case flow and screen names. Sources live at `flows/<area>/<flow>/` under `design-system/src/`, beside `templates`: one folder per flow inside its area folder, and no other folder holds a Flows page. There is no Specs root: Flows replaced the Specs set, and the retired code is on the `archive/legacy-ds` branch (`prototypes/README.md` points there).
-  A Flow's Storybook folder reads: `Overview`, `Key flows`, the Screen stories, then `Parts/<Part>` docs pages. A screen that has moved reads as [Flows and Screens](#flows-and-screens) sets out: its Flows at `Flows/<Phase>/<Flow>` with sources in `flows/<phase>/` (`flows/pre-session/`), and the Screen at `Screens/<Area>/<Screen>` with its Parts at `Screens/<Area>/<Screen>/<Part>` and its pages in `screens/<area>/<screen>/` (`screens/toolkit/sessions/`). The Screen's code stays in its flow folder, where the Screen page imports it. Toolkit Sessions is the first screen moved. What each page holds:
-  - **Flow page:** the user story, its kind (Happy path or Exception), the role, numbered steps that each link their Parts and show the screen live in the state the step reaches, "Done when", "Play the walk" when a walk is recorded, and the Screens it crosses.
-  - **Screen page:** its purpose, the screen live in one canvas with a state picker, its Parts with their purposes from `flow-parts.json`, and the Flows that cross it.
-  - **Part page:** six blocks, in this order:
-    1. **The part**: the Part rendered live in its default state, with a "Flow-local" or "Core component" tag.
-    2. **Anatomy**: the live Part with numbered markers and a numbered legend. Marker targets and labels are authored beside the Part.
-    3. **Built from**: the Core components, templates and patterns the Part uses. Computed from its imports and the Flow's declared patterns.
-    4. **Where used**: the Screens of the Flow that render the Part. Computed.
-    5. **States**: the states the Part's stories declare, plus its props table. A Part of a screen on the three shelves shows them in one canvas with a state picker; every other Part lists them in turn. Computed from stories and prop types.
-    6. **Rules**: short authored rules for the Part.
-  A block with nothing to show prints a gap row ("No states declared") rather than disappearing (except "Play the walk", which shows only when a walk is recorded). No Do/Don't block. No third-party design system named. Computed data is written to `design-system/src/flows/flow-parts.json` by `npm run generate:flow-parts` and guarded by `check:flow-parts` in `check:harness`.
+- **Flows and Screens** are our own two shelves, built from Core and set out in [Flows and Screens](#flows-and-screens): Flows by blueprint phase, Screens by app area with their Parts nested. Phase and area names are Title Case as the product groups them; Flow, Screen and Part names are sentence case. There is no Specs root: Flows replaced the Specs set, and the retired code is on the `archive/legacy-ds` branch (`prototypes/README.md` points there).
 - **Naming:** sentence-case display names in titles ("Button group"), using the display name people say ("Text field" for `TextField`); the label family keeps its own names (Status, Count, Tag, Tag group, Suggestion). PascalCase code exports never change with the display name. A flow composes core components; a local organism reached from 2+ areas gets promoted into `components/` instead of being re-implemented.
 
 ## Flows and Screens
-
-Toolkit Sessions is the first content on the new shelves (five Flows under Pre-session, the Sessions Screen and its Parts under Toolkit › Sessions); every other area keeps the first shape until it moves.
-
-The shelves generate agent views under `design-system/agent-views/flows/` via `npm run generate:flow-views`. A phase Flow view (`<Phase>/<Flow>.md`) gives user story, kind, role, ordered steps naming Screen, state, and Parts, and "Done when". A Screen view (`Screens/<Area>/<Screen>.md`) gives purpose, offered states, declared patterns, Parts, passing Flows, and frame details. A Part view (`Screens/<Area>/<Screen>/<Part>.md`) gives description, built-from summary, source, story file, where used, and states. The Flows index (`flows/index.md`) lists every Flow by phase, every Screen by area with nested Parts, and legacy area entries until they move. Consistency is guarded by `npm run check:flow-drift`. It verifies that Flow steps name offered Screen states and owned Parts. It also checks that Screen states match their prefix and picker, and all Parts have an owning Screen.
 
 Two questions sort everything in our product documentation:
 
 - **When in the tutor's journey does it happen?** The blueprint phase. It groups Flows.
 - **Where in the app does it live?** The app area. It groups Screens and their Parts.
 
-### The three layers
+### The three kinds of page
 
-1. **Components:** Public UI primitives and templates in `@/components` and `@/templates`.
-2. **Screens:** Grouped by app area (Login, Home, Training, Toolkit, Admin), documenting what one page in the app shows across all its states. One Screen can serve Flows in several phases (for example, the Lesson screen serves "Take a required lesson" in Onboarding and "Take a lesson" in Post-session).
-3. **Flows:** Grouped by blueprint phase (Application, Onboarding, Pre-session, In-session, Post-session, Program Administration), documenting one user story as a sequence of Screens to reach a goal.
+1. **Flow:** one user story as a sequence of Screens that reaches a goal. Grouped by phase (Application, Onboarding, Pre-session, In-session, Post-session, Program Administration), titled `Flows/<Phase>/<Flow>`, sourced in `design-system/src/flows/<phase>/` (`pre-session/`, `program-administration/`).
+2. **Screen:** what one page in the app shows across all its states. Grouped by area (Login, Home, Training, Toolkit, Admin), titled `Screens/<Area>/<Screen>`, sourced in `design-system/src/screens/<area>/<screen>/`. One Screen can serve Flows in several phases: the Lesson screen serves "Take a required lesson" in Onboarding and "Take a lesson" in Post-session. The Screen's component code lives under `design-system/src/flows/<area>/`, where the Screen page imports it.
+3. **Part:** a building block of one Screen, titled `Screens/<Area>/<Screen>/<Part>`. A Part shared by two or more Screens of an area sits in that area's `Shared parts`, titled `Screens/<Area>/Shared parts/<Part>`.
+
+`design-system/agent-views/flows/index.md` lists all three: every Flow by phase, every Screen by area with its nested Parts. A name it does not list does not exist. Each entry links its agent view, generated by `npm run generate:flow-views` from `src/flows/` and `src/screens/`: `<Phase>/<Flow>.md`, `Screens/<Area>/<Screen>.md`, `Screens/<Area>/<Screen>/<Part>.md`. `npm run check:flow-drift` verifies that Flow steps name offered Screen states and owned Parts, that Screen states match their prefix and picker, and that every Part has an owning Screen.
+
+### Finding one
+
+- A goal in words ("call off a session"), or a series of screens: a Flow. `ds_guide("flows")` lists them by phase and `ds_guide("flow <name>")` opens one; a brief-shaped `ds_find` query returns the nearest Flow as its worked example.
+- One page, its states or a piece of it: a Screen or Part. `ds_guide("screens")` lists them by area and `ds_guide("screen <area>/<name>")` opens one with its Parts. The `<area>/` is required when two areas share a name (Sessions, Students).
+- Without the lookup, open `flows/index.md` and then the linked view.
+
+### What each page holds
+
+- **Flow page:** the user story, its kind (Happy path, Variant or Exception), the role, numbered steps that each link their Parts and show the Screen live in the state the step reaches, "Done when", "Play the walk" when a walk is recorded, and the Screens it crosses.
+- **Screen page:** its purpose, the Screen live in one canvas with a state picker, its Parts with their purposes from `flow-parts.json`, and the Flows that cross it.
+- **Part page:** six blocks, in this order:
+  1. **The part**: the Part rendered live in its default state, with a "Flow-local" or "Core component" tag.
+  2. **Anatomy**: the live Part with numbered markers and a numbered legend. Marker targets and labels are authored beside the Part.
+  3. **Built from**: the Core components, templates and patterns the Part uses. Computed from its imports and the Screen's declared patterns.
+  4. **Where used**: the Screens that render the Part. Computed.
+  5. **States**: the states the Part's stories declare, in one canvas with a state picker, plus its props table. Computed from stories and prop types.
+  6. **Rules**: short authored rules for the Part.
+
+A block with nothing to show prints a gap row ("No states declared") rather than disappearing (except "Play the walk", which shows only when a walk is recorded). No Do/Don't block. No third-party design system named. Computed data is written to `design-system/src/flows/flow-parts.json` by `npm run generate:flow-parts` and guarded by `check:flow-parts` in `check:harness`.
 
 ### Sidebar shape
 
 - **Flows:**
-  - `Overview`: How to read a Flow, the six phases in blueprint order, and the three kinds (happy, variant, exception).
-  - The six phases in blueprint order: `Application`, `Onboarding`, `Pre-session`, `In-session`, `Post-session`, `Program Administration`.
-  - One page per Flow, named for the goal as a verb phrase in sentence case ("Call off a session"), completing "I want to…". No nouns, no "journey", no role in the name. A Flow only one role does carries that role in brackets after its name: "Manage a session (Lead tutor)". Tutor is the default and gets none; inside Admin, where every Flow is an admin's, the bracket is dropped. An exception Flow is named as the way out: "Log back in after a timeout", kind Exception. Its playable walk is the happy path; variants and exceptions follow on the same page.
+  - `Overview`: How to read a Flow, the six phases in blueprint order, and the three kinds (Happy path, Variant, Exception).
+  - The six phases in blueprint order.
+  - One page per Flow, named for the goal as a verb phrase in sentence case ("Call off a session"), completing "I want to…". Each Variant and Exception is its own Flow page. A Flow only one role does carries that role in brackets after its name: "Manage a session (Lead tutor)". Tutor is the default and gets none; inside Admin, where every Flow is an admin's, the bracket is dropped. An Exception Flow is named as the way out: "Log back in after a timeout".
 - **Screens:**
   - `Overview`: The five areas and what each holds.
-  - The five areas: `Login`, `Home`, `Training`, `Toolkit`, `Admin`. App holds no screen of its own: log out and the Profile menu live in the Sidebar foot and file under Home.
-  - Each area child order starts with `Overview`, then screens, then `Shared parts`. Each screen has its state picker.
+  - The five areas. App holds no screen of its own: log out and the Profile menu live in the Sidebar foot and file under Home.
+  - Each area's children are `Overview`, then its Screens, then `Shared parts`. Each Screen has its state picker.
 
-### The Parts nesting rule
+### Adding a Flow
 
-Parts are the building blocks of Screens:
+1. Add the Flow's record to the phase's records file, `design-system/src/flows/<phase>/<phase>Flows.js` (`preSessionFlows.js`). A record has `id`, `docsId`, `name`, `story`, `role`, `kind` (`Happy path`, `Variant` or `Exception`), numbered `steps`, `doneWhen` and `walk`. A step has `number`, `text`, `screen`, `state` and `parts`. `screen` is `Area/Screen` (`Toolkit/Sessions`), because two areas can share a Screen name; `state` is a state the Screen offers; `parts` are Parts that Screen owns. `walk` is the playable story, `null` until one is recorded.
+2. Add `<PascalFlow>.stories.jsx` beside it: title `Flows/<Phase>/<Flow>`, the docs page rendered by `FlowPage`, the Screen's states and links passed in (`CallOffASession.stories.jsx` is the pattern to copy).
+3. A Variant or Exception is a second record and a second story, never a section of the Happy path page.
+4. Run `npm run generate:flow-parts && npm run generate:flow-views`, then `npm run check:flow-drift`.
 
-- A Part used by one Screen nests directly under that Screen (`<Screen>/<Part>`).
-- A Part shared by two or more Screens in an area sits in that area's `Shared parts`.
-- A Part used across areas is proposed for Core, not moved there.
+### Adding a Screen state
+
+1. Export the state as a story of the Screen's `States` page, title `Screens/<Area>/<Screen>/States`, in `design-system/src/screens/<area>/<screen>/`. Every export of that page is a state, except a story tagged `!dev` or `test`, which is a test and stays out of the picker. A state a Flow step names carries neither tag.
+2. A Screen page that passes `stateKeys` offers only those states; add the new key there.
+3. The Screen's `*_STATES_PREFIX` constant (`SESSIONS_STATES_PREFIX`) is the Storybook id of that `States` page, `screens-<area>-<screen>-states`; the Flow steps read it.
+4. Run the same generate and `check:flow-drift` commands as for a Flow.
 
 ### Naming standard for Screens and Parts
 
@@ -88,6 +101,7 @@ A Part reads like a component name: sentence case, `<subject> <kind>`, kind last
 - Kind: the design-system piece its outer box is: modal, card, table, panel, section, menu, flag, message or row.
 - A Part only one role sees carries the role in brackets, as Flow names do: "Today card (Lead tutor)" (export `TodayLeadCard`).
 - A design-system component used as a Part keeps its own name ("AI question block").
+- A Part used by one Screen nests directly under it; a Part two or more Screens of an area share sits in that area's `Shared parts`; a Part used across areas is proposed for Core, not moved there.
 
 ### Redirects for moved pages
 

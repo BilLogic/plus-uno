@@ -176,7 +176,7 @@ The product source of truth for the current service (Supabase), retrieved live. 
 _Avoid_: "the database"
 
 **uno-storybook**:
-The design-system source of truth: documentation for the coded components and the **Flow**s built from them (stories + MDX → /storybook). Not production code.
+The design-system source of truth: documentation for the coded components, the **Flow**s built from them and the **Screen**s and **Part**s those Flows cross (stories + MDX → /storybook). Not production code.
 _Avoid_: "the docs site"
 
 **Figma Core**:

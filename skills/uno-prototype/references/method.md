@@ -64,8 +64,8 @@ No path from PRD to prototyping skips grounding, at any fidelity.
   PRD text.
 - Sweep for prior art: existing components, specs, and prototypes
   touching the same surface.
-- **Already in code? Which canvas surface?** Search `design-system/agent-views/flows/`
-  for the screen and detect the runtime's canvas surface (Claude Design first);
+- **Already in code? Which canvas surface?** Search `design-system/agent-views/flows/index.md`
+  for the Flow or Screen and detect the runtime's canvas surface (Claude Design first);
   both change which deliverable leads (`references/routing.md`). Record the
   results in the snapshot.
 - **Figma grounding when a frame is in play — the runtimes are NOT symmetric:**

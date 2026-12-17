@@ -82,7 +82,7 @@ Design), not a coded build.**
 | mid–high | none–mid | few screens | low–mid | mid–high | **Canvas artifact, Claude Design** (one artboard per screen) | `references/deliverables/canvas-artifact.md` |
 | high | none–low | few screens | low | mid–high | Static hi-fi mockup, Figma MCP on DS components (the spec step after a canvas, or alone with no Claude Design) | `references/deliverables/static-mockup.md` |
 | low–mid | mid–high | narrow | mid | low–mid | Interactive / functional prototype: a Claude Design canvas artifact with the clickable path, or a prompt-spec for Figma Make / Stitch / v0 | `references/deliverables/canvas-artifact.md` · `references/deliverables/interactive.md` |
-| any | high | any | high or Data high | | Coded build on the design system, extending the existing Flow when one exists, else `prototypes/` (or `@plus-uno/cli`) | `references/deliverables/coded-build.md` |
+| any | high | any | high or Data high | | Coded build on the design system, extending the existing Flow or Screen when one exists, else `prototypes/` (or `@plus-uno/cli`) | `references/deliverables/coded-build.md` |
 
 Prototype ladder: **Claude Design < Figma < code**. WIP ladder inside it: flow
 map → ASCII → concept image / storyboard → canvas artifact → Figma spec (the
