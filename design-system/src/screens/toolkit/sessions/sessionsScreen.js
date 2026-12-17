@@ -1,9 +1,10 @@
 import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
 import * as sessionsFlowsRecords from '@/flows/pre-session/preSessionFlows.js';
+import { flowsForScreen } from '@/storybook-docs/flow-parts/flowsForScreen.js';
 import { purposeOf } from '@/storybook-docs/flow-parts/purposeOf.js';
 import screenStoriesRaw from './SessionsScreen.stories.jsx?raw';
 
-export { purposeOf };
+export { purposeOf, flowsForScreen };
 
 /** The Screen's purpose, read from the meta docblock of SessionsScreen.stories.jsx */
 export const SESSIONS_PURPOSE = purposeOf(screenStoriesRaw);
@@ -39,20 +40,8 @@ export const SESSIONS_PARTS = [
     },
 ];
 
-/**
- * Derives the list of flows touching a screen from flow data records.
- */
-export function flowsForScreen(screenName, flowRecords = sessionsFlowsRecords) {
-    return Object.values(flowRecords)
-        .filter((f) => f && typeof f === 'object' && Array.isArray(f.steps) && f.steps.some((st) => st.screen === screenName))
-        .map((f) => ({
-            name: f.name,
-            docsId: f.docsId,
-        }));
-}
-
 /** The five Pre-session flows that cross the Sessions screen */
-export const SESSIONS_FLOWS = flowsForScreen('Sessions');
+export const SESSIONS_FLOWS = flowsForScreen('Sessions', sessionsFlowsRecords);
 
 /** The Storybook story prefix for Sessions state stories */
 export const SESSIONS_STATES_PREFIX = 'screens-toolkit-sessions-states';

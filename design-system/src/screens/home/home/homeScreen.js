@@ -4,17 +4,11 @@ import * as preSessionFlows from '@/flows/pre-session/preSessionFlows.js';
 import * as inSessionFlows from '@/flows/in-session/inSessionFlows.js';
 import * as postSessionFlows from '@/flows/post-session/postSessionFlows.js';
 import * as programAdministrationFlows from '@/flows/program-administration/programAdministrationFlows.js';
+import { flowsForScreen } from '@/storybook-docs/flow-parts/flowsForScreen.js';
+import { purposeOf } from '@/storybook-docs/flow-parts/purposeOf.js';
 import screenStoriesRaw from './HomeScreen.stories.jsx?raw';
 
-/**
- * Extracts the first paragraph of the JSDoc docblock directly above `export default`.
- */
-export function purposeOf(src) {
-    const block = src.match(/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export\s+default/)?.[1];
-    if (!block) return '';
-    const body = block.split('\n').map((line) => line.replace(/^\s*\*\s?/, '')).join('\n').trim();
-    return body.split('\n\n')[0].replace(/\s+/g, ' ').trim();
-}
+export { purposeOf, flowsForScreen };
 
 /** The Screen's purpose, read from the meta docblock of HomeScreen.stories.jsx */
 export const HOME_PURPOSE = purposeOf(screenStoriesRaw);
@@ -70,20 +64,14 @@ export const HOME_PARTS = [
 /** A Part's docs page by display name, for the Flow pages' step links. */
 export const HOME_PART_LINKS = Object.fromEntries(HOME_PARTS.map((p) => [p.name, p.docsId]));
 
-/**
- * Derives the list of flows touching a screen from flow data records.
- */
-export function flowsForScreen(screenName, recordFiles = [onboardingFlows, preSessionFlows, inSessionFlows, postSessionFlows, programAdministrationFlows]) {
-    return recordFiles.flatMap((file) => Object.values(file))
-        .filter((f) => f && typeof f === 'object' && Array.isArray(f.steps) && f.steps.some((st) => st.screen === screenName))
-        .map((f) => ({
-            name: f.name,
-            docsId: f.docsId,
-        }));
-}
-
 /** The Flows that cross the Home screen */
-export const HOME_FLOWS = flowsForScreen('Home');
+export const HOME_FLOWS = flowsForScreen('Home', [
+    onboardingFlows,
+    preSessionFlows,
+    inSessionFlows,
+    postSessionFlows,
+    programAdministrationFlows,
+]);
 
 /** The Home Flows by blueprint phase, in phase order, each with its kind. */
 export const HOME_FLOWS_BY_PHASE = [
