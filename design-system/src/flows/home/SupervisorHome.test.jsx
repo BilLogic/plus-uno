@@ -8,7 +8,7 @@ import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { MY_TUTORS, SUPERVISOR_ACCOUNT } from '../admin/tutors/fixtures.js';
 import AppFlow from '../app/AppFlow.jsx';
 import SupervisorHomePage from './SupervisorHomePage.jsx';
-import * as stories from './SupervisorHome.stories.jsx';
+import * as stories from '@/screens/home/home/Home.stories.jsx';
 import {
     DEFAULT_SUPERVISOR_TODO_ITEMS,
     SUPERVISOR_DEFAULT_NOW,
@@ -18,6 +18,7 @@ import {
 } from './fixtures.js';
 
 const composed = composeStories(stories);
+const isSupervisorStory = (key) => /^(Supervisor|TestKindFilter)/.test(key);
 
 const originalRemoveChild = Node.prototype.removeChild;
 beforeAll(() => {
@@ -41,7 +42,7 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
-describe('Flows › Home › Supervisor', () => {
+describe('Home screen, supervisor states', () => {
     it('opens on its own', async () => {
         const { unmount } = render(<composed.Supervisor />);
         expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();
@@ -50,7 +51,7 @@ describe('Flows › Home › Supervisor', () => {
     }, 30000);
 
     for (const [key, Story] of Object.entries(composed)) {
-        if (Story.play) {
+        if (Story.play && isSupervisorStory(key)) {
             it(Story.storyName ?? key, async () => {
                 await Story.run();
                 const openTrigger = document.querySelector('[aria-haspopup="menu"][aria-expanded="true"]');
