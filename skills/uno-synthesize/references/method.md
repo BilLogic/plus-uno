@@ -30,8 +30,8 @@ get a reminder before a lesson"). Synthesize is the front door for it, and it
 gathers before it asks. The estate's own records are existing context, so
 reading them is ingestion; new queries, studies and interviews stay research.
 
-1. **Ground the ask.** Read what today's estate holds on it: the Flows
-   (`design-system/agent-views/flows/index.md`, then the matching Flow), the
+1. **Ground the ask.** Read what today's estate holds on it: the Flows and Screens
+   (`design-system/agent-views/flows/index.md`, then the matching Flow and the Screens it crosses), the
    Storybook components, the blueprint rows for the path, and the Roadmap cards
    and PRDs near it. Done when the grounding note names each of the four with
    what it held, or "nothing found".

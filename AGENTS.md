@@ -74,11 +74,11 @@ Finished work leaves a **rule** in the doc that owns the subject, an **ADR** und
 | Trigger | Load |
 |---------|------|
 | Building or changing a screen, component, token, motion, sound or grid layout | `design-system/guidelines/overview.md` |
-| Multi-screen task | `design-system/agent-views/flows/index.md` |
-| Story titles, docs folders, MDX pages | `design-system/guidelines/documentation-ia.md` |
-| Designer-knowledge verification status | `design-system/figma/knowledge-audit.md` |
+| Find a Flow, Screen, Part | `design-system/agent-views/flows/index.md` |
+| Story titles, docs folders, MDX, adding a Flow or state | `design-system/guidelines/documentation-ia.md` |
+| Designer-knowledge verification | `design-system/figma/knowledge-audit.md` |
 | Implementation setup (aliases, prototypes, Vite) | `docs/engineering/setup.md` |
-| Figma node id or link for one component | `design-system/figma/component-figma-links.md` |
+| Figma node id or link of a component | `design-system/figma/component-figma-links.md` |
 | Writing to Notion / Figma / Slack / blueprint | `docs/connectors/<tool>/overview.md`, then the sibling it names |
 | Blueprint reads or reasoning | before querying: `docs/connectors/supabase/blueprint.md`, then `blueprint-navigation.md` (citations) and `blueprint-direct-access.md` (SQL) |
 | Long-form: README, recap, findings page (ordinary replies, commits and PRDs need none) | `docs/conventions/writing.md` |
