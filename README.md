@@ -52,6 +52,7 @@ The design system's documentation, published at [plus-uno.netlify.app/storybook]
 - **Components**: grouped by job, from Forms and inputs to Overlays and layering.
 - **Templates**: the page structure (Frame, Sidebar, Page, Panel, Section) and overlays. **Patterns**: guidance for a situation, such as Filtering or Forms.
 - **AI**: the AI chat and the components it is built from.
+- **Flows**: one user story per page, by blueprint phase. **Screens**: one page for each app page, by area, with its states and nested Parts.
 - **Data visualizations**: Highcharts-based charts by question type: comparison, distribution, part-to-whole, temporal and more.
 
 The docs pages carry an AI assistant that answers from the design-system index (`netlify/functions/docs-agent/`).

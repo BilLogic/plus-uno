@@ -127,6 +127,18 @@ _Avoid_: "step", "stage", "milestone"
 A part of the app a person navigates to: Login, Home, Training, Toolkit, Admin. It answers where something lives.
 _Avoid_: "section", "module", "tab" for an app area
 
+**Flow**:
+One user story, placed in a **Phase**, told as numbered steps across **Screen**s.
+_Avoid_: "journey", "task flow"
+
+**Screen**:
+One app page in an **Area**, with the states it can show.
+_Avoid_: "view", "page" for a Screen
+
+**Part**:
+A building block of one **Screen**, named for its subject and kind.
+_Avoid_: "widget", "module"
+
 **Ticket draft**:
 Work-in-progress Figma screens for one **Build ticket**, folded into its **Flow spec** when the ticket lands.
 _Avoid_: "spec" for a draft
@@ -176,7 +188,7 @@ The product source of truth for the current service (Supabase), retrieved live. 
 _Avoid_: "the database"
 
 **uno-storybook**:
-The design-system source of truth: documentation for the coded components and the **Flow**s built from them (stories + MDX → /storybook). Not production code.
+The design-system source of truth: documentation for the coded components, and the **Flow**s, **Screen**s and **Part**s built from them (stories + MDX → /storybook). Not production code.
 _Avoid_: "the docs site"
 
 **Figma Core**:

@@ -17,20 +17,22 @@ Q3 suggestion.
 
 Search before suggesting anything:
 
-- `design-system/agent-views/flows/index.md` — the existence list of Flows.
-  Open the matching Flow's agent view (`flows/<Area>/<Flow>.md`) for its
-  Screens, stories and source folder.
-- The Flow source folders it names, under `design-system/src/flows/`.
+- `design-system/agent-views/flows/index.md` — the existence list of Flows,
+  Screens and Parts. Find a goal as a Flow and a page as a Screen
+  (`design-system/guidelines/documentation-ia.md` § Finding one), and open its
+  agent view for the Screens, states, Parts and source it names.
+- The source folders it names, under `design-system/src/flows/` and
+  `design-system/src/screens/`.
 
-Record one of three results in the snapshot: **exists** (Flow and path),
-**partly** (the page exists, the screen the PRD adds does not) or **new**.
+Record one of three results in the snapshot: **exists** (Flow or Screen, and path),
+**partly** (the Flow or Screen exists, the Screen, state or Part the PRD adds does not) or **new**.
 
 | Result | What leads |
 |---|---|
-| **exists** or **partly** | The page is real, so the lead is a **coded build on that Flow**: extend it, reuse its Frame, Screens and stories (`deliverables/coded-build.md`). A **canvas artifact** leads instead when the dials ask for options to compare or a look to settle before any code (Interaction none–mid, many variants). The repo already renders the page, so the lead builds on that render. |
+| **exists** or **partly** | The page is real, so the lead is a **coded build on that Flow or Screen**: extend it, reuse its Frame, Screens, states and stories (`deliverables/coded-build.md`). A **canvas artifact** leads instead when the dials ask for options to compare or a look to settle before any code (Interaction none–mid, many variants). The repo already renders the page, so the lead builds on that render. |
 | **new** | The dials choose, per the table in `SKILL.md`. |
 
-A Flow can be extended in place only when it exists; if the index and the folder
+A Flow or Screen can be extended in place only when it exists; if the index and the folder
 disagree, the generated index wins (`npm run check:harness` names the stale one).
 
 ## 2. Which canvas surface does this runtime have?
