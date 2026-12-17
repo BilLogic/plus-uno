@@ -16,7 +16,7 @@ As a tutor, I want to take a lesson so that I can answer its questions, get and 
    - **State:** `Lessons`
    - **Parts:** none
 
-2. Read the section's reading and scenario, write a free-text answer, and choose Get feedback (or answer a Check yourself choice question).
+2. Read the section's reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question).
    - **Screen:** Lesson
    - **State:** `Lesson`
    - **Parts:** none
@@ -31,12 +31,12 @@ As a tutor, I want to take a lesson so that I can answer its questions, get and 
    - **State:** `FeedbackToRate`
    - **Parts:** none
 
-5. Once the rating is submitted, Revise appears above the answer (up to 3 rounds), Next is enabled, and the Before you go on popup is dismissed; work through Check yourself and remaining sections to Finish.
+5. Once the rating is submitted, Revise appears above the answer (up to 3 rounds), Next is enabled, and the Before you go on popup is dismissed.
    - **Screen:** Lesson
    - **State:** `RatingSubmitted`
    - **Parts:** none
 
-6. On Finish, return to Lessons where the Lesson complete Flag is announced and the catalog count goes up by one.
+6. On Finish, return to Lessons where the Lesson complete Flag is announced.
    - **Screen:** Lessons
    - **State:** `LessonComplete`
    - **Parts:** none

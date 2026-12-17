@@ -1016,10 +1016,10 @@ TodayCard.propTypes = {
 };
 
 /**
- * Today card, lead tutor: the top row of lead tutor Home — the session the lead runs with its countdown and day timeline, beside Next 5 days.
+ * Today card (Lead tutor): the top row of lead tutor Home — the session the lead runs with its countdown and day timeline, beside Next 5 days.
  */
-export const TodayLeadCard = (props) => <TodayCard isLead {...props} />;
+export const TodayCardLeadTutor = (props) => <TodayCard isLead {...props} />;
 
-TodayLeadCard.propTypes = TodayCard.propTypes;
+TodayCardLeadTutor.propTypes = TodayCard.propTypes;
 
 export default TodayCard;

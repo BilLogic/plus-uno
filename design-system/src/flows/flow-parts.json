@@ -113,13 +113,13 @@
     }
   },
   "Home": {
-    "Inbox": {
-      "name": "Inbox",
-      "componentName": "Inbox",
+    "InboxPanel": {
+      "name": "Inbox panel",
+      "componentName": "InboxPanel",
       "flow": "Home",
-      "description": "Inbox: the Inbox Panel beside the Sidebar with updates grouped by day.",
-      "source": "design-system/src/flows/home/Inbox.jsx",
-      "storyFile": "design-system/src/flows/home/Inbox.stories.jsx",
+      "description": "Inbox panel: the Inbox Panel beside the Sidebar with updates grouped by day.",
+      "source": "design-system/src/flows/home/InboxPanel.jsx",
+      "storyFile": "design-system/src/screens/home/home/InboxPanel.stories.jsx",
       "builtFrom": {
         "components": [
           "Avatar",
@@ -144,8 +144,7 @@
         ]
       },
       "whereUsed": [
-        "Supervisor",
-        "Tutor"
+        "Home"
       ],
       "states": [
         "LeadTutor",
@@ -155,13 +154,13 @@
         "EmptyUnread"
       ]
     },
-    "Notice": {
-      "name": "Notice",
-      "componentName": "Notice",
+    "NoticeMessage": {
+      "name": "Notice message",
+      "componentName": "NoticeMessage",
       "flow": "Home",
-      "description": "Notice: the SectionMessage under the greeting, one at a time.",
-      "source": "design-system/src/flows/home/Notice.jsx",
-      "storyFile": "design-system/src/flows/home/Notice.stories.jsx",
+      "description": "Notice message: the SectionMessage under the greeting, one at a time.",
+      "source": "design-system/src/flows/home/NoticeMessage.jsx",
+      "storyFile": "design-system/src/screens/home/home/NoticeMessage.stories.jsx",
       "builtFrom": {
         "components": [
           "SectionMessage"
@@ -172,7 +171,7 @@
         ]
       },
       "whereUsed": [
-        "Tutor"
+        "Home"
       ],
       "states": [
         "FillInOpen",
@@ -189,7 +188,7 @@
       "flow": "Home",
       "description": "ProfileMenu: the account menu from the Sidebar footer: who is logged in, Profile and Log out.",
       "source": "design-system/src/flows/home/ProfileMenu.jsx",
-      "storyFile": "design-system/src/flows/home/ProfileMenu.stories.jsx",
+      "storyFile": "design-system/src/screens/home/home/ProfileMenu.stories.jsx",
       "builtFrom": {
         "components": [
           "SidebarAccount"
@@ -197,7 +196,9 @@
         "templates": [],
         "patterns": []
       },
-      "whereUsed": [],
+      "whereUsed": [
+        "Home"
+      ],
       "states": [
         "LeadTutor",
         "Supervisor",
@@ -210,7 +211,7 @@
       "flow": "Home",
       "description": "Students card: the group card in the side column of tutor Home: who is in the tutor's group and how each is doing this session.",
       "source": "design-system/src/flows/home/StudentsCard.jsx",
-      "storyFile": "design-system/src/flows/home/StudentsCard.stories.jsx",
+      "storyFile": "design-system/src/screens/home/home/StudentsCard.stories.jsx",
       "builtFrom": {
         "components": [
           "Avatar",
@@ -228,7 +229,7 @@
         ]
       },
       "whereUsed": [
-        "Tutor"
+        "Home"
       ],
       "states": [
         "Default",
@@ -236,13 +237,50 @@
         "NoStudentHistory"
       ]
     },
-    "SupervisorToDo": {
-      "name": "Supervisor To do",
-      "componentName": "SupervisorToDo",
+    "ToDoSection": {
+      "name": "To do section",
+      "componentName": "ToDoSection",
       "flow": "Home",
-      "description": "Supervisor To do: the supervisor's list of decisions and jobs, each row ending in the action that settles it. Kind filters the list and shows a count per kind in its menu.",
-      "source": "design-system/src/flows/home/SupervisorToDo.jsx",
-      "storyFile": "design-system/src/flows/home/SupervisorToDo.stories.jsx",
+      "description": "To do section: the tutor To do list: open items first, then items done this week with a check.",
+      "source": "design-system/src/flows/home/ToDoSection.jsx",
+      "storyFile": "design-system/src/screens/home/home/ToDoSection.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "Icon",
+          "LinkButton",
+          "ProgressRing",
+          "Skeleton",
+          "Tabs",
+          "Tile"
+        ],
+        "templates": [
+          "Section"
+        ],
+        "patterns": [
+          "Navigation"
+        ]
+      },
+      "whereUsed": [
+        "Home"
+      ],
+      "states": [
+        "Default",
+        "ToDoView",
+        "DoneView",
+        "ReflectionsOwed",
+        "Busiest",
+        "AllCaughtUp",
+        "CertificateEarned"
+      ]
+    },
+    "ToDoSectionSupervisor": {
+      "name": "To do section (Supervisor)",
+      "componentName": "ToDoSectionSupervisor",
+      "flow": "Home",
+      "description": "To do section (Supervisor): the supervisor's list of decisions and jobs, each row ending in the action that settles it. Kind filters the list and shows a count per kind in its menu.",
+      "source": "design-system/src/flows/home/ToDoSectionSupervisor.jsx",
+      "storyFile": "design-system/src/screens/home/home/ToDoSectionSupervisor.stories.jsx",
       "builtFrom": {
         "components": [
           "Avatar",
@@ -264,7 +302,7 @@
         ]
       },
       "whereUsed": [
-        "Supervisor"
+        "Home"
       ],
       "states": [
         "Default",
@@ -275,50 +313,13 @@
         "Busiest"
       ]
     },
-    "ToDo": {
-      "name": "To do",
-      "componentName": "ToDo",
-      "flow": "Home",
-      "description": "To do: the tutor To do list: open items first, then items done this week with a check.",
-      "source": "design-system/src/flows/home/ToDo.jsx",
-      "storyFile": "design-system/src/flows/home/ToDo.stories.jsx",
-      "builtFrom": {
-        "components": [
-          "Button",
-          "Icon",
-          "LinkButton",
-          "ProgressRing",
-          "Skeleton",
-          "Tabs",
-          "Tile"
-        ],
-        "templates": [
-          "Section"
-        ],
-        "patterns": [
-          "Navigation"
-        ]
-      },
-      "whereUsed": [
-        "Tutor"
-      ],
-      "states": [
-        "Default",
-        "ToDoView",
-        "DoneView",
-        "ReflectionsOwed",
-        "Busiest",
-        "AllCaughtUp",
-        "CertificateEarned"
-      ]
-    },
     "TodayCard": {
       "name": "Today card",
       "componentName": "TodayCard",
       "flow": "Home",
       "description": "Today card: the top row of tutor Home, showing the next session card (with countdown, day timeline, and primary action) beside the Next 5 days card.",
       "source": "design-system/src/flows/home/TodayCard.jsx",
-      "storyFile": "design-system/src/flows/home/TodayCard.stories.jsx",
+      "storyFile": "design-system/src/screens/home/home/TodayCard.stories.jsx",
       "builtFrom": {
         "components": [
           "Button",
@@ -335,7 +336,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Tutor"
+        "Home"
       ],
       "states": [
         "BeforeTheSession",
@@ -352,13 +353,13 @@
         "SessionsDidntLoad"
       ]
     },
-    "TodayLeadCard": {
-      "name": "Today card, lead tutor",
-      "componentName": "TodayLeadCard",
+    "TodayCardLeadTutor": {
+      "name": "Today card (Lead tutor)",
+      "componentName": "TodayCardLeadTutor",
       "flow": "Home",
-      "description": "Today card, lead tutor: the top row of lead tutor Home — the session the lead runs with its countdown and day timeline, beside Next 5 days.",
+      "description": "Today card (Lead tutor): the top row of lead tutor Home — the session the lead runs with its countdown and day timeline, beside Next 5 days.",
       "source": "design-system/src/flows/home/TodayCard.jsx",
-      "storyFile": "design-system/src/flows/home/TodayLeadCard.stories.jsx",
+      "storyFile": "design-system/src/screens/home/home/TodayCardLeadTutor.stories.jsx",
       "builtFrom": {
         "components": [
           "Button",
@@ -375,7 +376,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Tutor"
+        "Home"
       ],
       "states": [
         "LeadJoinOpens",

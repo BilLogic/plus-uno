@@ -27,8 +27,8 @@ import {
     SUPERVISOR_TODAY_HERO,
     toDate,
 } from './fixtures.js';
-import SupervisorToDo from './SupervisorToDo.jsx';
-import Inbox from './Inbox.jsx';
+import ToDoSectionSupervisor from './ToDoSectionSupervisor.jsx';
+import InboxPanel from './InboxPanel.jsx';
 import useInbox from './useInbox.js';
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -466,7 +466,7 @@ export const SupervisorHomePageBody = ({
                     </Card>
 
                     {/* To do Part */}
-                    <SupervisorToDo
+                    <ToDoSectionSupervisor
                         items={todoItems}
                         activeKind={activeKind}
                         defaultKind={defaultKind}
@@ -782,7 +782,7 @@ const SupervisorHomePage = ({
                     container={host}
                     triggerRef={bellRef}
                 >
-                    <Inbox
+                    <InboxPanel
                         items={currentInboxItems}
                         onMarkAllRead={handleMarkAllReadLocal}
                         onClose={handleInboxClose}

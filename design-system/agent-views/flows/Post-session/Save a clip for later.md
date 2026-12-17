@@ -11,7 +11,7 @@ As a tutor, I want to save a clip for later so that I can keep saved clips under
 
 ## Steps
 
-1. Switch to the Saved tab to see saved clips in one grid with no groups, where each card carries its competency tag. Not built yet: a save control on a clip card has no screen or button yet.
+1. Switch to the Saved tab to see saved clips in one grid with no groups, where each card carries its competency tag. Not built yet: a save control on a clip card has no screen or button.
    - **Screen:** Clips
    - **State:** `Saved`
    - **Parts:** Clip library section

@@ -12,13 +12,15 @@ import {
 } from '../training/lessons/fixtures.js';
 import { DRAWN_ANSWER, JOURNEY_LESSON_CONTENT } from '../training/lessons/lessonFixtures.js';
 import AppFlow from '../app/AppFlow.jsx';
-import * as stories from './Home.stories.jsx';
+import * as stories from '@/screens/home/home/Home.stories.jsx';
 
 /**
- * Flows › Home › Tutor on jsdom: the page opens on its own, and every
+ * Home screen, tutor and lead tutor states on jsdom: the page opens on its own, and every
  * story in `Home.stories.jsx` that has a play (a drawn board or a drawn
  * interaction) runs here as its own test.
  */
+/** The supervisor's stories carry parameters.homeRole 'supervisor' in Home.stories.jsx and run in SupervisorHome.test.jsx. */
+const isSupervisorStory = (key) => stories[key]?.parameters?.homeRole === 'supervisor';
 const composed = composeStories(stories);
 
 const origRemove = Node.prototype.removeChild;
@@ -34,14 +36,14 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
-describe('Flows › Home › Tutor', () => {
+describe('Home screen, tutor and lead tutor states', () => {
     it('opens on its own', async () => {
         render(<composed.Tutor />);
         expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
     });
 
     for (const [key, Story] of Object.entries(composed)) {
-        if (Story.play) it(Story.storyName ?? key, async () => { await Story.run(); }, 30000);
+        if (Story.play && !isSupervisorStory(key)) it(Story.storyName ?? key, async () => { await Story.run(); }, 30000);
     }
 
     it('loading shows headings, skeletons, no tabs', async () => {

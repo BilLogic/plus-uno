@@ -23,6 +23,7 @@ import {
   renderPartView,
   renderPhaseFlowView,
   renderScreenView,
+  titleOf,
 } from './flows.mjs';
 
 const DIR = 'design-system/src/flows/area/demo';
@@ -495,6 +496,14 @@ test('renderFlowsIndex lists phase flows, screens by area with nested parts, and
   assert.match(index, /## Legacy flows\n\n- \[Coaching\]\(Admin\/Coaching\.md\) — Admin; one page/);
 });
 
+test('a double-quoted title may hold an apostrophe: the Flow named "Check today\'s sessions" is read whole', async () => {
+  const { titleOf: shelvesTitleOf } = await import('./flow-shelves.mjs');
+  const src = `export default {\n    title: "Flows/Pre-session/Check today's sessions and fill-ins (Supervisor)",\n    tags: ['autodocs'],\n};\n`;
+  assert.equal(titleOf(src), "Flows/Pre-session/Check today's sessions and fill-ins (Supervisor)");
+  assert.equal(shelvesTitleOf(src), "Flows/Pre-session/Check today's sessions and fill-ins (Supervisor)");
+  assert.equal(shelvesTitleOf("export default { title: 'Screens/Home/Home' };"), 'Screens/Home/Home');
+});
+
 test('a shelf Screen purpose prefers the Screen story docblock over the states story', (t) => {
   const root = fixture(t, {
     'design-system/src/flows/flow-parts.json': JSON.stringify({
@@ -579,5 +588,6 @@ export const OpenToYouSchedule = {};
   assert.ok(sessions);
   assert.deepEqual([...sessions.parts.map((p) => p.name)].sort(), ['Call-off modal', 'Fill-in flag']);
 });
+
 
 
