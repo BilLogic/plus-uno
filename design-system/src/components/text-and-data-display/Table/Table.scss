@@ -333,6 +333,21 @@
     color: var(--ds-text-subtle);
 }
 
+// Forced colors repaint a background to Canvas, which hides the hairline.
+// CanvasText is a system color, so the rule stays. Rows that draw no rule
+// keep none.
+@media (forced-colors: active) {
+    .plus-table :is(th, td)::after {
+        background: CanvasText;
+    }
+
+    .plus-table tbody tr.plus-table-row--no-divider td::after,
+    .plus-table-framed .plus-table tbody tr:last-child td::after,
+    .plus-table tfoot .plus-table-summary-row td::after {
+        background: transparent;
+    }
+}
+
 // ------------------------------------------------------------------ footer
 
 .plus-table-footer {

@@ -7935,6 +7935,16 @@
     letter-spacing: var(--body-default-tracking);
     color: var(--ds-text-subtle);
   }
+  @media (forced-colors: active) {
+    .plus-table :is(th, td)::after {
+      background: CanvasText;
+    }
+    .plus-table tbody tr.plus-table-row--no-divider td::after,
+    .plus-table-framed .plus-table tbody tr:last-child td::after,
+    .plus-table tfoot .plus-table-summary-row td::after {
+      background: transparent;
+    }
+  }
   .plus-table-footer {
     display: flex;
     flex-wrap: wrap;
