@@ -385,6 +385,14 @@ test('a Screen named for its area (Screens/Home/Home) is not a same-name wrapper
       "export default {\n    title: 'Screens/Home/Home/Today card',\n    tags: ['autodocs'],\n};\n",
   });
   assert.ok(!messages(screen).some((m) => m.includes('wrapper')));
+
+  const componentWrapper = fixture({
+    'design-system/src/components/forms-and-inputs/Button/Button.mdx':
+      "import * as ButtonStories from './Button.stories.jsx';\n<Meta of={ButtonStories} />\n",
+    'design-system/src/components/forms-and-inputs/Button/Button.stories.jsx':
+      "export default {\n    title: 'Components/Forms and inputs/Button/Button',\n    tags: ['!dev', '!autodocs'],\n};\n",
+  });
+  assert.ok(messages(componentWrapper).some((m) => m.includes('Button.stories.jsx') && m.includes('wrapper')));
 });
 
 /** Findings are the same on a plain tree, a tracked one, and a tracked one beside a second copy of itself under `.claude/worktrees`. */
