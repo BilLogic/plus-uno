@@ -3,7 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import StudentsPage, { StudentsList, StudentsPageBody } from './StudentsPage.jsx';
+import StudentsPage, { StudentsList, StudentsPageBody, StudentsTable } from './StudentsPage.jsx';
 import { LEAD_STUDENTS, TUTOR_STUDENTS } from './fixtures.js';
 
 afterEach(() => {
@@ -150,7 +150,7 @@ describe('StudentsPageBody', () => {
 
         it('falls back to the table’s own no-results view for a view with no one and no search', () => {
             const noReward = TUTOR_STUDENTS.filter((s) => s.status !== 'reward');
-            render(<StudentsList students={noReward} view="reward" />);
+            render(<StudentsTable students={noReward} view="reward" />);
             expect(screen.queryByText(/No students match/)).toBeNull();
             expect(screen.getByText('No results. Try other filters.')).toBeInTheDocument();
             expect(countText(noReward.length)).toBeNull();

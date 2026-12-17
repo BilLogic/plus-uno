@@ -67,7 +67,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Toolkit/Sessions/Calendar sync',
+    title: 'Screens/Toolkit/Sessions/Calendar sync modal',
     component: CalendarSyncModal,
     tags: ['autodocs'],
     parameters: {
@@ -82,7 +82,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
-    name: 'Calendar sync',
+    name: 'Calendar sync modal',
     tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {

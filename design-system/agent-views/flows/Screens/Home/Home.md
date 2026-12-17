@@ -6,7 +6,7 @@ A Screen in Home: what one page in the app shows across all its states.
 
 ## Purpose
 
-Home › States: the tutor's landing page after logging in. Shows the greeting and the Today card (next session countdown, day timeline with Now, primary action, and Next 5 days). The Lead stories draw the same page for a lead tutor.
+Home is the landing page after logging in for three roles: Tutor, Lead tutor, and Supervisor.
 
 **Summary:** main template `Frame`; patterns the Flow declares: Indicators (`ds guide indicators`), Navigation (`ds guide navigation`), Filtering (`ds guide filtering`), Common actions (`ds guide common-actions`), Notifications (`ds guide notifications`), Loading (`ds guide loading`), Errors (`ds guide errors`); 0 Screens.
 

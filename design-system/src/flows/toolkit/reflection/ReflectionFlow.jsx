@@ -8,7 +8,7 @@ import { REFLECTION_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit, { SavedStatus } from '../../shared/SaveAndExit.jsx';
-import SubmittedConfirmation from './SubmittedConfirmation.jsx';
+import SubmittedModal from './SubmittedModal.jsx';
 import { REFLECTION_SCREENS, REFLECTION_STEPS, SUBMITTED } from './steps.js';
 
 /** Where the tutor opened Reflect from: the area the Sidebar's Back returns to, and the confirmation's way back. */
@@ -224,7 +224,7 @@ export const ReflectionFlowBody = ({
                 />,
             ]}
             overlay={submitted ? (
-                <SubmittedConfirmation
+                <SubmittedModal
                     session={session}
                     flowAnswers={answers}
                     leaveLabel={entry.leaveLabel}

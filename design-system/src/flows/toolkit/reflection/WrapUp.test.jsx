@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { REFLECTION_SESSION } from '../fixtures.js';
 import ReflectionFlow from './ReflectionFlow.jsx';
-import * as stories from './WrapUp.stories.jsx';
+import * as stories from '@/screens/toolkit/reflection/Reflection.stories.jsx';
 
 /**
  * Flows › Toolkit › Reflection › Wrap-up on jsdom: the screen opens on its own,
@@ -21,12 +21,12 @@ afterEach(() => {
 
 describe('Flows › Toolkit › Reflection › Wrap-up', () => {
     it('opens on its own', async () => {
-        render(<composed.Default />);
+        render(<composed.WrapUp />);
         expect(await screen.findByRole('heading', { level: 1, name: 'Wrap-up' })).toBeInTheDocument();
     });
 
     for (const [key, Story] of Object.entries(composed)) {
-        if (Story.play) it(Story.storyName ?? key, async () => { await Story.run(); }, 20000);
+        if (key.startsWith("WrapUp") && Story.play) it(Story.storyName ?? key, async () => { await Story.run(); }, 20000);
     }
 
     it.each([

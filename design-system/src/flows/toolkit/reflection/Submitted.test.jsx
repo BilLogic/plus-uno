@@ -2,7 +2,7 @@ import { composeStories } from '@storybook/react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import * as stories from './Submitted.stories.jsx';
+import * as stories from '@/screens/toolkit/reflection/Reflection.stories.jsx';
 
 /**
  * Flows › Toolkit › Reflection › Submitted on jsdom: the screen opens on its own,
@@ -18,11 +18,11 @@ afterEach(() => {
 
 describe('Flows › Toolkit › Reflection › Submitted', () => {
     it('opens on its own', async () => {
-        render(<composed.Default />);
+        render(<composed.Submitted />);
         expect(await screen.findByRole('dialog', { name: 'Reflection submitted' })).toBeInTheDocument();
     });
 
     for (const [key, Story] of Object.entries(composed)) {
-        if (Story.play) it(Story.storyName ?? key, async () => { await Story.run(); }, 20000);
+        if (key.startsWith("Submitted") && Story.play) it(Story.storyName ?? key, async () => { await Story.run(); }, 20000);
     }
 });

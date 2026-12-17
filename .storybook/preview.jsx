@@ -550,28 +550,7 @@ const preview = {
             "Toolkit",
             [
               "Overview",
-              "Key flows",
-              "Parts",
-              [
-                "Due banner",
-                "Charts",
-                "Reflections table",
-                "No-show",
-                "Report what happened",
-                "Session information",
-                "Recording upload",
-                "Student questions",
-                "AI note cleanup",
-                "AI follow-up question",
-                "Whole session questions",
-                "Form feedback",
-                "Roster changes you sent",
-                "Submitted modal"
-              ],
-              "Reflections",
-              "Reflection",
-              "No-show",
-              "Report what happened"
+              "Key flows"
             ],
             "Admin",
             "Home",
@@ -615,11 +594,54 @@ const preview = {
               "Overview",
               "Sessions",
               [
-                "Sessions list",
-                "Sign up",
-                "Take a fill-in",
-                "Call off",
-                "Calendar sync"
+                "Sessions table",
+                "Sign-up modal",
+                "Call-off modal",
+                "Fill-in flag",
+                "Calendar sync modal"
+              ],
+              "Session view",
+              [
+                "Student table",
+                "Student modal",
+                "Checklist row",
+                "Goal check-in section",
+                "Roster changes section"
+              ],
+              "Reflection",
+              [
+                "Session info card",
+                "Student questions section",
+                "Whole session section",
+                "Form feedback section",
+                "Roster recap section",
+                "Recording upload section",
+                "Submitted modal",
+                "AI question block",
+                "AI note cleanup"
+              ],
+              "No-show",
+              [
+                "No-show modal"
+              ],
+              "Report what happened",
+              [
+                "Report card"
+              ],
+              "Reflections",
+              [
+                "Reflections table",
+                "Reflection charts card",
+                "Reflection due card"
+              ],
+              "Students",
+              [
+                "Students table"
+              ],
+              "Feedback",
+              [
+                "Feedback item",
+                "Feedback streak"
               ],
               "*",
               "Shared parts"

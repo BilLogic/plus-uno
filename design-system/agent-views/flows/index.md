@@ -52,12 +52,41 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Toolkit
 
+- [Feedback](Screens/Toolkit/Feedback.md) — Toolkit; 2 parts
+  - [Feedback item](Screens/Toolkit/Feedback/Feedback item.md)
+  - [Feedback streak](Screens/Toolkit/Feedback/Feedback streak.md)
+- [No-show](Screens/Toolkit/No-show.md) — Toolkit; 1 part
+  - [No-show modal](Screens/Toolkit/No-show/No-show modal.md)
+- [Reflection](Screens/Toolkit/Reflection.md) — Toolkit; 9 parts
+  - [AI note cleanup](Screens/Toolkit/Reflection/AI note cleanup.md)
+  - [AI question block](Screens/Toolkit/Reflection/AI question block.md)
+  - [Form feedback section](Screens/Toolkit/Reflection/Form feedback section.md)
+  - [Recording upload section](Screens/Toolkit/Reflection/Recording upload section.md)
+  - [Roster recap section](Screens/Toolkit/Reflection/Roster recap section.md)
+  - [Session info card](Screens/Toolkit/Reflection/Session info card.md)
+  - [Student questions section](Screens/Toolkit/Reflection/Student questions section.md)
+  - [Submitted modal](Screens/Toolkit/Reflection/Submitted modal.md)
+  - [Whole session section](Screens/Toolkit/Reflection/Whole session section.md)
+- [Reflections](Screens/Toolkit/Reflections.md) — Toolkit; 3 parts
+  - [Reflection charts card](Screens/Toolkit/Reflections/Reflection charts card.md)
+  - [Reflection due card](Screens/Toolkit/Reflections/Reflection due card.md)
+  - [Reflections table](Screens/Toolkit/Reflections/Reflections table.md)
+- [Report what happened](Screens/Toolkit/Report what happened.md) — Toolkit; 1 part
+  - [Report card](Screens/Toolkit/Report what happened/Report card.md)
+- [Session view](Screens/Toolkit/Session view.md) — Toolkit; 5 parts
+  - [Checklist row](Screens/Toolkit/Session view/Checklist row.md)
+  - [Goal check-in section](Screens/Toolkit/Session view/Goal check-in section.md)
+  - [Roster changes section](Screens/Toolkit/Session view/Roster changes section.md)
+  - [Student modal](Screens/Toolkit/Session view/Student modal.md)
+  - [Student table](Screens/Toolkit/Session view/Student table.md)
 - [Sessions](Screens/Toolkit/Sessions.md) — Toolkit; 5 parts
-  - [Calendar sync](Screens/Toolkit/Sessions/Calendar sync.md)
-  - [Call off](Screens/Toolkit/Sessions/Call off.md)
-  - [Sessions list](Screens/Toolkit/Sessions/Sessions list.md)
-  - [Sign up](Screens/Toolkit/Sessions/Sign up.md)
-  - [Take a fill-in](Screens/Toolkit/Sessions/Take a fill-in.md)
+  - [Calendar sync modal](Screens/Toolkit/Sessions/Calendar sync modal.md)
+  - [Call-off modal](Screens/Toolkit/Sessions/Call-off modal.md)
+  - [Fill-in flag](Screens/Toolkit/Sessions/Fill-in flag.md)
+  - [Sessions table](Screens/Toolkit/Sessions/Sessions table.md)
+  - [Sign-up modal](Screens/Toolkit/Sessions/Sign-up modal.md)
+- [Students](Screens/Toolkit/Students.md) — Toolkit; 1 part
+  - [Students table](Screens/Toolkit/Students/Students table.md)
 
 ## Legacy flows
 
@@ -65,20 +94,13 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Before you start](Login/Before you start.md) — Login; one page
 - [Clips](Training/Clips.md) — Training; one page
 - [Coaching](Admin/Coaching.md) — Admin; one page
-- [Feedback](Toolkit/Feedback.md) — Toolkit; one page
 - [Journey](Login/Journey.md) — Login; one page
 - [Lesson](Training/Lesson.md) — Training; one page
 - [Lessons](Training/Lessons.md) — Training; one page
 - [Lessons journey](Training/Lessons journey.md) — Training; one page
 - [Log in](Login/Log in.md) — Login; one page
-- [No-show](Toolkit/No-show.md) — Toolkit; 2 Screens: Form, Sent
 - [Onboarding](Training/Onboarding.md) — Training; one page
-- [Reflection](Toolkit/Reflection.md) — Toolkit; 4 Screens: Session information, Students, Wrap-up, Submitted
-- [Reflections](Toolkit/Reflections.md) — Toolkit; one page
-- [Report what happened](Toolkit/Report what happened.md) — Toolkit; one page
-- [Session view](Toolkit/Session view.md) — Toolkit; one page
 - [Sessions](Admin/Sessions.md) — Admin; one page
-- [Students](Toolkit/Students.md) — Toolkit; one page
 - [Try a demo](Login/Try a demo.md) — Login; one page
 - [Tutors](Admin/Tutors.md) — Admin; 2 Screens: Attendance strip, Tutor record
 - [Tutors journey](Admin/Tutors journey.md) — Admin; one page

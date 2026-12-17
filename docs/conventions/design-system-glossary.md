@@ -83,7 +83,7 @@ The template (`@/templates`) for content that takes over the screen until it is 
 _Avoid_: "Modal dialog" for the template, "ModalDialog", "PatternModal", "popup" for a blocking dialog
 
 **Part**:
-A `_`-prefixed piece only its parent uses, such as `_Section header` or `_Modal header`: it lives inside its parent and stays out of the public exports.
+A named building block of a Screen reading like a component name in sentence case `<subject> <kind>` with its kind last, where the display name equals the export name. An internal piece only its parent uses is a `_`-prefixed part living inside its parent.
 _Avoid_: "sub-component" for a part, "element"
 
 **Slot**:
