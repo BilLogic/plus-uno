@@ -45,10 +45,10 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
 /** The green line for checks. */
 export function summary({ repoRoot = REPO_ROOT } = {}) {
   const data = buildFlowParts(repoRoot);
-  const flows = Object.keys(data);
-  const partsCount = flows.reduce((sum, f) => sum + Object.keys(data[f]).length, 0);
+  const areas = Object.keys(data);
+  const partsCount = areas.reduce((sum, area) => sum + Object.keys(data[area]).length, 0);
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-  return `${FLOW_PARTS_FILE} up to date (${plural(partsCount, 'part')} across ${plural(flows.length, 'flow')}).`;
+  return `${FLOW_PARTS_FILE} up to date (${plural(partsCount, 'part')} across ${plural(areas.length, 'area')}).`;
 }
 
 /** Writes the flow-parts JSON file. */
@@ -66,8 +66,8 @@ if (isEntry(import.meta.url)) {
     main(import.meta.url, 'check:flow-parts', { run, summary });
   } else {
     const { file, data } = write();
-    const flows = Object.keys(data);
-    const partsCount = flows.reduce((sum, f) => sum + Object.keys(data[f]).length, 0);
-    console.log(`✓ wrote ${file} (${partsCount} parts across ${flows.length} flows)`);
+    const areas = Object.keys(data);
+    const partsCount = areas.reduce((sum, area) => sum + Object.keys(data[area]).length, 0);
+    console.log(`✓ wrote ${file} (${partsCount} parts across ${areas.length} areas)`);
   }
 }

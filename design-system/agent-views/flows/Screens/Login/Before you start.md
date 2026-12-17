@@ -8,7 +8,7 @@ A Screen in Login: what one page in the app shows across all its states.
 
 Login › Before you start: the agreement step a tutor sees at first login. Covers the one required box, its validation, and the saving states.
 
-**Summary:** main template `Card`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Loading (`ds guide loading`); 0 Screens.
+**Summary:** main template `Card`; 4 states; 0 parts.
 
 **Source:** `design-system/src/flows/login/`
 

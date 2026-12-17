@@ -8,7 +8,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Sessions: what is open to the tutor and their own schedule on one page. Open to you lists the fill-ins and weekly slots that fit the tutor's week, with a count, a pager and one action per row: Take session on a fill-in, Sign up on a weekly slot.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Search (`ds guide search`), Empty (`ds guide empty`), Overflow (`ds guide overflow`), Indicators (`ds guide indicators`), Navigation (`ds guide navigation`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`), Forms (`ds guide forms`); 0 Screens.
+**Summary:** main template `Frame`; 20 states; 5 parts.
 
 **Source:** `design-system/src/flows/toolkit/sessions/`
 

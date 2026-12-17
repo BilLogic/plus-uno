@@ -29,7 +29,7 @@ export function toolsFor(has = ALL_FEATURES, topic = () => true) {
   const kit = ['template', 'patterns', 'components', 'token roles'].filter((k) => (k === 'template' ? has.templates : k === 'patterns' ? has.patterns : true));
   const guided = [has.patterns && 'Pattern', has.templates && 'template'].filter(Boolean);
   const examples = ['layout', 'filter', 'toolbar'].filter(topic).map((w) => `"${w}"`);
-  const flowSpec = has.flows ? ' or a flow ("flow reflection")' : '';
+  const flowSpec = has.flows ? ' or a flow ("flow call-off-a-session") or screen ("screen toolkit/sessions")' : '';
   return [
     {
       name: 'ds_find',
@@ -66,7 +66,7 @@ export function toolsFor(has = ALL_FEATURES, topic = () => true) {
       name: 'ds_guide',
       op: 'guide',
       description:
-        `${has.templates ? FIND_PREFIX : ''}Step 4 of 5: a guideline (layout formulas, grid, content, accessibility, color…) or why a ds_check rule fired, with what to write instead. ${guided.length ? `${guided.join(' and ')} guides return the brief chooser and section list by default; pass full: true for the whole page. ` : ''}${has.flows ? '"flow <name>" returns a coded Flow as a worked example (what each Screen is built from); "flows" lists them. ' : ''}With no argument, the orientation: what the system is, the barrels, the tool order and the hard rules. Next: write the code, then ds_check.`,
+        `${has.templates ? FIND_PREFIX : ''}Step 4 of 5: a guideline (layout formulas, grid, content, accessibility, color…) or why a ds_check rule fired, with what to write instead. ${guided.length ? `${guided.join(' and ')} guides return the brief chooser and section list by default; pass full: true for the whole page. ` : ''}${has.flows ? '"flow <name>" returns a phase Flow worked example; "screen <area>/<name>" returns one Screen with its states, parts and flows-through; "flows" and "screens" list both shelves. ' : ''}With no argument, the orientation: what the system is, the barrels, the tool order and the hard rules. Next: write the code, then ds_check.`,
       inputSchema: {
         type: 'object',
         properties: {

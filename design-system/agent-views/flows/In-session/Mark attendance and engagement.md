@@ -34,3 +34,8 @@ As a tutor, I want to mark attendance and engagement for each student in the Stu
 ## Done when
 
 Done when attendance and engagement are recorded in the Student table for the students in the session.
+
+## Walk
+
+- **Screen:** Session view
+- **State:** `TestMarkAttendanceThenEngagement`

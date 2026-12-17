@@ -10,6 +10,8 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { checkFlowDrift, titleOf } from './flow-drift.mjs';
+import { readShelves } from './flow-shelves.mjs';
+import { buildFlowParts } from './flow-parts.mjs';
 import { REPO_ROOT } from './corpus.mjs';
 
 function createFixture(files) {
@@ -381,6 +383,46 @@ test('shared Screen names: stays quiet when steps qualify the Screen as Area/Nam
   };
   const root = createFixture(qualifiedFiles);
   assert.deepEqual(checkFlowDrift(root), []);
+});
+
+const SHARED_PART_FILES = {
+  ...GOOD_FIXTURE_FILES,
+  'design-system/src/screens/toolkit/sessions/Shared.stories.jsx': `
+    export default {
+      title: 'Screens/Toolkit/Shared parts/Sessions banner',
+      component: () => null,
+    };
+  `,
+};
+
+test('a Shared part needs no Screen of its own, only a Screen in its area', () => {
+  assert.deepEqual(checkFlowDrift(createFixture(SHARED_PART_FILES)), []);
+  const { parts } = readShelves(createFixture(SHARED_PART_FILES));
+  assert.equal(parts.find((p) => p.name === 'Sessions banner')?.shared, true);
+  const orphaned = createFixture({
+    ...SHARED_PART_FILES,
+    'design-system/src/screens/login/shared/Banner.stories.jsx': `
+      export default {
+        title: 'Screens/Login/Shared parts/Login banner',
+        component: () => null,
+      };
+    `,
+  });
+  const findings = checkFlowDrift(orphaned);
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].message, /Shared Part "Login banner" has no Screens in area "Login"/);
+});
+
+test('a story title is the one on the default export, not a title: in an args object above it', () => {
+  const src = "const args = { title: '6 students in your group' };\nexport default {\n  title: 'Screens/Home/Home/Students card',\n  args,\n};\n";
+  assert.equal(titleOf(src), 'Screens/Home/Home/Students card');
+  assert.equal(titleOf("const meta = { title: 'Screens/A/B' };\nexport default meta;\n"), 'Screens/A/B');
+});
+
+test('the shelves and the flow-parts data count the same Parts', () => {
+  const shelved = readShelves(REPO_ROOT).parts.map((p) => p.name).sort();
+  const computed = Object.values(buildFlowParts(REPO_ROOT)).flatMap((area) => Object.values(area).map((part) => part.name)).sort();
+  assert.deepEqual(shelved, computed);
 });
 
 test('the real repo passes flow drift check with zero findings', () => {

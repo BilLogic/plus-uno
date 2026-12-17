@@ -24,3 +24,8 @@ As a tutor, I want to open a submitted reflection read-only from Reflections and
 ## Done when
 
 Done when the submitted reflection opens read-only on Students and Edit reflection makes it editable.
+
+## Walk
+
+- **Screen:** Reflections
+- **State:** `JourneyView`

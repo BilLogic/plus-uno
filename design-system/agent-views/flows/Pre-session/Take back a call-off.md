@@ -24,3 +24,8 @@ As a tutor, I want to withdraw a call-off from More actions so that my session r
 ## Done when
 
 Done when Withdraw call-off restores the session to the tutor's schedule.
+
+## Walk
+
+- **Screen:** Toolkit/Sessions
+- **State:** `CallOffThenWithdraw`

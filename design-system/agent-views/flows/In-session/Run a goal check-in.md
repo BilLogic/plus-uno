@@ -29,3 +29,8 @@ As a tutor, I want to review a student's weekly Effort and Progress goals, updat
 ## Done when
 
 Done when Finish goal check-in returns to the Goals tab and marks the student Checked.
+
+## Walk
+
+- **Screen:** Session view
+- **State:** `TestFinishGoalCheckin`

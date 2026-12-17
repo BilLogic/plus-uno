@@ -8,7 +8,7 @@ A Screen in Training: what one page in the app shows across all its states.
 
 Training › Onboarding: the ten modules a new tutor takes in strict order and the five lessons open beside them, behind one progress gate. Once all 15 steps are done the certificate takes the gate's place; a lead tutor sees Lead Tutor Onboarding above their onboarding record.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Indicators (`ds guide indicators`), Loading (`ds guide loading`), Disabled (`ds guide disabled`), Navigation (`ds guide navigation`); 0 Screens.
+**Summary:** main template `Frame`; 5 states; 3 parts.
 
 **Source:** `design-system/src/flows/training/onboarding/`
 

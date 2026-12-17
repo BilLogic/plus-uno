@@ -24,3 +24,8 @@ As a tutor, I want to see when my next session starts and review my student grou
 ## Done when
 
 Done when the next session and student group are reviewed on Home.
+
+## Walk
+
+- **Screen:** Home
+- **State:** `Tutor`

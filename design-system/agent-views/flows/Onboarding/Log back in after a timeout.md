@@ -24,3 +24,8 @@ As a tutor whose session ended, I want to see the session-ended notice and log b
 ## Done when
 
 Done when the tutor logs back in and lands on Home.
+
+## Walk
+
+- **Screen:** Journey
+- **State:** `TestLoggingBackInWhenNotAccepted`

@@ -19,3 +19,8 @@ As a tutor, I want to see when Google authentication fails and dismiss the notic
 ## Done when
 
 Done when the warning message is shown and the user can dismiss it and try again.
+
+## Walk
+
+- **Screen:** Journey
+- **State:** `TestLoginFailed`

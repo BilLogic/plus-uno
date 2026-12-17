@@ -24,3 +24,8 @@ As a tutor, I want to reply to my supervisor's feedback item so that my response
 ## Done when
 
 Done when Send reply adds the tutor's reply to the thread under the supervisor's note.
+
+## Walk
+
+- **Screen:** Feedback
+- **State:** `ReplyToSupervisor`

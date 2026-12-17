@@ -8,7 +8,7 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 Admin › Coaching, Flags: the recordings the AI flagged in Sam Rivera's scope (CMU, surnames A to K) on Thu Nov 19, one row per recording, High first and then the oldest session first.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Search (`ds guide search`), Empty (`ds guide empty`), Loading (`ds guide loading`), Errors (`ds guide errors`), Navigation (`ds guide navigation`), Indicators (`ds guide indicators`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`); 0 Screens.
+**Summary:** main template `Frame`; 2 states; 1 part.
 
 **Source:** `design-system/src/flows/admin/coaching/`
 

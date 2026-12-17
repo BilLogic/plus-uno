@@ -24,3 +24,8 @@ As a tutor, I want to pick an earlier two-week period from the Period selector o
 ## Done when
 
 Done when the "Period:" selector shows the chosen earlier period and its streak and feedback items load.
+
+## Walk
+
+- **Screen:** Feedback
+- **State:** `PickEarlierPeriod`

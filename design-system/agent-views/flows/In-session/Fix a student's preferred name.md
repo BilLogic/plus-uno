@@ -29,3 +29,8 @@ As a tutor, I want to edit a student's preferred name from their Student modal s
 ## Done when
 
 Done when the "Preferred name saved." Flag appears and the updated name shows on the roster.
+
+## Walk
+
+- **Screen:** Session view
+- **State:** `TestUndoPreferredName`

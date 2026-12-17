@@ -29,3 +29,8 @@ As a tutor, I want to request help from the lead tutor inside Session view so th
 ## Done when
 
 Done when the "Lead tutor requested" tag replaces the More menu beside the stage title.
+
+## Walk
+
+- **Screen:** Session view
+- **State:** `TestRequestLead`

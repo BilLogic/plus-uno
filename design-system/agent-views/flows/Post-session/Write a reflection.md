@@ -39,3 +39,8 @@ As a tutor, I want to complete the three-step session reflection from Toolkit â€
 ## Done when
 
 Done when the Reflection submitted modal confirms submission and any escalations, with Edit reflection or Back to reflections.
+
+## Walk
+
+- **Screen:** Reflections
+- **State:** `JourneyWrite`

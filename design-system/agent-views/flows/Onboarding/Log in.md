@@ -24,3 +24,8 @@ As a tutor or school admin, I want to log in with Google or Clever so that I can
 ## Done when
 
 Done when the user lands on Home (or Home as a supervisor for a school admin).
+
+## Walk
+
+- **Screen:** Journey
+- **State:** `TestCleverForSchoolAdmin`

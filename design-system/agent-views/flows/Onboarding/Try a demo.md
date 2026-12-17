@@ -24,3 +24,8 @@ As a visitor, I want to pick a Supervisor or Tutor demo view so that I can explo
 ## Done when
 
 Done when the visitor continues to Home or returns to Log in via Back.
+
+## Walk
+
+- **Screen:** Journey
+- **State:** `TestDemoAsSupervisor`

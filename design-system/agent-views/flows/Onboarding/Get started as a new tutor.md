@@ -29,3 +29,8 @@ As a new tutor, I want to finish my onboarding steps and sign up for weekly sess
 ## Done when
 
 Done when onboarding items are finished and the tutor's first weekly session or fill-in appears on Waiting once signed up.
+
+## Walk
+
+- **Screen:** Home
+- **State:** `NewTutor`

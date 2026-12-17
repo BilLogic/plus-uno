@@ -127,6 +127,16 @@ export function checkFlowDrift(repoRoot = REPO_ROOT) {
 
   // Rule (c): A Part with no owning Screen on the new shelves
   for (const part of parts) {
+    if (part.screenName === 'Shared parts' || part.shared) {
+      const hasAreaScreen = [...screens.values()].some((screen) => screen.area === part.area);
+      if (!hasAreaScreen) {
+        findings.push({
+          file: part.file,
+          message: `Shared Part "${part.name}" has no Screens in area "${part.area}" on the new shelves.`,
+        });
+      }
+      continue;
+    }
     const screen = screens.get(`${part.area}/${part.screenName}`);
     if (!screen) {
       findings.push({

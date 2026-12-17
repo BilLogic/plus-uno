@@ -61,7 +61,7 @@ import { tokenMatchers } from './inventions.mjs';
 import { RULES, RULES_DOC, docLink, escapesIn, nearest } from './ds-usage.mjs';
 import { SECTION_ALIASES, SECTION_TITLES, componentFacts, docPathOf, governedByOf, governedNamesOf, renderComponent, sectionsOf } from './component-render.mjs';
 import { retiredRenames } from './tokens/plan.mjs';
-import { buildFlows, flowIndexEntries, nearestFlow } from './flows.mjs';
+import { buildFlows, flowForGoal, flowIndexEntries, nearestFlow, renderPhaseFlowView, screenIndexEntries } from './flows.mjs';
 
 export const DS_INDEX = 'design-system/agent-views/ds-index.json';
 
@@ -106,7 +106,7 @@ export const ALL_FEATURES = Object.freeze({ templates: true, frame: true, patter
 /** The features an index has, read from its guide topics and its flows. */
 export function featuresOf(index) {
   const topics = index.topics ?? {};
-  return { templates: !!topics.templates, frame: !!topics.frame, patterns: !!topics.patterns, motion: !!topics.motion, flows: (index.flows ?? []).length > 0 };
+  return { templates: !!topics.templates, frame: !!topics.frame, patterns: !!topics.patterns, motion: !!topics.motion, flows: (index.flows ?? []).some((record) => record.type !== 'screen') };
 }
 
 export const joinAnd = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0]);
@@ -117,7 +117,7 @@ export function orientationFor(has = ALL_FEATURES) {
   const stages = [
     has.templates && {
       label: 'Template',
-      text: `Template — which template each screen sits in and what fills its slots: ds_find (a brief or component list returns the kit${has.flows ? ', and the nearest Flow as a worked example when one fits: ds_guide("flow <name>")' : ''}), ds_guide("templates")`,
+      text: `Template — which template each screen sits in and what fills its slots: ds_find (a brief or component list returns the kit${has.flows ? ', and the nearest phase Flow as a worked example when one fits: ds_guide("flow <name>"), with Screen details at ds_guide("screen <area>/<name>")' : ''}), ds_guide("templates")`,
     },
     has.patterns && { label: 'Blocks', text: 'Blocks — the Sections and Cards on the grid, and which pattern governs each situation: ds_guide("patterns"), then ds_guide("<pattern>")' },
     { label: 'Pieces', text: 'Pieces — the components in each slot and their props: ds_find → ds_get' },
@@ -578,8 +578,9 @@ export function buildDsIndex(root) {
     contextPages: context.pages,
     backEdges,
     referenceScreens: JSON.parse(readIf(path.join(root, REFERENCE_SCREENS)) ?? '[]'),
-    // Flows exist as components do: a flow the index does not list is not one. Each record points at its generated agent view.
-    flows: flowIndexEntries(buildFlows(root)),
+    // Flows and Screens exist as components do: a record the index does not list is not one. Both shelves
+    // live in one list, told apart by `type`, so a copy that drops the Flows drops the Screens with them.
+    flows: [...flowIndexEntries(buildFlows(root), { repoRoot: root, phaseOnly: true }), ...screenIndexEntries({ repoRoot: root })],
     barrels: Object.fromEntries(BARRELS.map((spec) => [spec, [...facts.barrels[spec]].sort()])),
     inventions,
     // The lookup answers what a token is for; the dark value is the docs' and stays out of the index.
@@ -612,6 +613,16 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
   /** Whether a word an example call uses ("filter", "layout") resolves to a guide topic the index has. */
   const hasTopic = (word) => !!index.topics?.[TOPIC_ALIASES[word] ?? word];
   const records = index.entries;
+  const flows = (index.flows ?? []).filter((record) => record.type !== 'screen');
+  const screens = (index.flows ?? []).filter((record) => record.type === 'screen');
+  const screensById = new Map(screens.map((screen) => [screen.id?.toLowerCase(), screen]));
+  const screensByName = new Map();
+  for (const screen of screens) {
+    const key = screen.name?.toLowerCase();
+    if (!key) continue;
+    if (!screensByName.has(key)) screensByName.set(key, []);
+    screensByName.get(key).push(screen);
+  }
   const entriesByName = new Map(records.map((r) => [r.name, r]));
   const barrels = Object.fromEntries(BARRELS.map((spec) => [spec, new Set(index.barrels[spec] ?? [])]));
   const retired = retiredRenames();
@@ -1066,8 +1077,8 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
         tokenRoles: ['stack', 'inline', 'pad', 'ds-text', 'ds-background', 'radius'].map((role) => ({ role, next: `ds_tokens("${role}")`, steps: tokens(role).steps.slice(0, 3) })),
       };
       // The nearest coded Flow, as a worked example of the kit put together; none when no flow answers both the brief's words and the kit's parts.
-      const near = nearestFlow({ brief: q, parts: [...(template ? [template.component ?? template.name] : []), ...components], patterns: patterns.slice(0, 3).map((p) => p.name) }, index.flows);
-      if (near) kit.flow = { name: near.flow.name, area: near.flow.area, title: near.flow.title, view: near.flow.view, shares: near.shares, next: flowGuideCall(near.flow) };
+      const near = nearestFlow({ brief: q, parts: [...(template ? [template.component ?? template.name] : []), ...components], patterns: patterns.slice(0, 3).map((p) => p.name) }, flows);
+      if (near) kit.flow = { name: near.flow.name, phase: near.flow.phase, title: near.flow.title, view: near.flow.view, shares: near.shares, next: flowGuideCall(near.flow) };
     }
     // A miss on one word that is a slip from a name: the names it was most likely meant to be.
     const near = kit || out.length ? [] : nearNames(q);
@@ -1080,7 +1091,10 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       const edges = contexts().edges[name];
       return [r.name, { usedIn: contextList(edges.usedIn.map((p) => p.name), 48), governedBy: contextList(governedNamesOf(name, edges, { filtering: patternPageByName.has('Filtering') }), 48) }];
     }));
-    return { query: q, results, backEdges, ...(kit ? { kit } : {}), ...(near.length ? { near } : {}), next };
+    // A goal stated in plain words names the phase Flow it says, by the Flow's name or story, when the kit has not named one.
+    const goal = kit?.flow ? null : flowForGoal(q, flows);
+    const goalFlow = goal ? { name: goal.name, phase: goal.phase, title: goal.title, view: goal.view, next: flowGuideCall(goal) } : null;
+    return { query: q, results, backEdges, ...(kit ? { kit } : {}), ...(goalFlow ? { flow: goalFlow } : {}), ...(near.length ? { near } : {}), next };
   }
 
   // ── get ─────────────────────────────────────────────────────────────────
@@ -1207,14 +1221,43 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
 
   const flowSlug = (flow) => guideSlug(flow.name);
   const flowGuideCall = (flow) => `ds_guide("flow ${flowSlug(flow)}")`;
+  const screenGuideCall = (screen) => `ds_guide("screen ${guideSlug(`${screen.area}/${screen.name}`)}")`;
   /** A flow's agent view by name, the list of flows, or the answer an unknown name gets. */
   function flowGuide(name) {
-    const flows = index.flows ?? [];
     const listed = flows.map((f) => `${f.name} → ${flowGuideCall(f)}`).join('; ') || 'none yet';
-    if (!name) return { topic: 'flows', path: `${AGENT_VIEWS}/flows/index.md`, text: `Flows: one user story as a series of Screens built from Core, each a worked example. ${listed}.`, next: 'ds_guide("flow <name>") opens one.' };
+    if (!name) return { topic: 'flows', path: `${AGENT_VIEWS}/flows/index.md`, text: `Flows: one user story by blueprint phase. ${listed}.`, next: 'ds_guide("flow <name>") opens one.' };
     const flow = flows.find((f) => flowSlug(f) === guideSlug(name) || f.name.toLowerCase() === name);
     if (!flow) return { topic: `flow ${name}`, path: null, text: null, status: 'unknown', next: `"${name}" is not a PLUS flow. The flows that exist: ${listed}.` };
-    return { topic: `flow ${flowSlug(flow)}`, path: flow.view, brief: false, text: flow.text, next: 'A worked example, not a template: start from the template it names, and ds_get the components you take from it.' };
+    const text = flow.text
+      ?? (readPaths && flow.view && fs.existsSync(path.join(root, flow.view))
+        ? fs.readFileSync(path.join(root, flow.view), 'utf8')
+        : renderPhaseFlowView(flow));
+    return { topic: `flow ${flowSlug(flow)}`, path: flow.view, brief: false, text, next: 'A worked example, not a template: start from the template it names, and ds_get the components you take from it.' };
+  }
+
+  /** A Screen view by `Area/Name` (or unique bare name), plus the list route. */
+  function screenGuide(name) {
+    const listed = screens.map((screen) => `${screen.area}/${screen.name} → ${screenGuideCall(screen)}`).join('; ') || 'none yet';
+    if (!name) return { topic: 'screens', path: `${AGENT_VIEWS}/flows/index.md`, text: `Screens: one app page by area, with states, parts, and flows-through. ${listed}.`, next: 'ds_guide("screen <area>/<name>") opens one.' };
+
+    const trimmed = name.trim().toLowerCase();
+    if (!trimmed) return { topic: 'screen', path: null, text: null, status: 'unknown', next: `"${name}" is not a PLUS screen. The screens that exist: ${listed}.` };
+
+    const direct = screensById.get(trimmed);
+    if (direct) {
+      return { topic: `screen ${guideSlug(`${direct.area}/${direct.name}`)}`, path: direct.view, brief: false, text: direct.text, next: 'Use this Screen as the worked page, then ds_get the components and parts you reuse.' };
+    }
+
+    const byName = screensByName.get(trimmed) ?? [];
+    if (byName.length === 1) {
+      const one = byName[0];
+      return { topic: `screen ${guideSlug(`${one.area}/${one.name}`)}`, path: one.view, brief: false, text: one.text, next: 'Use this Screen as the worked page, then ds_get the components and parts you reuse.' };
+    }
+    if (byName.length > 1) {
+      const options = byName.map((screen) => `${screen.area}/${screen.name}`).sort().join(', ');
+      return { topic: `screen ${name}`, path: null, text: null, status: 'unknown', next: `"${name}" is ambiguous. Use one of: ${options}.` };
+    }
+    return { topic: `screen ${name}`, path: null, text: null, status: 'unknown', next: `"${name}" is not a PLUS screen. The screens that exist: ${listed}.` };
   }
 
   function guide(arg, opts = {}) {
@@ -1238,12 +1281,20 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const t = rawArg.toLowerCase();
     if (!t) return { topic: null, path: null, text: orientationFor(features), next: 'Start with ds_find.' };
     if (t === 'flows' || t === 'flow') return flowGuide(null);
+    if (t === 'screens' || t === 'screen') return screenGuide(null);
     // "flow <name>" asks for a Flow; a name no flow has may still be a guideline in words ("flow layout"), so those go on to the topics.
     const flowAsk = t.match(/^flows?[\s:/]+(.+)$/)?.[1].trim();
     if (flowAsk) {
       const flow = flowGuide(flowAsk);
       const map = topics();
       if (flow.status !== 'unknown' || !flowAsk.split(/[\s/-]+/).some((w) => map[w] || TOPIC_ALIASES[w])) return flow;
+    }
+    // "screen <area>/<name>" asks for a Screen; when no screen matches, guideline words still route to topics.
+    const screenAsk = t.match(/^screens?[\s:/]+(.+)$/)?.[1].trim();
+    if (screenAsk) {
+      const screen = screenGuide(screenAsk);
+      const map = topics();
+      if (screen.status !== 'unknown' || !screenAsk.split(/[\s/-]+/).some((w) => map[w] || TOPIC_ALIASES[w])) return screen;
     }
     const rule = Object.keys(RULES).find((id) => id === t || id === `ds/${t}`);
     if (rule) {
@@ -1366,11 +1417,12 @@ function renderFind(r) {
     ...templateLines,
     ...patternLines,
     `Components: ${r.kit.components.map((c) => c.import?.replace(/;$/, '') ?? c.name).join('; ')}`,
-    ...(r.kit.flow ? [`Worked example: the ${r.kit.flow.name} flow (${r.kit.flow.area}) is built from ${r.kit.flow.shares.slice(0, 6).join(', ')} → ${r.kit.flow.next}`] : []),
+    ...(r.kit.flow ? [`Worked example: the ${r.kit.flow.name} flow (${r.kit.flow.phase ?? r.kit.flow.area}) is built from ${r.kit.flow.shares.slice(0, 6).join(', ')} → ${r.kit.flow.next}`] : []),
     `Token roles: ${r.kit.tokenRoles.map((t) => `${t.role} → ${t.next}`).join('; ')}`,
   ] : [];
   const wrap = (line) => line.match(/.{1,160}(?:\s|$)|.{1,160}/g)?.map((part) => part.trimEnd()) ?? [];
-  return [...kit.flatMap(wrap), ...lines, ...(add.length ? [`Add to a project: ds add ${add.slice(0, 5).join(' ')}`] : []), r.next].join('\n');
+  const goalFlow = r.flow ? [`Flow: ${r.flow.name} (${r.flow.phase}), the goal this states → ${r.flow.next}`] : [];
+  return [...goalFlow.flatMap(wrap), ...kit.flatMap(wrap), ...lines, ...(add.length ? [`Add to a project: ds add ${add.slice(0, 5).join(' ')}`] : []), r.next].join('\n');
 }
 
 function renderGet(r) {

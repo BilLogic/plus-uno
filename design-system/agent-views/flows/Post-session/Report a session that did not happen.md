@@ -34,3 +34,8 @@ As a tutor, I want to report why a session did not happen when no attendance was
 ## Done when
 
 Done when the Report sent modal confirms the report went to Sam R. and offers Back to reflections.
+
+## Walk
+
+- **Screen:** Reflections
+- **State:** `JourneyReport`

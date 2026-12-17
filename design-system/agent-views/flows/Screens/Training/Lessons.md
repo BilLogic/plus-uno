@@ -8,7 +8,7 @@ A Screen in Training: what one page in the app shows across all its states.
 
 Training › Lessons: the tutor's training catalog on one page. Continue resumes the unfinished lesson, Also assigned to you lists the lessons a supervisor assigned, and All lessons groups every lesson by skill, with tabs for the ones to do and the ones done.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Empty (`ds guide empty`), Indicators (`ds guide indicators`), Navigation (`ds guide navigation`); 0 Screens.
+**Summary:** main template `Frame`; 9 states; 0 parts.
 
 **Source:** `design-system/src/flows/training/lessons/`
 

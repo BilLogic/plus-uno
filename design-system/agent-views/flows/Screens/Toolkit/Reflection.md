@@ -8,7 +8,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Reflection: the tutor's three-step Reflect form for one past session (Session information, Students, Wrap-up), then the submitted confirmation.
 
-**Summary:** main template `Frame`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`), AI suggests, you decide (`ds guide ai-suggests-you-decide`), Read-only (`ds guide read-only`), Indicators (`ds guide indicators`); 0 Screens.
+**Summary:** main template `Frame`; 40 states; 9 parts.
 
 **Source:** `design-system/src/flows/toolkit/reflection/`
 
