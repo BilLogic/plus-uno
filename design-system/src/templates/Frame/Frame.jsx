@@ -667,26 +667,30 @@ const Frame = ({
 
     // The Page's toggle shows whenever the Sidebar is not docked or open over the Page.
     // With `toggleInPage` the page draws it in its own band, so the Frame leaves it out.
-    const ownToggle = hasSidebar && !docked && !overlay && !toggleInPage ? <FrameToggle /> : null;
+    const sidebarClosed = hasSidebar && !docked && !overlay;
+    const ownToggle = sidebarClosed && !toggleInPage ? <FrameToggle /> : null;
 
     // `toggleInPage` without a `FrameToggle` leaves a closed Sidebar with no button to open it.
-    const toggleDue = hasSidebar && !docked && !overlay && toggleInPage;
+    const toggleDue = sidebarClosed && toggleInPage;
     useEffect(() => {
         if (process.env.NODE_ENV !== 'production' && toggleDue && !toggleRef.current) {
             console.warn('Frame: `toggleInPage` is set but no `FrameToggle` is mounted, so nothing opens the Sidebar.');
         }
     }, [toggleDue]);
+    const hookedHeader = ownToggle && React.isValidElement(header) && header.type !== React.Fragment
+        ? React.cloneElement(header, { 'data-redline': 'sidebar.closed.breadcrumb' })
+        : header;
     const pageHead = ownToggle || header ? (
         <div className={['plus-frame__head', width === 'reading' ? 'plus-frame__head--reading' : '', ownToggle ? 'plus-frame__head--toggle' : ''].filter(Boolean).join(' ')}>
             {ownToggle}
-            {header}
+            {hookedHeader}
         </div>
     ) : null;
 
     const SurfaceTag = surfaceDirect ? 'main' : 'div';
 
     return (
-        <div id={id} ref={frameRef} className={classes} style={style} {...props}>
+        <div id={id} ref={frameRef} className={classes} style={style} data-redline={sidebarClosed ? 'sidebar.closed' : undefined} {...props}>
             <PageWidthContext.Provider value={pageWidth}>
             <PanelControlContext.Provider value={panelControl}>
                 <SidebarControlContext.Provider value={control}>
@@ -720,6 +724,7 @@ const Frame = ({
                                         `plus-frame__content--${width}`,
                                         contentClassName,
                                     ].filter(Boolean).join(' ')}
+                                    data-redline={sidebarClosed ? 'sidebar.closed.content' : undefined}
                                 >
                                     {children}
                                 </Content>
@@ -767,6 +772,7 @@ export const FrameToggle = () => {
             label="Open sidebar"
             tooltip="Open sidebar · Ctrl ["
             aria-expanded={false}
+            data-redline="sidebar.closed.toggle"
             {...control.toggleProps}
         />
     );

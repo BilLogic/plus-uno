@@ -23,7 +23,7 @@ const FOLD_AT = 5;
  * `separator` is what first rendered a Breadcrumb with no items, and the crash
  * had been reachable by any caller all along.
  */
-const Breadcrumb = ({ items = [], id, separator = '/', label = 'breadcrumb', className = '', style }) => {
+const Breadcrumb = ({ items = [], id, separator = '/', label = 'breadcrumb', className = '', style, ...rest }) => {
     // Five or more levels keep the root and the last two; the rest fold behind "…".
     const folds = items.length >= FOLD_AT;
     const hidden = folds ? items.slice(1, -2) : [];
@@ -36,6 +36,7 @@ const Breadcrumb = ({ items = [], id, separator = '/', label = 'breadcrumb', cla
         : items.map((item, index) => ({ item, index }));
     return (
     <nav
+        {...rest}
         aria-label={label}
         className={`plus-breadcrumb ${className}`}
         style={{ ...style, '--plus-breadcrumb-divider': typeof separator === 'string' ? `'${separator}'` : separator }}

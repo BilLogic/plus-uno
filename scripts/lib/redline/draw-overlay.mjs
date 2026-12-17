@@ -43,33 +43,38 @@ export function drawOverlay(marks) {
   const pageHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, window.innerHeight);
   const pageWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth, window.innerWidth);
 
-  // 1. Guides: 1px dashed line across the page along the given axis.
+  // 1. Guides: 1px dashed line across the page (or bounded span when start/end are given) along the given axis.
   const drawnGuides = new Set();
   for (const mark of marks) {
     if (!mark.guide?.axis || typeof mark.guide?.at !== 'number') continue;
-    if (mark.kind === 'pass' && mark.guide.axis === 'y') continue;
-    const guideKey = `${mark.guide.axis}:${mark.guide.at}`;
+    const hasBounds = typeof mark.guide.start === 'number' && typeof mark.guide.end === 'number';
+    if (mark.kind === 'pass' && mark.guide.axis === 'y' && !hasBounds) continue;
+    const guideKey = `${mark.guide.axis}:${mark.guide.at}:${mark.guide.start ?? ''}:${mark.guide.end ?? ''}`;
     if (drawnGuides.has(guideKey)) continue;
     drawnGuides.add(guideKey);
 
     const guideLine = document.createElement('div');
     guideLine.className = 'redline-guide';
     if (mark.guide.axis === 'x') {
+      const top = hasBounds ? mark.guide.start : 0;
+      const height = hasBounds ? Math.max(1, mark.guide.end - mark.guide.start) : pageHeight;
       guideLine.style.cssText = [
         'position: absolute',
         `left: ${mark.guide.at}px`,
-        'top: 0',
+        `top: ${top}px`,
         'width: 0',
-        `height: ${pageHeight}px`,
+        `height: ${height}px`,
         `border-left: 1px dashed ${COLORS.guide}`,
         'box-sizing: border-box',
       ].join(';');
     } else {
+      const left = hasBounds ? mark.guide.start : 0;
+      const width = hasBounds ? Math.max(1, mark.guide.end - mark.guide.start) : pageWidth;
       guideLine.style.cssText = [
         'position: absolute',
-        'left: 0',
+        `left: ${left}px`,
         `top: ${mark.guide.at}px`,
-        `width: ${pageWidth}px`,
+        `width: ${width}px`,
         'height: 0',
         `border-top: 1px dashed ${COLORS.guide}`,
         'box-sizing: border-box',
@@ -111,12 +116,12 @@ export function drawOverlay(marks) {
     container.appendChild(dot);
   }
 
-  // 3. Gap rule bands (group-gap, heading-gap, token-step): thin band between measured boxes.
+  // 3. Gap rule bands (group-gap, heading-gap, token-step, template-spec): thin band between measured boxes.
   for (const mark of marks) {
     if (!mark.band) continue;
     const band = document.createElement('div');
     band.className = `redline-band redline-band--${mark.kind}`;
-    const bandColor = mark.kind === 'fail' ? COLORS.fail : COLORS.report;
+    const bandColor = mark.kind === 'fail' ? COLORS.fail : mark.kind === 'pass' ? COLORS.pass : COLORS.report;
     band.style.cssText = [
       'position: absolute',
       `left: ${mark.band.left}px`,

@@ -33,6 +33,7 @@ import { judgeWithPasses, summarize } from './lib/redline/judge.mjs';
 import { measure } from './lib/redline/measure.mjs';
 import { overlayOf } from './lib/redline/overlay.mjs';
 import { LAYER_LADDER, MEASURE_PARTS } from './lib/redline/parts.mjs';
+import { TEMPLATE_SPECS } from './lib/redline/template-specs.mjs';
 import { controlHeights, cornerRadii, layerSteps, modalFit, popupPlacement, spacingSteps } from './lib/redline/tokens.mjs';
 
 /** Strips internal location, second box and guide fields so published JSON shape stays unchanged. */
@@ -125,6 +126,7 @@ async function main() {
     popup: popupPlacement(),
     modal: modalFit(),
     radii: cornerRadii(),
+    templateSpecs: TEMPLATE_SPECS,
   };
   const browser = await chromium.launch();
   const findings = [];
