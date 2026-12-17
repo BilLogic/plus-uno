@@ -1358,8 +1358,9 @@ export const CalendarWalk = calendarStory({
 
 /**
  * On a 1280 screen, the week with the most sessions: every block's time and
- * school stay inside the block, and a school too long for its column ends in
- * an ellipsis rather than being cut mid-letter.
+ * school stay inside the block, the time is whole and inset by the card's
+ * padding, and a school too long for its column ends in an ellipsis rather
+ * than being cut mid-letter.
  */
 export const TestBlockTitlesFit = {
     ...AT_1280,
@@ -1371,6 +1372,16 @@ export const TestBlockTitlesFit = {
         await expect(titles).toHaveLength(23);
         const spilled = titles.filter((title) => title.scrollWidth > title.clientWidth).map((title) => title.textContent);
         await expect(spilled, 'block titles wider than their block').toEqual([]);
+        const times = titles.map((title) => title.querySelector('[data-block-time]'));
+        await expect(times.every(Boolean), 'every block names its time').toBe(true);
+        const cutTimes = times.filter((time) => time.scrollWidth > time.clientWidth).map((time) => time.textContent);
+        await expect(cutTimes, 'the time stays whole').toEqual([]);
+        times.forEach((time) => {
+            const block = time.closest('[data-block-kind]');
+            const pad = parseFloat(getComputedStyle(block).paddingInlineStart);
+            const inset = time.getBoundingClientRect().left - block.getBoundingClientRect().left;
+            expect(inset, `${time.textContent} keeps the card padding`).toBeGreaterThanOrEqual(pad - 0.5);
+        });
         const labels = titles.map((title) => title.querySelector('.plus-btn-text')).filter(Boolean);
         const cut = labels.filter((label) => label.scrollWidth > label.clientWidth);
         await expect(cut.length, 'some schools are too long for their column, so the ellipsis is exercised').toBeGreaterThan(0);

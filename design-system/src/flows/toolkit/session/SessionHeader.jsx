@@ -95,7 +95,7 @@ const SessionHeader = ({ title, requestedAt = null, onRequestLead }) => {
                             ))}
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--inline-sm)' }}>
                                 <Button text="Not now" spacing="compact" onClick={closeHelp} />
-                                <Button text="Request lead tutor" appearance="default" spacing="compact" onClick={request} />
+                                <Button text="Request lead tutor" appearance="primary" spacing="compact" onClick={request} />
                             </div>
                         </div>
                     </Popup>
