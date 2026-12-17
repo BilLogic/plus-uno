@@ -603,6 +603,7 @@ export function measure(parts = {}) {
       role: el.getAttribute('role'),
       level: el.getAttribute('aria-level'),
       hook: hookOf(el),
+      classes: plusClasses(el),
       disabled: isDisabled(el),
       box: boxOf(el),
       fontWeight: cs.fontWeight,

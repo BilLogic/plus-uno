@@ -48,17 +48,22 @@ export default {
               e.fontSize === undefined ||
               Math.abs(e.fontSize - headingAncestor.fontSize) <= 0.5)),
       );
-      const isTag = Boolean(
-        is(e, 'tag') ||
-          is(e, 'countTag') ||
-          hasAncestor(e, index, (a) => is(a, 'tag') || is(a, 'countTag')),
+      const isInitials = Boolean(
+        is(e, 'avatarInitials') || is(e, 'tagInitials') || is(e, 'avatar'),
+      );
+      const isCountOrTagLabel = Boolean(
+        is(e, 'countTag') ||
+          hasAncestor(e, index, (a) => is(a, 'countTag')) ||
+          is(e, 'tagLabel') ||
+          hasAncestor(e, index, (a) => is(a, 'tagLabel')),
       );
       const navRow = findAncestor(e, index, (a) => a.nav?.part === 'row');
       const rowTarget = e.nav?.part === 'row' ? e : navRow;
       const navRegion = rowTarget?.nav?.region ? index.get(rowTarget.nav.region) : null;
       const isNavRow = Boolean(
         rowTarget &&
-          !isTag &&
+          !isCountOrTagLabel &&
+          !isInitials &&
           (!navRegion ||
             navRegion.tag === 'nav' ||
             navRegion.role === 'navigation' ||
@@ -74,14 +79,21 @@ export default {
         continue;
       }
 
+      const buttonAncestor = isButton(e) ? e : findAncestor(e, index, isButton);
+      const isButtonAsHeading = Boolean(
+        buttonAncestor &&
+          headingAncestor &&
+          headingAncestor.text === null &&
+          (headingAncestor.children === 1 ||
+            (headingAncestor.label && headingAncestor.label === buttonAncestor.label)),
+      );
       const isControlLabel = Boolean(
         !isNavRow &&
           !isEyebrow &&
-          !isTag &&
-          !headingAncestor &&
-          (e.controlLabel ||
-            (!isHeading &&
-              (isButton(e) || hasAncestor(e, index, isButton)))),
+          !isCountOrTagLabel &&
+          !isInitials &&
+          !isButtonAsHeading &&
+          (e.controlLabel || (!isHeading && Boolean(buttonAncestor))),
       );
 
       if (isStrong) {
@@ -146,6 +158,17 @@ export default {
               at: e.id,
             });
           }
+        }
+      } else if (isInitials) {
+        if (weight !== 500) {
+          findings.push({
+            selector: e.selector,
+            label: e.label,
+            expected: 'initials weight 500',
+            measured: weight,
+            offset: weight - 500,
+            at: e.id,
+          });
         }
       } else if (isEyebrow) {
         if (weight !== 500) {

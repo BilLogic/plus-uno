@@ -48,10 +48,13 @@ export const PART_CLASSES = {
   field: 'plus-field',
   // components/labels/Tag/Tag.jsx and components/labels/CountTag/CountTag.jsx.
   tag: 'plus-tag',
+  tagLabel: 'plus-tag__label',
+  tagInitials: 'plus-tag__initials',
   countTag: 'plus-count',
   // components/images-and-icons/Icon/Icon.jsx, Avatar/Avatar.jsx, AvatarGroup/AvatarGroup.jsx, Tile/Tile.jsx.
   icon: 'plus-icon',
   avatar: 'plus-avatar',
+  avatarInitials: 'plus-avatar__initials',
   avatarGroup: 'plus-avatar-group',
   tile: 'plus-tile',
   // components/ai/Suggestion/Suggestion.jsx.

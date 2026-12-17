@@ -2,6 +2,8 @@
  * At most one h1 heading per page.
  *
  * Keep one h1 per page and step down one heading level at a time.
+ * When a modal blanket is open, elementsInView scopes the check to the blanket,
+ * so page-level duplicate h1s behind the blanket go unreported while it is open.
  */
 
 import { is } from '../parts.mjs';

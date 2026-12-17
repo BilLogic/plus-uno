@@ -6,10 +6,13 @@
 
 import { composite, contrast, parseColor } from '../../../../design-system/src/lib/tokens.mjs';
 import { is } from '../parts.mjs';
-import { hasAncestor, indexById, round } from './shared.mjs';
+import { findAncestor, indexById, isButton, isField, round } from './shared.mjs';
 
 const CONTRAST_MIN = 4.5;
 const CONTRAST_EPSILON = 1e-6;
+
+const isControl = (e) =>
+  Boolean(e.control || isButton(e) || isField(e) || e.tag === 'input' || e.tag === 'select' || e.tag === 'textarea');
 
 const isNotText = (e) =>
   Boolean(
@@ -31,10 +34,16 @@ export default {
   text: true,
   judge({ elements }) {
     const index = indexById(elements);
+    const isDisabledControlLabel = (e) => {
+      if (e.disabled && isControl(e)) return true;
+      const ctrl = findAncestor(e, index, isControl);
+      return Boolean(ctrl?.disabled);
+    };
     const findings = [];
     for (const e of elements) {
       if (isNotText(e) || !e.color || !e.background) continue;
-      if (e.disabled || hasAncestor(e, index, (a) => a.disabled)) continue;
+      // Exempt only a disabled control's own label (disabled uses a dedicated token pair per Colors.mdx § Disabled; WCAG 1.4.3).
+      if (isDisabledControlLabel(e)) continue;
       const front = parseColor(e.color);
       const back = parseColor(e.background);
       if (!front || !back) continue;

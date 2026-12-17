@@ -345,7 +345,7 @@ test('avatar-size: edge: within tolerance of 32 passes; past it fails', () => {
 // 8. corner-radius (includes acceptance test for suggestion & standalone button)
 // =============================================================================
 
-test('corner-radius: ACCEPTANCE CASE: suggestion and standalone button at height 32 follow height ÷ 4 (8)', () => {
+test('corner-radius: ACCEPTANCE CASE: suggestion follows height ÷ 4 (8) and standalone button follows --button-radius-default / --button-radius-compact', () => {
   // A suggestion at height 32 with radius 6 fails and reports expected 8.
   const badSuggestion = el({
     suggestion: true,
@@ -360,28 +360,33 @@ test('corner-radius: ACCEPTANCE CASE: suggestion and standalone button at height
   assert.equal(failFindings[0].offset, -2);
   assert.match(failFindings[0].conflict, /Radius\.mdx § Buttons/);
 
-  // A standalone button at height 32 with radius 6 fails with expected 8 and carries the conflict note.
+  // A standalone button at height 32 with radius 8 fails against --button-radius-default (6) and carries the conflict note.
   const badBtn = el({
     control: 'button',
     box: { width: 80, height: 32 },
-    radius: 6,
+    radius: 8,
   });
   const btnFindings = run([badBtn], 'corner-radius');
   assert.equal(btnFindings.length, 1);
-  assert.equal(btnFindings[0].expected, 'control radius = height ÷ 4 (8)');
-  assert.equal(btnFindings[0].measured, 6);
+  assert.equal(btnFindings[0].expected, 'button radius = 6 (--button-radius-default)');
+  assert.equal(btnFindings[0].measured, 8);
   assert.match(btnFindings[0].conflict, /Radius\.mdx § Buttons/);
 
-  // A suggestion and standalone button at height 32 with radius 8 pass, and 24 with radius 6 pass.
+  // Suggestion at height 32 with radius 8 passes; standalone buttons at 32 (radius 6) and 24 (radius 4) pass.
   const goodSuggestion = el({
     suggestion: true,
     classes: [PART_CLASSES.suggestion],
     box: { width: 80, height: 32 },
     radius: 8,
   });
-  const goodBtn32 = el({ control: 'button', box: { width: 80, height: 32 }, radius: 8 });
-  const goodBtn24 = el({ control: 'button', box: { width: 60, height: 24 }, radius: 6 });
+  const goodBtn32 = el({ control: 'button', box: { width: 80, height: 32 }, radius: 6 });
+  const goodBtn24 = el({ control: 'button', box: { width: 60, height: 24 }, radius: 4 });
   assert.deepEqual(run([goodSuggestion, goodBtn32, goodBtn24], 'corner-radius'), []);
+});
+
+test('corner-radius: throws when radii options are missing', () => {
+  const rule = RULES.find((r) => r.id === 'corner-radius');
+  assert.throws(() => judge({ width: 1440, height: 900, elements: [] }, { steps: VALUES.steps, heights: VALUES.heights, rules: [rule] }), /options\.radii/);
 });
 
 test('corner-radius: pass: button in field, nested inner, focus ring outline, templates and hairline 1px outline', () => {
@@ -485,6 +490,28 @@ test('type-weight: nav rows, section titles, heading-wrapped triggers, tablist t
   const listFindings = run([ol, olRow, olLabel], 'type-weight');
   assert.equal(listFindings.length, 1);
   assert.equal(listFindings[0].expected, 'body weight 400');
+
+  // Avatar and Tag initials use Heading/xsmall weight 500; Tag label uses 400.
+  const avatar = el({ id: 'av1', classes: [PART_CLASSES.avatar], text: null, children: 1 });
+  const avatarInit = el({ id: 'av1-i', parent: 'av1', textOnly: true, classes: [PART_CLASSES.avatarInitials], text: 'MK', fontSize: 12, fontWeight: '500' });
+  const tag = el({ id: 'tg1', classes: [PART_CLASSES.tag], text: null, children: 2 });
+  const tagInit = el({ id: 'tg1-i', parent: 'tg1', textOnly: true, classes: [PART_CLASSES.tagInitials], text: 'MK', fontSize: 7, fontWeight: '500' });
+  const tagLabel = el({ id: 'tg1-l', parent: 'tg1', textOnly: true, classes: [PART_CLASSES.tagLabel], text: 'Maya', fontSize: 14, fontWeight: '400' });
+  assert.deepEqual(run([avatar, avatarInit, tag, tagInit, tagLabel], 'type-weight'), []);
+
+  const badAvatarInit = el({ id: 'av2-i', textOnly: true, classes: [PART_CLASSES.avatarInitials], text: 'MK', fontSize: 12, fontWeight: '400' });
+  const badTagInit = el({ id: 'tg2-i', textOnly: true, classes: [PART_CLASSES.tagInitials], text: 'MK', fontSize: 7, fontWeight: '400' });
+  const initFindings = run([badAvatarInit, badTagInit], 'type-weight');
+  assert.equal(initFindings.length, 2);
+  assert.equal(initFindings[0].expected, 'initials weight 500');
+  assert.equal(initFindings[1].expected, 'initials weight 500');
+
+  // A button nested inside a heading that has its own text still expects control label weight 500.
+  const hWithBtn = el({ id: 'h2-b', tag: 'h2', fontSize: 16, fontWeight: '400', text: 'Title', children: 1 });
+  const nestedBtn = el({ id: 'btn-in-h', parent: 'h2-b', control: 'button', text: 'Edit', fontSize: 14, fontWeight: '400' });
+  const nestedBtnFindings = run([hWithBtn, nestedBtn], 'type-weight');
+  assert.equal(nestedBtnFindings.length, 1);
+  assert.equal(nestedBtnFindings[0].expected, 'control label weight 500');
 });
 
 // =============================================================================
@@ -572,6 +599,20 @@ test('text-contrast: edge: 4.5 passes, 4.49 fails, and disabled controls are exe
   const fail = run([fail449], 'text-contrast');
   assert.equal(fail.length, 1);
   assert.equal(fail[0].measured, 4.49);
+
+  // Help text inside a disabled <fieldset> is not a disabled control label and still fails contrast.
+  const fieldset = el({ id: 'fs-dis', tag: 'fieldset', disabled: true, text: null, children: 1 });
+  const helpText = el({
+    parent: 'fs-dis',
+    tag: 'p',
+    textOnly: true,
+    color: 'rgb(170, 170, 170)',
+    background: 'rgb(255, 255, 255)',
+    text: 'Disabled reason',
+  });
+  const fsFindings = run([fieldset, helpText], 'text-contrast');
+  assert.equal(fsFindings.length, 1);
+  assert.equal(fsFindings[0].expected, 'contrast at least 4.5:1');
 });
 
 // =============================================================================

@@ -16,7 +16,7 @@ export default {
   id: 'control-padding',
   description: 'Controls use pad-y = (height − 20) ÷ 2 with pad-x larger.',
   severity: 'report',
-  source: 'design-system/src/styles/Spacing.mdx § A control',
+  source: 'design-system/src/styles/Spacing.mdx § Pad and § A control',
   judge({ elements }) {
     const findings = [];
     for (const e of elements) {
@@ -28,7 +28,8 @@ export default {
 
       const { padY, padX } = pad;
 
-      // Skip icon-only / unpadded controls and controls laying out stacked or multi-line content.
+      // Skip icon-only / unpadded controls, and controls laying out stacked or multi-line content
+      // (Spacing.mdx § Pad / § A control derives pad-y from a single 20px label line).
       if (padY === 0 && padX === 0) continue;
       if (e.controlPadding === undefined && e.items?.some((it) => it.stack || it.lines > 1)) continue;
 

@@ -17,7 +17,7 @@ export default {
   conflict:
     'Radius.mdx § Buttons applies --button-radius-default (6) and --button-radius-compact (4) whether the button sits in a field or not, whereas the sizing spec sets standalone control radius = height ÷ 4 (8 at 32, 6 at 24).',
   judge({ elements }, { radii }) {
-    if (!radii) return [];
+    if (!radii) throw new Error('redline: corner-radius requires options.radii (from cornerRadii())');
     const index = indexById(elements);
     const findings = [];
     for (const e of elements) {
@@ -83,12 +83,23 @@ export default {
           });
         }
       } else if (btn && e.box?.height && e.radius !== undefined && !isPill) {
-        const expected = e.box.height / 4;
+        const variant =
+          e.box.height <= radii.controlSm + TOLERANCE
+            ? 'compact'
+            : e.box.height >= radii.controlXl - TOLERANCE
+              ? 'spacious'
+              : 'default';
+        const expected =
+          variant === 'compact'
+            ? radii.buttonCompact
+            : variant === 'spacious'
+              ? radii.buttonSpacious
+              : radii.buttonDefault;
         if (Math.abs(e.radius - expected) > TOLERANCE) {
           findings.push({
             selector: e.selector,
             label: e.label,
-            expected: `control radius = height ÷ 4 (${round(expected)})`,
+            expected: `button radius = ${expected} (--button-radius-${variant})`,
             measured: round(e.radius),
             offset: round(e.radius - expected),
             at: e.id,

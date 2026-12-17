@@ -245,7 +245,7 @@ test('fixture: the reflection form before its redesign reports exactly its two f
   const { chromium } = await import('playwright');
   const { base, stop } = await startStorybook();
   const browser = await chromium.launch();
-  const values = { steps: spacingSteps(), heights: controlHeights(), layers: layerSteps(LAYER_LADDER), popup: popupPlacement(), modal: modalFit() };
+  const values = { steps: spacingSteps(), heights: controlHeights(), layers: layerSteps(LAYER_LADDER), popup: popupPlacement(), modal: modalFit(), radii: cornerRadii() };
   try {
     for (const width of [1440, 1280, 1024, 768]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
@@ -273,7 +273,7 @@ test('fixture: a Count tag and a toolbar count report exactly one repeated fact'
   const { chromium } = await import('playwright');
   const { base, stop } = await startStorybook();
   const browser = await chromium.launch();
-  const values = { steps: spacingSteps(), heights: controlHeights(), layers: layerSteps(LAYER_LADDER), popup: popupPlacement(), modal: modalFit() };
+  const values = { steps: spacingSteps(), heights: controlHeights(), layers: layerSteps(LAYER_LADDER), popup: popupPlacement(), modal: modalFit(), radii: cornerRadii() };
   try {
     for (const width of [1440, 1280, 1024, 768]) {
       for (const [story, expected] of [['get-started-redline-fixtures--count-repeated-in-toolbar', 1], ['get-started-redline-fixtures--count-once', 0]]) {
@@ -353,6 +353,7 @@ test('drawOverlay: draws outline boxes and tags matching marks and element bound
       layers: layerSteps(LAYER_LADDER),
       popup: popupPlacement(),
       modal: modalFit(),
+      radii: cornerRadii(),
     };
     const findings = judge({ width: 800, height: 600, elements }, values);
     assert.ok(findings.length >= 1, 'different control heights produce findings');
