@@ -4,6 +4,21 @@
 
 A Flow is one user story as a series of Screens built from Core, with a Storybook face: Flows by phase (`Flows/<Phase>/<Flow>`), Screens by area (`Screens/<Area>/<Screen>`) with Parts nested, and legacy area flows until they move. This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow's Screens and what each is built from.
 
+## Onboarding
+
+- [Complete lead tutor onboarding (Lead tutor)](Onboarding/Complete lead tutor onboarding (Lead tutor).md) — 1 step
+- [Finish my onboarding modules](Onboarding/Finish my onboarding modules.md) — 3 steps
+
+## Post-session
+
+- [Browse session clips](Post-session/Browse session clips.md) — 3 steps
+- [Find a lesson to take](Post-session/Find a lesson to take.md) — 3 steps
+- [Go on when the AI feedback does not come](Post-session/Go on when the AI feedback does not come.md) — 2 steps
+- [Review a lesson I finished](Post-session/Review a lesson I finished.md) — 2 steps
+- [Save a clip for later](Post-session/Save a clip for later.md) — 2 steps
+- [Take a lesson](Post-session/Take a lesson.md) — 6 steps
+- [Try again when my answer did not save](Post-session/Try again when my answer did not save.md) — 2 steps
+
 ## Pre-session
 
 - [Ask for a swap](Pre-session/Ask for a swap.md) — 3 steps
@@ -52,18 +67,24 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Students](Screens/Toolkit/Students.md) — Toolkit; 1 part
   - [Students table](Screens/Toolkit/Students/Students table.md)
 
+### Training
+
+- [Clips](Screens/Training/Clips.md) — Training; 1 part
+  - [Clip library section](Screens/Training/Clips/Clip library section.md)
+- [Lesson](Screens/Training/Lesson.md) — Training; 0 parts
+- [Lessons](Screens/Training/Lessons.md) — Training; 0 parts
+- [Onboarding](Screens/Training/Onboarding.md) — Training; 3 parts
+  - [Certificate card](Screens/Training/Onboarding/Certificate card.md)
+  - [Onboarding module card (Lead tutor)](Screens/Training/Onboarding/Onboarding module card (Lead tutor).md)
+  - [Onboarding steps table](Screens/Training/Onboarding/Onboarding steps table.md)
+
 ## Legacy flows
 
 - [App journey](App/App journey.md) — App; one page
 - [Before you start](Login/Before you start.md) — Login; one page
-- [Clips](Training/Clips.md) — Training; one page
 - [Coaching](Admin/Coaching.md) — Admin; one page
 - [Journey](Login/Journey.md) — Login; one page
-- [Lesson](Training/Lesson.md) — Training; one page
-- [Lessons](Training/Lessons.md) — Training; one page
-- [Lessons journey](Training/Lessons journey.md) — Training; one page
 - [Log in](Login/Log in.md) — Login; one page
-- [Onboarding](Training/Onboarding.md) — Training; one page
 - [Sessions](Admin/Sessions.md) — Admin; one page
 - [Supervisor](Home/Supervisor.md) — Home; one page
 - [Try a demo](Login/Try a demo.md) — Login; one page

@@ -495,6 +495,10 @@ const preview = {
             "Overview",
             "Application",
             "Onboarding",
+            [
+              "Finish my onboarding modules",
+              "Complete lead tutor onboarding (Lead tutor)"
+            ],
             "Pre-session",
             [
               "Pick up a fill-in",
@@ -505,6 +509,15 @@ const preview = {
             ],
             "In-session",
             "Post-session",
+            [
+              "Find a lesson to take",
+              "Take a lesson",
+              "Go on when the AI feedback does not come",
+              "Try again when my answer did not save",
+              "Review a lesson I finished",
+              "Browse session clips",
+              "Save a clip for later"
+            ],
             "Program Administration",
             "App",
             [
@@ -533,7 +546,6 @@ const preview = {
             ],
             "Admin",
             "Home",
-            "Training",
             "*"
           ],
           "Screens",
@@ -554,6 +566,18 @@ const preview = {
             "Training",
             [
               "Overview",
+              "Lessons",
+              "Lesson",
+              "Onboarding",
+              [
+                "Onboarding steps table",
+                "Certificate card",
+                "Onboarding module card (Lead tutor)"
+              ],
+              "Clips",
+              [
+                "Clip library section"
+              ],
               "*",
               "Shared parts"
             ],
