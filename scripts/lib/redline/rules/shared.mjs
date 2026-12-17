@@ -1,5 +1,7 @@
 /** Shared by the redline rules: rounding and the elements a rule reads. */
 
+import { is } from '../parts.mjs';
+
 /** Half a pixel: layout is fractional, and the Sidebar refresh redlines were judged to this. */
 export const TOLERANCE = 0.5;
 
@@ -7,6 +9,23 @@ export const round = (n) => Math.round(n * 100) / 100;
 
 /** A box object from an item with left, top, width, and height. */
 export const boxOf = (item) => ({ left: item.left, top: item.top, width: item.width, height: item.height });
+
+/** Vertical and horizontal average inset (`padY`, `padX`) when `element.inset` has four sides, else `null`. */
+export function padOf(element) {
+  if (!Array.isArray(element.inset) || element.inset.length < 4) return null;
+  return {
+    padY: (element.inset[0] + element.inset[2]) / 2,
+    padX: (element.inset[1] + element.inset[3]) / 2,
+  };
+}
+
+/** Whether a measured element is a button control. */
+export const isButton = (element) =>
+  Boolean(element.control === 'button' || element.role === 'button' || element.tag === 'button' || is(element, 'button'));
+
+/** Whether a measured element is a field control. */
+export const isField = (element) =>
+  Boolean(element.control === 'field' || is(element, 'field'));
 
 /** The value in `values` closest to `value`. */
 export const nearest = (value, values) => values.reduce((best, v) => (Math.abs(v - value) < Math.abs(best - value) ? v : best));

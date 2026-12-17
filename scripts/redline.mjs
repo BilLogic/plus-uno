@@ -33,7 +33,7 @@ import { judgeWithPasses, summarize } from './lib/redline/judge.mjs';
 import { measure } from './lib/redline/measure.mjs';
 import { overlayOf } from './lib/redline/overlay.mjs';
 import { LAYER_LADDER, MEASURE_PARTS } from './lib/redline/parts.mjs';
-import { controlHeights, layerSteps, modalFit, popupPlacement, spacingSteps } from './lib/redline/tokens.mjs';
+import { controlHeights, cornerRadii, layerSteps, modalFit, popupPlacement, spacingSteps } from './lib/redline/tokens.mjs';
 
 /** Strips internal location, second box and guide fields so published JSON shape stays unchanged. */
 export const stripForJson = ({ at, second, guide, ...rest }) => rest;
@@ -60,6 +60,9 @@ export function printReport({ url, widths, findings, summary, json, overlayPaths
     for (const f of summary.distinct) {
       const sign = f.offset > 0 ? '+' : '';
       out(`  ${f.rule}  ${f.selector}  "${f.label}": measured ${f.measured} (${sign}${f.offset}), expected ${f.expected}  @${f.widths.join('/')}`);
+    }
+    for (const [rule, note] of Object.entries(summary.conflicts ?? {})) {
+      out(`  [conflict] ${rule}: ${note}`);
     }
   }
 }
@@ -121,6 +124,7 @@ async function main() {
     layers: layerSteps(LAYER_LADDER),
     popup: popupPlacement(),
     modal: modalFit(),
+    radii: cornerRadii(),
   };
   const browser = await chromium.launch();
   const findings = [];
