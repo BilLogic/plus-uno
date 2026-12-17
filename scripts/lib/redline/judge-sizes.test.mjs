@@ -318,7 +318,7 @@ test('icon-size: edge: within tolerance of 16 passes; past it fails', () => {
 // 7. avatar-size
 // =============================================================================
 
-test('avatar-size: pass: allowed sizes 24, 32, 40, 48 with 2 ring in group', () => {
+test('avatar-size: pass: Avatar.mdx sizes with 2 ring in group', () => {
   const a24 = el({ avatar: true, box: { width: 24, height: 24 } });
   const a32Group = el({ avatar: true, inGroup: true, ring: 2, box: { width: 32, height: 32 } });
   assert.deepEqual(run([a24, a32Group], 'avatar-size'), []);
@@ -329,7 +329,7 @@ test('avatar-size: fail: off scale size, or missing 2 ring in group', () => {
   const missingRing = el({ avatar: true, inGroup: true, box: { width: 32, height: 32 } });
   const findings = run([badSize, missingRing], 'avatar-size');
   assert.equal(findings.length, 2);
-  assert.match(findings[0].expected, /avatar size 24, 32, 40 or 48/);
+  assert.match(findings[0].expected, /avatar size 16, 24, 32, 40, 96 or 128/);
   assert.match(findings[1].expected, /stacked avatar has a 2 ring/);
 });
 

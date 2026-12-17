@@ -46,6 +46,10 @@ export const PART_CLASSES = {
   // components/forms-and-inputs/Button/Button.jsx and lib/field/FieldBox.jsx.
   button: 'plus-btn',
   field: 'plus-field',
+  // components/forms-and-inputs/Range/Range.jsx: the thumb ElevationUsage.mdx names as Raised.
+  rangeThumb: 'plus-form-range-thumb',
+  // components/images-and-icons/Carousel: the current slide is the one Raised.
+  carouselSlideActive: 'plus-carousel-slide--active',
   // components/labels/Tag/Tag.jsx and components/labels/CountTag/CountTag.jsx.
   tag: 'plus-tag',
   tagLabel: 'plus-tag__label',

@@ -14,7 +14,9 @@
  */
 
 import { is } from '../parts.mjs';
-import { TOLERANCE, indexById, nearest, round } from './shared.mjs';
+import { TOLERANCE, hasAncestor, indexById, nearest, round } from './shared.mjs';
+
+const POPUPS = ['popupPositioner', 'menuPositioner', 'listbox'];
 
 /** Why a z-index is off its step: on another step, or off the ladder with its nearest step. */
 function whereItSits(zIndex, layers) {
@@ -39,6 +41,11 @@ export default {
       if (!steps.length) continue;
       const step = steps[0];
       const accepted = steps.flatMap((s) => [s.value, ...(s.accepts ?? [])]);
+      // A Popup inside a Modal rides the Modal step: the Modal's layer holds it (the code wins on layers).
+      if (POPUPS.some((part) => is(e, part)) && hasAncestor(e, index, (a) => is(a, 'blanket') || is(a, 'blanketInline') || is(a, 'modal') || is(a, 'dialog'))) {
+        const modal = layers.find((s) => s.carriers.includes('modal'));
+        if (modal) accepted.push(modal.value);
+      }
       if (step.carriers.includes('modal')) {
         const parent = index.get(e.parent);
         if (!parent || !is(parent, 'blanket') || is(parent, 'blanketInline')) continue;
