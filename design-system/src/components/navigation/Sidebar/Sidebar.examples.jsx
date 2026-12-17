@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 
 import { Sidebar } from '@/components';
 
+/** The account row the app shell draws, so a framed example shows the avatar and name. */
+const ACCOUNT = { id: 'john-doe', name: 'John Doe', role: 'Lead' };
+
 /**
  * The do and don't examples on the Sidebar docs page: the real, live Sidebar,
  * cut down to the groups each rule is about. Each uses a distinct navigation
@@ -32,6 +35,7 @@ const InteractiveSidebar = ({ activeId: initialActiveId, tabs: initialTabs, ...p
         <Sidebar
             storageKey={null}
             onToggle={() => {}}
+            account={ACCOUNT}
             {...props}
             activeId={activeId}
             onSelect={(id) => setActiveId(id)}

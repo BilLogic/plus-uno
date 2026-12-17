@@ -1,6 +1,10 @@
 /**
  * Weights are 400 for headings 16 and up and body, 500 for headings 14 and 12, eyebrow labels and control labels, 400 at rest / 500 selected for nav rows, and 600 only inline strong.
  *
+ * Medium (500) is also right for the xsmall headings (table heads, titles),
+ * text beside an icon, choice and field labels and an unread title; an
+ * initials mark has no weight clause.
+ *
  * Headings from 16 up and body are regular (400); headings 14 and 12,
  * eyebrow labels and control labels are medium (500); a navigation row is
  * regular at rest and medium when selected; 600 is only for inline strong
@@ -9,6 +13,9 @@
 
 import { is } from '../parts.mjs';
 import { ancestors, findAncestor, hasAncestor, indexById, isButton, round } from './shared.mjs';
+
+/** What makes a medium (500) body line right: each is a source in Typography.mdx or a component doc. A control, pagination or menu context is not one; those are judged by their own branches. */
+const MEDIUM_CONTEXTS = ['besideIcon', 'inLabel', 'boundStyle', 'inHead', 'titled', 'unread', 'inChart'];
 
 const isHeadingElement = (e) => Boolean(e.headingRole || e.role === 'heading' || /^h[1-6]$/.test(e.tag ?? ''));
 
@@ -31,6 +38,8 @@ export default {
   judge({ elements }) {
     const index = indexById(elements);
     const findings = [];
+    // The one line that names an item (a list row, tile or comment) is medium; a second medium line in the same item is not.
+    const named = new Set();
     for (const e of elements) {
       if (!e.fontWeight) continue;
       // Only elements that own visible text nodes (or synthetic test elements where text is omitted) are typography text.
@@ -60,8 +69,11 @@ export default {
       const navRow = findAncestor(e, index, (a) => a.nav?.part === 'row');
       const rowTarget = e.nav?.part === 'row' ? e : navRow;
       const navRegion = rowTarget?.nav?.region ? index.get(rowTarget.nav.region) : null;
+      // A link Button in a table cell is a control label, not a navigation row.
+      const isTableLink = Boolean(e.textContext?.linkButton);
       const isNavRow = Boolean(
         rowTarget &&
+          !isTableLink &&
           !isCountOrTagLabel &&
           !isInitials &&
           (!navRegion ||
@@ -134,6 +146,9 @@ export default {
         continue;
       }
 
+      // Initials have no weight clause in Typography.mdx; only the 600 ceiling above applies.
+      if (isInitials) continue;
+
       if (isHeading) {
         const size = e.fontSize ?? 16;
         if (size >= 16) {
@@ -159,17 +174,6 @@ export default {
             });
           }
         }
-      } else if (isInitials) {
-        if (weight !== 500) {
-          findings.push({
-            selector: e.selector,
-            label: e.label,
-            expected: 'initials weight 500',
-            measured: weight,
-            offset: weight - 500,
-            at: e.id,
-          });
-        }
       } else if (isEyebrow) {
         if (weight !== 500) {
           findings.push({
@@ -192,8 +196,10 @@ export default {
             if (a === rowTarget) break;
           }
         }
-        const expected = isSelected ? 500 : 400;
-        if (weight !== expected) {
+        // A menu row stays regular even when selected: its selection shows in a check and a fill.
+        const expected = e.textContext?.inMenu ? 400 : isSelected ? 500 : 400;
+        // A pagination page is a button label: medium.
+        if (weight !== expected && !(weight === 500 && e.textContext?.pagination)) {
           findings.push({
             selector: e.selector,
             label: e.label,
@@ -204,18 +210,26 @@ export default {
           });
         }
       } else if (isControlLabel) {
-        if (weight !== 500) {
+        // A menu row reads like a navigation row: exactly regular, its selection shown by check and fill.
+        const expected = e.textContext?.inMenu ? 400 : 500;
+        if (weight !== expected) {
           findings.push({
             selector: e.selector,
             label: e.label,
-            expected: 'control label weight 500',
+            expected: `control label weight ${expected}`,
             measured: weight,
             offset: weight - 500,
             at: e.id,
           });
         }
       } else if (e.body || e.textOnly || e.tag === 'p' || e.tag === 'span') {
-        if (weight !== 400) {
+        // Medium has a source here: Typography.mdx names Body/default/medium for text beside an icon,
+        // Heading/xsmall for table heads and titles, and the component docs for choice and field labels and an unread title.
+        const itemKey = e.textContext?.itemName;
+        const nameLine = weight === 500 && Boolean(itemKey) && !named.has(itemKey);
+        if (nameLine) named.add(itemKey);
+        const mediumOk = weight === 500 && !e.textContext?.inMenu && (nameLine || MEDIUM_CONTEXTS.some((key) => e.textContext?.[key]));
+        if (weight !== 400 && !mediumOk) {
           findings.push({
             selector: e.selector,
             label: e.label,

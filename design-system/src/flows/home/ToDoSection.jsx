@@ -265,7 +265,9 @@ const ToDoSection = ({
                                 <span
                                     style={{
                                         font: 'var(--body-default)',
-                                        fontWeight: 'var(--type-weight-medium)',
+                                        fontWeight: isCertified
+                                            ? 'var(--type-weight-regular)'
+                                            : 'var(--type-weight-medium)',
                                         color: 'var(--ds-text)',
                                         overflow: 'hidden',
                                         textOverflow: 'ellipsis',

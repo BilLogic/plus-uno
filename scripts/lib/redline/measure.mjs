@@ -62,17 +62,24 @@
  * `Sidebar.redline.mjs`), regardless of display type, so columns, labels,
  * icon slots, and row rhythm are judged by data hooks rather than class names.
  *
- * The docs chrome Storybook mounts beside every story (`#plus-docs-fab-root`)
- * is not the page, and is not measured.
+ * Docs chrome is not the page, and is not measured: the docs chrome Storybook
+ * mounts beside every story (`#plus-docs-fab-root`), the browser frame's tab
+ * bar, the page view's control bar, an anatomy legend, a Do / Don't card, and
+ * the header and sections of a docs article. A Storybook wrapper (a `sb-*`
+ * class, the browser frame and page view boxes) lays the story out and is not
+ * itself measured, but the product inside it is.
  *
  * The selector helper is the one the usage eval's render probe uses.
  *
- * @param {{ pick?: string[], edges?: string[], popups?: string[] }} [parts] `MEASURE_PARTS` from parts.mjs
+ * @param {{ pick?: string[], edges?: string[], popups?: string[], selectors?: Record<string, string> }} [parts] `MEASURE_PARTS` from parts.mjs
  */
 export function measure(parts = {}) {
   const PICK = new Set(parts.pick ?? []);
   const EDGES = parts.edges ?? [];
   const POPUPS = parts.popups ?? [];
+  const SELECTORS = parts.selectors ?? {};
+  /** The nearest element at or above `el` that matches the named context selector (from parts.mjs), or null. */
+  const within = (el, name) => (SELECTORS[name] ? el.closest(SELECTORS[name]) : null);
   const round = (n) => Math.round(n * 100) / 100;
   const px = (v) => {
     const n = parseFloat(v);
@@ -83,6 +90,24 @@ export function measure(parts = {}) {
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
   };
+  const CHROME = [
+    '#plus-docs-fab-root',
+    '.plus-browser-frame__chrome',
+    '.plus-page-view__bar',
+    '.plus-anatomy-legend',
+    '.sb-ds-dodont-card',
+    '.sb-ds-dodont-pair',
+    '.sb-ds-dodont-caption',
+    '.sb-ds-demo-label',
+    '[data-anatomy-marker]',
+    '[data-anatomy-leader]',
+    '[data-anatomy-outline]',
+    'article.sb-ds-component-docs > header',
+    'article.sb-ds-component-docs > section',
+  ].join(', ');
+  const WRAPPER = '[class^="sb-"], [class*=" sb-"], .docs-story, .plus-browser-frame, .plus-browser-frame__page, .plus-page-view, .plus-page-view__well, .plus-page-view__page';
+  /** Docs chrome: the element is, or sits inside, something the docs draw around the product. */
+  const inChrome = (el) => Boolean(el.closest(CHROME));
   const selectorOf = (el) => {
     const one = (node) => {
       // A generated id (`base-ui-_r_5u_`, `:r1:`) differs per render; a class names the part.
@@ -136,8 +161,10 @@ export function measure(parts = {}) {
     const fill = !CLEAR.test(cs.backgroundColor);
     return border || fill || (cs.boxShadow && cs.boxShadow !== 'none');
   };
-  /** The box a field draws: itself, or the nearest painting ancestor within three levels. */
+  /** The box a field draws: its FieldBox when it sits in one, else itself, or the nearest painting ancestor within three levels. */
   const frameOf = (el) => {
+    const fieldBox = el.closest('.plus-field');
+    if (fieldBox) return fieldBox;
     if (paints(el)) return el;
     let node = el.parentElement;
     for (let i = 0; node && i < 3; i += 1, node = node.parentElement) if (paints(node)) return node;
@@ -151,8 +178,18 @@ export function measure(parts = {}) {
       return !INLINE.has(cs.display) && cs.position !== 'absolute' && cs.position !== 'fixed' && visible(c);
     });
   const inFlowChildren = (el) => inFlow(el).length;
+  /**
+   * An element's box. An inline element (a link in a sentence) reports the
+   * font's content area, 18 for a 14 font; its line box, the 20 its line
+   * height gives, is the height a reader's eye and the grid see.
+   */
   const boxOf = (el) => {
     const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    const line = cs.display === 'inline' ? parseFloat(cs.lineHeight) : NaN;
+    if (Number.isFinite(line) && line > r.height) {
+      return { left: round(r.left), top: round(r.top - (line - r.height) / 2), width: round(r.width), height: round(line) };
+    }
     return { left: round(r.left), top: round(r.top), width: round(r.width), height: round(r.height) };
   };
   /** A block of two or more rows: a column flex or a grid laying out two or more, or a block holding two or more blocks. */
@@ -346,7 +383,7 @@ export function measure(parts = {}) {
   };
   const navOf = new Map();
   for (const item of document.body.querySelectorAll(ITEM_ROLES)) {
-    if (item.closest('#plus-docs-fab-root') || !visible(item)) continue;
+    if (inChrome(item) || !visible(item)) continue;
     const region = regionOf(item) ?? (item.matches('li') ? null : item.parentElement);
     if (!region) continue;
     const row = rowOf(item);
@@ -354,7 +391,7 @@ export function measure(parts = {}) {
   }
   const headings = new Map();
   for (const list of document.body.querySelectorAll(LIST)) {
-    if (list.closest('#plus-docs-fab-root') || !visible(list)) continue;
+    if (inChrome(list) || !visible(list)) continue;
     const heading = headingOf(list);
     if (!heading) continue;
     headings.set(list, heading);
@@ -376,10 +413,19 @@ export function measure(parts = {}) {
     for (let node = el.parentElement; node && node !== document.body && !scroller; node = node.parentElement) {
       if (/auto|scroll/.test(getComputedStyle(node).overflowX)) scroller = node;
     }
+    // A column laid out beside another (a filter column at the start) is the column the table sits in: its edge, not the Section's.
+    let column = null;
+    for (let node = el.parentElement; edgeEl && node && node !== edgeEl && node !== document.body; node = node.parentElement) {
+      const host = node.parentElement;
+      if (!host || host === document.body) break;
+      const hcs = getComputedStyle(host);
+      if (/flex|grid/.test(hcs.display) && !hcs.flexDirection.startsWith('column') && inFlowChildren(host) >= 2) column = node;
+    }
     const edge = edgeEl ? edgeEl.getBoundingClientRect() : null;
+    const columnBox = column ? column.getBoundingClientRect() : null;
     return {
       cells: { left: round(cells[0].getBoundingClientRect().left), right: round(cells.at(-1).getBoundingClientRect().right) },
-      edge: edge ? { left: round(edge.left), right: round(edge.right) } : null,
+      edge: edge ? { left: round(Math.max(edge.left, columnBox?.left ?? edge.left)), right: round(Math.min(edge.right, columnBox?.right ?? edge.right)) } : null,
       overflows: scroller ? scroller.scrollWidth > scroller.clientWidth + 0.5 : false,
     };
   };
@@ -394,19 +440,24 @@ export function measure(parts = {}) {
       if (labelled && !el.contains(labelled)) trigger = labelled;
     }
     if (!trigger) {
-      const expanded = [...document.querySelectorAll('[aria-expanded="true"]')].filter((t) => !t.closest('#plus-docs-fab-root') && !el.contains(t) && visible(t));
+      const expanded = [...document.querySelectorAll('[aria-expanded="true"]')].filter((t) => !inChrome(t) && !el.contains(t) && visible(t));
       if (expanded.length === 1) [trigger] = expanded;
     }
     return {
       side: placed?.getAttribute('data-side') ?? null,
       align: placed?.getAttribute('data-align') ?? null,
-      trigger: trigger && visible(trigger) ? boxOf(trigger) : null,
+      trigger: trigger && visible(trigger) ? boxOf(kindOf(trigger) === 'field' ? frameOf(trigger) : trigger) : null,
     };
   };
 
   // Text: what an element sets itself, and where it sits.
   const NO_TEXT = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'TITLE', 'OPTION']);
   const normalizeSpace = (t) => t.replace(/\s+/g, ' ').trim();
+  /** Whether `el` is cut away from view by `clip` or `clip-path`, the usual way to hide a control from everyone but a screen reader. */
+  const screenReaderOnly = (el) => {
+    const cs = getComputedStyle(el);
+    return /^rect\(/.test(cs.clip) || /inset\(\s*50%/.test(cs.clipPath) || el.matches('.visually-hidden, .sr-only');
+  };
   /** Whether `el` or an ancestor is clipped to a pixel: text for screen readers only. */
   const clipped = (el) => {
     for (let node = el; node && node !== document.body; node = node.parentElement) {
@@ -448,7 +499,7 @@ export function measure(parts = {}) {
   const GROUP = 'nav, [role=navigation], [role=tablist], [role=menu]';
   const ROW = 'li, tr, [role=row], [role=listitem], [role=option], [role=treeitem]';
   // A repeated object: a row, a Card, or a form, select or menu trigger the same label can sit in separately.
-  const OBJECT = `${ROW}, .plus-template-card, form, fieldset, select, [role=combobox], [role=listbox], [role=radiogroup], [aria-haspopup]:not([aria-haspopup=false])`;
+  const OBJECT = `${ROW}, .plus-tile, .plus-choice-tile, .plus-field, .plus-template-card, .plus-template-section, .plus-accordion-item, form, fieldset, select, [role=combobox], [role=listbox], [role=radiogroup], [aria-haspopup]:not([aria-haspopup=false])`;
   const objectIds = new Map();
   const assignId = (map, node, prefix) => {
     if (!map.has(node)) map.set(node, `${prefix}${map.size + 1}`);
@@ -462,6 +513,11 @@ export function measure(parts = {}) {
       if (target) assignId(disclosed, target, 'd');
     }
   }
+  /** The Section a piece of text sits in, as the object id its repeats are compared by, or null. */
+  const sectionId = (el) => {
+    const section = el.closest('.plus-template-section');
+    return section ? assignId(objectIds, section, 'o') : null;
+  };
   /** Where a piece of text sits: what the exemptions for a repeat read. */
   const placeOf = (el) => {
     const group = el.closest(GROUP);
@@ -478,30 +534,96 @@ export function measure(parts = {}) {
       selectedNav: Boolean(group) && Boolean(el.closest('[aria-current]:not([aria-current=false]), [aria-selected=true]')),
       title: Boolean(el.closest('h1, [role=heading][aria-level="1"]')),
       rows: Boolean(el.closest(ROW)),
+      section: sectionId(el),
+      heading: Boolean(el.closest('h1, h2, h3, h4, h5, h6, [role=heading]')),
+      tab: Boolean(el.closest('[role=tab], .plus-tab-label')),
+      filter: Boolean(el.closest('.plus-filter-btn, .plus-filter-btn__label')),
+      segmented: Boolean(el.closest('.plus-segmented-control')),
+      description: Boolean(el.closest('[class*="-description"], [class*="__description"]')),
+      // A tab is a navigation label (a view name), not an action: its words still count against a sentence.
+      button: Boolean(el.closest('button, a.plus-btn, [role=button]')) && !el.closest('[role=tab]'),
+      part: Boolean(within(el, 'chips')),
       dialog: dialog ? assignId(objectIds, dialog, 'g') : null,
       objects,
       disclosure,
     };
   };
 
+  const ICON = ':scope > .plus-icon, :scope > i[class*="fa-"], :scope > svg';
+  /** The size, line height and tracking each bound medium text style resolves to, read once off a probe. */
+  const BOUND_STYLES = (() => {
+    const probe = document.createElement('span');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none';
+    probe.textContent = 'x';
+    document.body.appendChild(probe);
+    const resolved = ['heading-xs', 'heading-xxs', 'label-eyebrow'].map((name) => {
+      probe.className = name;
+      const cs = getComputedStyle(probe);
+      return [cs.fontSize, cs.lineHeight, cs.letterSpacing];
+    });
+    probe.remove();
+    return resolved;
+  })();
+  /** Whether the text is set in a bound style (heading xs, heading xxs or eyebrow): size, line height and tracking all match. */
+  const boundStyleOf = (el) => {
+    const cs = getComputedStyle(el);
+    return BOUND_STYLES.some(([size, line, tracking]) => size === cs.fontSize && line === cs.lineHeight && tracking === cs.letterSpacing);
+  };
+  /** The list row, tile or comment this text sits in, as a key; null outside one. */
+  const ITEM = 'li, [role=listitem], article.plus-comment, .plus-tile, .plus-choice-tile, .plus-template-card';
+  const itemIds = new Map(); // a Map, not a WeakMap: the key count names the next item
+  const itemKeyOf = (el) => {
+    let item = el.closest(ITEM);
+    // A row of a list that sets no item role (Home rows are plain divs) is the list's direct child.
+    for (let node = el; !item && node && node !== document.body; node = node.parentElement) if (node.parentElement?.matches('[role=list]')) item = node;
+    if (!item) return null;
+    if (!itemIds.has(item)) itemIds.set(item, `item${itemIds.size + 1}`);
+    return itemIds.get(item);
+  };
+  /**
+   * Why a piece of text may be medium weight: it sits beside an icon (Body/default/medium),
+   * in a field or choice label, in a table head or a title or heading part (Heading/xsmall),
+   * or in an unread notification.
+   */
+  const textContextOf = (el) => ({
+    besideIcon: Boolean(el.querySelector(ICON) || el.parentElement?.querySelector(ICON)),
+    inLabel: Boolean(el.closest('label, legend, .plus-field-label, .plus-fieldset-legend, .plus-datetime-section-label, .plus-option-row--group, .plus-setting-row__label, .plus-section-message-action, .plus-section-message-text a')),
+    boundStyle: boundStyleOf(el),
+    inChart: Boolean(el.closest('.highcharts-container, .highcharts-tooltip-container, .plus-chart-value')),
+    linkButton: Boolean(el.closest('.plus-btn--link')),
+    inHead: Boolean(el.closest('th, [role=columnheader]')),
+    titled: Boolean(el.closest('[class*="-title"], [class*="__title"], [class*="-heading"]')),
+    unread: Boolean(el.closest('.plus-notification-item--unread')),
+    inControl: Boolean(el.closest('button, a.plus-btn, [role=tab], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=option]')),
+    pagination: Boolean(el.closest('.plus-pagination')),
+    inMenu: Boolean(el.closest('[role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], .plus-dropdown-menu')),
+    itemName: itemKeyOf(el),
+  });
+  /** Text of something switched off: a disabled control, the label of one, or a disabled item or field (exempt from contrast, WCAG 1.4.3). */
+  const disabledTextOf = (el) =>
+    Boolean(el.closest('[disabled]:not(fieldset), [aria-disabled="true"], [data-disabled], [class*="--disabled"]') || el.closest('label')?.control?.disabled);
+
   /** What an element says: its own text, the phrase it sits in and where it sits; null when it sets no text. */
   const textFacts = (el) => {
     const text = ownTextOf(el);
-    return text ? { text, ...phraseOf(el), place: placeOf(el) } : null;
+    return text ? { text, ...phraseOf(el), place: placeOf(el), textContext: textContextOf(el), disabledText: disabledTextOf(el) } : null;
   };
 
   // Pass one: what to measure. A control's drawn box stands in for the control.
   const picked = new Map();
   const textOnly = [];
   for (const el of document.body.querySelectorAll('*')) {
-    if (el.closest('svg') || el.closest('#plus-docs-fab-root') || !visible(el)) continue;
+    if (el.closest('svg') || inChrome(el) || !visible(el)) continue;
     const kind = kindOf(el);
     if (kind) {
+      // An input clipped to a pixel (a honeypot, a screen-reader-only control) is no field a reader sees.
+      if (kind === 'field' && (clipped(el) || screenReaderOnly(el))) continue;
       const box = kind === 'field' ? frameOf(el) : el;
       if (!picked.has(box) || !picked.get(box).control) picked.set(box, { control: kind, source: el });
       continue;
     }
-    if (picked.has(el)) continue;
+    if (picked.has(el) || el.matches(WRAPPER)) continue;
     const cs = getComputedStyle(el);
     const wanted =
       el.hasAttribute('data-redline') ||
@@ -546,13 +668,16 @@ export function measure(parts = {}) {
       role: source.getAttribute('role'),
       level: source.getAttribute('aria-level'),
       hook: hookOf(el) ?? hookOf(source),
-      box: { left: round(r.left), top: round(r.top), width: round(r.width), height: round(r.height) },
+      box: boxOf(el),
       display: cs.display,
       direction: flex ? (cs.flexDirection.startsWith('column') ? 'column' : 'row') : null,
       wrap: flex && cs.flexWrap !== 'nowrap',
       rowGap: px(cs.rowGap),
       columnGap: px(cs.columnGap),
       inset: SIDES.map((side) => round(px(cs[`padding${side}`]) + (framed(cs) ? px(cs[`border${side}Width`]) : 0))),
+      // A clear border still takes its width off the padding (InlineEdit's read view), and a choice tile grows its border when selected: the rules read both beside the inset.
+      clearBorder: SIDES.map((side) => (parseFloat(cs[`border${side}Width`]) > 0 && cs[`border${side}Style`] !== 'none' && !drawn(cs, side) ? px(cs[`border${side}Width`]) : 0)),
+      borderWidth: SIDES.map((side) => (cs[`border${side}Style`] !== 'none' ? px(cs[`border${side}Width`]) : 0)),
       children: inFlowChildren(el),
       positioned: cs.position === 'absolute' || cs.position === 'fixed',
       control,
@@ -574,6 +699,8 @@ export function measure(parts = {}) {
       fontSize: px(cs.fontSize),
       lineHeight: cs.lineHeight === 'normal' ? null : px(cs.lineHeight),
       fontVariantNumeric: cs.fontVariantNumeric,
+      padding: SIDES.map((side) => px(cs[`padding${side}`])),
+      padBlock: round((px(cs.paddingTop) + px(cs.paddingBottom)) / 2),
       padX: round((px(cs.paddingLeft) + px(cs.paddingRight)) / 2),
       radius: px(cs.borderTopLeftRadius),
       color: cs.color,
@@ -582,7 +709,20 @@ export function measure(parts = {}) {
       textOverflow: cs.textOverflow,
       ring: ringOf(el, cs),
       isDot: el.classList.contains('plus-count--dot') || source.classList.contains('plus-count--dot'),
+      framed: Boolean(paints(el)),
+      ownRadius: Boolean(within(el, 'ownRadius')),
+      // Where a corner is meant to differ from the control's radius: the Sidebar rounds its rows (not its logo toggle or Inbox bell), a split button's seam is square.
+      inSidebar: Boolean(within(el, 'sidebarRows')),
+      inSidebarArea: Boolean(within(el, 'sidebarArea')),
+      splitJoined: Boolean(el.parentElement?.classList.contains('plus-split-btn') && el.matches(':last-child')),
       inTableRow: Boolean(source.closest('tr, [role=row]') || el.closest('tr, [role=row]')),
+      inTableHead: Boolean(source.closest('th, [role=columnheader]')),
+      inPagination: Boolean(source.closest('.plus-pagination')),
+      inHeaderRow: Boolean(within(source, 'headerRows')),
+      inActionBar: Boolean(within(source, 'actionBars')),
+      inClipTrack: Boolean(within(source, 'clipTracks')),
+      inPopup: Boolean(within(source, 'inlinePopups')),
+      bullets: Boolean(nav && getComputedStyle(source.matches('li') ? source : (source.closest('li') ?? source)).listStyleType !== 'none' && source.closest('li')),
       inToolbar: Boolean(source.closest('[role=toolbar]') || el.closest('[role=toolbar]')),
       outline: {
         width: px(cs.outlineWidth),

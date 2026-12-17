@@ -337,7 +337,7 @@ export const LessonViewBody = ({
                 <Button
                     key="back"
                     appearance="default"
-                    spacing="compact"
+                    spacing="default"
                     text="Back"
                     onClick={onBack}
                 />,
@@ -345,7 +345,7 @@ export const LessonViewBody = ({
                     ref={nextButtonRef}
                     key="next"
                     appearance="primary"
-                    spacing="compact"
+                    spacing="default"
                     text={nextButtonText}
                     isDisabled={isNextDisabled}
                     aria-describedby={isNextBlockedByFeedback ? nextReasonId : undefined}

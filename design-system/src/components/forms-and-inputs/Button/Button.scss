@@ -96,12 +96,17 @@ $btn-link-pressed: (
     // never makes a 26. Content centers in it.
     box-sizing: border-box;
     height: var(--control-md);
+    // A flex parent can shrink a control below its height (a button beside a
+    // full-height Sidebar). The floor is the same token, so the drawn height
+    // stays 32, 24 or 48.
+    min-height: var(--control-md);
     padding: 0 var(--pad-x-md);
     border-radius: var(--button-radius-default);
     gap: var(--inline-sm);
 
     &.plus-btn--compact {
         height: var(--control-sm);
+        min-height: var(--control-sm);
         padding: 0 var(--pad-x-sm);
         border-radius: var(--button-radius-compact);
 
@@ -115,6 +120,7 @@ $btn-link-pressed: (
 
     &.plus-btn--spacious {
         height: var(--control-xl);
+        min-height: var(--control-xl);
         padding: 0 var(--pad-x-lg);
         border-radius: var(--button-radius-spacious);
     }

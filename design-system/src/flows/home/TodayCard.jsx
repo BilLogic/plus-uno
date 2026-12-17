@@ -25,7 +25,7 @@ function renderTodayCardWrapper(leftCard, rightCard) {
             style={{
                 display: 'flex',
                 flexWrap: 'wrap',
-                gap: 'var(--inline-lg)',
+                gap: 'var(--grid-gutter)',
                 inlineSize: '100%',
                 boxSizing: 'border-box',
             }}
@@ -645,7 +645,6 @@ const TodayCard = ({
                                                     backgroundColor: 'var(--ds-text)',
                                                     color: 'var(--ds-text-inverse)',
                                                     font: 'var(--body-sm)',
-                                                    fontWeight: 'var(--type-weight-medium)',
                                                     whiteSpace: 'nowrap',
                                                 }}
                                             >
@@ -822,7 +821,7 @@ export const Next5DaysCard = ({
                                         style={{
                                             font: 'var(--body-sm)',
                                             color: isToday ? 'var(--ds-text-brand)' : 'var(--ds-text-subtle)',
-                                            fontWeight: isToday ? 'var(--type-weight-medium)' : 'normal',
+                                            fontWeight: isToday ? 'var(--type-weight-medium)' : 'var(--type-weight-regular)',
                                         }}
                                     >
                                         {tile.day}
@@ -849,7 +848,6 @@ export const Next5DaysCard = ({
                                             <span
                                                 style={{
                                                     font: 'var(--body-default)',
-                                                    fontWeight: 'var(--type-weight-medium)',
                                                     color: 'var(--ds-text)',
                                                 }}
                                             >
@@ -883,7 +881,6 @@ export const Next5DaysCard = ({
                                             <span
                                                 style={{
                                                     font: 'var(--body-default)',
-                                                    fontWeight: 'var(--type-weight-medium)',
                                                     color: 'var(--ds-text)',
                                                 }}
                                             >
@@ -916,7 +913,6 @@ export const Next5DaysCard = ({
                                             <span
                                                 style={{
                                                     font: 'var(--body-default)',
-                                                    fontWeight: 'var(--type-weight-medium)',
                                                     color: 'var(--ds-text-subtle)',
                                                 }}
                                             >

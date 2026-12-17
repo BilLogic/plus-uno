@@ -54,6 +54,7 @@ export default {
 export const PartPageStory = {
     name: 'Roster recap section',
     parameters: {
+        redline: { gallery: true },
         a11y: {
             config: {
                 // Multiple open accordion sections share the identical visible header text on this Part doc page, colliding under landmark-unique.

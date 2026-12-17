@@ -107,6 +107,7 @@ $inset-24: calc((var(--control-md) - var(--icon-lg)) / 2);
 .plus-template-sidebar__group {
     position: relative;
     z-index: 1;
+    gap: var(--frame-sidebar-title-gap);
 }
 
 .plus-template-sidebar__group,
@@ -114,11 +115,11 @@ $inset-24: calc((var(--control-md) - var(--icon-lg)) / 2);
 .plus-template-sidebar__tabs {
     display: flex;
     flex-direction: column;
-    gap: var(--frame-sidebar-row-gap);
 }
 
 .plus-template-sidebar__list,
 .plus-template-sidebar__tabs {
+    gap: var(--frame-sidebar-row-gap);
     margin: 0;
     padding: 0;
     list-style: none;

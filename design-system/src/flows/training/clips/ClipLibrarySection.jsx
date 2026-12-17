@@ -104,7 +104,7 @@ const CompetencyGroup = ({ competency, clips, onSeeAll, onOpenLessons, onOpenCli
             <>
                 <Button
                     appearance="link"
-                    spacing="compact"
+                    spacing="default"
                     iconBefore="book"
                     text="Lessons in this competency"
                     onClick={() => onOpenLessons?.(competency.id)}

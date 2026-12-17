@@ -96,7 +96,7 @@ test('four-grid: edge: within half a pixel of 4 grid passes; past it fails', () 
 
 test('control-padding: pass: 32 control with pad-y 6 and pad-x 12', () => {
   const btn = el({
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     box: { width: 100, height: 32 },
     inset: [6, 12, 6, 12],
   });
@@ -105,7 +105,7 @@ test('control-padding: pass: 32 control with pad-y 6 and pad-x 12', () => {
 
 test('control-padding: fail: pad-y off formula, or pad-x not larger than pad-y', () => {
   const badPadY = el({
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     box: { width: 100, height: 32 },
     inset: [8, 12, 8, 12], // expected pad-y: 6
   });
@@ -115,7 +115,7 @@ test('control-padding: fail: pad-y off formula, or pad-x not larger than pad-y',
   assert.equal(findingsY[0].offset, 2);
 
   const badPadX = el({
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     box: { width: 100, height: 32 },
     inset: [6, 4, 6, 4], // pad-x 4 <= pad-y 6
   });
@@ -125,17 +125,17 @@ test('control-padding: fail: pad-y off formula, or pad-x not larger than pad-y',
 });
 
 test('control-padding: edge: within tolerance on pad-y passes; past it fails', () => {
-  const pass = run([el({ control: 'button', box: { width: 100, height: 32 }, inset: [6.4, 12, 6.4, 12] })], 'control-padding');
+  const pass = run([el({ control: 'button', classes: ['plus-btn'], box: { width: 100, height: 32 }, inset: [6.4, 12, 6.4, 12] })], 'control-padding');
   assert.deepEqual(pass, []);
 
-  const fail = run([el({ control: 'button', box: { width: 100, height: 32 }, inset: [6.6, 12, 6.6, 12] })], 'control-padding');
+  const fail = run([el({ control: 'button', classes: ['plus-btn'], box: { width: 100, height: 32 }, inset: [6.6, 12, 6.6, 12] })], 'control-padding');
   assert.equal(fail.length, 1);
   assert.equal(fail[0].offset, 0.6);
 });
 
 test('control-padding: controls holding stacked or multi-line content are skipped (Spacing.mdx § A control)', () => {
   const stackedTrigger = el({
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     box: { width: 400, height: 68 },
     inset: [16, 16, 16, 16],
     items: [{ stack: true, lines: 2 }],
@@ -149,7 +149,7 @@ test('control-padding: controls holding stacked or multi-line content are skippe
 
 test('inner-gap: pass: gap between parts is no larger than padding', () => {
   const btn = el({
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     direction: 'row',
     columnGap: 4,
     inset: [6, 12, 6, 12],
@@ -160,7 +160,7 @@ test('inner-gap: pass: gap between parts is no larger than padding', () => {
 
 test('inner-gap: fail: gap between parts exceeds padding', () => {
   const btn = el({
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     direction: 'row',
     children: 2,
     columnGap: 12,
@@ -175,7 +175,7 @@ test('inner-gap: fail: gap between parts exceeds padding', () => {
 
 test('inner-gap: single-child icon button is skipped and parentPadding does not override inset (Spacing.mdx)', () => {
   const iconBtn = el({
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     direction: 'row',
     children: 1,
     columnGap: 6,
@@ -183,7 +183,7 @@ test('inner-gap: single-child icon button is skipped and parentPadding does not 
     box: { width: 32, height: 32 },
   });
   const nestedBtn = el({
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     direction: 'row',
     children: 2,
     columnGap: 8,
@@ -261,14 +261,14 @@ test('tag-size: edge: half a pixel within bounds passes; past it fails', () => {
 // =============================================================================
 
 test('pointer-target: pass: 32+ outside table rows/toolbars; 24+ inside table rows/toolbars', () => {
-  const btnOutside = el({ control: 'button', box: { width: 32, height: 32 } });
-  const btnInRow = el({ control: 'button', inTableRow: true, box: { width: 24, height: 24 } });
+  const btnOutside = el({ control: 'button', classes: ['plus-btn'], box: { width: 32, height: 32 } });
+  const btnInRow = el({ control: 'button', classes: ['plus-btn'], inTableRow: true, box: { width: 24, height: 24 } });
   assert.deepEqual(run([btnOutside, btnInRow], 'pointer-target'), []);
 });
 
 test('pointer-target: fail: under 32 outside; under 24 inside table rows/toolbars', () => {
-  const smallOutside = el({ control: 'button', box: { width: 24, height: 24 } });
-  const smallInRow = el({ control: 'button', inTableRow: true, box: { width: 20, height: 20 } });
+  const smallOutside = el({ control: 'button', classes: ['plus-btn'], box: { width: 24, height: 24 } });
+  const smallInRow = el({ control: 'button', classes: ['plus-btn'], inTableRow: true, box: { width: 20, height: 20 } });
   const findings = run([smallOutside, smallInRow], 'pointer-target');
   assert.equal(findings.length, 2);
   assert.match(findings[0].expected, /at least 32 × 32/);
@@ -276,10 +276,10 @@ test('pointer-target: fail: under 32 outside; under 24 inside table rows/toolbar
 });
 
 test('pointer-target: edge: within tolerance of minimum target passes; past it fails', () => {
-  const pass = run([el({ control: 'button', box: { width: 31.6, height: 31.6 } })], 'pointer-target');
+  const pass = run([el({ control: 'button', classes: ['plus-btn'], box: { width: 31.6, height: 31.6 } })], 'pointer-target');
   assert.deepEqual(pass, []);
 
-  const fail = run([el({ control: 'button', box: { width: 31.4, height: 31.4 } })], 'pointer-target');
+  const fail = run([el({ control: 'button', classes: ['plus-btn'], box: { width: 31.4, height: 31.4 } })], 'pointer-target');
   assert.equal(fail.length, 1);
 });
 
@@ -318,7 +318,7 @@ test('icon-size: edge: within tolerance of 16 passes; past it fails', () => {
 // 7. avatar-size
 // =============================================================================
 
-test('avatar-size: pass: allowed sizes 24, 32, 40, 48 with 2 ring in group', () => {
+test('avatar-size: pass: Avatar.mdx sizes with 2 ring in group', () => {
   const a24 = el({ avatar: true, box: { width: 24, height: 24 } });
   const a32Group = el({ avatar: true, inGroup: true, ring: 2, box: { width: 32, height: 32 } });
   assert.deepEqual(run([a24, a32Group], 'avatar-size'), []);
@@ -329,7 +329,7 @@ test('avatar-size: fail: off scale size, or missing 2 ring in group', () => {
   const missingRing = el({ avatar: true, inGroup: true, box: { width: 32, height: 32 } });
   const findings = run([badSize, missingRing], 'avatar-size');
   assert.equal(findings.length, 2);
-  assert.match(findings[0].expected, /avatar size 24, 32, 40 or 48/);
+  assert.match(findings[0].expected, /avatar size 16, 24, 32, 40, 96 or 128/);
   assert.match(findings[1].expected, /stacked avatar has a 2 ring/);
 });
 
@@ -345,8 +345,8 @@ test('avatar-size: edge: within tolerance of 32 passes; past it fails', () => {
 // 8. corner-radius (includes acceptance test for suggestion & standalone button)
 // =============================================================================
 
-test('corner-radius: ACCEPTANCE CASE: suggestion follows height ÷ 4 (8) and standalone button follows --button-radius-default / --button-radius-compact', () => {
-  // A suggestion at height 32 with radius 6 fails and reports expected 8.
+test('corner-radius: ACCEPTANCE CASE: suggestion follows the Tag radius (4) and standalone button follows --button-radius-default / --button-radius-compact', () => {
+  // A suggestion with radius 6 fails and reports the Tag radius, 4 (Suggestion.mdx § Tokens).
   const badSuggestion = el({
     suggestion: true,
     classes: [PART_CLASSES.suggestion],
@@ -355,14 +355,14 @@ test('corner-radius: ACCEPTANCE CASE: suggestion follows height ÷ 4 (8) and sta
   });
   const failFindings = run([badSuggestion], 'corner-radius');
   assert.equal(failFindings.length, 1);
-  assert.equal(failFindings[0].expected, 'control radius = height ÷ 4 (8)');
+  assert.equal(failFindings[0].expected, 'Suggestion radius = Tag radius (4)');
   assert.equal(failFindings[0].measured, 6);
-  assert.equal(failFindings[0].offset, -2);
+  assert.equal(failFindings[0].offset, 2);
   assert.match(failFindings[0].conflict, /Radius\.mdx § Buttons/);
 
   // A standalone button at height 32 with radius 8 fails against --button-radius-default (6) and carries the conflict note.
   const badBtn = el({
-    control: 'button',
+    control: 'button', classes: ['plus-btn'],
     box: { width: 80, height: 32 },
     radius: 8,
   });
@@ -372,15 +372,15 @@ test('corner-radius: ACCEPTANCE CASE: suggestion follows height ÷ 4 (8) and sta
   assert.equal(btnFindings[0].measured, 8);
   assert.match(btnFindings[0].conflict, /Radius\.mdx § Buttons/);
 
-  // Suggestion at height 32 with radius 8 passes; standalone buttons at 32 (radius 6) and 24 (radius 4) pass.
+  // Suggestion with the Tag radius (4) passes; standalone buttons at 32 (radius 6) and 24 (radius 4) pass.
   const goodSuggestion = el({
     suggestion: true,
     classes: [PART_CLASSES.suggestion],
     box: { width: 80, height: 32 },
-    radius: 8,
+    radius: 4,
   });
-  const goodBtn32 = el({ control: 'button', box: { width: 80, height: 32 }, radius: 6 });
-  const goodBtn24 = el({ control: 'button', box: { width: 60, height: 24 }, radius: 4 });
+  const goodBtn32 = el({ control: 'button', classes: ['plus-btn'], box: { width: 80, height: 32 }, radius: 6 });
+  const goodBtn24 = el({ control: 'button', classes: ['plus-btn'], box: { width: 60, height: 24 }, radius: 4 });
   assert.deepEqual(run([goodSuggestion, goodBtn32, goodBtn24], 'corner-radius'), []);
 });
 
@@ -391,7 +391,7 @@ test('corner-radius: throws when radii options are missing', () => {
 
 test('corner-radius: pass: button in field, nested inner, focus ring outline, templates and hairline 1px outline', () => {
   const field = el({ control: 'field', radius: 10, box: { width: 200, height: 40 } });
-  const btnInField = el({ control: 'button', buttonInField: true, radius: 6, box: { width: 60, height: 32 } });
+  const btnInField = el({ control: 'button', classes: ['plus-btn'], buttonInField: true, radius: 6, box: { width: 60, height: 32 } });
   const nested = el({ nestedInner: true, parentRadius: 16, parentPadding: 8, radius: 8 });
   const ring = el({ radius: 8, outline: { style: 'solid', width: 2, offset: 2 } });
   const hairlineDialog = el({ classes: [PART_CLASSES.dialog], radius: 16, outline: { style: 'solid', width: 1, offset: -1 } });
@@ -403,7 +403,7 @@ test('corner-radius: pass: button in field, nested inner, focus ring outline, te
 
 test('corner-radius: fail: button in field, nested inner, focus ring outline and templates with wrong radius', () => {
   const field = el({ control: 'field', radius: 10, box: { width: 200, height: 40 } });
-  const badBtn = el({ control: 'button', buttonInField: true, radius: 8, box: { width: 60, height: 32 } }); // expected 6
+  const badBtn = el({ control: 'button', classes: ['plus-btn'], buttonInField: true, radius: 8, box: { width: 60, height: 32 } }); // expected 6
   const badNested = el({ nestedInner: true, parentRadius: 16, parentPadding: 8, radius: 10 }); // expected 8
   const badRing = el({ radius: 8, outline: { style: 'solid', width: 2, offset: -2 } }); // expected offset 2
   const badCard = el({ classes: [PART_CLASSES.card], radius: 12 }); // expected 16
@@ -415,10 +415,10 @@ test('corner-radius: fail: button in field, nested inner, focus ring outline and
 });
 
 test('corner-radius: edge: suggestion radius within tolerance passes; past it fails', () => {
-  const pass = run([el({ suggestion: true, box: { width: 80, height: 32 }, radius: 8.4 })], 'corner-radius');
+  const pass = run([el({ suggestion: true, box: { width: 80, height: 32 }, radius: 4.4 })], 'corner-radius');
   assert.deepEqual(pass, []);
 
-  const fail = run([el({ suggestion: true, box: { width: 80, height: 32 }, radius: 8.6 })], 'corner-radius');
+  const fail = run([el({ suggestion: true, box: { width: 80, height: 32 }, radius: 4.6 })], 'corner-radius');
   assert.equal(fail.length, 1);
   assert.equal(fail[0].offset, 0.6);
 });
@@ -431,7 +431,7 @@ test('type-weight: pass: 400 for headings 16+ and body, 500 for headings <=14 an
   const h20 = el({ tag: 'h1', fontSize: 20, fontWeight: '400' });
   const h16 = el({ tag: 'h2', fontSize: 16, fontWeight: '400' });
   const h14 = el({ tag: 'h3', fontSize: 14, fontWeight: '500' });
-  const ctrl = el({ control: 'button', fontWeight: '500' });
+  const ctrl = el({ control: 'button', classes: ['plus-btn'], fontWeight: '500' });
   const body = el({ body: true, fontWeight: '400' });
   const strong = el({ inlineStrong: true, fontWeight: '600' });
 
@@ -441,7 +441,7 @@ test('type-weight: pass: 400 for headings 16+ and body, 500 for headings <=14 an
 test('type-weight: fail: incorrect weights on headings, body, control labels or strong', () => {
   const badH20 = el({ tag: 'h1', fontSize: 20, fontWeight: '600' });
   const badH14 = el({ tag: 'h3', fontSize: 14, fontWeight: '400' });
-  const badCtrl = el({ control: 'button', fontWeight: '400' });
+  const badCtrl = el({ control: 'button', classes: ['plus-btn'], fontWeight: '400' });
   const badBody = el({ body: true, fontWeight: '500' });
   const badStrong = el({ inlineStrong: true, fontWeight: '700' });
 
@@ -469,7 +469,7 @@ test('type-weight: nav rows, section titles, heading-wrapped triggers, tablist t
   const countInNav = el({ id: 'ct1', parent: 'nr2', classes: [PART_CLASSES.countTag], text: '3', fontSize: 12, fontWeight: '400' });
 
   const h2 = el({ id: 'h2-acc', tag: 'h2', fontSize: 16, fontWeight: '400', text: null, children: 1 });
-  const trigger = el({ id: 'btn-acc', parent: 'h2-acc', control: 'button', text: null, children: 1 });
+  const trigger = el({ id: 'btn-acc', parent: 'h2-acc', control: 'button', classes: ['plus-btn'], text: null, children: 1 });
   const accTitle = el({ id: 't-acc', parent: 'btn-acc', textOnly: true, text: 'Whole session', fontSize: 16, fontWeight: '400' });
   const accSummary = el({ id: 's-acc', parent: 'btn-acc', textOnly: true, text: '3 questions', fontSize: 12, fontWeight: '400' });
 
@@ -477,7 +477,7 @@ test('type-weight: nav rows, section titles, heading-wrapped triggers, tablist t
   const h3Span = el({ id: 'h3-s', parent: 'h3-card', textOnly: true, text: 'Session ratings', fontSize: 14, fontWeight: '500' });
 
   const tablist = el({ id: 'tl1', tag: 'div', role: 'tablist' });
-  const tab = el({ id: 'tab1', parent: 'tl1', control: 'button', role: 'tab', nav: { region: 'tl1', part: 'row' }, text: 'To write', fontSize: 14, fontWeight: '500' });
+  const tab = el({ id: 'tab1', parent: 'tl1', control: 'button', classes: ['plus-btn'], role: 'tab', nav: { region: 'tl1', part: 'row' }, text: 'To write', fontSize: 14, fontWeight: '500' });
 
   const ol = el({ id: 'ol1', tag: 'ol' });
   const olRow = el({ id: 'li1', parent: 'ol1', nav: { region: 'ol1', part: 'row' }, text: null, children: 0 });
@@ -491,7 +491,7 @@ test('type-weight: nav rows, section titles, heading-wrapped triggers, tablist t
   assert.equal(listFindings.length, 1);
   assert.equal(listFindings[0].expected, 'body weight 400');
 
-  // Avatar and Tag initials use Heading/xsmall weight 500; Tag label uses 400.
+  // Avatar and Tag initials set their own weight; the Tag label uses 400.
   const avatar = el({ id: 'av1', classes: [PART_CLASSES.avatar], text: null, children: 1 });
   const avatarInit = el({ id: 'av1-i', parent: 'av1', textOnly: true, classes: [PART_CLASSES.avatarInitials], text: 'MK', fontSize: 12, fontWeight: '500' });
   const tag = el({ id: 'tg1', classes: [PART_CLASSES.tag], text: null, children: 2 });
@@ -499,16 +499,16 @@ test('type-weight: nav rows, section titles, heading-wrapped triggers, tablist t
   const tagLabel = el({ id: 'tg1-l', parent: 'tg1', textOnly: true, classes: [PART_CLASSES.tagLabel], text: 'Maya', fontSize: 14, fontWeight: '400' });
   assert.deepEqual(run([avatar, avatarInit, tag, tagInit, tagLabel], 'type-weight'), []);
 
-  const badAvatarInit = el({ id: 'av2-i', textOnly: true, classes: [PART_CLASSES.avatarInitials], text: 'MK', fontSize: 12, fontWeight: '400' });
-  const badTagInit = el({ id: 'tg2-i', textOnly: true, classes: [PART_CLASSES.tagInitials], text: 'MK', fontSize: 7, fontWeight: '400' });
-  const initFindings = run([badAvatarInit, badTagInit], 'type-weight');
-  assert.equal(initFindings.length, 2);
-  assert.equal(initFindings[0].expected, 'initials weight 500');
-  assert.equal(initFindings[1].expected, 'initials weight 500');
+  // Initials have no weight clause: 400 or 500 passes, 600 still fails.
+  const looseAvatarInit = el({ id: 'av2-i', textOnly: true, classes: [PART_CLASSES.avatarInitials], text: 'MK', fontSize: 12, fontWeight: '400' });
+  const looseTagInit = el({ id: 'tg2-i', textOnly: true, classes: [PART_CLASSES.tagInitials], text: 'MK', fontSize: 7, fontWeight: '400' });
+  assert.deepEqual(run([looseAvatarInit, looseTagInit], 'type-weight'), []);
+  const heavyInit = el({ id: 'tg3-i', textOnly: true, classes: [PART_CLASSES.tagInitials], text: 'MK', fontSize: 7, fontWeight: '600' });
+  assert.equal(run([heavyInit], 'type-weight').length, 1);
 
   // A button nested inside a heading that has its own text still expects control label weight 500.
   const hWithBtn = el({ id: 'h2-b', tag: 'h2', fontSize: 16, fontWeight: '400', text: 'Title', children: 1 });
-  const nestedBtn = el({ id: 'btn-in-h', parent: 'h2-b', control: 'button', text: 'Edit', fontSize: 14, fontWeight: '400' });
+  const nestedBtn = el({ id: 'btn-in-h', parent: 'h2-b', control: 'button', classes: ['plus-btn'], text: 'Edit', fontSize: 14, fontWeight: '400' });
   const nestedBtnFindings = run([hWithBtn, nestedBtn], 'type-weight');
   assert.equal(nestedBtnFindings.length, 1);
   assert.equal(nestedBtnFindings[0].expected, 'control label weight 500');
@@ -581,7 +581,7 @@ test('text-contrast: edge: 4.5 passes, 4.49 fails, and disabled controls are exe
     color: 'rgb(118, 119, 118)',
     background: 'rgb(255, 255, 255)',
   });
-  const disabledBtn = el({ id: 'btn-dis', control: 'button', disabled: true, text: null });
+  const disabledBtn = el({ id: 'btn-dis', control: 'button', classes: ['plus-btn'], disabled: true, text: null });
   const disabledLabel = el({
     parent: 'btn-dis',
     textOnly: true,

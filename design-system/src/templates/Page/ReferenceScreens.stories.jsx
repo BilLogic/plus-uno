@@ -24,6 +24,7 @@ import {
     PanelHeader,
 } from '@/templates';
 import { FitStage } from '@/storybook-docs/lib/fit-stage.jsx';
+import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
 
 export default {
     title: 'Templates/Page/Reference screens',
@@ -48,7 +49,7 @@ export const ListWithFilters = {
         const rows = sessions.filter((row) => row.student.toLowerCase().includes(query.toLowerCase()) && (status === 'All' || row.status === status));
         const reset = () => { setQuery(''); setStatus('All'); };
         return (
-            <Frame sidebar={<Sidebar user="supervisor" activeId="admin-sessions" />}>
+            <Frame sidebar={<Sidebar user="supervisor" activeId="admin-sessions" account={ACCOUNT} />}>
                 <Page
                     header={<PageHeader title="Session review queue" />}
                     banner={<Banner appearance="announcement">Review notes are visible to the session tutor.</Banner>}
@@ -142,7 +143,7 @@ export const DetailWithPanel = {
         const [saved, setSaved] = useState('Start with unit rates.');
         return (
             <FitStage width={1600} scrollable>
-                <Frame sidebar={<Sidebar user="supervisor" activeId="admin-sessions" />} style={{ blockSize: '100vh' }} defaultPanelOpen panelStorageKey={null}
+                <Frame sidebar={<Sidebar user="supervisor" activeId="admin-sessions" account={ACCOUNT} />} style={{ blockSize: '100vh' }} defaultPanelOpen panelStorageKey={null}
                     panelLabel="Session review notes" panel={<ReviewPanel value={saved} onSave={setSaved} />}>
                     <Page
                         header={<PageHeader title="Ana Ruiz · Session review" actions={<EditNotes />} />}

@@ -358,6 +358,24 @@ corpus:
   `dist/redline/overlays/` (`--overlays all|fail`, `--filter <substr>`,
   `--widths <list>`, `--fail-rule <id>`). Exits 1 when any story errors or has
   an unaccepted fail-severity finding.
+- **What it measures:** the settled, full-size product UI. Each story loads with
+  `prefers-reduced-motion` emulated, and after each resize the runner finishes
+  every running animation and transition before it measures. A docs stage scaled
+  to fit its well is laid out at real size. A story that renders Storybook's
+  error page (or its "no preview" page) is recorded as an error. Docs chrome is
+  skipped: the browser frame's tab bar, the page view's bar, anatomy legends,
+  example-pair cards and the header and sections of a docs article, the demo
+  labels, example-pair captions and anatomy markers; Storybook wrappers lay the
+  story out and are skipped themselves. Only the PageView's page and a fit
+  stage's inner box are unscaled; a prototype's own inline scale stays. Stories under
+  Foundations and Get started are specimens and guides for readers, so the
+  runner skips them (the redline fixtures stay: they are the known-bad cases).
+- **Galleries (`parameters.redline.gallery`):** a story that shows many examples
+  side by side sets `gallery: true`; the rules marked `perView` (`one-h1`,
+  `one-primary`, `one-raised-card`) skip it, `repeated-facts` ignores its status,
+  avatar and flag labels, and `control-height` skips only its one-height-per-row
+  check there. Part pages (`PartPageStory`) and the size and
+  appearance galleries set it.
 - **CI job (`.github/workflows/redline-stories.yml`):** runs
   `npm run redline:stories` on pull requests touching `design-system/**`,
   `scripts/redline*.mjs`, `scripts/lib/redline/**`, `.storybook/**`,
@@ -377,6 +395,30 @@ corpus:
   rule locally with `npm run redline:stories -- --fail-rule <rule-id>` (unknown
   ids error with the list of valid rule ids), then add its id to
   `PROMOTED_FAIL_RULES` so unaccepted findings from that rule exit 1 in CI.
+
+**False-positive estimates (one rule per row).** From the triage of the full
+run (3,249 stories, four widths, 21,610 findings), each rule's share of findings
+that were the rule's fault (not the component's), updated by the fixes that
+followed it. The "now" figures are estimates from that triage, not a re-run. A
+rule over 20% stays report-only, as every rule does while `PROMOTED_FAIL_RULES`
+is empty, and its note names what is left.
+
+| Rule | Run | Now | Status |
+|---|---:|---:|---|
+| heading-gap, text-contrast, card-gutter, center-line, one-h1, card-in-card | 0% | 0% | under 20% |
+| pointer-target | 5% | 5% | under 20% |
+| icon-size | 11% | 11% | under 20% |
+| corner-radius | 93% | ~7% | under 20%: only a Sidebar row takes the row radius |
+| type-weight | 30% | ~8% | under 20%: the name line covers divs and cards, a link Button and a Section message link are labels; chart text outside the chart library's container is not yet covered |
+| group-gap | 26% | ~0% | under 20%: a list item is one group |
+| four-grid | 23% | ~0% | under 20%: tag initials are exempt |
+| template-spec | 39% | ~0% | under 20%: closed-Sidebar columns start from the content column's live left edge |
+| control-height | ~20% | ~20% | on the line; a wrapping field may grow, not yet in the rule |
+| repeated-facts | 97% | still over 20% | report-only: slot labels, clock times, descriptions, Button and chip labels are exempt; field markers, fact values, tab labels, comment authors and the Date and Time labels still match |
+| token-step | 100% | still over 20% | report-only: stage boxes, a clear border and a selected choice tile are fixed; about 77 findings remain, the lesson card's icon indent, which no doc names |
+| popup-placement | 100% | 100% | report-only: the trigger lookup mis-measures; fix it before reading these as bugs |
+| one-primary | 33% | 33% | report-only: the fixture's two primaries stay |
+| shadow-floats | 100% of 12 | too few | report-only: the lifts are the Range thumb, the current Carousel slide, an elevated Tag, a Flag and a Dialog |
 
 The same workflow runs the design system's unit suite, `npm run
 test:design-system` (vitest on jsdom, no browser), as its own `design-system`

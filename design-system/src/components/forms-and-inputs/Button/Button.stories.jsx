@@ -195,6 +195,7 @@ export const Overview = {
 
 /** One of each appearance. */
 export const Appearances = {
+    parameters: { redline: { gallery: true } },
     render: () => (
         <div style={row}>
             {BUTTON_APPEARANCES.map((appearance) => (
@@ -217,6 +218,7 @@ export const Appearances = {
 
 /** Default draws 32, compact draws 24, spacious draws 48. Padding and radius come from tokens; the icon-to-label gap is 4. */
 export const Spacing = {
+    parameters: { redline: { gallery: true } },
     render: () => (
         <div style={row}>
             <Button appearance="primary" text="Default" iconBefore="plus" />
@@ -268,6 +270,7 @@ export const Icons = {
 
 /** Counts sit at 16 across compact (24), default (32) and spacious (48) buttons; filled appearances take `isInverse`. */
 export const WithCount = {
+    parameters: { redline: { gallery: true } },
     render: () => (
         <div style={{ display: 'grid', gap: 'var(--stack-lg)' }}>
             <div style={row}>
@@ -416,6 +419,7 @@ export const Disabled = { render: () => <Button appearance="primary" text="Disab
 
 /** Loading swaps the label for a 16 Spinner, across all spacings, and blocks interaction. */
 export const Loading = {
+    parameters: { redline: { gallery: true } },
     render: () => (
         <div style={row}>
             <Button appearance="primary" text="Loading" isLoading />
@@ -523,7 +527,7 @@ export const Interactive = {
  * neutral subtle step.
  */
 export const StateSteps = {
-    parameters: { docs: { disable: true } },
+    parameters: { docs: { disable: true }, redline: { gallery: true } },
     render: () => (
         <div style={row}>
             {BUTTON_APPEARANCES.map((appearance) => (
@@ -701,6 +705,7 @@ const footerCaptionStyle = {
 
 /** Footer tracks (r5): 4 equal tracks inside container padding, spacious (48) buttons with shouldFitContainer. */
 export const FooterLayouts = {
+    parameters: { redline: { gallery: true } },
     render: () => (
         <div style={footerStageStyle}>
             <div style={footerCardStyle}>

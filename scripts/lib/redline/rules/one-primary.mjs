@@ -22,6 +22,7 @@ export default {
   id: 'one-primary',
   description: 'At most one enabled Primary per area (Section, Card, Modal or the page header); with more, each is named.',
   severity: 'report',
+  perView: true, // the judge skips it for a gallery story (`parameters.redline.gallery`)
   source: 'design-system/src/components/forms-and-inputs/Button/Button.mdx § Use one primary action per area.',
   judge({ elements }) {
     const index = indexById(elements);

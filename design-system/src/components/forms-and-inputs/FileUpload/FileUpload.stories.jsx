@@ -638,3 +638,7 @@ export const Overflow = {
         await expectFullTextReachable(canvasElement, canvasElement.querySelector('.plus-file-item__name'), LONG_FILE);
     },
 };
+
+// Side-by-side examples, not one view: the one-per-view redline rules skip them.
+Styles.parameters = { redline: { gallery: true } };
+InteractionStates.parameters = { redline: { gallery: true } };
