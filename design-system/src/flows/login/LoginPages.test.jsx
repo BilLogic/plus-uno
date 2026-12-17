@@ -1,5 +1,5 @@
 import React from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import LoginOverview from './LoginOverview.jsx';
@@ -19,9 +19,11 @@ describe('Flows › Login › LoginOverview', () => {
         expect(screen.getByRole('heading', { level: 2, name: 'Flows' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { level: 2, name: 'Screens' })).toBeInTheDocument();
 
-        expect(screen.getAllByRole('link', { name: 'Log in' })).toHaveLength(2);
-        expect(screen.getByRole('link', { name: 'Before you start' })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Try a demo' })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Accept the tutor agreements' })).toBeInTheDocument();
+        const flows = document.querySelector('section[aria-labelledby="heading-flows"]');
+        const screens = document.querySelector('section[aria-labelledby="heading-screens"]');
+        expect(within(flows).getByRole('link', { name: 'Log in' })).toBeInTheDocument();
+        expect(within(screens).getByRole('link', { name: 'Before you start' })).toBeInTheDocument();
+        expect(within(flows).getByRole('link', { name: 'Try a demo' })).toBeInTheDocument();
+        expect(within(flows).getByRole('link', { name: 'Accept the tutor agreements' })).toBeInTheDocument();
     });
 });

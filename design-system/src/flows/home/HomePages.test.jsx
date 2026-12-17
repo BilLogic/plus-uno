@@ -42,7 +42,12 @@ const PART_DOCS_IDS = new Set([
     profileMenuStories,
 ].map((module) => `${kebab(module.default.title)}--docs`));
 
-const HOME_FLOWS = HOME_FLOWS_BY_PHASE.flatMap(({ flows }) => flows);
+const isHomeFlow = (flow) =>
+    flow.role !== 'Every role'
+    && flow.steps.every((step) => step.screen === 'Home')
+    && (!flow.walk || flow.walk.screen === 'Home');
+
+const HOME_FLOWS = HOME_FLOWS_BY_PHASE.flatMap(({ flows }) => flows).filter(isHomeFlow);
 
 /** Shipped docs name stories and Parts, never a board file or a ruling date. */
 const BOARD_WORDS = /\.dc\.html|HM-[A-Z]|Final, \d|\b\d{1,2} (Nov|Dec)\b/;

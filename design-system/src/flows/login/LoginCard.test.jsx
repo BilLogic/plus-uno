@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import LoginCard from './LoginCard.jsx';
-import { ANATOMY } from './LoginCard.stories.jsx';
+import { ANATOMY } from '../../screens/login/log-in/LoginCard.stories.jsx';
 import { LOGIN_USER } from './fixtures.js';
 
 afterEach(() => {
