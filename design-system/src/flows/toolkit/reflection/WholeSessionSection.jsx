@@ -26,7 +26,8 @@ export const MISSING_ONE = 'Choose one';
 export const MISSING_ANY = 'Select at least one option.';
 
 export const blank = (val) => !val || !val.trim();
-export const questions = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' };
+// A step above the fields inside, so the questions sit further apart than the choices in a field.
+export const questions = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' };
 export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 export const asksWorked = (rating) => rating >= 3;

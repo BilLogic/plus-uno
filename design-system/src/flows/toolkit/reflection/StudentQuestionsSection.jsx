@@ -194,7 +194,7 @@ export const Answers = ({ items }) => (
         {items.map(({ label, value }) => (
             <div key={label} style={stack('--stack-sm')}>
                 <dt className="body-default" style={{ color: 'var(--ds-text)' }}>{label}</dt>
-                <dd className="body-default" style={{ margin: 0, color: 'var(--ds-text)', fontWeight: 'var(--type-weight-medium)' }}>{value}</dd>
+                <dd className="body-default" style={{ margin: 0, color: 'var(--ds-text)' }}>{value}</dd>
             </div>
         ))}
     </dl>

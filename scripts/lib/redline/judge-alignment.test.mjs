@@ -286,6 +286,16 @@ test('one-primary: an open Modal is an area; the page under its Blanket is out o
   assert.equal(run([blanket, modal, button('primary', { parent: modal.id }), button('ai', { parent: modal.id })], 'one-primary').length, 2);
 });
 
+test('one-primary: a Popup is its own area, so its Primary sits beside the page Primary', () => {
+  const popup = part('popup');
+  assert.deepEqual(run([
+    button('primary', { label: 'Next: Reflect' }),
+    popup,
+    button('primary', { parent: popup.id, label: 'Request lead tutor' }),
+  ], 'one-primary'), []);
+  assert.equal(run([popup, button('primary', { parent: popup.id }), button('primary', { parent: popup.id })], 'one-primary').length, 2);
+});
+
 // card-in-card and table-in-card
 
 test('card-in-card: Cards side by side pass; a Card inside a Card is named', () => {

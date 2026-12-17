@@ -43,7 +43,7 @@ const idOf = (block) => `week-${block.key.replace(/[^a-z0-9]+/gi, '-')}`;
  * described as the list describes it; today's says when its Zoom opens and
  * offers Open session; an open fill-in offers Take session and a weekly slot
  * Sign up, named as the lists name them; a session signed up for this visit
- * carries its New tag. A school too long for its column ends in an ellipsis.
+ * carries its New tag. The time stays whole. A school too long for its column ends in an ellipsis.
  */
 const Block = ({ block, dayLabel, range, onTakeSession, onSignUp, onOpenSession }) => {
     const { row, kind } = block;
@@ -72,8 +72,8 @@ const Block = ({ block, dayLabel, range, onTakeSession, onSignUp, onOpenSession 
                 ...look,
             }}
         >
-            <span className="body-sm" style={{ ...inline, maxInlineSize: '100%', minInlineSize: 0 }} data-block-title>
-                <span style={{ ...tabular, whiteSpace: 'nowrap' }}>{time}</span>
+            <span className="body-sm" style={{ ...inline, flexWrap: 'wrap', maxInlineSize: '100%', minInlineSize: 0 }} data-block-title>
+                <span data-block-time style={{ ...tabular, whiteSpace: 'nowrap', flexShrink: 0 }}>{time}</span>
                 {isOwn ? (
                     <DescribedButton
                         id={`${id}-open-tip`}
@@ -82,12 +82,12 @@ const Block = ({ block, dayLabel, range, onTakeSession, onSignUp, onOpenSession 
                         spacing="compact"
                         text={row.school}
                         aria-label={`${row.school}, ${dayLabel}`}
-                        // Shrinks with its column, so its label can end in an ellipsis.
-                        style={{ minInlineSize: 0 }}
+                        // At least the 24 pointer-target floor. It shrinks to that and ellipsizes; the time does not.
+                        style={{ minInlineSize: 'var(--control-sm)', flex: '1 1 var(--control-sm)', maxInlineSize: '100%' }}
                         onClick={() => onOpenSession?.(row)}
                     />
                 ) : (
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.school}</span>
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minInlineSize: 0, flex: '1 1 auto', maxInlineSize: '100%' }}>{row.school}</span>
                 )}
             </span>
             {kind === 'today' ? (

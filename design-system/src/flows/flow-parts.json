@@ -1151,6 +1151,7 @@
           "DynamicTable",
           "EmptyState",
           "FooterActions",
+          "HeadCell",
           "Heading",
           "Icon",
           "IconButton",

@@ -13,6 +13,7 @@ import {
     DropdownMenu,
     EmptyState,
     FooterActions,
+    HeadCell,
     Heading,
     Icon,
     IconButton,
@@ -69,7 +70,8 @@ const DEFAULT_SAVE_NOTE = () => Promise.resolve();
 const SUBLINE = { margin: 0, color: 'var(--ds-text-subtle)' };
 // The report's line sits under its title row, inside the header.
 const HEADER_STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--dialog-stack-sm)' };
-const HEADER_ROW = { display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', minWidth: 0 };
+// A step above the tag group and the actions, so the groups sit further apart than the items inside them.
+const HEADER_ROW = { display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)', minWidth: 0 };
 const TAGS = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', flexWrap: 'wrap' };
 // More and Close sit together at the row's end.
 const END = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', marginInlineStart: 'auto' };
@@ -87,6 +89,13 @@ const GOAL_COLUMNS = { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0
 
 /** The goal history caption, naming the table screen readers read the charts from. */
 export const GOAL_HISTORY_CAPTION = 'Goal history: achieved and target each week';
+
+/** Heading/xxsmall, including a row head the thead rule does not cover. */
+const HEAD_TYPE = {
+    font: 'var(--heading-xxs)',
+    letterSpacing: 'var(--heading-xxs-tracking)',
+    color: 'var(--ds-text-subtle)',
+};
 
 /**
  * The weeks a student's goal history shows, oldest first: each week before
@@ -190,19 +199,19 @@ const GoalsTab = ({ goals, firstName }) => {
                 ))}
             </div>
             {weeks.length ? (
-                <table className="visually-hidden">
+                <table className="plus-table visually-hidden">
                     <caption>{GOAL_HISTORY_CAPTION}</caption>
                     <thead>
                         <tr>
-                            <th scope="col">Week</th>
-                            <th scope="col">Effort</th>
-                            <th scope="col">Progress</th>
+                            <HeadCell label="Week" style={HEAD_TYPE} />
+                            <HeadCell label="Effort" style={HEAD_TYPE} />
+                            <HeadCell label="Progress" style={HEAD_TYPE} />
                         </tr>
                     </thead>
                     <tbody>
                         {weeks.map((week) => (
                             <tr key={week.label}>
-                                <th scope="row">{week.soFar ? `${week.label} (so far)` : week.label}</th>
+                                <HeadCell label={week.soFar ? `${week.label} (so far)` : week.label} scope="row" style={HEAD_TYPE} />
                                 <td>{ofTarget('effort', week.effort)}</td>
                                 <td>{ofTarget('progress', week.progress)}</td>
                             </tr>

@@ -220,7 +220,7 @@ const openRow = (row, handlers, from) => {
         cells: [
             { key: row.sortDate, content: <span style={medium}>{row.date}</span> },
             { key: row.sortTime, content: time },
-            { key: row.school, content: <span style={medium}>{row.school}</span> },
+            { key: row.school, content: row.school },
             { key: row.period, content: row.period },
             { key: row.tutors, content: <span style={subtle}>{row.tutors}</span> },
             { key: tag.text, content: <StatusTag appearance={tag.appearance}>{tag.text}</StatusTag> },
@@ -296,7 +296,7 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
                 ...NO_ELLIPSIS,
                 content: (
                     <span style={dateAndTag}>
-                        <span style={medium}>{row.date}</span>
+                        {row.date}
                         {isToday ? <StatusTag appearance="info">Today</StatusTag> : null}
                     </span>
                 ),
@@ -421,7 +421,7 @@ const earlierRow = (row, handlers) => {
         cells: [
             { key: `${row.day} ${row.start}`, content: <span style={medium}>{row.date}</span> },
             { key: row.start, content: time },
-            { key: row.school, content: <span style={medium}>{row.school}</span> },
+            { key: row.school, content: row.school },
             { key: row.period, content: row.period },
             { key: status.text, ...NO_ELLIPSIS, content: status.content },
             // Where a reflection opened from: climbing back out returns focus to this cell's Button, past the row's tags.
