@@ -56362,6 +56362,7 @@
 				"Frame",
 				"Icon",
 				"Illustration",
+				"Image",
 				"Link",
 				"Page",
 				"ProgressBar",
@@ -56521,6 +56522,7 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
+				"Image",
 				"Link",
 				"LinkButton",
 				"Page",
@@ -57043,6 +57045,7 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
+				"Image",
 				"Link",
 				"LinkButton",
 				"Page",
@@ -62974,6 +62977,7 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
+				"Image",
 				"Inbox panel",
 				"LineChart",
 				"Link",
@@ -65883,6 +65887,7 @@
 				"FlagGroup",
 				"Icon",
 				"Illustration",
+				"Image",
 				"Link",
 				"ProgressBar",
 				"Sidebar",
@@ -65967,7 +65972,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Template:** `Card`, `Frame`, `Page`, `Section`, `Table`\n",
-					"- **Components:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Icon`, `Illustration`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`\n"
+					"- **Components:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Icon`, `Illustration`, `Image`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`\n"
 				]
 			}
 		},

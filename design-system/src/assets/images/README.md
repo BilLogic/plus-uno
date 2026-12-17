@@ -9,6 +9,7 @@ This directory contains all static image assets for the PLUS Design System, orga
 - `illustrations/` - Body masks of the 12 legacy illustration characters, used by the `Illustration` component
 - `illustrations/scenes/` - The PLUS scene illustrations (Direction 2), flat-color SVGs traced from the approved drawings by `scripts/illustrations/trace-scene.py`. The paper outside each drawing is transparent and its soft blob takes `--ds-surface-sunken`; every other color belongs to the drawing. Trace a changed drawing again; never edit the paths by hand
 - `lessons/` - Training lesson illustrations for lesson card thumbnails (decorative, used with `alt=""`)
+- `lessons/banners/` - One 16:9 banner per Training lesson, named by the lesson `id` in `flows/training/lessons/fixtures.js`, as webp about 1200px wide. `lessonBanners.js` beside the fixtures picks them up by file name; a "-2" lesson reuses its original's banner, and a lesson with no file keeps its skill band
 
 **Note**: Logo images are handled by the Logo component (`design-system/src/assets/Logo/`), which uses inline SVG. For logo usage, use `<Logo />` from `@/assets/Logo` instead of static image files.
 

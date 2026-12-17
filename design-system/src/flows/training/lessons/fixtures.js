@@ -6,6 +6,8 @@
  * Plain data only: the Lessons page and its flow pieces read these values.
  */
 
+import { lessonBanner } from './lessonBanners';
+
 export const TUTOR = { id: 'jordan-diaz', name: 'Jordan Diaz', role: 'Tutor' };
 export const ANA_SOTO = { id: 'ana-soto', name: 'Ana Soto', role: 'Tutor' };
 export const MALIK_REED = { id: 'malik-reed', name: 'Malik Reed', role: 'Tutor' };
@@ -86,7 +88,7 @@ export const SKILL_GROUPS = [
  * The 27 lessons in the catalog, in the order the Lessons board draws them.
  * `status` is 'done', 'in-progress', 'onboarding' or null.
  */
-export const LESSONS_27 = [
+const CATALOG = [
     // Motivation to Learn (6)
     {
         id: 'reacting-to-errors',
@@ -349,6 +351,9 @@ export const LESSONS_27 = [
         status: 'done',
     },
 ];
+
+/** The catalog with each lesson's card banner, where one exists. */
+export const LESSONS_27 = CATALOG.map((lesson) => ({ ...lesson, banner: lessonBanner(lesson.id) }));
 
 /** Presets for board: Lessons (returning tutor, Jordan Diaz) */
 export const RETURNING_LESSONS = LESSONS_27;
