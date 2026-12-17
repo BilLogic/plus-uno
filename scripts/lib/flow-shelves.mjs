@@ -232,7 +232,7 @@ export function readShelves(repoRoot = REPO_ROOT) {
           activeStates: [],
           offeredStates: [],
         });
-      } else if (partMatch && !title.endsWith('/States')) {
+      } else if (partMatch && !title.endsWith('/States') && partMatch[2] !== 'Shared parts') {
         const area = partMatch[1];
         const screenName = partMatch[2];
         const partTitle = partMatch[3];

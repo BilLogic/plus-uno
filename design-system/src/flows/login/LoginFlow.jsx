@@ -3,8 +3,8 @@ import PropTypes from 'prop-types';
 
 import BeforeYouStartPage from './BeforeYouStartPage.jsx';
 import DemoPage from './DemoPage.jsx';
+import LoginView from './LoginView.jsx';
 import LoginPage from './LoginPage.jsx';
-import LoginShell from './LoginShell.jsx';
 
 /** The patterns the Login journey follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Forms', 'Errors', 'Notifications', 'Navigation'];
@@ -142,7 +142,7 @@ const LoginFlow = ({
                 );
             case 'done':
                 return (
-                    <LoginShell
+                    <LoginPage
                         title={destination}
                         description={`You would land on ${destination}.`}
                         contactHref={contactHref}
@@ -151,7 +151,7 @@ const LoginFlow = ({
             case 'login':
             default:
                 return (
-                    <LoginPage
+                    <LoginView
                         notice={notice}
                         email={email}
                         contactHref={contactHref}

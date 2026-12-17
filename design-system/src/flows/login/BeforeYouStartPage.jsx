@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 
 import { Button, Checkbox, Fieldset, Link, SectionMessage, VisuallyHidden } from '@/components';
 import { Card } from '@/templates';
-import LoginShell from './LoginShell.jsx';
+import LoginPage from './LoginPage.jsx';
 
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Forms', 'Errors', 'Loading'];
@@ -61,7 +61,7 @@ const BeforeYouStartPage = ({
     };
 
     return (
-        <LoginShell
+        <LoginPage
             title="Before you start"
             description={`Welcome, ${firstName}. Accept the agreements to use PLUS.`}
             contactHref={contactHref}
@@ -116,7 +116,7 @@ const BeforeYouStartPage = ({
                     </Button>
                 </form>
             </Card>
-        </LoginShell>
+        </LoginPage>
     );
 };
 

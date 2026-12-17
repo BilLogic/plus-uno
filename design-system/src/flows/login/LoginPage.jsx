@@ -1,64 +1,90 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import LoginCard from './LoginCard.jsx';
-import LoginShell from './LoginShell.jsx';
-
-/** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
-export const FLOW_PATTERNS = ['Notifications', 'Errors', 'Loading'];
+import { Heading, Link, Logo } from '@/components';
+import { Page } from '@/templates';
 
 /**
- * The Log in page: visitors choose between Google, Clever, and a demo.
- * `notice` puts one message at the top of the Card; `pending` puts a spinner
- * on the pressed button and makes the other actions unavailable.
+ * The shell login screens share: a centered column capped at --field-width-xl,
+ * the PLUS mark, one h1 with its supporting description line, the screen's
+ * primary content, and the "Need help? Contact us" footer.
  */
 const LoginPage = ({
-    notice = 'none',
-    pending = 'none',
-    email,
-    onGoogle,
-    onClever,
-    onDemo,
+    title,
+    description,
     contactHref = '#contact',
-    onDismissNotice,
+    children,
+    className,
+    style,
+    ...rest
 }) => {
     return (
-        <LoginShell
-            title="Log in to PLUS"
-            description="Use the Google account your invitation went to."
-            contactHref={contactHref}
+        <Page
+            className={className}
+            style={{
+                minBlockSize: '100vh',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                boxSizing: 'border-box',
+                ...style,
+            }}
+            {...rest}
         >
-            <LoginCard
-                notice={notice}
-                pending={pending}
-                email={email}
-                onGoogle={onGoogle}
-                onClever={onClever}
-                onDemo={onDemo}
-                contactHref={contactHref}
-                onDismissNotice={onDismissNotice}
-            />
-        </LoginShell>
+            <div
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'stretch',
+                    gap: 'var(--stack-2xl)',
+                    inlineSize: '100%',
+                    maxInlineSize: 'var(--field-width-xl)',
+                    marginInline: 'auto',
+                }}
+            >
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--stack-lg)', textAlign: 'center' }}>
+                    <div>
+                        <Logo size={48} appearance="colored" />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                        <Heading as="h1" size="lg">{title}</Heading>
+                        {description && (
+                            <div className="body-default" style={{ color: 'var(--ds-text-subtle)' }}>{description}</div>
+                        )}
+                    </div>
+                </div>
+                {children}
+                <p
+                    className="body-default"
+                    style={{
+                        margin: 0,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--ds-text-subtle)',
+                    }}
+                >
+                    <span>Need help?&nbsp;</span>
+                    <Link href={contactHref}>
+                        Contact us
+                    </Link>
+                </p>
+            </div>
+        </Page>
     );
 };
 
 LoginPage.propTypes = {
-    /** Notice banner to show above the sign-in options. */
-    notice: PropTypes.oneOf(['none', 'logged-out', 'session-ended', 'failed', 'no-invite']),
-    /** Which login provider is currently pending. */
-    pending: PropTypes.oneOf(['none', 'google', 'clever']),
-    /** The Google address the no-invitation message names. */
-    email: PropTypes.string,
-    /** Handler called when "Continue with Google" is clicked. */
-    onGoogle: PropTypes.func,
-    /** Handler called when "Log in with Clever" is clicked. */
-    onClever: PropTypes.func,
-    /** Handler called when "Try a demo" is clicked. */
-    onDemo: PropTypes.func,
-    /** Where "Contact us" and the no-invitation message's "contact us" go. */
+    /** The page's main title, rendered as a size lg h1 Heading. */
+    title: PropTypes.node.isRequired,
+    /** Supporting description line below the title. */
+    description: PropTypes.node,
+    /** Where "Contact us" goes. */
     contactHref: PropTypes.string,
-    /** Handler called when a dismissible notice is dismissed. */
-    onDismissNotice: PropTypes.func,
+    /** Screen content placed inside the centered column. */
+    children: PropTypes.node,
+    className: PropTypes.string,
+    style: PropTypes.object,
 };
 
 export default LoginPage;

@@ -30,6 +30,7 @@ Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, LockedToolkitRow,
 ## Flows
 
 - [Join my session on time](../../In-session/Join my session on time.md) — Happy path; 1 step
+- [Log out](../../Onboarding/Log out.md) — Happy path; 3 steps
 - [Get started as a new tutor](../../Onboarding/Get started as a new tutor.md) — Happy path; 3 steps
 - [Finish onboarding to unlock sign-up](../../Onboarding/Finish onboarding to unlock sign-up.md) — Exception; 2 steps
 - [Work through what I owe](../../Post-session/Work through what I owe.md) — Happy path; 2 steps
@@ -42,6 +43,8 @@ Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, LockedToolkitRow,
 - [Settle my To do list (Supervisor)](../../Pre-session/Settle my To do list (Supervisor).md) — Happy path; 3 steps
 - [Try again when call-offs did not load (Supervisor)](../../Pre-session/Try again when call-offs did not load (Supervisor).md) — Exception; 1 step
 - [Check whether tutors are keeping up (Supervisor)](../../Program Administration/Check whether tutors are keeping up (Supervisor).md) — Happy path; 1 step
+- [Read my updates in the Inbox](../../Program Administration/Read my updates in the Inbox.md) — Happy path; 3 steps
+- [Move between areas of the app](../../Program Administration/Move between areas of the app.md) — Happy path; 13 steps
 
 ## Screen frame
 

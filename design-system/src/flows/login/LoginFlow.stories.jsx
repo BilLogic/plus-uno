@@ -12,7 +12,7 @@ import LoginFlow from './LoginFlow.jsx';
 export default {
     title: 'Flows/Login/Journey',
     component: LoginFlow,
-    tags: ['!autodocs'],
+    tags: ['!autodocs', '!dev'],
     parameters: { layout: 'fullscreen', fullPage: true },
     argTypes: {
         role: {

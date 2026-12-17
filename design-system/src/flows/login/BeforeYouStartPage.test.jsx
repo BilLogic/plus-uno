@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import BeforeYouStartPage from './BeforeYouStartPage.jsx';
 import { LOGIN_USER } from './fixtures.js';
-import * as stories from './BeforeYouStart.stories.jsx';
+import * as stories from '@/screens/login/before-you-start/BeforeYouStart.stories.jsx';
 
 const composed = composeStories(stories);
 const ACCEPT = /I accept the Terms of use and tutor agreements/i;

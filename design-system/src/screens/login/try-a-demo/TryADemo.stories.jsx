@@ -1,13 +1,13 @@
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import DemoPage from './DemoPage.jsx';
+import DemoPage from '@/flows/login/DemoPage.jsx';
 
 /**
  * Flows › Login › Try a demo: visitors choose between Supervisor and Tutor demo views.
  * Covers the two illustrated choice tiles, validation, and continuing with a choice.
  */
 export default {
-    title: 'Flows/Login/Try a demo',
+    title: 'Screens/Login/Try a demo/States',
     component: DemoPage,
     tags: ['!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },

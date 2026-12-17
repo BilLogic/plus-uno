@@ -500,6 +500,14 @@ const preview = {
             ],
             "Onboarding",
             [
+              "Log in",
+              "Accept the tutor agreements",
+              "Try again after a failed log-in",
+              "Ask for access when I have no invitation",
+              "Try again when my agreement did not save",
+              "Log back in after a timeout",
+              "Try a demo",
+              "Log out",
               "Get started as a new tutor",
               "Finish onboarding to unlock sign-up",
               "Finish my onboarding modules",
@@ -586,27 +594,13 @@ const preview = {
               "Remind tutors who owe work",
               "Export the tutor list",
               "Make a tutor a lead tutor",
-              "Move a tutor to another supervisor"
-            ],
-            "App",
-            [
-              "Overview",
-              "Key flows",
-              "App journey"
+              "Move a tutor to another supervisor",
+              "Read my updates in the Inbox",
+              "Move between areas of the app"
             ],
             "Login",
             [
-              "Overview",
-              "Key flows",
-              "Journey",
-              "Log in",
-              "Before you start",
-              "Try a demo",
-              "Parts",
-              [
-                "Login shell",
-                "Log in card"
-              ]
+              "Overview"
             ],
             "Toolkit",
             [

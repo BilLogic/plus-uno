@@ -1,7 +1,7 @@
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import LoginPage from './LoginPage.jsx';
-import { LOGIN_USER } from './fixtures.js';
+import LoginView from '@/flows/login/LoginView.jsx';
+import { LOGIN_USER } from '@/flows/login/fixtures.js';
 
 /**
  * Flows › Login › Log in: the first screen a visitor reaches, offering Google,
@@ -9,8 +9,8 @@ import { LOGIN_USER } from './fixtures.js';
  * in-flight loading spinners.
  */
 export default {
-    title: 'Flows/Login/Log in',
-    component: LoginPage,
+    title: 'Screens/Login/Log in/States',
+    component: LoginView,
     tags: ['!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },
     args: {
