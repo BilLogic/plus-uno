@@ -128,15 +128,15 @@ A part of the app a person navigates to: Login, Home, Training, Toolkit, Admin. 
 _Avoid_: "section", "module", "tab" for an app area
 
 **Flow**:
-One user story the tutor completes, placed in a **Phase**, told as numbered steps across **Screen**s. It answers what the user is trying to do.
+One user story, placed in a **Phase**, told as numbered steps across **Screen**s.
 _Avoid_: "journey", "task flow"
 
 **Screen**:
-One page of the app in an **Area**, with the states it can show. It answers what the user sees.
+One app page in an **Area**, with the states it can show.
 _Avoid_: "view", "page" for a Screen
 
 **Part**:
-A building block of one **Screen**, such as a table or a form, named for its subject and kind.
+A building block of one **Screen**, named for its subject and kind.
 _Avoid_: "widget", "module"
 
 **Ticket draft**:
@@ -188,7 +188,7 @@ The product source of truth for the current service (Supabase), retrieved live. 
 _Avoid_: "the database"
 
 **uno-storybook**:
-The design-system source of truth: documentation for the coded components, the **Flow**s built from them and the **Screen**s and **Part**s those Flows cross (stories + MDX → /storybook). Not production code.
+The design-system source of truth: documentation for the coded components, and the **Flow**s, **Screen**s and **Part**s built from them (stories + MDX → /storybook). Not production code.
 _Avoid_: "the docs site"
 
 **Figma Core**:
