@@ -6,7 +6,8 @@ import SignUpModal from '@/flows/toolkit/sessions/SignUpModal.jsx';
 import { SESSIONS_PAGE, TUTOR_WEEKLY } from '@/flows/toolkit/fixtures.js';
 import * as stories from './SignUpModal.stories.jsx';
 
-const FACT = (n) => `.plus-facts__row:nth-child(${n})`;
+// A facts row lays out as `display: contents`, so it has no box of its own: the row's value is its box.
+const FACT = (n) => `.plus-facts__row:nth-child(${n}) .plus-facts__value`;
 
 export const ANATOMY = [
     { label: 'Modal', selector: '[role="dialog"]', component: 'Modal, 6 columns', description: 'Opened from Sign up on a weekly slot; the page behind is covered by the Blanket', side: 'top', at: 'start', holds: true },

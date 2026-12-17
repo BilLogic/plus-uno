@@ -8,6 +8,8 @@ import * as stories from './ApprovalsTable.stories.jsx';
 
 const Q = '[data-testid="approvals-queue"]';
 const FIRST_ROW = `${Q} tbody tr:first-child`;
+const ROWS = `${Q} tbody`; // every body row: a part takes the first row whose marker fits, so cells of one row do not stack their markers
+
 
 // Notes in the Part board's anatomy words, kept to the pieces this slice builds.
 export const ANATOMY = [
@@ -17,9 +19,9 @@ export const ANATOMY = [
     { label: 'Filters', selector: `${Q} button:has(.plus-filter-btn__label)`, component: 'FilterButton, PopupSelect', description: 'View (To decide, Decided, Automated), Scope, School, Type, right after Search', side: 'top', at: 'end' },
     { label: 'Header row', selector: `${Q} thead tr`, component: 'DynamicTable, Checkbox', description: 'Select-all checkbox and sortable columns: Tutor, Session, Notice, Unexcused this term, Coverage, Reason', side: 'end', at: 'start' },
     { label: 'Row', selector: FIRST_ROW, component: 'DynamicTable, Checkbox, Avatar', description: 'One request: select box, tutor, session, notice, unexcused this term, coverage, reason', side: 'start', at: 'middle' },
-    { label: 'Coverage', selector: `${FIRST_ROW} .plus-status`, component: 'StatusTag or Page-specific', description: '"No lead" in a tag, or who covers it as "4 of 4"', side: 'end', at: 'middle' },
-    { label: 'Decide', selector: `${FIRST_ROW} td:last-child button`, component: 'Button, default, compact', description: 'Opens the decision Panel for that row', side: 'end', at: 'middle' },
-    { label: 'Footer pager', selector: `${Q} nav`, component: 'DynamicTable, Pagination', description: 'Row range and page controls under the table', side: 'end', at: 'end' },
+    { label: 'Coverage', selector: `${ROWS} .plus-status`, component: 'StatusTag or Page-specific', description: '"No lead" in a tag, or who covers it as "4 of 4"', side: 'end', at: 'middle' },
+    { label: 'Decide', selector: `${ROWS} td:last-child button`, component: 'Button, default, compact', description: 'Opens the decision Panel for that row', side: 'end', at: 'middle' },
+    { label: 'Footer pager', selector: `${Q} .plus-table-footer`, component: 'DynamicTable, Pagination', description: 'Row range under the table, with page controls once the queue runs past one page', side: 'end', at: 'end' },
 ];
 
 export const RULES = [

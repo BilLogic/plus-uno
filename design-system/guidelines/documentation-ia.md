@@ -60,6 +60,7 @@ Two questions sort everything in our product documentation:
 - **Part page:** six blocks, in this order:
   1. **The part**: the Part rendered live in its default state, with a "Flow-local" or "Core component" tag.
   2. **Anatomy**: the live Part with numbered markers and a numbered legend. Marker targets and labels are authored beside the Part.
+     A marker's box is the part's visible element, cut to the figure and to any scrolling ancestor; an element with no box (`display: contents`) or hidden names nothing, so target the element that draws. A selector may match many elements (a cell in every row): each part takes the first one its gutter has room beside, so cells of one row land on neighboring rows. A part that renders only in some states gets no marker in the default one and says so in its legend. A Part page's play asserts the figure with `anatomyFigureIsSound` (`storybook-docs/lib/anatomy-asserts.js`).
   3. **Built from**: the Core components, templates and patterns the Part uses. Computed from its imports and the Screen's declared patterns.
   4. **Where used**: the Screens that render the Part. Computed.
   5. **States**: the states the Part's stories declare, in one canvas with a state picker, plus its props table. Computed from stories and prop types.

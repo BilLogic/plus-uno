@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, fn } from 'storybook/test';
 
+import { anatomyFigureIsSound } from '@/storybook-docs/lib/anatomy-asserts.js';
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import SessionsTable from '@/flows/toolkit/sessions/SessionsTable.jsx';
 import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE } from '@/flows/toolkit/fixtures.js';
@@ -8,21 +9,21 @@ import * as stories from './SessionsTable.stories.jsx';
 
 const OPEN = '[data-testid="sessions-open"]';
 const SCHEDULE = '[data-testid="sessions-schedule"]';
-const FIRST_ROW = `${OPEN} tbody tr:first-child`;
+const ROWS = `${OPEN} tbody`;
 
 export const ANATOMY = [
-    { label: 'Section heading', selector: `${OPEN} .plus-template-section-title`, component: 'Heading', description: '"Open to you"', side: 'top', at: 'start' },
+    { label: 'Section heading', selector: `${OPEN} .plus-template-section-title`, component: 'Heading', description: '"Open to you"', side: 'top', at: 'start', holds: true },
     { label: 'Count', selector: `${OPEN} .plus-count`, component: 'CountTag', description: 'How many sessions are open', side: 'top', at: 'middle' },
     { label: 'Column heads', selector: `${OPEN} thead tr`, component: 'DynamicTable', description: 'Sortable Date, Time, School, Teacher, Tutors and Type, then Action', side: 'top', at: 'end' },
-    { label: 'Date', selector: `${FIRST_ROW} td:nth-child(1)`, component: 'DynamicTable, tabular', description: 'Medium weight; weekly slots read "Tue from Dec 1"', side: 'start', at: 'middle' },
-    { label: 'Time', selector: `${FIRST_ROW} td:nth-child(2)`, component: 'DynamicTable, tabular', description: 'Start and end', side: 'start', at: 'middle' },
-    { label: 'School', selector: `${FIRST_ROW} td:nth-child(3)`, component: 'DynamicTable', description: 'The school in medium weight', side: 'start', at: 'middle' },
-    { label: 'Teacher', selector: `${FIRST_ROW} td:nth-child(4)`, component: 'DynamicTable', description: 'Teacher and period, on one line', side: 'start', at: 'middle' },
-    { label: 'Tutors', selector: `${FIRST_ROW} td:nth-child(5)`, component: 'DynamicTable, --ds-text-subtle, tabular', description: 'Tutors signed up of tutors needed, such as "2 of 3"', side: 'end', at: 'middle' },
-    { label: 'Type', selector: `${FIRST_ROW} .plus-status`, component: 'StatusTag', description: '"Fill-in, one session" (info) or "Weekly · 22 sessions" (neutral)', side: 'end', at: 'middle' },
-    { label: 'Action', selector: `${FIRST_ROW} button`, component: 'Button, default', description: 'One per row: "Take session" for a fill-in, "Sign up" for a weekly slot', side: 'end', at: 'middle' },
+    { label: 'Date', selector: `${ROWS} td:nth-child(1)`, component: 'DynamicTable, tabular', description: 'Medium weight; weekly slots read "Tue from Dec 1"', side: 'start', at: 'middle' },
+    { label: 'Time', selector: `${ROWS} td:nth-child(2)`, component: 'DynamicTable, tabular', description: 'Start and end', side: 'start', at: 'middle' },
+    { label: 'School', selector: `${ROWS} td:nth-child(3)`, component: 'DynamicTable', description: 'The school in medium weight', side: 'start', at: 'middle' },
+    { label: 'Teacher', selector: `${ROWS} td:nth-child(4)`, component: 'DynamicTable', description: 'Teacher and period, on one line', side: 'start', at: 'middle' },
+    { label: 'Tutors', selector: `${ROWS} td:nth-child(5)`, component: 'DynamicTable, --ds-text-subtle, tabular', description: 'Tutors signed up of tutors needed, such as "2 of 3"', side: 'end', at: 'middle' },
+    { label: 'Type', selector: `${ROWS} .plus-status`, component: 'StatusTag', description: '"Fill-in, one session" (info) or "Weekly · 22 sessions" (neutral)', side: 'end', at: 'middle' },
+    { label: 'Action', selector: `${ROWS} button`, component: 'Button, default', description: 'One per row: "Take session" for a fill-in, "Sign up" for a weekly slot', side: 'end', at: 'middle' },
     { label: 'Pager', selector: `${OPEN} nav`, component: 'Pagination', description: 'Shows the range and pages through open sessions', side: 'end', at: 'end' },
-    { label: 'Schedule filters', selector: `${SCHEDULE} .plus-section-row--views`, component: 'Tabs (pill) and SegmentedControl', description: 'Mine and All sessions, then Calendar and List', side: 'top', at: 'end' },
+    { label: 'Schedule filters', selector: `${SCHEDULE} .plus-section-row--views`, component: 'Tabs (pill) and SegmentedControl', description: 'Mine and All sessions, then Calendar and List', side: 'end', at: 'middle' },
     { label: 'Week grid', selector: `${SCHEDULE} [role="group"][aria-label^="Calendar"]`, component: 'Calendar, page-specific', description: 'Schedule, Calendar: Monday to Friday with an all-day row; an open fill-in is drawn dashed with a Take session button', side: 'start', at: 'middle' },
 ];
 
@@ -104,6 +105,8 @@ export const PartPageStory = {
         const hasRow = propsBlock.querySelector('tbody tr, tr');
         const hasGapRow = propsBlock.querySelector('.plus-docs-gap-row');
         expect(hasRow || hasGapRow, 'Properties block has either a row or the gap row').toBeTruthy();
+
+        await anatomyFigureIsSound(canvasElement, ANATOMY);
     },
 };
 

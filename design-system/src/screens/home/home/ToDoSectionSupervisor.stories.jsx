@@ -11,8 +11,8 @@ import {
 } from '@/flows/home/fixtures.js';
 
 export const ANATOMY = [
-    { label: 'Section', selector: '.plus-section', component: 'Section', description: 'A span of the page under one heading', side: 'top', at: 'start', holds: true },
-    { label: 'Heading', selector: '.plus-section h2', component: 'Heading', description: '"To do"', side: 'start', at: 'middle' },
+    { label: 'Section', selector: '.plus-template-section', component: 'Section', description: 'A span of the page under one heading', side: 'top', at: 'start', holds: true },
+    { label: 'Heading', selector: '.plus-template-section-title', component: 'Heading', description: '"To do"', side: 'start', at: 'middle' },
     { label: 'Kind', selector: '.plus-filter-btn', component: 'FilterButton', description: '"Kind: All"; filters by kind and counts each kind in its menu', side: 'top', at: 'end' },
     { label: 'List', selector: '[data-testid="supervisor-todo-list"]', component: 'Page-specific', description: 'One row per decision or job', side: 'bottom', at: 'middle' },
     { label: 'Person', selector: '[data-testid="supervisor-todo-list"] .plus-avatar', component: 'Avatar', description: 'Leads a row about one tutor', side: 'start', at: 'top' },
