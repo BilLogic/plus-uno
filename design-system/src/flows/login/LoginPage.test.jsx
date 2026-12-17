@@ -4,10 +4,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import LoginView from './LoginView.jsx';
 import LoginPage from './LoginPage.jsx';
-import LoginShell from './LoginShell.jsx';
 import { LOGIN_USER } from './fixtures.js';
-import * as stories from './Login.stories.jsx';
+import * as stories from '@/screens/login/log-in/LogIn.stories.jsx';
 
 const composed = composeStories(stories);
 
@@ -17,15 +17,15 @@ afterEach(() => {
 });
 
 describe('Flows › Login › Log in', () => {
-    describe('LoginShell', () => {
+    describe('LoginPage', () => {
         it('renders a single h1 heading, logo, description, and contact link', async () => {
             render(
-                <LoginShell
+                <LoginPage
                     title="Log in to PLUS"
                     description="Use the Google account your invitation went to."
                 >
                     <div data-testid="shell-child">Content</div>
-                </LoginShell>,
+                </LoginPage>,
             );
 
             const headings = screen.getAllByRole('heading', { level: 1 });
@@ -37,9 +37,9 @@ describe('Flows › Login › Log in', () => {
         });
     });
 
-    describe('LoginPage direct tests', () => {
+    describe('LoginView direct tests', () => {
         it('renders the default log-in screen with one h1 and all expected actions', async () => {
-            render(<LoginPage />);
+            render(<LoginView />);
 
             const headings = screen.getAllByRole('heading', { level: 1 });
             expect(headings).toHaveLength(1);
@@ -55,28 +55,28 @@ describe('Flows › Login › Log in', () => {
         });
 
         it('renders logged-out info message', async () => {
-            render(<LoginPage notice="logged-out" />);
+            render(<LoginView notice="logged-out" />);
             const alert = screen.getByRole('alert');
             expect(alert).toHaveTextContent('You have been logged out.');
             expect(screen.getByRole('button', { name: 'Dismiss message' })).toBeInTheDocument();
         });
 
         it('renders session-ended info message', async () => {
-            render(<LoginPage notice="session-ended" />);
+            render(<LoginView notice="session-ended" />);
             const alert = screen.getByRole('alert');
             expect(alert).toHaveTextContent('Your session ended. Log in again.');
             expect(screen.getByRole('button', { name: 'Dismiss message' })).toBeInTheDocument();
         });
 
         it('renders failed login warning message', async () => {
-            render(<LoginPage notice="failed" />);
+            render(<LoginView notice="failed" />);
             const alert = screen.getByRole('alert');
             expect(alert).toHaveTextContent("Login didn't complete. Try again.");
             expect(screen.getByRole('button', { name: 'Dismiss message' })).toBeInTheDocument();
         });
 
         it('renders non-dismissible warning message for no-invite', async () => {
-            render(<LoginPage notice="no-invite" email={LOGIN_USER.email} contactHref="/help" />);
+            render(<LoginView notice="no-invite" email={LOGIN_USER.email} contactHref="/help" />);
             const alert = screen.getByRole('alert');
             expect(alert).toHaveTextContent(`No invitation for ${LOGIN_USER.email}`);
             expect(alert).toHaveTextContent('Log in with the Google account your invitation was sent to, or contact us.');
@@ -88,32 +88,32 @@ describe('Flows › Login › Log in', () => {
 
         it('calls onGoogle when Google button is pressed', async () => {
             const onGoogle = vi.fn();
-            render(<LoginPage onGoogle={onGoogle} />);
+            render(<LoginView onGoogle={onGoogle} />);
             fireEvent.click(screen.getByRole('button', { name: 'Continue with Google' }));
             expect(onGoogle).toHaveBeenCalledTimes(1);
         });
 
         it('calls onClever when Clever button is pressed', async () => {
             const onClever = vi.fn();
-            render(<LoginPage onClever={onClever} />);
+            render(<LoginView onClever={onClever} />);
             fireEvent.click(screen.getByRole('button', { name: 'Log in with Clever' }));
             expect(onClever).toHaveBeenCalledTimes(1);
         });
 
         it('calls onDemo when Try a demo button is pressed', async () => {
             const onDemo = vi.fn();
-            render(<LoginPage onDemo={onDemo} />);
+            render(<LoginView onDemo={onDemo} />);
             fireEvent.click(screen.getByRole('button', { name: 'Try a demo' }));
             expect(onDemo).toHaveBeenCalledTimes(1);
         });
 
         it('points Contact us in the footer at contactHref', async () => {
-            render(<LoginPage contactHref="/help" />);
+            render(<LoginView contactHref="/help" />);
             expect(screen.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '/help');
         });
 
         it('disables other buttons and sets aria-busy when google login is pending', async () => {
-            render(<LoginPage pending="google" />);
+            render(<LoginView pending="google" />);
             const googleBtn = screen.getByRole('button', { name: 'Continue with Google' });
             expect(googleBtn).toHaveAttribute('aria-busy', 'true');
             expect(screen.getByRole('button', { name: 'Log in with Clever' })).toBeDisabled();
@@ -121,7 +121,7 @@ describe('Flows › Login › Log in', () => {
         });
 
         it('disables other buttons and sets aria-busy when clever login is pending', async () => {
-            render(<LoginPage pending="clever" />);
+            render(<LoginView pending="clever" />);
             const cleverBtn = screen.getByRole('button', { name: 'Log in with Clever' });
             expect(cleverBtn).toHaveAttribute('aria-busy', 'true');
             expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeDisabled();
@@ -131,7 +131,7 @@ describe('Flows › Login › Log in', () => {
         it('dismissing a notice removes it, calls onDismissNotice, and keeps focus on the page', async () => {
             const user = userEvent.setup();
             const onDismissNotice = vi.fn();
-            render(<LoginPage notice="logged-out" onDismissNotice={onDismissNotice} />);
+            render(<LoginView notice="logged-out" onDismissNotice={onDismissNotice} />);
 
             expect(screen.getByRole('alert')).toBeInTheDocument();
             const dismissButton = screen.getByRole('button', { name: 'Dismiss message' });
@@ -145,22 +145,22 @@ describe('Flows › Login › Log in', () => {
 
     describe('Messages over time', () => {
         it('announces a message that arrives after load, and shows it again after a dismissal', async () => {
-            const { rerender } = render(<LoginPage />);
+            const { rerender } = render(<LoginView />);
             expect(screen.queryByRole('alert')).toBeNull();
 
-            rerender(<LoginPage notice="failed" />);
+            rerender(<LoginView notice="failed" />);
             expect(await screen.findByRole('alert')).toHaveTextContent("Login didn't complete. Try again.");
 
             fireEvent.click(screen.getByRole('button', { name: 'Dismiss message' }));
             await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
 
-            rerender(<LoginPage notice="none" />);
-            rerender(<LoginPage notice="failed" />);
+            rerender(<LoginView notice="none" />);
+            rerender(<LoginView notice="failed" />);
             expect(await screen.findByRole('alert')).toBeInTheDocument();
         });
 
         it('keeps focus in the log-in group when a message is dismissed while a login is pending', async () => {
-            render(<LoginPage notice="failed" pending="clever" />);
+            render(<LoginView notice="failed" pending="clever" />);
             fireEvent.click(screen.getByRole('button', { name: 'Dismiss message' }));
             await waitFor(() => expect(screen.getByRole('group', { name: 'Ways to log in' })).toHaveFocus());
         });

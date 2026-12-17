@@ -1,35 +1,45 @@
 import React from 'react';
 
-import { Heading, Tag } from '@/components';
-import { Card } from '@/templates';
+import { Heading, Link, Tag } from '@/components';
+import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
-import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
-import dsIndex from '../../../agent-views/ds-index.json';
+import {
+    ACCEPT_THE_TUTOR_AGREEMENTS,
+    ASK_FOR_ACCESS_WHEN_I_HAVE_NO_INVITATION,
+    LOG_BACK_IN_AFTER_A_TIMEOUT,
+    LOG_IN,
+    TRY_A_DEMO,
+    TRY_AGAIN_AFTER_A_FAILED_LOG_IN,
+    TRY_AGAIN_WHEN_MY_AGREEMENT_DID_NOT_SAVE,
+} from '@/flows/onboarding/onboardingFlows.js';
+import { LOG_IN_PURPOSE } from '@/screens/login/log-in/logInScreen.js';
+import { BEFORE_YOU_START_PURPOSE } from '@/screens/login/before-you-start/beforeYouStartScreen.js';
+import { TRY_A_DEMO_PURPOSE } from '@/screens/login/try-a-demo/tryADemoScreen.js';
+
+const LOGIN_FLOWS = [
+    LOG_IN,
+    ACCEPT_THE_TUTOR_AGREEMENTS,
+    TRY_AGAIN_AFTER_A_FAILED_LOG_IN,
+    ASK_FOR_ACCESS_WHEN_I_HAVE_NO_INVITATION,
+    TRY_AGAIN_WHEN_MY_AGREEMENT_DID_NOT_SAVE,
+    LOG_BACK_IN_AFTER_A_TIMEOUT,
+    TRY_A_DEMO,
+];
+
+const LOGIN_SCREENS = [
+    { name: 'Log in', docsId: 'screens-login-log-in--docs', purpose: LOG_IN_PURPOSE },
+    { name: 'Before you start', docsId: 'screens-login-before-you-start--docs', purpose: BEFORE_YOU_START_PURPOSE },
+    { name: 'Try a demo', docsId: 'screens-login-try-a-demo--docs', purpose: TRY_A_DEMO_PURPOSE },
+];
+
+const ROLES = ['Tutor', 'Supervisor', 'School admin', 'Visitor'];
+const BLUEPRINT_SCENARIOS = ['Employment & Access'];
 
 /**
- * Login flow Overview: introduces the Login journey, its screens, flow-local parts,
- * declared patterns, and key flows.
+ * Login Overview: introduces the Login area, its roles, blueprint scenarios,
+ * Flows, and Screens.
  */
 export const LoginOverview = () => {
-    // Read screens and declared patterns from the computed flow data
-    const loginFlows = (dsIndex.flows || []).filter((f) => f.title?.startsWith('Flows/Login/'));
-    const screenOrder = ['Log in', 'Before you start', 'Try a demo'];
-    const screens = screenOrder.map((screenName) => {
-        const flow = loginFlows.find((f) => f.name === screenName);
-        const description = flow?.purpose
-            ? flow.purpose.replace(/^Flows\s*›\s*Login\s*›\s*[^:]+:\s*/i, '').trim()
-            : '';
-        return { name: screenName, description };
-    });
-
-    // Read flow-local parts from flow-parts.json
-    const parts = Object.values(FLOW_PARTS_DATA.Login || {}).sort((a, b) =>
-        a.name.localeCompare(b.name),
-    );
-
-    // Read patterns union across all login flows
-    const patternNames = [...new Set(loginFlows.flatMap((f) => f.patterns || []))].sort();
-
     return (
         <article
             className="sb-ds-component-docs not-prose"
@@ -41,10 +51,9 @@ export const LoginOverview = () => {
                 color: 'var(--ds-text)',
             }}
         >
-            {/* Header */}
             <header style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                 <span style={{ ...typeStyle('label-eyebrow'), color: 'var(--ds-text-subtle)' }}>
-                    Flow · Login
+                    Area · Login
                 </span>
                 <Heading as="h1" size="xl">
                     Overview
@@ -54,54 +63,81 @@ export const LoginOverview = () => {
                 </p>
             </header>
 
-            {/* Screens */}
+            <section aria-labelledby="heading-roles">
+                <Heading id="heading-roles" as="h2" size="md">Roles</Heading>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-sm)', marginTop: 'var(--stack-sm)' }}>
+                    {ROLES.map((role) => (
+                        <Tag key={role} text={role} color="blue" />
+                    ))}
+                </div>
+            </section>
+
+            <section aria-labelledby="heading-scenarios">
+                <Heading id="heading-scenarios" as="h2" size="md">Blueprint scenarios</Heading>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-sm)', marginTop: 'var(--stack-sm)' }}>
+                    {BLUEPRINT_SCENARIOS.map((scenario) => (
+                        <Tag key={scenario} text={scenario} color="teal" />
+                    ))}
+                </div>
+            </section>
+
+            <section aria-labelledby="heading-flows">
+                <Heading id="heading-flows" as="h2" size="md">Flows</Heading>
+                <div style={{ marginTop: 'var(--stack-md)' }}>
+                    <DocsTable>
+                        <thead>
+                            <tr>
+                                <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Flow</th>
+                                <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Kind</th>
+                                <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Role</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {LOGIN_FLOWS.map((flow) => (
+                                <tr key={flow.id}>
+                                    <td style={{ ...typeStyle('body-sm'), fontWeight: 'var(--type-weight-medium)' }}>
+                                        <Link href={`./?path=/docs/${flow.docsId}`}>
+                                            {flow.name}
+                                        </Link>
+                                    </td>
+                                    <td style={{ ...typeStyle('body-sm') }}>
+                                        <Tag text={flow.kind} color={flow.kind === 'Happy path' ? 'green' : 'orange'} />
+                                    </td>
+                                    <td style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
+                                        {flow.role}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </DocsTable>
+                </div>
+            </section>
+
             <section aria-labelledby="heading-screens">
                 <Heading id="heading-screens" as="h2" size="md">Screens</Heading>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))', gap: 'var(--stack-lg)' }}>
-                    {screens.map((screen) => (
-                        <Card key={screen.name} surface="raised" gap="md">
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                <Heading as="h3" size="sm">{screen.name}</Heading>
-                                {screen.description && (
-                                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                                        {screen.description}
-                                    </p>
-                                )}
-                            </div>
-                        </Card>
-                    ))}
-                </div>
-            </section>
-
-            {/* Flow-local parts */}
-            <section aria-labelledby="heading-parts">
-                <Heading id="heading-parts" as="h2" size="md">Flow-local parts</Heading>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--card-min-width-sm), 1fr))', gap: 'var(--stack-lg)' }}>
-                    {parts.map((part) => (
-                        <Card key={part.componentName} surface="raised" gap="md">
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                    <Heading as="h3" size="sm">{part.name}</Heading>
-                                    <Tag text="Flow-local" color="blue" />
-                                </div>
-                                {part.description && (
-                                    <p style={{ margin: 0, ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                                        {part.description}
-                                    </p>
-                                )}
-                            </div>
-                        </Card>
-                    ))}
-                </div>
-            </section>
-
-            {/* Patterns */}
-            <section aria-labelledby="heading-patterns">
-                <Heading id="heading-patterns" as="h2" size="md">Patterns</Heading>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-sm)' }}>
-                    {patternNames.map((pat) => (
-                        <Tag key={pat} text={pat} color="teal" />
-                    ))}
+                <div style={{ marginTop: 'var(--stack-md)' }}>
+                    <DocsTable>
+                        <thead>
+                            <tr>
+                                <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Screen</th>
+                                <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Purpose</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {LOGIN_SCREENS.map((scr) => (
+                                <tr key={scr.name}>
+                                    <td style={{ ...typeStyle('body-sm'), fontWeight: 'var(--type-weight-medium)' }}>
+                                        <Link href={`./?path=/docs/${scr.docsId}`}>
+                                            {scr.name}
+                                        </Link>
+                                    </td>
+                                    <td style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
+                                        {scr.purpose}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </DocsTable>
                 </div>
             </section>
         </article>

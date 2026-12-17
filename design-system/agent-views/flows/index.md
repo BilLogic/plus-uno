@@ -4,6 +4,17 @@
 
 A Flow is one user story as a series of Screens built from Core, with a Storybook face: Flows by phase (`Flows/<Phase>/<Flow>`), Screens by area (`Screens/<Area>/<Screen>`) with Parts nested, and legacy area flows until they move. This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow's Screens and what each is built from.
 
+## Onboarding
+
+- [Accept the tutor agreements](Onboarding/Accept the tutor agreements.md) — 3 steps
+- [Ask for access when I have no invitation](Onboarding/Ask for access when I have no invitation.md) — 1 step
+- [Log back in after a timeout](Onboarding/Log back in after a timeout.md) — 2 steps
+- [Log in](Onboarding/Log in.md) — 2 steps
+- [Log out](Onboarding/Log out.md) — 3 steps
+- [Try a demo](Onboarding/Try a demo.md) — 2 steps
+- [Try again after a failed log-in](Onboarding/Try again after a failed log-in.md) — 1 step
+- [Try again when my agreement did not save](Onboarding/Try again when my agreement did not save.md) — 1 step
+
 ## Pre-session
 
 - [Ask for a swap](Pre-session/Ask for a swap.md) — 3 steps
@@ -12,7 +23,19 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Sign up for a weekly slot](Pre-session/Sign up for a weekly slot.md) — 2 steps
 - [Sync sessions to my calendar](Pre-session/Sync sessions to my calendar.md) — 2 steps
 
+## Program Administration
+
+- [Read my updates in the Inbox](Program Administration/Read my updates in the Inbox.md) — 3 steps
+
 ## Screens
+
+### Login
+
+- [Before you start](Screens/Login/Before you start.md) — Login; 0 parts
+- [Log in](Screens/Login/Log in.md) — Login; 2 parts
+  - [Login card](Screens/Login/Log in/Login card.md)
+  - [Login page](Screens/Login/Log in/Login page.md)
+- [Try a demo](Screens/Login/Try a demo.md) — Login; 0 parts
 
 ### Toolkit
 
@@ -26,7 +49,6 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 ## Legacy flows
 
 - [App journey](App/App journey.md) — App; one page
-- [Before you start](Login/Before you start.md) — Login; one page
 - [Clips](Training/Clips.md) — Training; one page
 - [Coaching](Admin/Coaching.md) — Admin; one page
 - [Feedback](Toolkit/Feedback.md) — Toolkit; one page
@@ -34,7 +56,6 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Lesson](Training/Lesson.md) — Training; one page
 - [Lessons](Training/Lessons.md) — Training; one page
 - [Lessons journey](Training/Lessons journey.md) — Training; one page
-- [Log in](Login/Log in.md) — Login; one page
 - [No-show](Toolkit/No-show.md) — Toolkit; 2 Screens: Form, Sent
 - [Onboarding](Training/Onboarding.md) — Training; one page
 - [Reflection](Toolkit/Reflection.md) — Toolkit; 4 Screens: Session information, Students, Wrap-up, Submitted
@@ -44,7 +65,6 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Sessions](Admin/Sessions.md) — Admin; one page
 - [Students](Toolkit/Students.md) — Toolkit; one page
 - [Supervisor](Home/Supervisor.md) — Home; one page
-- [Try a demo](Login/Try a demo.md) — Login; one page
 - [Tutor](Home/Tutor.md) — Home; one page
 - [Tutors](Admin/Tutors.md) — Admin; 2 Screens: Attendance strip, Tutor record
 - [Tutors journey](Admin/Tutors journey.md) — Admin; one page

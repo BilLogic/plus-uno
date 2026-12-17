@@ -495,6 +495,16 @@ const preview = {
             "Overview",
             "Application",
             "Onboarding",
+            [
+              "Log in",
+              "Accept the tutor agreements",
+              "Try again after a failed log-in",
+              "Ask for access when I have no invitation",
+              "Try again when my agreement did not save",
+              "Log back in after a timeout",
+              "Try a demo",
+              "Log out"
+            ],
             "Pre-session",
             [
               "Pick up a fill-in",
@@ -506,25 +516,12 @@ const preview = {
             "In-session",
             "Post-session",
             "Program Administration",
-            "App",
             [
-              "Overview",
-              "Key flows",
-              "App journey"
+              "Read my updates in the Inbox"
             ],
             "Login",
             [
-              "Overview",
-              "Key flows",
-              "Journey",
-              "Log in",
-              "Before you start",
-              "Try a demo",
-              "Parts",
-              [
-                "Login shell",
-                "Log in card"
-              ]
+              "Overview"
             ],
             "Toolkit",
             [
@@ -563,6 +560,13 @@ const preview = {
             "Login",
             [
               "Overview",
+              "Log in",
+              [
+                "Login card",
+                "Login page"
+              ],
+              "Before you start",
+              "Try a demo",
               "*",
               "Shared parts"
             ],
