@@ -274,15 +274,12 @@ export const templateDocPatternCuts = (names) => [
 ];
 
 /**
- * A Flow view names the patterns its Screens declare. In a copy without pattern
- * docs those names point at pages that are gone, so each mention is cut the way
- * `FLOW_POINTERS` cuts a flow pointer: the Summary clause, each Screen's line
- * and the sentence that explains them.
+ * A Screen or part view names the patterns it declares. In a copy without
+ * pattern docs those names point at pages that are gone, so each line is cut
+ * the way `FLOW_POINTERS` cuts a flow pointer.
  */
 export const FLOW_PATTERN_CUTS = [
-  /; patterns the Flow declares: [^\n]*?(?=; \d+ Screens?\.)/g,
   /^- \*\*Patterns:\*\* [^\n]*\n/gm,
-  / Its patterns are the ones its step declares, on top of the Flow's\./g,
 ];
 /**
  * A pointer at a guide topic the copy's lookup no longer has, in the forms the

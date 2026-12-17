@@ -1764,6 +1764,7 @@ test('summarize reports tokens and turns per clean build next to escapes, reach 
 
 const FLOW_DOCS = ['AGENTS.md', 'design-system/guidelines/overview.md', 'skills/uno-prototype/references/deliverables/coded-build.md'];
 const MULTI_STEP = 'build a multi-step form where a tutor answers questions about a session';
+const FLOW_BRIEF = 'build a pre-session call off flow';
 
 test('with-flows keeps the coded Flows and every other arm\'s copy has none: no source, no view, no index entry, no pointer, no worked example', async () => {
   const { createLookup } = await import('./lib/ds-lookup.mjs');
@@ -1773,7 +1774,7 @@ test('with-flows keeps the coded Flows and every other arm\'s copy has none: no 
     assert.ok(fs.existsSync(path.join(kept, 'design-system/src/flows')), 'with-flows keeps the flows source');
     assert.ok(fs.existsSync(path.join(kept, 'design-system/agent-views/flows/index.md')), 'with-flows keeps the flow views');
     for (const rel of FLOW_DOCS) assert.match(fs.readFileSync(path.join(kept, rel), 'utf8'), FLOW_MENTION, `with-flows: ${rel} points at flows`);
-    assert.equal(createLookup(kept).find(MULTI_STEP).kit.flow?.name, 'Reflection');
+    assert.equal(createLookup(kept).find(FLOW_BRIEF).kit.flow?.name, 'Call off a session');
 
     for (const arm of ['current', 'lookup', 'checker-removed']) {
       const { root } = prepare({ ref: 'HEAD', arm, task: 'form-states', into: path.join(into, arm) });
@@ -1781,7 +1782,7 @@ test('with-flows keeps the coded Flows and every other arm\'s copy has none: no 
       assert.equal(fs.existsSync(path.join(root, 'design-system/agent-views/flows')), false, `${arm}: flow views`);
       for (const rel of FLOW_DOCS) assert.doesNotMatch(fs.readFileSync(path.join(root, rel), 'utf8'), FLOW_MENTION, `${arm}: ${rel} still points at flows`);
       const lookup = createLookup(root);
-      assert.equal(lookup.find(MULTI_STEP).kit.flow, undefined, `${arm}: the kit names no flow`);
+      assert.equal(lookup.find(FLOW_BRIEF).kit.flow, undefined, `${arm}: the kit names no flow`);
       assert.equal(lookup.guide('flow reflection').status, 'unknown', `${arm}: no flow by name`);
     }
   } finally { fs.rmSync(into, { recursive: true, force: true }); }
@@ -2136,7 +2137,7 @@ test('essentials: the template docs, the Flows and the pattern docs are gone fro
   const lookup = createLookup(c.essentials);
   // What the lookup sends names none of it: the guide with no argument, the instructions, each tool's text.
   for (const [what, text] of await lookupTexts(lookup)) assert.deepEqual(scan.pointersIn(text), [], what);
-  assert.doesNotMatch(lookup.guide().text, /ds_guide\("(?:templates|patterns|frame)"\)|nearest Flow/);
+  assert.doesNotMatch(lookup.guide().text, /ds_guide\("(?:templates|patterns|frame)"\)|nearest phase Flow/);
   const unknown = unknownGuide(lookup);
   for (const t of ['templates', 'frame', 'modal', 'patterns', 'forms', 'empty', 'common-actions']) {
     const answer = lookup.guide(t);
@@ -2183,7 +2184,7 @@ test('templates-flows: the template docs, the reference screens and the Flows st
   assert.ok(index.flows.length >= 10);
   for (const flow of index.flows) {
     assert.deepEqual(flow.patterns, [], flow.name);
-    assert.ok(flow.screens.every((s) => !s.patterns.length), flow.name);
+    assert.ok((flow.screens ?? []).every((s) => !s.patterns.length), flow.name);
     assert.doesNotMatch(flow.text, /patterns the Flow declares|^- \*\*Patterns:\*\*|ds guide (?:forms|errors|filtering|navigation)/m, `${flow.name}'s view names no pattern`);
   }
   assert.ok(Object.values(index.backEdges).every((e) => !e.governedBy.length), 'no "governed by" edge');
@@ -2193,13 +2194,13 @@ test('templates-flows: the template docs, the reference screens and the Flows st
   assert.deepEqual(scan.left, [], 'nothing in the copy points at a page that is not there');
   assert.ok(scan.goneTopics.includes('patterns') && scan.goneTopics.includes('forms') && !scan.goneTopics.includes('templates') && !scan.goneTopics.includes('frame'));
   const flowView = copyFile(c['templates-flows'], 'design-system/agent-views/flows/Screens/Admin/Tutors.md');
-  assert.match(flowView, /main template `Frame`; 0 Screens\./);
+  assert.match(flowView, /main template `Frame`; \d+ states; \d+ parts\./);
   assert.doesNotMatch(flowView, /[Pp]atterns/);
 
   const lookup = createLookup(c['templates-flows']);
   for (const [what, text] of await lookupTexts(lookup)) assert.deepEqual(scan.pointersIn(text), [], what);
   assert.match(lookup.guide().text, /ds_guide\("templates"\)/, 'the templates stay in the orientation');
-  assert.match(lookup.guide().text, /nearest Flow/, 'and so do the Flows');
+  assert.match(lookup.guide().text, /nearest phase Flow/, 'and so do the Flows');
   assert.doesNotMatch(lookup.guide().text, /ds_guide\("patterns"\)|<pattern>/);
   const unknown = unknownGuide(lookup);
   for (const t of ['patterns', 'forms', 'filtering', 'common-actions']) {
@@ -2215,8 +2216,8 @@ test('templates-flows: the template docs, the reference screens and the Flows st
   const searchField = lookup.find('SearchField');
   assert.ok(searchField.results.length > 0, 'SearchField is found');
   assert.doesNotMatch(render('find', searchField), /Governed by/);
-  assert.equal(lookup.find(MULTI_STEP).kit.flow?.name, 'Reflection', 'a Flow is still a worked example');
-  assert.ok(lookup.guide('flow reflection').text, 'and a Flow still opens');
+  assert.equal(lookup.find(FLOW_BRIEF).kit.flow?.name, 'Call off a session', 'a Flow is still a worked example');
+  assert.ok(lookup.guide('flow call-off-a-session').text, 'and a Flow still opens');
   for (const query of ['List with filters', 'a list screen']) assert.ok(lookup.find(query).results.some((r) => r.kind === 'reference'), `the reference screen is still found by "${query}"`);
 
   // The build rules keep the template and name no pattern.
