@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import TutorRecordPage from './TutorRecordPage.jsx';
 import { BEN_CARTER_RECORD, BEN_CARTER_SAVED_RECORD } from './fixtures.js';
-import * as stories from './TutorRecord.stories.jsx';
+import * as stories from '@/screens/admin/tutor-record/TutorRecord.stories.jsx';
 
 const composed = composeStories(stories);
 

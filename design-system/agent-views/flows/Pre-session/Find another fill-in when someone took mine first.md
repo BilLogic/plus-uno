@@ -12,12 +12,12 @@ As a tutor, I want to see a warning Flag when another tutor took a fill-in first
 ## Steps
 
 1. Scan Open to you for an open one-session fill-in and click Take session.
-   - **Screen:** Sessions
+   - **Screen:** Toolkit/Sessions
    - **State:** `OpenToYouSchedule`
    - **Parts:** Sessions table
 
 2. When another tutor took the fill-in first, a warning Flag reads "That fill-in was just taken" ("Another tutor took it first.") with See Open to you, and the row leaves the list.
-   - **Screen:** Sessions
+   - **Screen:** Toolkit/Sessions
    - **State:** `TakenBySomeoneElse`
    - **Parts:** Fill-in flag, Sessions table
 

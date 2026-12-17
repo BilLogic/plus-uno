@@ -18,14 +18,14 @@ export const PICK_UP_A_FILL_IN = {
         {
             number: 1,
             text: 'Scan Open to you (or Schedule set to All sessions) for an open fill-in; if nothing fits, the empty block notes that new fill-ins also post to #sessions-in-need.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'OpenToYouSchedule',
             parts: ['Sessions table'],
         },
         {
             number: 2,
             text: 'For a one-session fill-in, click Take session; it goes straight through and confirms with a Flag offering Undo and Add to calendar, or shows a warning Flag if another tutor took it first.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'Taken',
             parts: ['Fill-in flag'],
         },
@@ -45,20 +45,20 @@ export const SIGN_UP_FOR_A_WEEKLY_SLOT = {
         {
             number: 1,
             text: 'Scan Open to you (or Schedule set to All sessions) for an open weekly slot.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'OpenToYouSchedule',
             parts: ['Sessions table'],
         },
         {
             number: 2,
             text: 'For a weekly slot, click Sign up. One Modal shows when, the dates, who is on it and whether it fits the week; click Sign up for Tuesdays. If the last spot filled meanwhile, the same Modal says so and See other slots returns to Open to you. After sign-up a Flag confirms, the slot leaves Open to you and its Tuesdays show in the Schedule tagged New.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'SignedUp',
             parts: ['Sign-up modal'],
         },
     ],
     doneWhen: 'Done when the confirmation Flag appears ("You\'re signed up for Tuesdays") and the session is added to the schedule.',
-    walk: { screen: 'Sessions', state: 'ViewInSchedule' },
+    walk: { screen: 'Toolkit/Sessions', state: 'ViewInSchedule' },
 };
 
 export const CALL_OFF_A_SESSION = {
@@ -72,21 +72,21 @@ export const CALL_OFF_A_SESSION = {
         {
             number: 1,
             text: 'Open the row menu (⋯) on a scheduled session and choose Call off this session.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'CallOffMenu',
             parts: ['Sessions table', 'Call-off modal'],
         },
         {
             number: 2,
             text: 'In the Can\'t make it? modal, select Call off, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Call off session.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'CallOffForm',
             parts: ['Call-off modal'],
         },
         {
             number: 3,
             text: 'Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'CallOffSent',
             parts: ['Call-off modal'],
         },
@@ -105,21 +105,21 @@ export const ASK_FOR_A_SWAP = {
         {
             number: 1,
             text: 'Open the row menu (⋯) on a scheduled session and choose Ask for a swap.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'CallOffMenu',
             parts: ['Sessions table', 'Call-off modal'],
         },
         {
             number: 2,
             text: 'In the Can\'t make it? modal, select Ask for a swap, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Ask for a swap.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'CallOffForm',
             parts: ['Call-off modal'],
         },
         {
             number: 3,
             text: 'Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'CallOffSent',
             parts: ['Call-off modal'],
         },
@@ -138,14 +138,14 @@ export const SYNC_SESSIONS_TO_MY_CALENDAR = {
         {
             number: 1,
             text: 'Calendar sync in the page header opens the Calendar sync Modal.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'OpenToYouSchedule',
             parts: ['Calendar sync modal'],
         },
         {
             number: 2,
             text: 'Choose Use GCal or Use iCal. Use GCal copies the calendar link and says where to paste it in Google Calendar; Use iCal hands the link to Apple Calendar as a subscription.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'CalendarSyncOpen',
             parts: ['Calendar sync modal'],
         },
@@ -164,27 +164,27 @@ export const PICK_ANOTHER_SLOT_WHEN_MINE_FILLED = {
         {
             number: 1,
             text: 'Click Sign up on an open weekly slot in Open to you to open the one-step Sign-up modal showing when, the dates, who is on it, and whether it fits the week.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'SignUpOneStep',
             parts: ['Sign-up modal'],
         },
         {
             number: 2,
             text: 'Click Sign up for Tuesdays; if the last spot filled while deciding, the same Modal reads "This slot just filled", Tutors shows "5 of 5 · full", and the primary button becomes See other slots.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'SlotFilledWhileDeciding',
             parts: ['Sign-up modal'],
         },
         {
             number: 3,
             text: 'Click See other slots to return to Open to you and pick another open slot.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'OpenToYouSchedule',
             parts: ['Sessions table'],
         },
     ],
     doneWhen: 'Done when See other slots closes the modal and returns to Open to you.',
-    walk: { screen: 'Sessions', state: 'SeeOtherSlots' },
+    walk: { screen: 'Toolkit/Sessions', state: 'SeeOtherSlots' },
 };
 
 export const CHECK_MY_SCHEDULE = {
@@ -198,21 +198,21 @@ export const CHECK_MY_SCHEDULE = {
         {
             number: 1,
             text: 'In Schedule set to Calendar, review your week Monday to Friday with Today, Previous week, and Next week; today\'s session shows when joining opens and offers Open session.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'ScheduleCalendar',
             parts: ['Sessions table'],
         },
         {
             number: 2,
             text: 'Switch Schedule to List on Mine to filter by range (Show: This week, Next week, This month, or Semester), search sessions, or switch to All sessions; Open to you sits above Schedule.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'OpenToYouSchedule',
             parts: ['Sessions table'],
         },
         {
             number: 3,
             text: 'Review past sessions under the Earlier band at the top of Mine, where an owed reflection warns "1 need you" with Start reflection and reflected rows open read-only.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'Earlier',
             parts: ['Sessions table'],
         },
@@ -232,14 +232,14 @@ export const FIND_ANOTHER_FILL_IN_WHEN_SOMEONE_TOOK_MINE_FIRST = {
         {
             number: 1,
             text: 'Scan Open to you for an open one-session fill-in and click Take session.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'OpenToYouSchedule',
             parts: ['Sessions table'],
         },
         {
             number: 2,
             text: 'When another tutor took the fill-in first, a warning Flag reads "That fill-in was just taken" ("Another tutor took it first.") with See Open to you, and the row leaves the list.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'TakenBySomeoneElse',
             parts: ['Fill-in flag', 'Sessions table'],
         },
@@ -259,21 +259,21 @@ export const CALL_OFF_A_SESSION_AT_SHORT_NOTICE = {
         {
             number: 1,
             text: 'Open More actions (⋯) on a session starting within 12 hours and choose Call off this session.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'CallOffMenu',
             parts: ['Sessions table', 'Call-off modal'],
         },
         {
             number: 2,
             text: 'In the "Can\'t make it?" modal, read the "Starts in under 12 hours" warning ("Sam R. records Excused or Unexcused."), choose a Reason, and submit (Call off session or Ask for a swap).',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'CallOffLate',
             parts: ['Call-off modal'],
         },
         {
             number: 3,
             text: 'While waiting, the row reads "Pending · Sam R."; once Sam R. records the decision, the row reads "Called off · Excused" (or "Called off · Unexcused") with when it was recorded in its tooltip and no More actions menu left.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'CallOffExcused',
             parts: ['Sessions table'],
         },
@@ -293,20 +293,20 @@ export const TAKE_BACK_A_CALL_OFF = {
         {
             number: 1,
             text: 'Locate the called-off session row, where only Withdraw call-off remains in More actions (⋯).',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'CallOffSent',
             parts: ['Sessions table', 'Call-off modal'],
         },
         {
             number: 2,
             text: 'Open More actions (⋯) and choose Withdraw call-off to take back the call-off.',
-            screen: 'Sessions',
+            screen: 'Toolkit/Sessions',
             state: 'CallOffWithdraw',
             parts: ['Sessions table'],
         },
     ],
     doneWhen: 'Done when Withdraw call-off restores the session to the tutor\'s schedule.',
-    walk: { screen: 'Sessions', state: 'CallOffThenWithdraw' },
+    walk: { screen: 'Toolkit/Sessions', state: 'CallOffThenWithdraw' },
 };
 
 export const SEE_HOW_MY_STUDENTS_ARE_DOING = {
@@ -538,4 +538,91 @@ export const TRY_AGAIN_WHEN_CALL_OFFS_DID_NOT_LOAD = {
     ],
     doneWhen: 'Done when call-offs load after Try again.',
     walk: { screen: 'Home', state: 'SupervisorError' },
+};
+
+export const ADMIN_SESSIONS_STATES_PREFIX = 'screens-admin-sessions-states';
+
+export const DECIDE_LATE_CALL_OFFS = {
+    id: 'pre-session-decide-late-call-offs',
+    docsId: 'flows-pre-session-decide-late-call-offs--docs',
+    name: 'Decide late call-offs',
+    story: 'As a supervisor, I want to decide call-offs under 12 hours as Excused or Unexcused so that tutor attendance records stay accurate.',
+    role: 'Supervisor',
+    kind: 'Exception',
+    steps: [
+        {
+            number: 1,
+            text: 'Open Sessions to see call-offs under 12 hours and weekly changes waiting for a decision.',
+            screen: 'Admin/Sessions',
+            state: 'CallOffsToDecide',
+            parts: ['Approvals table'],
+        },
+        {
+            number: 2,
+            text: 'Click Decide on a row to open the floating Panel, then choose Excuse, next (landing as a Flag with Undo) or Unexcused.',
+            screen: 'Admin/Sessions',
+            state: 'DecideInThePanel',
+            parts: ['Approvals table'],
+        },
+        {
+            number: 3,
+            text: 'Or select multiple rows in the table and use the bulk bar to excuse them at once or mark them Unexcused after one confirming Modal.',
+            screen: 'Admin/Sessions',
+            state: 'CountSeveralAsUnexcused',
+            parts: ['Approvals table'],
+        },
+    ],
+    doneWhen: 'Done when the call-off leaves To decide and is recorded as Excused or Unexcused.',
+};
+
+export const NAME_A_NEW_LEAD_BEFORE_DECIDING_A_LEADS_CALL_OFF = {
+    id: 'pre-session-name-a-new-lead-before-deciding-a-leads-call-off',
+    docsId: 'flows-pre-session-name-a-new-lead-before-deciding-a-leads-call-off--docs',
+    name: "Name a new lead before deciding a lead's call-off",
+    story: 'As a supervisor, I want to name another tutor as lead before deciding a lead tutor call-off so that the session still has a lead.',
+    role: 'Supervisor',
+    kind: 'Exception',
+    steps: [
+        {
+            number: 1,
+            text: 'In Sessions, find a call-off whose coverage shows No lead.',
+            screen: 'Admin/Sessions',
+            state: 'CallOffsToDecide',
+            parts: ['Approvals table'],
+        },
+        {
+            number: 2,
+            text: 'Open the decision Panel, make the fill-in tutor lead, then decide the call-off as Excused or Unexcused.',
+            screen: 'Admin/Sessions',
+            state: 'DecideInThePanel',
+            parts: ['Approvals table'],
+        },
+    ],
+    doneWhen: 'Done when a new lead is named and the call-off leaves To decide.',
+};
+
+export const DECIDE_WEEKLY_SLOT_CHANGES = {
+    id: 'pre-session-decide-weekly-slot-changes',
+    docsId: 'flows-pre-session-decide-weekly-slot-changes--docs',
+    name: 'Decide weekly slot changes',
+    story: 'As a supervisor, I want to approve or decline weekly slot change requests in the Approvals queue so that recurring schedules stay accurate.',
+    role: 'Supervisor',
+    kind: 'Variant',
+    steps: [
+        {
+            number: 1,
+            text: 'In Sessions, review recurring weekly slot change requests in the Approvals queue.',
+            screen: 'Admin/Sessions',
+            state: 'CallOffsToDecide',
+            parts: ['Approvals table'],
+        },
+        {
+            number: 2,
+            text: 'Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and choose Approve and next or Decline. The frame below shows a call-off, because no weekly-change Panel state exists.',
+            screen: 'Admin/Sessions',
+            state: 'DecideInThePanel',
+            parts: ['Approvals table'],
+        },
+    ],
+    doneWhen: 'Done when the weekly change is approved or declined and leaves To decide.',
 };

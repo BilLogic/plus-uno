@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { clearAllMocks } from 'storybook/test';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import * as stories from './Sessions.stories.jsx';
+import * as stories from '@/screens/admin/sessions/Sessions.stories.jsx';
 
 /**
  * Flows › Admin › Sessions on jsdom: the page opens on its own, and every

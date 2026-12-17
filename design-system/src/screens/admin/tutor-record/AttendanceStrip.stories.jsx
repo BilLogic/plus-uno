@@ -1,15 +1,45 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import { Heading } from '@/components';
-import AttendanceStrip from './AttendanceStrip.jsx';
+import AttendanceStrip from '@/flows/admin/tutors/AttendanceStrip.jsx';
 import {
     ATTENDANCE_STRIP_ALL_ATTENDED,
     ATTENDANCE_STRIP_BEN_CARTER,
     ATTENDANCE_STRIP_EXCUSED,
     ATTENDANCE_STRIP_MISSED,
     ATTENDANCE_STRIP_NO_SESSIONS,
-} from './fixtures.js';
+} from '@/flows/admin/tutors/fixtures.js';
+import * as stories from './AttendanceStrip.stories.jsx';
+
+export const ANATOMY = [
+    { label: 'Strip', selector: '[role="group"]', component: 'AttendanceStrip', description: 'Ten-week row of 8px by 16px marks, oldest first', side: 'top', at: 'start', holds: true },
+];
+
+export const RULES = [
+    'One box per week, oldest first, over a 10-week window.',
+    'Filled marks attended weeks; hatched warning marks missed or unexcused; dashed marks excused; pale marks no session yet.',
+    'Hover or focus opens a tooltip summarizing missed and excused counts.',
+];
+
+const DEFAULT_PROPS = {
+    weeks: ATTENDANCE_STRIP_BEN_CARTER.weeks,
+    tooltipText: ATTENDANCE_STRIP_BEN_CARTER.tooltipText,
+};
+
+const renderPage = () => (
+    <PartPage
+        part="AttendanceStrip"
+        statePicker
+        flow="Admin"
+        component={AttendanceStrip}
+        stories={stories}
+        defaultProps={DEFAULT_PROPS}
+        anatomy={ANATOMY}
+        rules={RULES}
+    />
+);
 
 /**
  * Attendance strip: a ten-week indicator under Attended this term on the
@@ -19,10 +49,26 @@ import {
  * All attended, Missed weeks, Excused week, No sessions yet).
  */
 export default {
-    title: 'Flows/Admin/Tutors/Attendance strip',
+    title: 'Screens/Admin/Tutor record/Attendance strip',
     component: AttendanceStrip,
-    tags: ['!autodocs'],
-    parameters: { layout: 'centered' },
+    tags: ['autodocs'],
+    parameters: {
+        layout: 'padded',
+        docs: { page: renderPage },
+    },
+    excludeStories: ['ANATOMY', 'RULES'],
+    args: DEFAULT_PROPS,
+};
+
+/** The full Part page with the six blocks. */
+export const PartPageStory = {
+    name: 'Attendance strip',
+    tags: ['!dev'],
+    render: renderPage,
+    play: async ({ canvasElement }) => {
+        const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [role="group"]');
+        expect(livePart).not.toBeNull();
+    },
 };
 
 const renderStatCell = ({ label = 'Attended this term', count, weeks, tooltipText }) => (
@@ -39,6 +85,7 @@ const renderStatCell = ({ label = 'Attended this term', count, weeks, tooltipTex
 
 /** Default state: Ben Carter (2 missed and 1 excused in the last 10 weeks). */
 export const Default = {
+    tags: ['!dev'],
     name: 'Ben Carter',
     args: {
         weeks: ATTENDANCE_STRIP_BEN_CARTER.weeks,
@@ -67,6 +114,7 @@ export const Default = {
 
 /** All attended: ten filled marks. */
 export const AllAttended = {
+    tags: ['!dev'],
     name: 'All attended',
     args: {
         weeks: ATTENDANCE_STRIP_ALL_ATTENDED.weeks,
@@ -95,6 +143,7 @@ export const AllAttended = {
 
 /** Missed weeks: hatched marks where the tutor was absent without excuse. */
 export const MissedWeeks = {
+    tags: ['!dev'],
     name: 'Missed weeks',
     args: {
         weeks: ATTENDANCE_STRIP_MISSED.weeks,
@@ -121,6 +170,7 @@ export const MissedWeeks = {
 
 /** Excused week: dashed mark where an absence was excused. */
 export const ExcusedWeek = {
+    tags: ['!dev'],
     name: 'Excused week',
     args: {
         weeks: ATTENDANCE_STRIP_EXCUSED.weeks,
@@ -147,6 +197,7 @@ export const ExcusedWeek = {
 
 /** No sessions yet: pale marks for an unstarted tutor. */
 export const NoSessionsYet = {
+    tags: ['!dev'],
     name: 'No sessions yet',
     args: {
         weeks: ATTENDANCE_STRIP_NO_SESSIONS.weeks,
