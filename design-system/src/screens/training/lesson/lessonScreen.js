@@ -8,6 +8,9 @@ export { purposeOf };
 /** The Screen's purpose, read from the meta docblock of LessonScreen.stories.jsx. */
 export const LESSON_PURPOSE = purposeOf(screenStoriesRaw);
 
+/** The Screen's docs page id, which Training Flows and Overview link to. */
+export const LESSON_DOCS_ID = 'screens-training-lesson--docs';
+
 /** Owned parts for the Lesson screen. */
 export const LESSON_PARTS = [];
 

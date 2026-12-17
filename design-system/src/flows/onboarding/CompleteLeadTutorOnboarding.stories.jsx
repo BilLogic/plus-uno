@@ -2,19 +2,16 @@ import React from 'react';
 import { expect, within } from 'storybook/test';
 
 import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
-import { partLinks } from '@/storybook-docs/flow-parts/partLinks.js';
 import OnboardingPage from '@/flows/training/onboarding/OnboardingPage.jsx';
 import * as onboardingStates from '@/screens/training/onboarding/Onboarding.stories.jsx';
-import { ONBOARDING_PARTS } from '@/screens/training/onboarding/onboardingScreen.js';
+import { ONBOARDING_PART_LINKS } from '@/screens/training/onboarding/onboardingScreen.js';
 import { COMPLETE_LEAD_TUTOR_ONBOARDING, ONBOARDING_STATES_PREFIX } from './onboardingFlows.js';
-
-const TRAINING_PART_LINKS = partLinks(ONBOARDING_PARTS);
 
 const renderFlowDocs = () => (
     <FlowPage
         flow={COMPLETE_LEAD_TUTOR_ONBOARDING}
         screenStories={{ Onboarding: onboardingStates }}
-        partLinks={TRAINING_PART_LINKS}
+        partLinks={ONBOARDING_PART_LINKS}
         screenLinks={{ Onboarding: 'screens-training-onboarding--docs' }}
         statesPrefixes={{ Onboarding: ONBOARDING_STATES_PREFIX }}
         area="Onboarding"

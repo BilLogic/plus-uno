@@ -9,6 +9,9 @@ export { purposeOf };
 /** The Screen's purpose, read from the meta docblock of ClipsScreen.stories.jsx. */
 export const CLIPS_PURPOSE = purposeOf(screenStoriesRaw);
 
+/** The Screen's docs page id, which Training Flows and Overview link to. */
+export const CLIPS_DOCS_ID = 'screens-training-clips--docs';
+
 /** Owned parts for the Clips screen, with purposes read directly from flow-parts.json. */
 export const CLIPS_PARTS = [
     {
@@ -17,6 +20,9 @@ export const CLIPS_PARTS = [
         docsId: 'screens-training-clips-clip-library-section--docs',
     },
 ];
+
+/** A Part's docs page by display name, for the Flow pages' step links. */
+export const CLIPS_PART_LINKS = Object.fromEntries(CLIPS_PARTS.map((p) => [p.name, p.docsId]));
 
 /** Flows that cross the Clips screen. */
 export const CLIPS_FLOWS = flowsForScreen('Clips', postSessionFlows);

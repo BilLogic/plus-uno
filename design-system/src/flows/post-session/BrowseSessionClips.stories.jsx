@@ -2,19 +2,16 @@ import React from 'react';
 import { expect, within } from 'storybook/test';
 
 import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
-import { partLinks } from '@/storybook-docs/flow-parts/partLinks.js';
 import ClipsPage from '@/flows/training/clips/ClipsPage.jsx';
 import * as clipsStates from '@/screens/training/clips/Clips.stories.jsx';
-import { CLIPS_PARTS } from '@/screens/training/clips/clipsScreen.js';
+import { CLIPS_PART_LINKS } from '@/screens/training/clips/clipsScreen.js';
 import { BROWSE_SESSION_CLIPS, CLIPS_STATES_PREFIX } from './postSessionFlows.js';
-
-const TRAINING_PART_LINKS = partLinks(CLIPS_PARTS);
 
 const renderFlowDocs = () => (
     <FlowPage
         flow={BROWSE_SESSION_CLIPS}
         screenStories={{ Clips: clipsStates }}
-        partLinks={TRAINING_PART_LINKS}
+        partLinks={CLIPS_PART_LINKS}
         screenLinks={{ Clips: 'screens-training-clips--docs' }}
         statesPrefixes={{ Clips: CLIPS_STATES_PREFIX }}
         area="Post-session"
