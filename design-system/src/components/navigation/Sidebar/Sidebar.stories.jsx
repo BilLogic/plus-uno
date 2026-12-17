@@ -298,26 +298,27 @@ export const Geometry = {
         await expect(rowBox.height, 'logo row is the band tall').toBeCloseTo(tokenLength(canvasElement, '--frame-head-band'), 0);
         await expect(rowBox.top + rowBox.height / 2 - frameTop, 'logo row center at y 42').toBeCloseTo(42, 0);
         await expect(nav(canvasElement).getBoundingClientRect().top - frameTop, 'the nav starts at y 72').toBeCloseTo(72, 0);
-        // A section title sits a group gap above its list. Rows stay a row gap apart.
-        // Groups sit a stack step farther apart than that title gap, so the gap
-        // between groups stays 8 above the gap inside them.
+        // A section title sits 8 above its list. Rows stay 2 apart. Groups stay 16 apart.
         const groups = [...nav(canvasElement).querySelectorAll('.plus-template-sidebar__group')];
         const titled = groups.find((group) => group.querySelector('.plus-template-sidebar__title'));
         const title = titled.querySelector('.plus-template-sidebar__title');
         const list = titled.querySelector('.plus-template-sidebar__list');
         const items = [...list.querySelectorAll(':scope > .plus-template-sidebar__item')];
-        const titleGap = tokenLength(canvasElement, '--frame-sidebar-group-gap');
+        const titleGap = tokenLength(canvasElement, '--frame-sidebar-title-gap');
         const rowGap = tokenLength(canvasElement, '--frame-sidebar-row-gap');
-        const betweenGroups = titleGap + tokenLength(canvasElement, '--stack-md');
+        const groupGap = tokenLength(canvasElement, '--frame-sidebar-group-gap');
         const tabs = nav(canvasElement).querySelector('.plus-template-sidebar__tabs');
-        await expect(px(getComputedStyle(titled).rowGap), 'the group uses the group gap').toBeCloseTo(titleGap, 0);
-        await expect(px(getComputedStyle(list).rowGap), 'the list keeps the row gap').toBeCloseTo(rowGap, 0);
-        await expect(px(getComputedStyle(tabs).rowGap), 'tabs keep the row gap').toBeCloseTo(rowGap, 0);
-        await expect(gapBelow(title, items[0]), 'the title sits a group gap above its list').toBeCloseTo(titleGap, 0);
-        await expect(gapBelow(items[0], items[1]), 'rows stay a row gap apart').toBeCloseTo(rowGap, 0);
-        await expect(gapBelow(title, items[0]), 'the title sits farther from its list than the rows sit from each other').toBeGreaterThan(rowGap);
-        await expect(px(getComputedStyle(canvasElement.querySelector('.plus-template-sidebar__swap')).rowGap), 'groups sit a group gap plus a stack step apart').toBeCloseTo(betweenGroups, 0);
-        await expect(gapBelow(groups[0], groups[1]), 'the painted gap between groups matches that step').toBeCloseTo(betweenGroups, 0);
+        const swap = canvasElement.querySelector('.plus-template-sidebar__swap');
+        await expect(titleGap, 'the title gap token is 8').toBeCloseTo(8, 0);
+        await expect(rowGap, 'the row gap token is 2').toBeCloseTo(2, 0);
+        await expect(groupGap, 'the group gap token is 16').toBeCloseTo(16, 0);
+        await expect(px(getComputedStyle(titled).rowGap), 'the group uses the title gap').toBeCloseTo(8, 0);
+        await expect(px(getComputedStyle(list).rowGap), 'rows keep the row gap').toBeCloseTo(2, 0);
+        await expect(px(getComputedStyle(tabs).rowGap), 'tabs keep the row gap').toBeCloseTo(2, 0);
+        await expect(gapBelow(title, items[0]), 'the title sits 8 above its list').toBeCloseTo(8, 0);
+        await expect(gapBelow(items[0], items[1]), 'rows sit 2 apart').toBeCloseTo(2, 0);
+        await expect(px(getComputedStyle(swap).rowGap), 'groups keep the group gap').toBeCloseTo(16, 0);
+        await expect(gapBelow(groups[0], groups[1]), 'groups sit 16 apart').toBeCloseTo(16, 0);
         // The nav sits 12 under the logo row, the account row pads 8 over 16 and
         // 12 around, and the two small corners stay 2: none of these may move.
         await expect(px(getComputedStyle(nav(canvasElement)).marginTop), 'nav sits 12 under the logo row').toBeCloseTo(12, 0);

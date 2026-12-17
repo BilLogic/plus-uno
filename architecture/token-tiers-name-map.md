@@ -98,7 +98,8 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Frame | `--frame-sidebar-width` |  |
 | Frame | `--frame-sidebar-pad` | the Sidebar pads 12 on every side |
 | Frame | `--frame-sidebar-row-gap` | two Sidebar rows sit 2 apart |
-| Frame | `--frame-sidebar-group-gap` | 16 under a section title; groups add a stack step |
+| Frame | `--frame-sidebar-title-gap` | a section title sits 8 above its list |
+| Frame | `--frame-sidebar-group-gap` | two Sidebar groups sit 16 apart |
 | Frame | `--frame-sidebar-row-radius` | the rounding of a Sidebar row (8) |
 | Frame | `--frame-footer-height` | 52: the multi-step footer under its hairline |
 | Page | `--page-pad` (declared elsewhere) |  |

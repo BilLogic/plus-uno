@@ -12,7 +12,7 @@
  * A gap between groups equal to or smaller than the gap inside them fails:
  * the groups do not read apart, as in the pre-redesign Reflection form's
  * equal 12s. Larger by less than 8 is reported as weak separation. There is
- * no upper limit: the Sidebar's title gap of 16 inside groups 24 apart passes.
+ * no upper limit: the Sidebar's rows 2 apart in groups 16 apart pass.
  *
  * Both edges carry the half-pixel layout tolerance: a margin up to 0.5 still
  * counts as equal, and a margin of 7.5 (8 minus the tolerance) already counts

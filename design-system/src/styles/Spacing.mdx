@@ -256,7 +256,8 @@ Every template has its own tokens, so a value is read from where it sits.
     rows={[
         ['Frame', <><C>--frame-sidebar-pad</C></>, <><C>space-075</C></>, 'The Sidebar, every side'],
         ['', <><C>--frame-sidebar-row-gap</C></>, <><C>space-0125</C></>, 'Between Sidebar rows (32 tall), so hover fills never touch'],
-        ['', <><C>--frame-sidebar-group-gap</C></>, <><C>space-100</C></>, 'Under a Sidebar section title. Groups add a stack step'],
+        ['', <><C>--frame-sidebar-title-gap</C></>, <><C>space-050</C></>, 'Under a Sidebar section title'],
+        ['', <><C>--frame-sidebar-group-gap</C></>, <><C>space-100</C></>, 'Between Sidebar groups'],
         ['Page', <><C>--page-pad</C></>, <><C>space-150</C></>, 'The Page, every side; the content grid’s margin'],
         ['', <><C>--page-stack-sm · md · lg</C></>, <><C>space-100 · space-150 · space-250</C></>, 'Between sections'],
         ['Section', <><C>--section-stack-sm · md · lg</C></>, <><C>space-050 · space-100 · space-150</C></>, 'Heading, body, footer. A Section has no fill and no pad.'],
@@ -307,7 +308,7 @@ When a gap is unclear, start a step larger and step down until related things re
 
 <FoundationSubsection title="Space between groups is larger than space inside them">
 
-Group, then separate: the gap between two groups is larger than the gap within each. An equal or smaller gap blurs the groups together; one less than 8 larger separates them only weakly. There is no upper limit: a Sidebar section title sits 16 above rows that sit 2 apart, and those groups sit 24 apart. The redline check (`npm run redline`) measures this on a rendered page.
+Group, then separate: the gap between two groups is larger than the gap within each. An equal or smaller gap blurs the groups together; one less than 8 larger separates them only weakly. There is no upper limit: a Sidebar section title sits 8 above rows 2 apart, groups 16 apart. The redline check (`npm run redline`) measures this on a rendered page.
 
 </FoundationSubsection>
 

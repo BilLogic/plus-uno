@@ -88,10 +88,11 @@ Space owned by a template: page, section, card, table, modal, popup. Inside a te
 --card-title-font-lg  /* Title font of a Card with a half-width side image. */
 --frame-footer-height  /* Height of the Frame footer under its hairline: one 32-high button. */
 --frame-head-band  /* Height of the top band: the Sidebar logo row and the page header's first line fill it, starting at the page pad. */
---frame-sidebar-group-gap  /* Gap under a Sidebar section title. Groups sit this plus a stack step apart. */
+--frame-sidebar-group-gap  /* Vertical gap between two groups of rows in the Sidebar. */
 --frame-sidebar-pad  /* Padding on every side inside the Sidebar. */
 --frame-sidebar-row-gap  /* Vertical gap between two rows in the Sidebar. */
 --frame-sidebar-row-radius  /* Corner rounding of a Sidebar row. */
+--frame-sidebar-title-gap  /* Gap under a Sidebar section title: larger than the row gap, a step smaller than the group gap. */
 --frame-sidebar-width  /* Width of the Frame's Sidebar at the current breakpoint. */
 --modal-body-min-height  /* Minimum height of a Modal's body, so a short body does not collapse the dialog. */
 --modal-pad  /* Padding on every side of a Modal. */
