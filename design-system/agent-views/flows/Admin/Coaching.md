@@ -19,7 +19,7 @@ Admin › Coaching, Flags: the recordings the AI flagged in Sam Rivera's scope (
 Each Screen sits in the Flow's Frame (`design-system/src/flows/admin/coaching/CoachingPage.jsx`), so what it draws belongs to every Screen below.
 
 - **Template:** `Frame`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Section`, `Table`
-- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Heading`, `Icon`, `IconButton`, `PageHeader`, `PopupSelect`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tooltip`
+- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `PopupSelect`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tooltip`
 
 ## Screens
 
