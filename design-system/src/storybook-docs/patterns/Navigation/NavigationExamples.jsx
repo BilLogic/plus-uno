@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { Breadcrumb, DynamicTable, PageHeader, PopupSelect, SearchField, Sidebar, Tabs } from '@/components';
 import { Card, Page, Section } from '@/templates';
 
+/** The account row the app shell draws, so a framed example shows the avatar and name. */
+const ACCOUNT = { id: 'john-doe', name: 'John Doe', role: 'Lead' };
+
 /**
  * The Navigation page's do and don't examples, as PLUS parts only.
  * Show code prints each one from this file; the surface that holds them lives
@@ -110,6 +113,7 @@ const SidebarWithOpenItems = ({ label, openItems }) => {
         <Sidebar
             label={label}
             groups={GROUPS}
+            account={ACCOUNT}
             activeId={activeId}
             onSelect={setActiveId}
             onHome={() => setActiveId('home')}

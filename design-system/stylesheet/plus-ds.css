@@ -5738,17 +5738,20 @@
   .plus-btn {
     box-sizing: border-box;
     height: var(--control-md);
+    min-height: var(--control-md);
     padding: 0 var(--pad-x-md);
     border-radius: var(--button-radius-default);
     gap: var(--inline-sm);
   }
   .plus-btn.plus-btn--compact {
     height: var(--control-sm);
+    min-height: var(--control-sm);
     padding: 0 var(--pad-x-sm);
     border-radius: var(--button-radius-compact);
   }
   .plus-btn.plus-btn--spacious {
     height: var(--control-xl);
+    min-height: var(--control-xl);
     padding: 0 var(--pad-x-lg);
     border-radius: var(--button-radius-spacious);
   }
@@ -6334,6 +6337,11 @@
     --dialog-body-min-height: var(--modal-body-min-height);
     --dialog-max-height: var(--blanket-max-height-modal);
     box-shadow: var(--modal-shadow);
+  }
+  .plus-modal .plus-fieldset {
+    gap: var(--modal-stack-md);
+  }
+  .plus-modal {
     --plus-overlay-origin: center;
     animation: plus-overlay-scale-in var(--ds-motion-spatial-default-duration) var(--ds-motion-spatial-default), plus-overlay-fade var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default);
   }
@@ -19064,13 +19072,13 @@
       order: 1;
     }
   }
-  /* `_Card header`: the title block and the actions on one row */
+  /* `_Card header`: the title block and the actions on one center line */
   .plus-template-card-header {
     min-width: 0;
   }
   .plus-template-card-header--default {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--card-inline-md);
   }
   .plus-template-card-heading {
