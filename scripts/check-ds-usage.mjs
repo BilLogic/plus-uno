@@ -11,8 +11,9 @@
  * `check:harness`, the uno-prototype exit, ds-lens and the usage eval. AI
  * review advises; this blocks.
  *
- * WHAT IT READS. Consumer code under `prototypes/` and the coded Flows under
- * `design-system/src/flows/`, plus CSS/SCSS under
+ * WHAT IT READS. Consumer code under `prototypes/`, the coded Flows under
+ * `design-system/src/flows/`, and the coded Screens shelf under
+ * `design-system/src/screens/`, plus CSS/SCSS under
  * design-system/src/{components,patterns,templates} for the motion rule only.
  * MDX examples and reference-screen stories (tagged `reference:<kind>`) are checked too; other
  * stories are held to `ds/frame-sidebar` alone (a docs Frame is copied as a
@@ -46,7 +47,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { REPO_ROOT } from './lib/corpus.mjs';
-import { CONSUMER_ROOTS, FLOWS_ROOT, SHARED_UI_ROOTS, SOURCE_ROOTS, loadFacts } from './lib/ds-facts.mjs';
+import { CONSUMER_ROOTS, FLOWS_ROOT, SCREENS_ROOT, SHARED_UI_ROOTS, SOURCE_ROOTS, loadFacts } from './lib/ds-facts.mjs';
 import { contextFrom, docLink, escapesIn, isDsStyle, pagesOf } from './lib/ds-usage.mjs';
 import { readIconLists } from './lib/icon-lists.mjs';
 import { byRoot, isEntry } from './lib/findings.mjs';
@@ -60,7 +61,7 @@ import { importsOf, jsxElementsOf } from './lib/jsx-scan.mjs';
 export { REPO_ROOT };
 
 export const BASELINE = 'scripts/baselines/ds-usage.json';
-export const SCOPE = [...CONSUMER_ROOTS, FLOWS_ROOT, 'design-system/src/components', 'design-system/src/templates', ...SHARED_UI_ROOTS, 'design-system/src/storybook-docs', 'design-system/src/styles'];
+export const SCOPE = [...CONSUMER_ROOTS, FLOWS_ROOT, SCREENS_ROOT, 'design-system/src/components', 'design-system/src/templates', ...SHARED_UI_ROOTS, 'design-system/src/storybook-docs', 'design-system/src/styles'];
 export const SEARCHED = /\.(jsx|js|mjs|tsx|ts|scss|css|html|mdx)$/;
 const SKIPPED = /(?:^|\/)(?:node_modules|dist|build)\/|\.(?:test|spec|stories)\.[cm]?[jt]sx?$|\.d\.ts$/;
 const DEFINITION_ROOTS = SOURCE_ROOTS;
@@ -74,7 +75,7 @@ const lines = (out) => out.split('\n').map((l) => l.trim()).filter(Boolean);
 const docsPage = (rel) => /^design-system\/src\/.+\.mdx$/.test(rel);
 const docsStory = (rel) => /^design-system\/src\/.+\.stories\.[jt]sx$/.test(rel);
 export const inScope = (rel) => docsPage(rel) || docsStory(rel) ||
-  (isDsStyle(rel) || [...CONSUMER_ROOTS, FLOWS_ROOT].some((root) => rel.startsWith(`${root}/`))) && SEARCHED.test(rel) && !SKIPPED.test(rel);
+  (isDsStyle(rel) || [...CONSUMER_ROOTS, FLOWS_ROOT, SCREENS_ROOT].some((root) => rel.startsWith(`${root}/`))) && SEARCHED.test(rel) && !SKIPPED.test(rel);
 
 const read = (repoRoot, rel) => ({ path: rel, text: fs.readFileSync(path.join(repoRoot, rel), 'utf8') });
 
@@ -173,6 +174,8 @@ function entriesBeside(repoRoot, files) {
 
 /** A story tagged as a reference screen: `reference:list`, `reference:detail`, or the older `reference-screen`. */
 const REFERENCE_TAG = /\btags\s*:\s*\[[^\]]*['"]reference(?:-screen|:[\w-]+)['"]/;
+/** Story files that are product shelves, not docs demos: hold them to every usage rule. */
+const SHELF_STORY = new RegExp(`^(?:${FLOWS_ROOT}|${SCREENS_ROOT})\\/.*\\.stories\\.[jt]sx$`);
 
 /** The rules an untagged story is held to: a demo may use literals and loose markup, but its Frame still passes the Sidebar. */
 const UNTAGGED_STORY_RULES = new Set(['ds/frame-sidebar']);
@@ -187,12 +190,14 @@ export function escapes(repoRoot, files, factsRoot = repoRoot) {
   const texts = files.map((rel) => read(repoRoot, rel));
   const pages = pagesOf([...texts, ...entriesBeside(repoRoot, files)]);
   return texts.flatMap((file) => {
+    const shelfStory = SHELF_STORY.test(file.path);
     if (docsPage(file.path)) return exampleEscapes(file, ctx);
-    if (docsStory(file.path) && !REFERENCE_TAG.test(file.text)) {
+    if (docsStory(file.path) && !shelfStory && !REFERENCE_TAG.test(file.text)) {
       // An untagged story is a docs demo: only its Frames are judged, since an agent copies one as a page shell.
       return escapesIn({ ...file, page: true }, ctx).filter((f) => UNTAGGED_STORY_RULES.has(f.rule));
     }
-    return escapesIn({ ...file, page: docsStory(file.path) || pages.has(file.path) }, ctx);
+    // A shelf story renders a Part (a Card, a Modal), not a page, so it is exempt from ds/page-starts-from-pattern.
+    return escapesIn({ ...file, page: !shelfStory && (docsStory(file.path) || pages.has(file.path)) }, ctx);
   });
 }
 
@@ -285,6 +290,7 @@ function record(repoRoot) {
     seed: {
       why:
         'Escapes already in consumer code (prototypes/, src/) when check:ds-usage landed, as `<rule> <path>` -> count of fail-level findings. ' +
+        'Coded Flows (`design-system/src/flows/`) and Screens (`design-system/src/screens/`) are held the same way. ' +
         'The record only falls; a file a change touches is held to zero when the check runs on changed files or named paths. ' +
         'Regenerate with `npm run check:ds-usage -- --update`; never edit by hand.',
     },

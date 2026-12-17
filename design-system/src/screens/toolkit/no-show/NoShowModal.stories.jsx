@@ -132,7 +132,7 @@ export const Sent = {
         showHeader: false,
     },
     render: (args) => (
-        <div style={{ position: 'relative', minHeight: 'var(--size-3000)' }}>
+        <div style={{ position: 'relative', minHeight: 'calc(var(--height-2000) * 1.5)' }}>
             <NoShowModal {...args} />
         </div>
     ),
