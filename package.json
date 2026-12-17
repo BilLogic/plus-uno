@@ -48,6 +48,7 @@
     "ds": "node scripts/ds.mjs",
     "ds:mcp": "node scripts/ds-mcp.mjs",
     "redline": "node scripts/redline.mjs",
+    "redline:stories": "node scripts/redline-stories.mjs",
     "test:storybook-watchdog": "node --test scripts/lib/__fixtures__/stall-watchdog/run.test.mjs",
     "test:redline-measure": "REDLINE_REQUIRE_BROWSER=1 node --test scripts/lib/redline/measure.test.mjs",
     "test:scripts": "node --test .cursor/hooks/ds-usage/*.test.mjs scripts/*.test.mjs scripts/lib/*.test.mjs scripts/lib/color/*.test.mjs scripts/lib/redline/*.test.mjs netlify/functions/docs-agent/*.test.mjs netlify/functions/ds-mcp/*.test.mjs",

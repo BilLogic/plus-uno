@@ -59,6 +59,19 @@ export const ReflectionBeforeRedesign = () => (
     </div>
 );
 
+ReflectionBeforeRedesign.parameters = {
+    redline: {
+        accept: [
+            {
+                rule: 'corner-radius',
+                selector: 'div.redline-fixture-reflection > div.redline-fixture-row > button.plus-btn.plus-btn--primary',
+                label: 'Submit reflection',
+                reason: 'Tall 58 px fixture button intentionally keeps default button radius so the fixture isolates the control-height defect.',
+            },
+        ],
+    },
+};
+
 const TOOLBAR_ROW = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--card-stack-lg)' };
 
 /**

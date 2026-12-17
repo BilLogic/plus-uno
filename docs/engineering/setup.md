@@ -343,11 +343,40 @@ The workflow's browser jobs run side by side in the Playwright container:
 measure test, hero fit, then the link check). `npm run check:playwright-image`
 holds the container's tag to the Playwright version in `package-lock.json`.
 
-The redline check runs on demand: `npm run redline -- --url <url>` measures a
-page at four widths against the rules in `scripts/lib/redline/rules/` and
-reports, exit 0. Pass `--overlay <dir>` to draw findings and guides onto the
-page and save full-page screenshot PNGs to the directory before reporting. Its
-known-bad fixture is the `Get started/Redline fixtures` story.
+The redline check runs both on a single page and across the full Storybook
+corpus:
+
+- **Single page (`npm run redline -- --url <url>`):** measures one page at four
+  widths (1440, 1280, 1024 and 768) against `scripts/lib/redline/rules/` and
+  reports, exit 0. Pass `--overlay <dir>` to draw findings and guides onto the
+  page and save full-page screenshot PNGs before reporting. Its known-bad
+  fixture is the `Get started/Redline fixtures` story.
+- **Full Storybook (`npm run redline:stories`):** measures every story in a
+  built Storybook (`dist/storybook`, or a live server via `--url`) across the
+  same four widths, clearing and writing `dist/redline/summary.json`, per-story
+  JSON under `dist/redline/stories/`, and overlay PNGs under
+  `dist/redline/overlays/` (`--overlays all|fail`, `--filter <substr>`,
+  `--widths <list>`, `--fail-rule <id>`). Exits 1 when any story errors or has
+  an unaccepted fail-severity finding.
+- **CI job (`.github/workflows/redline-stories.yml`):** runs
+  `npm run redline:stories` on pull requests touching `design-system/**`,
+  `scripts/redline*.mjs`, `scripts/lib/redline/**`, `.storybook/**`,
+  `package.json`, `package-lock.json` or the workflow file itself (and on
+  `workflow_dispatch`). It writes elapsed time and the formatted summary to
+  `$GITHUB_STEP_SUMMARY` and uploads `summary.json` and `stories/` with a 3-day
+  retention (plus overlays on `workflow_dispatch` or for stories with fail
+  findings).
+- **Story exceptions (`parameters.redline.accept`):** a story accepts a finding
+  with `{ rule, selector?, label?, widths?, reason }`, requiring `rule`, a
+  non-empty `reason`, and at least one of an exact `selector` or an exact
+  `label` (supplying both requires both to match). Accepted findings appear in
+  `summary.accepted` with their reason and leave the exit code as it was; exceptions that
+  matched nothing or name an unknown rule are listed per story in the summary.
+- **Promoting a rule to fail:** every rule runs report-only while
+  `PROMOTED_FAIL_RULES` in `scripts/lib/redline/runner.mjs` is empty. Verify a
+  rule locally with `npm run redline:stories -- --fail-rule <rule-id>` (unknown
+  ids error with the list of valid rule ids), then add its id to
+  `PROMOTED_FAIL_RULES` so unaccepted findings from that rule exit 1 in CI.
 
 The same workflow runs the design system's unit suite, `npm run
 test:design-system` (vitest on jsdom, no browser), as its own `design-system`
