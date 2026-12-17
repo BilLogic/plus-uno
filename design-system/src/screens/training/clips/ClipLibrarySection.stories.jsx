@@ -2,9 +2,9 @@ import React from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import ClipLibrary from './ClipLibrary.jsx';
-import { CLIPS, COMPETENCIES, SAVED_CLIP_IDS } from './fixtures.js';
-import * as stories from './ClipLibrary.stories.jsx';
+import ClipLibrarySection from '@/flows/training/clips/ClipLibrarySection.jsx';
+import { CLIPS, COMPETENCIES, SAVED_CLIP_IDS } from '@/flows/training/clips/fixtures.js';
+import * as stories from './ClipLibrarySection.stories.jsx';
 
 const GROUP = '#clips-motivation-to-learn';
 const FIRST_CARD = `${GROUP} [data-clip]`;
@@ -45,9 +45,10 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
-        part="ClipLibrary"
+        statePicker
+        part="ClipLibrarySection"
         flow="Training"
-        component={ClipLibrary}
+        component={ClipLibrarySection}
         stories={stories}
         partWidth="fill"
         defaultProps={DEFAULT_PROPS}
@@ -60,11 +61,11 @@ const renderPage = () => (
  * The library of clips on the Clips page: view tabs, Search and the Competency
  * filter, then one group of clips for each competency.
  *
- * Run: npx vitest run --project=storybook design-system/src/flows/training/clips/ClipLibrary.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/training/clips/ClipLibrarySection.stories.jsx
  */
 export default {
-    title: 'Flows/Training/Parts/Clip library',
-    component: ClipLibrary,
+    title: 'Screens/Training/Clips/Clip library section',
+    component: ClipLibrarySection,
     tags: ['autodocs'],
     parameters: {
         layout: 'padded',
@@ -76,9 +77,12 @@ export default {
     args: DEFAULT_PROPS,
 };
 
+const TEST = ['!dev'];
+
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
-    name: 'Clip library',
+    name: 'Clip library section',
+    tags: TEST,
     parameters: {
         a11y: {
             config: {
@@ -107,6 +111,11 @@ export const PartPageStory = {
         });
         expect(anatomy.querySelector('.plus-section-row__count')).toBeNull();
         const states = canvasElement.querySelector('section[aria-labelledby="heading-states"]');
+        const statesCanvas = within(states);
+        const combobox = statesCanvas.getByRole('combobox');
+        await userEvent.click(combobox);
+        const filterOnOption = await within(document.body).findByRole('option', { name: /^Filter on$/ });
+        await userEvent.click(filterOnOption);
         expect(states.querySelector('.plus-section-row__count')).not.toBeNull();
     },
 };
@@ -116,7 +125,8 @@ export const PartPageStory = {
 /** Grouped by competency: four clips and See all 5, a short group of two, a group of one. */
 export const Library = {
     name: 'Competency groups',
-    render: (args) => <ClipLibrary {...args} />,
+    tags: TEST,
+    render: (args) => <ClipLibrarySection {...args} />,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByRole('button', { name: 'See all 5' })).toBeInTheDocument();
@@ -128,8 +138,9 @@ export const Library = {
 /** The filter shows its value; one competency in one grid, with its count and Reset filters. */
 export const FilterOn = {
     name: 'Filter on',
+    tags: TEST,
     args: { defaultCompetency: 'understand-content' },
-    render: (args) => <ClipLibrary {...args} />,
+    render: (args) => <ClipLibrarySection {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByRole('button', { name: 'Competency: Understand Content' })).toBeInTheDocument();
@@ -141,8 +152,9 @@ export const FilterOn = {
 /** The Saved view with one clip, tagged with its competency. */
 export const Saved = {
     name: 'Saved',
+    tags: TEST,
     args: { defaultView: 'saved' },
-    render: (args) => <ClipLibrary {...args} />,
+    render: (args) => <ClipLibrarySection {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByRole('button', { name: 'Turning “I can’t” into “I can’t yet”, 0:52, video' })).toBeInTheDocument();
@@ -153,8 +165,9 @@ export const Saved = {
 /** A search with no result. */
 export const NoMatch = {
     name: 'No match',
+    tags: TEST,
     args: { defaultCompetency: 'understand-content', defaultSearch: 'fractions' },
-    render: (args) => <ClipLibrary {...args} />,
+    render: (args) => <ClipLibrarySection {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByRole('heading', { name: 'No clips match' })).toBeInTheDocument();
@@ -165,8 +178,9 @@ export const NoMatch = {
 /** The Saved view with nothing saved. */
 export const NothingSaved = {
     name: 'Nothing saved',
+    tags: TEST,
     args: { defaultView: 'saved', savedIds: [] },
-    render: (args) => <ClipLibrary {...args} />,
+    render: (args) => <ClipLibrarySection {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByRole('heading', { name: 'Nothing saved yet' })).toBeInTheDocument();
@@ -177,8 +191,9 @@ export const NothingSaved = {
 /** The bar stays live; the groups and clips draw as skeletons at real size. */
 export const Loading = {
     name: 'Loading',
+    tags: TEST,
     args: { status: 'loading' },
-    render: (args) => <ClipLibrary {...args} />,
+    render: (args) => <ClipLibrarySection {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvasElement.querySelector('[aria-busy="true"]')).not.toBeNull();
@@ -190,8 +205,9 @@ export const Loading = {
 /** The clips could not load. */
 export const LoadError = {
     name: 'Could not load',
+    tags: TEST,
     args: { status: 'error' },
-    render: (args) => <ClipLibrary {...args} />,
+    render: (args) => <ClipLibrarySection {...args} />,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expect(within(canvas.getByRole('alert')).getByRole('heading', { name: 'Could not load clips' })).toBeInTheDocument();

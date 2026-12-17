@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import LessonView from './LessonView.jsx';
+import LessonView from '@/flows/training/lessons/LessonView.jsx';
 import {
     DRAWN_ANSWER,
     DRAWN_CHECK_YOURSELF_ANSWER,
@@ -13,7 +13,7 @@ import {
     DRAWN_QUESTION,
     REVISED_ANSWER,
     SHORT_ANSWER,
-} from './lessonFixtures.js';
+} from '@/flows/training/lessons/lessonFixtures.js';
 
 const TEST = ['!dev'];
 
@@ -82,12 +82,12 @@ const InteractiveLessonWalk = ({
  * the section's reading and scenario, a free-text answer with AI feedback to
  * rate, and footer actions. Answers live in memory.
  *
- * Run: npx vitest run --project=storybook design-system/src/flows/training/lessons/Lesson.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/training/lesson/Lesson.stories.jsx
  */
 export default {
-    title: 'Flows/Training/Lesson',
+    title: 'Screens/Training/Lesson/States',
     component: LessonView,
-    tags: ['!autodocs'],
+    tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },
     // The shell fills its container, so the story gives it the window's height.
     decorators: [(Story) => <div style={{ blockSize: '100vh' }}><Story /></div>],

@@ -2,9 +2,9 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import OnboardingCertificate from './OnboardingCertificate.jsx';
-import { ONBOARDING_PAGE } from './fixtures.js';
-import * as stories from './OnboardingCertificate.stories.jsx';
+import CertificateCard from '@/flows/training/onboarding/CertificateCard.jsx';
+import { ONBOARDING_PAGE } from '@/flows/training/onboarding/fixtures.js';
+import * as stories from './CertificateCard.stories.jsx';
 
 const PART = '[data-testid="onboarding-certificate"]';
 const CERTIFICATE = `${PART} > .plus-template-card:first-child`;
@@ -36,9 +36,10 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
-        part="OnboardingCertificate"
+        statePicker
+        part="CertificateCard"
         flow="Training"
-        component={OnboardingCertificate}
+        component={CertificateCard}
         stories={stories}
         partWidth="fill"
         defaultProps={DEFAULT_PROPS}
@@ -48,8 +49,8 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Training/Parts/Certificate and completed steps',
-    component: OnboardingCertificate,
+    title: 'Screens/Training/Onboarding/Certificate card',
+    component: CertificateCard,
     tags: ['autodocs'],
     parameters: {
         layout: 'padded',
@@ -61,9 +62,12 @@ export default {
     args: DEFAULT_PROPS,
 };
 
+const TEST = ['!dev'];
+
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
-    name: 'Certificate and completed steps',
+    name: 'Certificate card',
+    tags: TEST,
     render: renderPage,
     play: async ({ canvasElement }) => {
         const livePart = canvasElement.querySelector(`section[aria-labelledby="heading-the-part"] ${PART}`);
@@ -82,5 +86,6 @@ export const PartPageStory = {
 
 export const Done = {
     name: 'Done',
-    render: (args) => <OnboardingCertificate {...args} />,
+    tags: TEST,
+    render: (args) => <CertificateCard {...args} />,
 };

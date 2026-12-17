@@ -1,7 +1,7 @@
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import ClipsPage from './ClipsPage.jsx';
-import { MALIK_REED } from './fixtures.js';
+import ClipsPage from '@/flows/training/clips/ClipsPage.jsx';
+import { MALIK_REED } from '@/flows/training/clips/fixtures.js';
 
 /**
  * Training › Clips: the view-only library of session clips, grouped by the
@@ -9,12 +9,12 @@ import { MALIK_REED } from './fixtures.js';
  * competency with See all, searches and filters into one grid, and keeps the
  * clips they saved under Saved.
  *
- * Run: npx vitest run --project=storybook design-system/src/flows/training/clips/Clips.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/training/clips/Clips.stories.jsx
  */
 export default {
-    title: 'Flows/Training/Clips',
+    title: 'Screens/Training/Clips/States',
     component: ClipsPage,
-    tags: ['!autodocs'],
+    tags: ['!dev', '!autodocs'],
     parameters: {
         layout: 'fullscreen',
     },

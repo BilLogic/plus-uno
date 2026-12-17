@@ -2,7 +2,7 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
-import OnboardingPage from './OnboardingPage.jsx';
+import OnboardingPage from '@/flows/training/onboarding/OnboardingPage.jsx';
 
 /**
  * Runs `check` at 1280 wide in the browser run; on jsdom and in plain
@@ -32,12 +32,12 @@ const expectTablesFit = async (canvasElement) => {
  * steps are done the certificate takes the gate's place; a lead tutor sees
  * Lead Tutor Onboarding above their onboarding record.
  *
- * Run: npx vitest run --project=storybook design-system/src/flows/training/onboarding/Onboarding.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/training/onboarding/Onboarding.stories.jsx
  */
 export default {
-    title: 'Flows/Training/Onboarding',
+    title: 'Screens/Training/Onboarding/States',
     component: OnboardingPage,
-    tags: ['!autodocs'],
+    tags: ['!dev', '!autodocs'],
     parameters: {
         layout: 'fullscreen',
     },

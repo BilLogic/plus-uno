@@ -1,0 +1,35 @@
+import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
+import * as onboardingFlows from '@/flows/onboarding/onboardingFlows.js';
+import { flowsForScreen } from '@/storybook-docs/flow-parts/flowsForScreen.js';
+import { purposeOf } from '@/storybook-docs/flow-parts/purposeOf.js';
+import screenStoriesRaw from './OnboardingScreen.stories.jsx?raw';
+
+export { purposeOf };
+
+/** The Screen's purpose, read from the meta docblock of OnboardingScreen.stories.jsx. */
+export const ONBOARDING_PURPOSE = purposeOf(screenStoriesRaw);
+
+/** Owned parts for the Onboarding screen, with purposes read directly from flow-parts.json. */
+export const ONBOARDING_PARTS = [
+    {
+        name: FLOW_PARTS_DATA.Training.OnboardingStepsTable.name,
+        purpose: FLOW_PARTS_DATA.Training.OnboardingStepsTable.description,
+        docsId: 'screens-training-onboarding-onboarding-steps-table--docs',
+    },
+    {
+        name: FLOW_PARTS_DATA.Training.CertificateCard.name,
+        purpose: FLOW_PARTS_DATA.Training.CertificateCard.description,
+        docsId: 'screens-training-onboarding-certificate-card--docs',
+    },
+    {
+        name: FLOW_PARTS_DATA.Training.OnboardingModuleCard.name,
+        purpose: FLOW_PARTS_DATA.Training.OnboardingModuleCard.description,
+        docsId: 'screens-training-onboarding-onboarding-module-card-lead-tutor--docs',
+    },
+];
+
+/** Flows that cross the Onboarding screen. */
+export const ONBOARDING_FLOWS = flowsForScreen('Onboarding', onboardingFlows);
+
+/** The Storybook story prefix for Onboarding state stories. */
+export const ONBOARDING_STATES_PREFIX = 'screens-training-onboarding-states';

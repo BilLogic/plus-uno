@@ -2,9 +2,9 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import OnboardingSteps from './OnboardingSteps.jsx';
-import { lessonRowsOf, LESSONS, moduleRowsOf, MODULES } from './fixtures.js';
-import * as stories from './OnboardingSteps.stories.jsx';
+import OnboardingStepsTable from '@/flows/training/onboarding/OnboardingStepsTable.jsx';
+import { lessonRowsOf, LESSONS, moduleRowsOf, MODULES } from '@/flows/training/onboarding/fixtures.js';
+import * as stories from './OnboardingStepsTable.stories.jsx';
 
 const STEPS = '[data-testid="onboarding-steps"]';
 const MODULES_TABLE = `${STEPS} .plus-dynamic-table:first-of-type`;
@@ -39,9 +39,10 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
-        part="OnboardingSteps"
+        statePicker
+        part="OnboardingStepsTable"
         flow="Training"
-        component={OnboardingSteps}
+        component={OnboardingStepsTable}
         stories={stories}
         partWidth="fill"
         defaultProps={DEFAULT_PROPS}
@@ -51,8 +52,8 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Training/Parts/Onboarding steps',
-    component: OnboardingSteps,
+    title: 'Screens/Training/Onboarding/Onboarding steps table',
+    component: OnboardingStepsTable,
     tags: ['autodocs'],
     parameters: {
         layout: 'padded',
@@ -64,9 +65,12 @@ export default {
     args: DEFAULT_PROPS,
 };
 
+const TEST = ['!dev'];
+
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
-    name: 'Onboarding steps',
+    name: 'Onboarding steps table',
+    tags: TEST,
     parameters: {
         a11y: {
             config: {
@@ -93,11 +97,13 @@ export const PartPageStory = {
 
 export const ModulesInProgress = {
     name: 'Modules in progress',
-    render: (args) => <OnboardingSteps {...args} />,
+    tags: TEST,
+    render: (args) => <OnboardingStepsTable {...args} />,
 };
 
 export const Loading = {
     name: 'Loading',
+    tags: TEST,
     args: { isLoading: true },
-    render: (args) => <OnboardingSteps {...args} />,
+    render: (args) => <OnboardingStepsTable {...args} />,
 };

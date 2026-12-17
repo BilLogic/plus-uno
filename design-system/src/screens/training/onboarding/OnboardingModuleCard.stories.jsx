@@ -2,9 +2,9 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import LeadTutorModule from './LeadTutorModule.jsx';
-import { ONBOARDING_PAGE } from './fixtures.js';
-import * as stories from './LeadTutorModule.stories.jsx';
+import OnboardingModuleCard from '@/flows/training/onboarding/OnboardingModuleCard.jsx';
+import { ONBOARDING_PAGE } from '@/flows/training/onboarding/fixtures.js';
+import * as stories from './OnboardingModuleCard.stories.jsx';
 
 const PART = '[data-testid="lead-tutor-module"]';
 const MODULE = `${PART} > .plus-template-card:first-child`;
@@ -32,9 +32,10 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
-        part="LeadTutorModule"
+        statePicker
+        part="OnboardingModuleCard"
         flow="Training"
-        component={LeadTutorModule}
+        component={OnboardingModuleCard}
         stories={stories}
         partWidth="fill"
         defaultProps={DEFAULT_PROPS}
@@ -44,8 +45,8 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Training/Parts/Lead tutor onboarding',
-    component: LeadTutorModule,
+    title: 'Screens/Training/Onboarding/Onboarding module card (Lead tutor)',
+    component: OnboardingModuleCard,
     tags: ['autodocs'],
     parameters: {
         layout: 'padded',
@@ -57,9 +58,12 @@ export default {
     args: DEFAULT_PROPS,
 };
 
+const TEST = ['!dev'];
+
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
-    name: 'Lead tutor onboarding',
+    name: 'Onboarding module card (Lead tutor)',
+    tags: TEST,
     render: renderPage,
     play: async ({ canvasElement }) => {
         const livePart = canvasElement.querySelector(`section[aria-labelledby="heading-the-part"] ${PART}`);
@@ -78,5 +82,6 @@ export const PartPageStory = {
 
 export const ModuleToStart = {
     name: 'Module to start',
-    render: (args) => <LeadTutorModule {...args} />,
+    tags: TEST,
+    render: (args) => <OnboardingModuleCard {...args} />,
 };
