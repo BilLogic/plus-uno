@@ -22,6 +22,7 @@ describe('Flows › Login › LoginOverview', () => {
         const flows = document.querySelector('section[aria-labelledby="heading-flows"]');
         const screens = document.querySelector('section[aria-labelledby="heading-screens"]');
         expect(within(flows).getByRole('link', { name: 'Log in' })).toBeInTheDocument();
+        expect(within(screens).getByRole('link', { name: 'Log in' })).toBeInTheDocument();
         expect(within(screens).getByRole('link', { name: 'Before you start' })).toBeInTheDocument();
         expect(within(flows).getByRole('link', { name: 'Try a demo' })).toBeInTheDocument();
         expect(within(flows).getByRole('link', { name: 'Accept the tutor agreements' })).toBeInTheDocument();

@@ -13,12 +13,16 @@ export const PROGRAM_ADMIN_SCREEN_LINKS = {
     Home: 'screens-home-home--docs',
     Reflections: 'screens-toolkit-reflections--docs',
     Reflection: 'screens-toolkit-reflection--docs',
+    Lessons: 'screens-training-lessons--docs',
+    Lesson: 'screens-training-lesson--docs',
 };
 
 export const PROGRAM_ADMIN_STATES_PREFIXES = {
     Home: 'screens-home-home-states',
     Reflections: 'screens-toolkit-reflections-states',
     Reflection: 'screens-toolkit-reflection-states',
+    Lessons: 'screens-training-lessons-states',
+    Lesson: 'screens-training-lesson-states',
     AppJourney: 'flows-app-app-journey',
 };
 
@@ -81,7 +85,7 @@ export const MOVE_BETWEEN_AREAS_OF_THE_APP = {
     docsId: 'flows-program-administration-move-between-areas-of-the-app--docs',
     name: 'Move between areas of the app',
     story: 'As a tutor or supervisor, I want to move between areas of the app via the Sidebar and account menu so that I can complete tasks across Home, Reflections, Lessons, and Tutors.',
-    role: 'Tutor, Supervisor',
+    role: 'Tutor',
     kind: 'Happy path',
     steps: [
         {
@@ -129,29 +133,29 @@ export const MOVE_BETWEEN_AREAS_OF_THE_APP = {
         {
             number: 7,
             text: 'Switch to Lessons via the Sidebar',
-            screen: 'Home',
-            state: 'Tutor',
+            screen: 'Lessons',
+            state: 'Lessons',
             parts: [],
         },
         {
             number: 8,
             text: 'Open an assigned lesson card from the catalog',
-            screen: 'Home',
-            state: 'Tutor',
+            screen: 'Lesson',
+            state: 'Lesson',
             parts: [],
         },
         {
             number: 9,
             text: 'Step through the lesson section',
-            screen: 'Home',
-            state: 'Tutor',
+            screen: 'Lesson',
+            state: 'Lesson',
             parts: [],
         },
         {
             number: 10,
             text: 'Climb back to the Lessons catalog via Save and exit',
-            screen: 'Home',
-            state: 'Tutor',
+            screen: 'Lessons',
+            state: 'Lessons',
             parts: [],
         },
         {

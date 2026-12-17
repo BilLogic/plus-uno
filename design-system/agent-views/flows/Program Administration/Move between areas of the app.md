@@ -5,7 +5,7 @@
 As a tutor or supervisor, I want to move between areas of the app via the Sidebar and account menu so that I can complete tasks across Home, Reflections, Lessons, and Tutors.
 
 - **Kind:** Happy path
-- **Role:** Tutor, Supervisor
+- **Role:** Tutor
 - **Storybook:** `Flows/Program Administration/Move between areas of the app`
 - **Source:** `design-system/src/flows/program-administration/MoveBetweenAreasOfTheApp.stories.jsx`
 
@@ -42,23 +42,23 @@ As a tutor or supervisor, I want to move between areas of the app via the Sideba
    - **Parts:** none
 
 7. Switch to Lessons via the Sidebar
-   - **Screen:** Home
-   - **State:** `Tutor`
+   - **Screen:** Lessons
+   - **State:** `Lessons`
    - **Parts:** none
 
 8. Open an assigned lesson card from the catalog
-   - **Screen:** Home
-   - **State:** `Tutor`
+   - **Screen:** Lesson
+   - **State:** `Lesson`
    - **Parts:** none
 
 9. Step through the lesson section
-   - **Screen:** Home
-   - **State:** `Tutor`
+   - **Screen:** Lesson
+   - **State:** `Lesson`
    - **Parts:** none
 
 10. Climb back to the Lessons catalog via Save and exit
-   - **Screen:** Home
-   - **State:** `Tutor`
+   - **Screen:** Lessons
+   - **State:** `Lessons`
    - **Parts:** none
 
 11. Click an unbuilt Sidebar row (Onboarding does nothing)

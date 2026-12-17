@@ -5,6 +5,8 @@ import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as homeStates from '@/screens/home/home/Home.stories.jsx';
 import * as reflectionsStates from '@/screens/toolkit/reflections/Reflections.stories.jsx';
 import * as reflectionStates from '@/screens/toolkit/reflection/Reflection.stories.jsx';
+import * as lessonsStates from '@/screens/training/lessons/Lessons.stories.jsx';
+import * as lessonStates from '@/screens/training/lesson/Lesson.stories.jsx';
 import HomePage from '@/flows/home/HomePage.jsx';
 import {
     MOVE_BETWEEN_AREAS_OF_THE_APP,
@@ -17,6 +19,8 @@ const allScreenStories = {
     ...homeStates,
     ...reflectionsStates,
     ...reflectionStates,
+    Lessons: lessonsStates,
+    Lesson: lessonStates,
 };
 
 const renderFlowDocs = () => (

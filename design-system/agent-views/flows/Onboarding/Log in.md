@@ -18,7 +18,7 @@ As a tutor or school admin, I want to log in with Google or Clever so that I can
 
 2. Returning tutors who previously accepted agreements and school administrators using Clever skip Before you start and land directly on Home.
    - **Screen:** Log in
-   - **State:** `GooglePending`
+   - **State:** `CleverPending`
    - **Parts:** Login card
 
 ## Done when

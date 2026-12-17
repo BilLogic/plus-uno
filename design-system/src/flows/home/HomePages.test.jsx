@@ -42,12 +42,14 @@ const PART_DOCS_IDS = new Set([
     profileMenuStories,
 ].map((module) => `${kebab(module.default.title)}--docs`));
 
-const isHomeFlow = (flow) =>
-    flow.role !== 'Every role'
-    && flow.steps.every((step) => step.screen === 'Home')
-    && (!flow.walk || flow.walk.screen === 'Home');
+const HOME_FLOWS = HOME_FLOWS_BY_PHASE.flatMap(({ flows }) => flows)
+    .filter((flow) => flow.steps.some((step) => step.screen === 'Home'));
 
-const HOME_FLOWS = HOME_FLOWS_BY_PHASE.flatMap(({ flows }) => flows).filter(isHomeFlow);
+/** Only the steps that show Home are checked against Home: other Screens have their own pickers. */
+const homeStepsOf = (flow) => [
+    ...flow.steps.filter((step) => step.screen === 'Home'),
+    ...(flow.walk?.screen === 'Home' ? [{ ...flow.walk, parts: [] }] : []),
+];
 
 /** Shipped docs name stories and Parts, never a board file or a ruling date. */
 const BOARD_WORDS = /\.dc\.html|HM-[A-Z]|Final, \d|\b\d{1,2} (Nov|Dec)\b/;
@@ -85,7 +87,7 @@ describe('Flows › Home › Overview', () => {
 
 describe('Flows › Home › Flow records', () => {
     it('gives each Flow a story, steps and a Done when line', () => {
-        expect(HOME_FLOWS).toHaveLength(13);
+        expect(HOME_FLOWS).toHaveLength(16);
         for (const flow of HOME_FLOWS) {
             expect(flow.story, `${flow.name} has no user story`).toMatch(/^As an? /);
             expect(flow.steps.length, `${flow.name} has no steps`).toBeGreaterThan(0);
@@ -96,10 +98,10 @@ describe('Flows › Home › Flow records', () => {
 
     it('points every step at a state the Home picker offers and every Part at its Part page', () => {
         for (const flow of HOME_FLOWS) {
-            for (const step of [...flow.steps, ...(flow.walk ? [{ ...flow.walk, parts: [] }] : [])]) {
+            for (const step of homeStepsOf(flow)) {
                 expect(HOME_STATE_KEYS.has(step.state), `${flow.name}: ${step.state} is not a Home state`).toBe(true);
             }
-            for (const part of flow.steps.flatMap((step) => step.parts)) {
+            for (const part of flow.steps.filter((step) => step.screen === 'Home').flatMap((step) => step.parts)) {
                 expect(HOME_PART_LINKS[part], `${part} has no Part link`).toBeTruthy();
             }
         }

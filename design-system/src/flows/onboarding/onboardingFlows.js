@@ -45,7 +45,7 @@ export const LOG_IN = {
             number: 2,
             text: 'Returning tutors who previously accepted agreements and school administrators using Clever skip Before you start and land directly on Home.',
             screen: 'Log in',
-            state: 'GooglePending',
+            state: 'CleverPending',
             parts: ['Login card'],
         },
     ],
@@ -234,8 +234,6 @@ export const LOG_OUT = {
     doneWhen: 'Done when Profile opens or the session ends from Profile menu.',
     walk: { screen: 'AppJourney', state: 'TestLogOutReturnsToLogIn' },
 };
-/** The id prefix of the Onboarding Screen's state stories, which the step frames show. */
-export const ONBOARDING_STATES_PREFIX = 'screens-training-onboarding-states';
 
 export const GET_STARTED_AS_A_NEW_TUTOR = {
     id: 'onboarding-get-started-as-a-new-tutor',
