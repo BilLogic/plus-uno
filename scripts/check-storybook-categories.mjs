@@ -94,8 +94,6 @@ export const AI_COMPONENTS = 'Components';
 
 /** The sidebar's leading sections, in order: the benchmark site's, with our Patterns and Templates after Components. */
 export const SITE_SECTIONS = ['Get started', 'Foundations', 'Components', 'Patterns', 'Templates', 'AI UI'];
-const LEGACY_FLOWS_LIST = 'legacy-flow-titles';
-
 /**
  * Folders that held components before the move, as the repo path or the `@/`
  * alias, with or without a path after them: the retirement list's
@@ -164,9 +162,9 @@ function sortGroupsUnder(taxonomy, root) {
 }
 
 /**
- * The Screen areas and the Flow phases, read from the sidebar sort. The Flows
- * list still holds the app areas the legacy pages sit under, so those names
- * are left out of the phases.
+ * The Screen areas and the Flow phases, read from the sidebar sort. A name
+ * that is also a Screen area is not a Flow phase, so an area folder left
+ * under Flows cannot pass as one.
  */
 export function shelfNames(taxonomy) {
   const areas = sortGroupsUnder(taxonomy, 'Screens');
@@ -174,18 +172,8 @@ export function shelfNames(taxonomy) {
   return { phases, areas };
 }
 
-/** Flow titles outside the phases that stay on purpose, from the exceptions list. */
-const legacyFlowTitles = () => loadExceptions('check:storybook-categories', LEGACY_FLOWS_LIST).map((e) => e.at);
-
-/** Legacy Flow titles in the exceptions list that no current page carries. */
-export function staleLegacyFlowTitles({ repoRoot = REPO_ROOT } = {}) {
-  const { pages } = inputs(repoRoot);
-  const titles = new Set(pages.map((p) => p.title));
-  return legacyFlowTitles().filter((title) => !titles.has(title));
-}
-
-function flowShelfMessage(rel, title, segs, { phases }, legacy) {
-  if (title === 'Flows/Overview' || legacy.includes(title)) return null;
+function flowShelfMessage(rel, title, segs, { phases }) {
+  if (title === 'Flows/Overview') return null;
   if (segs.length >= 3 && phases.includes(segs[1])) return null;
   return (
     `${rel}  is titled "${title}", outside the Flow shelf phases.\n` +
@@ -353,12 +341,11 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
 
   // (9) Shelf title shapes for Flows and Screens.
   const names = shelfNames(taxonomy);
-  const legacy = legacyFlowTitles();
   for (const { rel, title } of pages) {
     if (!title) continue;
     const segs = title.split('/');
     if (segs[0] === 'Flows') {
-      const message = flowShelfMessage(rel, title, segs, names, legacy);
+      const message = flowShelfMessage(rel, title, segs, names);
       if (message) found.push(message);
     } else if (segs[0] === 'Screens') {
       const message = screenShelfMessage(rel, title, segs, names);

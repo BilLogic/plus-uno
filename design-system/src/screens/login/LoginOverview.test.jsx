@@ -4,12 +4,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import LoginOverview from './LoginOverview.jsx';
 
+
 afterEach(() => {
     cleanup();
     document.body.innerHTML = '';
 });
 
-describe('Flows › Login › LoginOverview', () => {
+describe('Screens › Login › Overview', () => {
     it('renders the overview with roles, blueprint scenarios, flows, and screens', () => {
         render(<LoginOverview />);
 

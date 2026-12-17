@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import HomeOverview from './HomeOverview.jsx';
+
 import * as homeStories from '@/screens/home/home/Home.stories.jsx';
 import * as todayCardStories from '@/screens/home/home/TodayCard.stories.jsx';
 import * as todayCardLeadTutorStories from '@/screens/home/home/TodayCardLeadTutor.stories.jsx';
@@ -54,14 +55,15 @@ const homeStepsOf = (flow) => [
 /** Shipped docs name stories and Parts, never a board file or a ruling date. */
 const BOARD_WORDS = /\.dc\.html|HM-[A-Z]|Final, \d|\b\d{1,2} (Nov|Dec)\b/;
 
-describe('Flows › Home › Overview', () => {
-    it('renders the purpose, roles, scenarios, Flows and Screens, in the shape every Flow Overview shares', () => {
+describe('Screens › Home › Overview', () => {
+    it('renders the purpose, roles, scenarios, Flows and Screens, in the shape every area Overview shares', () => {
         render(<HomeOverview />);
 
         expect(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
         expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent))
             .toEqual(['Roles', 'Blueprint scenarios', 'Flows', 'Screens']);
-        expect(screen.getByText(/^Home is the landing page after logging in/)).toBeInTheDocument();
+        expect(screen.getByText(/^Home holds each role's start page/)).toBeInTheDocument();
+        expect(screen.queryByText(/^Home is the landing page after logging in/)).toBeNull();
 
         expect(document.body.textContent).not.toMatch(BOARD_WORDS);
     });

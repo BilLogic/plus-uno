@@ -25,8 +25,9 @@ const cellHead = { ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }
 const cell = { ...typeStyle('body-sm'), color: 'var(--ds-text)' };
 
 /**
- * Admin Overview: what Admin is for, roles, the blueprint scenarios its
- * Flows answer, and a table each of its Flows and its Screens.
+ * Admin area overview: what Admin is for, who sees it, the blueprint scenarios
+ * its Flows answer, and a table each of its Flows and its Screens. Each
+ * screen's purpose stays on that screen's page.
  */
 export const AdminOverview = () => (
     <article
@@ -41,7 +42,7 @@ export const AdminOverview = () => (
     >
         <header style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
             <span style={{ ...typeStyle('label-eyebrow'), color: 'var(--ds-text-subtle)' }}>
-                Flow · Admin
+                Screens · Admin
             </span>
             <Heading as="h1" size="xl">
                 Overview

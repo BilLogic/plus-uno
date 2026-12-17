@@ -12,9 +12,6 @@ import {
     TRY_AGAIN_AFTER_A_FAILED_LOG_IN,
     TRY_AGAIN_WHEN_MY_AGREEMENT_DID_NOT_SAVE,
 } from '@/flows/onboarding/onboardingFlows.js';
-import { LOG_IN_PURPOSE } from '@/screens/login/log-in/logInScreen.js';
-import { BEFORE_YOU_START_PURPOSE } from '@/screens/login/before-you-start/beforeYouStartScreen.js';
-import { TRY_A_DEMO_PURPOSE } from '@/screens/login/try-a-demo/tryADemoScreen.js';
 
 const LOGIN_FLOWS = [
     LOG_IN,
@@ -26,18 +23,20 @@ const LOGIN_FLOWS = [
     TRY_A_DEMO,
 ];
 
+/** Login screens in sidebar order. Purposes stay on each Screen page. */
 const LOGIN_SCREENS = [
-    { name: 'Log in', docsId: 'screens-login-log-in--docs', purpose: LOG_IN_PURPOSE },
-    { name: 'Before you start', docsId: 'screens-login-before-you-start--docs', purpose: BEFORE_YOU_START_PURPOSE },
-    { name: 'Try a demo', docsId: 'screens-login-try-a-demo--docs', purpose: TRY_A_DEMO_PURPOSE },
+    { name: 'Log in', docsId: 'screens-login-log-in--docs' },
+    { name: 'Before you start', docsId: 'screens-login-before-you-start--docs' },
+    { name: 'Try a demo', docsId: 'screens-login-try-a-demo--docs' },
 ];
 
 const ROLES = ['Tutor', 'Supervisor', 'School admin', 'Visitor'];
 const BLUEPRINT_SCENARIOS = ['Employment & Access'];
 
 /**
- * Login Overview: introduces the Login area, its roles, blueprint scenarios,
- * Flows, and Screens.
+ * Login area overview: who reaches PLUS here, the blueprint scenario, and
+ * indexes of the Onboarding flows and Login screens. Each screen's purpose
+ * stays on its own page.
  */
 export const LoginOverview = () => {
     return (
@@ -53,13 +52,13 @@ export const LoginOverview = () => {
         >
             <header style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                 <span style={{ ...typeStyle('label-eyebrow'), color: 'var(--ds-text-subtle)' }}>
-                    Area · Login
+                    Screens · Login
                 </span>
                 <Heading as="h1" size="xl">
                     Overview
                 </Heading>
                 <p style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)', margin: 0 }}>
-                    The Login journey wiring Log in, Before you start, and Try a demo with in-memory state.
+                    Login is how someone reaches PLUS: an invited tutor, a supervisor, a school admin, or a visitor trying the demo.
                 </p>
             </header>
 
@@ -120,7 +119,6 @@ export const LoginOverview = () => {
                         <thead>
                             <tr>
                                 <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Screen</th>
-                                <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Purpose</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -130,9 +128,6 @@ export const LoginOverview = () => {
                                         <Link href={`./?path=/docs/${scr.docsId}`}>
                                             {scr.name}
                                         </Link>
-                                    </td>
-                                    <td style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                                        {scr.purpose}
                                     </td>
                                 </tr>
                             ))}

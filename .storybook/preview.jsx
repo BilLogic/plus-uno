@@ -597,21 +597,7 @@ const preview = {
               "Move a tutor to another supervisor",
               "Read my updates in the Inbox",
               "Move between areas of the app"
-            ],
-            "Login",
-            [
-              "Overview"
-            ],
-            "Toolkit",
-            [
-              "Overview"
-            ],
-            "Admin",
-            [
-              "Overview"
-            ],
-            "Home",
-            "*"
+            ]
           ],
           "Screens",
           [

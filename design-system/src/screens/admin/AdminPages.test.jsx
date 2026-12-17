@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import AdminOverview, { ADMIN_FLOWS_BY_PHASE, ADMIN_SCREEN_LIST } from './AdminOverview.jsx';
+
 import * as coachingStories from '@/screens/admin/coaching/Coaching.stories.jsx';
 import * as tutorsStories from '@/screens/admin/tutors/Tutors.stories.jsx';
 import * as tutorRecordStories from '@/screens/admin/tutor-record/TutorRecord.stories.jsx';
@@ -37,7 +38,7 @@ const ALL_PART_LINKS = {
 
 const ADMIN_FLOWS = ADMIN_FLOWS_BY_PHASE.flatMap(({ flows }) => flows);
 
-describe('Flows › Admin › Overview', () => {
+describe('Screens › Admin › Overview', () => {
     it('renders the purpose, roles, scenarios, Flows and Screens', () => {
         render(<AdminOverview />);
 

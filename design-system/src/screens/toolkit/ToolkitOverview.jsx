@@ -30,8 +30,9 @@ export const TOOLKIT_BLUEPRINT_SCENARIOS = [
 ];
 
 /**
- * Toolkit Overview: short index of the Toolkit's purpose, roles, blueprint scenarios,
- * Flows across Pre-session, In-session, and Post-session, and Screens.
+ * Toolkit area overview: what Toolkit is for, who uses it, the blueprint
+ * scenarios its Flows answer, and indexes of those Flows and Screens. Each
+ * screen's own description stays on that screen's page.
  */
 export const ToolkitOverview = () => (
     <article
@@ -47,7 +48,7 @@ export const ToolkitOverview = () => (
         {/* Header & Purpose */}
         <header style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
             <span style={{ ...typeStyle('label-eyebrow'), color: 'var(--ds-text-subtle)' }}>
-                Flow · Toolkit
+                Screens · Toolkit
             </span>
             <Heading as="h1" size="xl">
                 Overview
@@ -60,7 +61,7 @@ export const ToolkitOverview = () => (
                     maxInlineSize: 'var(--content-max-width-reading)',
                 }}
             >
-                Toolkit is where tutors (and lead tutors) manage their sessions, students, reflections, and coaching. On Sessions they see what is open to them and their own schedule on one page, and open Session view to run one session from Get ready to Reflect. On Reflections they track their own reflections on one page, opening the three-step Reflection form (Session information, Students, Wrap-up), No-show when not marked present, or Report what happened when a session did not happen with no attendance recorded. Students lists everyone a tutor has tutored this semester with how their week stands and the date of their last session, and Feedback delivers the tutor&apos;s two-week wrap.
+                Toolkit is where tutors and lead tutors manage their sessions, students, reflections, and coaching.
             </p>
         </header>
 

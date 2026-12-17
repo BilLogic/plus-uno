@@ -15,7 +15,6 @@ import {
   isSentenceCase,
   run,
   shelfNames,
-  staleLegacyFlowTitles,
 } from './check-storybook-categories.mjs';
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -511,20 +510,14 @@ test('shelf names come from the taxonomy: Screen areas, and Flow phases without 
   assert.deepEqual(phases, ['Application', 'Onboarding', 'Pre-session', 'In-session', 'Post-session', 'Program Administration']);
 });
 
-test('a Flow outside the phases passes only while the legacy exceptions list names it', () => {
+test('a Flow title under an app area goes red', () => {
   const root = fixture({
     'design-system/src/flows/login/Overview.mdx': '<Meta title="Flows/Login/Overview" />\n',
     'design-system/src/flows/login/Other.mdx': '<Meta title="Flows/Login/Other" />\n',
+    'design-system/src/flows/app/App.mdx': '<Meta title="Flows/App/App journey" />\n',
   });
   const found = messages(root);
-  assert.ok(!found.some((m) => m.includes('Overview.mdx')));
+  assert.ok(found.some((m) => m.includes('Overview.mdx') && m.includes('outside the Flow shelf phases')));
   assert.ok(found.some((m) => m.includes('Other.mdx') && m.includes('outside the Flow shelf phases')));
-});
-
-test('every legacy Flow title in the exceptions list matches a current title; one that matches none is reported', () => {
-  assert.deepEqual(staleLegacyFlowTitles({ repoRoot: REPO_ROOT }), []);
-  // A tree holding none of the titles reports every entry as stale.
-  const stale = staleLegacyFlowTitles({ repoRoot: fixture({}) });
-  assert.ok(stale.length > 0);
-  assert.ok(stale.includes('Flows/Login/Overview'));
+  assert.ok(found.some((m) => m.includes('App.mdx') && m.includes('Flows/<Phase>/<Flow>')));
 });

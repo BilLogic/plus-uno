@@ -3,7 +3,7 @@ import React from 'react';
 import { Heading, Link } from '@/components';
 import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
-import { HOME_DOCS_ID, HOME_FLOWS_BY_PHASE, HOME_PURPOSE, HOME_ROLES, HOME_ROLES_SHARED } from '@/screens/home/home/homeScreen.js';
+import { HOME_DOCS_ID, HOME_FLOWS_BY_PHASE, HOME_ROLES, HOME_ROLES_SHARED } from '@/screens/home/home/homeScreen.js';
 
 /** The blueprint scenarios the Home Flows answer. */
 export const HOME_SCENARIOS = [
@@ -20,12 +20,18 @@ export const HOME_SCENARIOS = [
     'Supervisor Program Administration › Standard',
 ];
 
+/**
+ * What the Home area holds. The Home screen's own purpose stays on that page.
+ */
+export const HOME_AREA_PURPOSE = 'Home holds each role\'s start page, the Inbox, and the profile menu with log out.';
+
 const cellHead = { ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' };
 const cell = { ...typeStyle('body-sm'), color: 'var(--ds-text)' };
 
 /**
- * Home Overview: what Home is for, who sees what, the blueprint scenarios its
- * Flows answer, and a table each of its Flows and its Screens.
+ * Home area overview: who sees what, the blueprint scenarios its Flows answer,
+ * and a table each of its Flows and its Screen. The screen's purpose stays on
+ * the Home screen page.
  */
 export const HomeOverview = () => (
     <article
@@ -40,13 +46,13 @@ export const HomeOverview = () => (
     >
         <header style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
             <span style={{ ...typeStyle('label-eyebrow'), color: 'var(--ds-text-subtle)' }}>
-                Flow · Home
+                Screens · Home
             </span>
             <Heading as="h1" size="xl">
                 Overview
             </Heading>
             <p style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)', margin: 0 }}>
-                {HOME_PURPOSE}
+                {HOME_AREA_PURPOSE}
             </p>
         </header>
 

@@ -6,7 +6,7 @@ import ToolkitOverview, {
     TOOLKIT_BLUEPRINT_SCENARIOS,
     TOOLKIT_FLOWS,
     TOOLKIT_ROLES,
-} from './ToolkitOverview.jsx';
+} from '@/screens/toolkit/ToolkitOverview.jsx';
 import { TOOLKIT_SCREENS } from '@/storybook-docs/flow-parts/toolkitScreens.js';
 
 import { ANATOMY as DueBannerAnatomy, PartPageStory as DueBannerStory } from '@/screens/toolkit/reflections/ReflectionDueCard.stories.jsx';
@@ -42,7 +42,7 @@ const assertAnatomySelectors = (anatomy) => {
     }
 };
 
-describe('Flows › Toolkit › ToolkitOverview', () => {
+describe('Screens › Toolkit › Overview', () => {
     it('renders purpose, roles, blueprint scenarios, flows table, and screens table', () => {
         render(<ToolkitOverview />);
 
@@ -52,8 +52,9 @@ describe('Flows › Toolkit › ToolkitOverview', () => {
         expect(screen.getByRole('heading', { level: 2, name: 'Flows' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { level: 2, name: 'Screens' })).toBeInTheDocument();
 
-        expect(screen.getByText(/Toolkit is where tutors \(and lead tutors\) manage their sessions, students, reflections, and coaching/)).toBeInTheDocument();
-        expect(screen.getByText(/Feedback delivers the tutor's two-week wrap/)).toBeInTheDocument();
+        expect(screen.getByText(/Toolkit is where tutors and lead tutors manage their sessions, students, reflections, and coaching/)).toBeInTheDocument();
+        expect(screen.queryByText(/Feedback delivers the tutor's two-week wrap/)).toBeNull();
+        expect(screen.queryByText(/On Sessions they see/)).toBeNull();
         expect(screen.queryByText(/Every board is built from DS components/)).toBeNull();
 
         const rolesSection = document.querySelector('section[aria-labelledby="heading-roles"]');
