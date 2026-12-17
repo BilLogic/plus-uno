@@ -10,18 +10,20 @@ import { attendanceOf, drawsNothing, engagementOf } from '@/flows/toolkit/sessio
 const LIST = '[data-testid="student-rows"]';
 const ROW = `${LIST} tbody tr`;
 const FIRST_ROW = `${ROW}:first-child`;
+const ROWS = `${LIST} tbody`; // every body row: a part takes the first row whose marker fits, so cells of one row do not stack their markers
+
 
 const student = (id) => PRE_SESSION_ROSTER.find((s) => s.id === id);
 const [IRIS, MATEO, WREN, LENA] = ['iris-calloway', 'mateo-brandt', 'wren-haddad', 'lena-duarte'].map(student);
 
 export const ANATOMY = [
     { label: 'Column heads', selector: `${LIST} thead tr`, component: 'DynamicTable head', description: 'Student, Attendance, Engagement and Goals; the row action has no header', side: 'top', at: 'middle' },
-    { label: 'Avatar', selector: `${FIRST_ROW} [data-cell="student"] .plus-avatar`, component: 'Avatar, 32', description: 'Initials on the student’s tint', side: 'start', at: 'middle' },
-    { label: 'Student name', selector: `${FIRST_ROW} [data-cell="student"] .body-default`, component: 'DynamicTable title cell', description: 'The full name, in the row’s title cell', side: 'top', at: 'start' },
-    { label: 'Attendance', selector: `${FIRST_ROW} [data-cell="attendance"]`, component: 'StatusTag (menu)', description: 'Present (success), Late (warning) or Absent (danger); "Not set" (neutral) until marked; a trailing angle-down glyph shows it opens a list', side: 'top', at: 'middle' },
-    { label: 'Engagement', selector: `${FIRST_ROW} [data-cell="engagement"]`, component: 'StatusTag (menu)', description: 'Fully engaged (success), Partially engaged (warning) or Not engaged (danger)', side: 'top', at: 'end' },
-    { label: 'Row action', selector: `${FIRST_ROW} td:last-child button`, component: 'IconButton, subtle', description: 'The same on every row: tooltip "Notes and goals", named "Notes and goals, student"; opens the student', side: 'end', at: 'middle' },
-    { label: 'Goal status', selector: `${FIRST_ROW} [data-cell="goals"]`, component: 'StatusTag', description: 'A plain tag the system sets: "To set", "Check due", "Update due" (warning) or "Checked" (success)', side: 'bottom', at: 'middle' },
+    { label: 'Avatar', selector: `${ROWS} [data-cell="student"] .plus-avatar`, component: 'Avatar, 32', description: 'Initials on the student’s tint', side: 'start', at: 'middle' },
+    { label: 'Student name', selector: `${ROWS} [data-cell="student"] .body-default`, component: 'DynamicTable title cell', description: 'The full name, in the row’s title cell', side: 'top', at: 'start' },
+    { label: 'Attendance', selector: `${ROWS} [data-cell="attendance"]`, component: 'StatusTag (menu)', description: 'Present (success), Late (warning) or Absent (danger); "Not set" (neutral) until marked; a trailing angle-down glyph shows it opens a list', side: 'top', at: 'middle' },
+    { label: 'Engagement', selector: `${ROWS} [data-cell="engagement"]`, component: 'StatusTag (menu)', description: 'Fully engaged (success), Partially engaged (warning) or Not engaged (danger)', side: 'top', at: 'end' },
+    { label: 'Row action', selector: `${ROWS} td:last-child button`, component: 'IconButton, subtle', description: 'The same on every row: tooltip "Notes and goals", named "Notes and goals, student"; opens the student', side: 'end', at: 'middle' },
+    { label: 'Goal status', selector: `${ROWS} [data-cell="goals"]`, component: 'StatusTag', description: 'A plain tag the system sets: "To set", "Check due", "Update due" (warning) or "Checked" (success)', side: 'bottom', at: 'middle' },
     { label: 'Engagement, not yet', selector: `${ROW}:nth-child(3) [data-cell="engagement"]`, component: 'StatusTag (menu), disabled', description: 'A disabled "Not set" tag until attendance is set', side: 'bottom', at: 'start' },
     { label: 'Goals, absent', selector: `${ROW}:nth-child(5) [data-cell="goals"]`, component: 'StatusTag and IconButton', description: 'The goal tag and the row action stay for an absent student; the engagement cell is empty', side: 'bottom', at: 'end' },
 ];

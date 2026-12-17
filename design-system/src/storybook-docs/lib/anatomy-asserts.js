@@ -80,3 +80,46 @@ export const fitsCanvas = (canvasElement) => {
     expect(r.right, 'the story ends inside its canvas').toBeLessThanOrEqual(box.right + 0.5);
     expect(Math.abs((r.left - box.left) - (box.right - r.right)), 'equal insets on both sides').toBeLessThanOrEqual(1);
 };
+
+/**
+ * A Part page's Anatomy figure, read as drawn: every part has a dashed box, each box sits inside the picture's own
+ * box (a part wider than its canvas is clipped to it, never outlined past it) on an element its selector names, each
+ * marker is level with (or above) its box, and no leader crosses another part's box.
+ */
+export const anatomyFigureIsSound = async (canvasElement, parts) => {
+    const figure = canvasElement.querySelector('section[aria-labelledby="heading-anatomy"] figure');
+    expect(figure, 'the Anatomy figure exists').not.toBeNull();
+    await waitFor(() => expect(figure.querySelectorAll('[data-anatomy-marker]'), 'a marker for each part').toHaveLength(parts.length));
+    const canvas = rect(figure.querySelector('[data-anatomy-marker]').offsetParent);
+    const boxes = parts.map((_, i) => figure.querySelector(`[data-anatomy-box="${i + 1}"]`));
+    parts.forEach(({ selector, label, side, holds }, i) => {
+        const n = i + 1;
+        const box = boxes[i];
+        expect(box, `${n} (${label}): its box exists`).not.toBeNull();
+        const b = rect(box);
+        expect(b.width > 0 && b.height > 0, `${n} (${label}): its box is not empty`).toBe(true);
+        expect(b.left, `${n} (${label}): box starts inside the canvas`).toBeGreaterThanOrEqual(canvas.left - 1);
+        expect(b.right, `${n} (${label}): box ends inside the canvas`).toBeLessThanOrEqual(canvas.right + 1);
+        expect(b.top, `${n} (${label}): box starts inside the canvas`).toBeGreaterThanOrEqual(canvas.top - 1);
+        expect(b.bottom, `${n} (${label}): box ends inside the canvas`).toBeLessThanOrEqual(canvas.bottom + 1);
+        const named = [...figure.querySelectorAll(selector)].map(rect).some((r) => (
+            r.left - 1.5 <= b.left && r.top - 1.5 <= b.top && r.right + 1.5 >= b.right && r.bottom + 1.5 >= b.bottom
+        ));
+        expect(named, `${n} (${label}): its box sits on an element its selector names`).toBe(true);
+        const marker = rect(figure.querySelector(`[data-anatomy-marker="${n}"]`));
+        if (side === 'top') {
+            expect(marker.bottom, `${n} (${label}): marker sits above its part`).toBeLessThanOrEqual(b.top + 1);
+        } else {
+            const middle = marker.top + marker.height / 2;
+            expect(middle, `${n} (${label}): marker is level with its part`).toBeGreaterThanOrEqual(b.top - 1);
+            expect(middle, `${n} (${label}): marker is level with its part`).toBeLessThanOrEqual(b.bottom + 1);
+        }
+        const leader = rect(figure.querySelector(`[data-anatomy-leader="${n}"]`));
+        parts.forEach((other, j) => {
+            if (j === i || other.holds || holds) return;
+            const o = rect(boxes[j]);
+            const crosses = leader.right > o.left + 1 && leader.left < o.right - 1 && leader.bottom > o.top + 1 && leader.top < o.bottom - 1;
+            expect(crosses, `leader ${n} (${label}) does not cross ${j + 1} (${other.label})`).toBe(false);
+        });
+    });
+};

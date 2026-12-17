@@ -7,8 +7,8 @@ import * as stories from './ToDoSection.stories.jsx';
 import { BUSIEST_TODO_ITEMS, CAUGHT_UP_TODO_ITEMS, CERTIFICATE_EARNED_TODO_ITEMS, DEFAULT_TODO_ITEMS } from '@/flows/home/fixtures.js';
 
 export const ANATOMY = [
-    { label: 'Section', selector: '.plus-section', component: 'Section', description: 'A span of the page under one heading', side: 'top', at: 'start', holds: true },
-    { label: 'Heading', selector: '.plus-section h2', component: 'Heading', description: '"To do"', side: 'start', at: 'middle' },
+    { label: 'Section', selector: '.plus-template-section', component: 'Section', description: 'A span of the page under one heading', side: 'top', at: 'start', holds: true },
+    { label: 'Heading', selector: '.plus-template-section-title', component: 'Heading', description: '"To do"', side: 'start', at: 'middle' },
     { label: 'Views', selector: '.plus-tabs-list', component: 'Tabs', description: '"All", "To do" and "Done" with item counts', side: 'top', at: 'end' },
     { label: 'List', selector: '[data-testid="home-todo-list"]', component: 'Page-specific', description: 'Open items first, then items done this week', side: 'bottom', at: 'middle' },
     { label: 'Kind icon', selector: '[data-testid="home-todo-list"] .plus-tile', component: 'Tile', description: 'Marks the kind: reflection, lesson', side: 'start', at: 'top' },

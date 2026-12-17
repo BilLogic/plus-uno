@@ -14,8 +14,8 @@ export const ANATOMY = [
     { label: 'Count', selector: '[data-testid="session-info-count"]', component: 'Page-specific', description: 'Present, late and absent; updates with each edit (12/16, --ds-text-subtle)', side: 'end', at: 'middle' },
     { label: 'Column labels', selector: '[data-testid="session-info-columns"]', component: 'Page-specific', description: 'Student, Attendance and Engagement (12/16, --ds-text-subtle)', side: 'start', at: 'middle' },
     { label: 'Student', selector: '[data-testid="session-info-student"]', component: 'Avatar', description: 'Avatar and truncated student name (--ds-text) for each student on the roster', side: 'start', at: 'middle', holds: true },
-    { label: 'Attendance', selector: '#session-information-attendance-iris-calloway', component: 'Select', description: 'Present, Late or Absent, carried over from the session', side: 'end', at: 'middle' },
-    { label: 'Engagement', selector: '#session-information-engagement-iris-calloway', component: 'Select', description: 'Fully, Partially or Not engaged; off when Absent', side: 'end', at: 'middle' },
+    { label: 'Attendance', selector: '[id^="session-information-attendance-"]', component: 'Select', description: 'Present, Late or Absent, carried over from the session', side: 'end', at: 'middle' },
+    { label: 'Engagement', selector: '[id^="session-information-engagement-"]', component: 'Select', description: 'Fully, Partially or Not engaged; off when Absent', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [

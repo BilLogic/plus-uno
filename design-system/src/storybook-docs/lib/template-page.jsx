@@ -190,17 +190,30 @@ const GUTTER = 'var(--control-lg)';
  */
 const placeMarkers = (items, boxWidth) => {
     const taken = { start: [], end: [], top: [] };
-    return items.map(({ rect: r, part, blockers }) => {
-        if (!r) return null;
-        const preferred = part.side === 'end' || part.side === 'top' ? part.side : 'start';
+    // The leaders already drawn in the gutters: a later part's element must not sit under one, or the leader would read as pointing at it.
+    const lines = [];
+    // A marker above the part with a leader straight down (`elbow`: down the part's trailing edge, then into it); null when a part or region above would sit in the leader's way.
+    const above = ({ rect: r, blockers }, at, elbow, strict) => {
+        let left = elbow ? r.left + r.width + ELBOW - MARKER / 2 : at === 'middle' ? r.left + (r.width - MARKER) / 2 : r.left + MARKER / 2;
+        taken.top.forEach((l) => { if (Math.abs(l - left) < MARKER * 1.5) left = l + MARKER * 1.5; });
+        const x = left + MARKER / 2;
+        if (strict && blockers.some((g) => g.top < r.top - 1 && g.bottom > 0 && g.left < x && g.right > x)) return null;
+        taken.top.push(left);
+        return { ...r, side: 'top', markerLeft: left, elbow };
+    };
+    // One part's marker on one of its elements: the marker, or null when no slot fits level with that element.
+    const attempt = (candidate, part, strict, onlyPreferred, allowTop) => {
+        const { rect: r, blockers } = candidate;
+        if (strict && lines.some((l) => l.y > r.top + 1 && l.y < r.top + r.height - 1 && l.x1 < r.left + r.width - 1 && l.x2 > r.left + 1)) return null;
+        let preferred = part.side === 'end' || part.side === 'top' ? part.side : 'start';
         const at = part.at;
+        if (allowTop) return above(candidate, 'middle', false, true);
         if (preferred === 'top') {
             // `end` drops the leader in the strip just outside the part's trailing edge, then turns into the edge: the way down to a part that sits under another.
-            const elbow = at === 'end';
-            let left = elbow ? r.left + r.width + ELBOW - MARKER / 2 : at === 'middle' ? r.left + (r.width - MARKER) / 2 : r.left + MARKER / 2;
-            taken.top.forEach((l) => { if (Math.abs(l - left) < MARKER * 1.5) left = l + MARKER * 1.5; });
-            taken.top.push(left);
-            return { ...r, side: 'top', markerLeft: left, elbow };
+            // A leader that must cross a part or region above its own would read as pointing at that one: use a gutter instead.
+            const placed = above(candidate, at, at === 'end', strict);
+            if (placed) return placed;
+            preferred = 'start';
         }
         // The marker's centre may sit anywhere from the part's top (a part shorter than a marker gives up the half-marker it would hang above) to its bottom.
         const low = r.height < MARKER ? r.top : r.top + MARKER / 2;
@@ -215,14 +228,33 @@ const placeMarkers = (items, boxWidth) => {
             });
             return { center, fits: center <= high + 0.5, clear };
         };
-        const sides = [preferred, preferred === 'start' ? 'end' : 'start'];
+        const sides = onlyPreferred ? [preferred] : [preferred, preferred === 'start' ? 'end' : 'start'];
         const slots = sides.map(slot);
         const pick = slots.findIndex((x) => x.fits && x.clear);
+        if (pick < 0 && strict) return null;
         // No gutter meets both: keep the clear leader over the free slot (a leader through a part misreads), the preferred gutter last.
         const chosen = pick >= 0 ? pick : slots.findIndex((x) => x.clear) >= 0 ? slots.findIndex((x) => x.clear) : 0;
         const side = sides[chosen];
         taken[side].push(slots[chosen].center);
+        lines.push(side === 'start' ? { y: slots[chosen].center, x1: 0, x2: r.left } : { y: slots[chosen].center, x1: r.left + r.width, x2: boxWidth });
         return { ...r, side, markerTop: slots[chosen].center - MARKER / 2 };
+    };
+    // A selector may name several elements (a cell in every row): each part takes the first one whose marker fits, so parts that share a row land on neighbouring rows instead of stacking markers level with the wrong one.
+    return items.map(({ candidates, part }) => {
+        if (!candidates.length) return null;
+        // The gutter the part asks for first, down its elements; only then the other gutter.
+        for (const onlyPreferred of [true, false]) {
+            for (const candidate of candidates) {
+                const placed = attempt(candidate, part, true, onlyPreferred);
+                if (placed) return placed;
+            }
+        }
+        // Both gutters full down every element: a marker above the part, when nothing sits between it and the top.
+        for (const candidate of candidates) {
+            const placed = attempt(candidate, part, true, false, true);
+            if (placed) return placed;
+        }
+        return attempt(candidates[0], part, false, false);
     });
 };
 
@@ -239,32 +271,36 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
             const localWidth = origin.width / zoom;
             setBoxWidth(localWidth);
             const regions = [...root.querySelectorAll(ANATOMY_REGIONS)];
-            const els = parts.map((part) => root.querySelector(part.selector));
-            const placed = parts.map((part, i) => {
-                const el = els[i];
-                if (!el) return { part, rect: null, blockers: [] };
-                const r = el.getBoundingClientRect();
-                // A leader must cross no region it does not label (the Sidebar, the AI Panel) and no other part, unless that part holds this one or sits inside it.
-                const others = [...regions, ...parts.flatMap((other, j) => (j === i || other.holds || !els[j] ? [] : [els[j]]))];
-                const blockers = others.filter((o) => !isOwnRegion(o, el)).map((o) => {
-                    const g = o.getBoundingClientRect();
-                    return {
-                        top: (g.top - origin.top) / zoom,
-                        bottom: (g.bottom - origin.top) / zoom,
-                        left: (g.left - origin.left) / zoom,
-                        right: (g.right - origin.left) / zoom,
-                    };
-                });
-                return {
-                    part,
-                    rect: {
-                        top: (r.top - origin.top) / zoom,
-                        left: (r.left - origin.left) / zoom,
-                        width: r.width / zoom,
-                        height: r.height / zoom,
-                    },
-                    blockers,
+            const local = (g) => ({
+                top: (g.top - origin.top) / zoom,
+                bottom: (g.bottom - origin.top) / zoom,
+                left: (g.left - origin.left) / zoom,
+                right: (g.right - origin.left) / zoom,
+            });
+            // What of an element shows: its box cut to every scrolling or clipping ancestor and to the figure, so a table wider than its canvas is outlined to the canvas edge and a hidden or off-canvas node names nothing.
+            const shown = (el) => {
+                if (typeof el.checkVisibility === 'function' && !el.checkVisibility({ visibilityProperty: true })) return null;
+                let g = el.getBoundingClientRect();
+                const cut = (c) => {
+                    g = { top: Math.max(g.top, c.top), bottom: Math.min(g.bottom, c.bottom), left: Math.max(g.left, c.left), right: Math.min(g.right, c.right) };
                 };
+                for (let up = el.parentElement; up && up !== root; up = up.parentElement) {
+                    const style = getComputedStyle(up);
+                    if (style.overflowX !== 'visible' || style.overflowY !== 'visible') cut(up.getBoundingClientRect());
+                }
+                cut(origin);
+                return g.right - g.left > 0.5 && g.bottom - g.top > 0.5 ? g : null;
+            };
+            const found = parts.map((part) => [...root.querySelectorAll(part.selector)].map((el) => ({ el, g: shown(el) })).filter((c) => c.g));
+            const placed = parts.map((part, i) => {
+                // A leader must cross no region it does not label (the Sidebar, the AI Panel) and no other part, unless that part holds this one or sits inside it.
+                const others = [...regions, ...parts.flatMap((other, j) => (j === i || other.holds || !found[j].length ? [] : [found[j][0].el]))];
+                const candidates = found[i].map(({ el, g }) => {
+                    const blockers = others.filter((o) => !isOwnRegion(o, el)).map((o) => local(o.getBoundingClientRect()));
+                    const l = local(g);
+                    return { rect: { top: l.top, left: l.left, width: l.right - l.left, height: l.bottom - l.top }, blockers };
+                });
+                return { part, candidates };
             });
             setMarks(placeMarkers(placed, localWidth));
         };
@@ -300,7 +336,7 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                 position: 'relative',
                 ...(scrollable && width ? { inlineSize: `calc(${width}px + 2 * ${GUTTER})`, boxSizing: 'border-box' } : undefined),
                 paddingInline: GUTTER,
-                paddingBlockStart: parts.some((p) => p.side === 'top') ? GUTTER : 0,
+                paddingBlockStart: parts.some((p) => p.side === 'top') || marks.some((m) => m?.side === 'top') ? GUTTER : 0,
             }}
         >
             <div ref={box} style={{ position: 'relative' }}>
@@ -318,6 +354,7 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                     <React.Fragment key={parts[i].selector}>
                         <span
                             aria-hidden="true"
+                            data-anatomy-box={i + 1}
                             style={{
                                 position: 'absolute',
                                 top: m.top,

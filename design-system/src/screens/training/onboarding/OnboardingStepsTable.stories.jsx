@@ -8,8 +8,10 @@ import * as stories from './OnboardingStepsTable.stories.jsx';
 
 const STEPS = '[data-testid="onboarding-steps"]';
 const MODULES_TABLE = `${STEPS} .plus-dynamic-table:first-of-type`;
-const CURRENT_ROW = `${STEPS} tbody tr:nth-child(5)`;
-const LOCKED_ROW = `${STEPS} tbody tr:nth-child(6)`;
+const CURRENT_ROW = `${MODULES_TABLE} tbody tr:nth-child(5)`;
+const LOCKED_ROW = `${MODULES_TABLE} tbody tr:nth-child(6)`;
+// A cell shared by several rows: the part takes the first row whose marker fits, so cells of the current row do not stack their markers.
+const ROWS = `${MODULES_TABLE} tbody`;
 
 export const ANATOMY = [
     { label: 'Section heading', selector: `${STEPS} .plus-template-section-title`, component: 'Heading', description: '"Onboarding modules", then "Lessons"', side: 'top', at: 'start' },
@@ -17,9 +19,9 @@ export const ANATOMY = [
     { label: 'Column heads', selector: `${MODULES_TABLE} thead tr`, component: 'DynamicTable', description: 'Module (or Lesson), Time, Status, and a hidden Action head', side: 'top', at: 'end' },
     { label: 'Title', selector: `${CURRENT_ROW} td:nth-child(1)`, component: 'Button, link', description: 'The step\'s number, then its title, which opens a done or current step', side: 'start', at: 'middle' },
     { label: 'Locked title', selector: `${LOCKED_ROW} td:nth-child(1)`, component: 'Tooltip', description: 'A later module\'s title in the subtlest text; it takes focus, and its tooltip names the module that unlocks it', side: 'start', at: 'middle' },
-    { label: 'Time', selector: `${CURRENT_ROW} td:nth-child(2)`, component: 'DynamicTable, tabular', description: 'Minutes the step takes, in --ds-text-subtle', side: 'end', at: 'middle' },
-    { label: 'Status', selector: `${CURRENT_ROW} .plus-status`, component: 'StatusTag', description: 'Done (success), In progress (info), Locked or Not started (neutral)', side: 'end', at: 'middle' },
-    { label: 'Action', selector: `${CURRENT_ROW} td:nth-child(4) button`, component: 'Button, default, compact', description: 'One per row at most: Continue module on the current module, Start on a lesson not started', side: 'end', at: 'middle' },
+    { label: 'Time', selector: `${ROWS} td:nth-child(2)`, component: 'DynamicTable, tabular', description: 'Minutes the step takes, in --ds-text-subtle', side: 'end', at: 'middle' },
+    { label: 'Status', selector: `${ROWS} .plus-status`, component: 'StatusTag', description: 'Done (success), In progress (info), Locked or Not started (neutral)', side: 'end', at: 'middle' },
+    { label: 'Action', selector: `${ROWS} td:nth-child(4) button`, component: 'Button, default, compact', description: 'One per row at most: Continue module on the current module, Start on a lesson not started', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
