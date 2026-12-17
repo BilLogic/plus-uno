@@ -127,6 +127,18 @@ _Avoid_: "step", "stage", "milestone"
 A part of the app a person navigates to: Login, Home, Training, Toolkit, Admin. It answers where something lives.
 _Avoid_: "section", "module", "tab" for an app area
 
+**Flow**:
+One user story the tutor completes, placed in a **Phase**, told as numbered steps across **Screen**s. It answers what the user is trying to do.
+_Avoid_: "journey", "task flow"
+
+**Screen**:
+One page of the app in an **Area**, with the states it can show. It answers what the user sees.
+_Avoid_: "view", "page" for a Screen
+
+**Part**:
+A building block of one **Screen**, such as a table or a form, named for its subject and kind.
+_Avoid_: "widget", "module"
+
 **Ticket draft**:
 Work-in-progress Figma screens for one **Build ticket**, folded into its **Flow spec** when the ticket lands.
 _Avoid_: "spec" for a draft

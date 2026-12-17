@@ -48,8 +48,9 @@ Two questions sort everything in our product documentation:
 
 ### Finding one
 
-- A goal in words ("call off a session"), or a series of screens: a Flow. `ds_guide("flows")` lists them by phase and `ds_guide("flow <name>")` opens one; a brief-shaped `ds_find` query returns the nearest Flow as its worked example.
-- One page, its states or a piece of it: a Screen or Part. `ds_guide("screens")` lists them by area and `ds_guide("screen <area>/<name>")` opens one with its Parts. The `<area>/` is required when two areas share a name (Sessions, Students).
+- A goal in words ("call off a session"), or a series of screens: a Flow. A brief-shaped `ds_find` query returns the nearest Flow as its worked example.
+- One page, its states or a piece of it: a Screen or Part. The `<area>/` is required when two areas share a name (Sessions).
+- Call shapes for `ds_guide`: `docs/connectors/ds-mcp.md`.
 - Without the lookup, open `flows/index.md` and then the linked view.
 
 ### What each page holds

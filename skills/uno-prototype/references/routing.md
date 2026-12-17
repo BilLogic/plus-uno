@@ -25,7 +25,7 @@ Search before suggesting anything:
   `design-system/src/screens/`.
 
 Record one of three results in the snapshot: **exists** (Flow or Screen, and path),
-**partly** (the Screen exists, the screen the PRD adds does not) or **new**.
+**partly** (the Flow or Screen exists, the Screen, state or Part the PRD adds does not) or **new**.
 
 | Result | What leads |
 |---|---|
