@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { storyNameFromExport, toId } from 'storybook/internal/csf';
 
 import { PAGES } from './check-docs-landing.mjs';
-import { storybookId } from './lib/storybook-id.mjs';
+import { storybookId, storyNameFromExport } from './lib/storybook-id.mjs';
+
+const toId = storybookId;
 
 const toml = fs.readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
 

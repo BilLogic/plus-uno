@@ -31,3 +31,28 @@ function sanitizeSafe(text, part) {
 export function storybookId(title, name) {
   return `${sanitizeSafe(title, 'kind')}${name ? `--${sanitizeSafe(name, 'name')}` : ''}`;
 }
+
+/** Storybook's `toStartCaseStr`: an export name split into capitalized words. */
+function toStartCase(text) {
+  return text
+    .replace(/_/g, ' ')
+    .replace(/-/g, ' ')
+    .replace(/\./g, ' ')
+    .replace(/([^\n])([A-Z])([a-z])/g, (_, a, b, c) => `${a} ${b}${c}`)
+    .replace(/([a-z])([A-Z])/g, (_, a, b) => `${a} ${b}`)
+    .replace(/([a-z])([0-9])/gi, (_, a, b) => `${a} ${b}`)
+    .replace(/([0-9])([a-z])/gi, (_, a, b) => `${a} ${b}`)
+    .replace(/(\s|^)(\w)/g, (_, a, b) => `${a}${b.toUpperCase()}`)
+    .replace(/ +/g, ' ')
+    .trim();
+}
+
+/**
+ * A story's name from its export name, as Storybook's `storyNameFromExport`
+ * derives it: `RecordingOpen` is `Recording Open`.
+ *
+ * @param {string} exportName - The story's export name
+ */
+export function storyNameFromExport(exportName) {
+  return toStartCase(exportName);
+}
