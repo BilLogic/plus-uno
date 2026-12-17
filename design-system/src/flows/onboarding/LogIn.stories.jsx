@@ -49,7 +49,7 @@ export const LogIn = {
         const shown = [step1, step2].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
             'screens-login-log-in-states--login',
-            'screens-login-log-in-states--google-pending',
+            'screens-login-log-in-states--clever-pending',
         ]);
 
         await expect(canvas.getByText(LOG_IN.doneWhen)).toBeInTheDocument();
