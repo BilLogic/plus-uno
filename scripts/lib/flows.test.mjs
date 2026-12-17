@@ -278,6 +278,7 @@ test('a Screen on the area shelf is indexed, its code read from the flow folder 
   assert.equal(shelf.name, 'Demo screen');
   assert.equal(shelf.source, DIR);
   assert.equal(shelf.frame.file, `${DIR}/DemoFlow.jsx`);
+  assert.deepEqual(shelf.patterns, ['Errors', 'Forms', 'AI suggests, you decide']);
   assert.deepEqual(shelf.problems, []);
   assert.equal(flows.some((f) => f.title === 'Screens/Overview'), false);
 });

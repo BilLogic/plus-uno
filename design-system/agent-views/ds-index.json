@@ -50288,7 +50288,10 @@
 				"Errors",
 				"Notifications",
 				"Common actions",
-				"Navigation"
+				"Navigation",
+				"AI suggests, you decide",
+				"Read-only",
+				"Indicators"
 			],
 			"screens": [],
 			"text": {
@@ -50303,7 +50306,7 @@
 					"\n",
 					"Toolkit › Reflection: the tutor's three-step Reflect form for one past session (Session information, Students, Wrap-up), then the submitted confirmation.\n",
 					"\n",
-					"**Summary:** main template `Frame`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`); 0 Screens.\n",
+					"**Summary:** main template `Frame`; patterns the Flow declares: Forms (`ds guide forms`), Errors (`ds guide errors`), Notifications (`ds guide notifications`), Common actions (`ds guide common-actions`), Navigation (`ds guide navigation`), AI suggests, you decide (`ds guide ai-suggests-you-decide`), Read-only (`ds guide read-only`), Indicators (`ds guide indicators`); 0 Screens.\n",
 					"\n",
 					"**Source:** `design-system/src/flows/toolkit/reflection/`\n",
 					"\n",

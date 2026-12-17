@@ -148,7 +148,7 @@ export function builtFrom(root, file, dir, skip = new Set()) {
     }
   };
   if (file) visit(file);
-  return { templates, components };
+  return { templates, components, files: seen };
 }
 
 /** A Screen's whole-screen title: `Flows/<Area>/Screens/<Screen>` (the old shape) or `Screens/<Area>/<Screen>`. */
@@ -240,8 +240,17 @@ export function buildFlows(root = REPO_ROOT, { patternNames = null } = {}) {
         if (patternNames && !patternNames.includes(n)) problems.push({ file, message: `${who} declares the pattern "${n}", which is not a pattern in this design system.` });
       }
     };
-    const flowPatterns = frameFile ? declared(text(frameFile, { root }), FLOW_PATTERNS) : null;
+    let flowPatterns = frameFile ? declared(text(frameFile, { root }), FLOW_PATTERNS) : null;
     checkNames(flowPatterns, frameFile, whole.title);
+    // A Screen on the area shelf folds its step stories into States, so step files reached from the Flow frame
+    // have no separate Screen entry; carry their declared patterns onto the flow so none are dropped.
+    for (const rel of frame.files) {
+      if (rel === frameFile || !rel.startsWith(`${dir}/`)) continue;
+      const stepPatterns = declared(text(rel, { root }), STEP_PATTERNS);
+      if (!stepPatterns) continue;
+      checkNames(stepPatterns, rel, whole.title);
+      flowPatterns = [...new Set([...(flowPatterns ?? []), ...stepPatterns])];
+    }
 
     const screens = screenStories.map((story) => {
       const drawnHere = inFlowFile.has(story.file);
