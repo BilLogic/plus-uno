@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import LessonsPage, { deriveLessonsCount } from './LessonsPage';
-import * as stories from './Lessons.stories';
+import * as stories from '@/screens/training/lessons/Lessons.stories.jsx';
 import {
     ALL_DONE_ASSIGNED,
     ALL_DONE_LESSONS,

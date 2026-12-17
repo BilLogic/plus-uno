@@ -14,7 +14,7 @@ const detail = { font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', fontVar
  * one action, above the flat record of the onboarding the lead finished
  * first. The module gates nothing, so it carries no lock line or count.
  */
-const LeadTutorModule = ({ leadModule, record, onStartLeadModule }) => (
+const OnboardingModuleCard = ({ leadModule, record, onStartLeadModule }) => (
     <HeadingContextProvider>
         <div data-testid="lead-tutor-module" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
             <Card surface="raised">
@@ -39,7 +39,7 @@ const LeadTutorModule = ({ leadModule, record, onStartLeadModule }) => (
     </HeadingContextProvider>
 );
 
-LeadTutorModule.propTypes = {
+OnboardingModuleCard.propTypes = {
     /** The lead module: its `title`, `time` ("15 min") and its one `action` ("Start module"). */
     leadModule: PropTypes.shape({
         title: PropTypes.string.isRequired,
@@ -55,4 +55,4 @@ LeadTutorModule.propTypes = {
     onStartLeadModule: PropTypes.func,
 };
 
-export default LeadTutorModule;
+export default OnboardingModuleCard;

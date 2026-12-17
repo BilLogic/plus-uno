@@ -138,7 +138,7 @@ CompetencyGroup.propTypes = {
  * their competency tag; the count follows the bar once a competency is picked.
  * Suggest a clip sits in the page header, outside the library.
  */
-export const ClipLibrary = ({
+export const ClipLibrarySection = ({
     clips = CLIPS,
     competencies = COMPETENCIES,
     savedIds = [],
@@ -329,7 +329,7 @@ const clipShape = PropTypes.shape({
     lesson: PropTypes.string,
 });
 
-ClipLibrary.propTypes = {
+ClipLibrarySection.propTypes = {
     /** Every clip in the library, newest first; each names its `competency` by id. */
     clips: PropTypes.arrayOf(clipShape),
     /** The competencies, in the order the library groups them: `id`, `title`, CompetencyTag `subject`, thumbnail `color`. */
@@ -369,4 +369,4 @@ ClipLibrary.propTypes = {
     onRetry: PropTypes.func,
 };
 
-export default ClipLibrary;
+export default ClipLibrarySection;

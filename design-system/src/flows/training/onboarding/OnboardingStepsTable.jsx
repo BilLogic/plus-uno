@@ -199,7 +199,7 @@ LessonsTable.propTypes = {
  * open alongside them. A done or current module opens; a later one is locked,
  * and its title says which module unlocks it.
  */
-const OnboardingSteps = ({
+const OnboardingStepsTable = ({
     modules,
     lessons,
     isLoading = false,
@@ -214,7 +214,7 @@ const OnboardingSteps = ({
     </div>
 );
 
-OnboardingSteps.propTypes = {
+OnboardingStepsTable.propTypes = {
     /** The modules: `meta` ("4 of 10 done") and one row per module, in order. */
     modules: PropTypes.shape({ meta: PropTypes.string, rows: PropTypes.arrayOf(stepShape) }),
     /** The lessons: `meta` ("2 of 5 done") and one row per lesson. */
@@ -231,4 +231,4 @@ OnboardingSteps.propTypes = {
     onStartLesson: PropTypes.func,
 };
 
-export default OnboardingSteps;
+export default OnboardingStepsTable;

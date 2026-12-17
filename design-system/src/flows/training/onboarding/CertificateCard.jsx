@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { Accordion, Button, Heading, HeadingContextProvider, Icon, Tile } from '@/components';
 import { Card } from '@/templates';
 
-import { LessonsTable, ModulesTable } from './OnboardingSteps.jsx';
+import { LessonsTable, ModulesTable } from './OnboardingStepsTable.jsx';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = [];
@@ -16,7 +16,7 @@ const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)'
  * steps are done. The certificate takes the progress gate's place with one
  * next step, and the finished modules and lessons fold away under it.
  */
-const OnboardingCertificate = ({ certificate, modules, lessons, onPickFirstSession, onOpenModule, onOpenLesson }) => (
+const CertificateCard = ({ certificate, modules, lessons, onPickFirstSession, onOpenModule, onOpenLesson }) => (
     <div data-testid="onboarding-certificate" style={stack}>
         <Card surface="raised">
             <HeadingContextProvider>
@@ -58,7 +58,7 @@ const OnboardingCertificate = ({ certificate, modules, lessons, onPickFirstSessi
     </div>
 );
 
-OnboardingCertificate.propTypes = {
+CertificateCard.propTypes = {
     /** The certificate: the tutor's `name`, the `detail` line (steps, time, date) and the one next step's `action` text. */
     certificate: PropTypes.shape({
         name: PropTypes.string.isRequired,
@@ -77,4 +77,4 @@ OnboardingCertificate.propTypes = {
     onOpenLesson: PropTypes.func,
 };
 
-export default OnboardingCertificate;
+export default CertificateCard;
