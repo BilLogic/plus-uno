@@ -1,12 +1,12 @@
 {
   "Admin": {
-    "ApprovalsQueue": {
-      "name": "Approvals",
-      "componentName": "ApprovalsQueue",
+    "ApprovalsTable": {
+      "name": "Approvals table",
+      "componentName": "ApprovalsTable",
       "flow": "Admin",
       "description": "Approvals: the queue of call-offs and weekly changes a supervisor decides. A filtered table, one row per request; a row opens the decision Panel, which decides Excused or Unexcused (Approve or Decline for a weekly change).",
-      "source": "design-system/src/flows/admin/sessions/ApprovalsQueue.jsx",
-      "storyFile": "design-system/src/flows/admin/sessions/ApprovalsQueue.stories.jsx",
+      "source": "design-system/src/flows/admin/sessions/ApprovalsTable.jsx",
+      "storyFile": "design-system/src/screens/admin/sessions/ApprovalsTable.stories.jsx",
       "builtFrom": {
         "components": [
           "Avatar",
@@ -63,13 +63,39 @@
         "Automated"
       ]
     },
+    "AttendanceStrip": {
+      "name": "Attendance strip",
+      "componentName": "AttendanceStrip",
+      "flow": "Admin",
+      "description": "AttendanceStrip: A flow-local component rendering a 10-week attendance strip. One box per week, oldest first. Every box is 8px by 16px with radius 2px and gap 4px. Accompanied by a tooltip breakdown and an accessible group label.",
+      "source": "design-system/src/flows/admin/tutors/AttendanceStrip.jsx",
+      "storyFile": "design-system/src/screens/admin/tutor-record/AttendanceStrip.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Tooltip"
+        ],
+        "templates": [],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Tutors journey",
+        "Tutor record"
+      ],
+      "states": [
+        "Default",
+        "AllAttended",
+        "MissedWeeks",
+        "ExcusedWeek",
+        "NoSessionsYet"
+      ]
+    },
     "FlagsTable": {
       "name": "Flags table",
       "componentName": "FlagsTable",
       "flow": "Admin",
       "description": "Flags table: the recordings in a supervisor's scope that the AI flagged, one row per recording. A title row with More (Export as CSV) and Start reviewing; a View switch (To review, Decided); a search and three filters (Scope, Area, Severity) with a count and Reset filters once filtered; then the table with a pager. A recording's tutor opens it in the page's Panel; its moment opens the full review. Filters, search, sort and page live in memory unless the page owns them.",
       "source": "design-system/src/flows/admin/coaching/FlagsTable.jsx",
-      "storyFile": "design-system/src/flows/admin/coaching/FlagsTable.stories.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/FlagsTable.stories.jsx",
       "builtFrom": {
         "components": [
           "Button",
