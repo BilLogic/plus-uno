@@ -100,7 +100,7 @@ test('stripForJson removes internal fields at, second, and guide', () => {
 });
 
 test('printReport surfaces conflict notes in both text and json reports', () => {
-  const url = 'http://localhost:4377/iframe.html?id=test--default';
+  const url = 'http://localhost:4377/iframe.html?id=get-started-redline-fixtures--reflection-before-redesign';
   const findings = [
     {
       rule: 'corner-radius',
