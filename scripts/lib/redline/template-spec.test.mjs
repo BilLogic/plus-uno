@@ -617,13 +617,15 @@ test('template-spec: missing required part is reported; optional child rows may 
   assert.equal(markFindings[0].offset, null);
   assert.match(markFindings[0].expected, /sidebar\.mark/);
 
-  // Removing a required hook from the closed Sidebar reports it.
-  const withoutCrumb = buildClosedSidebar().filter((el) => el.id !== 'closed-breadcrumb');
-  const crumbFindings = runSpec(withoutCrumb);
-  assert.equal(crumbFindings.length, 1);
-  assert.equal(crumbFindings[0].rule, 'template-spec');
-  assert.equal(crumbFindings[0].measured, 'missing');
-  assert.match(crumbFindings[0].expected, /sidebar\.closed\.breadcrumb/);
+  // Removing a required hook from the closed Sidebar reports it; the breadcrumb and content are optional (Frame renders them only when given).
+  const withoutToggle = buildClosedSidebar().filter((el) => el.id !== 'closed-toggle');
+  const toggleFindings = runSpec(withoutToggle);
+  assert.equal(toggleFindings.length, 1);
+  assert.equal(toggleFindings[0].rule, 'template-spec');
+  assert.equal(toggleFindings[0].measured, 'missing');
+  assert.match(toggleFindings[0].expected, /sidebar\.closed\.toggle/);
+  assert.deepEqual(runSpec(buildClosedSidebar().filter((el) => el.id !== 'closed-breadcrumb')), []);
+  assert.deepEqual(runSpec(buildClosedSidebar().filter((el) => el.id !== 'closed-content')), []);
 
   // Inner Sidebar renders no child rows yet: omitting child-row and child-label passes.
   const innerNoChildren = buildInnerSidebar().filter(
@@ -717,6 +719,22 @@ test('template-spec: clean Closed Sidebar fixture passes; toggle, breadcrumb, an
   assert.equal(findings.find((f) => f.at === 'closed-toggle')?.offset, 2);
   assert.equal(findings.find((f) => f.at === 'closed-breadcrumb')?.offset, 4);
   assert.equal(findings.find((f) => f.at === 'closed-content')?.offset, 4);
+});
+
+test('template-spec: a closed Sidebar frame wider than its content column is measured from that column', () => {
+  // A 1440 frame centers a 720 content column: the column starts at 360 - 24 = 336 with its pad.
+  const centered = (offsets = {}) => [
+    makeEl({ id: 'frame', selector: 'div.plus-frame', hook: 'data-redline=sidebar.closed', box: { left: 0, top: 0, width: 1440, height: 760 } }),
+    makeEl({ id: 'closed-toggle', parent: 'frame', hook: 'data-redline=sidebar.closed.toggle', control: 'button', classes: ['plus-btn'], box: { left: 336 + 16 + (offsets.toggle ?? 0), top: 26, width: 32, height: 32 } }),
+    makeEl({ id: 'closed-breadcrumb', parent: 'frame', hook: 'data-redline=sidebar.closed.breadcrumb', box: { left: 336 + 56, top: 32, width: 160, height: 20 } }),
+    makeEl({ id: 'closed-content', parent: 'frame', hook: 'data-redline=sidebar.closed.content', box: { left: 336 + 24, top: 76, width: 720, height: 660 } }),
+  ];
+  assert.deepEqual(runSpec(centered()), []);
+  // Known bad: the toggle 4 off its column is still reported.
+  const bad = runSpec(centered({ toggle: 4 }));
+  assert.equal(bad.length, 1);
+  assert.equal(bad[0].at, 'closed-toggle');
+  assert.equal(bad[0].offset, 4);
 });
 
 test('template-spec overlay: draws the three column guides (32, 48, 208) and row rhythm guides on the Sidebar', () => {
