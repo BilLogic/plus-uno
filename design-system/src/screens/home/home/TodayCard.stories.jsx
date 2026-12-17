@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import TodayCard from './TodayCard.jsx';
+import TodayCard from '@/flows/home/TodayCard.jsx';
 import * as stories from './TodayCard.stories.jsx';
 import {
     DEFAULT_NOW,
@@ -17,7 +17,7 @@ import {
     NOW_SEMESTER_OVER,
     NOW_STARTING_NOW,
     NOW_STARTS_SOON,
-} from './fixtures.js';
+} from '@/flows/home/fixtures.js';
 
 export const ANATOMY = [
     { label: 'Next session card', selector: '[data-testid="next-session-card"]', component: 'Card', description: 'Raised card; its label sits inside it', side: 'top', at: 'start', holds: true },
@@ -43,6 +43,7 @@ export const RULES = [
 const renderPage = () => (
     <PartPage
         part="TodayCard"
+        statePicker
         flow="Home"
         component={TodayCard}
         stories={stories}
@@ -66,7 +67,7 @@ const renderPage = () => (
  * session with its countdown and day timeline beside Next 5 days.
  */
 export default {
-    title: 'Flows/Home/Parts/Today card',
+    title: 'Screens/Home/Home/Today card',
     component: TodayCard,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],
@@ -89,6 +90,8 @@ export default {
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
     name: 'Today card',
+    // The docs page is the entry a reader opens; this story is how the page is tested.
+    tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {
         const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [data-testid="today-card"]');
@@ -106,6 +109,7 @@ export const PartPageStory = {
 /* ---------- Declared state stories for the Part ---------- */
 
 export const BeforeTheSession = {
+    tags: ['!dev'],
     name: 'Before the session',
     args: {
         now: DEFAULT_NOW,
@@ -115,6 +119,7 @@ export const BeforeTheSession = {
 };
 
 export const StartsSoon = {
+    tags: ['!dev'],
     name: 'Starts soon',
     args: {
         now: NOW_STARTS_SOON,
@@ -124,6 +129,7 @@ export const StartsSoon = {
 };
 
 export const StartingNow = {
+    tags: ['!dev'],
     name: 'Starting now',
     args: {
         now: NOW_STARTING_NOW,
@@ -133,6 +139,7 @@ export const StartingNow = {
 };
 
 export const Live = {
+    tags: ['!dev'],
     name: 'Live',
     args: {
         now: NOW_LIVE,
@@ -142,6 +149,7 @@ export const Live = {
 };
 
 export const EndingSoon = {
+    tags: ['!dev'],
     name: 'Ending soon',
     args: {
         now: NOW_ENDING_SOON,
@@ -151,6 +159,7 @@ export const EndingSoon = {
 };
 
 export const Ended = {
+    tags: ['!dev'],
     name: 'Ended',
     args: {
         now: NOW_ENDED,
@@ -160,6 +169,7 @@ export const Ended = {
 };
 
 export const TwoSessionsToday = {
+    tags: ['!dev'],
     name: 'Two sessions today',
     args: {
         now: DEFAULT_NOW,
@@ -169,6 +179,7 @@ export const TwoSessionsToday = {
 };
 
 export const FreeDay = {
+    tags: ['!dev'],
     name: 'Free day',
     args: {
         now: DEFAULT_NOW,
@@ -178,6 +189,7 @@ export const FreeDay = {
 };
 
 export const TodayCanceled = {
+    tags: ['!dev'],
     name: 'Today canceled',
     args: {
         now: DEFAULT_NOW,
@@ -187,6 +199,7 @@ export const TodayCanceled = {
 };
 
 export const SemesterOver = {
+    tags: ['!dev'],
     name: 'Semester over',
     args: {
         now: NOW_SEMESTER_OVER,
@@ -196,6 +209,7 @@ export const SemesterOver = {
 };
 
 export const Loading = {
+    tags: ['!dev'],
     name: 'Loading',
     args: {
         status: 'loading',
@@ -204,6 +218,7 @@ export const Loading = {
 };
 
 export const SessionsDidntLoad = {
+    tags: ['!dev'],
     name: "Sessions didn't load",
     args: {
         status: 'error',

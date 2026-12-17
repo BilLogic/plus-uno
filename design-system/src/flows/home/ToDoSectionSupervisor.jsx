@@ -24,10 +24,10 @@ import {
 export const PART_PATTERNS = ['Filtering', 'Common actions'];
 
 /**
- * Supervisor To do: the supervisor's list of decisions and jobs, each row ending in the action that settles it.
+ * To do section (Supervisor): the supervisor's list of decisions and jobs, each row ending in the action that settles it.
  * Kind filters the list and shows a count per kind in its menu.
  */
-const SupervisorToDo = ({
+const ToDoSectionSupervisor = ({
     items = DEFAULT_SUPERVISOR_TODO_ITEMS,
     activeKind: activeKindProp,
     defaultKind = 'all',
@@ -374,7 +374,7 @@ const SupervisorToDo = ({
     );
 };
 
-SupervisorToDo.propTypes = {
+ToDoSectionSupervisor.propTypes = {
     /** The list of to do items. */
     items: PropTypes.arrayOf(
         PropTypes.shape({
@@ -434,4 +434,4 @@ SupervisorToDo.propTypes = {
     onSeeAll: PropTypes.func,
 };
 
-export default SupervisorToDo;
+export default ToDoSectionSupervisor;

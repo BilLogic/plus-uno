@@ -7,9 +7,9 @@ import { HOME_NOTICES } from './fixtures.js';
 export const PART_PATTERNS = ['Notifications'];
 
 /**
- * Notice: the SectionMessage under the greeting, one at a time.
+ * Notice message: the SectionMessage under the greeting, one at a time.
  */
-const Notice = ({
+const NoticeMessage = ({
     notice = HOME_NOTICES.fillin,
     onDismiss,
     onAction,
@@ -48,7 +48,7 @@ const Notice = ({
     );
 };
 
-Notice.propTypes = {
+NoticeMessage.propTypes = {
     /** Notice data object or key in HOME_NOTICES. */
     notice: PropTypes.oneOfType([
         PropTypes.string,
@@ -69,4 +69,4 @@ Notice.propTypes = {
     onAction: PropTypes.func,
 };
 
-export default Notice;
+export default NoticeMessage;

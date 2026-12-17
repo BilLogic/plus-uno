@@ -40,9 +40,9 @@ const actorFor = (item) => {
 };
 
 /**
- * Inbox: the Inbox Panel beside the Sidebar with updates grouped by day.
+ * Inbox panel: the Inbox Panel beside the Sidebar with updates grouped by day.
  */
-const Inbox = ({
+const InboxPanel = ({
     items = INBOX_ITEMS_TUTOR,
     onMarkAllRead,
     onClose,
@@ -155,7 +155,7 @@ const Inbox = ({
     );
 };
 
-Inbox.propTypes = {
+InboxPanel.propTypes = {
     /** The list of notification items to display. */
     items: PropTypes.arrayOf(
         PropTypes.shape({
@@ -186,4 +186,4 @@ Inbox.propTypes = {
     testId: PropTypes.string,
 };
 
-export default Inbox;
+export default InboxPanel;

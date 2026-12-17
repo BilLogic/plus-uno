@@ -2,13 +2,13 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import Inbox from './Inbox.jsx';
-import * as stories from './Inbox.stories.jsx';
+import InboxPanel from '@/flows/home/InboxPanel.jsx';
+import * as stories from './InboxPanel.stories.jsx';
 import {
     INBOX_ITEMS_LEAD,
     INBOX_ITEMS_SUPERVISOR,
     INBOX_ITEMS_TUTOR,
-} from './fixtures.js';
+} from '@/flows/home/fixtures.js';
 
 export const ANATOMY = [
     { label: 'Inbox Panel', selector: '[data-testid="home-inbox"] .plus-panel', component: 'Panel', description: '360 wide (--inbox-width); docked beside the Sidebar, over the page, no Blanket', side: 'top', at: 'start', holds: true },
@@ -35,9 +35,10 @@ export const RULES = [
 
 const renderPage = () => (
     <PartPage
-        part="Inbox"
+        part="InboxPanel"
+        statePicker
         flow="Home"
-        component={Inbox}
+        component={InboxPanel}
         stories={stories}
         defaultProps={{
             items: INBOX_ITEMS_TUTOR,
@@ -54,8 +55,8 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Home/Parts/Inbox',
-    component: Inbox,
+    title: 'Screens/Home/Home/Inbox panel',
+    component: InboxPanel,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],
     parameters: {
@@ -74,7 +75,9 @@ export default {
 };
 
 export const PartPageStory = {
-    name: 'Inbox',
+    name: 'Inbox panel',
+    // The docs page is the entry a reader opens; this story is how the page is tested.
+    tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {
         const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [data-testid="home-inbox"]');
@@ -83,6 +86,7 @@ export const PartPageStory = {
 };
 
 export const LeadTutor = {
+    tags: ['!dev'],
     name: 'Lead tutor',
     args: {
         items: INBOX_ITEMS_LEAD,
@@ -91,6 +95,7 @@ export const LeadTutor = {
 };
 
 export const Supervisor = {
+    tags: ['!dev'],
     name: 'Supervisor',
     args: {
         items: INBOX_ITEMS_SUPERVISOR,
@@ -99,6 +104,7 @@ export const Supervisor = {
 };
 
 export const Tutor = {
+    tags: ['!dev'],
     name: 'Tutor',
     args: {
         items: INBOX_ITEMS_TUTOR,
@@ -107,10 +113,12 @@ export const Tutor = {
 };
 
 export const AllTab = {
+    tags: ['!dev'],
     name: 'All tab',
 };
 
 export const EmptyUnread = {
+    tags: ['!dev'],
     name: 'Empty unread',
     args: {
         items: INBOX_ITEMS_TUTOR.map((item) => ({ ...item, unread: false })),

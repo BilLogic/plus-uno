@@ -1,14 +1,14 @@
 import React from 'react';
-import { expect, fn, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import ProfileMenu from './ProfileMenu.jsx';
+import ProfileMenu from '@/flows/home/ProfileMenu.jsx';
 import * as stories from './ProfileMenu.stories.jsx';
 import {
     LEAD_ACCOUNT,
     SUPERVISOR_ACCOUNT,
     TUTOR,
-} from './fixtures.js';
+} from '@/flows/home/fixtures.js';
 
 export const ANATOMY = [
     { label: 'Menu', selector: '.plus-dropdown-menu', component: 'DropdownMenu', description: 'Opens from the account row in the Sidebar inside a profile menu Popup', side: 'top', at: 'start', holds: true },
@@ -35,6 +35,7 @@ WithRoom.__docgenInfo = ProfileMenu.__docgenInfo;
 const renderPage = () => (
     <PartPage
         part="ProfileMenu"
+        statePicker
         flow="Home"
         component={WithRoom}
         stories={stories}
@@ -61,7 +62,7 @@ const assertOpenMenu = async (canvasElement, expectedHeader) => {
 };
 
 export default {
-    title: 'Flows/Home/Parts/Profile menu',
+    title: 'Screens/Home/Home/Profile menu',
     component: ProfileMenu,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],
@@ -82,17 +83,24 @@ export default {
 
 export const PartPageStory = {
     name: 'Profile menu',
+    // The docs page is the entry a reader opens; this story is how the page is tested.
+    tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {
-        // The page draws every state, so several menus are open at once.
+        // The page opens on one state; the picker switches to the others.
         const root = within(canvasElement.ownerDocument.body);
         const profileItems = await root.findAllByRole('menuitem', { name: /Profile/i });
-        expect(profileItems.length).toBeGreaterThan(1);
-        expect(root.getAllByText(/Sam Rivera · Supervisor/).length).toBeGreaterThan(0);
+        expect(profileItems.length).toBeGreaterThan(0);
+        const picker = canvasElement.querySelector('section[aria-labelledby="heading-states"] [role="combobox"]');
+        expect(picker).not.toBeNull();
+        await userEvent.click(picker);
+        await userEvent.click(await root.findByRole('option', { name: 'Supervisor' }));
+        await waitFor(() => expect(root.getAllByText(/Sam Rivera · Supervisor/).length).toBeGreaterThan(0));
     },
 };
 
 export const LeadTutor = {
+    tags: ['!dev'],
     name: 'Lead tutor',
     args: {
         account: LEAD_ACCOUNT,
@@ -104,6 +112,7 @@ export const LeadTutor = {
 };
 
 export const Supervisor = {
+    tags: ['!dev'],
     name: 'Supervisor',
     args: {
         account: SUPERVISOR_ACCOUNT,
@@ -115,6 +124,7 @@ export const Supervisor = {
 };
 
 export const Tutor = {
+    tags: ['!dev'],
     name: 'Tutor',
     args: {
         account: TUTOR,

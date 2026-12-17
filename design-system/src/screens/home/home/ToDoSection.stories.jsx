@@ -2,9 +2,9 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import ToDo from './ToDo.jsx';
-import * as stories from './ToDo.stories.jsx';
-import { BUSIEST_TODO_ITEMS, CAUGHT_UP_TODO_ITEMS, CERTIFICATE_EARNED_TODO_ITEMS, DEFAULT_TODO_ITEMS } from './fixtures.js';
+import ToDoSection from '@/flows/home/ToDoSection.jsx';
+import * as stories from './ToDoSection.stories.jsx';
+import { BUSIEST_TODO_ITEMS, CAUGHT_UP_TODO_ITEMS, CERTIFICATE_EARNED_TODO_ITEMS, DEFAULT_TODO_ITEMS } from '@/flows/home/fixtures.js';
 
 export const ANATOMY = [
     { label: 'Section', selector: '.plus-section', component: 'Section', description: 'A span of the page under one heading', side: 'top', at: 'start', holds: true },
@@ -25,9 +25,10 @@ export const RULES = [
 
 const renderPage = () => (
     <PartPage
-        part="ToDo"
+        part="ToDoSection"
+        statePicker
         flow="Home"
-        component={ToDo}
+        component={ToDoSection}
         stories={stories}
         defaultProps={{
             items: DEFAULT_TODO_ITEMS,
@@ -45,8 +46,8 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Home/Parts/To do',
-    component: ToDo,
+    title: 'Screens/Home/Home/To do section',
+    component: ToDoSection,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],
     parameters: {
@@ -66,7 +67,9 @@ export default {
 };
 
 export const PartPageStory = {
-    name: 'To do',
+    name: 'To do section',
+    // The docs page is the entry a reader opens; this story is how the page is tested.
+    tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {
         const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [data-testid="home-todo-list"]');
@@ -75,67 +78,74 @@ export const PartPageStory = {
 };
 
 export const Default = {
+    tags: ['!dev'],
     name: 'Default',
     args: {
         items: DEFAULT_TODO_ITEMS,
         activeFilter: 'all',
     },
-    render: (args) => <ToDo {...args} />,
+    render: (args) => <ToDoSection {...args} />,
 };
 
 export const ToDoView = {
+    tags: ['!dev'],
     name: 'To do view',
     args: {
         items: DEFAULT_TODO_ITEMS,
         activeFilter: 'todo',
     },
-    render: (args) => <ToDo {...args} />,
+    render: (args) => <ToDoSection {...args} />,
 };
 
 export const DoneView = {
+    tags: ['!dev'],
     name: 'Done view',
     args: {
         items: DEFAULT_TODO_ITEMS,
         activeFilter: 'done',
     },
-    render: (args) => <ToDo {...args} />,
+    render: (args) => <ToDoSection {...args} />,
 };
 
 export const ReflectionsOwed = {
+    tags: ['!dev'],
     name: 'Reflections owed',
     args: {
         items: DEFAULT_TODO_ITEMS,
         activeFilter: 'all',
         isReflectionsOwed: true,
     },
-    render: (args) => <ToDo {...args} />,
+    render: (args) => <ToDoSection {...args} />,
 };
 
 export const Busiest = {
+    tags: ['!dev'],
     name: 'Busiest',
     args: {
         items: BUSIEST_TODO_ITEMS,
         activeFilter: 'all',
         moreCount: 17,
     },
-    render: (args) => <ToDo {...args} />,
+    render: (args) => <ToDoSection {...args} />,
 };
 
 export const AllCaughtUp = {
+    tags: ['!dev'],
     name: 'All caught up',
     args: {
         items: CAUGHT_UP_TODO_ITEMS,
         activeFilter: 'all',
     },
-    render: (args) => <ToDo {...args} />,
+    render: (args) => <ToDoSection {...args} />,
 };
 
 export const CertificateEarned = {
+    tags: ['!dev'],
     name: 'Certificate earned',
     args: {
         items: CERTIFICATE_EARNED_TODO_ITEMS,
         activeFilter: 'all',
         onClaimCertificate: fn(),
     },
-    render: (args) => <ToDo {...args} />,
+    render: (args) => <ToDoSection {...args} />,
 };

@@ -2,8 +2,8 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import { TodayLeadCard } from './TodayCard.jsx';
-import * as stories from './TodayLeadCard.stories.jsx';
+import { TodayCardLeadTutor } from '@/flows/home/TodayCard.jsx';
+import * as stories from './TodayCardLeadTutor.stories.jsx';
 import {
     LEAD_DEFAULT_NOW,
     LEAD_HOME_SESSION,
@@ -11,7 +11,7 @@ import {
     NOW_ENDED,
     NOW_LIVE,
     NOW_STARTS_SOON,
-} from './fixtures.js';
+} from '@/flows/home/fixtures.js';
 
 export const ANATOMY = [
     { label: 'Next session card', selector: '[data-testid="next-session-card"]', component: 'Card', description: 'Raised card; its label sits inside it', side: 'top', at: 'start', holds: true },
@@ -38,9 +38,10 @@ export const PART_PATTERNS = [];
 
 const renderPage = (context) => (
     <PartPage
-        part="TodayLeadCard"
+        part="TodayCardLeadTutor"
+        statePicker
         flow="Home"
-        component={TodayLeadCard}
+        component={TodayCardLeadTutor}
         stories={stories}
         defaultProps={{
             now: LEAD_DEFAULT_NOW,
@@ -56,8 +57,8 @@ const renderPage = (context) => (
 );
 
 export default {
-    title: 'Flows/Home/Parts/Today card, lead tutor',
-    component: TodayLeadCard,
+    title: 'Screens/Home/Home/Today card (Lead tutor)',
+    component: TodayCardLeadTutor,
     excludeStories: ['ANATOMY', 'RULES', 'PART_PATTERNS'],
     tags: ['autodocs'],
     parameters: {
@@ -77,7 +78,9 @@ export default {
 };
 
 export const PartPageStory = {
-    name: 'Today card, lead tutor',
+    name: 'Today card (Lead tutor)',
+    // The docs page is the entry a reader opens; this story is how the page is tested.
+    tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {
         const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [data-testid="today-card"]');
@@ -86,46 +89,51 @@ export const PartPageStory = {
 };
 
 export const LeadJoinOpens = {
+    tags: ['!dev'],
     name: 'Lead: join opens',
     args: {
         now: NOW_STARTS_SOON,
         session: LEAD_HOME_SESSION,
     },
-    render: (args) => <TodayLeadCard {...args} />,
+    render: (args) => <TodayCardLeadTutor {...args} />,
 };
 
 export const LeadLive = {
+    tags: ['!dev'],
     name: 'Lead: live',
     args: {
         now: NOW_LIVE,
         session: LEAD_HOME_SESSION,
     },
-    render: (args) => <TodayLeadCard {...args} />,
+    render: (args) => <TodayCardLeadTutor {...args} />,
 };
 
 export const LeadDoneEarlierToday = {
+    tags: ['!dev'],
     name: 'Lead: done earlier today',
     args: {
         now: NOW_ENDED,
         session: LEAD_HOME_SESSION,
     },
-    render: (args) => <TodayLeadCard {...args} />,
+    render: (args) => <TodayCardLeadTutor {...args} />,
 };
 
 export const LeadNoSessionToday = {
+    tags: ['!dev'],
     name: 'Lead: no session today',
     args: {
         now: LEAD_DEFAULT_NOW,
         session: LEAD_SESSION_NO_SESSION_TODAY,
     },
-    render: (args) => <TodayLeadCard {...args} />,
+    render: (args) => <TodayCardLeadTutor {...args} />,
 };
 
 export const LeadBeforeTheSession = {
+    tags: ['!dev'],
     name: 'Lead: before the session',
     args: {
         now: LEAD_DEFAULT_NOW,
         session: LEAD_HOME_SESSION,
     },
-    render: (args) => <TodayLeadCard {...args} />,
+    render: (args) => <TodayCardLeadTutor {...args} />,
 };

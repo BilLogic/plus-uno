@@ -20,9 +20,9 @@ const resolveItemIcon = (item) => {
 };
 
 /**
- * To do: the tutor To do list: open items first, then items done this week with a check.
+ * To do section: the tutor To do list: open items first, then items done this week with a check.
  */
-const ToDo = ({
+const ToDoSection = ({
     items = DEFAULT_TODO_ITEMS,
     activeFilter: activeFilterProp,
     defaultFilter = 'all',
@@ -330,7 +330,7 @@ const ToDo = ({
     );
 };
 
-ToDo.propTypes = {
+ToDoSection.propTypes = {
     /** Status of the To do section: 'ready' or 'loading'. */
     status: PropTypes.oneOf(['ready', 'loading']),
     /** Controlled active view tab. */
@@ -373,4 +373,4 @@ ToDo.propTypes = {
     hasTabs: PropTypes.bool,
 };
 
-export default ToDo;
+export default ToDoSection;

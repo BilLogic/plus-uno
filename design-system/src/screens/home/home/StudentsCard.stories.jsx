@@ -2,9 +2,9 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import StudentsCard from './StudentsCard.jsx';
+import StudentsCard from '@/flows/home/StudentsCard.jsx';
 import * as stories from './StudentsCard.stories.jsx';
-import { DEFAULT_STUDENTS } from './fixtures.js';
+import { DEFAULT_STUDENTS } from '@/flows/home/fixtures.js';
 
 export const ANATOMY = [
     { label: 'Card', selector: '[data-testid="students-card"]', component: 'Card', description: 'Sunken card with its title inside', side: 'top', at: 'start', holds: true },
@@ -29,6 +29,7 @@ export const RULES = [
 const renderPage = () => (
     <PartPage
         part="StudentsCard"
+        statePicker
         flow="Home"
         component={StudentsCard}
         stories={stories}
@@ -50,7 +51,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Home/Parts/Students card',
+    title: 'Screens/Home/Home/Students card',
     component: StudentsCard,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],
@@ -74,6 +75,8 @@ export default {
 
 export const PartPageStory = {
     name: 'Students card',
+    // The docs page is the entry a reader opens; this story is how the page is tested.
+    tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {
         const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [data-testid="students-card"]');
@@ -82,6 +85,7 @@ export const PartPageStory = {
 };
 
 export const Default = {
+    tags: ['!dev'],
     name: 'Default',
     args: {
         title: '6 students in your group',
@@ -94,6 +98,7 @@ export const Default = {
 };
 
 export const DuringTheSession = {
+    tags: ['!dev'],
     name: 'During the session',
     args: {
         title: '6 students in your group',
@@ -106,6 +111,7 @@ export const DuringTheSession = {
 };
 
 export const NoStudentHistory = {
+    tags: ['!dev'],
     name: 'No student history',
     args: {
         title: 'Student progress',

@@ -2,9 +2,9 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import Notice from './Notice.jsx';
-import * as stories from './Notice.stories.jsx';
-import { HOME_NOTICES } from './fixtures.js';
+import NoticeMessage from '@/flows/home/NoticeMessage.jsx';
+import * as stories from './NoticeMessage.stories.jsx';
+import { HOME_NOTICES } from '@/flows/home/fixtures.js';
 
 export const ANATOMY = [
     { label: 'Message', selector: '[data-testid="home-notice"] .plus-section-message', component: 'SectionMessage', description: 'Primary, success or warning appearance; the fill and icon carry it, with no border', side: 'top', at: 'start', holds: true },
@@ -21,9 +21,10 @@ export const RULES = [
 
 const renderPage = () => (
     <PartPage
-        part="Notice"
+        part="NoticeMessage"
+        statePicker
         flow="Home"
-        component={Notice}
+        component={NoticeMessage}
         stories={stories}
         defaultProps={{
             notice: HOME_NOTICES.fillin,
@@ -38,8 +39,8 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Home/Parts/Notice',
-    component: Notice,
+    title: 'Screens/Home/Home/Notice message',
+    component: NoticeMessage,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],
     parameters: {
@@ -56,7 +57,9 @@ export default {
 };
 
 export const PartPageStory = {
-    name: 'Notice',
+    name: 'Notice message',
+    // The docs page is the entry a reader opens; this story is how the page is tested.
+    tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {
         const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [data-testid="home-notice"]');
@@ -65,49 +68,55 @@ export const PartPageStory = {
 };
 
 export const FillInOpen = {
+    tags: ['!dev'],
     name: 'Fill-in open',
     args: {
         notice: HOME_NOTICES.fillin,
     },
-    render: (args) => <Notice {...args} />,
+    render: (args) => <NoticeMessage {...args} />,
 };
 
 export const FillInTaken = {
+    tags: ['!dev'],
     name: 'Fill-in taken',
     args: {
         notice: HOME_NOTICES.filltaken,
     },
-    render: (args) => <Notice {...args} />,
+    render: (args) => <NoticeMessage {...args} />,
 };
 
 export const FillInsThisWeek = {
+    tags: ['!dev'],
     name: 'Fill-ins picked up this week',
     args: {
         notice: HOME_NOTICES.fillgone,
     },
-    render: (args) => <Notice {...args} />,
+    render: (args) => <NoticeMessage {...args} />,
 };
 
 export const FeedbackReady = {
+    tags: ['!dev'],
     name: 'Feedback ready',
     args: {
         notice: HOME_NOTICES.feedback,
     },
-    render: (args) => <Notice {...args} />,
+    render: (args) => <NoticeMessage {...args} />,
 };
 
 export const NewClip = {
+    tags: ['!dev'],
     name: 'New clip',
     args: {
         notice: HOME_NOTICES.clip,
     },
-    render: (args) => <Notice {...args} />,
+    render: (args) => <NoticeMessage {...args} />,
 };
 
 export const AfterCancellation = {
+    tags: ['!dev'],
     name: 'After a cancellation',
     args: {
         notice: HOME_NOTICES.canceledlogin,
     },
-    render: (args) => <Notice {...args} />,
+    render: (args) => <NoticeMessage {...args} />,
 };

@@ -2,13 +2,13 @@ import React from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import SupervisorToDo from './SupervisorToDo.jsx';
-import * as stories from './SupervisorToDo.stories.jsx';
+import ToDoSectionSupervisor from '@/flows/home/ToDoSectionSupervisor.jsx';
+import * as stories from './ToDoSectionSupervisor.stories.jsx';
 import {
     DEFAULT_SUPERVISOR_TODO_ITEMS,
     SUPERVISOR_TODO_BUSIEST_ITEMS,
     SUPERVISOR_TODO_QUIET_ITEMS,
-} from './fixtures.js';
+} from '@/flows/home/fixtures.js';
 
 export const ANATOMY = [
     { label: 'Section', selector: '.plus-section', component: 'Section', description: 'A span of the page under one heading', side: 'top', at: 'start', holds: true },
@@ -34,9 +34,10 @@ export const RULES = [
 
 const renderPage = () => (
     <PartPage
-        part="SupervisorToDo"
+        part="ToDoSectionSupervisor"
+        statePicker
         flow="Home"
-        component={SupervisorToDo}
+        component={ToDoSectionSupervisor}
         stories={stories}
         defaultProps={{
             items: DEFAULT_SUPERVISOR_TODO_ITEMS,
@@ -52,8 +53,8 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Flows/Home/Parts/Supervisor To do',
-    component: SupervisorToDo,
+    title: 'Screens/Home/Home/To do section (Supervisor)',
+    component: ToDoSectionSupervisor,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],
     parameters: {
@@ -71,31 +72,37 @@ export default {
 };
 
 export const PartPageStory = {
-    name: 'Supervisor To do',
+    name: 'To do section (Supervisor)',
+    // The docs page is the entry a reader opens; this story is how the page is tested.
+    tags: ['!dev'],
     render: renderPage,
 };
 
 export const Default = {
+    tags: ['!dev'],
     name: 'Default',
-    render: (args) => <SupervisorToDo {...args} />,
+    render: (args) => <ToDoSectionSupervisor {...args} />,
 };
 
 export const KindCoaching = {
+    tags: ['!dev'],
     name: 'Kind: Coaching',
-    render: (args) => <SupervisorToDo {...args} activeKind="coaching" />,
+    render: (args) => <ToDoSectionSupervisor {...args} activeKind="coaching" />,
 };
 
 export const CallOffsFailed = {
+    tags: ['!dev'],
     name: 'Call-offs failed to load',
-    render: (args) => <SupervisorToDo {...args} callOffsStatus="failed" />,
+    render: (args) => <ToDoSectionSupervisor {...args} callOffsStatus="failed" />,
 };
 
 export const KindMenuOpen = {
+    tags: ['!dev'],
     name: 'Kind menu open',
     args: {
         defaultFilterOpen: false,
     },
-    render: (args) => <SupervisorToDo {...args} />,
+    render: (args) => <ToDoSectionSupervisor {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const filterBtn = canvas.getByRole('button', { name: /Kind/i });
@@ -113,14 +120,16 @@ export const KindMenuOpen = {
 };
 
 export const QuietDay = {
+    tags: ['!dev'],
     name: 'Quiet day',
     args: {
         items: SUPERVISOR_TODO_QUIET_ITEMS,
     },
-    render: (args) => <SupervisorToDo {...args} />,
+    render: (args) => <ToDoSectionSupervisor {...args} />,
 };
 
 export const Busiest = {
+    tags: ['!dev'],
     name: 'Busiest',
     args: {
         items: SUPERVISOR_TODO_BUSIEST_ITEMS,
@@ -128,5 +137,5 @@ export const Busiest = {
         seeAllLabel: 'See all 9',
         onSeeAll: fn(),
     },
-    render: (args) => <SupervisorToDo {...args} />,
+    render: (args) => <ToDoSectionSupervisor {...args} />,
 };
