@@ -109,6 +109,13 @@ $btn-link-pressed: (
         min-height: var(--control-sm);
         padding: 0 var(--pad-x-sm);
         border-radius: var(--button-radius-compact);
+
+        // Padding and the 1 px edge are 18 wide once a link's label collapses.
+        // The box stays at the 24 pointer-target floor.
+        &.plus-btn--link,
+        &.plus-btn--danger-link {
+            min-width: var(--control-sm);
+        }
     }
 
     &.plus-btn--spacious {

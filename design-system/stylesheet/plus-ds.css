@@ -5748,6 +5748,9 @@
     padding: 0 var(--pad-x-sm);
     border-radius: var(--button-radius-compact);
   }
+  .plus-btn.plus-btn--compact.plus-btn--link, .plus-btn.plus-btn--compact.plus-btn--danger-link {
+    min-width: var(--control-sm);
+  }
   .plus-btn.plus-btn--spacious {
     height: var(--control-xl);
     min-height: var(--control-xl);
@@ -7732,9 +7735,22 @@
   .plus-table td {
     padding: 0 var(--table-pad-x-cell);
     border: none;
-    border-bottom: var(--border-width-default) solid var(--ds-border);
+    --plus-table-rule: var(--ds-border);
+    border-bottom: 0 solid var(--plus-table-rule);
+    position: relative;
     vertical-align: middle;
     background-color: transparent;
+  }
+  .plus-table th::after,
+  .plus-table td::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--border-width-default);
+    background: var(--plus-table-rule);
+    pointer-events: none;
   }
   .plus-table thead th {
     height: var(--plus-table-row-height);
@@ -7742,6 +7758,7 @@
     letter-spacing: var(--heading-xxs-tracking);
     color: var(--ds-text-subtle);
     text-align: left;
+    --plus-table-rule: var(--ds-border-bold);
     border-bottom-color: var(--ds-border-bold);
   }
   .plus-table tbody td {
@@ -7800,7 +7817,7 @@
     white-space: nowrap;
   }
   .plus-table tbody .plus-table-cell--truncate .plus-table-cell-text :is(.plus-btn--link, .plus-btn--danger-link) {
-    min-width: 0;
+    min-width: var(--control-sm);
     max-width: 100%;
   }
   .plus-table tbody .plus-table-cell--truncate .plus-table-cell-text:focus-visible {
@@ -7878,9 +7895,11 @@
     color: var(--ds-text-disabled);
   }
   .plus-table tbody tr.plus-table-row--no-divider td {
+    --plus-table-rule: transparent;
     border-bottom-color: transparent;
   }
   .plus-table-framed .plus-table tbody tr:last-child td {
+    --plus-table-rule: transparent;
     border-bottom-color: transparent;
   }
   .plus-table-vertical-lines th:not(:last-child),
@@ -7914,10 +7933,21 @@
   }
   .plus-table tfoot .plus-table-summary-row td {
     height: var(--plus-table-row-height);
+    --plus-table-rule: transparent;
     border-bottom: none;
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
     color: var(--ds-text-subtle);
+  }
+  @media (forced-colors: active) {
+    .plus-table :is(th, td)::after {
+      background: CanvasText;
+    }
+    .plus-table tbody tr.plus-table-row--no-divider td::after,
+    .plus-table-framed .plus-table tbody tr:last-child td::after,
+    .plus-table tfoot .plus-table-summary-row td::after {
+      background: transparent;
+    }
   }
   .plus-table-footer {
     display: flex;
@@ -18274,7 +18304,7 @@
   .plus-table-shell-table td {
     padding: var(--table-pad-y-cell) var(--table-pad-x-cell);
     text-align: left;
-    border-bottom: var(--border-width-default) solid var(--ds-border);
+    border-bottom: 0 solid var(--plus-table-rule, var(--ds-border));
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
     color: var(--ds-text);
