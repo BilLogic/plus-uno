@@ -5,8 +5,8 @@
 The Zoom folder upload group: the file field (pick or drop), anything the caller puts between the field and the list (`children`, such as Session information's "I did not record this session"), then every file with its own status. Session information and Report what happened both draw it.
 
 - **Screen:** Reflection
-- **Story file:** `design-system/src/screens/toolkit/reflection/RecordingUpload.stories.jsx`
-- **Source:** `design-system/src/flows/toolkit/reflection/RecordingUpload.jsx`
+- **Story file:** `design-system/src/screens/toolkit/reflection/RecordingUploadSection.stories.jsx`
+- **Source:** `design-system/src/flows/toolkit/reflection/RecordingUploadSection.jsx`
 
 ## Built from
 

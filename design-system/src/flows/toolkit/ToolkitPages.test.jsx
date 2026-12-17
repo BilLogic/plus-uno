@@ -5,22 +5,22 @@ import { afterEach, describe, expect, it } from 'vitest';
 import ToolkitKeyFlows, { KEY_FLOWS } from './ToolkitKeyFlows.jsx';
 import ToolkitOverview from './ToolkitOverview.jsx';
 
-import { ANATOMY as DueBannerAnatomy, PartPageStory as DueBannerStory } from '@/screens/toolkit/reflections/DueBanner.stories.jsx';
-import { ANATOMY as ChartsAnatomy, PartPageStory as ChartsStory } from '@/screens/toolkit/reflections/Charts.stories.jsx';
+import { ANATOMY as DueBannerAnatomy, PartPageStory as DueBannerStory } from '@/screens/toolkit/reflections/ReflectionDueCard.stories.jsx';
+import { ANATOMY as ChartsAnatomy, PartPageStory as ChartsStory } from '@/screens/toolkit/reflections/ReflectionChartsCard.stories.jsx';
 import { ANATOMY as ReflectionsTableAnatomy, PartPageStory as ReflectionsTableStory } from '@/screens/toolkit/reflections/ReflectionsTable.stories.jsx';
-import { ANATOMY as SessionsListAnatomy, PartPageStory as SessionsListStory } from '@/screens/toolkit/sessions/SessionsList.stories.jsx';
-import { ANATOMY as NoShowAnatomy, PartPageStory as NoShowStory } from '@/screens/toolkit/no-show/NoShowForm.stories.jsx';
+import { ANATOMY as SessionsListAnatomy, PartPageStory as SessionsListStory } from '@/screens/toolkit/sessions/SessionsTable.stories.jsx';
+import { ANATOMY as NoShowAnatomy, PartPageStory as NoShowStory } from '@/screens/toolkit/no-show/NoShowModal.stories.jsx';
 import { ANATOMY as ReportAnatomy, PartPageStory as ReportStory } from '@/screens/toolkit/report-what-happened/ReportCard.stories.jsx';
-import { ANATOMY as SessionInfoAnatomy, PartPageStory as SessionInfoStory } from '@/screens/toolkit/reflection/SessionInfoSection.stories.jsx';
-import { ANATOMY as RecordingUploadAnatomy, PartPageStory as RecordingUploadStory } from '@/screens/toolkit/reflection/RecordingUpload.stories.jsx';
-import { ANATOMY as StudentQuestionsAnatomy, PartPageStory as StudentQuestionsStory } from '@/screens/toolkit/reflection/StudentQuestions.stories.jsx';
+import { ANATOMY as SessionInfoAnatomy, PartPageStory as SessionInfoStory } from '@/screens/toolkit/reflection/SessionInfoCard.stories.jsx';
+import { ANATOMY as RecordingUploadAnatomy, PartPageStory as RecordingUploadStory } from '@/screens/toolkit/reflection/RecordingUploadSection.stories.jsx';
+import { ANATOMY as StudentQuestionsAnatomy, PartPageStory as StudentQuestionsStory } from '@/screens/toolkit/reflection/StudentQuestionsSection.stories.jsx';
 import { ANATOMY as NoteCleanupAnatomy, PartPageStory as NoteCleanupStory } from '@/screens/toolkit/reflection/NoteCleanup.stories.jsx';
 import { ANATOMY as AIFollowUpAnatomy, PartPageStory as AIFollowUpStory } from '@/screens/toolkit/reflection/AIFollowUp.stories.jsx';
 import { ANATOMY as WholeSessionAnatomy, PartPageStory as WholeSessionStory } from '@/screens/toolkit/reflection/WholeSessionSection.stories.jsx';
 import { ANATOMY as FormFeedbackAnatomy, PartPageStory as FormFeedbackStory } from '@/screens/toolkit/reflection/FormFeedbackSection.stories.jsx';
 import { ANATOMY as RosterRecapAnatomy, PartPageStory as RosterRecapStory } from '@/screens/toolkit/reflection/RosterRecapSection.stories.jsx';
-import { ANATOMY as SubmittedConfirmationAnatomy, PartPageStory as SubmittedConfirmationStory } from '@/screens/toolkit/reflection/SubmittedConfirmation.stories.jsx';
-import { ANATOMY as StudentsListAnatomy, PartPageStory as StudentsListStory } from '@/screens/toolkit/students/StudentsList.stories.jsx';
+import { ANATOMY as SubmittedConfirmationAnatomy, PartPageStory as SubmittedConfirmationStory } from '@/screens/toolkit/reflection/SubmittedModal.stories.jsx';
+import { ANATOMY as StudentsListAnatomy, PartPageStory as StudentsListStory } from '@/screens/toolkit/students/StudentsTable.stories.jsx';
 
 afterEach(() => {
     cleanup();

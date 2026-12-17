@@ -12,11 +12,11 @@ import {
 
 const renderScreenDocs = () => (
     <ScreenPage
-        name="Reflection"
-        area="Toolkit"
+        name='Reflection'
+        area='Toolkit'
         purpose={REFLECTION_PURPOSE}
         stories={reflectionStates}
-        defaultState="WholeFlow"
+        defaultState='WholeFlow'
         parts={REFLECTION_PARTS}
         statesStoryPrefix={REFLECTION_STATES_PREFIX}
     />
@@ -46,20 +46,21 @@ export const Reflection = {
 
         await expect(canvas.getByRole('heading', { level: 1, name: 'Reflection' })).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'States' })).toBeInTheDocument();
-        const combobox = canvas.getByRole('combobox', { name: 'State' });
+        const combobox = canvas.getByRole('combobox');
         await expect(combobox).toBeInTheDocument();
+
+        const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
+        await expect(frame).toBeInTheDocument();
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-reflection-states--whole-flow');
+
+        await userEvent.click(combobox);
+        const option = await within(document.body).findByRole('option', { name: /^Add recording$/ });
+        await userEvent.click(option);
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-reflection-states--session-information');
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
         for (const part of REFLECTION_PARTS) {
             await expect(canvas.getByRole('link', { name: new RegExp(part.name, 'i') })).toBeInTheDocument();
-        }
-
-        const initialValue = combobox.value;
-        const options = Array.from(combobox.querySelectorAll('option')).map((o) => o.value);
-        const nextState = options.find((opt) => opt && opt !== initialValue);
-        if (nextState) {
-            await userEvent.selectOptions(combobox, nextState);
-            await expect(combobox).toHaveValue(nextState);
         }
     },
 };

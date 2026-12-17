@@ -1841,7 +1841,6 @@
   force = true
 
 [[redirects]]
-  [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/screens-toolkit-sessions-sessions-list--docs" }
   to = "/storybook/?path=/docs/screens-toolkit-sessions-sessions-table--docs"
@@ -2121,7 +2120,2115 @@
   status = 301
   force = true
 
-from = "/storybook/*"
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-feedback--current" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-feedback--earlier" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-feedback--new-tutor" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-feedback--no-recordings" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-feedback--loading" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-feedback--load-error" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-feedback--rate-an-item" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-feedback--reply-to-supervisor" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-feedback--pick-earlier-period" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-feedback-item--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback-feedback-item--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-feedback-item--try-next-closed" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback-feedback-item--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-feedback-item--supervisor-closed" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback-feedback-item--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-feedback-item--try-next-open" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback-feedback-item--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-feedback-item--doing-well-open" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback-feedback-item--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-feedback-item--supervisor-open" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback-feedback-item--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-feedback-item--example-items" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback-feedback-item--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-feedback-streak--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback-feedback-streak--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-feedback-streak--on-a-streak" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback-feedback-streak--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-feedback-streak--no-tip-tried" }
+  to = "/storybook/?path=/docs/screens-toolkit-feedback-feedback-streak--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-no-show-form--default" }
+  to = "/storybook/?path=/docs/screens-toolkit-no-show--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-no-show-form--reason-open" }
+  to = "/storybook/?path=/docs/screens-toolkit-no-show--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-no-show-form--other" }
+  to = "/storybook/?path=/docs/screens-toolkit-no-show--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-no-show-form--submit-without-reason" }
+  to = "/storybook/?path=/docs/screens-toolkit-no-show--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-no-show-form--submit-with-gaps" }
+  to = "/storybook/?path=/docs/screens-toolkit-no-show--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-no-show--whole-flow" }
+  to = "/storybook/?path=/docs/screens-toolkit-no-show--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-no-show--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-no-show-no-show-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-no-show--form" }
+  to = "/storybook/?path=/docs/screens-toolkit-no-show-no-show-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-no-show--reason-open" }
+  to = "/storybook/?path=/docs/screens-toolkit-no-show-no-show-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-no-show--other" }
+  to = "/storybook/?path=/docs/screens-toolkit-no-show-no-show-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-no-show--error" }
+  to = "/storybook/?path=/docs/screens-toolkit-no-show-no-show-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-no-show--sent" }
+  to = "/storybook/?path=/docs/screens-toolkit-no-show-no-show-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-no-show-sent--default" }
+  to = "/storybook/?path=/docs/screens-toolkit-no-show--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-ai-follow-up-question--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-ai-question-block--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-ai-follow-up-question--reading-your-notes" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-ai-question-block--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-ai-follow-up-question--reading-past-reflections" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-ai-question-block--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-ai-follow-up-question--reading-a-past-transcript" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-ai-question-block--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-ai-follow-up-question--checking-a-past-recording" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-ai-question-block--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-ai-follow-up-question--question-ready" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-ai-question-block--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-form-feedback--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-form-feedback-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-form-feedback--empty" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-form-feedback-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-form-feedback--rated-only" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-form-feedback-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-form-feedback--rated-with-comments" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-form-feedback-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-form-feedback--unanswered-on-submit" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-form-feedback-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-ai-note-cleanup--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-ai-note-cleanup--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-ai-note-cleanup--note-from-the-session" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-ai-note-cleanup--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-ai-note-cleanup--in-review" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-ai-note-cleanup--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-ai-note-cleanup--kept" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-ai-note-cleanup--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-ai-note-cleanup--no-note" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-ai-note-cleanup--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-recording-upload--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-recording-upload-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-recording-upload--empty" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-recording-upload-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-recording-upload--uploading" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-recording-upload-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-recording-upload--failed" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-recording-upload-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-recording-upload--uploaded" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-recording-upload-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-recording-upload--missing-on-next" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-recording-upload-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-recording-upload--did-not-record" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-recording-upload-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection--whole-flow" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-roster-changes-you-sent--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-roster-recap-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-roster-changes-you-sent--open-pending-and-saved" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-roster-recap-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-roster-changes-you-sent--collapsed" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-roster-recap-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-session-information--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-session-info-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-session-information--carried-over" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-session-info-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-session-information--missing-values" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-session-info-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-session-information--default" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-session-information--uploading" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-session-information--upload-failed" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-session-information--uploaded" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-session-information--did-not-record" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-session-information--next-without-recording" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-session-information--missing-values" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-session-information--happy-path" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-session-information--upload-failed-then-retry" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-session-information--next-without-recording-then-did-not-record" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-session-information--missing-values-then-marked" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-session-information--missing-values-in-flow" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-session-information--remove-recording" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-session-information--upload-resumes" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-session-information--failed-submit-returns-with-summary" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-questions--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-student-questions-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-questions--collapsed" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-student-questions-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-questions--open" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-student-questions-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-questions--open-with-answers" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-student-questions-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-questions--open-with-error" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-student-questions-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-questions--done" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-student-questions-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-questions--read-only" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-student-questions-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-questions--concern-chosen" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-student-questions-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-questions--collapsed-with-error" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-student-questions-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-students--default" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-students--middle" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-students--errors" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-students--errors-other-note" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-students--errors-concern-description" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-students--from-reflection" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-students--view" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-students--tidy" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-students--tidy-keep-and-undo" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-students--tidy-undo-all" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-students--ai-thinking" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-students--ai-question" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-students--every-student-answered" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-students--option-tip-follows-focus" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-submitted--default" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-submitted--from-reflections" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-submitted--with-escalation" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-submitted--with-two-escalations" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-submitted--with-support-request" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-submitted-modal--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-submitted-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-submitted-modal--submitted" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-submitted-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-submitted-modal--with-an-escalation" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-submitted-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-submitted-modal--from-reflections" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-submitted-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-whole-session-questions--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-whole-session-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-whole-session-questions--open" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-whole-session-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-whole-session-questions--unanswered-on-submit" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-whole-session-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-whole-session-questions--rated-2" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-whole-session-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-whole-session-questions--rated-3" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-whole-session-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-whole-session-questions--rated-5" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-whole-session-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-whole-session-questions--rated-follow-up-unanswered-on-submit" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-whole-session-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-wrap-up--default" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-wrap-up--answered-with-ai-question" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-wrap-up--with-form-feedback" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-wrap-up--roster-changes-you-sent" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-wrap-up--ai-follow-up-on-tech-friction" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-wrap-up--ai-follow-up-leaves-above-three" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-wrap-up--summary-follows-the-rating" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-wrap-up--unanswered-on-submit" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-wrap-up--follow-up-unanswered-on-submit" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-wrap-up--concern-needs-what-happened" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-wrap-up--other-needs-a-note" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-wrap-up--gap-link-opens-its-section" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-wrap-up--form-feedback-unanswered-on-submit" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflection-wrap-up--submit-reaches-confirmation" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-charts--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections-reflection-charts-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-charts--with-reflections-owed" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections-reflection-charts-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-charts--caught-up" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections-reflection-charts-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-due-banner--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections-reflection-due-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-due-banner--owed" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections-reflection-due-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-due-banner--caught-up" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections-reflection-due-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflections--owed" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflections--submitted" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflections--filter-by-pills" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflections--caught-up-to-write" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflections--row-actions" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflections--needs-support-own-totals" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflections--return-focus" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflections--whole-flow" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflections--journey-write" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflections--journey-explain-absence" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflections--journey-report" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-reflections--journey-view" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-reflections-table--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections-reflections-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-reflections-table--with-reflections-owed" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections-reflections-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-reflections-table--caught-up" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections-reflections-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-reflections-table--to-write-empty" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflections-reflections-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-report-what-happened--whole-flow" }
+  to = "/storybook/?path=/docs/screens-toolkit-report-what-happened--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-report-what-happened--report-what-happened" }
+  to = "/storybook/?path=/docs/screens-toolkit-report-what-happened--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-report-what-happened--recording-yes" }
+  to = "/storybook/?path=/docs/screens-toolkit-report-what-happened--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-report-what-happened--submit-with-gaps" }
+  to = "/storybook/?path=/docs/screens-toolkit-report-what-happened--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-report-what-happened--recording-missing-on-submit" }
+  to = "/storybook/?path=/docs/screens-toolkit-report-what-happened--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-report-what-happened--report-sent" }
+  to = "/storybook/?path=/docs/screens-toolkit-report-what-happened--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-report-what-happened--gaps-link-then-answer" }
+  to = "/storybook/?path=/docs/screens-toolkit-report-what-happened--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-report-what-happened--reason-tip-on-focus" }
+  to = "/storybook/?path=/docs/screens-toolkit-report-what-happened--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-report-what-happened--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-report-what-happened-report-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-report-what-happened--empty" }
+  to = "/storybook/?path=/docs/screens-toolkit-report-what-happened-report-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-report-what-happened--recording-no" }
+  to = "/storybook/?path=/docs/screens-toolkit-report-what-happened-report-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-report-what-happened--recording-yes" }
+  to = "/storybook/?path=/docs/screens-toolkit-report-what-happened-report-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-report-what-happened--submit-with-gaps" }
+  to = "/storybook/?path=/docs/screens-toolkit-report-what-happened-report-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-report-what-happened--sent" }
+  to = "/storybook/?path=/docs/screens-toolkit-report-what-happened-report-card--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-checklist-row--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-checklist-row--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-checklist-row--unchecked" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-checklist-row--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-checklist-row--checked" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-checklist-row--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-checklist-row--with-second-line" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-checklist-row--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-checklist-row--tracked-step-waiting" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-checklist-row--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-checklist-row--tracked-step-checked" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-checklist-row--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-goal-check-in--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-goal-check-in-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-goal-check-in--progress-update" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-goal-check-in-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-goal-check-in--effort-update" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-goal-check-in-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-goal-check-in--progress-set" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-goal-check-in-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-goal-check-in--strategy" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-goal-check-in-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-goal-check-in--strategy-list-open" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-goal-check-in-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-goal-check-in--strategy-missing" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-goal-check-in-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-goal-check-in--strategy-chosen" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-goal-check-in-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-goal-check-in--progress-check" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-goal-check-in-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-goal-check-in--effort-check" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-goal-check-in-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-goal-check-in--banner-hidden" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-goal-check-in-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-goal-check-in--write-your-own" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-goal-check-in-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-roster-changes--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-roster-changes-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-roster-changes--walk-in" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-roster-changes-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-roster-changes--popup-more" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-roster-changes-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-roster-changes--edit-name" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-roster-changes-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-roster-changes--name-saved" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-roster-changes-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-roster-changes--report-moved" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-roster-changes-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-roster-changes--report-same" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-roster-changes-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-roster-changes--sent" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-roster-changes-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-roster-changes--outcome" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-roster-changes-section--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--whole-flow" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--get-ready" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--get-ready-first-session" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--get-ready-supervisor-tip" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--get-ready-assignments-ready" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-checklist-walk" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--session-switcher-tutor" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-switch-sessions" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--work-with-students" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--work-before-attendance" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--work-attendance-open" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--work-engagement-open" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--work-no-students" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--work-loading" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--work-load-error" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--work-peak" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-mark-attendance-then-engagement" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-absent-empties-engagement" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-reflect-carries-recorded" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--student-popup-opened" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--student-popup-note-empty" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--student-popup-typing" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--student-popup-saved" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--student-popup-no-notes" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--student-popup-tip-open" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--student-popup-all-notes" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--student-popup-save-failed" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--student-popup-too-long" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--goal-checkin-review" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--goal-checkin-update" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--goal-checkin-set" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--goal-checkin-check" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--goal-checkin-plan" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-finish-goal-checkin" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--goal-checkin-save-failed" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-checkin-back" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-strategy-missing" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--need-help-menu-open" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--need-help-request" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-not-now" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-request-lead" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--need-help-requested" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-fits-at-1280" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-student-rows-fit-at-1280" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-goal-checkin-fits-at-1280" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-goal-checkin-focus-rings" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--roster-walk-in" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--roster-popup-more" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--roster-edit-name" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--roster-name-save-failed" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--roster-name-saved" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--roster-report-moved" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--roster-report-send-failed" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--roster-report-same" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--roster-sent" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--roster-outcome" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-undo-preferred-name" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-answer-walk-in" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-roster-views-fit-at-1280" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-roster-tags-keep-names-whole" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-session-view--test-roster-focus-rings" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--note-empty" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--typing" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--saved" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--save-failed" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--too-long" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--tip-open" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--every-confidence" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--no-notes-yet" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--all-notes" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--goals" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--goals-checked" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--goals-empty" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--no-past-notes" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--past-notes" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--past-notes-open" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--past-notes-four-or-more" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--all-past-notes-shown" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--test-past-notes-walk" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--test-past-notes-fit-at-1280" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-pop-up--test-past-notes-fit-at-1024" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-rows--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-rows--to-do" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-rows--done" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-rows--before-attendance" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-rows--absent" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-rows--attendance-list-open" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-rows--engagement-list-open" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-rows--no-students" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-rows--loading" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-rows--load-error" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-student-rows--peak" }
+  to = "/storybook/?path=/docs/screens-toolkit-session-view-student-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-students--students-list" }
+  to = "/storybook/?path=/docs/screens-toolkit-students--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-students--no-match" }
+  to = "/storybook/?path=/docs/screens-toolkit-students--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-students--loading" }
+  to = "/storybook/?path=/docs/screens-toolkit-students--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-students--lead-view" }
+  to = "/storybook/?path=/docs/screens-toolkit-students--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-students--switch-views" }
+  to = "/storybook/?path=/docs/screens-toolkit-students--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-students--search-students" }
+  to = "/storybook/?path=/docs/screens-toolkit-students--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-students--page-lead-view" }
+  to = "/storybook/?path=/docs/screens-toolkit-students--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-students--row-actions" }
+  to = "/storybook/?path=/docs/screens-toolkit-students--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-students-list--part-page-story" }
+  to = "/storybook/?path=/docs/screens-toolkit-students-students-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-students-list--all-students" }
+  to = "/storybook/?path=/docs/screens-toolkit-students-students-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-students-list--needs-support" }
+  to = "/storybook/?path=/docs/screens-toolkit-students-students-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-students-list--eligible-for-reward" }
+  to = "/storybook/?path=/docs/screens-toolkit-students-students-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-students-list--loading" }
+  to = "/storybook/?path=/docs/screens-toolkit-students-students-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-toolkit-parts-students-list--no-match" }
+  to = "/storybook/?path=/docs/screens-toolkit-students-students-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/screens-toolkit-reflection-submitted-modal--part-page" }
+  to = "/storybook/?path=/docs/screens-toolkit-reflection-submitted-modal--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/*"
   to = "/storybook/:splat"
   status = 200
 

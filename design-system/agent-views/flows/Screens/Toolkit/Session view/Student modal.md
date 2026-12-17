@@ -5,8 +5,8 @@
 The student pop-up: one 8-column Modal for a student in Work with students, opened from the row's Notes and goals. Its header holds the student's full name, their goal status as the row words it, the sessions left this period and Close; under it, the tabs Tips and notes and Goals.
 
 - **Screen:** Session view
-- **Story file:** `design-system/src/screens/toolkit/session-view/StudentPopup.stories.jsx`
-- **Source:** `design-system/src/flows/toolkit/session/StudentPopup.jsx`
+- **Story file:** `design-system/src/screens/toolkit/session-view/StudentModal.stories.jsx`
+- **Source:** `design-system/src/flows/toolkit/session/StudentModal.jsx`
 
 ## Built from
 

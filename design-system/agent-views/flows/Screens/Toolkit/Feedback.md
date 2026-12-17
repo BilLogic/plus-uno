@@ -6,7 +6,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 ## Purpose
 
-Weekly tutor feedback from supervisors and students, with streaks and filters.
+Toolkit › Feedback: the tutor's two-week wrap.
 
 **Summary:** main template `Frame`; patterns the Flow declares: Filtering (`ds guide filtering`), Indicators (`ds guide indicators`), Forms (`ds guide forms`), Overflow (`ds guide overflow`), Loading (`ds guide loading`), Errors (`ds guide errors`), Empty (`ds guide empty`), Navigation (`ds guide navigation`); 0 Screens.
 

@@ -570,33 +570,6 @@
         "UnexcusedRowStatus"
       ]
     },
-    "Charts": {
-      "name": "Reflection charts card",
-      "componentName": "Charts",
-      "flow": "Toolkit",
-      "description": "The Past week section of Reflections: three charts drawn from the tutor's own submitted answers.",
-      "source": "design-system/src/flows/toolkit/reflections/Charts.jsx",
-      "storyFile": "design-system/src/screens/toolkit/reflections/Charts.stories.jsx",
-      "builtFrom": {
-        "components": [
-          "BarChart",
-          "LineChart",
-          "StackedBarChart"
-        ],
-        "templates": [
-          "Card",
-          "Section"
-        ],
-        "patterns": []
-      },
-      "whereUsed": [
-        "Reflections"
-      ],
-      "states": [
-        "WithReflectionsOwed",
-        "CaughtUp"
-      ]
-    },
     "ChecklistRow": {
       "name": "Checklist row",
       "componentName": "ChecklistRow",
@@ -620,30 +593,6 @@
         "WithSecondLine",
         "TrackedStepWaiting",
         "TrackedStepChecked"
-      ]
-    },
-    "DueBanner": {
-      "name": "Reflection due card",
-      "componentName": "DueBanner",
-      "flow": "Toolkit",
-      "description": "The card at the top of Reflections: how many reflections are owed, the oldest date, the on-time meter and one primary action.",
-      "source": "design-system/src/flows/toolkit/reflections/DueBanner.jsx",
-      "storyFile": "design-system/src/screens/toolkit/reflections/DueBanner.stories.jsx",
-      "builtFrom": {
-        "components": [
-          "Button"
-        ],
-        "templates": [
-          "Card"
-        ],
-        "patterns": []
-      },
-      "whereUsed": [
-        "Reflections"
-      ],
-      "states": [
-        "Owed",
-        "CaughtUp"
       ]
     },
     "FeedbackItem": {
@@ -713,6 +662,32 @@
         "NoTipTried"
       ]
     },
+    "FillInFlag": {
+      "name": "Fill-in flag",
+      "componentName": "FillInFlag",
+      "flow": "Toolkit",
+      "description": "What a tutor sees when taking a fill-in: it goes straight through, then the result.",
+      "source": "design-system/src/flows/toolkit/sessions/FillInFlag.jsx",
+      "storyFile": "design-system/src/screens/toolkit/sessions/FillInFlag.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "FlagGroup",
+          "Icon"
+        ],
+        "templates": [],
+        "patterns": [
+          "Notifications"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Taken",
+        "TakenBySomeoneElse",
+        "SignedUp"
+      ]
+    },
     "FormFeedbackSection": {
       "name": "Form feedback section",
       "componentName": "FormFeedbackSection",
@@ -748,13 +723,13 @@
         "UnansweredOnSubmit"
       ]
     },
-    "GoalCheckin": {
+    "GoalCheckInSection": {
       "name": "Goal check-in section",
-      "componentName": "GoalCheckin",
+      "componentName": "GoalCheckInSection",
       "flow": "Toolkit",
       "description": "The goal check-in: the view the student pop-up switches to, safe to share with the student. A message asks the tutor to share their screen, with Don't show again; the steps tracker names where the check-in is (Progress, Effort and, for a student prompted for one, Strategy), and a finished step opens again. A set or update cycle asks for each goal as a number, with its unit, steppers and a slider moving together, and last week under it (none when setting first goals); a check cycle reads the goals back with last week's bar. Strategy asks \"If I…\" and \"Then I will…\".",
-      "source": "design-system/src/flows/toolkit/session/GoalCheckin.jsx",
-      "storyFile": "design-system/src/screens/toolkit/session-view/GoalCheckin.stories.jsx",
+      "source": "design-system/src/flows/toolkit/session/GoalCheckInSection.jsx",
+      "storyFile": "design-system/src/screens/toolkit/session-view/GoalCheckInSection.stories.jsx",
       "builtFrom": {
         "components": [
           "Heading",
@@ -788,13 +763,13 @@
         "WriteYourOwn"
       ]
     },
-    "NoShowForm": {
+    "NoShowModal": {
       "name": "No-show modal",
-      "componentName": "NoShowForm",
+      "componentName": "NoShowModal",
       "flow": "Toolkit",
       "description": "Short explanation form shown when a tutor was not marked present for a session.",
-      "source": "design-system/src/flows/toolkit/no-show/NoShowForm.jsx",
-      "storyFile": "design-system/src/screens/toolkit/no-show/NoShowForm.stories.jsx",
+      "source": "design-system/src/flows/toolkit/no-show/NoShowModal.jsx",
+      "storyFile": "design-system/src/screens/toolkit/no-show/NoShowModal.stories.jsx",
       "builtFrom": {
         "components": [
           "Button",
@@ -819,13 +794,13 @@
         "Sent"
       ]
     },
-    "RecordingUpload": {
+    "RecordingUploadSection": {
       "name": "Recording upload section",
-      "componentName": "RecordingUpload",
+      "componentName": "RecordingUploadSection",
       "flow": "Toolkit",
       "description": "The Zoom folder upload group: the file field (pick or drop), anything the caller puts between the field and the list (`children`, such as Session information's \"I did not record this session\"), then every file with its own status. Session information and Report what happened both draw it.",
-      "source": "design-system/src/flows/toolkit/reflection/RecordingUpload.jsx",
-      "storyFile": "design-system/src/screens/toolkit/reflection/RecordingUpload.stories.jsx",
+      "source": "design-system/src/flows/toolkit/reflection/RecordingUploadSection.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflection/RecordingUploadSection.stories.jsx",
       "builtFrom": {
         "components": [
           "FileItem",
@@ -844,6 +819,57 @@
         "Uploaded",
         "MissingOnNext",
         "DidNotRecord"
+      ]
+    },
+    "ReflectionChartsCard": {
+      "name": "Reflection charts card",
+      "componentName": "ReflectionChartsCard",
+      "flow": "Toolkit",
+      "description": "The Past week section of Reflections: three charts drawn from the tutor's own submitted answers.",
+      "source": "design-system/src/flows/toolkit/reflections/ReflectionChartsCard.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflections/ReflectionChartsCard.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "BarChart",
+          "LineChart",
+          "StackedBarChart"
+        ],
+        "templates": [
+          "Card",
+          "Section"
+        ],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Reflections"
+      ],
+      "states": [
+        "WithReflectionsOwed",
+        "CaughtUp"
+      ]
+    },
+    "ReflectionDueCard": {
+      "name": "Reflection due card",
+      "componentName": "ReflectionDueCard",
+      "flow": "Toolkit",
+      "description": "The card at the top of Reflections: how many reflections are owed, the oldest date, the on-time meter and one primary action.",
+      "source": "design-system/src/flows/toolkit/reflections/ReflectionDueCard.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflections/ReflectionDueCard.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button"
+        ],
+        "templates": [
+          "Card"
+        ],
+        "patterns": []
+      },
+      "whereUsed": [
+        "Reflections"
+      ],
+      "states": [
+        "Owed",
+        "CaughtUp"
       ]
     },
     "ReflectionsTable": {
@@ -876,12 +902,12 @@
         "ToWriteEmpty"
       ]
     },
-    "ReportForm": {
+    "ReportCard": {
       "name": "Report card",
-      "componentName": "ReportForm",
+      "componentName": "ReportCard",
       "flow": "Toolkit",
       "description": "The form opened when no attendance was recorded and the session did not happen: why it missed, what happened, and whether there is a recording to upload.",
-      "source": "design-system/src/flows/toolkit/report/ReportForm.jsx",
+      "source": "design-system/src/flows/toolkit/report/ReportCard.jsx",
       "storyFile": "design-system/src/screens/toolkit/report-what-happened/ReportCard.stories.jsx",
       "builtFrom": {
         "components": [
@@ -908,13 +934,13 @@
         "Sent"
       ]
     },
-    "RosterChanges": {
+    "RosterChangesSection": {
       "name": "Roster changes section",
-      "componentName": "RosterChanges",
+      "componentName": "RosterChangesSection",
       "flow": "Toolkit",
       "description": "Roster changes in the session view. Report a roster change is the form the student pop-up switches to from its More menu, sent to the supervisor to approve; around it, the preferred-name editor, the record matcher, the walk-in prompt and the supervisor's decisions at the next session.",
-      "source": "design-system/src/flows/toolkit/session/RosterChanges.jsx",
-      "storyFile": "design-system/src/screens/toolkit/session-view/RosterChanges.stories.jsx",
+      "source": "design-system/src/flows/toolkit/session/RosterChangesSection.jsx",
+      "storyFile": "design-system/src/screens/toolkit/session-view/RosterChangesSection.stories.jsx",
       "builtFrom": {
         "components": [
           "Avatar",
@@ -972,13 +998,13 @@
         "Collapsed"
       ]
     },
-    "SessionInfoSection": {
+    "SessionInfoCard": {
       "name": "Session info card",
-      "componentName": "SessionInfoSection",
+      "componentName": "SessionInfoCard",
       "flow": "Toolkit",
       "description": "The students section on Session information: double-checks attendance and engagement carried over from the session, counting present, late and absent.",
-      "source": "design-system/src/flows/toolkit/reflection/SessionInfoSection.jsx",
-      "storyFile": "design-system/src/screens/toolkit/reflection/SessionInfoSection.stories.jsx",
+      "source": "design-system/src/flows/toolkit/reflection/SessionInfoCard.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflection/SessionInfoCard.stories.jsx",
       "builtFrom": {
         "components": [
           "Avatar",
@@ -1000,13 +1026,13 @@
         "MissingValues"
       ]
     },
-    "SessionsList": {
+    "SessionsTable": {
       "name": "Sessions table",
-      "componentName": "SessionsList",
+      "componentName": "SessionsTable",
       "flow": "Toolkit",
       "description": "The Sessions list: Open to you (fill-ins and weekly slots that fit the tutor's week, one action per row) and the Schedule below it, Mine or All sessions as a list or a week Calendar. Mine shows a range, searched, with earlier sessions under an Earlier band row. The Calendar shows one week, Monday to Friday, with Today, Previous week and Next week.",
-      "source": "design-system/src/flows/toolkit/sessions/SessionsList.jsx",
-      "storyFile": "design-system/src/screens/toolkit/sessions/SessionsList.stories.jsx",
+      "source": "design-system/src/flows/toolkit/sessions/SessionsTable.jsx",
+      "storyFile": "design-system/src/screens/toolkit/sessions/SessionsTable.stories.jsx",
       "builtFrom": {
         "components": [
           "Button",
@@ -1076,13 +1102,13 @@
         "SlotFilled"
       ]
     },
-    "StudentPopup": {
+    "StudentModal": {
       "name": "Student modal",
-      "componentName": "StudentPopup",
+      "componentName": "StudentModal",
       "flow": "Toolkit",
       "description": "The student pop-up: one 8-column Modal for a student in Work with students, opened from the row's Notes and goals. Its header holds the student's full name, their goal status as the row words it, the sessions left this period and Close; under it, the tabs Tips and notes and Goals.",
-      "source": "design-system/src/flows/toolkit/session/StudentPopup.jsx",
-      "storyFile": "design-system/src/screens/toolkit/session-view/StudentPopup.stories.jsx",
+      "source": "design-system/src/flows/toolkit/session/StudentModal.jsx",
+      "storyFile": "design-system/src/screens/toolkit/session-view/StudentModal.stories.jsx",
       "builtFrom": {
         "components": [
           "Accordion",
@@ -1149,13 +1175,13 @@
         "AllPastNotesShown"
       ]
     },
-    "StudentQuestions": {
+    "StudentQuestionsSection": {
       "name": "Student questions section",
-      "componentName": "StudentQuestions",
+      "componentName": "StudentQuestionsSection",
       "flow": "Toolkit",
       "description": "One student's section on the Students step: it opens to the session record and three questions, and collapses to a summary row once answered.",
-      "source": "design-system/src/flows/toolkit/reflection/StudentQuestions.jsx",
-      "storyFile": "design-system/src/screens/toolkit/reflection/StudentQuestions.stories.jsx",
+      "source": "design-system/src/flows/toolkit/reflection/StudentQuestionsSection.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflection/StudentQuestionsSection.stories.jsx",
       "builtFrom": {
         "components": [
           "Accordion",
@@ -1186,13 +1212,13 @@
         "CollapsedWithError"
       ]
     },
-    "StudentRows": {
+    "StudentTable": {
       "name": "Student table",
-      "componentName": "StudentRows",
+      "componentName": "StudentTable",
       "flow": "Toolkit",
       "description": "The Students list in Work with students: one row per student to mark attendance and engagement, with each student's goal status and the Notes and goals button. Attendance comes first; engagement stays disabled until it is set and is empty for an absent student. The list keeps the session's fixed order: no sorting, selection, search or pages. Its \"Students\" heading is hidden, since the page title says enough. The Student column stays put when the table is too narrow and scrolls sideways.",
-      "source": "design-system/src/flows/toolkit/session/StudentRows.jsx",
-      "storyFile": "design-system/src/screens/toolkit/session-view/StudentRows.stories.jsx",
+      "source": "design-system/src/flows/toolkit/session/StudentTable.jsx",
+      "storyFile": "design-system/src/screens/toolkit/session-view/StudentTable.stories.jsx",
       "builtFrom": {
         "components": [
           "Avatar",
@@ -1230,13 +1256,13 @@
         "Peak"
       ]
     },
-    "StudentsList": {
+    "StudentsTable": {
       "name": "Students table",
-      "componentName": "StudentsList",
+      "componentName": "StudentsTable",
       "flow": "Toolkit",
       "description": "The Students list: everyone a tutor has tutored this semester, one row per student with how their week stands and their last session. Pill views (All students, Needs support, Eligible for reward) and a search by name combine; once either narrows the list a count says how many are listed. The table sorts the whole list and pages it past 50 students.",
-      "source": "design-system/src/flows/toolkit/students/StudentsList.jsx",
-      "storyFile": "design-system/src/screens/toolkit/students/StudentsList.stories.jsx",
+      "source": "design-system/src/flows/toolkit/students/StudentsTable.jsx",
+      "storyFile": "design-system/src/screens/toolkit/students/StudentsTable.stories.jsx",
       "builtFrom": {
         "components": [
           "Avatar",
@@ -1272,13 +1298,13 @@
         "NoMatch"
       ]
     },
-    "SubmittedConfirmation": {
+    "SubmittedModal": {
       "name": "Submitted modal",
-      "componentName": "SubmittedConfirmation",
+      "componentName": "SubmittedModal",
       "flow": "Toolkit",
       "description": "The moment a reflection is in: what happened, anything the tutor should know, and where to go next.",
-      "source": "design-system/src/flows/toolkit/reflection/SubmittedConfirmation.jsx",
-      "storyFile": "design-system/src/screens/toolkit/reflection/SubmittedConfirmation.stories.jsx",
+      "source": "design-system/src/flows/toolkit/reflection/SubmittedModal.jsx",
+      "storyFile": "design-system/src/screens/toolkit/reflection/SubmittedModal.stories.jsx",
       "builtFrom": {
         "components": [
           "Button",
@@ -1296,32 +1322,6 @@
         "Submitted",
         "WithAnEscalation",
         "FromReflections"
-      ]
-    },
-    "TakeFillInFlag": {
-      "name": "Fill-in flag",
-      "componentName": "TakeFillInFlag",
-      "flow": "Toolkit",
-      "description": "What a tutor sees when taking a fill-in: it goes straight through, then the result.",
-      "source": "design-system/src/flows/toolkit/sessions/TakeFillInFlag.jsx",
-      "storyFile": "design-system/src/screens/toolkit/sessions/TakeFillInFlag.stories.jsx",
-      "builtFrom": {
-        "components": [
-          "FlagGroup",
-          "Icon"
-        ],
-        "templates": [],
-        "patterns": [
-          "Notifications"
-        ]
-      },
-      "whereUsed": [
-        "Sessions"
-      ],
-      "states": [
-        "Taken",
-        "TakenBySomeoneElse",
-        "SignedUp"
       ]
     },
     "WholeSessionSection": {

@@ -1,26 +1,22 @@
-import FLOW_PARTS_DATA from "@/flows/flow-parts.json";
-import screenStoriesRaw from "./FeedbackScreen.stories.jsx?raw";
+import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
+import { purposeOf } from '@/storybook-docs/flow-parts/purposeOf.js';
+import screenStoriesRaw from './FeedbackScreen.stories.jsx?raw';
 
-export function purposeOf(src) {
-    const block = src.match(/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export\s+default/)?.[1];
-    if (!block) return "";
-    const body = block.split("\n").map((line) => line.replace(/^\s*\*\s?/, "")).join("\n").trim();
-    return body.split("\n\n")[0].replace(/\s+/g, " ").trim();
-}
+export { purposeOf };
 
 export const FEEDBACK_PURPOSE = purposeOf(screenStoriesRaw);
 
 export const FEEDBACK_PARTS = [
     {
-        name: "Feedback item",
+        name: FLOW_PARTS_DATA.Toolkit.FeedbackItem.name,
         purpose: FLOW_PARTS_DATA.Toolkit.FeedbackItem.description,
-        docsId: "screens-toolkit-feedback-feedback-item--docs",
+        docsId: 'screens-toolkit-feedback-feedback-item--docs',
     },
     {
-        name: "Feedback streak",
+        name: FLOW_PARTS_DATA.Toolkit.FeedbackStreak.name,
         purpose: FLOW_PARTS_DATA.Toolkit.FeedbackStreak.description,
-        docsId: "screens-toolkit-feedback-feedback-streak--docs",
+        docsId: 'screens-toolkit-feedback-feedback-streak--docs',
     },
 ];
 
-export const FEEDBACK_STATES_PREFIX = "screens-toolkit-feedback-states";
+export const FEEDBACK_STATES_PREFIX = 'screens-toolkit-feedback-states';

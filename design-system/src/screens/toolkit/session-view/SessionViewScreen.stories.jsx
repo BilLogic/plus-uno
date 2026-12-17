@@ -12,11 +12,11 @@ import {
 
 const renderScreenDocs = () => (
     <ScreenPage
-        name="Session view"
-        area="Toolkit"
+        name='Session view'
+        area='Toolkit'
         purpose={SESSION_VIEW_PURPOSE}
         stories={sessionViewStates}
-        defaultState="WholeFlow"
+        defaultState='WholeFlow'
         parts={SESSION_VIEW_PARTS}
         statesStoryPrefix={SESSION_VIEW_STATES_PREFIX}
     />
@@ -46,20 +46,21 @@ export const SessionView = {
 
         await expect(canvas.getByRole('heading', { level: 1, name: 'Session view' })).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'States' })).toBeInTheDocument();
-        const combobox = canvas.getByRole('combobox', { name: 'State' });
+        const combobox = canvas.getByRole('combobox');
         await expect(combobox).toBeInTheDocument();
+
+        const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
+        await expect(frame).toBeInTheDocument();
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-session-view-states--whole-flow');
+
+        await userEvent.click(combobox);
+        const option = await within(document.body).findByRole('option', { name: /^Get ready$/ });
+        await userEvent.click(option);
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-session-view-states--get-ready');
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
         for (const part of SESSION_VIEW_PARTS) {
             await expect(canvas.getByRole('link', { name: new RegExp(part.name, 'i') })).toBeInTheDocument();
-        }
-
-        const initialValue = combobox.value;
-        const options = Array.from(combobox.querySelectorAll('option')).map((o) => o.value);
-        const nextState = options.find((opt) => opt && opt !== initialValue);
-        if (nextState) {
-            await userEvent.selectOptions(combobox, nextState);
-            await expect(combobox).toHaveValue(nextState);
         }
     },
 };

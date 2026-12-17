@@ -5,8 +5,8 @@
 Short explanation form shown when a tutor was not marked present for a session.
 
 - **Screen:** No-show
-- **Story file:** `design-system/src/screens/toolkit/no-show/NoShowForm.stories.jsx`
-- **Source:** `design-system/src/flows/toolkit/no-show/NoShowForm.jsx`
+- **Story file:** `design-system/src/screens/toolkit/no-show/NoShowModal.stories.jsx`
+- **Source:** `design-system/src/flows/toolkit/no-show/NoShowModal.jsx`
 
 ## Built from
 

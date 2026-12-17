@@ -5,8 +5,8 @@
 One student's section on the Students step: it opens to the session record and three questions, and collapses to a summary row once answered.
 
 - **Screen:** Reflection
-- **Story file:** `design-system/src/screens/toolkit/reflection/StudentQuestions.stories.jsx`
-- **Source:** `design-system/src/flows/toolkit/reflection/StudentQuestions.jsx`
+- **Story file:** `design-system/src/screens/toolkit/reflection/StudentQuestionsSection.stories.jsx`
+- **Source:** `design-system/src/flows/toolkit/reflection/StudentQuestionsSection.jsx`
 
 ## Built from
 

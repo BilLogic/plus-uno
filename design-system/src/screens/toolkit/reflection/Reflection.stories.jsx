@@ -97,7 +97,7 @@ export const WholeFlow = {
  * A story with a play is a test: `SessionInformation.test.jsx` runs each one
  * on jsdom, and the Storybook run in the browser.
  *
- * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/reflection/SessionInformation.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/reflection/Reflection.stories.jsx
  */
 
 
@@ -399,7 +399,7 @@ export const SessionInformationFailedSubmitReturnsWithSummary = {
  * marked (`initialTried`). A story with a play is a test: `Students.test.jsx`
  * runs each one on jsdom, and the Storybook run in the browser.
  *
- * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/reflection/Students.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/reflection/Reflection.stories.jsx
  */
 
 /** A test story: runs in the test suites, hidden from the sidebar. */
@@ -779,7 +779,7 @@ export const StudentsOptionTipFollowsFocus = {
  * marked (`initialTried`). A story with a play is a test: `WrapUp.test.jsx`
  * runs each one on jsdom, and the Storybook run in the browser.
  *
- * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/reflection/WrapUp.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/reflection/Reflection.stories.jsx
  */
 
 /** Board 5.1: every student done, Whole session open, nothing answered. */
@@ -1004,7 +1004,7 @@ export const WrapUpSubmitReachesConfirmation = {
  * (`students.concerns`), so the confirmation shows what `escalationsOf` makes
  * of them.
  *
- * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/reflection/Submitted.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/reflection/Reflection.stories.jsx
  */
 
 const REMINDER = 'You can still change any answer from Reflections.';

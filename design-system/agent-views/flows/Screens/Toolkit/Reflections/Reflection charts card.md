@@ -5,8 +5,8 @@
 The Past week section of Reflections: three charts drawn from the tutor's own submitted answers.
 
 - **Screen:** Reflections
-- **Story file:** `design-system/src/screens/toolkit/reflections/Charts.stories.jsx`
-- **Source:** `design-system/src/flows/toolkit/reflections/Charts.jsx`
+- **Story file:** `design-system/src/screens/toolkit/reflections/ReflectionChartsCard.stories.jsx`
+- **Source:** `design-system/src/flows/toolkit/reflections/ReflectionChartsCard.jsx`
 
 ## Built from
 

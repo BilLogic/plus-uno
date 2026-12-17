@@ -494,3 +494,89 @@ test('renderFlowsIndex lists phase flows, screens by area with nested parts, and
   assert.match(index, /## Legacy flows\n\n- \[Coaching\]\(Admin\/Coaching\.md\) — Admin; one page/);
 });
 
+test('a shelf Screen purpose prefers the Screen story docblock over the states story', (t) => {
+  const root = fixture(t, {
+    'design-system/src/flows/flow-parts.json': JSON.stringify({
+      Toolkit: {
+        SessionsTable: { name: 'Sessions table', description: 'The tables of sessions.' },
+      },
+    }),
+    'design-system/src/screens/toolkit/sessions/SessionsScreen.stories.jsx': `import * as states from './Sessions.stories.jsx';
+import { SESSIONS_PARTS, SESSIONS_PURPOSE, SESSIONS_STATES_PREFIX } from './sessionsScreen.js';
+
+/**
+ * Toolkit › Sessions: purpose from the Screen story.
+ */
+export default {
+  title: 'Screens/Toolkit/Sessions',
+  tags: ['autodocs'],
+  parameters: { docs: { page: () => null } },
+};
+export const Sessions = {
+  render: () => null,
+};
+`,
+    'design-system/src/screens/toolkit/sessions/sessionsScreen.js': `import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
+import { purposeOf } from '@/storybook-docs/flow-parts/purposeOf.js';
+import screenStoriesRaw from './SessionsScreen.stories.jsx?raw';
+
+export const SESSIONS_PURPOSE = purposeOf(screenStoriesRaw);
+export const SESSIONS_PARTS = [
+  {
+    name: FLOW_PARTS_DATA.Toolkit.SessionsTable.name,
+    purpose: FLOW_PARTS_DATA.Toolkit.SessionsTable.description,
+    docsId: 'screens-toolkit-sessions-sessions-table--docs',
+  },
+];
+export const SESSIONS_STATES_PREFIX = 'screens-toolkit-sessions-states';
+`,
+    'design-system/src/screens/toolkit/sessions/Sessions.stories.jsx': `/**
+ * Toolkit › Sessions: purpose from the states story (should lose).
+ */
+export default { title: 'Screens/Toolkit/Sessions/States' };
+export const OpenToYouSchedule = {};
+`,
+    'design-system/src/screens/toolkit/sessions/SessionsTable.stories.jsx': `
+export default { title: 'Screens/Toolkit/Sessions/Sessions table' };
+export const OpenToYou = {};
+`,
+  });
+  const { shelfScreens } = buildShelfData(root);
+  const sessions = shelfScreens.find((s) => s.name === 'Sessions');
+  assert.ok(sessions);
+  assert.equal(sessions.purpose, 'Toolkit › Sessions: purpose from the Screen story.');
+  assert.deepEqual(sessions.parts.map((p) => p.name), ['Sessions table']);
+});
+
+test('owned Part names resolve from FLOW_PARTS_DATA references in the Screen descriptor', (t) => {
+  const root = fixture(t, {
+    'design-system/src/flows/flow-parts.json': JSON.stringify({
+      Toolkit: {
+        FillInFlag: { name: 'Fill-in flag', description: 'Take a fill-in.' },
+        CallOffModal: { name: 'Call-off modal', description: 'Call off a session.' },
+      },
+    }),
+    'design-system/src/screens/toolkit/sessions/SessionsScreen.stories.jsx': `
+/** Toolkit › Sessions: descriptor lookup. */
+export default { title: 'Screens/Toolkit/Sessions', tags: ['autodocs'], parameters: { docs: { page: () => null } } };
+export const Sessions = {};
+`,
+    'design-system/src/screens/toolkit/sessions/sessionsScreen.js': `import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
+export const SESSIONS_PARTS = [
+  { name: FLOW_PARTS_DATA.Toolkit.FillInFlag.name, purpose: FLOW_PARTS_DATA.Toolkit.FillInFlag.description, docsId: 'a' },
+  { name: FLOW_PARTS_DATA.Toolkit.CallOffModal.name, purpose: FLOW_PARTS_DATA.Toolkit.CallOffModal.description, docsId: 'b' },
+];
+export const SESSIONS_STATES_PREFIX = 'screens-toolkit-sessions-states';
+`,
+    'design-system/src/screens/toolkit/sessions/Sessions.stories.jsx': `
+export default { title: 'Screens/Toolkit/Sessions/States' };
+export const OpenToYouSchedule = {};
+`,
+  });
+  const { shelfScreens } = buildShelfData(root);
+  const sessions = shelfScreens.find((s) => s.name === 'Sessions');
+  assert.ok(sessions);
+  assert.deepEqual([...sessions.parts.map((p) => p.name)].sort(), ['Call-off modal', 'Fill-in flag']);
+});
+
+

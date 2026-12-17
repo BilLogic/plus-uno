@@ -5,8 +5,8 @@
 The card at the top of Reflections: how many reflections are owed, the oldest date, the on-time meter and one primary action.
 
 - **Screen:** Reflections
-- **Story file:** `design-system/src/screens/toolkit/reflections/DueBanner.stories.jsx`
-- **Source:** `design-system/src/flows/toolkit/reflections/DueBanner.jsx`
+- **Story file:** `design-system/src/screens/toolkit/reflections/ReflectionDueCard.stories.jsx`
+- **Source:** `design-system/src/flows/toolkit/reflections/ReflectionDueCard.jsx`
 
 ## Built from
 

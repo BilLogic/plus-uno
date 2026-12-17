@@ -186,11 +186,11 @@ test('buildFlowParts computes Flow-local Part without isCore and with imported c
   const data = buildFlowParts(repoRoot);
 
   assert.ok(data.Toolkit, 'has Toolkit flow entry');
-  const { DueBanner } = data.Toolkit;
+  const { ReflectionDueCard } = data.Toolkit;
 
-  assert.ok(DueBanner, 'DueBanner is discovered');
-  assert.equal(DueBanner.isCore, undefined);
-  assert.deepEqual(DueBanner.builtFrom.components, ['Button']);
-  assert.deepEqual(DueBanner.builtFrom.templates, ['Card']);
+  assert.ok(ReflectionDueCard, 'ReflectionDueCard is discovered');
+  assert.equal(ReflectionDueCard.isCore, undefined);
+  assert.deepEqual(ReflectionDueCard.builtFrom.components, ['Button']);
+  assert.deepEqual(ReflectionDueCard.builtFrom.templates, ['Card']);
 });
 

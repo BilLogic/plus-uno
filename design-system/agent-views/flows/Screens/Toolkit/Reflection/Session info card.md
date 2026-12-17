@@ -5,8 +5,8 @@
 The students section on Session information: double-checks attendance and engagement carried over from the session, counting present, late and absent.
 
 - **Screen:** Reflection
-- **Story file:** `design-system/src/screens/toolkit/reflection/SessionInfoSection.stories.jsx`
-- **Source:** `design-system/src/flows/toolkit/reflection/SessionInfoSection.jsx`
+- **Story file:** `design-system/src/screens/toolkit/reflection/SessionInfoCard.stories.jsx`
+- **Source:** `design-system/src/flows/toolkit/reflection/SessionInfoCard.jsx`
 
 ## Built from
 

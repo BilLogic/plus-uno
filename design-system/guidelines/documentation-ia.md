@@ -80,9 +80,14 @@ Parts are the building blocks of Screens:
 
 ### Naming standard for Screens and Parts
 
-A Screen behind a sidebar tab is named for the tab label, word for word. A tabless Screen takes its page title and sits right after the tab it opens from.
+A Screen behind a sidebar tab is named for the tab label, word for word (Sessions, Students, Lessons, Onboarding, Compliance). A Screen with no tab takes its page title (Session view, No-show) and sits right after the tab it opens from, in the same area. Two tabs with the same label in two areas (Sessions, Students) are told apart by their area, not a longer name.
 
-A Part reads like a component name in sentence case `<subject> <kind>`, with its kind last. Its display name equals the export name in sentence case, one to one. A Part only one role sees carries the role in brackets. A design-system component used as a Part keeps its own name.
+A Part reads like a component name: sentence case, `<subject> <kind>`, kind last, and the display name is the export name in sentence case, one to one (`CallOffModal` is "Call-off modal"; renaming one renames the other).
+
+- Subject: a product noun, not a task ("Call-off modal", not "Call off").
+- Kind: the design-system piece its outer box is: modal, card, table, panel, section, menu, flag, message or row.
+- A Part only one role sees carries the role in brackets, as Flow names do: "Today card (Lead tutor)" (export `TodayLeadCard`).
+- A design-system component used as a Part keeps its own name ("AI question block").
 
 ### Redirects for moved pages
 

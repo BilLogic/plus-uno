@@ -5,8 +5,8 @@
 Roster changes in the session view. Report a roster change is the form the student pop-up switches to from its More menu, sent to the supervisor to approve; around it, the preferred-name editor, the record matcher, the walk-in prompt and the supervisor's decisions at the next session.
 
 - **Screen:** Session view
-- **Story file:** `design-system/src/screens/toolkit/session-view/RosterChanges.stories.jsx`
-- **Source:** `design-system/src/flows/toolkit/session/RosterChanges.jsx`
+- **Story file:** `design-system/src/screens/toolkit/session-view/RosterChangesSection.stories.jsx`
+- **Source:** `design-system/src/flows/toolkit/session/RosterChangesSection.jsx`
 
 ## Built from
 

@@ -9,13 +9,13 @@ import { formatTimeRange } from '../../shared/sessionTimes.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import { NO_SHOW_REASONS } from './NoShowFlow.fixtures.js';
 import SentConfirmation from './SentConfirmation.jsx';
-import NoShowForm, {
+import NoShowModal, {
     EMPTY_NO_SHOW_ANSWERS as EMPTY,
     NOTES_ID,
     OTHER,
     REASON_ID,
     WHAT_HAPPENED_ID,
-} from './NoShowForm.jsx';
+} from './NoShowModal.jsx';
 
 /** The screens: the form, then the sent confirmation over it. */
 export const NO_SHOW_SCREENS = ['form', 'sent'];
@@ -144,7 +144,7 @@ export const NoShowFlowBody = ({
             actions={<Button text="Submit" appearance="primary" spacing="default" onClick={submit} />}
             overlay={sent ? <SentConfirmation supervisor={supervisor} onLeave={leave} /> : null}
         >
-            <NoShowForm
+            <NoShowModal
                 session={session}
                 supervisor={supervisor}
                 answers={answers}

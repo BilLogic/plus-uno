@@ -5,6 +5,65 @@ import test from 'node:test';
 import { PAGES } from './check-docs-landing.mjs';
 
 const toml = fs.readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
+
+/**
+ * Strict TOML parser checking table headers, duplicate keys within a table,
+ * and empty tables (e.g. adjacent headers).
+ */
+export function parseTomlStrict(raw) {
+  const lines = raw.split('\n');
+  let currentTable = null;
+  let currentKeys = null;
+  let keyCount = 0;
+  let inMultiline = false;
+  const tables = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const rawLine = lines[i];
+    const line = rawLine.replace(/#.*$/, '').trim();
+    if (!line) continue;
+
+    if (inMultiline) {
+      if (line.includes(']')) inMultiline = false;
+      continue;
+    }
+
+    const arrayMatch = line.match(/^\[\[([^\]]+)\]\]$/);
+    const tableMatch = line.match(/^\[([^\]]+)\]$/);
+    if (arrayMatch || tableMatch) {
+      if (currentTable) {
+        assert.ok(keyCount > 0, `empty table ${currentTable} at line ${i + 1}`);
+      }
+      currentTable = line;
+      currentKeys = new Set();
+      keyCount = 0;
+      tables.push({ header: line, line: i + 1, keys: currentKeys });
+      continue;
+    }
+
+    if (line.includes('=[') || line.includes('= [')) {
+      if (!line.includes(']')) inMultiline = true;
+    }
+
+    const keyMatch = line.match(/^([A-Za-z0-9_.-]+)\s*=/);
+    if (keyMatch) {
+      const key = keyMatch[1];
+      assert.ok(currentKeys, `key '${key}' before any table at line ${i + 1}`);
+      assert.ok(!currentKeys.has(key), `duplicate key '${key}' in table ${currentTable} at line ${i + 1}`);
+      currentKeys.add(key);
+      keyCount++;
+    }
+  }
+  if (currentTable) {
+    assert.ok(keyCount > 0, `empty table ${currentTable} at end of file`);
+  }
+  return tables;
+}
+
+test('netlify.toml parses as valid TOML with no empty tables or duplicate keys', () => {
+  parseTomlStrict(toml);
+});
+
 const rules = [...toml.matchAll(/from = "\/storybook\/"\n\s+query = \{ path = "\/docs\/([a-z0-9-]+)--docs" \}\n\s+to = "\/storybook\/\?path=\/docs\/([a-z0-9-]+)--docs(#[a-z0-9-]+)?"/g)].map(
   (m) => ({ from: m[1], to: m[2], anchor: m[3] }),
 );
@@ -497,4 +556,102 @@ test('every moved Toolkit docs id redirects to its new Screen or Part docs entry
     const target = `/docs/${storybookId(newTitle, 'Docs')}`;
     assert.equal(redirectMap.get(`/docs/${oldId}--docs`), target, `redirect target for /docs/${oldId}--docs`);
   }
+});
+
+/** Story ids retired when Toolkit Screens moved off Flows/Toolkit, by the docs page each now opens. */
+const RETIRED_TOOLKIT_MOVE_STORIES = {
+  'screens-toolkit-feedback--docs': [
+    'flows-toolkit-feedback--current',
+    'flows-toolkit-feedback--earlier',
+    'flows-toolkit-feedback--new-tutor',
+  ],
+  'screens-toolkit-feedback-feedback-item--docs': [
+    'flows-toolkit-parts-feedback-item--part-page-story',
+  ],
+  'screens-toolkit-feedback-feedback-streak--docs': [
+    'flows-toolkit-parts-feedback-streak--on-a-streak',
+  ],
+  'screens-toolkit-students--docs': [
+    'flows-toolkit-students--students-list',
+    'flows-toolkit-students--no-match',
+  ],
+  'screens-toolkit-students-students-table--docs': [
+    'flows-toolkit-parts-students-list--part-page-story',
+    'flows-toolkit-parts-students-list--all-students',
+  ],
+  'screens-toolkit-session-view--docs': [
+    'flows-toolkit-session-view--get-ready',
+    'flows-toolkit-session-view--work-with-students',
+  ],
+  'screens-toolkit-session-view-student-table--docs': [
+    'flows-toolkit-parts-student-rows--part-page-story',
+  ],
+  'screens-toolkit-session-view-student-modal--docs': [
+    'flows-toolkit-parts-student-pop-up--part-page-story',
+  ],
+  'screens-toolkit-session-view-goal-check-in-section--docs': [
+    'flows-toolkit-parts-goal-check-in--part-page-story',
+  ],
+  'screens-toolkit-reflection--docs': [
+    'flows-toolkit-reflection--whole-flow',
+    'flows-toolkit-reflection-session-information--default',
+    'flows-toolkit-reflection-students--tidy',
+    'flows-toolkit-reflection-wrap-up--default',
+    'flows-toolkit-reflection-submitted--default',
+  ],
+  'screens-toolkit-reflection-session-info-card--docs': [
+    'flows-toolkit-parts-session-information--part-page-story',
+  ],
+  'screens-toolkit-reflection-submitted-modal--docs': [
+    'flows-toolkit-parts-submitted-modal--part-page-story',
+  ],
+  'screens-toolkit-no-show--docs': [
+    'flows-toolkit-no-show--whole-flow',
+    'flows-toolkit-no-show-form--default',
+    'flows-toolkit-no-show-sent--default',
+  ],
+  'screens-toolkit-no-show-no-show-modal--docs': [
+    'flows-toolkit-parts-no-show--part-page-story',
+  ],
+  'screens-toolkit-report-what-happened--docs': [
+    'flows-toolkit-report-what-happened--whole-flow',
+  ],
+  'screens-toolkit-report-what-happened-report-card--docs': [
+    'flows-toolkit-parts-report-what-happened--part-page-story',
+  ],
+  'screens-toolkit-reflections--docs': [
+    'flows-toolkit-reflections--owed',
+    'flows-toolkit-reflections--caught-up-to-write',
+  ],
+  'screens-toolkit-reflections-reflection-charts-card--docs': [
+    'flows-toolkit-parts-charts--part-page-story',
+  ],
+  'screens-toolkit-reflections-reflection-due-card--docs': [
+    'flows-toolkit-parts-due-banner--part-page-story',
+  ],
+};
+
+test('every retired Toolkit move story id opens the docs page that now holds it', () => {
+  const redirectMap = new Map(
+    [...toml.matchAll(
+      /from = "\/storybook\/"\s+query = \{ path = "(\/story\/[^"]+)" \}\s+to = "\/storybook\/\?path=(\/docs\/[^"#]+)"/g,
+    )].map((m) => [m[1], m[2]]),
+  );
+  for (const [docs, ids] of Object.entries(RETIRED_TOOLKIT_MOVE_STORIES)) {
+    for (const id of ids) {
+      assert.equal(redirectMap.get(`/story/${id}`), `/docs/${docs}`, `redirect target for /story/${id}`);
+    }
+  }
+});
+
+test('the Submitted modal Part page name change keeps a story-level redirect', () => {
+  const redirectMap = new Map(
+    [...toml.matchAll(
+      /from = "\/storybook\/"\s+query = \{ path = "(\/story\/[^"]+)" \}\s+to = "\/storybook\/\?path=(\/(?:story|docs)\/[^"#]+)"/g,
+    )].map((m) => [m[1], m[2]]),
+  );
+  assert.equal(
+    redirectMap.get('/story/screens-toolkit-reflection-submitted-modal--part-page'),
+    '/docs/screens-toolkit-reflection-submitted-modal--docs',
+  );
 });

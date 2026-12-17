@@ -7,7 +7,7 @@ import { REPORT_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
-import ReportForm, { EMPTY_ANSWERS, FIELD_IDS, questionsLeft, recordingMissing } from './ReportForm.jsx';
+import ReportCard, { EMPTY_ANSWERS, FIELD_IDS, questionsLeft, recordingMissing } from './ReportCard.jsx';
 import ReportSent from './ReportSent.jsx';
 
 /** The screens: the form, then the Report sent Modal over it. */
@@ -150,7 +150,7 @@ export const ReportFlowBody = ({
                     </ul>
                 </SectionMessage>
             ) : null}
-            <ReportForm
+            <ReportCard
                 session={session}
                 answers={answers}
                 onAnswersChange={setAnswers}

@@ -6,7 +6,7 @@ The form opened when no attendance was recorded and the session did not happen: 
 
 - **Screen:** Report what happened
 - **Story file:** `design-system/src/screens/toolkit/report-what-happened/ReportCard.stories.jsx`
-- **Source:** `design-system/src/flows/toolkit/report/ReportForm.jsx`
+- **Source:** `design-system/src/flows/toolkit/report/ReportCard.jsx`
 
 ## Built from
 

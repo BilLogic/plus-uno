@@ -5,8 +5,8 @@
 The goal check-in: the view the student pop-up switches to, safe to share with the student. A message asks the tutor to share their screen, with Don't show again; the steps tracker names where the check-in is (Progress, Effort and, for a student prompted for one, Strategy), and a finished step opens again. A set or update cycle asks for each goal as a number, with its unit, steppers and a slider moving together, and last week under it (none when setting first goals); a check cycle reads the goals back with last week's bar. Strategy asks "If I…" and "Then I will…".
 
 - **Screen:** Session view
-- **Story file:** `design-system/src/screens/toolkit/session-view/GoalCheckin.stories.jsx`
-- **Source:** `design-system/src/flows/toolkit/session/GoalCheckin.jsx`
+- **Story file:** `design-system/src/screens/toolkit/session-view/GoalCheckInSection.stories.jsx`
+- **Source:** `design-system/src/flows/toolkit/session/GoalCheckInSection.jsx`
 
 ## Built from
 

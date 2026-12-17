@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, fn } from 'storybook/test';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import ReportForm, { EMPTY_ANSWERS } from '@/flows/toolkit/report/ReportForm.jsx';
+import ReportCard, { EMPTY_ANSWERS } from '@/flows/toolkit/report/ReportCard.jsx';
 import ReportSent from '@/flows/toolkit/report/ReportSent.jsx';
 import { REPORT_SESSION } from '@/flows/toolkit/fixtures.js';
 import * as stories from './ReportCard.stories.jsx';
@@ -26,9 +26,9 @@ export const RULES = [
 
 const renderPage = () => (
     <PartPage
-        part="ReportForm"
+        part="ReportCard"
         flow="Toolkit"
-        component={ReportForm}
+        component={ReportCard}
         stories={stories}
         partWidth="fill"
         defaultProps={{
@@ -45,7 +45,7 @@ const renderPage = () => (
 
 export default {
     title: 'Screens/Toolkit/Report what happened/Report card',
-    component: ReportForm,
+    component: ReportCard,
     tags: ['autodocs'],
     parameters: {
         layout: 'padded',
@@ -90,7 +90,7 @@ export const Empty = {
         showErrors: false,
         showRecordingError: false,
     },
-    render: (args) => <ReportForm {...args} />,
+    render: (args) => <ReportCard {...args} />,
 };
 
 export const RecordingNo = {
@@ -105,7 +105,7 @@ export const RecordingNo = {
         },
         showErrors: false,
     },
-    render: (args) => <ReportForm {...args} />,
+    render: (args) => <ReportCard {...args} />,
 };
 
 export const RecordingYes = {
@@ -120,7 +120,7 @@ export const RecordingYes = {
         },
         showErrors: false,
     },
-    render: (args) => <ReportForm {...args} />,
+    render: (args) => <ReportCard {...args} />,
 };
 
 export const SubmitWithGaps = {
@@ -130,14 +130,14 @@ export const SubmitWithGaps = {
         answers: EMPTY_ANSWERS,
         showErrors: true,
     },
-    render: (args) => <ReportForm {...args} />,
+    render: (args) => <ReportCard {...args} />,
 };
 
 export const Sent = {
     name: 'Sent',
     render: () => (
         <div style={{ position: 'relative', minHeight: 'var(--size-3000)' }}>
-            <ReportForm session={REPORT_SESSION} answers={EMPTY_ANSWERS} onAnswersChange={fn()} />
+            <ReportCard session={REPORT_SESSION} answers={EMPTY_ANSWERS} onAnswersChange={fn()} />
             <ReportSent session={REPORT_SESSION} onLeave={fn()} />
         </div>
     ),

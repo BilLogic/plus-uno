@@ -10,7 +10,7 @@ import {
     IconButton,
 } from '@/components';
 
-import StudentQuestions, {
+import StudentQuestionsSection, {
     AVATAR_COLORS,
     blank,
     engagementLine,
@@ -22,7 +22,7 @@ import StudentQuestions, {
     studentItemHeader,
     studentSummary,
     useOptionTips,
-} from './StudentQuestions.jsx';
+} from './StudentQuestionsSection.jsx';
 import { reflectedStudents } from './escalations.js';
 import {
     CONCERN_OPTIONS,
@@ -240,7 +240,7 @@ export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers,
                     const followUpAnswer = kept?.answer ?? '';
 
                     return (
-                        <StudentQuestions
+                        <StudentQuestionsSection
                             key={id}
                             student={student}
                             index={index}
@@ -319,7 +319,7 @@ export const StudentsView = ({ session, answers, flowAnswers }) => {
                     ? goalsSummary(goals)
                     : [progress, effort, recorded.engagement].filter(Boolean).join(' · ');
                 return (
-                    <StudentQuestions
+                    <StudentQuestionsSection
                         key={id}
                         student={student}
                         index={index}

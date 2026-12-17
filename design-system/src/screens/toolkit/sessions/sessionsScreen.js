@@ -1,16 +1,9 @@
 import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
 import * as sessionsFlowsRecords from '@/flows/pre-session/preSessionFlows.js';
+import { purposeOf } from '@/storybook-docs/flow-parts/purposeOf.js';
 import screenStoriesRaw from './SessionsScreen.stories.jsx?raw';
 
-/**
- * Extracts the first paragraph of the JSDoc docblock directly above `export default`.
- */
-export function purposeOf(src) {
-    const block = src.match(/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export\s+default/)?.[1];
-    if (!block) return '';
-    const body = block.split('\n').map((line) => line.replace(/^\s*\*\s?/, '')).join('\n').trim();
-    return body.split('\n\n')[0].replace(/\s+/g, ' ').trim();
-}
+export { purposeOf };
 
 /** The Screen's purpose, read from the meta docblock of SessionsScreen.stories.jsx */
 export const SESSIONS_PURPOSE = purposeOf(screenStoriesRaw);
@@ -20,27 +13,27 @@ export const SESSIONS_PURPOSE = purposeOf(screenStoriesRaw);
  */
 export const SESSIONS_PARTS = [
     {
-        name: 'Sessions table',
-        purpose: FLOW_PARTS_DATA.Toolkit.SessionsList.description,
+        name: FLOW_PARTS_DATA.Toolkit.SessionsTable.name,
+        purpose: FLOW_PARTS_DATA.Toolkit.SessionsTable.description,
         docsId: 'screens-toolkit-sessions-sessions-table--docs',
     },
     {
-        name: 'Sign-up modal',
+        name: FLOW_PARTS_DATA.Toolkit.SignUpModal.name,
         purpose: FLOW_PARTS_DATA.Toolkit.SignUpModal.description,
         docsId: 'screens-toolkit-sessions-sign-up-modal--docs',
     },
     {
-        name: 'Fill-in flag',
-        purpose: FLOW_PARTS_DATA.Toolkit.TakeFillInFlag.description,
+        name: FLOW_PARTS_DATA.Toolkit.FillInFlag.name,
+        purpose: FLOW_PARTS_DATA.Toolkit.FillInFlag.description,
         docsId: 'screens-toolkit-sessions-fill-in-flag--docs',
     },
     {
-        name: 'Call-off modal',
+        name: FLOW_PARTS_DATA.Toolkit.CallOffModal.name,
         purpose: FLOW_PARTS_DATA.Toolkit.CallOffModal.description,
         docsId: 'screens-toolkit-sessions-call-off-modal--docs',
     },
     {
-        name: 'Calendar sync modal',
+        name: FLOW_PARTS_DATA.Toolkit.CalendarSyncModal.name,
         purpose: FLOW_PARTS_DATA.Toolkit.CalendarSyncModal.description,
         docsId: 'screens-toolkit-sessions-calendar-sync-modal--docs',
     },

@@ -18,7 +18,7 @@ import StudentsPage from '@/flows/toolkit/students/StudentsPage.jsx';
  * out of the sidebar. A story with a play is a test: `Students.test.jsx` runs
  * each one on jsdom, and the Storybook run in the browser.
  *
- * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/students/Students.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/students/Students.stories.jsx
  */
 export default {
     title: 'Screens/Toolkit/Students/States',

@@ -1,0 +1,307 @@
+import React, { useState } from 'react';
+import PropTypes from 'prop-types';
+
+import {
+    Avatar,
+    ButtonItem,
+    DynamicTable,
+    EmptyState,
+    IconButton,
+    SectionMessage,
+    Skeleton,
+    StatusTag,
+    VisuallyHidden,
+} from '@/components';
+import { Table } from '@/templates';
+
+import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS, GOAL_STATUSES } from '../fixtures.js';
+import { TipTag } from '../sessions/describedControls.jsx';
+
+/** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
+export const PART_PATTERNS = ['Empty', 'Loading', 'Errors'];
+
+/** Each recorded value's tone; "Not set" is neutral. */
+const TONE = {
+    Present: 'success',
+    Late: 'warning',
+    Absent: 'danger',
+    'Fully engaged': 'success',
+    'Partially engaged': 'warning',
+    'Not engaged': 'danger',
+};
+
+/** Checked is done (success); every other goal status is due (warning). The student pop-up's header uses it too. */
+export const goalTone = (status) => (status === 'Checked' ? 'success' : 'warning');
+
+const NOT_SET = 'Not set';
+
+// Every column but Student sets a width, so the name takes the room left.
+const WIDTH = {
+    tag: 'var(--width-1500)',
+    goals: 'calc(var(--width-1000) * 0.9)',
+    action: 'var(--control-md)',
+};
+
+const HEAD = {
+    cells: [
+        { key: 'student', content: 'Student' },
+        { key: 'attendance', content: 'Attendance', width: WIDTH.tag },
+        { key: 'engagement', content: 'Engagement', width: WIDTH.tag },
+        { key: 'goals', content: 'Goals', width: WIDTH.goals },
+        { key: 'action', content: 'Notes and goals', isLabelHidden: true, width: WIDTH.action },
+    ],
+};
+
+const inline = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-md)', minWidth: 0, maxWidth: '100%' };
+const truncate = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 };
+const nameAndTag = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--inline-md)', rowGap: 'var(--stack-sm)', minWidth: 0 };
+
+/**
+ * A field's StatusTag menu: the value in its tone, or "Not set", opening the
+ * field's choices, each drawn as the tag it stands for.
+ */
+const FieldMenu = ({ field, student, value, options, isDisabled = false, onPick, cell }) => (
+    <StatusTag
+        appearance={TONE[value] ?? 'neutral'}
+        aria-label={`${field} for ${student.name}: ${value ?? NOT_SET}`}
+        isDisabled={isDisabled}
+        data-cell={cell}
+        menu={options.map((option) => (
+            <ButtonItem key={option} isSelected={option === value} onClick={() => onPick(option)}>
+                <StatusTag appearance={TONE[option]}>{option}</StatusTag>
+            </ButtonItem>
+        ))}
+    >
+        {value ?? NOT_SET}
+    </StatusTag>
+);
+
+FieldMenu.propTypes = {
+    field: PropTypes.string.isRequired,
+    student: PropTypes.shape({ name: PropTypes.string.isRequired }).isRequired,
+    value: PropTypes.string,
+    options: PropTypes.arrayOf(PropTypes.string).isRequired,
+    isDisabled: PropTypes.bool,
+    onPick: PropTypes.func.isRequired,
+    cell: PropTypes.string.isRequired,
+};
+
+/**
+ * A student's row: avatar and full name (with its roster tag, when it has
+ * one, which says more on hover and focus), attendance, engagement, goal status
+ * and the Notes and goals button. Engagement waits for attendance and drops
+ * out for an absent student; the goal tag and the button always stay.
+ */
+const studentRow = (student, row, { onRecord, onOpenStudent }) => {
+    const { attendance = null, engagement = null } = row;
+    const absent = attendance === 'Absent';
+    const setAttendance = (value) => onRecord?.(student.id, {
+        attendance: value,
+        // An absent student has no engagement; marked again after Absent, engagement starts over.
+        engagement: value === 'Absent' || absent ? null : engagement,
+    });
+    return {
+        key: student.id,
+        cells: [
+            {
+                key: 'student',
+                content: (
+                    <span style={inline} data-cell="student">
+                        <Avatar initials={student.initials} size={32} color={student.color} />
+                        {student.tag ? (
+                            // With a roster tag the name stays whole: the tag drops under it when the column is narrow.
+                            <span style={nameAndTag}>
+                                <span className="body-default">{student.name}</span>
+                                <span data-roster-tag={student.id}>
+                                    <TipTag id={`${student.id}-roster-tag`} tip={student.tag.tip} appearance={student.tag.appearance}>{student.tag.text}</TipTag>
+                                </span>
+                            </span>
+                        ) : <span className="body-default" style={truncate}>{student.name}</span>}
+                    </span>
+                ),
+            },
+            {
+                key: 'attendance',
+                content: (
+                    <FieldMenu
+                        field="Attendance"
+                        cell="attendance"
+                        student={student}
+                        value={attendance}
+                        options={ATTENDANCE_OPTIONS}
+                        onPick={setAttendance}
+                    />
+                ),
+            },
+            {
+                key: 'engagement',
+                content: absent ? null : (
+                    <FieldMenu
+                        field="Engagement"
+                        cell="engagement"
+                        student={student}
+                        value={engagement}
+                        options={ENGAGEMENT_OPTIONS}
+                        isDisabled={!attendance}
+                        onPick={(value) => onRecord?.(student.id, { attendance, engagement: value })}
+                    />
+                ),
+            },
+            {
+                key: 'goals',
+                content: student.goalStatus
+                    ? <StatusTag appearance={goalTone(student.goalStatus)} data-cell="goals">{student.goalStatus}</StatusTag>
+                    : null,
+            },
+            {
+                key: 'action',
+                align: 'end',
+                content: (
+                    <IconButton
+                        icon="pen-to-square"
+                        label={`Notes and goals, ${student.name}`}
+                        tooltip="Notes and goals"
+                        appearance="subtle"
+                        spacing="compact"
+                        onClick={() => onOpenStudent?.(student)}
+                    />
+                ),
+            },
+        ],
+    };
+};
+
+/** The rows drawn while students load: a bar in each cell, nothing to press. */
+const SKELETON_ROWS = Array.from({ length: 5 }, (_, index) => ({
+    key: `loading-${index}`,
+    cells: [
+        {
+            key: 'student',
+            content: (
+                <span style={inline}>
+                    <Skeleton shape="circle" width="var(--control-md)" />
+                    <Skeleton shape="text" width="var(--width-1000)" />
+                </span>
+            ),
+        },
+        { key: 'attendance', content: <Skeleton shape="text" width="var(--width-500)" /> },
+        { key: 'engagement', content: <Skeleton shape="text" width="var(--width-500)" /> },
+        { key: 'goals', content: <Skeleton shape="text" width="var(--width-500)" /> },
+        { key: 'action', content: null },
+    ],
+}));
+
+/** What is recorded for one student: attendance, and engagement once attendance is set (none when absent). */
+export const recordedShape = PropTypes.shape({
+    attendance: PropTypes.oneOf(ATTENDANCE_OPTIONS),
+    engagement: PropTypes.oneOf(ENGAGEMENT_OPTIONS),
+});
+
+/** The load error, drawn across the whole table under the head row. */
+const LoadError = ({ onRetry }) => (
+    // The table's message box shrinks to its content. One grid track that may grow to the screen's width, and
+    // shrink to nothing, lets the box take the whole row without widening the table.
+    <span style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 100vw)' }}>
+        <SectionMessage
+            appearance="danger"
+            dismissible={false}
+            actions={[{ text: 'Try again', onClick: () => onRetry?.() }]}
+        >
+            Could not load students for this session. Try again, or reload the page.
+        </SectionMessage>
+    </span>
+);
+
+LoadError.propTypes = { onRetry: PropTypes.func };
+
+/** What the status beside the list says: loading, then loaded once it has been loading; nothing for a list that opens loaded. */
+const useLoadStatus = (isLoading) => {
+    const [hasLoaded, setHasLoaded] = useState(false);
+    const [wasLoading, setWasLoading] = useState(isLoading);
+    if (isLoading !== wasLoading) {
+        setWasLoading(isLoading);
+        if (!isLoading) setHasLoaded(true);
+    }
+    if (isLoading) return 'Loading students…';
+    return hasLoaded ? 'Students loaded' : '';
+};
+
+/**
+ * The Students list in Work with students: one row per student to mark
+ * attendance and engagement, with each student's goal status and the Notes
+ * and goals button. Attendance comes first; engagement stays disabled until
+ * it is set and is empty for an absent student. The list keeps the session's
+ * fixed order: no sorting, selection, search or pages. Its "Students" heading
+ * is hidden, since the page title says enough. The Student column stays put
+ * when the table is too narrow and scrolls sideways.
+ */
+const StudentTable = ({
+    students = [],
+    recorded = {},
+    status = 'ready',
+    onRecord,
+    onOpenStudent,
+    onRetry,
+}) => {
+    const isLoading = status === 'loading';
+    const loadStatus = useLoadStatus(isLoading);
+    let rows = [];
+    if (isLoading) rows = SKELETON_ROWS;
+    else if (status === 'ready') rows = students.map((s) => studentRow(s, recorded[s.id] ?? {}, { onRecord, onOpenStudent }));
+
+    return (
+        <>
+            {/* The busy list's status sits beside it, not inside it, so it is read while the list is busy. */}
+            <VisuallyHidden role="status">{loadStatus}</VisuallyHidden>
+            <Table data-testid="student-rows" title="Students" isTitleHidden aria-busy={isLoading ? 'true' : undefined}>
+                <DynamicTable
+                    label="Students"
+                    head={HEAD}
+                    rows={rows}
+                    isFrozen
+                    state={status === 'error' ? 'error' : undefined}
+                    emptyView={(
+                        <EmptyState
+                            spacing="compact"
+                            header="No students are assigned to you yet"
+                            description="Your lead assigns them before the session, and they appear here with attendance, goals and notes."
+                        />
+                    )}
+                    errorView={<LoadError onRetry={onRetry} />}
+                />
+            </Table>
+        </>
+    );
+};
+
+const studentShape = PropTypes.shape({
+    id: PropTypes.string.isRequired,
+    name: PropTypes.string.isRequired,
+    initials: PropTypes.string.isRequired,
+    color: PropTypes.string,
+    goalStatus: PropTypes.oneOf(GOAL_STATUSES),
+    /** A tag beside the name, such as Added today or Move pending: `{ text, appearance, tip }`, the tip its tooltip and description. */
+    tag: PropTypes.shape({
+        text: PropTypes.string.isRequired,
+        appearance: PropTypes.string,
+        tip: PropTypes.string.isRequired,
+    }),
+});
+
+StudentTable.propTypes = {
+    /** The session's roster, in its fixed order: `{ id, name, initials, color, goalStatus, tag }` each. */
+    students: PropTypes.arrayOf(studentShape),
+    /** What is recorded so far, by student id: `{ attendance, engagement }`; a student left out is not set. */
+    recorded: PropTypes.objectOf(recordedShape),
+    /** `ready`, or `loading` (placeholder rows) or `error` (the message with Try again) under the column heads. */
+    status: PropTypes.oneOf(['ready', 'loading', 'error']),
+    /** Called with a student's id and their new `{ attendance, engagement }` when the tutor picks a value. */
+    onRecord: PropTypes.func,
+    /** Notes and goals: called with the student. */
+    onOpenStudent: PropTypes.func,
+    /** Try again, when the students did not load. */
+    onRetry: PropTypes.func,
+};
+
+export { StudentTable, StudentTable as StudentRows };
+export default StudentTable;

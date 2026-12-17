@@ -5,8 +5,8 @@
 What a tutor sees when taking a fill-in: it goes straight through, then the result.
 
 - **Screen:** Sessions
-- **Story file:** `design-system/src/screens/toolkit/sessions/TakeFillInFlag.stories.jsx`
-- **Source:** `design-system/src/flows/toolkit/sessions/TakeFillInFlag.jsx`
+- **Story file:** `design-system/src/screens/toolkit/sessions/FillInFlag.stories.jsx`
+- **Source:** `design-system/src/flows/toolkit/sessions/FillInFlag.jsx`
 
 ## Built from
 

@@ -68,7 +68,7 @@ export const WholeFlow = {
  * A story with a play is a test: `Form.test.jsx` runs each one on jsdom, and
  * the Storybook run in the browser.
  *
- * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/no-show/Form.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/no-show/NoShow.stories.jsx
  */
 
 /** The one-line error a field shows under itself: the text inside its error caption, which is the alert. */
@@ -156,7 +156,7 @@ export const SubmitWithGaps = {
  * `Sent.test.jsx` runs each one on jsdom, and the Storybook run in the
  * browser.
  *
- * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/no-show/Sent.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/no-show/NoShow.stories.jsx
  */
 
 /** 8.5 — Sent over the filled form: Sam R. decides if it is excused; one way back to Reflections. */

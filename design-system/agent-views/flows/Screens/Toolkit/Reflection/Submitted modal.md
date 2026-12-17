@@ -5,8 +5,8 @@
 The moment a reflection is in: what happened, anything the tutor should know, and where to go next.
 
 - **Screen:** Reflection
-- **Story file:** `design-system/src/screens/toolkit/reflection/SubmittedConfirmation.stories.jsx`
-- **Source:** `design-system/src/flows/toolkit/reflection/SubmittedConfirmation.jsx`
+- **Story file:** `design-system/src/screens/toolkit/reflection/SubmittedModal.stories.jsx`
+- **Source:** `design-system/src/flows/toolkit/reflection/SubmittedModal.jsx`
 
 ## Built from
 

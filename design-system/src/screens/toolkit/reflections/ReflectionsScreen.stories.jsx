@@ -1,22 +1,22 @@
 import ReflectionsPage from '@/flows/toolkit/reflections/ReflectionsPage.jsx';
-import React from "react";
-import { expect, userEvent, within } from "storybook/test";
+import React from 'react';
+import { expect, userEvent, within } from 'storybook/test';
 
-import ScreenPage from "@/storybook-docs/flow-parts/ScreenPage.jsx";
-import * as reflectionsStates from "./Reflections.stories.jsx";
+import ScreenPage from '@/storybook-docs/flow-parts/ScreenPage.jsx';
+import * as reflectionsStates from './Reflections.stories.jsx';
 import {
     REFLECTIONS_PARTS,
     REFLECTIONS_PURPOSE,
     REFLECTIONS_STATES_PREFIX,
-} from "./reflectionsScreen.js";
+} from './reflectionsScreen.js';
 
 const renderScreenDocs = () => (
     <ScreenPage
-        name="Reflections"
-        area="Toolkit"
+        name='Reflections'
+        area='Toolkit'
         purpose={REFLECTIONS_PURPOSE}
         stories={reflectionsStates}
-        defaultState="Default"
+        defaultState='Owed'
         parts={REFLECTIONS_PARTS}
         statesStoryPrefix={REFLECTIONS_STATES_PREFIX}
     />
@@ -26,11 +26,11 @@ const renderScreenDocs = () => (
  * Toolkit › Reflections: the tutor's own reflections on one page.
  */
 export default {
-    title: "Screens/Toolkit/Reflections",
+    title: 'Screens/Toolkit/Reflections',
     component: ReflectionsPage,
     tags: ['autodocs'],
     parameters: {
-        layout: "padded",
+        layout: 'padded',
         docs: {
             page: renderScreenDocs,
         },
@@ -39,27 +39,28 @@ export default {
 
 export const Reflections = {
     tags: ['!dev'],
-    name: "Reflections",
+    name: 'Reflections',
     render: renderScreenDocs,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
 
-        await expect(canvas.getByRole("heading", { level: 1, name: "Reflections" })).toBeInTheDocument();
-        await expect(canvas.getByRole("heading", { level: 2, name: "States" })).toBeInTheDocument();
-        const combobox = canvas.getByRole("combobox", { name: "State" });
+        await expect(canvas.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'States' })).toBeInTheDocument();
+        const combobox = canvas.getByRole('combobox');
         await expect(combobox).toBeInTheDocument();
 
-        await expect(canvas.getByRole("heading", { level: 2, name: "Parts" })).toBeInTheDocument();
-        for (const part of REFLECTIONS_PARTS) {
-            await expect(canvas.getByRole("link", { name: new RegExp(part.name, "i") })).toBeInTheDocument();
-        }
+        const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
+        await expect(frame).toBeInTheDocument();
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-reflections-states--owed');
 
-        const initialValue = combobox.value;
-        const options = Array.from(combobox.querySelectorAll("option")).map((o) => o.value);
-        const nextState = options.find((opt) => opt && opt !== initialValue);
-        if (nextState) {
-            await userEvent.selectOptions(combobox, nextState);
-            await expect(combobox).toHaveValue(nextState);
+        await userEvent.click(combobox);
+        const option = await within(document.body).findByRole('option', { name: /^Submitted$/ });
+        await userEvent.click(option);
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-reflections-states--submitted');
+
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
+        for (const part of REFLECTIONS_PARTS) {
+            await expect(canvas.getByRole('link', { name: new RegExp(part.name, 'i') })).toBeInTheDocument();
         }
     },
 };

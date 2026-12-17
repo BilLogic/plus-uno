@@ -60,7 +60,7 @@ import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from '@/flow
  * test: `SessionView.test.jsx` runs each one on jsdom, and the Storybook run
  * in the browser.
  *
- * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/session/SessionView.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/session-view/SessionView.stories.jsx
  */
 export default {
     title: 'Screens/Toolkit/Session view/States',
@@ -758,8 +758,12 @@ export const TestStrategyMissing = {
         await press(dialog, 'Next');
         await press(dialog, 'Next');
         await press(dialog, 'Finish goal check-in');
-        // The page may also echo the error in a live region; the field's own copy is the one in an alert.
-        await expect(within(dialog).getAllByText('Pick one for each to finish').some((el) => el.closest('[role="alert"]'))).toBe(true);
+        // Wait for the field alert; a live region / info message may also use role=alert.
+        await waitFor(() => {
+            expect(
+                within(dialog).getAllByText('Pick one for each to finish').some((el) => el.closest('[role="alert"]')),
+            ).toBe(true);
+        });
         await expect(within(dialog).getByRole('combobox', { name: 'If I…' })).toHaveAttribute('aria-invalid', 'true');
         await expect(within(dialog).getByRole('combobox', { name: 'Then I will…' })).toHaveAttribute('aria-invalid', 'true');
         await expect(currentStep(dialog), 'it stays on Strategy').toBe('Strategy');

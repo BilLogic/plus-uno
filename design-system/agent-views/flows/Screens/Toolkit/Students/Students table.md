@@ -5,8 +5,8 @@
 The Students list: everyone a tutor has tutored this semester, one row per student with how their week stands and their last session. Pill views (All students, Needs support, Eligible for reward) and a search by name combine; once either narrows the list a count says how many are listed. The table sorts the whole list and pages it past 50 students.
 
 - **Screen:** Students
-- **Story file:** `design-system/src/screens/toolkit/students/StudentsList.stories.jsx`
-- **Source:** `design-system/src/flows/toolkit/students/StudentsList.jsx`
+- **Story file:** `design-system/src/screens/toolkit/students/StudentsTable.stories.jsx`
+- **Source:** `design-system/src/flows/toolkit/students/StudentsTable.jsx`
 
 ## Built from
 

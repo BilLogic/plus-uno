@@ -1,58 +1,54 @@
 import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
+import { purposeOf } from '@/storybook-docs/flow-parts/purposeOf.js';
 import screenStoriesRaw from './ReflectionScreen.stories.jsx?raw';
 
-export function purposeOf(src) {
-    const block = src.match(/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export\s+default/)?.[1];
-    if (!block) return '';
-    const body = block.split('\n').map((line) => line.replace(/^\s*\*\s?/, '')).join('\n').trim();
-    return body.split('\n\n')[0].replace(/\s+/g, ' ').trim();
-}
+export { purposeOf };
 
 export const REFLECTION_PURPOSE = purposeOf(screenStoriesRaw);
 
 export const REFLECTION_PARTS = [
     {
-        name: 'Session info card',
-        purpose: FLOW_PARTS_DATA.Toolkit.SessionInfoSection.description,
+        name: FLOW_PARTS_DATA.Toolkit.SessionInfoCard.name,
+        purpose: FLOW_PARTS_DATA.Toolkit.SessionInfoCard.description,
         docsId: 'screens-toolkit-reflection-session-info-card--docs',
     },
     {
-        name: 'Student questions section',
-        purpose: FLOW_PARTS_DATA.Toolkit.StudentQuestions.description,
+        name: FLOW_PARTS_DATA.Toolkit.StudentQuestionsSection.name,
+        purpose: FLOW_PARTS_DATA.Toolkit.StudentQuestionsSection.description,
         docsId: 'screens-toolkit-reflection-student-questions-section--docs',
     },
     {
-        name: 'Whole session section',
+        name: FLOW_PARTS_DATA.Toolkit.WholeSessionSection.name,
         purpose: FLOW_PARTS_DATA.Toolkit.WholeSessionSection.description,
         docsId: 'screens-toolkit-reflection-whole-session-section--docs',
     },
     {
-        name: 'Form feedback section',
+        name: FLOW_PARTS_DATA.Toolkit.FormFeedbackSection.name,
         purpose: FLOW_PARTS_DATA.Toolkit.FormFeedbackSection.description,
         docsId: 'screens-toolkit-reflection-form-feedback-section--docs',
     },
     {
-        name: 'Roster recap section',
+        name: FLOW_PARTS_DATA.Toolkit.RosterRecapSection.name,
         purpose: FLOW_PARTS_DATA.Toolkit.RosterRecapSection.description,
         docsId: 'screens-toolkit-reflection-roster-recap-section--docs',
     },
     {
-        name: 'Recording upload section',
-        purpose: FLOW_PARTS_DATA.Toolkit.RecordingUpload.description,
+        name: FLOW_PARTS_DATA.Toolkit.RecordingUploadSection.name,
+        purpose: FLOW_PARTS_DATA.Toolkit.RecordingUploadSection.description,
         docsId: 'screens-toolkit-reflection-recording-upload-section--docs',
     },
     {
-        name: 'Submitted modal',
-        purpose: FLOW_PARTS_DATA.Toolkit.SubmittedConfirmation.description,
+        name: FLOW_PARTS_DATA.Toolkit.SubmittedModal.name,
+        purpose: FLOW_PARTS_DATA.Toolkit.SubmittedModal.description,
         docsId: 'screens-toolkit-reflection-submitted-modal--docs',
     },
     {
-        name: 'AI question block',
+        name: FLOW_PARTS_DATA.Toolkit.AiQuestionBlock.name,
         purpose: FLOW_PARTS_DATA.Toolkit.AiQuestionBlock.description,
         docsId: 'screens-toolkit-reflection-ai-question-block--docs',
     },
     {
-        name: 'AI note cleanup',
+        name: FLOW_PARTS_DATA.Toolkit.AiNoteCleanup.name,
         purpose: FLOW_PARTS_DATA.Toolkit.AiNoteCleanup.description,
         docsId: 'screens-toolkit-reflection-ai-note-cleanup--docs',
     },

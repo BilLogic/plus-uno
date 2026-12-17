@@ -141,9 +141,10 @@ export function readShelves(repoRoot = REPO_ROOT) {
   // Check JSON files needed by the check
   const partsJsonRel = 'design-system/src/flows/flow-parts.json';
   const partsJsonPath = path.join(repoRoot, partsJsonRel);
+  let flowPartsData = null;
   if (fs.existsSync(partsJsonPath)) {
     try {
-      JSON.parse(fs.readFileSync(partsJsonPath, 'utf8'));
+      flowPartsData = JSON.parse(fs.readFileSync(partsJsonPath, 'utf8'));
     } catch (err) {
       loadFailures.push({ file: partsJsonRel, message: `Failed to parse ${partsJsonRel}: ${err.message}` });
     }
@@ -207,6 +208,10 @@ export function readShelves(repoRoot = REPO_ROOT) {
           const descSrc = text(foundDesc, { root: repoRoot });
           for (const m of descSrc.matchAll(/name:\s*['"]([^'"]+)['"]/g)) {
             ownedPartNames.add(m[1]);
+          }
+          for (const m of descSrc.matchAll(/name:\s*FLOW_PARTS_DATA\.([A-Za-z0-9_]+)\.([A-Za-z0-9_]+)\.name/g)) {
+            const partName = flowPartsData?.[m[1]]?.[m[2]]?.name;
+            if (partName) ownedPartNames.add(partName);
           }
         }
 

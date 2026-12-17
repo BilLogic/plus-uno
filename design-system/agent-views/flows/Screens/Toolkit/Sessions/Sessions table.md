@@ -5,8 +5,8 @@
 The Sessions list: Open to you (fill-ins and weekly slots that fit the tutor's week, one action per row) and the Schedule below it, Mine or All sessions as a list or a week Calendar. Mine shows a range, searched, with earlier sessions under an Earlier band row. The Calendar shows one week, Monday to Friday, with Today, Previous week and Next week.
 
 - **Screen:** Sessions
-- **Story file:** `design-system/src/screens/toolkit/sessions/SessionsList.stories.jsx`
-- **Source:** `design-system/src/flows/toolkit/sessions/SessionsList.jsx`
+- **Story file:** `design-system/src/screens/toolkit/sessions/SessionsTable.stories.jsx`
+- **Source:** `design-system/src/flows/toolkit/sessions/SessionsTable.jsx`
 
 ## Built from
 

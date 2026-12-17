@@ -27,7 +27,7 @@ import ReflectionsPage, { NeedsSupportBars } from '@/flows/toolkit/reflections/R
  * A story with a play is a test: `Reflections.test.jsx` runs each one on
  * jsdom, and the Storybook run in the browser.
  *
- * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/reflections/Reflections.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/reflections/Reflections.stories.jsx
  */
 export default {
     title: 'Screens/Toolkit/Reflections/States',

@@ -20,7 +20,7 @@ import FeedbackPage from '@/flows/toolkit/feedback/FeedbackPage.jsx';
  * with a play is a test: `Feedback.test.jsx` runs each one on jsdom, and the
  * Storybook run in the browser.
  *
- * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/feedback/Feedback.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/feedback/Feedback.stories.jsx
  */
 export default {
     title: 'Screens/Toolkit/Feedback/States',

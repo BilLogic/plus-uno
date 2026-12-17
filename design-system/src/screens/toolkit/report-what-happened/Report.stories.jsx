@@ -19,7 +19,7 @@ import { answerReport, pickRecording } from '@/flows/toolkit/report/ReportFlow.p
  * A story with a play is a test: `Report.test.jsx` runs each one on jsdom,
  * and the Storybook run in the browser.
  *
- * Run: npx vitest run --project=storybook design-system/src/flows/toolkit/report/Report.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/report-what-happened/Report.stories.jsx
  */
 export default {
     title: 'Screens/Toolkit/Report what happened/States',
