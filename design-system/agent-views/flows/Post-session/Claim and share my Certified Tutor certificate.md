@@ -2,7 +2,7 @@
 
 # Claim and share my Certified Tutor certificate
 
-As a tutor, I want to claim my earned Certified Tutor certificate and copy the link, download a copy, or add it to LinkedIn so that I can share it.
+As a tutor, I want to copy the link, download a copy, or add my earned Certified Tutor certificate to LinkedIn so that it is shared.
 
 - **Kind:** Happy path
 - **Role:** Tutor

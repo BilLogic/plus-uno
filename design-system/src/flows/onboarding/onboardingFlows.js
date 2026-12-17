@@ -50,7 +50,7 @@ export const FINISH_ONBOARDING_TO_UNLOCK_SIGN_UP = {
             number: 1,
             text: 'Check how many items are left before session sign-up (while Toolkit stays locked), then select Continue on onboarding modules, Start lesson on assigned lessons, Edit on optional profile, or Open on the Tutor Slack invite.',
             screen: 'Home',
-            state: 'NewTutor',
+            state: 'LockedToolkitRow',
             parts: ['To do section'],
         },
         {
@@ -62,5 +62,5 @@ export const FINISH_ONBOARDING_TO_UNLOCK_SIGN_UP = {
         },
     ],
     doneWhen: 'Done when onboarding items are finished.',
-    walk: { screen: 'Home', state: 'NewTutor' },
+    walk: { screen: 'Home', state: 'LockedToolkitRow' },
 };

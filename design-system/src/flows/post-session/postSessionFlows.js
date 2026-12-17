@@ -35,7 +35,7 @@ export const CLAIM_AND_SHARE_MY_CERTIFIED_TUTOR_CERTIFICATE = {
     id: 'post-session-claim-and-share-my-certified-tutor-certificate',
     docsId: 'flows-post-session-claim-and-share-my-certified-tutor-certificate--docs',
     name: 'Claim and share my Certified Tutor certificate',
-    story: 'As a tutor, I want to claim my earned Certified Tutor certificate and copy the link, download a copy, or add it to LinkedIn so that I can share it.',
+    story: 'As a tutor, I want to copy the link, download a copy, or add my earned Certified Tutor certificate to LinkedIn so that it is shared.',
     role: 'Tutor',
     kind: 'Happy path',
     steps: [

@@ -2,7 +2,7 @@
 
 # Try again when call-offs did not load (Supervisor)
 
-As a supervisor, I want to try again when call-offs did not load so that I can spot what needs attention today.
+As a supervisor, I want to select Try again if call-offs fail to load so that I can spot what needs attention today.
 
 - **Kind:** Exception
 - **Role:** Supervisor
@@ -18,4 +18,4 @@ As a supervisor, I want to try again when call-offs did not load so that I can s
 
 ## Done when
 
-Done when the call-offs load after Try again.
+Done when call-offs load after Try again.

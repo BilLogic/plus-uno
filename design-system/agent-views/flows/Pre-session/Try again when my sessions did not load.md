@@ -2,7 +2,7 @@
 
 # Try again when my sessions did not load
 
-As a tutor, I want to try again when my sessions did not load so that I arrive prepared.
+As a tutor, I want to select Try again or get the Zoom link in Slack if sessions fail to load so that I arrive prepared.
 
 - **Kind:** Exception
 - **Role:** Tutor
@@ -18,4 +18,4 @@ As a tutor, I want to try again when my sessions did not load so that I arrive p
 
 ## Done when
 
-Done when the sessions load after Try again, or the tutor gets the Zoom link in Slack.
+Done when sessions load after Try again or the tutor gets the Zoom link in Slack.

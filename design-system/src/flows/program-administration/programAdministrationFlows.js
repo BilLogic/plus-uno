@@ -8,7 +8,7 @@ export const CHECK_WHETHER_TUTORS_ARE_KEEPING_UP = {
     id: 'program-administration-check-whether-tutors-are-keeping-up',
     docsId: 'flows-program-administration-check-whether-tutors-are-keeping-up-supervisor--docs',
     name: 'Check whether tutors are keeping up (Supervisor)',
-    story: 'As a supervisor, I want to check whether tutors are keeping up so that I can spot what needs attention today.',
+    story: 'As a supervisor, I want to check tutor keeping-up rates so that I can spot what needs attention today.',
     role: 'Supervisor',
     kind: 'Happy path',
     steps: [

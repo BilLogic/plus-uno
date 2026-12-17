@@ -46,7 +46,7 @@ export const FinishOnboardingToUnlockSignUp = {
         const rows = FINISH_ONBOARDING_TO_UNLOCK_SIGN_UP.steps.map((step) => canvas.getByTestId(`step-row-${step.number}`));
         const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-home-home-states--new-tutor',
+            'screens-home-home-states--locked-toolkit-row',
             'screens-home-home-states--onboarded',
         ]);
 

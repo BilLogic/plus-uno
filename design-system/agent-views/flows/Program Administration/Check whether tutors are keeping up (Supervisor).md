@@ -2,7 +2,7 @@
 
 # Check whether tutors are keeping up (Supervisor)
 
-As a supervisor, I want to check whether tutors are keeping up so that I can spot what needs attention today.
+As a supervisor, I want to check tutor keeping-up rates so that I can spot what needs attention today.
 
 - **Kind:** Happy path
 - **Role:** Supervisor

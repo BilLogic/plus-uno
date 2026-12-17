@@ -176,7 +176,7 @@ export const SEE_WHEN_MY_NEXT_SESSION_STARTS = {
             parts: ['Students card'],
         },
     ],
-    doneWhen: "Done when the next session's start and the student group are reviewed on Home.",
+    doneWhen: 'Done when the next session and student group are reviewed on Home.',
     walk: { screen: 'Home', state: 'Tutor' },
 };
 
@@ -184,7 +184,7 @@ export const TRY_AGAIN_WHEN_MY_SESSIONS_DID_NOT_LOAD = {
     id: 'pre-session-try-again-when-my-sessions-did-not-load',
     docsId: 'flows-pre-session-try-again-when-my-sessions-did-not-load--docs',
     name: 'Try again when my sessions did not load',
-    story: 'As a tutor, I want to try again when my sessions did not load so that I arrive prepared.',
+    story: 'As a tutor, I want to select Try again or get the Zoom link in Slack if sessions fail to load so that I arrive prepared.',
     role: 'Tutor',
     kind: 'Exception',
     steps: [
@@ -196,7 +196,7 @@ export const TRY_AGAIN_WHEN_MY_SESSIONS_DID_NOT_LOAD = {
             parts: ['Today card'],
         },
     ],
-    doneWhen: 'Done when the sessions load after Try again, or the tutor gets the Zoom link in Slack.',
+    doneWhen: 'Done when sessions load after Try again or the tutor gets the Zoom link in Slack.',
     walk: { screen: 'Home', state: 'TutorError' },
 };
 
@@ -319,7 +319,7 @@ export const TRY_AGAIN_WHEN_CALL_OFFS_DID_NOT_LOAD = {
     id: 'pre-session-try-again-when-call-offs-did-not-load',
     docsId: 'flows-pre-session-try-again-when-call-offs-did-not-load-supervisor--docs',
     name: 'Try again when call-offs did not load (Supervisor)',
-    story: 'As a supervisor, I want to try again when call-offs did not load so that I can spot what needs attention today.',
+    story: 'As a supervisor, I want to select Try again if call-offs fail to load so that I can spot what needs attention today.',
     role: 'Supervisor',
     kind: 'Exception',
     steps: [
@@ -331,6 +331,6 @@ export const TRY_AGAIN_WHEN_CALL_OFFS_DID_NOT_LOAD = {
             parts: ['To do section (Supervisor)'],
         },
     ],
-    doneWhen: 'Done when the call-offs load after Try again.',
+    doneWhen: 'Done when call-offs load after Try again.',
     walk: { screen: 'Home', state: 'SupervisorError' },
 };

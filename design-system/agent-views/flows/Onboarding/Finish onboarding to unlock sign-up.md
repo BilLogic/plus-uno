@@ -13,7 +13,7 @@ As a new tutor, I want to finish my onboarding steps so that I can sign up for w
 
 1. Check how many items are left before session sign-up (while Toolkit stays locked), then select Continue on onboarding modules, Start lesson on assigned lessons, Edit on optional profile, or Open on the Tutor Slack invite.
    - **Screen:** Home
-   - **State:** `NewTutor`
+   - **State:** `LockedToolkitRow`
    - **Parts:** To do section
 
 2. Once onboarding is done, select Sign up for sessions (or Take fill-in to start with a fill-in, or Start lesson toward Certified Tutor).
