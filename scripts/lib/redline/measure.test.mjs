@@ -193,6 +193,24 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
     assert.equal(fileName.fileParts.tail, '.mp4');
     assert.equal(fileName.fileParts.headTruncates, true);
     assert.equal(fileName.fileParts.tailWraps, false);
+
+    // Measure picks inline/block elements with `data-redline` as full layout elements and prefers `data-redline` over `data-testid`.
+    await page.setContent(`<!doctype html><html><head><style>
+      body { margin: 0; font: 14px/20px sans-serif; }
+      .wrap { padding: 12px; width: 240px; box-sizing: border-box; }
+      .lbl { display: inline-block; margin-left: 36px; }
+    </style></head><body>
+      <div class="wrap" data-testid="outer-id" data-redline="sidebar">
+        <span class="lbl" data-testid="lbl-id" data-redline="sidebar.label">Home</span>
+      </div>
+    </body></html>`);
+    const hooked = await page.evaluate(measure, MEASURE_PARTS);
+    const sb = hooked.find((e) => !e.textOnly && e.hook === 'data-redline=sidebar');
+    const lbl = hooked.find((e) => !e.textOnly && e.hook === 'data-redline=sidebar.label');
+    assert.ok(sb, 'root with data-redline is measured and data-redline wins over data-testid');
+    assert.ok(lbl, 'inline-block span with data-redline is measured as a layout element (not textOnly)');
+    assert.equal(lbl.parent, sb.id);
+    assert.equal(lbl.box.left - sb.box.left, 48);
   } finally {
     await browser.close();
   }

@@ -35,6 +35,7 @@ import tableFlush from './table-flush.mjs';
 import tableInCard from './table-in-card.mjs';
 import tabularNumbers from './tabular-numbers.mjs';
 import tagSize from './tag-size.mjs';
+import templateSpec from './template-spec.mjs';
 import textContrast from './text-contrast.mjs';
 import tokenStep from './token-step.mjs';
 import truncationIntent from './truncation-intent.mjs';
@@ -79,4 +80,6 @@ export const RULES = [
   truncationIntent,
   // Content.
   repeatedFacts,
+  // Template specs.
+  templateSpec,
 ];
