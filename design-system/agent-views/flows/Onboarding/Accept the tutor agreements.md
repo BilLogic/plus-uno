@@ -11,17 +11,17 @@ As a tutor at first login, I want to accept the Terms of use and tutor agreement
 
 ## Steps
 
-1. Continue with Google on Log in; a first-time invited tutor who has not accepted agreements yet routes to Before you start.
+1. First login for an invited tutor who has not accepted agreements yet. Continues with Google.
    - **Screen:** Log in
    - **State:** `Login`
    - **Parts:** Login card
 
-2. Accept the one required Terms of use and tutor agreements checkbox on Before you start and click Continue to PLUS.
+2. Accepts agreements on Before you start.
    - **Screen:** Before you start
    - **State:** `BeforeYouStart`
    - **Parts:** none
 
-3. Continue to PLUS saves the acceptance and lands on Home.
+3. Saves the acceptance and lands on Home.
    - **Screen:** Before you start
    - **State:** `Saving`
    - **Parts:** none

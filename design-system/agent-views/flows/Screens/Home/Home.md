@@ -44,6 +44,7 @@ Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, LockedToolkitRow,
 - [Try again when call-offs did not load (Supervisor)](../../Pre-session/Try again when call-offs did not load (Supervisor).md) — Exception; 1 step
 - [Read my updates in the Inbox](../../Program Administration/Read my updates in the Inbox.md) — Happy path; 3 steps
 - [Check whether tutors are keeping up (Supervisor)](../../Program Administration/Check whether tutors are keeping up (Supervisor).md) — Happy path; 1 step
+- [Move between areas of the app](../../Program Administration/Move between areas of the app.md) — Happy path; 13 steps
 
 ## Screen frame
 

@@ -181,10 +181,10 @@ const MOVED_LOGIN_APP_DOCS = {
   'flows-login-before-you-start': 'Screens/Login/Before you start',
   'flows-login-try-a-demo': 'Screens/Login/Try a demo',
   'flows-login-parts-log-in-card': 'Screens/Login/Log in/Login card',
-  'flows-login-parts-login-shell': 'Screens/Login/Log in/Login page',
-  'flows-app-overview': 'Flows/Onboarding/Log out',
-  'flows-app-key-flows': 'Flows/Onboarding/Log out',
-  'flows-app-app-journey': 'Flows/Onboarding/Log out',
+  'flows-login-parts-login-shell': 'Screens/Login/Shared parts/Login page',
+  'flows-app-overview': 'Flows/Program Administration/Move between areas of the app',
+  'flows-app-key-flows': 'Flows/Program Administration/Move between areas of the app',
+  'flows-app-app-journey': 'Flows/Program Administration/Move between areas of the app',
 };
 
 const storyRules = [
@@ -194,7 +194,7 @@ const storyRules = [
 ].map((m) => ({ from: m[1], to: m[2] }));
 
 test('the renamed and folded docs ids each redirect to a live page', () => {
-  assert.equal(rules.length, 134);
+  assert.equal(rules.length, 135);
   for (const r of rules) {
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
     if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS || r.from in MOVED_LOGIN_APP_DOCS) continue;
@@ -942,12 +942,41 @@ test('every retired Login and App docs and story id redirects to its new shelf p
       'flows-login-parts-log-in-card--part-page-story',
       'flows-login-parts-log-in-card--default',
     ],
-    'screens-login-log-in-login-page--docs': ['flows-login-parts-login-shell--part-page-story'],
+    'screens-login-shared-parts-login-page--docs': ['flows-login-parts-login-shell--part-page-story'],
     'flows-onboarding-log-out--docs': [
+      'flows-app-app-journey--test-log-out-returns-to-log-in',
+    ],
+    'flows-program-administration-move-between-areas-of-the-app--docs': [
       'flows-app-overview--overview-page',
       'flows-app-key-flows--key-flows-page',
       'flows-app-app-journey--whole-app',
-      'flows-app-app-journey--test-log-out-returns-to-log-in',
+      'flows-app-app-journey--test-log-in-land-home',
+      'flows-app-app-journey--test-change-area-lessons-and-back',
+      'flows-app-app-journey--open-tabs',
+      'flows-app-app-journey--test-close-session-tabs',
+      'flows-app-app-journey--test-unbuilt-row-does-nothing',
+      'flows-app-app-journey--whole-app-supervisor',
+      'flows-app-app-journey--test-supervisor-log-in',
+      'flows-app-app-journey--test-supervisor-reduced-motion',
+      'flows-app-app-journey--test-tutor-walks-the-whole-app',
+      'flows-app-app-journey--test-supervisor-walks-the-whole-app',
+      'flows-app-app-journey--test-tutor-walks-reduced-motion',
+      'flows-app-app-journey--test-supervisor-walks-reduced-motion',
+    ],
+    'screens-toolkit-reflection--docs': [
+      'flows-app-app-journey--test-drill-write-and-ways-out',
+      'flows-app-app-journey--test-drill-reflection-steps',
+      'flows-app-app-journey--test-drill-reduced-motion',
+    ],
+    'screens-toolkit-reflections--docs': [
+      'flows-app-app-journey--test-drill-due-banner',
+      'flows-app-app-journey--test-drill-view-and-return',
+      'flows-app-app-journey--test-drill-then-area-change',
+    ],
+    'screens-toolkit-no-show--docs': ['flows-app-app-journey--test-drill-explain-absence-and-ways-out'],
+    'screens-toolkit-report-what-happened--docs': ['flows-app-app-journey--test-drill-report-and-ways-out'],
+    'flows-post-session-claim-and-share-my-certified-tutor-certificate--docs': [
+      'flows-app-app-journey--test-claim-certificate-from-home',
     ],
   };
 
@@ -956,4 +985,16 @@ test('every retired Login and App docs and story id redirects to its new shelf p
       assert.equal(redirectMap.get(`/story/${id}`), `/docs/${docs}`, `redirect target for /story/${id}`);
     }
   }
+
+  for (const id of [
+    'flows-app-app-journey--test-drill-lesson-resume-to-finish',
+    'flows-app-app-journey--test-drill-lesson-done-read-only',
+    'flows-app-app-journey--test-drill-lesson-reduced-motion',
+  ]) {
+    assert.equal(redirectMap.get(`/story/${id}`), '/story/flows-training-lessons-journey--whole-flow', `redirect target for /story/${id}`);
+  }
+  assert.equal(
+    redirectMap.get('/story/flows-app-app-journey--test-supervisor-record-journey'),
+    '/story/flows-admin-tutors-journey--whole-flow',
+  );
 });

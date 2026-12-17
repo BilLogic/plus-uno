@@ -3,7 +3,7 @@ import { expect, within } from 'storybook/test';
 
 import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as logInStates from '@/screens/login/log-in/LogIn.stories.jsx';
-import * as homeStates from '@/flows/home/Home.stories.jsx';
+import * as homeStates from '@/screens/home/home/Home.stories.jsx';
 import LoginView from '@/flows/login/LoginView.jsx';
 import {
     LOG_OUT,
@@ -52,8 +52,8 @@ export const LogOut = {
         const step3 = canvas.getByTestId('step-row-3');
         const shown = [step1, step2, step3].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'flows-home-tutor--tutor-menu',
-            'flows-home-tutor--tutor-menu',
+            'screens-home-home-states--tutor-menu',
+            'screens-home-home-states--tutor-menu',
             'screens-login-log-in-states--logged-out',
         ]);
 

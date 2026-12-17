@@ -21,7 +21,7 @@ As a logged-in user, I want to open the Profile menu from the Sidebar footer so 
    - **State:** `TutorMenu`
    - **Parts:** Profile menu
 
-3. Log out returns to Log in with the logged-out notice.
+3. Logging out returns to Log in.
    - **Screen:** Log in
    - **State:** `LoggedOut`
    - **Parts:** Login card

@@ -15,7 +15,7 @@ export const ONBOARDING_STATES_PREFIXES = {
 
 export const LOGIN_PART_LINKS = {
     'Login card': 'screens-login-log-in-login-card--docs',
-    'Login page': 'screens-login-log-in-login-page--docs',
+    'Login page': 'screens-login-shared-parts-login-page--docs',
     'Profile menu': 'screens-home-home-profile-menu--docs',
 };
 
@@ -23,6 +23,7 @@ export const LOGIN_SCREEN_LINKS = {
     'Log in': 'screens-login-log-in--docs',
     'Before you start': 'screens-login-before-you-start--docs',
     'Try a demo': 'screens-login-try-a-demo--docs',
+    Home: 'screens-home-home--docs',
 };
 
 export const LOG_IN = {
@@ -35,21 +36,21 @@ export const LOG_IN = {
     steps: [
         {
             number: 1,
-            text: 'Continue with Google or Log in with Clever on Log in.',
+            text: 'Continue with Google or log in with Clever.',
             screen: 'Log in',
             state: 'Login',
             parts: ['Login page', 'Login card'],
         },
         {
             number: 2,
-            text: 'Returning tutors who previously accepted agreements and school admins using Clever skip Before you start and land directly on Home; first-time tutors see Google sign-in pending and route to Before you start.',
+            text: 'Returning tutors who previously accepted agreements and school administrators using Clever skip Before you start and land directly on Home.',
             screen: 'Log in',
             state: 'GooglePending',
             parts: ['Login card'],
         },
     ],
     doneWhen: 'Done when the user lands on Home (or Home as a supervisor for a school admin).',
-    walk: { screen: 'Journey', state: 'TestLoggingBackInWhenAlreadyAccepted' },
+    walk: { screen: 'Journey', state: 'TestCleverForSchoolAdmin' },
 };
 
 export const ACCEPT_THE_TUTOR_AGREEMENTS = {
@@ -62,21 +63,21 @@ export const ACCEPT_THE_TUTOR_AGREEMENTS = {
     steps: [
         {
             number: 1,
-            text: 'Continue with Google on Log in; a first-time invited tutor who has not accepted agreements yet routes to Before you start.',
+            text: 'First login for an invited tutor who has not accepted agreements yet. Continues with Google.',
             screen: 'Log in',
             state: 'Login',
             parts: ['Login card'],
         },
         {
             number: 2,
-            text: 'Accept the one required Terms of use and tutor agreements checkbox on Before you start and click Continue to PLUS.',
+            text: 'Accepts agreements on Before you start.',
             screen: 'Before you start',
             state: 'BeforeYouStart',
             parts: [],
         },
         {
             number: 3,
-            text: 'Continue to PLUS saves the acceptance and lands on Home.',
+            text: 'Saves the acceptance and lands on Home.',
             screen: 'Before you start',
             state: 'Saving',
             parts: [],
@@ -183,14 +184,14 @@ export const TRY_A_DEMO = {
     steps: [
         {
             number: 1,
-            text: 'Select Try a demo on the Log in card to open the demo picker.',
+            text: 'Demo visitor opens the demo picker.',
             screen: 'Log in',
             state: 'Login',
             parts: ['Login card'],
         },
         {
             number: 2,
-            text: 'Demo visitor selects supervisor or tutor in the demo picker and continues to Home, or clicks Back to return to the Log in screen with focus returned to the Try a demo button.',
+            text: 'Demo visitor selects supervisor in the demo picker and continues to Home in the supervisor view with supervisor banner, or clicks Back, returning to the Log in screen with focus returned to the Try a demo button.',
             screen: 'Try a demo',
             state: 'Demo',
             parts: [],
@@ -224,7 +225,7 @@ export const LOG_OUT = {
         },
         {
             number: 3,
-            text: 'Log out returns to Log in with the logged-out notice.',
+            text: 'Logging out returns to Log in.',
             screen: 'Log in',
             state: 'LoggedOut',
             parts: ['Login card'],

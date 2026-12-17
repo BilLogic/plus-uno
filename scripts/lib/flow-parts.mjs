@@ -331,7 +331,7 @@ export function buildFlowParts(repoRoot) {
 
     // Where used from screens whose import graph reaches the component file
     const whereUsed = partWhereUsed(repoRoot, flow, compFile, allFlows, compName);
-    if (partScreen && !whereUsed.includes(partScreen)) {
+    if (partScreen && partScreen !== 'Shared parts' && !whereUsed.includes(partScreen)) {
       whereUsed.push(partScreen);
     }
 

@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, within } from 'storybook/test';
 
 import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
-import * as homeStates from '@/flows/home/Home.stories.jsx';
+import * as homeStates from '@/screens/home/home/Home.stories.jsx';
 import HomePage from '@/flows/home/HomePage.jsx';
 import {
     PROGRAM_ADMIN_PART_LINKS,
@@ -49,9 +49,9 @@ export const ReadMyUpdatesInTheInbox = {
         const step3 = canvas.getByTestId('step-row-3');
         const shown = [step1, step2, step3].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'flows-home-tutor--tutor-inbox',
-            'flows-home-tutor--tutor-inbox',
-            'flows-home-tutor--tutor-inbox',
+            'screens-home-home-states--tutor-inbox',
+            'screens-home-home-states--tutor-inbox',
+            'screens-home-home-states--tutor-inbox',
         ]);
 
         await expect(canvas.getByText(READ_MY_UPDATES_IN_THE_INBOX.doneWhen)).toBeInTheDocument();

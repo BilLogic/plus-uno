@@ -24,7 +24,7 @@ Owed, Submitted, WholeFlow
 
 ## Flows
 
-No flows pass through this screen.
+- [Move between areas of the app](../../Program Administration/Move between areas of the app.md) — Happy path; 13 steps
 
 ## Screen frame
 

@@ -59,7 +59,7 @@ export const LoginOverview = () => {
                     Overview
                 </Heading>
                 <p style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)', margin: 0 }}>
-                    The Login journey wiring Log in, Before you start, and Try a demo with in-memory state. Walks each key flow from initial login or demo selection to landing on Home or Home as a supervisor.
+                    The Login journey wiring Log in, Before you start, and Try a demo with in-memory state.
                 </p>
             </header>
 

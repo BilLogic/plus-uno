@@ -6,7 +6,7 @@ import LoginPage from '@/flows/login/LoginPage.jsx';
 import * as stories from './LoginPage.stories.jsx';
 
 export default {
-    title: 'Screens/Login/Log in/Login page',
+    title: 'Screens/Login/Shared parts/Login page',
     component: LoginPage,
     tags: ['autodocs'],
     parameters: {

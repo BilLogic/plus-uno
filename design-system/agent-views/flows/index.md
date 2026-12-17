@@ -44,6 +44,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 ## Program Administration
 
 - [Check whether tutors are keeping up (Supervisor)](Program Administration/Check whether tutors are keeping up (Supervisor).md) — 1 step
+- [Move between areas of the app](Program Administration/Move between areas of the app.md) — 13 steps
 - [Read my updates in the Inbox](Program Administration/Read my updates in the Inbox.md) — 3 steps
 
 ## Screens
@@ -64,7 +65,6 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Before you start](Screens/Login/Before you start.md) — Login; 0 parts
 - [Log in](Screens/Login/Log in.md) — Login; 2 parts
   - [Login card](Screens/Login/Log in/Login card.md)
-  - [Login page](Screens/Login/Log in/Login page.md)
 - [Try a demo](Screens/Login/Try a demo.md) — Login; 0 parts
 
 ### Toolkit

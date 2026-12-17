@@ -5,9 +5,6 @@
  * (c) Part with no owning Screen on the new shelves
  * (d) Flow step naming a part not owned by its Screen
  */
-import fs from 'node:fs';
-import path from 'node:path';
-
 import { REPO_ROOT } from './corpus.mjs';
 import {
   flowRecordsOf,
@@ -50,10 +47,6 @@ export function checkFlowDrift(repoRoot = REPO_ROOT) {
     for (const step of flow.steps) {
       const screen = findScreen(step.screen);
       if (!screen) {
-        const areaSlug = step.screen.toLowerCase();
-        const hasUnmovedArea = fs.existsSync(path.join(repoRoot, 'design-system/src/flows', areaSlug))
-          && !fs.existsSync(path.join(repoRoot, 'design-system/src/screens', areaSlug));
-        if (hasUnmovedArea) continue;
         findings.push({
           file: flow.file,
           message: `Flow "${flow.name}" step ${step.number} names Screen "${step.screen}" which does not exist on the new shelves.`,
