@@ -80,13 +80,10 @@ go through **writers/figma** (`agents/writers/figma.md`), registries first (§ 1
   `design-system/guidelines/figma/page-documentation.md` § Annotations. The
   frames hold no badge or marker instances.
 - **One Section per spec**, the frames left and the documentation right.
-- **Place work on the Flows file using the canonical layout** in
-  `design-system/guidelines/figma/mcp-guide.md` § Figma Flows structure
-  (canonical):
-  - Screen or Part changes go on the area's `↳ <Screen>` sub-page and
-    `<Screen> · Parts` section.
-  - Flow or scenario changes go on the phase's `↳ <scenario>` sub-page (or
-    `↳ No blueprint scenario` when none is defined), with one section per Flow.
+- **Place work on the Flows file** by `design-system/guidelines/figma/mcp-guide.md`
+  § Figma Flows structure: a Screen state or Part on the area's `↳ <Screen>`
+  sub-page, a Flow on its blueprint scenario's sub-page. A proposed spec gets
+  its own Section beside the set until it ships.
 - **A documentation section beside the frames**: overview (PRD link, stories
   built and deferred), anatomy with its key, states, and open questions. Exports
   render no annotations, so the anatomy keeps numbered markers on the live

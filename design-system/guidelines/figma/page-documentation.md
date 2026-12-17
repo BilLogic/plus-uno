@@ -270,6 +270,7 @@ library stays unpublished until Bill signs off.
 ## Related
 
 - `overview.md` — the canonical file and where Figma knowledge lives
+- `mcp-guide.md` § Figma Flows structure — where Screens and Flows sit in the Flows file
 - `component-alignment.md` — the write-back gate every library edit passes
 - `../documentation-ia.md` — the names this standard's titles speak
 

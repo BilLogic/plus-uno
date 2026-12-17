@@ -116,7 +116,7 @@ A GitHub issue under a **Build spec**: one slice, one PR.
 _Avoid_: "ticket" for a Roadmap card, "task"
 
 **Flow spec**:
-One user story's section on a `↳ <scenario>` sub-page in **Figma Flows**: `Step N` and `Arrow` frames that instance Screen-state variants from Storybook. The Figma face of a **Flow**.
+One user story's section on a `↳ <scenario>` sub-page in **Figma Flows**: `Step N` and `Arrow` frames that instance Screen-state variants drawn from Storybook stories. The Figma face of a **Flow**.
 _Avoid_: bare "spec", "wireframe"
 
 **Phase**:
@@ -184,7 +184,7 @@ The Figma component library; it follows **uno-storybook** on conflict.
 _Avoid_: "the library file"
 
 **Figma Flows**:
-The Figma file of **Flow spec**s and **Ticket draft**s. It has Screens pages by app area and Flow pages by blueprint phase; the canonical structure lives in `design-system/guidelines/figma/mcp-guide.md` § Figma Flows structure (canonical). For a redesign, the canvas boards plus the logged rulings are the source until its **Flow spec**s catch up.
+The Figma file of **Flow spec**s and **Ticket draft**s. It has Screens pages by app area and Flow pages by blueprint phase; the canonical structure lives in `design-system/guidelines/figma/mcp-guide.md` § Figma Flows structure. For a redesign, the canvas boards plus the logged rulings are the source until its **Flow spec**s catch up.
 _Avoid_: "Spec file"
 
 **Vibe app**:

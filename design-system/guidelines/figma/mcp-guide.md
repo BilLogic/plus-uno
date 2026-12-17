@@ -26,20 +26,27 @@ Components, styles and variables come from one library: **PLUS Design System - C
 
 Flows live in a second file, **PLUS Design System – Flows**, file key `mLU9M7Pnd8ayx3vu1p0xYK`. It subscribes to Core only and is rebuilt from Storybook, so on a conflict Storybook wins (DS precedence in `AGENTS.md` § Conventions).
 
-## Figma Flows structure (canonical)
+## Figma Flows structure
 
-Use this as the one source for where Screens and Flows go in Figma.
-
-- **Screens pages are by area.** The pages are `Login`, `Home`, `Training`, `Toolkit`, and `Admin`.
-- **Each Screen uses a `↳ <Screen>` sub-page.** A Screen sub-page contains:
-  - one `state=<StoryExport>` component set (variants in Storybook order);
-  - variants whose content is the library `Docs / Browser frame` instance with a PLUS Frame built from library components;
-  - one `<Screen> · Parts` section with Crop frames for each Part.
-- **Flow pages are by blueprint phase.** The pages are `Application`, `Onboarding`, `Pre-session`, `In-session`, `Post-session`, and `Program Administration`. Each phase page includes an index frame listing scenario sub-pages.
-- **Each Flow uses a `↳ <scenario>` sub-page.** For Flows with no blueprint scenario, use `↳ No blueprint scenario`.
-- **Each scenario sub-page has one section per Flow.** Each section uses `Step N` frames separated by `Arrow` frames; each step instances the Screen-state variant named in the Flow record and can list the Parts used.
-- **If a referenced state is not drawn yet, use `State not drawn yet`.** Replace it after the state variant exists.
-- **Never invent UI for a new state.** Add or update states from the matching Storybook story export only.
+- **Screens pages are by area.** The pages are `Login`, `Home`, `Training`, `Toolkit` and `Admin`. The `App` page is legacy, waiting to move its content to the area pages.
+- **Each Screen has a `↳ <Screen>` sub-page** holding:
+  - one `state=<StoryExport>` component set, variants in Storybook order; each variant's content is the library `Docs / Browser frame` instance with a PLUS Frame built from library components;
+  - the Docs frame beside the set, with its States and Links lists;
+  - one `<Screen> · Parts` section with a Crop frame per Part. An area's shared Parts sit in one `<Area> · Shared parts` section.
+- **Flow pages are by blueprint phase.** The pages are `Application`, `Onboarding`, `Pre-session`, `In-session`, `Post-session` and `Program Administration`. Each phase page opens with an index frame listing its scenario sub-pages.
+- **Each blueprint scenario has a `↳ <scenario>` sub-page** under its phase page, holding one section per Flow.
+  - The name is the blueprint scenario text verbatim, including any `› <path>` suffix, with "(proposed)" removed.
+  - A Flow with two scenarios goes under the first. A Flow with none goes under `↳ No blueprint scenario`.
+  - After adding a Flow, update the phase index frame.
+- **A Flow section** uses `Step N` frames separated by `Arrow` frames. Each step instances the Screen-state variant its Flow record names, then a `Parts:` line lists the Parts used, `Parts: none` when empty.
+- **A state not yet drawn** shows `State not drawn yet`; replace it once the variant exists.
+- **Add a state** by drawing it from its Storybook story export:
+  1. Clone the nearest existing state in the set.
+  2. Edit the clone to match the story, with library instances only and no detaching.
+  3. Add the state to the Docs frame's States list.
+  
+  Rebuild a stale base before cloning from it; its gaps copy over to every clone.
+- **A proposed spec not yet shipped** goes in its own Section beside the set, named as proposed, until it ships.
 
 ## Available Tools
 
