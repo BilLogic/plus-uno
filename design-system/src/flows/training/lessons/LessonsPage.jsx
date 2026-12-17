@@ -258,6 +258,7 @@ export const LessonsPageBody = ({
                                 />
                             ) : (
                                 <EmptyState
+                                    image={<Illustration scene="all-caught-up" size={240} />}
                                     header="Nothing left to do"
                                     description={`You finished all ${lessons.length} lessons. Open any one from All to practice again.`}
                                     primaryAction={<Button appearance="primary" text="Show all" onClick={() => handleFilterChange('all')} />}
