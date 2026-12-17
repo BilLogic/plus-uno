@@ -18,7 +18,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Find a lesson to take',
+    title: 'Flows/Post-session/Continued learning/Find a lesson to take',
     component: LessonsPage,
     tags: ['autodocs'],
     parameters: {

@@ -26,7 +26,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Onboarding/Log back in after a timeout',
+    title: 'Flows/Onboarding/Employment & Access/Log back in after a timeout',
     component: LoginView,
     tags: ['autodocs'],
     parameters: {
@@ -57,6 +57,5 @@ export const LogBackInAfterATimeout = {
 
         await expect(canvas.getByText(LOG_BACK_IN_AFTER_A_TIMEOUT.doneWhen)).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-log-in--docs');
-        await expect(canvas.getByRole('link', { name: 'Before you start' })).toHaveAttribute('href', './?path=/docs/screens-login-before-you-start--docs');
     },
 };

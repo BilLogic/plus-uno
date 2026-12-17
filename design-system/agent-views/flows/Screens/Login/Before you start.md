@@ -22,9 +22,9 @@ No parts declared.
 
 ## Flows
 
-- [Accept the tutor agreements](../../Onboarding/Accept the tutor agreements.md) — Happy path; 3 steps
-- [Try again when my agreement did not save](../../Onboarding/Try again when my agreement did not save.md) — Exception; 1 step
-- [Log back in after a timeout](../../Onboarding/Log back in after a timeout.md) — Exception; 2 steps
+- [Accept the tutor agreements](../../Onboarding/Employment & Access/Accept the tutor agreements.md) — Happy path; 3 steps
+- [Try again when my agreement did not save](../../Onboarding/Employment & Access/Try again when my agreement did not save.md) — Exception; 1 step
+- [Log back in after a timeout](../../Onboarding/Employment & Access/Log back in after a timeout.md) — Exception; 2 steps
 
 ## Screen frame
 

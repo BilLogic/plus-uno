@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Retry a recording upload that failed',
+    title: 'Flows/Post-session/Session Reflection/Retry a recording upload that failed',
     component: ReflectionFlow,
     tags: ['autodocs'],
     parameters: {

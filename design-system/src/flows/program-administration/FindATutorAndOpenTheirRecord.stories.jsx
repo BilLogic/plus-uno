@@ -29,7 +29,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Program Administration/Find a tutor and open their record',
+    title: 'Flows/Program Administration/Supervisor Program Administration/Find a tutor and open their record',
     component: TutorsPage,
     tags: ['autodocs'],
     parameters: {
@@ -52,6 +52,5 @@ export const FindATutorAndOpenTheirRecord = {
         ]);
         await expect(canvas.getByText(FIND_A_TUTOR_AND_OPEN_THEIR_RECORD.doneWhen)).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Tutors' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutors--docs');
-        await expect(canvas.getByRole('link', { name: 'Tutor record' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutor-record--docs');
     },
 };

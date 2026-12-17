@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Review flagged recordings',
+    title: 'Flows/Post-session/Supervisor Program Administration/Review flagged recordings',
     component: CoachingPage,
     tags: ['autodocs'],
     parameters: {

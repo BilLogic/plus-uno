@@ -22,7 +22,7 @@ Mine, RecordingOpen
 
 ## Flows
 
-- [Review flagged recordings](../../Post-session/Review flagged recordings.md) — Variant; 2 steps
+- [Review flagged recordings](../../Post-session/Supervisor Program Administration/Review flagged recordings.md) — Variant; 2 steps
 
 ## Screen frame
 

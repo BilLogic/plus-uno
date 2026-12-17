@@ -22,8 +22,8 @@ Library, SeeAll, Filtered, Saved, SavedEmpty, FirstVisit, Loading, LoadError
 
 ## Flows
 
-- [Browse session clips](../../Post-session/Browse session clips.md) — Happy path; 3 steps
-- [Save a clip for later](../../Post-session/Save a clip for later.md) — Happy path; 2 steps
+- [Browse session clips](../../Post-session/Continued learning/Browse session clips.md) — Happy path; 3 steps
+- [Save a clip for later](../../Post-session/Continued learning/Save a clip for later.md) — Happy path; 2 steps
 
 ## Screen frame
 

@@ -23,13 +23,13 @@ Login, NoInvitation, LoggedOut, SessionEnded, LoginFailed, GooglePending, Clever
 
 ## Flows
 
-- [Log in](../../Onboarding/Log in.md) — Happy path; 2 steps
-- [Accept the tutor agreements](../../Onboarding/Accept the tutor agreements.md) — Happy path; 3 steps
-- [Try again after a failed log-in](../../Onboarding/Try again after a failed log-in.md) — Exception; 1 step
-- [Ask for access when I have no invitation](../../Onboarding/Ask for access when I have no invitation.md) — Exception; 1 step
-- [Log back in after a timeout](../../Onboarding/Log back in after a timeout.md) — Exception; 2 steps
-- [Try a demo](../../Onboarding/Try a demo.md) — Happy path; 2 steps
-- [Log out](../../Onboarding/Log out.md) — Happy path; 3 steps
+- [Log in](../../Onboarding/Employment & Access/Log in.md) — Happy path; 2 steps
+- [Accept the tutor agreements](../../Onboarding/Employment & Access/Accept the tutor agreements.md) — Happy path; 3 steps
+- [Try again after a failed log-in](../../Onboarding/Employment & Access/Try again after a failed log-in.md) — Exception; 1 step
+- [Ask for access when I have no invitation](../../Onboarding/Employment & Access/Ask for access when I have no invitation.md) — Exception; 1 step
+- [Log back in after a timeout](../../Onboarding/Employment & Access/Log back in after a timeout.md) — Exception; 2 steps
+- [Try a demo](../../Onboarding/No blueprint scenario/Try a demo.md) — Happy path; 2 steps
+- [Log out](../../Onboarding/No blueprint scenario/Log out.md) — Happy path; 3 steps
 
 ## Screen frame
 

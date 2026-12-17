@@ -22,9 +22,9 @@ CallOffsToDecide, DecideInThePanel, NothingToDecide, RowsSelected, CountSeveralA
 
 ## Flows
 
-- [Decide late call-offs](../../Pre-session/Decide late call-offs.md) — Exception; 3 steps
-- [Name a new lead before deciding a lead's call-off](../../Pre-session/Name a new lead before deciding a lead's call-off.md) — Exception; 2 steps
-- [Decide weekly slot changes](../../Pre-session/Decide weekly slot changes.md) — Variant; 2 steps
+- [Decide late call-offs](../../Pre-session/Call-off Request/Decide late call-offs.md) — Exception; 3 steps
+- [Name a new lead before deciding a lead's call-off](../../Pre-session/Call-off Request/Name a new lead before deciding a lead's call-off.md) — Exception; 2 steps
+- [Decide weekly slot changes](../../Pre-session/Call-off Request/Decide weekly slot changes.md) — Variant; 2 steps
 
 ## Screen frame
 

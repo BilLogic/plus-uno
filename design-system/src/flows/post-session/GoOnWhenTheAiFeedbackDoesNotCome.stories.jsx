@@ -21,7 +21,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Go on when the AI feedback does not come',
+    title: 'Flows/Post-session/Continued learning/Go on when the AI feedback does not come',
     component: LessonView,
     tags: ['autodocs'],
     parameters: {

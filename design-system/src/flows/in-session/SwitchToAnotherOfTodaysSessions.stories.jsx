@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: "Flows/In-session/Switch to another of today's sessions",
+    title: "Flows/In-session/Before Students Join/Switch to another of today's sessions",
     component: SessionFlow,
     tags: ['autodocs'],
     parameters: {

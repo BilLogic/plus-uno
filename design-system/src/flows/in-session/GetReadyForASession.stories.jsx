@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/In-session/Get ready for a session',
+    title: 'Flows/In-session/Before Students Join/Get ready for a session',
     component: SessionFlow,
     tags: ['autodocs'],
     parameters: {

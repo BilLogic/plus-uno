@@ -23,7 +23,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Onboarding/Ask for access when I have no invitation',
+    title: 'Flows/Onboarding/Employment & Access/Ask for access when I have no invitation',
     component: LoginView,
     tags: ['autodocs'],
     parameters: {

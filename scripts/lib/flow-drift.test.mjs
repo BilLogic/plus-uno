@@ -1,6 +1,6 @@
 /**
  * Tests for flow-drift check (scripts/lib/flow-drift.mjs):
- * Rules (a), (b), (c), and (d) on fixture trees, plus real repo verification.
+ * Rules (a) to (f) on fixture trees, plus real repo verification.
  */
 
 import { test } from 'node:test';
@@ -71,6 +71,7 @@ const GOOD_FIXTURE_FILES = {
   'design-system/src/flows/pre-session/preSessionFlows.js': `
     export const PICK_UP = {
       name: 'Pick up a fill-in',
+      scenario: 'Fill-in Request',
       story: 'As a tutor...',
       steps: [
         {
@@ -96,6 +97,52 @@ test('good fixture passes with zero findings', () => {
   assert.deepEqual(findings, []);
 });
 
+const FLOW_RECORD = (scenarioLine) => `
+  export const PICK_UP = {
+    name: 'Pick up a fill-in',
+    ${scenarioLine}
+    steps: [{ number: 1, screen: 'Sessions', state: 'OpenToYou', parts: ['Sessions list'] }],
+  };
+`;
+const FLOW_STORY = (title) => `
+  import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
+  export default { title: '${title}' };
+`;
+
+test('rule (e): fails a Flow record with no scenario field, and stays quiet when it has one', () => {
+  const bad = createFixture({
+    ...GOOD_FIXTURE_FILES,
+    'design-system/src/flows/pre-session/preSessionFlows.js': FLOW_RECORD(''),
+  });
+  const findings = checkFlowDrift(bad);
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].message, /Flow "Pick up a fill-in" has no scenario field/);
+
+  const good = createFixture({
+    ...GOOD_FIXTURE_FILES,
+    'design-system/src/flows/pre-session/preSessionFlows.js': FLOW_RECORD("scenario: 'Fill-in Request', path: null,"),
+  });
+  assert.deepEqual(checkFlowDrift(good), []);
+});
+
+test('rule (f): fails a Flow page titled directly in its phase folder, and passes one in its scenario folder', () => {
+  const files = (title) => ({
+    ...GOOD_FIXTURE_FILES,
+    'design-system/src/flows/pre-session/preSessionFlows.js': FLOW_RECORD("scenario: 'Fill-in Request', path: null,"),
+    'design-system/src/flows/pre-session/PickUp.stories.jsx': FLOW_STORY(title),
+  });
+  const bad = checkFlowDrift(createFixture(files('Flows/Pre-session/Pick up a fill-in')));
+  assert.equal(bad.length, 1);
+  assert.match(bad[0].message, /sits directly in the Pre-session folder/);
+  assert.match(bad[0].message, /Title it "Flows\/Pre-session\/Fill-in Request\/Pick up a fill-in"/);
+
+  const wrong = checkFlowDrift(createFixture(files('Flows/Pre-session/Call-off Request/Pick up a fill-in')));
+  assert.equal(wrong.length, 1);
+  assert.match(wrong[0].message, /but its scenario is "Fill-in Request"/);
+
+  assert.deepEqual(checkFlowDrift(createFixture(files('Flows/Pre-session/Fill-in Request/Pick up a fill-in'))), []);
+});
+
 test('rule (a): fails when a Flow step names a Screen state no state story exports', () => {
   // Bad fixture: step names 'NonExistentState'
   const badFiles = {
@@ -103,6 +150,7 @@ test('rule (a): fails when a Flow step names a Screen state no state story expor
     'design-system/src/flows/pre-session/preSessionFlows.js': `
       export const PICK_UP = {
         name: 'Pick up a fill-in',
+        scenario: 'Fill-in Request',
         steps: [
           {
             number: 1,
@@ -127,6 +175,7 @@ test('rule (a): fails when a Flow step names a hidden (tags !dev) state', () => 
     'design-system/src/flows/pre-session/preSessionFlows.js': `
       export const PICK_UP = {
         name: 'Pick up a fill-in',
+        scenario: 'Fill-in Request',
         steps: [
           {
             number: 1,
@@ -243,6 +292,7 @@ test('rule (d): fails when a Flow step part name is not one of its Screen\'s Par
     'design-system/src/flows/pre-session/preSessionFlows.js': `
       export const PICK_UP = {
         name: 'Pick up a fill-in',
+        scenario: 'Fill-in Request',
         steps: [
           {
             number: 1,
@@ -324,6 +374,7 @@ test('shared Screen names: fails on a cross-area state even when another area of
     'design-system/src/flows/pre-session/preSessionFlows.js': `
       export const PICK_UP = {
         name: 'Pick up a fill-in',
+        scenario: 'Fill-in Request',
         steps: [
           {
             number: 1,
@@ -335,6 +386,7 @@ test('shared Screen names: fails on a cross-area state even when another area of
       };
       export const DECIDE = {
         name: 'Decide late call-offs',
+        scenario: 'Fill-in Request',
         steps: [
           {
             number: 1,
@@ -359,6 +411,7 @@ test('shared Screen names: stays quiet when steps qualify the Screen as Area/Nam
     'design-system/src/flows/pre-session/preSessionFlows.js': `
       export const PICK_UP = {
         name: 'Pick up a fill-in',
+        scenario: 'Fill-in Request',
         steps: [
           {
             number: 1,
@@ -370,6 +423,7 @@ test('shared Screen names: stays quiet when steps qualify the Screen as Area/Nam
       };
       export const DECIDE = {
         name: 'Decide late call-offs',
+        scenario: 'Fill-in Request',
         steps: [
           {
             number: 1,

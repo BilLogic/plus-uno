@@ -14,11 +14,13 @@ export const LESSON_STATES_PREFIX = 'screens-training-lesson-states';
 export const CLIPS_STATES_PREFIX = 'screens-training-clips-states';
 export const SEE_WHICH_REFLECTIONS_I_OWE = {
     id: 'post-session-see-which-reflections-i-owe',
-    docsId: 'flows-post-session-see-which-reflections-i-owe--docs',
+    docsId: 'flows-post-session-session-reflection-see-which-reflections-i-owe--docs',
     name: 'See which reflections I owe',
     story: 'As a tutor, I want to see which reflections I owe, my 24-hour on-time progress, and my past-week student ratings so that I can catch up and spot students who need support.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Session Reflection',
+    path: null,
     steps: [
         {
             number: 1,
@@ -55,11 +57,13 @@ export const SEE_WHICH_REFLECTIONS_I_OWE = {
 
 export const WRITE_A_REFLECTION = {
     id: 'post-session-write-a-reflection',
-    docsId: 'flows-post-session-write-a-reflection--docs',
+    docsId: 'flows-post-session-session-reflection-write-a-reflection--docs',
     name: 'Write a reflection',
     story: 'As a tutor, I want to complete the three-step session reflection from Toolkit › Reflections so that my session recording, student observations, and wrap-up are submitted.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Session Reflection',
+    path: 'Filed in one sitting',
     steps: [
         {
             number: 1,
@@ -103,11 +107,13 @@ export const WRITE_A_REFLECTION = {
 
 export const SAVE_A_REFLECTION_AND_FINISH_IT_LATER = {
     id: 'post-session-save-a-reflection-and-finish-it-later',
-    docsId: 'flows-post-session-save-a-reflection-and-finish-it-later--docs',
+    docsId: 'flows-post-session-session-reflection-save-a-reflection-and-finish-it-later--docs',
     name: 'Save a reflection and finish it later',
     story: 'As a tutor, I want to leave an in-progress reflection with Save and exit or the Sidebar back arrow and return to finish it later so that I do not lose my place.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Session Reflection',
+    path: 'Filed in one sitting',
     steps: [
         {
             number: 1,
@@ -137,11 +143,13 @@ export const SAVE_A_REFLECTION_AND_FINISH_IT_LATER = {
 
 export const UPLOAD_MY_SESSION_RECORDING = {
     id: 'post-session-upload-my-session-recording',
-    docsId: 'flows-post-session-upload-my-session-recording--docs',
+    docsId: 'flows-post-session-session-reflection-upload-my-session-recording--docs',
     name: 'Upload my session recording',
     story: 'As a tutor, I want to upload my session recording on Session information so that the video is attached to my reflection.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Session Reflection',
+    path: 'Filed in one sitting',
     steps: [
         {
             number: 1,
@@ -171,11 +179,13 @@ export const UPLOAD_MY_SESSION_RECORDING = {
 
 export const RETRY_A_RECORDING_UPLOAD_THAT_FAILED = {
     id: 'post-session-retry-a-recording-upload-that-failed',
-    docsId: 'flows-post-session-retry-a-recording-upload-that-failed--docs',
+    docsId: 'flows-post-session-session-reflection-retry-a-recording-upload-that-failed--docs',
     name: 'Retry a recording upload that failed',
     story: 'As a tutor, I want to retry a failed recording upload on Session information so that my session recording still attaches.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Session Reflection',
+    path: null,
     steps: [
         {
             number: 1,
@@ -198,11 +208,13 @@ export const RETRY_A_RECORDING_UPLOAD_THAT_FAILED = {
 
 export const UPLOAD_A_RECORDING_AFTER_I_SUBMITTED = {
     id: 'post-session-upload-a-recording-after-i-submitted',
-    docsId: 'flows-post-session-upload-a-recording-after-i-submitted--docs',
+    docsId: 'flows-post-session-session-reflection-upload-a-recording-after-i-submitted--docs',
     name: 'Upload a recording after I submitted',
     story: 'As a tutor, I want to find an earlier session whose recording upload stopped and resume the upload from the Earlier band on Sessions so that the recording is attached after submission.',
     role: 'Tutor',
     kind: 'Variant',
+    scenario: 'Session Reflection',
+    path: null,
     steps: [
         {
             number: 1,
@@ -219,11 +231,13 @@ export const UPLOAD_A_RECORDING_AFTER_I_SUBMITTED = {
 
 export const SAY_I_DID_NOT_RECORD_THE_SESSION = {
     id: 'post-session-say-i-did-not-record-the-session',
-    docsId: 'flows-post-session-say-i-did-not-record-the-session--docs',
+    docsId: 'flows-post-session-session-reflection-say-i-did-not-record-the-session--docs',
     name: 'Say I did not record the session',
     story: 'As a tutor, I want to mark that I did not record the session on Session information so that I can still complete and submit my reflection.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Session Reflection',
+    path: null,
     steps: [
         {
             number: 1,
@@ -246,11 +260,13 @@ export const SAY_I_DID_NOT_RECORD_THE_SESSION = {
 
 export const REPORT_A_SESSION_THAT_DID_NOT_HAPPEN = {
     id: 'post-session-report-a-session-that-did-not-happen',
-    docsId: 'flows-post-session-report-a-session-that-did-not-happen--docs',
+    docsId: 'flows-post-session-session-reflection-report-a-session-that-did-not-happen--docs',
     name: 'Report a session that did not happen',
     story: 'As a tutor, I want to report why a session did not happen when no attendance was recorded so that the session is accounted for without writing a full reflection.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Session Reflection',
+    path: 'Session did not happen',
     steps: [
         {
             number: 1,
@@ -287,11 +303,13 @@ export const REPORT_A_SESSION_THAT_DID_NOT_HAPPEN = {
 
 export const EXPLAIN_WHY_I_MISSED_A_SESSION = {
     id: 'post-session-explain-why-i-missed-a-session',
-    docsId: 'flows-post-session-explain-why-i-missed-a-session--docs',
+    docsId: 'flows-post-session-call-off-request-explain-why-i-missed-a-session--docs',
     name: 'Explain why I missed a session',
     story: 'As a tutor, I want to explain why I missed a session from Reflections so that the absence is recorded for Sam R.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Call-off Request',
+    path: 'No-show, marked Absent',
     steps: [
         {
             number: 1,
@@ -328,11 +346,13 @@ export const EXPLAIN_WHY_I_MISSED_A_SESSION = {
 
 export const FLAG_A_CONCERN_ABOUT_A_STUDENT = {
     id: 'post-session-flag-a-concern-about-a-student',
-    docsId: 'flows-post-session-flag-a-concern-about-a-student--docs',
+    docsId: 'flows-post-session-reporting-an-issue-flag-a-concern-about-a-student--docs',
     name: 'Flag a concern about a student',
     story: 'As a tutor, I want to flag a concern about a student in Reflection and describe what happened so that it is escalated on submission.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Reporting an Issue',
+    path: 'Standard',
     steps: [
         {
             number: 1,
@@ -362,11 +382,13 @@ export const FLAG_A_CONCERN_ABOUT_A_STUDENT = {
 
 export const FIX_A_STUDENT_I_COULD_NOT_FIND_ON_THE_ROSTER = {
     id: 'post-session-fix-a-student-i-could-not-find-on-the-roster',
-    docsId: 'flows-post-session-fix-a-student-i-could-not-find-on-the-roster--docs',
+    docsId: 'flows-post-session-roster-changes-fix-a-student-i-could-not-find-on-the-roster--docs',
     name: 'Fix a student I could not find on the roster',
     story: 'As a tutor, I want to review roster changes I sent during the session in Reflection Wrap-up so that missing-student updates are accounted for.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Roster Changes',
+    path: null,
     steps: [
         {
             number: 1,
@@ -383,11 +405,13 @@ export const FIX_A_STUDENT_I_COULD_NOT_FIND_ON_THE_ROSTER = {
 
 export const EDIT_A_REFLECTION_I_SUBMITTED = {
     id: 'post-session-edit-a-reflection-i-submitted',
-    docsId: 'flows-post-session-edit-a-reflection-i-submitted--docs',
+    docsId: 'flows-post-session-session-reflection-edit-a-reflection-i-submitted--docs',
     name: 'Edit a reflection I submitted',
     story: 'As a tutor, I want to open a submitted reflection read-only from Reflections and choose Edit reflection so that I can change an answer.',
     role: 'Tutor',
     kind: 'Variant',
+    scenario: 'Session Reflection',
+    path: 'Edits a submitted reflection',
     steps: [
         {
             number: 1,
@@ -411,11 +435,13 @@ export const EDIT_A_REFLECTION_I_SUBMITTED = {
 
 export const READ_MY_FEEDBACK = {
     id: 'post-session-read-my-feedback',
-    docsId: 'flows-post-session-read-my-feedback--docs',
+    docsId: 'flows-post-session-personalized-coaching-read-my-feedback--docs',
     name: 'Read my feedback',
     story: 'As a tutor, I want to read my two-week feedback wrap, reflection streak, and Doing well and Try next items so that I know what to keep doing and what to try next.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Personalized Coaching',
+    path: 'After a reflection',
     steps: [
         {
             number: 1,
@@ -438,11 +464,13 @@ export const READ_MY_FEEDBACK = {
 
 export const RATE_AN_AI_FEEDBACK_ITEM = {
     id: 'post-session-rate-an-ai-feedback-item',
-    docsId: 'flows-post-session-rate-an-ai-feedback-item--docs',
+    docsId: 'flows-post-session-personalized-coaching-rate-an-ai-feedback-item--docs',
     name: 'Rate an AI feedback item',
     story: 'As a tutor, I want to rate an AI feedback item as Helpful, Not helpful, or Inaccurate so that my rating is recorded on the item.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Personalized Coaching',
+    path: 'After a reflection',
     steps: [
         {
             number: 1,
@@ -458,11 +486,13 @@ export const RATE_AN_AI_FEEDBACK_ITEM = {
 
 export const REPLY_TO_MY_SUPERVISOR_S_FEEDBACK = {
     id: 'post-session-reply-to-my-supervisor-s-feedback',
-    docsId: 'flows-post-session-reply-to-my-supervisor-s-feedback--docs',
+    docsId: 'flows-post-session-personalized-coaching-reply-to-my-supervisor-s-feedback--docs',
     name: "Reply to my supervisor's feedback",
     story: "As a tutor, I want to reply to my supervisor's feedback item so that my response joins the thread under their note.",
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Personalized Coaching',
+    path: 'After a reflection',
     steps: [
         {
             number: 1,
@@ -485,11 +515,13 @@ export const REPLY_TO_MY_SUPERVISOR_S_FEEDBACK = {
 
 export const LOOK_BACK_AT_AN_EARLIER_FEEDBACK_PERIOD = {
     id: 'post-session-look-back-at-an-earlier-feedback-period',
-    docsId: 'flows-post-session-look-back-at-an-earlier-feedback-period--docs',
+    docsId: 'flows-post-session-personalized-coaching-look-back-at-an-earlier-feedback-period--docs',
     name: 'Look back at an earlier feedback period',
     story: 'As a tutor, I want to pick an earlier two-week period from the Period selector on Feedback so that I can look back at my past streak and coaching items.',
     role: 'Tutor',
     kind: 'Variant',
+    scenario: 'Personalized Coaching',
+    path: 'Monthly Reviews list',
     steps: [
         {
             number: 1,
@@ -512,11 +544,13 @@ export const LOOK_BACK_AT_AN_EARLIER_FEEDBACK_PERIOD = {
 
 export const WORK_THROUGH_WHAT_I_OWE = {
     id: 'post-session-work-through-what-i-owe',
-    docsId: 'flows-post-session-work-through-what-i-owe--docs',
+    docsId: 'flows-post-session-session-reflection-work-through-what-i-owe--docs',
     name: 'Work through what I owe',
     story: 'As a tutor, I want to work through open reflections and lessons in To do so that nothing owed falls behind.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Session Reflection',
+    path: null,
     steps: [
         {
             number: 1,
@@ -539,11 +573,13 @@ export const WORK_THROUGH_WHAT_I_OWE = {
 
 export const CLAIM_AND_SHARE_MY_CERTIFIED_TUTOR_CERTIFICATE = {
     id: 'post-session-claim-and-share-my-certified-tutor-certificate',
-    docsId: 'flows-post-session-claim-and-share-my-certified-tutor-certificate--docs',
+    docsId: 'flows-post-session-personalized-coaching-claim-and-share-my-certified-tutor-certificate--docs',
     name: 'Claim and share my Certified Tutor certificate',
     story: 'As a tutor, I want to copy the link, download a copy, or add my earned Certified Tutor certificate to LinkedIn so that it is shared.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Personalized Coaching',
+    path: 'After a reflection',
     steps: [
         {
             number: 1,
@@ -559,11 +595,13 @@ export const CLAIM_AND_SHARE_MY_CERTIFIED_TUTOR_CERTIFICATE = {
 
 export const FIND_A_LESSON_TO_TAKE = {
     id: 'post-session-find-a-lesson-to-take',
-    docsId: 'flows-post-session-find-a-lesson-to-take--docs',
+    docsId: 'flows-post-session-continued-learning-find-a-lesson-to-take--docs',
     name: 'Find a lesson to take',
     story: 'As a tutor, I want to find a lesson to take so that I can resume an unfinished lesson, start an assigned lesson, or pick one from the catalog.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Continued learning',
+    path: null,
     steps: [
         {
             number: 1,
@@ -593,11 +631,13 @@ export const FIND_A_LESSON_TO_TAKE = {
 
 export const TAKE_A_LESSON = {
     id: 'post-session-take-a-lesson',
-    docsId: 'flows-post-session-take-a-lesson--docs',
+    docsId: 'flows-post-session-continued-learning-take-a-lesson--docs',
     name: 'Take a lesson',
     story: 'As a tutor, I want to take a lesson so that I can answer its questions, get and rate AI feedback, and finish the lesson.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Continued learning',
+    path: null,
     steps: [
         {
             number: 1,
@@ -648,11 +688,13 @@ export const TAKE_A_LESSON = {
 
 export const GO_ON_WHEN_THE_AI_FEEDBACK_DOES_NOT_COME = {
     id: 'post-session-go-on-when-the-ai-feedback-does-not-come',
-    docsId: 'flows-post-session-go-on-when-the-ai-feedback-does-not-come--docs',
+    docsId: 'flows-post-session-continued-learning-go-on-when-the-ai-feedback-does-not-come--docs',
     name: 'Go on when the AI feedback does not come',
     story: 'As a tutor, I want to go on when the AI feedback does not come so that my answer is kept and I can try again or continue.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Continued learning',
+    path: null,
     steps: [
         {
             number: 1,
@@ -675,11 +717,13 @@ export const GO_ON_WHEN_THE_AI_FEEDBACK_DOES_NOT_COME = {
 
 export const TRY_AGAIN_WHEN_MY_ANSWER_DID_NOT_SAVE = {
     id: 'post-session-try-again-when-my-answer-did-not-save',
-    docsId: 'flows-post-session-try-again-when-my-answer-did-not-save--docs',
+    docsId: 'flows-post-session-continued-learning-try-again-when-my-answer-did-not-save--docs',
     name: 'Try again when my answer did not save',
     story: 'As a tutor, I want to try again when my answer did not save so that I stay on the lesson without losing what I wrote.',
     role: 'Tutor',
     kind: 'Exception',
+    scenario: 'Continued learning',
+    path: null,
     steps: [
         {
             number: 1,
@@ -702,11 +746,13 @@ export const TRY_AGAIN_WHEN_MY_ANSWER_DID_NOT_SAVE = {
 
 export const REVIEW_A_LESSON_I_FINISHED = {
     id: 'post-session-review-a-lesson-i-finished',
-    docsId: 'flows-post-session-review-a-lesson-i-finished--docs',
+    docsId: 'flows-post-session-continued-learning-review-a-lesson-i-finished--docs',
     name: 'Review a lesson I finished',
     story: 'As a tutor, I want to review a lesson I finished so that I can revisit its sections, my answer, and the feedback I received in read-only mode.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Continued learning',
+    path: null,
     steps: [
         {
             number: 1,
@@ -729,11 +775,13 @@ export const REVIEW_A_LESSON_I_FINISHED = {
 
 export const BROWSE_SESSION_CLIPS = {
     id: 'post-session-browse-session-clips',
-    docsId: 'flows-post-session-browse-session-clips--docs',
+    docsId: 'flows-post-session-continued-learning-browse-session-clips--docs',
     name: 'Browse session clips',
     story: 'As a tutor, I want to browse session clips so that I can find clips by competency, open one competency with See all, or search and filter into one grid.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Continued learning',
+    path: null,
     steps: [
         {
             number: 1,
@@ -763,11 +811,13 @@ export const BROWSE_SESSION_CLIPS = {
 
 export const SAVE_A_CLIP_FOR_LATER = {
     id: 'post-session-save-a-clip-for-later',
-    docsId: 'flows-post-session-save-a-clip-for-later--docs',
+    docsId: 'flows-post-session-continued-learning-save-a-clip-for-later--docs',
     name: 'Save a clip for later',
     story: 'As a tutor, I want to save a clip for later so that I can keep saved clips under the Saved view.',
     role: 'Tutor',
     kind: 'Happy path',
+    scenario: 'Continued learning',
+    path: null,
     steps: [
         {
             number: 1,
@@ -792,11 +842,13 @@ export const COACHING_STATES_PREFIX = 'screens-admin-coaching-states';
 
 export const REVIEW_FLAGGED_RECORDINGS = {
     id: 'post-session-review-flagged-recordings',
-    docsId: 'flows-post-session-review-flagged-recordings--docs',
+    docsId: 'flows-post-session-supervisor-program-administration-review-flagged-recordings--docs',
     name: 'Review flagged recordings',
     story: 'As a supervisor, I want to inspect AI-flagged session recordings in my scope so that I can decide what needs coaching follow-up.',
     role: 'Supervisor',
     kind: 'Variant',
+    scenario: 'Supervisor Program Administration',
+    path: 'AI compliance flag review',
     steps: [
         {
             number: 1,

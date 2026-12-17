@@ -8,11 +8,13 @@ export const TUTORS_STATES_PREFIX = 'screens-admin-tutors-states';
 
 export const ADD_TUTORS = {
     id: 'application-add-tutors',
-    docsId: 'flows-application-add-tutors--docs',
+    docsId: 'flows-application-interview-offer-add-tutors--docs',
     name: 'Add tutors',
     story: 'As a supervisor, I want to add tutors one at a time or from a CSV so that new tutors can start onboarding.',
     role: 'Supervisor',
     kind: 'Variant',
+    scenario: 'Interview & Offer',
+    path: 'Supervisor-registered clearance',
     steps: [
         {
             number: 1,
@@ -41,11 +43,13 @@ export const ADD_TUTORS = {
 
 export const FIX_THE_ROWS_A_CSV_IMPORT_SKIPPED = {
     id: 'application-fix-the-rows-a-csv-import-skipped',
-    docsId: 'flows-application-fix-the-rows-a-csv-import-skipped--docs',
+    docsId: 'flows-application-interview-offer-fix-the-rows-a-csv-import-skipped--docs',
     name: 'Fix the rows a CSV import skipped',
     story: 'As a supervisor, I want to fix or skip rows that need attention in a CSV import so that valid tutors are added without losing skipped entries.',
     role: 'Supervisor',
     kind: 'Exception',
+    scenario: 'Interview & Offer',
+    path: 'Supervisor-registered clearance',
     steps: [
         {
             number: 1,

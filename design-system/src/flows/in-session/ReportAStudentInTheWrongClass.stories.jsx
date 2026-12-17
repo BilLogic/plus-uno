@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/In-session/Report a student in the wrong class',
+    title: 'Flows/In-session/Roster Changes/Report a student in the wrong class',
     component: SessionFlow,
     tags: ['autodocs'],
     parameters: {

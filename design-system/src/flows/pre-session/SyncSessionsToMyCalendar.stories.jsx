@@ -18,7 +18,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Pre-session/Sync sessions to my calendar',
+    title: 'Flows/Pre-session/Standard Scheduling/Sync sessions to my calendar',
     component: SessionsPage,
     tags: ['autodocs'],
     parameters: {
@@ -57,7 +57,7 @@ export const SyncSessionsToMyCalendar = {
         // Done when text
         await expect(canvas.getByText(SYNC_SESSIONS_TO_MY_CALENDAR.doneWhen)).toBeInTheDocument();
 
-        // Screen link in "Screens in this Flow"
+        // Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Sessions' });
         await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-toolkit-sessions--docs');
     },

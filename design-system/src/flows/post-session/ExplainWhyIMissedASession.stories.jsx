@@ -20,7 +20,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Explain why I missed a session',
+    title: 'Flows/Post-session/Call-off Request/Explain why I missed a session',
     component: NoShowFlow,
     tags: ['autodocs'],
     parameters: {

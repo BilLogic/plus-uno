@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Upload a recording after I submitted',
+    title: 'Flows/Post-session/Session Reflection/Upload a recording after I submitted',
     component: SessionsPage,
     tags: ['autodocs'],
     parameters: {

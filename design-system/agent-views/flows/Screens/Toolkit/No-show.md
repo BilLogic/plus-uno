@@ -22,7 +22,7 @@ WholeFlow, Default, ReasonOpen, Other, SubmitWithoutReason, Sent
 
 ## Flows
 
-- [Explain why I missed a session](../../Post-session/Explain why I missed a session.md) — Exception; 4 steps
+- [Explain why I missed a session](../../Post-session/Call-off Request/Explain why I missed a session.md) — Exception; 4 steps
 
 ## Screen frame
 

@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: "Flows/Pre-session/Check today's sessions and fill-ins (Supervisor)",
+    title: "Flows/Pre-session/Standard Scheduling/Check today's sessions and fill-ins (Supervisor)",
     component: HomePage,
     tags: ['autodocs'],
     parameters: {
@@ -52,7 +52,7 @@ export const CheckTodaysSessionsAndFillInsSupervisor = {
         // 3. Done when text
         await expect(canvas.getByText(CHECK_TODAYS_SESSIONS_AND_FILL_INS.doneWhen)).toBeInTheDocument();
 
-        // 4. Screen link in "Screens in this Flow"
+        // 4. Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Home' });
         await expect(screenLink).toHaveAttribute('href', `./?path=/docs/${HOME_DOCS_ID}`);
     },

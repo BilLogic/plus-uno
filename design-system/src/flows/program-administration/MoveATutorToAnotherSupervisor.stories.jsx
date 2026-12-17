@@ -18,7 +18,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Program Administration/Move a tutor to another supervisor',
+    title: 'Flows/Program Administration/Supervisor Program Administration/Move a tutor to another supervisor',
     component: TutorRecordPage,
     tags: ['autodocs'],
     parameters: {

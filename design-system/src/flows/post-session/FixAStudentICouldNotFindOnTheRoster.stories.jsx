@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Fix a student I could not find on the roster',
+    title: 'Flows/Post-session/Roster Changes/Fix a student I could not find on the roster',
     component: ReflectionFlow,
     tags: ['autodocs'],
     parameters: {

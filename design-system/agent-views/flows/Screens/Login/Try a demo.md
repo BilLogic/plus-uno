@@ -22,7 +22,7 @@ No parts declared.
 
 ## Flows
 
-- [Try a demo](../../Onboarding/Try a demo.md) — Happy path; 2 steps
+- [Try a demo](../../Onboarding/No blueprint scenario/Try a demo.md) — Happy path; 2 steps
 
 ## Screen frame
 

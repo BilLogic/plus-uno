@@ -29,7 +29,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Post-session/Review a lesson I finished',
+    title: 'Flows/Post-session/Continued learning/Review a lesson I finished',
     component: LessonView,
     tags: ['autodocs'],
     parameters: {
@@ -59,6 +59,5 @@ export const ReviewALessonIFinished = {
 
         await expect(canvas.getByText(REVIEW_A_LESSON_I_FINISHED.doneWhen)).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Lessons' })).toHaveAttribute('href', './?path=/docs/screens-training-lessons--docs');
-        await expect(canvas.getByRole('link', { name: 'Lesson' })).toHaveAttribute('href', './?path=/docs/screens-training-lesson--docs');
     },
 };

@@ -19,7 +19,7 @@ const TEST = ['!dev'];
  * Board stories rest; only Test stories interact.
  */
 export default {
-    title: 'Flows/Program Administration/Tutors journey',
+    title: 'Flows/Program Administration/Supervisor Program Administration/Tutors journey',
     component: TutorsFlow,
     tags: ['!dev', '!autodocs'],
     parameters: {

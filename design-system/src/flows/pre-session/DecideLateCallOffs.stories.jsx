@@ -19,7 +19,7 @@ const renderFlowDocs = () => (
 );
 
 export default {
-    title: 'Flows/Pre-session/Decide late call-offs',
+    title: 'Flows/Pre-session/Call-off Request/Decide late call-offs',
     component: SessionsPage,
     tags: ['autodocs'],
     parameters: {

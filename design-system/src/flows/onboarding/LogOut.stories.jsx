@@ -19,14 +19,14 @@ const renderFlowDocs = () => (
         flow={LOG_OUT}
         screenStories={allScreenStories}
         partLinks={LOGIN_PART_LINKS}
-        screenLinks={LOGIN_SCREEN_LINKS}
+        screenLinks={{ ...LOGIN_SCREEN_LINKS, Home: 'screens-home-home--docs' }}
         statesPrefixes={ONBOARDING_STATES_PREFIXES}
         area="Onboarding"
     />
 );
 
 export default {
-    title: 'Flows/Onboarding/Log out',
+    title: 'Flows/Onboarding/No blueprint scenario/Log out',
     component: LoginView,
     tags: ['autodocs'],
     parameters: {
@@ -58,6 +58,6 @@ export const LogOut = {
         ]);
 
         await expect(canvas.getByText(LOG_OUT.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-log-in--docs');
+        await expect(canvas.getByRole('link', { name: 'Home' })).toHaveAttribute('href', './?path=/docs/screens-home-home--docs');
     },
 };
