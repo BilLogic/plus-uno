@@ -11,7 +11,7 @@ import {
     STUDENTS_STATES_PREFIX,
 } from './studentsScreen.js';
 
-const STUDENTS_FLOWS = flowsForScreen('Students');
+const STUDENTS_FLOWS = flowsForScreen('Toolkit/Students/Overview');
 
 const renderScreenDocs = () => (
     <ScreenPage
@@ -30,7 +30,7 @@ const renderScreenDocs = () => (
  * Toolkit › Students: everyone a tutor has tutored this semester, one row per student with how their week stands (Needs support, Eligible for reward or On track) and the date of their last session.
  */
 export default {
-    title: 'Screens/Toolkit/Students',
+    title: 'Screens/Toolkit/Students/Overview',
     component: StudentsPage,
     tags: ['autodocs'],
     parameters: {
@@ -55,12 +55,12 @@ export const Students = {
 
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-students-states--students-list');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-students-overview--students-list');
 
         await userEvent.click(combobox);
         const option = await within(document.body).findByRole('option', { name: /^No match$/ });
         await userEvent.click(option);
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-students-states--no-match');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-students-overview--no-match');
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
         for (const part of STUDENTS_PARTS) {

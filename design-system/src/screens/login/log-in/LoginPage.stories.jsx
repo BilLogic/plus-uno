@@ -27,6 +27,7 @@ function renderPage() {
         <PartPage
             part="LoginPage"
             flow="Login"
+            shared
             component={LoginPage}
             stories={stories}
             defaultProps={{

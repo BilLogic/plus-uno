@@ -17,10 +17,10 @@ export const ADMIN_PURPOSE = 'Admin is the supervisor workspace for reviewing fl
  * @type {Array<{ name: string, key: string, docsId: string, purpose: string }>}
  */
 export const ADMIN_SCREEN_LIST = [
-    { name: 'Coaching', key: 'Coaching', docsId: COACHING_DOCS_ID, purpose: COACHING_PURPOSE },
-    { name: 'Tutors', key: 'Tutors', docsId: TUTORS_DOCS_ID, purpose: TUTORS_PURPOSE },
-    { name: 'Tutor record', key: 'Tutor record', docsId: TUTOR_RECORD_DOCS_ID, purpose: TUTOR_RECORD_PURPOSE },
-    { name: 'Sessions', key: 'Admin/Sessions', docsId: SESSIONS_DOCS_ID, purpose: SESSIONS_PURPOSE },
+    { name: 'Coaching', key: 'Admin/Coaching/Overview', docsId: COACHING_DOCS_ID, purpose: COACHING_PURPOSE },
+    { name: 'Tutors', key: 'Admin/Tutors/Overview', docsId: TUTORS_DOCS_ID, purpose: TUTORS_PURPOSE },
+    { name: 'Tutor record', key: 'Admin/Tutors/Detail', docsId: TUTOR_RECORD_DOCS_ID, purpose: TUTOR_RECORD_PURPOSE },
+    { name: 'Sessions', key: 'Admin/Sessions/Overview', docsId: SESSIONS_DOCS_ID, purpose: SESSIONS_PURPOSE },
 ];
 
 const ADMIN_SCREEN_KEYS = new Set(ADMIN_SCREEN_LIST.map((scr) => scr.key));

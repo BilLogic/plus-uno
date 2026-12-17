@@ -54,7 +54,7 @@ test('the packaged lookup answers a Screen guide with its text, though the packa
     build(REPO_ROOT, dist);
     assert.ok(!fs.existsSync(path.join(dist, 'design-system/agent-views/flows')), 'the view files stay out of the package');
     const lookup = createLookup(dist, { readPaths: false });
-    const screen = lookup.guide('screen toolkit/sessions');
+    const screen = lookup.guide('screen toolkit/sessions/overview');
     assert.notEqual(screen.status, 'unknown');
     assert.match(screen.text ?? '', /^# /m, 'a Screen answers with its view');
     const flow = lookup.guide('flow write a reflection');

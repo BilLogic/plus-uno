@@ -12,17 +12,17 @@ As a tutor, I want to leave an in-progress reflection with Save and exit or the 
 ## Steps
 
 1. Open an owed reflection from Toolkit › Reflections by clicking Write on a row or Write reflection on the top card.
-   - **Screen:** Reflections
+   - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Owed`
    - **Parts:** Reflections table
 
 2. Work partway through the reflection (with Save and exit in the footer or the Sidebar back arrow to Reflections available at any step) and pick back up on Students.
-   - **Screen:** Reflection
+   - **Screen:** Toolkit/Reflections/Detail
    - **State:** `StudentsFromReflection`
    - **Parts:** Student questions section
 
 3. Finish Wrap-up and click Submit to open the Reflection submitted modal and return via Back to reflections.
-   - **Screen:** Reflection
+   - **Screen:** Toolkit/Reflections/Detail
    - **State:** `SubmittedFromReflections`
    - **Parts:** Submitted modal
 
@@ -32,5 +32,5 @@ Done when the tutor returns to the saved reflection, clicks Submit, and sees the
 
 ## Walk
 
-- **Screen:** Reflections
+- **Screen:** Toolkit/Reflections/Overview
 - **State:** `JourneyWrite`

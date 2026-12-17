@@ -57,7 +57,7 @@ const renderPage = (context) => (
 );
 
 export default {
-    title: 'Screens/Home/Home/Today card (Lead tutor)',
+    title: 'Screens/Home/Today card (Lead tutor)',
     component: TodayCardLeadTutor,
     excludeStories: ['ANATOMY', 'RULES', 'PART_PATTERNS'],
     tags: ['autodocs'],

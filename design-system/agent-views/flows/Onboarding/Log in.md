@@ -12,12 +12,12 @@ As a tutor or school admin, I want to log in with Google or Clever so that I can
 ## Steps
 
 1. Continue with Google or log in with Clever.
-   - **Screen:** Log in
+   - **Screen:** Login/Overview
    - **State:** `Login`
    - **Parts:** Login page, Login card
 
 2. Returning tutors who previously accepted agreements and school administrators using Clever skip Before you start and land directly on Home.
-   - **Screen:** Log in
+   - **Screen:** Login/Overview
    - **State:** `CleverPending`
    - **Parts:** Login card
 

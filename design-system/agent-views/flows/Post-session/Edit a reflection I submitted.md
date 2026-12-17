@@ -12,12 +12,12 @@ As a tutor, I want to open a submitted reflection read-only from Reflections and
 ## Steps
 
 1. In Reflections (with the Submitted pill or once caught up), click View on a submitted row to open the reflection read-only.
-   - **Screen:** Reflections
+   - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Submitted`
    - **Parts:** Reflections table
 
 2. Read the submitted Students answers as text with Saved and Edit reflection in the footer; clicking Edit reflection switches the step back to editable.
-   - **Screen:** Reflection
+   - **Screen:** Toolkit/Reflections/Detail
    - **State:** `StudentsView`
    - **Parts:** Student questions section
 
@@ -27,5 +27,5 @@ Done when the submitted reflection opens read-only on Students and Edit reflecti
 
 ## Walk
 
-- **Screen:** Reflections
+- **Screen:** Toolkit/Reflections/Overview
 - **State:** `JourneyView`

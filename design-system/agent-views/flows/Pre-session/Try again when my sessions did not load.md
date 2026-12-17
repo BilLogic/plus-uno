@@ -12,7 +12,7 @@ As a tutor, I want to select Try again or get the Zoom link in Slack if sessions
 ## Steps
 
 1. While Home loads or if sessions fail to load, wait for loading, select Try again, or get the Zoom link in Slack.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `TutorError`
    - **Parts:** Today card
 
@@ -22,5 +22,5 @@ Done when sessions load after Try again or the tutor gets the Zoom link in Slack
 
 ## Walk
 
-- **Screen:** Home
+- **Screen:** Home/Overview
 - **State:** `TutorError`

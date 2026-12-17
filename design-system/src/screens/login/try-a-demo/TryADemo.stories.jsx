@@ -7,7 +7,7 @@ import DemoPage from '@/flows/login/DemoPage.jsx';
  * Covers the two illustrated choice tiles, validation, and continuing with a choice.
  */
 export default {
-    title: 'Screens/Login/Try a demo/States',
+    title: 'Screens/Login/Try a demo',
     component: DemoPage,
     tags: ['!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },

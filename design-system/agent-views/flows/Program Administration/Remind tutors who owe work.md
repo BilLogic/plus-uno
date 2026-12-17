@@ -12,17 +12,17 @@ As a supervisor, I want to remind tutors who owe reflections, recordings, or les
 ## Steps
 
 1. Filter Tutors by Missing to isolate tutors who owe reflections, recordings, or lessons.
-   - **Screen:** Tutors
+   - **Screen:** Admin/Tutors/Overview
    - **State:** `Missing`
    - **Parts:** none
 
 2. Click Remind on one row, or select multiple rows and click Remind in the bulk bar.
-   - **Screen:** Tutors
+   - **Screen:** Admin/Tutors/Overview
    - **State:** `BulkSelection`
    - **Parts:** none
 
 3. A Flag confirms the reminder was sent in Slack (or offers Remind again if it did not send).
-   - **Screen:** Tutors
+   - **Screen:** Admin/Tutors/Overview
    - **State:** `ReminderSent`
    - **Parts:** none
 

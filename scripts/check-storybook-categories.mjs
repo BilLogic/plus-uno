@@ -39,9 +39,12 @@
  *      roots sits in one of that root's sources, and a page in one of a root's
  *      sources is titled under that root.
  *   9. Flows are titled under one of the six blueprint phases (`Flows/<Phase>/<Flow>`,
- *      plus `Flows/Overview`), and Screens under one of the five app areas
- *      (`Screens/<Area>/<Screen>`, `.../States`, `.../<Part>`, or
- *      `Screens/<Area>/Shared parts/<Part>`).
+ *      plus `Flows/Overview`). Screens sit under one of the five app areas:
+ *      Home and Login are `Screens/<Area>/<Page>`, Training, Toolkit and Admin
+ *      are `Screens/<Area>/<Tab>/<Page>`, and a shared Part is
+ *      `Screens/<Area>/Shared parts/<Part>`. One `Screens/Overview` lists the
+ *      shelf. A folder does not repeat its parent's name, a tab opens on
+ *      Overview, and Parts come after Screens. No title segment is Docs or States.
  *  10. Foundations › Expression › Motion is exactly the pages the sidebar sort lists under
  *      Foundations > Expression > Motion, Library among them: a page titled
  *      `Foundations/Expression/Motion/<name>` is listed, and a listed name has a page.
@@ -193,8 +196,17 @@ function flowShelfMessage(rel, title, segs, { phases }, legacy) {
   );
 }
 
+const TABBED_AREAS = new Set(['Training', 'Toolkit', 'Admin']);
+const FLAT_AREAS = new Set(['Home', 'Login']);
+
 function screenShelfMessage(rel, title, segs, { areas }) {
   if (title === 'Screens/Overview') return null;
+  if (segs.includes('Docs') || segs.includes('States')) {
+    return (
+      `${rel}  is titled "${title}", a Docs or States entry.\n` +
+      `      -> One page per Screen. Its state stories share that page's title.`
+    );
+  }
   const area = segs[1];
   if (!areas.includes(area)) {
     return (
@@ -202,14 +214,133 @@ function screenShelfMessage(rel, title, segs, { areas }) {
       `      -> Title Screen pages as Screens/<Area>/<Screen>, with <Area> in ${areas.join(' · ')}.`
     );
   }
-  if (segs.length === 3 && segs[2] !== 'Shared parts') return null; // overview or a screen page
-  // Any fourth segment passes: a screen's States page, a screen part, and a name under it are not told apart.
-  if (segs.length === 4) return null;
+  if (segs.length === 4 && segs[2] === 'Shared parts') return null;
+  if (FLAT_AREAS.has(area) && segs.length === 3) return null;
+  if (TABBED_AREAS.has(area) && segs.length === 4) return null;
+  if (TABBED_AREAS.has(area) && title === `Screens/${area}/Overview`) {
+    return (
+      `${rel}  is titled "${title}", an area Overview.\n` +
+      `      -> One Screens/Overview lists every area. A tab's first page is its Overview.`
+    );
+  }
   return (
     `${rel}  is titled "${title}", outside the Screen shelf path shapes.\n` +
-    '      -> Use Screens/<Area>/<Screen>, Screens/<Area>/<Screen>/States, ' +
-    'Screens/<Area>/<Screen>/<Part>, or Screens/<Area>/Shared parts/<Part>.'
+    '      -> Use Screens/<Area>/<Page> for Home and Login, Screens/<Area>/<Tab>/<Page> for Training, Toolkit and Admin, ' +
+    'or Screens/<Area>/Shared parts/<Part>.'
   );
+}
+
+/**
+ * The Screens sort node: the array that follows the Screens root.
+ *
+ * @param {{ storySortOrder?: unknown[] }} taxonomy
+ * @returns {unknown[]}
+ */
+export function screensSortOf(taxonomy) {
+  const order = taxonomy.storySortOrder ?? [];
+  const index = order.indexOf('Screens');
+  return Array.isArray(order[index + 1]) ? order[index + 1] : [];
+}
+
+/**
+ * Page names in a tab folder, in sidebar order. A name followed by an array is a folder, not a page.
+ *
+ * @param {unknown[]} sort
+ * @param {string} tabPath title path of the tab, such as `Screens/Toolkit/Sessions/Overview`
+ * @returns {string[] | null}
+ */
+function orderedPages(sort, tabPath) {
+  let node = sort;
+  for (const seg of tabPath.split('/').slice(1)) {
+    if (!Array.isArray(node)) return null;
+    const index = node.indexOf(seg);
+    if (index === -1 || !Array.isArray(node[index + 1])) return null;
+    node = node[index + 1];
+  }
+  if (!Array.isArray(node)) return null;
+  const names = [];
+  for (let i = 0; i < node.length; i++) {
+    if (typeof node[i] !== 'string' || node[i] === '*' || Array.isArray(node[i + 1])) continue;
+    names.push(node[i]);
+  }
+  return names;
+}
+
+/**
+ * Fails a Screen folder that repeats its parent, a tab whose first page is not Overview,
+ * or a Part listed before a Screen.
+ *
+ * @param {{ rel: string, title?: string | null }[]} pages
+ * @param {unknown[]} screensOrder
+ * @returns {string[]}
+ */
+export function screenShelfOrderFindings(pages, screensOrder) {
+  const findings = [];
+  const titled = pages.filter((p) => p.title?.startsWith('Screens/'));
+  for (const { rel, title } of titled) {
+    const segs = title.split('/');
+    for (let i = 1; i < segs.length; i++) {
+      if (segs[i] !== segs[i - 1]) continue;
+      findings.push(
+        `${rel}  is titled "${title}", a Screen folder "${segs[i]}" that repeats its parent "${segs[i - 1]}".\n` +
+          `      -> Name the page Overview, Detail, or its own name. A folder does not repeat its parent.`,
+      );
+      break;
+    }
+  }
+
+  const screenFiles = titled.filter((p) => /Screen\.stories\.jsx$/.test(p.rel));
+  const screenTitles = new Set(screenFiles.map((p) => p.title));
+  /** @type {Map<string, { screens: Set<string>, parts: Set<string>, rel: string }>} */
+  const tabs = new Map();
+  for (const page of screenFiles) {
+    const parent = page.title.split('/').slice(0, -1).join('/');
+    if (!tabs.has(parent)) tabs.set(parent, { screens: new Set(), parts: new Set(), rel: page.rel });
+    tabs.get(parent).screens.add(page.title.split('/').pop());
+  }
+  for (const page of titled) {
+    if (screenTitles.has(page.title) || page.title.endsWith('/States') || page.title.includes('/Shared parts/')) continue;
+    const parent = page.title.split('/').slice(0, -1).join('/');
+    const tab = tabs.get(parent);
+    if (!tab) continue;
+    const name = page.title.split('/').pop();
+    if (name === 'States' || name === 'Docs') continue;
+    tab.parts.add(name);
+  }
+
+  for (const [tab, info] of tabs) {
+    const ordered = orderedPages(screensOrder, tab);
+    if (!ordered) {
+      findings.push(
+        `${info.rel}  tab "${tab}" is not in the sidebar sort.\n` +
+          `      -> List it in storybook.taxonomy.json with Overview first.`,
+      );
+      continue;
+    }
+    const listed = ordered.filter((name) => info.screens.has(name) || info.parts.has(name));
+    const first = listed[0];
+    if (first !== 'Overview') {
+      findings.push(
+        `${info.rel}  tab "${tab}" opens on "${first ?? 'nothing'}", not Overview.\n` +
+          `      -> The tab's first page is Overview, the tab's main screen.`,
+      );
+    }
+    const indexOf = (name) => {
+      const index = ordered.indexOf(name);
+      return index === -1 ? ordered.length + 1 : index;
+    };
+    for (const part of info.parts) {
+      for (const screen of info.screens) {
+        if (indexOf(part) < indexOf(screen)) {
+          findings.push(
+            `${info.rel}  lists the Part "${part}" before the Screen "${screen}" in "${tab}".\n` +
+              `      -> Screens come first. Parts come last.`,
+          );
+        }
+      }
+    }
+  }
+  return findings;
 }
 
 const inputs = byRoot((repoRoot) => {
@@ -365,6 +496,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
       if (message) found.push(message);
     }
   }
+  for (const message of screenShelfOrderFindings(pages, screensSortOf(taxonomy))) found.push(message);
 
   // (10) Foundations › Expression › Motion and Foundations › Expression › Sound: the listed pages, and no others.
   const listed = (name, rootPath) => {
@@ -422,9 +554,6 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
     const segs = title.split('/');
     for (let i = 1; i < segs.length; i++) {
       if (segs[i] !== segs[i - 1]) continue;
-      // A Screen behind a tab takes the tab's label, which can be its area's name (Screens/Home/Home): the
-      // area folder is the shelf's own grouping, not a wrapper.
-      if (segs[0] === 'Screens' && i === 2) continue;
       const parent = segs.slice(0, i).join('/');
       const children = new Set(
         [...visibleTitles]

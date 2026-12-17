@@ -12,7 +12,7 @@ const renderFlowDocs = () => (
         flow={SEE_A_TUTORS_ATTENDANCE}
         screenStories={tutorRecordStates}
         partLinks={TUTOR_RECORD_PART_LINKS}
-        screenLinks={{ 'Tutor record': 'screens-admin-tutor-record--docs' }}
+        screenLinks={{ 'Tutor record': 'screens-admin-tutors-detail--docs' }}
         statesPrefixes={{ 'Tutor record': TUTOR_RECORD_STATES_PREFIX }}
         area="Program Administration"
     />
@@ -37,10 +37,10 @@ export const SeeATutorsAttendance = {
         await expect(canvas.getByRole('heading', { level: 1, name: "See a tutor's attendance" })).toBeInTheDocument();
         const shown = [1, 2].map((n) => canvas.getByTestId(`step-row-${n}`).querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-admin-tutor-record-states--record',
-            'screens-admin-tutor-record-states--status',
+            'screens-admin-tutors-detail--record',
+            'screens-admin-tutors-detail--status',
         ]);
         await expect(canvas.getByText(SEE_A_TUTORS_ATTENDANCE.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Tutor record' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutor-record--docs');
+        await expect(canvas.getByRole('link', { name: 'Tutor record' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutors-detail--docs');
     },
 };

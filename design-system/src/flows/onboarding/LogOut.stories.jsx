@@ -52,12 +52,12 @@ export const LogOut = {
         const step3 = canvas.getByTestId('step-row-3');
         const shown = [step1, step2, step3].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-home-home-states--tutor-menu',
-            'screens-home-home-states--tutor-menu',
-            'screens-login-log-in-states--logged-out',
+            'screens-home-overview--tutor-menu',
+            'screens-home-overview--tutor-menu',
+            'screens-login-overview--logged-out',
         ]);
 
         await expect(canvas.getByText(LOG_OUT.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-log-in--docs');
+        await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-overview--docs');
     },
 };

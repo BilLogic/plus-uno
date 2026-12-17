@@ -12,17 +12,17 @@ As a tutor, I want to see when the last spot in a weekly slot filled while I was
 ## Steps
 
 1. Click Sign up on an open weekly slot in Open to you to open the one-step Sign-up modal showing when, the dates, who is on it, and whether it fits the week.
-   - **Screen:** Toolkit/Sessions
+   - **Screen:** Toolkit/Sessions/Overview
    - **State:** `SignUpOneStep`
    - **Parts:** Sign-up modal
 
 2. Click Sign up for Tuesdays; if the last spot filled while deciding, the same Modal reads "This slot just filled", Tutors shows "5 of 5 · full", and the primary button becomes See other slots.
-   - **Screen:** Toolkit/Sessions
+   - **Screen:** Toolkit/Sessions/Overview
    - **State:** `SlotFilledWhileDeciding`
    - **Parts:** Sign-up modal
 
 3. Click See other slots to return to Open to you and pick another open slot.
-   - **Screen:** Toolkit/Sessions
+   - **Screen:** Toolkit/Sessions/Overview
    - **State:** `OpenToYouSchedule`
    - **Parts:** Sessions table
 
@@ -32,5 +32,5 @@ Done when See other slots closes the modal and returns to Open to you.
 
 ## Walk
 
-- **Screen:** Toolkit/Sessions
+- **Screen:** Toolkit/Sessions/Overview
 - **State:** `SeeOtherSlots`

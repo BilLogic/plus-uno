@@ -28,7 +28,7 @@ const renderScreenDocs = () => (
  * Admin › Tutor record: a supervisor's view of an individual tutor record.
  */
 export default {
-    title: 'Screens/Admin/Tutor record',
+    title: 'Screens/Admin/Tutors/Detail',
     component: TutorRecordPage,
     tags: ['autodocs'],
     parameters: {
@@ -56,12 +56,12 @@ export const TutorRecord = {
 
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-admin-tutor-record-states--record');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-admin-tutors-detail--record');
 
         await userEvent.click(combobox);
         const editOption = await within(document.body).findByRole('option', { name: /^Edit profile$/ });
         await userEvent.click(editOption);
-        await waitFor(() => expect(frame.getAttribute('data-story-id')).toBe('screens-admin-tutor-record-states--edit-profile'));
+        await waitFor(() => expect(frame.getAttribute('data-story-id')).toBe('screens-admin-tutors-detail--edit-profile'));
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
         const table = canvas.getByRole('table');

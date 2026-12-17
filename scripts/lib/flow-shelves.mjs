@@ -153,132 +153,146 @@ export function readShelves(repoRoot = REPO_ROOT) {
     }
   }
 
-  // 1. Screens shelf: key by `${area}/${name}`
+  // 1. Screens shelf. A screen is a *Screen.stories.jsx. Its id is the title
+  // without the Screens/ prefix (Home/Overview, Toolkit/Sessions/Detail). A states
+  // file shares that title, or still uses the older `<title>/States` form.
   if (fs.existsSync(path.join(repoRoot, screensDir))) {
     const storyFiles = documents(screensDir, { root: repoRoot, ext: ['.stories.jsx'] });
+    const titled = [];
     for (const file of storyFiles) {
       const src = text(file, { root: repoRoot });
       const title = titleOf(src);
-      if (!title) continue;
+      if (!title?.startsWith('Screens/')) continue;
+      titled.push({ file, src, title });
+    }
 
-      const screenMatch = title.match(/^Screens\/([^/]+)\/([^/]+)$/);
-      const partMatch = title.match(/^Screens\/([^/]+)\/([^/]+)\/([^/]+)$/);
-
-      if (screenMatch) {
-        const area = screenMatch[1];
-        const name = screenMatch[2];
-        const screenKey = `${area}/${name}`;
-        const dir = posix.dirname(file);
-
-        let statesPrefix = null;
-        const prefixLiteral = src.match(/statesStoryPrefix=['"]([^'"]+)['"]/);
-        if (prefixLiteral) {
-          statesPrefix = prefixLiteral[1];
-        } else {
-          const prefixVar = src.match(/statesStoryPrefix=\{([A-Za-z_$][\w$]*)\}/);
-          if (prefixVar) {
-            const varName = prefixVar[1];
-            const siblingFiles = fs.readdirSync(path.join(repoRoot, dir)).filter((f) => f.endsWith('.js') || f.endsWith('.jsx'));
-            for (const sib of siblingFiles) {
-              const sibSrc = text(posix.join(dir, sib), { root: repoRoot });
-              const m = sibSrc.match(new RegExp(`export\\s+const\\s+${varName}\\s*=\\s*['"]([^'"]+)['"]`));
-              if (m) {
-                statesPrefix = m[1];
-                break;
-              }
+    /**
+     * Reads the states prefix and the part names a screen file declares.
+     *
+     * @param {string} file
+     * @param {string} src
+     * @param {string} area
+     * @param {string} name
+     * @returns {{ statesPrefix: string, explicitStateKeys: string[] | null, ownedPartNames: Set<string>, dir: string }}
+     */
+    const screenMeta = (file, src, area, name) => {
+      const dir = posix.dirname(file);
+      let statesPrefix = null;
+      const prefixLiteral = src.match(/statesStoryPrefix=['"]([^'"]+)['"]/);
+      if (prefixLiteral) {
+        statesPrefix = prefixLiteral[1];
+      } else {
+        const prefixVar = src.match(/statesStoryPrefix=\{([A-Za-z_$][\w$]*)\}/);
+        if (prefixVar) {
+          const varName = prefixVar[1];
+          const siblingFiles = fs.readdirSync(path.join(repoRoot, dir)).filter((f) => f.endsWith('.js') || f.endsWith('.jsx'));
+          for (const sib of siblingFiles) {
+            const sibSrc = text(posix.join(dir, sib), { root: repoRoot });
+            const m = sibSrc.match(new RegExp(`export\\s+const\\s+${varName}\\s*=\\s*['"]([^'"]+)['"]`));
+            if (m) {
+              statesPrefix = m[1];
+              break;
             }
           }
         }
-        if (!statesPrefix) {
-          statesPrefix = storybookId(`Screens/${area}/${name}/States`);
-        }
-
-        let explicitStateKeys = null;
-        const keysMatch = src.match(/stateKeys=\{?\[([^\]]*)\]\}?/);
-        if (keysMatch) {
-          explicitStateKeys = keysMatch[1].split(',').map((s) => s.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
-        }
-
-        const ownedPartNames = new Set();
-        const camelName = name.replace(/[-_\s]+(.)?/g, (_, c) => (c ? c.toUpperCase() : ''));
-        const descFileName = `${camelName.charAt(0).toLowerCase() + camelName.slice(1)}Screen.js`;
-        const descFile = posix.join(dir, descFileName);
-        const legacyDescFile = posix.join(dir, `${name.charAt(0).toLowerCase() + name.slice(1)}Screen.js`);
-        const foundDesc = fs.existsSync(path.join(repoRoot, descFile))
-          ? descFile
-          : (fs.existsSync(path.join(repoRoot, legacyDescFile)) ? legacyDescFile : null);
-        if (foundDesc) {
-          const descSrc = text(foundDesc, { root: repoRoot });
-          for (const m of descSrc.matchAll(/name:\s*['"]([^'"]+)['"]/g)) {
-            ownedPartNames.add(m[1]);
-          }
-          for (const m of descSrc.matchAll(/name:\s*FLOW_PARTS_DATA\.([A-Za-z0-9_]+)\.([A-Za-z0-9_]+)\.name/g)) {
-            const partName = flowPartsData?.[m[1]]?.[m[2]]?.name;
-            if (partName) ownedPartNames.add(partName);
-          }
-        }
-
-        screens.set(screenKey, {
-          name,
-          area,
-          key: screenKey,
-          dir,
-          file,
-          title,
-          statesPrefix,
-          explicitStateKeys,
-          ownedPartNames,
-          statesFile: null,
-          statesTitle: null,
-          allExports: [],
-          activeStates: [],
-          offeredStates: [],
-        });
-      } else if (partMatch && !title.endsWith('/States')) {
-        const area = partMatch[1];
-        const screenName = partMatch[2];
-        const partTitle = partMatch[3];
-        parts.push({
-          name: partTitle,
-          area,
-          screenName,
-          shared: screenName === 'Shared parts',
-          file,
-        });
       }
-    }
+      if (!statesPrefix) statesPrefix = storybookId(`Screens/${area}/${name}/States`);
 
-    // Now look for States stories for each screen
-    for (const file of storyFiles) {
-      const src = text(file, { root: repoRoot });
-      const title = titleOf(src);
-      if (!title) continue;
+      let explicitStateKeys = null;
+      const keysMatch = src.match(/stateKeys=\{?\[([^\]]*)\]\}?/);
+      if (keysMatch) {
+        explicitStateKeys = keysMatch[1].split(',').map((s) => s.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
+      }
 
-      const statesMatch = title.match(/^Screens\/([^/]+)\/([^/]+)\/States$/);
-      if (statesMatch) {
-        const area = statesMatch[1];
-        const screenName = statesMatch[2];
-        const screenKey = `${area}/${screenName}`;
-        const screen = screens.get(screenKey);
-        if (screen) {
-          screen.statesFile = file;
-          screen.statesTitle = title;
-          const exportsList = storyExportsOf(src);
-          screen.allExports = exportsList;
-          screen.activeStates = exportsList.filter((exp) => !isTestStoryExport(exp, src));
-          screen.offeredStates = screen.explicitStateKeys && screen.explicitStateKeys.length > 0
-            ? screen.explicitStateKeys
-            : screen.activeStates;
+      const ownedPartNames = new Set();
+      const camelName = name.replace(/[-_\s/]+(.)?/g, (_, c) => (c ? c.toUpperCase() : ''));
+      const descFileName = `${camelName.charAt(0).toLowerCase() + camelName.slice(1)}Screen.js`;
+      const descFile = posix.join(dir, descFileName);
+      const legacyDescFile = posix.join(dir, `${name.charAt(0).toLowerCase() + name.slice(1)}Screen.js`);
+      let foundDesc = fs.existsSync(path.join(repoRoot, descFile))
+        ? descFile
+        : (fs.existsSync(path.join(repoRoot, legacyDescFile)) ? legacyDescFile : null);
+      if (!foundDesc) {
+        const hit = fs.readdirSync(path.join(repoRoot, dir)).find((f) => /Screen\.js$/.test(f));
+        if (hit) foundDesc = posix.join(dir, hit);
+      }
+      if (foundDesc) {
+        const descSrc = text(foundDesc, { root: repoRoot });
+        for (const m of descSrc.matchAll(/name:\s*['"]([^'"]+)['"]/g)) ownedPartNames.add(m[1]);
+        for (const m of descSrc.matchAll(/name:\s*FLOW_PARTS_DATA\.([A-Za-z0-9_]+)\.([A-Za-z0-9_]+)\.name/g)) {
+          const partName = flowPartsData?.[m[1]]?.[m[2]]?.name;
+          if (partName) ownedPartNames.add(partName);
         }
       }
+      return { statesPrefix, explicitStateKeys, ownedPartNames, dir };
+    };
+
+    for (const { file, src, title } of titled) {
+      if (!/Screen\.stories\.jsx$/.test(file)) continue;
+      const rest = title.slice('Screens/'.length);
+      const slash = rest.indexOf('/');
+      const area = slash === -1 ? rest : rest.slice(0, slash);
+      const name = slash === -1 ? rest : rest.slice(slash + 1);
+      const screenKey = `${area}/${name}`;
+      const meta = screenMeta(file, src, area, name);
+      screens.set(screenKey, {
+        name,
+        area,
+        key: screenKey,
+        dir: meta.dir,
+        file,
+        title,
+        statesPrefix: meta.statesPrefix,
+        explicitStateKeys: meta.explicitStateKeys,
+        ownedPartNames: meta.ownedPartNames,
+        statesFile: null,
+        statesTitle: null,
+        allExports: [],
+        activeStates: [],
+        offeredStates: [],
+      });
     }
 
-    // Associate parts found with screens
+    const attachStates = (screen, file, src, title) => {
+      screen.statesFile = file;
+      screen.statesTitle = title;
+      const exportsList = storyExportsOf(src);
+      screen.allExports = exportsList;
+      screen.activeStates = exportsList.filter((exp) => !isTestStoryExport(exp, src));
+      screen.offeredStates = screen.explicitStateKeys && screen.explicitStateKeys.length > 0
+        ? screen.explicitStateKeys
+        : screen.activeStates;
+    };
+
+    for (const { file, src, title } of titled) {
+      if (/Screen\.stories\.jsx$/.test(file)) continue;
+      const owner = [...screens.values()].find((s) => title === s.title || title === `${s.title}/States`);
+      if (owner) attachStates(owner, file, src, title);
+    }
+
+    for (const { file, title } of titled) {
+      if (/Screen\.stories\.jsx$/.test(file) || title === 'Screens/Overview' || title.endsWith('/States')) continue;
+      if ([...screens.values()].some((s) => title === s.title || title === `${s.title}/States`)) continue;
+      const segs = title.split('/');
+      if (segs.length < 3) continue;
+      const area = segs[1];
+      const name = segs[segs.length - 1];
+      const shared = segs.includes('Shared parts');
+      const parent = segs.slice(0, -1).join('/');
+      const candidates = [...screens.values()].filter((s) => {
+        const screenParent = s.title.split('/').slice(0, -1).join('/');
+        return s.area === area && (s.title === parent || screenParent === parent);
+      });
+      const owner = shared
+        ? null
+        : (candidates.length === 1 ? candidates[0] : candidates.find((s) => s.ownedPartNames.has(name)) ?? null);
+      const screenName = shared ? 'Shared parts' : (owner ? owner.name : (segs.length >= 4 ? segs[2] : name));
+      parts.push({ name, area, screenName, shared, file });
+    }
+
     for (const part of parts) {
       const screen = screens.get(`${part.area}/${part.screenName}`);
-      if (screen) {
-        screen.ownedPartNames.add(part.name);
-      }
+      if (screen) screen.ownedPartNames.add(part.name);
     }
   }
 

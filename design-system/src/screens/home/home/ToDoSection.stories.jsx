@@ -46,7 +46,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Home/Home/To do section',
+    title: 'Screens/Home/To do section',
     component: ToDoSection,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],

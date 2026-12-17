@@ -39,7 +39,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Home/Home/Notice message',
+    title: 'Screens/Home/Notice message',
     component: NoticeMessage,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],

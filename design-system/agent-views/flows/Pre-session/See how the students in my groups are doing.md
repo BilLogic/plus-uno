@@ -12,7 +12,7 @@ As a lead tutor, I want to view, filter, search, and page through students acros
 ## Steps
 
 1. Open Toolkit › Students as a lead tutor to view students across the groups you lead this semester, paged at 50 with Previous and Next, the All students, Needs support, and Eligible for reward pills, and Search students.
-   - **Screen:** Students
+   - **Screen:** Toolkit/Students/Overview
    - **State:** `LeadView`
    - **Parts:** Students table
 
@@ -22,5 +22,5 @@ Done when the lead tutor can filter, search, and page through students across th
 
 ## Walk
 
-- **Screen:** Students
+- **Screen:** Toolkit/Students/Overview
 - **State:** `PageLeadView`

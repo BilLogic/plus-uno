@@ -35,7 +35,7 @@ const expectTablesFit = async (canvasElement) => {
  * Run: npx vitest run --project=storybook design-system/src/screens/training/onboarding/Onboarding.stories.jsx
  */
 export default {
-    title: 'Screens/Training/Onboarding/States',
+    title: 'Screens/Training/Onboarding/Overview',
     component: OnboardingPage,
     tags: ['!dev', '!autodocs'],
     parameters: {

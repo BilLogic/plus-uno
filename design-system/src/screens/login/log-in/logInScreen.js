@@ -16,7 +16,7 @@ export const LOG_IN_PARTS = [
     {
         name: 'Login card',
         purpose: FLOW_PARTS_DATA.Login.LoginCard.description,
-        docsId: 'screens-login-log-in-login-card--docs',
+        docsId: 'screens-login-login-card--docs',
     },
     {
         name: 'Login page',
@@ -26,7 +26,7 @@ export const LOG_IN_PARTS = [
 ];
 
 /** The Onboarding flows that cross the Log in screen */
-export const LOG_IN_FLOWS = flowsForScreen('Log in', onboardingFlowsRecords);
+export const LOG_IN_FLOWS = flowsForScreen('Login/Overview', onboardingFlowsRecords);
 
 /** The Storybook story prefix for Log in state stories */
-export const LOG_IN_STATES_PREFIX = 'screens-login-log-in-states';
+export const LOG_IN_STATES_PREFIX = 'screens-login-overview';

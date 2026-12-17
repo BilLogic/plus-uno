@@ -46,7 +46,7 @@ export const CheckWhetherTutorsAreKeepingUpSupervisor = {
         const rows = CHECK_WHETHER_TUTORS_ARE_KEEPING_UP.steps.map((step) => canvas.getByTestId(`step-row-${step.number}`));
         const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-home-home-states--supervisor',
+            'screens-home-overview--supervisor',
         ]);
 
         // 3. Done when text

@@ -12,12 +12,12 @@ As a tutor, I want to work through open reflections and lessons in To do so that
 ## Steps
 
 1. Check open items at the top of To do above items done this week, and use the All, To do and Done tabs to filter.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `Tutor`
    - **Parts:** To do section
 
 2. Select Write reflection or Start lesson on an open row, or Start lesson on the Certified Tutor row.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `Tutor`
    - **Parts:** To do section
 
@@ -27,5 +27,5 @@ Done when an owed reflection or lesson is started from To do.
 
 ## Walk
 
-- **Screen:** Home
+- **Screen:** Home/Overview
 - **State:** `Tutor`

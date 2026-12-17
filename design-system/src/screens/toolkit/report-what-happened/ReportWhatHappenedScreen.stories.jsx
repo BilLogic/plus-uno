@@ -11,7 +11,7 @@ import {
     REPORT_WHAT_HAPPENED_STATES_PREFIX,
 } from './reportWhatHappenedScreen.js';
 
-const REPORT_WHAT_HAPPENED_FLOWS = flowsForScreen('Report what happened');
+const REPORT_WHAT_HAPPENED_FLOWS = flowsForScreen('Toolkit/Reflections/Report what happened');
 
 const renderScreenDocs = () => (
     <ScreenPage
@@ -30,7 +30,7 @@ const renderScreenDocs = () => (
  * Toolkit › Report what happened: the form a tutor sends instead of a reflection when the session did not happen and no attendance was recorded.
  */
 export default {
-    title: 'Screens/Toolkit/Report what happened',
+    title: 'Screens/Toolkit/Reflections/Report what happened',
     component: ReportFlow,
     tags: ['autodocs'],
     parameters: {
@@ -41,9 +41,9 @@ export default {
     },
 };
 
-export const ReportWhatHappened = {
+export const ScreenPageStory = {
     tags: ['!dev'],
-    name: 'Report what happened',
+    name: 'Screen page',
     render: renderScreenDocs,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -55,12 +55,12 @@ export const ReportWhatHappened = {
 
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-report-what-happened-states--whole-flow');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-reflections-report-what-happened--whole-flow');
 
         await userEvent.click(combobox);
         const option = await within(document.body).findByRole('option', { name: /^Report what happened$/ });
         await userEvent.click(option);
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-report-what-happened-states--report-what-happened');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-reflections-report-what-happened--report-what-happened');
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
         for (const part of REPORT_WHAT_HAPPENED_PARTS) {

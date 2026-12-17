@@ -12,12 +12,12 @@ As a tutor, I want to pick up an open fill-in so that I can add sessions that fi
 ## Steps
 
 1. Scan Open to you (or Schedule set to All sessions) for an open fill-in; if nothing fits, the empty block notes that new fill-ins also post to #sessions-in-need.
-   - **Screen:** Toolkit/Sessions
+   - **Screen:** Toolkit/Sessions/Overview
    - **State:** `OpenToYouSchedule`
    - **Parts:** Sessions table
 
 2. For a one-session fill-in, click Take session; it goes straight through and confirms with a Flag offering Undo and Add to calendar, or shows a warning Flag if another tutor took it first.
-   - **Screen:** Toolkit/Sessions
+   - **Screen:** Toolkit/Sessions/Overview
    - **State:** `Taken`
    - **Parts:** Fill-in flag
 

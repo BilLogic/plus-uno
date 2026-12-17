@@ -42,30 +42,30 @@ export const HOME_ROLES = parsedRoles.roles;
 export const HOME_ROLES_SHARED = parsedRoles.shared;
 
 /** The Storybook story prefix for Home state stories */
-export const HOME_STATES_PREFIX = 'screens-home-home-states';
+export const HOME_STATES_PREFIX = 'screens-home-overview';
 
 /** The Screen's docs page id, which every Home Flow links to. */
-export const HOME_DOCS_ID = 'screens-home-home--docs';
+export const HOME_DOCS_ID = 'screens-home-overview--docs';
 
 /**
  * Owned parts for the Home screen, with purposes read directly from flow-parts.json.
  */
 export const HOME_PARTS = [
-    { name: 'Today card', purpose: FLOW_PARTS_DATA.Home.TodayCard.description, docsId: 'screens-home-home-today-card--docs' },
-    { name: 'Today card (Lead tutor)', purpose: FLOW_PARTS_DATA.Home.TodayCardLeadTutor.description, docsId: 'screens-home-home-today-card-lead-tutor--docs' },
-    { name: 'Notice message', purpose: FLOW_PARTS_DATA.Home.NoticeMessage.description, docsId: 'screens-home-home-notice-message--docs' },
-    { name: 'To do section', purpose: FLOW_PARTS_DATA.Home.ToDoSection.description, docsId: 'screens-home-home-to-do-section--docs' },
-    { name: 'To do section (Supervisor)', purpose: FLOW_PARTS_DATA.Home.ToDoSectionSupervisor.description, docsId: 'screens-home-home-to-do-section-supervisor--docs' },
-    { name: 'Students card', purpose: FLOW_PARTS_DATA.Home.StudentsCard.description, docsId: 'screens-home-home-students-card--docs' },
-    { name: 'Inbox panel', purpose: FLOW_PARTS_DATA.Home.InboxPanel.description, docsId: 'screens-home-home-inbox-panel--docs' },
-    { name: 'Profile menu', purpose: FLOW_PARTS_DATA.Home.ProfileMenu.description, docsId: 'screens-home-home-profile-menu--docs' },
+    { name: 'Today card', purpose: FLOW_PARTS_DATA.Home.TodayCard.description, docsId: 'screens-home-today-card--docs' },
+    { name: 'Today card (Lead tutor)', purpose: FLOW_PARTS_DATA.Home.TodayCardLeadTutor.description, docsId: 'screens-home-today-card-lead-tutor--docs' },
+    { name: 'Notice message', purpose: FLOW_PARTS_DATA.Home.NoticeMessage.description, docsId: 'screens-home-notice-message--docs' },
+    { name: 'To do section', purpose: FLOW_PARTS_DATA.Home.ToDoSection.description, docsId: 'screens-home-to-do-section--docs' },
+    { name: 'To do section (Supervisor)', purpose: FLOW_PARTS_DATA.Home.ToDoSectionSupervisor.description, docsId: 'screens-home-to-do-section-supervisor--docs' },
+    { name: 'Students card', purpose: FLOW_PARTS_DATA.Home.StudentsCard.description, docsId: 'screens-home-students-card--docs' },
+    { name: 'Inbox panel', purpose: FLOW_PARTS_DATA.Home.InboxPanel.description, docsId: 'screens-home-inbox-panel--docs' },
+    { name: 'Profile menu', purpose: FLOW_PARTS_DATA.Home.ProfileMenu.description, docsId: 'screens-home-profile-menu--docs' },
 ];
 
 /** A Part's docs page by display name, for the Flow pages' step links. */
 export const HOME_PART_LINKS = Object.fromEntries(HOME_PARTS.map((p) => [p.name, p.docsId]));
 
 /** The Flows that cross the Home screen */
-export const HOME_FLOWS = flowsForScreen('Home', [
+export const HOME_FLOWS = flowsForScreen('Home/Overview', [
     onboardingFlows,
     preSessionFlows,
     inSessionFlows,
@@ -82,5 +82,5 @@ export const HOME_FLOWS_BY_PHASE = [
     ['Program Administration', programAdministrationFlows],
 ].map(([phase, records]) => ({
     phase,
-    flows: Object.values(records).filter((f) => f && Array.isArray(f.steps) && f.steps.some((st) => st.screen === 'Home')),
+    flows: Object.values(records).filter((f) => f && Array.isArray(f.steps) && f.steps.some((st) => st.screen === 'Home/Overview')),
 }));

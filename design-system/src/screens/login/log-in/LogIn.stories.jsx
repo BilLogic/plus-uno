@@ -9,7 +9,7 @@ import { LOGIN_USER } from '@/flows/login/fixtures.js';
  * in-flight loading spinners.
  */
 export default {
-    title: 'Screens/Login/Log in/States',
+    title: 'Screens/Login/Overview',
     component: LoginView,
     tags: ['!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },

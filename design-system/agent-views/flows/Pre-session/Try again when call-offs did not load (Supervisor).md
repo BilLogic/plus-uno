@@ -12,7 +12,7 @@ As a supervisor, I want to select Try again if call-offs fail to load so that I 
 ## Steps
 
 1. While Home loads or if call-offs fail to load, wait for loading or select Try again while tutor requests stay pending.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `SupervisorError`
    - **Parts:** To do section (Supervisor)
 
@@ -22,5 +22,5 @@ Done when call-offs load after Try again.
 
 ## Walk
 
-- **Screen:** Home
+- **Screen:** Home/Overview
 - **State:** `SupervisorError`

@@ -46,7 +46,7 @@ export const TryAgainWhenMySessionsDidNotLoad = {
         const rows = TRY_AGAIN_WHEN_MY_SESSIONS_DID_NOT_LOAD.steps.map((step) => canvas.getByTestId(`step-row-${step.number}`));
         const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-home-home-states--tutor-error',
+            'screens-home-overview--tutor-error',
         ]);
 
         // 3. Done when text

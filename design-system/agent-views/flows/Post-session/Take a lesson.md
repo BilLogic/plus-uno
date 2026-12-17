@@ -12,32 +12,32 @@ As a tutor, I want to take a lesson so that I can answer its questions, get and 
 ## Steps
 
 1. Choose Resume or Start on Lessons to open the lesson.
-   - **Screen:** Lessons
+   - **Screen:** Training/Lessons/Overview
    - **State:** `Lessons`
    - **Parts:** none
 
 2. Read the section's reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question).
-   - **Screen:** Lesson
+   - **Screen:** Training/Lessons/Detail
    - **State:** `Lesson`
    - **Parts:** none
 
 3. While AI feedback is generated, the answer locks under Your answer and Reading your answer… shows with Next disabled.
-   - **Screen:** Lesson
+   - **Screen:** Training/Lessons/Detail
    - **State:** `ReadingTheAnswer`
    - **Parts:** none
 
 4. When AI feedback arrives (What you did well, Try next time, and For example), pick a rating to unlock Next.
-   - **Screen:** Lesson
+   - **Screen:** Training/Lessons/Detail
    - **State:** `FeedbackToRate`
    - **Parts:** none
 
 5. Once the rating is submitted, Revise appears above the answer (up to 3 rounds), Next is enabled, and the Before you go on popup is dismissed.
-   - **Screen:** Lesson
+   - **Screen:** Training/Lessons/Detail
    - **State:** `RatingSubmitted`
    - **Parts:** none
 
 6. On Finish, return to Lessons where the Lesson complete Flag is announced.
-   - **Screen:** Lessons
+   - **Screen:** Training/Lessons/Overview
    - **State:** `LessonComplete`
    - **Parts:** none
 
@@ -47,5 +47,5 @@ Done when Finish returns to Lessons, the Lesson complete Flag is announced, and 
 
 ## Walk
 
-- **Screen:** Lessons
+- **Screen:** Training/Lessons/Overview
 - **State:** `WholeFlow`

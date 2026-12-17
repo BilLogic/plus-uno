@@ -43,12 +43,12 @@ const PART_DOCS_IDS = new Set([
 ].map((module) => `${kebab(module.default.title)}--docs`));
 
 const HOME_FLOWS = HOME_FLOWS_BY_PHASE.flatMap(({ flows }) => flows)
-    .filter((flow) => flow.steps.some((step) => step.screen === 'Home'));
+    .filter((flow) => flow.steps.some((step) => step.screen === 'Home/Overview'));
 
 /** Only the steps that show Home are checked against Home: other Screens have their own pickers. */
 const homeStepsOf = (flow) => [
-    ...flow.steps.filter((step) => step.screen === 'Home'),
-    ...(flow.walk?.screen === 'Home' ? [{ ...flow.walk, parts: [] }] : []),
+    ...flow.steps.filter((step) => step.screen === 'Home/Overview'),
+    ...(flow.walk?.screen === 'Home/Overview' ? [{ ...flow.walk, parts: [] }] : []),
 ];
 
 /** Shipped docs name stories and Parts, never a board file or a ruling date. */
@@ -81,7 +81,7 @@ describe('Flows › Home › Overview', () => {
 
         const screens = document.querySelector('section[aria-labelledby="heading-screens"]');
         expect(within(screens).getByText('Home')).toBeInTheDocument();
-        expect(within(screens).getByRole('link', { name: 'Open Home' })).toHaveAttribute('href', './?path=/docs/screens-home-home--docs');
+        expect(within(screens).getByRole('link', { name: 'Open Home' })).toHaveAttribute('href', './?path=/docs/screens-home-overview--docs');
     });
 });
 
@@ -101,7 +101,7 @@ describe('Flows › Home › Flow records', () => {
             for (const step of homeStepsOf(flow)) {
                 expect(HOME_STATE_KEYS.has(step.state), `${flow.name}: ${step.state} is not a Home state`).toBe(true);
             }
-            for (const part of flow.steps.filter((step) => step.screen === 'Home').flatMap((step) => step.parts)) {
+            for (const part of flow.steps.filter((step) => step.screen === 'Home/Overview').flatMap((step) => step.parts)) {
                 expect(HOME_PART_LINKS[part], `${part} has no Part link`).toBeTruthy();
             }
         }

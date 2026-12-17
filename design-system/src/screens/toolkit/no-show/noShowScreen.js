@@ -10,8 +10,8 @@ export const NO_SHOW_PARTS = [
     {
         name: FLOW_PARTS_DATA.Toolkit.NoShowModal.name,
         purpose: FLOW_PARTS_DATA.Toolkit.NoShowModal.description,
-        docsId: 'screens-toolkit-no-show-no-show-modal--docs',
+        docsId: 'screens-toolkit-reflections-no-show-modal--docs',
     },
 ];
 
-export const NO_SHOW_STATES_PREFIX = 'screens-toolkit-no-show-states';
+export const NO_SHOW_STATES_PREFIX = 'screens-toolkit-reflections-no-show';

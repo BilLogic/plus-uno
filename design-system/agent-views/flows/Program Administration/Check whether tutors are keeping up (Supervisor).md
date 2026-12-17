@@ -12,7 +12,7 @@ As a supervisor, I want to check tutor keeping-up rates so that I can spot what 
 ## Steps
 
 1. Check "Are tutors keeping up?" for Sessions attended and Reflections on time against their goals, or select Coaching.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `Supervisor`
    - **Parts:** To do section (Supervisor)
 
@@ -22,5 +22,5 @@ Done when keeping-up metrics are reviewed on Home.
 
 ## Walk
 
-- **Screen:** Home
+- **Screen:** Home/Overview
 - **State:** `Supervisor`

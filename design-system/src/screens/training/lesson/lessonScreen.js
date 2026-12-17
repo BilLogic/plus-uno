@@ -9,13 +9,13 @@ export { purposeOf };
 export const LESSON_PURPOSE = purposeOf(screenStoriesRaw);
 
 /** The Screen's docs page id, which Training Flows and Overview link to. */
-export const LESSON_DOCS_ID = 'screens-training-lesson--docs';
+export const LESSON_DOCS_ID = 'screens-training-lessons-detail--docs';
 
 /** Owned parts for the Lesson screen. */
 export const LESSON_PARTS = [];
 
 /** Flows that cross the Lesson screen. */
-export const LESSON_FLOWS = flowsForScreen('Lesson', postSessionFlows);
+export const LESSON_FLOWS = flowsForScreen('Training/Lessons/Detail', postSessionFlows);
 
 /** The Storybook story prefix for Lesson state stories. */
-export const LESSON_STATES_PREFIX = 'screens-training-lesson-states';
+export const LESSON_STATES_PREFIX = 'screens-training-lessons-detail';

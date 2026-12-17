@@ -12,7 +12,7 @@ const renderFlowDocs = () => (
         flow={BROWSE_SESSION_CLIPS}
         screenStories={{ Clips: clipsStates }}
         partLinks={CLIPS_PART_LINKS}
-        screenLinks={{ Clips: 'screens-training-clips--docs' }}
+        screenLinks={{ Clips: 'screens-training-clips-overview--docs' }}
         statesPrefixes={{ Clips: CLIPS_STATES_PREFIX }}
         area="Post-session"
     />
@@ -43,12 +43,12 @@ export const BrowseSessionClips = {
         const rows = [1, 2, 3].map((n) => canvas.getByTestId(`step-row-${n}`));
         const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-training-clips-states--library',
-            'screens-training-clips-states--see-all',
-            'screens-training-clips-states--filtered',
+            'screens-training-clips-overview--library',
+            'screens-training-clips-overview--see-all',
+            'screens-training-clips-overview--filtered',
         ]);
 
         await expect(canvas.getByText(BROWSE_SESSION_CLIPS.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Clips' })).toHaveAttribute('href', './?path=/docs/screens-training-clips--docs');
+        await expect(canvas.getByRole('link', { name: 'Clips' })).toHaveAttribute('href', './?path=/docs/screens-training-clips-overview--docs');
     },
 };

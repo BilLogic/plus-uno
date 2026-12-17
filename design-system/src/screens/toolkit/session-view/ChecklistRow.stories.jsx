@@ -50,7 +50,7 @@ const renderPage = () => (
  * second line. One click anywhere on the row checks it.
  */
 export default {
-    title: 'Screens/Toolkit/Session view/Checklist row',
+    title: 'Screens/Toolkit/Sessions/Checklist row',
     component: ChecklistRow,
     tags: ['autodocs'],
     parameters: {

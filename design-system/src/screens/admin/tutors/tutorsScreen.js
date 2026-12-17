@@ -10,10 +10,10 @@ export { purposeOf, flowsForScreen };
 export const TUTORS_PURPOSE = purposeOf(screenStoriesRaw);
 
 /** The Storybook story prefix for Tutors state stories */
-export const TUTORS_STATES_PREFIX = 'screens-admin-tutors-states';
+export const TUTORS_STATES_PREFIX = 'screens-admin-tutors-overview';
 
 /** The Screen's docs page id. */
-export const TUTORS_DOCS_ID = 'screens-admin-tutors--docs';
+export const TUTORS_DOCS_ID = 'screens-admin-tutors-overview--docs';
 
 /** Owned parts for the Tutors screen. */
 export const TUTORS_PARTS = [];
@@ -22,7 +22,7 @@ export const TUTORS_PARTS = [];
 export const TUTORS_PART_LINKS = Object.fromEntries(TUTORS_PARTS.map((p) => [p.name, p.docsId]));
 
 /** The Flows that cross the Tutors screen */
-export const TUTORS_FLOWS = flowsForScreen('Tutors', [
+export const TUTORS_FLOWS = flowsForScreen('Admin/Tutors/Overview', [
     applicationFlows,
     programAdministrationFlows,
 ]);

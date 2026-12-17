@@ -12,17 +12,17 @@ As a supervisor, I want to edit and save a tutor's profile so that their contact
 ## Steps
 
 1. Open a tutor record on the Profile tab and click Edit.
-   - **Screen:** Tutor record
+   - **Screen:** Admin/Tutors/Detail
    - **State:** `Record`
    - **Parts:** none
 
 2. Update the profile fields and click Save and update.
-   - **Screen:** Tutor record
+   - **Screen:** Admin/Tutors/Detail
    - **State:** `EditProfile`
    - **Parts:** none
 
 3. A confirmation Flag shows the profile is saved (or a SectionMessage keeps entries and offers Try again if saving fails).
-   - **Screen:** Tutor record
+   - **Screen:** Admin/Tutors/Detail
    - **State:** `Saved`
    - **Parts:** none
 

@@ -24,4 +24,4 @@ export const REFLECTIONS_PARTS = [
     },
 ];
 
-export const REFLECTIONS_STATES_PREFIX = 'screens-toolkit-reflections-states';
+export const REFLECTIONS_STATES_PREFIX = 'screens-toolkit-reflections-overview';

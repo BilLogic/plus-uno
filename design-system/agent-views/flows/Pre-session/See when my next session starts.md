@@ -12,12 +12,12 @@ As a tutor, I want to see when my next session starts and review my student grou
 ## Steps
 
 1. Open Home and check the next session countdown, school and teacher, day timeline, and Next 5 days.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `Tutor`
    - **Parts:** Today card
 
 2. Review the likely student group, notes, minutes, and skills against the goal, or select All students.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `Tutor`
    - **Parts:** Students card
 
@@ -27,5 +27,5 @@ Done when the next session and student group are reviewed on Home.
 
 ## Walk
 
-- **Screen:** Home
+- **Screen:** Home/Overview
 - **State:** `Tutor`

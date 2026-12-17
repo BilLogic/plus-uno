@@ -12,12 +12,12 @@ As a tutor, I want to wrap up Work with students and move into Reflect so that t
 ## Steps
 
 1. Finish Work with students and click Next: Reflect (or Reflect in the Sidebar) to wrap up the session.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `WorkWithStudents`
    - **Parts:** Student table
 
 2. Land on Session information in Reflection with the attendance and engagement you marked carried over.
-   - **Screen:** Reflection
+   - **Screen:** Toolkit/Reflections/Detail
    - **State:** `SessionInformation`
    - **Parts:** Session info card, Recording upload section
 
@@ -27,5 +27,5 @@ Done when Reflection opens on Session information carrying the attendance and en
 
 ## Walk
 
-- **Screen:** Session view
+- **Screen:** Toolkit/Sessions/Detail
 - **State:** `TestReflectCarriesRecorded`

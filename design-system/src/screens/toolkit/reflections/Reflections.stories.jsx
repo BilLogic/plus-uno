@@ -30,7 +30,7 @@ import ReflectionsPage, { NeedsSupportBars } from '@/flows/toolkit/reflections/R
  * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/reflections/Reflections.stories.jsx
  */
 export default {
-    title: 'Screens/Toolkit/Reflections/States',
+    title: 'Screens/Toolkit/Reflections/Overview',
     component: ReflectionsPage,
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },

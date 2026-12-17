@@ -12,12 +12,12 @@ As a supervisor, I want to inspect AI-flagged session recordings in my scope so 
 ## Steps
 
 1. Open Coaching to see recordings the AI flagged in your scope, High first and then the oldest session first.
-   - **Screen:** Coaching
+   - **Screen:** Admin/Coaching/Overview
    - **State:** `Mine`
    - **Parts:** Flags table
 
 2. Select a tutor to open the recording detail Panel, step through with Previous and Next, or click Start reviewing or Review recording. The full recording review screen is not built yet.
-   - **Screen:** Coaching
+   - **Screen:** Admin/Coaching/Overview
    - **State:** `RecordingOpen`
    - **Parts:** Flags table
 

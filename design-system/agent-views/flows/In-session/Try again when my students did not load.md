@@ -12,12 +12,12 @@ As a tutor, I want to see a clear error and try again when my students fail to l
 ## Steps
 
 1. Wait while the Student table shows placeholder rows under the column heads as the session roster loads.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `WorkLoading`
    - **Parts:** Student table
 
 2. When the roster fails to load ("Could not load students for this session. Try again, or reload the page."), click Try again.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `WorkLoadError`
    - **Parts:** Student table
 

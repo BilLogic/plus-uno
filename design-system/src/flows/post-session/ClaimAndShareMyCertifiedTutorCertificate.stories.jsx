@@ -46,7 +46,7 @@ export const ClaimAndShareMyCertifiedTutorCertificate = {
         const rows = CLAIM_AND_SHARE_MY_CERTIFIED_TUTOR_CERTIFICATE.steps.map((step) => canvas.getByTestId(`step-row-${step.number}`));
         const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-home-home-states--certificate-earned',
+            'screens-home-overview--certificate-earned',
         ]);
 
         // 3. Done when text

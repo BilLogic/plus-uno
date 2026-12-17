@@ -193,7 +193,7 @@ const page = (canvasElement) => within(canvasElement.ownerDocument.body);
  * walk-in prompt and the supervisor's decisions around them.
  */
 export default {
-    title: 'Screens/Toolkit/Session view/Roster changes section',
+    title: 'Screens/Toolkit/Sessions/Roster changes section',
     component: RosterChangesSection,
     tags: ['autodocs'],
     parameters: {

@@ -51,12 +51,12 @@ export const TryADemo = {
         const step2 = canvas.getByTestId('step-row-2');
         const shown = [step1, step2].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-login-log-in-states--login',
-            'screens-login-try-a-demo-states--demo',
+            'screens-login-overview--login',
+            'screens-login-try-a-demo--demo',
         ]);
 
         await expect(canvas.getByText(TRY_A_DEMO.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-log-in--docs');
+        await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-overview--docs');
         await expect(canvas.getByRole('link', { name: 'Try a demo' })).toHaveAttribute('href', './?path=/docs/screens-login-try-a-demo--docs');
     },
 };

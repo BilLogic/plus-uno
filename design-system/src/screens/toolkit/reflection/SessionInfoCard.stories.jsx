@@ -52,7 +52,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Toolkit/Reflection/Session info card',
+    title: 'Screens/Toolkit/Reflections/Session info card',
     component: SessionInfoCard,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],

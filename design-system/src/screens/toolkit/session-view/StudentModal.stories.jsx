@@ -119,7 +119,7 @@ const field = (canvasElement) => canvasElement.querySelector(`${DIALOG} textarea
  * Today's note.
  */
 export default {
-    title: 'Screens/Toolkit/Session view/Student modal',
+    title: 'Screens/Toolkit/Sessions/Student modal',
     component: StudentModal,
     tags: ['autodocs'],
     parameters: {

@@ -12,12 +12,12 @@ As a tutor, I want to review a lesson I finished so that I can revisit its secti
 ## Steps
 
 1. Open a completed lesson card from Lessons.
-   - **Screen:** Lessons
+   - **Screen:** Training/Lessons/Overview
    - **State:** `EveryLessonDone`
    - **Parts:** none
 
 2. Read sections, scenario, locked answer as text, and AI feedback with its submitted rating in read-only mode; no edit or revise actions exist, and the footer has only Back and Next (no Save and exit, no Saved).
-   - **Screen:** Lesson
+   - **Screen:** Training/Lessons/Detail
    - **State:** `DoneLessonReopened`
    - **Parts:** none
 

@@ -41,8 +41,8 @@ export default {
 };
 
 /** The full Screen page showing purpose, one-canvas state picker, and passing flows. */
-export const BeforeYouStart = {
-    name: 'Before you start',
+export const ScreenPageStory = {
+    name: 'Screen page',
     // The docs page is the entry a reader opens; this story is how the page is tested.
     tags: ['!dev'],
     render: renderScreenDocs,
@@ -61,13 +61,13 @@ export const BeforeYouStart = {
         // Check the default state frame is rendered
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-login-before-you-start-states--before-you-start');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-login-before-you-start--before-you-start');
 
         // Pick another state via the combobox
         await userEvent.click(combobox);
         const didNotSaveOption = await within(document.body).findByRole('option', { name: /^Did not save$/ });
         await userEvent.click(didNotSaveOption);
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-login-before-you-start-states--did-not-save');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-login-before-you-start--did-not-save');
 
         // 3. Parts section
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();

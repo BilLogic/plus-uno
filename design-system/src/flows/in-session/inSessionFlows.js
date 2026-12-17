@@ -15,27 +15,27 @@ export const GET_READY_FOR_A_SESSION = {
         {
             number: 1,
             text: 'Open Get ready, review the tip from your last feedback (with Learn more), and start checking off the four Join and record steps.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'GetReady',
             parts: ['Checklist row'],
         },
         {
             number: 2,
             text: 'Once the lead tutor finishes assignments, the room range step checks itself; check off the remaining Join and record steps.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'GetReadyAssignmentsReady',
             parts: ['Checklist row'],
         },
         {
             number: 3,
             text: 'Once all four steps are checked (or when you click Next: Work with students), Session view moves into Work with students.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'WorkWithStudents',
             parts: ['Student table'],
         },
     ],
     doneWhen: 'Done when the Join and record checklist is completed and Session view opens Work with students.',
-    walk: { screen: 'Session view', state: 'TestChecklistWalk' },
+    walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestChecklistWalk' },
 };
 
 export const SWITCH_TO_ANOTHER_OF_TODAY_S_SESSIONS = {
@@ -49,20 +49,20 @@ export const SWITCH_TO_ANOTHER_OF_TODAY_S_SESSIONS = {
         {
             number: 1,
             text: 'Open the Switch session switcher in the Sidebar to list the sessions you signed up for today in time order.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'SessionSwitcherTutor',
             parts: ['Student table'],
         },
         {
             number: 2,
             text: 'Select another session to open it where you left it (such as Get ready).',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'GetReady',
             parts: ['Checklist row'],
         },
     ],
     doneWhen: 'Done when the selected session loads in Session view.',
-    walk: { screen: 'Session view', state: 'TestSwitchSessions' },
+    walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestSwitchSessions' },
 };
 
 export const MARK_ATTENDANCE_AND_ENGAGEMENT = {
@@ -76,34 +76,34 @@ export const MARK_ATTENDANCE_AND_ENGAGEMENT = {
         {
             number: 1,
             text: 'Start in Work with students with the Student table showing attendance as Not set and Engagement disabled until attendance is marked.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'WorkBeforeAttendance',
             parts: ['Student table'],
         },
         {
             number: 2,
             text: 'Open the Attendance menu on a student row and choose Present, Late, or Absent.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'WorkAttendanceOpen',
             parts: ['Student table'],
         },
         {
             number: 3,
             text: 'Once attendance is marked for a present or late student, open the Engagement menu on the row and choose Fully engaged, Partially engaged, or Not engaged.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'WorkEngagementOpen',
             parts: ['Student table'],
         },
         {
             number: 4,
             text: 'Continue across the Student table until attendance and engagement are recorded for the roster.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'WorkWithStudents',
             parts: ['Student table'],
         },
     ],
     doneWhen: 'Done when attendance and engagement are recorded in the Student table for the students in the session.',
-    walk: { screen: 'Session view', state: 'TestMarkAttendanceThenEngagement' },
+    walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestMarkAttendanceThenEngagement' },
 };
 
 export const TRY_AGAIN_WHEN_MY_STUDENTS_DID_NOT_LOAD = {
@@ -117,14 +117,14 @@ export const TRY_AGAIN_WHEN_MY_STUDENTS_DID_NOT_LOAD = {
         {
             number: 1,
             text: 'Wait while the Student table shows placeholder rows under the column heads as the session roster loads.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'WorkLoading',
             parts: ['Student table'],
         },
         {
             number: 2,
             text: 'When the roster fails to load ("Could not load students for this session. Try again, or reload the page."), click Try again.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'WorkLoadError',
             parts: ['Student table'],
         },
@@ -144,28 +144,28 @@ export const TAKE_NOTES_ON_A_STUDENT = {
         {
             number: 1,
             text: 'Click Notes and goals on a student row in the Student table to open their Student modal on Tips and notes.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'StudentPopupOpened',
             parts: ['Student table', 'Student modal'],
         },
         {
             number: 2,
             text: 'Focus Today\'s note, where the empty field shows "Notes save as you type".',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'StudentPopupNoteEmpty',
             parts: ['Student modal'],
         },
         {
             number: 3,
             text: 'Type your note about the student during the session; the "Notes save as you type" caption gives way as you type.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'StudentPopupTyping',
             parts: ['Student modal'],
         },
         {
             number: 4,
             text: 'Once you stop typing, Today\'s note saves automatically and shows "Saved" with a check.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'StudentPopupSaved',
             parts: ['Student modal'],
         },
@@ -185,21 +185,21 @@ export const READ_WHAT_WORKS_FOR_A_STUDENT = {
         {
             number: 1,
             text: 'Click Notes and goals on a student row in the Student table to open their Student modal on Tips and notes.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'StudentPopupOpened',
             parts: ['Student table', 'Student modal'],
         },
         {
             number: 2,
             text: 'Expand a tip row (Try, Watch, or Avoid) under Tips to read why it works and its confidence tag.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'StudentPopupTipOpen',
             parts: ['Student modal'],
         },
         {
             number: 3,
             text: 'Click See all notes to read All notes from every tutor, newest first, with Back to return to Tips and notes.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'StudentPopupAllNotes',
             parts: ['Student modal'],
         },
@@ -219,27 +219,27 @@ export const RUN_A_GOAL_CHECK_IN = {
         {
             number: 1,
             text: 'Open the Goals tab in the Student modal to review Effort and Progress for the week, then click Start goal check-in.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'GoalCheckinReview',
             parts: ['Student modal', 'Goal check-in section'],
         },
         {
             number: 2,
             text: 'In the shareable check-in view, step through Progress and Effort to set or update the weekly goals and click Next.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'GoalCheckinUpdate',
             parts: ['Student modal', 'Goal check-in section'],
         },
         {
             number: 3,
             text: 'On the Strategy step, pick options for "If I…" and "Then I will…", read the plan back, and click Finish goal check-in.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'GoalCheckinPlan',
             parts: ['Student modal', 'Goal check-in section'],
         },
     ],
     doneWhen: 'Done when Finish goal check-in returns to the Goals tab and marks the student Checked.',
-    walk: { screen: 'Session view', state: 'TestFinishGoalCheckin' },
+    walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestFinishGoalCheckin' },
 };
 
 export const CATCH_UP_GOALS_FOR_A_STUDENT_WHO_MISSED_LAST_SESSION = {
@@ -253,14 +253,14 @@ export const CATCH_UP_GOALS_FOR_A_STUDENT_WHO_MISSED_LAST_SESSION = {
         {
             number: 1,
             text: 'Locate the student and their goal status tag (To set, Update due, or Check due) in Work with students, then click Notes and goals to open their Student modal.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'WorkWithStudents',
             parts: ['Student table'],
         },
         {
             number: 2,
             text: 'Click Start goal check-in and update their Progress and Effort goals in the Goal check-in section.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'GoalCheckinUpdate',
             parts: ['Student modal', 'Goal check-in section'],
         },
@@ -281,13 +281,13 @@ export const ADD_A_STUDENT_WHO_JOINED_UNEXPECTEDLY = {
         {
             number: 1,
             text: 'In Work with students, find the student tagged Added today and answer the usual-class prompt under the list ("Is this Ana\'s usual class?") with Yes, usual class, Only visiting today, or Not sure.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'RosterWalkIn',
             parts: ['Roster changes section', 'Student table'],
         },
     ],
     doneWhen: 'Done when choosing an answer dismisses the usual-class prompt and keeps the student\'s Added today tag on the roster.',
-    walk: { screen: 'Session view', state: 'TestAnswerWalkIn' },
+    walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestAnswerWalkIn' },
 };
 
 export const FIX_A_STUDENT_S_PREFERRED_NAME = {
@@ -301,27 +301,27 @@ export const FIX_A_STUDENT_S_PREFERRED_NAME = {
         {
             number: 1,
             text: 'Open the More menu inside the Student modal.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'RosterPopupMore',
             parts: ['Student modal', 'Roster changes section'],
         },
         {
             number: 2,
             text: 'Choose Edit preferred name, type the name in Preferred name (their legal name stays underneath), and click Save.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'RosterEditName',
             parts: ['Student modal', 'Roster changes section'],
         },
         {
             number: 3,
             text: 'Confirm the updated name on the Student table row and the "Preferred name saved." Flag offering Undo.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'RosterNameSaved',
             parts: ['Student modal', 'Roster changes section'],
         },
     ],
     doneWhen: 'Done when the "Preferred name saved." Flag appears and the updated name shows on the roster.',
-    walk: { screen: 'Session view', state: 'TestUndoPreferredName' },
+    walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestUndoPreferredName' },
 };
 
 export const REPORT_A_STUDENT_IN_THE_WRONG_CLASS = {
@@ -335,28 +335,28 @@ export const REPORT_A_STUDENT_IN_THE_WRONG_CLASS = {
         {
             number: 1,
             text: 'Open the More menu inside the Student modal.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'RosterPopupMore',
             parts: ['Student modal', 'Roster changes section'],
         },
         {
             number: 2,
             text: 'Choose Report a roster change, select Moved to another class under "What changed?", fill in "Which class now?" (and optional "Anything to add?"), and click Send to Sam R.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'RosterReportMoved',
             parts: ['Student modal', 'Roster changes section'],
         },
         {
             number: 3,
             text: 'Read the "Sent to Sam R." Flag and see the student\'s row stay on the roster tagged Move pending until Sam R. approves.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'RosterSent',
             parts: ['Roster changes section'],
         },
         {
             number: 4,
             text: 'At the next session, read the approved or declined outcome banners above Students (each with Dismiss); an approved move removes the student from the roster.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'RosterOutcome',
             parts: ['Roster changes section'],
         },
@@ -376,27 +376,27 @@ export const ASK_THE_LEAD_TUTOR_FOR_HELP = {
         {
             number: 1,
             text: 'Open the More menu beside the stage title and choose Request lead tutor.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'NeedHelpMenuOpen',
             parts: ['Student table'],
         },
         {
             number: 2,
             text: 'In the Need help? popup, review where to ask first and click Request lead tutor (or Not now to close without posting).',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'NeedHelpRequest',
             parts: ['Student table'],
         },
         {
             number: 3,
             text: 'Confirm that the "Lead tutor requested" tag with its time replaces the More menu beside the stage title.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'NeedHelpRequested',
             parts: ['Student table'],
         },
     ],
     doneWhen: 'Done when the "Lead tutor requested" tag replaces the More menu beside the stage title.',
-    walk: { screen: 'Session view', state: 'TestRequestLead' },
+    walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestRequestLead' },
 };
 
 export const WRAP_UP_THE_SESSION_AND_GO_TO_REFLECT = {
@@ -410,20 +410,20 @@ export const WRAP_UP_THE_SESSION_AND_GO_TO_REFLECT = {
         {
             number: 1,
             text: 'Finish Work with students and click Next: Reflect (or Reflect in the Sidebar) to wrap up the session.',
-            screen: 'Session view',
+            screen: 'Toolkit/Sessions/Detail',
             state: 'WorkWithStudents',
             parts: ['Student table'],
         },
         {
             number: 2,
             text: 'Land on Session information in Reflection with the attendance and engagement you marked carried over.',
-            screen: 'Reflection',
+            screen: 'Toolkit/Reflections/Detail',
             state: 'SessionInformation',
             parts: ['Session info card', 'Recording upload section'],
         },
     ],
     doneWhen: 'Done when Reflection opens on Session information carrying the attendance and engagement marked in Work with students.',
-    walk: { screen: 'Session view', state: 'TestReflectCarriesRecorded' },
+    walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestReflectCarriesRecorded' },
 };
 
 export const JOIN_MY_SESSION_ON_TIME = {
@@ -437,11 +437,11 @@ export const JOIN_MY_SESSION_ON_TIME = {
         {
             number: 1,
             text: 'Select Open session before the join window opens; 15 minutes before the session, select Join Zoom when it appears, or Back to the session while live.',
-            screen: 'Home',
+            screen: 'Home/Overview',
             state: 'Tutor',
             parts: ['Today card'],
         },
     ],
     doneWhen: 'Done when the tutor opens the session, joins Zoom, or returns to the live session from the Today card.',
-    walk: { screen: 'Home', state: 'Tutor' },
+    walk: { screen: 'Home/Overview', state: 'Tutor' },
 };

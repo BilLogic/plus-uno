@@ -124,7 +124,7 @@ const CHOSEN = { if: 'get distracted by people or noise around me', then: 'move 
  * for a goal check-in, safe to share with the student.
  */
 export default {
-    title: 'Screens/Toolkit/Session view/Goal check-in section',
+    title: 'Screens/Toolkit/Sessions/Goal check-in section',
     component: GoalCheckInSection,
     tags: ['autodocs'],
     parameters: {

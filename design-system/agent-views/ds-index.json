@@ -48815,9 +48815,9 @@
 			],
 			"screens": [
 				{
-					"name": "Tutors",
+					"name": "Admin/Tutors/Overview",
 					"area": "Admin",
-					"id": "Admin/Tutors",
+					"id": "Admin/Tutors/Overview",
 					"state": "MyTutors",
 					"parts": [],
 					"templates": [
@@ -48840,9 +48840,9 @@
 					]
 				},
 				{
-					"name": "Tutors",
+					"name": "Admin/Tutors/Overview",
 					"area": "Admin",
-					"id": "Admin/Tutors",
+					"id": "Admin/Tutors/Overview",
 					"state": "AddOneTutor",
 					"parts": [],
 					"templates": [
@@ -48865,9 +48865,9 @@
 					]
 				},
 				{
-					"name": "Tutors",
+					"name": "Admin/Tutors/Overview",
 					"area": "Admin",
-					"id": "Admin/Tutors",
+					"id": "Admin/Tutors/Overview",
 					"state": "Done",
 					"parts": [],
 					"templates": [
@@ -48906,17 +48906,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Open Tutors and click Add tutors.\n",
-					"   - **Screen:** Tutors\n",
+					"   - **Screen:** Admin/Tutors/Overview\n",
 					"   - **State:** `MyTutors`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"2. Add one tutor (or switch to Multiple tutors and choose a CSV file); duplicate email or field errors keep entries.\n",
-					"   - **Screen:** Tutors\n",
+					"   - **Screen:** Admin/Tutors/Overview\n",
 					"   - **State:** `AddOneTutor`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"3. Confirm Add tutor (or Import) to add the Pending row and show the confirmation Flag.\n",
-					"   - **Screen:** Tutors\n",
+					"   - **Screen:** Admin/Tutors/Overview\n",
 					"   - **State:** `Done`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -48996,9 +48996,9 @@
 			],
 			"screens": [
 				{
-					"name": "Tutors",
+					"name": "Admin/Tutors/Overview",
 					"area": "Admin",
-					"id": "Admin/Tutors",
+					"id": "Admin/Tutors/Overview",
 					"state": "ChooseACSV",
 					"parts": [],
 					"templates": [
@@ -49021,9 +49021,9 @@
 					]
 				},
 				{
-					"name": "Tutors",
+					"name": "Admin/Tutors/Overview",
 					"area": "Admin",
-					"id": "Admin/Tutors",
+					"id": "Admin/Tutors/Overview",
 					"state": "RowsNeedAttention",
 					"parts": [],
 					"templates": [
@@ -49046,9 +49046,9 @@
 					]
 				},
 				{
-					"name": "Tutors",
+					"name": "Admin/Tutors/Overview",
 					"area": "Admin",
-					"id": "Admin/Tutors",
+					"id": "Admin/Tutors/Overview",
 					"state": "Done",
 					"parts": [],
 					"templates": [
@@ -49087,17 +49087,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Open Add tutors, switch to Multiple tutors, and choose a CSV file.\n",
-					"   - **Screen:** Tutors\n",
+					"   - **Screen:** Admin/Tutors/Overview\n",
 					"   - **State:** `ChooseACSV`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"2. When rows need attention, fix each row or click Skip duplicate, then click Import.\n",
-					"   - **Screen:** Tutors\n",
+					"   - **Screen:** Admin/Tutors/Overview\n",
 					"   - **State:** `RowsNeedAttention`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"3. Read the Done Flag and use Download skipped rows for any skipped entries.\n",
-					"   - **Screen:** Tutors\n",
+					"   - **Screen:** Admin/Tutors/Overview\n",
 					"   - **State:** `Done`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -49118,7 +49118,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the Join and record checklist is completed and Session view opens Work with students.",
 			"walk": {
-				"screen": "Session view",
+				"screen": "Toolkit/Sessions/Detail",
 				"state": "TestChecklistWalk"
 			},
 			"purpose": "As a tutor, I want to complete the Get ready checklist before students join so that I am prepared to start the session.",
@@ -49186,9 +49186,9 @@
 			],
 			"screens": [
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "GetReady",
 					"parts": [
 						"Checklist row"
@@ -49207,9 +49207,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "GetReadyAssignmentsReady",
 					"parts": [
 						"Checklist row"
@@ -49228,9 +49228,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "WorkWithStudents",
 					"parts": [
 						"Student table"
@@ -49265,17 +49265,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Open Get ready, review the tip from your last feedback (with Learn more), and start checking off the four Join and record steps.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `GetReady`\n",
 					"   - **Parts:** Checklist row\n",
 					"\n",
 					"2. Once the lead tutor finishes assignments, the room range step checks itself; check off the remaining Join and record steps.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `GetReadyAssignmentsReady`\n",
 					"   - **Parts:** Checklist row\n",
 					"\n",
 					"3. Once all four steps are checked (or when you click Next: Work with students), Session view moves into Work with students.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `WorkWithStudents`\n",
 					"   - **Parts:** Student table\n",
 					"\n",
@@ -49285,7 +49285,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Session view\n",
+					"- **Screen:** Toolkit/Sessions/Detail\n",
 					"- **State:** `TestChecklistWalk`\n"
 				]
 			}
@@ -49301,7 +49301,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the selected session loads in Session view.",
 			"walk": {
-				"screen": "Session view",
+				"screen": "Toolkit/Sessions/Detail",
 				"state": "TestSwitchSessions"
 			},
 			"purpose": "As a tutor, I want to switch sessions from the session switcher in the Sidebar so that I can move to another of today's sessions.",
@@ -49369,9 +49369,9 @@
 			],
 			"screens": [
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "SessionSwitcherTutor",
 					"parts": [
 						"Student table"
@@ -49390,9 +49390,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "GetReady",
 					"parts": [
 						"Checklist row"
@@ -49427,12 +49427,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Open the Switch session switcher in the Sidebar to list the sessions you signed up for today in time order.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `SessionSwitcherTutor`\n",
 					"   - **Parts:** Student table\n",
 					"\n",
 					"2. Select another session to open it where you left it (such as Get ready).\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `GetReady`\n",
 					"   - **Parts:** Checklist row\n",
 					"\n",
@@ -49442,7 +49442,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Session view\n",
+					"- **Screen:** Toolkit/Sessions/Detail\n",
 					"- **State:** `TestSwitchSessions`\n"
 				]
 			}
@@ -49458,7 +49458,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when attendance and engagement are recorded in the Student table for the students in the session.",
 			"walk": {
-				"screen": "Session view",
+				"screen": "Toolkit/Sessions/Detail",
 				"state": "TestMarkAttendanceThenEngagement"
 			},
 			"purpose": "As a tutor, I want to mark attendance and engagement for each student in the Student table so that every student's participation is recorded during the session.",
@@ -49526,9 +49526,9 @@
 			],
 			"screens": [
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "WorkBeforeAttendance",
 					"parts": [
 						"Student table"
@@ -49547,9 +49547,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "WorkAttendanceOpen",
 					"parts": [
 						"Student table"
@@ -49568,9 +49568,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "WorkEngagementOpen",
 					"parts": [
 						"Student table"
@@ -49589,9 +49589,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "WorkWithStudents",
 					"parts": [
 						"Student table"
@@ -49626,22 +49626,22 @@
 					"## Steps\n",
 					"\n",
 					"1. Start in Work with students with the Student table showing attendance as Not set and Engagement disabled until attendance is marked.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `WorkBeforeAttendance`\n",
 					"   - **Parts:** Student table\n",
 					"\n",
 					"2. Open the Attendance menu on a student row and choose Present, Late, or Absent.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `WorkAttendanceOpen`\n",
 					"   - **Parts:** Student table\n",
 					"\n",
 					"3. Once attendance is marked for a present or late student, open the Engagement menu on the row and choose Fully engaged, Partially engaged, or Not engaged.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `WorkEngagementOpen`\n",
 					"   - **Parts:** Student table\n",
 					"\n",
 					"4. Continue across the Student table until attendance and engagement are recorded for the roster.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `WorkWithStudents`\n",
 					"   - **Parts:** Student table\n",
 					"\n",
@@ -49651,7 +49651,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Session view\n",
+					"- **Screen:** Toolkit/Sessions/Detail\n",
 					"- **State:** `TestMarkAttendanceThenEngagement`\n"
 				]
 			}
@@ -49732,9 +49732,9 @@
 			],
 			"screens": [
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "WorkLoading",
 					"parts": [
 						"Student table"
@@ -49753,9 +49753,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "WorkLoadError",
 					"parts": [
 						"Student table"
@@ -49790,12 +49790,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Wait while the Student table shows placeholder rows under the column heads as the session roster loads.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `WorkLoading`\n",
 					"   - **Parts:** Student table\n",
 					"\n",
 					"2. When the roster fails to load (\"Could not load students for this session. Try again, or reload the page.\"), click Try again.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `WorkLoadError`\n",
 					"   - **Parts:** Student table\n",
 					"\n",
@@ -49881,9 +49881,9 @@
 			],
 			"screens": [
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "StudentPopupOpened",
 					"parts": [
 						"Student table",
@@ -49903,9 +49903,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "StudentPopupNoteEmpty",
 					"parts": [
 						"Student modal"
@@ -49924,9 +49924,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "StudentPopupTyping",
 					"parts": [
 						"Student modal"
@@ -49945,9 +49945,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "StudentPopupSaved",
 					"parts": [
 						"Student modal"
@@ -49982,22 +49982,22 @@
 					"## Steps\n",
 					"\n",
 					"1. Click Notes and goals on a student row in the Student table to open their Student modal on Tips and notes.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `StudentPopupOpened`\n",
 					"   - **Parts:** Student table, Student modal\n",
 					"\n",
 					"2. Focus Today's note, where the empty field shows \"Notes save as you type\".\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `StudentPopupNoteEmpty`\n",
 					"   - **Parts:** Student modal\n",
 					"\n",
 					"3. Type your note about the student during the session; the \"Notes save as you type\" caption gives way as you type.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `StudentPopupTyping`\n",
 					"   - **Parts:** Student modal\n",
 					"\n",
 					"4. Once you stop typing, Today's note saves automatically and shows \"Saved\" with a check.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `StudentPopupSaved`\n",
 					"   - **Parts:** Student modal\n",
 					"\n",
@@ -50083,9 +50083,9 @@
 			],
 			"screens": [
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "StudentPopupOpened",
 					"parts": [
 						"Student table",
@@ -50105,9 +50105,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "StudentPopupTipOpen",
 					"parts": [
 						"Student modal"
@@ -50126,9 +50126,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "StudentPopupAllNotes",
 					"parts": [
 						"Student modal"
@@ -50163,17 +50163,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Click Notes and goals on a student row in the Student table to open their Student modal on Tips and notes.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `StudentPopupOpened`\n",
 					"   - **Parts:** Student table, Student modal\n",
 					"\n",
 					"2. Expand a tip row (Try, Watch, or Avoid) under Tips to read why it works and its confidence tag.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `StudentPopupTipOpen`\n",
 					"   - **Parts:** Student modal\n",
 					"\n",
 					"3. Click See all notes to read All notes from every tutor, newest first, with Back to return to Tips and notes.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `StudentPopupAllNotes`\n",
 					"   - **Parts:** Student modal\n",
 					"\n",
@@ -50194,7 +50194,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when Finish goal check-in returns to the Goals tab and marks the student Checked.",
 			"walk": {
-				"screen": "Session view",
+				"screen": "Toolkit/Sessions/Detail",
 				"state": "TestFinishGoalCheckin"
 			},
 			"purpose": "As a tutor, I want to review a student's weekly Effort and Progress goals, update them during a check-in, and pick a Strategy plan so that goal check-ins stay current during the session.",
@@ -50262,9 +50262,9 @@
 			],
 			"screens": [
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "GoalCheckinReview",
 					"parts": [
 						"Student modal",
@@ -50284,9 +50284,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "GoalCheckinUpdate",
 					"parts": [
 						"Student modal",
@@ -50306,9 +50306,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "GoalCheckinPlan",
 					"parts": [
 						"Student modal",
@@ -50344,17 +50344,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Open the Goals tab in the Student modal to review Effort and Progress for the week, then click Start goal check-in.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `GoalCheckinReview`\n",
 					"   - **Parts:** Student modal, Goal check-in section\n",
 					"\n",
 					"2. In the shareable check-in view, step through Progress and Effort to set or update the weekly goals and click Next.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `GoalCheckinUpdate`\n",
 					"   - **Parts:** Student modal, Goal check-in section\n",
 					"\n",
 					"3. On the Strategy step, pick options for \"If I…\" and \"Then I will…\", read the plan back, and click Finish goal check-in.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `GoalCheckinPlan`\n",
 					"   - **Parts:** Student modal, Goal check-in section\n",
 					"\n",
@@ -50364,7 +50364,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Session view\n",
+					"- **Screen:** Toolkit/Sessions/Detail\n",
 					"- **State:** `TestFinishGoalCheckin`\n"
 				]
 			}
@@ -50445,9 +50445,9 @@
 			],
 			"screens": [
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "WorkWithStudents",
 					"parts": [
 						"Student table"
@@ -50466,9 +50466,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "GoalCheckinUpdate",
 					"parts": [
 						"Student modal",
@@ -50504,12 +50504,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Locate the student and their goal status tag (To set, Update due, or Check due) in Work with students, then click Notes and goals to open their Student modal.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `WorkWithStudents`\n",
 					"   - **Parts:** Student table\n",
 					"\n",
 					"2. Click Start goal check-in and update their Progress and Effort goals in the Goal check-in section.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `GoalCheckinUpdate`\n",
 					"   - **Parts:** Student modal, Goal check-in section\n",
 					"\n",
@@ -50530,7 +50530,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when choosing an answer dismisses the usual-class prompt and keeps the student's Added today tag on the roster.",
 			"walk": {
-				"screen": "Session view",
+				"screen": "Toolkit/Sessions/Detail",
 				"state": "TestAnswerWalkIn"
 			},
 			"purpose": "As a tutor, I want to answer the usual-class prompt for a walk-in student tagged Added today so that my supervisor can keep the class roster accurate.",
@@ -50598,9 +50598,9 @@
 			],
 			"screens": [
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "RosterWalkIn",
 					"parts": [
 						"Roster changes section",
@@ -50636,7 +50636,7 @@
 					"## Steps\n",
 					"\n",
 					"1. In Work with students, find the student tagged Added today and answer the usual-class prompt under the list (\"Is this Ana's usual class?\") with Yes, usual class, Only visiting today, or Not sure.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `RosterWalkIn`\n",
 					"   - **Parts:** Roster changes section, Student table\n",
 					"\n",
@@ -50646,7 +50646,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Session view\n",
+					"- **Screen:** Toolkit/Sessions/Detail\n",
 					"- **State:** `TestAnswerWalkIn`\n"
 				]
 			}
@@ -50662,7 +50662,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the \"Preferred name saved.\" Flag appears and the updated name shows on the roster.",
 			"walk": {
-				"screen": "Session view",
+				"screen": "Toolkit/Sessions/Detail",
 				"state": "TestUndoPreferredName"
 			},
 			"purpose": "As a tutor, I want to edit a student's preferred name from their Student modal so that the roster shows the name they use.",
@@ -50730,9 +50730,9 @@
 			],
 			"screens": [
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "RosterPopupMore",
 					"parts": [
 						"Student modal",
@@ -50752,9 +50752,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "RosterEditName",
 					"parts": [
 						"Student modal",
@@ -50774,9 +50774,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "RosterNameSaved",
 					"parts": [
 						"Student modal",
@@ -50812,17 +50812,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Open the More menu inside the Student modal.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `RosterPopupMore`\n",
 					"   - **Parts:** Student modal, Roster changes section\n",
 					"\n",
 					"2. Choose Edit preferred name, type the name in Preferred name (their legal name stays underneath), and click Save.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `RosterEditName`\n",
 					"   - **Parts:** Student modal, Roster changes section\n",
 					"\n",
 					"3. Confirm the updated name on the Student table row and the \"Preferred name saved.\" Flag offering Undo.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `RosterNameSaved`\n",
 					"   - **Parts:** Student modal, Roster changes section\n",
 					"\n",
@@ -50832,7 +50832,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Session view\n",
+					"- **Screen:** Toolkit/Sessions/Detail\n",
 					"- **State:** `TestUndoPreferredName`\n"
 				]
 			}
@@ -50913,9 +50913,9 @@
 			],
 			"screens": [
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "RosterPopupMore",
 					"parts": [
 						"Student modal",
@@ -50935,9 +50935,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "RosterReportMoved",
 					"parts": [
 						"Student modal",
@@ -50957,9 +50957,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "RosterSent",
 					"parts": [
 						"Roster changes section"
@@ -50978,9 +50978,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "RosterOutcome",
 					"parts": [
 						"Roster changes section"
@@ -51015,22 +51015,22 @@
 					"## Steps\n",
 					"\n",
 					"1. Open the More menu inside the Student modal.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `RosterPopupMore`\n",
 					"   - **Parts:** Student modal, Roster changes section\n",
 					"\n",
 					"2. Choose Report a roster change, select Moved to another class under \"What changed?\", fill in \"Which class now?\" (and optional \"Anything to add?\"), and click Send to Sam R.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `RosterReportMoved`\n",
 					"   - **Parts:** Student modal, Roster changes section\n",
 					"\n",
 					"3. Read the \"Sent to Sam R.\" Flag and see the student's row stay on the roster tagged Move pending until Sam R. approves.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `RosterSent`\n",
 					"   - **Parts:** Roster changes section\n",
 					"\n",
 					"4. At the next session, read the approved or declined outcome banners above Students (each with Dismiss); an approved move removes the student from the roster.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `RosterOutcome`\n",
 					"   - **Parts:** Roster changes section\n",
 					"\n",
@@ -51051,7 +51051,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the \"Lead tutor requested\" tag replaces the More menu beside the stage title.",
 			"walk": {
-				"screen": "Session view",
+				"screen": "Toolkit/Sessions/Detail",
 				"state": "TestRequestLead"
 			},
 			"purpose": "As a tutor, I want to request help from the lead tutor inside Session view so that I can get support during a live session.",
@@ -51119,9 +51119,9 @@
 			],
 			"screens": [
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "NeedHelpMenuOpen",
 					"parts": [
 						"Student table"
@@ -51140,9 +51140,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "NeedHelpRequest",
 					"parts": [
 						"Student table"
@@ -51161,9 +51161,9 @@
 					]
 				},
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "NeedHelpRequested",
 					"parts": [
 						"Student table"
@@ -51198,17 +51198,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Open the More menu beside the stage title and choose Request lead tutor.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `NeedHelpMenuOpen`\n",
 					"   - **Parts:** Student table\n",
 					"\n",
 					"2. In the Need help? popup, review where to ask first and click Request lead tutor (or Not now to close without posting).\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `NeedHelpRequest`\n",
 					"   - **Parts:** Student table\n",
 					"\n",
 					"3. Confirm that the \"Lead tutor requested\" tag with its time replaces the More menu beside the stage title.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `NeedHelpRequested`\n",
 					"   - **Parts:** Student table\n",
 					"\n",
@@ -51218,7 +51218,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Session view\n",
+					"- **Screen:** Toolkit/Sessions/Detail\n",
 					"- **State:** `TestRequestLead`\n"
 				]
 			}
@@ -51234,7 +51234,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when Reflection opens on Session information carrying the attendance and engagement marked in Work with students.",
 			"walk": {
-				"screen": "Session view",
+				"screen": "Toolkit/Sessions/Detail",
 				"state": "TestReflectCarriesRecorded"
 			},
 			"purpose": "As a tutor, I want to wrap up Work with students and move into Reflect so that the attendance and engagement I marked carry into the reflection.",
@@ -51333,9 +51333,9 @@
 			],
 			"screens": [
 				{
-					"name": "Session view",
+					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Session view",
+					"id": "Toolkit/Sessions/Detail",
 					"state": "WorkWithStudents",
 					"parts": [
 						"Student table"
@@ -51354,9 +51354,9 @@
 					]
 				},
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "SessionInformation",
 					"parts": [
 						"Session info card",
@@ -51398,12 +51398,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Finish Work with students and click Next: Reflect (or Reflect in the Sidebar) to wrap up the session.\n",
-					"   - **Screen:** Session view\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `WorkWithStudents`\n",
 					"   - **Parts:** Student table\n",
 					"\n",
 					"2. Land on Session information in Reflection with the attendance and engagement you marked carried over.\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `SessionInformation`\n",
 					"   - **Parts:** Session info card, Recording upload section\n",
 					"\n",
@@ -51413,7 +51413,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Session view\n",
+					"- **Screen:** Toolkit/Sessions/Detail\n",
 					"- **State:** `TestReflectCarriesRecorded`\n"
 				]
 			}
@@ -51429,7 +51429,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the tutor opens the session, joins Zoom, or returns to the live session from the Today card.",
 			"walk": {
-				"screen": "Home",
+				"screen": "Home/Overview",
 				"state": "Tutor"
 			},
 			"purpose": "As a tutor, I want to join my session on time so that I arrive prepared.",
@@ -51501,9 +51501,9 @@
 			],
 			"screens": [
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Tutor",
 					"parts": [
 						"Today card"
@@ -51547,7 +51547,7 @@
 					"## Steps\n",
 					"\n",
 					"1. Select Open session before the join window opens; 15 minutes before the session, select Join Zoom when it appears, or Back to the session while live.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Tutor`\n",
 					"   - **Parts:** Today card\n",
 					"\n",
@@ -51557,7 +51557,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Home\n",
+					"- **Screen:** Home/Overview\n",
 					"- **State:** `Tutor`\n"
 				]
 			}
@@ -51602,9 +51602,9 @@
 			],
 			"screens": [
 				{
-					"name": "Log in",
+					"name": "Login/Overview",
 					"area": "Login",
-					"id": "Login/Log in",
+					"id": "Login/Overview",
 					"state": "Login",
 					"parts": [
 						"Login page",
@@ -51621,9 +51621,9 @@
 					]
 				},
 				{
-					"name": "Log in",
+					"name": "Login/Overview",
 					"area": "Login",
-					"id": "Login/Log in",
+					"id": "Login/Overview",
 					"state": "CleverPending",
 					"parts": [
 						"Login card"
@@ -51655,12 +51655,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Continue with Google or log in with Clever.\n",
-					"   - **Screen:** Log in\n",
+					"   - **Screen:** Login/Overview\n",
 					"   - **State:** `Login`\n",
 					"   - **Parts:** Login page, Login card\n",
 					"\n",
 					"2. Returning tutors who previously accepted agreements and school administrators using Clever skip Before you start and land directly on Home.\n",
-					"   - **Screen:** Log in\n",
+					"   - **Screen:** Login/Overview\n",
 					"   - **State:** `CleverPending`\n",
 					"   - **Parts:** Login card\n",
 					"\n",
@@ -51719,9 +51719,9 @@
 			],
 			"screens": [
 				{
-					"name": "Log in",
+					"name": "Login/Overview",
 					"area": "Login",
-					"id": "Login/Log in",
+					"id": "Login/Overview",
 					"state": "Login",
 					"parts": [
 						"Login card"
@@ -51737,7 +51737,7 @@
 					]
 				},
 				{
-					"name": "Before you start",
+					"name": "Login/Before you start",
 					"area": "Login",
 					"id": "Login/Before you start",
 					"state": "BeforeYouStart",
@@ -51753,7 +51753,7 @@
 					]
 				},
 				{
-					"name": "Before you start",
+					"name": "Login/Before you start",
 					"area": "Login",
 					"id": "Login/Before you start",
 					"state": "Saving",
@@ -51785,17 +51785,17 @@
 					"## Steps\n",
 					"\n",
 					"1. First login for an invited tutor who has not accepted agreements yet. Continues with Google.\n",
-					"   - **Screen:** Log in\n",
+					"   - **Screen:** Login/Overview\n",
 					"   - **State:** `Login`\n",
 					"   - **Parts:** Login card\n",
 					"\n",
 					"2. Accepts agreements on Before you start.\n",
-					"   - **Screen:** Before you start\n",
+					"   - **Screen:** Login/Before you start\n",
 					"   - **State:** `BeforeYouStart`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"3. Saves the acceptance and lands on Home.\n",
-					"   - **Screen:** Before you start\n",
+					"   - **Screen:** Login/Before you start\n",
 					"   - **State:** `Saving`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -51850,9 +51850,9 @@
 			],
 			"screens": [
 				{
-					"name": "Log in",
+					"name": "Login/Overview",
 					"area": "Login",
-					"id": "Login/Log in",
+					"id": "Login/Overview",
 					"state": "LoginFailed",
 					"parts": [
 						"Login card"
@@ -51884,7 +51884,7 @@
 					"## Steps\n",
 					"\n",
 					"1. Google authentication fails; a warning SectionMessage (\"Login didn't complete. Try again.\") displays on the Log in card, dismissible by the user.\n",
-					"   - **Screen:** Log in\n",
+					"   - **Screen:** Login/Overview\n",
 					"   - **State:** `LoginFailed`\n",
 					"   - **Parts:** Login card\n",
 					"\n",
@@ -51939,9 +51939,9 @@
 			],
 			"screens": [
 				{
-					"name": "Log in",
+					"name": "Login/Overview",
 					"area": "Login",
-					"id": "Login/Log in",
+					"id": "Login/Overview",
 					"state": "NoInvitation",
 					"parts": [
 						"Login card"
@@ -51973,7 +51973,7 @@
 					"## Steps\n",
 					"\n",
 					"1. Google account has no corresponding invitation; displays a warning SectionMessage with a link to contact support.\n",
-					"   - **Screen:** Log in\n",
+					"   - **Screen:** Login/Overview\n",
 					"   - **State:** `NoInvitation`\n",
 					"   - **Parts:** Login card\n",
 					"\n",
@@ -52029,7 +52029,7 @@
 			],
 			"screens": [
 				{
-					"name": "Before you start",
+					"name": "Login/Before you start",
 					"area": "Login",
 					"id": "Login/Before you start",
 					"state": "DidNotSave",
@@ -52061,7 +52061,7 @@
 					"## Steps\n",
 					"\n",
 					"1. Agreement save request fails on Before you start; displays an error SectionMessage and allows retrying the submission.\n",
-					"   - **Screen:** Before you start\n",
+					"   - **Screen:** Login/Before you start\n",
 					"   - **State:** `DidNotSave`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -52120,9 +52120,9 @@
 			],
 			"screens": [
 				{
-					"name": "Log in",
+					"name": "Login/Overview",
 					"area": "Login",
-					"id": "Login/Log in",
+					"id": "Login/Overview",
 					"state": "SessionEnded",
 					"parts": [
 						"Login card"
@@ -52138,7 +52138,7 @@
 					]
 				},
 				{
-					"name": "Before you start",
+					"name": "Login/Before you start",
 					"area": "Login",
 					"id": "Login/Before you start",
 					"state": "BeforeYouStart",
@@ -52170,12 +52170,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Log in opens with the session-ended notice (\"Your session ended. Log in again.\") on the Log in card.\n",
-					"   - **Screen:** Log in\n",
+					"   - **Screen:** Login/Overview\n",
 					"   - **State:** `SessionEnded`\n",
 					"   - **Parts:** Login card\n",
 					"\n",
 					"2. Continue with Google routes to Before you start if agreements are not yet accepted, or directly to Home if already accepted.\n",
-					"   - **Screen:** Before you start\n",
+					"   - **Screen:** Login/Before you start\n",
 					"   - **State:** `BeforeYouStart`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -52234,9 +52234,9 @@
 			],
 			"screens": [
 				{
-					"name": "Log in",
+					"name": "Login/Overview",
 					"area": "Login",
-					"id": "Login/Log in",
+					"id": "Login/Overview",
 					"state": "Login",
 					"parts": [
 						"Login card"
@@ -52252,7 +52252,7 @@
 					]
 				},
 				{
-					"name": "Try a demo",
+					"name": "Login/Try a demo",
 					"area": "Login",
 					"id": "Login/Try a demo",
 					"state": "Demo",
@@ -52283,12 +52283,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Demo visitor opens the demo picker.\n",
-					"   - **Screen:** Log in\n",
+					"   - **Screen:** Login/Overview\n",
 					"   - **State:** `Login`\n",
 					"   - **Parts:** Login card\n",
 					"\n",
 					"2. Demo visitor selects supervisor in the demo picker and continues to Home in the supervisor view with supervisor banner, or clicks Back, returning to the Log in screen with focus returned to the Try a demo button.\n",
-					"   - **Screen:** Try a demo\n",
+					"   - **Screen:** Login/Try a demo\n",
 					"   - **State:** `Demo`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -52390,9 +52390,9 @@
 			],
 			"screens": [
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "TutorMenu",
 					"parts": [
 						"Profile menu"
@@ -52420,9 +52420,9 @@
 					]
 				},
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "TutorMenu",
 					"parts": [
 						"Profile menu"
@@ -52450,9 +52450,9 @@
 					]
 				},
 				{
-					"name": "Log in",
+					"name": "Login/Overview",
 					"area": "Login",
-					"id": "Login/Log in",
+					"id": "Login/Overview",
 					"state": "LoggedOut",
 					"parts": [
 						"Login card"
@@ -52484,17 +52484,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Select the account row at the foot of the Sidebar to open the account menu.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `TutorMenu`\n",
 					"   - **Parts:** Profile menu\n",
 					"\n",
 					"2. Confirm your name and role in the header, then select Profile to open your profile or Log out to end the session.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `TutorMenu`\n",
 					"   - **Parts:** Profile menu\n",
 					"\n",
 					"3. Logging out returns to Log in.\n",
-					"   - **Screen:** Log in\n",
+					"   - **Screen:** Login/Overview\n",
 					"   - **State:** `LoggedOut`\n",
 					"   - **Parts:** Login card\n",
 					"\n",
@@ -52520,7 +52520,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when onboarding items are finished and the tutor's first weekly session or fill-in appears on Waiting once signed up.",
 			"walk": {
-				"screen": "Home",
+				"screen": "Home/Overview",
 				"state": "NewTutor"
 			},
 			"purpose": "As a new tutor, I want to finish my onboarding steps and sign up for weekly sessions so that I can start tutoring.",
@@ -52592,9 +52592,9 @@
 			],
 			"screens": [
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "NewTutor",
 					"parts": [
 						"To do section"
@@ -52622,9 +52622,9 @@
 					]
 				},
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Onboarded",
 					"parts": [
 						"To do section"
@@ -52652,9 +52652,9 @@
 					]
 				},
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Waiting",
 					"parts": [
 						"Today card"
@@ -52698,17 +52698,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Check how many items are left before session sign-up (while Toolkit stays locked), then select Continue on onboarding modules, Start lesson on assigned lessons, Edit on optional profile, or Open on the Tutor Slack invite.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `NewTutor`\n",
 					"   - **Parts:** To do section\n",
 					"\n",
 					"2. Once onboarding is done, select Sign up for sessions (or Take fill-in to start with a fill-in, or Start lesson toward Certified Tutor).\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Onboarded`\n",
 					"   - **Parts:** To do section\n",
 					"\n",
 					"3. Confirm the first session date, time, school, and teacher, or select See it in Sessions or Take fill-in before then.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Waiting`\n",
 					"   - **Parts:** Today card\n",
 					"\n",
@@ -52718,7 +52718,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Home\n",
+					"- **Screen:** Home/Overview\n",
 					"- **State:** `NewTutor`\n"
 				]
 			}
@@ -52734,7 +52734,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when onboarding items are finished.",
 			"walk": {
-				"screen": "Home",
+				"screen": "Home/Overview",
 				"state": "LockedToolkitRow"
 			},
 			"purpose": "As a new tutor, I want to finish my onboarding steps so that I can sign up for weekly sessions.",
@@ -52806,9 +52806,9 @@
 			],
 			"screens": [
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "LockedToolkitRow",
 					"parts": [
 						"To do section"
@@ -52836,9 +52836,9 @@
 					]
 				},
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Onboarded",
 					"parts": [
 						"To do section"
@@ -52882,12 +52882,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Check how many items are left before session sign-up (while Toolkit stays locked), then select Continue on onboarding modules, Start lesson on assigned lessons, Edit on optional profile, or Open on the Tutor Slack invite.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `LockedToolkitRow`\n",
 					"   - **Parts:** To do section\n",
 					"\n",
 					"2. Once onboarding is done, select Sign up for sessions (or Take fill-in to start with a fill-in, or Start lesson toward Certified Tutor).\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Onboarded`\n",
 					"   - **Parts:** To do section\n",
 					"\n",
@@ -52897,7 +52897,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Home\n",
+					"- **Screen:** Home/Overview\n",
 					"- **State:** `LockedToolkitRow`\n"
 				]
 			}
@@ -52956,9 +52956,9 @@
 			],
 			"screens": [
 				{
-					"name": "Onboarding",
+					"name": "Training/Onboarding/Overview",
 					"area": "Training",
-					"id": "Training/Onboarding",
+					"id": "Training/Onboarding/Overview",
 					"state": "Onboarding",
 					"parts": [
 						"Onboarding steps table"
@@ -52978,9 +52978,9 @@
 					]
 				},
 				{
-					"name": "Onboarding",
+					"name": "Training/Onboarding/Overview",
 					"area": "Training",
-					"id": "Training/Onboarding",
+					"id": "Training/Onboarding/Overview",
 					"state": "Done",
 					"parts": [
 						"Certificate card"
@@ -53000,9 +53000,9 @@
 					]
 				},
 				{
-					"name": "Onboarding",
+					"name": "Training/Onboarding/Overview",
 					"area": "Training",
-					"id": "Training/Onboarding",
+					"id": "Training/Onboarding/Overview",
 					"state": "DoneModulesOpen",
 					"parts": [
 						"Certificate card"
@@ -53038,17 +53038,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Take the ten modules in strict order and the five lessons open beside them, behind one progress gate: choose Continue module on the current module or Start on a lesson not started; later modules stay locked until the module before them is done. Not built yet: the module itself (reading, in-app quiz, and Finish) has no screen.\n",
-					"   - **Screen:** Onboarding\n",
+					"   - **Screen:** Training/Onboarding/Overview\n",
 					"   - **State:** `Onboarding`\n",
 					"   - **Parts:** Onboarding steps table\n",
 					"\n",
 					"2. Once all 15 steps are done, the certificate of onboarding takes the progress gate's place with one next step, Pick your first session, and the finished modules and lessons fold away under it.\n",
-					"   - **Screen:** Onboarding\n",
+					"   - **Screen:** Training/Onboarding/Overview\n",
 					"   - **State:** `Done`\n",
 					"   - **Parts:** Certificate card\n",
 					"\n",
 					"3. To refresh on a procedure, open the finished modules fold and open a module from the list.\n",
-					"   - **Screen:** Onboarding\n",
+					"   - **Screen:** Training/Onboarding/Overview\n",
 					"   - **State:** `DoneModulesOpen`\n",
 					"   - **Parts:** Certificate card\n",
 					"\n",
@@ -53112,9 +53112,9 @@
 			],
 			"screens": [
 				{
-					"name": "Onboarding",
+					"name": "Training/Onboarding/Overview",
 					"area": "Training",
-					"id": "Training/Onboarding",
+					"id": "Training/Onboarding/Overview",
 					"state": "LeadTutor",
 					"parts": [
 						"Onboarding module card (Lead tutor)"
@@ -53150,7 +53150,7 @@
 					"## Steps\n",
 					"\n",
 					"1. Open Onboarding to see Lead Tutor Onboarding (Module 11), which gates nothing, above the flat record of the onboarding finished first, and choose Start module. Not built yet: opening Module 11 itself has no screen and the story stops at the card.\n",
-					"   - **Screen:** Onboarding\n",
+					"   - **Screen:** Training/Onboarding/Overview\n",
 					"   - **State:** `LeadTutor`\n",
 					"   - **Parts:** Onboarding module card (Lead tutor)\n",
 					"\n",
@@ -53171,7 +53171,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the tutor knows which reflection is due next (or sees \"You're caught up\") and has reviewed past-week ratings and students needing support.",
 			"walk": {
-				"screen": "Reflections",
+				"screen": "Toolkit/Reflections/Overview",
 				"state": "WholeFlow"
 			},
 			"purpose": "As a tutor, I want to see which reflections I owe, my 24-hour on-time progress, and my past-week student ratings so that I can catch up and spot students who need support.",
@@ -53213,9 +53213,9 @@
 			],
 			"screens": [
 				{
-					"name": "Reflections",
+					"name": "Toolkit/Reflections/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflections",
+					"id": "Toolkit/Reflections/Overview",
 					"state": "Owed",
 					"parts": [
 						"Reflection due card"
@@ -53235,9 +53235,9 @@
 					]
 				},
 				{
-					"name": "Reflections",
+					"name": "Toolkit/Reflections/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflections",
+					"id": "Toolkit/Reflections/Overview",
 					"state": "Owed",
 					"parts": [
 						"Reflection charts card"
@@ -53257,9 +53257,9 @@
 					]
 				},
 				{
-					"name": "Reflections",
+					"name": "Toolkit/Reflections/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflections",
+					"id": "Toolkit/Reflections/Overview",
 					"state": "Owed",
 					"parts": [
 						"Reflections table"
@@ -53279,9 +53279,9 @@
 					]
 				},
 				{
-					"name": "Reflections",
+					"name": "Toolkit/Reflections/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflections",
+					"id": "Toolkit/Reflections/Overview",
 					"state": "Submitted",
 					"parts": [
 						"Reflection due card",
@@ -53319,22 +53319,22 @@
 					"## Steps\n",
 					"\n",
 					"1. Open Toolkit › Reflections and read the top card for the owed count, oldest owed date, 24-hour on-time meter (\"Written within 24 hours\"), and primary Write reflection button.\n",
-					"   - **Screen:** Reflections\n",
+					"   - **Screen:** Toolkit/Reflections/Overview\n",
 					"   - **State:** `Owed`\n",
 					"   - **Parts:** Reflection due card\n",
 					"\n",
 					"2. Review the Past week charts (Session ratings, Goal progress, and Students who need support) built from submitted reflections.\n",
-					"   - **Screen:** Reflections\n",
+					"   - **Screen:** Toolkit/Reflections/Overview\n",
 					"   - **State:** `Owed`\n",
 					"   - **Parts:** Reflection charts card\n",
 					"\n",
 					"3. Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain absence or Report what happened where missed or unrecorded) or View on a submitted row.\n",
-					"   - **Screen:** Reflections\n",
+					"   - **Screen:** Toolkit/Reflections/Overview\n",
 					"   - **State:** `Owed`\n",
 					"   - **Parts:** Reflections table\n",
 					"\n",
 					"4. Once all owed reflections are submitted, the top card reads \"You're caught up\" with no primary button, the on-time meter stays, and the charts and table show only submitted sessions.\n",
-					"   - **Screen:** Reflections\n",
+					"   - **Screen:** Toolkit/Reflections/Overview\n",
 					"   - **State:** `Submitted`\n",
 					"   - **Parts:** Reflection due card, Reflection charts card, Reflections table\n",
 					"\n",
@@ -53344,7 +53344,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Reflections\n",
+					"- **Screen:** Toolkit/Reflections/Overview\n",
 					"- **State:** `WholeFlow`\n"
 				]
 			}
@@ -53360,7 +53360,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the Reflection submitted modal confirms submission and any escalations, with Edit reflection or Back to reflections.",
 			"walk": {
-				"screen": "Reflections",
+				"screen": "Toolkit/Reflections/Overview",
 				"state": "JourneyWrite"
 			},
 			"purpose": "As a tutor, I want to complete the three-step session reflection from Toolkit › Reflections so that my session recording, student observations, and wrap-up are submitted.",
@@ -53447,9 +53447,9 @@
 			],
 			"screens": [
 				{
-					"name": "Reflections",
+					"name": "Toolkit/Reflections/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflections",
+					"id": "Toolkit/Reflections/Overview",
 					"state": "Owed",
 					"parts": [
 						"Reflections table",
@@ -53470,9 +53470,9 @@
 					]
 				},
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "SessionInformation",
 					"parts": [
 						"Session info card",
@@ -53498,9 +53498,9 @@
 					]
 				},
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "Students",
 					"parts": [
 						"Student questions section",
@@ -53527,9 +53527,9 @@
 					]
 				},
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "WrapUp",
 					"parts": [
 						"Whole session section",
@@ -53556,9 +53556,9 @@
 					]
 				},
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "Submitted",
 					"parts": [
 						"Submitted modal"
@@ -53599,27 +53599,27 @@
 					"## Steps\n",
 					"\n",
 					"1. In Reflections, click Write on an owed session row (or Write reflection on the top card).\n",
-					"   - **Screen:** Reflections\n",
+					"   - **Screen:** Toolkit/Reflections/Overview\n",
 					"   - **State:** `Owed`\n",
 					"   - **Parts:** Reflections table, Reflection due card\n",
 					"\n",
 					"2. On Session information, verify attendance (Present, Late, Absent) and engagement (Fully engaged, Partially engaged, Not engaged) carried over from the session, upload the Zoom recording folder (or toggle \"I did not record this session\"), and click Next: Students.\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `SessionInformation`\n",
 					"   - **Parts:** Session info card, Recording upload section\n",
 					"\n",
 					"3. On Students, answer Goal progress this week, Effort, and the supervisor concern question for each present or late student, optionally using Tidy up on Session note and answering the optional AI Follow-up question, then click Next: Wrap-up.\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `Students`\n",
 					"   - **Parts:** Student questions section, AI note cleanup, AI question block\n",
 					"\n",
 					"4. On Wrap-up, answer Whole session (\"How did it go?\" 1–5 rating, follow-up checklist, optional AI question, and supervisor concern question), review Roster changes you sent, answer optional You and periodic Form feedback questions, and click Submit.\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `WrapUp`\n",
 					"   - **Parts:** Whole session section, Form feedback section, Roster recap section\n",
 					"\n",
 					"5. Read the Reflection submitted modal (confirming submission and any student concern escalations or escalated support request), with Edit reflection or Back to reflections (or Back to sessions).\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `Submitted`\n",
 					"   - **Parts:** Submitted modal\n",
 					"\n",
@@ -53629,7 +53629,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Reflections\n",
+					"- **Screen:** Toolkit/Reflections/Overview\n",
 					"- **State:** `JourneyWrite`\n"
 				]
 			}
@@ -53645,7 +53645,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the tutor returns to the saved reflection, clicks Submit, and sees the Reflection submitted modal with Back to reflections.",
 			"walk": {
-				"screen": "Reflections",
+				"screen": "Toolkit/Reflections/Overview",
 				"state": "JourneyWrite"
 			},
 			"purpose": "As a tutor, I want to leave an in-progress reflection with Save and exit or the Sidebar back arrow and return to finish it later so that I do not lose my place.",
@@ -53732,9 +53732,9 @@
 			],
 			"screens": [
 				{
-					"name": "Reflections",
+					"name": "Toolkit/Reflections/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflections",
+					"id": "Toolkit/Reflections/Overview",
 					"state": "Owed",
 					"parts": [
 						"Reflections table"
@@ -53754,9 +53754,9 @@
 					]
 				},
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "StudentsFromReflection",
 					"parts": [
 						"Student questions section"
@@ -53781,9 +53781,9 @@
 					]
 				},
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "SubmittedFromReflections",
 					"parts": [
 						"Submitted modal"
@@ -53824,17 +53824,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Open an owed reflection from Toolkit › Reflections by clicking Write on a row or Write reflection on the top card.\n",
-					"   - **Screen:** Reflections\n",
+					"   - **Screen:** Toolkit/Reflections/Overview\n",
 					"   - **State:** `Owed`\n",
 					"   - **Parts:** Reflections table\n",
 					"\n",
 					"2. Work partway through the reflection (with Save and exit in the footer or the Sidebar back arrow to Reflections available at any step) and pick back up on Students.\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `StudentsFromReflection`\n",
 					"   - **Parts:** Student questions section\n",
 					"\n",
 					"3. Finish Wrap-up and click Submit to open the Reflection submitted modal and return via Back to reflections.\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `SubmittedFromReflections`\n",
 					"   - **Parts:** Submitted modal\n",
 					"\n",
@@ -53844,7 +53844,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Reflections\n",
+					"- **Screen:** Toolkit/Reflections/Overview\n",
 					"- **State:** `JourneyWrite`\n"
 				]
 			}
@@ -53929,9 +53929,9 @@
 			],
 			"screens": [
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "SessionInformation",
 					"parts": [
 						"Session info card",
@@ -53957,9 +53957,9 @@
 					]
 				},
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "SessionInformationUploading",
 					"parts": [
 						"Recording upload section"
@@ -53984,9 +53984,9 @@
 					]
 				},
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "SessionInformationUploaded",
 					"parts": [
 						"Recording upload section"
@@ -54027,17 +54027,17 @@
 					"## Steps\n",
 					"\n",
 					"1. On Session information, pick or drop the Zoom recording folder in Recording.\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `SessionInformation`\n",
 					"   - **Parts:** Session info card, Recording upload section\n",
 					"\n",
 					"2. Watch each file's upload progress while the upload runs (Next: Students is already enabled).\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `SessionInformationUploading`\n",
 					"   - **Parts:** Recording upload section\n",
 					"\n",
 					"3. Confirm the four uploaded files with their sizes and the Uploaded check on Recording before clicking Next: Students.\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `SessionInformationUploaded`\n",
 					"   - **Parts:** Recording upload section\n",
 					"\n",
@@ -54058,7 +54058,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the retried upload finishes and shows the Uploaded check.",
 			"walk": {
-				"screen": "Reflection",
+				"screen": "Toolkit/Reflections/Detail",
 				"state": "SessionInformationUploadFailedThenRetry"
 			},
 			"purpose": "As a tutor, I want to retry a failed recording upload on Session information so that my session recording still attaches.",
@@ -54130,9 +54130,9 @@
 			],
 			"screens": [
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "SessionInformationUploadFailed",
 					"parts": [
 						"Recording upload section"
@@ -54157,9 +54157,9 @@
 					]
 				},
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "SessionInformationUploaded",
 					"parts": [
 						"Recording upload section"
@@ -54200,12 +54200,12 @@
 					"## Steps\n",
 					"\n",
 					"1. When a file shows \"Upload failed\" on Session information, click Retry on the failed file.\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `SessionInformationUploadFailed`\n",
 					"   - **Parts:** Recording upload section\n",
 					"\n",
 					"2. Wait for the retried upload to complete and confirm the Uploaded check on Recording.\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `SessionInformationUploaded`\n",
 					"   - **Parts:** Recording upload section\n",
 					"\n",
@@ -54215,7 +54215,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Reflection\n",
+					"- **Screen:** Toolkit/Reflections/Detail\n",
 					"- **State:** `SessionInformationUploadFailedThenRetry`\n"
 				]
 			}
@@ -54231,7 +54231,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the tutor locates the earlier session row and triggers Upload.",
 			"walk": {
-				"screen": "Toolkit/Sessions",
+				"screen": "Toolkit/Sessions/Overview",
 				"state": "EarlierActions"
 			},
 			"purpose": "As a tutor, I want to find an earlier session whose recording upload stopped and resume the upload from the Earlier band on Sessions so that the recording is attached after submission.",
@@ -54296,9 +54296,9 @@
 			],
 			"screens": [
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "Earlier",
 					"parts": [
 						"Sessions table"
@@ -54339,7 +54339,7 @@
 					"## Steps\n",
 					"\n",
 					"1. In Toolkit › Sessions, look under the Earlier band in Mine for a past session whose recording upload stopped and offers the Upload button.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `Earlier`\n",
 					"   - **Parts:** Sessions table\n",
 					"\n",
@@ -54349,7 +54349,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Toolkit/Sessions\n",
+					"- **Screen:** Toolkit/Sessions/Overview\n",
 					"- **State:** `EarlierActions`\n"
 				]
 			}
@@ -54365,7 +54365,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when \"I did not record this session\" is toggled on and Next: Students advances to Students.",
 			"walk": {
-				"screen": "Reflection",
+				"screen": "Toolkit/Reflections/Detail",
 				"state": "SessionInformationNextWithoutRecordingThenDidNotRecord"
 			},
 			"purpose": "As a tutor, I want to mark that I did not record the session on Session information so that I can still complete and submit my reflection.",
@@ -54437,9 +54437,9 @@
 			],
 			"screens": [
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "SessionInformationNextWithoutRecording",
 					"parts": [
 						"Recording upload section"
@@ -54464,9 +54464,9 @@
 					]
 				},
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "SessionInformationDidNotRecord",
 					"parts": [
 						"Recording upload section"
@@ -54507,12 +54507,12 @@
 					"## Steps\n",
 					"\n",
 					"1. If you click Next: Students without adding a recording, Session information shows \"Add the Zoom folder, or say you did not record.\" under the toggle.\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `SessionInformationNextWithoutRecording`\n",
 					"   - **Parts:** Recording upload section\n",
 					"\n",
 					"2. Toggle on \"I did not record this session\" (which disables the file upload field) so Next: Students advances to Students.\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `SessionInformationDidNotRecord`\n",
 					"   - **Parts:** Recording upload section\n",
 					"\n",
@@ -54522,7 +54522,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Reflection\n",
+					"- **Screen:** Toolkit/Reflections/Detail\n",
 					"- **State:** `SessionInformationNextWithoutRecordingThenDidNotRecord`\n"
 				]
 			}
@@ -54538,7 +54538,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the Report sent modal confirms the report went to Sam R. and offers Back to reflections.",
 			"walk": {
-				"screen": "Reflections",
+				"screen": "Toolkit/Reflections/Overview",
 				"state": "JourneyReport"
 			},
 			"purpose": "As a tutor, I want to report why a session did not happen when no attendance was recorded so that the session is accounted for without writing a full reflection.",
@@ -54599,9 +54599,9 @@
 			],
 			"screens": [
 				{
-					"name": "Reflections",
+					"name": "Toolkit/Reflections/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflections",
+					"id": "Toolkit/Reflections/Overview",
 					"state": "Owed",
 					"parts": [
 						"Reflections table"
@@ -54621,9 +54621,9 @@
 					]
 				},
 				{
-					"name": "Report what happened",
+					"name": "Toolkit/Reflections/Report what happened",
 					"area": "Toolkit",
-					"id": "Toolkit/Report what happened",
+					"id": "Toolkit/Reflections/Report what happened",
 					"state": "ReportWhatHappened",
 					"parts": [
 						"Report card"
@@ -54644,9 +54644,9 @@
 					]
 				},
 				{
-					"name": "Report what happened",
+					"name": "Toolkit/Reflections/Report what happened",
 					"area": "Toolkit",
-					"id": "Toolkit/Report what happened",
+					"id": "Toolkit/Reflections/Report what happened",
 					"state": "RecordingYes",
 					"parts": [
 						"Report card"
@@ -54667,9 +54667,9 @@
 					]
 				},
 				{
-					"name": "Report what happened",
+					"name": "Toolkit/Reflections/Report what happened",
 					"area": "Toolkit",
-					"id": "Toolkit/Report what happened",
+					"id": "Toolkit/Reflections/Report what happened",
 					"state": "ReportSent",
 					"parts": [
 						"Report card"
@@ -54706,22 +54706,22 @@
 					"## Steps\n",
 					"\n",
 					"1. In Reflections, click Report what happened on an unrecorded session row.\n",
-					"   - **Screen:** Reflections\n",
+					"   - **Screen:** Toolkit/Reflections/Overview\n",
 					"   - **State:** `Owed`\n",
 					"   - **Parts:** Reflections table\n",
 					"\n",
 					"2. Under \"Why didn't it happen?\", select one or more reasons (Unforeseen circumstances, Technical difficulties, Participant absence, Schedule conflict, Communication error, or Other), fill in \"What happened?\" (and optional \"Anything to add?\"), and answer \"Is there a recording?\".\n",
-					"   - **Screen:** Report what happened\n",
+					"   - **Screen:** Toolkit/Reflections/Report what happened\n",
 					"   - **State:** `ReportWhatHappened`\n",
 					"   - **Parts:** Report card\n",
 					"\n",
 					"3. If you choose Yes to \"Is there a recording?\", attach the Zoom recording folder, then click Submit.\n",
-					"   - **Screen:** Report what happened\n",
+					"   - **Screen:** Toolkit/Reflections/Report what happened\n",
 					"   - **State:** `RecordingYes`\n",
 					"   - **Parts:** Report card\n",
 					"\n",
 					"4. Read the Report sent modal (\"Your report went to Sam R.\") and click Back to reflections.\n",
-					"   - **Screen:** Report what happened\n",
+					"   - **Screen:** Toolkit/Reflections/Report what happened\n",
 					"   - **State:** `ReportSent`\n",
 					"   - **Parts:** Report card\n",
 					"\n",
@@ -54731,7 +54731,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Reflections\n",
+					"- **Screen:** Toolkit/Reflections/Overview\n",
 					"- **State:** `JourneyReport`\n"
 				]
 			}
@@ -54747,7 +54747,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the \"Sent to Sam R.\" modal confirms the explanation was sent to Sam R. and offers Back to reflections.",
 			"walk": {
-				"screen": "Reflections",
+				"screen": "Toolkit/Reflections/Overview",
 				"state": "JourneyExplainAbsence"
 			},
 			"purpose": "As a tutor, I want to explain why I missed a session from Reflections so that the absence is recorded for Sam R.",
@@ -54803,9 +54803,9 @@
 			],
 			"screens": [
 				{
-					"name": "Reflections",
+					"name": "Toolkit/Reflections/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflections",
+					"id": "Toolkit/Reflections/Overview",
 					"state": "Owed",
 					"parts": [
 						"Reflections table"
@@ -54825,9 +54825,9 @@
 					]
 				},
 				{
-					"name": "No-show",
+					"name": "Toolkit/Reflections/No-show",
 					"area": "Toolkit",
-					"id": "Toolkit/No-show",
+					"id": "Toolkit/Reflections/No-show",
 					"state": "ReasonOpen",
 					"parts": [
 						"No-show modal"
@@ -54846,9 +54846,9 @@
 					]
 				},
 				{
-					"name": "No-show",
+					"name": "Toolkit/Reflections/No-show",
 					"area": "Toolkit",
-					"id": "Toolkit/No-show",
+					"id": "Toolkit/Reflections/No-show",
 					"state": "Other",
 					"parts": [
 						"No-show modal"
@@ -54867,9 +54867,9 @@
 					]
 				},
 				{
-					"name": "No-show",
+					"name": "Toolkit/Reflections/No-show",
 					"area": "Toolkit",
-					"id": "Toolkit/No-show",
+					"id": "Toolkit/Reflections/No-show",
 					"state": "Sent",
 					"parts": [
 						"No-show modal"
@@ -54904,22 +54904,22 @@
 					"## Steps\n",
 					"\n",
 					"1. In Reflections, click Explain absence on a missed-session row.\n",
-					"   - **Screen:** Reflections\n",
+					"   - **Screen:** Toolkit/Reflections/Overview\n",
 					"   - **State:** `Owed`\n",
 					"   - **Parts:** Reflections table\n",
 					"\n",
 					"2. On Missed session, open Reason and choose from Illness, Family emergency, Job conflict, Transportation, Academic commitment, Signed up by mistake, or Other.\n",
-					"   - **Screen:** No-show\n",
+					"   - **Screen:** Toolkit/Reflections/No-show\n",
 					"   - **State:** `ReasonOpen`\n",
 					"   - **Parts:** No-show modal\n",
 					"\n",
 					"3. If Other is chosen, fill in the required \"What happened?\" field (plus optional \"Anything to add?\"), then click Submit.\n",
-					"   - **Screen:** No-show\n",
+					"   - **Screen:** Toolkit/Reflections/No-show\n",
 					"   - **State:** `Other`\n",
 					"   - **Parts:** No-show modal\n",
 					"\n",
 					"4. Read the \"Sent to Sam R.\" modal (\"Sam R. decides if it is excused.\") and click Back to reflections.\n",
-					"   - **Screen:** No-show\n",
+					"   - **Screen:** Toolkit/Reflections/No-show\n",
 					"   - **State:** `Sent`\n",
 					"   - **Parts:** No-show modal\n",
 					"\n",
@@ -54929,7 +54929,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Reflections\n",
+					"- **Screen:** Toolkit/Reflections/Overview\n",
 					"- **State:** `JourneyExplainAbsence`\n"
 				]
 			}
@@ -55014,9 +55014,9 @@
 			],
 			"screens": [
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "Students",
 					"parts": [
 						"Student questions section"
@@ -55041,9 +55041,9 @@
 					]
 				},
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "StudentsErrorsConcernDescription",
 					"parts": [
 						"Student questions section"
@@ -55068,9 +55068,9 @@
 					]
 				},
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "SubmittedWithEscalation",
 					"parts": [
 						"Submitted modal"
@@ -55111,17 +55111,17 @@
 					"## Steps\n",
 					"\n",
 					"1. On the Students step in Reflection, select a concern under \"Anything your supervisor should know about <student>?\".\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `Students`\n",
 					"   - **Parts:** Student questions section\n",
 					"\n",
 					"2. Fill in the required \"What happened?\" field so Sam R. can follow up.\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `StudentsErrorsConcernDescription`\n",
 					"   - **Parts:** Student questions section\n",
 					"\n",
 					"3. After clicking Submit on Wrap-up, read the escalation sentence in the Reflection submitted modal (\"Your escalation about Iris went to Sam R.\").\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `SubmittedWithEscalation`\n",
 					"   - **Parts:** Submitted modal\n",
 					"\n",
@@ -55211,9 +55211,9 @@
 			],
 			"screens": [
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "WrapUpRosterChangesYouSent",
 					"parts": [
 						"Roster recap section"
@@ -55254,7 +55254,7 @@
 					"## Steps\n",
 					"\n",
 					"1. On the Wrap-up step in Reflection, expand \"Roster changes you sent\" to review the roster changes you sent during the session (with Pending and Saved statuses).\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `WrapUpRosterChangesYouSent`\n",
 					"   - **Parts:** Roster recap section\n",
 					"\n",
@@ -55275,7 +55275,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the submitted reflection opens read-only on Students and Edit reflection makes it editable.",
 			"walk": {
-				"screen": "Reflections",
+				"screen": "Toolkit/Reflections/Overview",
 				"state": "JourneyView"
 			},
 			"purpose": "As a tutor, I want to open a submitted reflection read-only from Reflections and choose Edit reflection so that I can change an answer.",
@@ -55362,9 +55362,9 @@
 			],
 			"screens": [
 				{
-					"name": "Reflections",
+					"name": "Toolkit/Reflections/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflections",
+					"id": "Toolkit/Reflections/Overview",
 					"state": "Submitted",
 					"parts": [
 						"Reflections table"
@@ -55384,9 +55384,9 @@
 					]
 				},
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "StudentsView",
 					"parts": [
 						"Student questions section"
@@ -55427,12 +55427,12 @@
 					"## Steps\n",
 					"\n",
 					"1. In Reflections (with the Submitted pill or once caught up), click View on a submitted row to open the reflection read-only.\n",
-					"   - **Screen:** Reflections\n",
+					"   - **Screen:** Toolkit/Reflections/Overview\n",
 					"   - **State:** `Submitted`\n",
 					"   - **Parts:** Reflections table\n",
 					"\n",
 					"2. Read the submitted Students answers as text with Saved and Edit reflection in the footer; clicking Edit reflection switches the step back to editable.\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `StudentsView`\n",
 					"   - **Parts:** Student questions section\n",
 					"\n",
@@ -55442,7 +55442,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Reflections\n",
+					"- **Screen:** Toolkit/Reflections/Overview\n",
 					"- **State:** `JourneyView`\n"
 				]
 			}
@@ -55505,9 +55505,9 @@
 			],
 			"screens": [
 				{
-					"name": "Feedback",
+					"name": "Toolkit/Feedback/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Feedback",
+					"id": "Toolkit/Feedback/Overview",
 					"state": "Current",
 					"parts": [
 						"Feedback streak",
@@ -55530,9 +55530,9 @@
 					]
 				},
 				{
-					"name": "Feedback",
+					"name": "Toolkit/Feedback/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Feedback",
+					"id": "Toolkit/Feedback/Overview",
 					"state": "NoRecordings",
 					"parts": [
 						"Feedback streak",
@@ -55571,12 +55571,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Open Toolkit › Feedback to review your reflection streak (sessions in a row with an on-time reflection, dots per session, and summary) and your Doing well and Try next lists of AI and supervisor items.\n",
-					"   - **Screen:** Feedback\n",
+					"   - **Screen:** Toolkit/Feedback/Overview\n",
 					"   - **State:** `Current`\n",
 					"   - **Parts:** Feedback streak, Feedback item\n",
 					"\n",
 					"2. Open an item to read why it matters and its full note (when no recordings exist for the period, supervisor items still show with their notes and Reply).\n",
-					"   - **Screen:** Feedback\n",
+					"   - **Screen:** Toolkit/Feedback/Overview\n",
 					"   - **State:** `NoRecordings`\n",
 					"   - **Parts:** Feedback streak, Feedback item\n",
 					"\n",
@@ -55597,7 +55597,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the AI feedback item folds to its \"Rated …\" tag after submitting the rating.",
 			"walk": {
-				"screen": "Feedback",
+				"screen": "Toolkit/Feedback/Overview",
 				"state": "RateAnItem"
 			},
 			"purpose": "As a tutor, I want to rate an AI feedback item as Helpful, Not helpful, or Inaccurate so that my rating is recorded on the item.",
@@ -55647,9 +55647,9 @@
 			],
 			"screens": [
 				{
-					"name": "Feedback",
+					"name": "Toolkit/Feedback/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Feedback",
+					"id": "Toolkit/Feedback/Overview",
 					"state": "Current",
 					"parts": [
 						"Feedback item"
@@ -55687,7 +55687,7 @@
 					"## Steps\n",
 					"\n",
 					"1. On Toolkit › Feedback, open an AI item in Doing well or Try next to read why, the meter, and the excerpt from the session, then rate it Helpful (or pick Not helpful or Inaccurate, answer \"What would have helped?\", and click Send); the item folds to a \"Rated …\" tag.\n",
-					"   - **Screen:** Feedback\n",
+					"   - **Screen:** Toolkit/Feedback/Overview\n",
 					"   - **State:** `Current`\n",
 					"   - **Parts:** Feedback item\n",
 					"\n",
@@ -55697,7 +55697,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Feedback\n",
+					"- **Screen:** Toolkit/Feedback/Overview\n",
 					"- **State:** `RateAnItem`\n"
 				]
 			}
@@ -55713,7 +55713,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when Send reply adds the tutor's reply to the thread under the supervisor's note.",
 			"walk": {
-				"screen": "Feedback",
+				"screen": "Toolkit/Feedback/Overview",
 				"state": "ReplyToSupervisor"
 			},
 			"purpose": "As a tutor, I want to reply to my supervisor's feedback item so that my response joins the thread under their note.",
@@ -55763,9 +55763,9 @@
 			],
 			"screens": [
 				{
-					"name": "Feedback",
+					"name": "Toolkit/Feedback/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Feedback",
+					"id": "Toolkit/Feedback/Overview",
 					"state": "Current",
 					"parts": [
 						"Feedback item"
@@ -55787,9 +55787,9 @@
 					]
 				},
 				{
-					"name": "Feedback",
+					"name": "Toolkit/Feedback/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Feedback",
+					"id": "Toolkit/Feedback/Overview",
 					"state": "NoRecordings",
 					"parts": [
 						"Feedback item"
@@ -55827,12 +55827,12 @@
 					"## Steps\n",
 					"\n",
 					"1. On Toolkit › Feedback, find a supervisor item in Doing well or Try next and open it.\n",
-					"   - **Screen:** Feedback\n",
+					"   - **Screen:** Toolkit/Feedback/Overview\n",
 					"   - **State:** `Current`\n",
 					"   - **Parts:** Feedback item\n",
 					"\n",
 					"2. Read the supervisor's note, click Reply, write your reply in \"Reply to Sam R.\", and click Send reply so it joins the thread under their note.\n",
-					"   - **Screen:** Feedback\n",
+					"   - **Screen:** Toolkit/Feedback/Overview\n",
 					"   - **State:** `NoRecordings`\n",
 					"   - **Parts:** Feedback item\n",
 					"\n",
@@ -55842,7 +55842,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Feedback\n",
+					"- **Screen:** Toolkit/Feedback/Overview\n",
 					"- **State:** `ReplyToSupervisor`\n"
 				]
 			}
@@ -55858,7 +55858,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the \"Period:\" selector shows the chosen earlier period and its streak and feedback items load.",
 			"walk": {
-				"screen": "Feedback",
+				"screen": "Toolkit/Feedback/Overview",
 				"state": "PickEarlierPeriod"
 			},
 			"purpose": "As a tutor, I want to pick an earlier two-week period from the Period selector on Feedback so that I can look back at my past streak and coaching items.",
@@ -55908,9 +55908,9 @@
 			],
 			"screens": [
 				{
-					"name": "Feedback",
+					"name": "Toolkit/Feedback/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Feedback",
+					"id": "Toolkit/Feedback/Overview",
 					"state": "Current",
 					"parts": [
 						"Feedback streak",
@@ -55933,9 +55933,9 @@
 					]
 				},
 				{
-					"name": "Feedback",
+					"name": "Toolkit/Feedback/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Feedback",
+					"id": "Toolkit/Feedback/Overview",
 					"state": "Earlier",
 					"parts": [
 						"Feedback streak",
@@ -55974,12 +55974,12 @@
 					"## Steps\n",
 					"\n",
 					"1. On Toolkit › Feedback, open the \"Period:\" selector in the page header.\n",
-					"   - **Screen:** Feedback\n",
+					"   - **Screen:** Toolkit/Feedback/Overview\n",
 					"   - **State:** `Current`\n",
 					"   - **Parts:** Feedback streak, Feedback item\n",
 					"\n",
 					"2. Choose an earlier two-week period so its reflection streak and Doing well and Try next items replace the current ones.\n",
-					"   - **Screen:** Feedback\n",
+					"   - **Screen:** Toolkit/Feedback/Overview\n",
 					"   - **State:** `Earlier`\n",
 					"   - **Parts:** Feedback streak, Feedback item\n",
 					"\n",
@@ -55989,7 +55989,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Feedback\n",
+					"- **Screen:** Toolkit/Feedback/Overview\n",
 					"- **State:** `PickEarlierPeriod`\n"
 				]
 			}
@@ -56005,7 +56005,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when an owed reflection or lesson is started from To do.",
 			"walk": {
-				"screen": "Home",
+				"screen": "Home/Overview",
 				"state": "Tutor"
 			},
 			"purpose": "As a tutor, I want to work through open reflections and lessons in To do so that nothing owed falls behind.",
@@ -56077,9 +56077,9 @@
 			],
 			"screens": [
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Tutor",
 					"parts": [
 						"To do section"
@@ -56107,9 +56107,9 @@
 					]
 				},
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Tutor",
 					"parts": [
 						"To do section"
@@ -56153,12 +56153,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Check open items at the top of To do above items done this week, and use the All, To do and Done tabs to filter.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Tutor`\n",
 					"   - **Parts:** To do section\n",
 					"\n",
 					"2. Select Write reflection or Start lesson on an open row, or Start lesson on the Certified Tutor row.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Tutor`\n",
 					"   - **Parts:** To do section\n",
 					"\n",
@@ -56168,7 +56168,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Home\n",
+					"- **Screen:** Home/Overview\n",
 					"- **State:** `Tutor`\n"
 				]
 			}
@@ -56184,7 +56184,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the earned certificate is shared on Certificate earned.",
 			"walk": {
-				"screen": "Home",
+				"screen": "Home/Overview",
 				"state": "CertificateEarned"
 			},
 			"purpose": "As a tutor, I want to copy the link, download a copy, or add my earned Certified Tutor certificate to LinkedIn so that it is shared.",
@@ -56256,9 +56256,9 @@
 			],
 			"screens": [
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "CertificateEarned",
 					"parts": [
 						"To do section"
@@ -56302,7 +56302,7 @@
 					"## Steps\n",
 					"\n",
 					"1. When the Certified Tutor certificate is earned, copy the link, download a copy, or add it to LinkedIn from the modal.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `CertificateEarned`\n",
 					"   - **Parts:** To do section\n",
 					"\n",
@@ -56312,7 +56312,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Home\n",
+					"- **Screen:** Home/Overview\n",
 					"- **State:** `CertificateEarned`\n"
 				]
 			}
@@ -56368,9 +56368,9 @@
 			],
 			"screens": [
 				{
-					"name": "Lessons",
+					"name": "Training/Lessons/Overview",
 					"area": "Training",
-					"id": "Training/Lessons",
+					"id": "Training/Lessons/Overview",
 					"state": "Lessons",
 					"parts": [],
 					"templates": [
@@ -56388,9 +56388,9 @@
 					]
 				},
 				{
-					"name": "Lessons",
+					"name": "Training/Lessons/Overview",
 					"area": "Training",
-					"id": "Training/Lessons",
+					"id": "Training/Lessons/Overview",
 					"state": "ManyLessonsAssigned",
 					"parts": [],
 					"templates": [
@@ -56408,9 +56408,9 @@
 					]
 				},
 				{
-					"name": "Lessons",
+					"name": "Training/Lessons/Overview",
 					"area": "Training",
-					"id": "Training/Lessons",
+					"id": "Training/Lessons/Overview",
 					"state": "NothingAssigned",
 					"parts": [],
 					"templates": [
@@ -56444,17 +56444,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Open Lessons to see Continue for an unfinished lesson, Also assigned to you for lessons a supervisor assigned, and All lessons grouped by skill with tabs for the ones to do and the ones done.\n",
-					"   - **Screen:** Lessons\n",
+					"   - **Screen:** Training/Lessons/Overview\n",
 					"   - **State:** `Lessons`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"2. When many lessons are assigned, use Start next on the top card or page through Also assigned to you three rows at a time.\n",
-					"   - **Screen:** Lessons\n",
+					"   - **Screen:** Training/Lessons/Overview\n",
 					"   - **State:** `ManyLessonsAssigned`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"3. When nothing is assigned, use Suggested next on the top card or open any lesson card from All lessons.\n",
-					"   - **Screen:** Lessons\n",
+					"   - **Screen:** Training/Lessons/Overview\n",
 					"   - **State:** `NothingAssigned`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -56475,7 +56475,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when Finish returns to Lessons, the Lesson complete Flag is announced, and the finished lesson shows Done in the catalog.",
 			"walk": {
-				"screen": "Lessons",
+				"screen": "Training/Lessons/Overview",
 				"state": "WholeFlow"
 			},
 			"purpose": "As a tutor, I want to take a lesson so that I can answer its questions, get and rate AI feedback, and finish the lesson.",
@@ -56541,9 +56541,9 @@
 			],
 			"screens": [
 				{
-					"name": "Lessons",
+					"name": "Training/Lessons/Overview",
 					"area": "Training",
-					"id": "Training/Lessons",
+					"id": "Training/Lessons/Overview",
 					"state": "Lessons",
 					"parts": [],
 					"templates": [
@@ -56561,9 +56561,9 @@
 					]
 				},
 				{
-					"name": "Lesson",
+					"name": "Training/Lessons/Detail",
 					"area": "Training",
-					"id": "Training/Lesson",
+					"id": "Training/Lessons/Detail",
 					"state": "Lesson",
 					"parts": [],
 					"templates": [
@@ -56583,9 +56583,9 @@
 					]
 				},
 				{
-					"name": "Lesson",
+					"name": "Training/Lessons/Detail",
 					"area": "Training",
-					"id": "Training/Lesson",
+					"id": "Training/Lessons/Detail",
 					"state": "ReadingTheAnswer",
 					"parts": [],
 					"templates": [
@@ -56605,9 +56605,9 @@
 					]
 				},
 				{
-					"name": "Lesson",
+					"name": "Training/Lessons/Detail",
 					"area": "Training",
-					"id": "Training/Lesson",
+					"id": "Training/Lessons/Detail",
 					"state": "FeedbackToRate",
 					"parts": [],
 					"templates": [
@@ -56627,9 +56627,9 @@
 					]
 				},
 				{
-					"name": "Lesson",
+					"name": "Training/Lessons/Detail",
 					"area": "Training",
-					"id": "Training/Lesson",
+					"id": "Training/Lessons/Detail",
 					"state": "RatingSubmitted",
 					"parts": [],
 					"templates": [
@@ -56649,9 +56649,9 @@
 					]
 				},
 				{
-					"name": "Lessons",
+					"name": "Training/Lessons/Overview",
 					"area": "Training",
-					"id": "Training/Lessons",
+					"id": "Training/Lessons/Overview",
 					"state": "LessonComplete",
 					"parts": [],
 					"templates": [
@@ -56685,32 +56685,32 @@
 					"## Steps\n",
 					"\n",
 					"1. Choose Resume or Start on Lessons to open the lesson.\n",
-					"   - **Screen:** Lessons\n",
+					"   - **Screen:** Training/Lessons/Overview\n",
 					"   - **State:** `Lessons`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"2. Read the section's reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question).\n",
-					"   - **Screen:** Lesson\n",
+					"   - **Screen:** Training/Lessons/Detail\n",
 					"   - **State:** `Lesson`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"3. While AI feedback is generated, the answer locks under Your answer and Reading your answer… shows with Next disabled.\n",
-					"   - **Screen:** Lesson\n",
+					"   - **Screen:** Training/Lessons/Detail\n",
 					"   - **State:** `ReadingTheAnswer`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"4. When AI feedback arrives (What you did well, Try next time, and For example), pick a rating to unlock Next.\n",
-					"   - **Screen:** Lesson\n",
+					"   - **Screen:** Training/Lessons/Detail\n",
 					"   - **State:** `FeedbackToRate`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"5. Once the rating is submitted, Revise appears above the answer (up to 3 rounds), Next is enabled, and the Before you go on popup is dismissed.\n",
-					"   - **Screen:** Lesson\n",
+					"   - **Screen:** Training/Lessons/Detail\n",
 					"   - **State:** `RatingSubmitted`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"6. On Finish, return to Lessons where the Lesson complete Flag is announced.\n",
-					"   - **Screen:** Lessons\n",
+					"   - **Screen:** Training/Lessons/Overview\n",
 					"   - **State:** `LessonComplete`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -56720,7 +56720,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Lessons\n",
+					"- **Screen:** Training/Lessons/Overview\n",
 					"- **State:** `WholeFlow`\n"
 				]
 			}
@@ -56782,9 +56782,9 @@
 			],
 			"screens": [
 				{
-					"name": "Lesson",
+					"name": "Training/Lessons/Detail",
 					"area": "Training",
-					"id": "Training/Lesson",
+					"id": "Training/Lessons/Detail",
 					"state": "ReadingTheAnswer",
 					"parts": [],
 					"templates": [
@@ -56804,9 +56804,9 @@
 					]
 				},
 				{
-					"name": "Lesson",
+					"name": "Training/Lessons/Detail",
 					"area": "Training",
-					"id": "Training/Lesson",
+					"id": "Training/Lessons/Detail",
 					"state": "FeedbackDidntCome",
 					"parts": [],
 					"templates": [
@@ -56842,12 +56842,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Choose Get feedback on a written answer; the answer locks under Your answer while Reading your answer… shows.\n",
-					"   - **Screen:** Lesson\n",
+					"   - **Screen:** Training/Lessons/Detail\n",
 					"   - **State:** `ReadingTheAnswer`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"2. When feedback fails to arrive, the answer is kept in the editable field, the count shows nothing used, a warning SectionMessage explains, Try again is offered, and Next stays enabled so the tutor can go on.\n",
-					"   - **Screen:** Lesson\n",
+					"   - **Screen:** Training/Lessons/Detail\n",
 					"   - **State:** `FeedbackDidntCome`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -56914,9 +56914,9 @@
 			],
 			"screens": [
 				{
-					"name": "Lesson",
+					"name": "Training/Lessons/Detail",
 					"area": "Training",
-					"id": "Training/Lesson",
+					"id": "Training/Lessons/Detail",
 					"state": "Lesson",
 					"parts": [],
 					"templates": [
@@ -56936,9 +56936,9 @@
 					]
 				},
 				{
-					"name": "Lesson",
+					"name": "Training/Lessons/Detail",
 					"area": "Training",
-					"id": "Training/Lesson",
+					"id": "Training/Lessons/Detail",
 					"state": "SaveAndExitDidntSave",
 					"parts": [],
 					"templates": [
@@ -56974,12 +56974,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Choose Save and exit from the lesson footer while working on an answer.\n",
-					"   - **Screen:** Lesson\n",
+					"   - **Screen:** Training/Lessons/Detail\n",
 					"   - **State:** `Lesson`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"2. When saving fails, a warning SectionMessage says Couldn't save your answer, Saved status is hidden, the typed answer is kept, and the tutor stays on the lesson to choose Save and exit again.\n",
-					"   - **Screen:** Lesson\n",
+					"   - **Screen:** Training/Lessons/Detail\n",
 					"   - **State:** `SaveAndExitDidntSave`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -57063,9 +57063,9 @@
 			],
 			"screens": [
 				{
-					"name": "Lessons",
+					"name": "Training/Lessons/Overview",
 					"area": "Training",
-					"id": "Training/Lessons",
+					"id": "Training/Lessons/Overview",
 					"state": "EveryLessonDone",
 					"parts": [],
 					"templates": [
@@ -57083,9 +57083,9 @@
 					]
 				},
 				{
-					"name": "Lesson",
+					"name": "Training/Lessons/Detail",
 					"area": "Training",
-					"id": "Training/Lesson",
+					"id": "Training/Lessons/Detail",
 					"state": "DoneLessonReopened",
 					"parts": [],
 					"templates": [
@@ -57121,12 +57121,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Open a completed lesson card from Lessons.\n",
-					"   - **Screen:** Lessons\n",
+					"   - **Screen:** Training/Lessons/Overview\n",
 					"   - **State:** `EveryLessonDone`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"2. Read sections, scenario, locked answer as text, and AI feedback with its submitted rating in read-only mode; no edit or revise actions exist, and the footer has only Back and Next (no Save and exit, no Saved).\n",
-					"   - **Screen:** Lesson\n",
+					"   - **Screen:** Training/Lessons/Detail\n",
 					"   - **State:** `DoneLessonReopened`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -57188,9 +57188,9 @@
 			],
 			"screens": [
 				{
-					"name": "Clips",
+					"name": "Training/Clips/Overview",
 					"area": "Training",
-					"id": "Training/Clips",
+					"id": "Training/Clips/Overview",
 					"state": "Library",
 					"parts": [
 						"Clip library section"
@@ -57212,9 +57212,9 @@
 					]
 				},
 				{
-					"name": "Clips",
+					"name": "Training/Clips/Overview",
 					"area": "Training",
-					"id": "Training/Clips",
+					"id": "Training/Clips/Overview",
 					"state": "SeeAll",
 					"parts": [
 						"Clip library section"
@@ -57236,9 +57236,9 @@
 					]
 				},
 				{
-					"name": "Clips",
+					"name": "Training/Clips/Overview",
 					"area": "Training",
-					"id": "Training/Clips",
+					"id": "Training/Clips/Overview",
 					"state": "Filtered",
 					"parts": [
 						"Clip library section"
@@ -57276,17 +57276,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Browse clips grouped by competency: up to four clips a group, a count, a link to its lessons, and See all past four.\n",
-					"   - **Screen:** Clips\n",
+					"   - **Screen:** Training/Clips/Overview\n",
 					"   - **State:** `Library`\n",
 					"   - **Parts:** Clip library section\n",
 					"\n",
 					"2. Choose See all on one competency to view that competency alone, with the filter on, its count, and Reset filters.\n",
-					"   - **Screen:** Clips\n",
+					"   - **Screen:** Training/Clips/Overview\n",
 					"   - **State:** `SeeAll`\n",
 					"   - **Parts:** Clip library section\n",
 					"\n",
 					"3. If a search and competency have no match, the empty state says why and Reset filters brings the groups back.\n",
-					"   - **Screen:** Clips\n",
+					"   - **Screen:** Training/Clips/Overview\n",
 					"   - **State:** `Filtered`\n",
 					"   - **Parts:** Clip library section\n",
 					"\n",
@@ -57348,9 +57348,9 @@
 			],
 			"screens": [
 				{
-					"name": "Clips",
+					"name": "Training/Clips/Overview",
 					"area": "Training",
-					"id": "Training/Clips",
+					"id": "Training/Clips/Overview",
 					"state": "Saved",
 					"parts": [
 						"Clip library section"
@@ -57372,9 +57372,9 @@
 					]
 				},
 				{
-					"name": "Clips",
+					"name": "Training/Clips/Overview",
 					"area": "Training",
-					"id": "Training/Clips",
+					"id": "Training/Clips/Overview",
 					"state": "SavedEmpty",
 					"parts": [
 						"Clip library section"
@@ -57412,12 +57412,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Switch to the Saved tab to see saved clips in one grid with no groups, where each card carries its competency tag. Not built yet: a save control on a clip card has no screen or button.\n",
-					"   - **Screen:** Clips\n",
+					"   - **Screen:** Training/Clips/Overview\n",
 					"   - **State:** `Saved`\n",
 					"   - **Parts:** Clip library section\n",
 					"\n",
 					"2. When nothing is saved yet, the Saved view shows Nothing saved yet and Browse all clips goes back to All.\n",
-					"   - **Screen:** Clips\n",
+					"   - **Screen:** Training/Clips/Overview\n",
 					"   - **State:** `SavedEmpty`\n",
 					"   - **Parts:** Clip library section\n",
 					"\n",
@@ -57505,9 +57505,9 @@
 			],
 			"screens": [
 				{
-					"name": "Coaching",
+					"name": "Admin/Coaching/Overview",
 					"area": "Admin",
-					"id": "Admin/Coaching",
+					"id": "Admin/Coaching/Overview",
 					"state": "Mine",
 					"parts": [
 						"Flags table"
@@ -57540,9 +57540,9 @@
 					]
 				},
 				{
-					"name": "Coaching",
+					"name": "Admin/Coaching/Overview",
 					"area": "Admin",
-					"id": "Admin/Coaching",
+					"id": "Admin/Coaching/Overview",
 					"state": "RecordingOpen",
 					"parts": [
 						"Flags table"
@@ -57591,12 +57591,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Open Coaching to see recordings the AI flagged in your scope, High first and then the oldest session first.\n",
-					"   - **Screen:** Coaching\n",
+					"   - **Screen:** Admin/Coaching/Overview\n",
 					"   - **State:** `Mine`\n",
 					"   - **Parts:** Flags table\n",
 					"\n",
 					"2. Select a tutor to open the recording detail Panel, step through with Previous and Next, or click Start reviewing or Review recording. The full recording review screen is not built yet.\n",
-					"   - **Screen:** Coaching\n",
+					"   - **Screen:** Admin/Coaching/Overview\n",
 					"   - **State:** `RecordingOpen`\n",
 					"   - **Parts:** Flags table\n",
 					"\n",
@@ -57679,9 +57679,9 @@
 			],
 			"screens": [
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "OpenToYouSchedule",
 					"parts": [
 						"Sessions table"
@@ -57706,9 +57706,9 @@
 					]
 				},
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "Taken",
 					"parts": [
 						"Fill-in flag"
@@ -57749,12 +57749,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Scan Open to you (or Schedule set to All sessions) for an open fill-in; if nothing fits, the empty block notes that new fill-ins also post to #sessions-in-need.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `OpenToYouSchedule`\n",
 					"   - **Parts:** Sessions table\n",
 					"\n",
 					"2. For a one-session fill-in, click Take session; it goes straight through and confirms with a Flag offering Undo and Add to calendar, or shows a warning Flag if another tutor took it first.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `Taken`\n",
 					"   - **Parts:** Fill-in flag\n",
 					"\n",
@@ -57775,7 +57775,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the confirmation Flag appears (\"You're signed up for Tuesdays\") and the session is added to the schedule.",
 			"walk": {
-				"screen": "Toolkit/Sessions",
+				"screen": "Toolkit/Sessions/Overview",
 				"state": "ViewInSchedule"
 			},
 			"purpose": "As a tutor, I want to sign up for a weekly slot so that I can add sessions that fit my week.",
@@ -57840,9 +57840,9 @@
 			],
 			"screens": [
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "OpenToYouSchedule",
 					"parts": [
 						"Sessions table"
@@ -57867,9 +57867,9 @@
 					]
 				},
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "SignedUp",
 					"parts": [
 						"Sign-up modal"
@@ -57910,12 +57910,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Scan Open to you (or Schedule set to All sessions) for an open weekly slot.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `OpenToYouSchedule`\n",
 					"   - **Parts:** Sessions table\n",
 					"\n",
 					"2. For a weekly slot, click Sign up. One Modal shows when, the dates, who is on it and whether it fits the week; click Sign up for Tuesdays. If the last spot filled meanwhile, the same Modal says so and See other slots returns to Open to you. After sign-up a Flag confirms, the slot leaves Open to you and its Tuesdays show in the Schedule tagged New.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `SignedUp`\n",
 					"   - **Parts:** Sign-up modal\n",
 					"\n",
@@ -57925,7 +57925,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Toolkit/Sessions\n",
+					"- **Screen:** Toolkit/Sessions/Overview\n",
 					"- **State:** `ViewInSchedule`\n"
 				]
 			}
@@ -58003,9 +58003,9 @@
 			],
 			"screens": [
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "CallOffMenu",
 					"parts": [
 						"Sessions table",
@@ -58031,9 +58031,9 @@
 					]
 				},
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "CallOffForm",
 					"parts": [
 						"Call-off modal"
@@ -58058,9 +58058,9 @@
 					]
 				},
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "CallOffSent",
 					"parts": [
 						"Call-off modal"
@@ -58101,17 +58101,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Open the row menu (⋯) on a scheduled session and choose Call off this session.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `CallOffMenu`\n",
 					"   - **Parts:** Sessions table, Call-off modal\n",
 					"\n",
 					"2. In the Can't make it? modal, select Call off, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Call off session.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `CallOffForm`\n",
 					"   - **Parts:** Call-off modal\n",
 					"\n",
 					"3. Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `CallOffSent`\n",
 					"   - **Parts:** Call-off modal\n",
 					"\n",
@@ -58194,9 +58194,9 @@
 			],
 			"screens": [
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "CallOffMenu",
 					"parts": [
 						"Sessions table",
@@ -58222,9 +58222,9 @@
 					]
 				},
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "CallOffForm",
 					"parts": [
 						"Call-off modal"
@@ -58249,9 +58249,9 @@
 					]
 				},
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "CallOffSent",
 					"parts": [
 						"Call-off modal"
@@ -58292,17 +58292,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Open the row menu (⋯) on a scheduled session and choose Ask for a swap.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `CallOffMenu`\n",
 					"   - **Parts:** Sessions table, Call-off modal\n",
 					"\n",
 					"2. In the Can't make it? modal, select Ask for a swap, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Ask for a swap.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `CallOffForm`\n",
 					"   - **Parts:** Call-off modal\n",
 					"\n",
 					"3. Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `CallOffSent`\n",
 					"   - **Parts:** Call-off modal\n",
 					"\n",
@@ -58385,9 +58385,9 @@
 			],
 			"screens": [
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "OpenToYouSchedule",
 					"parts": [
 						"Calendar sync modal"
@@ -58412,9 +58412,9 @@
 					]
 				},
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "CalendarSyncOpen",
 					"parts": [
 						"Calendar sync modal"
@@ -58455,12 +58455,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Calendar sync in the page header opens the Calendar sync Modal.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `OpenToYouSchedule`\n",
 					"   - **Parts:** Calendar sync modal\n",
 					"\n",
 					"2. Choose Use GCal or Use iCal. Use GCal copies the calendar link and says where to paste it in Google Calendar; Use iCal hands the link to Apple Calendar as a subscription.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `CalendarSyncOpen`\n",
 					"   - **Parts:** Calendar sync modal\n",
 					"\n",
@@ -58481,7 +58481,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when See other slots closes the modal and returns to Open to you.",
 			"walk": {
-				"screen": "Toolkit/Sessions",
+				"screen": "Toolkit/Sessions/Overview",
 				"state": "SeeOtherSlots"
 			},
 			"purpose": "As a tutor, I want to see when the last spot in a weekly slot filled while I was deciding and return to Open to you so that I can pick another slot.",
@@ -58546,9 +58546,9 @@
 			],
 			"screens": [
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "SignUpOneStep",
 					"parts": [
 						"Sign-up modal"
@@ -58573,9 +58573,9 @@
 					]
 				},
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "SlotFilledWhileDeciding",
 					"parts": [
 						"Sign-up modal"
@@ -58600,9 +58600,9 @@
 					]
 				},
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "OpenToYouSchedule",
 					"parts": [
 						"Sessions table"
@@ -58643,17 +58643,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Click Sign up on an open weekly slot in Open to you to open the one-step Sign-up modal showing when, the dates, who is on it, and whether it fits the week.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `SignUpOneStep`\n",
 					"   - **Parts:** Sign-up modal\n",
 					"\n",
 					"2. Click Sign up for Tuesdays; if the last spot filled while deciding, the same Modal reads \"This slot just filled\", Tutors shows \"5 of 5 · full\", and the primary button becomes See other slots.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `SlotFilledWhileDeciding`\n",
 					"   - **Parts:** Sign-up modal\n",
 					"\n",
 					"3. Click See other slots to return to Open to you and pick another open slot.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `OpenToYouSchedule`\n",
 					"   - **Parts:** Sessions table\n",
 					"\n",
@@ -58663,7 +58663,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Toolkit/Sessions\n",
+					"- **Screen:** Toolkit/Sessions/Overview\n",
 					"- **State:** `SeeOtherSlots`\n"
 				]
 			}
@@ -58741,9 +58741,9 @@
 			],
 			"screens": [
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "ScheduleCalendar",
 					"parts": [
 						"Sessions table"
@@ -58768,9 +58768,9 @@
 					]
 				},
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "OpenToYouSchedule",
 					"parts": [
 						"Sessions table"
@@ -58795,9 +58795,9 @@
 					]
 				},
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "Earlier",
 					"parts": [
 						"Sessions table"
@@ -58838,17 +58838,17 @@
 					"## Steps\n",
 					"\n",
 					"1. In Schedule set to Calendar, review your week Monday to Friday with Today, Previous week, and Next week; today's session shows when joining opens and offers Open session.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `ScheduleCalendar`\n",
 					"   - **Parts:** Sessions table\n",
 					"\n",
 					"2. Switch Schedule to List on Mine to filter by range (Show: This week, Next week, This month, or Semester), search sessions, or switch to All sessions; Open to you sits above Schedule.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `OpenToYouSchedule`\n",
 					"   - **Parts:** Sessions table\n",
 					"\n",
 					"3. Review past sessions under the Earlier band at the top of Mine, where an owed reflection warns \"1 need you\" with Start reflection and reflected rows open read-only.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `Earlier`\n",
 					"   - **Parts:** Sessions table\n",
 					"\n",
@@ -58931,9 +58931,9 @@
 			],
 			"screens": [
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "OpenToYouSchedule",
 					"parts": [
 						"Sessions table"
@@ -58958,9 +58958,9 @@
 					]
 				},
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "TakenBySomeoneElse",
 					"parts": [
 						"Fill-in flag",
@@ -59002,12 +59002,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Scan Open to you for an open one-session fill-in and click Take session.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `OpenToYouSchedule`\n",
 					"   - **Parts:** Sessions table\n",
 					"\n",
 					"2. When another tutor took the fill-in first, a warning Flag reads \"That fill-in was just taken\" (\"Another tutor took it first.\") with See Open to you, and the row leaves the list.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `TakenBySomeoneElse`\n",
 					"   - **Parts:** Fill-in flag, Sessions table\n",
 					"\n",
@@ -59090,9 +59090,9 @@
 			],
 			"screens": [
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "CallOffMenu",
 					"parts": [
 						"Sessions table",
@@ -59118,9 +59118,9 @@
 					]
 				},
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "CallOffLate",
 					"parts": [
 						"Call-off modal"
@@ -59145,9 +59145,9 @@
 					]
 				},
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "CallOffExcused",
 					"parts": [
 						"Sessions table"
@@ -59188,17 +59188,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Open More actions (⋯) on a session starting within 12 hours and choose Call off this session.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `CallOffMenu`\n",
 					"   - **Parts:** Sessions table, Call-off modal\n",
 					"\n",
 					"2. In the \"Can't make it?\" modal, read the \"Starts in under 12 hours\" warning (\"Sam R. records Excused or Unexcused.\"), choose a Reason, and submit (Call off session or Ask for a swap).\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `CallOffLate`\n",
 					"   - **Parts:** Call-off modal\n",
 					"\n",
 					"3. While waiting, the row reads \"Pending · Sam R.\"; once Sam R. records the decision, the row reads \"Called off · Excused\" (or \"Called off · Unexcused\") with when it was recorded in its tooltip and no More actions menu left.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `CallOffExcused`\n",
 					"   - **Parts:** Sessions table\n",
 					"\n",
@@ -59219,7 +59219,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when Withdraw call-off restores the session to the tutor's schedule.",
 			"walk": {
-				"screen": "Toolkit/Sessions",
+				"screen": "Toolkit/Sessions/Overview",
 				"state": "CallOffThenWithdraw"
 			},
 			"purpose": "As a tutor, I want to withdraw a call-off from More actions so that my session returns to scheduled.",
@@ -59284,9 +59284,9 @@
 			],
 			"screens": [
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "CallOffSent",
 					"parts": [
 						"Sessions table",
@@ -59312,9 +59312,9 @@
 					]
 				},
 				{
-					"name": "Toolkit/Sessions",
+					"name": "Toolkit/Sessions/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Sessions",
+					"id": "Toolkit/Sessions/Overview",
 					"state": "CallOffWithdraw",
 					"parts": [
 						"Sessions table"
@@ -59355,12 +59355,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Locate the called-off session row, where only Withdraw call-off remains in More actions (⋯).\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `CallOffSent`\n",
 					"   - **Parts:** Sessions table, Call-off modal\n",
 					"\n",
 					"2. Open More actions (⋯) and choose Withdraw call-off to take back the call-off.\n",
-					"   - **Screen:** Toolkit/Sessions\n",
+					"   - **Screen:** Toolkit/Sessions/Overview\n",
 					"   - **State:** `CallOffWithdraw`\n",
 					"   - **Parts:** Sessions table\n",
 					"\n",
@@ -59370,7 +59370,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Toolkit/Sessions\n",
+					"- **Screen:** Toolkit/Sessions/Overview\n",
 					"- **State:** `CallOffThenWithdraw`\n"
 				]
 			}
@@ -59423,9 +59423,9 @@
 			],
 			"screens": [
 				{
-					"name": "Students",
+					"name": "Toolkit/Students/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Students",
+					"id": "Toolkit/Students/Overview",
 					"state": "StudentsList",
 					"parts": [
 						"Students table"
@@ -59445,9 +59445,9 @@
 					]
 				},
 				{
-					"name": "Students",
+					"name": "Toolkit/Students/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Students",
+					"id": "Toolkit/Students/Overview",
 					"state": "NoMatch",
 					"parts": [
 						"Students table"
@@ -59483,12 +59483,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Open Toolkit › Students on All students to see everyone you have tutored this semester: each row shows the student, how their week stands under This week (Needs support, Eligible for reward, or On track), Last session date, and Actions; filter with the All students, Needs support, and Eligible for reward pills.\n",
-					"   - **Screen:** Students\n",
+					"   - **Screen:** Toolkit/Students/Overview\n",
 					"   - **State:** `StudentsList`\n",
 					"   - **Parts:** Students table\n",
 					"\n",
 					"2. Use Search students to filter by name; if no student matches, an empty state keeps the search and offers Reset filters.\n",
-					"   - **Screen:** Students\n",
+					"   - **Screen:** Toolkit/Students/Overview\n",
 					"   - **State:** `NoMatch`\n",
 					"   - **Parts:** Students table\n",
 					"\n",
@@ -59509,7 +59509,7 @@
 			"role": "Lead tutor",
 			"doneWhen": "Done when the lead tutor can filter, search, and page through students across the groups they lead.",
 			"walk": {
-				"screen": "Students",
+				"screen": "Toolkit/Students/Overview",
 				"state": "PageLeadView"
 			},
 			"purpose": "As a lead tutor, I want to view, filter, search, and page through students across the groups I lead this semester so that I can see how the students in my groups are doing.",
@@ -59549,9 +59549,9 @@
 			],
 			"screens": [
 				{
-					"name": "Students",
+					"name": "Toolkit/Students/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Students",
+					"id": "Toolkit/Students/Overview",
 					"state": "LeadView",
 					"parts": [
 						"Students table"
@@ -59587,7 +59587,7 @@
 					"## Steps\n",
 					"\n",
 					"1. Open Toolkit › Students as a lead tutor to view students across the groups you lead this semester, paged at 50 with Previous and Next, the All students, Needs support, and Eligible for reward pills, and Search students.\n",
-					"   - **Screen:** Students\n",
+					"   - **Screen:** Toolkit/Students/Overview\n",
 					"   - **State:** `LeadView`\n",
 					"   - **Parts:** Students table\n",
 					"\n",
@@ -59597,7 +59597,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Students\n",
+					"- **Screen:** Toolkit/Students/Overview\n",
 					"- **State:** `PageLeadView`\n"
 				]
 			}
@@ -59613,7 +59613,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the next session and student group are reviewed on Home.",
 			"walk": {
-				"screen": "Home",
+				"screen": "Home/Overview",
 				"state": "Tutor"
 			},
 			"purpose": "As a tutor, I want to see when my next session starts and review my student group so that I arrive prepared.",
@@ -59685,9 +59685,9 @@
 			],
 			"screens": [
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Tutor",
 					"parts": [
 						"Today card"
@@ -59715,9 +59715,9 @@
 					]
 				},
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Tutor",
 					"parts": [
 						"Students card"
@@ -59761,12 +59761,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Open Home and check the next session countdown, school and teacher, day timeline, and Next 5 days.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Tutor`\n",
 					"   - **Parts:** Today card\n",
 					"\n",
 					"2. Review the likely student group, notes, minutes, and skills against the goal, or select All students.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Tutor`\n",
 					"   - **Parts:** Students card\n",
 					"\n",
@@ -59776,7 +59776,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Home\n",
+					"- **Screen:** Home/Overview\n",
 					"- **State:** `Tutor`\n"
 				]
 			}
@@ -59792,7 +59792,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when sessions load after Try again or the tutor gets the Zoom link in Slack.",
 			"walk": {
-				"screen": "Home",
+				"screen": "Home/Overview",
 				"state": "TutorError"
 			},
 			"purpose": "As a tutor, I want to select Try again or get the Zoom link in Slack if sessions fail to load so that I arrive prepared.",
@@ -59864,9 +59864,9 @@
 			],
 			"screens": [
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "TutorError",
 					"parts": [
 						"Today card"
@@ -59910,7 +59910,7 @@
 					"## Steps\n",
 					"\n",
 					"1. While Home loads or if sessions fail to load, wait for loading, select Try again, or get the Zoom link in Slack.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `TutorError`\n",
 					"   - **Parts:** Today card\n",
 					"\n",
@@ -59920,7 +59920,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Home\n",
+					"- **Screen:** Home/Overview\n",
 					"- **State:** `TutorError`\n"
 				]
 			}
@@ -59936,7 +59936,7 @@
 			"role": "Lead tutor",
 			"doneWhen": "Done when the lead tutor opens the session, joins Zoom, or returns to the live session from Today card (Lead tutor) on Home.",
 			"walk": {
-				"screen": "Home",
+				"screen": "Home/Overview",
 				"state": "Lead"
 			},
 			"purpose": "As a lead tutor, I want to track the countdown for the session I lead, check the tutor roster and students, and join on time so that the session starts smoothly.",
@@ -60008,9 +60008,9 @@
 			],
 			"screens": [
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Lead",
 					"parts": [
 						"Today card (Lead tutor)"
@@ -60038,9 +60038,9 @@
 					]
 				},
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "LeadError",
 					"parts": [
 						"Today card (Lead tutor)"
@@ -60068,9 +60068,9 @@
 					]
 				},
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Lead",
 					"parts": [
 						"To do section",
@@ -60099,9 +60099,9 @@
 					]
 				},
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Lead",
 					"parts": [
 						"Today card (Lead tutor)"
@@ -60145,22 +60145,22 @@
 					"## Steps\n",
 					"\n",
 					"1. Open Home to check the countdown, school, teacher, You lead tag, day timeline, and Next 5 days.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Lead`\n",
 					"   - **Parts:** Today card (Lead tutor)\n",
 					"\n",
 					"2. If sessions fail to load, select Try again or get the Zoom link in Slack.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `LeadError`\n",
 					"   - **Parts:** Today card (Lead tutor)\n",
 					"\n",
 					"3. Review the Tutor roster seat count, likely students, and open To do items on Home.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Lead`\n",
 					"   - **Parts:** To do section, Students card\n",
 					"\n",
 					"4. Select Open session before the join window opens; 15 minutes before start, select Join Zoom, or Back to the session while live.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Lead`\n",
 					"   - **Parts:** Today card (Lead tutor)\n",
 					"\n",
@@ -60170,7 +60170,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Home\n",
+					"- **Screen:** Home/Overview\n",
 					"- **State:** `Lead`\n"
 				]
 			}
@@ -60186,7 +60186,7 @@
 			"role": "Tutor",
 			"doneWhen": "Done when the notice is acted on or dismissed.",
 			"walk": {
-				"screen": "Home",
+				"screen": "Home/Overview",
 				"state": "Tutor"
 			},
 			"purpose": "As a tutor, I want to act on my current notice so that nothing owed falls behind.",
@@ -60258,9 +60258,9 @@
 			],
 			"screens": [
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Tutor",
 					"parts": [
 						"Notice message"
@@ -60304,7 +60304,7 @@
 					"## Steps\n",
 					"\n",
 					"1. Read the single notice under the greeting (fill-in open, fill-in taken, fill-ins picked up this week, feedback ready, new clip, or canceled session) and follow its action link or dismiss it where available.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Tutor`\n",
 					"   - **Parts:** Notice message\n",
 					"\n",
@@ -60314,7 +60314,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Home\n",
+					"- **Screen:** Home/Overview\n",
 					"- **State:** `Tutor`\n"
 				]
 			}
@@ -60330,7 +60330,7 @@
 			"role": "Supervisor",
 			"doneWhen": "Done when today's sessions and fill-in counts are reviewed on Home.",
 			"walk": {
-				"screen": "Home",
+				"screen": "Home/Overview",
 				"state": "Supervisor"
 			},
 			"purpose": "As a supervisor, I want to check today's sessions and open fill-ins so that I can spot what needs attention today.",
@@ -60402,9 +60402,9 @@
 			],
 			"screens": [
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Supervisor",
 					"parts": [
 						"To do section (Supervisor)"
@@ -60448,7 +60448,7 @@
 					"## Steps\n",
 					"\n",
 					"1. Open Home to check the session hero (Open schedule or Needs a fix) and Fill-ins needed today.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Supervisor`\n",
 					"   - **Parts:** To do section (Supervisor)\n",
 					"\n",
@@ -60458,7 +60458,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Home\n",
+					"- **Screen:** Home/Overview\n",
 					"- **State:** `Supervisor`\n"
 				]
 			}
@@ -60474,7 +60474,7 @@
 			"role": "Supervisor",
 			"doneWhen": "Done when each filtered row in To do section (Supervisor) is settled or opened via its trailing action.",
 			"walk": {
-				"screen": "Home",
+				"screen": "Home/Overview",
 				"state": "SupervisorFilter"
 			},
 			"purpose": "As a supervisor, I want to filter my To do list and settle call-offs, weekly changes, debrief prep, and reminders so that nothing blocks today's sessions.",
@@ -60546,9 +60546,9 @@
 			],
 			"screens": [
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Supervisor",
 					"parts": [
 						"To do section (Supervisor)"
@@ -60576,9 +60576,9 @@
 					]
 				},
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "SupervisorFilter",
 					"parts": [
 						"To do section (Supervisor)"
@@ -60606,9 +60606,9 @@
 					]
 				},
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "SupervisorFilter",
 					"parts": [
 						"To do section (Supervisor)"
@@ -60652,17 +60652,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Review decisions and jobs in To do with their due dates and Unexcused this term counts.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Supervisor`\n",
 					"   - **Parts:** To do section (Supervisor)\n",
 					"\n",
 					"2. Open the Kind filter to filter by All, Coaching, Training, Session management, or Tutors.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `SupervisorFilter`\n",
 					"   - **Parts:** To do section (Supervisor)\n",
 					"\n",
 					"3. Settle each row using its trailing action: Excuse or Unexcused on call-offs, Approve or Decline on weekly changes, Prep debrief, Remind on Slack, See who, or Review flags. Prep debrief, Review flags and See who lead to screens that are not built yet.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `SupervisorFilter`\n",
 					"   - **Parts:** To do section (Supervisor)\n",
 					"\n",
@@ -60672,7 +60672,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Home\n",
+					"- **Screen:** Home/Overview\n",
 					"- **State:** `SupervisorFilter`\n"
 				]
 			}
@@ -60688,7 +60688,7 @@
 			"role": "Supervisor",
 			"doneWhen": "Done when call-offs load after Try again.",
 			"walk": {
-				"screen": "Home",
+				"screen": "Home/Overview",
 				"state": "SupervisorError"
 			},
 			"purpose": "As a supervisor, I want to select Try again if call-offs fail to load so that I can spot what needs attention today.",
@@ -60760,9 +60760,9 @@
 			],
 			"screens": [
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "SupervisorError",
 					"parts": [
 						"To do section (Supervisor)"
@@ -60806,7 +60806,7 @@
 					"## Steps\n",
 					"\n",
 					"1. While Home loads or if call-offs fail to load, wait for loading or select Try again while tutor requests stay pending.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `SupervisorError`\n",
 					"   - **Parts:** To do section (Supervisor)\n",
 					"\n",
@@ -60816,7 +60816,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Home\n",
+					"- **Screen:** Home/Overview\n",
 					"- **State:** `SupervisorError`\n"
 				]
 			}
@@ -60897,9 +60897,9 @@
 			],
 			"screens": [
 				{
-					"name": "Admin/Sessions",
+					"name": "Admin/Sessions/Overview",
 					"area": "Admin",
-					"id": "Admin/Sessions",
+					"id": "Admin/Sessions/Overview",
 					"state": "CallOffsToDecide",
 					"parts": [
 						"Approvals table"
@@ -60929,9 +60929,9 @@
 					]
 				},
 				{
-					"name": "Admin/Sessions",
+					"name": "Admin/Sessions/Overview",
 					"area": "Admin",
-					"id": "Admin/Sessions",
+					"id": "Admin/Sessions/Overview",
 					"state": "DecideInThePanel",
 					"parts": [
 						"Approvals table"
@@ -60961,9 +60961,9 @@
 					]
 				},
 				{
-					"name": "Admin/Sessions",
+					"name": "Admin/Sessions/Overview",
 					"area": "Admin",
-					"id": "Admin/Sessions",
+					"id": "Admin/Sessions/Overview",
 					"state": "CountSeveralAsUnexcused",
 					"parts": [
 						"Approvals table"
@@ -61009,17 +61009,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Open Sessions to see call-offs under 12 hours and weekly changes waiting for a decision.\n",
-					"   - **Screen:** Admin/Sessions\n",
+					"   - **Screen:** Admin/Sessions/Overview\n",
 					"   - **State:** `CallOffsToDecide`\n",
 					"   - **Parts:** Approvals table\n",
 					"\n",
 					"2. Click Decide on a row to open the floating Panel, then choose Excuse, next (landing as a Flag with Undo) or Unexcused.\n",
-					"   - **Screen:** Admin/Sessions\n",
+					"   - **Screen:** Admin/Sessions/Overview\n",
 					"   - **State:** `DecideInThePanel`\n",
 					"   - **Parts:** Approvals table\n",
 					"\n",
 					"3. Or select multiple rows in the table and use the bulk bar to excuse them at once or mark them Unexcused after one confirming Modal.\n",
-					"   - **Screen:** Admin/Sessions\n",
+					"   - **Screen:** Admin/Sessions/Overview\n",
 					"   - **State:** `CountSeveralAsUnexcused`\n",
 					"   - **Parts:** Approvals table\n",
 					"\n",
@@ -61105,9 +61105,9 @@
 			],
 			"screens": [
 				{
-					"name": "Admin/Sessions",
+					"name": "Admin/Sessions/Overview",
 					"area": "Admin",
-					"id": "Admin/Sessions",
+					"id": "Admin/Sessions/Overview",
 					"state": "CallOffsToDecide",
 					"parts": [
 						"Approvals table"
@@ -61137,9 +61137,9 @@
 					]
 				},
 				{
-					"name": "Admin/Sessions",
+					"name": "Admin/Sessions/Overview",
 					"area": "Admin",
-					"id": "Admin/Sessions",
+					"id": "Admin/Sessions/Overview",
 					"state": "DecideInThePanel",
 					"parts": [
 						"Approvals table"
@@ -61185,12 +61185,12 @@
 					"## Steps\n",
 					"\n",
 					"1. In Sessions, find a call-off whose coverage shows No lead.\n",
-					"   - **Screen:** Admin/Sessions\n",
+					"   - **Screen:** Admin/Sessions/Overview\n",
 					"   - **State:** `CallOffsToDecide`\n",
 					"   - **Parts:** Approvals table\n",
 					"\n",
 					"2. Open the decision Panel, make the fill-in tutor lead, then decide the call-off as Excused or Unexcused.\n",
-					"   - **Screen:** Admin/Sessions\n",
+					"   - **Screen:** Admin/Sessions/Overview\n",
 					"   - **State:** `DecideInThePanel`\n",
 					"   - **Parts:** Approvals table\n",
 					"\n",
@@ -61276,9 +61276,9 @@
 			],
 			"screens": [
 				{
-					"name": "Admin/Sessions",
+					"name": "Admin/Sessions/Overview",
 					"area": "Admin",
-					"id": "Admin/Sessions",
+					"id": "Admin/Sessions/Overview",
 					"state": "CallOffsToDecide",
 					"parts": [
 						"Approvals table"
@@ -61308,9 +61308,9 @@
 					]
 				},
 				{
-					"name": "Admin/Sessions",
+					"name": "Admin/Sessions/Overview",
 					"area": "Admin",
-					"id": "Admin/Sessions",
+					"id": "Admin/Sessions/Overview",
 					"state": "DecideInThePanel",
 					"parts": [
 						"Approvals table"
@@ -61356,12 +61356,12 @@
 					"## Steps\n",
 					"\n",
 					"1. In Sessions, review recurring weekly slot change requests in the Approvals queue.\n",
-					"   - **Screen:** Admin/Sessions\n",
+					"   - **Screen:** Admin/Sessions/Overview\n",
 					"   - **State:** `CallOffsToDecide`\n",
 					"   - **Parts:** Approvals table\n",
 					"\n",
 					"2. Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and choose Approve and next or Decline. The frame below shows a call-off, because no weekly-change Panel state exists.\n",
-					"   - **Screen:** Admin/Sessions\n",
+					"   - **Screen:** Admin/Sessions/Overview\n",
 					"   - **State:** `DecideInThePanel`\n",
 					"   - **Parts:** Approvals table\n",
 					"\n",
@@ -61382,7 +61382,7 @@
 			"role": "Supervisor",
 			"doneWhen": "Done when keeping-up metrics are reviewed on Home.",
 			"walk": {
-				"screen": "Home",
+				"screen": "Home/Overview",
 				"state": "Supervisor"
 			},
 			"purpose": "As a supervisor, I want to check tutor keeping-up rates so that I can spot what needs attention today.",
@@ -61454,9 +61454,9 @@
 			],
 			"screens": [
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Supervisor",
 					"parts": [
 						"To do section (Supervisor)"
@@ -61500,7 +61500,7 @@
 					"## Steps\n",
 					"\n",
 					"1. Check \"Are tutors keeping up?\" for Sessions attended and Reflections on time against their goals, or select Coaching.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Supervisor`\n",
 					"   - **Parts:** To do section (Supervisor)\n",
 					"\n",
@@ -61510,7 +61510,7 @@
 					"\n",
 					"## Walk\n",
 					"\n",
-					"- **Screen:** Home\n",
+					"- **Screen:** Home/Overview\n",
 					"- **State:** `Supervisor`\n"
 				]
 			}
@@ -61596,9 +61596,9 @@
 			],
 			"screens": [
 				{
-					"name": "Tutors",
+					"name": "Admin/Tutors/Overview",
 					"area": "Admin",
-					"id": "Admin/Tutors",
+					"id": "Admin/Tutors/Overview",
 					"state": "MyTutors",
 					"parts": [],
 					"templates": [
@@ -61621,9 +61621,9 @@
 					]
 				},
 				{
-					"name": "Tutor record",
+					"name": "Admin/Tutors/Detail",
 					"area": "Admin",
-					"id": "Admin/Tutor record",
+					"id": "Admin/Tutors/Detail",
 					"state": "Record",
 					"parts": [],
 					"templates": [
@@ -61660,12 +61660,12 @@
 					"## Steps\n",
 					"\n",
 					"1. On Tutors, switch View between My tutors, Onboarding, and All tutors, or search and filter the roster.\n",
-					"   - **Screen:** Tutors\n",
+					"   - **Screen:** Admin/Tutors/Overview\n",
 					"   - **State:** `MyTutors`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"2. Click a tutor name to open their Tutor record with contact facts, university affiliation, role, and term attendance overview.\n",
-					"   - **Screen:** Tutor record\n",
+					"   - **Screen:** Admin/Tutors/Detail\n",
 					"   - **State:** `Record`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -61740,9 +61740,9 @@
 			],
 			"screens": [
 				{
-					"name": "Tutor record",
+					"name": "Admin/Tutors/Detail",
 					"area": "Admin",
-					"id": "Admin/Tutor record",
+					"id": "Admin/Tutors/Detail",
 					"state": "Record",
 					"parts": [
 						"Attendance strip"
@@ -61765,9 +61765,9 @@
 					]
 				},
 				{
-					"name": "Tutor record",
+					"name": "Admin/Tutors/Detail",
 					"area": "Admin",
-					"id": "Admin/Tutor record",
+					"id": "Admin/Tutors/Detail",
 					"state": "Status",
 					"parts": [],
 					"templates": [
@@ -61804,12 +61804,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Open a tutor record to see Attended this term with the ten-week Attendance strip.\n",
-					"   - **Screen:** Tutor record\n",
+					"   - **Screen:** Admin/Tutors/Detail\n",
 					"   - **State:** `Record`\n",
 					"   - **Parts:** Attendance strip\n",
 					"\n",
 					"2. Switch to the Status tab for clearance and onboarding details, or Schedule for upcoming weekly sessions.\n",
-					"   - **Screen:** Tutor record\n",
+					"   - **Screen:** Admin/Tutors/Detail\n",
 					"   - **State:** `Status`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -61884,9 +61884,9 @@
 			],
 			"screens": [
 				{
-					"name": "Tutor record",
+					"name": "Admin/Tutors/Detail",
 					"area": "Admin",
-					"id": "Admin/Tutor record",
+					"id": "Admin/Tutors/Detail",
 					"state": "Record",
 					"parts": [],
 					"templates": [
@@ -61907,9 +61907,9 @@
 					]
 				},
 				{
-					"name": "Tutor record",
+					"name": "Admin/Tutors/Detail",
 					"area": "Admin",
-					"id": "Admin/Tutor record",
+					"id": "Admin/Tutors/Detail",
 					"state": "EditProfile",
 					"parts": [],
 					"templates": [
@@ -61930,9 +61930,9 @@
 					]
 				},
 				{
-					"name": "Tutor record",
+					"name": "Admin/Tutors/Detail",
 					"area": "Admin",
-					"id": "Admin/Tutor record",
+					"id": "Admin/Tutors/Detail",
 					"state": "Saved",
 					"parts": [],
 					"templates": [
@@ -61969,17 +61969,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Open a tutor record on the Profile tab and click Edit.\n",
-					"   - **Screen:** Tutor record\n",
+					"   - **Screen:** Admin/Tutors/Detail\n",
 					"   - **State:** `Record`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"2. Update the profile fields and click Save and update.\n",
-					"   - **Screen:** Tutor record\n",
+					"   - **Screen:** Admin/Tutors/Detail\n",
 					"   - **State:** `EditProfile`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"3. A confirmation Flag shows the profile is saved (or a SectionMessage keeps entries and offers Try again if saving fails).\n",
-					"   - **Screen:** Tutor record\n",
+					"   - **Screen:** Admin/Tutors/Detail\n",
 					"   - **State:** `Saved`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -62054,9 +62054,9 @@
 			],
 			"screens": [
 				{
-					"name": "Tutor record",
+					"name": "Admin/Tutors/Detail",
 					"area": "Admin",
-					"id": "Admin/Tutor record",
+					"id": "Admin/Tutors/Detail",
 					"state": "Record",
 					"parts": [],
 					"templates": [
@@ -62077,9 +62077,9 @@
 					]
 				},
 				{
-					"name": "Tutor record",
+					"name": "Admin/Tutors/Detail",
 					"area": "Admin",
-					"id": "Admin/Tutor record",
+					"id": "Admin/Tutors/Detail",
 					"state": "RemoveTutor",
 					"parts": [],
 					"templates": [
@@ -62116,12 +62116,12 @@
 					"## Steps\n",
 					"\n",
 					"1. On the Tutor record, open More actions and choose Remove from PLUS.\n",
-					"   - **Screen:** Tutor record\n",
+					"   - **Screen:** Admin/Tutors/Detail\n",
 					"   - **State:** `Record`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"2. In the confirmation Modal, review which sessions go to fill-ins and click Remove tutor (or Try again if removal fails).\n",
-					"   - **Screen:** Tutor record\n",
+					"   - **Screen:** Admin/Tutors/Detail\n",
 					"   - **State:** `RemoveTutor`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -62201,9 +62201,9 @@
 			],
 			"screens": [
 				{
-					"name": "Tutors",
+					"name": "Admin/Tutors/Overview",
 					"area": "Admin",
-					"id": "Admin/Tutors",
+					"id": "Admin/Tutors/Overview",
 					"state": "Missing",
 					"parts": [],
 					"templates": [
@@ -62226,9 +62226,9 @@
 					]
 				},
 				{
-					"name": "Tutors",
+					"name": "Admin/Tutors/Overview",
 					"area": "Admin",
-					"id": "Admin/Tutors",
+					"id": "Admin/Tutors/Overview",
 					"state": "BulkSelection",
 					"parts": [],
 					"templates": [
@@ -62251,9 +62251,9 @@
 					]
 				},
 				{
-					"name": "Tutors",
+					"name": "Admin/Tutors/Overview",
 					"area": "Admin",
-					"id": "Admin/Tutors",
+					"id": "Admin/Tutors/Overview",
 					"state": "ReminderSent",
 					"parts": [],
 					"templates": [
@@ -62292,17 +62292,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Filter Tutors by Missing to isolate tutors who owe reflections, recordings, or lessons.\n",
-					"   - **Screen:** Tutors\n",
+					"   - **Screen:** Admin/Tutors/Overview\n",
 					"   - **State:** `Missing`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"2. Click Remind on one row, or select multiple rows and click Remind in the bulk bar.\n",
-					"   - **Screen:** Tutors\n",
+					"   - **Screen:** Admin/Tutors/Overview\n",
 					"   - **State:** `BulkSelection`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"3. A Flag confirms the reminder was sent in Slack (or offers Remind again if it did not send).\n",
-					"   - **Screen:** Tutors\n",
+					"   - **Screen:** Admin/Tutors/Overview\n",
 					"   - **State:** `ReminderSent`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -62382,9 +62382,9 @@
 			],
 			"screens": [
 				{
-					"name": "Tutors",
+					"name": "Admin/Tutors/Overview",
 					"area": "Admin",
-					"id": "Admin/Tutors",
+					"id": "Admin/Tutors/Overview",
 					"state": "ExportThisList",
 					"parts": [],
 					"templates": [
@@ -62407,9 +62407,9 @@
 					]
 				},
 				{
-					"name": "Tutors",
+					"name": "Admin/Tutors/Overview",
 					"area": "Admin",
-					"id": "Admin/Tutors",
+					"id": "Admin/Tutors/Overview",
 					"state": "ExportSelectedRows",
 					"parts": [],
 					"templates": [
@@ -62448,12 +62448,12 @@
 					"## Steps\n",
 					"\n",
 					"1. Open More actions and choose Export this list to export the current view as a CSV.\n",
-					"   - **Screen:** Tutors\n",
+					"   - **Screen:** Admin/Tutors/Overview\n",
 					"   - **State:** `ExportThisList`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"2. Or select rows and click Export in the bulk bar to export only the selected tutors.\n",
-					"   - **Screen:** Tutors\n",
+					"   - **Screen:** Admin/Tutors/Overview\n",
 					"   - **State:** `ExportSelectedRows`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -62528,9 +62528,9 @@
 			],
 			"screens": [
 				{
-					"name": "Tutor record",
+					"name": "Admin/Tutors/Detail",
 					"area": "Admin",
-					"id": "Admin/Tutor record",
+					"id": "Admin/Tutors/Detail",
 					"state": "Record",
 					"parts": [],
 					"templates": [
@@ -62567,7 +62567,7 @@
 					"## Steps\n",
 					"\n",
 					"1. Open a tutor record and open More actions, where Make lead tutor appears in the menu. This action is disabled and out of the first build, so nothing opens yet.\n",
-					"   - **Screen:** Tutor record\n",
+					"   - **Screen:** Admin/Tutors/Detail\n",
 					"   - **State:** `Record`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -62642,9 +62642,9 @@
 			],
 			"screens": [
 				{
-					"name": "Tutor record",
+					"name": "Admin/Tutors/Detail",
 					"area": "Admin",
-					"id": "Admin/Tutor record",
+					"id": "Admin/Tutors/Detail",
 					"state": "Record",
 					"parts": [],
 					"templates": [
@@ -62681,7 +62681,7 @@
 					"## Steps\n",
 					"\n",
 					"1. Open a tutor record and open More actions, where Move to another supervisor appears in the menu. This action is disabled and out of the first build, so nothing opens yet.\n",
-					"   - **Screen:** Tutor record\n",
+					"   - **Screen:** Admin/Tutors/Detail\n",
 					"   - **State:** `Record`\n",
 					"   - **Parts:** none\n",
 					"\n",
@@ -62771,9 +62771,9 @@
 			],
 			"screens": [
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "TutorInbox",
 					"parts": [
 						"Inbox panel"
@@ -62801,9 +62801,9 @@
 					]
 				},
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "TutorInbox",
 					"parts": [
 						"Inbox panel"
@@ -62831,9 +62831,9 @@
 					]
 				},
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "TutorInbox",
 					"parts": [
 						"Inbox panel"
@@ -62877,17 +62877,17 @@
 					"## Steps\n",
 					"\n",
 					"1. Select the bell beside the account name in the Sidebar to slide the panel open over Home without reflowing the page.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `TutorInbox`\n",
 					"   - **Parts:** Inbox panel\n",
 					"\n",
 					"2. Switch between Unread and All, select an update row to jump to where it lives, select Mark all as read, or open Notification settings.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `TutorInbox`\n",
 					"   - **Parts:** Inbox panel\n",
 					"\n",
 					"3. Close the panel using the close button, Escape, or a click outside.\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `TutorInbox`\n",
 					"   - **Parts:** Inbox panel\n",
 					"\n",
@@ -63028,9 +63028,9 @@
 			],
 			"screens": [
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Tutor",
 					"parts": [],
 					"templates": [
@@ -63056,9 +63056,9 @@
 					]
 				},
 				{
-					"name": "Reflections",
+					"name": "Toolkit/Reflections/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflections",
+					"id": "Toolkit/Reflections/Overview",
 					"state": "Owed",
 					"parts": [],
 					"templates": [
@@ -63076,9 +63076,9 @@
 					]
 				},
 				{
-					"name": "Reflections",
+					"name": "Toolkit/Reflections/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflections",
+					"id": "Toolkit/Reflections/Overview",
 					"state": "Owed",
 					"parts": [],
 					"templates": [
@@ -63096,9 +63096,9 @@
 					]
 				},
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "Students",
 					"parts": [],
 					"templates": [
@@ -63121,9 +63121,9 @@
 					]
 				},
 				{
-					"name": "Reflection",
+					"name": "Toolkit/Reflections/Detail",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflection",
+					"id": "Toolkit/Reflections/Detail",
 					"state": "SessionInformation",
 					"parts": [],
 					"templates": [
@@ -63146,9 +63146,9 @@
 					]
 				},
 				{
-					"name": "Reflections",
+					"name": "Toolkit/Reflections/Overview",
 					"area": "Toolkit",
-					"id": "Toolkit/Reflections",
+					"id": "Toolkit/Reflections/Overview",
 					"state": "Owed",
 					"parts": [],
 					"templates": [
@@ -63166,9 +63166,9 @@
 					]
 				},
 				{
-					"name": "Lessons",
+					"name": "Training/Lessons/Overview",
 					"area": "Training",
-					"id": "Training/Lessons",
+					"id": "Training/Lessons/Overview",
 					"state": "Lessons",
 					"parts": [],
 					"templates": [
@@ -63186,9 +63186,9 @@
 					]
 				},
 				{
-					"name": "Lesson",
+					"name": "Training/Lessons/Detail",
 					"area": "Training",
-					"id": "Training/Lesson",
+					"id": "Training/Lessons/Detail",
 					"state": "Lesson",
 					"parts": [],
 					"templates": [
@@ -63208,9 +63208,9 @@
 					]
 				},
 				{
-					"name": "Lesson",
+					"name": "Training/Lessons/Detail",
 					"area": "Training",
-					"id": "Training/Lesson",
+					"id": "Training/Lessons/Detail",
 					"state": "Lesson",
 					"parts": [],
 					"templates": [
@@ -63230,9 +63230,9 @@
 					]
 				},
 				{
-					"name": "Lessons",
+					"name": "Training/Lessons/Overview",
 					"area": "Training",
-					"id": "Training/Lessons",
+					"id": "Training/Lessons/Overview",
 					"state": "Lessons",
 					"parts": [],
 					"templates": [
@@ -63250,9 +63250,9 @@
 					]
 				},
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Tutor",
 					"parts": [],
 					"templates": [
@@ -63278,9 +63278,9 @@
 					]
 				},
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "Tutor",
 					"parts": [],
 					"templates": [
@@ -63306,9 +63306,9 @@
 					]
 				},
 				{
-					"name": "Home",
+					"name": "Home/Overview",
 					"area": "Home",
-					"id": "Home/Home",
+					"id": "Home/Overview",
 					"state": "TutorMenu",
 					"parts": [
 						"Profile menu"
@@ -63352,67 +63352,67 @@
 					"## Steps\n",
 					"\n",
 					"1. Log in with Google, landing on Home\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Tutor`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"2. Switch to Reflections via the Sidebar\n",
-					"   - **Screen:** Reflections\n",
+					"   - **Screen:** Toolkit/Reflections/Overview\n",
 					"   - **State:** `Owed`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"3. Open a reflection row from the list\n",
-					"   - **Screen:** Reflections\n",
+					"   - **Screen:** Toolkit/Reflections/Overview\n",
 					"   - **State:** `Owed`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"4. Step forward from Session information to Students in the reflection form\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `Students`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"5. Step back to Session information\n",
-					"   - **Screen:** Reflection\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
 					"   - **State:** `SessionInformation`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"6. Leave by Save and exit, restoring focus to the opener row\n",
-					"   - **Screen:** Reflections\n",
+					"   - **Screen:** Toolkit/Reflections/Overview\n",
 					"   - **State:** `Owed`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"7. Switch to Lessons via the Sidebar\n",
-					"   - **Screen:** Lessons\n",
+					"   - **Screen:** Training/Lessons/Overview\n",
 					"   - **State:** `Lessons`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"8. Open an assigned lesson card from the catalog\n",
-					"   - **Screen:** Lesson\n",
+					"   - **Screen:** Training/Lessons/Detail\n",
 					"   - **State:** `Lesson`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"9. Step through the lesson section\n",
-					"   - **Screen:** Lesson\n",
+					"   - **Screen:** Training/Lessons/Detail\n",
 					"   - **State:** `Lesson`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"10. Climb back to the Lessons catalog via Save and exit\n",
-					"   - **Screen:** Lessons\n",
+					"   - **Screen:** Training/Lessons/Overview\n",
 					"   - **State:** `Lessons`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"11. Click an unbuilt Sidebar row (Onboarding does nothing)\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Tutor`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"12. Go back to Home via the Sidebar\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `Tutor`\n",
 					"   - **Parts:** none\n",
 					"\n",
 					"13. Log out via the account menu, returning to Log in\n",
-					"   - **Screen:** Home\n",
+					"   - **Screen:** Home/Overview\n",
 					"   - **State:** `TutorMenu`\n",
 					"   - **Parts:** Profile menu\n",
 					"\n",
@@ -63429,12 +63429,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Admin/Coaching",
-			"name": "Coaching",
+			"id": "Admin/Coaching/Overview",
+			"name": "Coaching/Overview",
 			"area": "Admin",
-			"title": "Screens/Admin/Coaching",
+			"title": "Screens/Admin/Coaching/Overview",
 			"purpose": "Admin › Coaching, Flags: the recordings the AI flagged in Sam Rivera's scope (CMU, surnames A to K) on Thu Nov 19, one row per recording, High first and then the oldest session first.",
-			"view": "design-system/agent-views/flows/Screens/Admin/Coaching.md",
+			"view": "design-system/agent-views/flows/Screens/Admin/Coaching/Overview.md",
 			"source": "design-system/src/flows/admin/coaching",
 			"templates": [
 				"Frame",
@@ -63501,7 +63501,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# Coaching\n",
+					"# Coaching/Overview\n",
 					"\n",
 					"A Screen in Admin: what one page in the app shows across all its states.\n",
 					"\n",
@@ -63523,7 +63523,7 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"- [Review flagged recordings](../../Post-session/Review flagged recordings.md) — Variant; 2 steps\n",
+					"- [Review flagged recordings](../../../Post-session/Review flagged recordings.md) — Variant; 2 steps\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",
@@ -63536,12 +63536,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Admin/Sessions",
-			"name": "Sessions",
+			"id": "Admin/Sessions/Overview",
+			"name": "Sessions/Overview",
 			"area": "Admin",
-			"title": "Screens/Admin/Sessions",
+			"title": "Screens/Admin/Sessions/Overview",
 			"purpose": "Admin › Sessions, its Approvals slice: where a supervisor decides late call-offs and weekly changes.",
-			"view": "design-system/agent-views/flows/Screens/Admin/Sessions.md",
+			"view": "design-system/agent-views/flows/Screens/Admin/Sessions/Overview.md",
 			"source": "design-system/src/flows/admin/sessions",
 			"templates": [
 				"Frame",
@@ -63621,7 +63621,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# Sessions\n",
+					"# Sessions/Overview\n",
 					"\n",
 					"A Screen in Admin: what one page in the app shows across all its states.\n",
 					"\n",
@@ -63643,9 +63643,9 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"- [Decide late call-offs](../../Pre-session/Decide late call-offs.md) — Exception; 3 steps\n",
-					"- [Name a new lead before deciding a lead's call-off](../../Pre-session/Name a new lead before deciding a lead's call-off.md) — Exception; 2 steps\n",
-					"- [Decide weekly slot changes](../../Pre-session/Decide weekly slot changes.md) — Variant; 2 steps\n",
+					"- [Decide late call-offs](../../../Pre-session/Decide late call-offs.md) — Exception; 3 steps\n",
+					"- [Name a new lead before deciding a lead's call-off](../../../Pre-session/Name a new lead before deciding a lead's call-off.md) — Exception; 2 steps\n",
+					"- [Decide weekly slot changes](../../../Pre-session/Decide weekly slot changes.md) — Variant; 2 steps\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",
@@ -63658,12 +63658,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Admin/Tutor record",
-			"name": "Tutor record",
+			"id": "Admin/Tutors/Detail",
+			"name": "Tutors/Detail",
 			"area": "Admin",
-			"title": "Screens/Admin/Tutor record",
+			"title": "Screens/Admin/Tutors/Detail",
 			"purpose": "Admin › Tutor record: a supervisor's view of an individual tutor record.",
-			"view": "design-system/agent-views/flows/Screens/Admin/Tutor record.md",
+			"view": "design-system/agent-views/flows/Screens/Admin/Tutors/Detail.md",
 			"source": "design-system/src/flows/admin/tutors",
 			"templates": [
 				"Card",
@@ -63757,7 +63757,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# Tutor record\n",
+					"# Tutors/Detail\n",
 					"\n",
 					"A Screen in Admin: what one page in the app shows across all its states.\n",
 					"\n",
@@ -63779,12 +63779,12 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"- [Find a tutor and open their record](../../Program Administration/Find a tutor and open their record.md) — Happy path; 2 steps\n",
-					"- [See a tutor's attendance](../../Program Administration/See a tutor's attendance.md) — Happy path; 2 steps\n",
-					"- [Edit a tutor's profile](../../Program Administration/Edit a tutor's profile.md) — Happy path; 3 steps\n",
-					"- [Remove a tutor](../../Program Administration/Remove a tutor.md) — Happy path; 2 steps\n",
-					"- [Make a tutor a lead tutor](../../Program Administration/Make a tutor a lead tutor.md) — Happy path; 1 step\n",
-					"- [Move a tutor to another supervisor](../../Program Administration/Move a tutor to another supervisor.md) — Happy path; 1 step\n",
+					"- [Find a tutor and open their record](../../../Program Administration/Find a tutor and open their record.md) — Happy path; 2 steps\n",
+					"- [See a tutor's attendance](../../../Program Administration/See a tutor's attendance.md) — Happy path; 2 steps\n",
+					"- [Edit a tutor's profile](../../../Program Administration/Edit a tutor's profile.md) — Happy path; 3 steps\n",
+					"- [Remove a tutor](../../../Program Administration/Remove a tutor.md) — Happy path; 2 steps\n",
+					"- [Make a tutor a lead tutor](../../../Program Administration/Make a tutor a lead tutor.md) — Happy path; 1 step\n",
+					"- [Move a tutor to another supervisor](../../../Program Administration/Move a tutor to another supervisor.md) — Happy path; 1 step\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",
@@ -63797,12 +63797,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Admin/Tutors",
-			"name": "Tutors",
+			"id": "Admin/Tutors/Overview",
+			"name": "Tutors/Overview",
 			"area": "Admin",
-			"title": "Screens/Admin/Tutors",
+			"title": "Screens/Admin/Tutors/Overview",
 			"purpose": "Admin › Tutors: a supervisor's roster of tutors.",
-			"view": "design-system/agent-views/flows/Screens/Admin/Tutors.md",
+			"view": "design-system/agent-views/flows/Screens/Admin/Tutors/Overview.md",
 			"source": "design-system/src/flows/admin/tutors",
 			"templates": [
 				"Frame",
@@ -63909,7 +63909,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# Tutors\n",
+					"# Tutors/Overview\n",
 					"\n",
 					"A Screen in Admin: what one page in the app shows across all its states.\n",
 					"\n",
@@ -63931,11 +63931,11 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"- [Add tutors](../../Application/Add tutors.md) — Variant; 3 steps\n",
-					"- [Fix the rows a CSV import skipped](../../Application/Fix the rows a CSV import skipped.md) — Exception; 3 steps\n",
-					"- [Find a tutor and open their record](../../Program Administration/Find a tutor and open their record.md) — Happy path; 2 steps\n",
-					"- [Remind tutors who owe work](../../Program Administration/Remind tutors who owe work.md) — Happy path; 3 steps\n",
-					"- [Export the tutor list](../../Program Administration/Export the tutor list.md) — Happy path; 2 steps\n",
+					"- [Add tutors](../../../Application/Add tutors.md) — Variant; 3 steps\n",
+					"- [Fix the rows a CSV import skipped](../../../Application/Fix the rows a CSV import skipped.md) — Exception; 3 steps\n",
+					"- [Find a tutor and open their record](../../../Program Administration/Find a tutor and open their record.md) — Happy path; 2 steps\n",
+					"- [Remind tutors who owe work](../../../Program Administration/Remind tutors who owe work.md) — Happy path; 3 steps\n",
+					"- [Export the tutor list](../../../Program Administration/Export the tutor list.md) — Happy path; 2 steps\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",
@@ -63948,12 +63948,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Home/Home",
-			"name": "Home",
+			"id": "Home/Overview",
+			"name": "Overview",
 			"area": "Home",
-			"title": "Screens/Home/Home",
+			"title": "Screens/Home/Overview",
 			"purpose": "Home is the landing page after logging in for three roles: Tutor, Lead tutor, and Supervisor.",
-			"view": "design-system/agent-views/flows/Screens/Home/Home.md",
+			"view": "design-system/agent-views/flows/Screens/Home/Overview.md",
 			"source": "design-system/src/flows/home",
 			"templates": [
 				"Card",
@@ -64118,7 +64118,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# Home\n",
+					"# Overview\n",
 					"\n",
 					"A Screen in Home: what one page in the app shows across all its states.\n",
 					"\n",
@@ -64266,12 +64266,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Login/Log in",
-			"name": "Log in",
+			"id": "Login/Overview",
+			"name": "Overview",
 			"area": "Login",
-			"title": "Screens/Login/Log in",
+			"title": "Screens/Login/Overview",
 			"purpose": "Login › Log in: the first screen a visitor reaches, offering Google, Clever, or a demo. Covers each message the Card can open with and in-flight loading spinners.",
-			"view": "design-system/agent-views/flows/Screens/Login/Log in.md",
+			"view": "design-system/agent-views/flows/Screens/Login/Overview.md",
 			"source": "design-system/src/flows/login",
 			"templates": [
 				"Card",
@@ -64343,7 +64343,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# Log in\n",
+					"# Overview\n",
 					"\n",
 					"A Screen in Login: what one page in the app shows across all its states.\n",
 					"\n",
@@ -64460,12 +64460,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Toolkit/Feedback",
-			"name": "Feedback",
+			"id": "Toolkit/Feedback/Overview",
+			"name": "Feedback/Overview",
 			"area": "Toolkit",
-			"title": "Screens/Toolkit/Feedback",
+			"title": "Screens/Toolkit/Feedback/Overview",
 			"purpose": "Toolkit › Feedback: the tutor's two-week wrap.",
-			"view": "design-system/agent-views/flows/Screens/Toolkit/Feedback.md",
+			"view": "design-system/agent-views/flows/Screens/Toolkit/Feedback/Overview.md",
 			"source": "design-system/src/flows/toolkit/feedback",
 			"templates": [
 				"Frame",
@@ -64541,7 +64541,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# Feedback\n",
+					"# Feedback/Overview\n",
 					"\n",
 					"A Screen in Toolkit: what one page in the app shows across all its states.\n",
 					"\n",
@@ -64564,10 +64564,10 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"- [Read my feedback](../../Post-session/Read my feedback.md) — Happy path; 2 steps\n",
-					"- [Rate an AI feedback item](../../Post-session/Rate an AI feedback item.md) — Happy path; 1 step\n",
-					"- [Reply to my supervisor's feedback](../../Post-session/Reply to my supervisor's feedback.md) — Happy path; 2 steps\n",
-					"- [Look back at an earlier feedback period](../../Post-session/Look back at an earlier feedback period.md) — Variant; 2 steps\n",
+					"- [Read my feedback](../../../Post-session/Read my feedback.md) — Happy path; 2 steps\n",
+					"- [Rate an AI feedback item](../../../Post-session/Rate an AI feedback item.md) — Happy path; 1 step\n",
+					"- [Reply to my supervisor's feedback](../../../Post-session/Reply to my supervisor's feedback.md) — Happy path; 2 steps\n",
+					"- [Look back at an earlier feedback period](../../../Post-session/Look back at an earlier feedback period.md) — Variant; 2 steps\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",
@@ -64580,12 +64580,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Toolkit/No-show",
-			"name": "No-show",
+			"id": "Toolkit/Reflections/No-show",
+			"name": "Reflections/No-show",
 			"area": "Toolkit",
-			"title": "Screens/Toolkit/No-show",
+			"title": "Screens/Toolkit/Reflections/No-show",
 			"purpose": "Toolkit › No-show: the short form a tutor who was not marked present sends Sam R. in place of a reflection, then the sent confirmation.",
-			"view": "design-system/agent-views/flows/Screens/Toolkit/No-show.md",
+			"view": "design-system/agent-views/flows/Screens/Toolkit/Reflections/No-show.md",
 			"source": "design-system/src/flows/toolkit/no-show",
 			"templates": [
 				"Frame",
@@ -64631,7 +64631,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# No-show\n",
+					"# Reflections/No-show\n",
 					"\n",
 					"A Screen in Toolkit: what one page in the app shows across all its states.\n",
 					"\n",
@@ -64653,7 +64653,7 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"- [Explain why I missed a session](../../Post-session/Explain why I missed a session.md) — Exception; 4 steps\n",
+					"- [Explain why I missed a session](../../../Post-session/Explain why I missed a session.md) — Exception; 4 steps\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",
@@ -64666,12 +64666,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Toolkit/Reflection",
-			"name": "Reflection",
+			"id": "Toolkit/Reflections/Detail",
+			"name": "Reflections/Detail",
 			"area": "Toolkit",
-			"title": "Screens/Toolkit/Reflection",
+			"title": "Screens/Toolkit/Reflections/Detail",
 			"purpose": "Toolkit › Reflection: the tutor's three-step Reflect form for one past session (Session information, Students, Wrap-up), then the submitted confirmation.",
-			"view": "design-system/agent-views/flows/Screens/Toolkit/Reflection.md",
+			"view": "design-system/agent-views/flows/Screens/Toolkit/Reflections/Detail.md",
 			"source": "design-system/src/flows/toolkit/reflection",
 			"templates": [
 				"Card",
@@ -64830,7 +64830,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# Reflection\n",
+					"# Reflections/Detail\n",
 					"\n",
 					"A Screen in Toolkit: what one page in the app shows across all its states.\n",
 					"\n",
@@ -64860,16 +64860,16 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"- [Wrap up the session and go to Reflect](../../In-session/Wrap up the session and go to Reflect.md) — Happy path; 2 steps\n",
-					"- [Write a reflection](../../Post-session/Write a reflection.md) — Happy path; 5 steps\n",
-					"- [Save a reflection and finish it later](../../Post-session/Save a reflection and finish it later.md) — Happy path; 3 steps\n",
-					"- [Upload my session recording](../../Post-session/Upload my session recording.md) — Happy path; 3 steps\n",
-					"- [Retry a recording upload that failed](../../Post-session/Retry a recording upload that failed.md) — Exception; 2 steps\n",
-					"- [Say I did not record the session](../../Post-session/Say I did not record the session.md) — Exception; 2 steps\n",
-					"- [Flag a concern about a student](../../Post-session/Flag a concern about a student.md) — Happy path; 3 steps\n",
-					"- [Fix a student I could not find on the roster](../../Post-session/Fix a student I could not find on the roster.md) — Exception; 1 step\n",
-					"- [Edit a reflection I submitted](../../Post-session/Edit a reflection I submitted.md) — Variant; 2 steps\n",
-					"- [Move between areas of the app](../../Program Administration/Move between areas of the app.md) — Happy path; 13 steps\n",
+					"- [Wrap up the session and go to Reflect](../../../In-session/Wrap up the session and go to Reflect.md) — Happy path; 2 steps\n",
+					"- [Write a reflection](../../../Post-session/Write a reflection.md) — Happy path; 5 steps\n",
+					"- [Save a reflection and finish it later](../../../Post-session/Save a reflection and finish it later.md) — Happy path; 3 steps\n",
+					"- [Upload my session recording](../../../Post-session/Upload my session recording.md) — Happy path; 3 steps\n",
+					"- [Retry a recording upload that failed](../../../Post-session/Retry a recording upload that failed.md) — Exception; 2 steps\n",
+					"- [Say I did not record the session](../../../Post-session/Say I did not record the session.md) — Exception; 2 steps\n",
+					"- [Flag a concern about a student](../../../Post-session/Flag a concern about a student.md) — Happy path; 3 steps\n",
+					"- [Fix a student I could not find on the roster](../../../Post-session/Fix a student I could not find on the roster.md) — Exception; 1 step\n",
+					"- [Edit a reflection I submitted](../../../Post-session/Edit a reflection I submitted.md) — Variant; 2 steps\n",
+					"- [Move between areas of the app](../../../Program Administration/Move between areas of the app.md) — Happy path; 13 steps\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",
@@ -64882,12 +64882,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Toolkit/Reflections",
-			"name": "Reflections",
+			"id": "Toolkit/Reflections/Overview",
+			"name": "Reflections/Overview",
 			"area": "Toolkit",
-			"title": "Screens/Toolkit/Reflections",
+			"title": "Screens/Toolkit/Reflections/Overview",
 			"purpose": "Toolkit › Reflections: the tutor's own reflections on one page.",
-			"view": "design-system/agent-views/flows/Screens/Toolkit/Reflections.md",
+			"view": "design-system/agent-views/flows/Screens/Toolkit/Reflections/Overview.md",
 			"source": "design-system/src/flows/toolkit/reflections",
 			"templates": [
 				"Card",
@@ -64965,7 +64965,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# Reflections\n",
+					"# Reflections/Overview\n",
 					"\n",
 					"A Screen in Toolkit: what one page in the app shows across all its states.\n",
 					"\n",
@@ -64989,13 +64989,13 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"- [See which reflections I owe](../../Post-session/See which reflections I owe.md) — Happy path; 4 steps\n",
-					"- [Write a reflection](../../Post-session/Write a reflection.md) — Happy path; 5 steps\n",
-					"- [Save a reflection and finish it later](../../Post-session/Save a reflection and finish it later.md) — Happy path; 3 steps\n",
-					"- [Report a session that did not happen](../../Post-session/Report a session that did not happen.md) — Exception; 4 steps\n",
-					"- [Explain why I missed a session](../../Post-session/Explain why I missed a session.md) — Exception; 4 steps\n",
-					"- [Edit a reflection I submitted](../../Post-session/Edit a reflection I submitted.md) — Variant; 2 steps\n",
-					"- [Move between areas of the app](../../Program Administration/Move between areas of the app.md) — Happy path; 13 steps\n",
+					"- [See which reflections I owe](../../../Post-session/See which reflections I owe.md) — Happy path; 4 steps\n",
+					"- [Write a reflection](../../../Post-session/Write a reflection.md) — Happy path; 5 steps\n",
+					"- [Save a reflection and finish it later](../../../Post-session/Save a reflection and finish it later.md) — Happy path; 3 steps\n",
+					"- [Report a session that did not happen](../../../Post-session/Report a session that did not happen.md) — Exception; 4 steps\n",
+					"- [Explain why I missed a session](../../../Post-session/Explain why I missed a session.md) — Exception; 4 steps\n",
+					"- [Edit a reflection I submitted](../../../Post-session/Edit a reflection I submitted.md) — Variant; 2 steps\n",
+					"- [Move between areas of the app](../../../Program Administration/Move between areas of the app.md) — Happy path; 13 steps\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",
@@ -65008,12 +65008,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Toolkit/Report what happened",
-			"name": "Report what happened",
+			"id": "Toolkit/Reflections/Report what happened",
+			"name": "Reflections/Report what happened",
 			"area": "Toolkit",
-			"title": "Screens/Toolkit/Report what happened",
+			"title": "Screens/Toolkit/Reflections/Report what happened",
 			"purpose": "Toolkit › Report what happened: the form a tutor sends instead of a reflection when the session did not happen and no attendance was recorded.",
-			"view": "design-system/agent-views/flows/Screens/Toolkit/Report what happened.md",
+			"view": "design-system/agent-views/flows/Screens/Toolkit/Reflections/Report what happened.md",
 			"source": "design-system/src/flows/toolkit/report",
 			"templates": [
 				"Card",
@@ -65066,7 +65066,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# Report what happened\n",
+					"# Reflections/Report what happened\n",
 					"\n",
 					"A Screen in Toolkit: what one page in the app shows across all its states.\n",
 					"\n",
@@ -65088,7 +65088,7 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"- [Report a session that did not happen](../../Post-session/Report a session that did not happen.md) — Exception; 4 steps\n",
+					"- [Report a session that did not happen](../../../Post-session/Report a session that did not happen.md) — Exception; 4 steps\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",
@@ -65101,12 +65101,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Toolkit/Session view",
-			"name": "Session view",
+			"id": "Toolkit/Sessions/Detail",
+			"name": "Sessions/Detail",
 			"area": "Toolkit",
-			"title": "Screens/Toolkit/Session view",
+			"title": "Screens/Toolkit/Sessions/Detail",
 			"purpose": "Toolkit › Session view: the tutor's view of one session, from Get ready to Reflect.",
-			"view": "design-system/agent-views/flows/Screens/Toolkit/Session view.md",
+			"view": "design-system/agent-views/flows/Screens/Toolkit/Sessions/Detail.md",
 			"source": "design-system/src/flows/toolkit/session",
 			"templates": [
 				"Frame",
@@ -65278,7 +65278,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# Session view\n",
+					"# Sessions/Detail\n",
 					"\n",
 					"A Screen in Toolkit: what one page in the app shows across all its states.\n",
 					"\n",
@@ -65304,19 +65304,19 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"- [Get ready for a session](../../In-session/Get ready for a session.md) — Happy path; 3 steps\n",
-					"- [Switch to another of today's sessions](../../In-session/Switch to another of today's sessions.md) — Happy path; 2 steps\n",
-					"- [Mark attendance and engagement](../../In-session/Mark attendance and engagement.md) — Happy path; 4 steps\n",
-					"- [Try again when my students did not load](../../In-session/Try again when my students did not load.md) — Exception; 2 steps\n",
-					"- [Take notes on a student](../../In-session/Take notes on a student.md) — Happy path; 4 steps\n",
-					"- [Read what works for a student](../../In-session/Read what works for a student.md) — Variant; 3 steps\n",
-					"- [Run a goal check-in](../../In-session/Run a goal check-in.md) — Happy path; 3 steps\n",
-					"- [Catch up goals for a student who missed last session](../../In-session/Catch up goals for a student who missed last session.md) — Exception; 2 steps\n",
-					"- [Add a student who joined unexpectedly](../../In-session/Add a student who joined unexpectedly.md) — Variant; 1 step\n",
-					"- [Fix a student's preferred name](../../In-session/Fix a student's preferred name.md) — Variant; 3 steps\n",
-					"- [Report a student in the wrong class](../../In-session/Report a student in the wrong class.md) — Variant; 4 steps\n",
-					"- [Ask the lead tutor for help](../../In-session/Ask the lead tutor for help.md) — Happy path; 3 steps\n",
-					"- [Wrap up the session and go to Reflect](../../In-session/Wrap up the session and go to Reflect.md) — Happy path; 2 steps\n",
+					"- [Get ready for a session](../../../In-session/Get ready for a session.md) — Happy path; 3 steps\n",
+					"- [Switch to another of today's sessions](../../../In-session/Switch to another of today's sessions.md) — Happy path; 2 steps\n",
+					"- [Mark attendance and engagement](../../../In-session/Mark attendance and engagement.md) — Happy path; 4 steps\n",
+					"- [Try again when my students did not load](../../../In-session/Try again when my students did not load.md) — Exception; 2 steps\n",
+					"- [Take notes on a student](../../../In-session/Take notes on a student.md) — Happy path; 4 steps\n",
+					"- [Read what works for a student](../../../In-session/Read what works for a student.md) — Variant; 3 steps\n",
+					"- [Run a goal check-in](../../../In-session/Run a goal check-in.md) — Happy path; 3 steps\n",
+					"- [Catch up goals for a student who missed last session](../../../In-session/Catch up goals for a student who missed last session.md) — Exception; 2 steps\n",
+					"- [Add a student who joined unexpectedly](../../../In-session/Add a student who joined unexpectedly.md) — Variant; 1 step\n",
+					"- [Fix a student's preferred name](../../../In-session/Fix a student's preferred name.md) — Variant; 3 steps\n",
+					"- [Report a student in the wrong class](../../../In-session/Report a student in the wrong class.md) — Variant; 4 steps\n",
+					"- [Ask the lead tutor for help](../../../In-session/Ask the lead tutor for help.md) — Happy path; 3 steps\n",
+					"- [Wrap up the session and go to Reflect](../../../In-session/Wrap up the session and go to Reflect.md) — Happy path; 2 steps\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",
@@ -65329,12 +65329,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Toolkit/Sessions",
-			"name": "Sessions",
+			"id": "Toolkit/Sessions/Overview",
+			"name": "Sessions/Overview",
 			"area": "Toolkit",
-			"title": "Screens/Toolkit/Sessions",
+			"title": "Screens/Toolkit/Sessions/Overview",
 			"purpose": "Toolkit › Sessions: what is open to the tutor and their own schedule on one page. Open to you lists the fill-ins and weekly slots that fit the tutor's week, with a count, a pager and one action per row: Take session on a fill-in, Sign up on a weekly slot.",
-			"view": "design-system/agent-views/flows/Screens/Toolkit/Sessions.md",
+			"view": "design-system/agent-views/flows/Screens/Toolkit/Sessions/Overview.md",
 			"source": "design-system/src/flows/toolkit/sessions",
 			"templates": [
 				"Card",
@@ -65472,7 +65472,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# Sessions\n",
+					"# Sessions/Overview\n",
 					"\n",
 					"A Screen in Toolkit: what one page in the app shows across all its states.\n",
 					"\n",
@@ -65498,17 +65498,17 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"- [Upload a recording after I submitted](../../Post-session/Upload a recording after I submitted.md) — Variant; 1 step\n",
-					"- [Pick up a fill-in](../../Pre-session/Pick up a fill-in.md) — Happy path; 2 steps\n",
-					"- [Sign up for a weekly slot](../../Pre-session/Sign up for a weekly slot.md) — Happy path; 2 steps\n",
-					"- [Call off a session](../../Pre-session/Call off a session.md) — Happy path; 3 steps\n",
-					"- [Ask for a swap](../../Pre-session/Ask for a swap.md) — Happy path; 3 steps\n",
-					"- [Sync sessions to my calendar](../../Pre-session/Sync sessions to my calendar.md) — Happy path; 2 steps\n",
-					"- [Pick another slot when mine filled](../../Pre-session/Pick another slot when mine filled.md) — Exception; 3 steps\n",
-					"- [Check my schedule](../../Pre-session/Check my schedule.md) — Happy path; 3 steps\n",
-					"- [Find another fill-in when someone took mine first](../../Pre-session/Find another fill-in when someone took mine first.md) — Exception; 2 steps\n",
-					"- [Call off a session at short notice](../../Pre-session/Call off a session at short notice.md) — Exception; 3 steps\n",
-					"- [Take back a call-off](../../Pre-session/Take back a call-off.md) — Variant; 2 steps\n",
+					"- [Upload a recording after I submitted](../../../Post-session/Upload a recording after I submitted.md) — Variant; 1 step\n",
+					"- [Pick up a fill-in](../../../Pre-session/Pick up a fill-in.md) — Happy path; 2 steps\n",
+					"- [Sign up for a weekly slot](../../../Pre-session/Sign up for a weekly slot.md) — Happy path; 2 steps\n",
+					"- [Call off a session](../../../Pre-session/Call off a session.md) — Happy path; 3 steps\n",
+					"- [Ask for a swap](../../../Pre-session/Ask for a swap.md) — Happy path; 3 steps\n",
+					"- [Sync sessions to my calendar](../../../Pre-session/Sync sessions to my calendar.md) — Happy path; 2 steps\n",
+					"- [Pick another slot when mine filled](../../../Pre-session/Pick another slot when mine filled.md) — Exception; 3 steps\n",
+					"- [Check my schedule](../../../Pre-session/Check my schedule.md) — Happy path; 3 steps\n",
+					"- [Find another fill-in when someone took mine first](../../../Pre-session/Find another fill-in when someone took mine first.md) — Exception; 2 steps\n",
+					"- [Call off a session at short notice](../../../Pre-session/Call off a session at short notice.md) — Exception; 3 steps\n",
+					"- [Take back a call-off](../../../Pre-session/Take back a call-off.md) — Variant; 2 steps\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",
@@ -65521,12 +65521,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Toolkit/Students",
-			"name": "Students",
+			"id": "Toolkit/Students/Overview",
+			"name": "Students/Overview",
 			"area": "Toolkit",
-			"title": "Screens/Toolkit/Students",
+			"title": "Screens/Toolkit/Students/Overview",
 			"purpose": "Toolkit › Students: everyone a tutor has tutored this semester, one row per student with how their week stands (Needs support, Eligible for reward or On track) and the date of their last session.",
-			"view": "design-system/agent-views/flows/Screens/Toolkit/Students.md",
+			"view": "design-system/agent-views/flows/Screens/Toolkit/Students/Overview.md",
 			"source": "design-system/src/flows/toolkit/students",
 			"templates": [
 				"Frame",
@@ -65580,7 +65580,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# Students\n",
+					"# Students/Overview\n",
 					"\n",
 					"A Screen in Toolkit: what one page in the app shows across all its states.\n",
 					"\n",
@@ -65602,8 +65602,8 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"- [See how my students are doing](../../Pre-session/See how my students are doing.md) — Happy path; 2 steps\n",
-					"- [See how the students in my groups are doing](../../Pre-session/See how the students in my groups are doing.md) — Variant; 1 step\n",
+					"- [See how my students are doing](../../../Pre-session/See how my students are doing.md) — Happy path; 2 steps\n",
+					"- [See how the students in my groups are doing](../../../Pre-session/See how the students in my groups are doing.md) — Variant; 1 step\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",
@@ -65616,12 +65616,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Training/Clips",
-			"name": "Clips",
+			"id": "Training/Clips/Overview",
+			"name": "Clips/Overview",
 			"area": "Training",
-			"title": "Screens/Training/Clips",
+			"title": "Screens/Training/Clips/Overview",
 			"purpose": "Training › Clips: the view-only library of session clips, grouped by the eight tutoring competencies. A tutor browses by competency, opens one competency with See all, searches and filters into one grid, and keeps the clips they saved under Saved.",
-			"view": "design-system/agent-views/flows/Screens/Training/Clips.md",
+			"view": "design-system/agent-views/flows/Screens/Training/Clips/Overview.md",
 			"source": "design-system/src/flows/training/clips",
 			"templates": [
 				"Card",
@@ -65682,7 +65682,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# Clips\n",
+					"# Clips/Overview\n",
 					"\n",
 					"A Screen in Training: what one page in the app shows across all its states.\n",
 					"\n",
@@ -65704,8 +65704,8 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"- [Browse session clips](../../Post-session/Browse session clips.md) — Happy path; 3 steps\n",
-					"- [Save a clip for later](../../Post-session/Save a clip for later.md) — Happy path; 2 steps\n",
+					"- [Browse session clips](../../../Post-session/Browse session clips.md) — Happy path; 3 steps\n",
+					"- [Save a clip for later](../../../Post-session/Save a clip for later.md) — Happy path; 2 steps\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",
@@ -65718,12 +65718,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Training/Lesson",
-			"name": "Lesson",
+			"id": "Training/Lessons/Detail",
+			"name": "Lessons/Detail",
 			"area": "Training",
-			"title": "Screens/Training/Lesson",
+			"title": "Screens/Training/Lessons/Detail",
 			"purpose": "Training › Lesson: the single-lesson view for tutors working through an assigned training lesson. Shows the lesson's sections in the inner Sidebar, the section's reading and scenario, a free-text answer with AI feedback to rate, and footer actions. Answers live in memory.",
-			"view": "design-system/agent-views/flows/Screens/Training/Lesson.md",
+			"view": "design-system/agent-views/flows/Screens/Training/Lessons/Detail.md",
 			"source": "design-system/src/flows/training/lessons",
 			"templates": [
 				"Frame",
@@ -65808,7 +65808,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# Lesson\n",
+					"# Lessons/Detail\n",
 					"\n",
 					"A Screen in Training: what one page in the app shows across all its states.\n",
 					"\n",
@@ -65830,11 +65830,11 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"- [Take a lesson](../../Post-session/Take a lesson.md) — Happy path; 6 steps\n",
-					"- [Go on when the AI feedback does not come](../../Post-session/Go on when the AI feedback does not come.md) — Exception; 2 steps\n",
-					"- [Try again when my answer did not save](../../Post-session/Try again when my answer did not save.md) — Exception; 2 steps\n",
-					"- [Review a lesson I finished](../../Post-session/Review a lesson I finished.md) — Happy path; 2 steps\n",
-					"- [Move between areas of the app](../../Program Administration/Move between areas of the app.md) — Happy path; 13 steps\n",
+					"- [Take a lesson](../../../Post-session/Take a lesson.md) — Happy path; 6 steps\n",
+					"- [Go on when the AI feedback does not come](../../../Post-session/Go on when the AI feedback does not come.md) — Exception; 2 steps\n",
+					"- [Try again when my answer did not save](../../../Post-session/Try again when my answer did not save.md) — Exception; 2 steps\n",
+					"- [Review a lesson I finished](../../../Post-session/Review a lesson I finished.md) — Happy path; 2 steps\n",
+					"- [Move between areas of the app](../../../Program Administration/Move between areas of the app.md) — Happy path; 13 steps\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",
@@ -65847,12 +65847,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Training/Lessons",
-			"name": "Lessons",
+			"id": "Training/Lessons/Overview",
+			"name": "Lessons/Overview",
 			"area": "Training",
-			"title": "Screens/Training/Lessons",
+			"title": "Screens/Training/Lessons/Overview",
 			"purpose": "Training › Lessons: the tutor's training catalog on one page. Continue resumes the unfinished lesson, Also assigned to you lists the lessons a supervisor assigned, and All lessons groups every lesson by skill, with tabs for the ones to do and the ones done.",
-			"view": "design-system/agent-views/flows/Screens/Training/Lessons.md",
+			"view": "design-system/agent-views/flows/Screens/Training/Lessons/Overview.md",
 			"source": "design-system/src/flows/training/lessons",
 			"templates": [
 				"Card",
@@ -65921,7 +65921,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# Lessons\n",
+					"# Lessons/Overview\n",
 					"\n",
 					"A Screen in Training: what one page in the app shows across all its states.\n",
 					"\n",
@@ -65943,10 +65943,10 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"- [Find a lesson to take](../../Post-session/Find a lesson to take.md) — Happy path; 3 steps\n",
-					"- [Take a lesson](../../Post-session/Take a lesson.md) — Happy path; 6 steps\n",
-					"- [Review a lesson I finished](../../Post-session/Review a lesson I finished.md) — Happy path; 2 steps\n",
-					"- [Move between areas of the app](../../Program Administration/Move between areas of the app.md) — Happy path; 13 steps\n",
+					"- [Find a lesson to take](../../../Post-session/Find a lesson to take.md) — Happy path; 3 steps\n",
+					"- [Take a lesson](../../../Post-session/Take a lesson.md) — Happy path; 6 steps\n",
+					"- [Review a lesson I finished](../../../Post-session/Review a lesson I finished.md) — Happy path; 2 steps\n",
+					"- [Move between areas of the app](../../../Program Administration/Move between areas of the app.md) — Happy path; 13 steps\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",
@@ -65959,12 +65959,12 @@
 		},
 		{
 			"type": "screen",
-			"id": "Training/Onboarding",
-			"name": "Onboarding",
+			"id": "Training/Onboarding/Overview",
+			"name": "Onboarding/Overview",
 			"area": "Training",
-			"title": "Screens/Training/Onboarding",
+			"title": "Screens/Training/Onboarding/Overview",
 			"purpose": "Training › Onboarding: the ten modules a new tutor takes in strict order and the five lessons open beside them, behind one progress gate. Once all 15 steps are done the certificate takes the gate's place; a lead tutor sees Lead Tutor Onboarding above their onboarding record.",
-			"view": "design-system/agent-views/flows/Screens/Training/Onboarding.md",
+			"view": "design-system/agent-views/flows/Screens/Training/Onboarding/Overview.md",
 			"source": "design-system/src/flows/training/onboarding",
 			"templates": [
 				"Card",
@@ -66023,7 +66023,7 @@
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
 					"\n",
-					"# Onboarding\n",
+					"# Onboarding/Overview\n",
 					"\n",
 					"A Screen in Training: what one page in the app shows across all its states.\n",
 					"\n",
@@ -66047,8 +66047,8 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"- [Finish my onboarding modules](../../Onboarding/Finish my onboarding modules.md) — Happy path; 3 steps\n",
-					"- [Complete lead tutor onboarding (Lead tutor)](../../Onboarding/Complete lead tutor onboarding (Lead tutor).md) — Variant; 1 step\n",
+					"- [Finish my onboarding modules](../../../Onboarding/Finish my onboarding modules.md) — Happy path; 3 steps\n",
+					"- [Complete lead tutor onboarding (Lead tutor)](../../../Onboarding/Complete lead tutor onboarding (Lead tutor).md) — Variant; 1 step\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",

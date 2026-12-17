@@ -28,7 +28,7 @@ const renderScreenDocs = () => (
  * Admin › Coaching, Flags: the recordings the AI flagged in Sam Rivera's scope (CMU, surnames A to K) on Thu Nov 19, one row per recording, High first and then the oldest session first.
  */
 export default {
-    title: 'Screens/Admin/Coaching',
+    title: 'Screens/Admin/Coaching/Overview',
     component: CoachingPage,
     tags: ['autodocs'],
     parameters: {
@@ -56,12 +56,12 @@ export const Coaching = {
 
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-admin-coaching-states--mine');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-admin-coaching-overview--mine');
 
         await userEvent.click(combobox);
         const panelOption = await within(document.body).findByRole('option', { name: /^Recording detail Panel$/ });
         await userEvent.click(panelOption);
-        await waitFor(() => expect(frame.getAttribute('data-story-id')).toBe('screens-admin-coaching-states--recording-open'));
+        await waitFor(() => expect(frame.getAttribute('data-story-id')).toBe('screens-admin-coaching-overview--recording-open'));
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
         const table = canvas.getByRole('table');

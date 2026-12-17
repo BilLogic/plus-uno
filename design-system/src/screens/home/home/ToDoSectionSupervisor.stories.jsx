@@ -53,7 +53,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Home/Home/To do section (Supervisor)',
+    title: 'Screens/Home/To do section (Supervisor)',
     component: ToDoSectionSupervisor,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],

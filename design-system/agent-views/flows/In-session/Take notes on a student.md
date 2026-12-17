@@ -12,22 +12,22 @@ As a tutor, I want to open a student's modal and type a note that saves automati
 ## Steps
 
 1. Click Notes and goals on a student row in the Student table to open their Student modal on Tips and notes.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `StudentPopupOpened`
    - **Parts:** Student table, Student modal
 
 2. Focus Today's note, where the empty field shows "Notes save as you type".
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `StudentPopupNoteEmpty`
    - **Parts:** Student modal
 
 3. Type your note about the student during the session; the "Notes save as you type" caption gives way as you type.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `StudentPopupTyping`
    - **Parts:** Student modal
 
 4. Once you stop typing, Today's note saves automatically and shows "Saved" with a check.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `StudentPopupSaved`
    - **Parts:** Student modal
 

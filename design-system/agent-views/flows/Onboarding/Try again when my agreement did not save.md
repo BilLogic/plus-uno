@@ -12,7 +12,7 @@ As a tutor, I want to see when my agreement save request fails and retry submitt
 ## Steps
 
 1. Agreement save request fails on Before you start; displays an error SectionMessage and allows retrying the submission.
-   - **Screen:** Before you start
+   - **Screen:** Login/Before you start
    - **State:** `DidNotSave`
    - **Parts:** none
 

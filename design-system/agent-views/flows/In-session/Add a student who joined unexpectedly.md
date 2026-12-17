@@ -12,7 +12,7 @@ As a tutor, I want to answer the usual-class prompt for a walk-in student tagged
 ## Steps
 
 1. In Work with students, find the student tagged Added today and answer the usual-class prompt under the list ("Is this Ana's usual class?") with Yes, usual class, Only visiting today, or Not sure.
-   - **Screen:** Session view
+   - **Screen:** Toolkit/Sessions/Detail
    - **State:** `RosterWalkIn`
    - **Parts:** Roster changes section, Student table
 
@@ -22,5 +22,5 @@ Done when choosing an answer dismisses the usual-class prompt and keeps the stud
 
 ## Walk
 
-- **Screen:** Session view
+- **Screen:** Toolkit/Sessions/Detail
 - **State:** `TestAnswerWalkIn`

@@ -12,17 +12,17 @@ As a tutor, I want to upload my session recording on Session information so that
 ## Steps
 
 1. On Session information, pick or drop the Zoom recording folder in Recording.
-   - **Screen:** Reflection
+   - **Screen:** Toolkit/Reflections/Detail
    - **State:** `SessionInformation`
    - **Parts:** Session info card, Recording upload section
 
 2. Watch each file's upload progress while the upload runs (Next: Students is already enabled).
-   - **Screen:** Reflection
+   - **Screen:** Toolkit/Reflections/Detail
    - **State:** `SessionInformationUploading`
    - **Parts:** Recording upload section
 
 3. Confirm the four uploaded files with their sizes and the Uploaded check on Recording before clicking Next: Students.
-   - **Screen:** Reflection
+   - **Screen:** Toolkit/Reflections/Detail
    - **State:** `SessionInformationUploaded`
    - **Parts:** Recording upload section
 

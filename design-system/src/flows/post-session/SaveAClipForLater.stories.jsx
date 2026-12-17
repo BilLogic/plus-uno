@@ -12,7 +12,7 @@ const renderFlowDocs = () => (
         flow={SAVE_A_CLIP_FOR_LATER}
         screenStories={{ Clips: clipsStates }}
         partLinks={CLIPS_PART_LINKS}
-        screenLinks={{ Clips: 'screens-training-clips--docs' }}
+        screenLinks={{ Clips: 'screens-training-clips-overview--docs' }}
         statesPrefixes={{ Clips: CLIPS_STATES_PREFIX }}
         area="Post-session"
     />
@@ -43,11 +43,11 @@ export const SaveAClipForLater = {
         const rows = [1, 2].map((n) => canvas.getByTestId(`step-row-${n}`));
         const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-training-clips-states--saved',
-            'screens-training-clips-states--saved-empty',
+            'screens-training-clips-overview--saved',
+            'screens-training-clips-overview--saved-empty',
         ]);
 
         await expect(canvas.getByText(SAVE_A_CLIP_FOR_LATER.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Clips' })).toHaveAttribute('href', './?path=/docs/screens-training-clips--docs');
+        await expect(canvas.getByRole('link', { name: 'Clips' })).toHaveAttribute('href', './?path=/docs/screens-training-clips-overview--docs');
     },
 };

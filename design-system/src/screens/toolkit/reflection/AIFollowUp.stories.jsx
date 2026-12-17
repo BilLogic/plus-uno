@@ -53,7 +53,7 @@ const renderPage = () => (
  * and past sessions, shows what it read, then asks the tutor to interpret what happened.
  */
 export default {
-    title: 'Screens/Toolkit/Reflection/AI question block',
+    title: 'Screens/Toolkit/Reflections/AI question block',
     component: AiQuestionBlock,
     tags: ['autodocs'],
     parameters: {

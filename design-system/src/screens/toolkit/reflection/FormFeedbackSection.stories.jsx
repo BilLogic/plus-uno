@@ -43,7 +43,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Toolkit/Reflection/Form feedback section',
+    title: 'Screens/Toolkit/Reflections/Form feedback section',
     component: FormFeedbackSection,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],

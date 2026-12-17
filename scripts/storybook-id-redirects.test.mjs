@@ -114,18 +114,18 @@ const MOVED_FLOW_PARTS = {
 /** Home's docs ids that moved with the area, by the page each now opens (the flat Parts list became Parts under the Home Screen; Key flows folded into the Overview). */
 const MOVED_HOME_DOCS = {
   'flows-home-key-flows': 'Flows/Home/Overview',
-  'flows-home-parts-inbox': 'Screens/Home/Home/Inbox panel',
-  'flows-home-parts-notice': 'Screens/Home/Home/Notice message',
-  'flows-home-parts-profile-menu': 'Screens/Home/Home/Profile menu',
-  'flows-home-parts-to-do': 'Screens/Home/Home/To do section',
-  'flows-home-parts-supervisor-to-do': 'Screens/Home/Home/To do section (Supervisor)',
-  'flows-home-parts-today-card': 'Screens/Home/Home/Today card',
-  'flows-home-parts-today-card-lead-tutor': 'Screens/Home/Home/Today card (Lead tutor)',
-  'flows-home-parts-students-card': 'Screens/Home/Home/Students card',
+  'flows-home-parts-inbox': 'Screens/Home/Inbox panel',
+  'flows-home-parts-notice': 'Screens/Home/Notice message',
+  'flows-home-parts-profile-menu': 'Screens/Home/Profile menu',
+  'flows-home-parts-to-do': 'Screens/Home/To do section',
+  'flows-home-parts-supervisor-to-do': 'Screens/Home/To do section (Supervisor)',
+  'flows-home-parts-today-card': 'Screens/Home/Today card',
+  'flows-home-parts-today-card-lead-tutor': 'Screens/Home/Today card (Lead tutor)',
+  'flows-home-parts-students-card': 'Screens/Home/Students card',
 };
 
 const MOVED_PILOT_DOCS = {
-  'flows-toolkit-screens-sessions': 'Screens/Toolkit/Sessions',
+  'flows-toolkit-screens-sessions': 'Screens/Toolkit/Sessions/Overview',
   'flows-toolkit-flows-pick-up-a-fill-in-or-sign-up': 'Flows/Pre-session/Pick up a fill-in',
   'flows-toolkit-flows-call-off-or-ask-for-a-swap': 'Flows/Pre-session/Call off a session',
   'flows-toolkit-parts-sessions-sessions-list': 'Screens/Toolkit/Sessions/Sessions table',
@@ -141,39 +141,39 @@ const MOVED_TOOLKIT_DOCS = {
   'screens-toolkit-sessions-call-off': 'Screens/Toolkit/Sessions/Call-off modal',
   'screens-toolkit-sessions-take-a-fill-in': 'Screens/Toolkit/Sessions/Fill-in flag',
   'screens-toolkit-sessions-calendar-sync': 'Screens/Toolkit/Sessions/Calendar sync modal',
-  'flows-toolkit-session-view': 'Screens/Toolkit/Session view',
-  'flows-toolkit-parts-student-rows': 'Screens/Toolkit/Session view/Student table',
-  'flows-toolkit-parts-student-pop-up': 'Screens/Toolkit/Session view/Student modal',
-  'flows-toolkit-parts-checklist-row': 'Screens/Toolkit/Session view/Checklist row',
-  'flows-toolkit-parts-goal-check-in': 'Screens/Toolkit/Session view/Goal check-in section',
-  'flows-toolkit-parts-roster-changes': 'Screens/Toolkit/Session view/Roster changes section',
-  'flows-toolkit-reflection': 'Screens/Toolkit/Reflection',
-  'flows-toolkit-reflection-session-information': 'Screens/Toolkit/Reflection',
-  'flows-toolkit-reflection-students': 'Screens/Toolkit/Reflection',
-  'flows-toolkit-reflection-wrap-up': 'Screens/Toolkit/Reflection',
-  'flows-toolkit-reflection-submitted': 'Screens/Toolkit/Reflection',
-  'flows-toolkit-parts-session-information': 'Screens/Toolkit/Reflection/Session info card',
-  'flows-toolkit-parts-student-questions': 'Screens/Toolkit/Reflection/Student questions section',
-  'flows-toolkit-parts-whole-session-questions': 'Screens/Toolkit/Reflection/Whole session section',
-  'flows-toolkit-parts-form-feedback': 'Screens/Toolkit/Reflection/Form feedback section',
-  'flows-toolkit-parts-roster-changes-you-sent': 'Screens/Toolkit/Reflection/Roster recap section',
-  'flows-toolkit-parts-recording-upload': 'Screens/Toolkit/Reflection/Recording upload section',
-  'flows-toolkit-parts-submitted-modal': 'Screens/Toolkit/Reflection/Submitted modal',
-  'flows-toolkit-parts-ai-follow-up-question': 'Screens/Toolkit/Reflection/AI question block',
-  'flows-toolkit-parts-ai-note-cleanup': 'Screens/Toolkit/Reflection/AI note cleanup',
-  'flows-toolkit-no-show': 'Screens/Toolkit/No-show',
-  'flows-toolkit-no-show-form': 'Screens/Toolkit/No-show',
-  'flows-toolkit-no-show-sent': 'Screens/Toolkit/No-show',
-  'flows-toolkit-parts-no-show': 'Screens/Toolkit/No-show/No-show modal',
-  'flows-toolkit-report-what-happened': 'Screens/Toolkit/Report what happened',
-  'flows-toolkit-parts-report-what-happened': 'Screens/Toolkit/Report what happened/Report card',
-  'flows-toolkit-reflections': 'Screens/Toolkit/Reflections',
+  'flows-toolkit-session-view': 'Screens/Toolkit/Sessions/Detail',
+  'flows-toolkit-parts-student-rows': 'Screens/Toolkit/Sessions/Student table',
+  'flows-toolkit-parts-student-pop-up': 'Screens/Toolkit/Sessions/Student modal',
+  'flows-toolkit-parts-checklist-row': 'Screens/Toolkit/Sessions/Checklist row',
+  'flows-toolkit-parts-goal-check-in': 'Screens/Toolkit/Sessions/Goal check-in section',
+  'flows-toolkit-parts-roster-changes': 'Screens/Toolkit/Sessions/Roster changes section',
+  'flows-toolkit-reflection': 'Screens/Toolkit/Reflections/Detail',
+  'flows-toolkit-reflection-session-information': 'Screens/Toolkit/Reflections/Detail',
+  'flows-toolkit-reflection-students': 'Screens/Toolkit/Reflections/Detail',
+  'flows-toolkit-reflection-wrap-up': 'Screens/Toolkit/Reflections/Detail',
+  'flows-toolkit-reflection-submitted': 'Screens/Toolkit/Reflections/Detail',
+  'flows-toolkit-parts-session-information': 'Screens/Toolkit/Reflections/Session info card',
+  'flows-toolkit-parts-student-questions': 'Screens/Toolkit/Reflections/Student questions section',
+  'flows-toolkit-parts-whole-session-questions': 'Screens/Toolkit/Reflections/Whole session section',
+  'flows-toolkit-parts-form-feedback': 'Screens/Toolkit/Reflections/Form feedback section',
+  'flows-toolkit-parts-roster-changes-you-sent': 'Screens/Toolkit/Reflections/Roster recap section',
+  'flows-toolkit-parts-recording-upload': 'Screens/Toolkit/Reflections/Recording upload section',
+  'flows-toolkit-parts-submitted-modal': 'Screens/Toolkit/Reflections/Submitted modal',
+  'flows-toolkit-parts-ai-follow-up-question': 'Screens/Toolkit/Reflections/AI question block',
+  'flows-toolkit-parts-ai-note-cleanup': 'Screens/Toolkit/Reflections/AI note cleanup',
+  'flows-toolkit-no-show': 'Screens/Toolkit/Reflections/No-show',
+  'flows-toolkit-no-show-form': 'Screens/Toolkit/Reflections/No-show',
+  'flows-toolkit-no-show-sent': 'Screens/Toolkit/Reflections/No-show',
+  'flows-toolkit-parts-no-show': 'Screens/Toolkit/Reflections/No-show modal',
+  'flows-toolkit-report-what-happened': 'Screens/Toolkit/Reflections/Report what happened',
+  'flows-toolkit-parts-report-what-happened': 'Screens/Toolkit/Reflections/Report card',
+  'flows-toolkit-reflections': 'Screens/Toolkit/Reflections/Overview',
   'flows-toolkit-parts-reflections-table': 'Screens/Toolkit/Reflections/Reflections table',
   'flows-toolkit-parts-charts': 'Screens/Toolkit/Reflections/Reflection charts card',
   'flows-toolkit-parts-due-banner': 'Screens/Toolkit/Reflections/Reflection due card',
-  'flows-toolkit-students': 'Screens/Toolkit/Students',
+  'flows-toolkit-students': 'Screens/Toolkit/Students/Overview',
   'flows-toolkit-parts-students-list': 'Screens/Toolkit/Students/Students table',
-  'flows-toolkit-feedback': 'Screens/Toolkit/Feedback',
+  'flows-toolkit-feedback': 'Screens/Toolkit/Feedback/Overview',
   'flows-toolkit-parts-feedback-item': 'Screens/Toolkit/Feedback/Feedback item',
   'flows-toolkit-parts-feedback-streak': 'Screens/Toolkit/Feedback/Feedback streak',
   'flows-toolkit-key-flows': 'Flows/Toolkit/Overview',
@@ -182,10 +182,10 @@ const MOVED_TOOLKIT_DOCS = {
 const MOVED_LOGIN_APP_DOCS = {
   'flows-login-key-flows': 'Flows/Login/Overview',
   'flows-login-journey': 'Flows/Onboarding/Log in',
-  'flows-login-log-in': 'Screens/Login/Log in',
+  'flows-login-log-in': 'Screens/Login/Overview',
   'flows-login-before-you-start': 'Screens/Login/Before you start',
   'flows-login-try-a-demo': 'Screens/Login/Try a demo',
-  'flows-login-parts-log-in-card': 'Screens/Login/Log in/Login card',
+  'flows-login-parts-log-in-card': 'Screens/Login/Login card',
   'flows-login-parts-login-shell': 'Screens/Login/Shared parts/Login page',
   'flows-app-overview': 'Flows/Program Administration/Move between areas of the app',
   'flows-app-key-flows': 'Flows/Program Administration/Move between areas of the app',
@@ -193,20 +193,68 @@ const MOVED_LOGIN_APP_DOCS = {
 };
 
 const MOVED_TRAINING_DOCS = {
-  'flows-training-lessons': 'Screens/Training/Lessons',
-  'flows-training-lesson': 'Screens/Training/Lesson',
+  'flows-training-lessons': 'Screens/Training/Lessons/Overview',
+  'flows-training-lesson': 'Screens/Training/Lessons/Detail',
   'flows-training-lessons-journey': 'Flows/Post-session/Take a lesson',
-  'flows-training-onboarding': 'Screens/Training/Onboarding',
+  'flows-training-onboarding': 'Screens/Training/Onboarding/Overview',
   'flows-training-parts-onboarding-steps': 'Screens/Training/Onboarding/Onboarding steps table',
   'flows-training-parts-certificate-and-completed-steps': 'Screens/Training/Onboarding/Certificate card',
   'flows-training-parts-lead-tutor-onboarding': 'Screens/Training/Onboarding/Onboarding module card (Lead tutor)',
-  'flows-training-clips': 'Screens/Training/Clips',
+  'flows-training-clips': 'Screens/Training/Clips/Overview',
   'flows-training-parts-clip-library': 'Screens/Training/Clips/Clip library section',
 };
 
 const MOVED_ADMIN_DOCS = {
   'flows-admin-parts-flags-table': 'Screens/Admin/Coaching/Flags table',
   'flows-admin-parts-approvals': 'Screens/Admin/Sessions/Approvals table',
+};
+
+
+const MOVED_SCREEN_SHELF = {
+  'screens-toolkit-reflection-student-questions-section': 'Screens/Toolkit/Reflections/Student questions section',
+  'screens-toolkit-reflection-recording-upload-section': 'Screens/Toolkit/Reflections/Recording upload section',
+  'screens-toolkit-session-view-roster-changes-section': 'Screens/Toolkit/Sessions/Roster changes section',
+  'screens-toolkit-session-view-goal-check-in-section': 'Screens/Toolkit/Sessions/Goal check-in section',
+  'screens-toolkit-reflection-form-feedback-section': 'Screens/Toolkit/Reflections/Form feedback section',
+  'screens-toolkit-reflection-whole-session-section': 'Screens/Toolkit/Reflections/Whole session section',
+  'screens-toolkit-report-what-happened-report-card': 'Screens/Toolkit/Reflections/Report card',
+  'screens-toolkit-reflection-roster-recap-section': 'Screens/Toolkit/Reflections/Roster recap section',
+  'screens-home-home-to-do-section-supervisor': 'Screens/Home/To do section (Supervisor)',
+  'screens-toolkit-reflection-ai-question-block': 'Screens/Toolkit/Reflections/AI question block',
+  'screens-toolkit-reflection-session-info-card': 'Screens/Toolkit/Reflections/Session info card',
+  'screens-admin-tutor-record-attendance-strip': 'Screens/Admin/Tutors/Attendance strip',
+  'screens-toolkit-reflection-ai-note-cleanup': 'Screens/Toolkit/Reflections/AI note cleanup',
+  'screens-toolkit-reflection-submitted-modal': 'Screens/Toolkit/Reflections/Submitted modal',
+  'screens-toolkit-session-view-checklist-row': 'Screens/Toolkit/Sessions/Checklist row',
+  'screens-toolkit-session-view-student-modal': 'Screens/Toolkit/Sessions/Student modal',
+  'screens-toolkit-session-view-student-table': 'Screens/Toolkit/Sessions/Student table',
+  'screens-home-home-today-card-lead-tutor': 'Screens/Home/Today card (Lead tutor)',
+  'screens-toolkit-no-show-no-show-modal': 'Screens/Toolkit/Reflections/No-show modal',
+  'screens-toolkit-report-what-happened': 'Screens/Toolkit/Reflections/Report what happened',
+  'screens-home-home-notice-message': 'Screens/Home/Notice message',
+  'screens-home-home-students-card': 'Screens/Home/Students card',
+  'screens-home-home-to-do-section': 'Screens/Home/To do section',
+  'screens-login-log-in-login-card': 'Screens/Login/Login card',
+  'screens-home-home-profile-menu': 'Screens/Home/Profile menu',
+  'screens-home-home-inbox-panel': 'Screens/Home/Inbox panel',
+  'screens-home-home-today-card': 'Screens/Home/Today card',
+  'screens-toolkit-session-view': 'Screens/Toolkit/Sessions/Detail',
+  'screens-toolkit-reflections': 'Screens/Toolkit/Reflections/Overview',
+  'screens-training-onboarding': 'Screens/Training/Onboarding/Overview',
+  'screens-admin-tutor-record': 'Screens/Admin/Tutors/Detail',
+  'screens-toolkit-reflection': 'Screens/Toolkit/Reflections/Detail',
+  'screens-toolkit-feedback': 'Screens/Toolkit/Feedback/Overview',
+  'screens-toolkit-sessions': 'Screens/Toolkit/Sessions/Overview',
+  'screens-toolkit-students': 'Screens/Toolkit/Students/Overview',
+  'screens-training-lessons': 'Screens/Training/Lessons/Overview',
+  'screens-toolkit-no-show': 'Screens/Toolkit/Reflections/No-show',
+  'screens-training-lesson': 'Screens/Training/Lessons/Detail',
+  'screens-admin-coaching': 'Screens/Admin/Coaching/Overview',
+  'screens-admin-sessions': 'Screens/Admin/Sessions/Overview',
+  'screens-training-clips': 'Screens/Training/Clips/Overview',
+  'screens-admin-tutors': 'Screens/Admin/Tutors/Overview',
+  'screens-login-log-in': 'Screens/Login/Overview',
+  'screens-home-home': 'Screens/Home/Overview',
 };
 
 const storyRules = [
@@ -216,10 +264,10 @@ const storyRules = [
 ].map((m) => ({ from: m[1], to: m[2] }));
 
 test('the renamed and folded docs ids each redirect to a live page', () => {
-  assert.equal(rules.length, 147);
+  assert.equal(rules.length, 191);
   for (const r of rules) {
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
-    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS || r.from in MOVED_TRAINING_DOCS || r.from in MOVED_LOGIN_APP_DOCS || r.from in MOVED_ADMIN_DOCS) continue;
+    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS || r.from in MOVED_TRAINING_DOCS || r.from in MOVED_LOGIN_APP_DOCS || r.from in MOVED_ADMIN_DOCS || r.from in MOVED_SCREEN_SHELF) continue;
     assert.ok(ids.has(r.to), `${r.from} redirects to ${r.to}, which is not a page`);
   }
 });
@@ -451,7 +499,7 @@ test('every retired Toolkit Sessions story and Part id redirects to its Screen o
   assert.ok(!redirectMap.has('/story/flows-toolkit-sessions--sessions'));
   assert.ok(!redirectMap.has('/docs/flows-toolkit-sessions--sessions'));
 
-  const screenDocs = `/docs/${storybookId('Screens/Toolkit/Sessions', 'Docs')}`;
+  const screenDocs = `/docs/${storybookId('Screens/Toolkit/Sessions/Overview', 'Docs')}`;
   for (const id of RETIRED_SESSIONS_STORIES) {
     assert.equal(redirectMap.get(`/story/${id}`), screenDocs, `redirect target for /story/${id}`);
   }
@@ -514,7 +562,7 @@ const RETIRED_PILOT_2_STORIES = {
   'flows-pre-session-pick-up-a-fill-in--docs': [
     'flows-toolkit-flows-pick-up-a-fill-in-or-sign-up--pick-up-a-fill-in-or-sign-up',
   ],
-  'screens-toolkit-sessions--docs': [
+  'screens-toolkit-sessions-overview--docs': [
     'flows-toolkit-screens-sessions-states--open-to-you-schedule',
     'flows-toolkit-screens-sessions-states--nothing-open',
     'flows-toolkit-screens-sessions-states--earlier',
@@ -594,7 +642,7 @@ test('every retired pilot 2 story id opens the docs page that now holds it', () 
 
 /** Ids retired when Home moved to the three shelves, by the docs page each now opens: the Tutor and Supervisor state stories, Key flows, and the flat Parts list. */
 const RETIRED_HOME = {
-  'screens-home-home--docs': {
+  'screens-home-overview--docs': {
     stories: [
       'flows-home-tutor--tutor',
       'flows-home-tutor--tutor-loading',
@@ -630,7 +678,7 @@ const RETIRED_HOME = {
       'flows-home-key-flows--key-flows-page',
     ],
   },
-  'screens-home-home-inbox-panel--docs': {
+  'screens-home-inbox-panel--docs': {
     docs: [
       'flows-home-parts-inbox--docs',
     ],
@@ -643,7 +691,7 @@ const RETIRED_HOME = {
       'flows-home-parts-inbox--empty-unread',
     ],
   },
-  'screens-home-home-notice-message--docs': {
+  'screens-home-notice-message--docs': {
     docs: [
       'flows-home-parts-notice--docs',
     ],
@@ -657,7 +705,7 @@ const RETIRED_HOME = {
       'flows-home-parts-notice--after-cancellation',
     ],
   },
-  'screens-home-home-profile-menu--docs': {
+  'screens-home-profile-menu--docs': {
     docs: [
       'flows-home-parts-profile-menu--docs',
     ],
@@ -668,7 +716,7 @@ const RETIRED_HOME = {
       'flows-home-parts-profile-menu--tutor',
     ],
   },
-  'screens-home-home-to-do-section--docs': {
+  'screens-home-to-do-section--docs': {
     docs: [
       'flows-home-parts-to-do--docs',
     ],
@@ -683,7 +731,7 @@ const RETIRED_HOME = {
       'flows-home-parts-to-do--certificate-earned',
     ],
   },
-  'screens-home-home-to-do-section-supervisor--docs': {
+  'screens-home-to-do-section-supervisor--docs': {
     docs: [
       'flows-home-parts-supervisor-to-do--docs',
     ],
@@ -697,7 +745,7 @@ const RETIRED_HOME = {
       'flows-home-parts-supervisor-to-do--busiest',
     ],
   },
-  'screens-home-home-today-card--docs': {
+  'screens-home-today-card--docs': {
     docs: [
       'flows-home-parts-today-card--docs',
     ],
@@ -717,7 +765,7 @@ const RETIRED_HOME = {
       'flows-home-parts-today-card--sessions-didnt-load',
     ],
   },
-  'screens-home-home-today-card-lead-tutor--docs': {
+  'screens-home-today-card-lead-tutor--docs': {
     docs: [
       'flows-home-parts-today-card-lead-tutor--docs',
     ],
@@ -730,7 +778,7 @@ const RETIRED_HOME = {
       'flows-home-parts-today-card-lead-tutor--lead-before-the-session',
     ],
   },
-  'screens-home-home-students-card--docs': {
+  'screens-home-students-card--docs': {
     docs: [
       'flows-home-parts-students-card--docs',
     ],
@@ -792,6 +840,28 @@ test('netlify.toml keeps one from and one to per redirect and the Storybook catc
   assert.ok(catchAll > lastIdRule, 'the catch-all comes after every Storybook id rule');
 });
 
+test('every Screen shelf id that moved redirects to the docs entry of its new title', async () => {
+  const { storybookId } = await import('./lib/storybook-id.mjs');
+  const titles = new Set();
+  const walkTitles = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) walkTitles(full);
+      else if (/\.(stories\.jsx|mdx)$/.test(entry.name)) {
+        const src = fs.readFileSync(full, 'utf8');
+        const title = src.match(/export default\s*\{[\s\S]*?\btitle:\s*['"]([^'"]+)['"]/)?.[1] ?? src.match(/<Meta\b[^>]*?\btitle=['"]([^'"]+)['"]/)?.[1];
+        if (title) titles.add(title);
+      }
+    }
+  };
+  walkTitles(new URL('../design-system/src/screens/', import.meta.url).pathname);
+  for (const [oldId, newTitle] of Object.entries(MOVED_SCREEN_SHELF)) {
+    const rule = toml.match(new RegExp(`query = \\{ path = "/docs/${oldId}--docs" \\}\\n\\s+to = "/storybook/\\?path=/docs/([a-z0-9-]+--docs)"`));
+    assert.equal(rule?.[1], storybookId(newTitle, 'Docs'), `redirect target for /docs/${oldId}--docs`);
+    assert.ok(titles.has(newTitle), `${newTitle} is a live Screen title`);
+  }
+});
+
 test('every moved Home docs id redirects to the docs entry of its new title', async () => {
   const { storybookId } = await import('./lib/storybook-id.mjs');
   for (const [oldId, newTitle] of Object.entries(MOVED_HOME_DOCS)) {
@@ -816,7 +886,7 @@ test('every moved Toolkit docs id redirects to its new Screen or Part docs entry
 
 /** Story ids retired when Toolkit Screens moved off Flows/Toolkit, by the docs page each now opens. */
 const RETIRED_TOOLKIT_MOVE_STORIES = {
-  'screens-toolkit-feedback--docs': [
+  'screens-toolkit-feedback-overview--docs': [
     'flows-toolkit-feedback--current',
     'flows-toolkit-feedback--earlier',
     'flows-toolkit-feedback--new-tutor',
@@ -827,7 +897,7 @@ const RETIRED_TOOLKIT_MOVE_STORIES = {
   'screens-toolkit-feedback-feedback-streak--docs': [
     'flows-toolkit-parts-feedback-streak--on-a-streak',
   ],
-  'screens-toolkit-students--docs': [
+  'screens-toolkit-students-overview--docs': [
     'flows-toolkit-students--students-list',
     'flows-toolkit-students--no-match',
   ],
@@ -835,47 +905,47 @@ const RETIRED_TOOLKIT_MOVE_STORIES = {
     'flows-toolkit-parts-students-list--part-page-story',
     'flows-toolkit-parts-students-list--all-students',
   ],
-  'screens-toolkit-session-view--docs': [
+  'screens-toolkit-sessions-detail--docs': [
     'flows-toolkit-session-view--get-ready',
     'flows-toolkit-session-view--work-with-students',
   ],
-  'screens-toolkit-session-view-student-table--docs': [
+  'screens-toolkit-sessions-student-table--docs': [
     'flows-toolkit-parts-student-rows--part-page-story',
   ],
-  'screens-toolkit-session-view-student-modal--docs': [
+  'screens-toolkit-sessions-student-modal--docs': [
     'flows-toolkit-parts-student-pop-up--part-page-story',
   ],
-  'screens-toolkit-session-view-goal-check-in-section--docs': [
+  'screens-toolkit-sessions-goal-check-in-section--docs': [
     'flows-toolkit-parts-goal-check-in--part-page-story',
   ],
-  'screens-toolkit-reflection--docs': [
+  'screens-toolkit-reflections-detail--docs': [
     'flows-toolkit-reflection--whole-flow',
     'flows-toolkit-reflection-session-information--default',
     'flows-toolkit-reflection-students--tidy',
     'flows-toolkit-reflection-wrap-up--default',
     'flows-toolkit-reflection-submitted--default',
   ],
-  'screens-toolkit-reflection-session-info-card--docs': [
+  'screens-toolkit-reflections-session-info-card--docs': [
     'flows-toolkit-parts-session-information--part-page-story',
   ],
-  'screens-toolkit-reflection-submitted-modal--docs': [
+  'screens-toolkit-reflections-submitted-modal--docs': [
     'flows-toolkit-parts-submitted-modal--part-page-story',
   ],
-  'screens-toolkit-no-show--docs': [
+  'screens-toolkit-reflections-no-show--docs': [
     'flows-toolkit-no-show--whole-flow',
     'flows-toolkit-no-show-form--default',
     'flows-toolkit-no-show-sent--default',
   ],
-  'screens-toolkit-no-show-no-show-modal--docs': [
+  'screens-toolkit-reflections-no-show-modal--docs': [
     'flows-toolkit-parts-no-show--part-page-story',
   ],
-  'screens-toolkit-report-what-happened--docs': [
+  'screens-toolkit-reflections-report-what-happened--docs': [
     'flows-toolkit-report-what-happened--whole-flow',
   ],
-  'screens-toolkit-report-what-happened-report-card--docs': [
+  'screens-toolkit-reflections-report-card--docs': [
     'flows-toolkit-parts-report-what-happened--part-page-story',
   ],
-  'screens-toolkit-reflections--docs': [
+  'screens-toolkit-reflections-overview--docs': [
     'flows-toolkit-reflections--owed',
     'flows-toolkit-reflections--caught-up-to-write',
   ],
@@ -911,7 +981,7 @@ test('the Submitted modal Part page name change keeps a story-level redirect', (
   );
   assert.equal(
     redirectMap.get('/story/screens-toolkit-reflection-submitted-modal--part-page'),
-    '/docs/screens-toolkit-reflection-submitted-modal--docs',
+    '/docs/screens-toolkit-reflections-submitted-modal--docs',
   );
 });
 
@@ -944,7 +1014,7 @@ test('every retired Login and App docs and story id redirects to its new shelf p
     'flows-onboarding-try-again-after-a-failed-log-in--docs': ['flows-login-journey--test-login-failed'],
     'flows-onboarding-ask-for-access-when-i-have-no-invitation--docs': ['flows-login-journey--test-no-invitation'],
     'flows-onboarding-try-again-when-my-agreement-did-not-save--docs': ['flows-login-journey--test-agreement-save-rejected'],
-    'screens-login-log-in--docs': [
+    'screens-login-overview--docs': [
       'flows-login-log-in--login',
       'flows-login-log-in--no-invitation',
       'flows-login-log-in--logged-out',
@@ -963,7 +1033,7 @@ test('every retired Login and App docs and story id redirects to its new shelf p
       'flows-login-try-a-demo--demo',
       'flows-login-try-a-demo--nothing-picked',
     ],
-    'screens-login-log-in-login-card--docs': [
+    'screens-login-login-card--docs': [
       'flows-login-parts-log-in-card--part-page-story',
       'flows-login-parts-log-in-card--default',
     ],
@@ -988,18 +1058,18 @@ test('every retired Login and App docs and story id redirects to its new shelf p
       'flows-app-app-journey--test-tutor-walks-reduced-motion',
       'flows-app-app-journey--test-supervisor-walks-reduced-motion',
     ],
-    'screens-toolkit-reflection--docs': [
+    'screens-toolkit-reflections-detail--docs': [
       'flows-app-app-journey--test-drill-write-and-ways-out',
       'flows-app-app-journey--test-drill-reflection-steps',
       'flows-app-app-journey--test-drill-reduced-motion',
     ],
-    'screens-toolkit-reflections--docs': [
+    'screens-toolkit-reflections-overview--docs': [
       'flows-app-app-journey--test-drill-due-banner',
       'flows-app-app-journey--test-drill-view-and-return',
       'flows-app-app-journey--test-drill-then-area-change',
     ],
-    'screens-toolkit-no-show--docs': ['flows-app-app-journey--test-drill-explain-absence-and-ways-out'],
-    'screens-toolkit-report-what-happened--docs': ['flows-app-app-journey--test-drill-report-and-ways-out'],
+    'screens-toolkit-reflections-no-show--docs': ['flows-app-app-journey--test-drill-explain-absence-and-ways-out'],
+    'screens-toolkit-reflections-report-what-happened--docs': ['flows-app-app-journey--test-drill-report-and-ways-out'],
     'flows-post-session-claim-and-share-my-certified-tutor-certificate--docs': [
       'flows-app-app-journey--test-claim-certificate-from-home',
     ],
@@ -1040,7 +1110,7 @@ test('every moved Training docs id redirects to its new Flow, Screen, or Part do
 
 /** Story ids retired when Training moved off Flows/Training, by the docs page each now opens. */
 const RETIRED_TRAINING_MOVE_STORIES = {
-  'screens-training-lessons--docs': [
+  'screens-training-lessons-overview--docs': [
     'flows-training-lessons--lessons',
     'flows-training-lessons--many-lessons-assigned',
     'flows-training-lessons--first-visit',
@@ -1055,7 +1125,7 @@ const RETIRED_TRAINING_MOVE_STORIES = {
     'flows-training-lessons--test-handlers',
     'flows-training-lessons--test-retry',
   ],
-  'screens-training-lesson--docs': [
+  'screens-training-lessons-detail--docs': [
     'flows-training-lesson--lesson',
     'flows-training-lesson--answer-too-short',
     'flows-training-lesson--reading-the-answer',
@@ -1092,7 +1162,7 @@ const RETIRED_TRAINING_MOVE_STORIES = {
     'flows-training-lessons-journey--test-feedback-failure-path',
     'flows-training-lessons-journey--test-save-failure',
   ],
-  'screens-training-onboarding--docs': [
+  'screens-training-onboarding-overview--docs': [
     'flows-training-onboarding--onboarding',
     'flows-training-onboarding--loading',
     'flows-training-onboarding--done',
@@ -1112,7 +1182,7 @@ const RETIRED_TRAINING_MOVE_STORIES = {
     'flows-training-parts-lead-tutor-onboarding--part-page-story',
     'flows-training-parts-lead-tutor-onboarding--module-to-start',
   ],
-  'screens-training-clips--docs': [
+  'screens-training-clips-overview--docs': [
     'flows-training-clips--library',
     'flows-training-clips--see-all',
     'flows-training-clips--filtered',
@@ -1156,7 +1226,7 @@ test('every retired Training move story id opens the docs page that now holds it
 const RETIRED_ADMIN_SOURCES = [
   {
     title: 'Flows/Admin/Coaching',
-    targetDocs: 'screens-admin-coaching--docs',
+    targetDocs: 'screens-admin-coaching-overview--docs',
     hasAutodocs: false,
     exports: [
       'Mine',
@@ -1188,7 +1258,7 @@ const RETIRED_ADMIN_SOURCES = [
   },
   {
     title: 'Flows/Admin/Sessions',
-    targetDocs: 'screens-admin-sessions--docs',
+    targetDocs: 'screens-admin-sessions-overview--docs',
     hasAutodocs: false,
     exports: [
       'CallOffsToDecide',
@@ -1228,7 +1298,7 @@ const RETIRED_ADMIN_SOURCES = [
   },
   {
     title: 'Flows/Admin/Tutors',
-    targetDocs: 'screens-admin-tutors--docs',
+    targetDocs: 'screens-admin-tutors-overview--docs',
     hasAutodocs: false,
     exports: [
       'MyTutors',
@@ -1272,7 +1342,7 @@ const RETIRED_ADMIN_SOURCES = [
   },
   {
     title: 'Flows/Admin/Tutors/Tutor record',
-    targetDocs: 'screens-admin-tutor-record--docs',
+    targetDocs: 'screens-admin-tutors-detail--docs',
     hasAutodocs: false,
     exports: [
       'Record',
@@ -1296,7 +1366,7 @@ const RETIRED_ADMIN_SOURCES = [
   },
   {
     title: 'Flows/Admin/Tutors/Attendance strip',
-    targetDocs: 'screens-admin-tutor-record-attendance-strip--docs',
+    targetDocs: 'screens-admin-tutors-attendance-strip--docs',
     hasAutodocs: false,
     exports: [
       'Default',

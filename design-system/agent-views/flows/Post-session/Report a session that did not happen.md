@@ -12,22 +12,22 @@ As a tutor, I want to report why a session did not happen when no attendance was
 ## Steps
 
 1. In Reflections, click Report what happened on an unrecorded session row.
-   - **Screen:** Reflections
+   - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Owed`
    - **Parts:** Reflections table
 
 2. Under "Why didn't it happen?", select one or more reasons (Unforeseen circumstances, Technical difficulties, Participant absence, Schedule conflict, Communication error, or Other), fill in "What happened?" (and optional "Anything to add?"), and answer "Is there a recording?".
-   - **Screen:** Report what happened
+   - **Screen:** Toolkit/Reflections/Report what happened
    - **State:** `ReportWhatHappened`
    - **Parts:** Report card
 
 3. If you choose Yes to "Is there a recording?", attach the Zoom recording folder, then click Submit.
-   - **Screen:** Report what happened
+   - **Screen:** Toolkit/Reflections/Report what happened
    - **State:** `RecordingYes`
    - **Parts:** Report card
 
 4. Read the Report sent modal ("Your report went to Sam R.") and click Back to reflections.
-   - **Screen:** Report what happened
+   - **Screen:** Toolkit/Reflections/Report what happened
    - **State:** `ReportSent`
    - **Parts:** Report card
 
@@ -37,5 +37,5 @@ Done when the Report sent modal confirms the report went to Sam R. and offers Ba
 
 ## Walk
 
-- **Screen:** Reflections
+- **Screen:** Toolkit/Reflections/Overview
 - **State:** `JourneyReport`

@@ -12,17 +12,17 @@ As a tutor, I want to find a lesson to take so that I can resume an unfinished l
 ## Steps
 
 1. Open Lessons to see Continue for an unfinished lesson, Also assigned to you for lessons a supervisor assigned, and All lessons grouped by skill with tabs for the ones to do and the ones done.
-   - **Screen:** Lessons
+   - **Screen:** Training/Lessons/Overview
    - **State:** `Lessons`
    - **Parts:** none
 
 2. When many lessons are assigned, use Start next on the top card or page through Also assigned to you three rows at a time.
-   - **Screen:** Lessons
+   - **Screen:** Training/Lessons/Overview
    - **State:** `ManyLessonsAssigned`
    - **Parts:** none
 
 3. When nothing is assigned, use Suggested next on the top card or open any lesson card from All lessons.
-   - **Screen:** Lessons
+   - **Screen:** Training/Lessons/Overview
    - **State:** `NothingAssigned`
    - **Parts:** none
 

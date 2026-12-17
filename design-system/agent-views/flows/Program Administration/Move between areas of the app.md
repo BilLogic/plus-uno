@@ -12,67 +12,67 @@ As a tutor, I want to move between areas of the app via the Sidebar and account 
 ## Steps
 
 1. Log in with Google, landing on Home
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `Tutor`
    - **Parts:** none
 
 2. Switch to Reflections via the Sidebar
-   - **Screen:** Reflections
+   - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Owed`
    - **Parts:** none
 
 3. Open a reflection row from the list
-   - **Screen:** Reflections
+   - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Owed`
    - **Parts:** none
 
 4. Step forward from Session information to Students in the reflection form
-   - **Screen:** Reflection
+   - **Screen:** Toolkit/Reflections/Detail
    - **State:** `Students`
    - **Parts:** none
 
 5. Step back to Session information
-   - **Screen:** Reflection
+   - **Screen:** Toolkit/Reflections/Detail
    - **State:** `SessionInformation`
    - **Parts:** none
 
 6. Leave by Save and exit, restoring focus to the opener row
-   - **Screen:** Reflections
+   - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Owed`
    - **Parts:** none
 
 7. Switch to Lessons via the Sidebar
-   - **Screen:** Lessons
+   - **Screen:** Training/Lessons/Overview
    - **State:** `Lessons`
    - **Parts:** none
 
 8. Open an assigned lesson card from the catalog
-   - **Screen:** Lesson
+   - **Screen:** Training/Lessons/Detail
    - **State:** `Lesson`
    - **Parts:** none
 
 9. Step through the lesson section
-   - **Screen:** Lesson
+   - **Screen:** Training/Lessons/Detail
    - **State:** `Lesson`
    - **Parts:** none
 
 10. Climb back to the Lessons catalog via Save and exit
-   - **Screen:** Lessons
+   - **Screen:** Training/Lessons/Overview
    - **State:** `Lessons`
    - **Parts:** none
 
 11. Click an unbuilt Sidebar row (Onboarding does nothing)
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `Tutor`
    - **Parts:** none
 
 12. Go back to Home via the Sidebar
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `Tutor`
    - **Parts:** none
 
 13. Log out via the account menu, returning to Log in
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `TutorMenu`
    - **Parts:** Profile menu
 

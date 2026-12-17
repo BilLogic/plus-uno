@@ -12,12 +12,12 @@ As a supervisor, I want to name another tutor as lead before deciding a lead tut
 ## Steps
 
 1. In Sessions, find a call-off whose coverage shows No lead.
-   - **Screen:** Admin/Sessions
+   - **Screen:** Admin/Sessions/Overview
    - **State:** `CallOffsToDecide`
    - **Parts:** Approvals table
 
 2. Open the decision Panel, make the fill-in tutor lead, then decide the call-off as Excused or Unexcused.
-   - **Screen:** Admin/Sessions
+   - **Screen:** Admin/Sessions/Overview
    - **State:** `DecideInThePanel`
    - **Parts:** Approvals table
 

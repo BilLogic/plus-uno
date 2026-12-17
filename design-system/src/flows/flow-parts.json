@@ -78,7 +78,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Tutor record"
+        "Tutors"
       ],
       "states": [
         "Default",
@@ -125,6 +125,7 @@
         ]
       },
       "whereUsed": [
+        "Coaching/Overview",
         "Coaching"
       ],
       "states": [
@@ -169,7 +170,7 @@
         ]
       },
       "whereUsed": [
-        "Home"
+        "Overview"
       ],
       "states": [
         "LeadTutor",
@@ -196,7 +197,7 @@
         ]
       },
       "whereUsed": [
-        "Home"
+        "Overview"
       ],
       "states": [
         "FillInOpen",
@@ -221,9 +222,7 @@
         "templates": [],
         "patterns": []
       },
-      "whereUsed": [
-        "Home"
-      ],
+      "whereUsed": [],
       "states": [
         "LeadTutor",
         "Supervisor",
@@ -254,7 +253,7 @@
         ]
       },
       "whereUsed": [
-        "Home"
+        "Overview"
       ],
       "states": [
         "Default",
@@ -287,7 +286,7 @@
         ]
       },
       "whereUsed": [
-        "Home"
+        "Overview"
       ],
       "states": [
         "Default",
@@ -326,9 +325,7 @@
           "Filtering"
         ]
       },
-      "whereUsed": [
-        "Home"
-      ],
+      "whereUsed": [],
       "states": [
         "Default",
         "KindCoaching",
@@ -361,7 +358,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Home"
+        "Overview"
       ],
       "states": [
         "BeforeTheSession",
@@ -401,7 +398,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Home"
+        "Overview"
       ],
       "states": [
         "LeadJoinOpens",
@@ -432,7 +429,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Log in"
+        "Overview"
       ],
       "states": [
         "Default",
@@ -464,7 +461,7 @@
       },
       "whereUsed": [
         "Before you start",
-        "Log in",
+        "Overview",
         "Try a demo"
       ],
       "states": []
@@ -487,7 +484,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Reflection"
+        "Reflections"
       ],
       "states": [
         "NoteFromTheSession",
@@ -512,7 +509,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Reflection"
+        "Reflections"
       ],
       "states": [
         "ReadingYourNotes",
@@ -612,7 +609,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Session view"
+        "Sessions"
       ],
       "states": [
         "Unchecked",
@@ -653,6 +650,7 @@
         ]
       },
       "whereUsed": [
+        "Feedback/Overview",
         "Feedback"
       ],
       "states": [
@@ -682,6 +680,7 @@
         ]
       },
       "whereUsed": [
+        "Feedback/Overview",
         "Feedback"
       ],
       "states": [
@@ -741,7 +740,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Reflection"
+        "Reflections"
       ],
       "states": [
         "Empty",
@@ -774,7 +773,7 @@
         ]
       },
       "whereUsed": [
-        "Session view"
+        "Sessions"
       ],
       "states": [
         "ProgressUpdate",
@@ -811,7 +810,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "No-show"
+        "Reflections"
       ],
       "states": [
         "Form",
@@ -837,7 +836,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Reflection"
+        "Reflections"
       ],
       "states": [
         "Empty",
@@ -951,7 +950,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Report what happened"
+        "Reflections"
       ],
       "states": [
         "Empty",
@@ -987,7 +986,7 @@
         ]
       },
       "whereUsed": [
-        "Session view"
+        "Sessions"
       ],
       "states": [
         "WalkIn",
@@ -1018,7 +1017,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Reflection"
+        "Reflections"
       ],
       "states": [
         "OpenPendingAndSaved",
@@ -1046,7 +1045,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Reflection"
+        "Reflections"
       ],
       "states": [
         "CarriedOver",
@@ -1180,7 +1179,7 @@
         ]
       },
       "whereUsed": [
-        "Session view"
+        "Sessions"
       ],
       "states": [
         "NoteEmpty",
@@ -1226,7 +1225,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Reflection"
+        "Reflections"
       ],
       "states": [
         "Collapsed",
@@ -1268,7 +1267,7 @@
         ]
       },
       "whereUsed": [
-        "Session view"
+        "Sessions"
       ],
       "states": [
         "ToDo",
@@ -1343,7 +1342,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Reflection"
+        "Reflections"
       ],
       "states": [
         "Submitted",
@@ -1374,7 +1373,7 @@
         "patterns": []
       },
       "whereUsed": [
-        "Reflection"
+        "Reflections"
       ],
       "states": [
         "Open",
@@ -1455,6 +1454,7 @@
         ]
       },
       "whereUsed": [
+        "Clips/Overview",
         "Clips"
       ],
       "states": [

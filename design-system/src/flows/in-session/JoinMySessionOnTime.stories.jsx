@@ -46,7 +46,7 @@ export const JoinMySessionOnTime = {
         const rows = JOIN_MY_SESSION_ON_TIME.steps.map((step) => canvas.getByTestId(`step-row-${step.number}`));
         const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-home-home-states--tutor',
+            'screens-home-overview--tutor',
         ]);
 
         // 3. Done when text

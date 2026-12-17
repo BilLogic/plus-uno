@@ -58,7 +58,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Toolkit/Reflection/Student questions section',
+    title: 'Screens/Toolkit/Reflections/Student questions section',
     component: StudentQuestionsSection,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],

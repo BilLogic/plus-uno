@@ -12,17 +12,17 @@ As a supervisor, I want to filter my To do list and settle call-offs, weekly cha
 ## Steps
 
 1. Review decisions and jobs in To do with their due dates and Unexcused this term counts.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `Supervisor`
    - **Parts:** To do section (Supervisor)
 
 2. Open the Kind filter to filter by All, Coaching, Training, Session management, or Tutors.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `SupervisorFilter`
    - **Parts:** To do section (Supervisor)
 
 3. Settle each row using its trailing action: Excuse or Unexcused on call-offs, Approve or Decline on weekly changes, Prep debrief, Remind on Slack, See who, or Review flags. Prep debrief, Review flags and See who lead to screens that are not built yet.
-   - **Screen:** Home
+   - **Screen:** Home/Overview
    - **State:** `SupervisorFilter`
    - **Parts:** To do section (Supervisor)
 
@@ -32,5 +32,5 @@ Done when each filtered row in To do section (Supervisor) is settled or opened v
 
 ## Walk
 
-- **Screen:** Home
+- **Screen:** Home/Overview
 - **State:** `SupervisorFilter`

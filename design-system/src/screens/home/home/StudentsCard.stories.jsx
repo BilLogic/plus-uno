@@ -51,7 +51,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Home/Home/Students card',
+    title: 'Screens/Home/Students card',
     component: StudentsCard,
     excludeStories: ['ANATOMY', 'RULES'],
     tags: ['autodocs'],

@@ -29,7 +29,7 @@ export function toolsFor(has = ALL_FEATURES, topic = () => true) {
   const kit = ['template', 'patterns', 'components', 'token roles'].filter((k) => (k === 'template' ? has.templates : k === 'patterns' ? has.patterns : true));
   const guided = [has.patterns && 'Pattern', has.templates && 'template'].filter(Boolean);
   const examples = ['layout', 'filter', 'toolbar'].filter(topic).map((w) => `"${w}"`);
-  const flowSpec = has.flows ? ' or a flow ("flow call-off-a-session") or screen ("screen toolkit/sessions")' : '';
+  const flowSpec = has.flows ? ' or a flow ("flow call-off-a-session") or screen ("screen toolkit/sessions/overview")' : '';
   return [
     {
       name: 'ds_find',

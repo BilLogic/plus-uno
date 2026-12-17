@@ -51,12 +51,12 @@ export const LogBackInAfterATimeout = {
         const step2 = canvas.getByTestId('step-row-2');
         const shown = [step1, step2].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-login-log-in-states--session-ended',
-            'screens-login-before-you-start-states--before-you-start',
+            'screens-login-overview--session-ended',
+            'screens-login-before-you-start--before-you-start',
         ]);
 
         await expect(canvas.getByText(LOG_BACK_IN_AFTER_A_TIMEOUT.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-log-in--docs');
+        await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-overview--docs');
         await expect(canvas.getByRole('link', { name: 'Before you start' })).toHaveAttribute('href', './?path=/docs/screens-login-before-you-start--docs');
     },
 };

@@ -49,9 +49,9 @@ export const ReadMyUpdatesInTheInbox = {
         const step3 = canvas.getByTestId('step-row-3');
         const shown = [step1, step2, step3].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-home-home-states--tutor-inbox',
-            'screens-home-home-states--tutor-inbox',
-            'screens-home-home-states--tutor-inbox',
+            'screens-home-overview--tutor-inbox',
+            'screens-home-overview--tutor-inbox',
+            'screens-home-overview--tutor-inbox',
         ]);
 
         await expect(canvas.getByText(READ_MY_UPDATES_IN_THE_INBOX.doneWhen)).toBeInTheDocument();

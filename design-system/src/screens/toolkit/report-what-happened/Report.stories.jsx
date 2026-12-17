@@ -22,7 +22,7 @@ import { answerReport, pickRecording } from '@/flows/toolkit/report/ReportFlow.p
  * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/report-what-happened/Report.stories.jsx
  */
 export default {
-    title: 'Screens/Toolkit/Report what happened/States',
+    title: 'Screens/Toolkit/Reflections/Report what happened',
     component: ReportFlow,
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },

@@ -49,7 +49,7 @@ const renderPage = () => (
  * All attended, Missed weeks, Excused week, No sessions yet).
  */
 export default {
-    title: 'Screens/Admin/Tutor record/Attendance strip',
+    title: 'Screens/Admin/Tutors/Attendance strip',
     component: AttendanceStrip,
     tags: ['autodocs'],
     parameters: {

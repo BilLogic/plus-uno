@@ -12,7 +12,7 @@ import { MALIK_REED } from '@/flows/training/clips/fixtures.js';
  * Run: npx vitest run --project=storybook design-system/src/screens/training/clips/Clips.stories.jsx
  */
 export default {
-    title: 'Screens/Training/Clips/States',
+    title: 'Screens/Training/Clips/Overview',
     component: ClipsPage,
     tags: ['!dev', '!autodocs'],
     parameters: {

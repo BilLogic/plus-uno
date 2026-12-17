@@ -12,17 +12,17 @@ As a tutor, I want to finish my onboarding modules so that all 15 onboarding ste
 ## Steps
 
 1. Take the ten modules in strict order and the five lessons open beside them, behind one progress gate: choose Continue module on the current module or Start on a lesson not started; later modules stay locked until the module before them is done. Not built yet: the module itself (reading, in-app quiz, and Finish) has no screen.
-   - **Screen:** Onboarding
+   - **Screen:** Training/Onboarding/Overview
    - **State:** `Onboarding`
    - **Parts:** Onboarding steps table
 
 2. Once all 15 steps are done, the certificate of onboarding takes the progress gate's place with one next step, Pick your first session, and the finished modules and lessons fold away under it.
-   - **Screen:** Onboarding
+   - **Screen:** Training/Onboarding/Overview
    - **State:** `Done`
    - **Parts:** Certificate card
 
 3. To refresh on a procedure, open the finished modules fold and open a module from the list.
-   - **Screen:** Onboarding
+   - **Screen:** Training/Onboarding/Overview
    - **State:** `DoneModulesOpen`
    - **Parts:** Certificate card
 

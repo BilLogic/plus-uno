@@ -10,10 +10,10 @@ export { purposeOf, flowsForScreen };
 export const SESSIONS_PURPOSE = purposeOf(screenStoriesRaw);
 
 /** The Storybook story prefix for Admin Sessions state stories */
-export const SESSIONS_STATES_PREFIX = 'screens-admin-sessions-states';
+export const SESSIONS_STATES_PREFIX = 'screens-admin-sessions-overview';
 
 /** The Screen's docs page id. */
-export const SESSIONS_DOCS_ID = 'screens-admin-sessions--docs';
+export const SESSIONS_DOCS_ID = 'screens-admin-sessions-overview--docs';
 
 /**
  * Owned parts for the Admin Sessions screen, with purposes read directly from flow-parts.json.
@@ -30,4 +30,4 @@ export const SESSIONS_PARTS = [
 export const SESSIONS_PART_LINKS = Object.fromEntries(SESSIONS_PARTS.map((p) => [p.name, p.docsId]));
 
 /** The Flows that cross the Admin Sessions screen */
-export const SESSIONS_FLOWS = flowsForScreen('Admin/Sessions', [preSessionFlows]);
+export const SESSIONS_FLOWS = flowsForScreen('Admin/Sessions/Overview', [preSessionFlows]);

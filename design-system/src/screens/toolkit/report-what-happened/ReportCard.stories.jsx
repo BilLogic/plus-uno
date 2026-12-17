@@ -44,7 +44,7 @@ const renderPage = () => (
 );
 
 export default {
-    title: 'Screens/Toolkit/Report what happened/Report card',
+    title: 'Screens/Toolkit/Reflections/Report card',
     component: ReportCard,
     tags: ['autodocs'],
     parameters: {

@@ -85,7 +85,7 @@ const InteractiveLessonWalk = ({
  * Run: npx vitest run --project=storybook design-system/src/screens/training/lesson/Lesson.stories.jsx
  */
 export default {
-    title: 'Screens/Training/Lesson/States',
+    title: 'Screens/Training/Lessons/Detail',
     component: LessonView,
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },

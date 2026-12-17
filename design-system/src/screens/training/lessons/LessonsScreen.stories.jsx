@@ -31,7 +31,7 @@ const renderScreenDocs = () => (
  * for the ones to do and the ones done.
  */
 export default {
-    title: 'Screens/Training/Lessons',
+    title: 'Screens/Training/Lessons/Overview',
     component: LessonsPage,
     tags: ['autodocs'],
     parameters: {
@@ -43,8 +43,8 @@ export default {
 };
 
 /** The full Screen page showing purpose, one-canvas state picker, owned parts, and passing flows. */
-export const Lessons = {
-    name: 'Lessons',
+export const ScreenPageStory = {
+    name: 'Screen page',
     tags: ['!dev'],
     render: renderScreenDocs,
     play: async ({ canvasElement }) => {
@@ -59,12 +59,12 @@ export const Lessons = {
 
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-training-lessons-states--lessons');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-training-lessons-overview--lessons');
 
         await userEvent.click(combobox);
         const nextOption = await within(document.body).findByRole('option', { name: /^Many lessons assigned$/ });
         await userEvent.click(nextOption);
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-training-lessons-states--many-lessons-assigned');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-training-lessons-overview--many-lessons-assigned');
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'Flows' })).toBeInTheDocument();

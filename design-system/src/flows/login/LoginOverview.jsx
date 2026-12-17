@@ -27,7 +27,7 @@ const LOGIN_FLOWS = [
 ];
 
 const LOGIN_SCREENS = [
-    { name: 'Log in', docsId: 'screens-login-log-in--docs', purpose: LOG_IN_PURPOSE },
+    { name: 'Log in', docsId: 'screens-login-overview--docs', purpose: LOG_IN_PURPOSE },
     { name: 'Before you start', docsId: 'screens-login-before-you-start--docs', purpose: BEFORE_YOU_START_PURPOSE },
     { name: 'Try a demo', docsId: 'screens-login-try-a-demo--docs', purpose: TRY_A_DEMO_PURPOSE },
 ];

@@ -17,8 +17,8 @@ const renderFlowDocs = () => (
         screenStories={{ Lessons: lessonsStates, Lesson: lessonStates }}
         partLinks={{}}
         screenLinks={{
-            Lessons: 'screens-training-lessons--docs',
-            Lesson: 'screens-training-lesson--docs',
+            Lessons: 'screens-training-lessons-overview--docs',
+            Lesson: 'screens-training-lessons-detail--docs',
         }}
         statesPrefixes={{
             Lessons: LESSONS_STATES_PREFIX,
@@ -53,12 +53,12 @@ export const ReviewALessonIFinished = {
         const rows = [1, 2].map((n) => canvas.getByTestId(`step-row-${n}`));
         const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-training-lessons-states--every-lesson-done',
-            'screens-training-lesson-states--done-lesson-reopened',
+            'screens-training-lessons-overview--every-lesson-done',
+            'screens-training-lessons-detail--done-lesson-reopened',
         ]);
 
         await expect(canvas.getByText(REVIEW_A_LESSON_I_FINISHED.doneWhen)).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Lessons' })).toHaveAttribute('href', './?path=/docs/screens-training-lessons--docs');
-        await expect(canvas.getByRole('link', { name: 'Lesson' })).toHaveAttribute('href', './?path=/docs/screens-training-lesson--docs');
+        await expect(canvas.getByRole('link', { name: 'Lessons' })).toHaveAttribute('href', './?path=/docs/screens-training-lessons-overview--docs');
+        await expect(canvas.getByRole('link', { name: 'Lesson' })).toHaveAttribute('href', './?path=/docs/screens-training-lessons-detail--docs');
     },
 };
