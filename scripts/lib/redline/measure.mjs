@@ -153,8 +153,10 @@ export function measure(parts = {}) {
     const fill = !CLEAR.test(cs.backgroundColor);
     return border || fill || (cs.boxShadow && cs.boxShadow !== 'none');
   };
-  /** The box a field draws: itself, or the nearest painting ancestor within three levels. */
+  /** The box a field draws: its FieldBox when it sits in one, else itself, or the nearest painting ancestor within three levels. */
   const frameOf = (el) => {
+    const fieldBox = el.closest('.plus-field');
+    if (fieldBox) return fieldBox;
     if (paints(el)) return el;
     let node = el.parentElement;
     for (let i = 0; node && i < 3; i += 1, node = node.parentElement) if (paints(node)) return node;
@@ -170,8 +172,18 @@ export function measure(parts = {}) {
       return !INLINE.has(cs.display) && cs.position !== 'absolute' && cs.position !== 'fixed' && visible(c);
     });
   const inFlowChildren = (el) => inFlow(el).length;
+  /**
+   * An element's box. An inline element (a link in a sentence) reports the
+   * font's content area, 18 for a 14 font; its line box, the 20 its line
+   * height gives, is the height a reader's eye and the grid see.
+   */
   const boxOf = (el) => {
     const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    const line = cs.display === 'inline' ? parseFloat(cs.lineHeight) : NaN;
+    if (Number.isFinite(line) && line > r.height) {
+      return { left: round(r.left), top: round(r.top - (line - r.height) / 2), width: round(r.width), height: round(line) };
+    }
     return { left: round(r.left), top: round(r.top), width: round(r.width), height: round(r.height) };
   };
   /** A block of two or more rows: a column flex or a grid laying out two or more, or a block holding two or more blocks. */
@@ -419,13 +431,18 @@ export function measure(parts = {}) {
     return {
       side: placed?.getAttribute('data-side') ?? null,
       align: placed?.getAttribute('data-align') ?? null,
-      trigger: trigger && visible(trigger) ? boxOf(trigger) : null,
+      trigger: trigger && visible(trigger) ? boxOf(kindOf(trigger) === 'field' ? frameOf(trigger) : trigger) : null,
     };
   };
 
   // Text: what an element sets itself, and where it sits.
   const NO_TEXT = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'TITLE', 'OPTION']);
   const normalizeSpace = (t) => t.replace(/\s+/g, ' ').trim();
+  /** Whether `el` is cut away from view by `clip` or `clip-path`, the usual way to hide a control from everyone but a screen reader. */
+  const screenReaderOnly = (el) => {
+    const cs = getComputedStyle(el);
+    return /^rect\(/.test(cs.clip) || /inset\(\s*50%/.test(cs.clipPath) || el.matches('.visually-hidden, .sr-only');
+  };
   /** Whether `el` or an ancestor is clipped to a pixel: text for screen readers only. */
   const clipped = (el) => {
     for (let node = el; node && node !== document.body; node = node.parentElement) {
@@ -538,6 +555,8 @@ export function measure(parts = {}) {
     if (el.closest('svg') || inChrome(el) || !visible(el)) continue;
     const kind = kindOf(el);
     if (kind) {
+      // An input clipped to a pixel (a honeypot, a screen-reader-only control) is no field a reader sees.
+      if (kind === 'field' && (clipped(el) || screenReaderOnly(el))) continue;
       const box = kind === 'field' ? frameOf(el) : el;
       if (!picked.has(box) || !picked.get(box).control) picked.set(box, { control: kind, source: el });
       continue;
@@ -587,7 +606,7 @@ export function measure(parts = {}) {
       role: source.getAttribute('role'),
       level: source.getAttribute('aria-level'),
       hook: hookOf(el) ?? hookOf(source),
-      box: { left: round(r.left), top: round(r.top), width: round(r.width), height: round(r.height) },
+      box: boxOf(el),
       display: cs.display,
       direction: flex ? (cs.flexDirection.startsWith('column') ? 'column' : 'row') : null,
       wrap: flex && cs.flexWrap !== 'nowrap',
