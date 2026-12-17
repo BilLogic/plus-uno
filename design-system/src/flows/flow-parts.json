@@ -79,6 +79,7 @@
           "EmptyState",
           "FilterButton",
           "IconButton",
+          "Illustration",
           "PopupSelect",
           "SearchField",
           "Skeleton",
