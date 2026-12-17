@@ -349,9 +349,8 @@ export const viewPathOf = (flow) =>
     ? `${FLOW_VIEWS}/Screens/${flow.area}/${flow.name}.md`
     : `${FLOW_VIEWS}/${flow.area}/${flow.name}.md`;
 
-/** A phase Flow view's path under the views folder: phase, then blueprint scenario, then the Flow, as its Storybook title reads. */
-export const phaseViewPathOf = (flow) =>
-  flow.scenario ? `${flow.phase}/${flow.scenario}/${flow.name}.md` : `${flow.phase}/${flow.name}.md`;
+/** A phase Flow view's path under the views folder: phase, then the Flow. The scenario is in the view's Storybook title and Path line. */
+export const phaseViewPathOf = (flow) => `${flow.phase}/${flow.name}.md`;
 
 /** Renders a phase Flow view. */
 export function renderPhaseFlowView(flow) {
@@ -359,10 +358,8 @@ export function renderPhaseFlowView(flow) {
   if (flow.story) d += `${flow.story}\n\n`;
   d += `- **Kind:** ${flow.kind || 'Happy path'}\n`;
   d += `- **Role:** ${flow.role || 'Tutor'}\n`;
-  if (flow.scenario) {
-    d += `- **Scenario:** ${flow.scenario}\n`;
-    if (flow.path) d += `- **Path:** ${flow.path}\n`;
-  }
+  // The scenario is the third segment of the Storybook title below; only the path is not read from it.
+  if (flow.path) d += `- **Path:** ${flow.path}\n`;
   d += `- **Storybook:** \`${flow.title || `Flows/${flow.phase}/${flow.name}`}\`\n`;
   d += `- **Source:** \`${flow.sourceFile}\`\n\n`;
 
@@ -645,8 +642,7 @@ export function renderFlowsIndex(flowsOrData) {
         if (scenario) d += `### ${scenario}\n\n`;
         for (const f of group) {
           const stepsCount = f.steps ? f.steps.length : 0;
-          const where = f.path ? `${f.path}; ` : '';
-          d += `- [${f.name}](${phaseViewPathOf(f)}) — ${where}${stepsCount} step${stepsCount === 1 ? '' : 's'}\n`;
+          d += `- [${f.name}](${phaseViewPathOf(f)}) — ${stepsCount} step${stepsCount === 1 ? '' : 's'}\n`;
         }
         d += '\n';
       }
@@ -766,8 +762,6 @@ export const flowIndexEntries = (flows, { repoRoot = REPO_ROOT, phaseOnly = fals
       doneWhen: flow.doneWhen,
       walk: flow.walk ?? null,
       purpose: flow.story,
-      scenario: flow.scenario,
-      path: flow.path,
       view: `${FLOW_VIEWS}/${phaseViewPathOf(flow)}`,
       sourceFile: flow.sourceFile ?? null,
       source: flow.sourceFile ? posix.dirname(flow.sourceFile) : null,

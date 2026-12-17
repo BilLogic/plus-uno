@@ -24,8 +24,8 @@ Onboarding, Loading, Done, DoneModulesOpen, LeadTutor
 
 ## Flows
 
-- [Finish my onboarding modules](../../Onboarding/Onboarding Modules/Finish my onboarding modules.md) — Happy path; 3 steps
-- [Complete lead tutor onboarding (Lead tutor)](../../Onboarding/Onboarding Modules/Complete lead tutor onboarding (Lead tutor).md) — Variant; 1 step
+- [Finish my onboarding modules](../../Onboarding/Finish my onboarding modules.md) — Happy path; 3 steps
+- [Complete lead tutor onboarding (Lead tutor)](../../Onboarding/Complete lead tutor onboarding (Lead tutor).md) — Variant; 1 step
 
 ## Screen frame
 

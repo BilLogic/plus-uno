@@ -8,184 +8,184 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Interview & Offer
 
-- [Add tutors](Application/Interview & Offer/Add tutors.md) — Supervisor-registered clearance; 3 steps
-- [Fix the rows a CSV import skipped](Application/Interview & Offer/Fix the rows a CSV import skipped.md) — Supervisor-registered clearance; 3 steps
+- [Add tutors](Application/Add tutors.md) — 3 steps
+- [Fix the rows a CSV import skipped](Application/Fix the rows a CSV import skipped.md) — 3 steps
 
 ## In-session
 
 ### Before Students Join
 
-- [Get ready for a session](In-session/Before Students Join/Get ready for a session.md) — Setup goes to plan; 3 steps
-- [Join my session on time](In-session/Before Students Join/Join my session on time.md) — Setup goes to plan; 1 step
-- [Read what works for a student](In-session/Before Students Join/Read what works for a student.md) — Student AI insights; 3 steps
-- [Switch to another of today's sessions](In-session/Before Students Join/Switch to another of today's sessions.md) — 2 steps
+- [Get ready for a session](In-session/Get ready for a session.md) — 3 steps
+- [Join my session on time](In-session/Join my session on time.md) — 1 step
+- [Read what works for a student](In-session/Read what works for a student.md) — 3 steps
+- [Switch to another of today's sessions](In-session/Switch to another of today's sessions.md) — 2 steps
 
 ### Goal Setting
 
-- [Catch up goals for a student who missed last session](In-session/Goal Setting/Catch up goals for a student who missed last session.md) — Missed last session, has goals / no goals; 2 steps
-- [Run a goal check-in](In-session/Goal Setting/Run a goal check-in.md) — All conditions; 3 steps
+- [Catch up goals for a student who missed last session](In-session/Catch up goals for a student who missed last session.md) — 2 steps
+- [Run a goal check-in](In-session/Run a goal check-in.md) — 3 steps
 
 ### Help Request
 
-- [Ask the lead tutor for help](In-session/Help Request/Ask the lead tutor for help.md) — Resolved in the room; 3 steps
+- [Ask the lead tutor for help](In-session/Ask the lead tutor for help.md) — 3 steps
 
 ### Roster Changes
 
-- [Add a student who joined unexpectedly](In-session/Roster Changes/Add a student who joined unexpectedly.md) — Tutor adds a student seen in Zoom; 1 step
-- [Fix a student's preferred name](In-session/Roster Changes/Fix a student's preferred name.md) — Remove / transfer / preferred name via Slack; 3 steps
-- [Report a student in the wrong class](In-session/Roster Changes/Report a student in the wrong class.md) — Change request → review queue; 4 steps
+- [Add a student who joined unexpectedly](In-session/Add a student who joined unexpectedly.md) — 1 step
+- [Fix a student's preferred name](In-session/Fix a student's preferred name.md) — 3 steps
+- [Report a student in the wrong class](In-session/Report a student in the wrong class.md) — 4 steps
 
 ### Student Just Joined
 
-- [Mark attendance and engagement](In-session/Student Just Joined/Mark attendance and engagement.md) — Full room, on time; 4 steps
-- [Try again when my students did not load](In-session/Student Just Joined/Try again when my students did not load.md) — 2 steps
+- [Mark attendance and engagement](In-session/Mark attendance and engagement.md) — 4 steps
+- [Try again when my students did not load](In-session/Try again when my students did not load.md) — 2 steps
 
 ### Wrap-Up
 
-- [Wrap up the session and go to Reflect](In-session/Wrap-Up/Wrap up the session and go to Reflect.md) — Rooms close on time; 2 steps
+- [Wrap up the session and go to Reflect](In-session/Wrap up the session and go to Reflect.md) — 2 steps
 
 ### No blueprint scenario
 
-- [Take notes on a student](In-session/No blueprint scenario/Take notes on a student.md) — 4 steps
+- [Take notes on a student](In-session/Take notes on a student.md) — 4 steps
 
 ## Onboarding
 
 ### Employment & Access
 
-- [Accept the tutor agreements](Onboarding/Employment & Access/Accept the tutor agreements.md) — 3 steps
-- [Ask for access when I have no invitation](Onboarding/Employment & Access/Ask for access when I have no invitation.md) — 1 step
-- [Log back in after a timeout](Onboarding/Employment & Access/Log back in after a timeout.md) — 2 steps
-- [Log in](Onboarding/Employment & Access/Log in.md) — 2 steps
-- [Try again after a failed log-in](Onboarding/Employment & Access/Try again after a failed log-in.md) — 1 step
-- [Try again when my agreement did not save](Onboarding/Employment & Access/Try again when my agreement did not save.md) — 1 step
+- [Accept the tutor agreements](Onboarding/Accept the tutor agreements.md) — 3 steps
+- [Ask for access when I have no invitation](Onboarding/Ask for access when I have no invitation.md) — 1 step
+- [Log back in after a timeout](Onboarding/Log back in after a timeout.md) — 2 steps
+- [Log in](Onboarding/Log in.md) — 2 steps
+- [Try again after a failed log-in](Onboarding/Try again after a failed log-in.md) — 1 step
+- [Try again when my agreement did not save](Onboarding/Try again when my agreement did not save.md) — 1 step
 
 ### Onboarding Modules
 
-- [Complete lead tutor onboarding (Lead tutor)](Onboarding/Onboarding Modules/Complete lead tutor onboarding (Lead tutor).md) — Standard; 1 step
-- [Finish my onboarding modules](Onboarding/Onboarding Modules/Finish my onboarding modules.md) — Standard; 3 steps
-- [Get started as a new tutor](Onboarding/Onboarding Modules/Get started as a new tutor.md) — 3 steps
+- [Complete lead tutor onboarding (Lead tutor)](Onboarding/Complete lead tutor onboarding (Lead tutor).md) — 1 step
+- [Finish my onboarding modules](Onboarding/Finish my onboarding modules.md) — 3 steps
+- [Get started as a new tutor](Onboarding/Get started as a new tutor.md) — 3 steps
 
 ### Session Sign Up
 
-- [Finish onboarding to unlock sign-up](Onboarding/Session Sign Up/Finish onboarding to unlock sign-up.md) — Onboarding incomplete; 2 steps
+- [Finish onboarding to unlock sign-up](Onboarding/Finish onboarding to unlock sign-up.md) — 2 steps
 
 ### No blueprint scenario
 
-- [Log out](Onboarding/No blueprint scenario/Log out.md) — 3 steps
-- [Try a demo](Onboarding/No blueprint scenario/Try a demo.md) — 2 steps
+- [Log out](Onboarding/Log out.md) — 3 steps
+- [Try a demo](Onboarding/Try a demo.md) — 2 steps
 
 ## Post-session
 
 ### Call-off Request
 
-- [Explain why I missed a session](Post-session/Call-off Request/Explain why I missed a session.md) — No-show, marked Absent; 4 steps
+- [Explain why I missed a session](Post-session/Explain why I missed a session.md) — 4 steps
 
 ### Continued learning
 
-- [Browse session clips](Post-session/Continued learning/Browse session clips.md) — 3 steps
-- [Find a lesson to take](Post-session/Continued learning/Find a lesson to take.md) — 3 steps
-- [Go on when the AI feedback does not come](Post-session/Continued learning/Go on when the AI feedback does not come.md) — 2 steps
-- [Review a lesson I finished](Post-session/Continued learning/Review a lesson I finished.md) — 2 steps
-- [Save a clip for later](Post-session/Continued learning/Save a clip for later.md) — 2 steps
-- [Take a lesson](Post-session/Continued learning/Take a lesson.md) — 6 steps
-- [Try again when my answer did not save](Post-session/Continued learning/Try again when my answer did not save.md) — 2 steps
+- [Browse session clips](Post-session/Browse session clips.md) — 3 steps
+- [Find a lesson to take](Post-session/Find a lesson to take.md) — 3 steps
+- [Go on when the AI feedback does not come](Post-session/Go on when the AI feedback does not come.md) — 2 steps
+- [Review a lesson I finished](Post-session/Review a lesson I finished.md) — 2 steps
+- [Save a clip for later](Post-session/Save a clip for later.md) — 2 steps
+- [Take a lesson](Post-session/Take a lesson.md) — 6 steps
+- [Try again when my answer did not save](Post-session/Try again when my answer did not save.md) — 2 steps
 
 ### Personalized Coaching
 
-- [Claim and share my Certified Tutor certificate](Post-session/Personalized Coaching/Claim and share my Certified Tutor certificate.md) — After a reflection; 1 step
-- [Look back at an earlier feedback period](Post-session/Personalized Coaching/Look back at an earlier feedback period.md) — Monthly Reviews list; 2 steps
-- [Rate an AI feedback item](Post-session/Personalized Coaching/Rate an AI feedback item.md) — After a reflection; 1 step
-- [Read my feedback](Post-session/Personalized Coaching/Read my feedback.md) — After a reflection; 2 steps
-- [Reply to my supervisor's feedback](Post-session/Personalized Coaching/Reply to my supervisor's feedback.md) — After a reflection; 2 steps
+- [Claim and share my Certified Tutor certificate](Post-session/Claim and share my Certified Tutor certificate.md) — 1 step
+- [Look back at an earlier feedback period](Post-session/Look back at an earlier feedback period.md) — 2 steps
+- [Rate an AI feedback item](Post-session/Rate an AI feedback item.md) — 1 step
+- [Read my feedback](Post-session/Read my feedback.md) — 2 steps
+- [Reply to my supervisor's feedback](Post-session/Reply to my supervisor's feedback.md) — 2 steps
 
 ### Reporting an Issue
 
-- [Flag a concern about a student](Post-session/Reporting an Issue/Flag a concern about a student.md) — Standard; 3 steps
+- [Flag a concern about a student](Post-session/Flag a concern about a student.md) — 3 steps
 
 ### Roster Changes
 
-- [Fix a student I could not find on the roster](Post-session/Roster Changes/Fix a student I could not find on the roster.md) — 1 step
+- [Fix a student I could not find on the roster](Post-session/Fix a student I could not find on the roster.md) — 1 step
 
 ### Session Reflection
 
-- [Edit a reflection I submitted](Post-session/Session Reflection/Edit a reflection I submitted.md) — Edits a submitted reflection; 2 steps
-- [Report a session that did not happen](Post-session/Session Reflection/Report a session that did not happen.md) — Session did not happen; 4 steps
-- [Retry a recording upload that failed](Post-session/Session Reflection/Retry a recording upload that failed.md) — 2 steps
-- [Save a reflection and finish it later](Post-session/Session Reflection/Save a reflection and finish it later.md) — Filed in one sitting; 3 steps
-- [Say I did not record the session](Post-session/Session Reflection/Say I did not record the session.md) — 2 steps
-- [See which reflections I owe](Post-session/Session Reflection/See which reflections I owe.md) — 4 steps
-- [Upload a recording after I submitted](Post-session/Session Reflection/Upload a recording after I submitted.md) — 1 step
-- [Upload my session recording](Post-session/Session Reflection/Upload my session recording.md) — Filed in one sitting; 3 steps
-- [Work through what I owe](Post-session/Session Reflection/Work through what I owe.md) — 2 steps
-- [Write a reflection](Post-session/Session Reflection/Write a reflection.md) — Filed in one sitting; 5 steps
+- [Edit a reflection I submitted](Post-session/Edit a reflection I submitted.md) — 2 steps
+- [Report a session that did not happen](Post-session/Report a session that did not happen.md) — 4 steps
+- [Retry a recording upload that failed](Post-session/Retry a recording upload that failed.md) — 2 steps
+- [Save a reflection and finish it later](Post-session/Save a reflection and finish it later.md) — 3 steps
+- [Say I did not record the session](Post-session/Say I did not record the session.md) — 2 steps
+- [See which reflections I owe](Post-session/See which reflections I owe.md) — 4 steps
+- [Upload a recording after I submitted](Post-session/Upload a recording after I submitted.md) — 1 step
+- [Upload my session recording](Post-session/Upload my session recording.md) — 3 steps
+- [Work through what I owe](Post-session/Work through what I owe.md) — 2 steps
+- [Write a reflection](Post-session/Write a reflection.md) — 5 steps
 
 ### Supervisor Program Administration
 
-- [Review flagged recordings](Post-session/Supervisor Program Administration/Review flagged recordings.md) — AI compliance flag review; 2 steps
+- [Review flagged recordings](Post-session/Review flagged recordings.md) — 2 steps
 
 ## Pre-session
 
 ### Call-off Request
 
-- [Ask for a swap](Pre-session/Call-off Request/Ask for a swap.md) — Swap offered instead; 3 steps
-- [Call off a session](Pre-session/Call-off Request/Call off a session.md) — 12+ hours ahead; 3 steps
-- [Call off a session at short notice](Pre-session/Call-off Request/Call off a session at short notice.md) — Under 12 hours; 3 steps
-- [Decide late call-offs](Pre-session/Call-off Request/Decide late call-offs.md) — Under 12 hours; 3 steps
-- [Decide weekly slot changes](Pre-session/Call-off Request/Decide weekly slot changes.md) — Recurring withdrawal; 2 steps
-- [Name a new lead before deciding a lead's call-off](Pre-session/Call-off Request/Name a new lead before deciding a lead's call-off.md) — Under 12 hours; 2 steps
-- [Take back a call-off](Pre-session/Call-off Request/Take back a call-off.md) — 2 steps
-- [Try again when call-offs did not load (Supervisor)](Pre-session/Call-off Request/Try again when call-offs did not load (Supervisor).md) — 1 step
+- [Ask for a swap](Pre-session/Ask for a swap.md) — 3 steps
+- [Call off a session](Pre-session/Call off a session.md) — 3 steps
+- [Call off a session at short notice](Pre-session/Call off a session at short notice.md) — 3 steps
+- [Decide late call-offs](Pre-session/Decide late call-offs.md) — 3 steps
+- [Decide weekly slot changes](Pre-session/Decide weekly slot changes.md) — 2 steps
+- [Name a new lead before deciding a lead's call-off](Pre-session/Name a new lead before deciding a lead's call-off.md) — 2 steps
+- [Take back a call-off](Pre-session/Take back a call-off.md) — 2 steps
+- [Try again when call-offs did not load (Supervisor)](Pre-session/Try again when call-offs did not load (Supervisor).md) — 1 step
 
 ### Fill-in Request
 
-- [Act on my latest notice](Pre-session/Fill-in Request/Act on my latest notice.md) — 1 step
-- [Find another fill-in when someone took mine first](Pre-session/Fill-in Request/Find another fill-in when someone took mine first.md) — Slot gets covered; 2 steps
-- [Pick up a fill-in](Pre-session/Fill-in Request/Pick up a fill-in.md) — Slot gets covered; 2 steps
+- [Act on my latest notice](Pre-session/Act on my latest notice.md) — 1 step
+- [Find another fill-in when someone took mine first](Pre-session/Find another fill-in when someone took mine first.md) — 2 steps
+- [Pick up a fill-in](Pre-session/Pick up a fill-in.md) — 2 steps
 
 ### Session Prep & Resources
 
-- [See how my students are doing](Pre-session/Session Prep & Resources/See how my students are doing.md) — 2 steps
-- [See how the students in my groups are doing](Pre-session/Session Prep & Resources/See how the students in my groups are doing.md) — 1 step
+- [See how my students are doing](Pre-session/See how my students are doing.md) — 2 steps
+- [See how the students in my groups are doing](Pre-session/See how the students in my groups are doing.md) — 1 step
 
 ### Session Sign Up
 
-- [Pick another slot when mine filled](Pre-session/Session Sign Up/Pick another slot when mine filled.md) — No conflicts; 3 steps
-- [Sign up for a weekly slot](Pre-session/Session Sign Up/Sign up for a weekly slot.md) — No conflicts; 2 steps
+- [Pick another slot when mine filled](Pre-session/Pick another slot when mine filled.md) — 3 steps
+- [Sign up for a weekly slot](Pre-session/Sign up for a weekly slot.md) — 2 steps
 
 ### Standard Scheduling
 
-- [Check my schedule](Pre-session/Standard Scheduling/Check my schedule.md) — Schedule as issued; 3 steps
-- [Check today's sessions and fill-ins (Supervisor)](Pre-session/Standard Scheduling/Check today's sessions and fill-ins (Supervisor).md) — 1 step
-- [See when my next session starts](Pre-session/Standard Scheduling/See when my next session starts.md) — Schedule as issued; 2 steps
-- [See when the session I lead starts (Lead tutor)](Pre-session/Standard Scheduling/See when the session I lead starts (Lead tutor).md) — Schedule as issued; 4 steps
-- [Sync sessions to my calendar](Pre-session/Standard Scheduling/Sync sessions to my calendar.md) — Schedule as issued; 2 steps
-- [Try again when my sessions did not load](Pre-session/Standard Scheduling/Try again when my sessions did not load.md) — Schedule as issued; 1 step
+- [Check my schedule](Pre-session/Check my schedule.md) — 3 steps
+- [Check today's sessions and fill-ins (Supervisor)](Pre-session/Check today's sessions and fill-ins (Supervisor).md) — 1 step
+- [See when my next session starts](Pre-session/See when my next session starts.md) — 2 steps
+- [See when the session I lead starts (Lead tutor)](Pre-session/See when the session I lead starts (Lead tutor).md) — 4 steps
+- [Sync sessions to my calendar](Pre-session/Sync sessions to my calendar.md) — 2 steps
+- [Try again when my sessions did not load](Pre-session/Try again when my sessions did not load.md) — 1 step
 
 ### Supervisor Program Administration
 
-- [Settle my To do list (Supervisor)](Pre-session/Supervisor Program Administration/Settle my To do list (Supervisor).md) — Standard; 3 steps
+- [Settle my To do list (Supervisor)](Pre-session/Settle my To do list (Supervisor).md) — 3 steps
 
 ## Program-administration
 
 ### Supervisor Program Administration
 
-- [Check whether tutors are keeping up (Supervisor)](Program-administration/Supervisor Program Administration/Check whether tutors are keeping up (Supervisor).md) — Standard; 1 step
-- [Export the tutor list](Program-administration/Supervisor Program Administration/Export the tutor list.md) — Standard; 2 steps
-- [Find a tutor and open their record](Program-administration/Supervisor Program Administration/Find a tutor and open their record.md) — Standard; 2 steps
-- [Make a tutor a lead tutor](Program-administration/Supervisor Program Administration/Make a tutor a lead tutor.md) — Standard; 1 step
-- [Move a tutor to another supervisor](Program-administration/Supervisor Program Administration/Move a tutor to another supervisor.md) — Standard; 1 step
-- [Remind tutors who owe work](Program-administration/Supervisor Program Administration/Remind tutors who owe work.md) — Standard; 3 steps
-- [Remove a tutor](Program-administration/Supervisor Program Administration/Remove a tutor.md) — Standard; 2 steps
-- [See a tutor's attendance](Program-administration/Supervisor Program Administration/See a tutor's attendance.md) — Standard; 2 steps
+- [Check whether tutors are keeping up (Supervisor)](Program-administration/Check whether tutors are keeping up (Supervisor).md) — 1 step
+- [Export the tutor list](Program-administration/Export the tutor list.md) — 2 steps
+- [Find a tutor and open their record](Program-administration/Find a tutor and open their record.md) — 2 steps
+- [Make a tutor a lead tutor](Program-administration/Make a tutor a lead tutor.md) — 1 step
+- [Move a tutor to another supervisor](Program-administration/Move a tutor to another supervisor.md) — 1 step
+- [Remind tutors who owe work](Program-administration/Remind tutors who owe work.md) — 3 steps
+- [Remove a tutor](Program-administration/Remove a tutor.md) — 2 steps
+- [See a tutor's attendance](Program-administration/See a tutor's attendance.md) — 2 steps
 
 ### Tutor Profile & Maintenance
 
-- [Edit a tutor's profile](Program-administration/Tutor Profile & Maintenance/Edit a tutor's profile.md) — 3 steps
+- [Edit a tutor's profile](Program-administration/Edit a tutor's profile.md) — 3 steps
 
 ### No blueprint scenario
 
-- [Move between areas of the app](Program-administration/No blueprint scenario/Move between areas of the app.md) — 13 steps
-- [Read my updates in the Inbox](Program-administration/No blueprint scenario/Read my updates in the Inbox.md) — 3 steps
+- [Move between areas of the app](Program-administration/Move between areas of the app.md) — 13 steps
+- [Read my updates in the Inbox](Program-administration/Read my updates in the Inbox.md) — 3 steps
 
 ## Screens
 

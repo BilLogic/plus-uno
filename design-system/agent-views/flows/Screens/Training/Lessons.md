@@ -22,10 +22,10 @@ No parts declared.
 
 ## Flows
 
-- [Find a lesson to take](../../Post-session/Continued learning/Find a lesson to take.md) — Happy path; 3 steps
-- [Take a lesson](../../Post-session/Continued learning/Take a lesson.md) — Happy path; 6 steps
-- [Review a lesson I finished](../../Post-session/Continued learning/Review a lesson I finished.md) — Happy path; 2 steps
-- [Move between areas of the app](../../Program-administration/No blueprint scenario/Move between areas of the app.md) — Happy path; 13 steps
+- [Find a lesson to take](../../Post-session/Find a lesson to take.md) — Happy path; 3 steps
+- [Take a lesson](../../Post-session/Take a lesson.md) — Happy path; 6 steps
+- [Review a lesson I finished](../../Post-session/Review a lesson I finished.md) — Happy path; 2 steps
+- [Move between areas of the app](../../Program-administration/Move between areas of the app.md) — Happy path; 13 steps
 
 ## Screen frame
 

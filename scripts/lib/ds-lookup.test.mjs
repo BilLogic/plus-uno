@@ -653,7 +653,7 @@ test('a goal brief returns a phase Flow as the worked example, pointing at its a
   const result = lookup.find('build a pre-session call off flow');
   assert.equal(result.kit.flow.name, 'Call off a session');
   assert.equal(result.kit.flow.phase, 'Pre-session');
-  assert.equal(result.kit.flow.view, 'design-system/agent-views/flows/Pre-session/Call-off Request/Call off a session.md');
+  assert.equal(result.kit.flow.view, 'design-system/agent-views/flows/Pre-session/Call off a session.md');
   assert.equal(result.kit.flow.next, 'ds_guide("flow call-off-a-session")');
   assert.match(render('find', result), /^Worked example: the Call off a session flow \(Pre-session\) is built from /m);
 });
@@ -669,7 +669,7 @@ test('a brief no flow is built like returns the kit as before and names no flow'
 
 test('guide returns a phase Flow and a Screen by name, lists both, and disambiguates shared Screen names by area', () => {
   const view = lookup.guide('flow call-off-a-session');
-  assert.equal(view.path, 'design-system/agent-views/flows/Pre-session/Call-off Request/Call off a session.md');
+  assert.equal(view.path, 'design-system/agent-views/flows/Pre-session/Call off a session.md');
   assert.equal(view.text, fs.readFileSync(path.join(REPO_ROOT, view.path), 'utf8'));
   assert.equal(lookup.guide('flow write-a-reflection').topic, 'flow write-a-reflection');
   assert.match(lookup.guide('flows').text, /Call off a session → ds_guide\("flow call-off-a-session"\)/);

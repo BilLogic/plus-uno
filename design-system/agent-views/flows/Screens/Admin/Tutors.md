@@ -22,11 +22,11 @@ No parts declared.
 
 ## Flows
 
-- [Add tutors](../../Application/Interview & Offer/Add tutors.md) — Variant; 3 steps
-- [Fix the rows a CSV import skipped](../../Application/Interview & Offer/Fix the rows a CSV import skipped.md) — Exception; 3 steps
-- [Find a tutor and open their record](../../Program-administration/Supervisor Program Administration/Find a tutor and open their record.md) — Happy path; 2 steps
-- [Remind tutors who owe work](../../Program-administration/Supervisor Program Administration/Remind tutors who owe work.md) — Happy path; 3 steps
-- [Export the tutor list](../../Program-administration/Supervisor Program Administration/Export the tutor list.md) — Happy path; 2 steps
+- [Add tutors](../../Application/Add tutors.md) — Variant; 3 steps
+- [Fix the rows a CSV import skipped](../../Application/Fix the rows a CSV import skipped.md) — Exception; 3 steps
+- [Find a tutor and open their record](../../Program-administration/Find a tutor and open their record.md) — Happy path; 2 steps
+- [Remind tutors who owe work](../../Program-administration/Remind tutors who owe work.md) — Happy path; 3 steps
+- [Export the tutor list](../../Program-administration/Export the tutor list.md) — Happy path; 2 steps
 
 ## Screen frame
 

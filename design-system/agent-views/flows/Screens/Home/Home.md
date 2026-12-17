@@ -29,22 +29,22 @@ Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, LockedToolkitRow,
 
 ## Flows
 
-- [Join my session on time](../../In-session/Before Students Join/Join my session on time.md) — Happy path; 1 step
-- [Log out](../../Onboarding/No blueprint scenario/Log out.md) — Happy path; 3 steps
-- [Get started as a new tutor](../../Onboarding/Onboarding Modules/Get started as a new tutor.md) — Happy path; 3 steps
-- [Finish onboarding to unlock sign-up](../../Onboarding/Session Sign Up/Finish onboarding to unlock sign-up.md) — Exception; 2 steps
-- [Work through what I owe](../../Post-session/Session Reflection/Work through what I owe.md) — Happy path; 2 steps
-- [Claim and share my Certified Tutor certificate](../../Post-session/Personalized Coaching/Claim and share my Certified Tutor certificate.md) — Happy path; 1 step
-- [See when my next session starts](../../Pre-session/Standard Scheduling/See when my next session starts.md) — Happy path; 2 steps
-- [Try again when my sessions did not load](../../Pre-session/Standard Scheduling/Try again when my sessions did not load.md) — Exception; 1 step
-- [See when the session I lead starts (Lead tutor)](../../Pre-session/Standard Scheduling/See when the session I lead starts (Lead tutor).md) — Variant; 4 steps
-- [Act on my latest notice](../../Pre-session/Fill-in Request/Act on my latest notice.md) — Happy path; 1 step
-- [Check today's sessions and fill-ins (Supervisor)](../../Pre-session/Standard Scheduling/Check today's sessions and fill-ins (Supervisor).md) — Happy path; 1 step
-- [Settle my To do list (Supervisor)](../../Pre-session/Supervisor Program Administration/Settle my To do list (Supervisor).md) — Happy path; 3 steps
-- [Try again when call-offs did not load (Supervisor)](../../Pre-session/Call-off Request/Try again when call-offs did not load (Supervisor).md) — Exception; 1 step
-- [Check whether tutors are keeping up (Supervisor)](../../Program-administration/Supervisor Program Administration/Check whether tutors are keeping up (Supervisor).md) — Happy path; 1 step
-- [Read my updates in the Inbox](../../Program-administration/No blueprint scenario/Read my updates in the Inbox.md) — Happy path; 3 steps
-- [Move between areas of the app](../../Program-administration/No blueprint scenario/Move between areas of the app.md) — Happy path; 13 steps
+- [Join my session on time](../../In-session/Join my session on time.md) — Happy path; 1 step
+- [Log out](../../Onboarding/Log out.md) — Happy path; 3 steps
+- [Get started as a new tutor](../../Onboarding/Get started as a new tutor.md) — Happy path; 3 steps
+- [Finish onboarding to unlock sign-up](../../Onboarding/Finish onboarding to unlock sign-up.md) — Exception; 2 steps
+- [Work through what I owe](../../Post-session/Work through what I owe.md) — Happy path; 2 steps
+- [Claim and share my Certified Tutor certificate](../../Post-session/Claim and share my Certified Tutor certificate.md) — Happy path; 1 step
+- [See when my next session starts](../../Pre-session/See when my next session starts.md) — Happy path; 2 steps
+- [Try again when my sessions did not load](../../Pre-session/Try again when my sessions did not load.md) — Exception; 1 step
+- [See when the session I lead starts (Lead tutor)](../../Pre-session/See when the session I lead starts (Lead tutor).md) — Variant; 4 steps
+- [Act on my latest notice](../../Pre-session/Act on my latest notice.md) — Happy path; 1 step
+- [Check today's sessions and fill-ins (Supervisor)](../../Pre-session/Check today's sessions and fill-ins (Supervisor).md) — Happy path; 1 step
+- [Settle my To do list (Supervisor)](../../Pre-session/Settle my To do list (Supervisor).md) — Happy path; 3 steps
+- [Try again when call-offs did not load (Supervisor)](../../Pre-session/Try again when call-offs did not load (Supervisor).md) — Exception; 1 step
+- [Check whether tutors are keeping up (Supervisor)](../../Program-administration/Check whether tutors are keeping up (Supervisor).md) — Happy path; 1 step
+- [Read my updates in the Inbox](../../Program-administration/Read my updates in the Inbox.md) — Happy path; 3 steps
+- [Move between areas of the app](../../Program-administration/Move between areas of the app.md) — Happy path; 13 steps
 
 ## Screen frame
 
