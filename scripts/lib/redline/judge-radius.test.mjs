@@ -66,3 +66,10 @@ test('corner-radius: a Sidebar row draws its focus ring 2 inside; a plain box ou
   assert.deepEqual(run([el({ box: { width: 200, height: 32 }, control: 'button', classes: ['plus-btn'], radius: 8, inSidebar: true, outline: ring })], 'corner-radius'), []);
   assert.equal(run([el({ radius: 8, outline: ring })], 'corner-radius').length, 1);
 });
+
+test('corner-radius: a part flush inside a clipping track or head row draws its focus ring 2 inside; a plain box still does not', () => {
+  const ring = { style: 'solid', width: 2, offset: -2 };
+  assert.deepEqual(run([el({ radius: 8, outline: ring, inClipTrack: true })], 'corner-radius'), []);
+  assert.equal(run([el({ radius: 8, outline: ring })], 'corner-radius').length, 1);
+  assert.equal(run([el({ radius: 8, outline: { style: 'solid', width: 2, offset: 5 }, inClipTrack: true })], 'corner-radius').length, 1);
+});

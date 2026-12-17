@@ -58,3 +58,18 @@ test('type-weight: a link button in a table row is a control label (medium), not
   assert.deepEqual(run([nav, row, link({ inControl: true, tableLink: true })], 'type-weight'), []);
   assert.equal(run([nav, row, link({ inControl: true })], 'type-weight').length, 1);
 });
+
+test('type-weight: one medium name line per item in a list, tile or comment passes; a second medium line in the same item still reports', () => {
+  const line = (id, item, weight = '500') => text({ id, fontWeight: weight, textContext: { itemName: item } });
+  assert.deepEqual(run([line('a', 'row1'), line('b', 'row2'), line('c', 'row1', '400')], 'type-weight'), []);
+  const found = run([line('a', 'row1'), line('b', 'row1')], 'type-weight');
+  assert.equal(found.length, 1);
+  assert.equal(found[0].at, 'b');
+  // Medium with no item behind it still reports.
+  assert.equal(run([text({ fontWeight: '500', textContext: {} })], 'type-weight').length, 1);
+});
+
+test('type-weight: a menu row label at 400 passes; a button label at 400 still reports', () => {
+  assert.deepEqual(run([text({ controlLabel: true, fontWeight: '400', textContext: { inControl: true, inMenu: true } })], 'type-weight'), []);
+  assert.equal(run([text({ controlLabel: true, fontWeight: '400', textContext: { inControl: true } })], 'type-weight').length, 1);
+});

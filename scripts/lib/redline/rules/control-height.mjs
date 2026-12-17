@@ -77,7 +77,8 @@ export default {
     }
     for (const members of rows.values()) {
       // Only the controls that sit side by side: a wrapped second line is its own row.
-      const line = members.filter((c) => members.some((o) => o !== c && overlaps(c.box, o.box)));
+      // A compact (24) button in a component's own action bar or a Card footer is right beside a 32 one.
+      const line = members.filter((c) => members.some((o) => o !== c && overlaps(c.box, o.box)) && !(c.inActionBar && Math.abs(c.box.height - 24) <= TOLERANCE));
       if (line.length < 2) continue;
       const shared = rowHeight(line);
       for (const c of line) {

@@ -122,3 +122,16 @@ test('control-height: a gallery story skips "one height per row" but each contro
   const off = btn({ parent: 'galrow', box: { left: 0, top: 0, width: 80, height: 40 } });
   assert.equal(run([row, off], 'control-height', { gallery: true }).length, 1, 'an off-scale height still reports');
 });
+
+test('pointer-target and control-height: compact 24 is right in a component action bar, a Card footer and a list row; 20 still reports and a bare 24 outside still needs 32', () => {
+  const small = { box: { width: 24, height: 24 } };
+  assert.deepEqual(run([btn({ ...small, inActionBar: true })], 'pointer-target'), []);
+  assert.equal(run([btn({ box: { width: 20, height: 20 }, inActionBar: true })], 'pointer-target').length, 1);
+  assert.equal(run([btn(small)], 'pointer-target').length, 1);
+  const row = el({ id: 'bar', direction: 'row', display: 'flex' });
+  const compact = btn({ parent: 'bar', direct: true, box: { left: 0, top: 0, width: 24, height: 24 }, inActionBar: true });
+  const normal = (left) => btn({ parent: 'bar', direct: true, box: { left, top: 0, width: 80, height: 32 } });
+  assert.deepEqual(run([row, compact, normal(40), normal(140)], 'control-height'), []);
+  const plain = btn({ parent: 'bar', direct: true, box: { left: 0, top: 0, width: 24, height: 24 } });
+  assert.equal(run([row, plain, normal(40), normal(140)], 'control-height').length, 1);
+});

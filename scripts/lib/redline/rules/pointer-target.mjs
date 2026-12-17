@@ -19,7 +19,7 @@ const isPointerTarget = (e, index) => {
 
 export default {
   id: 'pointer-target',
-  description: 'Pointer targets are at least 24 × 24, and at least 32 outside table rows, inline toolbars, Section, Card, Modal and Panel header rows and inline popups.',
+  description: 'Pointer targets are at least 24 × 24, and at least 32 outside table rows, inline toolbars, Section, Card, Modal and Panel header rows, a component\'s own action bar, Card footers and inline popups.',
   severity: 'report',
   source: 'design-system/src/styles/Dimensions.mdx § Accessibility',
   judge({ elements }) {
@@ -33,6 +33,7 @@ export default {
         e.inTableRow ||
           e.inToolbar ||
           e.inHeaderRow ||
+          e.inActionBar ||
           e.inPopup ||
           hasAncestor(e, index, (a) => a.tag === 'tr' || a.role === 'row' || a.role === 'toolbar' || a.inTableRow || a.inToolbar),
       );

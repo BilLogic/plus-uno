@@ -35,6 +35,8 @@ export default {
   judge({ elements }) {
     const index = indexById(elements);
     const findings = [];
+    // The one line that names an item (a list row, tile or comment) is medium; a second medium line in the same item is not.
+    const named = new Set();
     for (const e of elements) {
       if (!e.fontWeight) continue;
       // Only elements that own visible text nodes (or synthetic test elements where text is omitted) are typography text.
@@ -204,7 +206,8 @@ export default {
           });
         }
       } else if (isControlLabel) {
-        if (weight !== 500) {
+        // A menu row reads like a navigation row: regular, its selection shown by check and fill.
+        if (weight !== 500 && !(weight === 400 && e.textContext?.inMenu)) {
           findings.push({
             selector: e.selector,
             label: e.label,
@@ -217,7 +220,10 @@ export default {
       } else if (e.body || e.textOnly || e.tag === 'p' || e.tag === 'span') {
         // Medium has a source here: Typography.mdx names Body/default/medium for text beside an icon,
         // Heading/xsmall for table heads and titles, and the component docs for choice and field labels and an unread title.
-        const mediumOk = weight === 500 && Object.values(e.textContext ?? {}).some(Boolean);
+        const itemKey = e.textContext?.itemName;
+        const nameLine = weight === 500 && Boolean(itemKey) && !named.has(itemKey);
+        if (nameLine) named.add(itemKey);
+        const mediumOk = weight === 500 && (nameLine || Object.entries(e.textContext ?? {}).some(([k, v]) => k !== 'itemName' && Boolean(v)));
         if (weight !== 400 && !mediumOk) {
           findings.push({
             selector: e.selector,

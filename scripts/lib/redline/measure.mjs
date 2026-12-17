@@ -172,6 +172,10 @@ export function measure(parts = {}) {
   const OWN_RADIUS = '[class*="plus-tile"], [class*="plus-tag"], [class*="plus-count"], [class*="plus-avatar"], [class*="plus-date-tag"], [class*="plus-status"], [class*="checkbox"], [class*="radio"]';
   /** The header rows a compact (24) button is right in: Section, Card, Modal and Panel. */
   const HEADER_ROWS = '.plus-template-section-header, .plus-template-section-title-row, .plus-template-section-actions, .plus-template-card-header, .plus-dialog-header, .plus-panel-header';
+  /** A component's own row or inline action bar and a Card footer: Flag actions, file rows, field trailing actions, Calendar header, Sidebar tab close, AI feedback bar, Inline message, FeedbackRating, list rows. */
+  const ACTION_BARS = '.plus-flag-actions, .plus-flag-controls, .plus-file-item, .plus-file-upload-inline-action, [class*="trailing"], .plus-calendar-header, .plus-sidebar-tab, .plus-ai-feedback, .plus-inline-message-content, .plus-feedback-rating, .plus-template-card-footer, .plus-template-card-actions, li, [role=listitem]';
+  /** What clips a ring drawn outside it: a segmented track, a pagination pill, a table head row. */
+  const CLIP_TRACKS = '.plus-segmented-control, .plus-pagination, th, [role=columnheader]';
   const INLINE = new Set(['inline', 'contents', 'none']);
   const inFlow = (el) =>
     [...el.children].filter((c) => {
@@ -574,6 +578,14 @@ export function measure(parts = {}) {
     const cs = getComputedStyle(el);
     return BOUND_STYLES.some(([size, line, tracking]) => size === cs.fontSize && line === cs.lineHeight && tracking === cs.letterSpacing);
   };
+  /** The list row, tile or comment this text sits in, as a key; null outside one. */
+  const itemIds = new WeakMap();
+  const itemKeyOf = (el) => {
+    const item = el.closest('li, [role=listitem], .plus-tile, .plus-choice-tile, [class*="comment"]');
+    if (!item) return null;
+    if (!itemIds.has(item)) itemIds.set(item, `item${itemIds.size + 1}`);
+    return itemIds.get(item);
+  };
   const textContextOf = (el) => ({
     besideIcon: Boolean(el.querySelector(ICON) || el.parentElement?.querySelector(ICON)),
     inLabel: Boolean(el.closest('label, legend, .plus-field-label, .plus-fieldset-legend, .plus-datetime-section-label, .plus-option-row--group, .plus-setting-row__label, .plus-section-message-action')),
@@ -585,6 +597,8 @@ export function measure(parts = {}) {
     unread: Boolean(el.closest('.plus-notification-item--unread')),
     inControl: Boolean(el.closest('button, a.plus-btn, [role=tab], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=option]')),
     pagination: Boolean(el.closest('.plus-pagination')),
+    inMenu: Boolean(el.closest('[role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], .plus-dropdown-menu')),
+    itemName: itemKeyOf(el),
   });
   /** Text of something switched off: a disabled control, the label of one, or a disabled item or field (exempt from contrast, WCAG 1.4.3). */
   const disabledTextOf = (el) =>
@@ -701,6 +715,8 @@ export function measure(parts = {}) {
       inTableHead: Boolean(source.closest('th, [role=columnheader]')),
       inPagination: Boolean(source.closest('.plus-pagination')),
       inHeaderRow: Boolean(source.closest(HEADER_ROWS)),
+      inActionBar: Boolean(source.closest(ACTION_BARS)),
+      inClipTrack: Boolean(source.closest(CLIP_TRACKS)),
       inPopup: Boolean(source.closest('.plus-popup, .plus-dropdown-menu, .plus-listbox')),
       bullets: Boolean(nav && getComputedStyle(source.matches('li') ? source : (source.closest('li') ?? source)).listStyleType !== 'none' && source.closest('li')),
       inToolbar: Boolean(source.closest('[role=toolbar]') || el.closest('[role=toolbar]')),

@@ -172,6 +172,7 @@ export default {
       const insideRow =
         ROW_ROLES.has(e.role) ||
         Boolean(e.inSidebar) || // a Sidebar row scrolls in its list
+        Boolean(e.inClipTrack) || // a part flush inside a clipping track or head row
         hasAncestor(e, index, (a) => is(a, 'popup') || is(a, 'menu') || is(a, 'listbox'));
       const ringInside = insideRow && Math.abs(ringOffset + radii.focusRingOffset) <= TOLERANCE;
       if (ringOffset !== undefined && !ringInside && Math.abs(ringOffset - radii.focusRingOffset) > TOLERANCE) {
