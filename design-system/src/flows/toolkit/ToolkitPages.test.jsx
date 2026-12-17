@@ -2,8 +2,12 @@ import React from 'react';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import ToolkitKeyFlows, { KEY_FLOWS } from './ToolkitKeyFlows.jsx';
-import ToolkitOverview from './ToolkitOverview.jsx';
+import ToolkitOverview, {
+    TOOLKIT_BLUEPRINT_SCENARIOS,
+    TOOLKIT_FLOWS,
+    TOOLKIT_ROLES,
+} from './ToolkitOverview.jsx';
+import { TOOLKIT_SCREENS } from '@/storybook-docs/flow-parts/toolkitScreens.js';
 
 import { ANATOMY as DueBannerAnatomy, PartPageStory as DueBannerStory } from '@/screens/toolkit/reflections/ReflectionDueCard.stories.jsx';
 import { ANATOMY as ChartsAnatomy, PartPageStory as ChartsStory } from '@/screens/toolkit/reflections/ReflectionChartsCard.stories.jsx';
@@ -27,6 +31,7 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
+/** Verifies every anatomy selector resolves to a rendered DOM element. */
 const assertAnatomySelectors = (anatomy) => {
     expect(anatomy.length).toBeGreaterThan(0);
     for (const item of anatomy) {
@@ -38,125 +43,97 @@ const assertAnatomySelectors = (anatomy) => {
 };
 
 describe('Flows › Toolkit › ToolkitOverview', () => {
-    it('renders the overview with screens, parts, and declared patterns', () => {
+    it('renders purpose, roles, blueprint scenarios, flows table, and screens table', () => {
         render(<ToolkitOverview />);
 
         expect(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'Roles' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'Blueprint scenarios' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'Flows' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { level: 2, name: 'Screens' })).toBeInTheDocument();
-        expect(screen.getByRole('heading', { level: 2, name: 'Flow-local parts' })).toBeInTheDocument();
-        expect(screen.getByRole('heading', { level: 2, name: 'Patterns' })).toBeInTheDocument();
 
+        expect(screen.getByText(/Toolkit is where tutors \(and lead tutors\) manage their sessions, students, reflections, and coaching/)).toBeInTheDocument();
+        expect(screen.getByText(/Feedback delivers the tutor's two-week wrap/)).toBeInTheDocument();
         expect(screen.queryByText(/Every board is built from DS components/)).toBeNull();
 
-        const screensSection = document.querySelector('section[aria-labelledby="heading-screens"]');
-        const screenNames = Array.from(screensSection.querySelectorAll('h3')).map((h) => h.textContent);
-        expect(screenNames[0]).toBe('Sessions');
-        expect(within(screensSection).getByText('Reflections')).toBeInTheDocument();
-        expect(within(screensSection).getByText('Reflection')).toBeInTheDocument();
-        expect(within(screensSection).getByText('No-show')).toBeInTheDocument();
-        expect(within(screensSection).getByText('Report what happened')).toBeInTheDocument();
-        expect(within(screensSection).getByText('Students')).toBeInTheDocument();
-        expect(screenNames[1]).toBe('Session view');
+        const rolesSection = document.querySelector('section[aria-labelledby="heading-roles"]');
+        for (const role of TOOLKIT_ROLES) {
+            expect(within(rolesSection).getByText(role)).toBeInTheDocument();
+        }
 
-        const screenDescriptions = Array.from(screensSection.querySelectorAll('p')).map((p) => p.textContent);
-        expect(screenDescriptions).toHaveLength(7);
-        screenDescriptions.forEach((desc) => {
-            expect(desc[0]).toBe(desc[0].toUpperCase());
-            expect(desc).not.toMatch(/onOpen|onWriteReflection/);
-            expect(desc).not.toMatch(/lives in memory/i);
-        });
-
-        const partsSection = document.querySelector('section[aria-labelledby="heading-parts"]');
-        expect(within(partsSection).getByText('Reflection due card')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Reflection charts card')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Reflections table')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Sessions table')).toBeInTheDocument();
-        expect(within(partsSection).getByText('No-show modal')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Report card')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Session info card')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Recording upload section')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Student questions section')).toBeInTheDocument();
-        expect(within(partsSection).getByText('AI note cleanup')).toBeInTheDocument();
-        expect(within(partsSection).getByText('AI question block')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Whole session section')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Form feedback section')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Roster recap section')).toBeInTheDocument();
-        expect(within(partsSection).getByText('Submitted modal')).toBeInTheDocument();
-    });
-
-    const EXPECTED_PARTS = [
-        'Reflection due card',
-        'Reflection charts card',
-        'Reflections table',
-        'Sessions table',
-        'No-show modal',
-        'Report card',
-        'Session info card',
-        'Recording upload section',
-        'Student questions section',
-        'AI note cleanup',
-        'AI question block',
-        'Whole session section',
-        'Form feedback section',
-        'Roster recap section',
-        'Submitted modal',
-        'Students table',
-    ];
-
-    it('lists every flow-local part in the Toolkit flow', () => {
-        render(<ToolkitOverview />);
-        const partsSection = document.querySelector('section[aria-labelledby="heading-parts"]');
-        EXPECTED_PARTS.forEach((partName) => {
-            expect(within(partsSection).getByText(partName)).toBeInTheDocument();
-        });
-        expect(within(partsSection).queryByText('Students paging'), 'the table pages the Students list itself').toBeNull();
-    });
-});
-
-describe('Flows › Toolkit › ToolkitKeyFlows', () => {
-    it('renders all key flows walks pointing at flow stories', () => {
-        render(<ToolkitKeyFlows />);
-
-        expect(screen.getByRole('heading', { level: 1, name: 'Key flows' })).toBeInTheDocument();
-        expect(screen.getByRole('heading', { level: 2, name: 'Walks' })).toBeInTheDocument();
-
-        for (const flow of KEY_FLOWS) {
-            expect(screen.getByText(flow.title)).toBeInTheDocument();
-            // Two walks can open in the same Flow, so the link is the one with this walk's story.
-            const links = screen.getAllByRole('link', { name: `Open walk in ${flow.linkText.replace(/Open in | →/g, '')}` });
-            expect(links.map((link) => link.getAttribute('href'))).toContain(`./?path=/story/${flow.storyId}`);
+        const scenariosSection = document.querySelector('section[aria-labelledby="heading-blueprint-scenarios"]');
+        for (const scenario of TOOLKIT_BLUEPRINT_SCENARIOS) {
+            expect(within(scenariosSection).getByText(scenario)).toBeInTheDocument();
         }
     });
 
-    it('walks the session view from the board: running a session, its first step', () => {
-        render(<ToolkitKeyFlows />);
-        expect(screen.getByText('As a tutor, I want to prepare in Zoom, mark attendance and engagement, write notes, and run goal check-ins so that my session data carries into Reflect.')).toBeInTheDocument();
-        expect(screen.queryByText(/Report an issue/)).toBeNull();
-        expect(screen.getByRole('link', { name: 'Open walk in Session view' })).toHaveAttribute('href', './?path=/story/screens-toolkit-session-view-states--whole-flow');
+    it('lists every Toolkit Screen in order with a link to its Screens/Toolkit docs page', () => {
+        render(<ToolkitOverview />);
+        const screensSection = document.querySelector('section[aria-labelledby="heading-screens"]');
+        const rows = Array.from(screensSection.querySelectorAll('tbody tr'));
+        expect(rows).toHaveLength(TOOLKIT_SCREENS.length);
+        expect(rows.map((r) => r.querySelector('td').textContent)).toEqual([
+            'Sessions',
+            'Session view',
+            'Reflection',
+            'No-show',
+            'Report what happened',
+            'Reflections',
+            'Students',
+            'Feedback',
+        ]);
+
+        for (const s of TOOLKIT_SCREENS) {
+            const link = within(screensSection).getByRole('link', { name: `Screens › Toolkit › ${s.name}` });
+            expect(link).toHaveAttribute('href', `./?path=/docs/${s.docsId}`);
+        }
     });
 
-    it('links to Sessions Flow pages: five pre-session flows', () => {
-        render(<ToolkitKeyFlows />);
-        expect(screen.getByRole('link', { name: 'Pick up a fill-in' })).toHaveAttribute(
+    it('lists all 41 Toolkit Flows across Pre-session, In-session, and Post-session with links', () => {
+        render(<ToolkitOverview />);
+        const flowsSection = document.querySelector('section[aria-labelledby="heading-flows"]');
+        const rows = Array.from(flowsSection.querySelectorAll('tbody tr'));
+        expect(rows).toHaveLength(41);
+        expect(TOOLKIT_FLOWS).toHaveLength(41);
+
+        for (const flow of TOOLKIT_FLOWS) {
+            const link = within(flowsSection).getByRole('link', {
+                name: `Flows › ${flow.phase} › ${flow.name}`,
+            });
+            expect(link).toHaveAttribute('href', `./?path=/docs/${flow.docsId}`);
+        }
+    });
+
+    it('links to the five original Pre-session Sessions Flow pages', () => {
+        render(<ToolkitOverview />);
+        const flowsSection = document.querySelector('section[aria-labelledby="heading-flows"]');
+        expect(within(flowsSection).getByRole('link', { name: 'Flows › Pre-session › Pick up a fill-in' })).toHaveAttribute(
             'href',
             './?path=/docs/flows-pre-session-pick-up-a-fill-in--docs',
         );
-        expect(screen.getByRole('link', { name: 'Sign up for a weekly slot' })).toHaveAttribute(
+        expect(within(flowsSection).getByRole('link', { name: 'Flows › Pre-session › Sign up for a weekly slot' })).toHaveAttribute(
             'href',
             './?path=/docs/flows-pre-session-sign-up-for-a-weekly-slot--docs',
         );
-        expect(screen.getByRole('link', { name: 'Call off a session' })).toHaveAttribute(
+        expect(within(flowsSection).getByRole('link', { name: 'Flows › Pre-session › Call off a session' })).toHaveAttribute(
             'href',
             './?path=/docs/flows-pre-session-call-off-a-session--docs',
         );
-        expect(screen.getByRole('link', { name: 'Ask for a swap' })).toHaveAttribute(
+        expect(within(flowsSection).getByRole('link', { name: 'Flows › Pre-session › Ask for a swap' })).toHaveAttribute(
             'href',
             './?path=/docs/flows-pre-session-ask-for-a-swap--docs',
         );
-        expect(screen.getByRole('link', { name: 'Sync sessions to my calendar' })).toHaveAttribute(
+        expect(within(flowsSection).getByRole('link', { name: 'Flows › Pre-session › Sync sessions to my calendar' })).toHaveAttribute(
             'href',
             './?path=/docs/flows-pre-session-sync-sessions-to-my-calendar--docs',
         );
+    });
+
+    it('covers Pre-session, In-session, and Post-session counts matching the Toolkit flow map', () => {
+        const countByPhase = (phase) => TOOLKIT_FLOWS.filter((f) => f.phase === phase).length;
+        expect(countByPhase('Pre-session')).toBe(12);
+        expect(countByPhase('In-session')).toBe(13);
+        expect(countByPhase('Post-session')).toBe(16);
     });
 });
 

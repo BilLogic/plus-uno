@@ -22,7 +22,7 @@ WholeFlow, ReportWhatHappened, RecordingYes, SubmitWithGaps, RecordingMissingOnS
 
 ## Flows
 
-No flows pass through this screen.
+- [Report a session that did not happen](../../Post-session/Report a session that did not happen.md) — Exception; 4 steps
 
 ## Screen frame
 

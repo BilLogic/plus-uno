@@ -47,6 +47,22 @@ test('attached Meta resolves aliased extensionless stories, custom names, tags a
   assert.deepEqual(scanStorybookPages(root).map((p) => p.file), [FILE, stories]);
 });
 
+test('double-quoted story and Meta titles preserve apostrophes', (t) => {
+  const storyFile = 'design-system/src/flows/in-session/SwitchSession.stories.jsx';
+  const mdxFile = 'design-system/src/flows/in-session/FixName.mdx';
+  const root = fixture(t, {
+    [storyFile]: 'export default {\n  title: "Flows/In-session/Switch to another of today\'s sessions",\n  tags: ["autodocs"],\n};\n',
+    [mdxFile]: '<Meta title="Flows/In-session/Fix a student\'s preferred name" />\n',
+  });
+  const story = readStorybookPage(root, storyFile);
+  assert.equal(story.title, "Flows/In-session/Switch to another of today's sessions");
+  assert.equal(story.docsId, 'flows-in-session-switch-to-another-of-today-s-sessions--docs');
+
+  const mdx = readStorybookPage(root, mdxFile);
+  assert.equal(mdx.title, "Flows/In-session/Fix a student's preferred name");
+  assert.equal(mdx.docsId, 'flows-in-session-fix-a-student-s-preferred-name--docs');
+});
+
 test('unattached pages, missing imports and Finder copies do not invent story metadata', (t) => {
   const root = fixture(t, {
     [FILE]: '<Meta of={Missing} />',
