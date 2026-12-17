@@ -308,7 +308,7 @@ const ToDoSectionSupervisor = ({
                                                 <span
                                                     style={{
                                                         font: 'var(--body-default)',
-                                                        fontWeight: 'var(--type-weight-semibold)',
+                                                        fontWeight: 'var(--type-weight-medium)',
                                                         color: 'var(--ds-text)',
                                                     }}
                                                 >
