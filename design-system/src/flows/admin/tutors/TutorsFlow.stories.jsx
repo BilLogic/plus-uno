@@ -20,7 +20,7 @@ const TEST = ['!dev'];
 export default {
     title: 'Flows/Admin/Tutors journey',
     component: TutorsFlow,
-    tags: ['!autodocs'],
+    tags: ['!dev', '!autodocs'],
     parameters: {
         layout: 'fullscreen',
         fullPage: true,
@@ -79,6 +79,7 @@ export default {
  */
 export const WholeFlow = {
     name: 'Whole flow',
+    tags: TEST,
     render: (args) => {
         const key = [
             args.initialScreen,

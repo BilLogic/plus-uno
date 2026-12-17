@@ -50,3 +50,31 @@ export const CLAIM_AND_SHARE_MY_CERTIFIED_TUTOR_CERTIFICATE = {
     doneWhen: 'Done when the earned certificate is shared on Certificate earned.',
     walk: { screen: 'Home', state: 'CertificateEarned' },
 };
+
+export const COACHING_STATES_PREFIX = 'screens-admin-coaching-states';
+
+export const REVIEW_FLAGGED_RECORDINGS = {
+    id: 'post-session-review-flagged-recordings',
+    docsId: 'flows-post-session-review-flagged-recordings--docs',
+    name: 'Review flagged recordings',
+    story: 'As a supervisor, I want to inspect AI-flagged session recordings in my scope so that I can decide what needs coaching follow-up.',
+    role: 'Supervisor',
+    kind: 'Variant',
+    steps: [
+        {
+            number: 1,
+            text: 'Open Coaching to see recordings the AI flagged in your scope, High first and then the oldest session first.',
+            screen: 'Coaching',
+            state: 'Mine',
+            parts: ['Flags table'],
+        },
+        {
+            number: 2,
+            text: 'Select a tutor to open the recording detail Panel, step through with Previous and Next, or click Start reviewing or Review recording. The full recording review screen is not built yet.',
+            screen: 'Coaching',
+            state: 'RecordingOpen',
+            parts: ['Flags table'],
+        },
+    ],
+    doneWhen: 'Done when the flagged recording is opened in the detail Panel or reported via Review recording.',
+};

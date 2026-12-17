@@ -334,3 +334,90 @@ export const TRY_AGAIN_WHEN_CALL_OFFS_DID_NOT_LOAD = {
     doneWhen: 'Done when call-offs load after Try again.',
     walk: { screen: 'Home', state: 'SupervisorError' },
 };
+
+export const ADMIN_SESSIONS_STATES_PREFIX = 'screens-admin-sessions-states';
+
+export const DECIDE_LATE_CALL_OFFS = {
+    id: 'pre-session-decide-late-call-offs',
+    docsId: 'flows-pre-session-decide-late-call-offs--docs',
+    name: 'Decide late call-offs',
+    story: 'As a supervisor, I want to decide call-offs under 12 hours as Excused or Unexcused so that tutor attendance records stay accurate.',
+    role: 'Supervisor',
+    kind: 'Exception',
+    steps: [
+        {
+            number: 1,
+            text: 'Open Sessions to see call-offs under 12 hours and weekly changes waiting for a decision.',
+            screen: 'Admin/Sessions',
+            state: 'CallOffsToDecide',
+            parts: ['Approvals table'],
+        },
+        {
+            number: 2,
+            text: 'Click Decide on a row to open the floating Panel, then choose Excuse, next (landing as a Flag with Undo) or Unexcused.',
+            screen: 'Admin/Sessions',
+            state: 'DecideInThePanel',
+            parts: ['Approvals table'],
+        },
+        {
+            number: 3,
+            text: 'Or select multiple rows in the table and use the bulk bar to excuse them at once or mark them Unexcused after one confirming Modal.',
+            screen: 'Admin/Sessions',
+            state: 'CountSeveralAsUnexcused',
+            parts: ['Approvals table'],
+        },
+    ],
+    doneWhen: 'Done when the call-off leaves To decide and is recorded as Excused or Unexcused.',
+};
+
+export const NAME_A_NEW_LEAD_BEFORE_DECIDING_A_LEADS_CALL_OFF = {
+    id: 'pre-session-name-a-new-lead-before-deciding-a-leads-call-off',
+    docsId: 'flows-pre-session-name-a-new-lead-before-deciding-a-leads-call-off--docs',
+    name: "Name a new lead before deciding a lead's call-off",
+    story: 'As a supervisor, I want to name another tutor as lead before deciding a lead tutor call-off so that the session still has a lead.',
+    role: 'Supervisor',
+    kind: 'Exception',
+    steps: [
+        {
+            number: 1,
+            text: 'In Sessions, find a call-off whose coverage shows No lead.',
+            screen: 'Admin/Sessions',
+            state: 'CallOffsToDecide',
+            parts: ['Approvals table'],
+        },
+        {
+            number: 2,
+            text: 'Open the decision Panel, make the fill-in tutor lead, then decide the call-off as Excused or Unexcused.',
+            screen: 'Admin/Sessions',
+            state: 'DecideInThePanel',
+            parts: ['Approvals table'],
+        },
+    ],
+    doneWhen: 'Done when a new lead is named and the call-off leaves To decide.',
+};
+
+export const DECIDE_WEEKLY_SLOT_CHANGES = {
+    id: 'pre-session-decide-weekly-slot-changes',
+    docsId: 'flows-pre-session-decide-weekly-slot-changes--docs',
+    name: 'Decide weekly slot changes',
+    story: 'As a supervisor, I want to approve or decline weekly slot change requests in the Approvals queue so that recurring schedules stay accurate.',
+    role: 'Supervisor',
+    kind: 'Variant',
+    steps: [
+        {
+            number: 1,
+            text: 'In Sessions, review recurring weekly slot change requests in the Approvals queue.',
+            screen: 'Admin/Sessions',
+            state: 'CallOffsToDecide',
+            parts: ['Approvals table'],
+        },
+        {
+            number: 2,
+            text: 'Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and choose Approve or Decline.',
+            screen: 'Admin/Sessions',
+            state: 'DecideInThePanel',
+            parts: ['Approvals table'],
+        },
+    ],
+    doneWhen: 'Done when the weekly change is approved or declined and leaves To decide.',
+};
