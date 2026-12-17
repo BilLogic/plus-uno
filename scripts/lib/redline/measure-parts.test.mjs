@@ -26,6 +26,8 @@ const STYLE = `<style>
   .plus-popup { position: absolute; left: 20px; top: 112px; width: 240px; height: 80px; border: 1px solid #888; background: #fff; }
   .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   ul { margin: 0; padding: 0; list-style: none; }
+  table { border-spacing: 0; }
+  td { padding: 0; }
 </style>`;
 
 const measured = async (body) => {
@@ -66,4 +68,16 @@ test('measure: an inline link is measured by its 20 line box, not the 18 its fon
   const link = elements.find((e) => e.tag === 'a');
   assert.ok(link, 'the link row is measured');
   assert.equal(link.box.height, 20);
+});
+
+test('measure: a table beside a filter column is flush with its own column; one that spans the Section keeps the Section edge', { skip }, async () => {
+  const section = (inner) => `<section class="plus-template-section"><div class="plus-template-section-content" style="width:600px;margin-left:16px">${inner}</div></section>`;
+  const table = '<div class="plus-dynamic-table"><table class="plus-table"><tbody><tr><td>One</td><td>Two</td></tr></tbody></table></div>';
+  const beside = await measured(section(`<div style="display:flex"><aside style="width:200px">Filters</aside>${table}</div>`));
+  const tableBeside = beside.find((e) => e.table);
+  assert.equal(tableBeside.table.edge.left, 216, 'the column the table sits in starts after the filters');
+  assert.equal(tableBeside.table.cells.left, 216);
+  const alone = await measured(section(table));
+  const tableAlone = alone.find((e) => e.table);
+  assert.equal(tableAlone.table.edge.left, 16, 'a table that fills the Section keeps the Section edge');
 });

@@ -407,10 +407,19 @@ export function measure(parts = {}) {
     for (let node = el.parentElement; node && node !== document.body && !scroller; node = node.parentElement) {
       if (/auto|scroll/.test(getComputedStyle(node).overflowX)) scroller = node;
     }
+    // A column laid out beside another (a filter column at the start) is the column the table sits in: its edge, not the Section's.
+    let column = null;
+    for (let node = el.parentElement; edgeEl && node && node !== edgeEl && node !== document.body; node = node.parentElement) {
+      const host = node.parentElement;
+      if (!host || host === document.body) break;
+      const hcs = getComputedStyle(host);
+      if (/flex|grid/.test(hcs.display) && !hcs.flexDirection.startsWith('column') && inFlowChildren(host) >= 2) column = node;
+    }
     const edge = edgeEl ? edgeEl.getBoundingClientRect() : null;
+    const columnBox = column ? column.getBoundingClientRect() : null;
     return {
       cells: { left: round(cells[0].getBoundingClientRect().left), right: round(cells.at(-1).getBoundingClientRect().right) },
-      edge: edge ? { left: round(edge.left), right: round(edge.right) } : null,
+      edge: edge ? { left: round(Math.max(edge.left, columnBox?.left ?? edge.left)), right: round(Math.min(edge.right, columnBox?.right ?? edge.right)) } : null,
       overflows: scroller ? scroller.scrollWidth > scroller.clientWidth + 0.5 : false,
     };
   };
