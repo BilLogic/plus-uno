@@ -175,6 +175,18 @@ const MOVED_TOOLKIT_DOCS = {
   'flows-toolkit-key-flows': 'Flows/Toolkit/Overview',
 };
 
+const MOVED_TRAINING_DOCS = {
+  'flows-training-lessons': 'Screens/Training/Lessons',
+  'flows-training-lesson': 'Screens/Training/Lesson',
+  'flows-training-lessons-journey': 'Flows/Post-session/Take a lesson',
+  'flows-training-onboarding': 'Screens/Training/Onboarding',
+  'flows-training-parts-onboarding-steps': 'Screens/Training/Onboarding/Onboarding steps table',
+  'flows-training-parts-certificate-and-completed-steps': 'Screens/Training/Onboarding/Certificate card',
+  'flows-training-parts-lead-tutor-onboarding': 'Screens/Training/Onboarding/Onboarding module card (Lead tutor)',
+  'flows-training-clips': 'Screens/Training/Clips',
+  'flows-training-parts-clip-library': 'Screens/Training/Clips/Clip library section',
+};
+
 const storyRules = [
   ...toml.matchAll(
     /from = "\/storybook\/"\n\s+query = \{ path = "\/story\/([a-z0-9-]+--[a-z0-9-]+)" \}\n\s+to = "\/storybook\/\?path=\/story\/([a-z0-9-]+--[a-z0-9-]+)"/g,
@@ -182,10 +194,10 @@ const storyRules = [
 ].map((m) => ({ from: m[1], to: m[2] }));
 
 test('the renamed and folded docs ids each redirect to a live page', () => {
-  assert.equal(rules.length, 126);
+  assert.equal(rules.length, 135);
   for (const r of rules) {
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
-    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS) continue;
+    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS || r.from in MOVED_TRAINING_DOCS) continue;
     assert.ok(ids.has(r.to), `${r.from} redirects to ${r.to}, which is not a page`);
   }
 });
@@ -879,4 +891,127 @@ test('the Submitted modal Part page name change keeps a story-level redirect', (
     redirectMap.get('/story/screens-toolkit-reflection-submitted-modal--part-page'),
     '/docs/screens-toolkit-reflection-submitted-modal--docs',
   );
+});
+
+test('every moved Training docs id redirects to its new Flow, Screen, or Part docs entry', async () => {
+  const { storybookId } = await import('./lib/storybook-id.mjs');
+  const redirectMap = new Map(
+    [...toml.matchAll(
+      /from = "\/storybook\/"\s+query = \{ path = "(\/(?:story|docs)\/[^"]+)" \}\s+to = "\/storybook\/\?path=(\/(?:story|docs)\/[^"#]+)(#[^"]+)?"/g,
+    )].map((m) => [m[1], m[2]]),
+  );
+
+  for (const [oldId, newTitle] of Object.entries(MOVED_TRAINING_DOCS)) {
+    const target = `/docs/${storybookId(newTitle, 'Docs')}`;
+    assert.equal(redirectMap.get(`/docs/${oldId}--docs`), target, `redirect target for /docs/${oldId}--docs`);
+  }
+});
+
+/** Story ids retired when Training moved off Flows/Training, by the docs page each now opens. */
+const RETIRED_TRAINING_MOVE_STORIES = {
+  'screens-training-lessons--docs': [
+    'flows-training-lessons--lessons',
+    'flows-training-lessons--many-lessons-assigned',
+    'flows-training-lessons--first-visit',
+    'flows-training-lessons--nothing-assigned',
+    'flows-training-lessons--every-lesson-done',
+    'flows-training-lessons--loading',
+    'flows-training-lessons--couldnt-load-lessons',
+    'flows-training-lessons--filter-with-no-match',
+    'flows-training-lessons--lesson-complete',
+    'flows-training-lessons--test-filters',
+    'flows-training-lessons--test-sorting-and-pagination',
+    'flows-training-lessons--test-handlers',
+    'flows-training-lessons--test-retry',
+  ],
+  'screens-training-lesson--docs': [
+    'flows-training-lesson--lesson',
+    'flows-training-lesson--answer-too-short',
+    'flows-training-lesson--reading-the-answer',
+    'flows-training-lesson--feedback-to-rate',
+    'flows-training-lesson--rating-picked',
+    'flows-training-lesson--rating-submitted',
+    'flows-training-lesson--all-feedback-used',
+    'flows-training-lesson--feedback-didnt-come',
+    'flows-training-lesson--loading',
+    'flows-training-lesson--couldnt-load-this-lesson',
+    'flows-training-lesson--save-and-exit-didnt-save',
+    'flows-training-lesson--check-yourself',
+    'flows-training-lesson--done-lesson-reopened',
+    'flows-training-lesson--test-handlers',
+    'flows-training-lesson--test-get-feedback',
+    'flows-training-lesson--test-retry',
+    'flows-training-lesson--test-typing-enables-next',
+    'flows-training-lesson--test-feedback-transition',
+    'flows-training-lesson--test-reading-to-failed',
+    'flows-training-lesson--test-failed-try-again-shown',
+    'flows-training-lesson--test-pick-submit-and-next',
+    'flows-training-lesson--test-three-rounds-to-all-used',
+    'flows-training-lesson--test-failure-then-next',
+    'flows-training-lesson--test-revise-countdown',
+    'flows-training-lesson--test-check-yourself-reveal-and-next',
+    'flows-training-lesson--test-done-lesson-read-only',
+    'flows-training-lesson--test-last-section-reads-finish',
+  ],
+  'flows-post-session-take-a-lesson--docs': [
+    'flows-training-lessons-journey--whole-flow',
+    'flows-training-lessons-journey--test-resume-to-finish',
+    'flows-training-lessons-journey--test-save-and-exit',
+    'flows-training-lessons-journey--test-open-done-lesson',
+    'flows-training-lessons-journey--test-feedback-failure-path',
+    'flows-training-lessons-journey--test-save-failure',
+  ],
+  'screens-training-onboarding--docs': [
+    'flows-training-onboarding--onboarding',
+    'flows-training-onboarding--loading',
+    'flows-training-onboarding--done',
+    'flows-training-onboarding--done-modules-open',
+    'flows-training-onboarding--lead-tutor',
+  ],
+  'screens-training-onboarding-onboarding-steps-table--docs': [
+    'flows-training-parts-onboarding-steps--part-page-story',
+    'flows-training-parts-onboarding-steps--modules-in-progress',
+    'flows-training-parts-onboarding-steps--loading',
+  ],
+  'screens-training-onboarding-certificate-card--docs': [
+    'flows-training-parts-certificate-and-completed-steps--part-page-story',
+    'flows-training-parts-certificate-and-completed-steps--done',
+  ],
+  'screens-training-onboarding-onboarding-module-card-lead-tutor--docs': [
+    'flows-training-parts-lead-tutor-onboarding--part-page-story',
+    'flows-training-parts-lead-tutor-onboarding--module-to-start',
+  ],
+  'screens-training-clips--docs': [
+    'flows-training-clips--library',
+    'flows-training-clips--see-all',
+    'flows-training-clips--filtered',
+    'flows-training-clips--saved',
+    'flows-training-clips--saved-empty',
+    'flows-training-clips--first-visit',
+    'flows-training-clips--loading',
+    'flows-training-clips--load-error',
+  ],
+  'screens-training-clips-clip-library-section--docs': [
+    'flows-training-parts-clip-library--part-page-story',
+    'flows-training-parts-clip-library--library',
+    'flows-training-parts-clip-library--filter-on',
+    'flows-training-parts-clip-library--saved',
+    'flows-training-parts-clip-library--no-match',
+    'flows-training-parts-clip-library--nothing-saved',
+    'flows-training-parts-clip-library--loading',
+    'flows-training-parts-clip-library--load-error',
+  ],
+};
+
+test('every retired Training move story id opens the docs page that now holds it', () => {
+  const redirectMap = new Map(
+    [...toml.matchAll(
+      /from = "\/storybook\/"\s+query = \{ path = "(\/story\/[^"]+)" \}\s+to = "\/storybook\/\?path=(\/docs\/[^"#]+)"/g,
+    )].map((m) => [m[1], m[2]]),
+  );
+  for (const [docs, storyIds] of Object.entries(RETIRED_TRAINING_MOVE_STORIES)) {
+    for (const id of storyIds) {
+      assert.equal(redirectMap.get(`/story/${id}`), `/docs/${docs}`, `redirect target for /story/${id}`);
+    }
+  }
 });

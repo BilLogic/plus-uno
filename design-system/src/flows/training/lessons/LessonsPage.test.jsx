@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import LessonsPage, { deriveLessonsCount } from './LessonsPage';
-import * as stories from './Lessons.stories';
+import * as stories from '@/screens/training/lessons/Lessons.stories.jsx';
 import {
     ALL_DONE_ASSIGNED,
     ALL_DONE_LESSONS,
@@ -456,6 +456,32 @@ describe('Training › LessonsPage', () => {
                     'Manage and Understand Feelings': '1 of 1 done',
                     'Stay Organized': '1 of 1 done',
                     'Understand Math Content': '1 of 1 done',
+                });
+            });
+
+            it('keeps full skill group done/total counts when filtered to To do or Done', () => {
+                const { unmount } = render(
+                    <LessonsPage
+                        lessons={FIRST_VISIT_LESSONS}
+                        assigned={FIRST_VISIT_ASSIGNED}
+                        filter="todo"
+                    />
+                );
+                assertSkillCounts({
+                    'Build Relationships': '2 of 4 done',
+                });
+                unmount();
+
+                render(
+                    <LessonsPage
+                        lessons={RETURNING_LESSONS}
+                        assigned={RETURNING_ASSIGNED}
+                        filter="done"
+                    />
+                );
+                assertSkillCounts({
+                    'Motivation to Learn': '5 of 6 done',
+                    'Understand Content': '2 of 7 done',
                 });
             });
         });
