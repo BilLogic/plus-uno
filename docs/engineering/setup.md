@@ -370,7 +370,7 @@ corpus:
   with `{ rule, selector?, label?, widths?, reason }`, requiring `rule`, a
   non-empty `reason`, and at least one of an exact `selector` or an exact
   `label` (supplying both requires both to match). Accepted findings appear in
-  `summary.accepted` with their reason and never fail the run; exceptions that
+  `summary.accepted` with their reason and leave the exit code as it was; exceptions that
   matched nothing or name an unknown rule are listed per story in the summary.
 - **Promoting a rule to fail:** every rule runs report-only while
   `PROMOTED_FAIL_RULES` in `scripts/lib/redline/runner.mjs` is empty. Verify a
