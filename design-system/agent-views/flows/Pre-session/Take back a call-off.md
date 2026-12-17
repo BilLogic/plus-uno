@@ -12,12 +12,12 @@ As a tutor, I want to withdraw a call-off from More actions so that my session r
 ## Steps
 
 1. Locate the called-off session row, where only Withdraw call-off remains in More actions (⋯).
-   - **Screen:** Sessions
+   - **Screen:** Toolkit/Sessions
    - **State:** `CallOffSent`
    - **Parts:** Sessions table, Call-off modal
 
 2. Open More actions (⋯) and choose Withdraw call-off to take back the call-off.
-   - **Screen:** Sessions
+   - **Screen:** Toolkit/Sessions
    - **State:** `CallOffWithdraw`
    - **Parts:** Sessions table
 

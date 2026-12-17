@@ -494,6 +494,10 @@ const preview = {
           [
             "Overview",
             "Application",
+            [
+              "Add tutors",
+              "Fix the rows a CSV import skipped"
+            ],
             "Onboarding",
             [
               "Log in",
@@ -529,7 +533,10 @@ const preview = {
               "Act on my latest notice",
               "Check today's sessions and fill-ins (Supervisor)",
               "Settle my To do list (Supervisor)",
-              "Try again when call-offs did not load (Supervisor)"
+              "Try again when call-offs did not load (Supervisor)",
+              "Decide late call-offs",
+              "Name a new lead before deciding a lead's call-off",
+              "Decide weekly slot changes"
             ],
             "In-session",
             [
@@ -574,11 +581,20 @@ const preview = {
               "Try again when my answer did not save",
               "Review a lesson I finished",
               "Browse session clips",
-              "Save a clip for later"
+              "Save a clip for later",
+              "Review flagged recordings"
             ],
             "Program Administration",
             [
               "Check whether tutors are keeping up (Supervisor)",
+              "Find a tutor and open their record",
+              "See a tutor's attendance",
+              "Edit a tutor's profile",
+              "Remove a tutor",
+              "Remind tutors who owe work",
+              "Export the tutor list",
+              "Make a tutor a lead tutor",
+              "Move a tutor to another supervisor",
               "Read my updates in the Inbox",
               "Move between areas of the app"
             ],
@@ -591,6 +607,9 @@ const preview = {
               "Overview"
             ],
             "Admin",
+            [
+              "Overview"
+            ],
             "Home",
             "*"
           ],
@@ -698,6 +717,19 @@ const preview = {
             "Admin",
             [
               "Overview",
+              "Coaching",
+              [
+                "Flags table"
+              ],
+              "Tutors",
+              "Tutor record",
+              [
+                "Attendance strip"
+              ],
+              "Sessions",
+              [
+                "Approvals table"
+              ],
               "*",
               "Shared parts"
             ],

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import TutorsPage, { attendanceAppearance, getExportModalContent } from './TutorsPage.jsx';
 import { ALL_TUTORS, MY_TUTORS } from './fixtures.js';
-import * as stories from './Tutors.stories.jsx';
+import * as stories from '@/screens/admin/tutors/Tutors.stories.jsx';
 
 const composed = composeStories(stories);
 

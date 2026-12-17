@@ -1,9 +1,9 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import SessionsPage from './SessionsPage.jsx';
-import { EXCUSED_FLAGS } from './ApprovalsQueue.jsx';
-import { AUTOMATED, CALL_OFFS, DECIDED } from './fixtures.js';
+import SessionsPage from '@/flows/admin/sessions/SessionsPage.jsx';
+import { EXCUSED_FLAGS } from '@/flows/admin/sessions/ApprovalsTable.jsx';
+import { AUTOMATED, CALL_OFFS, DECIDED } from '@/flows/admin/sessions/fixtures.js';
 
 const TEST = ['!dev'];
 
@@ -30,9 +30,9 @@ const panelOf = (canvasElement) => within(canvasElement.ownerDocument.body)
  * the sidebar via `TEST`. State lives in memory.
  */
 export default {
-    title: 'Flows/Admin/Sessions',
+    title: 'Screens/Admin/Sessions/States',
     component: SessionsPage,
-    tags: ['!autodocs'],
+    tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },
     args: {
         callOffs: CALL_OFFS,

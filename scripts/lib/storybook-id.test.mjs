@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { storybookId } from './storybook-id.mjs';
+import { storybookId, storyNameFromExport } from './storybook-id.mjs';
 
 test('a docs entry id is the title and the docs name, each sanitized the way Storybook does', () => {
   const live = [
@@ -23,4 +23,12 @@ test('a docs entry id is the title and the docs name, each sanitized the way Sto
 
 test('a title that sanitizes to nothing is refused, as Storybook refuses it', () => {
   assert.throws(() => storybookId('///', 'Docs'), /kind/);
+});
+
+test('storyNameFromExport splits an export name the way Storybook does', () => {
+  assert.equal(storyNameFromExport('RecordingOpen'), 'Recording Open');
+  assert.equal(storyNameFromExport('CallOffsToDecide'), 'Call Offs To Decide');
+  assert.equal(storyNameFromExport('TestCleverForSchoolAdmin'), 'Test Clever For School Admin');
+  assert.equal(storyNameFromExport('mine'), 'Mine');
+  assert.equal(storybookId('Flows/Admin/Coaching', storyNameFromExport('RecordingOpen')), 'flows-admin-coaching--recording-open');
 });

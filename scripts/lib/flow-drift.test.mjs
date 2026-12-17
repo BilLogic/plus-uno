@@ -280,6 +280,109 @@ test('titleOf and checkFlowDrift preserve apostrophes in double-quoted titles', 
   assert.deepEqual(checkFlowDrift(root), []);
 });
 
+const SHARED_SCREEN_NAME_FIXTURE = {
+  ...GOOD_FIXTURE_FILES,
+  'design-system/src/screens/admin/sessions/SessionsScreen.stories.jsx': `
+    export default {
+      title: 'Screens/Admin/Sessions',
+      component: () => null,
+      parameters: { docs: { page: () => null } },
+    };
+    export const Sessions = { name: 'Sessions' };
+  `,
+  'design-system/src/screens/admin/sessions/Sessions.stories.jsx': `
+    export default {
+      title: 'Screens/Admin/Sessions/States',
+      component: () => null,
+    };
+    export const CallOffsToDecide = { name: 'Call-offs to decide' };
+  `,
+  'design-system/src/screens/admin/sessions/sessionsScreen.js': `
+    export const SESSIONS_STATES_PREFIX = 'screens-admin-sessions-states';
+    export const SESSIONS_PARTS = [{ name: 'Approvals table' }];
+  `,
+  'design-system/src/screens/admin/sessions/ApprovalsTable.stories.jsx': `
+    export default {
+      title: 'Screens/Admin/Sessions/Approvals table',
+      component: () => null,
+    };
+  `,
+};
+
+test('shared Screen names: fails on an ambiguous bare Screen name', () => {
+  const root = createFixture(SHARED_SCREEN_NAME_FIXTURE);
+  const findings = checkFlowDrift(root);
+  assert.equal(findings.length, 2);
+  assert.match(findings[0].message, /ambiguous Screen "Sessions".*qualify as Area\/Name/);
+});
+
+test('shared Screen names: fails on a cross-area state even when another area offers it', () => {
+  const crossAreaFiles = {
+    ...SHARED_SCREEN_NAME_FIXTURE,
+    'design-system/src/flows/pre-session/preSessionFlows.js': `
+      export const PICK_UP = {
+        name: 'Pick up a fill-in',
+        steps: [
+          {
+            number: 1,
+            screen: 'Toolkit/Sessions',
+            state: 'CallOffsToDecide',
+            parts: ['Sessions list'],
+          },
+        ],
+      };
+      export const DECIDE = {
+        name: 'Decide late call-offs',
+        steps: [
+          {
+            number: 1,
+            screen: 'Admin/Sessions',
+            state: 'OpenToYou',
+            parts: ['Approvals table'],
+          },
+        ],
+      };
+    `,
+  };
+  const root = createFixture(crossAreaFiles);
+  const findings = checkFlowDrift(root);
+  assert.equal(findings.length, 2);
+  assert.match(findings[0].message, /Flow "Pick up a fill-in" step 1 names state "CallOffsToDecide" which is not offered by Screen "Sessions"/);
+  assert.match(findings[1].message, /Flow "Decide late call-offs" step 1 names state "OpenToYou" which is not offered by Screen "Sessions"/);
+});
+
+test('shared Screen names: stays quiet when steps qualify the Screen as Area/Name', () => {
+  const qualifiedFiles = {
+    ...SHARED_SCREEN_NAME_FIXTURE,
+    'design-system/src/flows/pre-session/preSessionFlows.js': `
+      export const PICK_UP = {
+        name: 'Pick up a fill-in',
+        steps: [
+          {
+            number: 1,
+            screen: 'Toolkit/Sessions',
+            state: 'OpenToYou',
+            parts: ['Sessions list'],
+          },
+        ],
+      };
+      export const DECIDE = {
+        name: 'Decide late call-offs',
+        steps: [
+          {
+            number: 1,
+            screen: 'Admin/Sessions',
+            state: 'CallOffsToDecide',
+            parts: ['Approvals table'],
+          },
+        ],
+      };
+    `,
+  };
+  const root = createFixture(qualifiedFiles);
+  assert.deepEqual(checkFlowDrift(root), []);
+});
+
 test('the real repo passes flow drift check with zero findings', () => {
   const findings = checkFlowDrift(REPO_ROOT);
   assert.deepEqual(findings, []);

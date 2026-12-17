@@ -5448,6 +5448,791 @@
   status = 301
   force = true
 
+# Retired Admin Flow and Part ids moved to Flows/Screens/Parts shelves
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-coaching--mine" }
+  to = "/storybook/?path=/docs/screens-admin-coaching--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-coaching--recording-open" }
+  to = "/storybook/?path=/docs/screens-admin-coaching--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-coaching--open-and-step" }
+  to = "/storybook/?path=/docs/screens-admin-coaching--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-coaching--sort-and-step" }
+  to = "/storybook/?path=/docs/screens-admin-coaching--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-coaching--review-actions" }
+  to = "/storybook/?path=/docs/screens-admin-coaching--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-coaching--all-tutors-high" }
+  to = "/storybook/?path=/docs/screens-admin-coaching--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-coaching--nothing-clipped-at-1280" }
+  to = "/storybook/?path=/docs/screens-admin-coaching--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-coaching--search-and-reset" }
+  to = "/storybook/?path=/docs/screens-admin-coaching--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-coaching--decided" }
+  to = "/storybook/?path=/docs/screens-admin-coaching--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-coaching--export-csv" }
+  to = "/storybook/?path=/docs/screens-admin-coaching--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-coaching--caught-up-see-all" }
+  to = "/storybook/?path=/docs/screens-admin-coaching--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-admin-parts-flags-table--docs" }
+  to = "/storybook/?path=/docs/screens-admin-coaching-flags-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-flags-table--part-page-story" }
+  to = "/storybook/?path=/docs/screens-admin-coaching-flags-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-flags-table--mine" }
+  to = "/storybook/?path=/docs/screens-admin-coaching-flags-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-flags-table--recording-open" }
+  to = "/storybook/?path=/docs/screens-admin-coaching-flags-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-flags-table--decided" }
+  to = "/storybook/?path=/docs/screens-admin-coaching-flags-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-flags-table--loading" }
+  to = "/storybook/?path=/docs/screens-admin-coaching-flags-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-flags-table--couldnt-load" }
+  to = "/storybook/?path=/docs/screens-admin-coaching-flags-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-flags-table--caught-up" }
+  to = "/storybook/?path=/docs/screens-admin-coaching-flags-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-sessions--call-offs-to-decide" }
+  to = "/storybook/?path=/docs/screens-admin-sessions--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-sessions--decide-in-the-panel" }
+  to = "/storybook/?path=/docs/screens-admin-sessions--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-sessions--nothing-to-decide" }
+  to = "/storybook/?path=/docs/screens-admin-sessions--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-sessions--rows-selected" }
+  to = "/storybook/?path=/docs/screens-admin-sessions--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-sessions--count-several-as-unexcused" }
+  to = "/storybook/?path=/docs/screens-admin-sessions--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-sessions--decided" }
+  to = "/storybook/?path=/docs/screens-admin-sessions--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-sessions--automated" }
+  to = "/storybook/?path=/docs/screens-admin-sessions--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-sessions--test-bulk-excuse" }
+  to = "/storybook/?path=/docs/screens-admin-sessions--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-sessions--test-bulk-unexcused" }
+  to = "/storybook/?path=/docs/screens-admin-sessions--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-sessions--test-views" }
+  to = "/storybook/?path=/docs/screens-admin-sessions--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-sessions--test-excuse-and-undo" }
+  to = "/storybook/?path=/docs/screens-admin-sessions--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-sessions--test-make-lead-then-unexcused" }
+  to = "/storybook/?path=/docs/screens-admin-sessions--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-sessions--test-decide-everything" }
+  to = "/storybook/?path=/docs/screens-admin-sessions--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-sessions--test-scope-and-search" }
+  to = "/storybook/?path=/docs/screens-admin-sessions--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-sessions--test-no-clipped-cells-at-1280" }
+  to = "/storybook/?path=/docs/screens-admin-sessions--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/flows-admin-parts-approvals--docs" }
+  to = "/storybook/?path=/docs/screens-admin-sessions-approvals-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-approvals--part-page-story" }
+  to = "/storybook/?path=/docs/screens-admin-sessions-approvals-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-approvals--to-decide" }
+  to = "/storybook/?path=/docs/screens-admin-sessions-approvals-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-approvals--all-tutors" }
+  to = "/storybook/?path=/docs/screens-admin-sessions-approvals-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-approvals--decision-panel-no-lead" }
+  to = "/storybook/?path=/docs/screens-admin-sessions-approvals-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-approvals--decision-panel-filled" }
+  to = "/storybook/?path=/docs/screens-admin-sessions-approvals-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-approvals--weekly-change-request" }
+  to = "/storybook/?path=/docs/screens-admin-sessions-approvals-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-approvals--nothing-to-decide" }
+  to = "/storybook/?path=/docs/screens-admin-sessions-approvals-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-approvals--rows-selected" }
+  to = "/storybook/?path=/docs/screens-admin-sessions-approvals-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-approvals--count-several-as-unexcused" }
+  to = "/storybook/?path=/docs/screens-admin-sessions-approvals-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-approvals--decided" }
+  to = "/storybook/?path=/docs/screens-admin-sessions-approvals-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-parts-approvals--automated" }
+  to = "/storybook/?path=/docs/screens-admin-sessions-approvals-table--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--my-tutors" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--loading" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--couldnt-load" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--filter-with-no-match" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--onboarding" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--no-tutors-onboarding" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--all-tutors" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--missing" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--test-filter-missing" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--test-switch-view" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--test-search-and-reset" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--test-row-and-header-actions" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--bulk-selection" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--export-this-list" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--export-selected-rows" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--reminder-sent" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--reminder-didnt-send" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--reminder-sent-to-selected-rows" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--selected-rows-werent-reminded" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--test-bulk-remind" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--test-modal-count-and-export" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--test-bulk-export" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--test-export-modal-dismissal-and-focus" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--test-dismiss-flag" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--add-one-tutor" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--field-errors" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--duplicate-email" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--add-didnt-work" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--choose-acsv" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--reading-the-file" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--rows-need-attention" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--done" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--test-add-one-tutor-flow" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--test-fix-attention-rows" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--test-choose-file-flow" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--test-import-flow" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors--test-add-tutors-dismiss-and-focus" }
+  to = "/storybook/?path=/docs/screens-admin-tutors--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-tutor-record--record" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-tutor-record--edit-profile" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-tutor-record--saved" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-tutor-record--save-didnt-work" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-tutor-record--status" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-tutor-record--schedule" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-tutor-record--remove-tutor" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-tutor-record--remove-didnt-work" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-tutor-record--loading" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-tutor-record--couldnt-load" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-tutor-record--test-edit-and-save" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-tutor-record--test-save-failure-and-retry" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-tutor-record--test-cancel-edit" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-tutor-record--test-tab-switching" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-tutor-record--test-remove-modal-and-dismissal" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-tutor-record--test-disabled-menu-items" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-tutor-record--test-sidebar-close" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-attendance-strip--default" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record-attendance-strip--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-attendance-strip--all-attended" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record-attendance-strip--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-attendance-strip--missed-weeks" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record-attendance-strip--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-attendance-strip--excused-week" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record-attendance-strip--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-attendance-strip--no-sessions-yet" }
+  to = "/storybook/?path=/docs/screens-admin-tutor-record-attendance-strip--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-journey--whole-flow" }
+  to = "/storybook/?path=/docs/flows-admin-overview--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-journey--test-tutor-list" }
+  to = "/storybook/?path=/docs/flows-admin-overview--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-journey--test-tutor-list-states" }
+  to = "/storybook/?path=/docs/flows-admin-overview--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-journey--test-remind-tutors" }
+  to = "/storybook/?path=/docs/flows-admin-overview--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-journey--test-tutor-record" }
+  to = "/storybook/?path=/docs/flows-admin-overview--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-journey--test-tutor-record-states" }
+  to = "/storybook/?path=/docs/flows-admin-overview--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/flows-admin-tutors-journey--test-add-tutors" }
+  to = "/storybook/?path=/docs/flows-admin-overview--docs"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/flows-login-key-flows--docs" }

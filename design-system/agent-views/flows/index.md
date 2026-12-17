@@ -4,6 +4,11 @@
 
 A Flow is one user story as a series of Screens built from Core, with a Storybook face: Flows by phase (`Flows/<Phase>/<Flow>`), Screens by area (`Screens/<Area>/<Screen>`) with Parts nested, and legacy area flows until they move. This index is the existence list: a flow not listed here does not exist. Each entry links its agent view, which lists the flow's Screens and what each is built from.
 
+## Application
+
+- [Add tutors](Application/Add tutors.md) — 3 steps
+- [Fix the rows a CSV import skipped](Application/Fix the rows a CSV import skipped.md) — 3 steps
+
 ## In-session
 
 - [Add a student who joined unexpectedly](In-session/Add a student who joined unexpectedly.md) — 1 step
@@ -53,6 +58,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Report a session that did not happen](Post-session/Report a session that did not happen.md) — 4 steps
 - [Retry a recording upload that failed](Post-session/Retry a recording upload that failed.md) — 2 steps
 - [Review a lesson I finished](Post-session/Review a lesson I finished.md) — 2 steps
+- [Review flagged recordings](Post-session/Review flagged recordings.md) — 2 steps
 - [Save a clip for later](Post-session/Save a clip for later.md) — 2 steps
 - [Save a reflection and finish it later](Post-session/Save a reflection and finish it later.md) — 3 steps
 - [Say I did not record the session](Post-session/Say I did not record the session.md) — 2 steps
@@ -72,7 +78,10 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Call off a session at short notice](Pre-session/Call off a session at short notice.md) — 3 steps
 - [Check my schedule](Pre-session/Check my schedule.md) — 3 steps
 - [Check today's sessions and fill-ins (Supervisor)](Pre-session/Check today's sessions and fill-ins (Supervisor).md) — 1 step
+- [Decide late call-offs](Pre-session/Decide late call-offs.md) — 3 steps
+- [Decide weekly slot changes](Pre-session/Decide weekly slot changes.md) — 2 steps
 - [Find another fill-in when someone took mine first](Pre-session/Find another fill-in when someone took mine first.md) — 2 steps
+- [Name a new lead before deciding a lead's call-off](Pre-session/Name a new lead before deciding a lead's call-off.md) — 2 steps
 - [Pick another slot when mine filled](Pre-session/Pick another slot when mine filled.md) — 3 steps
 - [Pick up a fill-in](Pre-session/Pick up a fill-in.md) — 2 steps
 - [See how my students are doing](Pre-session/See how my students are doing.md) — 2 steps
@@ -89,10 +98,28 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 ## Program Administration
 
 - [Check whether tutors are keeping up (Supervisor)](Program Administration/Check whether tutors are keeping up (Supervisor).md) — 1 step
+- [Edit a tutor's profile](Program Administration/Edit a tutor's profile.md) — 3 steps
+- [Export the tutor list](Program Administration/Export the tutor list.md) — 2 steps
+- [Find a tutor and open their record](Program Administration/Find a tutor and open their record.md) — 2 steps
+- [Make a tutor a lead tutor](Program Administration/Make a tutor a lead tutor.md) — 1 step
+- [Move a tutor to another supervisor](Program Administration/Move a tutor to another supervisor.md) — 1 step
 - [Move between areas of the app](Program Administration/Move between areas of the app.md) — 13 steps
 - [Read my updates in the Inbox](Program Administration/Read my updates in the Inbox.md) — 3 steps
+- [Remind tutors who owe work](Program Administration/Remind tutors who owe work.md) — 3 steps
+- [Remove a tutor](Program Administration/Remove a tutor.md) — 2 steps
+- [See a tutor's attendance](Program Administration/See a tutor's attendance.md) — 2 steps
 
 ## Screens
+
+### Admin
+
+- [Coaching](Screens/Admin/Coaching.md) — Admin; 1 part
+  - [Flags table](Screens/Admin/Coaching/Flags table.md)
+- [Sessions](Screens/Admin/Sessions.md) — Admin; 1 part
+  - [Approvals table](Screens/Admin/Sessions/Approvals table.md)
+- [Tutor record](Screens/Admin/Tutor record.md) — Admin; 1 part
+  - [Attendance strip](Screens/Admin/Tutor record/Attendance strip.md)
+- [Tutors](Screens/Admin/Tutors.md) — Admin; 0 parts
 
 ### Home
 
@@ -164,8 +191,5 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 ## Legacy flows
 
 - [App journey](App/App journey.md) — App; one page
-- [Coaching](Admin/Coaching.md) — Admin; one page
 - [Journey](Login/Journey.md) — Login; one page
-- [Sessions](Admin/Sessions.md) — Admin; one page
-- [Tutors](Admin/Tutors.md) — Admin; 2 Screens: Attendance strip, Tutor record
 - [Tutors journey](Admin/Tutors journey.md) — Admin; one page
