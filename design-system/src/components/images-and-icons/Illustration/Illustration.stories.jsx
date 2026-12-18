@@ -150,8 +150,13 @@ Scenes.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     for (const scene of ILLUSTRATION_SCENES) {
         const frame = canvas.getByTestId(scene);
-        // Drawn inline once fetched, so the page's tokens reach the blob.
-        await waitFor(() => expect(frame.querySelector('svg'), `${scene} drawn inline`).toBeTruthy(), { timeout: 5000 });
+        // A traced scene is drawn inline once fetched, so the page's tokens
+        // reach the blob; a raster scene is a loaded image.
+        await waitFor(() => {
+            const picture = frame.querySelector('img.plus-illustration__scene');
+            const drawn = frame.querySelector('svg') || (picture && picture.complete && picture.naturalWidth > 0 && !picture.src.endsWith('.svg'));
+            expect(drawn, `${scene} drawn`).toBeTruthy();
+        }, { timeout: 5000 });
         const box = frame.getBoundingClientRect();
         await expect(Math.round(box.width), `${scene} width`).toBe(240);
         await expect(box.height, `${scene} has height`).toBeGreaterThan(100);
