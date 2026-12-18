@@ -195,6 +195,9 @@ PartProperties.propTypes = {
     defaultProps: PropTypes.object,
 };
 
+/** The width a full-width Part is designed at when its story names none: the Page's content area at a wide desktop viewport, in docs geometry rather than a design value. */
+const FILL_DESIGN_WIDTH = 1120;
+
 /**
  * Shared Part page template for flow-local Parts.
  * Renders The part, Anatomy, Built from, States and Rules. Where used appears only
@@ -234,7 +237,7 @@ export const PartPage = ({
     const isFill = partWidth === 'fill';
     const defaultElement = Component ? <Component {...defaultProps} /> : null;
     const anatomyParts = Array.isArray(anatomy) ? anatomy : (anatomy?.parts ?? []);
-    const resolvedAnatomyWidth = anatomyWidth ?? anatomy?.width;
+    const resolvedAnatomyWidth = anatomyWidth ?? anatomy?.width ?? (isFill ? FILL_DESIGN_WIDTH : undefined);
     const hasAnatomy = anatomyParts.length > 0;
     const hasRules = Array.isArray(rules) && rules.length > 0;
     const hasBuiltFrom =
@@ -308,7 +311,6 @@ export const PartPage = ({
                         >
                             <LiveAnatomy
                                 live
-                                scrollable={Boolean(resolvedAnatomyWidth)}
                                 width={resolvedAnatomyWidth}
                                 title={`A ${name} with its parts numbered`}
                                 parts={anatomyParts}

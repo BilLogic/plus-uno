@@ -13,7 +13,8 @@ uno-storybook. Direction is settled; the work is execution (method §2).
 ## Plan first (Step 3)
 
 Generate the prototype plan — **open by restating the confirmed brief card**
-(goal · artifact · fidelity dials · won't include), then map the screen across
+(goal · artifact · fidelity dials · won't include) and the snapshot's Figma result
+(method §1), then map the screen across
 the five stages in `design-system/guidelines/overview.md`
 (**Template → Blocks → Pieces → Polish → Motion**): the template shell and slots ·
 blocks and governing patterns · components and any local components (method §4) ·
@@ -21,8 +22,7 @@ token roles · motion and prototype outputs.
 
 ## Build (Step 4)
 
-a. **Figma result: read it from the grounding snapshot (method §1).** Between plan approval
-   and the build, ask only what the plan raises.
+a. **Figma result (the plan's):** ask only what the plan raises.
    - **File** → follow the full implement-design workflow in
      `design-system/guidelines/figma/mcp-guide.md` — no skipped steps; registries load
      first per `design-system/guidelines/figma/registry-load-gate.md` (MANDATORY);
@@ -82,8 +82,8 @@ the shape script and records the rest as unavailable, not as failures:
   role scope), e.g. a "2 Stuck notes" flag on students outside the PRD's
   3-week window. Report each breaking row (row · rule), fix it.
 - Open the running preview: pages render, key interactions work, console
-  clean — scripts can pass while the page is visibly broken; the browser is
-  the check of record for UI.
+  clean; the browser is the check of record for UI. Screenshot after motion
+  settles, or read computed opacity: a mid-enter overlay looks washed out.
 
 **Exit (required):** done means **reviewers/ds-lens** has run and each
 finding is fixed or listed with its rule. The report lists both; manifest: fidelity · tools · PRD link · `ds check`

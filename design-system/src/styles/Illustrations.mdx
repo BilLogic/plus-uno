@@ -46,6 +46,15 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
         ['Everything is done for now', <C>all-caught-up</C>],
         ['A lesson cover, for the lesson it was drawn for', <><C>generating-trust</C>, <C>determining-what-students-know</C>, <C>prompting-students-to-explain</C>.</>],
         ['The Continue card on Lessons', <C>continue-banner</C>],
+        ['A tutor signs in for the first time', <C>first-sign-in</C>],
+        ['An onboarding module is done', <C>module-complete</C>],
+        ['Onboarding is done and the tutor is certified', <C>certified</C>],
+        ['A page the person cannot open', <C>no-access</C>],
+        ['A search or filter found nothing', <C>no-matches</C>],
+        ['What a goal is, on goal setting', <C>what-a-goal-is</C>],
+        ['A student met a goal', <C>goal-met</C>],
+        ['An account or calendar is connected', <C>connected</C>],
+        ['A group has room for students', <C>add-students</C>],
     ]}
 />
 
@@ -58,6 +67,14 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
 <FoundationSubsection title="Empty and error states">
 
 <Canvas of={IllustrationsStories.StateScenes} />
+
+</FoundationSubsection>
+
+<FoundationSubsection title="Spots">
+
+Spots are square and sit on a transparent ground, so they work on any surface in Light and Dark. Three reuse earlier art for a new moment: `goal-met`, `connected` and `add-students`.
+
+<Canvas of={IllustrationsStories.SpotScenes} />
 
 </FoundationSubsection>
 
