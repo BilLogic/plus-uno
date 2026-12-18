@@ -96,6 +96,8 @@ export function danglingPointers(root, fullRoot, { counted = () => true } = {}) 
   const left = [];
   for (const rel of have) {
     if (!/\.(?:md|mdx|json)$/.test(rel)) continue;
+    // A baseline is a ratchet record keyed by story path, not text an agent builds from.
+    if (rel.startsWith('scripts/baselines/')) continue;
     for (const found of pointersIn(fs.readFileSync(path.join(root, rel), 'utf8'), rel)) left.push(`${rel} ${found}`);
   }
   return { left, goneTopics, removed, ids: [...ids], pointersIn };
