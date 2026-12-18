@@ -404,8 +404,8 @@ corpus:
   `scripts/lib/redline/judge-gate.test.mjs` and a rendered bad case to
   `CraftBreaks` in `design-system/src/storybook-docs/RedlineFixtures.stories.jsx`,
   then add the id to `PROMOTED_FAIL_RULES`. A rule that starts to find things
-  on a story is fixed in the story, or accepted there with a reason, never
-  demoted to get a pull request through.
+  on a story is fixed in the story, or accepted there with a reason; its
+  severity stays.
 
 **False-positive estimates (one rule per row).** From the triage of the full
 run (3,249 stories, four widths, 21,610 findings), each rule's share of findings
