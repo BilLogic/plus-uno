@@ -106,3 +106,12 @@ test('text-inset: a line count that varies by content in stacked rows (Option ro
   const rows = [2, 1, 2, 1, 2].map((n, i) => tile(i, 300, { lines: n, cohortGrid: false, box: { left: 100, top: i * 60, width: 300, height: 48 } }));
   assert.deepEqual(run(rows, 'text-inset'), []);
 });
+
+test("text-inset: a chip's own parts (a tag's avatar, a change tag's inner tag) keep the chip's padding", () => {
+  const avatars = [0, 1, 2].map((i) => tile(i, 40, { ...ROW_TIGHT, radius: 4, classes: ['plus-tag__avatar', 'plus-tag__avatar--agent'] }));
+  assert.deepEqual(run(avatars, 'text-inset'), []);
+  const changes = [0, 1, 2].map((i) => tile(i, 40, { ...ROW_TIGHT, radius: 4, classes: ['plus-change-tag__tag'] }));
+  assert.deepEqual(run(changes, 'text-inset'), []);
+  // A tile whose class only shares the word is still named.
+  assert.equal(run([0, 1, 2].map((i) => tile(i, 40, { ...ROW_TIGHT, radius: 4, classes: ['plus-tagline'] })), 'text-inset').length > 0, true);
+});

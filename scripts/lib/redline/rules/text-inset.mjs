@@ -25,7 +25,11 @@ const CELL_ROLES = ['gridcell', 'cell', 'columnheader', 'rowheader'];
 /** Fully rounded: the radius reaches half the shorter side. */
 const isPill = (e) => e.radius > 0 && e.radius * 2 >= Math.min(e.box.width, e.box.height) - TOLERANCE;
 const isCell = (e) => ['td', 'th'].includes(e.tag) || CELL_ROLES.includes(e.role);
-const isChip = (e) => e.control || e.classes?.some((c) => CHIPS.includes(c) || c === PART_CLASSES.button) || isPill(e) || isCell(e);
+// A chip's own parts (a tag's avatar, a change tag's inner tag) keep the chip's padding too: match by prefix.
+// Change tag has no parts-table entry of its own; its class is the only signal.
+const CHIP_FAMILIES = [PART_CLASSES.tag, PART_CLASSES.avatar, 'plus-change-tag'];
+const isChipClass = (c) => c === PART_CLASSES.button || CHIPS.includes(c) || CHIP_FAMILIES.some((f) => c === f || c.startsWith(`${f}__`));
+const isChip = (e) => e.control || e.classes?.some(isChipClass) || isPill(e) || isCell(e);
 /** Cells of one grid on one line: the only siblings whose width and line counts are meant to match. */
 const isTrack = (set) => set.every((t) => t.cohortGrid && sameLine(t.box, set[0].box));
 
