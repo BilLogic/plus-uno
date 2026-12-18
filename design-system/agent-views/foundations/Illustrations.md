@@ -33,7 +33,7 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
 | `first-sign-in` | A tutor signs in for the first time and waits for a first session. | 240 | Home, waiting for the first session card. |
 | `module-complete` | An onboarding module is done. | 240 | Not placed yet. |
 | `certified` | Onboarding is done and the tutor is certified. | 160 | Certificate modal. |
-| `no-access` | A page or account the person cannot open. | 160 | Log in, no-invitation notice. |
+| `no-access` | A page or account the person cannot open. | 160 | Not placed yet. A message bar stays text only. |
 | `no-matches` | A search or filter found nothing. | 160 or 240 | Tutors, Approvals, Flags, Sessions and Students tables; Clip library. |
 | `what-a-goal-is` | What a goal is, before a student has any. | 160 | Student modal, Goals tab. |
 
