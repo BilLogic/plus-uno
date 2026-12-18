@@ -6,10 +6,8 @@ This directory contains all static image assets for the PLUS Design System, orga
 
 - `icons/` - Custom icon images (if not using Font Awesome)
 - `kit/` - Static light/dark SVGs exported from `design-system/src/storybook-docs/illustrations/` via `scripts/export-kit-art.mjs`
-- `illustrations/` - Body masks of the 12 legacy illustration characters, used by the `Illustration` component
-- `illustrations/scenes/` - The PLUS scene illustrations (Direction 2), flat-color SVGs traced from the approved drawings by `scripts/illustrations/trace-scene.py`. The paper outside each drawing is transparent and its soft blob takes `--ds-surface-sunken`; every other color belongs to the drawing. Trace a changed drawing again; never edit the paths by hand. New drawings ship as raster webp, like the banners below; tracing is optional. Raster scenes (`first-sign-in`, `module-complete`, `certified`) are transparent webp, 800 × 800, with no blob; `Illustration` shows them as an image
-- `lessons/` - Training lesson illustrations for lesson card thumbnails (decorative, used with `alt=""`)
-- `lessons/banners/` - One 16:9 banner per Training lesson, named by the lesson `id` in `flows/training/lessons/fixtures.js`, as webp about 1200px wide. `lessonBanners.js` beside the fixtures picks them up by file name; a "-2" lesson reuses its original's banner, and a lesson with no file keeps its skill band
+- `illustrations/scenes/` - The PLUS scene illustrations (Direction 2), flat-color SVGs traced from the approved drawings by `scripts/illustrations/trace-scene.py`. The paper outside each drawing is transparent and its soft blob takes `--ds-surface-sunken`; every other color belongs to the drawing. Trace a changed drawing again; never edit the paths by hand. New drawings ship as raster webp, like the banners below; tracing is optional. Raster scenes (`first-sign-in`, `module-complete`, `certified`, `no-access`, `no-matches`, `what-a-goal-is`) are transparent webp with no blob; `Illustration` shows them as an image
+- `lessons/banners/` - One 16:9 banner per Training lesson, named by the lesson `id` in `flows/training/lessons/fixtures.js`, as webp about 1200px wide. `lessonBanners.js` beside the fixtures picks them up by file name; a "-2" lesson reuses its original's banner, and a lesson with no file keeps a plain skill band. Each banner's background matches its competency area (Social-emotional peach, Relationship pink, Mastering content teal, Advocacy mint, Technology tools tan); the Illustrations page shows the set grouped by area, then skill group. Rasters are final: never vectorize them
 - `onboarding/banners/` - One 16:9 cover per onboarding module, named by the module id (`welcome-to-plus`, `your-role-at-plus`, `tutoring-session-overview`, `tutoring-session-responsibilities`), as webp 1600 × 900. Shown as the steps table row thumbnail and at the top of the module page
 
 **Note**: Logo images are handled by the Logo component (`design-system/src/assets/Logo/`), which uses inline SVG. For logo usage, use `<Logo />` from `@/assets/Logo` instead of static image files.
@@ -26,13 +24,13 @@ All images should be referenced using relative paths from the component or templ
 
 ```javascript
 // From prototypes/<slug>/src/
-const lessonImage = "../../../design-system/src/assets/images/lessons/training-praise.svg";
+const sceneImage = "../../../design-system/src/assets/images/illustrations/scenes/no-matches.webp";
 ```
 
 ## Adding New Images
 
 1. Place images in the appropriate category directory
-2. Use descriptive, kebab-case filenames (e.g., `training-praise.svg`)
+2. Use descriptive, kebab-case filenames (e.g., `no-matches.webp`)
 3. Update this README if adding a new category
 4. Document any special usage requirements
 

@@ -16,13 +16,12 @@ export const MALIK_REED = { id: 'malik-reed', name: 'Malik Reed', role: 'Tutor' 
 export const INBOX_COUNT = 3;
 export const LESSONS_COUNT = 2;
 
-/** The 8 skill groups in the catalog, each with its character and tagline. */
+/** The 8 skill groups in the catalog, each with its band color and tagline. */
 export const SKILL_GROUPS = [
     {
         id: 'motivation-to-learn',
         title: 'Motivation to Learn',
         tagline: 'Students who want to learn keep going after a mistake.',
-        character: 'approximately-equal',
         color: 'orange',
         clipHref: '#clips-motivation-to-learn',
     },
@@ -30,7 +29,6 @@ export const SKILL_GROUPS = [
         id: 'build-relationships',
         title: 'Build Relationships',
         tagline: 'Students learn more from a tutor they trust.',
-        character: 'dot',
         color: 'magenta',
         clipHref: '#clips-build-relationships',
     },
@@ -38,7 +36,6 @@ export const SKILL_GROUPS = [
         id: 'understand-content',
         title: 'Understand Content',
         tagline: 'Know what a student understands before you move on.',
-        character: 'root',
         color: 'teal',
         clipHref: '#clips-understand-content',
     },
@@ -46,7 +43,6 @@ export const SKILL_GROUPS = [
         id: 'understand-bias',
         title: 'Understand Bias',
         tagline: 'Everyone has biases; noticing them changes how you teach.',
-        character: 'equal',
         color: 'lime',
         clipHref: '#clips-understand-bias',
     },
@@ -54,7 +50,6 @@ export const SKILL_GROUPS = [
         id: 'be-respectful-of-differences',
         title: 'Be Respectful of Differences',
         tagline: 'Respect for who students are keeps them in the room.',
-        character: 'equal',
         color: 'lime',
         clipHref: '#clips-be-respectful-of-differences',
     },
@@ -62,7 +57,6 @@ export const SKILL_GROUPS = [
         id: 'manage-and-understand-feelings',
         title: 'Manage and Understand Feelings',
         tagline: 'Feelings about math shape how students try.',
-        character: 'approximately-equal',
         color: 'orange',
         clipHref: '#clips-manage-and-understand-feelings',
     },
@@ -70,7 +64,6 @@ export const SKILL_GROUPS = [
         id: 'stay-organized',
         title: 'Stay Organized',
         tagline: 'A well-run session leaves time for the hard part.',
-        character: 'pi',
         color: 'brown',
         clipHref: '#clips-stay-organized',
     },
@@ -78,7 +71,6 @@ export const SKILL_GROUPS = [
         id: 'understand-math-content',
         title: 'Understand Math Content',
         tagline: 'Precise words help students think precisely.',
-        character: 'root',
         color: 'teal',
         clipHref: '#clips-understand-math-content',
     },

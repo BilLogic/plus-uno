@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Heading, Icon, ProgressRing, Sidebar, Tile, VisuallyHidden } from '@/components';
+import { Button, Heading, Icon, Illustration, ProgressRing, Sidebar, Tile, VisuallyHidden } from '@/components';
 import { Card, Frame, Page, PanelOverlay, Section } from '@/templates';
 
 import {
@@ -554,7 +554,8 @@ export const HomePageBody = ({
                             )}
                             gap="md"
                         >
-                            <div>
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--stack-md)' }}>
+                                <Illustration scene="first-sign-in" size={240} />
                                 <Button appearance="default" onClick={onSeeInSessions}>
                                     {waitingFirstSession.actionLabel}
                                 </Button>

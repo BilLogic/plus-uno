@@ -11,7 +11,7 @@ Students card: the group card in the side column of tutor Home: who is in the tu
 ## Built from
 
 - **Templates:** `Card`
-- **Components:** `Avatar`, `EmptyState`, `LinkButton`, `ProgressBar`, `Skeleton`
+- **Components:** `Avatar`, `EmptyState`, `Illustration`, `LinkButton`, `ProgressBar`, `Skeleton`
 - **Patterns:** `Empty`, `Overflow`
 
 ## Where used

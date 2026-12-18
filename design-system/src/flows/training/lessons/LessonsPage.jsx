@@ -325,7 +325,6 @@ LessonsPageBody.propTypes = {
         id: PropTypes.string.isRequired,
         title: PropTypes.string.isRequired,
         tagline: PropTypes.string,
-        character: PropTypes.string,
         color: PropTypes.string,
         clipHref: PropTypes.string,
     })),

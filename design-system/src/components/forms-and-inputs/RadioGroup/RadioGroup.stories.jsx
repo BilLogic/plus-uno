@@ -3,7 +3,6 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
-import { Illustration } from '@/components';
 import CheckboxGroup from '../CheckboxGroup';
 import RadioGroup from './RadioGroup';
 import { LONG_SENTENCE, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
@@ -328,19 +327,16 @@ const tileChoices = [
         value: 'one-on-one',
         label: 'One-on-one',
         description: 'Work with one student on a focused goal.',
-        illustration: <Illustration character="dot" size={96} />,
     },
     {
         value: 'small-group',
         label: 'Small group',
         description: 'Guide two to four students together.',
-        illustration: <Illustration character="all" size={96} />,
     },
     {
         value: 'drop-in',
         label: 'Drop-in help',
         description: 'Answer quick homework questions.',
-        illustration: <Illustration character="root" size={96} />,
     },
 ];
 
@@ -444,9 +440,6 @@ Tiles.play = async ({ canvasElement }) => {
     await expect(px(getComputedStyle(tiles[0]).borderTopWidth)).toBe(2);
     await expect(getComputedStyle(tiles[0]).borderTopColor).toBe(tokenColor(canvasElement, '--ds-border-selected'));
     await expect(getComputedStyle(tiles[0]).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-selected'));
-
-    // Decorative illustration; accessible description preserved.
-    await expect(tiles[0].querySelector('.plus-choice-tile-illustration')).toHaveAttribute('aria-hidden', 'true');
     await expect(firstRadio).toHaveAccessibleDescription('Work with one student on a focused goal.');
 
     // Arrow keys move focus and selection across tiles.

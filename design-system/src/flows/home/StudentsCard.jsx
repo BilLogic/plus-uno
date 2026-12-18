@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Avatar, EmptyState, LinkButton, ProgressBar, Skeleton } from '@/components';
+import { Avatar, EmptyState, Illustration, LinkButton, ProgressBar, Skeleton } from '@/components';
 import { Card } from '@/templates';
 
 export const PART_PATTERNS = ['Empty', 'Overflow'];
@@ -205,6 +205,7 @@ const StudentsCard = ({
             ) : (
                 <EmptyState
                     spacing="compact"
+                    image={<Illustration scene="add-students" size={160} />}
                     header="No students with you yet"
                     description="Your lead tutor assigns students when the session starts."
                 />
