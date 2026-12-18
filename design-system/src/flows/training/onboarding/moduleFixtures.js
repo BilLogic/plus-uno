@@ -126,9 +126,64 @@ export const HELPING_STUDENTS = {
             ],
         },
     ],
-    /** Steps after the reading, listed in the Sidebar until they are built. */
+    /**
+     * The quiz, one question per step. `kind` is `single` or `multiple`
+     * (select all); `correct` lists the right option values; `right` and
+     * `wrong` are the line shown at once for each; `reason` finishes the
+     * summary line when the first pick was wrong. Each answer is drawn from
+     * the reading above.
+     */
+    quiz: [
+        {
+            id: 'help-request',
+            kind: 'single',
+            question: 'You are halfway through your rotation when a student raises a hand. When do you go to them?',
+            options: [
+                { value: 'right-away', label: 'Right away' },
+                { value: 'dashboard-turn', label: 'When their turn comes on the dashboard' },
+                { value: 'after-everyone', label: 'After every student has had one visit' },
+                { value: 'lead-asks', label: 'Only if the lead tutor asks' },
+            ],
+            correct: ['right-away'],
+            right: 'Right. Help requests come first, even mid-rotation.',
+            wrong: 'Not quite. Help requests come first, even mid-rotation. Pick again.',
+            reason: 'help requests come first.',
+            summaryQuestion: 'When do you go to a raised hand?',
+        },
+        {
+            id: 'needs-you-soon',
+            kind: 'multiple',
+            question: 'Which statuses mean a student needs you soon?',
+            options: [
+                { value: 'needs-motivation', label: 'Needs motivation' },
+                { value: 'needs-content-help', label: 'Needs content help' },
+                { value: 'working', label: 'Working' },
+                { value: 'status-unavailable', label: 'Status unavailable' },
+            ],
+            correct: ['needs-motivation', 'needs-content-help'],
+            right: 'Right. Both point to a student who is stuck, so they come next after help requests.',
+            wrong: 'Not quite. Needs motivation and Needs content help both point to a student who is stuck, so they come next after help requests. Pick again.',
+            reason: 'both point to a student who is stuck.',
+            summaryQuestion: 'Which statuses mean a student needs you soon?',
+        },
+        {
+            id: 'late-student',
+            kind: 'single',
+            question: 'Who moves a late student to your breakout room?',
+            options: [
+                { value: 'you', label: 'You do, if they are assigned to you' },
+                { value: 'lead-tutor', label: 'Your lead tutor' },
+                { value: 'ask-for-help', label: 'Your lead tutor, once you use Ask for help' },
+            ],
+            correct: ['you'],
+            right: 'Right. You move your own assigned students into your room as they arrive.',
+            wrong: 'Not quite. You move your own assigned students into your room as they arrive. Tell your lead tutor only when someone is not on your list. Pick again.',
+            reason: 'you move your own assigned students.',
+            summaryQuestion: 'Who moves a late student to your breakout room?',
+        },
+    ],
+    /** Steps after the quiz, listed in the Sidebar until they are built. */
     upcoming: [
-        { id: 'quiz', title: 'Quiz' },
         { id: 'reflect', title: 'Reflect' },
     ],
 };
