@@ -638,6 +638,15 @@ export function measure(parts = {}) {
     const r = (icon ?? kid).getBoundingClientRect();
     return round(r.left + r.width / 2);
   };
+  /** What a leading mark is: an avatar, an image, or an icon (a Tile or a bare glyph); `box` when it holds none. */
+  const markKindOf = (kid) => {
+    if (kid.matches('.plus-avatar') || kid.querySelector('.plus-avatar')) return 'avatar';
+    if (kid.matches('img') || kid.querySelector('img')) return 'image';
+    return kid.matches('i, svg, .plus-icon') || kid.querySelector('i, svg, .plus-icon') ? 'icon' : 'box';
+  };
+  /** The heights of the controls a row holds, top to bottom: rows that hold controls of different sizes show the sizes on purpose. */
+  const controlHeightsOf = (el) =>
+    [...el.querySelectorAll('button, input, select, textarea, a.plus-btn')].filter(visible).map((c) => round(c.getBoundingClientRect().height));
   /**
    * The axes of a row: the center of its leading mark (a first child that sets
    * no text and is at most 64 wide), where its title starts (the first child
@@ -653,6 +662,10 @@ export function measure(parts = {}) {
     const last = kids.length - 1;
     return {
       mark: mark === 0 ? markCenter(kids[0]) : null,
+      // What the row is made of, so a list that mixes kinds is read per kind, and a list that shows sizes on purpose is left alone.
+      kind: mark === 0 ? markKindOf(kids[0]) : 'none',
+      inCode: Boolean(el.closest('pre, code')),
+      controls: controlHeightsOf(el),
       title: leadOf(kids[title]) ?? round(kids[title].getBoundingClientRect().left),
       trail: last > title ? round(kids[last].getBoundingClientRect().right) : null,
     };
@@ -689,7 +702,7 @@ export function measure(parts = {}) {
     let node = el;
     for (let depth = 0; depth < 3 && node.parentElement && node.parentElement !== document.body; depth += 1) {
       const parent = node.parentElement;
-      if (flowOf(parent).length >= 3) return `${domId(parent)}:${path.join('.')}`;
+      if (flowOf(parent).length >= 3) return { key: `${domId(parent)}:${path.join('.')}`, grid: getComputedStyle(parent).display.includes('grid') };
       path.unshift([...parent.children].indexOf(node));
       node = parent;
     }
@@ -808,7 +821,9 @@ export function measure(parts = {}) {
       listId: row && el.parentElement && flowOf(el.parentElement).length >= 3 ? domId(el.parentElement) : null,
       axes: row && el.parentElement && flowOf(el.parentElement).length >= 3 ? axesOf(el) : null,
       filled,
-      cohort: filled && r.width <= 400 ? cohortOf(el) : null,
+      cohort: filled && r.width <= 400 ? cohortOf(el)?.key ?? null : null,
+      // The tiles are cells of one grid: only then is a shared width or line count meant.
+      cohortGrid: filled && r.width <= 400 ? cohortOf(el)?.grid ?? false : false,
       textInset: filled && r.width <= 400 ? textInsetOf(el) : null,
       headerAction: headerActionOf(source),
       nav: nav ? { region: ids.get(nav.region) ?? null, depth: nav.depth, part: nav.part } : null,

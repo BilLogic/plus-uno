@@ -113,3 +113,29 @@ test('row-pitch: rows that wrap to a second line, two rows alone and a within-to
   assert.deepEqual(run([row('p', 0, GOOD), row('p', 57, GOOD)], 'row-pitch'), []);
   assert.deepEqual(run([row('q', 0, GOOD), row('q', 57, GOOD), row('q', 114.6, GOOD), row('q', 171, GOOD)], 'row-pitch'), []);
 });
+
+test('list-axes and row-pitch: code lines (wrapped, with a gutter) are not read', () => {
+  const lines = [0, 1, 2, 3].map((i) => row('c1', 100 + i * 40, { mark: 300 + (i % 2) * 6, title: 320 + (i % 2) * 8, trail: null, inCode: true }, { box: { height: i === 1 ? 40 : 20 } }));
+  assert.deepEqual(run(lines, 'list-axes'), []);
+  assert.deepEqual(run(lines, 'row-pitch'), []);
+});
+
+test('list-axes and row-pitch: rows that show three control sizes on purpose are not read', () => {
+  const heights = [32, 40, 48];
+  const demo = [0, 1, 2].map((i) => row('s1', 100 + i * 70, { mark: null, title: 300, trail: 600 - i * 10, controls: [heights[i]] }, { box: { height: heights[i] + 8 } }));
+  assert.deepEqual(run(demo, 'list-axes'), []);
+  assert.deepEqual(run(demo, 'row-pitch'), []);
+  // The same rows with equal controls are still read.
+  const same = [0, 1, 2].map((i) => row('s2', 100 + i * 70, { mark: null, title: 300, trail: 600 - i * 10, controls: [32] }));
+  assert.equal(run(same, 'list-axes').length > 0, true);
+});
+
+test('list-axes: icon rows and avatar rows in one list are each held to their own kind', () => {
+  const icon = (top) => row('k1', top, { mark: 292, title: 316, trail: 905, kind: 'icon' });
+  const avatar = (top) => row('k1', top, { mark: 296, title: 324, trail: 905, kind: 'avatar' });
+  const mixed = [icon(100), icon(150), icon(200), avatar(250), avatar(300), avatar(350)];
+  assert.deepEqual(run(mixed, 'list-axes'), []);
+  // An icon row off its own kind's axis is still named.
+  const off = [icon(100), icon(150), icon(200), row('k1', 250, { mark: 294, title: 316, trail: 905, kind: 'icon' }), avatar(300)];
+  assert.equal(run(off, 'list-axes').some((f) => /icon center/.test(f.expected) && f.offset === 2), true);
+});

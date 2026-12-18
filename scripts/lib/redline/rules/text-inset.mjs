@@ -7,15 +7,31 @@
  * padding no smaller than its top padding, and shares a width, and a line
  * count for each field, with its siblings: a time that wraps in three tiles
  * and not in the other two reads as an error, not as content. A Tag, Count,
- * Avatar or other chip and any control have their own rules and are not
- * judged here, and a set of fewer than three has no majority to be off.
+ * Avatar or other chip, a pill (fully rounded), a table or calendar cell and
+ * any control have their own padding and rules and are not judged here, and a
+ * set of fewer than three has no majority to be off.
+ *
+ * A shared width and line count are meant only where the tiles are cells of
+ * one grid laid out in one row (a week of days). Siblings that size to their
+ * content, or stack in a column (buttons, demo frames, rows whose text wraps
+ * by content), are not held to one width or one line count.
  */
 
-import { TOLERANCE, boxOf, groupBy, mode, round } from './shared.mjs';
+import { TOLERANCE, boxOf, groupBy, mode, round, sameLine } from './shared.mjs';
 import { PART_CLASSES } from '../parts.mjs';
 
 const CHIPS = ['tag', 'countTag', 'avatar', 'status', 'date', 'flag', 'tile', 'choiceTile'].map((p) => PART_CLASSES[p]);
-const isChip = (e) => e.control || e.classes?.some((c) => CHIPS.includes(c));
+const CELL_ROLES = ['gridcell', 'cell', 'columnheader', 'rowheader'];
+/** Fully rounded: the radius reaches half the shorter side. */
+const isPill = (e) => e.radius > 0 && e.radius * 2 >= Math.min(e.box.width, e.box.height) - TOLERANCE;
+const isCell = (e) => ['td', 'th'].includes(e.tag) || CELL_ROLES.includes(e.role);
+// A chip's own parts (a tag's avatar, a change tag's inner tag) keep the chip's padding too: match by prefix.
+// Change tag has no parts-table entry of its own; its class is the only signal.
+const CHIP_FAMILIES = [PART_CLASSES.tag, PART_CLASSES.avatar, 'plus-change-tag'];
+const isChipClass = (c) => c === PART_CLASSES.button || CHIPS.includes(c) || CHIP_FAMILIES.some((f) => c === f || c.startsWith(`${f}__`));
+const isChip = (e) => e.control || e.classes?.some(isChipClass) || isPill(e) || isCell(e);
+/** Cells of one grid on one line: the only siblings whose width and line counts are meant to match. */
+const isTrack = (set) => set.every((t) => t.cohortGrid && sameLine(t.box, set[0].box));
 
 export default {
   id: 'text-inset',
@@ -53,6 +69,7 @@ export default {
           });
         }
       }
+      if (!isTrack(set)) continue;
       const width = mode(set.map((t) => t.box.width));
       for (const tile of set) {
         const offset = round(tile.box.width - width);

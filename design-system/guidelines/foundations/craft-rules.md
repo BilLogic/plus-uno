@@ -47,7 +47,9 @@ slots sit on one axis and its labels on another. A bigger leading box, or a ring
 that is not the icon's size, moves the mark and the title off the column; each
 row off an axis is named with how far. Rows are held to the rows that have the
 same parts (a title is compared with the titles of rows that have a mark, and
-those without are compared with each other).
+those without are compared with each other), and rows with the same kind of
+leading mark (an icon row is not held to an avatar row). Code lines, and rows
+that show controls of different sizes on purpose, are not read.
 
 ## Row pitch
 
@@ -76,7 +78,10 @@ Text in a filled tile keeps at least the side padding token (`--pad-x-sm`) from
 the tile's edge, side padding is not smaller than top padding, and sibling tiles
 (the same place in siblings that share a parent) share a width and, for each
 field, a line count. A time that wraps in three tiles of five reads as an error,
-not as content. Tags, Counts, Avatars and controls have their own rules.
+not as content. A shared width and line count apply to cells of one grid laid out
+in one row; content-sized siblings and stacked rows are not held to them. Tags,
+Counts, Avatars, pills, table and calendar cells, and controls have their own
+rules.
 
 ## Header centers
 

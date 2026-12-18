@@ -138,7 +138,10 @@ export function listsOf(elements) {
     if (rows.length < 3) continue;
     const ordered = [...rows].sort((a, b) => a.box.top - b.box.top);
     const column = ordered.every((r, i) => Math.abs(r.box.left - ordered[0].box.left) <= 1 && (i === 0 || r.box.top >= ordered[i - 1].box.top + ordered[i - 1].box.height - TOLERANCE));
-    if (column) lists.push(ordered);
+    // A list of code lines (their height is their wrapping) or of rows that hold controls of different sizes (a size demo) has no one pitch or axis by design.
+    const sizes = ordered.filter((r) => r.axes.controls?.length).map((r) => Math.max(...r.axes.controls));
+    const showsSizes = sizes.some((s) => Math.abs(s - sizes[0]) > TOLERANCE);
+    if (column && !showsSizes && !ordered.some((r) => r.axes.inCode)) lists.push(ordered);
   }
   return lists;
 }

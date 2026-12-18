@@ -12,13 +12,17 @@
  * the rows without when it has none (a menu with icons on some rows), and only
  * rows with a trailing control are held to the trailing axis. When no one axis
  * wins (as many rows on one line as on another) the list is named once.
+ *
+ * Rows are also compared only with rows of the same kind of leading mark (an
+ * icon row is not held to an avatar row's axis). A list of code lines, and a
+ * list whose rows hold controls of different sizes (a size demo), is not read.
  */
 
 import { TOLERANCE, boxOf, listsOf, modes, round } from './shared.mjs';
 
 const AXES = [
-  { key: 'mark', name: 'icon center', set: () => 'all' },
-  { key: 'title', name: 'title start', set: (r) => (r.axes.mark === null ? 'bare' : 'marked') },
+  { key: 'mark', name: 'icon center', set: (r) => r.axes.kind ?? 'all' },
+  { key: 'title', name: 'title start', set: (r) => `${r.axes.mark === null ? 'bare' : 'marked'}:${r.axes.kind ?? ''}` },
   { key: 'trail', name: 'trailing end', set: () => 'all' },
 ];
 
