@@ -25,6 +25,7 @@ export default {
 function renderPage() {
     return (
         <PartPage
+            figmaNode="16395:4019"
             part="LoginPage"
             flow="Login"
             shared

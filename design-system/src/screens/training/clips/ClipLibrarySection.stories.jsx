@@ -45,6 +45,7 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16393:56781"
         statePicker
         part="ClipLibrarySection"
         flow="Training"

@@ -22,6 +22,7 @@ export const RULES = [
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16379:32244"
         part="NoShowModal"
         flow="Toolkit"
         component={NoShowModal}

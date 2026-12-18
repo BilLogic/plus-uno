@@ -35,6 +35,7 @@ WithRoom.__docgenInfo = ProfileMenu.__docgenInfo;
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16393:27752"
         part="ProfileMenu"
         statePicker
         flow="Home"

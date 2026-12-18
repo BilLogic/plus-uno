@@ -3,8 +3,9 @@ import PropTypes from 'prop-types';
 import { toId, storyNameFromExport } from 'storybook/internal/csf';
 
 import { Heading, Link } from '@/components';
-import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
+import { DocsTable, ResourcesBlock } from '@/storybook-docs/ds-docs-layout.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { flowsFigmaUrl } from './flowsFigmaLink.js';
 import { GapRow } from './PartPage.jsx';
 import ScaledScreenFrame from './ScaledScreenFrame.jsx';
 import StatePicker from './StatePicker.jsx';
@@ -43,6 +44,7 @@ export const ScreenPage = ({
     parts = [],
     flows = [],
     statesStoryPrefix,
+    figmaNode,
 }) => {
     // Filter out test-only stories by tags or Test: name when stateKeys not explicitly passed
     const activeKeys = stateKeys.length > 0
@@ -76,6 +78,8 @@ export const ScreenPage = ({
                     </p>
                 ) : null}
             </header>
+
+            <ResourcesBlock figmaLink={flowsFigmaUrl(figmaNode)} />
 
             {/* Block 1: States */}
             <section aria-labelledby="heading-states">
@@ -170,6 +174,7 @@ export const ScreenPage = ({
 };
 
 ScreenPage.propTypes = {
+    figmaNode: PropTypes.string,
     name: PropTypes.string.isRequired,
     area: PropTypes.string,
     purpose: PropTypes.string,

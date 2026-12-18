@@ -25,6 +25,7 @@ const DEFAULT_PROPS = FEEDBACK_PAGE.current.streak;
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16379:25438"
         part="FeedbackStreak"
         flow="Toolkit"
         component={FeedbackStreak}
