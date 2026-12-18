@@ -23,6 +23,54 @@ export const RULES = [
     'Views switch All, To do and Done; each pill counts its items.',
 ];
 
+/**
+ * Every marked To do row shares one leading-mark center, one title start, and one title weight.
+ * The Certified Tutor row, when present, is a ring alone in that same 32 box.
+ * @param {HTMLElement} root
+ */
+const expectTodoRowsShareOneAxis = (root) => {
+    const list = root.querySelector('[data-testid="home-todo-list"]');
+    expect(list).not.toBeNull();
+    const marked = [...list.querySelectorAll('[role="listitem"]')]
+        .map((row) => ({ row, mark: row.querySelector('.plus-tile, .plus-progress-ring, .plus-icon') }))
+        .filter((entry) => entry.mark);
+    expect(marked.length).toBeGreaterThan(0);
+
+    const weights = new Set();
+    for (const { row, mark } of marked) {
+        const rowRect = row.getBoundingClientRect();
+        const markRect = mark.getBoundingClientRect();
+        const center = markRect.left + (markRect.width / 2) - rowRect.left;
+        expect(center, 'leading mark center').toBeCloseTo(16, 0);
+        // The title is the text column's first line. A ring or tile is also a span, earlier in the row.
+        const title = row.querySelector(':scope > div:nth-child(2) > span');
+        expect(title, 'row title').not.toBeNull();
+        const titleStart = title.getBoundingClientRect().left - rowRect.left;
+        expect(titleStart, 'title start').toBeCloseTo(40, 0);
+        weights.add(getComputedStyle(title).fontWeight);
+    }
+    expect(weights.size).toBe(1);
+    expect([...weights][0]).toBe('500');
+
+    const certified = list.querySelector('[data-drill-row="certified-tutor-progress"]');
+    if (!certified) return;
+    expect(certified.querySelector('.plus-icon')).toBeNull();
+    const ring = certified.querySelector('.plus-progress-ring');
+    expect(ring).not.toBeNull();
+    expect(ring.getAttribute('aria-label')).toMatch(/\d+ of \d+ lessons$/);
+    const box = ring.parentElement.getBoundingClientRect();
+    expect(box.width, 'ring box width').toBeCloseTo(32, 0);
+    expect(box.height, 'ring box height').toBeCloseTo(32, 0);
+    const ringRect = ring.getBoundingClientRect();
+    expect(ringRect.width, 'ring width').toBeCloseTo(24, 0);
+    expect(ringRect.height, 'ring height').toBeCloseTo(24, 0);
+};
+
+/** Play for a To do list story: the rows share one axis. */
+const playAlignedRows = ({ canvasElement }) => {
+    expectTodoRowsShareOneAxis(canvasElement);
+};
+
 const renderPage = () => (
     <PartPage
         figmaNode="16393:25954"
@@ -74,8 +122,9 @@ export const PartPageStory = {
     tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {
-        const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [data-testid="home-todo-list"]');
-        expect(livePart).not.toBeNull();
+        const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"]');
+        expect(livePart?.querySelector('[data-testid="home-todo-list"]')).not.toBeNull();
+        expectTodoRowsShareOneAxis(livePart);
     },
 };
 
@@ -87,6 +136,7 @@ export const Default = {
         activeFilter: 'all',
     },
     render: (args) => <ToDoSection {...args} />,
+    play: playAlignedRows,
 };
 
 export const ToDoView = {
@@ -97,6 +147,7 @@ export const ToDoView = {
         activeFilter: 'todo',
     },
     render: (args) => <ToDoSection {...args} />,
+    play: playAlignedRows,
 };
 
 export const DoneView = {
@@ -107,6 +158,7 @@ export const DoneView = {
         activeFilter: 'done',
     },
     render: (args) => <ToDoSection {...args} />,
+    play: playAlignedRows,
 };
 
 export const ReflectionsOwed = {
@@ -118,6 +170,7 @@ export const ReflectionsOwed = {
         isReflectionsOwed: true,
     },
     render: (args) => <ToDoSection {...args} />,
+    play: playAlignedRows,
 };
 
 export const Busiest = {
@@ -129,6 +182,7 @@ export const Busiest = {
         moreCount: 17,
     },
     render: (args) => <ToDoSection {...args} />,
+    play: playAlignedRows,
 };
 
 export const AllCaughtUp = {
@@ -139,6 +193,7 @@ export const AllCaughtUp = {
         activeFilter: 'all',
     },
     render: (args) => <ToDoSection {...args} />,
+    play: playAlignedRows,
 };
 
 export const CertificateEarned = {
@@ -150,4 +205,5 @@ export const CertificateEarned = {
         onClaimCertificate: fn(),
     },
     render: (args) => <ToDoSection {...args} />,
+    play: playAlignedRows,
 };

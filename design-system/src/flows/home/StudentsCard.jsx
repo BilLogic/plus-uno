@@ -1,12 +1,26 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Avatar, EmptyState, Illustration, LinkButton, ProgressBar, Skeleton } from '@/components';
+import { Avatar, EmptyState, Heading, Illustration, LinkButton, ProgressBar, Skeleton, useHeadingLevel } from '@/components';
 import { Card } from '@/templates';
 
 export const PART_PATTERNS = ['Empty', 'Overflow'];
 
 const STUDENT_COLORS = ['blue', 'green', 'purple', 'yellow'];
+
+/**
+ * Centers the All students link on the title's first line. The cell is one
+ * title line tall (`1lh` of the card title), so a taller link centers on that
+ * line and the caption stays on the line under the title.
+ */
+const TITLE_LINE_LINK = {
+    display: 'flex',
+    alignItems: 'center',
+    flexShrink: 0,
+    font: 'var(--heading-xs)',
+    blockSize: '1lh',
+    minBlockSize: 0,
+};
 
 /**
  * Students card: the group card in the side column of tutor Home: who is in the tutor's group and how each is doing this session.
@@ -22,6 +36,9 @@ const StudentsCard = ({
     onSelectStudent,
     status = 'ready',
 }) => {
+    const titleLevel = useHeadingLevel() + 1;
+    const titleTag = `h${Math.min(6, Math.max(1, titleLevel))}`;
+
     if (status === 'loading') {
         return (
             <Card
@@ -64,20 +81,36 @@ const StudentsCard = ({
         </span>
     ) : undefined;
 
-    return (
-        <Card
-            surface="sunken"
-            data-testid="students-card"
-            title={title}
-            description={description}
-            actions={(
+    const header = (
+        <div
+            style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 'var(--card-inline-md)',
+            }}
+        >
+            <div className="plus-template-card-heading">
+                {title ? <Heading as={titleTag} size="xs">{title}</Heading> : null}
+                {description ? (
+                    <p className="plus-template-card-description">{description}</p>
+                ) : null}
+            </div>
+            <div style={TITLE_LINE_LINK}>
                 <LinkButton
                     appearance="link"
                     text="All students"
                     onClick={onAllStudents}
                     data-testid="all-students-link"
                 />
-            )}
+            </div>
+        </div>
+    );
+
+    return (
+        <Card
+            surface="sunken"
+            data-testid="students-card"
+            header={header}
         >
             {hasStudents ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>

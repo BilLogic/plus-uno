@@ -1,5 +1,5 @@
 import React from 'react';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, within } from 'storybook/test';
 
 import { anatomyPartsAreWhole } from '@/storybook-docs/lib/anatomy-asserts.js';
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
@@ -26,6 +26,32 @@ export const RULES = [
     'Each student shows minutes and skills against the goal, so the card reads without opening a student.',
     'With no history the card says so and who assigns students. (Empty pattern)',
 ];
+
+/**
+ * The All students link centers on the title line, not on the title-and-caption block.
+ * @param {HTMLElement} root
+ */
+const expectAllStudentsOnTitleLine = (root) => {
+    const card = root.querySelector('[data-testid="students-card"]');
+    expect(card).not.toBeNull();
+    const title = card.querySelector('.plus-template-card-heading .plus-heading');
+    expect(title, 'card title').not.toBeNull();
+    const link = within(card).getByTestId('all-students-link');
+    const titleBox = title.getBoundingClientRect();
+    const linkBox = link.getBoundingClientRect();
+    const titleCenter = titleBox.top + (titleBox.height / 2);
+    const linkCenter = linkBox.top + (linkBox.height / 2);
+    expect(Math.abs(linkCenter - titleCenter), 'All students center minus title center').toBeLessThan(1);
+    const caption = card.querySelector('.plus-template-card-description');
+    if (caption) {
+        expect(caption.getBoundingClientRect().top).toBeGreaterThan(titleBox.bottom - 1);
+    }
+};
+
+/** Play for a students card story: the header link sits on the title line. */
+const playTitleLineLink = ({ canvasElement }) => {
+    expectAllStudentsOnTitleLine(canvasElement);
+};
 
 const renderPage = () => (
     <PartPage
@@ -82,9 +108,10 @@ export const PartPageStory = {
     tags: ['!dev'],
     render: renderPage,
     play: async ({ canvasElement }) => {
-        const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [data-testid="students-card"]');
-        expect(livePart).not.toBeNull();
+        const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"]');
+        expect(livePart?.querySelector('[data-testid="students-card"]')).not.toBeNull();
         await anatomyPartsAreWhole(canvasElement, ANATOMY);
+        expectAllStudentsOnTitleLine(livePart);
     },
 };
 
@@ -99,6 +126,7 @@ export const Default = {
         moreCount: 2,
     },
     render: (args) => <StudentsCard {...args} />,
+    play: playTitleLineLink,
 };
 
 export const DuringTheSession = {
@@ -112,6 +140,7 @@ export const DuringTheSession = {
         moreCount: 2,
     },
     render: (args) => <StudentsCard {...args} />,
+    play: playTitleLineLink,
 };
 
 export const NoStudentHistory = {
@@ -125,4 +154,5 @@ export const NoStudentHistory = {
         moreCount: 0,
     },
     render: (args) => <StudentsCard {...args} />,
+    play: playTitleLineLink,
 };
