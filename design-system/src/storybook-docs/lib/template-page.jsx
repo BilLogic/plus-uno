@@ -289,7 +289,7 @@ const placeMarkers = (items, boxWidth) => {
     });
 };
 
-export const LiveAnatomy = ({ width, live = false, parts, title, children }) => {
+export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, title, children }) => {
     const box = React.useRef(null);
     // The figure's box as state, so an overlay mounted open (a menu held open) re-reads its container once the box exists.
     const [boxEl, setBoxEl] = React.useState(null);
@@ -403,6 +403,7 @@ export const LiveAnatomy = ({ width, live = false, parts, title, children }) => 
             style={{
                 margin: 0,
                 position: 'relative',
+                ...(scrollable && width ? { inlineSize: `calc(${width}px + 2 * ${GUTTER})`, boxSizing: 'border-box' } : undefined),
                 paddingInline: GUTTER,
                 paddingBlockStart: parts.some((p) => p.side === 'top') || marks.some((m) => m?.side === 'top' || m?.markerTop < 0) ? GUTTER : 0,
             }}
@@ -412,8 +413,8 @@ export const LiveAnatomy = ({ width, live = false, parts, title, children }) => 
                 <MotionPreferenceContext.Provider value={true}>
                     {/* An open menu or popup renders inside the figure, so its parts have elements to mark. */}
                     <OverlayContainer container={boxEl}>
-                    {live && !width ? (
-                        <div className="docs-story not-prose sb-unstyled" style={{ width: '100%' }}>
+                    {live && (!width || scrollable) ? (
+                        <div className="docs-story not-prose sb-unstyled" style={{ width: width ?? '100%' }}>
                             {children}
                         </div>
                     ) : (
@@ -502,13 +503,15 @@ export const LiveAnatomy = ({ width, live = false, parts, title, children }) => 
             </div>
         </figure>
     );
-    return figure;
+    return scrollable ? <div style={{ overflowX: 'auto' }}>{figure}</div> : figure;
 };
 
 LiveAnatomy.propTypes = {
     /** The width the Part is designed at: it lays out at this width and scales down to fit the figure, so no part reflows narrower or is cut off. */
     width: PropTypes.number,
     live: PropTypes.bool,
+    /** Lay the figure out at its width and scroll it, never scale it: a template anatomy renders at scale 1. */
+    scrollable: PropTypes.bool,
     parts: PropTypes.arrayOf(PropTypes.shape({
         selector: PropTypes.string.isRequired,
         label: PropTypes.string.isRequired,
