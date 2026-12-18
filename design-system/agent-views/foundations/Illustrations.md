@@ -23,10 +23,23 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
 | Everything is done for now | `all-caught-up` |
 | A lesson cover, for the lesson it was drawn for | `generating-trust`, `determining-what-students-know`, `prompting-students-to-explain`. |
 | The Continue card on Lessons | `continue-banner` |
+| A tutor signs in for the first time | `first-sign-in` |
+| An onboarding module is done | `module-complete` |
+| Onboarding is done and the tutor is certified | `certified` |
+| A page the person cannot open | `no-access` |
+| A search or filter found nothing | `no-matches` |
+| What a goal is, on goal setting | `what-a-goal-is` |
+| A student met a goal | `goal-met` |
+| An account or calendar is connected | `connected` |
+| A group has room for students | `add-students` |
 
 ### Covers
 
 ### Empty and error states
+
+### Spots
+
+Spots are square and sit on a transparent ground, so they work on any surface in Light and Dark. Three reuse earlier art for a new moment: `goal-met`, `connected` and `add-students`.
 
 ## Math characters
 
