@@ -163,7 +163,7 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
 
     assert.equal(parts.filter((e) => e.label === 'Docs').length, 0, 'the docs chrome is not the page');
     const found = new Set(judge({ width: 800, height: 600, elements: parts }, values).map((f) => f.rule));
-    assert.ok(found.has('heading-gap'), 'the heading sits as close as the rows');
+    assert.ok(!found.has('heading-gap'), 'a heading that is a full row, at the row gap, reads as a row of its list');
     assert.ok(!found.has('left-edge'), 'heading and rows share the text edge');
     assert.ok(!found.has('one-selected') && !found.has('table-flush') && !found.has('z-order') && !found.has('one-primary'));
 

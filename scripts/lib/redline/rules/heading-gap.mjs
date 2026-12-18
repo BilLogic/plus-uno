@@ -1,6 +1,10 @@
 /**
- * A heading sits farther from its list than the list's items sit from each
- * other: the heading is not part of the list, so space must say so.
+ * A heading reads as the head of its list. Either it sits farther from its
+ * list than the list's items sit from each other, or it is a full row in the
+ * list's own rhythm: as tall as an item, so its own padding does the spacing,
+ * the same gap below it as between the items, and the larger gap above it
+ * (the group gap) tying it to the rows it heads. Closer than the items is
+ * always reported.
  *
  * The heading is the one the measure step found labelling the list (the
  * element just before it that is a heading, or holds the list's label). The
@@ -10,9 +14,12 @@
 
 import { TOLERANCE, mode, round } from './shared.mjs';
 
+// The smallest control height (control-sm): the least a heading can be and still read as a row.
+const SMALLEST_ROW = 24;
+
 export default {
   id: 'heading-gap',
-  description: "A heading sits farther from its list than the list's items sit from each other.",
+  description: "A heading sits farther from its list than its items sit from each other, or is a full row in the list's rhythm.",
   severity: 'report',
   source: 'design-system/src/styles/Spacing.mdx § Hierarchy',
   judge({ elements }) {
@@ -30,10 +37,16 @@ export default {
       const between = Math.max(0, mode(gaps));
       const fromHeading = items[0].top - (list.heading.top + list.heading.height);
       if (fromHeading > between + TOLERANCE) continue;
+      // A heading as tall as the items is a row of the list: the items' gap is enough.
+      // An item that is itself a block of rows (a parent with its children) is taller than one row: measure single rows only.
+      // When every item is such a block, a row is at least the smallest control height.
+      const rows = items.filter((item) => !item.stack);
+      const rowHeight = rows.length ? Math.min(...rows.map((item) => item.height)) : SMALLEST_ROW;
+      if (list.heading.height >= rowHeight - TOLERANCE && fromHeading >= between - TOLERANCE) continue;
       findings.push({
         selector: list.selector,
         label: list.heading.label,
-        expected: `heading farther from its list than the ${round(between)} between its items`,
+        expected: `heading farther from its list than the ${round(between)} between its items, or a full row ${round(between)} above it`,
         measured: round(fromHeading),
         offset: round(fromHeading - between),
         at: list.id,

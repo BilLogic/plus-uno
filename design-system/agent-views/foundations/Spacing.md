@@ -177,9 +177,9 @@ When a gap is unclear, start a step larger and step down until related things re
 
 Group, then separate: the gap between two groups is larger than the gap within each. An equal or smaller gap blurs the groups together; one less than 8 larger separates them only weakly. There is no upper limit: a Sidebar section title sits 8 above rows 2 apart, groups 16 apart. The redline check (`npm run redline`) measures this on a rendered page; the craft rules page is `design-system/guidelines/foundations/craft-rules.md`.
 
-### The gap after a heading is larger than the gap between the items under it
+### A heading sits closer to its own items than to the group above
 
-A heading sits farther from its first item than the items sit from each other, so the heading reads as the head of the group. There is no fixed ratio; the heading's gap is the larger one.
+A heading reads as the head of the group below it. A text heading sits farther from its first item than the items sit from each other; there is no fixed ratio, the heading's gap is the larger one. A heading built as a full row of the list, as tall as its items (a Sidebar section title), takes the items' own gap below it and lets the group gap above it do the separating: the larger gap above, the item gap below, so the heading belongs to its rows. A heading never sits closer to its list than the items sit to each other.
 
 ### The gap inside never exceeds the pad
 
