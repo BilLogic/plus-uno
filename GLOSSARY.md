@@ -143,6 +143,10 @@ _Avoid_: "widget", "module"
 Work-in-progress Figma screens for one **Build ticket**, folded into its **Flow spec** when the ticket lands.
 _Avoid_: "spec" for a draft
 
+**Canvas artifact**:
+The uno-prototype deliverable produced on the runtime's design surface, a Claude Design artifact first, with one artboard per screen. Distinct from a **Prompt-spec** (the prompt, not the result) and from **Figma Flows** (the spec file).
+_Avoid_: "mockup" for the artifact, "canvas" alone for the deliverable
+
 **Prompt-spec**:
 The engineered prompt handed to an external generative tool (Stitch, Figma Make, v0), the low/mid-fi lane's deliverable rather than what the tool returns. Not a **Flow spec** or the **PRD** it comes from.
 _Avoid_: bare "spec"

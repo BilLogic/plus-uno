@@ -15,6 +15,20 @@ summary: Two hard rules, every row: never merge two sources into one unattribute
 
 **Navigating it:** the blueprint's own account — shape, status vocabulary, retrieval modes — is `docs/connectors/supabase/blueprint.md`, vendored from plus-uno-blueprint, its schema disclosed beside it in `docs/connectors/supabase/blueprint-schema.md`; the answering rules (citation shape, confidence, absence) are `docs/connectors/supabase/blueprint-navigation.md`; SQL and PostgREST recipes are `docs/connectors/supabase/blueprint-direct-access.md`. Load the first two before any blueprint read; this file owns access and source routing only.
 
+## Where user stories live
+
+The blueprint has no stories table: the catalog (`blueprint-schema.md`, rendered from the database's own comments) holds no table or column that names a user story. A kept story is therefore written as a **path** under the scenario the PRD touches, because a path is "one route through a scenario" and a story is one route a person takes:
+
+| Story | Blueprint column |
+|---|---|
+| Story title | `paths.name` |
+| The story line ("As a …, I …") | `paths.summary` |
+| Main story (`M<n>`) | `paths.kind` = `happy`; an edge story takes `variant` when a condition picks it and `exception` when a rule or failure diverts it |
+| Story ID (`M<n>`, `E<n>`) | `paths.note`, so the ID the PRD and the prototype cite stays findable |
+| How far along | `paths.status` = `proposed`: no build card stands behind it yet, so the blueprint says "may never happen" until the card ships |
+
+Deferred and cut stories stay in the PRD; only kept stories are written. The writer creates each path with `create_path_at_status`, and the shipped-work job moves its `status` as the card ships. A story that changes a cell of an existing path edits that path's cells instead of adding a second path. The story set's own rules are `skills/uno-synthesize/references/story-set.md`.
+
 ## Two sources, one time axis (ADR-021)
 
 **Authority is routed per claim, not per source.** The blueprint owns how the service works *today*; cards and PRDs own what's *planned*. Every agent answering a journey or product question — in-IDE or uno-bot — routes by this table.

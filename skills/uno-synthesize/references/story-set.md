@@ -75,5 +75,6 @@ The check is done when every story carries the designer's mark. Then:
 - **cut** stories are listed once under the PRD's scope, so nobody proposes them
   again.
 
-The paired write (method § 5) carries the kept stories to uno-blueprint per its
-write schema; deferred and cut stories live in the PRD.
+The paired write (method § 5) carries each kept story to uno-blueprint as a path
+(`docs/connectors/supabase/overview.md` § Where user stories live); deferred and
+cut stories live in the PRD.
