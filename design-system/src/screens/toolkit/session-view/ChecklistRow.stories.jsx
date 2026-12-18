@@ -33,6 +33,7 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16377:15854"
         part="ChecklistRow"
         flow="Toolkit"
         component={ChecklistRow}

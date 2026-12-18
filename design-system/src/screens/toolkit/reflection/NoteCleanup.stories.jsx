@@ -37,6 +37,7 @@ const defaultProps = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16379:13517"
         part="AiNoteCleanup"
         flow="Toolkit"
         component={AiNoteCleanup}

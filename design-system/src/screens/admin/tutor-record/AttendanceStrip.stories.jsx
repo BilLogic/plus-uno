@@ -30,6 +30,7 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16388:5598"
         part="AttendanceStrip"
         statePicker
         flow="Admin"

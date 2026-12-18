@@ -99,6 +99,7 @@ Framed.propTypes = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16377:14111"
         part="StudentModal"
         flow="Toolkit"
         component={Framed}

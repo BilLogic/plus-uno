@@ -2,6 +2,8 @@ import React from 'react';
 import PropTypes from 'prop-types';
 
 import { Heading, Link, Tag } from '@/components';
+import { ResourcesBlock } from '@/storybook-docs/ds-docs-layout.jsx';
+import { flowsFigmaUrl } from './flowsFigmaLink.js';
 import { PART_LINKS } from './partLinks.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { ALL_FLOWS, NO_SCENARIO, relatedFlowsOf } from '@/flows/flowRecords.js';
@@ -50,6 +52,7 @@ export const FlowPage = ({
         doneWhen,
         changesForOthers,
         walk,
+        figmaNode,
     } = flow;
 
     const startScreen = steps[0]?.screen;
@@ -90,6 +93,8 @@ export const FlowPage = ({
                     </span>
                 </div>
             </header>
+
+            <ResourcesBlock figmaLink={flowsFigmaUrl(figmaNode)} />
 
             {/* Starts from: the Screen the first step opens */}
             {startLabel ? (

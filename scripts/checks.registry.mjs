@@ -205,6 +205,14 @@ export const CHECKS = [
     guards: 'cross-shelf consistency between Flows, Screens and Parts: states, pickers, owning screens and step part names.',
   },
   {
+    name: 'check:flow-figma',
+    script: 'node scripts/check-flow-figma.mjs',
+    pkg: 'root',
+    trigger: 'pull_request',
+    module: 'scripts/check-flow-figma.mjs',
+    guards: 'a Figma node on every Flow, Screen and Part, so each docs page links its frame; a record not drawn yet is listed in figma-exempt.json with a reason.',
+  },
+  {
     name: 'check:icon-lists',
     script: 'node scripts/generate-icon-lists.mjs --check',
     pkg: 'root',

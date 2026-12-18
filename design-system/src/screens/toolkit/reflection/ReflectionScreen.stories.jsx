@@ -15,6 +15,7 @@ const REFLECTION_FLOWS = flowsForScreen('Toolkit/Reflections/Detail');
 
 const renderScreenDocs = () => (
     <ScreenPage
+        figmaNode="16176:26224"
         name='Reflection'
         area='Toolkit'
         purpose={REFLECTION_PURPOSE}

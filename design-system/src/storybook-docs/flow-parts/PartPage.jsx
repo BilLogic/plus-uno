@@ -4,9 +4,10 @@ import { toId, storyNameFromExport } from 'storybook/internal/csf';
 
 import { Heading, Tag } from '@/components';
 import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
-import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
+import { DocsTable, ResourcesBlock } from '@/storybook-docs/ds-docs-layout.jsx';
 import { LiveAnatomy } from '@/storybook-docs/lib/template-page.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { flowsFigmaUrl } from './flowsFigmaLink.js';
 import StatePicker from './StatePicker.jsx';
 
 /**
@@ -218,6 +219,7 @@ export const PartPage = ({
     statePicker = false,
     shared = false,
     customData,
+    figmaNode,
 }) => {
     // Flow comes from data; do not default flowKey to 'Login'
     const flowEntry = flowKey
@@ -268,6 +270,8 @@ export const PartPage = ({
                     {name}
                 </Heading>
             </header>
+
+            <ResourcesBlock figmaLink={flowsFigmaUrl(figmaNode)} />
 
             {/* Block 1: The part */}
             <section aria-labelledby="heading-the-part">
@@ -587,6 +591,8 @@ export const PartPage = ({
 };
 
 PartPage.propTypes = {
+    /** The Part's node in the Flows and screens Figma file; the Resources card opens it. */
+    figmaNode: PropTypes.string,
     /** Shows two or more states in one canvas with a picker. One state, or none, has no picker. */
     statePicker: PropTypes.bool,
     /** Shared parts are the only pages that list where the Part is used. */

@@ -41,6 +41,7 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16341:48021"
         statePicker
         part="FillInFlag"
         flow="Toolkit"

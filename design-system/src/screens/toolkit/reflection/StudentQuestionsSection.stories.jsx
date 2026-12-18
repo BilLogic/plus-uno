@@ -47,6 +47,7 @@ const defaultProps = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16379:7786"
         part="StudentQuestionsSection"
         flow="Toolkit"
         component={StudentQuestionsSection}

@@ -173,6 +173,7 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16377:18616"
         part="RosterChangesSection"
         flow="Toolkit"
         component={Framed}
