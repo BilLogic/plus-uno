@@ -78,7 +78,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 
 | Part | Token |
 | --- | --- |
-| Surface | Sunken: `--card-surface-sunken`, radius `--card-radius`, padding `--card-pad`. |
+| Surface | Sunken: `--ds-surface-sunken`, radius `--radius-control-lg`, padding `--pad-x-lg`. |
 | Claim line | `--ds-background-accent-yellow-subtlest`. |
 | Words | `--ds-text`, with the speaker and time in `--ds-text-subtle`, in `--body-default`. |
 | Gaps | `--stack-sm` between lines, `--stack-md` before the links and `--inline-md` between them. |
@@ -114,7 +114,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--card-border-width` · `--card-pad` · `--card-radius` · `--card-stack-md` · `--card-surface-sunken` · `--card-text` · `--ds-background-accent-yellow-subtlest` · `--ds-text` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--inline-md` · `--stack-md` · `--stack-sm`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-background-accent-yellow-subtlest` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--inline-md` · `--pad-x-lg` · `--radius-control-lg` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/ai/EvidenceBlock/EvidenceBlock.scss`. Override these through the token layer, never with a literal.
 
