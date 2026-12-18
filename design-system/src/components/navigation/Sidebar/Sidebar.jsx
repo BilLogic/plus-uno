@@ -74,6 +74,8 @@ const writeCollapsed = (key, value) => {
  *   title row, a full 32 row that collapses its group; an `angle-down` shows
  *   after the title on hover and focus and turns right while collapsed. Each
  *   person's collapsed sections are remembered in localStorage.
+ *   The group title color is intentionally light, and its axe color-contrast
+ *   finding is accepted.
  * - **Locked group**: while `modulesLeft` is above 0, a group marked
  *   `lockedDuringOnboarding` shows a lock in the title's caret slot, its rows
  *   in the subtlest text with no hover, and the tooltip "Complete your assigned

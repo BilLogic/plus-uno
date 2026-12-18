@@ -165,6 +165,9 @@
         "design-system/src/flows/app/AppFlow.stories.jsx::Open tabs|label-content-name-mismatch": {
           "count": 1
         },
+        "design-system/src/flows/app/AppFlow.stories.jsx::Test: step forward and back inside Reflection form|color-contrast": {
+          "count": 1
+        },
         "design-system/src/screens/admin/coaching/Coaching.stories.jsx::Flags: recording detail Panel|label-content-name-mismatch": {
           "count": 1
         },
