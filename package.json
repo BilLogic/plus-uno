@@ -169,7 +169,7 @@
     "@babel/parser": "^8.1.6",
     "@storybook/addon-a11y": "11.0.5",
     "@storybook/addon-docs": "11.0.5",
-    "@storybook/addon-links": "11.0.5",
+    "@storybook/addon-links": "11.0.6",
     "@storybook/addon-mcp": "11.0.5",
     "@storybook/addon-vitest": "11.0.5",
     "@storybook/react-vite": "11.0.5",
