@@ -27,7 +27,7 @@ test('buildFlowParts discovers Login flow Parts and computes Built from, Where u
 
   assert.ok(LoginCard, 'LoginCard is discovered');
   assert.equal(LoginCard.name, 'Login card');
-  assert.deepEqual(LoginCard.builtFrom.components, ['Button', 'Illustration', 'Link', 'SectionMessage']);
+  assert.deepEqual(LoginCard.builtFrom.components, ['Button', 'Link', 'SectionMessage']);
   assert.deepEqual(LoginCard.builtFrom.templates, ['Card']);
   assert.deepEqual(LoginCard.builtFrom.patterns, []);
   assert.deepEqual(LoginCard.whereUsed, ['Overview']);
