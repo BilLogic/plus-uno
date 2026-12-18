@@ -95,7 +95,8 @@ Don't: Everything in the label, and the time is cut off.
 - A locked group's lock is focusable and named "Locked. Complete your assigned training to unlock the Toolkit".
 - Delete or Backspace closes the focused tab, and focus moves to the next tab, else the one before it, else the tab's row.
 - The toggle is named "Close sidebar", announces Ctrl+[ (Cmd+[ on a Mac) and reports that the Sidebar is expanded.
-- The account button is named by the person's name and role, then "account menu".
+- The account button's name starts with the initials and the name shown on the row, then the role and "account menu". A preferred name keeps the full name between them.
+- A count on a row is spoken after the row's label: "Lessons, 2 assigned lessons left".
 - In the inner sidebar, focus lands on Back when it opens and returns to the open row when Back closes it. Back, then the context Select, then each row are reached with Tab; Enter picks a row.
 - The swap slides 12 and fades. With reduced motion it only fades.
 - Chevrons turn with their section. With reduced motion they fade at the new angle.

@@ -18,8 +18,10 @@ const ROLE_IN_FULL = { Tutor: 'Tutor', Lead: 'Lead tutor', Admin: 'Supervisor' }
  * the trailing column. The row shows no role.
  *
  * - The button hugs avatar and name, padded 4 left (plus the avatar slot's 4)
- *   and 8 right, so its hover fill ends 8 after the name. It has no tooltip;
- *   the full name and role are its accessible name and the menu header.
+ *   and 8 right, so its hover fill ends 8 after the name. It has no tooltip.
+ *   Its name starts with the initials and the name on the row, then the role
+ *   and "account menu"; a preferred name keeps the full name between them.
+ *   The menu header repeats the full name and the role.
  * - The name truncates with an ellipsis.
  * - The row opens a menu headed by the name and the role in full, in small
  *   subtle text in sentence case, then Profile, Help Center (a new tab) and
@@ -42,15 +44,22 @@ const SidebarAccount = ({
 }) => {
     const [open, setOpen] = useState(defaultMenuOpen);
     const shown = preferredName || name;
-    const full = `${name} · ${ROLE_IN_FULL[role] ?? role}`;
+    const initials = initialsOf(name);
+    const roleFull = ROLE_IN_FULL[role] ?? role;
+    const full = `${name} · ${roleFull}`;
+    // The initials are visible on the avatar. They lead the name, and a
+    // zero-width space keeps them a separate word from the name beside them.
+    const accountName = initials
+        ? `${initials} ${shown}, ${shown !== name ? `${name}, ` : ''}${roleFull}: account menu`
+        : `${shown}, ${roleFull}: account menu`;
 
     const trigger = (
         <button
             type="button"
             className="plus-sidebar-account__trigger"
-            aria-label={`${name}, ${ROLE_IN_FULL[role] ?? role}: account menu`}
+            aria-label={accountName}
         >
-            <Avatar initials={initialsOf(name)} size={24} data-redline="sidebar.account-avatar" />
+            <Avatar initials={initials ? `${initials}\u200B` : initials} size={24} data-redline="sidebar.account-avatar" />
             <span className="plus-sidebar-account__name" data-redline="sidebar.account-name">{shown}</span>
         </button>
     );

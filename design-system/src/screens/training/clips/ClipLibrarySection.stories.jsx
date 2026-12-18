@@ -158,7 +158,7 @@ export const Saved = {
     render: (args) => <ClipLibrarySection {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(canvas.getByRole('button', { name: 'Turning “I can’t” into “I can’t yet”, 0:52, video' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: '0:52, Turning “I can’t” into “I can’t yet”, A PLUS tutor, Middle school, Manage and Understand Feelings, video' })).toBeInTheDocument();
         await expect(canvas.getByText('Manage and Understand Feelings')).toBeInTheDocument();
     },
 };

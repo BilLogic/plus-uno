@@ -45,7 +45,7 @@ export const Library = {
 
         await userEvent.click(canvas.getByRole('button', { name: 'Suggest a clip' }));
         await expect(args.onSuggest).toHaveBeenCalled();
-        await userEvent.click(canvas.getByRole('button', { name: 'Asking before showing, 2:26, video' }));
+        await userEvent.click(canvas.getByRole('button', { name: '2:26, Asking before showing, A PLUS tutor, Middle school, video' }));
         await expect(args.onOpenClip).toHaveBeenCalledWith('asking-before-showing');
     },
 };
@@ -83,7 +83,7 @@ export const Saved = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('tab', { name: 'Saved' })).toHaveAttribute('aria-selected', 'true');
-        await expect(canvas.getByRole('button', { name: 'Turning “I can’t” into “I can’t yet”, 0:52, video' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: '0:52, Turning “I can’t” into “I can’t yet”, A PLUS tutor, Middle school, Manage and Understand Feelings, video' })).toBeInTheDocument();
         await expect(canvas.getByText('Manage and Understand Feelings')).toBeInTheDocument();
     },
 };

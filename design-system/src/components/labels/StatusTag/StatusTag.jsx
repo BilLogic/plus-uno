@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { nameContainingVisibleText } from '../../../lib/accessibleName';
 import { devWarn } from '../../../lib/devWarn';
 
 import CountTag, { COUNT_TAG_APPEARANCES, formatCount } from '../CountTag/CountTag';
@@ -142,6 +143,7 @@ export const StatusTag = ({
                 aria-busy={isLoading || undefined}
                 disabled={isDisabled || isLoading}
                 {...rest}
+                aria-label={nameContainingVisibleText(rest['aria-label'], children)}
             >
                 <span className="plus-status__content">
                     {iconBefore && (

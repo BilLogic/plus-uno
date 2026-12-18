@@ -85,7 +85,8 @@ reach the tooltip holding the full date.
 - **Without a menu, not a control.** No role, no tab stop, no click handler: assistive
   technology reads it as plain text beside whatever it labels.
 - **A button with a menu.** With a `menu` it is a `button` with `aria-haspopup` and
-  `aria-expanded`. Its name is the `aria-label`, "field, record: date".
+  `aria-expanded`. Its name is the `aria-label`, "field, record: date", and that
+  name contains the date on the tag. A label that leaves the date out is led by it.
 - **Keyboard.** Enter and Space open the popup, and Escape closes it and returns
   focus to the tag.
 - **Truncated text stays reachable.** When the label is clipped, the tag
