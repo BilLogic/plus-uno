@@ -22,6 +22,7 @@ import {
     Tag,
     Tooltip,
     VisuallyHidden,
+    Illustration,
 } from '@/components';
 import { Frame, Modal, Page, Section, Table } from '@/templates';
 import AddTutorsModal from './AddTutorsModal.jsx';
@@ -720,6 +721,7 @@ export const TutorsPageBody = ({
     const noResultsView = (
         <EmptyState
             spacing="compact"
+            image={<Illustration scene="no-matches" size={160} />}
             header={currentView === 'all-tutors' ? 'No match in All tutors' : 'No match in My tutors'}
             description={searchMissDescription}
             primaryAction={<Button appearance="default" text="Reset filters" onClick={handleResetFilters} />}
