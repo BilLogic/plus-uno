@@ -9,7 +9,7 @@ import { Card } from '@/templates';
  * one, the skill illustration over a colored band), title, Done / percent tag,
  * length, and an AI feedback tag when the lesson has AI feedback.
  */
-export const LessonCard = ({ lesson, character = 'mastering-content', color = 'teal', onOpen }) => {
+export const LessonCard = ({ lesson, character = 'root', color = 'teal', onOpen }) => {
     const handleKeyDown = (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();

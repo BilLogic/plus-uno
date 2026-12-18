@@ -462,7 +462,7 @@ export const Tile = () => {
                 value="one"
                 label="One-on-one"
                 description="Work with one student."
-                illustration={<Illustration character="relationships" size={96} />}
+                illustration={<Illustration character="dot" size={96} />}
                 appearance="tile"
                 isChecked={value === 'one'}
                 onChange={(e) => setValue(e.target.value)}
@@ -473,7 +473,7 @@ export const Tile = () => {
                 value="group"
                 label="Small group"
                 description="Guide two to four students."
-                illustration={<Illustration character="social-emotional" size={96} />}
+                illustration={<Illustration character="all" size={96} />}
                 appearance="tile"
                 isChecked={value === 'group'}
                 onChange={(e) => setValue(e.target.value)}
@@ -499,7 +499,7 @@ const BigSvg = () => (
 
 export const TileNarrowLargeIllustrations = () => (
     <div style={{ width: '320px' /* demo frame */, /* 320px: the narrow-phone container width the ticket names */ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-        <Radio id="radio-narrow-character" name="radio-narrow" value="a" label="One-on-one" illustration={<Illustration character="relationships" size={240} />} appearance="tile" />
+        <Radio id="radio-narrow-character" name="radio-narrow" value="a" label="One-on-one" illustration={<Illustration character="dot" size={240} />} appearance="tile" />
         <Radio id="radio-narrow-svg" name="radio-narrow" value="b" label="Small group" illustration={<BigSvg />} appearance="tile" />
         <Radio
             id="radio-narrow-img"
@@ -511,7 +511,7 @@ export const TileNarrowLargeIllustrations = () => (
         />
         {/* 160px: the smallest container a tile is asked to fit */}
         <div style={{ width: '160px' /* demo frame */ }}>
-            <Radio id="radio-narrow-small" name="radio-narrow-small" value="d" label="Study hall" illustration={<Illustration character="relationships" size={240} />} appearance="tile" />
+            <Radio id="radio-narrow-small" name="radio-narrow-small" value="d" label="Study hall" illustration={<Illustration character="dot" size={240} />} appearance="tile" />
         </div>
     </div>
 );

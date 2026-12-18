@@ -503,7 +503,7 @@ export const Tile = () => (
             name="cb-ex-tile"
             label="Mastering content"
             description="Build concept fluency."
-            illustration={<Illustration character="mastering-content" size={96} />}
+            illustration={<Illustration character="root" size={96} />}
             appearance="tile"
             defaultChecked
         />
@@ -512,7 +512,7 @@ export const Tile = () => (
             name="cb-ex-tile"
             label="Student advocacy"
             description="Coach students to ask questions."
-            illustration={<Illustration character="advocacy" size={96} />}
+            illustration={<Illustration character="equal" size={96} />}
             appearance="tile"
         />
     </div>
@@ -529,7 +529,7 @@ Tile.play = async ({ canvasElement }) => {
 const SQUARE_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10'/%3E%3C/svg%3E";
 export const TileNarrowLargeIllustrations = () => (
     <div style={{ width: 320, /* 320px: the narrow-phone container width the ticket names */ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-        <Checkbox id="cb-narrow-character" name="cb-narrow-a" label="Character" illustration={<Illustration character="advocacy" size={240} />} appearance="tile" />
+        <Checkbox id="cb-narrow-character" name="cb-narrow-a" label="Character" illustration={<Illustration character="equal" size={240} />} appearance="tile" />
         <Checkbox
             id="cb-narrow-svg"
             name="cb-narrow-b"
@@ -546,7 +546,7 @@ export const TileNarrowLargeIllustrations = () => (
         />
         {/* 160px: the smallest container a tile is asked to fit */}
         <div style={{ width: 160 }}>
-            <Checkbox id="cb-narrow-small" name="cb-narrow-small" label="Smallest" illustration={<Illustration character="advocacy" size={240} />} appearance="tile" />
+            <Checkbox id="cb-narrow-small" name="cb-narrow-small" label="Smallest" illustration={<Illustration character="equal" size={240} />} appearance="tile" />
         </div>
     </div>
 );

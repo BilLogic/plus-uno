@@ -6,7 +6,6 @@ import Illustration, {
     ILLUSTRATION_CHARACTERS,
     ILLUSTRATION_SCENES,
     ILLUSTRATION_SIZES,
-    SMART_CHARACTERS,
     MATH_CHARACTERS,
 } from './Illustration';
 
@@ -33,7 +32,7 @@ export default {
         docs: {
             description: {
                 component:
-                    'One of the twelve PLUS illustration characters: five competency areas and seven math characters. '
+                    'One of the seven PLUS math characters, for the small slots under 160. '
                     + 'Decorative by default, and colored by tokens in every mode.',
             },
         },
@@ -42,11 +41,6 @@ export default {
 
 /** The body token each character should paint, as the Figma Docs map it. */
 const BODY_TOKEN = {
-    'mastering-content': '--ds-background-competency-mastering-content-subtle',
-    advocacy: '--ds-background-competency-advocacy-subtle',
-    technology: '--ds-background-competency-technology-tools-subtle',
-    relationships: '--ds-background-competency-relationship-subtle',
-    'social-emotional': '--ds-background-competency-social-emotional-subtle',
     dot: '--ds-background-accent-red-subtle',
     'approximately-equal': '--ds-background-accent-blue-subtle',
     root: '--ds-background-accent-green-subtle',
@@ -59,11 +53,6 @@ const BODY_TOKEN = {
 const LINE_TOKEN = '--ds-icon-subtle';
 
 const LABEL = {
-    'mastering-content': 'Mastering content',
-    advocacy: 'Advocacy',
-    technology: 'Technology',
-    relationships: 'Relationships',
-    'social-emotional': 'Social emotional',
     dot: 'Dot',
     'approximately-equal': 'Approximately equal',
     root: 'Root',
@@ -130,7 +119,7 @@ export const Gallery = () => (
 );
 
 /**
- * All twelve characters render whole, each body in its token color and its
+ * All seven characters render whole, each body in its token color and its
  * line work in the line token, in Light and Dark at both contrasts, with no hex
  * literal in the markup. Decorative by default, so nothing is announced.
  */
@@ -188,17 +177,6 @@ TitledScene.play = async ({ canvasElement }) => {
 
 const row = { display: 'flex', flexWrap: 'wrap', gap: '96px', padding: '32px 64px 64px', alignItems: 'center' };
 
-export const CompetencyAreaCharacters = () => (
-    <div style={row}>
-        {SMART_CHARACTERS.map((character) => (
-            <Illustration key={character} character={character} size={120} data-testid={character} />
-        ))}
-    </div>
-);
-
-/** The five competency area characters take their area's `subtle` step. */
-CompetencyAreaCharacters.play = async ({ canvasElement }) => expectTokenColors(canvasElement, SMART_CHARACTERS);
-
 export const MathCharacters = () => (
     <div style={row}>
         {MATH_CHARACTERS.map((character) => (
@@ -207,7 +185,7 @@ export const MathCharacters = () => (
     </div>
 );
 
-/** The seven math characters take an accent hue at the same strength, never a competency area hue. */
+/** The math characters take an accent hue's `subtle` step, never a competency area hue. */
 MathCharacters.play = async ({ canvasElement }) => expectTokenColors(canvasElement, MATH_CHARACTERS);
 
 /* ------------------------------------------------------------------ sizes */
@@ -215,9 +193,9 @@ MathCharacters.play = async ({ canvasElement }) => expectTokenColors(canvasEleme
 export const Sizes = () => (
     <div style={{ ...row, alignItems: 'flex-end' }}>
         {ILLUSTRATION_SIZES.map((size) => (
-            <Illustration key={size} character="mastering-content" size={size} data-testid={`size-${size}`} />
+            <Illustration key={size} character="root" size={size} data-testid={`size-${size}`} />
         ))}
-        <Illustration character="mastering-content" size={72} data-testid="size-72" />
+        <Illustration character="root" size={72} data-testid="size-72" />
     </div>
 );
 
@@ -225,7 +203,7 @@ export const Sizes = () => (
 Sizes.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     for (const size of [...ILLUSTRATION_SIZES, 72]) {
-        await expectRendered(canvas.getByTestId(`size-${size}`), 'mastering-content', size);
+        await expectRendered(canvas.getByTestId(`size-${size}`), 'root', size);
     }
 };
 
@@ -234,11 +212,11 @@ const atSize = (size) => ({
     name: String(size),
     render: () => (
         <div style={{ padding: `${size * 0.15}px ${size * 0.6}px ${size * 0.5}px ${size * 0.35}px` }}>
-            <Illustration character="technology" size={size} data-testid={`at-${size}`} />
+            <Illustration character="pi" size={size} data-testid={`at-${size}`} />
         </div>
     ),
     play: async ({ canvasElement }) => {
-        await expectRendered(within(canvasElement).getByTestId(`at-${size}`), 'technology', size);
+        await expectRendered(within(canvasElement).getByTestId(`at-${size}`), 'pi', size);
     },
 });
 
@@ -251,7 +229,7 @@ export const Size240 = atSize(240);
 export const DefaultSize = () => <Illustration data-testid="default" />;
 
 DefaultSize.play = async ({ canvasElement }) => {
-    await expectRendered(within(canvasElement).getByTestId('default'), 'mastering-content', 96);
+    await expectRendered(within(canvasElement).getByTestId('default'), 'root', 96);
 };
 
 /* ------------------------------------------------------------------ state */
@@ -260,11 +238,11 @@ DefaultSize.play = async ({ canvasElement }) => {
 export const Rest = {
     render: () => (
         <div style={{ padding: '48px 96px 96px' }}>
-            <Illustration character="advocacy" title="Advocacy" size={96} />
+            <Illustration character="equal" title="Equal" size={96} />
         </div>
     ),
     play: async ({ canvasElement }) => {
-        const el = within(canvasElement).getByRole('img', { name: 'Advocacy' });
+        const el = within(canvasElement).getByRole('img', { name: 'Equal' });
         await expect(el).not.toHaveAttribute('tabindex');
         await expect(getComputedStyle(el).cursor).not.toBe('pointer');
     },
@@ -281,12 +259,12 @@ Decorative.play = async ({ canvasElement }) => {
     await expect(canvas.queryAllByRole('img')).toHaveLength(0);
 };
 
-export const Titled = () => <Illustration character="advocacy" title="Advocacy" />;
+export const Titled = () => <Illustration character="equal" title="Equal" />;
 
 /** With a title, the character is one image with that name, and its parts stay hidden. */
 Titled.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const img = canvas.getByRole('img', { name: 'Advocacy' });
+    const img = canvas.getByRole('img', { name: 'Equal' });
     await expect(img).not.toHaveAttribute('aria-hidden');
     await expect(img.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     await expect(canvas.getAllByRole('img')).toHaveLength(1);
@@ -307,11 +285,6 @@ const single = (character) => ({
     },
 });
 
-export const MasteringContent = single('mastering-content');
-export const Advocacy = single('advocacy');
-export const Technology = single('technology');
-export const Relationships = single('relationships');
-export const SocialEmotional = single('social-emotional');
 export const Dot = single('dot');
 export const ApproximatelyEqual = single('approximately-equal');
 export const Root = single('root');
@@ -328,7 +301,7 @@ export const Interactive = (args) => (
     </div>
 );
 Interactive.args = {
-    character: 'mastering-content',
+    character: 'root',
     size: 160,
 };
 Interactive.argTypes = {
@@ -340,7 +313,7 @@ Interactive.argTypes = {
 
 export const WidthCappedStaysSquare = () => (
     <div style={{ width: 60 }}>
-        <Illustration character="relationships" size={240} style={{ maxInlineSize: '100%' }} />
+        <Illustration character="dot" size={240} style={{ maxInlineSize: '100%' }} />
     </div>
 );
 WidthCappedStaysSquare.play = async ({ canvasElement }) => {

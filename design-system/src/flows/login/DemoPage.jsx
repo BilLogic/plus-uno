@@ -13,13 +13,13 @@ export const DEMO_OPTIONS = [
         value: 'supervisor',
         label: 'Supervisor',
         description: 'Supervise tutors and sessions',
-        illustration: <Illustration character="advocacy" />,
+        illustration: <Illustration character="all" />,
     },
     {
         value: 'tutor',
         label: 'Tutor',
         description: 'Run sessions with students',
-        illustration: <Illustration character="relationships" />,
+        illustration: <Illustration character="dot" />,
     },
 ];
 

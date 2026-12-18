@@ -4,8 +4,8 @@ import { Illustration } from '@/components';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
 /**
- * Specimens for Foundations/Illustrations: the scenes, and the legacy competency
- * area and math characters, drawn by the real `Illustration` component.
+ * Specimens for Foundations/Illustrations: the scenes and the math characters,
+ * drawn by the real `Illustration` component.
  */
 export default {
     title: 'Foundations/Brand/Illustrations',
@@ -59,14 +59,6 @@ const Gallery = ({ characters }) => (
         </div>
     </div>
 );
-
-/** One character per competency area; the body color is the area. */
-export const CompetencyAreaCharacters = {
-    render: () => <Gallery characters={['mastering-content', 'advocacy', 'technology', 'relationships', 'social-emotional']} />,
-    play: async ({ canvas }) => {
-        await expect(canvas.getAllByRole('img')).toHaveLength(5);
-    },
-};
 
 /** Seven math characters for general moments. */
 export const MathCharacters = {
