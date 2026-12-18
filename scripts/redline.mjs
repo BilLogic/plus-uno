@@ -7,8 +7,9 @@
  * the page (`scripts/lib/redline/measure.mjs`) and judges the measurements
  * against the rule registry (`scripts/lib/redline/judge.mjs`). The spacing
  * steps and control heights come from the token source. Findings are graded
- * `fail` or `report`, but the command does not gate yet: it exits 0 whatever
- * it finds, and 1 only when the page could not be measured.
+ * `fail` or `report`, but a single page does not gate: the command exits 0 whatever
+ * it finds, and 1 only when the page could not be measured. The Storybook
+ * runner (`redline-stories.mjs`) is the gate.
  *
  * `--overlay <dir>` draws findings, tags, and guides directly onto the page
  * before taking a full-page screenshot PNG for each measured width.
