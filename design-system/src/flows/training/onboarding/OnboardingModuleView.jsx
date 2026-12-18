@@ -242,17 +242,19 @@ export const OnboardingModuleViewBody = ({
                 />,
             ]}
         >
-            <StepStage step={index} axis="down">
-                {/* Focusable so the keyboard can scroll the page when its content has nothing to focus. */}
-                <div tabIndex={0} role="region" aria-label={current.title} style={column('var(--stack-2xl)')}>
-                    {isCover ? <CoverStep module={module} /> : <ReadingStep module={module} section={section} profile={profile} />}
-                    {saveFailed ? (
-                        <SectionMessage appearance="warning" title="Couldn't save your progress." dismissible={false}>
-                            Check your connection, then choose Save and exit again.
-                        </SectionMessage>
-                    ) : null}
-                </div>
-            </StepStage>
+            {/* Focusable so the keyboard can scroll the page when its content has nothing to focus. */}
+            <div tabIndex={0} aria-label={current.title} style={{ outlineOffset: 'var(--focus-ring-width)' }}>
+                <StepStage step={index} axis="down">
+                    <div style={column('var(--stack-2xl)')}>
+                        {isCover ? <CoverStep module={module} /> : <ReadingStep module={module} section={section} profile={profile} />}
+                        {saveFailed ? (
+                            <SectionMessage appearance="warning" title="Couldn't save your progress." dismissible={false}>
+                                Check your connection, then choose Save and exit again.
+                            </SectionMessage>
+                        ) : null}
+                    </div>
+                </StepStage>
+            </div>
         </FlowShell>
     );
 };
