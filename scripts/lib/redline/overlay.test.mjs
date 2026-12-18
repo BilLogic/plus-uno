@@ -167,7 +167,7 @@ test('every rule in RULES produces findings with an at that resolves to a box', 
   // 4. heading-gap
   const listEl = el({
     selector: 'ul.list',
-    heading: { left: 12, top: 170, width: 216, height: 32, label: 'Section' },
+    heading: { left: 12, top: 186, width: 216, height: 16, label: 'Section' },
     items: [item(12, 204, 216, 32), item(12, 238, 216, 32)],
     box: box(12, 204, 216, 66),
   });
