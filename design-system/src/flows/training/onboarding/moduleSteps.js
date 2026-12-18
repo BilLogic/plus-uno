@@ -25,6 +25,24 @@ export const stepsOf = (module) => [
     ...(module.upcoming ?? []).map((step) => ({ id: step.id, title: step.title, kind: 'upcoming' })),
 ];
 
+/**
+ * The Sidebar rows for a module's steps: one row for each id (a quiz's steps
+ * share one row), ticked once every step under it is in `done`, and upcoming
+ * steps disabled.
+ */
+export const rows = (steps, done) => {
+    const rowOf = (step) => step.rowId ?? step.id;
+    return steps
+        .filter((step, at) => steps.findIndex((other) => rowOf(other) === rowOf(step)) === at)
+        .map((step) => ({
+            id: rowOf(step),
+            text: step.title,
+            done: steps.filter((other) => rowOf(other) === rowOf(step)).every((other) => done.includes(other.id)),
+            disabled: step.kind === 'upcoming',
+            disabledText: step.kind === 'upcoming' ? 'Opens after the reading' : undefined,
+        }));
+};
+
 /** Whether a block applies to a tutor: every key of its profile condition matches the tutor's profile. */
 export const blockFits = (block, profile = {}) =>
     !block.profile || Object.entries(block.profile).every(([key, value]) => profile[key] === value);

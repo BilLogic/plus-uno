@@ -21,13 +21,20 @@ import { StepStage } from '@/templates';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import ModuleBlocks from './ModuleBlocks.jsx';
-import { COVER_STEP_ID, countWord, isRight, ordinal, stepsOf } from './moduleSteps.js';
+import { COVER_STEP_ID, countWord, isRight, ordinal, rows, stepsOf } from './moduleSteps.js';
 
 /** The patterns this view follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Errors', 'Loading', 'Notifications', 'Common actions', 'Navigation', 'Disabled'];
 
 const column = (gap) => ({ display: 'flex', flexDirection: 'column', gap });
 const meta = { color: 'var(--ds-text-subtle)' };
+const iconWrap = { display: 'inline-flex', alignItems: 'center', blockSize: '1lh' };
+const resultRow = {
+    display: 'flex',
+    gap: 'var(--inline-md)',
+    paddingBlock: 'var(--stack-md)',
+    borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
+};
 
 /** The cover step: the module's 16:9 cover (none when it has none yet), its counts, and what it covers. */
 const CoverStep = ({ module }) => {
@@ -131,7 +138,7 @@ const QuizStep = ({ module, question, entry, onPick }) => {
                 >
                     {judged ? (
                         <>
-                            <span style={{ display: 'inline-flex', alignItems: 'center', blockSize: '1lh' }}>
+                            <span style={iconWrap}>
                                 <Icon name={right ? 'check' : 'xmark'} size={16} color={right ? 'success' : 'danger'} />
                             </span>
                             <span>{right ? question.right : question.wrong}</span>
@@ -170,16 +177,8 @@ const QuizDoneStep = ({ module, answers }) => {
                     const first = isRight(question, picks[0]);
                     const tries = picks.findIndex((pick) => isRight(question, pick)) + 1;
                     return (
-                        <li
-                            key={question.id}
-                            style={{
-                                display: 'flex',
-                                gap: 'var(--inline-md)',
-                                paddingBlock: 'var(--stack-md)',
-                                borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
-                            }}
-                        >
-                            <span style={{ display: 'inline-flex', alignItems: 'center', blockSize: '1lh' }}>
+                        <li key={question.id} style={resultRow}>
+                            <span style={iconWrap}>
                                 <Icon name={first ? 'check' : 'rotate'} size={16} color={first ? 'success' : 'subtle'} />
                             </span>
                             <div style={column('var(--stack-sm)')}>
@@ -254,12 +253,13 @@ export const OnboardingModuleViewBody = ({
     const go = (stepId) => setInternalStepId(stepId);
 
     const handlePick = (question, value) => {
-        const entry = answers[question.id] ?? { picks: [] };
         const judged = isAnswered(question, value);
-        const picks = judged ? [...entry.picks, value] : entry.picks;
-        setAnswers({ ...answers, [question.id]: { selected: value, picks } });
         // Only the first judged pick goes to the team.
-        if (judged && entry.picks.length === 0) onAnswer?.(question.id, value);
+        if (judged && !(answers[question.id]?.picks.length)) onAnswer?.(question.id, value);
+        setAnswers((all) => {
+            const picks = all[question.id]?.picks ?? [];
+            return { ...all, [question.id]: { selected: value, picks: judged ? [...picks, value] : picks } };
+        });
     };
 
     // The Sidebar has one Quiz row for every quiz step; it opens the first.
@@ -273,13 +273,7 @@ export const OnboardingModuleViewBody = ({
     const sidebarInner = useMemo(() => ({
         areaLabel: 'Onboarding',
         label: 'Module sections',
-        rows: isReady ? steps.filter((step, at) => steps.findIndex((other) => (other.rowId ?? other.id) === (step.rowId ?? step.id)) === at).map((step) => ({
-            id: step.rowId ?? step.id,
-            text: step.title,
-            done: steps.filter((other) => (other.rowId ?? other.id) === (step.rowId ?? step.id)).every((other) => done.includes(other.id)),
-            disabled: step.kind === 'upcoming',
-            disabledText: step.kind === 'upcoming' ? 'Opens after the reading' : undefined,
-        })) : [],
+        rows: isReady ? rows(steps, done) : [],
     // `done` is rebuilt each render; its content is what matters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }), [isReady, steps, done.join('|')]);

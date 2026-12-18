@@ -173,7 +173,7 @@ export const HELPING_STUDENTS = {
             options: [
                 { value: 'you', label: 'You do, if they are assigned to you' },
                 { value: 'lead-tutor', label: 'Your lead tutor' },
-                { value: 'student', label: 'The student moves themselves' },
+                { value: 'ask-for-help', label: 'Your lead tutor, once you use Ask for help' },
             ],
             correct: ['you'],
             right: 'Right. You move your own assigned students into your room as they arrive.',

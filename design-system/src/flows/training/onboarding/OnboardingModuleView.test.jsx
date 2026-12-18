@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import OnboardingModuleView from './OnboardingModuleView.jsx';
 import { HELPING_STUDENTS, PROFILE_LIVE, PROFILE_REGULAR } from './moduleFixtures.js';
-import { blockFits, isRight, ordinal, stepsOf, visibleBlocks } from './moduleSteps.js';
+import { blockFits, isRight, ordinal, rows, stepsOf, visibleBlocks } from './moduleSteps.js';
 
 afterEach(() => {
     cleanup();
@@ -25,6 +25,16 @@ describe('Training › module steps', () => {
             ['Quiz', 'quiz-done'],
             ['Reflect', 'upcoming'],
         ]);
+    });
+
+    it('folds the quiz steps into one Sidebar row, ticked once all are done, with upcoming steps disabled', () => {
+        const steps = stepsOf(HELPING_STUDENTS);
+        const quizIds = steps.filter((step) => step.rowId === 'quiz').map((step) => step.id);
+        const rowsFor = (done) => rows(steps, done);
+        expect(rowsFor([]).map((row) => row.id)).toEqual(['before-you-start', 'before-students-join', 'getting-started', 'tutoring', 'tools-for-supporting-students', 'quiz', 'reflect']);
+        expect(rowsFor(quizIds.slice(1)).find((row) => row.id === 'quiz').done).toBe(false);
+        expect(rowsFor(quizIds).find((row) => row.id === 'quiz').done).toBe(true);
+        expect(rowsFor([]).find((row) => row.id === 'reflect')).toMatchObject({ disabled: true, disabledText: 'Opens after the reading' });
     });
 
     it('judges a single answer and a select-all answer as right only when it is exactly the right one', () => {
@@ -72,7 +82,7 @@ describe('Training › OnboardingModuleView quiz', () => {
         const user = userEvent.setup();
         const onAnswer = vi.fn();
         open({ currentStepId: 'quiz-1', onAnswer });
-        expect(screen.getByText('Quiz · question 1 of 3')).toBeInTheDocument();
+        expect(screen.getByText(`Quiz · question 1 of ${HELPING_STUDENTS.quiz.length}`)).toBeInTheDocument();
         await user.click(screen.getByRole('radio', { name: 'When their turn comes on the dashboard' }));
         expect(screen.getByRole('status', { name: 'Your answer' })).toHaveTextContent('Not quite. Help requests come first, even mid-rotation. Pick again.');
         expect(next()).toBeDisabled();
