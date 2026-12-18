@@ -14,6 +14,9 @@
 
 import { TOLERANCE, mode, round } from './shared.mjs';
 
+// The smallest control height (control-sm): the least a heading can be and still read as a row.
+const SMALLEST_ROW = 24;
+
 export default {
   id: 'heading-gap',
   description: "A heading sits farther from its list than its items sit from each other, or is a full row in the list's rhythm.",
@@ -35,7 +38,10 @@ export default {
       const fromHeading = items[0].top - (list.heading.top + list.heading.height);
       if (fromHeading > between + TOLERANCE) continue;
       // A heading as tall as the items is a row of the list: the items' gap is enough.
-      const rowHeight = Math.min(...items.map((item) => item.height));
+      // An item that is itself a block of rows (a parent with its children) is taller than one row: measure single rows only.
+      // When every item is such a block, a row is at least the smallest control height.
+      const rows = items.filter((item) => !item.stack);
+      const rowHeight = rows.length ? Math.min(...rows.map((item) => item.height)) : SMALLEST_ROW;
       if (list.heading.height >= rowHeight - TOLERANCE && fromHeading >= between - TOLERANCE) continue;
       findings.push({
         selector: list.selector,

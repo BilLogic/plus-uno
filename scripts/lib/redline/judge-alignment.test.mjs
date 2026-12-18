@@ -585,6 +585,13 @@ test("heading-gap: the Sidebar's titles are full rows 2 above rows 2 apart, and 
   assert.deepEqual(run([list(202, [item(12, 204, 216, 32), item(12, 238, 216, 32), item(12, 272, 216, 32)])], 'heading-gap'), []);
 });
 
+test('heading-gap: a full-row title 2 above parent rows that hold their children passes', () => {
+  const parent = (top, height) => ({ ...item(12, top, 216, height), stack: true });
+  assert.deepEqual(run([list(202, [parent(204, 100), parent(306, 66), item(12, 374, 216, 32)])], 'heading-gap'), []);
+  assert.deepEqual(run([list(202, [parent(204, 100), parent(306, 66)])], 'heading-gap'), []);
+  assert.equal(run([list(202, [parent(204, 100), parent(306, 66)], 16)], 'heading-gap').length, 1, 'a short heading is still reported');
+});
+
 test('heading-gap: a short heading 2 above rows 2 apart is reported', () => {
   const [finding, ...rest] = run([list(202, [item(12, 204, 216, 32), item(12, 238, 216, 32), item(12, 272, 216, 32)], 16)], 'heading-gap');
   assert.equal(rest.length, 0);
