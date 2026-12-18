@@ -6,8 +6,10 @@
 
 import { LEAD_ACCOUNT } from '../../home/fixtures.js';
 import { ANA_SOTO } from '../lessons/fixtures.js';
+import { moduleCover } from './moduleCovers.js';
 
 export { ANA_SOTO, LEAD_ACCOUNT };
+
 
 /** The ten modules that gate the Toolkit, in the order they unlock. */
 export const MODULES = [
@@ -70,7 +72,7 @@ export const progressOf = (modulesDone, lessonsDone) => {
  */
 export const moduleRowsOf = (modulesDone) => MODULES.map((module, index) => {
     const position = index + 1;
-    const base = { ...module, number: position, time: formatMinutes(module.minutes) };
+    const base = { ...module, number: position, time: formatMinutes(module.minutes), cover: moduleCover(module.id) };
     if (index < modulesDone) return { ...base, status: 'done' };
     if (index === modulesDone) {
         return modulesDone

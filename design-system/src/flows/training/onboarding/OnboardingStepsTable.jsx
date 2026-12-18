@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, DynamicTable, Skeleton, StatusTag, Tooltip, VisuallyHidden } from '@/components';
+import { Button, DynamicTable, Image, Skeleton, StatusTag, Tooltip, VisuallyHidden } from '@/components';
 import { Table } from '@/templates';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -16,7 +16,30 @@ const STATUS = {
 };
 
 const subtle = { color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' };
+// The step number keeps one width, so two-digit numbers do not push their title right.
+const number = { ...subtle, inlineSize: 'var(--image-sm)', flex: 'none' };
 const titleCell = { display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)' };
+
+// The cover slot: 16:9, as wide as the large image size, so its height stays
+// under the compact Button that sets the row height. It is drawn on every
+// module row, empty or not, so titles start at the same left edge.
+const coverSlot = {
+    flex: 'none',
+    inlineSize: 'var(--image-lg)',
+    aspectRatio: '16 / 9',
+    borderRadius: 'var(--radius-md)',
+    overflow: 'hidden',
+};
+const coverImage = { inlineSize: '100%', blockSize: '100%', objectFit: 'cover' };
+
+/** A module's cover thumbnail, decorative: the title names the row. */
+const Cover = ({ src }) => (
+    <span style={coverSlot} aria-hidden="true">
+        {src ? <Image src={src} alt="" style={coverImage} /> : null}
+    </span>
+);
+
+Cover.propTypes = { src: PropTypes.string };
 
 // The columns. Every column but the title sets a width, so the two tables
 // line up and the title takes the room left. The widths are steps of the
@@ -53,7 +76,7 @@ LockedTitle.propTypes = {
     tip: PropTypes.string.isRequired,
 };
 
-const stepRow = (step, { onOpen, onAction }) => {
+const stepRow = (step, { onOpen, onAction, hasCovers }) => {
     const status = STATUS[step.status];
     return {
         key: step.id,
@@ -62,7 +85,8 @@ const stepRow = (step, { onOpen, onAction }) => {
                 key: step.number,
                 content: (
                     <span style={titleCell}>
-                        <span style={subtle}>{step.number}</span>
+                        <span style={number}>{step.number}</span>
+                        {hasCovers ? <Cover src={step.cover} /> : null}
                         {step.status === 'locked' ? (
                             <LockedTitle id={`${step.id}-lock-tip`} title={step.title} tip={step.lockTip} />
                         ) : (
@@ -118,7 +142,7 @@ const StepsTable = ({ title, noun, meta, rows, isLoading, isFolded = false, skel
             head={headOf(noun)}
             rows={isLoading
                 ? skeletonWidths.map((width, i) => skeletonRow(`loading-${i}`, width))
-                : rows.map((step) => stepRow(step, { onOpen, onAction }))}
+                : rows.map((step) => stepRow(step, { onOpen, onAction, hasCovers: rows.some((row) => row.cover) }))}
         />
     </Table>
 );
@@ -143,6 +167,8 @@ const stepShape = PropTypes.shape({
     time: PropTypes.string.isRequired,
     status: PropTypes.oneOf(Object.keys(STATUS)).isRequired,
     action: PropTypes.string,
+    /** A module's cover picture (a URL); without one its title keeps its place. */
+    cover: PropTypes.string,
     lockTip: PropTypes.string,
 });
 
