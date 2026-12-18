@@ -40,6 +40,7 @@ const defaultProps = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16379:6603"
         part="SessionInfoCard"
         flow="Toolkit"
         component={SessionInfoCard}

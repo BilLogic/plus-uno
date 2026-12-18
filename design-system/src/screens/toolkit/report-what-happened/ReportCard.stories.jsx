@@ -26,6 +26,7 @@ export const RULES = [
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16379:34670"
         part="ReportCard"
         flow="Toolkit"
         component={ReportCard}

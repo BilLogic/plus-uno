@@ -28,6 +28,7 @@ const defaultProps = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16379:11218"
         part="RosterRecapSection"
         flow="Toolkit"
         component={RosterRecapSection}

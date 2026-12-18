@@ -37,6 +37,7 @@ const defaultProps = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16379:13514"
         part="AiQuestionBlock"
         flow="Toolkit"
         component={AiQuestionBlock}

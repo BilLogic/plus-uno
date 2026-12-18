@@ -398,6 +398,7 @@ export function readShelves(repoRoot = REPO_ROOT) {
             role: rec.role || '',
             kind: rec.kind || 'Happy path',
             steps: rec.steps || [],
+            figmaNode: typeof rec.figmaNode === 'string' ? rec.figmaNode : null,
             doneWhen: rec.doneWhen || '',
             walk: rec.walk ?? null,
           });

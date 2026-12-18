@@ -34,6 +34,7 @@ const defaultProps = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16379:11221"
         part="RecordingUploadSection"
         flow="Toolkit"
         component={RecordingUploadSection}

@@ -13,6 +13,7 @@ import {
 
 const renderScreenDocs = () => (
     <ScreenPage
+        figmaNode="16136:75"
         name="Log in"
         area="Login"
         purpose={LOG_IN_PURPOSE}

@@ -49,6 +49,7 @@ FramedSubmittedModal.propTypes = SubmittedModal.propTypes;
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16379:12361"
         part="SubmittedModal"
         flow="Toolkit"
         component={FramedSubmittedModal}

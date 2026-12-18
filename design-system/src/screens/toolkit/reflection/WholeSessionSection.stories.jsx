@@ -41,6 +41,7 @@ const defaultProps = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16379:8957"
         part="WholeSessionSection"
         flow="Toolkit"
         component={WholeSessionSection}

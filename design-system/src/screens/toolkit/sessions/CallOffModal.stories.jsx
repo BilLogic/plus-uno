@@ -84,6 +84,7 @@ SentFlag.propTypes = { result: PropTypes.oneOf(['calledOff', 'calledOffLate']).i
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16341:48933"
         statePicker
         part="CallOffModal"
         flow="Toolkit"

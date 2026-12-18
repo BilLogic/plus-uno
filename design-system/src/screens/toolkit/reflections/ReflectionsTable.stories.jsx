@@ -23,6 +23,7 @@ export const RULES = [
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16379:17696"
         part="ReflectionsTable"
         flow="Toolkit"
         component={ReflectionsTable}
