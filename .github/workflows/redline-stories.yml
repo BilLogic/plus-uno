@@ -1,13 +1,14 @@
 name: redline:stories
 
 # Runs the redline check across every Storybook story at 1440, 1280, 1024, and
-# 768 on pull requests, starting in report-only mode.
+# 768 on pull requests. The rules in PROMOTED_FAIL_RULES gate: an unaccepted
+# finding from one fails the job. Every other rule reports.
 #
 # Runs as its own concurrent pull-request workflow rather than inside
 # `check:harness` (which installs no root packages and runs in seconds) or
 # inside `storybook-gate.yml` (whose jobs are registry-generated blocking gates).
-# Each rule is report-only by default, so this job passes until rules are
-# promoted to fail severity.
+# The redline fixture stories are left out of the run: they break rules on
+# purpose, and only the check's own tests measure them.
 #
 # Spot-run: `gh workflow run redline-stories.yml`.
 

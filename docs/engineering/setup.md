@@ -350,7 +350,7 @@ corpus:
   widths (1440, 1280, 1024 and 768) against `scripts/lib/redline/rules/` and
   reports, exit 0. Pass `--overlay <dir>` to draw findings and guides onto the
   page and save full-page screenshot PNGs before reporting. Its known-bad
-  fixture is the `Get started/Redline fixtures` story.
+  fixtures are the `Get started/Redline fixtures` stories.
 - **Full Storybook (`npm run redline:stories`):** measures every story in a
   built Storybook (`dist/storybook`, or a live server via `--url`) across the
   same four widths, clearing and writing `dist/redline/summary.json`, per-story
@@ -369,7 +369,8 @@ corpus:
   story out and are skipped themselves. Only the PageView's page and a fit
   stage's inner box are unscaled; a prototype's own inline scale stays. Stories under
   Foundations and Get started are specimens and guides for readers, so the
-  runner skips them (the redline fixtures stay: they are the known-bad cases).
+  runner skips them. So are the redline fixtures, the known-bad cases, which
+  break rules on purpose: `--filter redline-fixtures` measures them.
 - **Galleries (`parameters.redline.gallery`):** a story that shows many examples
   side by side sets `gallery: true`; the rules marked `perView` (`one-h1`,
   `one-primary`, `one-raised-card`) skip it, `repeated-facts` ignores its status,
@@ -390,18 +391,28 @@ corpus:
   `label` (supplying both requires both to match). Accepted findings appear in
   `summary.accepted` with their reason and leave the exit code as it was; exceptions that
   matched nothing or name an unknown rule are listed per story in the summary.
-- **Promoting a rule to fail:** every rule runs report-only while
-  `PROMOTED_FAIL_RULES` in `scripts/lib/redline/runner.mjs` is empty. Verify a
-  rule locally with `npm run redline:stories -- --fail-rule <rule-id>` (unknown
-  ids error with the list of valid rule ids), then add its id to
-  `PROMOTED_FAIL_RULES` so unaccepted findings from that rule exit 1 in CI.
+- **Which rules gate:** the ids in `PROMOTED_FAIL_RULES` in
+  `scripts/lib/redline/runner.mjs` run at fail, so an unaccepted finding from
+  one exits 1 in CI; every other rule reports. The craft rules, and which
+  rule checks each, are
+  [`craft-rules.md`](../../design-system/guidelines/foundations/craft-rules.md).
+- **Promoting a rule to fail:** a rule joins only when it is quiet on every
+  story of the corpus (no unaccepted finding outside the fixtures) and fails a
+  deliberately bad case, both seen. Verify quiet locally with
+  `npm run redline:stories -- --fail-rule <rule-id>` (unknown ids error with
+  the list of valid rule ids). Add the bad and good measured case to
+  `scripts/lib/redline/judge-gate.test.mjs` and a rendered bad case to
+  `CraftBreaks` in `design-system/src/storybook-docs/RedlineFixtures.stories.jsx`,
+  then add the id to `PROMOTED_FAIL_RULES`. A rule that starts to find things
+  on a story is fixed in the story, or accepted there with a reason; its
+  severity stays.
 
 **False-positive estimates (one rule per row).** From the triage of the full
 run (3,249 stories, four widths, 21,610 findings), each rule's share of findings
 that were the rule's fault (not the component's), updated by the fixes that
 followed it. The "now" figures are estimates from that triage, not a re-run. A
-rule over 20% stays report-only, as every rule does while `PROMOTED_FAIL_RULES`
-is empty, and its note names what is left.
+rule over 20% stays report-only, and its note names what is left. Gating needs
+more than a low estimate: see "Promoting a rule to fail" above.
 
 | Rule | Run | Now | Status |
 |---|---:|---:|---|

@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { Button, CountTag, Tabs, TextField } from '@/components';
+import { Card } from '@/templates';
 
 /**
  * Known-bad screens for the redline check (`npm run redline`). Each story
@@ -101,5 +102,47 @@ export const CountOnce = () => (
         <div style={TOOLBAR_ROW}>
             <Button text="Export" />
         </div>
+    </div>
+);
+
+const CRAFT_BREAKS = `
+.redline-fixture-craft { display: flex; flex-direction: column; gap: var(--page-stack-md); }
+.redline-fixture-craft .redline-fixture-heading { margin: 0 0 0 0; }
+.redline-fixture-craft .redline-fixture-list { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; } /* docs-literal: items farther apart than the heading */
+.redline-fixture-craft .redline-fixture-truncating .plus-template-card-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* docs-literal: a Card title that truncates */
+.redline-fixture-craft .redline-fixture-proportional .plus-count.plus-count { font-variant-numeric: normal; }
+`;
+
+/**
+ * One screen that breaks each rule the gate holds, once: a Card inside a Card,
+ * two raised Cards, a Count tag in proportional figures, a Card title that
+ * ends in an ellipsis, a heading closer to its list than the list's own
+ * items, and two selected items in one navigation. The gate run leaves the
+ * fixtures out; only the check's own tests measure this one.
+ */
+export const CraftBreaks = () => (
+    <div className="redline-fixture-craft" style={{ maxWidth: 'var(--content-width)', padding: 'var(--page-pad)' }}>
+        <style>{CRAFT_BREAKS}</style>
+        <Card surface="raised" title="Outer">
+            <Card surface="raised" title="Inner">Nested</Card>
+        </Card>
+        <div className="redline-fixture-proportional">
+            <CountTag value={12} />
+        </div>
+        <div className="redline-fixture-truncating" style={{ width: 160 }}>
+            <Card title="A very long Card title that cannot fit its line">Body</Card>
+        </div>
+        <div>
+            <h3 className="redline-fixture-heading">Today</h3>
+            <ul className="redline-fixture-list">
+                <li>First</li>
+                <li>Second</li>
+                <li>Third</li>
+            </ul>
+        </div>
+        <nav aria-label="Fixture navigation">
+            <a href="#one" aria-current="page">One</a>
+            <a href="#two" aria-current="page">Two</a>
+        </nav>
     </div>
 );
