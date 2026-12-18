@@ -321,6 +321,12 @@ describe('HomePageBody', () => {
 
             expect(within(items[4]).getByText(/Certified Tutor · 18 of 27 lessons/)).toBeInTheDocument();
             expect(within(items[4]).getByRole('button', { name: 'Start lesson' })).toBeInTheDocument();
+            expect(within(items[4]).getByRole('progressbar', { name: '18 of 27 lessons' })).toBeInTheDocument();
+            expect(items[4].querySelector('.plus-icon')).toBeNull();
+            const certifiedTitle = within(items[4]).getByText(/Certified Tutor · 18 of 27 lessons/);
+            const openTitle = within(items[0]).getByText("Reflection for Tuesday's session");
+            expect(certifiedTitle.style.fontWeight).toBe('var(--type-weight-medium)');
+            expect(certifiedTitle.style.fontWeight).toBe(openTitle.style.fontWeight);
 
             // Last 3 are done items without action buttons
             expect(within(items[5]).getByText("Reflection for Monday's session")).toBeInTheDocument();
