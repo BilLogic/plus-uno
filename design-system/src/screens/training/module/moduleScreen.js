@@ -1,11 +1,11 @@
 import * as postSessionFlows from '@/flows/post-session/postSessionFlows.js';
 import { flowsForScreen } from '@/storybook-docs/flow-parts/flowsForScreen.js';
 import { purposeOf } from '@/storybook-docs/flow-parts/purposeOf.js';
-import screenStoriesRaw from './OnboardingModuleScreen.stories.jsx?raw';
+import screenStoriesRaw from './ModuleScreen.stories.jsx?raw';
 
 export { purposeOf };
 
-/** The Screen's purpose, read from the meta docblock of OnboardingModuleScreen.stories.jsx. */
+/** The Screen's purpose, read from the meta docblock of ModuleScreen.stories.jsx. */
 export const MODULE_PURPOSE = purposeOf(screenStoriesRaw);
 
 /** The Screen's docs page id, which Training Flows and Overview link to. */

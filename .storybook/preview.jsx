@@ -725,6 +725,7 @@ const preview = {
               "Onboarding",
               [
                 "Overview",
+                "Detail",
                 "Onboarding steps table",
                 "Certificate card",
                 "Onboarding module card (Lead tutor)",

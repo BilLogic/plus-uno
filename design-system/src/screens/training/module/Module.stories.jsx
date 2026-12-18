@@ -27,7 +27,7 @@ const DONE_BEFORE = {
  * on the tutor's profile shows only the version that fits, with a line saying
  * why. Quiz and Reflect are listed as coming up.
  *
- * Run: npx vitest run --project=storybook design-system/src/screens/training/onboarding/OnboardingModule.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/training/module/Module.stories.jsx
  */
 export default {
     title: 'Screens/Training/Onboarding/Detail',

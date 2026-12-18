@@ -3,13 +3,13 @@ import { expect, userEvent, within } from 'storybook/test';
 
 import ScreenPage from '@/storybook-docs/flow-parts/ScreenPage.jsx';
 import OnboardingModuleView from '@/flows/training/onboarding/OnboardingModuleView.jsx';
-import * as moduleStates from './OnboardingModule.stories.jsx';
+import * as moduleStates from './Module.stories.jsx';
 import {
     MODULE_FLOWS,
     MODULE_PARTS,
     MODULE_PURPOSE,
     MODULE_STATES_PREFIX,
-} from './onboardingModuleScreen.js';
+} from './moduleScreen.js';
 
 const renderScreenDocs = () => (
     <ScreenPage

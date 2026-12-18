@@ -4,7 +4,7 @@
 
 Onboarding steps: the ten modules in strict order, then the five lessons open alongside them. A done or current module opens; a later one is locked, and its title says which module unlocks it.
 
-- **Screen:** Onboarding
+- **Screen:** Onboarding/Overview
 - **Story file:** `design-system/src/screens/training/onboarding/OnboardingStepsTable.stories.jsx`
 - **Source:** `design-system/src/flows/training/onboarding/OnboardingStepsTable.jsx`
 

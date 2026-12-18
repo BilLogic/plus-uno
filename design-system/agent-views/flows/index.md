@@ -264,4 +264,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Lessons/Detail](Screens/Training/Lessons/Detail.md) — Training; 0 parts
 - [Lessons/Overview](Screens/Training/Lessons/Overview.md) — Training; 0 parts
 - [Onboarding/Detail](Screens/Training/Onboarding/Detail.md) — Training; 0 parts
-- [Onboarding/Overview](Screens/Training/Onboarding/Overview.md) — Training; 0 parts
+- [Onboarding/Overview](Screens/Training/Onboarding/Overview.md) — Training; 3 parts
+  - [Certificate card](Screens/Training/Onboarding/Overview/Certificate card.md)
+  - [Onboarding module card (Lead tutor)](Screens/Training/Onboarding/Overview/Onboarding module card (Lead tutor).md)
+  - [Onboarding steps table](Screens/Training/Onboarding/Overview/Onboarding steps table.md)
