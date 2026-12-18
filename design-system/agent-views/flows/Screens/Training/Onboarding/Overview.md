@@ -32,4 +32,4 @@ Onboarding, Loading, Done, DoneModulesOpen, LeadTutor
 What this Screen draws belongs to its canvas and its parts.
 
 - **Template:** `Card`, `Frame`, `Page`, `Section`, `Table`
-- **Components:** `Accordion`, `Button`, `DynamicTable`, `Heading`, `HeadingContextProvider`, `Icon`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tile`, `Tooltip`, `VisuallyHidden`
+- **Components:** `Accordion`, `Button`, `DynamicTable`, `Heading`, `HeadingContextProvider`, `Icon`, `Image`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tile`, `Tooltip`, `VisuallyHidden`

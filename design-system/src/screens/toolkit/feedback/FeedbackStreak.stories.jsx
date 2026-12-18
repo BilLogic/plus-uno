@@ -52,6 +52,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
+    tags: ['!dev'],
     name: 'Feedback streak',
     parameters: {
         redline: { gallery: true },
@@ -79,11 +80,13 @@ export const PartPageStory = {
 /* ---------- Declared state stories for the Part ---------- */
 
 export const OnAStreak = {
+    tags: ['!dev'],
     name: 'On a streak',
     render: (args) => <FeedbackStreak {...args} />,
 };
 
 export const NoTipTried = {
+    tags: ['!dev'],
     name: 'No tip tried',
     args: FEEDBACK_PAGE.earlier.streak,
     render: (args) => <FeedbackStreak {...args} />,

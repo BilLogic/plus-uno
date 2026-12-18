@@ -66,6 +66,7 @@ export default {
 };
 
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'AI question block',
     render: renderPage,
@@ -76,6 +77,7 @@ export const PartPageStory = {
 };
 
 export const ReadingYourNotes = {
+    tags: ['!dev'],
     name: 'Reading your notes',
     args: {
         name: 'Iris',
@@ -90,6 +92,7 @@ export const ReadingYourNotes = {
 };
 
 export const ReadingPastReflections = {
+    tags: ['!dev'],
     name: 'Reading past reflections',
     args: {
         name: 'Iris',
@@ -104,6 +107,7 @@ export const ReadingPastReflections = {
 };
 
 export const ReadingAPastTranscript = {
+    tags: ['!dev'],
     name: 'Reading a past transcript',
     args: {
         name: 'Iris',
@@ -118,6 +122,7 @@ export const ReadingAPastTranscript = {
 };
 
 export const CheckingAPastRecording = {
+    tags: ['!dev'],
     name: 'Checking a past recording',
     args: {
         name: 'Iris',
@@ -132,6 +137,7 @@ export const CheckingAPastRecording = {
 };
 
 export const QuestionReady = {
+    tags: ['!dev'],
     name: 'Question ready',
     args: {
         name: 'Iris',

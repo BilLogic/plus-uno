@@ -66,6 +66,7 @@ export default {
 };
 
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'AI note cleanup',
     render: renderPage,
@@ -78,6 +79,7 @@ export const PartPageStory = {
 const renderPreview = (args) => <AiNoteCleanup {...args} />;
 
 export const NoteFromTheSession = {
+    tags: ['!dev'],
     name: 'Note from the session',
     args: {
         label: 'Session note',
@@ -94,6 +96,7 @@ export const NoteFromTheSession = {
 };
 
 export const InReview = {
+    tags: ['!dev'],
     name: 'In review',
     args: {
         label: 'Session note',
@@ -111,6 +114,7 @@ export const InReview = {
 };
 
 export const Kept = {
+    tags: ['!dev'],
     name: 'Kept',
     args: {
         label: 'Session note',
@@ -127,6 +131,7 @@ export const Kept = {
 };
 
 export const NoNote = {
+    tags: ['!dev'],
     name: 'No note',
     args: {
         label: 'Session note',

@@ -189,7 +189,7 @@ const MOVED_LOGIN_APP_DOCS = {
   'flows-login-before-you-start': 'Screens/Login/Before you start',
   'flows-login-try-a-demo': 'Screens/Login/Try a demo',
   'flows-login-parts-log-in-card': 'Screens/Login/Login card',
-  'flows-login-parts-login-shell': 'Screens/Login/Shared parts/Login page',
+  'flows-login-parts-login-shell': 'Screens/Login/Login page',
   'flows-app-overview': 'Flows/Program Administration/No blueprint scenario/Move between areas of the app',
   'flows-app-key-flows': 'Flows/Program Administration/No blueprint scenario/Move between areas of the app',
   'flows-app-app-journey': 'Flows/Program Administration/No blueprint scenario/Move between areas of the app',
@@ -215,6 +215,7 @@ const MOVED_ADMIN_DOCS = {
 
 
 const MOVED_SCREEN_SHELF = {
+  'screens-login-shared-parts-login-page': 'Screens/Login/Login page',
   'screens-toolkit-reflection-student-questions-section': 'Screens/Toolkit/Reflections/Student questions section',
   'screens-toolkit-reflection-recording-upload-section': 'Screens/Toolkit/Reflections/Recording upload section',
   'screens-toolkit-session-view-roster-changes-section': 'Screens/Toolkit/Sessions/Roster changes section',
@@ -305,7 +306,7 @@ test('the renamed and folded docs ids each redirect to a live page', () => {
   const movedFlowIds = new Set(
     flowShelfMoves().flatMap(({ oldTitle, newTitle }) => [toId(oldTitle), toId(newTitle)]),
   );
-  assert.equal(rules.length, 283);
+  assert.equal(rules.length, 284);
   for (const r of rules) {
     if (movedFlowIds.has(r.from) && movedFlowIds.has(r.to)) continue;
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
@@ -1085,7 +1086,7 @@ test('every retired Login and App docs and story id redirects to its new shelf p
       'flows-login-parts-log-in-card--part-page-story',
       'flows-login-parts-log-in-card--default',
     ],
-    'screens-login-shared-parts-login-page--docs': ['flows-login-parts-login-shell--part-page-story'],
+    'screens-login-login-page--docs': ['flows-login-parts-login-shell--part-page-story', 'screens-login-shared-parts-login-page--part-page-story'],
     'flows-onboarding-no-blueprint-scenario-log-out--docs': [
       'flows-app-app-journey--test-log-out-returns-to-log-in',
     ],

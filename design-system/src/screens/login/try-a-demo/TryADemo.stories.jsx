@@ -9,7 +9,7 @@ import DemoPage from '@/flows/login/DemoPage.jsx';
 export default {
     title: 'Screens/Login/Try a demo',
     component: DemoPage,
-    tags: ['!autodocs'],
+    tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },
     args: {
         onContinue: fn(),

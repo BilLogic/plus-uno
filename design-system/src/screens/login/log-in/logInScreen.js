@@ -21,7 +21,7 @@ export const LOG_IN_PARTS = [
     {
         name: 'Login page',
         purpose: FLOW_PARTS_DATA.Login.LoginPage.description,
-        docsId: 'screens-login-shared-parts-login-page--docs',
+        docsId: 'screens-login-login-page--docs',
     },
 ];
 

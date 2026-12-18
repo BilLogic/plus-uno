@@ -65,6 +65,7 @@ export default {
 };
 
 export const PartPageStory = {
+    tags: ['!dev'],
     name: 'Whole session section',
     parameters: {
         redline: { gallery: true },
@@ -83,6 +84,7 @@ export const PartPageStory = {
 };
 
 export const Open = {
+    tags: ['!dev'],
     name: 'Open',
     args: {
         answers: { rating: 0, worked: [], better: [], aiAnswer: '', concern: { choices: [], description: '' } },
@@ -94,6 +96,7 @@ export const Open = {
 };
 
 export const UnansweredOnSubmit = {
+    tags: ['!dev'],
     name: 'Unanswered on submit',
     args: {
         answers: { rating: 0, worked: [], better: [], aiAnswer: '', concern: { choices: [], description: '' } },
@@ -105,6 +108,7 @@ export const UnansweredOnSubmit = {
 };
 
 export const Rated2 = {
+    tags: ['!dev'],
     name: 'Rated 2',
     args: {
         answers: { rating: 2, better: ['Tech friction'], worked: [], aiAnswer: '', concern: { choices: ['No'], description: '' } },
@@ -116,6 +120,7 @@ export const Rated2 = {
 };
 
 export const Rated3 = {
+    tags: ['!dev'],
     name: 'Rated 3',
     args: {
         answers: { rating: 3, better: ['Pacing'], worked: ['Good pacing'], aiAnswer: '', concern: { choices: ['No'], description: '' } },
@@ -127,6 +132,7 @@ export const Rated3 = {
 };
 
 export const Rated5 = {
+    tags: ['!dev'],
     name: 'Rated 5',
     args: {
         answers: { rating: 5, better: [], worked: ['Clear structure', 'Good pacing'], aiAnswer: '', concern: { choices: ['No'], description: '' } },
@@ -138,6 +144,7 @@ export const Rated5 = {
 };
 
 export const RatedFollowUpUnansweredOnSubmit = {
+    tags: ['!dev'],
     name: 'Rated, follow-up unanswered on submit',
     args: {
         answers: { rating: 4, better: [], worked: [], aiAnswer: '', concern: { choices: [], description: '' } },

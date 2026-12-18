@@ -6,7 +6,7 @@ import LoginPage from '@/flows/login/LoginPage.jsx';
 import * as stories from './LoginPage.stories.jsx';
 
 export default {
-    title: 'Screens/Login/Shared parts/Login page',
+    title: 'Screens/Login/Login page',
     component: LoginPage,
     tags: ['autodocs'],
     parameters: {
@@ -55,6 +55,7 @@ function renderPage() {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'Login page',
     render: renderPage,

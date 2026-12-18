@@ -6278,7 +6278,21 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/flows-login-parts-login-shell--docs" }
-  to = "/storybook/?path=/docs/screens-login-shared-parts-login-page--docs"
+  to = "/storybook/?path=/docs/screens-login-login-page--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/screens-login-shared-parts-login-page--docs" }
+  to = "/storybook/?path=/docs/screens-login-login-page--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/story/screens-login-shared-parts-login-page--part-page-story" }
+  to = "/storybook/?path=/docs/screens-login-login-page--docs"
   status = 301
   force = true
 
@@ -6600,7 +6614,7 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/flows-login-parts-login-shell--part-page-story" }
-  to = "/storybook/?path=/docs/screens-login-shared-parts-login-page--docs"
+  to = "/storybook/?path=/docs/screens-login-login-page--docs"
   status = 301
   force = true
 

@@ -1224,8 +1224,9 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
   const screenGuideCall = (screen) => `ds_guide("screen ${guideSlug(`${screen.area}/${screen.name}`)}")`;
   /** A flow's agent view by name, the list of flows, or the answer an unknown name gets. */
   function flowGuide(name) {
-    const listed = flows.map((f) => `${f.name} → ${flowGuideCall(f)}`).join('; ') || 'none yet';
-    if (!name) return { topic: 'flows', path: `${AGENT_VIEWS}/flows/index.md`, text: `Flows: one user story by blueprint phase. ${listed}.`, next: 'ds_guide("flow <name>") opens one.' };
+    const where = (f) => f.title?.split('/').slice(1, 3).join(' › ');
+    const listed = flows.map((f) => `${where(f) ? `${where(f)}: ` : ''}${f.name} → ${flowGuideCall(f)}`).join('; ') || 'none yet';
+    if (!name) return { topic: 'flows', path: `${AGENT_VIEWS}/flows/index.md`, text: `Flows: one user story, by blueprint phase and scenario. ${listed}.`, next: 'ds_guide("flow <name>") opens one.' };
     const flow = flows.find((f) => flowSlug(f) === guideSlug(name) || f.name.toLowerCase() === name);
     if (!flow) return { topic: `flow ${name}`, path: null, text: null, status: 'unknown', next: `"${name}" is not a PLUS flow. The flows that exist: ${listed}.` };
     const text = flow.text
@@ -1235,10 +1236,10 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     return { topic: `flow ${flowSlug(flow)}`, path: flow.view, brief: false, text, next: 'A worked example, not a template: start from the template it names, and ds_get the components you take from it.' };
   }
 
-  /** A Screen view by `Area/Name` (or unique bare name), plus the list route. */
+  /** A Screen view by `Area/Tab/Page` or `Area/Page` (or unique bare name), plus the list route. */
   function screenGuide(name) {
     const listed = screens.map((screen) => `${screen.area}/${screen.name} → ${screenGuideCall(screen)}`).join('; ') || 'none yet';
-    if (!name) return { topic: 'screens', path: `${AGENT_VIEWS}/flows/index.md`, text: `Screens: one app page by area, with states, parts, and flows-through. ${listed}.`, next: 'ds_guide("screen <area>/<name>") opens one.' };
+    if (!name) return { topic: 'screens', path: `${AGENT_VIEWS}/flows/index.md`, text: `Screens: one app page, by area and tab, with states, parts, and flows-through. ${listed}.`, next: 'ds_guide("screen <area>[/<tab>]/<page>") opens one.' };
 
     const trimmed = name.trim().toLowerCase();
     if (!trimmed) return { topic: 'screen', path: null, text: null, status: 'unknown', next: `"${name}" is not a PLUS screen. The screens that exist: ${listed}.` };
@@ -1289,7 +1290,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       const map = topics();
       if (flow.status !== 'unknown' || !flowAsk.split(/[\s/-]+/).some((w) => map[w] || TOPIC_ALIASES[w])) return flow;
     }
-    // "screen <area>/<name>" asks for a Screen; when no screen matches, guideline words still route to topics.
+    // "screen <area>[/<tab>]/<page>" asks for a Screen; when no screen matches, guideline words still route to topics.
     const screenAsk = t.match(/^screens?[\s:/]+(.+)$/)?.[1].trim();
     if (screenAsk) {
       const screen = screenGuide(screenAsk);

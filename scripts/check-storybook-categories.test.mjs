@@ -13,8 +13,11 @@ import {
   docsTitle,
   folderOf,
   isSentenceCase,
+  partStateFindings,
   run,
+  visibleStoryExports,
   screenShelfOrderFindings,
+  flatAreasOf,
   shelfNames,
 } from './check-storybook-categories.mjs';
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -75,7 +78,7 @@ function fixture(files) {
   return root;
 }
 
-const SCREEN_SORT = ['Overview', 'Home', [], 'Login', [], 'Training', [], 'Toolkit', [], 'Admin', []];
+const SCREEN_SORT = ['Overview', 'Home', ['*'], 'Login', ['*'], 'Training', ['Lessons', ['*']], 'Toolkit', ['Reflections', ['*']], 'Admin', ['Tutors', ['*']]];
 const story = (title) => `export default {\n    title: '${title}',\n};\n`;
 const messages = (root) => run({ repoRoot: root }).map((f) => f.message);
 
@@ -489,13 +492,33 @@ test('valid Screen shelf titles are green', () => {
   const root = fixture({
     'design-system/src/screens/toolkit/reflection/Reflection.mdx': screenPage,
     'design-system/src/screens/toolkit/reflection/AiQuestionBlock.mdx': '<Meta title="Screens/Toolkit/Reflections/AI question block" />\n',
-    'design-system/src/screens/login/log-in/LoginPage.mdx': '<Meta title="Screens/Login/Shared parts/Login page" />\n',
+    'design-system/src/screens/login/log-in/LoginPage.mdx': '<Meta title="Screens/Login/Login page" />\n',
+    'design-system/src/screens/toolkit/reflection/SharedBanner.mdx': '<Meta title="Screens/Toolkit/Shared parts/Banner" />\n',
   });
   editTaxonomy(root, (t) => {
     t.rootSources.Screens = ['design-system/src/screens/'];
     t.storySortOrder.splice(t.storySortOrder.indexOf('Flows') + 2, 0, 'Screens', SCREEN_SORT);
   });
   assert.deepEqual(messages(root), []);
+});
+
+test('an area with no tab folders holds pages only, never a subfolder', () => {
+  const root = fixture({
+    'design-system/src/screens/login/log-in/LoginPage.mdx': '<Meta title="Screens/Login/Shared parts/Login page" />\n',
+    'design-system/src/screens/home/Banner.mdx': '<Meta title="Screens/Home/Banners/Notice" />\n',
+  });
+  editTaxonomy(root, (t) => {
+    t.rootSources.Screens = ['design-system/src/screens/'];
+    t.storySortOrder.splice(t.storySortOrder.indexOf('Flows') + 2, 0, 'Screens', SCREEN_SORT);
+  });
+  const found = messages(root);
+  assert.ok(found.some((m) => m.includes('LoginPage.mdx') && m.includes('holds pages only')), 'Login subfolder');
+  assert.ok(found.some((m) => m.includes('Banner.mdx') && m.includes('holds pages only')), 'Home subfolder');
+});
+
+test('the flat areas come from the sort, not a fixed list', () => {
+  assert.deepEqual(flatAreasOf({ storySortOrder: ['Screens', SCREEN_SORT] }), ['Home', 'Login']);
+  assert.deepEqual(flatAreasOf({ storySortOrder: ['Screens', ['Home', ['Tab', ['*']], 'Login', ['*']]] }), ['Login']);
 });
 
 test('the shelf order check fails a repeated parent, a tab that does not open on Overview, and a Part listed before a Screen', () => {
@@ -552,4 +575,47 @@ test('a Flow title under an app area goes red', () => {
   assert.ok(found.some((m) => m.includes('Overview.mdx') && m.includes('outside the Flow shelf phases')));
   assert.ok(found.some((m) => m.includes('Other.mdx') && m.includes('outside the Flow shelf phases')));
   assert.ok(found.some((m) => m.includes('App.mdx') && m.includes('Flows/<Phase>/<Scenario>/<Flow>')));
+});
+
+const PART_PAGES = [
+  { rel: 'screens/toolkit/sessions/SessionsScreen.stories.jsx', title: 'Screens/Toolkit/Sessions/Overview' },
+  { rel: 'screens/toolkit/sessions/Sessions.stories.jsx', title: 'Screens/Toolkit/Sessions/Overview' },
+  { rel: 'screens/toolkit/sessions/StudentTable.stories.jsx', title: 'Screens/Toolkit/Sessions/Student table' },
+];
+const readFrom = (parts) => (rel) => parts[rel] ?? '';
+
+test('a Part with a state story left in the sidebar goes red, and hidden states stay quiet', () => {
+  const bad = partStateFindings(PART_PAGES, readFrom({
+    'screens/toolkit/sessions/StudentTable.stories.jsx':
+      "export default { title: 'Screens/Toolkit/Sessions/Student table', tags: ['autodocs'] };\n" +
+      "export const PartPageStory = { tags: ['!dev'] };\nexport const Done = {\n    args: {},\n};\n",
+  }));
+  assert.equal(bad.length, 1);
+  assert.ok(bad[0].includes('StudentTable.stories.jsx') && bad[0].includes('Part') && bad[0].includes('Done'));
+
+  const good = partStateFindings(PART_PAGES, readFrom({
+    'screens/toolkit/sessions/StudentTable.stories.jsx':
+      "const TEST = ['!dev'];\nexport default { title: 'Screens/Toolkit/Sessions/Student table', tags: ['autodocs'], excludeStories: ['ANATOMY'] };\n" +
+      "export const ANATOMY = [];\nexport const PartPageStory = { tags: ['!dev'] };\nexport const Done = {\n    tags: ['!dev'],\n};\n" +
+      "const fit = (w) => ({});\nexport const FitAt1280 = { ...fit(1280), tags: TEST };\n",
+    'screens/toolkit/sessions/Sessions.stories.jsx': "export default { title: 'Screens/Toolkit/Sessions/Overview', tags: ['!dev', '!autodocs'] };\nexport const Empty = {};\n",
+  }));
+  assert.deepEqual(good, []);
+});
+
+test('a tag list the indexer cannot read statically leaves the story visible', () => {
+  const src = "const TEST = ['!dev'];\nexport default { title: 'x' };\nexport const Spread = {\n    tags: [...TEST, 'a'],\n};\nconst fit = () => ({ tags: [...TEST] });\nexport const Called = fit();\nexport const Named = {\n    tags: TEST,\n};\n";
+  assert.deepEqual(visibleStoryExports(src), ['Spread', 'Called']);
+});
+
+test('a Screen states file with no !dev goes red; a meta-level !dev hides every state', () => {
+  const states = "export default { title: 'Screens/Toolkit/Sessions/Overview', tags: ['!autodocs'] };\nexport const Empty = {};\n";
+  const bad = partStateFindings(PART_PAGES.slice(0, 2), readFrom({ 'screens/toolkit/sessions/Sessions.stories.jsx': states }));
+  assert.ok(bad.some((m) => m.includes('Screen') && m.includes('Empty')));
+  assert.deepEqual(visibleStoryExports(states.replace("['!autodocs']", "['!dev', '!autodocs']")), []);
+});
+
+test('the real Screens shelf has no Part or Screen with a visible child story', () => {
+  const found = run({ repoRoot: REPO_ROOT }).map((f) => f.message).filter((m) => m.includes('child stor'));
+  assert.deepEqual(found, []);
 });

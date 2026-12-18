@@ -56,6 +56,7 @@ export default {
 };
 
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'Form feedback section',
     render: renderPage,
@@ -66,6 +67,7 @@ export const PartPageStory = {
 };
 
 export const Empty = {
+    tags: ['!dev'],
     name: 'Empty',
     args: {
         formFeedback: {
@@ -79,6 +81,7 @@ export const Empty = {
 };
 
 export const RatedOnly = {
+    tags: ['!dev'],
     name: 'Rated only',
     args: {
         formFeedback: {
@@ -92,6 +95,7 @@ export const RatedOnly = {
 };
 
 export const RatedWithComments = {
+    tags: ['!dev'],
     name: 'Rated with comments',
     args: {
         formFeedback: {
@@ -105,6 +109,7 @@ export const RatedWithComments = {
 };
 
 export const UnansweredOnSubmit = {
+    tags: ['!dev'],
     name: 'Unanswered on submit',
     args: {
         formFeedback: {

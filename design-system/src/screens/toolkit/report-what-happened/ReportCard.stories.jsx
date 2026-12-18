@@ -65,6 +65,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'Report card',
     render: renderPage,
@@ -84,6 +85,7 @@ export const PartPageStory = {
 /* ---------- Declared state stories for the Part ---------- */
 
 export const Empty = {
+    tags: ['!dev'],
     name: 'Empty',
     args: {
         session: REPORT_SESSION,
@@ -95,6 +97,7 @@ export const Empty = {
 };
 
 export const RecordingNo = {
+    tags: ['!dev'],
     name: 'Recording: No',
     args: {
         session: REPORT_SESSION,
@@ -110,6 +113,7 @@ export const RecordingNo = {
 };
 
 export const RecordingYes = {
+    tags: ['!dev'],
     name: 'Recording: Yes',
     args: {
         session: REPORT_SESSION,
@@ -125,6 +129,7 @@ export const RecordingYes = {
 };
 
 export const SubmitWithGaps = {
+    tags: ['!dev'],
     name: 'Submit with gaps',
     args: {
         session: REPORT_SESSION,
@@ -135,6 +140,7 @@ export const SubmitWithGaps = {
 };
 
 export const Sent = {
+    tags: ['!dev'],
     name: 'Sent',
     render: () => (
         <div style={{ position: 'relative', minHeight: 'calc(var(--height-2000) * 1.5)' }}>

@@ -8,7 +8,7 @@ export { purposeOf, flowsForScreen };
 /** The Screen's purpose, read from the meta docblock of TryADemo.stories.jsx */
 export const TRY_A_DEMO_PURPOSE = purposeOf(screenStoriesRaw);
 
-/** Owned parts for the Try a demo screen (shared Login page lives under Shared parts). */
+/** Owned parts for the Try a demo screen (the shared Login page sits beside the Screens). */
 export const TRY_A_DEMO_PARTS = [];
 
 /** The Onboarding flows that cross the Try a demo screen */

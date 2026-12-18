@@ -11,7 +11,7 @@ import { LOGIN_USER } from '@/flows/login/fixtures.js';
 export default {
     title: 'Screens/Login/Overview',
     component: LoginView,
-    tags: ['!autodocs'],
+    tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },
     args: {
         notice: 'none',

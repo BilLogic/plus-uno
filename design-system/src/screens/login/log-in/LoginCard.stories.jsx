@@ -61,6 +61,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'Login card',
     render: renderPage,
@@ -89,41 +90,48 @@ export const PartPageStory = {
 /* ---------- Declared state stories for the Part ---------- */
 
 export const Default = {
+    tags: ['!dev'],
     name: 'Default',
     render: (args) => <LoginCard {...args} />,
 };
 
 export const NoInvitation = {
+    tags: ['!dev'],
     name: 'No invitation for this Google account',
     args: { notice: 'no-invite', email: LOGIN_USER.email },
     render: (args) => <LoginCard {...args} />,
 };
 
 export const LoggedOut = {
+    tags: ['!dev'],
     name: 'Logged out',
     args: { notice: 'logged-out' },
     render: (args) => <LoginCard {...args} />,
 };
 
 export const SessionEnded = {
+    tags: ['!dev'],
     name: 'Session ended',
     args: { notice: 'session-ended' },
     render: (args) => <LoginCard {...args} />,
 };
 
 export const LoginFailed = {
+    tags: ['!dev'],
     name: 'Login failed',
     args: { notice: 'failed' },
     render: (args) => <LoginCard {...args} />,
 };
 
 export const GooglePending = {
+    tags: ['!dev'],
     name: 'Google pending',
     args: { pending: 'google' },
     render: (args) => <LoginCard {...args} />,
 };
 
 export const CleverPending = {
+    tags: ['!dev'],
     name: 'Clever pending',
     args: { pending: 'clever' },
     render: (args) => <LoginCard {...args} />,

@@ -217,8 +217,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Overview](Screens/Login/Overview.md) — Login; 2 parts
   - [Login card](Screens/Login/Overview/Login card.md)
 - [Try a demo](Screens/Login/Try a demo.md) — Login; 0 parts
-- Shared parts
-  - [Login page](Screens/Login/Shared parts/Login page.md)
+- [Login page](Screens/Login/Login page.md) — shared part
 
 ### Toolkit
 
