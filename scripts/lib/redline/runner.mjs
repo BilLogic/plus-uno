@@ -46,14 +46,17 @@ export const DEFAULT_WIDTHS = [1440, 1280, 1024, 768];
 export const DEFAULT_HEIGHT = 900;
 
 /**
- * Rule ids promoted to fail severity in the Storybook runner.
- *
- * Empty today while every rule runs report-only; promoting a rule here (or via
- * `--fail-rule`) makes unaccepted findings from that rule exit 1.
+ * Rule ids promoted to fail severity in the Storybook runner: each one is quiet
+ * on every story of the known-good set and fails a deliberately bad case, both
+ * seen (`judge-gate.test.mjs` for the measured bad and good cases; the
+ * `CraftBreaks` fixture story for a rendered one). A rule joins only on both.
+ * Every other rule stays at report. `--fail-rule` adds a rule for one run.
  *
  * @type {ReadonlySet<string>}
  */
-export const PROMOTED_FAIL_RULES = Object.freeze(new Set());
+export const PROMOTED_FAIL_RULES = Object.freeze(
+  new Set(['card-in-card', 'heading-gap', 'one-raised-card', 'one-selected', 'tabular-numbers', 'truncation-intent']),
+);
 
 /**
  * Extracts the top-level area from a Storybook title (`'Flows/A/B'` -> `'Flows'`).
@@ -70,15 +73,20 @@ export const areaOf = (title) => {
 /** Doc areas whose stories are specimens and guides, not product screens. */
 const DOCS_STORY_PREFIXES = ['foundations-', 'get-started-'];
 
-/** The one docs story that stays measured: the known-bad fixtures the rules must keep catching. */
+/**
+ * The known-bad fixtures the rules must keep catching. They break rules on
+ * purpose, so the gate run leaves them out; a `--filter` that names them
+ * measures them (the check's own tests and a local proof do).
+ */
 const FIXTURE_STORY_PREFIX = 'get-started-redline-fixtures--';
 
-const isDocsStory = (id) => DOCS_STORY_PREFIXES.some((p) => id.startsWith(p)) && !id.startsWith(FIXTURE_STORY_PREFIX);
+const isFixture = (id) => id.startsWith(FIXTURE_STORY_PREFIX);
+const isDocsStory = (id) => DOCS_STORY_PREFIXES.some((p) => id.startsWith(p)) && !isFixture(id);
 
 /**
  * Selects runnable stories from a built Storybook `index.json`, skipping docs
- * entries, Foundations and Get started specimen stories (not product; the
- * redline fixtures stay) and optionally filtering by string substring or RegExp against story
+ * entries, Foundations and Get started specimen stories (not product) and the
+ * redline fixtures (unless a filter is given), and optionally filtering by string substring or RegExp against story
  * id or title.
  *
  * @param {{ entries?: Record<string, object> }} index
@@ -94,7 +102,7 @@ export const selectStories = (index, { filter = null } = {}) => {
     return entry.id.toLowerCase().includes(needle) || (entry.title ?? '').toLowerCase().includes(needle);
   };
   return entries
-    .filter((entry) => entry?.type === 'story' && typeof entry.id === 'string' && !isDocsStory(entry.id) && matchesFilter(entry))
+    .filter((entry) => entry?.type === 'story' && typeof entry.id === 'string' && !isDocsStory(entry.id) && (!isFixture(entry.id) || Boolean(filter)) && matchesFilter(entry))
     .map((entry) => ({
       id: entry.id,
       title: entry.title ?? '',

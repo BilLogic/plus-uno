@@ -39,9 +39,10 @@
  * ## Exit code
  *
  * Exits `1` when any story errors or has an unaccepted finding with
- * `severity: 'fail'` (or when the runner itself cannot load Storybook). Every
- * rule is report-only by default (`PROMOTED_FAIL_RULES` is empty), so a clean
- * run exits `0` until rules are promoted or passed via `--fail-rule <id>`.
+ * `severity: 'fail'` (or when the runner itself cannot load Storybook). The
+ * rules in `PROMOTED_FAIL_RULES` run at fail; every other rule is report-only
+ * unless passed via `--fail-rule <id>`. The redline fixture stories are left
+ * out of the run unless `--filter` names them.
  *
  * Usage:
  *   npm run redline:stories

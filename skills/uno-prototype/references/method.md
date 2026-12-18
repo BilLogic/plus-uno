@@ -209,7 +209,10 @@ Before any artifact leaves the skill:
 
 1. **Validation.** Coded artifacts use the post-edit hook during edits, one
    fit re-read, and one exit `ds check` (`check:ds-usage`) on the prototype
-   while honoring the brief card (`references/deliverables/coded-build.md`).
+   while honoring the brief card (`references/deliverables/coded-build.md`). A
+   UI that renders also gets the redline check on its page
+   (`npm run redline -- --url <url>`) with its findings fixed; the rules are
+   `design-system/guidelines/foundations/craft-rules.md`.
    Headless codegen faces run the check set as a deterministic post-step whose
    results land in the draft PR under "Machine checks" — the PR review is their
    fix loop, and a ❌ there blocks review sign-off, not PR creation. Spec

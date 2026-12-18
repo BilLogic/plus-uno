@@ -118,7 +118,7 @@ test('selectStories keeps only story entries and skips docs entries', () => {
   );
 });
 
-test('selectStories skips Foundations and Get started docs stories but keeps the redline fixtures', () => {
+test('selectStories skips Foundations, Get started and the redline fixtures; a filter that names the fixtures measures them', () => {
   const entry = (id, title) => [id, { id, title, name: 'One', type: 'story' }];
   const index = {
     entries: Object.fromEntries([
@@ -131,7 +131,11 @@ test('selectStories skips Foundations and Get started docs stories but keeps the
   };
   assert.deepEqual(
     selectStories(index).map((s) => s.id),
-    ['get-started-redline-fixtures--reflection-before-redesign', 'components-button--one'],
+    ['components-button--one'],
+  );
+  assert.deepEqual(
+    selectStories(index, { filter: 'redline-fixtures--' }).map((s) => s.id),
+    ['get-started-redline-fixtures--reflection-before-redesign'],
   );
 });
 
@@ -262,11 +266,11 @@ test('exitCodeOf returns 1 when an unaccepted finding has severity fail or any s
   );
 });
 
-test('PROMOTED_FAIL_RULES is empty today so every runner rule is report-only', () => {
-  assert.equal(PROMOTED_FAIL_RULES.size, 0);
+test('only the promoted rules run at fail severity; every other runner rule is report-only', () => {
   const runnerRules = rulesForRunner(RULES);
   assert.equal(runnerRules.length, RULES.length);
-  assert.ok(runnerRules.every((r) => r.severity === 'report'));
+  assert.ok([...PROMOTED_FAIL_RULES].every((id) => RULES.some((r) => r.id === id)), 'every promoted id is a rule');
+  for (const r of runnerRules) assert.equal(r.severity, PROMOTED_FAIL_RULES.has(r.id) ? 'fail' : 'report', r.id);
 });
 
 test('switching one rule to fail makes the known-bad fixture fail, and switching it back passes', () => {
