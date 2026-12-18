@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { Button, Icon, Link, ProgressBar, Sidebar, Skeleton, VisuallyHidden } from '@/components';
 import { Frame, Page, Section } from '@/templates';
 
-import { INBOX_COUNT, ONBOARDING_PAGE } from './fixtures.js';
+import { INBOX_COUNT, ONBOARDING_PAGE, modulesPageOf } from './fixtures.js';
 import OnboardingModuleCard from './OnboardingModuleCard.jsx';
 import CertificateCard from './CertificateCard.jsx';
 import OnboardingStepsTable from './OnboardingStepsTable.jsx';
@@ -186,6 +186,10 @@ const ProgressSkeleton = () => (
     </Section>
 );
 
+/** The page's data for a state; `modulesDone` redraws the in-progress state with that many modules done. */
+const pageDataOf = (state, modulesDone) =>
+    state === 'modules' && modulesDone != null ? modulesPageOf(modulesDone) : ONBOARDING_PAGE[state];
+
 const pageStack = { display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' };
 
 /**
@@ -194,6 +198,7 @@ const pageStack = { display: 'flex', flexDirection: 'column', gap: 'var(--page-s
  */
 export const OnboardingPageBody = ({
     state = 'modules',
+    modulesDone,
     onOpenModule,
     onContinueModule,
     onOpenLesson,
@@ -202,7 +207,7 @@ export const OnboardingPageBody = ({
     onPickFirstSession,
     onStartLeadModule,
 }) => {
-    const data = ONBOARDING_PAGE[state];
+    const data = pageDataOf(state, modulesDone);
     const stepHandlers = { onOpenModule, onContinueModule, onOpenLesson, onStartLesson };
 
     let content;
@@ -251,6 +256,8 @@ export const OnboardingPageBody = ({
 OnboardingPageBody.propTypes = {
     /** Which drawn state the page opens in: `modules` (in progress), `done`, `lead` (a lead tutor) or `loading`. */
     state: PropTypes.oneOf(Object.keys(ONBOARDING_PAGE)),
+    /** For `modules`: how many of the ten modules are done, which sets the count, the rows and the one open. Defaults to the drawn four. */
+    modulesDone: PropTypes.number,
     /** A done or current module's title: called with the row. */
     onOpenModule: PropTypes.func,
     /** The current module's Continue module: called with the row. */
@@ -275,8 +282,8 @@ OnboardingPageBody.propTypes = {
  * from the onboarding fixtures in memory; an action reports its row through a
  * callback, and nothing opens yet.
  */
-const OnboardingPage = ({ state = 'modules', onInbox = () => {}, ...bodyProps }) => {
-    const data = ONBOARDING_PAGE[state];
+const OnboardingPage = ({ state = 'modules', modulesDone, onInbox = () => {}, ...bodyProps }) => {
+    const data = pageDataOf(state, modulesDone);
     return (
         <Frame
             sidebarDocked
@@ -290,7 +297,7 @@ const OnboardingPage = ({ state = 'modules', onInbox = () => {}, ...bodyProps })
                 />
             )}
         >
-            <OnboardingPageBody state={state} {...bodyProps} />
+            <OnboardingPageBody state={state} modulesDone={modulesDone} {...bodyProps} />
         </Frame>
     );
 };

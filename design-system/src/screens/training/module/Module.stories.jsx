@@ -8,6 +8,7 @@ import {
     MODULE_CONTENT,
     PROFILE_LIVE,
     PROFILE_REGULAR,
+    REFLECTION_ANSWER,
 } from '@/flows/training/onboarding/moduleFixtures.js';
 
 const TEST = ['!dev'];
@@ -17,6 +18,7 @@ const DONE_BEFORE = {
     'before-students-join': ['before-you-start'],
     tutoring: ['before-you-start', 'before-students-join', 'getting-started'],
     quiz: ['before-you-start', 'before-students-join', 'getting-started', 'tutoring', 'tools-for-supporting-students'],
+    reflect: ['before-you-start', 'before-students-join', 'getting-started', 'tutoring', 'tools-for-supporting-students', 'quiz-1', 'quiz-2', 'quiz-3', 'quiz-done'],
 };
 
 /** A tutor's quiz answers: the judged picks in order and what is picked now. */
@@ -35,8 +37,11 @@ const WRONG_THEN_RIGHT = {
  * on the tutor's profile shows only the version that fits, with a line saying
  * why. The quiz follows the reading, one question to a step: a pick is judged
  * at once, a wrong pick can be changed, Next waits for a right answer, and the
- * summary lists each question's first-try result with no score. Reflect is
- * listed as coming up.
+ * summary lists each question's first-try result with no score. Reflect asks
+ * today's reflection question as a plain written answer for the supervisor to
+ * read, and Finish module completes the module. Module done shows the cover,
+ * how many modules are left before session sign-up and what comes next. A done
+ * module reopened is read-only, its answers kept.
  *
  * Run: npx vitest run --project=storybook design-system/src/screens/training/module/Module.stories.jsx
  */
@@ -54,6 +59,9 @@ export default {
         onNext: fn(),
         onSaveAndExit: fn(),
         onExitToOnboarding: fn(),
+        onStartNextModule: fn(),
+        onAnswer: fn(),
+        onComplete: fn(),
         onOpenStep: fn(),
         onRetry: fn(),
     },
@@ -77,11 +85,11 @@ export const BeforeYouStart = {
         await expect(canvasElement.querySelector('[data-testid="module-cover"] img')).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 3, name: 'In this module' })).toBeInTheDocument();
 
-        // The sidebar lists every step; Reflect is coming up
+        // The sidebar lists every step, Reflect included
         const rows = within(canvas.getByRole('list', { name: 'Module sections' }));
         await expect(rows.getByRole('button', { name: /Before you start/ })).toHaveAttribute('aria-current', 'page');
         await expect(rows.getByRole('button', { name: /Quiz/ })).not.toHaveAttribute('aria-disabled');
-        await expect(rows.getByRole('button', { name: /Reflect/ })).toHaveAttribute('aria-disabled', 'true');
+        await expect(rows.getByRole('button', { name: /Reflect/ })).not.toHaveAttribute('aria-disabled');
 
         // Footer: Save and exit and Start module, no Back
         await expect(canvas.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
@@ -154,6 +162,89 @@ export const TutoringRegularData = {
         await expect(canvas.getByText('Your school does not use live data, so you see these five.')).toBeInTheDocument();
         await expect(canvas.getByText('Needs challenge')).toBeInTheDocument();
         await expect(canvas.queryByText('Offline from MATHia')).toBeNull();
+    },
+};
+
+/**
+ * Board 7, Reflect: the reflection question as a plain written answer, with a
+ * line saying it finishes the module and that the supervisor can read it. The
+ * Sidebar ticks every row before it. Finish module is the one forward action.
+ */
+export const Reflect = {
+    name: 'Reflect',
+    args: {
+        currentStepId: 'reflect',
+        doneIds: DONE_BEFORE.reflect,
+        saved: true,
+        initialAnswers: WRONG_THEN_RIGHT,
+        initialReflection: REFLECTION_ANSWER,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Reflect' })).toBeInTheDocument();
+        await expect(canvas.getByText('Last step')).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 3, name: HELPING_STUDENTS.reflection })).toBeInTheDocument();
+        await expect(canvas.getByRole('textbox', { name: HELPING_STUDENTS.reflection })).toHaveValue(REFLECTION_ANSWER);
+        await expect(canvas.getByText('Your answer finishes this module. Your supervisor can read it.')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Finish module' })).toBeEnabled();
+        await expect(canvas.getByRole('button', { name: 'Back' })).toBeEnabled();
+    },
+};
+
+/**
+ * Board 8, Module done: the module's cover, "Module 5 of 10 done", how many
+ * modules are left before session sign-up and the next one's name. Every
+ * Sidebar row is ticked; the footer offers Start next module and Back to
+ * onboarding.
+ */
+export const ModuleDone = {
+    name: 'Module done',
+    args: {
+        currentStepId: 'module-done',
+        completed: true,
+        initialAnswers: WRONG_THEN_RIGHT,
+        initialReflection: REFLECTION_ANSWER,
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Module done' })).toBeInTheDocument();
+        await expect(canvasElement.querySelector('[data-testid="module-cover"] img')).toBeInTheDocument();
+        await expect(canvas.getByText('Module 5 of 10 done')).toBeInTheDocument();
+        await expect(canvas.getByText('Five modules to go before you can sign up for sessions. Next up is Tutoring Tools.')).toBeInTheDocument();
+        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Back' })).toBeNull();
+        await userEvent.click(canvas.getByRole('button', { name: 'Start next module' }));
+        await expect(args.onStartNextModule).toHaveBeenCalledWith('tutoring-tools');
+        await userEvent.click(canvas.getByRole('button', { name: 'Back to onboarding' }));
+        await expect(args.onExitToOnboarding).toHaveBeenCalledTimes(1);
+    },
+};
+
+/**
+ * Board 9, Done module reopened: read-only with answers kept. A note says so,
+ * the picked answer shows its result, nothing can be changed, and Back and
+ * Next move through the steps freely.
+ */
+export const DoneModuleReopened = {
+    name: 'Done module reopened',
+    args: {
+        currentStepId: 'quiz-1',
+        completed: true,
+        initialAnswers: WRONG_THEN_RIGHT,
+        initialReflection: REFLECTION_ANSWER,
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByText('Quiz · question 1 of 3')).toBeInTheDocument();
+        await expect(canvas.getByText('You finished this module. Your answers are kept, and you can read it any time.')).toBeInTheDocument();
+        await expect(canvas.getByRole('radio', { name: 'Right away' })).toBeChecked();
+        await expect(canvas.getByRole('status', { name: 'Your answer' })).toHaveTextContent('Right. Help requests come first, even mid-rotation.');
+        await userEvent.click(canvas.getByText('Only if the lead tutor asks'));
+        await expect(canvas.getByRole('radio', { name: 'Right away' })).toBeChecked();
+        await expect(args.onAnswer).not.toHaveBeenCalled();
+        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.getByRole('button', { name: 'Back' })).toBeEnabled();
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
     },
 };
 
@@ -315,7 +406,7 @@ export const QuizDone = {
 export const TestQuizWrongPickThenFix = {
     name: 'Test: a wrong pick can be changed, Next waits and the first pick is handed over',
     tags: TEST,
-    args: { currentStepId: 'quiz-1', doneIds: DONE_BEFORE.quiz, onAnswer: fn() },
+    args: { currentStepId: 'quiz-1', doneIds: DONE_BEFORE.quiz },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByText('Quiz · question 1 of 3')).toBeInTheDocument();
@@ -490,5 +581,62 @@ export const TestSaveFailsThenSucceeds = {
         await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
         await expect(await canvas.findByText("Couldn't save your progress.")).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 1, name: 'Helping Students' })).toBeInTheDocument();
+    },
+};
+
+/** Test walk: Finish module waits for a written answer, then hands it over and shows Module done. */
+export const TestFinishModule = {
+    name: 'Test: Finish module hands over the written answer and shows Module done',
+    tags: TEST,
+    args: { currentStepId: undefined, doneIds: undefined },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: /Reflect/ }));
+        await expect(await canvas.findByRole('button', { name: 'Finish module' })).toBeDisabled();
+        await userEvent.type(canvas.getByRole('textbox', { name: HELPING_STUDENTS.reflection }), 'I would check on quiet students first.');
+        await userEvent.click(canvas.getByRole('button', { name: 'Finish module' }));
+        await expect(args.onComplete).toHaveBeenCalledWith('I would check on quiet students first.');
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Module done' })).toBeInTheDocument();
+        await expect(canvas.getByText('Module 5 of 10 done')).toBeInTheDocument();
+    },
+};
+
+/** Key walk: finish Helping Students, see it done and the next module open on Onboarding, then reopen it read-only with its answers kept. */
+export const TestFinishThenReopen = {
+    name: 'Test: a finished module shows done on Onboarding and reopens read-only',
+    tags: TEST,
+    parameters: { layout: 'fullscreen', fullPage: true },
+    args: { ...FLOW_ARGS, initialScreen: 'module' },
+    render: (args) => <OnboardingFlow {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Helping Students' });
+
+        // Answer the first question, then write the reflection and finish
+        await userEvent.click(canvas.getByRole('button', { name: 'Start module' }));
+        await userEvent.click(await canvas.findByRole('button', { name: /^Quiz/ }));
+        await userEvent.click(await canvas.findByText('Right away'));
+        await userEvent.click(await canvas.findByRole('button', { name: /Reflect/ }));
+        await userEvent.type(await canvas.findByRole('textbox', { name: HELPING_STUDENTS.reflection }), 'I would check on quiet students first.');
+        await userEvent.click(canvas.getByRole('button', { name: 'Finish module' }));
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Module done' })).toBeInTheDocument();
+
+        // Back to onboarding: Module 5 is done and Module 6 is the one open
+        await userEvent.click(canvas.getByRole('button', { name: 'Back to onboarding' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Onboarding' });
+        await expect(canvas.getByText('5 of 10 done')).toBeInTheDocument();
+        const modules = canvas.getByRole('table', { name: 'Onboarding modules' });
+        await expect(within(within(modules).getByText('Helping Students').closest('tr')).getByText('Done')).toBeInTheDocument();
+        await expect(within(within(modules).getByText('Tutoring Tools').closest('tr')).getByRole('button', { name: 'Continue module' })).toBeInTheDocument();
+
+        // Reopen Module 5: read-only, answers kept
+        await userEvent.click(within(modules).getByText('Helping Students'));
+        await canvas.findByRole('heading', { level: 1, name: 'Helping Students' });
+        await userEvent.click(canvas.getByRole('button', { name: /^Quiz/ }));
+        await expect(await canvas.findByText('You finished this module. Your answers are kept, and you can read it any time.')).toBeInTheDocument();
+        await expect(canvas.getByRole('radio', { name: 'Right away' })).toBeChecked();
+        await userEvent.click(canvas.getByRole('button', { name: /Reflect/ }));
+        await expect(await canvas.findByRole('textbox', { name: HELPING_STUDENTS.reflection })).toHaveValue('I would check on quiet students first.');
+        await expect(canvas.queryByRole('button', { name: 'Finish module' })).toBeNull();
     },
 };

@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 
 import OnboardingModuleView from './OnboardingModuleView.jsx';
 import OnboardingPage from './OnboardingPage.jsx';
+import { MODULES_DONE } from './fixtures.js';
 import { COVER_STEP_ID } from './moduleSteps.js';
 
 /** The patterns the Onboarding journey follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -17,6 +18,10 @@ export const FLOW_PATTERNS = ['Common actions', 'Navigation'];
  *   open and calls `onModuleUnavailable`.
  * - Start module, Next and Back move through the steps; the Sidebar ticks each
  *   one passed.
+ * - Reflect is a written answer; Finish module completes the module. Onboarding
+ *   then shows it done and the next module open, and Module done offers Start
+ *   next module and Back to onboarding.
+ * - A done module opens read-only with its answers kept.
  * - Save and exit and the Sidebar's back row return to Onboarding. A failed save
  *   (`saveOutcome="failure"`) keeps the tutor on the module with a warning.
  */
@@ -27,6 +32,7 @@ const OnboardingFlow = ({
     saveOutcome = 'success',
     initialScreen = 'onboarding',
     initialModuleId = null,
+    initialModulesDone = MODULES_DONE,
     onExit,
     onModuleUnavailable,
 }) => {
@@ -35,6 +41,9 @@ const OnboardingFlow = ({
     const [moduleId, setModuleId] = useState(initialScreen === 'module' ? firstModuleId : null);
     const [places, setPlaces] = useState({});
     const [saveFailed, setSaveFailed] = useState(false);
+    const [modulesDone, setModulesDone] = useState(initialModulesDone);
+    // What each module's tutor has written, kept for when a done module is reopened.
+    const [kept, setKept] = useState({});
     const rootRef = useRef(null);
     const previousScreen = useRef(screen);
 
@@ -51,12 +60,16 @@ const OnboardingFlow = ({
 
     const content = moduleId ? moduleContent[moduleId] : null;
     const place = (moduleId && places[moduleId]) || { stepId: COVER_STEP_ID, doneIds: [] };
+    const completed = Boolean(content) && content.number <= modulesDone;
+    const keep = (patch) => setKept((all) => ({ ...all, [moduleId]: { ...all[moduleId], ...patch } }));
 
     const open = (row) => {
         if (!moduleContent[row.id]) {
             onModuleUnavailable?.(row.id);
             return;
         }
+        // A done module opens from its start, read-only.
+        if (row.status === 'done') setPlaces((all) => ({ ...all, [row.id]: { stepId: COVER_STEP_ID, doneIds: [] } }));
         setModuleId(row.id);
         setSaveFailed(false);
         setScreen('module');
@@ -67,6 +80,20 @@ const OnboardingFlow = ({
         const doneIds = doneId && !before.doneIds.includes(doneId) ? [...before.doneIds, doneId] : before.doneIds;
         return { ...all, [moduleId]: { stepId, doneIds } };
     });
+
+    const complete = (reflection) => {
+        keep({ reflection });
+        setModulesDone((done) => Math.max(done, content.number));
+    };
+
+    const startNext = (nextId) => {
+        if (!moduleContent[nextId]) {
+            onModuleUnavailable?.(nextId);
+            return;
+        }
+        setModuleId(nextId);
+        setSaveFailed(false);
+    };
 
     const exitToOnboarding = () => {
         setSaveFailed(false);
@@ -86,12 +113,20 @@ const OnboardingFlow = ({
         <div ref={rootRef}>
             {screen === 'module' && content ? (
                 <OnboardingModuleView
+                    key={moduleId}
                     module={content}
                     profile={profile}
                     currentStepId={place.stepId}
                     doneIds={place.doneIds}
                     saved={Object.keys(places).includes(moduleId) && !saveFailed}
                     saveFailed={saveFailed}
+                    completed={completed}
+                    initialAnswers={kept[moduleId]?.answers}
+                    initialReflection={kept[moduleId]?.reflection}
+                    onAnswersChange={(answers) => keep({ answers })}
+                    onReflectionChange={(reflection) => keep({ reflection })}
+                    onComplete={complete}
+                    onStartNextModule={startNext}
                     onNext={(stepId) => moveTo(stepId, place.stepId)}
                     onBack={(stepId) => moveTo(stepId)}
                     onOpenStep={(stepId) => moveTo(stepId)}
@@ -99,7 +134,7 @@ const OnboardingFlow = ({
                     onExitToOnboarding={exitToOnboarding}
                 />
             ) : (
-                <OnboardingPage state={state} onOpenModule={open} onContinueModule={open} />
+                <OnboardingPage state={state} modulesDone={state === 'modules' ? modulesDone : undefined} onOpenModule={open} onContinueModule={open} />
             )}
         </div>
     );
@@ -118,6 +153,8 @@ OnboardingFlow.propTypes = {
     initialScreen: PropTypes.oneOf(['onboarding', 'module']),
     /** The module `initialScreen="module"` opens; defaults to the first with content. */
     initialModuleId: PropTypes.string,
+    /** How many of the ten modules are done when the journey opens; defaults to the drawn four. */
+    initialModulesDone: PropTypes.number,
     /** Called after Save and exit saves. */
     onExit: PropTypes.func,
     /** Called with a module id that has no content yet. */

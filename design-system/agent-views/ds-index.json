@@ -52922,8 +52922,10 @@
 			"templates": [
 				"Card",
 				"Frame",
+				"FrameToggle",
 				"Page",
 				"Section",
+				"StepStage",
 				"Table"
 			],
 			"parts": [
@@ -52932,21 +52934,30 @@
 				"Card",
 				"Certificate card",
 				"DynamicTable",
+				"EmptyState",
+				"FooterActions",
 				"Frame",
+				"FrameToggle",
 				"Heading",
 				"HeadingContextProvider",
 				"Icon",
+				"Illustration",
 				"Image",
 				"Link",
+				"LinkButton",
 				"Onboarding module card (Lead tutor)",
 				"Onboarding steps table",
 				"Page",
+				"PageHeader",
 				"ProgressBar",
 				"Section",
+				"SectionMessage",
 				"Sidebar",
 				"Skeleton",
 				"StatusTag",
+				"StepStage",
 				"Table",
+				"TextArea",
 				"Tile",
 				"Tooltip",
 				"VisuallyHidden"
@@ -52955,7 +52966,10 @@
 				"Indicators",
 				"Loading",
 				"Disabled",
-				"Navigation"
+				"Navigation",
+				"Errors",
+				"Notifications",
+				"Common actions"
 			],
 			"screens": [
 				{
@@ -52963,6 +52977,154 @@
 					"area": "Training",
 					"id": "Training/Onboarding/Overview",
 					"state": "Onboarding",
+					"parts": [
+						"Onboarding steps table"
+					],
+					"templates": [
+						"Card",
+						"Frame",
+						"Page",
+						"Section",
+						"Table"
+					],
+					"patterns": [
+						"Indicators",
+						"Loading",
+						"Disabled",
+						"Navigation"
+					]
+				},
+				{
+					"name": "Training/Onboarding/Detail",
+					"area": "Training",
+					"id": "Training/Onboarding/Detail",
+					"state": "BeforeYouStart",
+					"parts": [],
+					"templates": [
+						"Frame",
+						"FrameToggle",
+						"Page",
+						"StepStage"
+					],
+					"patterns": [
+						"Errors",
+						"Loading",
+						"Notifications",
+						"Common actions",
+						"Navigation",
+						"Disabled"
+					]
+				},
+				{
+					"name": "Training/Onboarding/Detail",
+					"area": "Training",
+					"id": "Training/Onboarding/Detail",
+					"state": "BeforeStudentsJoin",
+					"parts": [],
+					"templates": [
+						"Frame",
+						"FrameToggle",
+						"Page",
+						"StepStage"
+					],
+					"patterns": [
+						"Errors",
+						"Loading",
+						"Notifications",
+						"Common actions",
+						"Navigation",
+						"Disabled"
+					]
+				},
+				{
+					"name": "Training/Onboarding/Detail",
+					"area": "Training",
+					"id": "Training/Onboarding/Detail",
+					"state": "QuizNotQuite",
+					"parts": [],
+					"templates": [
+						"Frame",
+						"FrameToggle",
+						"Page",
+						"StepStage"
+					],
+					"patterns": [
+						"Errors",
+						"Loading",
+						"Notifications",
+						"Common actions",
+						"Navigation",
+						"Disabled"
+					]
+				},
+				{
+					"name": "Training/Onboarding/Detail",
+					"area": "Training",
+					"id": "Training/Onboarding/Detail",
+					"state": "QuizDone",
+					"parts": [],
+					"templates": [
+						"Frame",
+						"FrameToggle",
+						"Page",
+						"StepStage"
+					],
+					"patterns": [
+						"Errors",
+						"Loading",
+						"Notifications",
+						"Common actions",
+						"Navigation",
+						"Disabled"
+					]
+				},
+				{
+					"name": "Training/Onboarding/Detail",
+					"area": "Training",
+					"id": "Training/Onboarding/Detail",
+					"state": "Reflect",
+					"parts": [],
+					"templates": [
+						"Frame",
+						"FrameToggle",
+						"Page",
+						"StepStage"
+					],
+					"patterns": [
+						"Errors",
+						"Loading",
+						"Notifications",
+						"Common actions",
+						"Navigation",
+						"Disabled"
+					]
+				},
+				{
+					"name": "Training/Onboarding/Detail",
+					"area": "Training",
+					"id": "Training/Onboarding/Detail",
+					"state": "ModuleDone",
+					"parts": [],
+					"templates": [
+						"Frame",
+						"FrameToggle",
+						"Page",
+						"StepStage"
+					],
+					"patterns": [
+						"Errors",
+						"Loading",
+						"Notifications",
+						"Common actions",
+						"Navigation",
+						"Disabled"
+					]
+				},
+				{
+					"name": "Training/Onboarding/Overview",
+					"area": "Training",
+					"id": "Training/Onboarding/Overview",
+					"state": "FinishedModule",
 					"parts": [
 						"Onboarding steps table"
 					],
@@ -53023,6 +53185,27 @@
 						"Disabled",
 						"Navigation"
 					]
+				},
+				{
+					"name": "Training/Onboarding/Detail",
+					"area": "Training",
+					"id": "Training/Onboarding/Detail",
+					"state": "DoneModuleReopened",
+					"parts": [],
+					"templates": [
+						"Frame",
+						"FrameToggle",
+						"Page",
+						"StepStage"
+					],
+					"patterns": [
+						"Errors",
+						"Loading",
+						"Notifications",
+						"Common actions",
+						"Navigation",
+						"Disabled"
+					]
 				}
 			],
 			"text": {
@@ -53041,20 +53224,60 @@
 					"\n",
 					"## Steps\n",
 					"\n",
-					"1. Take the ten modules in strict order and the five lessons open beside them, behind one progress gate: choose Continue module on the current module or Start on a lesson not started; later modules stay locked until the module before them is done. Not built yet: the module itself (reading, in-app quiz, and Finish) has no screen.\n",
+					"1. Take the ten modules in strict order and the five lessons open beside them, behind one progress gate: choose Continue module on the current module or Start on a lesson not started; later modules stay locked until the module before them is done.\n",
 					"   - **Screen:** Training/Onboarding/Overview\n",
 					"   - **State:** `Onboarding`\n",
 					"   - **Parts:** Onboarding steps table\n",
 					"\n",
-					"2. Once all 15 steps are done, the certificate of onboarding takes the progress gate's place with one next step, Pick your first session, and the finished modules and lessons fold away under it.\n",
+					"2. The module opens on Before you start: its cover, its number, time, section and question counts, and what it covers. Choose Start module.\n",
+					"   - **Screen:** Training/Onboarding/Detail\n",
+					"   - **State:** `BeforeYouStart`\n",
+					"   - **Parts:** none\n",
+					"\n",
+					"3. Read each section and choose Next; the Sidebar ticks each one passed. Content that depends on the tutor's profile shows only the version that fits.\n",
+					"   - **Screen:** Training/Onboarding/Detail\n",
+					"   - **State:** `BeforeStudentsJoin`\n",
+					"   - **Parts:** none\n",
+					"\n",
+					"4. Answer each quiz question; a pick is judged at once, a wrong pick can be changed, and Next waits for a right answer.\n",
+					"   - **Screen:** Training/Onboarding/Detail\n",
+					"   - **State:** `QuizNotQuite`\n",
+					"   - **Parts:** none\n",
+					"\n",
+					"5. The quiz summary lists each question and whether it was right on the first try, with no score.\n",
+					"   - **Screen:** Training/Onboarding/Detail\n",
+					"   - **State:** `QuizDone`\n",
+					"   - **Parts:** none\n",
+					"\n",
+					"6. Reflect asks today's reflection question as a plain written answer your supervisor can read. Choose Finish module once it is written; there is no AI feedback.\n",
+					"   - **Screen:** Training/Onboarding/Detail\n",
+					"   - **State:** `Reflect`\n",
+					"   - **Parts:** none\n",
+					"\n",
+					"7. Module done shows the module's cover, how many modules are left before you can sign up for sessions and which is next. Choose Start next module, or Back to onboarding.\n",
+					"   - **Screen:** Training/Onboarding/Detail\n",
+					"   - **State:** `ModuleDone`\n",
+					"   - **Parts:** none\n",
+					"\n",
+					"8. Onboarding now shows the module done and the next module open; the progress gate counts it.\n",
+					"   - **Screen:** Training/Onboarding/Overview\n",
+					"   - **State:** `FinishedModule`\n",
+					"   - **Parts:** Onboarding steps table\n",
+					"\n",
+					"9. Once all 15 steps are done, the certificate of onboarding takes the progress gate's place with one next step, Pick your first session, and the finished modules and lessons fold away under it.\n",
 					"   - **Screen:** Training/Onboarding/Overview\n",
 					"   - **State:** `Done`\n",
 					"   - **Parts:** Certificate card\n",
 					"\n",
-					"3. To refresh on a procedure, open the finished modules fold and open a module from the list.\n",
+					"10. To refresh on a procedure, open the finished modules fold and open a module from the list.\n",
 					"   - **Screen:** Training/Onboarding/Overview\n",
 					"   - **State:** `DoneModulesOpen`\n",
 					"   - **Parts:** Certificate card\n",
+					"\n",
+					"11. A finished module opens read-only with your answers kept, and Back and Next move through its steps freely.\n",
+					"   - **Screen:** Training/Onboarding/Detail\n",
+					"   - **State:** `DoneModuleReopened`\n",
+					"   - **Parts:** none\n",
 					"\n",
 					"## Done when\n",
 					"\n",
@@ -66070,6 +66293,7 @@
 				"SectionMessage",
 				"Sidebar",
 				"Skeleton",
+				"TextArea",
 				"VisuallyHidden"
 			],
 			"patterns": [
@@ -66085,6 +66309,9 @@
 				"BeforeStudentsJoin",
 				"Tutoring",
 				"TutoringRegularData",
+				"Reflect",
+				"ModuleDone",
+				"DoneModuleReopened",
 				"Loading",
 				"CouldntLoadThisModule",
 				"SaveAndExitDidntSave",
@@ -66093,7 +66320,13 @@
 				"QuizDone"
 			],
 			"parts": [],
-			"flows": [],
+			"flows": [
+				{
+					"name": "Finish my onboarding modules",
+					"phase": "Onboarding",
+					"kind": "Happy path"
+				}
+			],
 			"text": {
 				"$lines": [
 					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
@@ -66106,13 +66339,13 @@
 					"\n",
 					"Training › Module: one onboarding module read inside the app, laid out like a Lesson. The inner Sidebar lists the module's sections; Before you start shows its cover and what it covers; each reading section is built from text, numbered steps, a note and a status glossary, and a block that depends on the tutor's profile shows only the version that fits.\n",
 					"\n",
-					"**Summary:** main template `Frame`; 10 states; 0 parts.\n",
+					"**Summary:** main template `Frame`; 13 states; 0 parts.\n",
 					"\n",
 					"**Source:** `design-system/src/flows/training/onboarding/`\n",
 					"\n",
 					"## States\n",
 					"\n",
-					"BeforeYouStart, BeforeStudentsJoin, Tutoring, TutoringRegularData, Loading, CouldntLoadThisModule, SaveAndExitDidntSave, QuizNotQuite, QuizSelectAll, QuizDone\n",
+					"BeforeYouStart, BeforeStudentsJoin, Tutoring, TutoringRegularData, Reflect, ModuleDone, DoneModuleReopened, Loading, CouldntLoadThisModule, SaveAndExitDidntSave, QuizNotQuite, QuizSelectAll, QuizDone\n",
 					"\n",
 					"## Parts\n",
 					"\n",
@@ -66120,14 +66353,14 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"No flows pass through this screen.\n",
+					"- [Finish my onboarding modules](../../../Onboarding/Finish my onboarding modules.md) — Happy path; 11 steps\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Template:** `Frame`, `FrameToggle`, `Page`, `StepStage`\n",
-					"- **Components:** `Button`, `EmptyState`, `FooterActions`, `Heading`, `Icon`, `Illustration`, `Image`, `LinkButton`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `VisuallyHidden`\n"
+					"- **Components:** `Button`, `EmptyState`, `FooterActions`, `Heading`, `Icon`, `Illustration`, `Image`, `LinkButton`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `TextArea`, `VisuallyHidden`\n"
 				]
 			}
 		},
@@ -66175,7 +66408,8 @@
 				"Loading",
 				"Done",
 				"DoneModulesOpen",
-				"LeadTutor"
+				"LeadTutor",
+				"FinishedModule"
 			],
 			"parts": [
 				"Onboarding steps table",
@@ -66206,13 +66440,13 @@
 					"\n",
 					"Training › Onboarding: the ten modules a new tutor takes in strict order and the five lessons open beside them, behind one progress gate. Once all 15 steps are done the certificate takes the gate's place; a lead tutor sees Lead Tutor Onboarding above their onboarding record.\n",
 					"\n",
-					"**Summary:** main template `Frame`; 5 states; 3 parts.\n",
+					"**Summary:** main template `Frame`; 6 states; 3 parts.\n",
 					"\n",
 					"**Source:** `design-system/src/flows/training/onboarding/`\n",
 					"\n",
 					"## States\n",
 					"\n",
-					"Onboarding, Loading, Done, DoneModulesOpen, LeadTutor\n",
+					"Onboarding, Loading, Done, DoneModulesOpen, LeadTutor, FinishedModule\n",
 					"\n",
 					"## Parts\n",
 					"\n",
@@ -66222,7 +66456,7 @@
 					"\n",
 					"## Flows\n",
 					"\n",
-					"- [Finish my onboarding modules](../../../Onboarding/Finish my onboarding modules.md) — Happy path; 3 steps\n",
+					"- [Finish my onboarding modules](../../../Onboarding/Finish my onboarding modules.md) — Happy path; 11 steps\n",
 					"- [Complete lead tutor onboarding (Lead tutor)](../../../Onboarding/Complete lead tutor onboarding (Lead tutor).md) — Variant; 1 step\n",
 					"\n",
 					"## Screen frame\n",

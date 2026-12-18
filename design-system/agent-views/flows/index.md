@@ -62,7 +62,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 ### Onboarding Modules
 
 - [Complete lead tutor onboarding (Lead tutor)](Onboarding/Complete lead tutor onboarding (Lead tutor).md) — 1 step
-- [Finish my onboarding modules](Onboarding/Finish my onboarding modules.md) — 3 steps
+- [Finish my onboarding modules](Onboarding/Finish my onboarding modules.md) — 11 steps
 - [Get started as a new tutor](Onboarding/Get started as a new tutor.md) — 3 steps
 
 ### Session Sign Up
