@@ -64,6 +64,7 @@ export default {
 
 /** The full Part page. */
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'Checklist row',
     render: renderPage,
@@ -78,6 +79,7 @@ export const PartPageStory = {
 
 /** A step to do, in words only. */
 export const Unchecked = {
+    tags: ['!dev'],
     name: 'Unchecked',
     args: { text: JOIN.text, sub: undefined },
     play: async ({ canvasElement }) => {
@@ -87,6 +89,7 @@ export const Unchecked = {
 
 /** A step done. */
 export const Checked = {
+    tags: ['!dev'],
     name: 'Checked',
     args: { text: JOIN.text, sub: undefined, isChecked: true },
     play: async ({ canvasElement }) => {
@@ -96,11 +99,13 @@ export const Checked = {
 
 /** A step with its second line. */
 export const WithSecondLine = {
+    tags: ['!dev'],
     name: 'With a second line',
 };
 
 /** The tracked step, waiting on the lead tutor; the tutor can still check it by hand. */
 export const TrackedStepWaiting = {
+    tags: ['!dev'],
     name: 'Tracked step: waiting',
     args: { text: ROOM_RANGE.text, sub: ROOM_RANGE.sub },
     play: async ({ canvasElement }) => {
@@ -112,6 +117,7 @@ export const TrackedStepWaiting = {
 
 /** The tracked step, checked itself once the lead finished assignments. */
 export const TrackedStepChecked = {
+    tags: ['!dev'],
     name: 'Tracked step: checked itself',
     args: { text: ROOM_RANGE.text, sub: ROOM_RANGE.sub, isChecked: true },
     play: async ({ canvasElement }) => {

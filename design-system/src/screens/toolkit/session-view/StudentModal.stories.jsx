@@ -133,6 +133,7 @@ export default {
 
 /** The full Part page. */
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'Student modal',
     render: renderPage,
@@ -150,6 +151,7 @@ export const PartPageStory = {
 
 /** Note empty: the field waits, with "Notes save as you type" under it. */
 export const NoteEmpty = {
+    tags: ['!dev'],
     name: 'Note empty',
     play: async ({ canvasElement }) => {
         const dialog = dialogOf(canvasElement);
@@ -160,6 +162,7 @@ export const NoteEmpty = {
 
 /** Typing: a note written, not yet saved; the field has the focus ring and no caption. */
 export const Typing = {
+    tags: ['!dev'],
     name: 'Typing',
     args: { note: 'Quiet during word problems', isFocused: true },
     play: async ({ canvasElement }) => {
@@ -171,6 +174,7 @@ export const Typing = {
 
 /** Saved: the note saved; "Saved" with a check under it. */
 export const Saved = {
+    tags: ['!dev'],
     name: 'Saved',
     args: { note: 'Quiet during word problems. Did better once we drew it out.', initialSaveStatus: 'saved' },
     play: async ({ canvasElement }) => {
@@ -180,6 +184,7 @@ export const Saved = {
 
 /** Save failed: the text kept, the field invalid, with Try again. */
 export const SaveFailed = {
+    tags: ['!dev'],
     name: 'Save failed',
     args: { note: 'Quiet during word problems.', initialSaveStatus: 'failed' },
     play: async ({ canvasElement }) => {
@@ -192,6 +197,7 @@ export const SaveFailed = {
 
 /** Too long: over 500 characters; it does not save until shortened. */
 export const TooLong = {
+    tags: ['!dev'],
     name: 'Too long',
     args: { note: 'Quiet during word problems, then '.repeat(16).trim() },
     play: async ({ canvasElement }) => {
@@ -202,6 +208,7 @@ export const TooLong = {
 
 /** Tip open: a tip's reason and its confidence tag. */
 export const TipOpen = {
+    tags: ['!dev'],
     name: 'Tip open',
     args: { initialOpenTips: ['0'] },
     play: async ({ canvasElement }) => {
@@ -213,6 +220,7 @@ export const TipOpen = {
 
 /** Every confidence: Mateo's three tips open, High, Low and Medium. */
 export const EveryConfidence = {
+    tags: ['!dev'],
     name: 'Every confidence',
     args: { ...forStudent(MATEO), initialOpenTips: ['0', '1', '2'] },
     play: async ({ canvasElement }) => {
@@ -225,6 +233,7 @@ export const EveryConfidence = {
 
 /** No notes yet: a student no tutor has written a note about, so there are no tips and no See all notes. */
 export const NoNotesYet = {
+    tags: ['!dev'],
     name: 'No notes yet',
     args: forStudent(WREN),
     play: async ({ canvasElement }) => {
@@ -237,6 +246,7 @@ export const NoNotesYet = {
 
 /** All notes: every tutor's notes, newest first, with Back. */
 export const AllNotes = {
+    tags: ['!dev'],
     name: 'All notes',
     args: { initialView: 'notes' },
     play: async ({ canvasElement }) => {
@@ -250,6 +260,7 @@ export const AllNotes = {
 
 /** Goals: Iris's effort and progress goals, the weeks so far as bullet charts, no strategy yet, and Start goal check-in. */
 export const Goals = {
+    tags: ['!dev'],
     name: 'Goals',
     args: { initialTab: 'goals' },
     play: async ({ canvasElement }) => {
@@ -264,6 +275,7 @@ export const Goals = {
 
 /** Goals checked: Mateo, Checked this week, with Edit goals and no Strategy. */
 export const GoalsChecked = {
+    tags: ['!dev'],
     name: 'Goals checked',
     args: { ...forStudent(MATEO), initialTab: 'goals' },
     play: async ({ canvasElement }) => {
@@ -276,6 +288,7 @@ export const GoalsChecked = {
 
 /** Goals empty: Wren has no goals yet; the empty state, and Start goal check-in to set them. */
 export const GoalsEmpty = {
+    tags: ['!dev'],
     name: 'Goals empty',
     args: { ...forStudent(WREN), initialTab: 'goals' },
     play: async ({ canvasElement }) => {
@@ -288,6 +301,7 @@ export const GoalsEmpty = {
 
 /** No past notes: Wren has no earlier notes; the section is absent. */
 export const NoPastNotes = {
+    tags: ['!dev'],
     name: 'No past notes',
     args: forStudent(WREN),
     play: async ({ canvasElement }) => {
@@ -299,6 +313,7 @@ export const NoPastNotes = {
 
 /** Past notes: Mateo has 3 earlier notes from the tutor, closed by default. */
 export const PastNotes = {
+    tags: ['!dev'],
     name: 'Past notes',
     args: forStudent(MATEO),
     play: async ({ canvasElement }) => {
@@ -314,6 +329,7 @@ export const PastNotes = {
 
 /** Past notes open: Mateo, opened to his 3 notes, with no Show all button. */
 export const PastNotesOpen = {
+    tags: ['!dev'],
     name: 'Past notes open',
     args: {
         ...forStudent(MATEO),
@@ -342,6 +358,7 @@ export const PastNotesOpen = {
 
 /** Past notes, four or more: Iris, opened to the latest 3 of 5 notes, with Show all 5 notes. */
 export const PastNotesFourOrMore = {
+    tags: ['!dev'],
     name: 'Past notes, four or more',
     args: {
         ...forStudent(IRIS),
@@ -378,6 +395,7 @@ export const PastNotesFourOrMore = {
 
 /** All past notes shown: Iris, all 5 notes shown, with Show fewer notes. */
 export const AllPastNotesShown = {
+    tags: ['!dev'],
     name: 'All past notes shown',
     args: {
         ...forStudent(IRIS),
@@ -496,6 +514,7 @@ const fitStory = (width) => ({
     },
 });
 
-export const TestPastNotesFitAt1280 = fitStory(1280);
-export const TestPastNotesFitAt1024 = fitStory(1024);
+// Storybook reads a story's tags statically, so each carries its own literal list.
+export const TestPastNotesFitAt1280 = { ...fitStory(1280), tags: ['!dev', 'measures-layout'] };
+export const TestPastNotesFitAt1024 = { ...fitStory(1024), tags: ['!dev', 'measures-layout'] };
 

@@ -67,6 +67,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'Students table',
     render: renderPage,
@@ -86,29 +87,34 @@ export const PartPageStory = {
 /* ---------- Declared state stories for the Part ---------- */
 
 export const AllStudents = {
+    tags: ['!dev'],
     name: 'All students',
     render: (args) => <StudentsTable {...args} />,
 };
 
 export const NeedsSupport = {
+    tags: ['!dev'],
     name: 'Needs support',
     args: { view: 'support' },
     render: (args) => <StudentsTable {...args} />,
 };
 
 export const EligibleForReward = {
+    tags: ['!dev'],
     name: 'Eligible for reward',
     args: { view: 'reward' },
     render: (args) => <StudentsTable {...args} />,
 };
 
 export const Loading = {
+    tags: ['!dev'],
     name: 'Loading',
     args: { isLoading: true },
     render: (args) => <StudentsTable {...args} />,
 };
 
 export const NoMatch = {
+    tags: ['!dev'],
     name: 'No match',
     args: { search: 'Jaylen' },
     render: (args) => <StudentsTable {...args} />,

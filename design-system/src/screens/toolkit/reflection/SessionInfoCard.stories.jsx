@@ -65,6 +65,7 @@ export default {
 };
 
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'Session info card',
     render: renderPage,
@@ -75,6 +76,7 @@ export const PartPageStory = {
 };
 
 export const CarriedOver = {
+    tags: ['!dev'],
     name: 'Carried over',
     args: {
         session: REFLECTION_SESSION,
@@ -86,6 +88,7 @@ export const CarriedOver = {
 };
 
 export const MissingValues = {
+    tags: ['!dev'],
     name: 'Missing values',
     args: {
         session: REFLECTION_SESSION,

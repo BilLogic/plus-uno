@@ -56,6 +56,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'Reflection charts card',
     render: renderPage,
@@ -75,6 +76,7 @@ export const PartPageStory = {
 /* ---------- Declared state stories for the Part ---------- */
 
 export const WithReflectionsOwed = {
+    tags: ['!dev'],
     name: 'With reflections owed',
     args: {
         pastWeek: REFLECTIONS_PAGE.owed.pastWeek,
@@ -83,6 +85,7 @@ export const WithReflectionsOwed = {
 };
 
 export const CaughtUp = {
+    tags: ['!dev'],
     name: 'Caught up',
     args: {
         pastWeek: REFLECTIONS_PAGE.caughtUp.pastWeek,

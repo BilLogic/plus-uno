@@ -71,6 +71,7 @@ export default {
 };
 
 export const PartPageStory = {
+    tags: ['!dev'],
     name: 'Student questions section',
     parameters: {
         redline: { gallery: true },
@@ -89,6 +90,7 @@ export const PartPageStory = {
 };
 
 export const Collapsed = {
+    tags: ['!dev'],
     name: 'Collapsed',
     args: {
         student: iris,
@@ -101,6 +103,7 @@ export const Collapsed = {
 };
 
 export const Open = {
+    tags: ['!dev'],
     name: 'Open',
     args: {
         student: iris,
@@ -115,6 +118,7 @@ export const Open = {
 };
 
 export const OpenWithAnswers = {
+    tags: ['!dev'],
     name: 'Open with answers',
     args: {
         student: iris,
@@ -134,6 +138,7 @@ export const OpenWithAnswers = {
 };
 
 export const OpenWithError = {
+    tags: ['!dev'],
     name: 'Open with error',
     args: {
         student: iris,
@@ -149,6 +154,7 @@ export const OpenWithError = {
 };
 
 export const Done = {
+    tags: ['!dev'],
     name: 'Done',
     args: {
         student: iris,
@@ -165,6 +171,7 @@ export const Done = {
 };
 
 export const ReadOnly = {
+    tags: ['!dev'],
     name: 'Read-only',
     args: {
         student: iris,
@@ -182,6 +189,7 @@ export const ReadOnly = {
 };
 
 export const ConcernChosen = {
+    tags: ['!dev'],
     name: 'Concern chosen',
     args: {
         student: iris,
@@ -202,6 +210,7 @@ export const ConcernChosen = {
 };
 
 export const CollapsedWithError = {
+    tags: ['!dev'],
     name: 'Collapsed with error',
     args: {
         student: iris,

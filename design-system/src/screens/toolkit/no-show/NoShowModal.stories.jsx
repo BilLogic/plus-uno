@@ -56,6 +56,7 @@ export default {
 };
 
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'No-show modal',
     render: renderPage,
@@ -66,6 +67,7 @@ export const PartPageStory = {
 };
 
 export const Form = {
+    tags: ['!dev'],
     name: 'Form',
     args: {
         session: MISSED_SESSION,
@@ -79,6 +81,7 @@ export const Form = {
 };
 
 export const ReasonOpen = {
+    tags: ['!dev'],
     name: 'Reason open',
     args: {
         session: MISSED_SESSION,
@@ -93,6 +96,7 @@ export const ReasonOpen = {
 };
 
 export const Other = {
+    tags: ['!dev'],
     name: 'Other',
     args: {
         session: MISSED_SESSION,
@@ -110,6 +114,7 @@ export const Other = {
 };
 
 export const Error = {
+    tags: ['!dev'],
     name: 'Error',
     args: {
         session: MISSED_SESSION,
@@ -123,6 +128,7 @@ export const Error = {
 };
 
 export const Sent = {
+    tags: ['!dev'],
     name: 'Sent',
     args: {
         session: MISSED_SESSION,

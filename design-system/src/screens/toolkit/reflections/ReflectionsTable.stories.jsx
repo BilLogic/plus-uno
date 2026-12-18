@@ -60,6 +60,7 @@ export default {
 
 /** The full Part page with the six blocks. */
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'Reflections table',
     render: renderPage,
@@ -79,6 +80,7 @@ export const PartPageStory = {
 /* ---------- Declared state stories for the Part ---------- */
 
 export const WithReflectionsOwed = {
+    tags: ['!dev'],
     name: 'With reflections owed',
     args: {
         reflections: REFLECTIONS_PAGE.owed.reflections,
@@ -88,6 +90,7 @@ export const WithReflectionsOwed = {
 };
 
 export const CaughtUp = {
+    tags: ['!dev'],
     name: 'Caught up',
     args: {
         reflections: REFLECTIONS_PAGE.caughtUp.reflections,
@@ -97,6 +100,7 @@ export const CaughtUp = {
 };
 
 export const ToWriteEmpty = {
+    tags: ['!dev'],
     name: 'To write (empty)',
     args: {
         reflections: REFLECTIONS_PAGE.caughtUp.reflections,

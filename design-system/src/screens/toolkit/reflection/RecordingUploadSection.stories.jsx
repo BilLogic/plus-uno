@@ -58,6 +58,7 @@ export default {
 };
 
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'Recording upload section',
     render: renderPage,
@@ -68,6 +69,7 @@ export const PartPageStory = {
 };
 
 export const Empty = {
+    tags: ['!dev'],
     name: 'Empty',
     args: {
         id: 'recording-upload-empty',
@@ -80,6 +82,7 @@ export const Empty = {
 };
 
 export const Uploading = {
+    tags: ['!dev'],
     name: 'Uploading',
     args: {
         id: 'recording-upload-uploading',
@@ -92,6 +95,7 @@ export const Uploading = {
 };
 
 export const Failed = {
+    tags: ['!dev'],
     name: 'Failed',
     args: {
         id: 'recording-upload-failed',
@@ -104,6 +108,7 @@ export const Failed = {
 };
 
 export const Uploaded = {
+    tags: ['!dev'],
     name: 'Uploaded',
     args: {
         id: 'recording-upload-uploaded',
@@ -116,6 +121,7 @@ export const Uploaded = {
 };
 
 export const MissingOnNext = {
+    tags: ['!dev'],
     name: 'Missing on Next',
     args: {
         id: 'recording-upload-missing',
@@ -130,6 +136,7 @@ export const MissingOnNext = {
 };
 
 export const DidNotRecord = {
+    tags: ['!dev'],
     name: 'Did not record',
     args: {
         id: 'recording-upload-did-not-record',

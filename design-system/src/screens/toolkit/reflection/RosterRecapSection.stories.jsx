@@ -52,6 +52,7 @@ export default {
 };
 
 export const PartPageStory = {
+    tags: ['!dev'],
     name: 'Roster recap section',
     parameters: {
         redline: { gallery: true },
@@ -70,6 +71,7 @@ export const PartPageStory = {
 };
 
 export const OpenPendingAndSaved = {
+    tags: ['!dev'],
     name: 'Open, pending and saved',
     args: {
         rosterChanges: ROSTER_CHANGES,
@@ -81,6 +83,7 @@ export const OpenPendingAndSaved = {
 };
 
 export const Collapsed = {
+    tags: ['!dev'],
     name: 'Collapsed',
     args: {
         rosterChanges: ROSTER_CHANGES,

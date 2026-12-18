@@ -43,7 +43,8 @@
  *      a phase folder is red. Screens sit under one of the five app areas:
  *      Home and Login are `Screens/<Area>/<Page>`, Training, Toolkit and Admin
  *      are `Screens/<Area>/<Tab>/<Page>`, and a shared Part is
- *      `Screens/<Area>/Shared parts/<Part>`. One `Screens/Overview` lists the
+ *      `Screens/<Area>/Shared parts/<Part>`; an area with no tab folders
+ *      holds pages only, never a subfolder. One `Screens/Overview` lists the
  *      shelf. A folder does not repeat its parent's name, a tab opens on
  *      Overview, and Parts come after Screens. No title segment is Docs or States.
  *  10. Foundations › Expression › Motion is exactly the pages the sidebar sort lists under
@@ -51,6 +52,8 @@
  *      `Foundations/Expression/Motion/<name>` is listed, and a listed name has a page.
  *      This is where the first-pass "Durations and easings" page was caught.
  *      Foundations › Expression › Sound follows the same rule, with no required Library page.
+ *  13. A Part is one sidebar entry: a Screens title that no Screen page shares has no visible child
+ *      story. Each state is tagged `!dev` and renders on the Part page.
  *
  * An AI component (Icon, Prompt input) is listed in the taxonomy's
  * `aiComponents`, titled `AI UI/Components/<name>`, and lives under
@@ -191,10 +194,21 @@ function flowShelfMessage(rel, title, segs, { phases }) {
   );
 }
 
-const TABBED_AREAS = new Set(['Training', 'Toolkit', 'Admin']);
-const FLAT_AREAS = new Set(['Home', 'Login']);
+/**
+ * The Screen areas with no tab folders, read from the sidebar sort: an area whose
+ * list holds no folder. Such an area holds pages only.
+ *
+ * @param {{ storySortOrder?: unknown[] }} taxonomy
+ * @returns {string[]}
+ */
+export function flatAreasOf(taxonomy) {
+  const sort = screensSortOf(taxonomy);
+  return sort.filter(
+    (entry, i) => typeof entry === 'string' && Array.isArray(sort[i + 1]) && !sort[i + 1].some((child) => Array.isArray(child)),
+  );
+}
 
-function screenShelfMessage(rel, title, segs, { areas }) {
+function screenShelfMessage(rel, title, segs, { areas, flatAreas }) {
   if (title === 'Screens/Overview') return null;
   if (segs.includes('Docs') || segs.includes('States')) {
     return (
@@ -209,10 +223,17 @@ function screenShelfMessage(rel, title, segs, { areas }) {
       `      -> Title Screen pages as Screens/<Area>/<Screen>, with <Area> in ${areas.join(' · ')}.`
     );
   }
+  const flat = flatAreas.includes(area);
+  if (flat && segs.length > 3) {
+    return (
+      `${rel}  is titled "${title}", a folder inside the ${area} area, which has no tab folders.\n` +
+      `      -> ${area} holds pages only: title it Screens/${area}/${segs[segs.length - 1]}.`
+    );
+  }
+  if (flat && segs.length === 3) return null;
   if (segs.length === 4 && segs[2] === 'Shared parts') return null;
-  if (FLAT_AREAS.has(area) && segs.length === 3) return null;
-  if (TABBED_AREAS.has(area) && segs.length === 4) return null;
-  if (TABBED_AREAS.has(area) && title === `Screens/${area}/Overview`) {
+  if (segs.length === 4) return null;
+  if (title === `Screens/${area}/Overview`) {
     return (
       `${rel}  is titled "${title}", an area Overview.\n` +
       `      -> One Screens/Overview lists every area. A tab's first page is its Overview.`
@@ -334,6 +355,80 @@ export function screenShelfOrderFindings(pages, screensOrder) {
         }
       }
     }
+  }
+  return findings;
+}
+
+/** The names a stories file keeps out of Storybook (`excludeStories: [...]`). */
+const excludedExports = (source) =>
+  new Set([...(source.match(/\bexcludeStories:\s*\[([^\]]*)\]/)?.[1] ?? '').matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]));
+
+/** Top-level `const NAME = ...;` declarations of a stories file, by name. */
+function topLevelConsts(source) {
+  const decls = new Map();
+  const starts = [...source.matchAll(/^(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*=/gm)];
+  starts.forEach((m, i) => decls.set(m[1], source.slice(m.index, starts[i + 1]?.index ?? source.length)));
+  return decls;
+}
+
+/**
+ * True when a story's own tags hide it from the sidebar. Storybook's indexer reads tags
+ * statically, so `!dev` counts only as a string in the story's `tags` array, or in a
+ * top-level const the story's `tags` names; a spread (`[...TEST]`) or a helper call is not read.
+ */
+function hidesFromSidebar(body, decls) {
+  const tags = body.match(/\btags:\s*(\[[^\]]*\]|[A-Za-z_$][\w$]*)/)?.[1];
+  if (!tags) return false;
+  const literal = tags.startsWith('[') ? tags : (decls.get(tags)?.match(/=\s*(\[[^\]]*\])/)?.[1] ?? '');
+  return /['"]!dev['"]/.test(literal);
+}
+
+/**
+ * The named stories of a stories file that stay visible in the sidebar: an export that is not
+ * excluded and does not carry a literal `!dev` tag.
+ *
+ * @param {string} source
+ * @returns {string[]}
+ */
+export function visibleStoryExports(source) {
+  const excluded = excludedExports(source);
+  const decls = topLevelConsts(source);
+  const names = [...source.matchAll(/^export\s+const\s+([A-Za-z_$][\w$]*)\s*=/gm)];
+  // A `!dev` on the default export (the meta) hides every story of the file.
+  const meta = source.slice(source.search(/export\s+default\b/), names[0]?.index ?? source.length);
+  if (/\btags:\s*\[[^\]]*['"]!dev['"]/.test(meta)) return [];
+  const visible = [];
+  names.forEach((m, i) => {
+    if (excluded.has(m[1])) return;
+    // The story ends where the next top-level statement or comment begins, so a helper const between two stories is not read as part of the first.
+    const rest = source.slice(m.index + m[0].length);
+    const body = rest.slice(0, rest.search(/^(?:export|const|let|function|\/\*)/m) >>> 0 || rest.length);
+    if (!hidesFromSidebar(body, decls)) visible.push(m[1]);
+  });
+  return visible;
+}
+
+/**
+ * Fails a Screens page that shows child stories in the sidebar. A Part's page, and a Screen's, is
+ * the one entry; the states render on that page. The Screen page files (`*Screen.stories.jsx`)
+ * are the pages themselves and are not read.
+ *
+ * @param {{ rel: string, title?: string | null }[]} pages
+ * @param {(rel: string) => string} read
+ * @returns {string[]}
+ */
+export function partStateFindings(pages, read) {
+  const titled = pages.filter((p) => p.title?.startsWith('Screens/') && p.rel.endsWith('.stories.jsx'));
+  const screenTitles = new Set(titled.filter((p) => /Screen\.stories\.jsx$/.test(p.rel)).map((p) => p.title));
+  const findings = [];
+  for (const { rel, title } of titled) {
+    if (/Screen\.stories\.jsx$/.test(rel) || title === 'Screens/Overview') continue;
+    const visible = visibleStoryExports(read(rel));
+    if (!visible.length) continue;
+    findings.push(
+      `${rel}  is the ${screenTitles.has(title) ? 'Screen' : 'Part'} "${title}" but shows ${visible.length} child ${visible.length === 1 ? 'story' : 'stories'} in the sidebar (${visible.join(', ')}).\n` +
+        `      -> One page per Screen and per Part: tag those stories \`'!dev'\` (in the file's meta for a Screen's states); they render on the page.`,
+    );
   }
   return findings;
 }
@@ -478,7 +573,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
   }
 
   // (9) Shelf title shapes for Flows and Screens.
-  const names = shelfNames(taxonomy);
+  const names = { ...shelfNames(taxonomy), flatAreas: flatAreasOf(taxonomy) };
   for (const { rel, title } of pages) {
     if (!title) continue;
     const segs = title.split('/');
@@ -491,6 +586,9 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
     }
   }
   for (const message of screenShelfOrderFindings(pages, screensSortOf(taxonomy))) found.push(message);
+
+  // (13) A Part is one sidebar entry: its state stories are hidden.
+  for (const message of partStateFindings(pages, (rel) => fs.readFileSync(path.join(repoRoot, rel), 'utf8'))) found.push(message);
 
   // (10) Foundations › Expression › Motion and Foundations › Expression › Sound: the listed pages, and no others.
   const listed = (name, rootPath) => {

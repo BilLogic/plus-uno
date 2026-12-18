@@ -8,7 +8,7 @@ export { purposeOf, flowsForScreen };
 /** The Screen's purpose, read from the meta docblock of BeforeYouStart.stories.jsx */
 export const BEFORE_YOU_START_PURPOSE = purposeOf(screenStoriesRaw);
 
-/** Owned parts for the Before you start screen (shared Login page lives under Shared parts). */
+/** Owned parts for the Before you start screen (the shared Login page sits beside the Screens). */
 export const BEFORE_YOU_START_PARTS = [];
 
 /** The Onboarding flows that cross the Before you start screen */

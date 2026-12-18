@@ -15,7 +15,7 @@ export const ONBOARDING_STATES_PREFIXES = {
 
 export const LOGIN_PART_LINKS = {
     'Login card': 'screens-login-login-card--docs',
-    'Login page': 'screens-login-shared-parts-login-page--docs',
+    'Login page': 'screens-login-login-page--docs',
     'Profile menu': 'screens-home-profile-menu--docs',
 };
 

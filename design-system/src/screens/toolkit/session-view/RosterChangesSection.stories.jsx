@@ -207,6 +207,7 @@ export default {
 
 /** The full Part page. */
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'Roster changes section',
     render: renderPage,
@@ -224,6 +225,7 @@ export const PartPageStory = {
 
 /** Walk-in: Ana, added today, tagged Added today; under the list, is this her usual class? */
 export const WalkIn = {
+    tags: ['!dev'],
     name: 'Walk-in: is this their usual class?',
     args: {
         scene: 'list',
@@ -242,6 +244,7 @@ export const WalkIn = {
 
 /** Pop-up More: the menu in Iris's pop-up header. */
 export const PopupMore = {
+    tags: ['!dev'],
     name: 'Pop-up More: name and roster',
     args: { scene: 'popup', student: IRIS, initialMoreOpen: true },
     play: async ({ canvasElement }) => {
@@ -252,6 +255,7 @@ export const PopupMore = {
 
 /** Edit preferred name: the field in place of Iris's name, her legal name under it, Save and Cancel. */
 export const EditName = {
+    tags: ['!dev'],
     name: 'Edit preferred name',
     args: { scene: 'popup', student: IRIS, initialNameEdit: true },
     play: async ({ canvasElement }) => {
@@ -266,6 +270,7 @@ export const EditName = {
 
 /** Name saved, with Undo: the row reads Izzy Calloway, and the Flag offers Undo. */
 export const NameSaved = {
+    tags: ['!dev'],
     name: 'Name saved, with Undo',
     args: {
         scene: 'list',
@@ -282,6 +287,7 @@ export const NameSaved = {
 
 /** Report a roster change, moved: Lena moved to another class, which class now, and a note. */
 export const ReportMoved = {
+    tags: ['!dev'],
     name: 'Report a roster change: moved',
     play: async ({ canvasElement }) => {
         const dialog = dialogOf(canvasElement);
@@ -295,6 +301,7 @@ export const ReportMoved = {
 
 /** Report, same student as another record: the matcher lists Lincoln Middle's students, the first Selected. */
 export const ReportSame = {
+    tags: ['!dev'],
     name: 'Report: same student as another record',
     args: { initialReport: SAME },
     play: async ({ canvasElement }) => {
@@ -308,6 +315,7 @@ export const ReportSame = {
 
 /** Sent: Lena stays on the roster tagged Move pending, and the Flag says who it went to. */
 export const Sent = {
+    tags: ['!dev'],
     name: 'Sent: row tagged pending',
     args: {
         scene: 'list',
@@ -324,6 +332,7 @@ export const Sent = {
 
 /** Next session: Lena's move approved (she has left the roster) and a request for Wren declined, above Students. */
 export const Outcome = {
+    tags: ['!dev'],
     name: 'Next session: the outcome',
     args: {
         scene: 'list',

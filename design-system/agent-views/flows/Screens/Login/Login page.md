@@ -4,7 +4,7 @@
 
 The shell login screens share: a centered column capped at --field-width-xl, the PLUS mark, one h1 with its supporting description line, the screen's primary content, and the "Need help? Contact us" footer.
 
-- **Screen:** Shared parts
+- **Screen:** shared by the Screens of Login
 - **Story file:** `design-system/src/screens/login/log-in/LoginPage.stories.jsx`
 - **Source:** `design-system/src/flows/login/LoginPage.jsx`
 

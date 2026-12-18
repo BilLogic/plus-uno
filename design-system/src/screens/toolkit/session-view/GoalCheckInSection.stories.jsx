@@ -138,6 +138,7 @@ export default {
 
 /** The full Part page. */
 export const PartPageStory = {
+    tags: ['!dev'],
     parameters: { redline: { gallery: true } },
     name: 'Goal check-in section',
     render: renderPage,
@@ -155,6 +156,7 @@ export const PartPageStory = {
 
 /** Progress, update: Iris's progress goal with last week under it, and the share message. */
 export const ProgressUpdate = {
+    tags: ['!dev'],
     name: 'Progress, update',
     play: async ({ canvasElement }) => {
         const checkin = checkinOf(canvasElement);
@@ -167,6 +169,7 @@ export const ProgressUpdate = {
 
 /** Effort, update: Iris's minutes a week, the Progress step done. */
 export const EffortUpdate = {
+    tags: ['!dev'],
     name: 'Effort, update',
     args: { initialCheckin: { step: 'effort' } },
     play: async ({ canvasElement }) => {
@@ -179,6 +182,7 @@ export const EffortUpdate = {
 
 /** Progress, set: Wren's first goals, from the starting value, with no last week. */
 export const ProgressSet = {
+    tags: ['!dev'],
     name: 'Progress, set',
     args: forStudent(WREN),
     play: async ({ canvasElement }) => {
@@ -190,6 +194,7 @@ export const ProgressSet = {
 
 /** Strategy: both choices waiting, the caption under them. */
 export const Strategy = {
+    tags: ['!dev'],
     name: 'Strategy',
     args: { initialCheckin: { step: 'strategy' } },
     play: async ({ canvasElement }) => {
@@ -202,6 +207,7 @@ export const Strategy = {
 
 /** Strategy, list open: "If I…" opens its choices, Other last. */
 export const StrategyListOpen = {
+    tags: ['!dev'],
     name: 'Strategy, list open',
     args: { initialCheckin: { step: 'strategy', listOpen: 'if' } },
     play: async ({ canvasElement }) => {
@@ -223,6 +229,7 @@ export const StrategyListOpen = {
 
 /** Strategy, missing: Finish pressed with both empty; both choices marked, the caption the error under the last. */
 export const StrategyMissing = {
+    tags: ['!dev'],
     name: 'Strategy, missing',
     args: { initialCheckin: { step: 'strategy', tried: true } },
     play: async ({ canvasElement }) => {
@@ -235,6 +242,7 @@ export const StrategyMissing = {
 
 /** Strategy, chosen: both picked, the plan read back as one sentence; ready to finish. */
 export const StrategyChosen = {
+    tags: ['!dev'],
     name: 'Strategy, chosen',
     args: { initialCheckin: { step: 'strategy', draft: CHOSEN } },
     play: async ({ canvasElement }) => {
@@ -246,6 +254,7 @@ export const StrategyChosen = {
 
 /** Progress, check: Tobias's goal read back with last week's bar. */
 export const ProgressCheck = {
+    tags: ['!dev'],
     name: 'Progress, check',
     args: forStudent(TOBIAS),
     play: async ({ canvasElement }) => {
@@ -258,6 +267,7 @@ export const ProgressCheck = {
 
 /** Effort, check: Tobias's minutes read back, and Finish goal check-in. */
 export const EffortCheck = {
+    tags: ['!dev'],
     name: 'Effort, check',
     args: { ...forStudent(TOBIAS), initialCheckin: { step: 'effort' } },
     play: async ({ canvasElement }) => {
@@ -269,6 +279,7 @@ export const EffortCheck = {
 
 /** Banner hidden: after Don't show again, the step with no share message. */
 export const BannerHidden = {
+    tags: ['!dev'],
     name: 'Banner hidden',
     args: { initialShareHidden: true },
     play: async ({ canvasElement }) => {
@@ -280,6 +291,7 @@ export const BannerHidden = {
 
 /** Write your own: Other chosen for "If I…", its own words written. */
 export const WriteYourOwn = {
+    tags: ['!dev'],
     name: 'Write your own',
     args: { initialCheckin: { step: 'strategy', draft: { if: 'Other', ifOwn: 'lose my worksheet', then: 'close everything except my math' } } },
     play: async ({ canvasElement }) => {
