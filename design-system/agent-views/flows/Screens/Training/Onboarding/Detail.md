@@ -8,13 +8,13 @@ A Screen in Training: what one page in the app shows across all its states.
 
 Training › Module: one onboarding module read inside the app, laid out like a Lesson. The inner Sidebar lists the module's sections; Before you start shows its cover and what it covers; each reading section is built from text, numbered steps, a note and a status glossary, and a block that depends on the tutor's profile shows only the version that fits.
 
-**Summary:** main template `Frame`; 10 states; 0 parts.
+**Summary:** main template `Frame`; 13 states; 0 parts.
 
 **Source:** `design-system/src/flows/training/onboarding/`
 
 ## States
 
-BeforeYouStart, BeforeStudentsJoin, Tutoring, TutoringRegularData, Loading, CouldntLoadThisModule, SaveAndExitDidntSave, QuizNotQuite, QuizSelectAll, QuizDone
+BeforeYouStart, BeforeStudentsJoin, Tutoring, TutoringRegularData, Reflect, ModuleDone, DoneModuleReopened, Loading, CouldntLoadThisModule, SaveAndExitDidntSave, QuizNotQuite, QuizSelectAll, QuizDone
 
 ## Parts
 
@@ -22,11 +22,11 @@ No parts declared.
 
 ## Flows
 
-No flows pass through this screen.
+- [Finish my onboarding modules](../../../Onboarding/Finish my onboarding modules.md) — Happy path; 11 steps
 
 ## Screen frame
 
 What this Screen draws belongs to its canvas and its parts.
 
 - **Template:** `Frame`, `FrameToggle`, `Page`, `StepStage`
-- **Components:** `Button`, `EmptyState`, `FooterActions`, `Heading`, `Icon`, `Illustration`, `Image`, `LinkButton`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `VisuallyHidden`
+- **Components:** `Button`, `EmptyState`, `FooterActions`, `Heading`, `Icon`, `Illustration`, `Image`, `LinkButton`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `TextArea`, `VisuallyHidden`

@@ -168,3 +168,23 @@ export const LeadTutor = {
         await expect(canvas.getByText('10 modules and 5 lessons · Oct 2')).toBeInTheDocument();
     },
 };
+
+/**
+ * Board 1 after a module is finished: Helping Students is done, 5 of 10
+ * modules and 7 of 15 steps, and Tutoring Tools is the module open.
+ */
+export const FinishedModule = {
+    name: 'Finished module',
+    args: { state: 'modules', modulesDone: 5 },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Onboarding' })).toBeInTheDocument();
+        await expect(canvas.getByText('7 of 15')).toBeInTheDocument();
+        const modules = canvas.getByRole('table', { name: 'Onboarding modules' });
+        await expect(canvas.getByText('5 of 10 done')).toBeInTheDocument();
+        await expect(within(within(modules).getByText('Helping Students').closest('tr')).getByText('Done')).toBeInTheDocument();
+        const open = within(modules).getByText('Tutoring Tools').closest('tr');
+        await expect(within(open).getByText('In progress')).toBeInTheDocument();
+        await expect(within(open).getByRole('button', { name: 'Continue module' })).toBeInTheDocument();
+    },
+};

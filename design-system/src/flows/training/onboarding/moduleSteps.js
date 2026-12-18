@@ -7,11 +7,17 @@ export const QUIZ_ROW_ID = 'quiz';
 /** The id of the quiz summary step. */
 export const QUIZ_DONE_STEP_ID = 'quiz-done';
 
+/** The id of the Reflect step, the last one the tutor works through. */
+export const REFLECT_STEP_ID = 'reflect';
+
+/** The id of the Module done step, which shares the Reflect row. */
+export const MODULE_DONE_STEP_ID = 'module-done';
+
 /**
  * Every step of a module in order: Before you start, each reading section, one
  * step for each quiz question and the quiz summary (all under one Quiz row in
- * the Sidebar, named by `rowId`), then the steps that come after (listed, not
- * yet built).
+ * the Sidebar, named by `rowId`), Reflect and Module done (under one Reflect
+ * row), then any steps that come after (listed, not yet built).
  */
 export const stepsOf = (module) => [
     { id: COVER_STEP_ID, title: 'Before you start', kind: 'cover' },
@@ -21,6 +27,10 @@ export const stepsOf = (module) => [
             id: `${QUIZ_ROW_ID}-${index + 1}`, rowId: QUIZ_ROW_ID, title: 'Quiz', kind: 'quiz', question,
         })),
         { id: QUIZ_DONE_STEP_ID, rowId: QUIZ_ROW_ID, title: 'Quiz', kind: 'quiz-done' },
+    ] : []),
+    ...(module.reflection ? [
+        { id: REFLECT_STEP_ID, title: 'Reflect', kind: 'reflect' },
+        { id: MODULE_DONE_STEP_ID, rowId: REFLECT_STEP_ID, title: 'Reflect', kind: 'done' },
     ] : []),
     ...(module.upcoming ?? []).map((step) => ({ id: step.id, title: step.title, kind: 'upcoming' })),
 ];
@@ -65,3 +75,15 @@ const COUNT_WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seve
 
 /** A count in words up to nine, then digits. */
 export const countWord = (n) => COUNT_WORDS[n] ?? String(n);
+
+/** How many modules are left after this one, and the next one's name: what Module done says. */
+export const leftAfter = (module) => ({
+    left: Math.max(0, module.total - module.number),
+    next: module.next ?? null,
+});
+
+/** A count in words with its first letter capital. */
+export const capitalCount = (n) => {
+    const word = countWord(n);
+    return word.charAt(0).toUpperCase() + word.slice(1);
+};
