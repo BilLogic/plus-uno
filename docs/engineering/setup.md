@@ -543,6 +543,8 @@ The function signs a JWT with Node's `crypto`, exchanges it for an OAuth token a
 
 ## Hosted design-system MCP (Netlify function)
 
+The Storybook deploy also serves `/llms.txt` and `/storybook/llms.txt`, an index with one markdown twin per component, template, pattern and token role under `/storybook/llms/`. `scripts/generate-llms-txt.mjs` writes them into `dist/` in `build:all` from the same facts the lookup reads (`scripts/lib/ds-facts.mjs`), so nothing is committed; `check:llms-txt` fails on a barrel name with no twin, a missing required file or a passed size ceiling.
+
 The hosted copy of the `plus-ds` lookup is `netlify/functions/ds-mcp`, served at `/mcp/ds` (`docs/connectors/ds-mcp.md` § Hosted). It reads the repo files bundled through `[functions."ds-mcp"] included_files` in `netlify.toml`, so it answers from the same build as that deploy's Storybook; `netlify/functions/ds-mcp/handler.test.mjs` fails when a file the five tools open is missing from that list. Set this in the Netlify site's environment variables:
 
 | Variable | Value |

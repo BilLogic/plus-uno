@@ -11,7 +11,7 @@ The Students list: everyone a tutor has tutored this semester, one row per stude
 ## Built from
 
 - **Templates:** `Table`
-- **Components:** `Avatar`, `Button`, `DynamicTable`, `EmptyState`, `IconButton`, `SearchField`, `Skeleton`, `StatusTag`, `Tabs`, `VisuallyHidden`
+- **Components:** `Avatar`, `Button`, `DynamicTable`, `EmptyState`, `IconButton`, `Illustration`, `SearchField`, `Skeleton`, `StatusTag`, `Tabs`, `VisuallyHidden`
 - **Patterns:** `Empty`, `Loading`, `Navigation`, `Overflow`, `Search`
 
 ## Where used

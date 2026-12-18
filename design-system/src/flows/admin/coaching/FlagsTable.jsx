@@ -324,6 +324,7 @@ const FlagsTable = ({
     const noResultsView = (
         <EmptyState
             spacing="compact"
+            image={<Illustration scene="no-matches" size={160} />}
             header="No results. Try other filters."
             primaryAction={<Button appearance="default" text="Reset filters" onClick={resetFilters} />}
         />
