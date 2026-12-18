@@ -58,7 +58,7 @@ test('the ds command checks code passed with --code and exits 1 on an escape', (
 
 test('the usage names Flows only when the index has them', () => {
   const real = usageFor(createLookup(REPO_ROOT).features);
-  assert.match(real, /guide \[topic \| rule id \| flow <name> \| screen <area>\/<name>\]/);
+  assert.match(real, /guide \[topic \| rule id \| flow <name> \| screen <area>\[\/<tab>\]\/<page>\]/);
   assert.match(real, /"flows" and "screens" list both shelves/);
   const without = usageFor({ flows: false });
   assert.doesNotMatch(without, /flow/i);

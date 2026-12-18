@@ -117,7 +117,7 @@ export function orientationFor(has = ALL_FEATURES) {
   const stages = [
     has.templates && {
       label: 'Template',
-      text: `Template — which template each screen sits in and what fills its slots: ds_find (a brief or component list returns the kit${has.flows ? ', and the nearest phase Flow as a worked example when one fits: ds_guide("flow <name>"), with Screen details at ds_guide("screen <area>/<name>")' : ''}), ds_guide("templates")`,
+      text: `Template — which template each screen sits in and what fills its slots: ds_find (a brief or component list returns the kit${has.flows ? ', and the nearest phase Flow as a worked example when one fits: ds_guide("flow <name>"), with Screen details at ds_guide("screen <area>[/<tab>]/<page>")' : ''}), ds_guide("templates")`,
     },
     has.patterns && { label: 'Blocks', text: 'Blocks — the Sections and Cards on the grid, and which pattern governs each situation: ds_guide("patterns"), then ds_guide("<pattern>")' },
     { label: 'Pieces', text: 'Pieces — the components in each slot and their props: ds_find → ds_get' },
@@ -1227,7 +1227,10 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const where = (f) => f.title?.split('/').slice(1, 3).join(' › ');
     const listed = flows.map((f) => `${where(f) ? `${where(f)}: ` : ''}${f.name} → ${flowGuideCall(f)}`).join('; ') || 'none yet';
     if (!name) return { topic: 'flows', path: `${AGENT_VIEWS}/flows/index.md`, text: `Flows: one user story, by blueprint phase and scenario. ${listed}.`, next: 'ds_guide("flow <name>") opens one.' };
-    const flow = flows.find((f) => flowSlug(f) === guideSlug(name) || f.name.toLowerCase() === name);
+    // A title path ("Flows/<Phase>/<Scenario>/<Flow>", or its tail) names a Flow as well as its bare name.
+    const asTitle = name.replace(/^flows\//, '');
+    const flow = flows.find((f) => flowSlug(f) === guideSlug(name) || f.name.toLowerCase() === name
+      || (asTitle.includes('/') && (f.title?.toLowerCase().replace(/^flows\//, '') === asTitle || f.title?.toLowerCase().endsWith(`/${asTitle}`))));
     if (!flow) return { topic: `flow ${name}`, path: null, text: null, status: 'unknown', next: `"${name}" is not a PLUS flow. The flows that exist: ${listed}.` };
     const text = flow.text
       ?? (readPaths && flow.view && fs.existsSync(path.join(root, flow.view))
@@ -1241,12 +1244,23 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const listed = screens.map((screen) => `${screen.area}/${screen.name} → ${screenGuideCall(screen)}`).join('; ') || 'none yet';
     if (!name) return { topic: 'screens', path: `${AGENT_VIEWS}/flows/index.md`, text: `Screens: one app page, by area and tab, with states, parts, and flows-through. ${listed}.`, next: 'ds_guide("screen <area>[/<tab>]/<page>") opens one.' };
 
-    const trimmed = name.trim().toLowerCase();
+    const trimmed = name.trim().toLowerCase().replace(/^screens\//, '').replace(/\/+$/, '');
     if (!trimmed) return { topic: 'screen', path: null, text: null, status: 'unknown', next: `"${name}" is not a PLUS screen. The screens that exist: ${listed}.` };
 
     const direct = screensById.get(trimmed);
     if (direct) {
       return { topic: `screen ${guideSlug(`${direct.area}/${direct.name}`)}`, path: direct.view, brief: false, text: direct.text, next: 'Use this Screen as the worked page, then ds_get the components and parts you reuse.' };
+    }
+
+    // An area or a tab folder ("toolkit", "toolkit/sessions") names its pages: the one page, or the list to pick from.
+    const inside = screens.filter((screen) => screen.id?.toLowerCase().startsWith(`${trimmed}/`));
+    if (inside.length === 1) {
+      const one = inside[0];
+      return { topic: `screen ${guideSlug(one.id)}`, path: one.view, brief: false, text: one.text, next: 'Use this Screen as the worked page, then ds_get the components and parts you reuse.' };
+    }
+    if (inside.length > 1) {
+      const pages = inside.map((screen) => `${screen.id} → ${screenGuideCall(screen)}`).join('; ');
+      return { topic: `screen ${guideSlug(trimmed)}`, path: `${AGENT_VIEWS}/flows/index.md`, text: `Screens under ${name.trim()}: ${pages}.`, next: 'ds_guide("screen <area>[/<tab>]/<page>") opens one.' };
     }
 
     const byName = screensByName.get(trimmed) ?? [];
