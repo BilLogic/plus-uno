@@ -23,14 +23,14 @@ import { typeStyle } from '@/storybook-docs/lib/type-style.js';
     links={{
         items: [
             { title: 'Scenes', href: '#foundation-scenes' },
-            { title: 'Legacy characters', href: '#foundation-legacy-characters' },
+            { title: 'Math characters', href: '#foundation-math-characters' },
         ],
     }}
 />
 
 <FoundationSection title="Overview">
 
-PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it, on a full view a person meets once. The 12 older characters stay for small slots, where a scene stops reading, until spot drawings replace them. See <DocsLink id="components-images-and-icons-illustration">Illustration</DocsLink> for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the <DocsLink id="get-started-illustration-kit">Illustration kit</DocsLink>. Decide first that an illustration is needed.
+PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it, on a full view a person meets once. The seven math characters stay for small slots, where a scene stops reading, until spot drawings replace them. See <DocsLink id="components-images-and-icons-illustration">Illustration</DocsLink> for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the <DocsLink id="get-started-illustration-kit">Illustration kit</DocsLink>. Decide first that an illustration is needed.
 
 </FoundationSection>
 
@@ -63,42 +63,26 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
 
 </FoundationSection>
 
-<FoundationSection title="Legacy characters">
+<FoundationSection title="Math characters">
 
-The characters remain for slots under 160: choice tiles, the role picker and lesson cards. Use a scene anywhere a scene fits. The five competency area characters each stand for an area; the seven math characters stand for general moments and take an accent hue.
+The math characters are for slots under 160: choice tiles, the role picker and lesson cards. Use a scene anywhere a scene fits. They stand for general moments and take an accent hue.
 
 <RefTable
     head={['Moment', 'Character']}
     rows={[
-        ['A lesson, card or page about one competency area', <>That area's character: <C>mastering-content</C>, <C>advocacy</C>, <C>technology</C>, <C>relationships</C> or <C>social-emotional</C>.</>],
         ['General moments: empty state, welcome, completion', <>A math character: <C>dot</C>, <C>approximately-equal</C>, <C>root</C>, <C>all</C>, <C>pi</C>, <C>equal</C> or <C>divider</C>.</>],
     ]}
 />
 
-<FoundationSubsection title="Competency area characters">
-
-<Canvas of={IllustrationsStories.CompetencyAreaCharacters} />
-
-</FoundationSubsection>
-
-<FoundationSubsection title="Math characters">
-
 <Canvas of={IllustrationsStories.MathCharacters} />
 
-</FoundationSubsection>
+<FoundationSubsection title="Color mapping">
 
-<FoundationSubsection title="Color and competency area mapping">
-
-All 12 bodies sit at one mid strength so the set reads equally light in Light and Dark. Competency area characters take `color/background/competency/<area>/subtle`. Math characters take `color/background/accent/<hue>/subtle` (red, blue, green or purple) and never a competency area hue. Line work takes `color/icon/subtle`.
+All seven bodies sit at one mid strength so the set reads equally light in Light and Dark. Math characters take `color/background/accent/<hue>/subtle` (red, blue, green or purple) and never a competency area hue. Line work takes `color/icon/subtle`.
 
 <RefTable
     head={['Character', 'Body token']}
     rows={[
-        ['mastering content', <C>--ds-background-competency-mastering-content-subtle</C>],
-        ['advocacy', <C>--ds-background-competency-advocacy-subtle</C>],
-        ['technology', <C>--ds-background-competency-technology-tools-subtle</C>],
-        ['relationships', <C>--ds-background-competency-relationship-subtle</C>],
-        ['social emotional', <C>--ds-background-competency-social-emotional-subtle</C>],
         ['dot · pi', <C>--ds-background-accent-red-subtle</C>],
         ['approximately equal · equal', <C>--ds-background-accent-blue-subtle</C>],
         ['root · divider', <C>--ds-background-accent-green-subtle</C>],
@@ -119,7 +103,7 @@ All 12 bodies sit at one mid strength so the set reads equally light in Light an
         ['Full-view empty or error state', 'Yes', 'One scene above the message, at 240.'],
         ['Empty state on a card that repeats', 'No', 'An icon, or nothing: a picture on every card turns into noise.'],
         ['Lesson cover', 'Yes', 'The scene drawn for that lesson.'],
-        ['Choice tiles and competency area headers', 'Yes', 'A legacy character, at 48 or 96.'],
+        ['Choice tiles, the role picker and lesson cards', 'Yes', 'A math character, at 48 or 96.'],
         ['Tables, forms and toolbars', 'No', 'Working surfaces. Use icons or copy instead.'],
         ['Inline errors and buttons', 'No', 'These need words, not mood. Use a Banner.'],
     ]}
@@ -135,30 +119,17 @@ All 12 bodies sit at one mid strength so the set reads equally light in Light an
 
 <FoundationSection title="Do and don't">
 
-<FoundationSubsection title="Match the character to its competency area">
-
-The body color stands for the area, so a character only appears with its own area.
-
-<DoDont>
-<Do caption="The technology character with the Technology & tools lesson." code={`<Illustration character="technology" size={48} />
-<strong>Technology & tools</strong>`}><TheTechnologyCharacterDoFigure /></Do>
-<Dont caption="The mastering content character on a Relationships lesson." code={`<Illustration character="mastering-content" size={48} />
-<strong>Relationships</strong>`}><TheMasteringContentDontFigure /></Dont>
-</DoDont>
-
-</FoundationSubsection>
-
 <FoundationSubsection title="Keep the proportions">
 
 Scale with the size; the limbs and texture distort when stretched.
 
 <DoDont>
-<Do caption="Scaled uniformly to a size on the scale." code={`<Illustration character="technology" size={96} />`}>
-<Illustration character="technology" size={96} />
+<Do caption="Scaled uniformly to a size on the scale." code={`<Illustration character="pi" size={96} />`}>
+<Illustration character="pi" size={96} />
 </Do>
 <Dont caption="Stretched to fill a banner." code={`{/* Never scale one axis: the size prop is the only dimension */}
 <div style={{ transform: 'scale(2.5, 0.5)' }}>
-    <Illustration character="technology" size={96} />
+    <Illustration character="pi" size={96} />
 </div>`}><StretchedToFillDontFigure /></Dont>
 </DoDont>
 
@@ -169,10 +140,10 @@ Scale with the size; the limbs and texture distort when stretched.
 A single character carries the mood; a crowd competes with the message.
 
 <DoDont>
-<Do caption="One character above the empty-state message." code={`<Illustration character="relationships" size={96} />
+<Do caption="One character above the empty-state message." code={`<Illustration character="dot" size={96} />
 <strong>No sessions yet</strong>
 <span>Your scheduled sessions show up here.</span>`}><OneCharacterAboveDoFigure /></Do>
-<Dont code={`{['mastering-content', 'advocacy', 'technology', 'relationships'].map((character) => (
+<Dont code={`{['dot', 'root', 'pi', 'equal'].map((character) => (
     <Illustration key={character} character={character} size={48} />
 ))}
 <strong>No sessions yet</strong>`} caption="Four characters crowding one empty state; a collage like this belongs on a marketing page, not in the product."><FourCharactersCrowdingDontFigure /></Dont>
@@ -204,28 +175,16 @@ A single character carries the mood; a crowd competes with the message.
 
 </FoundationSection>
 
-export const TheTechnologyCharacterDoFigure = () => (
-    <>
-    <FigureRow gap="lg"><Illustration character="technology" size={48} /><strong style={{ ...typeStyle('heading-xs') }}>Technology & tools</strong></FigureRow>
-    </>
-);
-
-export const TheMasteringContentDontFigure = () => (
-    <>
-    <FigureRow gap="lg"><Illustration character="mastering-content" size={48} /><strong style={{ ...typeStyle('heading-xs') }}>Relationships</strong></FigureRow>
-    </>
-);
-
 export const StretchedToFillDontFigure = () => (
     <>
-    <div style={{ width: 'calc(var(--icon-lg) * 6)', height: 'var(--image-xl)', overflow: 'hidden' }}><div style={{ transform: 'scale(2.5, 0.5)', transformOrigin: 'top left' }}><Illustration character="technology" size={96} /></div></div>
+    <div style={{ width: 'calc(var(--icon-lg) * 6)', height: 'var(--image-xl)', overflow: 'hidden' }}><div style={{ transform: 'scale(2.5, 0.5)', transformOrigin: 'top left' }}><Illustration character="pi" size={96} /></div></div>
     </>
 );
 
 export const OneCharacterAboveDoFigure = () => (
     <>
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--stack-md)', textAlign: 'center' }}>
-        <Illustration character="relationships" size={96} />
+        <Illustration character="dot" size={96} style={{ marginBlockEnd: 'calc(var(--icon-lg) * 2)' }} />
         <strong style={{ ...typeStyle('heading-xs') }}>No sessions yet</strong>
         <span style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)' }}>Your scheduled sessions show up here.</span>
     </div>
@@ -235,7 +194,7 @@ export const OneCharacterAboveDoFigure = () => (
 export const FourCharactersCrowdingDontFigure = () => (
     <>
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--stack-md)', textAlign: 'center' }}>
-        <span style={{ display: 'flex' }}>{['mastering-content', 'advocacy', 'technology', 'relationships'].map((c) => <Illustration key={c} character={c} size={48} />)}</span>
+        <span style={{ display: 'flex', marginBlockEnd: 'var(--icon-lg)' }}>{['dot', 'root', 'pi', 'equal'].map((c) => <Illustration key={c} character={c} size={48} />)}</span>
         <strong style={{ ...typeStyle('heading-xs') }}>No sessions yet</strong>
         <span style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)' }}>Your scheduled sessions show up here.</span>
     </div>

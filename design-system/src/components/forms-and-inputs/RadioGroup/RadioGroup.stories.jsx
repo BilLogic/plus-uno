@@ -328,19 +328,19 @@ const tileChoices = [
         value: 'one-on-one',
         label: 'One-on-one',
         description: 'Work with one student on a focused goal.',
-        illustration: <Illustration character="relationships" size={96} />,
+        illustration: <Illustration character="dot" size={96} />,
     },
     {
         value: 'small-group',
         label: 'Small group',
         description: 'Guide two to four students together.',
-        illustration: <Illustration character="social-emotional" size={96} />,
+        illustration: <Illustration character="all" size={96} />,
     },
     {
         value: 'drop-in',
         label: 'Drop-in help',
         description: 'Answer quick homework questions.',
-        illustration: <Illustration character="mastering-content" size={96} />,
+        illustration: <Illustration character="root" size={96} />,
     },
 ];
 

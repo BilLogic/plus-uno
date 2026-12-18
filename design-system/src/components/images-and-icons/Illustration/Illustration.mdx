@@ -18,7 +18,7 @@ export const figmaMeta = {
   "props": {
     "character": {
       "type": "enum",
-      "values": ["mastering content", "advocacy", "technology", "relationships", "social emotional", "dot", "approximately equal", "root", "all", "pi", "equal", "divider"]
+      "values": ["dot", "approximately equal", "root", "all", "pi", "equal", "divider"]
     }
   },
   "sets": [
@@ -40,7 +40,7 @@ export const figmaMeta = {
 
 <Title />
 Draws one PLUS illustration at a size: a scene (a drawn moment of online
-tutoring, in its own colors) or one of the legacy characters (a textured body
+tutoring, in its own colors) or one of the math characters (a textured body
 with line work, every color from a token). Which one to use, and when, is on
 <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
 
@@ -59,7 +59,7 @@ with line work, every color from a token). Which one to use, and when, is on
 
 ## Size
 
-`size` sets the square layout box (`48`, `96`, `160` or `240`; `96` by default). Below 48 the line work breaks into specks; above 240 the stipple starts to read as noise. The limbs reach past the frame and are never clipped: across the twelve characters they reach up to about 33% of the size to the left, 60% to the right, 14% above and 50% below (`dot` reaches farthest), so leave that much room on the sides a character has limbs on. Character galleries live on <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
+`size` sets the square layout box (`48`, `96`, `160` or `240`; `96` by default). Below 48 the line work breaks into specks; above 240 the stipple starts to read as noise. The limbs reach past the frame and are never clipped: across the seven characters they reach up to about 33% of the size to the left, 60% to the right, 14% above and 50% below (`dot` reaches farthest), so leave that much room on the sides a character has limbs on. Character galleries live on <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
 
 <ComponentExample of={IllustrationStories.Size48} title="48" description="Beside a heading or in a compact card." />
 
@@ -115,13 +115,13 @@ with line work, every color from a token). Which one to use, and when, is on
 Use `Illustration` with `scene` on a full view a person meets once: a full-view
 empty or error state, or a lesson cover, at 240 (160 where space is tight).
 Below 160 a scene stops reading, so small slots such as choice tiles keep a
-legacy `character`. In an empty state, the header and action do the work; the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene or character fits which moment is on <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
+math `character`. In an empty state, the header and action do the work; the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene or character fits which moment is on <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
 
 ```jsx
 import { Illustration } from '@/components';
 
 <Illustration scene="couldnt-load" size={240} />
-<Illustration character="advocacy" size={96} title="Advocacy" />
+<Illustration character="dot" size={96} title="Dot" />
 ```
 
 </div>
@@ -164,7 +164,6 @@ import { Illustration } from '@/components';
 <tr><th>Part</th><th>Token</th></tr>
 </thead>
 <tbody>
-<tr><td>Body, competency area characters</td><td>The area's <code>subtle</code> background, such as <code>--ds-background-competency-advocacy-subtle</code>.</td></tr>
 <tr><td>Body, math characters</td><td>An accent <code>subtle</code> background: red, blue, green or purple.</td></tr>
 <tr><td>Line work</td><td><code>--ds-icon-subtle</code></td></tr>
 </tbody>
@@ -182,9 +181,9 @@ The body token for each character is on
 ### Keep characters decorative unless they carry meaning.
 
 <DoDontPair
-    doExample={<FigureRow isRoomy><Illustration character="advocacy" size={96} /><strong>Advocacy</strong></FigureRow>}
+    doExample={<FigureRow isRoomy><Illustration character="dot" size={96} /><strong>Dot</strong></FigureRow>}
     doCaption="Decorative beside a heading that already says it."
-    dontExample={<FigureRow isRoomy><Illustration character="advocacy" title="Advocacy" size={96} /><strong>Advocacy</strong></FigureRow>}
+    dontExample={<FigureRow isRoomy><Illustration character="dot" title="Dot" size={96} /><strong>Dot</strong></FigureRow>}
     dontCaption="A title that repeats the heading, so it is read twice."
 />
 
@@ -208,7 +207,7 @@ The body token for each character is on
 <tr><th>Do</th><th>Don't</th></tr>
 </thead>
 <tbody>
-<tr><td>Title a character that stands alone with the idea it stands for: "Advocacy".</td><td>Title it with the drawing, such as "Illustration" or "Brown equals sign with arms".</td></tr>
+<tr><td>Title a character that stands alone with the idea it stands for: "Dot".</td><td>Title it with the drawing, such as "Illustration" or "Brown equals sign with arms".</td></tr>
 <tr><td>Leave the title off a character beside a heading that says it.</td><td>Repeat the heading in both places.</td></tr>
 </tbody>
 </DocsTable>

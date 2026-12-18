@@ -4,7 +4,7 @@
  *
  * Most enum props name a constant (`oneOf(AVATAR_SIZES)`), and the constant is
  * often imported (`from '../Avatar'`), re-exported through an index, built
- * from spreads (`[...SMART_CHARACTERS, ...MATH_CHARACTERS]`) or read as
+ * from spreads (`[...FIRST, ...SECOND]`) or read as
  * `Object.keys(SKELETON_RADII)`. A manifest that stops at the first hop says
  * "unknown" for exactly the props a checker most needs to hold to a list.
  *

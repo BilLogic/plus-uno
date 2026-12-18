@@ -8296,13 +8296,8 @@
           "name": "character",
           "type": "enum",
           "required": false,
-          "default": "'mastering-content'",
+          "default": "'dot'",
           "values": [
-            "mastering-content",
-            "advocacy",
-            "technology",
-            "relationships",
-            "social-emotional",
             "dot",
             "approximately-equal",
             "root",
@@ -8311,7 +8306,7 @@
             "equal",
             "divider"
           ],
-          "description": "Which character. The first five are the competency areas; the rest are math characters.",
+          "description": "Which math character.",
           "deprecated": null
         },
         {
@@ -8364,7 +8359,6 @@
         "Gallery",
         "Scenes",
         "TitledScene",
-        "CompetencyAreaCharacters",
         "MathCharacters",
         "Sizes",
         "Size48",
@@ -8375,11 +8369,6 @@
         "Rest",
         "Decorative",
         "Titled",
-        "MasteringContent",
-        "Advocacy",
-        "Technology",
-        "Relationships",
-        "SocialEmotional",
         "Dot",
         "ApproximatelyEqual",
         "Root",
@@ -8395,11 +8384,6 @@
         "--ds-background-accent-green-subtle",
         "--ds-background-accent-purple-subtle",
         "--ds-background-accent-red-subtle",
-        "--ds-background-competency-advocacy-subtle",
-        "--ds-background-competency-mastering-content-subtle",
-        "--ds-background-competency-relationship-subtle",
-        "--ds-background-competency-social-emotional-subtle",
-        "--ds-background-competency-technology-tools-subtle",
         "--ds-icon-subtle"
       ]
     },

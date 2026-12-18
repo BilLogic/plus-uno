@@ -60,7 +60,7 @@ export { default as TreeSelect, TREE_SELECT_SPACINGS } from '@/components/forms-
 export { default as Avatar, AVATAR_COLORS, AVATAR_SHAPES, AVATAR_SIZES, AVATAR_STATUSES, initialsOf } from '@/components/images-and-icons/Avatar';
 export { default as AvatarGroup } from '@/components/images-and-icons/AvatarGroup';
 export { default as Icon, ICON_COLORS, ICON_SIZES, ICON_STYLES } from '@/components/images-and-icons/Icon';
-export { default as Illustration, ILLUSTRATION_CHARACTERS, ILLUSTRATION_SCENES, ILLUSTRATION_SIZES, MATH_CHARACTERS, SMART_CHARACTERS } from '@/components/images-and-icons/Illustration';
+export { default as Illustration, ILLUSTRATION_CHARACTERS, ILLUSTRATION_SCENES, ILLUSTRATION_SIZES, MATH_CHARACTERS } from '@/components/images-and-icons/Illustration';
 export { default as Image, IMAGE_FITS, IMAGE_SIZES } from '@/components/images-and-icons/Image';
 export { default as Logo } from '@/components/images-and-icons/Logo';
 export { default as Object, createObjectIcon, GoalIcon, LessonIcon, NoteIcon, OBJECT_SIZES, ReflectionIcon, SessionIcon, StudentIcon } from '@/components/images-and-icons/Object';

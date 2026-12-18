@@ -1749,11 +1749,6 @@
           "character": {
             "type": "enum",
             "values": [
-              "mastering content",
-              "advocacy",
-              "technology",
-              "relationships",
-              "social emotional",
               "dot",
               "approximately equal",
               "root",

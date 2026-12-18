@@ -12,7 +12,7 @@ Also asked as: mascot.
 
 **Source:** `design-system/src/components/images-and-icons/Illustration/Illustration.jsx`
 
-**Stories:** `design-system/src/components/images-and-icons/Illustration/Illustration.stories.jsx` — Gallery, Scenes, TitledScene, CompetencyAreaCharacters, MathCharacters, Sizes, Size48, Size96, Size160, Size240, DefaultSize, Rest, Decorative, Titled, MasteringContent, Advocacy, Technology, Relationships, SocialEmotional, Dot, ApproximatelyEqual, Root, All, Pi, Equal, Divider, Interactive, WidthCappedStaysSquare
+**Stories:** `design-system/src/components/images-and-icons/Illustration/Illustration.stories.jsx` — Gallery, Scenes, TitledScene, MathCharacters, Sizes, Size48, Size96, Size160, Size240, DefaultSize, Rest, Decorative, Titled, Dot, ApproximatelyEqual, Root, All, Pi, Equal, Divider, Interactive, WidthCappedStaysSquare
 
 **Storybook page:** `design-system/src/components/images-and-icons/Illustration/Illustration.mdx`
 
@@ -21,13 +21,13 @@ Also asked as: mascot.
 Use `Illustration` with `scene` on a full view a person meets once: a full-view
 empty or error state, or a lesson cover, at 240 (160 where space is tight).
 Below 160 a scene stops reading, so small slots such as choice tiles keep a
-legacy `character`. In an empty state, the header and action do the work; the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene or character fits which moment is on Illustrations.
+math `character`. In an empty state, the header and action do the work; the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene or character fits which moment is on Illustrations.
 
 ```jsx
 import { Illustration } from '@/components';
 
 <Illustration scene="couldnt-load" size={240} />
-<Illustration character="advocacy" size={96} title="Advocacy" />
+<Illustration character="dot" size={96} title="Dot" />
 ```
 
 ## Alternatives
@@ -86,7 +86,6 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Image` · `Object` · `Tile`
 
 | Part | Token |
 | --- | --- |
-| Body, competency area characters | The area's `subtle` background, such as `--ds-background-competency-advocacy-subtle`. |
 | Body, math characters | An accent `subtle` background: red, blue, green or purple. |
 | Line work | `--ds-icon-subtle` |
 
@@ -97,14 +96,14 @@ Illustrations.
 
 | Do | Don't |
 | --- | --- |
-| Title a character that stands alone with the idea it stands for: "Advocacy". | Title it with the drawing, such as "Illustration" or "Brown equals sign with arms". |
+| Title a character that stands alone with the idea it stands for: "Dot". | Title it with the drawing, such as "Illustration" or "Brown equals sign with arms". |
 | Leave the title off a character beside a heading that says it. | Repeat the heading in both places. |
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `character` | enum | `'mastering-content'` | Which character. The first five are the competency areas; the rest are math characters. |
+| `character` | enum | `'dot'` | Which math character. |
 | `scene` | enum | — | A scene instead of a character: a drawn moment of online tutoring, for a full view met once. Takes precedence over `character`. |
 | `size` | number | `96` | The frame's width and height in pixels: 48, 96, 160 or 240, or any number. Limbs reach past it. A scene takes this width and its own height; use 160 or 240. |
 | `title` | string | — | Makes the character an image with this name. Without it the character is decorative and hidden. |
@@ -113,13 +112,13 @@ Illustrations.
 
 ## Variants
 
-**`character`** — `mastering-content` · `advocacy` · `technology` · `relationships` · `social-emotional` · `dot` · `approximately-equal` · `root` · `all` · `pi` · `equal` · `divider`
+**`character`** — `dot` · `approximately-equal` · `root` · `all` · `pi` · `equal` · `divider`
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
 ## Tokens touched
 
-`--ds-background-accent-blue-subtle` · `--ds-background-accent-green-subtle` · `--ds-background-accent-purple-subtle` · `--ds-background-accent-red-subtle` · `--ds-background-competency-advocacy-subtle` · `--ds-background-competency-mastering-content-subtle` · `--ds-background-competency-relationship-subtle` · `--ds-background-competency-social-emotional-subtle` · `--ds-background-competency-technology-tools-subtle` · `--ds-icon-subtle`
+`--ds-background-accent-blue-subtle` · `--ds-background-accent-green-subtle` · `--ds-background-accent-purple-subtle` · `--ds-background-accent-red-subtle` · `--ds-icon-subtle`
 
 From `design-system/src/components/images-and-icons/Illustration/Illustration.scss`. Override these through the token layer, never with a literal.
 
