@@ -6,7 +6,8 @@
  * box is taller than its siblings pushes the next one down and is named. The
  * last row, which has none after it, is held to its height plus the list's
  * usual gap. A list in which a row sets two lines of text is left out: its
- * rows differ in height by design.
+ * rows differ in height by design, as do code lines and rows that hold
+ * controls of different sizes.
  */
 
 import { boxOf, listsOf, mode, round } from './shared.mjs';
