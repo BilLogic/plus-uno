@@ -108,31 +108,50 @@ const withBreaks = (lines, options, key) => lines.flatMap((line, i) => (
     i === 0 ? renderInline(line, options, `${key}-${i}`) : [<br key={`${key}-br${i}`} />, ...renderInline(line, options, `${key}-${i}`)]
 ));
 
-/** A reply's Markdown as React blocks. */
-export const AiMarkdown = ({ text, resolveHref, linkTarget }) => {
+/**
+ * A reply's Markdown as React blocks. `suffix` is drawn inline after the last
+ * character of the last block, so a streaming caret follows the text instead
+ * of starting a row of its own.
+ *
+ * @param {object} props
+ * @param {string} props.text
+ * @param {(href: string) => string} [props.resolveHref]
+ * @param {string} [props.linkTarget]
+ * @param {React.ReactNode} [props.suffix]
+ * @returns {React.ReactNode}
+ */
+export const AiMarkdown = ({ text, resolveHref, linkTarget, suffix = null }) => {
     const options = { resolveHref, linkTarget };
-    return parseBlocks(text).map((block, index) => {
+    const blocks = parseBlocks(text);
+    if (blocks.length === 0) return suffix ? <p className="plus-ai-message__text">{suffix}</p> : null;
+    return blocks.map((block, index) => {
         const key = `b${index}`;
+        const end = index === blocks.length - 1 ? suffix : null;
         switch (block.type) {
         case 'code':
             return (
                 <pre key={key} className="plus-ai-markdown__pre">
-                    <code data-language={block.language || undefined}>{block.text}</code>
+                    <code data-language={block.language || undefined}>{block.text}{end}</code>
                 </pre>
             );
         case 'heading':
-            return <p key={key} className="plus-ai-markdown__heading">{renderInline(block.text, options, key)}</p>;
+            return <p key={key} className="plus-ai-markdown__heading">{renderInline(block.text, options, key)}{end}</p>;
         case 'ul':
         case 'ol': {
             const List = block.type;
             return (
                 <List key={key} className="plus-ai-markdown__list">
-                    {block.items.map((item, i) => <li key={`${key}-${i}`}>{renderInline(item, options, `${key}-${i}`)}</li>)}
+                    {block.items.map((item, i) => (
+                        <li key={`${key}-${i}`}>
+                            {renderInline(item, options, `${key}-${i}`)}
+                            {i === block.items.length - 1 ? end : null}
+                        </li>
+                    ))}
                 </List>
             );
         }
         default:
-            return <p key={key} className="plus-ai-message__text">{withBreaks(block.lines, options, key)}</p>;
+            return <p key={key} className="plus-ai-message__text">{withBreaks(block.lines, options, key)}{end}</p>;
         }
     });
 };

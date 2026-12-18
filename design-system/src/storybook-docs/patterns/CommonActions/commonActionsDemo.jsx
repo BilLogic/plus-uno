@@ -161,17 +161,20 @@ export const EditRecord = ({ held = false }) => {
     const [setMount, mount] = useLayerMount();
     return (
         // A held-open menu waits for the picture's element, so it mounts inside it and not on the page.
-        <div ref={setMount} style={{ position: 'relative', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', padding: 'var(--page-pad)', minBlockSize: held ? EDIT_RECORD_HEIGHT : undefined }}>
-            <span style={{ ...typeStyle('heading-sm'), color: 'var(--ds-text)' }}>Ana Ruiz</span>
-            <DropdownMenu
-                trigger={<IconButton icon="ellipsis" label="More" appearance="subtle" />}
-                placement="bottom-end"
-                {...(held && mount ? { isOpen: true, onOpenChange: () => {} } : {})}
-                container={mount ?? undefined}
-            >
-                <ButtonItem onClick={() => {}}>Edit</ButtonItem>
-                <ButtonItem onClick={() => {}}>Remove from group</ButtonItem>
-            </DropdownMenu>
+        // The stage is tall for that menu. The name and More share a center on their own row, so the stage's height does not drop them apart.
+        <div ref={setMount} style={{ position: 'relative', padding: 'var(--page-pad)', minBlockSize: held ? EDIT_RECORD_HEIGHT : undefined }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span style={{ ...typeStyle('heading-sm'), color: 'var(--ds-text)' }}>Ana Ruiz</span>
+                <DropdownMenu
+                    trigger={<IconButton icon="ellipsis" label="More" appearance="subtle" />}
+                    placement="bottom-end"
+                    {...(held && mount ? { isOpen: true, onOpenChange: () => {} } : {})}
+                    container={mount ?? undefined}
+                >
+                    <ButtonItem onClick={() => {}}>Edit</ButtonItem>
+                    <ButtonItem onClick={() => {}}>Remove from group</ButtonItem>
+                </DropdownMenu>
+            </div>
         </div>
     );
 };

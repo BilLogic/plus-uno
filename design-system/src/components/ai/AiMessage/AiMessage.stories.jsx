@@ -46,7 +46,13 @@ export const Streaming = () => <AiMessage status="streaming" text="Novice tutors
 
 Streaming.play = async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('[aria-busy="true"]')).not.toBeNull();
-    await expect(canvasElement.querySelector('.plus-ai-message__caret')).not.toBeNull();
+    const text = canvasElement.querySelector('.plus-ai-message__text');
+    const caret = text.querySelector('.plus-ai-message__caret');
+    await expect(caret, 'the caret follows the last character').not.toBeNull();
+    const textBox = text.getBoundingClientRect();
+    const caretBox = caret.getBoundingClientRect();
+    await expect(caretBox.top, 'the caret stays on the text line').toBeGreaterThanOrEqual(textBox.top - 1);
+    await expect(caretBox.bottom).toBeLessThanOrEqual(textBox.bottom + 1);
 };
 
 /** Thinking: the assistant has the message and has not started writing. */
