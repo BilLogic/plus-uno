@@ -22,6 +22,7 @@ import groupGap from './group-gap.mjs';
 import headingGap from './heading-gap.mjs';
 import iconSize from './icon-size.mjs';
 import innerGap from './inner-gap.mjs';
+import listAxes from './list-axes.mjs';
 import leftEdge from './left-edge.mjs';
 import modalFit from './modal-fit.mjs';
 import oneH1 from './one-h1.mjs';
@@ -31,13 +32,16 @@ import oneSelected from './one-selected.mjs';
 import pointerTarget from './pointer-target.mjs';
 import popupPlacement from './popup-placement.mjs';
 import repeatedFacts from './repeated-facts.mjs';
+import rowPitch from './row-pitch.mjs';
 import shadowFloats from './shadow-floats.mjs';
+import siblingWeight from './sibling-weight.mjs';
 import tableFlush from './table-flush.mjs';
 import tableInCard from './table-in-card.mjs';
 import tabularNumbers from './tabular-numbers.mjs';
 import tagSize from './tag-size.mjs';
 import templateSpec from './template-spec.mjs';
 import textContrast from './text-contrast.mjs';
+import textInset from './text-inset.mjs';
 import tokenStep from './token-step.mjs';
 import truncationIntent from './truncation-intent.mjs';
 import typeWeight from './type-weight.mjs';
@@ -60,6 +64,8 @@ export const RULES = [
   // Alignment.
   leftEdge,
   centerLine,
+  listAxes,
+  rowPitch,
   tableFlush,
   popupPlacement,
   modalFit,
@@ -75,8 +81,10 @@ export const RULES = [
   cornerRadius,
   // Type and color.
   typeWeight,
+  siblingWeight,
   oneH1,
   textContrast,
+  textInset,
   tabularNumbers,
   truncationIntent,
   // Content.
