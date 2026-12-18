@@ -687,6 +687,15 @@ test('guide returns a phase Flow and a Screen by name, lists both, and disambigu
   const ambiguous = lookup.guide('screen sessions/overview');
   assert.equal(ambiguous.status, 'unknown');
   assert.match(ambiguous.next, /ambiguous.*Admin\/Sessions\/Overview.*Toolkit\/Sessions\/Overview/i);
+  assert.equal(lookup.guide('screen Screens/Toolkit/Sessions/Overview').path, screen.path, 'the shelf path with its Screens/ prefix resolves');
+  assert.equal(lookup.guide('screen home').path, lookup.guide('screen home/overview').path, 'an area with one page resolves to it');
+  const tab = lookup.guide('screen admin/tutors');
+  assert.equal(tab.status, undefined);
+  assert.match(tab.text, /Admin\/Tutors\/Detail → ds_guide\("screen admin\/tutors\/detail"\).*Admin\/Tutors\/Overview/, 'a tab folder lists its pages');
+  assert.equal(lookup.guide('screen nowhere/gadget').status, 'unknown');
+  const byPath = lookup.guide('flow Flows/Pre-session/Call-off Request/Call off a session');
+  assert.equal(byPath.topic, 'flow call-off-a-session', 'a Flows/<Phase>/<Scenario>/<Flow> path resolves');
+  assert.equal(lookup.guide('flow Call-off Request/Call off a session').topic, 'flow call-off-a-session');
 });
 
 test('Screens live in the index\'s flows list, so a copy that empties the list drops both shelves', () => {
