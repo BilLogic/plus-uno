@@ -42,7 +42,7 @@ artifact once a persona or bot-skill budget is blown.
 
 ## Disclosed references
 
-These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **19 reference(s), 166,922 chars.**
+These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **19 reference(s), 166,956 chars.**
 
 | Name | Doc | Chars |
 |------|-----|------:|
@@ -55,7 +55,7 @@ These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/gener
 | `docs/connectors/supabase/blueprint-schema` | [`docs/connectors/supabase/blueprint-schema.md`](../../docs/connectors/supabase/blueprint-schema.md) | 25,988 |
 | `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 24,047 |
 | `docs/engineering/operations` | [`docs/engineering/operations.md`](../../docs/engineering/operations.md) | 7,307 |
-| `draft-a-prd` | [`agents/uno-bot/skills/draft-a-prd/SKILL.md`](../../agents/uno-bot/skills/draft-a-prd/SKILL.md) | 4,523 |
+| `draft-a-prd` | [`agents/uno-bot/skills/draft-a-prd/SKILL.md`](../../agents/uno-bot/skills/draft-a-prd/SKILL.md) | 4,557 |
 | `ds-precedence` | [`agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md`](../../agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md) | 1,967 |
 | `figma-comments` | [`agents/uno-bot/scheduled-actions/figma-comments/ACTION.md`](../../agents/uno-bot/scheduled-actions/figma-comments/ACTION.md) | 8,820 |
 | `file-a-ticket` | [`agents/uno-bot/skills/file-a-ticket/SKILL.md`](../../agents/uno-bot/skills/file-a-ticket/SKILL.md) | 3,416 |
@@ -2531,7 +2531,7 @@ Existing context becomes a PRD: a thread, a linked doc or transcript, pasted not
 4. **Draft the whole PRD** in the template: Title · Summary · Problem/Context · Goals & Non-goals · Users & Scenarios · Requirements/Scope · Acceptance Criteria · Open Questions. Kept stories become the user stories and acceptance criteria, deferred stories go to Open Questions with their reason, and cut stories are listed once under scope. Each requirement traces to a source; a claim the sources leave unsupported moves to Open Questions. Write the body in the Markdown `docs/connectors/notion/page-writing` describes. Done when every section is filled from the sources or names what is missing.
 5. **Name the gaps in two passes.** Screens: an unspecified empty, error or loading state, a filter that could mean two things, a behavior named and left undefined. Edges between actors: wherever one actor's action must reach another, the PRD names what carries it, and where two actors act on one thing at once, it names which wins. Each gap becomes an Open Question; the mechanism that suggests itself is still a question. Done when both passes are written into Open Questions.
 6. **Stage it.** `notion_create` with surface prd and the whole document in the call; the card is the draft review. A correction in words → amend and re-stage. Undo after filing → `notion_archive`. Done when the card is staged with the full draft.
-7. **Hand off the paired write.** A filed PRD changes the service, so the blueprint changes with it: the IDE writes each kept story as a path (`docs/connectors/supabase/overview` § Where user stories live). Attach the IDE prompt every time, unasked. Done when the prompt sits beside the Notion link.
+7. **Hand off the paired write.** A filed PRD changes the service, so the blueprint changes with it: the IDE writes each kept story as a path under the scenario it touches, with its `M<n>`/`E<n>` ID in the path's note and status `proposed`. Attach the IDE prompt every time, unasked. Done when the prompt sits beside the Notion link.
 
 ## Prompt-spec
 
