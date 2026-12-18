@@ -1,4 +1,4 @@
-import * as postSessionFlows from '@/flows/post-session/postSessionFlows.js';
+import * as onboardingFlows from '@/flows/onboarding/onboardingFlows.js';
 import { flowsForScreen } from '@/storybook-docs/flow-parts/flowsForScreen.js';
 import { purposeOf } from '@/storybook-docs/flow-parts/purposeOf.js';
 import screenStoriesRaw from './ModuleScreen.stories.jsx?raw';
@@ -15,7 +15,7 @@ export const MODULE_DOCS_ID = 'screens-training-onboarding-detail--docs';
 export const MODULE_PARTS = [];
 
 /** Flows that cross the Module screen. */
-export const MODULE_FLOWS = flowsForScreen('Training/Onboarding/Detail', postSessionFlows);
+export const MODULE_FLOWS = flowsForScreen('Training/Onboarding/Detail', onboardingFlows);
 
 /** The Storybook story prefix for Module state stories. */
 export const MODULE_STATES_PREFIX = 'screens-training-onboarding-detail';

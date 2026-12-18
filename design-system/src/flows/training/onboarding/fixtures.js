@@ -101,13 +101,23 @@ const ALL_DONE_MINUTES = sumMinutes(MODULES) + sumMinutes(LESSONS);
 const LEAD_MODULE_MINUTES = 15;
 
 /** Where Ana Soto is in the drawn in-progress state. */
-const MODULES_DONE = 4;
+export const MODULES_DONE = 4;
 const LESSONS_DONE = 2;
 
 /** What the Sidebar counts for a tutor partway through: lessons and modules left. */
 const sidebarCountsOf = (modulesDone, lessonsDone) => ({
     lessonsLeft: LESSONS.length - lessonsDone,
     modulesLeft: MODULES.length - modulesDone,
+});
+
+/** The in-progress page for a tutor with `modulesDone` modules done: the progress gate, both step tables and the Sidebar's counts. */
+export const modulesPageOf = (modulesDone, lessonsDone = LESSONS_DONE) => ({
+    account: ANA_SOTO,
+    ...sidebarCountsOf(modulesDone, lessonsDone),
+    progress: progressOf(modulesDone, lessonsDone),
+    modules: { meta: `${modulesDone} of ${MODULES.length} done`, rows: moduleRowsOf(modulesDone) },
+    lessons: { meta: `${lessonsDone} of ${LESSONS.length} done`, rows: lessonRowsOf(lessonsDone) },
+    also: ALSO_BEFORE,
 });
 
 /**
@@ -119,14 +129,7 @@ const sidebarCountsOf = (modulesDone, lessonsDone) => ({
  * - `loading`: the page while onboarding loads.
  */
 export const ONBOARDING_PAGE = {
-    modules: {
-        account: ANA_SOTO,
-        ...sidebarCountsOf(MODULES_DONE, LESSONS_DONE),
-        progress: progressOf(MODULES_DONE, LESSONS_DONE),
-        modules: { meta: `${MODULES_DONE} of ${MODULES.length} done`, rows: moduleRowsOf(MODULES_DONE) },
-        lessons: { meta: `${LESSONS_DONE} of ${LESSONS.length} done`, rows: lessonRowsOf(LESSONS_DONE) },
-        also: ALSO_BEFORE,
-    },
+    modules: modulesPageOf(MODULES_DONE),
     done: {
         account: ANA_SOTO,
         lessonsLeft: 0,

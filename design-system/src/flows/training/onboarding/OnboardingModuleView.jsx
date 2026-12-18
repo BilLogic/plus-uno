@@ -14,6 +14,7 @@ import {
     SectionMessage,
     Sidebar,
     Skeleton,
+    TextArea,
     VisuallyHidden,
 } from '@/components';
 import { StepStage } from '@/templates';
@@ -21,7 +22,7 @@ import { StepStage } from '@/templates';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import ModuleBlocks from './ModuleBlocks.jsx';
-import { COVER_STEP_ID, countWord, isRight, ordinal, rows, stepsOf } from './moduleSteps.js';
+import { COVER_STEP_ID, MODULE_DONE_STEP_ID, capitalCount, countWord, isRight, leftAfter, ordinal, rows, stepsOf } from './moduleSteps.js';
 
 /** The patterns this view follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Errors', 'Loading', 'Notifications', 'Common actions', 'Navigation', 'Disabled'];
@@ -99,7 +100,7 @@ const isAnswered = (question, selected) =>
  * Not quite and why. A wrong pick can be changed. Select-all waits until as
  * many options are picked as there are right ones before it judges.
  */
-const QuizStep = ({ module, question, entry, onPick }) => {
+const QuizStep = ({ module, question, entry, onPick, readOnly = false, notice }) => {
     const headingId = useId();
     const isMultiple = question.kind === 'multiple';
     const selected = entry?.selected ?? (isMultiple ? [] : null);
@@ -114,12 +115,14 @@ const QuizStep = ({ module, question, entry, onPick }) => {
                 </div>
                 <Heading as="h2" size="lg">Check what you learned</Heading>
             </div>
+            {notice}
             <div style={column('var(--stack-md)')}>
                 <Heading id={headingId} as="h3" size="sm">{question.question}</Heading>
                 {isMultiple ? <div className="body-sm" style={meta}>Select all that apply</div> : null}
                 <Group
                     aria-labelledby={headingId}
                     appearance="soft"
+                    isReadOnly={readOnly}
                     options={question.options}
                     value={selected}
                     onChange={(value) => onPick(question, value)}
@@ -155,6 +158,8 @@ QuizStep.propTypes = {
     question: PropTypes.object.isRequired,
     entry: PropTypes.object,
     onPick: PropTypes.func.isRequired,
+    readOnly: PropTypes.bool,
+    notice: PropTypes.node,
 };
 
 /** The quiz summary: each question and whether it was right on the first try, with a note that scores are not graded. */
@@ -200,6 +205,75 @@ const QuizDoneStep = ({ module, answers }) => {
 
 QuizDoneStep.propTypes = { module: PropTypes.object.isRequired, answers: PropTypes.object.isRequired };
 
+/** The note on a done module reopened: the answers stay and nothing changes. */
+const ReopenedNotice = () => (
+    <SectionMessage appearance="secondary" dismissible={false}>
+        You finished this module. Your answers are kept, and you can read it any time.
+    </SectionMessage>
+);
+
+/** Reflect: today's reflection question as a plain written answer; read-only once the module is done. */
+const ReflectStep = ({ module, value, onChange, readOnly, notice }) => {
+    const headingId = useId();
+    return (
+        <div style={column('var(--stack-2xl)')}>
+            <div style={column('var(--stack-sm)')}>
+                <div className="body-sm" style={meta}>Last step</div>
+                <Heading as="h2" size="lg">Reflect</Heading>
+            </div>
+            {notice}
+            <div style={column('var(--stack-md)')}>
+                <Heading id={headingId} as="h3" size="sm">{module.reflection}</Heading>
+                <TextArea
+                    label={module.reflection}
+                    isLabelHidden
+                    rows={6}
+                    value={value}
+                    isReadOnly={readOnly}
+                    onChange={(event) => onChange(event.target.value)}
+                />
+                <div className="body-sm" style={meta}>Your answer finishes this module. Your supervisor can read it.</div>
+            </div>
+        </div>
+    );
+};
+
+ReflectStep.propTypes = {
+    module: PropTypes.object.isRequired,
+    value: PropTypes.string.isRequired,
+    onChange: PropTypes.func.isRequired,
+    readOnly: PropTypes.bool,
+    notice: PropTypes.node,
+};
+
+/** Module done: the module's cover, "Module N of M done", and how many modules are left before session sign-up and which is next. */
+const ModuleDoneStep = ({ module }) => {
+    const { left, next } = leftAfter(module);
+    return (
+        <div style={column('var(--stack-2xl)')}>
+            {module.cover ? (
+                <div
+                    data-testid="module-cover"
+                    style={{ aspectRatio: '16 / 9', overflow: 'hidden', borderRadius: 'var(--radius-lg)' }}
+                >
+                    <Image src={module.cover} alt="" style={{ inlineSize: '100%', blockSize: '100%', objectFit: 'cover' }} />
+                </div>
+            ) : null}
+            <div style={column('var(--stack-sm)')}>
+                <div className="body-sm" style={meta}>{`Module ${module.number} of ${module.total} done`}</div>
+                <Heading as="h2" size="lg">Module done</Heading>
+            </div>
+            {left ? (
+                <p className="body-md" style={{ margin: 0, color: 'var(--ds-text)' }}>
+                    {`${capitalCount(left)} ${left === 1 ? 'module' : 'modules'} to go before you can sign up for sessions.${next ? ` Next up is ${next.title}.` : ''}`}
+                </p>
+            ) : null}
+        </div>
+    );
+};
+
+ModuleDoneStep.propTypes = { module: PropTypes.object.isRequired };
+
 /**
  * The body of the Onboarding module page: the Sidebar in inner mode, the module
  * title over the current step, and the footer group.
@@ -216,6 +290,12 @@ export const OnboardingModuleViewBody = ({
     onNext,
     onAnswer,
     initialAnswers,
+    initialReflection = '',
+    completed = false,
+    onAnswersChange,
+    onReflectionChange,
+    onComplete,
+    onStartNextModule,
     onSaveAndExit,
     onExitToOnboarding,
     onOpenStep,
@@ -232,6 +312,7 @@ export const OnboardingModuleViewBody = ({
     const lastStepId = useRef(activeId);
     // Each quiz question: what is picked now, and every pick that was judged, first to last.
     const [answers, setAnswers] = useState(initialAnswers ?? {});
+    const [reflection, setReflection] = useState(initialReflection);
 
     // Focus moves to the page's h1 when the step changes, never on the first render.
     useEffect(() => {
@@ -247,19 +328,32 @@ export const OnboardingModuleViewBody = ({
     const current = steps[index];
     const previous = steps[index - 1];
     const next = steps[index + 1];
-    // Every step before the current one is done, unless the caller says which are.
-    const done = doneIds ?? steps.slice(0, index).map((step) => step.id);
+    const isDone = current.kind === 'done';
+    // Every step before the current one is done, unless the caller says which are; a done module is done throughout.
+    const done = completed || isDone ? steps.map((step) => step.id) : (doneIds ?? steps.slice(0, index).map((step) => step.id));
 
     const go = (stepId) => setInternalStepId(stepId);
 
     const handlePick = (question, value) => {
+        if (completed) return;
         const judged = isAnswered(question, value);
         // Only the first judged pick goes to the team.
         if (judged && !(answers[question.id]?.picks.length)) onAnswer?.(question.id, value);
-        setAnswers((all) => {
-            const picks = all[question.id]?.picks ?? [];
-            return { ...all, [question.id]: { selected: value, picks: judged ? [...picks, value] : picks } };
-        });
+        const picks = answers[question.id]?.picks ?? [];
+        const nextAnswers = { ...answers, [question.id]: { selected: value, picks: judged ? [...picks, value] : picks } };
+        setAnswers(nextAnswers);
+        onAnswersChange?.(nextAnswers);
+    };
+
+    const handleReflection = (text) => {
+        setReflection(text);
+        onReflectionChange?.(text);
+    };
+
+    const finish = () => {
+        onComplete?.(reflection);
+        go(MODULE_DONE_STEP_ID);
+        onNext?.(MODULE_DONE_STEP_ID);
     };
 
     // The Sidebar has one Quiz row for every quiz step; it opens the first.
@@ -267,7 +361,7 @@ export const OnboardingModuleViewBody = ({
         const step = steps.find((candidate) => (candidate.rowId ?? candidate.id) === stepId);
         if (!step || step.kind === 'upcoming') return;
         go(step.id);
-        onOpenStep?.(stepId);
+        onOpenStep?.(step.id);
     };
 
     const sidebarInner = useMemo(() => ({
@@ -334,7 +428,11 @@ export const OnboardingModuleViewBody = ({
     const isQuestion = current.kind === 'quiz';
     const questionEntry = isQuestion ? answers[current.question.id] : undefined;
     const questionWaits = isQuestion && !(questionEntry && isAnswered(current.question, questionEntry.selected) && isRight(current.question, questionEntry.selected));
-    const nextWaits = !next || next.kind === 'upcoming' || questionWaits;
+    const isReflect = current.kind === 'reflect';
+    // A done module reads freely: no question waits on a right answer.
+    const nextWaits = !next || next.kind === 'upcoming' || next.kind === 'done' || (questionWaits && !completed);
+    const notice = completed ? <ReopenedNotice /> : undefined;
+    const { next: nextModule } = leftAfter(module);
 
     return (
         <FlowShell
@@ -347,7 +445,7 @@ export const OnboardingModuleViewBody = ({
                 />
             )}
             actionsLabel="Module steps"
-            leadingAction={(
+            leadingAction={isDone || completed ? undefined : (
                 <SaveAndExit
                     appearance="link"
                     spacing="default"
@@ -355,7 +453,24 @@ export const OnboardingModuleViewBody = ({
                     onExit={onSaveAndExit}
                 />
             )}
-            actions={[
+            actions={isDone ? [
+                <Button
+                    key="back-to-onboarding"
+                    appearance="default"
+                    spacing="default"
+                    text="Back to onboarding"
+                    onClick={onExitToOnboarding}
+                />,
+                nextModule ? (
+                    <Button
+                        key="start-next"
+                        appearance="primary"
+                        spacing="default"
+                        text="Start next module"
+                        onClick={() => onStartNextModule?.(nextModule.id)}
+                    />
+                ) : null,
+            ] : [
                 previous ? (
                     <Button
                         key="back"
@@ -365,14 +480,25 @@ export const OnboardingModuleViewBody = ({
                         onClick={() => { go(previous.id); onBack?.(previous.id); }}
                     />
                 ) : null,
-                <Button
-                    key="next"
-                    appearance="primary"
-                    spacing="default"
-                    text={isCover ? 'Start module' : 'Next'}
-                    isDisabled={nextWaits}
-                    onClick={() => { go(next.id); onNext?.(next.id); }}
-                />,
+                isReflect && !completed ? (
+                    <Button
+                        key="finish"
+                        appearance="primary"
+                        spacing="default"
+                        text="Finish module"
+                        isDisabled={!reflection.trim()}
+                        onClick={finish}
+                    />
+                ) : (
+                    <Button
+                        key="next"
+                        appearance="primary"
+                        spacing="default"
+                        text={isCover ? 'Start module' : 'Next'}
+                        isDisabled={nextWaits}
+                        onClick={() => { go(next.id); onNext?.(next.id); }}
+                    />
+                ),
             ]}
         >
             {/* Focusable so the keyboard can scroll the page when its content has nothing to focus. */}
@@ -386,8 +512,10 @@ export const OnboardingModuleViewBody = ({
                     <div style={column('var(--stack-2xl)')}>
                         {isCover ? <CoverStep module={module} /> : null}
                         {current.kind === 'reading' ? <ReadingStep module={module} section={section} profile={profile} /> : null}
-                        {isQuestion ? <QuizStep module={module} question={current.question} entry={questionEntry} onPick={handlePick} /> : null}
+                        {isQuestion ? <QuizStep module={module} question={current.question} entry={questionEntry} onPick={handlePick} readOnly={completed} notice={notice} /> : null}
                         {current.kind === 'quiz-done' ? <QuizDoneStep module={module} answers={answers} /> : null}
+                        {isReflect ? <ReflectStep module={module} value={reflection} onChange={handleReflection} readOnly={completed} notice={notice} /> : null}
+                        {isDone ? <ModuleDoneStep module={module} /> : null}
                         {saveFailed ? (
                             <SectionMessage appearance="warning" title="Couldn't save your progress." dismissible={false}>
                                 Check your connection, then choose Save and exit again.
@@ -428,6 +556,8 @@ OnboardingModuleViewBody.propTypes = {
             reason: PropTypes.string.isRequired,
             summaryQuestion: PropTypes.string.isRequired,
         })),
+        next: PropTypes.shape({ id: PropTypes.string.isRequired, title: PropTypes.string.isRequired }),
+        reflection: PropTypes.string,
         upcoming: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string.isRequired, title: PropTypes.string.isRequired })),
     }).isRequired,
     /** The tutor's profile: a block that depends on it shows only the version that fits. */
@@ -450,11 +580,23 @@ OnboardingModuleViewBody.propTypes = {
     onAnswer: PropTypes.func,
     /** Quiz answers to start from, by question id: `{ selected, picks }`, where `picks` are the judged picks in order. */
     initialAnswers: PropTypes.object,
+    /** The reflection answer to start from. */
+    initialReflection: PropTypes.string,
+    /** Whether the module is done: reopened it reads freely and changes nothing, answers kept, with no Save and exit; Module done ticks every row. */
+    completed: PropTypes.bool,
+    /** Called with every quiz answer (`{ [question id]: { selected, picks } }`) after each pick. */
+    onAnswersChange: PropTypes.func,
+    /** Called with the reflection text as it is written. */
+    onReflectionChange: PropTypes.func,
+    /** Called with the written reflection when Finish module is chosen; the page then shows Module done. */
+    onComplete: PropTypes.func,
+    /** Called with the next module's id by Start next module on Module done. */
+    onStartNextModule: PropTypes.func,
     /** Called by Save and exit. */
     onSaveAndExit: PropTypes.func,
     /** Called by the inner Sidebar's back row to return to Onboarding. */
     onExitToOnboarding: PropTypes.func,
-    /** Called with a step id when its Sidebar row is chosen. */
+    /** Called with the id of the step a chosen Sidebar row opens (the first step of a Quiz row). */
     onOpenStep: PropTypes.func,
     /** Called by Try again in the error state. */
     onRetry: PropTypes.func,
@@ -468,7 +610,7 @@ OnboardingModuleViewBody.propTypes = {
  * The Onboarding module page: Frame with the Sidebar in inner mode listing the
  * module's steps and a back arrow to Onboarding; the page at reading width with
  * the module title over the open step; and the footer group with Save and exit,
- * Back and Next. Before you start shows the cover and what the module covers;
+ * Back and Next. Reflect asks the reflection question as a written answer and Finish module completes the module, which then shows Module done; a done module reopened is read-only. Before you start shows the cover and what the module covers;
  * a reading section draws its content blocks, keeping only those that fit the
  * tutor's profile.
  */

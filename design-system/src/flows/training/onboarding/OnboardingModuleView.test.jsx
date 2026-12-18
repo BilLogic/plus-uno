@@ -1,5 +1,5 @@
 import React from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 describe('Training › module steps', () => {
-    it('lists Before you start, each reading section, a step for each quiz question and its summary, then Reflect as upcoming', () => {
+    it('lists Before you start, each reading section, a step for each quiz question and its summary, then Reflect and Module done', () => {
         expect(stepsOf(HELPING_STUDENTS).map((step) => [step.title, step.kind])).toEqual([
             ['Before you start', 'cover'],
             ['Before students join', 'reading'],
@@ -23,7 +23,8 @@ describe('Training › module steps', () => {
             ['Quiz', 'quiz'],
             ['Quiz', 'quiz'],
             ['Quiz', 'quiz-done'],
-            ['Reflect', 'upcoming'],
+            ['Reflect', 'reflect'],
+            ['Reflect', 'done'],
         ]);
     });
 
@@ -34,7 +35,20 @@ describe('Training › module steps', () => {
         expect(rowsFor([]).map((row) => row.id)).toEqual(['before-you-start', 'before-students-join', 'getting-started', 'tutoring', 'tools-for-supporting-students', 'quiz', 'reflect']);
         expect(rowsFor(quizIds.slice(1)).find((row) => row.id === 'quiz').done).toBe(false);
         expect(rowsFor(quizIds).find((row) => row.id === 'quiz').done).toBe(true);
-        expect(rowsFor([]).find((row) => row.id === 'reflect')).toMatchObject({ disabled: true, disabledText: 'Opens after the reading' });
+        expect(rowsFor([]).find((row) => row.id === 'reflect')).toMatchObject({ disabled: false });
+    });
+
+    it('keeps one Reflect row for Reflect and Module done, ticked once both are done', () => {
+        const steps = stepsOf(HELPING_STUDENTS);
+        const row = (done) => rows(steps, done).find((candidate) => candidate.id === 'reflect');
+        expect(row(['reflect']).done).toBe(false);
+        expect(row(['reflect', 'module-done']).done).toBe(true);
+    });
+
+    it('names the next module and counts what is left from the module list', () => {
+        expect(HELPING_STUDENTS.next).toEqual({ id: 'tutoring-tools', title: 'Tutoring Tools' });
+        expect(HELPING_STUDENTS.number).toBe(5);
+        expect(HELPING_STUDENTS.total - HELPING_STUDENTS.number).toBe(5);
     });
 
     it('judges a single answer and a select-all answer as right only when it is exactly the right one', () => {
@@ -122,5 +136,91 @@ describe('Training › OnboardingModuleView quiz', () => {
         expect(screen.getAllByText('Right on the first try.')).toHaveLength(2);
         expect(screen.getByText('Scores are not graded. The quiz is here to help you check what you learned.')).toBeInTheDocument();
         expect(document.body.textContent).not.toMatch(/\d+ ?(\/|of) ?3|%/);
+    });
+});
+
+describe('Training › OnboardingModuleView Reflect and Module done', () => {
+    const open = (props) => render(<OnboardingModuleView module={HELPING_STUDENTS} {...props} />);
+    const answerBox = () => screen.getByRole('textbox', { name: HELPING_STUDENTS.reflection });
+    const ANSWER = 'I would check on quiet students during my first round.';
+
+    it('asks the reflection question as a plain written answer, with Finish module waiting for text', async () => {
+        const user = userEvent.setup();
+        open({ currentStepId: 'reflect' });
+        expect(screen.getByText('Last step')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'Reflect' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 3, name: HELPING_STUDENTS.reflection })).toBeInTheDocument();
+        expect(screen.getByText('Your answer finishes this module. Your supervisor can read it.')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Finish module' })).toBeDisabled();
+        await user.type(answerBox(), ANSWER);
+        expect(screen.getByRole('button', { name: 'Finish module' })).toBeEnabled();
+        expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
+    });
+
+    it('finishes with the written answer, then shows Module done with counts from the module list', async () => {
+        const user = userEvent.setup();
+        const onComplete = vi.fn();
+        open({ currentStepId: undefined, initialReflection: ANSWER, onComplete });
+        await user.click(screen.getByRole('button', { name: 'Quiz' }));
+        await user.click(screen.getByRole('button', { name: /Reflect/ }));
+        await user.click(screen.getByRole('button', { name: 'Finish module' }));
+        expect(onComplete).toHaveBeenCalledTimes(1);
+        expect(onComplete).toHaveBeenCalledWith(ANSWER);
+        expect(screen.getByRole('heading', { level: 2, name: 'Module done' })).toBeInTheDocument();
+        expect(screen.getByText('Module 5 of 10 done')).toBeInTheDocument();
+        expect(screen.getByText('Five modules to go before you can sign up for sessions. Next up is Tutoring Tools.')).toBeInTheDocument();
+        expect(document.querySelector('[data-testid="module-cover"] img')).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+    });
+
+    it('calls Start next module and Back to onboarding from Module done', async () => {
+        const user = userEvent.setup();
+        const onStartNextModule = vi.fn();
+        const onExitToOnboarding = vi.fn();
+        open({ currentStepId: 'module-done', completed: true, onStartNextModule, onExitToOnboarding });
+        await user.click(screen.getByRole('button', { name: 'Start next module' }));
+        expect(onStartNextModule).toHaveBeenCalledWith('tutoring-tools');
+        await user.click(screen.getByRole('button', { name: 'Back to onboarding' }));
+        expect(onExitToOnboarding).toHaveBeenCalledTimes(1);
+    });
+
+    it('says one module to go when one is left, and names no next module after the last', () => {
+        const { rerender } = open({ currentStepId: 'module-done', completed: true, module: { ...HELPING_STUDENTS, number: 9 } });
+        expect(screen.getByText('One module to go before you can sign up for sessions. Next up is Tutoring Tools.')).toBeInTheDocument();
+        rerender(<OnboardingModuleView module={{ ...HELPING_STUDENTS, number: 10, next: null }} currentStepId="module-done" completed />);
+        expect(screen.getByText('Module 10 of 10 done')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Start next module' })).toBeNull();
+        expect(screen.queryByText(/to go before/)).toBeNull();
+    });
+
+    it('reopens a done module read-only with its answers kept', async () => {
+        const user = userEvent.setup();
+        const onAnswer = vi.fn();
+        const answers = { 'help-request': { picks: ['right-away'], selected: 'right-away' } };
+        open({ currentStepId: 'quiz-1', completed: true, initialAnswers: answers, initialReflection: ANSWER, onAnswer });
+        expect(screen.getByText('You finished this module. Your answers are kept, and you can read it any time.')).toBeInTheDocument();
+        const right = screen.getByRole('radio', { name: 'Right away' });
+        expect(right).toBeChecked();
+        expect(screen.getByRole('status', { name: 'Your answer' })).toHaveTextContent('Right. Help requests come first, even mid-rotation.');
+        expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'Back' })).toBeEnabled();
+        expect(screen.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await user.click(screen.getByText('Only if the lead tutor asks'));
+        expect(onAnswer).not.toHaveBeenCalled();
+        expect(right).toBeChecked();
+    });
+
+    it('shows the kept reflection read-only on a reopened module, with no Finish module', () => {
+        open({ currentStepId: 'reflect', completed: true, initialReflection: ANSWER });
+        expect(answerBox()).toHaveValue(ANSWER);
+        expect(answerBox()).toHaveAttribute('readonly');
+        expect(screen.queryByRole('button', { name: 'Finish module' })).toBeNull();
+    });
+
+    it('ticks every Sidebar row on a done module', () => {
+        open({ currentStepId: 'module-done', completed: true });
+        const list = screen.getByRole('list', { name: 'Module sections' });
+        expect(within(list).getAllByText('Done')).toHaveLength(7);
     });
 });

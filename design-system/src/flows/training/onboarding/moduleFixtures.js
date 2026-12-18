@@ -22,11 +22,17 @@ export const PROFILE_REGULAR = { dashboard: 'regular' };
 const HELPING_STUDENTS_ID = 'helping-students';
 const HELPING_STUDENTS_ENTRY = MODULES.find((module) => module.id === HELPING_STUDENTS_ID);
 
+const nextModuleOf = (entry) => {
+    const next = MODULES[MODULES.indexOf(entry) + 1];
+    return next ? { id: next.id, title: next.title } : null;
+};
+
 export const HELPING_STUDENTS = {
     id: HELPING_STUDENTS_ID,
     number: MODULES.indexOf(HELPING_STUDENTS_ENTRY) + 1,
     total: MODULES.length,
     title: HELPING_STUDENTS_ENTRY.title,
+    next: nextModuleOf(HELPING_STUDENTS_ENTRY),
     time: formatMinutes(HELPING_STUDENTS_ENTRY.minutes),
     // Stand-in: Helping Students has no cover of its own yet, so this borrows
     // Your Role at PLUS's until it is drawn. A module with no cover draws none.
@@ -182,11 +188,12 @@ export const HELPING_STUDENTS = {
             summaryQuestion: 'Who moves a late student to your breakout room?',
         },
     ],
-    /** Steps after the quiz, listed in the Sidebar until they are built. */
-    upcoming: [
-        { id: 'reflect', title: 'Reflect' },
-    ],
+    /** The reflection question: a plain written answer the supervisor can read. */
+    reflection: 'Think of a student who might not raise a hand. How will you notice they need help?',
 };
+
+/** A reflection answer, for the drawn states that show one. */
+export const REFLECTION_ANSWER = 'I would watch the dashboard for anyone marked Needs motivation and check on quiet students during my first round, even if their status says Working.';
 
 /** The modules that have content, by module id. */
 export const MODULE_CONTENT = { [HELPING_STUDENTS_ID]: HELPING_STUDENTS };

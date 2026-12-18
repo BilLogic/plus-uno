@@ -12,20 +12,60 @@ As a tutor, I want to finish my onboarding modules so that all 15 onboarding ste
 
 ## Steps
 
-1. Take the ten modules in strict order and the five lessons open beside them, behind one progress gate: choose Continue module on the current module or Start on a lesson not started; later modules stay locked until the module before them is done. Not built yet: the module itself (reading, in-app quiz, and Finish) has no screen.
+1. Take the ten modules in strict order and the five lessons open beside them, behind one progress gate: choose Continue module on the current module or Start on a lesson not started; later modules stay locked until the module before them is done.
    - **Screen:** Training/Onboarding/Overview
    - **State:** `Onboarding`
    - **Parts:** Onboarding steps table
 
-2. Once all 15 steps are done, the certificate of onboarding takes the progress gate's place with one next step, Pick your first session, and the finished modules and lessons fold away under it.
+2. The module opens on Before you start: its cover, its number, time, section and question counts, and what it covers. Choose Start module.
+   - **Screen:** Training/Onboarding/Detail
+   - **State:** `BeforeYouStart`
+   - **Parts:** none
+
+3. Read each section and choose Next; the Sidebar ticks each one passed. Content that depends on the tutor's profile shows only the version that fits.
+   - **Screen:** Training/Onboarding/Detail
+   - **State:** `BeforeStudentsJoin`
+   - **Parts:** none
+
+4. Answer each quiz question; a pick is judged at once, a wrong pick can be changed, and Next waits for a right answer.
+   - **Screen:** Training/Onboarding/Detail
+   - **State:** `QuizNotQuite`
+   - **Parts:** none
+
+5. The quiz summary lists each question and whether it was right on the first try, with no score.
+   - **Screen:** Training/Onboarding/Detail
+   - **State:** `QuizDone`
+   - **Parts:** none
+
+6. Reflect asks today's reflection question as a plain written answer your supervisor can read. Choose Finish module once it is written; there is no AI feedback.
+   - **Screen:** Training/Onboarding/Detail
+   - **State:** `Reflect`
+   - **Parts:** none
+
+7. Module done shows the module's cover, how many modules are left before you can sign up for sessions and which is next. Choose Start next module, or Back to onboarding.
+   - **Screen:** Training/Onboarding/Detail
+   - **State:** `ModuleDone`
+   - **Parts:** none
+
+8. Onboarding now shows the module done and the next module open; the progress gate counts it.
+   - **Screen:** Training/Onboarding/Overview
+   - **State:** `FinishedModule`
+   - **Parts:** Onboarding steps table
+
+9. Once all 15 steps are done, the certificate of onboarding takes the progress gate's place with one next step, Pick your first session, and the finished modules and lessons fold away under it.
    - **Screen:** Training/Onboarding/Overview
    - **State:** `Done`
    - **Parts:** Certificate card
 
-3. To refresh on a procedure, open the finished modules fold and open a module from the list.
+10. To refresh on a procedure, open the finished modules fold and open a module from the list.
    - **Screen:** Training/Onboarding/Overview
    - **State:** `DoneModulesOpen`
    - **Parts:** Certificate card
+
+11. A finished module opens read-only with your answers kept, and Back and Next move through its steps freely.
+   - **Screen:** Training/Onboarding/Detail
+   - **State:** `DoneModuleReopened`
+   - **Parts:** none
 
 ## Done when
 
