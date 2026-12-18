@@ -293,11 +293,6 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-images-and-icons-icon--docs"
   ],
   [
-    "design-system/src/components/images-and-icons/Illustration/",
-    "Illustration",
-    "components-images-and-icons-illustration--docs"
-  ],
-  [
     "design-system/src/components/images-and-icons/Image/",
     "Image",
     "components-images-and-icons-image--docs"

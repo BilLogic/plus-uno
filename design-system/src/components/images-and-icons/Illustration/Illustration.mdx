@@ -8,40 +8,15 @@ import {
     DocsInteractivePlayground,
     DocsTable,
     DoDontPair,
-    FigureBox,
     FigureRow,
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
 
-export const figmaMeta = {
-  "fileKey": "PHmUnivNcuL93FFbW41iQO",
-  "props": {
-    "character": {
-      "type": "enum",
-      "values": ["dot", "approximately equal", "root", "all", "pi", "equal", "divider"]
-    }
-  },
-  "sets": [
-    {
-      "id": "illustration",
-      "name": "Character",
-      "componentSetNodeId": "20095:2033",
-      "key": "6661e084636b64c0da9a8cbd49a432e2d8efa55b",
-      "keyType": "COMPONENT_SET",
-      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-2033",
-      "source": "node-chart",
-      "status": "verified",
-      "notes": "On the Illustrations page. Figma names each character in words; code takes the same name in kebab-case. Re-checked in Figma on 2026-11-07."
-    }
-  ]
-};
-
 <Meta of={IllustrationStories} />
 
 <Title />
-Draws one PLUS illustration at a size: a scene (a drawn moment of online
-tutoring, in its own colors) or one of the math characters (a textured body
-with line work, every color from a token). Which one to use, and when, is on
+Draws one PLUS illustration scene at a size: a drawn moment of online
+tutoring, in its own colors. Which scene to use, and when, is on
 <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
 
 <DocsTabs of={IllustrationStories}>
@@ -59,15 +34,11 @@ with line work, every color from a token). Which one to use, and when, is on
 
 ## Size
 
-`size` sets the square layout box (`48`, `96`, `160` or `240`; `96` by default). Below 48 the line work breaks into specks; above 240 the stipple starts to read as noise. The limbs reach past the frame and are never clipped: across the seven characters they reach up to about 33% of the size to the left, 60% to the right, 14% above and 50% below (`dot` reaches farthest), so leave that much room on the sides a character has limbs on. Character galleries live on <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
+`size` sets the scene's width (`160` or `240`; `240` by default); its height follows the drawing's own proportions. Below 160 a scene stops reading, so a small slot takes an icon. Every scene, with when to use it, is on <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
 
-<ComponentExample of={IllustrationStories.Size48} title="48" description="Beside a heading or in a compact card." />
+<ComponentExample of={IllustrationStories.Size160} title="160" description="A card or notice, or a tight empty state." />
 
-<ComponentExample of={IllustrationStories.Size96} title="96" description="Cards and small empty states. The default." />
-
-<ComponentExample of={IllustrationStories.Size160} title="160" description="Page empty states." />
-
-<ComponentExample of={IllustrationStories.Size240} title="240" description="Onboarding and full-page moments." />
+<ComponentExample of={IllustrationStories.Size240} title="240" description="Full-view empty and error states, and covers. The default." />
 
 </div>
 
@@ -75,9 +46,9 @@ with line work, every color from a token). Which one to use, and when, is on
 
 ## Content
 
-<ComponentExample of={IllustrationStories.Titled} title="Titled" description={<><code>title</code> makes the character one image with that name.</>} />
+<ComponentExample of={IllustrationStories.Titled} title="Titled" description={<><code>title</code> makes the scene one image with that name.</>} />
 
-<ComponentExample of={IllustrationStories.Decorative} title="Decorative" description={<>Without <code>title</code>, the character is hidden from assistive technology.</>} />
+<ComponentExample of={IllustrationStories.Decorative} title="Decorative" description={<>Without <code>title</code>, the scene is hidden from assistive technology.</>} />
 
 </div>
 
@@ -85,7 +56,7 @@ with line work, every color from a token). Which one to use, and when, is on
 
 ## State
 
-<ComponentExample of={IllustrationStories.Rest} title="Rest" description="A character is a picture, not a control, so rest is its one state." />
+<ComponentExample of={IllustrationStories.Rest} title="Rest" description="A scene is a picture, not a control, so rest is its one state." />
 
 </div>
 
@@ -112,16 +83,17 @@ with line work, every color from a token). Which one to use, and when, is on
 
 ## Usage
 
-Use `Illustration` with `scene` on a full view a person meets once: a full-view
-empty or error state, or a lesson cover, at 240 (160 where space is tight).
-Below 160 a scene stops reading, so small slots such as choice tiles keep a
-math `character`. In an empty state, the header and action do the work; the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene or character fits which moment is on <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
+Use `Illustration` with `scene` on a full view a person meets once (an empty or
+error state, a lesson cover) or in one card or notice that names a single
+moment, at 240 (160 where space is tight). Below 160 a scene stops reading, so
+small slots take an icon. In an empty state, the header and action do the work;
+the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene fits which moment is on <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
 
 ```jsx
 import { Illustration } from '@/components';
 
 <Illustration scene="couldnt-load" size={240} />
-<Illustration character="dot" size={96} title="Dot" />
+<Illustration scene="no-access" size={160} title="No access" />
 ```
 
 </div>
@@ -140,9 +112,8 @@ import { Illustration } from '@/components';
 
 ## Parts
 
-1. **Frame.** The square layout box, `size` wide and high. The limbs reach past it and are never clipped.
-2. **Body.** The textured shape, filled from a body token and masked by the stipple.
-3. **Line work.** The face, arms and legs, in `--ds-icon-subtle`.
+1. **Frame.** The layout box, `size` wide, its height from the drawing.
+2. **Picture.** The drawn scene, with its own colors. A traced scene's soft blob takes `--ds-surface-sunken`; a raster scene carries no blob.
 
 ### States
 
@@ -151,26 +122,11 @@ import { Illustration } from '@/components';
 <tr><th>State</th><th>What changes</th></tr>
 </thead>
 <tbody>
-<tr><td>Rest</td><td>The only state. A character is a picture, not a control.</td></tr>
-<tr><td>Hovered, pressed, focused</td><td>None. Wrap the character in a button or link that carries the name and the focus.</td></tr>
+<tr><td>Rest</td><td>The only state. A scene is a picture, not a control.</td></tr>
+<tr><td>Hovered, pressed, focused</td><td>None. Wrap the scene in a button or link that carries the name and the focus.</td></tr>
 <tr><td>Disabled</td><td>None. Dim the control around it.</td></tr>
 </tbody>
 </DocsTable>
-
-### Tokens
-
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Body, math characters</td><td>An accent <code>subtle</code> background: red, blue, green or purple.</td></tr>
-<tr><td>Line work</td><td><code>--ds-icon-subtle</code></td></tr>
-</tbody>
-</DocsTable>
-
-The body token for each character is on
-<a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
 
 </div>
 
@@ -178,22 +134,13 @@ The body token for each character is on
 
 ## Best practices
 
-### Keep characters decorative unless they carry meaning.
+### Keep scenes decorative unless they carry meaning.
 
 <DoDontPair
-    doExample={<FigureRow isRoomy><Illustration character="dot" size={96} /><strong>Dot</strong></FigureRow>}
+    doExample={<FigureRow isRoomy><Illustration scene="no-matches" size={160} /><strong>No matches</strong></FigureRow>}
     doCaption="Decorative beside a heading that already says it."
-    dontExample={<FigureRow isRoomy><Illustration character="dot" title="Dot" size={96} /><strong>Dot</strong></FigureRow>}
+    dontExample={<FigureRow isRoomy><Illustration scene="no-matches" title="No matches" size={160} /><strong>No matches</strong></FigureRow>}
     dontCaption="A title that repeats the heading, so it is read twice."
-/>
-
-### Give a character room for its limbs.
-
-<DoDontPair
-    doExample={<FigureBox tone="surface"><Illustration character="dot" size={96} /></FigureBox>}
-    doCaption="Room on every side the limbs reach."
-    dontExample={<FigureBox tone="surface" clip><Illustration character="dot" size={96} /></FigureBox>}
-    dontCaption="Clipping the box cuts off the limbs."
 />
 
 </div>
@@ -207,8 +154,8 @@ The body token for each character is on
 <tr><th>Do</th><th>Don't</th></tr>
 </thead>
 <tbody>
-<tr><td>Title a character that stands alone with the idea it stands for: "Dot".</td><td>Title it with the drawing, such as "Illustration" or "Brown equals sign with arms".</td></tr>
-<tr><td>Leave the title off a character beside a heading that says it.</td><td>Repeat the heading in both places.</td></tr>
+<tr><td>Title a scene that stands alone with the idea it stands for: "No matches".</td><td>Title it with the drawing, such as "Illustration" or "A student at a desk".</td></tr>
+<tr><td>Leave the title off a scene beside a heading that says it.</td><td>Repeat the heading in both places.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -218,16 +165,16 @@ The body token for each character is on
 
 ## Accessibility
 
-- **Decorative by default.** Without a `title` a character is hidden from
+- **Decorative by default.** Without a `title` a scene is hidden from
   assistive technology (`aria-hidden="true"`), since it sits beside words that
   already say what the page is about.
-- **`title` makes it one image with a name.** The character becomes
-  `role="img"` with that name, and its parts stay hidden, so it is announced
-  once. Give it a title only when it carries meaning on its own.
-- **Never put required information in the drawing alone.** The line work is
+- **`title` makes it one image with a name.** The scene becomes
+  `role="img"` with that name, so it is announced once. Give it a title only
+  when it carries meaning on its own.
+- **Never put required information in the drawing alone.** The drawing is
   decorative art; state any meaning in visible text or `title`.
-- **Every mode.** Bodies and line work take their colors from tokens alone, so
-  a character follows Light, Dark and increased contrast automatically.
+- **Every mode.** A scene keeps its own colors in Light, Dark and increased
+  contrast; a traced scene's blob follows the page's sunken surface.
 
 </div>
 
@@ -235,8 +182,8 @@ The body token for each character is on
 
 ## Related
 
-- <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>: use when choosing a character or checking its safe-area clearance and body token.
-- `EmptyState`: use when pairing a character with a heading, body and action in an empty view.
+- <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>: use when choosing a scene.
+- `EmptyState`: use when pairing a scene with a heading, body and action in an empty view.
 
 </div>
 

@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Illustration, RadioGroup, VisuallyHidden } from '@/components';
+import { Button, RadioGroup, VisuallyHidden } from '@/components';
 import { Card } from '@/templates';
 import LoginPage from './LoginPage.jsx';
 
@@ -13,19 +13,17 @@ export const DEMO_OPTIONS = [
         value: 'supervisor',
         label: 'Supervisor',
         description: 'Supervise tutors and sessions',
-        illustration: <Illustration character="all" />,
     },
     {
         value: 'tutor',
         label: 'Tutor',
         description: 'Run sessions with students',
-        illustration: <Illustration character="dot" />,
     },
 ];
 
 /**
  * The Try a demo screen: visitors choose between Supervisor and Tutor demo views.
- * Offers two pictured choice tiles, validates that one is picked on Continue,
+ * Offers two choice tiles, validates that one is picked on Continue,
  * and allows navigating Back to log in.
  */
 const DemoPage = ({

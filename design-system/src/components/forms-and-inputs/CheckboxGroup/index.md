@@ -52,10 +52,10 @@ Don't: Checkboxes with no visible question.
 
 ### Reserve choice tiles for one big question with two to four pictured options. {#reserve-choice-tiles-for-one-big-question-with-two-to-four-pictured-options}
 
-Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries an `illustration`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
+Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
 
 Do: Two pictured options for one focal question.
-Don't: An ordinary list without illustrations drawn as tiles.
+Don't: An ordinary list drawn as tiles.
 
 ### Explain an error once under the group. {#explain-an-error-once-under-the-group}
 

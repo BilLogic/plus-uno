@@ -41,10 +41,10 @@ Radio reads these motion tokens and no literal duration or curve.
 
 ### Reserve choice tiles for one big question with two to four pictured options. {#reserve-choice-tiles-for-one-big-question-with-two-to-four-pictured-options}
 
-Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries an `illustration`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
+Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
 
-Do: Two pictured tiles for one focal question.
-Don't: Plain text options without illustrations drawn as tiles.
+Do: Two tiles with descriptions for one focal question.
+Don't: Bare one-word options drawn as tiles.
 
 ### Show one answer selected at a time. {#show-one-answer-selected-at-a-time}
 

@@ -1737,47 +1737,6 @@
         "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20299-5105"
       }
     },
-    "Illustration": {
-      "code": {
-        "import": "@/components",
-        "export": "default",
-        "mdxPath": "design-system/src/components/images-and-icons/Illustration/Illustration.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/images-and-icons/Illustration",
-        "source": "design-system/src/components/images-and-icons/Illustration/Illustration.jsx",
-        "storybookId": "components-images-and-icons-illustration--docs",
-        "props": {
-          "character": {
-            "type": "enum",
-            "values": [
-              "dot",
-              "approximately equal",
-              "root",
-              "all",
-              "pi",
-              "equal",
-              "divider"
-            ]
-          }
-        }
-      },
-      "figma": {
-        "fileKey": "PHmUnivNcuL93FFbW41iQO",
-        "sets": [
-          {
-            "id": "illustration",
-            "name": "Character",
-            "componentSetNodeId": "20095:2033",
-            "key": "6661e084636b64c0da9a8cbd49a432e2d8efa55b",
-            "keyType": "COMPONENT_SET",
-            "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-2033",
-            "source": "node-chart",
-            "status": "verified",
-            "notes": "On the Illustrations page. Figma names each character in words; code takes the same name in kebab-case. Re-checked in Figma on 2026-11-07."
-          }
-        ],
-        "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21788-11925"
-      }
-    },
     "Image": {
       "code": {
         "import": "@/components",

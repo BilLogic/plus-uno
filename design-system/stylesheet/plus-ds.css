@@ -10719,9 +10719,6 @@
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
   .plus-form-checkbox-wrapper.plus-choice-tile .plus-choice-tile-illustration {
-    --_tile-frame-share: 45%;
-    --_tile-overhang-top: 7%;
-    --_tile-overhang-bottom: 23%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -10739,10 +10736,6 @@
   .plus-form-checkbox-wrapper.plus-choice-tile .plus-choice-tile-illustration > video {
     block-size: auto;
     object-fit: contain;
-  }
-  .plus-form-checkbox-wrapper.plus-choice-tile .plus-choice-tile-illustration > .plus-illustration {
-    max-inline-size: var(--_tile-frame-share);
-    margin-block: var(--_tile-overhang-top) var(--_tile-overhang-bottom);
   }
   .plus-form-checkbox-wrapper.plus-choice-tile .plus-form-checkbox-row {
     justify-content: center;
@@ -11960,9 +11953,6 @@
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
   .plus-form-radio-wrapper.plus-choice-tile .plus-choice-tile-illustration {
-    --_tile-frame-share: 45%;
-    --_tile-overhang-top: 7%;
-    --_tile-overhang-bottom: 23%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -11980,10 +11970,6 @@
   .plus-form-radio-wrapper.plus-choice-tile .plus-choice-tile-illustration > video {
     block-size: auto;
     object-fit: contain;
-  }
-  .plus-form-radio-wrapper.plus-choice-tile .plus-choice-tile-illustration > .plus-illustration {
-    max-inline-size: var(--_tile-frame-share);
-    margin-block: var(--_tile-overhang-top) var(--_tile-overhang-bottom);
   }
   .plus-form-radio-wrapper.plus-choice-tile .plus-form-radio-row {
     justify-content: center;
@@ -14213,23 +14199,12 @@
     color: var(--ds-icon-discovery);
   }
   /*
-   * Illustration — one of the PLUS illustration characters.
+   * Illustration — one drawn scene of online tutoring.
    *
-   * THE BOX IS THE 1000 x 1000 FIGMA FRAME, scaled to `size`. Everything inside
-   * is placed in percentages of that frame, so a character scales as one piece.
-   * The limbs reach past the frame on most characters, so nothing here clips:
-   * the frame is the layout box, and the safe area around it is the caller's.
-   *
-   * THE BODY is a box filled with its token color and masked by a picture of the
-   * stipple texture. The mask carries only where the texture is; the color is
-   * the token's, so it follows every color and contrast mode.
-   *
-   * THE LINE WORK is inline SVG, filled with the line token.
-   */
-  /*
-   * Body colors. The seven math characters take an accent hue's `subtle` step, the
-   * one made for illustration bodies, and never a competency area hue, so a math
-   * character is never read as a competency area.
+   * A scene is one picture at the frame's width, its height from its own
+   * proportions. It carries its own colors, so nothing here paints it; only the
+   * soft blob behind a traced empty or error scene takes a token inside the
+   * file itself.
    */
   .plus-illustration {
     position: relative;
@@ -14237,50 +14212,6 @@
     flex: none;
     vertical-align: middle;
     overflow: visible;
-  }
-  .plus-illustration__body {
-    position: absolute;
-    inline-size: 100%;
-    block-size: 100%;
-    -webkit-mask-size: 100% 100%;
-    mask-size: 100% 100%;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: 0 0;
-    mask-position: 0 0;
-  }
-  .plus-illustration__lines {
-    position: absolute;
-    overflow: visible;
-    fill: var(--ds-icon-subtle);
-  }
-  .plus-illustration--dot .plus-illustration__body {
-    background-color: var(--ds-background-accent-red-subtle);
-  }
-  .plus-illustration--approximately-equal .plus-illustration__body {
-    background-color: var(--ds-background-accent-blue-subtle);
-  }
-  .plus-illustration--root .plus-illustration__body {
-    background-color: var(--ds-background-accent-green-subtle);
-  }
-  .plus-illustration--all .plus-illustration__body {
-    background-color: var(--ds-background-accent-purple-subtle);
-  }
-  .plus-illustration--pi .plus-illustration__body {
-    background-color: var(--ds-background-accent-red-subtle);
-  }
-  .plus-illustration--equal .plus-illustration__body {
-    background-color: var(--ds-background-accent-blue-subtle);
-  }
-  .plus-illustration--divider .plus-illustration__body {
-    background-color: var(--ds-background-accent-green-subtle);
-  }
-  /*
-   * A scene is one picture at the frame's width, its height from its own
-   * proportions. It carries its own colors, so nothing here paints it.
-   */
-  .plus-illustration--scene {
-    aspect-ratio: auto;
   }
   .plus-illustration__scene {
     display: block;

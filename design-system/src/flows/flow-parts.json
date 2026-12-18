@@ -241,6 +241,7 @@
         "components": [
           "Avatar",
           "EmptyState",
+          "Illustration",
           "LinkButton",
           "ProgressBar",
           "Skeleton"
@@ -421,6 +422,7 @@
       "builtFrom": {
         "components": [
           "Button",
+          "Illustration",
           "Link",
           "SectionMessage"
         ],

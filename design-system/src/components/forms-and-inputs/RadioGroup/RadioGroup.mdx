@@ -1,7 +1,7 @@
 import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
 import { Meta, Title } from '@storybook/addon-docs/blocks';
 
-import { CheckboxGroup, RadioGroup, Illustration } from '@/components';
+import { CheckboxGroup, RadioGroup } from '@/components';
 import * as RadioGroupStories from './RadioGroup.stories.jsx';
 import {
     ComponentExample,
@@ -103,7 +103,7 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 <ComponentExample of={RadioGroupStories.TilesFitContainer} title="Tiles that fit the container" description="`shouldFitContainer` puts the tiles on one row at equal widths, filling the group. Use it for two choices in a narrow card." />
 
-<ComponentExample of={RadioGroupStories.TileRest} title="Tile rest" description="Surface fill, default border, centered illustration, label and description." />
+<ComponentExample of={RadioGroupStories.TileRest} title="Tile rest" description="Surface fill, default border, centered label and description." />
 
 <ComponentExample of={RadioGroupStories.TileHovered} title="Tile hovered" description="Hovered surface fill and brand border." />
 
@@ -385,7 +385,7 @@ why and removes it from the tab order.
 
 ### Reserve choice tiles for one big question with two to four pictured options.
 
-Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries an `illustration`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
+Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
 
 <DoDontPair
     doExample={
@@ -394,8 +394,8 @@ Use `appearance="tile"` when a step asks one focal question with two to four opt
             legend="How would you like to tutor?"
             appearance="tile"
             options={[
-                { value: 'one', label: 'One-on-one', description: 'One student per session.', illustration: <Illustration character="dot" size={48} /> },
-                { value: 'group', label: 'Small group', description: 'Two to four students.', illustration: <Illustration character="all" size={48} /> },
+                { value: 'one', label: 'One-on-one', description: 'One student per session.' },
+                { value: 'group', label: 'Small group', description: 'Two to four students.' },
             ]}
         />
     }
@@ -408,7 +408,7 @@ Use `appearance="tile"` when a step asks one focal question with two to four opt
             options={['Daily', 'Weekly', 'Every two weeks', 'Monthly', 'Never']}
         />
     }
-    dontCaption="An ordinary five-item list without illustrations drawn as tiles."
+    dontCaption="An ordinary five-item list drawn as tiles."
 />
 
 ### Use `reveal` instead of a separate conditional field.

@@ -247,8 +247,8 @@ The component that draws one Font Awesome Free glyph at a token size and an icon
 _Avoid_: "glyph" for the component, a bare `<i>` with Font Awesome classes
 
 **Illustration**:
-The component that draws one PLUS math character, or a scene, at a size. **Illustrations** is the foundation page that says which character to use and when; Illustration is the component.
-_Avoid_: "mascot", "avatar" for a character
+The component that draws one PLUS scene, a drawn moment of online tutoring, at a size. **Illustrations** is the foundation page that says which scene to use and when; Illustration is the component.
+_Avoid_: "mascot", "avatar" for a scene
 
 **Progress indicator**:
 A row of dots that shows the current step of a sequence. With `progress`, the current dot stretches into a bar that fills over the step's time, as in a **Carousel**; without a clock (autoplay off, or reduced motion) the stretched dot shows full.

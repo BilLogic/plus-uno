@@ -7,7 +7,7 @@ import { contrastRatio, paintedOver } from '@/storybook-docs/lib/contrast.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { expectChoiceReadOnly } from '@/storybook-docs/lib/field-states.js';
 import Checkbox from './Checkbox';
-import { CheckboxGroup as CheckboxGroupComponent, Illustration } from '@/components';
+import { CheckboxGroup as CheckboxGroupComponent } from '@/components';
 import { LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 export default {
     title: 'Components/Forms and inputs/Checkbox/Checkbox',
@@ -503,7 +503,6 @@ export const Tile = () => (
             name="cb-ex-tile"
             label="Mastering content"
             description="Build concept fluency."
-            illustration={<Illustration character="root" size={96} />}
             appearance="tile"
             defaultChecked
         />
@@ -512,7 +511,6 @@ export const Tile = () => (
             name="cb-ex-tile"
             label="Student advocacy"
             description="Coach students to ask questions."
-            illustration={<Illustration character="equal" size={96} />}
             appearance="tile"
         />
     </div>
@@ -523,13 +521,11 @@ Tile.play = async ({ canvasElement }) => {
     await expect(px(getComputedStyle(tile).width)).toBe(224);
     await expect(px(getComputedStyle(tile).borderTopWidth)).toBe(2);
     await expect(getComputedStyle(tile).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-selected'));
-    await expect(tile.querySelector('.plus-choice-tile-illustration')).toHaveAttribute('aria-hidden', 'true');
 };
 
 const SQUARE_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10'/%3E%3C/svg%3E";
 export const TileNarrowLargeIllustrations = () => (
     <div style={{ width: 320, /* 320px: the narrow-phone container width the ticket names */ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-        <Checkbox id="cb-narrow-character" name="cb-narrow-a" label="Character" illustration={<Illustration character="equal" size={240} />} appearance="tile" />
         <Checkbox
             id="cb-narrow-svg"
             name="cb-narrow-b"
@@ -546,18 +542,17 @@ export const TileNarrowLargeIllustrations = () => (
         />
         {/* 160px: the smallest container a tile is asked to fit */}
         <div style={{ width: 160 }}>
-            <Checkbox id="cb-narrow-small" name="cb-narrow-small" label="Smallest" illustration={<Illustration character="equal" size={240} />} appearance="tile" />
+            <Checkbox id="cb-narrow-small" name="cb-narrow-small" label="Smallest" illustration={<img alt="" width="300" height="300" src={SQUARE_IMAGE} />} appearance="tile" />
         </div>
     </div>
 );
 TileNarrowLargeIllustrations.play = async ({ canvasElement }) => {
     const tiles = canvasElement.querySelectorAll('.plus-choice-tile');
-    await expect(tiles.length).toBe(4);
+    await expect(tiles.length).toBe(3);
     for (const tile of tiles) {
         const card = tile.getBoundingClientRect();
         const slotChild = tile.querySelector('.plus-choice-tile-illustration > *');
-        // The line art (limbs included) when the child is a character, else the child itself.
-        const art = (slotChild.querySelector('.plus-illustration__lines') || slotChild).getBoundingClientRect();
+        const art = slotChild.getBoundingClientRect();
         const label = tile.querySelector('.plus-form-radio-label, .plus-form-checkbox-label, label').getBoundingClientRect();
         await expect(art.width).toBeGreaterThan(0);
         await expect(art.bottom).toBeLessThanOrEqual(label.top);

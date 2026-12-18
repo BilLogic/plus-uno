@@ -179,6 +179,8 @@ const RENDERS_WITH = {
   AiSources: { sources: [{ title: 'Sample', href: '#sample', type: 'Report' }] },
   // With no sources the trail has nothing to show, by contract.
   AiSourceTrail: { sources: [{ key: 'sample', icon: 'file-lines', label: 'Sample', status: 'Reading' }] },
+  // `scene` is required and its values come from the scene map, which the docgen can't list.
+  Illustration: { scene: 'no-matches' },
 };
 
 function baseProps(props, componentName) {

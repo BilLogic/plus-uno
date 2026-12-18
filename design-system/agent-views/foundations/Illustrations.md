@@ -10,28 +10,32 @@ Drawn moments of online tutoring for the views a person meets once.
 
 ## Overview
 
-PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it, on a full view a person meets once. The seven math characters stay for small slots, where a scene stops reading, until spot drawings replace them. See Illustration for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the Illustration kit. Decide first that an illustration is needed.
+PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it: a full view a person meets once, or one card or notice that names a single moment. A slot too small for a scene (under 160) takes an icon, or nothing. See Illustration for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the Illustration kit. Decide first that an illustration is needed.
 
 ## Scenes
 
-Each scene is one picture with its own colors: skin, clothes and objects never change with the theme. On a white-paper scene the paper outside the drawing is transparent and the soft shape behind it takes `--ds-surface-sunken`. Use 240 on a full view and 160 where space is tight; below 160 a scene stops reading.
+Each scene is one picture with its own colors: skin, clothes and objects never change with the theme. On a white-paper scene the paper outside the drawing is transparent and the soft shape behind it takes `--ds-surface-sunken`. Use 240 on a full view and 160 in a card, a notice or where space is tight; below 160 a scene stops reading. Three names are aliases: the same art under the name of the moment it serves.
 
-| Moment | Scene |
-| --- | --- |
-| A view or panel failed to load | `couldnt-load`, or `couldnt-load-object` where people are too much. |
-| Nothing here yet, and something is on its way | `no-students-yet`, or `no-students-yet-object`. |
-| Everything is done for now | `all-caught-up` |
-| A lesson cover, for the lesson it was drawn for | `generating-trust`, `determining-what-students-know`, `prompting-students-to-explain`. |
-| The Continue card on Lessons | `continue-banner` |
-| A tutor signs in for the first time | `first-sign-in` |
-| An onboarding module is done | `module-complete` |
-| Onboarding is done and the tutor is certified | `certified` |
-| A page the person cannot open | `no-access` |
-| A search or filter found nothing | `no-matches` |
-| What a goal is, on goal setting | `what-a-goal-is` |
-| A student met a goal | `goal-met` |
-| An account or calendar is connected | `connected` |
-| A group has room for students | `add-students` |
+| Scene | When to use | Size | Where used |
+| --- | --- | --- | --- |
+| `couldnt-load` | A view or panel failed to load. | 240 | Clip library, Lesson, Lessons and Onboarding module error states. |
+| `couldnt-load-object` | The same failure where people are too much; the objects of the moment. | 240 | Not placed yet. |
+| `connected` | Alias of `couldnt-load-object`: an account or calendar connects. | 160 | Not placed: no screen connects an account or calendar. |
+| `no-students-yet` | Nothing here yet, and students are on the way. | 240 | EmptyState example. |
+| `no-students-yet-object` | The same moment as objects. | 160 | Not placed yet. |
+| `add-students` | Alias of `no-students-yet-object`: a tutor has no students yet. | 160 | Home Students card, empty. |
+| `all-caught-up` | Everything is done for now. | 240 | Lessons caught up, Flags table empty. |
+| `generating-trust` | The cover of the lesson it was drawn for. | 240 | Not placed: the lesson banner is the raster. |
+| `determining-what-students-know` | The cover of the lesson it was drawn for. | 240 | Not placed: the lesson banner is the raster. |
+| `prompting-students-to-explain` | The cover of the lesson it was drawn for. | 240 | Not placed: the lesson banner is the raster. |
+| `goal-met` | Alias of `prompting-students-to-explain`: a student met a goal. | 160 | Not placed: no screen shows a goal met. |
+| `continue-banner` | The Continue card on Lessons. | 240 | Not placed yet. |
+| `first-sign-in` | A tutor signs in for the first time and waits for a first session. | 240 | Home, waiting for the first session card. |
+| `module-complete` | An onboarding module is done. | 240 | Not placed yet. |
+| `certified` | Onboarding is done and the tutor is certified. | 160 | Certificate modal. |
+| `no-access` | A page or account the person cannot open. | 160 | Log in, no-invitation notice. |
+| `no-matches` | A search or filter found nothing. | 160 or 240 | Tutors, Approvals, Flags, Sessions and Students tables; Clip library. |
+| `what-a-goal-is` | What a goal is, before a student has any. | 160 | Student modal, Goals tab. |
 
 ### Covers
 
@@ -39,27 +43,15 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
 
 ### Spots
 
-Spots are square and sit on a transparent ground, so they work on any surface in Light and Dark. Three reuse earlier art for a new moment: `goal-met`, `connected` and `add-students`.
+Spots sit on a transparent ground, so they work on any surface in Light and Dark. Three reuse earlier art for a new moment: `goal-met`, `connected` and `add-students`.
 
-## Math characters
+## Lesson banners
 
-The math characters are for slots under 160: choice tiles, the role picker and lesson cards. Use a scene anywhere a scene fits. They stand for general moments and take an accent hue.
+Each Training lesson has one 16:9 banner, shown at the top of its card on Lessons. The file is `design-system/src/assets/images/lessons/banners/<lesson-id>.webp`, named by the lesson id; a "-2" lesson reuses its original's banner, and a lesson with no file keeps a plain band in its skill color. Every banner's background wall matches its competency area: Social-emotional peach, Relationship pink, Mastering content teal, Advocacy mint, Technology tools tan. The banners are raster drawings and stay raster. Below they are grouped by competency area, then skill group.
 
-| Moment | Character |
-| --- | --- |
-| General moments: empty state, welcome, completion | A math character: `dot`, `approximately-equal`, `root`, `all`, `pi`, `equal` or `divider`. |
+## Onboarding covers
 
-### Color mapping
-
-All seven bodies sit at one mid strength so the set reads equally light in Light and Dark. Math characters take `color/background/accent/<hue>/subtle` (red, blue, green or purple) and never a competency area hue. Line work takes `color/icon/subtle`.
-
-| Character | Body token |
-| --- | --- |
-| dot · pi | `--ds-background-accent-red-subtle` |
-| approximately equal · equal | `--ds-background-accent-blue-subtle` |
-| root · divider | `--ds-background-accent-green-subtle` |
-| all | `--ds-background-accent-purple-subtle` |
-| Face, arms and legs (all) | `--ds-icon-subtle` |
+Each onboarding module has one 16:9 cover, `design-system/src/assets/images/onboarding/banners/<module-id>.webp`, shown as the row thumbnail on Onboarding and at the top of the module page.
 
 ## Usage
 
@@ -68,13 +60,14 @@ All seven bodies sit at one mid strength so the set reads equally light in Light
 | Full-view empty or error state | Yes | One scene above the message, at 240. |
 | Empty state on a card that repeats | No | An icon, or nothing: a picture on every card turns into noise. |
 | Lesson cover | Yes | The scene drawn for that lesson. |
-| Choice tiles, the role picker and lesson cards | Yes | A math character, at 48 or 96. |
+| One card or notice that names a single moment | Yes | The scene for that moment, at 160 or 240, in that one card. |
+| Choice tiles, the role picker and small slots | No | An icon, or nothing: below 160 a scene stops reading. |
 | Tables, forms and toolbars | No | Working surfaces. Use icons or copy instead. |
 | Inline errors and buttons | No | These need words, not mood. Use a Banner. |
 
 - Use the `Illustration` component; never detach or recolor its parts.
-- Pick a size from the scale and scale uniformly.
-- Reuse an existing scene first. A new scene, or a new character, needs design lead approval.
+- Pick 160 or 240 and scale uniformly.
+- Reuse an existing scene first. A new scene needs design lead approval.
 - An illustration works with the copy and never replaces it.
 - Other visuals have their own components: `Avatar` for people, `Icon` for actions, `Logo` for brand, `Image` for photos.
 
@@ -82,17 +75,17 @@ All seven bodies sit at one mid strength so the set reads equally light in Light
 
 ### Keep the proportions
 
-Scale with the size; the limbs and texture distort when stretched.
+Set the size; the drawing's height follows its own proportions and stretching distorts it.
 
-Do: Scaled uniformly to a size on the scale.
+Do: Set to a width on the scale.
 Don't: Stretched to fill a banner.
 
-### One character per moment
+### One scene per moment
 
-A single character carries the mood; a crowd competes with the message.
+A single scene carries the mood; a crowd competes with the message.
 
-Do: One character above the empty-state message.
-Don't: Four characters crowding one empty state; a collage like this belongs on a marketing page, not in the product.
+Do: One scene above the empty-state message.
+Don't: Three scenes crowding one empty state; a collage like this belongs on a marketing page, not in the product.
 
 ## Accessibility
 
