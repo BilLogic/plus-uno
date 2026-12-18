@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { DocsContainer } from '@storybook/addon-docs/blocks';
-import { CacheProvider, create, createCache } from 'storybook/theming';
+import { create } from 'storybook/theming';
+import { CacheProvider, createCache } from 'storybook/theming/emotion';
 import { COLOR_SCHEME_QUERY, resolveColorScheme } from '../design-system/src/storybook-docs/lib/color-modes.js';
 
 const docsEmotionCache = createCache({ key: 'css', prepend: true });

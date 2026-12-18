@@ -48,17 +48,20 @@ const readStorybookProject = () => {
     );
     const config = loaded.config;
     const project = (config.test?.projects ?? []).find((p) => p?.test?.name === 'storybook');
-    process.stdout.write(JSON.stringify({
+    process.stdout.write('\\nPROJECT_JSON:' + JSON.stringify({
       present: Boolean(project),
       setupFiles: project?.test?.setupFiles ?? null,
       optimizeDepsInclude: project?.optimizeDeps?.include ?? null,
-    }));
+    }) + '\\n');
   `;
   const out = execFileSync(process.execPath, ['--input-type=module', '-e', script], {
     cwd: repoRoot,
     encoding: 'utf8',
   });
-  return JSON.parse(out);
+  // Storybook prints advisory boxes to stdout while the plugin loads, so the
+  // result rides on its own marked line.
+  const line = out.split('\n').find((l) => l.startsWith('PROJECT_JSON:'));
+  return JSON.parse(line.slice('PROJECT_JSON:'.length));
 };
 
 describe('root vite.config.js storybook test project', () => {
