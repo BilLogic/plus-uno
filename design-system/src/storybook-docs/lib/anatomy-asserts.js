@@ -123,14 +123,32 @@ const leaderSegments = (leader) => {
 };
 
 /**
+ * A Part page's Anatomy figure holds every part whole: each part has a marker and an element its selector names, and
+ * that element is drawn inside the figure's canvas, so the figure edge cuts no part and no part is left unmarked.
+ */
+export const anatomyPartsAreWhole = async (canvasElement, parts) => {
+    const figure = canvasElement.querySelector('section[aria-labelledby="heading-anatomy"] figure');
+    expect(figure, 'the Anatomy figure exists').not.toBeNull();
+    await waitFor(() => expect(figure.querySelectorAll('[data-anatomy-marker]'), 'a marker for each part').toHaveLength(parts.length));
+    const canvas = rect(figure.querySelector('[data-anatomy-marker]').offsetParent);
+    parts.forEach(({ selector, label }, i) => {
+        const elements = [...figure.querySelectorAll(selector)];
+        expect(elements.length, `${i + 1} (${label}): its element exists in the figure`).toBeGreaterThan(0);
+        const whole = elements.map(rect).some((r) => r.width > 0 && r.left >= canvas.left - 1 && r.right <= canvas.right + 1);
+        expect(whole, `${i + 1} (${label}): its element is not clipped by the figure edge`).toBe(true);
+    });
+};
+
+/**
  * A Part page's Anatomy figure, read as drawn: every part has a dashed box, each box sits inside the picture's own
  * box (a part wider than its canvas is clipped to it, never outlined past it) on an element its selector names, each
- * marker is level with (or above) its box, and no leader crosses another part's box or runs through a line of text.
+ * marker is level with (or above) its box, no part is clipped by the figure's edge, and no leader crosses another part's box or runs through a line of text.
  */
 export const anatomyFigureIsSound = async (canvasElement, parts) => {
     const figure = canvasElement.querySelector('section[aria-labelledby="heading-anatomy"] figure');
     expect(figure, 'the Anatomy figure exists').not.toBeNull();
     await waitFor(() => expect(figure.querySelectorAll('[data-anatomy-marker]'), 'a marker for each part').toHaveLength(parts.length));
+    await anatomyPartsAreWhole(canvasElement, parts);
     const canvas = rect(figure.querySelector('[data-anatomy-marker]').offsetParent);
     const boxes = parts.map((_, i) => figure.querySelector(`[data-anatomy-box="${i + 1}"]`));
     const texts = textBoxes(figure);
