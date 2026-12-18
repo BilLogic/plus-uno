@@ -8297,8 +8297,8 @@
         {
           "name": "scene",
           "type": "enum",
-          "required": false,
-          "default": "'no-matches'",
+          "required": true,
+          "default": null,
           "values": [
             "generating-trust",
             "determining-what-students-know",

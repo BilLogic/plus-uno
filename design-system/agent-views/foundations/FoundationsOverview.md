@@ -32,7 +32,7 @@ Grouped as tokens, brand, visual, layout, expression and accessibility.
 - **Language.** How we write every word, for everyone PLUS reaches.
 - **Messages.** What to say when something happens.
 - **Logos.** The PLUS mark, with or without the wordmark.
-- **Illustrations.** Hand-drawn characters for moments with room to breathe.
+- **Illustrations.** Drawn scenes of online tutoring for moments with room to breathe.
 
 ### Visual
 

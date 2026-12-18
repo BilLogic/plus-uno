@@ -88,7 +88,7 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Image` · `Object` · `Tile`
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `scene` | enum | `'no-matches'` | Which scene: a drawn moment of online tutoring, for a full view met once or one card or notice. |
+| `scene` | enum (required) | — | Which scene: a drawn moment of online tutoring, for a full view met once or one card or notice. |
 | `size` | number | `240` | The picture's width in pixels, 160 or 240; its height follows its own proportions. |
 | `title` | string | — | Makes the scene an image with this name. Without it the scene is decorative and hidden. |
 | `className` | string | `''` | Extra class names added to the scene's frame element beside the component's own. |
