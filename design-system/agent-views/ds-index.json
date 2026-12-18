@@ -51581,7 +51581,6 @@
 				"Button",
 				"Card",
 				"Heading",
-				"Illustration",
 				"Link",
 				"Login card",
 				"Login page",
@@ -51697,7 +51696,6 @@
 				"Checkbox",
 				"Fieldset",
 				"Heading",
-				"Illustration",
 				"Link",
 				"Login card",
 				"Login page",
@@ -51831,7 +51829,6 @@
 				"Button",
 				"Card",
 				"Heading",
-				"Illustration",
 				"Link",
 				"Login card",
 				"Login page",
@@ -51921,7 +51918,6 @@
 				"Button",
 				"Card",
 				"Heading",
-				"Illustration",
 				"Link",
 				"Login card",
 				"Login page",
@@ -52101,7 +52097,6 @@
 				"Checkbox",
 				"Fieldset",
 				"Heading",
-				"Illustration",
 				"Link",
 				"Login card",
 				"Login page",
@@ -52214,7 +52209,6 @@
 				"Button",
 				"Card",
 				"Heading",
-				"Illustration",
 				"Link",
 				"Login card",
 				"Login page",
@@ -64583,7 +64577,6 @@
 			"components": [
 				"Button",
 				"Heading",
-				"Illustration",
 				"Link",
 				"Logo",
 				"SectionMessage"
@@ -64683,7 +64676,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Template:** `Card`, `Page`\n",
-					"- **Components:** `Button`, `Heading`, `Illustration`, `Link`, `Logo`, `SectionMessage`\n"
+					"- **Components:** `Button`, `Heading`, `Link`, `Logo`, `SectionMessage`\n"
 				]
 			}
 		},
@@ -78882,7 +78875,7 @@
 				"| `first-sign-in` | A tutor signs in for the first time and waits for a first session. | 240 | Home, waiting for the first session card. |\n",
 				"| `module-complete` | An onboarding module is done. | 240 | Not placed yet. |\n",
 				"| `certified` | Onboarding is done and the tutor is certified. | 160 | Certificate modal. |\n",
-				"| `no-access` | A page or account the person cannot open. | 160 | Log in, no-invitation notice. |\n",
+				"| `no-access` | A page or account the person cannot open. | 160 | Not placed yet. A message bar stays text only. |\n",
 				"| `no-matches` | A search or filter found nothing. | 160 or 240 | Tutors, Approvals, Flags, Sessions and Students tables; Clip library. |\n",
 				"| `what-a-goal-is` | What a goal is, before a student has any. | 160 | Student modal, Goals tab. |\n",
 				"\n",

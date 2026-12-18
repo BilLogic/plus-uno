@@ -422,7 +422,6 @@
       "builtFrom": {
         "components": [
           "Button",
-          "Illustration",
           "Link",
           "SectionMessage"
         ],
