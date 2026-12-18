@@ -12,6 +12,7 @@ import {
     StatusTag,
     Tabs,
     VisuallyHidden,
+    Illustration,
 } from '@/components';
 import { Table } from '@/templates';
 
@@ -240,6 +241,7 @@ const StudentsTable = ({
                 noResultsView={query ? (
                     <EmptyState
                         spacing="compact"
+                        image={<Illustration scene="no-matches" size={160} />}
                         header={`No students match “${search.trim()}”`}
                         description="Try another search or reset the filters."
                         primaryAction={<Button appearance="default" text="Reset filters" onClick={resetFilters} />}

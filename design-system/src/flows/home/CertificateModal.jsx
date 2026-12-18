@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, FooterActions, IconButton, Tile, Tooltip } from '@/components';
+import { Button, FooterActions, IconButton, Illustration, Tooltip } from '@/components';
 import { Card, Modal } from '@/templates';
 import { useTooltipEscapeClaim } from '@/lib/overlay';
 
@@ -109,7 +109,7 @@ const CertificateModal = ({
                             textAlign: 'center',
                         }}
                     >
-                        <Tile content="icon" size={48} appearance="subtle" color="teal" hasBorder icon="graduation-cap" />
+                        <Illustration scene="certified" size={160} />
                         <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>{certificate.program}</span>
                         <span style={{ font: 'var(--heading-lg)', color: 'var(--ds-text)' }}>{certificate.title}</span>
                         <span style={{ font: 'var(--body-lg)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>{name}</span>
