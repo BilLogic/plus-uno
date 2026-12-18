@@ -8,6 +8,18 @@ import { DEFAULT_TODO_ITEMS } from './fixtures.js';
 export const PART_PATTERNS = ['Navigation'];
 
 /**
+ * The leading square every To do row shares: Tile's 32 size (`--image-md`).
+ * A ring or a check is centered in it, so each row's mark and title start line up.
+ */
+const LEADING_MARK_BOX = {
+    inlineSize: 'var(--image-md)',
+    blockSize: 'var(--image-md)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+};
+
+/**
  * Resolves the Font Awesome Free icon for a To Do item based on kind and source.
  */
 const resolveItemIcon = (item) => {
@@ -198,47 +210,20 @@ const ToDoSection = ({
                                     : 'none',
                             }}
                         >
-                            {/* Kind icon or ProgressRing */}
+                            {/* Leading mark: a check, the certification ring, or a kind tile */}
                             <div style={{ flexShrink: 0 }}>
                                 {isDone ? (
-                                    <div
-                                        style={{
-                                            inlineSize: 32,
-                                            blockSize: 32,
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                        }}
-                                    >
+                                    <div style={LEADING_MARK_BOX}>
                                         <Icon name="circle-check" color="success" size={16} label="Done" />
                                     </div>
                                 ) : isCertified ? (
-                                    <div
-                                        style={{
-                                            inlineSize: 36,
-                                            blockSize: 36,
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            position: 'relative',
-                                        }}
-                                    >
+                                    <div style={LEADING_MARK_BOX}>
+                                        {/* 24 is the largest ProgressRing size that fits the 32 tile. */}
                                         <ProgressRing
                                             value={percent}
                                             size={24}
                                             label={`${item.completedLessons} of ${item.totalLessons} lessons`}
                                         />
-                                        <span
-                                            style={{
-                                                position: 'absolute',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                pointerEvents: 'none',
-                                            }}
-                                        >
-                                            <Icon name="graduation-cap" size={12} color="brand" />
-                                        </span>
                                     </div>
                                 ) : (
                                     <Tile
@@ -265,9 +250,7 @@ const ToDoSection = ({
                                 <span
                                     style={{
                                         font: 'var(--body-default)',
-                                        fontWeight: isCertified
-                                            ? 'var(--type-weight-regular)'
-                                            : 'var(--type-weight-medium)',
+                                        fontWeight: 'var(--type-weight-medium)',
                                         color: 'var(--ds-text)',
                                         overflow: 'hidden',
                                         textOverflow: 'ellipsis',
