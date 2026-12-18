@@ -6,6 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { PROMOTED_FAIL_RULES } from './lib/redline/runner.mjs';
 import {
   parseArgs,
   prepareOutputDirs,
@@ -290,6 +291,29 @@ test(
         quiet: true,
       });
       assert.equal(backRun.summary.exitCode, 0, 'switching back to report-only exits 0');
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  },
+);
+
+test(
+  'live gate: the CraftBreaks fixture fails every promoted rule with no --fail-rule',
+  { skip: liveSkip, timeout: 60_000 },
+  async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'redline-gate-'));
+    try {
+      const craft = await runStories({
+        dir: BUILT_STORYBOOK,
+        out: tmp,
+        widths: [1440],
+        concurrency: 1,
+        filter: 'get-started-redline-fixtures--craft-breaks',
+        quiet: true,
+      });
+      assert.equal(craft.summary.exitCode, 1, 'the broken screen exits 1');
+      const failing = new Set(craft.summary.byRule.filter((r) => r.fail > 0).map((r) => r.rule));
+      for (const rule of PROMOTED_FAIL_RULES) assert.ok(failing.has(rule), `${rule} fails the rendered bad case`);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

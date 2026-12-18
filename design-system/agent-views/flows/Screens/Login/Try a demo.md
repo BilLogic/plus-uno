@@ -29,4 +29,4 @@ No parts declared.
 What this Screen draws belongs to its canvas and its parts.
 
 - **Template:** `Card`, `Page`
-- **Components:** `Button`, `Heading`, `Illustration`, `Link`, `Logo`, `RadioGroup`, `VisuallyHidden`
+- **Components:** `Button`, `Heading`, `Link`, `Logo`, `RadioGroup`, `VisuallyHidden`

@@ -2,7 +2,7 @@ import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
 import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 import * as RadioStories from './Radio.stories.jsx';
-import { Radio, Illustration } from '@/components';
+import { Radio } from '@/components';
 import {
     ComponentExample,
     DocsInteractivePlayground,
@@ -197,13 +197,13 @@ Make one option the default: the safest and lowest-risk one. If a person may dec
 
 ### Reserve choice tiles for one big question with two to four pictured options.
 
-Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries an `illustration`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
+Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
 
 <DoDontPair
-    doExample={<FigureRow gap="lg"><Radio name="do-tile-r" label="One-on-one" value="a" description="One student." illustration={<Illustration character="dot" size={48} />} appearance="tile" defaultChecked /><Radio name="do-tile-r" label="Small group" value="b" description="Two to four students." illustration={<Illustration character="approximately-equal" size={48} />} appearance="tile" /></FigureRow>}
-    doCaption="Two pictured tiles for one focal question."
+    doExample={<FigureRow gap="lg"><Radio name="do-tile-r" label="One-on-one" value="a" description="One student." appearance="tile" defaultChecked /><Radio name="do-tile-r" label="Small group" value="b" description="Two to four students." appearance="tile" /></FigureRow>}
+    doCaption="Two tiles with descriptions for one focal question."
     dontExample={<FigureRow gap="lg"><Radio name="dont-tile-r" label="Daily" value="a" appearance="tile" /><Radio name="dont-tile-r" label="Weekly" value="b" appearance="tile" /><Radio name="dont-tile-r" label="Monthly" value="c" appearance="tile" /></FigureRow>}
-    dontCaption="Plain text options without illustrations drawn as tiles."
+    dontCaption="Bare one-word options drawn as tiles."
 />
 
 ### Show one answer selected at a time.

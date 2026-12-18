@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
-import { Illustration } from '@/components';
 import CheckboxGroup from './CheckboxGroup';
 import { LONG_SENTENCE, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 
@@ -62,19 +61,16 @@ const tileChoices = [
         value: 'mastering-content',
         label: 'Mastering content',
         description: 'Build concept fluency step by step.',
-        illustration: <Illustration character="root" size={96} />,
     },
     {
         value: 'advocacy',
         label: 'Student advocacy',
         description: 'Coach students to ask for what they need.',
-        illustration: <Illustration character="equal" size={96} />,
     },
     {
         value: 'technology',
         label: 'Session tools',
         description: 'Practice whiteboards and shared notes.',
-        illustration: <Illustration character="pi" size={96} />,
     },
 ];
 
@@ -264,9 +260,6 @@ Tiles.play = async ({ canvasElement }) => {
     await expect(boxRect.width).toBeGreaterThan(0);
     await expect(boxRect.right).toBeGreaterThan(tileRect.left + tileRect.width / 2);
     await expect(boxRect.top - tileRect.top).toBeLessThan(32);
-
-    // Illustration is decorative.
-    await expect(tiles[0].querySelector('.plus-choice-tile-illustration')).toHaveAttribute('aria-hidden', 'true');
 
     // Clicking a second tile adds it to the selection.
     await userEvent.click(tiles[1]);

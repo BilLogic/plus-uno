@@ -3,10 +3,11 @@
  * description, its default severity, the doc that owns it and a pure judge
  * function. A finding may carry its own severity where a rule grades.
  *
- * Severity grades a finding, `fail` or `report`; it does not gate yet. The
- * command reports every finding and exits 0 until a rule is proven both ways
- * (it fails the known-bad fixture and stays quiet on the known-good set) and
- * is promoted in the gate ticket.
+ * Severity grades a finding, `fail` or `report`. A single-page run reports
+ * every finding and exits 0. The Storybook runner gates: it holds the rules in
+ * `PROMOTED_FAIL_RULES` (`../runner.mjs`) at fail, each proven both ways (it
+ * fails a bad case and stays quiet on the known-good set), and every other
+ * rule at report.
  */
 
 import avatarSize from './avatar-size.mjs';

@@ -19,7 +19,7 @@ authored half, counted rather than assumed.
   - For an action shown as an icon alone, use `IconButton`.
   - For a mark bigger than 16, or a framed mark, logo or thumbnail, use `Tile`.
   - For a typed record glyph such as a task or bug, use `Object`.
-- **[Illustration](Illustration/index.md)** — Use `Illustration` with `scene` on a full view a person meets once: a full-view empty or error state, or a lesson cover, at 240 (160 where space is tight). Below 160 a scene stops reading, so small slots such as choice tiles keep a math `character`. In an empty state, the header and action do the work; the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene or character fits which moment is on Illustrations.
+- **[Illustration](Illustration/index.md)** — Use `Illustration` with `scene` on a full view a person meets once (an empty or error state, a lesson cover) or in one card or notice that names a single moment, at 240 (160 where space is tight). Below 160 a scene stops reading, so small slots take an icon. In an empty state, the header and action do the work; the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene fits which moment is on Illustrations.
   - For a small square picture of a school or tool or lesson, use `Tile`.
   - For a person or an agent, use `Avatar`.
   - For a photo or raster screenshot, use `Image`.
@@ -43,7 +43,7 @@ authored half, counted rather than assumed.
 | [Avatar](Avatar/index.md) | 10 | ✅ | ✅ | ✅ |
 | [AvatarGroup](AvatarGroup/index.md) | 7 | ✅ | ✅ | ✅ |
 | [Icon](Icon/index.md) | 7 | ✅ | ✅ | ✅ |
-| [Illustration](Illustration/index.md) | 6 | ✅ | ✅ | ✅ |
+| [Illustration](Illustration/index.md) | 5 | ✅ | ✅ | ✅ |
 | [Image](Image/index.md) | 8 | ✅ | ✅ | ✅ |
 | [Object](Object/index.md) | 4 | ✅ | ✅ | ✅ |
 | [Tile](Tile/index.md) | 10 | ✅ | ✅ | ✅ |

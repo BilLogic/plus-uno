@@ -23,38 +23,43 @@ import { typeStyle } from '@/storybook-docs/lib/type-style.js';
     links={{
         items: [
             { title: 'Scenes', href: '#foundation-scenes' },
-            { title: 'Math characters', href: '#foundation-math-characters' },
+            { title: 'Lesson banners', href: '#foundation-lesson-banners' },
+            { title: 'Onboarding covers', href: '#foundation-onboarding-covers' },
         ],
     }}
 />
 
 <FoundationSection title="Overview">
 
-PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it, on a full view a person meets once. The seven math characters stay for small slots, where a scene stops reading, until spot drawings replace them. See <DocsLink id="components-images-and-icons-illustration">Illustration</DocsLink> for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the <DocsLink id="get-started-illustration-kit">Illustration kit</DocsLink>. Decide first that an illustration is needed.
+PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it: a full view a person meets once, or one card or notice that names a single moment. A slot too small for a scene (under 160) takes an icon, or nothing. See <DocsLink id="components-images-and-icons-illustration">Illustration</DocsLink> for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the <DocsLink id="get-started-illustration-kit">Illustration kit</DocsLink>. Decide first that an illustration is needed.
 
 </FoundationSection>
 
 <FoundationSection title="Scenes">
 
-Each scene is one picture with its own colors: skin, clothes and objects never change with the theme. On a white-paper scene the paper outside the drawing is transparent and the soft shape behind it takes `--ds-surface-sunken`. Use 240 on a full view and 160 where space is tight; below 160 a scene stops reading.
+Each scene is one picture with its own colors: skin, clothes and objects never change with the theme. On a white-paper scene the paper outside the drawing is transparent and the soft shape behind it takes `--ds-surface-sunken`. Use 240 on a full view and 160 in a card, a notice or where space is tight; below 160 a scene stops reading. Three names are aliases: the same art under the name of the moment it serves.
 
 <RefTable
-    head={['Moment', 'Scene']}
+    head={['Scene', 'When to use', 'Size', 'Where used']}
     rows={[
-        ['A view or panel failed to load', <><C>couldnt-load</C>, or <C>couldnt-load-object</C> where people are too much.</>],
-        ['Nothing here yet, and something is on its way', <><C>no-students-yet</C>, or <C>no-students-yet-object</C>.</>],
-        ['Everything is done for now', <C>all-caught-up</C>],
-        ['A lesson cover, for the lesson it was drawn for', <><C>generating-trust</C>, <C>determining-what-students-know</C>, <C>prompting-students-to-explain</C>.</>],
-        ['The Continue card on Lessons', <C>continue-banner</C>],
-        ['A tutor signs in for the first time', <C>first-sign-in</C>],
-        ['An onboarding module is done', <C>module-complete</C>],
-        ['Onboarding is done and the tutor is certified', <C>certified</C>],
-        ['A page the person cannot open', <C>no-access</C>],
-        ['A search or filter found nothing', <C>no-matches</C>],
-        ['What a goal is, on goal setting', <C>what-a-goal-is</C>],
-        ['A student met a goal', <C>goal-met</C>],
-        ['An account or calendar is connected', <C>connected</C>],
-        ['A group has room for students', <C>add-students</C>],
+        [<C>couldnt-load</C>, 'A view or panel failed to load.', '240', 'Clip library, Lesson, Lessons and Onboarding module error states.'],
+        [<C>couldnt-load-object</C>, 'The same failure where people are too much; the objects of the moment.', '240', 'Not placed yet.'],
+        [<C>connected</C>, <>Alias of <C>couldnt-load-object</C>: an account or calendar connects.</>, '160', 'Not placed: no screen connects an account or calendar.'],
+        [<C>no-students-yet</C>, 'Nothing here yet, and students are on the way.', '240', 'EmptyState example.'],
+        [<C>no-students-yet-object</C>, 'The same moment as objects.', '160', 'Not placed yet.'],
+        [<C>add-students</C>, <>Alias of <C>no-students-yet-object</C>: a tutor has no students yet.</>, '160', 'Home Students card, empty.'],
+        [<C>all-caught-up</C>, 'Everything is done for now.', '240', 'Lessons caught up, Flags table empty.'],
+        [<C>generating-trust</C>, 'The cover of the lesson it was drawn for.', '240', 'Not placed: the lesson banner is the raster.'],
+        [<C>determining-what-students-know</C>, 'The cover of the lesson it was drawn for.', '240', 'Not placed: the lesson banner is the raster.'],
+        [<C>prompting-students-to-explain</C>, 'The cover of the lesson it was drawn for.', '240', 'Not placed: the lesson banner is the raster.'],
+        [<C>goal-met</C>, <>Alias of <C>prompting-students-to-explain</C>: a student met a goal.</>, '160', 'Not placed: no screen shows a goal met.'],
+        [<C>continue-banner</C>, 'The Continue card on Lessons.', '240', 'Not placed yet.'],
+        [<C>first-sign-in</C>, 'A tutor signs in for the first time and waits for a first session.', '240', 'Home, waiting for the first session card.'],
+        [<C>module-complete</C>, 'An onboarding module is done.', '240', 'Not placed yet.'],
+        [<C>certified</C>, 'Onboarding is done and the tutor is certified.', '160', 'Certificate modal.'],
+        [<C>no-access</C>, 'A page or account the person cannot open.', '160', 'Log in, no-invitation notice.'],
+        [<C>no-matches</C>, 'A search or filter found nothing.', '160 or 240', 'Tutors, Approvals, Flags, Sessions and Students tables; Clip library.'],
+        [<C>what-a-goal-is</C>, 'What a goal is, before a student has any.', '160', 'Student modal, Goals tab.'],
     ]}
 />
 
@@ -72,7 +77,7 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
 
 <FoundationSubsection title="Spots">
 
-Spots are square and sit on a transparent ground, so they work on any surface in Light and Dark. Three reuse earlier art for a new moment: `goal-met`, `connected` and `add-students`.
+Spots sit on a transparent ground, so they work on any surface in Light and Dark. Three reuse earlier art for a new moment: `goal-met`, `connected` and `add-students`.
 
 <Canvas of={IllustrationsStories.SpotScenes} />
 
@@ -80,35 +85,19 @@ Spots are square and sit on a transparent ground, so they work on any surface in
 
 </FoundationSection>
 
-<FoundationSection title="Math characters">
+<FoundationSection title="Lesson banners">
 
-The math characters are for slots under 160: choice tiles, the role picker and lesson cards. Use a scene anywhere a scene fits. They stand for general moments and take an accent hue.
+Each Training lesson has one 16:9 banner, shown at the top of its card on <DocsLink id="screens-training-lessons-overview">Lessons</DocsLink>. The file is `design-system/src/assets/images/lessons/banners/<lesson-id>.webp`, named by the lesson id; a "-2" lesson reuses its original's banner, and a lesson with no file keeps a plain band in its skill color. Every banner's background wall matches its competency area: Social-emotional peach, Relationship pink, Mastering content teal, Advocacy mint, Technology tools tan. The banners are raster drawings and stay raster. Below they are grouped by competency area, then skill group.
 
-<RefTable
-    head={['Moment', 'Character']}
-    rows={[
-        ['General moments: empty state, welcome, completion', <>A math character: <C>dot</C>, <C>approximately-equal</C>, <C>root</C>, <C>all</C>, <C>pi</C>, <C>equal</C> or <C>divider</C>.</>],
-    ]}
-/>
+<Canvas of={IllustrationsStories.LessonBanners} />
 
-<Canvas of={IllustrationsStories.MathCharacters} />
+</FoundationSection>
 
-<FoundationSubsection title="Color mapping">
+<FoundationSection title="Onboarding covers">
 
-All seven bodies sit at one mid strength so the set reads equally light in Light and Dark. Math characters take `color/background/accent/<hue>/subtle` (red, blue, green or purple) and never a competency area hue. Line work takes `color/icon/subtle`.
+Each onboarding module has one 16:9 cover, `design-system/src/assets/images/onboarding/banners/<module-id>.webp`, shown as the row thumbnail on <DocsLink id="screens-training-onboarding-overview">Onboarding</DocsLink> and at the top of the module page.
 
-<RefTable
-    head={['Character', 'Body token']}
-    rows={[
-        ['dot · pi', <C>--ds-background-accent-red-subtle</C>],
-        ['approximately equal · equal', <C>--ds-background-accent-blue-subtle</C>],
-        ['root · divider', <C>--ds-background-accent-green-subtle</C>],
-        ['all', <C>--ds-background-accent-purple-subtle</C>],
-        ['Face, arms and legs (all)', <C>--ds-icon-subtle</C>],
-    ]}
-/>
-
-</FoundationSubsection>
+<Canvas of={IllustrationsStories.OnboardingCovers} />
 
 </FoundationSection>
 
@@ -120,15 +109,16 @@ All seven bodies sit at one mid strength so the set reads equally light in Light
         ['Full-view empty or error state', 'Yes', 'One scene above the message, at 240.'],
         ['Empty state on a card that repeats', 'No', 'An icon, or nothing: a picture on every card turns into noise.'],
         ['Lesson cover', 'Yes', 'The scene drawn for that lesson.'],
-        ['Choice tiles, the role picker and lesson cards', 'Yes', 'A math character, at 48 or 96.'],
+        ['One card or notice that names a single moment', 'Yes', 'The scene for that moment, at 160 or 240, in that one card.'],
+        ['Choice tiles, the role picker and small slots', 'No', 'An icon, or nothing: below 160 a scene stops reading.'],
         ['Tables, forms and toolbars', 'No', 'Working surfaces. Use icons or copy instead.'],
         ['Inline errors and buttons', 'No', 'These need words, not mood. Use a Banner.'],
     ]}
 />
 
 - Use the `Illustration` component; never detach or recolor its parts.
-- Pick a size from the scale and scale uniformly.
-- Reuse an existing scene first. A new scene, or a new character, needs design lead approval.
+- Pick 160 or 240 and scale uniformly.
+- Reuse an existing scene first. A new scene needs design lead approval.
 - An illustration works with the copy and never replaces it.
 - Other visuals have their own components: `Avatar` for people, `Icon` for actions, `Logo` for brand, `Image` for photos.
 
@@ -138,32 +128,32 @@ All seven bodies sit at one mid strength so the set reads equally light in Light
 
 <FoundationSubsection title="Keep the proportions">
 
-Scale with the size; the limbs and texture distort when stretched.
+Set the size; the drawing's height follows its own proportions and stretching distorts it.
 
 <DoDont>
-<Do caption="Scaled uniformly to a size on the scale." code={`<Illustration character="pi" size={96} />`}>
-<Illustration character="pi" size={96} />
+<Do caption="Set to a width on the scale." code={`<Illustration scene="no-matches" size={160} />`}>
+<Illustration scene="no-matches" size={160} />
 </Do>
 <Dont caption="Stretched to fill a banner." code={`{/* Never scale one axis: the size prop is the only dimension */}
 <div style={{ transform: 'scale(2.5, 0.5)' }}>
-    <Illustration character="pi" size={96} />
+    <Illustration scene="no-matches" size={160} />
 </div>`}><StretchedToFillDontFigure /></Dont>
 </DoDont>
 
 </FoundationSubsection>
 
-<FoundationSubsection title="One character per moment">
+<FoundationSubsection title="One scene per moment">
 
-A single character carries the mood; a crowd competes with the message.
+A single scene carries the mood; a crowd competes with the message.
 
 <DoDont>
-<Do caption="One character above the empty-state message." code={`<Illustration character="dot" size={96} />
+<Do caption="One scene above the empty-state message." code={`<Illustration scene="no-students-yet" size={240} />
 <strong>No sessions yet</strong>
-<span>Your scheduled sessions show up here.</span>`}><OneCharacterAboveDoFigure /></Do>
-<Dont code={`{['dot', 'root', 'pi', 'equal'].map((character) => (
-    <Illustration key={character} character={character} size={48} />
+<span>Your scheduled sessions show up here.</span>`}><OneSceneAboveDoFigure /></Do>
+<Dont code={`{['no-matches', 'all-caught-up', 'couldnt-load'].map((scene) => (
+    <Illustration key={scene} scene={scene} size={160} />
 ))}
-<strong>No sessions yet</strong>`} caption="Four characters crowding one empty state; a collage like this belongs on a marketing page, not in the product."><FourCharactersCrowdingDontFigure /></Dont>
+<strong>No sessions yet</strong>`} caption="Three scenes crowding one empty state; a collage like this belongs on a marketing page, not in the product."><ThreeScenesCrowdingDontFigure /></Dont>
 </DoDont>
 
 </FoundationSubsection>
@@ -194,24 +184,24 @@ A single character carries the mood; a crowd competes with the message.
 
 export const StretchedToFillDontFigure = () => (
     <>
-    <div style={{ width: 'calc(var(--icon-lg) * 6)', height: 'var(--image-xl)', overflow: 'hidden' }}><div style={{ transform: 'scale(2.5, 0.5)', transformOrigin: 'top left' }}><Illustration character="pi" size={96} /></div></div>
+    <div style={{ width: 'calc(var(--icon-lg) * 6)', height: 'var(--image-xl)', overflow: 'hidden' }}><div style={{ transform: 'scale(2.5, 0.5)', transformOrigin: 'top left' }}><Illustration scene="no-matches" size={160} /></div></div>
     </>
 );
 
-export const OneCharacterAboveDoFigure = () => (
+export const OneSceneAboveDoFigure = () => (
     <>
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--stack-md)', textAlign: 'center' }}>
-        <Illustration character="dot" size={96} style={{ marginBlockEnd: 'calc(var(--icon-lg) * 2)' }} />
+        <Illustration scene="no-students-yet" size={240} />
         <strong style={{ ...typeStyle('heading-xs') }}>No sessions yet</strong>
         <span style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)' }}>Your scheduled sessions show up here.</span>
     </div>
     </>
 );
 
-export const FourCharactersCrowdingDontFigure = () => (
+export const ThreeScenesCrowdingDontFigure = () => (
     <>
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--stack-md)', textAlign: 'center' }}>
-        <span style={{ display: 'flex', marginBlockEnd: 'var(--icon-lg)' }}>{['dot', 'root', 'pi', 'equal'].map((c) => <Illustration key={c} character={c} size={48} />)}</span>
+        <span style={{ display: 'flex' }}>{['no-matches', 'all-caught-up', 'couldnt-load'].map((s) => <Illustration key={s} scene={s} size={160} />)}</span>
         <strong style={{ ...typeStyle('heading-xs') }}>No sessions yet</strong>
         <span style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)' }}>Your scheduled sessions show up here.</span>
     </div>

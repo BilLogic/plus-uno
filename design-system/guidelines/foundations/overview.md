@@ -28,7 +28,8 @@ topic, which today only `content/` does.
 | [Border.mdx](../../src/styles/Border.mdx) | ✅ | Border widths |
 | [Radius.mdx](../../src/styles/Radius.mdx) | ✅ | Corner radius scale |
 
-One file sits outside the fifteen slots on purpose:
+Two files sit outside the fifteen slots on purpose:
+[craft-rules.md](craft-rules.md), which names the rules a rendered screen must keep and the redline rule that checks each, and
 [data-visualization.md](data-visualization.md), which names which component
 token a chart's non-color foundations (spacing, radius, elevation, stroke,
 type, motion) take. It is cross-cutting by nature: chart color has its own
