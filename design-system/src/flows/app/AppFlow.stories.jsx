@@ -636,6 +636,8 @@ export const TestDrillReducedMotion = {
         expect(stage).toHaveAttribute('data-drill-mode', 'fade');
         const restoredBtn = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
         await waitFor(() => expect(restoredBtn).toHaveFocus());
+        // The Sidebar fades back from its inner mode; the story ends at rest, not mid-fade.
+        await waitFor(() => expect(canvasElement.querySelector('.plus-template-sidebar__swap[data-swapping="true"]')).toBeNull());
     },
 };
 
