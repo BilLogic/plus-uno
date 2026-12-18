@@ -2,7 +2,983 @@
   "why": "Accessibility rules each story violated when the record was measured. A story may stop violating a rule and never start: a new violation is fixed, or argued in that story's own parameters.a11y. The `suite` set is the size of the run the record was measured on, a floor: a shorter run has less to find.",
   "sets": {
     "stories": {
-      "entries": {}
+      "entries": {
+        "design-system/src/components/ai/AiChat/AiChat.stories.jsx::Floating Chat Keyboard|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/ai/AiChat/AiChat.stories.jsx::Header Controls|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/ai/AiChat/AiChat.stories.jsx::Modal Leaves The Popup Open|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/ai/AiChat/AiChat.stories.jsx::Overview|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/ai/AiChat/AiChat.stories.jsx::Popup|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/ai/AiChat/AiChat.stories.jsx::Popup Is Full Screen Under 768|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/ai/AiChat/AiChat.stories.jsx::Popup Stays A Popup At 768|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/ai/AiChat/AiChat.stories.jsx::Replies With Sources|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/ai/AiChat/AiChat.stories.jsx::Switching Modes|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/ai/AiChat/AiChat.stories.jsx::Trust Marks|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/labels/DateTag/DateTag.stories.jsx::Calendar Loading|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/labels/StatusTag/StatusTag.stories.jsx::Menu Loading|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Account Hug|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Account Row|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Closing Tabs|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Dark|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Default Role|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Geometry|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Inner Keyboard|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Inner No Account Row|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Inner Swap In And Back|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Inner Swap Motion|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Inner Task Open Row|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Interactive|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Keyboard Disclosure|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Light|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Onboarding Done|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Onboarding In Progress|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Overflow|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Overview|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Prototype Areas|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Rows Round Eight|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Sections Collapsed|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Sections Open|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Sidebar Open|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Student Breadcrumb|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Tab Focus|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Tab Hover|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Tab Rest|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Tab Selected|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Tabs Collapsed With Selection|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Tabs Few|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Tabs Many|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Tabs None|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx::Tutor|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/components/navigation/Tabs/Tabs.stories.jsx::Overflow More|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/flows/admin/tutors/TutorsFlow.stories.jsx::Test: Add tutors|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/flows/admin/tutors/TutorsFlow.stories.jsx::Test: Remind tutors who owe reflections or recordings|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/flows/admin/tutors/TutorsFlow.stories.jsx::Test: Tutor list|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/flows/admin/tutors/TutorsFlow.stories.jsx::Test: Tutor list (states)|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/flows/admin/tutors/TutorsFlow.stories.jsx::Test: Tutor record|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/flows/admin/tutors/TutorsFlow.stories.jsx::Test: Tutor record (states)|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/flows/admin/tutors/TutorsFlow.stories.jsx::Whole flow|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/flows/app/AppFlow.stories.jsx::Open tabs|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/flows/app/AppFlow.stories.jsx::Test: step forward and back inside Reflection form|color-contrast": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/coaching/Coaching.stories.jsx::Flags: recording detail Panel|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/coaching/Coaching.stories.jsx::Flags: recordings to review in my scope|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/coaching/Coaching.stories.jsx::Test: all tutors, High only|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/coaching/Coaching.stories.jsx::Test: caught up, see all tutors|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/coaching/Coaching.stories.jsx::Test: decided recordings|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/coaching/Coaching.stories.jsx::Test: export as CSV|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/coaching/Coaching.stories.jsx::Test: nothing clipped or wrapped at 1280|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/coaching/Coaching.stories.jsx::Test: open a recording and step through|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/coaching/Coaching.stories.jsx::Test: review actions report their recording|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/coaching/Coaching.stories.jsx::Test: search and reset|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/coaching/Coaching.stories.jsx::Test: sort, then step through as sorted|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/sessions/Sessions.stories.jsx::Automated|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/sessions/Sessions.stories.jsx::Call-offs to decide|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/sessions/Sessions.stories.jsx::Decide a call-off in the Panel|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/sessions/Sessions.stories.jsx::Decided|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/sessions/Sessions.stories.jsx::Nothing to decide|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/sessions/Sessions.stories.jsx::Rows selected|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/sessions/Sessions.stories.jsx::Test: decide every call-off|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/sessions/Sessions.stories.jsx::Test: excuse several at once|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/sessions/Sessions.stories.jsx::Test: excuse, next and undo|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/sessions/Sessions.stories.jsx::Test: make lead, then Unexcused|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/sessions/Sessions.stories.jsx::Test: mark several Unexcused|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/sessions/Sessions.stories.jsx::Test: scope, search and filters|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/sessions/Sessions.stories.jsx::Test: table fits at 1280|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/sessions/Sessions.stories.jsx::Test: views|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutor-record/TutorRecord.stories.jsx::Couldn’t load|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutor-record/TutorRecord.stories.jsx::Edit profile|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutor-record/TutorRecord.stories.jsx::Loading|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutor-record/TutorRecord.stories.jsx::Record|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutor-record/TutorRecord.stories.jsx::Remove didn’t work|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutor-record/TutorRecord.stories.jsx::Remove tutor|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutor-record/TutorRecord.stories.jsx::Save didn’t work|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutor-record/TutorRecord.stories.jsx::Saved|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutor-record/TutorRecord.stories.jsx::Schedule|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutor-record/TutorRecord.stories.jsx::Status|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutor-record/TutorRecord.stories.jsx::Test: cancel edit restores view|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutor-record/TutorRecord.stories.jsx::Test: disabled menu items do nothing|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutor-record/TutorRecord.stories.jsx::Test: edit and save profile|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutor-record/TutorRecord.stories.jsx::Test: remove modal confirmation and dismissal|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutor-record/TutorRecord.stories.jsx::Test: save failure keeps entries and retries|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutor-record/TutorRecord.stories.jsx::Test: sidebar close calls onClose|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutor-record/TutorRecord.stories.jsx::Test: tab switching by click and keyboard|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Add didn't work|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Add one tutor|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::All tutors|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Bulk selection|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Choose a CSV|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Couldn't load|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Done|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Duplicate email|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Export selected rows|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Export this list|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Field errors|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Filter with no match|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Loading|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Missing|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::My tutors|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::No tutors onboarding|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Onboarding|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Reading the file|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Reminder didn't send|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Reminder sent|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Reminder sent to selected rows|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Rows need attention|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Selected rows weren't reminded|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Test: \"Not now\" and Close return focus to \"Add tutors\"|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Test: add one tutor through to its Flag|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Test: bulk export|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Test: bulk remind|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Test: choose a file through reading to rows|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Test: dismiss flag|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Test: export modal dismissal and focus|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Test: filter missing|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Test: fix each of the three rows and watch the counts and labels|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Test: import through to the Done Flag and its \"Download skipped rows\" action|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Test: modal count and export|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Test: row and header actions|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Test: search and reset|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/admin/tutors/Tutors.stories.jsx::Test: switch view|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/Home.stories.jsx::Lead menu|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/Home.stories.jsx::Locked Toolkit row|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/Home.stories.jsx::New tutor|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/Home.stories.jsx::Onboarded|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/Home.stories.jsx::Supervisor|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/Home.stories.jsx::Supervisor error|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/Home.stories.jsx::Supervisor filter|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/Home.stories.jsx::Supervisor inbox|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/Home.stories.jsx::Supervisor loading|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/Home.stories.jsx::Supervisor menu|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/Home.stories.jsx::Test › Kind filter narrows and counts|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/Home.stories.jsx::Test › Locked Toolkit row cannot be selected|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/Home.stories.jsx::Tutor menu|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/Home.stories.jsx::Waiting|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/ProfileMenu.stories.jsx::Lead tutor|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/ProfileMenu.stories.jsx::Profile menu|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/ProfileMenu.stories.jsx::Supervisor|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/home/home/ProfileMenu.stories.jsx::Tutor|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/feedback/Feedback.stories.jsx::An earlier period, from the period select|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/feedback/Feedback.stories.jsx::Error|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/feedback/Feedback.stories.jsx::Feedback: streak, doing well, try next|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/feedback/Feedback.stories.jsx::Loading|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/feedback/Feedback.stories.jsx::New tutor, example|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/feedback/Feedback.stories.jsx::No recordings this period: supervisor items only|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/feedback/Feedback.stories.jsx::Test: check an earlier period|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/feedback/Feedback.stories.jsx::Test: rate an AI item|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/feedback/Feedback.stories.jsx::Test: reply to a supervisor item|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/reflections/Reflections.stories.jsx::Reflections: owed|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/reflections/Reflections.stories.jsx::Reflections: submitted|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/reflections/Reflections.stories.jsx::Test: caught up, To write|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/reflections/Reflections.stories.jsx::Test: explain an absence and come back|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/reflections/Reflections.stories.jsx::Test: filter with the pills|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/reflections/Reflections.stories.jsx::Test: focus returned to a row|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/reflections/Reflections.stories.jsx::Test: report what happened and come back|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/reflections/Reflections.stories.jsx::Test: row actions|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/reflections/Reflections.stories.jsx::Test: view a submitted reflection and come back|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/reflections/Reflections.stories.jsx::Test: write a reflection and come back|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/reflections/Reflections.stories.jsx::Whole flow|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Calendar Walk|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Call off: excused|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Call off: sent|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Call off: the row menu|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Call off: withdraw|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Earlier: a reflection opens from its session|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Schedule Calendar|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Schedule Calendar Busy|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Schedule Calendar Max|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Schedule Calendar Next Week|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Schedule Calendar Sign Ups|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Sessions: nothing open|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Sessions: open to you, schedule|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Sessions: taken|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Sessions: taken by someone else|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Signed up: the Tuesdays are in your schedule|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: a filled slot, then See other slots|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: block titles fit their column at 1280|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: busy-week Semester tables fit at 1280|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: Calendar sync closes to its button|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: call off, then withdraw|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: call-off statuses fit at 1280|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: change the range|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: Earlier band and rows|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: Earlier row actions|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: Earlier tables fit at 1280|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: Nov 13 tables fit at 1280|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: page Open to you|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: row actions|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: search the Schedule|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: sign up, then View in schedule|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: switch to All sessions|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: tables fit at 1024|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: tables fit at 1280|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/sessions/Sessions.stories.jsx::Test: take a fill-in, then Undo|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/students/Students.stories.jsx::Lead view, 189 students|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/students/Students.stories.jsx::Loading|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/students/Students.stories.jsx::No match|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/students/Students.stories.jsx::Students list|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/students/Students.stories.jsx::Test: page the lead view|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/students/Students.stories.jsx::Test: row actions|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/students/Students.stories.jsx::Test: search students|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/toolkit/students/Students.stories.jsx::Test: switch views|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/clips/ClipLibrarySection.stories.jsx::Clip library section|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/clips/ClipLibrarySection.stories.jsx::Competency groups|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/clips/ClipLibrarySection.stories.jsx::Filter on|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/clips/ClipLibrarySection.stories.jsx::Saved|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/clips/Clips.stories.jsx::Clips|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/clips/Clips.stories.jsx::Could not load|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/clips/Clips.stories.jsx::Filtered, no matches|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/clips/Clips.stories.jsx::First visit|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/clips/Clips.stories.jsx::Loading|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/clips/Clips.stories.jsx::Saved clips|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/clips/Clips.stories.jsx::Saved clips, empty|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/clips/Clips.stories.jsx::See all, one competency|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::Couldn't load lessons|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::Every lesson done|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::Filter with no match|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::First visit|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::Lesson complete|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::Lessons|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::Loading|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::Many lessons assigned|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::Nothing assigned|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::Test: feedback failure path|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::Test: filters change the catalog and their counts add up|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::Test: load error offers a retry|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::Test: open a Done lesson|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::Test: resume to finish|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::Test: resume, start and each card call a handler with the lesson id|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::Test: save and exit|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::Test: table sorts by each column and pages three rows at a time|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/lessons/Lessons.stories.jsx::Whole flow|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/onboarding/Onboarding.stories.jsx::Finished module|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/onboarding/Onboarding.stories.jsx::Lead tutor view|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/onboarding/Onboarding.stories.jsx::Loading|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/onboarding/Onboarding.stories.jsx::Onboarding|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/onboarding/Onboarding.stories.jsx::Onboarding done|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/screens/training/onboarding/Onboarding.stories.jsx::Onboarding done, modules open|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/storybook-docs/chrome/BrowserFrame.stories.jsx::App Page Fills The Window|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx::Forms|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/storybook-docs/patterns/CommonActions/CommonActions.stories.jsx::Placement: In a page|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/storybook-docs/patterns/Disabled/Disabled.stories.jsx::Key case: Locked, not hidden|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/storybook-docs/patterns/Errors/Errors.stories.jsx::Key case: Rejected submit|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/storybook-docs/patterns/Forms/Forms.stories.jsx::Kind: Instant settings|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/storybook-docs/patterns/Forms/Forms.stories.jsx::Kind: Settings|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/storybook-docs/patterns/Forms/Forms.stories.jsx::Test: On blur|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/storybook-docs/patterns/Forms/Forms.stories.jsx::Test: Submit stays enabled|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/storybook-docs/patterns/Forms/Forms.stories.jsx::Validation: On blur (shown)|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/storybook-docs/patterns/Forms/Forms.stories.jsx::Validation: Submit stays enabled (shown)|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/storybook-docs/patterns/Navigation/Navigation.stories.jsx::Tier: Areas|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/storybook-docs/patterns/Navigation/Navigation.stories.jsx::Tier: Open items|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/storybook-docs/patterns/Notifications/Notifications.stories.jsx::Carrier: The Inbox|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/storybook-docs/patterns/Notifications/Notifications.stories.jsx::Key case: All caught up in the Inbox|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/storybook-docs/patterns/Notifications/Notifications.stories.jsx::Test: Inbox marks read and closes on Escape or outside click|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/storybook-docs/patterns/ReadOnly/ReadOnly.stories.jsx::Key case: A form someone else owns|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/styles/Elevation.stories.jsx::Floating Panel|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/styles/Elevation.stories.jsx::Floating Sidebar|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/styles/MotionLibrary.stories.jsx::Every Registry Row Renders A Card|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/styles/MotionLibrary.stories.jsx::Filter By Tier Facet|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/styles/MotionLibrary.stories.jsx::Filter By Transition Facet|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/styles/MotionLibrary.stories.jsx::No Match Shows Empty State|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/styles/MotionLibrary.stories.jsx::Two Facets And Reset Restores All|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Color Modes|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Docs Content Grid|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Docs Overview|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Docs Reading|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Floating|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Full Size Bare With Sidebar|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Full Size Multi Step Steps In Page|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Interactive|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Key state: Panel collapses the Sidebar|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Key state: Under 1024|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Navigation motion: Climb back two levels|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Navigation motion: Climb back two levels, reduced|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Navigation motion: Drill deeper|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Navigation motion: Drill deeper, reduced|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Navigation motion: Drill in and climb out|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Navigation motion: Drill in and climb out, reduced|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Navigation motion: Go to another area|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Navigation motion: Go to another area, reduced|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Navigation motion: Record in Panel or Modal|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Navigation motion: Record in Panel or Modal, reduced|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::No Panel Peek By Default|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Overview|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Page Inset 1440|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Pair Title In Header|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Pair With Sidebar|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Popup Tooltip Keeps Sidebar At 768|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Reading|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Space motion: breakpoint reflow|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Space motion: breakpoint reflow, reduced|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Top Band With Breadcrumb|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Top Band Without Breadcrumb|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Width behavior|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Frame/Frame.stories.jsx::Without Browser Frame|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Page/Checklist.stories.jsx::Checklist: compact in the sidebar|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Page/Page.stories.jsx::Navigation motion: Scroll to a spot|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Page/Page.stories.jsx::Navigation motion: Scroll to a spot, reduced|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Page/Page.stories.jsx::Navigation motion: Switch views|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Page/Page.stories.jsx::Navigation motion: Switch views, reduced|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Page/Page.stories.jsx::Width behavior|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Page/ReferenceScreens.stories.jsx::List with filters|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Panel/Panel.stories.jsx::Anatomy: Details|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Panel/Panel.stories.jsx::Anatomy: Notifications|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Panel/Panel.stories.jsx::Heading: beside the page|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Panel/Panel.stories.jsx::Key state: Editing|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Panel/Panel.stories.jsx::Key state: Record gone|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Panel/Panel.stories.jsx::Type: Details|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Panel/Panel.stories.jsx::Type: Notifications|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Panel/Panel.stories.jsx::Width: 1440|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Popup/Popup.stories.jsx::Type: Profile menu|label-content-name-mismatch": {
+          "count": 1
+        },
+        "design-system/src/templates/Section/Section.stories.jsx::Type: Queue|label-content-name-mismatch": {
+          "count": 1
+        }
+      }
     },
     "suite": {
       "direction": "grow-only",

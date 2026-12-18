@@ -83,6 +83,14 @@ const WIDTHS = [1140, 468];
  */
 const TOC_PAGE = 'foundations-visual-typography--docs';
 
+/**
+ * The page the manager (sidebar and toolbar) is measured on. Storybook 11 does not
+ * expand the sidebar to a docs page that sits under a component node with stories,
+ * as the TOC page does, so no row there is selected; a docs-only page opens to a
+ * selected row.
+ */
+const MANAGER_PAGE = 'foundations-overview--docs';
+
 const args = process.argv.slice(2);
 const report = args.includes('--report');
 const urlFlag = args.indexOf('--url');
@@ -248,7 +256,7 @@ async function measureToc(context, baseUrl) {
 async function measureManager(context, baseUrl) {
   const page = await context.newPage();
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`${baseUrl}/?path=/docs/${TOC_PAGE}`, { waitUntil: 'load' });
+  await page.goto(`${baseUrl}/?path=/docs/${MANAGER_PAGE}`, { waitUntil: 'load' });
   await page.waitForSelector('.sidebar-container [data-selected="true"]', { timeout: 60_000 });
   const read = async (step, expectedMode) => {
     const painted = await page.evaluate(managerMeasureScript(step));
@@ -452,7 +460,7 @@ try {
 
   const tocProblems = missing.includes(TOC_PAGE) ? [] : await measureToc(context, base);
 
-  const managerProblems = missing.includes(TOC_PAGE) ? [] : await measureManager(context, base);
+  const managerProblems = missing.includes(MANAGER_PAGE) ? [] : await measureManager(context, base);
 
   const top = await measureOpenAtTop(context, base, index);
   const navigation = await measureNavigation(context, base, index);

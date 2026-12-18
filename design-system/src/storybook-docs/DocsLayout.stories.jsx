@@ -7,7 +7,7 @@
 import React from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Markdown } from "@storybook/addon-docs/blocks";
-import { ThemeProvider, ensure, themes } from "storybook/theming";
+import { ThemeProvider, ensure, themes } from "storybook/theming/emotion";
 
 import { Button, Dialog, DynamicTable, ProgressTracker, PromptStarters } from "@/components";
 import { Section } from "@/templates";
