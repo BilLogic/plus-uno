@@ -11,7 +11,7 @@ Approvals: the queue of call-offs and weekly changes a supervisor decides. A fil
 ## Built from
 
 - **Templates:** `Modal`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Table`
-- **Components:** `Avatar`, `Button`, `DynamicTable`, `EmptyState`, `FilterButton`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `LinkButton`, `PopupSelect`, `SearchField`, `SectionMessage`, `StatusTag`, `Tooltip`, `VisuallyHidden`
+- **Components:** `Avatar`, `Button`, `DynamicTable`, `EmptyState`, `FilterButton`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `Illustration`, `LinkButton`, `PopupSelect`, `SearchField`, `SectionMessage`, `StatusTag`, `Tooltip`, `VisuallyHidden`
 - **Patterns:** `Common actions`, `Empty`, `Filtering`, `Notifications`, `Search`
 
 ## Where used
