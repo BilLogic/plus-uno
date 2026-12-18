@@ -27,7 +27,7 @@ const CASES = {
     return { bad: [outer, part('card', { parent: outer.id, label: 'Session' })], good: [outer, part('card')] };
   },
   'heading-gap': () => {
-    const list = (headingBottom) => el({ heading: { ...box(12, headingBottom - 32, 216, 32), label: 'Training' }, items: [item(12, 204, 216, 32), item(12, 238, 216, 32)], selector: 'ul.list' });
+    const list = (headingBottom) => el({ heading: { ...box(12, headingBottom - 16, 216, 16), label: 'Training' }, items: [item(12, 204, 216, 32), item(12, 238, 216, 32)], selector: 'ul.list' });
     return { bad: [list(202)], good: [list(196)] };
   },
   'one-raised-card': () => ({ bad: [raised('Today'), raised('This week')], good: [raised('Today'), part('card')] }),

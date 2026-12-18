@@ -92,7 +92,7 @@ center is compared with the title line's center, and the offset is named.
 | Rule | Id | Severity | Holds |
 |---|---|---|---|
 | Groups | `group-gap` | report | The gap between groups is larger than the gap inside them. Equal or smaller fails; larger by less than 8 is reported as weak separation. No upper limit, and no ratio. |
-| Heading | `heading-gap` | gate | A heading sits farther from its list than the items sit from each other. |
+| Heading | `heading-gap` | gate | A heading sits farther from its list than the items sit from each other, or is a full row in the list's rhythm with the larger group gap above it. |
 | Inside a part | `inner-gap` | report | The gap between a component's parts never exceeds its padding. |
 | Control padding | `control-padding` | report | Vertical padding is smaller than horizontal padding on a control. |
 | Card gutter | `card-gutter` | report | Cards side by side sit as far apart as their padding. Equal values are what the rule reports against. |

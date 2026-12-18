@@ -9,16 +9,9 @@
  *   1. `optimizeDeps.include` pins the setup graph, so the first optimize pass is
  *      the only one. `axe-core` is the load-bearing entry — addon-a11y reaches it
  *      through a dynamic `import("axe-core")` that no static scan can see.
- *   2. `setupFiles` names the addon's internal setup file alongside ours, so the
- *      list is whole and ordered whatever Vitest's array-merge rules are: Vitest
- *      4 replaced config arrays, which made listing only our file delete the
- *      addon's, and Vitest 5 appends inherited ones. On 5.0.4 the resolved
- *      project list is exactly these two, in this order, once each.
- *
- * Our own setup file must stay, despite Storybook's info box offering to remove
- * it: without a local `setProjectAnnotations` the addon loads
- * `setup-file-with-project-annotations.js`, whose graph fails to import under
- * Vite 8 and takes every story file down with it.
+ *   2. No setup file of ours calls `setProjectAnnotations`. Storybook 11 applies
+ *      the preview and the registered addons' previews itself and throws
+ *      (SB_ADDON_VITEST_0002) when a setup file calls it again.
  *
  * This test lives in the design-system package because `npm test` is the only
  * test command the repo currently has; it asserts properties of the ROOT config.
@@ -48,17 +41,23 @@ const readStorybookProject = () => {
     );
     const config = loaded.config;
     const project = (config.test?.projects ?? []).find((p) => p?.test?.name === 'storybook');
-    process.stdout.write(JSON.stringify({
+    process.stdout.write('\\nPROJECT_JSON:' + JSON.stringify({
       present: Boolean(project),
       setupFiles: project?.test?.setupFiles ?? null,
       optimizeDepsInclude: project?.optimizeDeps?.include ?? null,
-    }));
+    }) + '\\n');
   `;
   const out = execFileSync(process.execPath, ['--input-type=module', '-e', script], {
     cwd: repoRoot,
     encoding: 'utf8',
   });
-  return JSON.parse(out);
+  // Storybook prints advisory boxes to stdout while the plugin loads, so the
+  // result rides on its own marked line.
+  const line = out.split('\n').find((l) => l.startsWith('PROJECT_JSON:'));
+  if (!line) {
+    throw new Error(`vite.config.js printed no PROJECT_JSON line; stdout was:\n${out}`);
+  }
+  return JSON.parse(line.slice('PROJECT_JSON:'.length));
 };
 
 describe('root vite.config.js storybook test project', () => {
@@ -84,17 +83,15 @@ describe('root vite.config.js storybook test project', () => {
     );
   });
 
-  it('keeps the setup files that @storybook/addon-vitest injects', () => {
-    expect(project.setupFiles).toEqual([
-      '@storybook/addon-vitest/internal/setup-file',
-      '.storybook/vitest.setup.ts'
-    ]);
-  });
-
-  it('keeps .storybook/vitest.setup.ts, which supplies the project annotations', () => {
-    const setupFile = path.join(repoRoot, '.storybook/vitest.setup.ts');
-
-    expect(fs.existsSync(setupFile)).toBe(true);
-    expect(fs.readFileSync(setupFile, 'utf8')).toContain('setProjectAnnotations');
+  it('lists no setup file that calls setProjectAnnotations', () => {
+    // Storybook 11 applies .storybook/preview and the registered addons'
+    // previews itself and throws when a Vitest setup file calls
+    // setProjectAnnotations again.
+    for (const file of project.setupFiles ?? []) {
+      if (file.startsWith('@storybook/')) continue;
+      const source = fs.readFileSync(path.join(repoRoot, file), 'utf8');
+      expect(source, `${file} calls setProjectAnnotations`).not.toContain('setProjectAnnotations');
+    }
+    expect(fs.existsSync(path.join(repoRoot, '.storybook/vitest.setup.ts'))).toBe(false);
   });
 });

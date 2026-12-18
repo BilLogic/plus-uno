@@ -5389,8 +5389,8 @@
     --frame-sidebar-width: var(--width-1500);
     --frame-sidebar-pad: var(--space-075); /* the Sidebar pads 12 on every side */
     --frame-sidebar-row-gap: var(--space-0125); /* two Sidebar rows sit 2 apart */
-    --frame-sidebar-title-gap: var(--space-050); /* a section title sits 8 above its list */
-    --frame-sidebar-group-gap: var(--space-100); /* two Sidebar groups sit 16 apart */
+    --frame-sidebar-title-gap: var(--space-0125); /* a section title sits on its list like a row, 2 above it */
+    --frame-sidebar-group-gap: var(--space-125); /* two Sidebar groups sit 20 apart */
     --frame-sidebar-row-radius: var(--radius-control-md); /* the rounding of a Sidebar row (8) */
     --frame-footer-height: calc(var(--frame-sidebar-pad) + var(--stack-md) + var(--control-md)); /* 52: the multi-step footer under its hairline */
     /* Page */
@@ -17004,9 +17004,8 @@
     border: 0;
     border-radius: var(--frame-sidebar-row-radius);
     background: none;
-    font: var(--label-eyebrow);
-    letter-spacing: var(--label-eyebrow-tracking);
-    text-transform: uppercase;
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
     color: var(--ds-text-subtlest);
     text-align: start;
     white-space: nowrap;
