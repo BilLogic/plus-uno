@@ -72592,7 +72592,7 @@
 			"name": "--ds-text-danger",
 			"tier": "semantic",
 			"group": "Color Tokens (--ds-)",
-			"value": "var(--palette-red-800)",
+			"value": "var(--palette-red-850)",
 			"intent": "Critical text, such as input field error messaging"
 		},
 		{
@@ -72613,7 +72613,7 @@
 			"name": "--ds-text-discovery",
 			"tier": "semantic",
 			"group": "Color Tokens (--ds-)",
-			"value": "var(--palette-purple-800)",
+			"value": "var(--palette-purple-850)",
 			"intent": "Text to emphasize change or something new, such as in new status tags"
 		},
 		{
@@ -72627,7 +72627,7 @@
 			"name": "--ds-text-information",
 			"tier": "semantic",
 			"group": "Color Tokens (--ds-)",
-			"value": "var(--palette-blue-800)",
+			"value": "var(--palette-blue-850)",
 			"intent": "Informative text or to communicate something is in progress, such as in-progress status tags"
 		},
 		{
@@ -72669,7 +72669,7 @@
 			"name": "--ds-text-success",
 			"tier": "semantic",
 			"group": "Color Tokens (--ds-)",
-			"value": "var(--palette-green-800)",
+			"value": "var(--palette-green-850)",
 			"intent": "Text to communicate a favorable outcome, such as input field success messaging"
 		},
 		{
@@ -72683,7 +72683,7 @@
 			"name": "--ds-text-warning",
 			"tier": "semantic",
 			"group": "Color Tokens (--ds-)",
-			"value": "var(--palette-yellow-800)",
+			"value": "var(--palette-yellow-850)",
 			"intent": "Text to emphasize caution, such as in moved status tags"
 		},
 		{
