@@ -116,6 +116,14 @@ export const CHECKS = [
     guards: 'the copy-in registry: every item builds from source, and none imports an internal, deprecated or retired part.',
   },
   {
+    name: 'check:llms-txt',
+    script: 'node scripts/generate-llms-txt.mjs --check',
+    pkg: 'root',
+    trigger: 'pull_request',
+    module: 'scripts/generate-llms-txt.mjs',
+    guards: 'the llms.txt index and markdown twins: every barrel name, pattern and token role has a twin, the required files exist, and each stays under its size ceiling.',
+  },
+  {
     name: 'check:deps',
     script: 'node scripts/check-deps.mjs',
     pkg: 'root',
