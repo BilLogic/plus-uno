@@ -187,7 +187,8 @@ const MoreTab = React.forwardRef(({ count, holdsSelection, isSelected: _open, cl
         className={`plus-tab plus-tab--more ${className}`}
         {...props}
     >
-        <span className="plus-tab-label">More</span>
+        {/* A zero-width space keeps "More" and the count as two words, so the name "More, 5 more tabs" contains the visible text. */}
+        <span className="plus-tab-label">More{'\u200B'}</span>
         <CountTag value={count} />
     </button>
 ));

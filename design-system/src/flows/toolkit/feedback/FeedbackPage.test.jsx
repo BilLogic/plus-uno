@@ -320,12 +320,12 @@ describe('FeedbackPage', () => {
     it('sits in the Frame with the Feedback row selected, counting the AI items still to rate', () => {
         render(<FeedbackPage />);
         expect(feedbackRow()).toHaveAttribute('aria-current', 'page');
-        expect(feedbackRow()).toHaveTextContent(/^Feedback2/);
+        expect(feedbackRow()).toHaveTextContent(/^Feedback, 2/);
     });
 
     it('counts from the period’s items: one to rate earlier, none with no recordings', () => {
         render(<FeedbackPage state="earlier" />);
-        expect(feedbackRow()).toHaveTextContent(/^Feedback1/);
+        expect(feedbackRow()).toHaveTextContent(/^Feedback, 1/);
         expect(feedbackRow()).toHaveTextContent('1 unseen feedback item');
         cleanup();
         render(<FeedbackPage state="noRecordings" />);

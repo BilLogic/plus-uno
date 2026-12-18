@@ -455,8 +455,8 @@ export const CalendarLoading = () => (
         <div style={row}>
             {DATE_TAG_SPACINGS.map((size) => (
                 <React.Fragment key={size}>
-                    <DateTag spacing={size} menu={<PickCalendar date="2026-11-27" />} aria-label="Due date, at rest" data-testid={`rest-${size}`}>Due tomorrow</DateTag>
-                    <DateTag spacing={size} menu={<PickCalendar date="2026-11-27" />} aria-label="Due date, loading" isLoading data-testid={`loading-${size}`}>Due tomorrow</DateTag>
+                    <DateTag spacing={size} menu={<PickCalendar date="2026-11-27" />} aria-label="Due date, at rest: Due tomorrow" data-testid={`rest-${size}`}>Due tomorrow</DateTag>
+                    <DateTag spacing={size} menu={<PickCalendar date="2026-11-27" />} aria-label="Due date, loading: Due tomorrow" isLoading data-testid={`loading-${size}`}>Due tomorrow</DateTag>
                 </React.Fragment>
             ))}
         </div>

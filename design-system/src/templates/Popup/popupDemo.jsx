@@ -120,7 +120,7 @@ export const ProfileMenu = ({ mount, ...props }) => (
         container={mount}
         placement="bottom-start"
         spacing="compact"
-        trigger={<Button text="Maya Chen" appearance="subtle" spacing="compact" iconBefore={<Avatar initials={initialsOf('Maya Chen')} size={24} />} aria-label="Maya Chen, Tutor: account menu" />}
+        trigger={<Button text={'\u200BMaya Chen'} appearance="subtle" spacing="compact" iconBefore={<Avatar initials={initialsOf('Maya Chen')} size={24} />} aria-label={`${initialsOf('Maya Chen')} Maya Chen, Tutor: account menu`} />}
         {...props}
     >
         <Section title="Maya Chen · Tutor" className="plus-sidebar-account__menu">
