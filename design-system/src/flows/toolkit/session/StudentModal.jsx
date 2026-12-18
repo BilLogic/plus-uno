@@ -90,13 +90,6 @@ const GOAL_COLUMNS = { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0
 /** The goal history caption, naming the table screen readers read the charts from. */
 export const GOAL_HISTORY_CAPTION = 'Goal history: achieved and target each week';
 
-/** Heading/xxsmall, including a row head the thead rule does not cover. */
-const HEAD_TYPE = {
-    font: 'var(--heading-xxs)',
-    letterSpacing: 'var(--heading-xxs-tracking)',
-    color: 'var(--ds-text-subtle)',
-};
-
 /**
  * The weeks a student's goal history shows, oldest first: each week before
  * this one, then this week so far against this week's goals. Each is
@@ -203,15 +196,15 @@ const GoalsTab = ({ goals, firstName }) => {
                     <caption>{GOAL_HISTORY_CAPTION}</caption>
                     <thead>
                         <tr>
-                            <HeadCell label="Week" style={HEAD_TYPE} />
-                            <HeadCell label="Effort" style={HEAD_TYPE} />
-                            <HeadCell label="Progress" style={HEAD_TYPE} />
+                            <HeadCell label="Week" />
+                            <HeadCell label="Effort" />
+                            <HeadCell label="Progress" />
                         </tr>
                     </thead>
                     <tbody>
                         {weeks.map((week) => (
                             <tr key={week.label}>
-                                <HeadCell label={week.soFar ? `${week.label} (so far)` : week.label} scope="row" style={HEAD_TYPE} />
+                                <HeadCell label={week.soFar ? `${week.label} (so far)` : week.label} scope="row" />
                                 <td>{ofTarget('effort', week.effort)}</td>
                                 <td>{ofTarget('progress', week.progress)}</td>
                             </tr>

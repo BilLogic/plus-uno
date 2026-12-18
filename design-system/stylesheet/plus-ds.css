@@ -7761,6 +7761,13 @@
     --plus-table-rule: var(--ds-border-bold);
     border-bottom-color: var(--ds-border-bold);
   }
+  .plus-table tbody th {
+    height: var(--plus-table-row-height);
+    font: var(--heading-xxs);
+    letter-spacing: var(--heading-xxs-tracking);
+    color: var(--ds-text-subtle);
+    text-align: left;
+  }
   .plus-table tbody td {
     height: var(--plus-table-row-height);
     font: var(--body-default);
@@ -15181,6 +15188,7 @@
    * fill    the appearance's tinted background token.
    * text    the appearance's (Text) color.
    * border  the appearance's pressed background token.
+   * pressed the appearance's bolder text token, the label color while the tag is pressed or open, so it keeps 4.5:1 on the pressed fill.
    * hovered the appearance's hovered background token, for a tag with a `menu`.
    * Info is Tertiary and discovery is the curriculum palette's purple, the same
    * mapping Count tag and Tag use.
@@ -15188,36 +15196,42 @@
   .plus-status--neutral {
     --plus-status-edge: var(--ds-background-neutral-pressed);
     --plus-status-hovered: var(--ds-background-neutral-hovered);
+    --plus-status-pressed-text: var(--ds-text);
     background-color: var(--ds-background-neutral);
     color: var(--ds-text);
   }
   .plus-status--success {
     --plus-status-edge: var(--ds-background-success-pressed);
     --plus-status-hovered: var(--ds-background-success-hovered);
+    --plus-status-pressed-text: var(--ds-text-success-bolder);
     background-color: var(--ds-background-success);
     color: var(--ds-text-success);
   }
   .plus-status--warning {
     --plus-status-edge: var(--ds-background-warning-pressed);
     --plus-status-hovered: var(--ds-background-warning-hovered);
+    --plus-status-pressed-text: var(--ds-text-warning-bolder);
     background-color: var(--ds-background-warning);
     color: var(--ds-text-warning);
   }
   .plus-status--danger {
     --plus-status-edge: var(--ds-background-danger-pressed);
     --plus-status-hovered: var(--ds-background-danger-hovered);
+    --plus-status-pressed-text: var(--ds-text-danger-bolder);
     background-color: var(--ds-background-danger);
     color: var(--ds-text-danger);
   }
   .plus-status--info {
     --plus-status-edge: var(--ds-background-information-pressed);
     --plus-status-hovered: var(--ds-background-information-hovered);
+    --plus-status-pressed-text: var(--ds-text-information-bolder);
     background-color: var(--ds-background-information);
     color: var(--ds-text-information);
   }
   .plus-status--discovery {
     --plus-status-edge: var(--ds-background-discovery-pressed);
     --plus-status-hovered: var(--ds-background-discovery-hovered);
+    --plus-status-pressed-text: var(--ds-text-discovery-bolder);
     background-color: var(--ds-background-discovery);
     color: var(--ds-text-discovery);
   }
@@ -15230,7 +15244,7 @@
    * `--stack-sm` / `--tag-gap`, so the content's own end padding is dropped.
    *
    * STATES. Hovered takes the tone's hovered background, pressed and open (the
-   * tag is selected while its menu shows) the tone's pressed background; the
+   * tag is selected while its menu shows) the tone's pressed background and its label the bolder text token; the
    * edge stays the pressed background throughout. Disabled uses the disabled
    * tokens with no opacity. Loading hides the content at `opacity: 0`, keeping
    * its width, and centers one Spinner over the tag.
@@ -15289,9 +15303,11 @@
   }
   .plus-status--menu:active, .plus-status--menu[data-pressed] {
     background-color: var(--plus-status-edge);
+    color: var(--plus-status-pressed-text);
   }
   .plus-status--menu[aria-expanded=true] {
     background-color: var(--plus-status-edge);
+    color: var(--plus-status-pressed-text);
   }
   .plus-status--menu:disabled:not(.plus-status--loading), .plus-status--menu[aria-disabled=true] {
     background-color: var(--ds-background-disabled);
