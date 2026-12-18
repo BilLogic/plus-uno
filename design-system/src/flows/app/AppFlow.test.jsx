@@ -17,7 +17,7 @@ import {
     DRAWN_ANSWER,
     DRAWN_FEEDBACK_1,
     JOURNEY_LESSON_CONTENT,
-    MOTIVATIONAL_STRATEGIES_SECTIONS,
+    PROMPTING_SECTIONS,
 } from '../training/lessons/lessonFixtures.js';
 import AppFlow, { FLOW_PATTERNS } from './AppFlow.jsx';
 import { answerSessionInformation } from '../toolkit/reflection/SessionInformationStep.play.js';
@@ -1867,7 +1867,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             await screen.findByRole('heading', { level: 1, name: 'Prompting Students to Explain' });
             const sectionsList = within(nav()).getByRole('list', { name: 'Lesson sections' });
-            for (const section of MOTIVATIONAL_STRATEGIES_SECTIONS) {
+            for (const section of PROMPTING_SECTIONS) {
                 within(sectionsList).getByRole('button', { name: section.title });
             }
 
