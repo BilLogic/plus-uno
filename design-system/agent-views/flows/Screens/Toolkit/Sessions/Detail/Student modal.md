@@ -11,7 +11,7 @@ The student pop-up: one 8-column Modal for a student in Work with students, open
 ## Built from
 
 - **Templates:** `Modal`, `Section`, `Table`
-- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FooterActions`, `HeadCell`, `Heading`, `Icon`, `IconButton`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `VisuallyHidden`
+- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FooterActions`, `HeadCell`, `Heading`, `Icon`, `IconButton`, `Illustration`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `VisuallyHidden`
 - **Patterns:** `Empty`, `Errors`, `Forms`, `Overflow`
 
 ## Where used

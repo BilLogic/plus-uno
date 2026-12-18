@@ -22,6 +22,7 @@ import {
     Tag,
     TextArea,
     VisuallyHidden,
+    Illustration,
 } from '@/components';
 import { Modal, Section } from '@/templates';
 
@@ -171,6 +172,7 @@ const GoalsTab = ({ goals, firstName }) => {
         return (
             <EmptyState
                 spacing="compact"
+                image={<Illustration scene="what-a-goal-is" size={160} />}
                 header="No goals yet"
                 description={`Goals show up here after ${firstName}’s first goal check-in.`}
             />

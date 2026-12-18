@@ -51,4 +51,4 @@ Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, LockedToolkitRow,
 What this Screen draws belongs to its canvas and its parts.
 
 - **Template:** `Card`, `Frame`, `Modal`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelHeader`, `PanelOverlay`, `Section`
-- **Components:** `Avatar`, `Button`, `CountTag`, `EmptyState`, `FooterActions`, `Heading`, `HeadingContextProvider`, `Icon`, `IconButton`, `LinkButton`, `NotificationItem`, `ProgressBar`, `ProgressRing`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`, `Tooltip`, `VisuallyHidden`
+- **Components:** `Avatar`, `Button`, `CountTag`, `EmptyState`, `FooterActions`, `Heading`, `HeadingContextProvider`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `NotificationItem`, `ProgressBar`, `ProgressRing`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`, `Tooltip`, `VisuallyHidden`
