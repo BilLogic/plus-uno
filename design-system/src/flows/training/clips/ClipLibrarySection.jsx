@@ -237,7 +237,7 @@ export const ClipLibrarySection = ({
         if (hasNoMatches) {
             return (
                 <EmptyState
-                    icon="magnifying-glass"
+                    image={<Illustration scene="no-matches" size={240} />}
                     header="No clips match"
                     description={noMatchText}
                     primaryAction={<Button appearance="default" text="Reset filters" onClick={resetFilters} />}

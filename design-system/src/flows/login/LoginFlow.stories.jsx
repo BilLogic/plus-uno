@@ -272,6 +272,18 @@ export const TestNoInvitation = {
     args: {
         googleOutcome: 'no-invite',
     },
+    parameters: {
+        redline: {
+            accept: [
+                {
+                    rule: 'repeated-facts',
+                    label: 'contact us',
+                    reason:
+                        "The notice's inline link and the footer's Contact us link both lead to the same contact page; the notice offers it where the person is stuck and the footer is the standing route, as signed off for Login.",
+                },
+            ],
+        },
+    },
     play: async ({ canvasElement, args }) => {
         args.onDone?.mockClear?.();
         const canvas = within(canvasElement);

@@ -12,6 +12,7 @@ import {
     SegmentedControl,
     StatusTag,
     Tabs,
+    Illustration,
 } from '@/components';
 import { Table } from '@/templates';
 
@@ -723,6 +724,7 @@ const SessionsTable = ({
                         noResultsView={(
                             <EmptyState
                                 spacing="compact"
+                                image={<Illustration scene="no-matches" size={160} />}
                                 header={`No sessions match “${search.trim()}”.`}
                                 primaryAction={<Button appearance="default" text="Reset filters" onClick={resetFilters} />}
                             />

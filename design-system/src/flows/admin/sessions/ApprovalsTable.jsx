@@ -20,6 +20,7 @@ import {
     Tooltip,
     VisuallyHidden,
     useFlagQueue,
+    Illustration,
 } from '@/components';
 import {
     Modal,
@@ -972,6 +973,7 @@ const ApprovalsTable = ({
     const noResultsView = (
         <EmptyState
             spacing="compact"
+            image={<Illustration scene="no-matches" size={160} />}
             header={`No match in ${scopeLabel}`}
             description={searchMiss}
             primaryAction={<Button appearance="default" text="Reset filters" onClick={clearAll} />}
