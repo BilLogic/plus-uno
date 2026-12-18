@@ -66066,6 +66066,7 @@
 				"EmptyState",
 				"FooterActions",
 				"Heading",
+				"Icon",
 				"Illustration",
 				"Image",
 				"LinkButton",
@@ -66090,7 +66091,10 @@
 				"TutoringRegularData",
 				"Loading",
 				"CouldntLoadThisModule",
-				"SaveAndExitDidntSave"
+				"SaveAndExitDidntSave",
+				"QuizNotQuite",
+				"QuizSelectAll",
+				"QuizDone"
 			],
 			"parts": [],
 			"flows": [],
@@ -66106,13 +66110,13 @@
 					"\n",
 					"Training › Module: one onboarding module read inside the app, laid out like a Lesson. The inner Sidebar lists the module's sections; Before you start shows its cover and what it covers; each reading section is built from text, numbered steps, a note and a status glossary, and a block that depends on the tutor's profile shows only the version that fits.\n",
 					"\n",
-					"**Summary:** main template `Frame`; 7 states; 0 parts.\n",
+					"**Summary:** main template `Frame`; 10 states; 0 parts.\n",
 					"\n",
 					"**Source:** `design-system/src/flows/training/onboarding/`\n",
 					"\n",
 					"## States\n",
 					"\n",
-					"BeforeYouStart, BeforeStudentsJoin, Tutoring, TutoringRegularData, Loading, CouldntLoadThisModule, SaveAndExitDidntSave\n",
+					"BeforeYouStart, BeforeStudentsJoin, Tutoring, TutoringRegularData, Loading, CouldntLoadThisModule, SaveAndExitDidntSave, QuizNotQuite, QuizSelectAll, QuizDone\n",
 					"\n",
 					"## Parts\n",
 					"\n",
@@ -66127,7 +66131,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Template:** `Frame`, `FrameToggle`, `Page`, `StepStage`\n",
-					"- **Components:** `Button`, `EmptyState`, `FooterActions`, `Heading`, `Illustration`, `Image`, `LinkButton`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `VisuallyHidden`\n"
+					"- **Components:** `Button`, `EmptyState`, `FooterActions`, `Heading`, `Icon`, `Illustration`, `Image`, `LinkButton`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `VisuallyHidden`\n"
 				]
 			}
 		},
