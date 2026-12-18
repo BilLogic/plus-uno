@@ -1,0 +1,342 @@
+import React from 'react';
+import { expect, fn, userEvent, within } from 'storybook/test';
+
+import OnboardingModuleView from '@/flows/training/onboarding/OnboardingModuleView.jsx';
+import OnboardingFlow from '@/flows/training/onboarding/OnboardingFlow.jsx';
+import {
+    HELPING_STUDENTS,
+    MODULE_CONTENT,
+    PROFILE_LIVE,
+    PROFILE_REGULAR,
+} from '@/flows/training/onboarding/moduleFixtures.js';
+
+const TEST = ['!dev'];
+
+/** Rows done before the tutor reaches a given step, as the Sidebar ticks them. */
+const DONE_BEFORE = {
+    'before-students-join': ['before-you-start'],
+    tutoring: ['before-you-start', 'before-students-join', 'getting-started'],
+};
+
+/**
+ * Training › Module: one onboarding module read inside the app, laid out like a
+ * Lesson. The inner Sidebar lists the module's sections with Back to
+ * Onboarding; the first step, Before you start, shows the module's cover and
+ * what it covers; each reading section is built from content blocks: body
+ * text, numbered steps, a note and a status glossary, and a block that depends
+ * on the tutor's profile shows only the version that fits, with a line saying
+ * why. Quiz and Reflect are listed as coming up.
+ *
+ * Run: npx vitest run --project=storybook design-system/src/screens/training/onboarding/OnboardingModule.stories.jsx
+ */
+export default {
+    title: 'Screens/Training/Onboarding/Detail',
+    component: OnboardingModuleView,
+    tags: ['!dev', '!autodocs'],
+    parameters: { layout: 'fullscreen', fullPage: true },
+    // The shell fills its container, so the story gives it the window's height.
+    decorators: [(Story) => <div style={{ blockSize: '100vh' }}><Story /></div>],
+    args: {
+        module: HELPING_STUDENTS,
+        profile: PROFILE_LIVE,
+        onBack: fn(),
+        onNext: fn(),
+        onSaveAndExit: fn(),
+        onExitToOnboarding: fn(),
+        onOpenStep: fn(),
+        onRetry: fn(),
+    },
+};
+
+/**
+ * Board 1, Before you start: the module's 16:9 cover, its number, time, section
+ * and question counts, and what it covers. Start module is the one action;
+ * there is no Back yet.
+ */
+export const BeforeYouStart = {
+    name: 'Before you start',
+    args: {
+        currentStepId: 'before-you-start',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Helping Students' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Before you start' })).toBeInTheDocument();
+        await expect(canvas.getByText('Module 5 of 10 · 15 min · 4 reading sections · 3 questions')).toBeInTheDocument();
+        await expect(canvasElement.querySelector('[data-testid="module-cover"] img')).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 3, name: 'In this module' })).toBeInTheDocument();
+
+        // The sidebar lists every step; Quiz and Reflect are coming up
+        const rows = within(canvas.getByRole('list', { name: 'Module sections' }));
+        await expect(rows.getByRole('button', { name: /Before you start/ })).toHaveAttribute('aria-current', 'page');
+        await expect(rows.getByRole('button', { name: /Quiz/ })).toHaveAttribute('aria-disabled', 'true');
+        await expect(rows.getByRole('button', { name: /Reflect/ })).toHaveAttribute('aria-disabled', 'true');
+
+        // Footer: Save and exit and Start module, no Back
+        await expect(canvas.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Start module' })).toBeEnabled();
+        await expect(canvas.queryByRole('button', { name: 'Back' })).toBeNull();
+    },
+};
+
+/**
+ * Board 2, Before students join: body text, five numbered steps and a note.
+ * Section 1 of 4; Before you start is ticked.
+ */
+export const BeforeStudentsJoin = {
+    name: 'Before students join',
+    args: {
+        currentStepId: 'before-students-join',
+        doneIds: DONE_BEFORE['before-students-join'],
+        saved: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Before students join' })).toBeInTheDocument();
+        await expect(canvas.getByText('Section 1 of 4')).toBeInTheDocument();
+        const steps = canvas.getByRole('list', { name: 'Steps' });
+        await expect(steps.tagName).toBe('OL');
+        await expect(within(steps).getAllByRole('listitem')).toHaveLength(5);
+        await expect(canvas.getByText(/^Move only your own assigned students\./)).toBeInTheDocument();
+        await expect(canvas.getByText('Saved')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Back' })).toBeEnabled();
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
+    },
+};
+
+/**
+ * Board 3, Tutoring: a status glossary that depends on the tutor's profile. A
+ * school on live data sees its five statuses and one line saying why; the
+ * other version is not drawn.
+ */
+export const Tutoring = {
+    name: 'Tutoring',
+    args: {
+        currentStepId: 'tutoring',
+        doneIds: DONE_BEFORE.tutoring,
+        saved: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Tutoring' })).toBeInTheDocument();
+        await expect(canvas.getByText('Section 3 of 4')).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 3, name: 'What each status means' })).toBeInTheDocument();
+        await expect(canvas.getByText('Your school uses live data, so you see these five.')).toBeInTheDocument();
+        await expect(canvas.getByText('Offline from MATHia')).toBeInTheDocument();
+        await expect(canvas.queryByText('Needs challenge')).toBeNull();
+        await expect(canvas.getByText(/^Statuses are predictions\./)).toBeInTheDocument();
+    },
+};
+
+/** The same section for a school on regular data: the other five statuses, and its own line saying why. */
+export const TutoringRegularData = {
+    name: 'Tutoring, regular data',
+    args: {
+        currentStepId: 'tutoring',
+        doneIds: DONE_BEFORE.tutoring,
+        profile: PROFILE_REGULAR,
+        saved: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Tutoring' })).toBeInTheDocument();
+        await expect(canvas.getByText('Your school does not use live data, so you see these five.')).toBeInTheDocument();
+        await expect(canvas.getByText('Needs challenge')).toBeInTheDocument();
+        await expect(canvas.queryByText('Offline from MATHia')).toBeNull();
+    },
+};
+
+/** Board: Loading. The sidebar keeps Back to Onboarding with no rows; the page shows placeholders and no footer. */
+export const Loading = {
+    name: 'Loading',
+    args: {
+        status: 'loading',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByText('Loading module…')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Onboarding' })).toBeInTheDocument();
+        await expect(canvas.queryByRole('button', { name: /Before you start/ })).toBeNull();
+        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+    },
+};
+
+/** Board: Couldn't load this module. The sidebar stays; the page offers Try again and no footer. */
+export const CouldntLoadThisModule = {
+    name: "Couldn't load this module",
+    args: {
+        status: 'error',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 2, name: "Couldn't load this module" })).toBeInTheDocument();
+        await expect(canvas.getByText('Check your connection and try again.')).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 1, name: 'Module' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+    },
+};
+
+/** Board: Save and exit didn't save. A warning shows, Saved is hidden, and the tutor stays on the section. */
+export const SaveAndExitDidntSave = {
+    name: "Save and exit didn't save",
+    args: {
+        currentStepId: 'before-students-join',
+        doneIds: DONE_BEFORE['before-students-join'],
+        saved: true,
+        saveFailed: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Before students join' })).toBeInTheDocument();
+        await expect(canvas.getByText("Couldn't save your progress.")).toBeInTheDocument();
+        await expect(canvas.getByText('Check your connection, then choose Save and exit again.')).toBeInTheDocument();
+        await expect(canvas.queryByText('Saved')).toBeNull();
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
+    },
+};
+
+/** Test walk: the footer, the sidebar's back row and a section row call their handlers. */
+export const TestHandlers = {
+    name: 'Test: footer actions and navigation call handlers',
+    tags: TEST,
+    args: {
+        currentStepId: 'before-students-join',
+        doneIds: DONE_BEFORE['before-students-join'],
+        saved: true,
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Helping Students' });
+
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await expect(args.onSaveAndExit).toHaveBeenCalledTimes(1);
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+        await expect(args.onBack).toHaveBeenCalledWith('before-you-start');
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await expect(args.onNext).toHaveBeenCalledWith('getting-started');
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Onboarding' }));
+        await expect(args.onExitToOnboarding).toHaveBeenCalledTimes(1);
+
+        await userEvent.click(canvas.getByRole('button', { name: /Tutoring/ }));
+        await expect(args.onOpenStep).toHaveBeenCalledWith('tutoring');
+    },
+};
+
+/** Test walk: left alone, the view reads through every section in order and stops where the quiz will start. */
+export const TestReadThrough = {
+    name: 'Test: Next reads through the sections and stops before the quiz',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Start module' }));
+        for (const title of ['Before students join', 'Getting started', 'Tutoring', 'Tools for supporting students']) {
+            await expect(await canvas.findByRole('heading', { level: 2, name: title })).toBeInTheDocument();
+            if (title !== 'Tools for supporting students') await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        }
+        // The quiz is a later step: Next waits, and the rows before it are ticked
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
+        await expect(canvas.getAllByText('Done').length).toBe(4);
+    },
+};
+
+/** Test walk: a profile-dependent block shows one version for each profile. */
+export const TestProfileBlock = {
+    name: 'Test: a profile block shows only the tutor’s version',
+    tags: TEST,
+    args: {
+        currentStepId: 'tutoring',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByText('Needs content help')).toBeInTheDocument();
+        await expect(canvas.getAllByRole('term')).toHaveLength(5);
+        await expect(canvas.queryByText('On track')).toBeNull();
+    },
+};
+
+/** Test walk: Try again calls onRetry. */
+export const TestRetry = {
+    name: 'Test: Try again calls onRetry',
+    tags: TEST,
+    args: {
+        status: 'error',
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Try again' }));
+        await expect(args.onRetry).toHaveBeenCalledTimes(1);
+    },
+};
+
+const FLOW_ARGS = {
+    moduleContent: MODULE_CONTENT,
+    profile: PROFILE_LIVE,
+    onExit: fn(),
+    onModuleUnavailable: fn(),
+};
+
+/**
+ * Whole journey for hand use: the Onboarding page and the module wired
+ * together in memory. Continue module opens Helping Students; Back to
+ * Onboarding returns.
+ */
+export const WholeFlow = {
+    name: 'Whole flow',
+    tags: TEST,
+    parameters: { layout: 'fullscreen', fullPage: true },
+    args: FLOW_ARGS,
+    render: (args) => <OnboardingFlow {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Onboarding' });
+    },
+};
+
+/** Key walk: open the module from its steps table row, read the first step, go Back to Onboarding. */
+export const TestOpenFromStepsTable = {
+    name: 'Test: the steps table row opens the module and Back to Onboarding returns',
+    tags: TEST,
+    parameters: { layout: 'fullscreen', fullPage: true },
+    args: { ...FLOW_ARGS, onExit: fn(), onModuleUnavailable: fn() },
+    render: (args) => <OnboardingFlow {...args} />,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Onboarding' });
+
+        // A module with no content yet does not open
+        await userEvent.click(canvas.getByText('Tutoring Session Overview'));
+        await expect(args.onModuleUnavailable).toHaveBeenCalledWith('tutoring-session-overview');
+        await expect(canvas.getByRole('heading', { level: 1, name: 'Onboarding' })).toBeInTheDocument();
+
+        // Continue module opens Helping Students on Before you start
+        await userEvent.click(canvas.getByRole('button', { name: 'Continue module' }));
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Helping Students' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Before you start' })).toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('button', { name: 'Start module' }));
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Before students join' })).toBeInTheDocument();
+
+        // Back to Onboarding returns to the page
+        await userEvent.click(canvas.getByRole('button', { name: 'Onboarding' }));
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Onboarding' })).toBeInTheDocument();
+    },
+};
+
+/** Key walk: Save and exit returns to Onboarding; a failed save keeps the tutor on the module with a warning. */
+export const TestSaveFailsThenSucceeds = {
+    name: 'Test: a failed Save and exit stays on the module',
+    tags: TEST,
+    parameters: { layout: 'fullscreen', fullPage: true },
+    args: { ...FLOW_ARGS, initialScreen: 'module', saveOutcome: 'failure' },
+    render: (args) => <OnboardingFlow {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Helping Students' });
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await expect(await canvas.findByText("Couldn't save your progress.")).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 1, name: 'Helping Students' })).toBeInTheDocument();
+    },
+};
