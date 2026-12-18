@@ -284,7 +284,11 @@ export const Layers = {
         const values = [...canvasElement.querySelectorAll('tbody tr td:nth-child(2)')].map((n) => Number(n.textContent));
         await waitFor(() => expect(values.length).toBe(9));
         for (let i = 1; i < values.length; i += 1) await expect(values[i]).toBeLessThan(values[i - 1]);
-        await expect(canvasElement.querySelector('[data-layer="--layer-dialog"]')).not.toBeNull();
+        const dialogRow = canvasElement.querySelector('[data-layer="--layer-dialog"]');
+        await expect(dialogRow).not.toBeNull();
+        // The floating Panel sits on the dialog step, not the navigation step.
+        await expect(dialogRow.closest('tr')).toHaveTextContent('floating Panel');
+        await expect(canvasElement.querySelector('[data-layer="--layer-navigation"]').closest('tr')).not.toHaveTextContent('Panel');
     },
 };
 

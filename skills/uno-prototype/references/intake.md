@@ -188,7 +188,7 @@ ground, summarize the PRD, show the brief built from those answers, and ask only
 the confirm.
 
 The designer typing the command in their own words, at the start or inline,
-starts a fresh card. The card closes when the designer declines ("not now", "skip", "stop the intake"),
+starts a fresh card. The card closes when the designer declines ("not now", "no thanks", "no thank you", "stop the intake", "stop the questions", "never mind", "cancel", "skip"),
 says they are doing something else, the brief is confirmed and handed to the build,
 or two prompts in a row leave the step unanswered and the command unnamed. A closed card is
 finished: the hook sends no more messages and the skill leaves the card as it is. Typing the

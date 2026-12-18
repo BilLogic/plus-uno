@@ -8316,7 +8316,20 @@
           "type": "enum",
           "required": false,
           "default": null,
-          "values": null,
+          "values": [
+            "generating-trust",
+            "determining-what-students-know",
+            "prompting-students-to-explain",
+            "continue-banner",
+            "all-caught-up",
+            "couldnt-load",
+            "no-students-yet",
+            "couldnt-load-object",
+            "no-students-yet-object",
+            "first-sign-in",
+            "module-complete",
+            "certified"
+          ],
           "description": "A scene instead of a character: a drawn moment of online tutoring, for a full view met once. Takes precedence over `character`.",
           "deprecated": null
         },

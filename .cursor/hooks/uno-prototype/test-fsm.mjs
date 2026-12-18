@@ -22,6 +22,7 @@ import {
   isExplicitStart,
   readCard,
   CARD_MAX_AGE_MS,
+  DECLINE_PHRASES,
   STEPS,
   STEP_IDS,
   sweepStaleCards,
@@ -448,6 +449,28 @@ try {
   assert.match(skillText, /references\/deliverables\/canvas-artifact\.md/);
   assert.match(skillText, /references\/routing\.md/);
   assert.match(agentsText, /when the hook points at the brief card/);
+
+  // The decline phrases the intake reference quotes are the hook's list.
+  const declinesIn = (text) => {
+    const quoted = text.match(/designer declines \(([^)]*)\)/)?.[1] ?? '';
+    return [...quoted.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  };
+  const sameList = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+  assert.ok(sameList(declinesIn(intakeText), DECLINE_PHRASES), 'intake.md and the hook engine list the same decline phrases');
+  assert.ok(
+    !sameList(declinesIn(intakeText.replace('"cancel", ', '')), DECLINE_PHRASES),
+    'the phrase check fails when the reference drops a phrase',
+  );
+  assert.ok(
+    !sameList(declinesIn(intakeText.replace('"skip")', '"skip", "later")')), DECLINE_PHRASES),
+    'the phrase check fails when the reference adds a phrase',
+  );
+  for (const phrase of DECLINE_PHRASES) {
+    const sid = `decline-${phrase.replace(/\W+/g, '-')}`;
+    run('/uno-prototype', sid);
+    run(phrase, sid);
+    assert.equal(readCard(sid, tmpDir).closedReason, 'declined', `"${phrase}" closes the card`);
+  }
 
   console.log('uno-prototype intake runner tests passed.');
 } finally {

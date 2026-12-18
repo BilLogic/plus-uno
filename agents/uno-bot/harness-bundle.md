@@ -15,22 +15,22 @@ one escaped string. To change what the bot is told, edit the doc, then run
 
 ## Manifest
 
-Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` list. **102,672 chars from 9 files**, against an assembled budget of 175,500 (72,828 to spare), and a floor of 16,384 + 4,000 (implicit cache, GEMINI_REGION global), 82,288 above it. The floor is the minimum the cache in force will hold — Google's implicit cache on the `global` endpoint, the explicit `cachedContents` cache on a regional one — chosen by `GEMINI_REGION` in `agents/uno-bot/wrangler.toml`; a bundle cut under it ships uncached.
+Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` list. **103,994 chars from 9 files**, against an assembled budget of 175,500 (71,506 to spare), and a floor of 16,384 + 4,000 (implicit cache, GEMINI_REGION global), 83,610 above it. The floor is the minimum the cache in force will hold — Google's implicit cache on the `global` endpoint, the explicit `cachedContents` cache on a regional one — chosen by `GEMINI_REGION` in `agents/uno-bot/wrangler.toml`; a bundle cut under it ships uncached.
 
 | # | Section | Doc | Chars | Running total | Budget |
 |--:|---------|-----|------:|--------------:|--------|
 | 1 | constitution | [`AGENTS.md`](../../AGENTS.md) | 4,879 (−3,203 ide-only) | 4,879 | 20,000 (constitution) |
-| 2 | constitution | [`GLOSSARY.md`](../../GLOSSARY.md) | 19,953 | 24,861 | 20,000 (constitution) |
-| 3 | persona | [`agents/uno-bot/AGENT.md`](../../agents/uno-bot/AGENT.md) | 21,702 | 46,604 | 22,048 (persona) |
-| 4 | bot-skills | pointer lines (bot-skills — read_reference by name) | 1,593 | 48,250 | — |
-| 5 | scheduled-actions | pointer lines (scheduled-actions — read_reference by name) | 1,188 | 49,498 | — |
-| 6 | connectors | [`docs/connectors/figma/overview.md`](../../docs/connectors/figma/overview.md) | 5,401 (−203 ide-only) | 54,950 | — |
-| 7 | connectors | [`docs/connectors/notion/overview.md`](../../docs/connectors/notion/overview.md) | 11,377 (−369 ide-only) | 66,379 | — |
-| 8 | connectors | [`docs/connectors/slack/overview.md`](../../docs/connectors/slack/overview.md) | 20,902 (−8,489 ide-only) | 87,332 | — |
-| 9 | connectors | [`docs/connectors/supabase/blueprint-navigation.md`](../../docs/connectors/supabase/blueprint-navigation.md) | 3,037 | 90,435 | — |
-| 10 | connectors | [`docs/connectors/supabase/blueprint.md`](../../docs/connectors/supabase/blueprint.md) | 6,522 | 97,012 | — |
-| 11 | connectors | [`docs/connectors/supabase/overview.md`](../../docs/connectors/supabase/overview.md) | 4,750 (−1,734 ide-only) | 101,816 | — |
-| 12 | connectors | pointer lines (connectors — read_reference by name) | 803 | 102,672 | — |
+| 2 | constitution | [`GLOSSARY.md`](../../GLOSSARY.md) | 19,998 | 24,906 | 20,000 (constitution) |
+| 3 | persona | [`agents/uno-bot/AGENT.md`](../../agents/uno-bot/AGENT.md) | 21,702 | 46,649 | 22,048 (persona) |
+| 4 | bot-skills | pointer lines (bot-skills — read_reference by name) | 1,593 | 48,295 | — |
+| 5 | scheduled-actions | pointer lines (scheduled-actions — read_reference by name) | 1,188 | 49,543 | — |
+| 6 | connectors | [`docs/connectors/figma/overview.md`](../../docs/connectors/figma/overview.md) | 5,401 (−203 ide-only) | 54,995 | — |
+| 7 | connectors | [`docs/connectors/notion/overview.md`](../../docs/connectors/notion/overview.md) | 11,377 (−369 ide-only) | 66,424 | — |
+| 8 | connectors | [`docs/connectors/slack/overview.md`](../../docs/connectors/slack/overview.md) | 20,902 (−8,489 ide-only) | 87,377 | — |
+| 9 | connectors | [`docs/connectors/supabase/blueprint-navigation.md`](../../docs/connectors/supabase/blueprint-navigation.md) | 3,037 | 90,480 | — |
+| 10 | connectors | [`docs/connectors/supabase/blueprint.md`](../../docs/connectors/supabase/blueprint.md) | 6,522 | 97,057 | — |
+| 11 | connectors | [`docs/connectors/supabase/overview.md`](../../docs/connectors/supabase/overview.md) | 6,027 (−1,734 ide-only) | 103,138 | — |
+| 12 | connectors | pointer lines (connectors — read_reference by name) | 803 | 103,994 | — |
 
 `Chars` is the body as it ships, after `<!-- ide-only -->` regions are dropped; the strip is shown
 where it happened. Per-file budgets are asserted on the body BEFORE that strip, so an IDE-only
@@ -42,7 +42,7 @@ artifact once a persona or bot-skill budget is blown.
 
 ## Disclosed references
 
-These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **19 reference(s), 166,123 chars.**
+These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **19 reference(s), 166,956 chars.**
 
 | Name | Doc | Chars |
 |------|-----|------:|
@@ -55,7 +55,7 @@ These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/gener
 | `docs/connectors/supabase/blueprint-schema` | [`docs/connectors/supabase/blueprint-schema.md`](../../docs/connectors/supabase/blueprint-schema.md) | 25,988 |
 | `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 24,047 |
 | `docs/engineering/operations` | [`docs/engineering/operations.md`](../../docs/engineering/operations.md) | 7,307 |
-| `draft-a-prd` | [`agents/uno-bot/skills/draft-a-prd/SKILL.md`](../../agents/uno-bot/skills/draft-a-prd/SKILL.md) | 3,724 |
+| `draft-a-prd` | [`agents/uno-bot/skills/draft-a-prd/SKILL.md`](../../agents/uno-bot/skills/draft-a-prd/SKILL.md) | 4,557 |
 | `ds-precedence` | [`agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md`](../../agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md) | 1,967 |
 | `figma-comments` | [`agents/uno-bot/scheduled-actions/figma-comments/ACTION.md`](../../agents/uno-bot/scheduled-actions/figma-comments/ACTION.md) | 8,820 |
 | `file-a-ticket` | [`agents/uno-bot/skills/file-a-ticket/SKILL.md`](../../agents/uno-bot/skills/file-a-ticket/SKILL.md) | 3,416 |
@@ -274,8 +274,11 @@ _Avoid_: "widget", "module"
 Work-in-progress Figma screens for one **Build ticket**, folded into its **Flow spec** when the ticket lands.
 _Avoid_: "spec" for a draft
 
+**Canvas artifact**:
+The uno-prototype deliverable on the runtime's design surface: a Claude Design artifact first.
+
 **Prompt-spec**:
-The engineered prompt handed to an external generative tool (Stitch, Figma Make, v0), the low/mid-fi lane's deliverable rather than what the tool returns. Not a **Flow spec** or the **PRD** it comes from.
+The engineered prompt handed to an external generative tool (Stitch, Figma Make, v0), the low/mid-fi lane's deliverable rather than what the tool returns.
 _Avoid_: bare "spec"
 
 **Component docs page**:
@@ -303,7 +306,7 @@ The pre-revamp Storybook, reached from the single "Previous version" link: the o
 _Avoid_: "legacy docs"
 
 **Figma replica**:
-A Figma frame a person makes to mirror a coded prototype: an optional link on its Marketplace row and in its share-out.
+A Figma frame mirroring a coded prototype: an optional link on its Marketplace row and share-out.
 _Avoid_: bare "replica", "screenshot"
 
 **Thumbnail**:
@@ -1175,6 +1178,20 @@ Every table and column in the catalog's own comments, and the tables only a serv
 - Supabase is also the candidate dummy backend for prototypes needing persistence — separate schema, never mixed with blueprint tables.
 
 **Navigating it:** the blueprint's own account — shape, status vocabulary, retrieval modes — is `docs/connectors/supabase/blueprint.md`, vendored from plus-uno-blueprint, its schema disclosed beside it in `docs/connectors/supabase/blueprint-schema.md`; the answering rules (citation shape, confidence, absence) are `docs/connectors/supabase/blueprint-navigation.md`; SQL and PostgREST recipes are `docs/connectors/supabase/blueprint-direct-access.md`. Load the first two before any blueprint read; this file owns access and source routing only.
+
+## Where user stories live
+
+The blueprint has no stories table: the catalog (`blueprint-schema.md`, rendered from the database's own comments) holds no table or column that names a user story. A kept story is therefore written as a **path** under the scenario the PRD touches, because a path is "one route through a scenario" and a story is one route a person takes:
+
+| Story | Blueprint column |
+|---|---|
+| Story title | `paths.name` |
+| The story line ("As a …, I …") | `paths.summary` |
+| Main story (`M<n>`) | `paths.kind` = `happy`; an edge story takes `variant` when a condition picks it and `exception` when a rule or failure diverts it |
+| Story ID (`M<n>`, `E<n>`) | `paths.note`, so the ID the PRD and the prototype cite stays findable |
+| How far along | `paths.status` = `proposed`: no build card stands behind it yet, so the blueprint says "may never happen" until the card ships |
+
+Deferred and cut stories stay in the PRD; only kept stories are written. The writer creates each path with `create_path_at_status`, and the shipped-work job moves its `status` as the card ships. A story that changes a cell of an existing path edits that path's cells instead of adding a second path. The story set's own rules are `skills/uno-synthesize/references/story-set.md`.
 
 ## Two sources, one time axis (ADR-021)
 
@@ -2510,10 +2527,11 @@ Existing context becomes a PRD: a thread, a linked doc or transcript, pasted not
 
 1. **Ingest every source given.** The thread in memory (say where its window starts), a linked thread via `slack_thread_read`, pages and transcripts via `source_read`. Done when each source is read or its unreachability is stated.
 2. **Ground it.** Current-state claims and downstream effects cite `search_blueprint` rows; planned work cites cards from `roadmap_query`. Done when every claim about how the service works today names its row.
-3. **Draft the whole PRD** in the template: Title · Summary · Problem/Context · Goals & Non-goals · Users & Scenarios · Requirements/Scope · Acceptance Criteria · Open Questions. Each requirement traces to a source; a claim the sources leave unsupported moves to Open Questions. Write the body in the Markdown `docs/connectors/notion/page-writing` describes. Done when every section is filled from the sources or names what is missing.
-4. **Name the gaps in two passes.** Screens: an unspecified empty, error or loading state, a filter that could mean two things, a behavior named and left undefined. Edges between actors: wherever one actor's action must reach another, the PRD names what carries it, and where two actors act on one thing at once, it names which wins. Each gap becomes an Open Question; the mechanism that suggests itself is still a question. Done when both passes are written into Open Questions.
-5. **Stage it.** `notion_create` with surface prd and the whole document in the call; the card is the draft review. A correction in words → amend and re-stage. Undo after filing → `notion_archive`. Done when the card is staged with the full draft.
-6. **Hand off the paired write.** A filed PRD changes the service, so the blueprint changes with it. Attach the IDE prompt every time, unasked. Done when the prompt sits beside the Notion link.
+3. **Write the story set first.** Main stories (`M1`, `M2`, …) from the documented flows in the sources, one per role and goal; then edge stories (`E1`, …) from walking each main story through six lenses: amount, failure, roles, data trail, time, return. A story no source states is marked `proposed`. Show one table (ID · story · source · recommended mark with a one-line reason) and ask once for each story's mark, offering **keep the recommendations** as the default reply. Done when every story is marked keep, defer or cut.
+4. **Draft the whole PRD** in the template: Title · Summary · Problem/Context · Goals & Non-goals · Users & Scenarios · Requirements/Scope · Acceptance Criteria · Open Questions. Kept stories become the user stories and acceptance criteria, deferred stories go to Open Questions with their reason, and cut stories are listed once under scope. Each requirement traces to a source; a claim the sources leave unsupported moves to Open Questions. Write the body in the Markdown `docs/connectors/notion/page-writing` describes. Done when every section is filled from the sources or names what is missing.
+5. **Name the gaps in two passes.** Screens: an unspecified empty, error or loading state, a filter that could mean two things, a behavior named and left undefined. Edges between actors: wherever one actor's action must reach another, the PRD names what carries it, and where two actors act on one thing at once, it names which wins. Each gap becomes an Open Question; the mechanism that suggests itself is still a question. Done when both passes are written into Open Questions.
+6. **Stage it.** `notion_create` with surface prd and the whole document in the call; the card is the draft review. A correction in words → amend and re-stage. Undo after filing → `notion_archive`. Done when the card is staged with the full draft.
+7. **Hand off the paired write.** A filed PRD changes the service, so the blueprint changes with it: the IDE writes each kept story as a path under the scenario it touches, with its `M<n>`/`E<n>` ID in the path's note and status `proposed`. Attach the IDE prompt every time, unasked. Done when the prompt sits beside the Notion link.
 
 ## Prompt-spec
 

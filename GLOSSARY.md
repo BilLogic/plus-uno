@@ -143,8 +143,11 @@ _Avoid_: "widget", "module"
 Work-in-progress Figma screens for one **Build ticket**, folded into its **Flow spec** when the ticket lands.
 _Avoid_: "spec" for a draft
 
+**Canvas artifact**:
+The uno-prototype deliverable on the runtime's design surface: a Claude Design artifact first.
+
 **Prompt-spec**:
-The engineered prompt handed to an external generative tool (Stitch, Figma Make, v0), the low/mid-fi lane's deliverable rather than what the tool returns. Not a **Flow spec** or the **PRD** it comes from.
+The engineered prompt handed to an external generative tool (Stitch, Figma Make, v0), the low/mid-fi lane's deliverable rather than what the tool returns.
 _Avoid_: bare "spec"
 
 **Component docs page**:
@@ -172,7 +175,7 @@ The pre-revamp Storybook, reached from the single "Previous version" link: the o
 _Avoid_: "legacy docs"
 
 **Figma replica**:
-A Figma frame a person makes to mirror a coded prototype: an optional link on its Marketplace row and in its share-out.
+A Figma frame mirroring a coded prototype: an optional link on its Marketplace row and share-out.
 _Avoid_: bare "replica", "screenshot"
 
 **Thumbnail**:
