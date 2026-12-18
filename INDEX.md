@@ -98,6 +98,7 @@ Adding a doc changes this file; editing this file changes nothing.
 | [`design-system/guidelines/foundations/content/messages.md`](design-system/guidelines/foundations/content/messages.md) | Message anatomy, type to component, and how to write each type |
 | [`design-system/guidelines/foundations/content/overview.md`](design-system/guidelines/foundations/content/overview.md) | Product copy rules, one file per Brand › Content page |
 | [`design-system/guidelines/foundations/content/voice-and-tone.md`](design-system/guidelines/foundations/content/voice-and-tone.md) | The four voice words, when to dial them, and tone by reader |
+| [`design-system/guidelines/foundations/craft-rules.md`](design-system/guidelines/foundations/craft-rules.md) | The craft rules a rendered screen must keep (edges, gaps, heights, layers, truncation, avatars) and which redline rule checks each |
 | [`design-system/guidelines/foundations/data-visualization.md`](design-system/guidelines/foundations/data-visualization.md) | A chart's foundations other than color come from the same component tokens as the rest of the design system |
 | [`design-system/guidelines/foundations/overview.md`](design-system/guidelines/foundations/overview.md) | The fifteen foundations, in the order they are documented |
 | [`design-system/guidelines/overview.md`](design-system/guidelines/overview.md) | The staged build — Template, Blocks, Pieces, Polish, Motion — and where each stage's answer comes from |
@@ -211,6 +212,6 @@ Adding a doc changes this file; editing this file changes nothing.
 
 ---
 
-140 routable documents. Staged notes (`docs/knowledge/`) and
+141 routable documents. Staged notes (`docs/knowledge/`) and
 frozen fixtures are deliberately not indexed — they record what happened rather
 than telling you what to do.
