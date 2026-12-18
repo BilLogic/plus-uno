@@ -142,7 +142,8 @@ refine; instantiate/file only on approval.
 On PRD acceptance, **in the same action**:
 
 1. Write the structured distillation — the kept stories, user flows, screen
-   list — to uno-blueprint per the write schema (`docs/connectors/supabase/overview.md`).
+   list — to uno-blueprint, each kept story as a path
+   (`docs/connectors/supabase/overview.md` § Where user stories live).
 2. **PRD and blueprint update together.** A lone write to either is a defect and a
    rubric hard-gate failure.
 3. Move the project's Roadmap card to `Design Status: Ready for Design` —
