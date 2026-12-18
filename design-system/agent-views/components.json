@@ -8326,9 +8326,15 @@
             "no-students-yet",
             "couldnt-load-object",
             "no-students-yet-object",
+            "goal-met",
+            "connected",
+            "add-students",
             "first-sign-in",
             "module-complete",
-            "certified"
+            "certified",
+            "no-access",
+            "no-matches",
+            "what-a-goal-is"
           ],
           "description": "A scene instead of a character: a drawn moment of online tutoring, for a full view met once. Takes precedence over `character`.",
           "deprecated": null
