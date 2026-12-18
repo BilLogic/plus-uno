@@ -38,6 +38,12 @@ const FOREIGN_BLOCK_TAGS = [
   'tool_result',
 ];
 
+/** One closed-block and one unclosed-block matcher per tag, compiled once. */
+const FOREIGN_BLOCK_RES = FOREIGN_BLOCK_TAGS.map((tag) => ({
+  closed: new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, 'gi'),
+  open: new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*$`, 'i'),
+}));
+
 /** Plain-text relay headers: the line is another session's, not the designer's. */
 const RELAY_LINE = /^\s*(?:\[relayed\b[^\]\n]*\]|(?:relayed|forwarded)\b[^\n]*:|from (?:another|a different|the other) session\b[^\n]*:).*$/gim;
 
@@ -46,11 +52,62 @@ const COMMAND_RE = new RegExp(String.raw`(?:^|[^\w/-])\/?${COMMAND_NAME}\b`, 'i'
 const COMMAND_ONLY_RE = new RegExp(String.raw`^\s*\/?${COMMAND_NAME}\s*$`, 'i');
 const COMMAND_TAG_RE = new RegExp(String.raw`<command-name>\s*\/?${COMMAND_NAME}\s*</command-name>`, 'i');
 
-const DECLINE_ALWAYS =
-  /^\s*(?:(?:no,? )?not now|no thanks|no thank you|stop( the)? (?:uno[-: ]prototype )?(?:intake|questions)|(?:never ?mind|cancel|skip)(?: (?:this|it|the intake))?|(?:i'?m|i am|we'?re|we are|let'?s be) (?:doing|working on) something else|doing something else|something else (?:now|instead))[\s.!]*$/i;
+/**
+ * The phrases that close the card at any step. `intake.md` quotes this same list
+ * (`test-fsm.mjs` fails when the two differ).
+ */
+export const DECLINE_PHRASES = [
+  'not now',
+  'no thanks',
+  'no thank you',
+  'stop the intake',
+  'stop the questions',
+  'never mind',
+  'cancel',
+  'skip',
+];
+
+/** Decline shapes: each phrase above plus its natural variants, and "doing something else". */
+const DECLINE_PATTERNS = [
+  String.raw`(?:no,? )?not now`,
+  String.raw`no thanks`,
+  String.raw`no thank you`,
+  String.raw`stop( the)? (?:uno[-: ]prototype )?(?:intake|questions)`,
+  String.raw`(?:never ?mind|cancel|skip)(?: (?:this|it|the intake))?`,
+  String.raw`(?:i'?m|i am|we'?re|we are|let'?s be) (?:doing|working on) something else`,
+  String.raw`doing something else`,
+  String.raw`something else (?:now|instead)`,
+];
+const DECLINE_ALWAYS = new RegExp(String.raw`^\s*(?:${DECLINE_PATTERNS.join('|')})[\s.!]*$`, 'i');
 const DECLINE_BARE = /^\s*(?:no|nope|skip|nah)[\s.!]*$/i;
 /** Steps whose natural answer can be a bare "no" or "skip". */
 const BARE_ANSWER_STEPS = new Set(['prd_check', 'reflect_exclude', 'reflect_confirm']);
+
+/**
+ * A decline or exit command that closes the card at any step.
+ * @param {string} own
+ */
+function isDeclineAnywhere(own) {
+  return COMMANDS.bypass.test(own) || DECLINE_ALWAYS.test(own);
+}
+
+/**
+ * A bare "no" or "skip" at a step whose answer is not yes or no: a decline.
+ * @param {string} own
+ * @param {typeof STEPS[number] | null} step
+ */
+function isBareDecline(own, step) {
+  return Boolean(step) && DECLINE_BARE.test(own) && !BARE_ANSWER_STEPS.has(step.id);
+}
+
+/**
+ * A bare "no" or "skip" at a step whose natural answer it is.
+ * @param {string} own
+ * @param {typeof STEPS[number] | null} step
+ */
+function isBareAnswer(own, step) {
+  return Boolean(step) && BARE_ANSWER_STEPS.has(step.id) && DECLINE_BARE.test(own);
+}
 
 /**
  * Drop everything the designer did not type: relayed, pasted, tool-output and
@@ -59,13 +116,12 @@ const BARE_ANSWER_STEPS = new Set(['prd_check', 'reflect_exclude', 'reflect_conf
  */
 function ownText(prompt) {
   let text = String(prompt);
-  for (const tag of FOREIGN_BLOCK_TAGS) {
-    text = text
-      .replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, 'gi'), ' ')
-      .replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*$`, 'i'), ' ');
-  }
+  for (const { closed, open } of FOREIGN_BLOCK_RES) text = text.replace(closed, ' ').replace(open, ' ');
   return text.replace(RELAY_LINE, ' ').replace(/(```|~~~)[\s\S]*?\1/g, ' ').replace(/^\s*>.*$/gm, ' ');
 }
+
+/** A pasted block, matched once for every prompt. */
+const PASTED_CONTENT_RE = /<pasted_content\b[^>]*>([\s\S]*?)<\/pasted_content>/gi;
 
 /**
  * The designer's own text plus what they pasted. A pasted PRD link is theirs to
@@ -75,7 +131,7 @@ function ownText(prompt) {
  */
 function ownTextWithPastes(prompt) {
   return ownText(
-    String(prompt).replace(/<pasted_content\b[^>]*>([\s\S]*?)<\/pasted_content>/gi, '\n$1\n'),
+    String(prompt).replace(PASTED_CONTENT_RE, '\n$1\n'),
   );
 }
 
@@ -462,7 +518,7 @@ export function handleSubmit(input) {
     return { continue: true, agent_message: startMessage(card, file) };
   }
 
-  if (COMMANDS.bypass.test(own) || DECLINE_ALWAYS.test(own)) {
+  if (isDeclineAnywhere(own)) {
     closeCard(sessionId, card, 'declined', dir);
     return { continue: true };
   }
@@ -514,13 +570,13 @@ export function handleSubmit(input) {
   const prdPairAtOnce =
     prevSeen === 0 && delta === 2 && isFilled(card, 'prd_check') && isFilled(card, 'prd_paste');
 
-  if (step && DECLINE_BARE.test(own) && !BARE_ANSWER_STEPS.has(step.id)) {
+  if (isBareDecline(own, step)) {
     closeCard(sessionId, card, 'declined', dir);
     return { continue: true };
   }
 
   // Idle count: the card advanced, the command was named, or the step's own vocabulary was used.
-  const bareAnswer = Boolean(step) && BARE_ANSWER_STEPS.has(step.id) && DECLINE_BARE.test(own);
+  const bareAnswer = isBareAnswer(own, step);
   const engaged = delta !== 0 || started || bareAnswer || engagesStep(own, step);
   const idle = engaged ? 0 : (typeof card.idle === 'number' ? card.idle : 0) + 1;
   if (step && idle >= IDLE_PROMPT_LIMIT) {

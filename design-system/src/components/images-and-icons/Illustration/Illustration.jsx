@@ -20,6 +20,12 @@ import couldntLoadScene from '@/assets/images/illustrations/scenes/couldnt-load.
 import noStudentsYetScene from '@/assets/images/illustrations/scenes/no-students-yet.svg';
 import couldntLoadObjectScene from '@/assets/images/illustrations/scenes/couldnt-load-object.svg';
 import noStudentsYetObjectScene from '@/assets/images/illustrations/scenes/no-students-yet-object.svg';
+import firstSignInScene from '@/assets/images/illustrations/scenes/first-sign-in.webp';
+import moduleCompleteScene from '@/assets/images/illustrations/scenes/module-complete.webp';
+import certifiedScene from '@/assets/images/illustrations/scenes/certified.webp';
+import noAccessScene from '@/assets/images/illustrations/scenes/no-access.webp';
+import noMatchesScene from '@/assets/images/illustrations/scenes/no-matches.webp';
+import whatAGoalIsScene from '@/assets/images/illustrations/scenes/what-a-goal-is.webp';
 
 /**
  * One of the PLUS illustration characters: a textured body with a face, arms
@@ -68,9 +74,26 @@ const SCENES = {
     'no-students-yet': noStudentsYetScene,
     'couldnt-load-object': couldntLoadObjectScene,
     'no-students-yet-object': noStudentsYetObjectScene,
+    // Approved drawings given a second job: the same art under the name of the moment it now serves.
+    'goal-met': promptingStudentsToExplainScene,
+    connected: couldntLoadObjectScene,
+    'add-students': noStudentsYetObjectScene,
 };
 
-export const ILLUSTRATION_SCENES = Object.keys(SCENES);
+/**
+ * Raster scenes: newer drawings shipped as transparent webp, not traced. They
+ * carry no blob, so nothing in them needs a token, and they show as an image.
+ */
+const RASTER_SCENES = {
+    'first-sign-in': firstSignInScene,
+    'module-complete': moduleCompleteScene,
+    certified: certifiedScene,
+    'no-access': noAccessScene,
+    'no-matches': noMatchesScene,
+    'what-a-goal-is': whatAGoalIsScene,
+};
+
+export const ILLUSTRATION_SCENES = [...Object.keys(SCENES), ...Object.keys(RASTER_SCENES)];
 
 /** Each scene's markup once fetched, shared by every instance on the page. */
 const sceneMarkup = new Map();
@@ -128,7 +151,8 @@ export const Illustration = ({
     const inlineSize = `${size}px`;
 
     if (scene) {
-        const src = SCENES[scene];
+        const raster = RASTER_SCENES[scene];
+        const src = raster || SCENES[scene];
         if (!src) return null;
         return (
             <span
@@ -138,7 +162,9 @@ export const Illustration = ({
                 {...rest}
                 {...a11y}
             >
-                <SceneArt src={src} />
+                {raster
+                    ? <img className="plus-illustration__scene" src={raster} alt="" />
+                    : <SceneArt src={src} />}
             </span>
         );
     }

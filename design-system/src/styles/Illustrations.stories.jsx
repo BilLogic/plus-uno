@@ -78,6 +78,15 @@ const SCENE_NAMES = {
     'no-students-yet': 'No students yet',
     'couldnt-load-object': 'Couldn\u2019t load, object',
     'no-students-yet-object': 'No students yet, object',
+    'first-sign-in': 'First sign-in',
+    'module-complete': 'Module complete',
+    certified: 'Certified',
+    'no-access': 'No access',
+    'no-matches': 'No matches',
+    'what-a-goal-is': 'What a goal is',
+    'goal-met': 'Goal met',
+    connected: 'Connected',
+    'add-students': 'Add students',
 };
 const sceneGrid = {
     display: 'grid',
@@ -113,5 +122,13 @@ export const StateScenes = {
     render: () => <SceneGallery scenes={['all-caught-up', 'couldnt-load', 'no-students-yet', 'couldnt-load-object', 'no-students-yet-object']} />,
     play: async ({ canvas }) => {
         await expect(canvas.getAllByRole('img')).toHaveLength(5);
+    },
+};
+
+/** Spots: square drawings on a transparent ground for one moment each, and approved art given a second job. */
+export const SpotScenes = {
+    render: () => <SceneGallery scenes={['first-sign-in', 'module-complete', 'certified', 'no-access', 'no-matches', 'what-a-goal-is', 'goal-met', 'connected', 'add-students']} />,
+    play: async ({ canvas }) => {
+        await expect(canvas.getAllByRole('img')).toHaveLength(9);
     },
 };
