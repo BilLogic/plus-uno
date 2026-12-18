@@ -197,6 +197,23 @@ test('every rule in RULES produces findings with an at that resolves to a box', 
   });
   checkRule('center-line', [rowContainer]);
 
+  // 7b. list-axes and row-pitch: the Certified row of a To do list, 2 off the icon axis and 4 taller.
+  const todoRow = (top, mark, props = {}) =>
+    el({ display: 'flex', direction: 'row', listId: 'todo', axes: { mark, title: 316, trail: 905 }, items: [{ lines: 0 }, { lines: 1 }], box: box(276, top, 630, 41), ...props });
+  const todo = [todoRow(0, 292), todoRow(57, 292), todoRow(114, 292), todoRow(175, 294)];
+  checkRule('list-axes', todo);
+  checkRule('row-pitch', todo);
+
+  // 7c. sibling-weight: a title at 400 among titles at 500.
+  const named = (item, top, weight) =>
+    el({ textOnly: true, text: `Item ${item}`, fontSize: 14, fontWeight: weight, box: box(316, top, 100, 20), textContext: { itemName: item, itemGroup: 'g' }, place: {} });
+  checkRule('sibling-weight', [named('a', 0, '500'), named('b', 60, '500'), named('c', 120, '500'), named('d', 180, '400')]);
+
+  // 7d. text-inset: three tiles with text 4 from the edge.
+  const dayTile = (i) =>
+    el({ display: 'flex', direction: 'column', filled: true, cohort: 'g:1', padding: [6, 4, 6, 4], textInset: { left: 4, right: 4, top: 6, bottom: 6 }, items: [{ lines: 1 }], box: box(i * 70, 0, 60, 48) });
+  checkRule('text-inset', [dayTile(0), dayTile(1), dayTile(2)]);
+
   // 8. table-flush
   const tableEl = el({
     selector: 'table.data',

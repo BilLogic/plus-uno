@@ -8,6 +8,11 @@
  * of text, has no single center and is left out, as is a row aligned on its
  * text baseline, which lines up type of different sizes on purpose.
  *
+ * A Card header whose title block and action are not one flex row (the title
+ * is a heading in one block, the action sits in another) is read across its
+ * regions: the measure step names the action beside each heading
+ * (`headerAction`), and the action's center is compared with the heading's.
+ *
  * When no one line wins (as many items on one center as on another), no item
  * is to blame over another: the row is named once, with every item and its
  * center.
@@ -17,9 +22,10 @@ import { TOLERANCE, boxOf, modes, round } from './shared.mjs';
 
 const center = (box) => box.top + box.height / 2;
 
+
 export default {
   id: 'center-line',
-  description: 'Items on one row share a vertical center; each off it is named.',
+  description: 'Items on one row, and a Card header\'s action and title line, share a vertical center; each off it is named.',
   severity: 'report',
   source: 'design-system/src/templates/Frame/Frame.mdx § Default',
   judge({ elements }) {
@@ -64,6 +70,25 @@ export default {
           guide: { axis: 'y', at: round(line) },
         });
       }
+    }
+    for (const heading of elements) {
+      const act = heading.headerAction;
+      if (!act || !heading.box) continue;
+      const line = center(heading.box);
+      const offset = round(center(act) - line);
+      if (Math.abs(offset) <= TOLERANCE) {
+        passes.push({ at: boxOf(act), guide: { axis: 'y', at: round(line) } });
+        continue;
+      }
+      findings.push({
+        selector: heading.selector,
+        label: act.label ?? heading.label,
+        expected: `header action on the title's center line (${round(line)})`,
+        measured: round(center(act)),
+        offset,
+        at: boxOf(act),
+        guide: { axis: 'y', at: round(line) },
+      });
     }
     return { findings, passes };
   },
