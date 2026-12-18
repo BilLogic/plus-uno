@@ -352,7 +352,8 @@
           "SectionMessage",
           "Skeleton",
           "StatusTag",
-          "Tooltip"
+          "Tooltip",
+          "VisuallyHidden"
         ],
         "templates": [
           "Card"
@@ -392,7 +393,8 @@
           "SectionMessage",
           "Skeleton",
           "StatusTag",
-          "Tooltip"
+          "Tooltip",
+          "VisuallyHidden"
         ],
         "templates": [
           "Card"

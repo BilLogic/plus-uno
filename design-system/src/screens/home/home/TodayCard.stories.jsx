@@ -31,7 +31,7 @@ export const ANATOMY = [
     { label: 'Session bar', selector: '[data-testid="session-bar"]', component: 'Page-specific', description: 'One bar per session; the selected one is filled, a finished one is muted', side: 'start', at: 'middle' },
     { label: 'Next 5 days card', selector: '[data-testid="next-5-days"]', component: 'Card', description: 'Raised card with its title inside', side: 'top', at: 'end', holds: true },
     { label: 'Title', selector: '[data-testid="next-5-days"] h2', component: 'Heading', description: '"Next 5 days"', side: 'end', at: 'start' },
-    { label: 'Day', selector: '[data-testid="day-tile-today"]', component: 'Page-specific', description: 'Day label over a tile: the time and teacher, or Free, Canceled or Break; today is marked', side: 'end', at: 'middle' },
+    { label: 'Day', selector: '[data-testid="day-tile-today"]', component: 'Page-specific', description: 'Day label over one of five equal tiles: the time on one line and a status that truncates; a day with no session keeps the same fill; today is marked', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
@@ -39,6 +39,7 @@ export const RULES = [
     'One primary action at a time: Open session, then Join Zoom, then Back to the session (Common actions pattern).',
     'The day timeline shows on every session day from 8 AM to 5 PM, with hour labels centered on their ticks and no overlapping labels or lines.',
     'On a multi-session day, the timeline pills are selectable, name the teacher rather than the period number, and the card text follows the selected pill.',
+    'The five day tiles share one width. Each field is one line, and a day with no session uses the same fill as the others.',
 ];
 
 const renderPage = () => (

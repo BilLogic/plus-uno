@@ -11,7 +11,7 @@ Today card (Lead tutor): the top row of lead tutor Home — the session the lead
 ## Built from
 
 - **Templates:** `Card`
-- **Components:** `Button`, `Heading`, `Icon`, `SectionMessage`, `Skeleton`, `StatusTag`, `Tooltip`
+- **Components:** `Button`, `Heading`, `Icon`, `SectionMessage`, `Skeleton`, `StatusTag`, `Tooltip`, `VisuallyHidden`
 - **Patterns:** none
 
 ## Where used

@@ -25,13 +25,14 @@ export const ANATOMY = [
     { label: 'Session bar', selector: '[data-testid="session-bar"]', component: 'Page-specific', description: 'The lead’s session; muted once it is done', side: 'bottom', at: 'middle' },
     { label: 'Next 5 days card', selector: '[data-testid="next-5-days"]', component: 'Card', description: 'Raised card with its title inside', side: 'top', at: 'end', holds: true },
     { label: 'Title', selector: '[data-testid="next-5-days"] h2', component: 'Heading', description: '"Next 5 days"', side: 'start', at: 'top' },
-    { label: 'Day', selector: '[data-testid="day-tile-today"]', component: 'Page-specific', description: 'Day label over a tile: the time and teacher, or Free; today is marked', side: 'bottom', at: 'middle' },
+    { label: 'Day', selector: '[data-testid="day-tile-today"]', component: 'Page-specific', description: 'Day label over one of five equal tiles: the time on one line and a status that truncates; a day with no session keeps the same fill; today is marked', side: 'bottom', at: 'middle' },
     { label: 'Join Zoom', selector: '[data-testid="next-session-card"] .plus-btn', component: 'Button, primary or default', description: 'Beside Open session once the join window is open (primary before start, default while live)', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
     'You lead names the session the lead runs and stays on every state that shows a session.',
     'The day timeline runs from 8 AM to 5 PM with hour labels centered under their ticks and shows on every session day.',
+    'The five day tiles share one width. Each field is one line, and a day with no session uses the same fill as the others.',
 ];
 
 export const PART_PATTERNS = [];
