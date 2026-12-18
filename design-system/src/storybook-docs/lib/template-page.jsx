@@ -4,6 +4,7 @@ import { Story } from '@storybook/addon-docs/blocks';
 
 import { Tag } from '@/components';
 import { MotionPreferenceContext } from '@/lib/motionPreference.jsx';
+import { OverlayContainer } from '@/lib/overlay';
 import { useFitScale } from './use-fit-scale.js';
 import { TypeThumbContext } from './fit-stage.jsx';
 import { PageView } from '../chrome/PageView.jsx';
@@ -255,12 +256,16 @@ const placeMarkers = (items, boxWidth) => {
     };
     // No clear way in: the marker on a corner of the part, a quarter of it over the box edge, with no leader. The top-left corner unless something else sits under the marker there, then the first corner that is clear.
     const corner = ({ rect: r, blockers }) => {
-        const options = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => ({
-            left: r.left + x * r.width - (x ? MARKER * 0.25 : MARKER * 0.75),
-            top: r.top + y * r.height - (y ? MARKER * 0.25 : MARKER * 0.75),
+        // The four corners, then the middle of each trailing edge: a short part (a caption) has room beside it where a corner would sit on the line above or below.
+        const options = [[0, 0], [1, 0], [0, 1], [1, 1], [1, 0.5], [0, 0.5]].map(([x, y]) => ({
+            // Beside an edge the marker overlaps it by a pixel, so it touches the part without covering its text.
+            left: r.left + x * r.width - (y === 0.5 ? (x ? 1 : MARKER - 1) : x ? MARKER * 0.25 : MARKER * 0.75),
+            top: r.top + y * r.height - (y === 0.5 ? MARKER / 2 : y ? MARKER * 0.25 : MARKER * 0.75),
         }));
+        // How much text the marker would sit over, by area: a corner that clips a sliver of a line beats one that covers a word.
         const covered = (o) => blockers.filter((g) => !(g.left <= r.left && g.right >= r.left + r.width && g.top <= r.top && g.bottom >= r.top + r.height)
-            && g.left < o.left + MARKER && g.right > o.left && g.top < o.top + MARKER && g.bottom > o.top).length;
+            && g.left < o.left + MARKER && g.right > o.left && g.top < o.top + MARKER && g.bottom > o.top)
+            .reduce((sum, g) => sum + (Math.min(g.right, o.left + MARKER) - Math.max(g.left, o.left)) * (Math.min(g.bottom, o.top + MARKER) - Math.max(g.top, o.top)), 0);
         const best = options.reduce((a, o) => (covered(o) < covered(a) ? o : a));
         return { ...r, side: 'corner', markerLeft: best.left, markerTop: best.top };
     };
@@ -284,8 +289,14 @@ const placeMarkers = (items, boxWidth) => {
     });
 };
 
-export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, title, children }) => {
+export const LiveAnatomy = ({ width, live = false, parts, title, children }) => {
     const box = React.useRef(null);
+    // The figure's box as state, so an overlay mounted open (a menu held open) re-reads its container once the box exists.
+    const [boxEl, setBoxEl] = React.useState(null);
+    const holdBox = React.useCallback((el) => {
+        box.current = el;
+        setBoxEl(el);
+    }, []);
     const [marks, setMarks] = React.useState([]);
     const [boxWidth, setBoxWidth] = React.useState(0);
     React.useLayoutEffect(() => {
@@ -392,21 +403,23 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
             style={{
                 margin: 0,
                 position: 'relative',
-                ...(scrollable && width ? { inlineSize: `calc(${width}px + 2 * ${GUTTER})`, boxSizing: 'border-box' } : undefined),
                 paddingInline: GUTTER,
                 paddingBlockStart: parts.some((p) => p.side === 'top') || marks.some((m) => m?.side === 'top' || m?.markerTop < 0) ? GUTTER : 0,
             }}
         >
-            <div ref={box} style={{ position: 'relative' }}>
+            <div ref={holdBox} style={{ position: 'relative' }}>
                 {/* Anatomy figures render with reduced motion. */}
                 <MotionPreferenceContext.Provider value={true}>
-                    {live && (!width || scrollable) ? (
-                        <div className="docs-story not-prose sb-unstyled" style={{ width: width ?? '100%' }}>
+                    {/* An open menu or popup renders inside the figure, so its parts have elements to mark. */}
+                    <OverlayContainer container={boxEl}>
+                    {live && !width ? (
+                        <div className="docs-story not-prose sb-unstyled" style={{ width: '100%' }}>
                             {children}
                         </div>
                     ) : (
                         <ScaledStory width={width} live={live}>{children}</ScaledStory>
                     )}
+                    </OverlayContainer>
                 </MotionPreferenceContext.Provider>
                 {marks.map((m, i) => m && (
                     <React.Fragment key={parts[i].selector}>
@@ -489,13 +502,13 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
             </div>
         </figure>
     );
-    return scrollable ? <div style={{ overflowX: 'auto' }}>{figure}</div> : figure;
+    return figure;
 };
 
 LiveAnatomy.propTypes = {
+    /** The width the Part is designed at: it lays out at this width and scales down to fit the figure, so no part reflows narrower or is cut off. */
     width: PropTypes.number,
     live: PropTypes.bool,
-    scrollable: PropTypes.bool,
     parts: PropTypes.arrayOf(PropTypes.shape({
         selector: PropTypes.string.isRequired,
         label: PropTypes.string.isRequired,

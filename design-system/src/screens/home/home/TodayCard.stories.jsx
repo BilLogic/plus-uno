@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, fn } from 'storybook/test';
 
+import { anatomyPartsAreWhole } from '@/storybook-docs/lib/anatomy-asserts.js';
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import TodayCard from '@/flows/home/TodayCard.jsx';
 import * as stories from './TodayCard.stories.jsx';
@@ -104,6 +105,8 @@ export const PartPageStory = {
         const hasRow = propsBlock.querySelector('tbody tr, tr');
         const hasGapRow = propsBlock.querySelector('.plus-docs-gap-row');
         expect(hasRow || hasGapRow, 'Properties block has either a row or the gap row').toBeTruthy();
+
+        await anatomyPartsAreWhole(canvasElement, ANATOMY);
     },
 };
 
