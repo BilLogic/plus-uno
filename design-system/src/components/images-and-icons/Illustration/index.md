@@ -2,7 +2,7 @@
 
 # Illustration
 
-One of the PLUS illustration characters: a textured body with a face, arms and legs in line work. It is decorative unless given a `title`.
+One PLUS illustration scene: a drawn moment of online tutoring. It is decorative unless given a `title`.
 
 Also asked as: mascot.
 
@@ -12,22 +12,23 @@ Also asked as: mascot.
 
 **Source:** `design-system/src/components/images-and-icons/Illustration/Illustration.jsx`
 
-**Stories:** `design-system/src/components/images-and-icons/Illustration/Illustration.stories.jsx` — Gallery, Scenes, TitledScene, MathCharacters, Sizes, Size48, Size96, Size160, Size240, DefaultSize, Rest, Decorative, Titled, Dot, ApproximatelyEqual, Root, All, Pi, Equal, Divider, Interactive, WidthCappedStaysSquare
+**Stories:** `design-system/src/components/images-and-icons/Illustration/Illustration.stories.jsx` — Scenes, Sizes, Size160, Size240, DefaultSize, Rest, Decorative, Titled, Interactive
 
 **Storybook page:** `design-system/src/components/images-and-icons/Illustration/Illustration.mdx`
 
 ## Usage
 
-Use `Illustration` with `scene` on a full view a person meets once: a full-view
-empty or error state, or a lesson cover, at 240 (160 where space is tight).
-Below 160 a scene stops reading, so small slots such as choice tiles keep a
-math `character`. In an empty state, the header and action do the work; the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene or character fits which moment is on Illustrations.
+Use `Illustration` with `scene` on a full view a person meets once (an empty or
+error state, a lesson cover) or in one card or notice that names a single
+moment, at 240 (160 where space is tight). Below 160 a scene stops reading, so
+small slots take an icon. In an empty state, the header and action do the work;
+the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene fits which moment is on Illustrations.
 
 ```jsx
 import { Illustration } from '@/components';
 
 <Illustration scene="couldnt-load" size={240} />
-<Illustration character="dot" size={96} title="Dot" />
+<Illustration scene="no-access" size={160} title="No access" />
 ```
 
 ## Alternatives
@@ -38,94 +39,65 @@ import { Illustration } from '@/components';
 
 ## Best practices
 
-### Keep characters decorative unless they carry meaning. {#keep-characters-decorative-unless-they-carry-meaning}
+### Keep scenes decorative unless they carry meaning. {#keep-scenes-decorative-unless-they-carry-meaning}
 
 Do: Decorative beside a heading that already says it.
 Don't: A title that repeats the heading, so it is read twice.
 
-### Give a character room for its limbs. {#give-a-character-room-for-its-limbs}
-
-Do: Room on every side the limbs reach.
-Don't: Clipping the box cuts off the limbs.
-
 ## Accessibility
 
-- **Decorative by default.** Without a `title` a character is hidden from
+- **Decorative by default.** Without a `title` a scene is hidden from
   assistive technology (`aria-hidden="true"`), since it sits beside words that
   already say what the page is about.
-- **`title` makes it one image with a name.** The character becomes
-  `role="img"` with that name, and its parts stay hidden, so it is announced
-  once. Give it a title only when it carries meaning on its own.
-- **Never put required information in the drawing alone.** The line work is
+- **`title` makes it one image with a name.** The scene becomes
+  `role="img"` with that name, so it is announced once. Give it a title only
+  when it carries meaning on its own.
+- **Never put required information in the drawing alone.** The drawing is
   decorative art; state any meaning in visible text or `title`.
-- **Every mode.** Bodies and line work take their colors from tokens alone, so
-  a character follows Light, Dark and increased contrast automatically.
+- **Every mode.** A scene keeps its own colors in Light, Dark and increased
+  contrast; a traced scene's blob follows the page's sunken surface.
 
 ## Related
 
-- Illustrations: use when choosing a character or checking its safe-area clearance and body token.
-- `EmptyState`: use when pairing a character with a heading, body and action in an empty view.
+- Illustrations: use when choosing a scene.
+- `EmptyState`: use when pairing a scene with a heading, body and action in an empty view.
 
 Same group: `Avatar` · `AvatarGroup` · `Icon` · `Image` · `Object` · `Tile`
 
 ## Parts
 
-1. **Frame.** The square layout box, `size` wide and high. The limbs reach past it and are never clipped.
-2. **Body.** The textured shape, filled from a body token and masked by the stipple.
-3. **Line work.** The face, arms and legs, in `--ds-icon-subtle`.
+1. **Frame.** The layout box, `size` wide, its height from the drawing.
+2. **Picture.** The drawn scene, with its own colors. A traced scene's soft blob takes `--ds-surface-sunken`; a raster scene carries no blob.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Rest | The only state. A character is a picture, not a control. |
-| Hovered, pressed, focused | None. Wrap the character in a button or link that carries the name and the focus. |
+| Rest | The only state. A scene is a picture, not a control. |
+| Hovered, pressed, focused | None. Wrap the scene in a button or link that carries the name and the focus. |
 | Disabled | None. Dim the control around it. |
-
-### Tokens
-
-| Part | Token |
-| --- | --- |
-| Body, math characters | An accent `subtle` background: red, blue, green or purple. |
-| Line work | `--ds-icon-subtle` |
-
-The body token for each character is on
-Illustrations.
 
 ## Content guidelines
 
 | Do | Don't |
 | --- | --- |
-| Title a character that stands alone with the idea it stands for: "Dot". | Title it with the drawing, such as "Illustration" or "Brown equals sign with arms". |
-| Leave the title off a character beside a heading that says it. | Repeat the heading in both places. |
+| Title a scene that stands alone with the idea it stands for: "No matches". | Title it with the drawing, such as "Illustration" or "A student at a desk". |
+| Leave the title off a scene beside a heading that says it. | Repeat the heading in both places. |
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `character` | enum | `'dot'` | Which math character. |
-| `scene` | enum | — | A scene instead of a character: a drawn moment of online tutoring, for a full view met once. Takes precedence over `character`. |
-| `size` | number | `96` | The frame's width and height in pixels: 48, 96, 160 or 240, or any number. Limbs reach past it. A scene takes this width and its own height; use 160 or 240. |
-| `title` | string | — | Makes the character an image with this name. Without it the character is decorative and hidden. |
-| `className` | string | `''` | Extra class names added to the character's frame element beside the component's own. |
-| `style` | object | — | Inline styles for the frame element. They are applied after its width and height, so they can override `size`. |
+| `scene` | enum | `'no-matches'` | Which scene: a drawn moment of online tutoring, for a full view met once or one card or notice. |
+| `size` | number | `240` | The picture's width in pixels, 160 or 240; its height follows its own proportions. |
+| `title` | string | — | Makes the scene an image with this name. Without it the scene is decorative and hidden. |
+| `className` | string | `''` | Extra class names added to the scene's frame element beside the component's own. |
+| `style` | object | — | Inline styles for the frame element. They are applied after its width, so they can override `size`. |
 
 ## Variants
-
-**`character`** — `dot` · `approximately-equal` · `root` · `all` · `pi` · `equal` · `divider`
 
 **`scene`** — `generating-trust` · `determining-what-students-know` · `prompting-students-to-explain` · `continue-banner` · `all-caught-up` · `couldnt-load` · `no-students-yet` · `couldnt-load-object` · `no-students-yet-object` · `goal-met` · `connected` · `add-students` · `first-sign-in` · `module-complete` · `certified` · `no-access` · `no-matches` · `what-a-goal-is`
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
-
-## Tokens touched
-
-`--ds-background-accent-blue-subtle` · `--ds-background-accent-green-subtle` · `--ds-background-accent-purple-subtle` · `--ds-background-accent-red-subtle` · `--ds-icon-subtle`
-
-From `design-system/src/components/images-and-icons/Illustration/Illustration.scss`. Override these through the token layer, never with a literal.
-
-## Figma
-
-- "Character" node 20095:2033 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

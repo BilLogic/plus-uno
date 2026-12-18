@@ -5,7 +5,7 @@
 # Component Figma Links
 
 Consolidated reference of every component design system Figma node.
-104 docs-page links + 107 style/variant entries across 104 components.
+103 docs-page links + 106 style/variant entries across 103 components.
 Links may span multiple Figma files — see the Figma link column per row.
 
 ## Docs pages (Resources → Figma)
@@ -63,7 +63,6 @@ The Figma link used by each Storybook docs page **Resources** card (`ResourcesBl
 | Components | Heading | `20455:7227` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-7227) |
 | Components | Icon | `19592:513` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19592-513) |
 | Components | IconButton | `20299:5105` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20299-5105) |
-| Components | Illustration | `21788:11925` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21788-11925) |
 | Components | Image | `19592:514` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19592-514) |
 | Components | InlineEdit | `20455:7667` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-7667) |
 | Components | InlineMessage | `20455:4147` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-4147) |
@@ -174,7 +173,6 @@ Individual Figma component sets mapped to each component style or variant (`figm
 | Components | Heading | Heading | `20626:95` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20626-95) | verified |
 | Components | Icon | Icon | `19595:49` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19595-49) | mapped |
 | Components | IconButton | Icon button | `20299:9069` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20299-9069) | verified |
-| Components | Illustration | Character | `20095:2033` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-2033) | verified |
 | Components | Image | Image | `20094:220` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20094-220) | verified |
 | Components | InlineEdit | Inline edit | `21259:523` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21259-523) | verified |
 | Components | InlineMessage | Inline message | `21221:781` | [Open](https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21221-781) | mapped |

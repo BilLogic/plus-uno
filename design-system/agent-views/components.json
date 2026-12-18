@@ -8292,30 +8292,13 @@
       "import": "import { Illustration } from '@/components';",
       "group": "images-and-icons",
       "source": "design-system/src/components/images-and-icons/Illustration/Illustration.jsx",
-      "summary": "One of the PLUS illustration characters: a textured body with a face, arms and legs in line work. It is decorative unless given a `title`.",
+      "summary": "One PLUS illustration scene: a drawn moment of online tutoring. It is decorative unless given a `title`.",
       "props": [
-        {
-          "name": "character",
-          "type": "enum",
-          "required": false,
-          "default": "'dot'",
-          "values": [
-            "dot",
-            "approximately-equal",
-            "root",
-            "all",
-            "pi",
-            "equal",
-            "divider"
-          ],
-          "description": "Which math character.",
-          "deprecated": null
-        },
         {
           "name": "scene",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'no-matches'",
           "values": [
             "generating-trust",
             "determining-what-students-know",
@@ -8336,16 +8319,16 @@
             "no-matches",
             "what-a-goal-is"
           ],
-          "description": "A scene instead of a character: a drawn moment of online tutoring, for a full view met once. Takes precedence over `character`.",
+          "description": "Which scene: a drawn moment of online tutoring, for a full view met once or one card or notice.",
           "deprecated": null
         },
         {
           "name": "size",
           "type": "number",
           "required": false,
-          "default": "96",
+          "default": "240",
           "values": null,
-          "description": "The frame's width and height in pixels: 48, 96, 160 or 240, or any number. Limbs reach past it. A scene takes this width and its own height; use 160 or 240.",
+          "description": "The picture's width in pixels, 160 or 240; its height follows its own proportions.",
           "deprecated": null
         },
         {
@@ -8354,7 +8337,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Makes the character an image with this name. Without it the character is decorative and hidden.",
+          "description": "Makes the scene an image with this name. Without it the scene is decorative and hidden.",
           "deprecated": null
         },
         {
@@ -8363,7 +8346,7 @@
           "required": false,
           "default": "''",
           "values": null,
-          "description": "Extra class names added to the character's frame element beside the component's own.",
+          "description": "Extra class names added to the scene's frame element beside the component's own.",
           "deprecated": null
         },
         {
@@ -8372,40 +8355,20 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Inline styles for the frame element. They are applied after its width and height, so they can override `size`.",
+          "description": "Inline styles for the frame element. They are applied after its width, so they can override `size`.",
           "deprecated": null
         }
       ],
       "stories": [
-        "Gallery",
         "Scenes",
-        "TitledScene",
-        "MathCharacters",
         "Sizes",
-        "Size48",
-        "Size96",
         "Size160",
         "Size240",
         "DefaultSize",
         "Rest",
         "Decorative",
         "Titled",
-        "Dot",
-        "ApproximatelyEqual",
-        "Root",
-        "All",
-        "Pi",
-        "Equal",
-        "Divider",
-        "Interactive",
-        "WidthCappedStaysSquare"
-      ],
-      "tokens": [
-        "--ds-background-accent-blue-subtle",
-        "--ds-background-accent-green-subtle",
-        "--ds-background-accent-purple-subtle",
-        "--ds-background-accent-red-subtle",
-        "--ds-icon-subtle"
+        "Interactive"
       ]
     },
     {

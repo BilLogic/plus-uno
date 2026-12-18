@@ -98,7 +98,7 @@ SceneArt.propTypes = { src: PropTypes.string.isRequired };
 
 /** One PLUS illustration scene: a drawn moment of online tutoring. It is decorative unless given a `title`. */
 export const Illustration = ({
-    scene,
+    scene = 'no-matches',
     size = 240,
     title,
     className = '',
@@ -131,7 +131,7 @@ export const Illustration = ({
 
 Illustration.propTypes = {
     /** Which scene: a drawn moment of online tutoring, for a full view met once or one card or notice. */
-    scene: PropTypes.oneOf(ILLUSTRATION_SCENES).isRequired,
+    scene: PropTypes.oneOf(ILLUSTRATION_SCENES),
     /** The picture's width in pixels, 160 or 240; its height follows its own proportions. */
     size: PropTypes.number,
     /** Makes the scene an image with this name. Without it the scene is decorative and hidden. */
