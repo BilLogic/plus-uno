@@ -13278,7 +13278,7 @@
 					"\n",
 					"| Part | Token |\n",
 					"| --- | --- |\n",
-					"| Surface | Sunken: `--ds-surface-sunken`, radius `--radius-control-lg`, padding `--pad-x-lg`. |\n",
+					"| Surface | Sunken: `--card-surface-sunken`, radius `--card-radius`, padding `--card-pad`. |\n",
 					"| Claim line | `--ds-background-accent-yellow-subtlest`. |\n",
 					"| Words | `--ds-text`, with the speaker and time in `--ds-text-subtle`, in `--body-default`. |\n",
 					"| Gaps | `--stack-sm` between lines, `--stack-md` before the links and `--inline-md` between them. |\n",
@@ -13314,7 +13314,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-background-accent-yellow-subtlest` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--inline-md` · `--pad-x-lg` · `--radius-control-lg` · `--stack-md` · `--stack-sm`\n",
+					"`--body-default` · `--body-default-tracking` · `--card-border-width` · `--card-pad` · `--card-radius` · `--card-stack-md` · `--card-surface-sunken` · `--card-text` · `--ds-background-accent-yellow-subtlest` · `--ds-text` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--inline-md` · `--stack-md` · `--stack-sm`\n",
 					"\n",
 					"From `design-system/src/components/ai/EvidenceBlock/EvidenceBlock.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -35926,7 +35926,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default` · `--body-sm` · `--border-width-default` · `--ds-background-danger` · `--ds-background-danger-hovered` · `--ds-background-danger-pressed` · `--ds-background-disabled` · `--ds-background-discovery` · `--ds-background-discovery-hovered` · `--ds-background-discovery-pressed` · `--ds-background-information` · `--ds-background-information-hovered` · `--ds-background-information-pressed` · `--ds-background-neutral` · `--ds-background-neutral-hovered` · `--ds-background-neutral-pressed` · `--ds-background-success` · `--ds-background-success-hovered` · `--ds-background-success-pressed` · `--ds-background-warning` · `--ds-background-warning-hovered` · `--ds-background-warning-pressed` · `--ds-text` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-discovery` · `--ds-text-information` · `--ds-text-success` · `--ds-text-warning` · `--icon-md` · `--icon-sm` · `--image-xs` · `--pad-x-md` · `--pad-x-xs` · `--plus-status-edge` · `--plus-status-height` · `--plus-status-hovered` · `--plus-status-icon-box` · `--plus-status-max` · `--radius-control-md` · `--radius-md` · `--stack-sm` · `--tag-gap` · `--tag-gap-compact` · `--tag-pad-x-end` · `--tag-pad-x-end-compact`\n",
+					"`--body-default` · `--body-sm` · `--border-width-default` · `--ds-background-danger` · `--ds-background-danger-hovered` · `--ds-background-danger-pressed` · `--ds-background-disabled` · `--ds-background-discovery` · `--ds-background-discovery-hovered` · `--ds-background-discovery-pressed` · `--ds-background-information` · `--ds-background-information-hovered` · `--ds-background-information-pressed` · `--ds-background-neutral` · `--ds-background-neutral-hovered` · `--ds-background-neutral-pressed` · `--ds-background-success` · `--ds-background-success-hovered` · `--ds-background-success-pressed` · `--ds-background-warning` · `--ds-background-warning-hovered` · `--ds-background-warning-pressed` · `--ds-text` · `--ds-text-danger` · `--ds-text-danger-bolder` · `--ds-text-disabled` · `--ds-text-discovery` · `--ds-text-discovery-bolder` · `--ds-text-information` · `--ds-text-information-bolder` · `--ds-text-success` · `--ds-text-success-bolder` · `--ds-text-warning` · `--ds-text-warning-bolder` · `--icon-md` · `--icon-sm` · `--image-xs` · `--pad-x-md` · `--pad-x-xs` · `--plus-status-edge` · `--plus-status-height` · `--plus-status-hovered` · `--plus-status-icon-box` · `--plus-status-max` · `--plus-status-pressed-text` · `--radius-control-md` · `--radius-md` · `--stack-sm` · `--tag-gap` · `--tag-gap-compact` · `--tag-pad-x-end` · `--tag-pad-x-end-compact`\n",
 					"\n",
 					"From `design-system/src/components/labels/StatusTag/StatusTag.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -72585,7 +72585,7 @@
 			"name": "--ds-text-danger",
 			"tier": "semantic",
 			"group": "Color Tokens (--ds-)",
-			"value": "var(--palette-red-850)",
+			"value": "var(--palette-red-800)",
 			"intent": "Critical text, such as input field error messaging"
 		},
 		{
@@ -72606,7 +72606,7 @@
 			"name": "--ds-text-discovery",
 			"tier": "semantic",
 			"group": "Color Tokens (--ds-)",
-			"value": "var(--palette-purple-850)",
+			"value": "var(--palette-purple-800)",
 			"intent": "Text to emphasize change or something new, such as in new status tags"
 		},
 		{
@@ -72620,7 +72620,7 @@
 			"name": "--ds-text-information",
 			"tier": "semantic",
 			"group": "Color Tokens (--ds-)",
-			"value": "var(--palette-blue-850)",
+			"value": "var(--palette-blue-800)",
 			"intent": "Informative text or to communicate something is in progress, such as in-progress status tags"
 		},
 		{
@@ -72662,7 +72662,7 @@
 			"name": "--ds-text-success",
 			"tier": "semantic",
 			"group": "Color Tokens (--ds-)",
-			"value": "var(--palette-green-850)",
+			"value": "var(--palette-green-800)",
 			"intent": "Text to communicate a favorable outcome, such as input field success messaging"
 		},
 		{
@@ -72676,7 +72676,7 @@
 			"name": "--ds-text-warning",
 			"tier": "semantic",
 			"group": "Color Tokens (--ds-)",
-			"value": "var(--palette-yellow-850)",
+			"value": "var(--palette-yellow-800)",
 			"intent": "Text to emphasize caution, such as in moved status tags"
 		},
 		{

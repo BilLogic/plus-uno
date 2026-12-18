@@ -7,20 +7,20 @@
 .plus-evidence {
     display: flex;
     flex-direction: column;
-    gap: var(--stack-md);
+    gap: var(--card-stack-md);
     box-sizing: border-box;
     min-width: 0;
-    padding: var(--pad-x-lg);
-    background-color: var(--ds-surface-sunken);
-    color: var(--ds-text);
-    border: var(--border-width-default) solid transparent;
-    border-radius: var(--radius-control-lg);
+    padding: var(--card-pad);
+    background-color: var(--card-surface-sunken);
+    color: var(--card-text);
+    border: var(--card-border-width) solid transparent;
+    border-radius: var(--card-radius);
 
     &__title {
         margin: 0;
         font: var(--heading-xs);
         letter-spacing: var(--heading-xs-tracking);
-        color: var(--ds-text);
+        color: var(--card-text);
     }
 
     &__body {

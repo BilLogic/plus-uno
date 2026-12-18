@@ -10920,11 +10920,11 @@
       "TEXT_FILL"
      ],
      "hiddenFromPublishing": false,
-     "description": "Critical text, such as input field error messaging PLUS: One step further from the pressed fill than Atlassian, so a tinted tag label keeps 4.5:1 (7:1 in increased contrast) while the tag is pressed or open.",
+     "description": "Critical text, such as input field error messaging",
      "values": {
       "Light": {
        "alias": "color / primitives",
-       "name": "red/850"
+       "name": "red/800"
       },
       "Dark": {
        "alias": "color / primitives",
@@ -10932,11 +10932,11 @@
       },
       "Light IC": {
        "alias": "color / primitives",
-       "name": "red/1000"
+       "name": "red/900"
       },
       "Dark IC": {
        "alias": "color / primitives",
-       "name": "red/100"
+       "name": "red/200"
       }
      }
     },
@@ -10978,11 +10978,11 @@
       "TEXT_FILL"
      ],
      "hiddenFromPublishing": false,
-     "description": "Text to emphasize caution, such as in moved lozenges PLUS: One step further from the pressed fill than Atlassian, so a tinted tag label keeps 4.5:1 (7:1 in increased contrast) while the tag is pressed or open.",
+     "description": "Text to emphasize caution, such as in moved lozenges",
      "values": {
       "Light": {
        "alias": "color / primitives",
-       "name": "yellow/850"
+       "name": "yellow/800"
       },
       "Dark": {
        "alias": "color / primitives",
@@ -10990,11 +10990,11 @@
       },
       "Light IC": {
        "alias": "color / primitives",
-       "name": "yellow/1000"
+       "name": "yellow/900"
       },
       "Dark IC": {
        "alias": "color / primitives",
-       "name": "yellow/100"
+       "name": "yellow/200"
       }
      }
     },
@@ -11065,11 +11065,11 @@
       "TEXT_FILL"
      ],
      "hiddenFromPublishing": false,
-     "description": "Text to communicate a favorable outcome, such as input field success messaging PLUS: One step further from the pressed fill than Atlassian, so a tinted tag label keeps 4.5:1 (7:1 in increased contrast) while the tag is pressed or open.",
+     "description": "Text to communicate a favorable outcome, such as input field success messaging",
      "values": {
       "Light": {
        "alias": "color / primitives",
-       "name": "green/850"
+       "name": "green/800"
       },
       "Dark": {
        "alias": "color / primitives",
@@ -11077,11 +11077,11 @@
       },
       "Light IC": {
        "alias": "color / primitives",
-       "name": "green/1000"
+       "name": "green/900"
       },
       "Dark IC": {
        "alias": "color / primitives",
-       "name": "green/100"
+       "name": "green/200"
       }
      }
     },
@@ -11123,11 +11123,11 @@
       "TEXT_FILL"
      ],
      "hiddenFromPublishing": false,
-     "description": "Text to emphasize change or something new, such as in new lozenges PLUS: One step further from the pressed fill than Atlassian, so a tinted tag label keeps 4.5:1 (7:1 in increased contrast) while the tag is pressed or open.",
+     "description": "Text to emphasize change or something new, such as in new lozenges",
      "values": {
       "Light": {
        "alias": "color / primitives",
-       "name": "purple/850"
+       "name": "purple/800"
       },
       "Dark": {
        "alias": "color / primitives",
@@ -11135,11 +11135,11 @@
       },
       "Light IC": {
        "alias": "color / primitives",
-       "name": "purple/1000"
+       "name": "purple/900"
       },
       "Dark IC": {
        "alias": "color / primitives",
-       "name": "purple/100"
+       "name": "purple/200"
       }
      }
     },
@@ -11181,11 +11181,11 @@
       "TEXT_FILL"
      ],
      "hiddenFromPublishing": false,
-     "description": "Informative text or to communicate something is in progress, such as in-progress lozenges PLUS: One step further from the pressed fill than Atlassian, so a tinted tag label keeps 4.5:1 (7:1 in increased contrast) while the tag is pressed or open.",
+     "description": "Informative text or to communicate something is in progress, such as in-progress lozenges",
      "values": {
       "Light": {
        "alias": "color / primitives",
-       "name": "blue/850"
+       "name": "blue/800"
       },
       "Dark": {
        "alias": "color / primitives",
@@ -11193,11 +11193,11 @@
       },
       "Light IC": {
        "alias": "color / primitives",
-       "name": "blue/1000"
+       "name": "blue/900"
       },
       "Dark IC": {
        "alias": "color / primitives",
-       "name": "blue/100"
+       "name": "blue/200"
       }
      }
     },

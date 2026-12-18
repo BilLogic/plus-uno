@@ -200,11 +200,6 @@ export function buildSemantics(basePalette, atlassian = loadAtlassian()) {
   };
   overrides['color.border'] = [LINE(), DLINE(), NA(49), DA(50),
     'The line alpha (slot 300) is set per plan: Notion draws dividers at about 7% warm ink, claude.ai at 8-12%. Increased contrast: 49%, which clears 3:1.'];
-  // A Status tag or Count tag labelled in its role's text color keeps 4.5:1 (7:1 in increased contrast) on the pressed fill too.
-  const PRESSED_WHY = 'One step further from the pressed fill than Atlassian, so a tinted tag label keeps 4.5:1 (7:1 in increased contrast) while the tag is pressed or open.';
-  for (const role of ['danger', 'warning', 'success', 'information', 'discovery']) {
-    overrides[`color.text.${role}`] = [H(ROLE_FAM[role], 850), null, H(ROLE_FAM[role], 1000), H(ROLE_FAM[role], 100), PRESSED_WHY];
-  }
   overrides['color.text.warning.inverse'] = [N(1100), null, N(0), null, 'Full ink, since step 1000 on warning.bold.pressed is 4.4:1 in Plan A.'];
   overrides['color.icon.warning.inverse'] = [N(1100), null, N(0), null, 'Full ink, as text.warning.inverse.'];
 

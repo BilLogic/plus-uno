@@ -1085,16 +1085,16 @@
     --ds-text-inverse: var(--palette-neutral-0);
     --ds-text-selected: var(--palette-neutral-1000);
     --ds-text-brand: var(--palette-lagoon-800);
-    --ds-text-danger: var(--palette-red-850);
+    --ds-text-danger: var(--palette-red-800);
     --ds-text-danger-bolder: var(--palette-red-900);
-    --ds-text-warning: var(--palette-yellow-850);
+    --ds-text-warning: var(--palette-yellow-800);
     --ds-text-warning-inverse: var(--palette-neutral-1100);
     --ds-text-warning-bolder: var(--palette-yellow-900);
-    --ds-text-success: var(--palette-green-850);
+    --ds-text-success: var(--palette-green-800);
     --ds-text-success-bolder: var(--palette-green-900);
-    --ds-text-discovery: var(--palette-purple-850);
+    --ds-text-discovery: var(--palette-purple-800);
     --ds-text-discovery-bolder: var(--palette-purple-900);
-    --ds-text-information: var(--palette-blue-850);
+    --ds-text-information: var(--palette-blue-800);
     --ds-text-information-bolder: var(--palette-blue-900);
     --ds-text-subtlest: var(--palette-neutral-750);
     --ds-text-subtle: var(--palette-neutral-800);
@@ -2625,16 +2625,16 @@
     --ds-text-accent-gray-bolder: var(--palette-neutral-1000);
     --ds-text-selected: var(--palette-neutral-1100);
     --ds-text-brand: var(--palette-lagoon-1000);
-    --ds-text-danger: var(--palette-red-1000);
+    --ds-text-danger: var(--palette-red-900);
     --ds-text-danger-bolder: var(--palette-red-1000);
-    --ds-text-warning: var(--palette-yellow-1000);
+    --ds-text-warning: var(--palette-yellow-900);
     --ds-text-warning-inverse: var(--palette-neutral-0);
     --ds-text-warning-bolder: var(--palette-yellow-1000);
-    --ds-text-success: var(--palette-green-1000);
+    --ds-text-success: var(--palette-green-900);
     --ds-text-success-bolder: var(--palette-green-1000);
-    --ds-text-discovery: var(--palette-purple-1000);
+    --ds-text-discovery: var(--palette-purple-900);
     --ds-text-discovery-bolder: var(--palette-purple-1000);
-    --ds-text-information: var(--palette-blue-1000);
+    --ds-text-information: var(--palette-blue-900);
     --ds-text-information-bolder: var(--palette-blue-1000);
     --ds-text-subtlest: var(--palette-neutral-900);
     --ds-text-subtle: var(--palette-neutral-1000);
@@ -2964,16 +2964,16 @@
       --ds-text-accent-gray-bolder: var(--palette-neutral-1000);
       --ds-text-selected: var(--palette-neutral-1100);
       --ds-text-brand: var(--palette-lagoon-1000);
-      --ds-text-danger: var(--palette-red-1000);
+      --ds-text-danger: var(--palette-red-900);
       --ds-text-danger-bolder: var(--palette-red-1000);
-      --ds-text-warning: var(--palette-yellow-1000);
+      --ds-text-warning: var(--palette-yellow-900);
       --ds-text-warning-inverse: var(--palette-neutral-0);
       --ds-text-warning-bolder: var(--palette-yellow-1000);
-      --ds-text-success: var(--palette-green-1000);
+      --ds-text-success: var(--palette-green-900);
       --ds-text-success-bolder: var(--palette-green-1000);
-      --ds-text-discovery: var(--palette-purple-1000);
+      --ds-text-discovery: var(--palette-purple-900);
       --ds-text-discovery-bolder: var(--palette-purple-1000);
-      --ds-text-information: var(--palette-blue-1000);
+      --ds-text-information: var(--palette-blue-900);
       --ds-text-information-bolder: var(--palette-blue-1000);
       --ds-text-subtlest: var(--palette-neutral-900);
       --ds-text-subtle: var(--palette-neutral-1000);
@@ -3304,16 +3304,16 @@
       --ds-text-accent-gray-bolder: var(--palette-neutral-1000);
       --ds-text-selected: var(--palette-neutral-1100);
       --ds-text-brand: var(--palette-lagoon-1000);
-      --ds-text-danger: var(--palette-red-1000);
+      --ds-text-danger: var(--palette-red-900);
       --ds-text-danger-bolder: var(--palette-red-1000);
-      --ds-text-warning: var(--palette-yellow-1000);
+      --ds-text-warning: var(--palette-yellow-900);
       --ds-text-warning-inverse: var(--palette-neutral-0);
       --ds-text-warning-bolder: var(--palette-yellow-1000);
-      --ds-text-success: var(--palette-green-1000);
+      --ds-text-success: var(--palette-green-900);
       --ds-text-success-bolder: var(--palette-green-1000);
-      --ds-text-discovery: var(--palette-purple-1000);
+      --ds-text-discovery: var(--palette-purple-900);
       --ds-text-discovery-bolder: var(--palette-purple-1000);
-      --ds-text-information: var(--palette-blue-1000);
+      --ds-text-information: var(--palette-blue-900);
       --ds-text-information-bolder: var(--palette-blue-1000);
       --ds-text-subtlest: var(--palette-neutral-900);
       --ds-text-subtle: var(--palette-neutral-1000);
@@ -3644,16 +3644,16 @@
       --ds-text-accent-gray-bolder: var(--palette-neutral-1000);
       --ds-text-selected: var(--palette-neutral-1100);
       --ds-text-brand: var(--palette-lagoon-1000);
-      --ds-text-danger: var(--palette-red-1000);
+      --ds-text-danger: var(--palette-red-900);
       --ds-text-danger-bolder: var(--palette-red-1000);
-      --ds-text-warning: var(--palette-yellow-1000);
+      --ds-text-warning: var(--palette-yellow-900);
       --ds-text-warning-inverse: var(--palette-neutral-0);
       --ds-text-warning-bolder: var(--palette-yellow-1000);
-      --ds-text-success: var(--palette-green-1000);
+      --ds-text-success: var(--palette-green-900);
       --ds-text-success-bolder: var(--palette-green-1000);
-      --ds-text-discovery: var(--palette-purple-1000);
+      --ds-text-discovery: var(--palette-purple-900);
       --ds-text-discovery-bolder: var(--palette-purple-1000);
-      --ds-text-information: var(--palette-blue-1000);
+      --ds-text-information: var(--palette-blue-900);
       --ds-text-information-bolder: var(--palette-blue-1000);
       --ds-text-subtlest: var(--palette-neutral-900);
       --ds-text-subtle: var(--palette-neutral-1000);
@@ -3987,16 +3987,16 @@
     --ds-text-accent-gray: var(--palette-dark-neutral-1100);
     --ds-text-selected: var(--palette-dark-neutral-1100);
     --ds-text-brand: var(--palette-lagoon-100);
-    --ds-text-danger: var(--palette-red-100);
+    --ds-text-danger: var(--palette-red-200);
     --ds-text-danger-bolder: var(--palette-red-100);
-    --ds-text-warning: var(--palette-yellow-100);
+    --ds-text-warning: var(--palette-yellow-200);
     --ds-text-warning-inverse: var(--palette-dark-neutral-0);
     --ds-text-warning-bolder: var(--palette-yellow-100);
-    --ds-text-success: var(--palette-green-100);
+    --ds-text-success: var(--palette-green-200);
     --ds-text-success-bolder: var(--palette-green-100);
-    --ds-text-discovery: var(--palette-purple-100);
+    --ds-text-discovery: var(--palette-purple-200);
     --ds-text-discovery-bolder: var(--palette-purple-100);
-    --ds-text-information: var(--palette-blue-100);
+    --ds-text-information: var(--palette-blue-200);
     --ds-text-information-bolder: var(--palette-blue-100);
     --ds-text-subtlest: var(--palette-dark-neutral-900);
     --ds-text-subtle: var(--palette-dark-neutral-1000);
@@ -4297,16 +4297,16 @@
       --ds-text-accent-gray: var(--palette-dark-neutral-1100);
       --ds-text-selected: var(--palette-dark-neutral-1100);
       --ds-text-brand: var(--palette-lagoon-100);
-      --ds-text-danger: var(--palette-red-100);
+      --ds-text-danger: var(--palette-red-200);
       --ds-text-danger-bolder: var(--palette-red-100);
-      --ds-text-warning: var(--palette-yellow-100);
+      --ds-text-warning: var(--palette-yellow-200);
       --ds-text-warning-inverse: var(--palette-dark-neutral-0);
       --ds-text-warning-bolder: var(--palette-yellow-100);
-      --ds-text-success: var(--palette-green-100);
+      --ds-text-success: var(--palette-green-200);
       --ds-text-success-bolder: var(--palette-green-100);
-      --ds-text-discovery: var(--palette-purple-100);
+      --ds-text-discovery: var(--palette-purple-200);
       --ds-text-discovery-bolder: var(--palette-purple-100);
-      --ds-text-information: var(--palette-blue-100);
+      --ds-text-information: var(--palette-blue-200);
       --ds-text-information-bolder: var(--palette-blue-100);
       --ds-text-subtlest: var(--palette-dark-neutral-900);
       --ds-text-subtle: var(--palette-dark-neutral-1000);
@@ -4608,16 +4608,16 @@
       --ds-text-accent-gray: var(--palette-dark-neutral-1100);
       --ds-text-selected: var(--palette-dark-neutral-1100);
       --ds-text-brand: var(--palette-lagoon-100);
-      --ds-text-danger: var(--palette-red-100);
+      --ds-text-danger: var(--palette-red-200);
       --ds-text-danger-bolder: var(--palette-red-100);
-      --ds-text-warning: var(--palette-yellow-100);
+      --ds-text-warning: var(--palette-yellow-200);
       --ds-text-warning-inverse: var(--palette-dark-neutral-0);
       --ds-text-warning-bolder: var(--palette-yellow-100);
-      --ds-text-success: var(--palette-green-100);
+      --ds-text-success: var(--palette-green-200);
       --ds-text-success-bolder: var(--palette-green-100);
-      --ds-text-discovery: var(--palette-purple-100);
+      --ds-text-discovery: var(--palette-purple-200);
       --ds-text-discovery-bolder: var(--palette-purple-100);
-      --ds-text-information: var(--palette-blue-100);
+      --ds-text-information: var(--palette-blue-200);
       --ds-text-information-bolder: var(--palette-blue-100);
       --ds-text-subtlest: var(--palette-dark-neutral-900);
       --ds-text-subtle: var(--palette-dark-neutral-1000);
@@ -4919,16 +4919,16 @@
       --ds-text-accent-gray: var(--palette-dark-neutral-1100);
       --ds-text-selected: var(--palette-dark-neutral-1100);
       --ds-text-brand: var(--palette-lagoon-100);
-      --ds-text-danger: var(--palette-red-100);
+      --ds-text-danger: var(--palette-red-200);
       --ds-text-danger-bolder: var(--palette-red-100);
-      --ds-text-warning: var(--palette-yellow-100);
+      --ds-text-warning: var(--palette-yellow-200);
       --ds-text-warning-inverse: var(--palette-dark-neutral-0);
       --ds-text-warning-bolder: var(--palette-yellow-100);
-      --ds-text-success: var(--palette-green-100);
+      --ds-text-success: var(--palette-green-200);
       --ds-text-success-bolder: var(--palette-green-100);
-      --ds-text-discovery: var(--palette-purple-100);
+      --ds-text-discovery: var(--palette-purple-200);
       --ds-text-discovery-bolder: var(--palette-purple-100);
-      --ds-text-information: var(--palette-blue-100);
+      --ds-text-information: var(--palette-blue-200);
       --ds-text-information-bolder: var(--palette-blue-100);
       --ds-text-subtlest: var(--palette-dark-neutral-900);
       --ds-text-subtle: var(--palette-dark-neutral-1000);
@@ -9970,20 +9970,20 @@
   .plus-evidence {
     display: flex;
     flex-direction: column;
-    gap: var(--stack-md);
+    gap: var(--card-stack-md);
     box-sizing: border-box;
     min-width: 0;
-    padding: var(--pad-x-lg);
-    background-color: var(--ds-surface-sunken);
-    color: var(--ds-text);
-    border: var(--border-width-default) solid transparent;
-    border-radius: var(--radius-control-lg);
+    padding: var(--card-pad);
+    background-color: var(--card-surface-sunken);
+    color: var(--card-text);
+    border: var(--card-border-width) solid transparent;
+    border-radius: var(--card-radius);
   }
   .plus-evidence__title {
     margin: 0;
     font: var(--heading-xs);
     letter-spacing: var(--heading-xs-tracking);
-    color: var(--ds-text);
+    color: var(--card-text);
   }
   .plus-evidence__body {
     display: flex;
@@ -15188,6 +15188,7 @@
    * fill    the appearance's tinted background token.
    * text    the appearance's (Text) color.
    * border  the appearance's pressed background token.
+   * pressed the appearance's bolder text token, the label color while the tag is pressed or open, so it keeps 4.5:1 on the pressed fill.
    * hovered the appearance's hovered background token, for a tag with a `menu`.
    * Info is Tertiary and discovery is the curriculum palette's purple, the same
    * mapping Count tag and Tag use.
@@ -15195,36 +15196,42 @@
   .plus-status--neutral {
     --plus-status-edge: var(--ds-background-neutral-pressed);
     --plus-status-hovered: var(--ds-background-neutral-hovered);
+    --plus-status-pressed-text: var(--ds-text);
     background-color: var(--ds-background-neutral);
     color: var(--ds-text);
   }
   .plus-status--success {
     --plus-status-edge: var(--ds-background-success-pressed);
     --plus-status-hovered: var(--ds-background-success-hovered);
+    --plus-status-pressed-text: var(--ds-text-success-bolder);
     background-color: var(--ds-background-success);
     color: var(--ds-text-success);
   }
   .plus-status--warning {
     --plus-status-edge: var(--ds-background-warning-pressed);
     --plus-status-hovered: var(--ds-background-warning-hovered);
+    --plus-status-pressed-text: var(--ds-text-warning-bolder);
     background-color: var(--ds-background-warning);
     color: var(--ds-text-warning);
   }
   .plus-status--danger {
     --plus-status-edge: var(--ds-background-danger-pressed);
     --plus-status-hovered: var(--ds-background-danger-hovered);
+    --plus-status-pressed-text: var(--ds-text-danger-bolder);
     background-color: var(--ds-background-danger);
     color: var(--ds-text-danger);
   }
   .plus-status--info {
     --plus-status-edge: var(--ds-background-information-pressed);
     --plus-status-hovered: var(--ds-background-information-hovered);
+    --plus-status-pressed-text: var(--ds-text-information-bolder);
     background-color: var(--ds-background-information);
     color: var(--ds-text-information);
   }
   .plus-status--discovery {
     --plus-status-edge: var(--ds-background-discovery-pressed);
     --plus-status-hovered: var(--ds-background-discovery-hovered);
+    --plus-status-pressed-text: var(--ds-text-discovery-bolder);
     background-color: var(--ds-background-discovery);
     color: var(--ds-text-discovery);
   }
@@ -15237,7 +15244,7 @@
    * `--stack-sm` / `--tag-gap`, so the content's own end padding is dropped.
    *
    * STATES. Hovered takes the tone's hovered background, pressed and open (the
-   * tag is selected while its menu shows) the tone's pressed background; the
+   * tag is selected while its menu shows) the tone's pressed background and its label the bolder text token; the
    * edge stays the pressed background throughout. Disabled uses the disabled
    * tokens with no opacity. Loading hides the content at `opacity: 0`, keeping
    * its width, and centers one Spinner over the tag.
@@ -15296,9 +15303,11 @@
   }
   .plus-status--menu:active, .plus-status--menu[data-pressed] {
     background-color: var(--plus-status-edge);
+    color: var(--plus-status-pressed-text);
   }
   .plus-status--menu[aria-expanded=true] {
     background-color: var(--plus-status-edge);
+    color: var(--plus-status-pressed-text);
   }
   .plus-status--menu:disabled:not(.plus-status--loading), .plus-status--menu[aria-disabled=true] {
     background-color: var(--ds-background-disabled);
