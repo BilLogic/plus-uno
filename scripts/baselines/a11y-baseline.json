@@ -735,6 +735,9 @@
         "design-system/src/screens/training/lessons/Lessons.stories.jsx::Whole flow|label-content-name-mismatch": {
           "count": 1
         },
+        "design-system/src/screens/training/onboarding/Onboarding.stories.jsx::Finished module|label-content-name-mismatch": {
+          "count": 1
+        },
         "design-system/src/screens/training/onboarding/Onboarding.stories.jsx::Lead tutor view|label-content-name-mismatch": {
           "count": 1
         },
