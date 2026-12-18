@@ -48,6 +48,18 @@ export const Login = {
 export const NoInvitation = {
     name: 'No invitation for this Google account',
     args: { notice: 'no-invite' },
+    parameters: {
+        redline: {
+            accept: [
+                {
+                    rule: 'repeated-facts',
+                    label: 'contact us',
+                    reason:
+                        "The notice's inline link and the footer's Contact us link both lead to the same contact page; the notice offers it where the person is stuck and the footer is the standing route, as signed off for Login.",
+                },
+            ],
+        },
+    },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await waitFor(() => {
