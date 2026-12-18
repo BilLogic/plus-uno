@@ -6,6 +6,7 @@ import { StepStage } from '@/lib/navigationMotion';
 import { BrowserWindow } from './template-page.jsx';
 import { ScreenStage } from './fit-stage.jsx';
 import { typeStyle } from './type-style.js';
+import { ACCOUNT } from './template-demo.jsx';
 
 /**
  * The multi-step task, shared by the Frame, Form and Common actions pages: one
@@ -27,8 +28,6 @@ export const BAR_TOKEN = '--footer-height';
 export const TASK_BAR_TOKEN = '--frame-footer-height';
 
 export const TASK_STEPS = ['Student', 'Schedule', 'Goals', 'Materials', 'Review'];
-
-const ACCOUNT = { id: 'john-doe', name: 'John Doe', role: 'Lead' };
 
 /** One step list for a stepper in a Modal: visited steps come back, the rest wait. */
 export const stepItems = (labels, at, go) => labels.map((label, i) => ({

@@ -82,6 +82,15 @@
         border-bottom-color: var(--ds-border-bold);
     }
 
+    // A row head (`th scope="row"`) wears the head row's type, so a table needs no inline style on it.
+    tbody th {
+        height: var(--plus-table-row-height);
+        font: var(--heading-xxs);
+        letter-spacing: var(--heading-xxs-tracking);
+        color: var(--ds-text-subtle);
+        text-align: left;
+    }
+
     tbody td {
         height: var(--plus-table-row-height);
         font: var(--body-default);
