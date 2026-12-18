@@ -573,7 +573,10 @@ const chooseRange = async (canvasElement, label) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: /^Show: / }));
     const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await body.findByRole('option', { name: label }));
+    const choice = await body.findByRole('option', { name: label });
+    // The list takes no pointer while it opens.
+    await waitFor(() => expect(getComputedStyle(choice).pointerEvents).not.toBe('none'));
+    await userEvent.click(choice);
     await waitFor(() => expect(canvas.getByRole('button', { name: /^Show: / })).toHaveTextContent(`Show: ${label}`));
 };
 

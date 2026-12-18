@@ -360,7 +360,10 @@ export const TestNoClippedCellsAt1280 = {
         const table = (name) => canvas.getByRole('table', { name });
         const pick = async (label, option) => {
             await userEvent.click(canvas.getByRole('button', { name: label }));
-            await userEvent.click(await body.findByRole('option', { name: option }));
+            const choice = await body.findByRole('option', { name: option });
+            // The list takes no pointer while it opens.
+            await waitFor(() => expect(getComputedStyle(choice).pointerEvents).not.toBe('none'));
+            await userEvent.click(choice);
         };
 
         await expect(within(table('Call-offs to decide')).getAllByRole('checkbox', { name: /^Select row/ })).toHaveLength(3);

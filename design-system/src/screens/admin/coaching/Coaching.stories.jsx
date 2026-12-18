@@ -72,7 +72,10 @@ const body = (canvasElement) => within(canvasElement.ownerDocument.body);
 
 const pickFilter = async (canvasElement, name, option) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name }));
-    await userEvent.click(await body(canvasElement).findByRole('option', { name: option }));
+    const choice = await body(canvasElement).findByRole('option', { name: option });
+    // The list takes no pointer while it opens.
+    await waitFor(() => expect(getComputedStyle(choice).pointerEvents).not.toBe('none'));
+    await userEvent.click(choice);
 };
 
 /** The page as board 1 draws it: Coaching › Flags, my 14 recordings to review. */
