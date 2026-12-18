@@ -124,3 +124,21 @@ export function elementsInView(elements, isBlanket) {
   const top = blankets.reduce((a, b) => ((b.zIndex ?? 0) >= (a.zIndex ?? 0) ? b : a));
   return elements.filter((e) => hasAncestor(e, index, (a) => a === top));
 }
+
+/**
+ * The rows of a repeated list, in order from the top: the measured rows that
+ * share one `listId` (the element their DOM parent is), when there are at
+ * least three and they stack in one column (each starts at the left the others
+ * do and below the one before it). Anything else is not a list a reader runs
+ * a finger down.
+ */
+export function listsOf(elements) {
+  const lists = [];
+  for (const rows of groupBy(elements.filter((e) => e.listId && e.axes), (e) => e.listId).values()) {
+    if (rows.length < 3) continue;
+    const ordered = [...rows].sort((a, b) => a.box.top - b.box.top);
+    const column = ordered.every((r, i) => Math.abs(r.box.left - ordered[0].box.left) <= 1 && (i === 0 || r.box.top >= ordered[i - 1].box.top + ordered[i - 1].box.height - TOLERANCE));
+    if (column) lists.push(ordered);
+  }
+  return lists;
+}

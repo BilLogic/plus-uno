@@ -573,13 +573,22 @@ export function measure(parts = {}) {
   /** The list row, tile or comment this text sits in, as a key; null outside one. */
   const ITEM = 'li, [role=listitem], article.plus-comment, .plus-tile, .plus-choice-tile, .plus-template-card';
   const itemIds = new Map(); // a Map, not a WeakMap: the key count names the next item
-  const itemKeyOf = (el) => {
+  const itemOf = (el) => {
     let item = el.closest(ITEM);
     // A row of a list that sets no item role (Home rows are plain divs) is the list's direct child.
     for (let node = el; !item && node && node !== document.body; node = node.parentElement) if (node.parentElement?.matches('[role=list]')) item = node;
+    return item;
+  };
+  const itemKeyOf = (el) => {
+    const item = itemOf(el);
     if (!item) return null;
     if (!itemIds.has(item)) itemIds.set(item, `item${itemIds.size + 1}`);
     return itemIds.get(item);
+  };
+  /** The list or grid the item sits in, as a key: the items that share it are siblings. */
+  const itemGroupOf = (el) => {
+    const parent = itemOf(el)?.parentElement;
+    return parent ? domId(parent) : null;
   };
   /**
    * Why a piece of text may be medium weight: it sits beside an icon (Body/default/medium),
@@ -599,6 +608,7 @@ export function measure(parts = {}) {
     pagination: Boolean(el.closest('.plus-pagination')),
     inMenu: Boolean(el.closest('[role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], .plus-dropdown-menu')),
     itemName: itemKeyOf(el),
+    itemGroup: itemGroupOf(el),
   });
   /** Text of something switched off: a disabled control, the label of one, or a disabled item or field (exempt from contrast, WCAG 1.4.3). */
   const disabledTextOf = (el) =>
@@ -608,6 +618,108 @@ export function measure(parts = {}) {
   const textFacts = (el) => {
     const text = ownTextOf(el);
     return text ? { text, ...phraseOf(el), place: placeOf(el), textContext: textContextOf(el), disabledText: disabledTextOf(el) } : null;
+  };
+
+  // Repeated rows and tiles: what the list-axes, row-pitch and text-inset rules read.
+  const domIds = new Map();
+  /** A key for a DOM node, the same for every element that names it. */
+  const domId = (node) => {
+    if (!domIds.has(node)) domIds.set(node, `n${domIds.size + 1}`);
+    return domIds.get(node);
+  };
+  const flowCache = new Map();
+  const flowOf = (node) => {
+    if (!flowCache.has(node)) flowCache.set(node, inFlow(node));
+    return flowCache.get(node);
+  };
+  /** The center of a leading mark: its icon when it holds one, else its box. */
+  const markCenter = (kid) => {
+    const icon = [...kid.querySelectorAll('i, svg, img, .plus-icon')].find(visible);
+    const r = (icon ?? kid).getBoundingClientRect();
+    return round(r.left + r.width / 2);
+  };
+  /**
+   * The axes of a row: the center of its leading mark (a first child that sets
+   * no text and is at most 64 wide), where its title starts (the first child
+   * with text after it) and where its trailing child ends. Null when the row
+   * has no title.
+   */
+  const axesOf = (el) => {
+    const kids = flowOf(el);
+    if (kids.length < 2) return null;
+    const mark = linesOf(kids[0]) === 0 && kids[0].getBoundingClientRect().width <= 64 ? 0 : -1;
+    const title = kids.findIndex((k, i) => i > mark && linesOf(k) > 0);
+    if (title < 0) return null;
+    const last = kids.length - 1;
+    return {
+      mark: mark === 0 ? markCenter(kids[0]) : null,
+      title: leadOf(kids[title]) ?? round(kids[title].getBoundingClientRect().left),
+      trail: last > title ? round(kids[last].getBoundingClientRect().right) : null,
+    };
+  };
+  /** The visible text's extent inside an element, as its distance from each edge of the box, or null when it sets none. */
+  const textInsetOf = (el) => {
+    const r = el.getBoundingClientRect();
+    let left = Infinity;
+    let right = -Infinity;
+    let top = Infinity;
+    let bottom = -Infinity;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent.trim() || clipped(node.parentElement)) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const t of range.getClientRects()) {
+        if (t.width <= 1 || t.height <= 1) continue;
+        left = Math.min(left, t.left);
+        right = Math.max(right, t.right);
+        top = Math.min(top, t.top);
+        bottom = Math.max(bottom, t.bottom);
+      }
+    }
+    return left === Infinity ? null : { left: round(left - r.left), right: round(r.right - right), top: round(top - r.top), bottom: round(r.bottom - bottom) };
+  };
+  /**
+   * Where a tile sits among its siblings: the list or grid (three or more
+   * in-flow children) within three levels above it, and the path down from that
+   * list's child to the tile, so the same field of each sibling shares a key.
+   */
+  const cohortOf = (el) => {
+    const path = [];
+    let node = el;
+    for (let depth = 0; depth < 3 && node.parentElement && node.parentElement !== document.body; depth += 1) {
+      const parent = node.parentElement;
+      if (flowOf(parent).length >= 3) return `${domId(parent)}:${path.join('.')}`;
+      path.unshift([...parent.children].indexOf(node));
+      node = parent;
+    }
+    return null;
+  };
+  /**
+   * The action beside a heading in a Card, when the two are not items of one
+   * flex row (which `center-line` reads): the first button, at the nearest
+   * level above the heading that holds one, that starts at the heading's right
+   * and shares some of its height.
+   */
+  const headerActionOf = (el) => {
+    if (!el.matches('h1, h2, h3, h4, h5, h6, [role=heading]')) return null;
+    const card = el.closest('.plus-template-card');
+    if (!card) return null;
+    const h = el.getBoundingClientRect();
+    for (let node = el.parentElement; node && node !== card.parentElement; node = node.parentElement) {
+      const action = [...node.querySelectorAll('button, [role=button], a.plus-btn')].find((b) => {
+        if (el.contains(b) || !visible(b)) return false;
+        const r = b.getBoundingClientRect();
+        return r.left >= h.right - 1 && r.top < h.bottom && r.bottom > h.top;
+      });
+      if (!action) continue;
+      const own = [...node.children].find((c) => c.contains(el));
+      const there = [...node.children].find((c) => c.contains(action));
+      const cs = getComputedStyle(node);
+      const oneRow = own && there && own !== there && /flex/.test(cs.display) && cs.flexDirection === 'row' && cs.flexWrap === 'nowrap';
+      return oneRow ? null : { ...boxOf(action), label: labelOf(action) };
+    }
+    return null;
   };
 
   // Pass one: what to measure. A control's drawn box stands in for the control.
@@ -656,6 +768,8 @@ export function measure(parts = {}) {
     const isTable = el.matches('table, [role=table], [role=grid], [role=treegrid]');
     const said = textFacts(source);
     const isPopup = POPUPS.some((c) => el.classList.contains(c));
+    const row = flex && !cs.flexDirection.startsWith('column') && cs.flexWrap === 'nowrap' && !control;
+    const filled = !control && !CLEAR.test(cs.backgroundColor);
     const nestedRadius = nestedRadiusOf(el, cs);
     const fileParts = filePartsOf(el) ?? filePartsOf(source);
     out.push({
@@ -690,6 +804,13 @@ export function measure(parts = {}) {
       selected: isSelected(source),
       align: /flex|grid/.test(cs.display) ? cs.alignItems : null,
       items: /flex|grid/.test(cs.display) || el.matches(LIST) ? itemsOf(el) : null,
+      // A row of a repeated list: the list it sits in and its three axes.
+      listId: row && el.parentElement && flowOf(el.parentElement).length >= 3 ? domId(el.parentElement) : null,
+      axes: row && el.parentElement && flowOf(el.parentElement).length >= 3 ? axesOf(el) : null,
+      filled,
+      cohort: filled && r.width <= 400 ? cohortOf(el) : null,
+      textInset: filled && r.width <= 400 ? textInsetOf(el) : null,
+      headerAction: headerActionOf(source),
       nav: nav ? { region: ids.get(nav.region) ?? null, depth: nav.depth, part: nav.part } : null,
       lead: nav ? leadOf(navOf.has(el) ? el : source) : null,
       heading: heading ? { ...boxOf(heading), label: labelOf(heading), id: ids.get(heading) ?? null } : null,

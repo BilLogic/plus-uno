@@ -37,7 +37,7 @@ import { LAYER_LADDER, MEASURE_PARTS } from './lib/redline/parts.mjs';
 import { REAL_SCALE_CSS, settle } from './lib/redline/settle.mjs';
 import { DEFAULT_HEIGHT, DEFAULT_WIDTHS } from './lib/redline/runner.mjs';
 import { TEMPLATE_SPECS } from './lib/redline/template-specs.mjs';
-import { controlHeights, cornerRadii, layerSteps, modalFit, popupPlacement, spacingSteps } from './lib/redline/tokens.mjs';
+import { controlHeights, cornerRadii, layerSteps, modalFit, popupPlacement, spacingSteps, tileInset } from './lib/redline/tokens.mjs';
 
 /** Strips internal location, second box and guide fields so published JSON shape stays unchanged. */
 export const stripForJson = ({ at, second, guide, ...rest }) => rest;
@@ -86,7 +86,7 @@ export function slugOf(pageUrl) {
 /**
  * Loads the design-system token values used by the redline judge.
  *
- * @returns {{ steps: number[], heights: Record<string, number[]>, layers: object[], popup: object, modal: object, radii: object, templateSpecs: object }}
+ * @returns {{ steps: number[], heights: Record<string, number[]>, layers: object[], popup: object, modal: object, radii: object, tileInset: number, templateSpecs: object }}
  */
 export const loadRedlineValues = () => ({
   steps: spacingSteps(),
@@ -95,6 +95,7 @@ export const loadRedlineValues = () => ({
   popup: popupPlacement(),
   modal: modalFit(),
   radii: cornerRadii(),
+  tileInset: tileInset(),
   templateSpecs: TEMPLATE_SPECS,
 });
 
