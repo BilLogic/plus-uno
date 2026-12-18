@@ -86,7 +86,7 @@ const isDocsStory = (id) => DOCS_STORY_PREFIXES.some((p) => id.startsWith(p)) &&
 /**
  * Selects runnable stories from a built Storybook `index.json`, skipping docs
  * entries, Foundations and Get started specimen stories (not product) and the
- * redline fixtures (unless a filter is given), and optionally filtering by string substring or RegExp against story
+ * redline fixtures (unless the filter names them), and optionally filtering by string substring or RegExp against story
  * id or title.
  *
  * @param {{ entries?: Record<string, object> }} index
@@ -95,6 +95,8 @@ const isDocsStory = (id) => DOCS_STORY_PREFIXES.some((p) => id.startsWith(p)) &&
  */
 export const selectStories = (index, { filter = null } = {}) => {
   const entries = Object.values(index?.entries ?? {});
+  const namesFixtures =
+    filter instanceof RegExp ? filter.test(FIXTURE_STORY_PREFIX) || filter.test('redline-fixtures') : String(filter ?? '').toLowerCase().includes('redline-fixtures');
   const matchesFilter = (entry) => {
     if (!filter) return true;
     if (filter instanceof RegExp) return filter.test(entry.id) || filter.test(entry.title ?? '');
@@ -102,7 +104,7 @@ export const selectStories = (index, { filter = null } = {}) => {
     return entry.id.toLowerCase().includes(needle) || (entry.title ?? '').toLowerCase().includes(needle);
   };
   return entries
-    .filter((entry) => entry?.type === 'story' && typeof entry.id === 'string' && !isDocsStory(entry.id) && (!isFixture(entry.id) || Boolean(filter)) && matchesFilter(entry))
+    .filter((entry) => entry?.type === 'story' && typeof entry.id === 'string' && !isDocsStory(entry.id) && (!isFixture(entry.id) || namesFixtures) && matchesFilter(entry))
     .map((entry) => ({
       id: entry.id,
       title: entry.title ?? '',

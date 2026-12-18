@@ -137,6 +137,10 @@ test('selectStories skips Foundations, Get started and the redline fixtures; a f
     selectStories(index, { filter: 'redline-fixtures--' }).map((s) => s.id),
     ['get-started-redline-fixtures--reflection-before-redesign'],
   );
+  assert.deepEqual(
+    selectStories(index, { filter: 'get-started' }).map((s) => s.id),
+    [],
+  );
 });
 
 test('selectStories supports optional string or RegExp filter against id and title', () => {
