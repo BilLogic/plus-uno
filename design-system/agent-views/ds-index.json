@@ -18469,8 +18469,8 @@
 				{
 					"name": "scene",
 					"type": "enum",
-					"required": false,
-					"default": "'no-matches'",
+					"required": true,
+					"default": null,
 					"values": [
 						"generating-trust",
 						"determining-what-students-know",
@@ -18627,7 +18627,7 @@
 					"\n",
 					"| Prop | Type | Default | Description |\n",
 					"|------|------|---------|-------------|\n",
-					"| `scene` | enum | `'no-matches'` | Which scene: a drawn moment of online tutoring, for a full view met once or one card or notice. |\n",
+					"| `scene` | enum (required) | — | Which scene: a drawn moment of online tutoring, for a full view met once or one card or notice. |\n",
 					"| `size` | number | `240` | The picture's width in pixels, 160 or 240; its height follows its own proportions. |\n",
 					"| `title` | string | — | Makes the scene an image with this name. Without it the scene is decorative and hidden. |\n",
 					"| `className` | string | `''` | Extra class names added to the scene's frame element beside the component's own. |\n",
@@ -78277,7 +78277,7 @@
 				"- **Language.** How we write every word, for everyone PLUS reaches.\n",
 				"- **Messages.** What to say when something happens.\n",
 				"- **Logos.** The PLUS mark, with or without the wordmark.\n",
-				"- **Illustrations.** Hand-drawn characters for moments with room to breathe.\n",
+				"- **Illustrations.** Drawn scenes of online tutoring for moments with room to breathe.\n",
 				"\n",
 				"### Visual\n",
 				"\n",

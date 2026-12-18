@@ -10719,9 +10719,6 @@
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
   .plus-form-checkbox-wrapper.plus-choice-tile .plus-choice-tile-illustration {
-    --_tile-frame-share: 45%;
-    --_tile-overhang-top: 7%;
-    --_tile-overhang-bottom: 23%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -10739,10 +10736,6 @@
   .plus-form-checkbox-wrapper.plus-choice-tile .plus-choice-tile-illustration > video {
     block-size: auto;
     object-fit: contain;
-  }
-  .plus-form-checkbox-wrapper.plus-choice-tile .plus-choice-tile-illustration > .plus-illustration {
-    max-inline-size: var(--_tile-frame-share);
-    margin-block: var(--_tile-overhang-top) var(--_tile-overhang-bottom);
   }
   .plus-form-checkbox-wrapper.plus-choice-tile .plus-form-checkbox-row {
     justify-content: center;
@@ -11960,9 +11953,6 @@
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
   .plus-form-radio-wrapper.plus-choice-tile .plus-choice-tile-illustration {
-    --_tile-frame-share: 45%;
-    --_tile-overhang-top: 7%;
-    --_tile-overhang-bottom: 23%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -11980,10 +11970,6 @@
   .plus-form-radio-wrapper.plus-choice-tile .plus-choice-tile-illustration > video {
     block-size: auto;
     object-fit: contain;
-  }
-  .plus-form-radio-wrapper.plus-choice-tile .plus-choice-tile-illustration > .plus-illustration {
-    max-inline-size: var(--_tile-frame-share);
-    margin-block: var(--_tile-overhang-top) var(--_tile-overhang-bottom);
   }
   .plus-form-radio-wrapper.plus-choice-tile .plus-form-radio-row {
     justify-content: center;
