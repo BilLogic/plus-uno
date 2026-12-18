@@ -36,4 +36,4 @@ Login, NoInvitation, LoggedOut, SessionEnded, LoginFailed, GooglePending, Clever
 What this Screen draws belongs to its canvas and its parts.
 
 - **Template:** `Card`, `Page`
-- **Components:** `Button`, `Heading`, `Illustration`, `Link`, `Logo`, `SectionMessage`
+- **Components:** `Button`, `Heading`, `Link`, `Logo`, `SectionMessage`

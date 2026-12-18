@@ -197,26 +197,9 @@ export default defineConfig({
               }
             }
           },
-          // Name the addon's entry explicitly so the list is whole and ordered
-          // whatever Vitest's array-merge rules are. Vitest 4 replaced config
-          // arrays, so naming only our file deleted the ones
-          // @storybook/addon-vitest injects from its own `config()` hook (the
-          // addon then re-added a browser setup file later, from
-          // `configureVitest`, against a different config object). Vitest 5
-          // appends inherited arrays instead; on 5.0.4 the resolved project list
-          // is exactly these two, in this order, once each.
-          //
-          // Storybook prints an info box offering to let you delete
-          // .storybook/vitest.setup.ts, on the grounds that since 10.3 the addon
-          // applies preview annotations itself. Do not take it: without a local
-          // setProjectAnnotations the addon loads
-          // setup-file-with-project-annotations.js instead, whose graph fails to
-          // import under Vite 8 ("aria-query does not provide an export named
-          // 'elementRoles'") and every story file aborts. Measured, not assumed.
-          setupFiles: [
-            '@storybook/addon-vitest/internal/setup-file',
-            '.storybook/vitest.setup.ts'
-          ]
+          // No `setupFiles`: since Storybook 11 the addon applies .storybook/preview
+          // and the registered addons' previews itself, and throws if a setup file
+          // calls setProjectAnnotations. It injects its own setup file.
         }
       }]
     }

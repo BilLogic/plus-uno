@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Illustration, Link, SectionMessage } from '@/components';
+import { Button, Link, SectionMessage } from '@/components';
 import { Card } from '@/templates';
 
 /**
@@ -66,9 +66,6 @@ const LoginCard = ({
                     >
                         Log in with the Google account your invitation was sent to, or{' '}
                         <Link href={contactHref}>contact us</Link>.
-                        <div style={{ marginBlockStart: 'var(--stack-md)' }}>
-                            <Illustration scene="no-access" size={160} />
-                        </div>
                     </SectionMessage>
                 );
             default:

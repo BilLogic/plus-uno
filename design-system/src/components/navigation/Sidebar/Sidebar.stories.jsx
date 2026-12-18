@@ -1147,6 +1147,8 @@ export const InnerKeyboard = {
         back.focus();
         await userEvent.keyboard('{Enter}');
         await waitFor(() => expect(within(canvasElement).getByRole('list', { name: 'Open Sessions' })).toBeVisible());
+        // The swap back is still fading when the play ends; the scan reads it settled.
+        await settled(canvasElement);
     },
 };
 

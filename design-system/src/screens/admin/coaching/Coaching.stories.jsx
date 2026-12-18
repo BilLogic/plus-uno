@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
 import CoachingPage from '@/flows/admin/coaching/CoachingPage.jsx';
 import {
     AREAS,
@@ -72,7 +73,7 @@ const body = (canvasElement) => within(canvasElement.ownerDocument.body);
 
 const pickFilter = async (canvasElement, name, option) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name }));
-    await userEvent.click(await body(canvasElement).findByRole('option', { name: option }));
+    await clickWhenPointable(await body(canvasElement).findByRole('option', { name: option }));
 };
 
 /** The page as board 1 draws it: Coaching › Flags, my 14 recordings to review. */
