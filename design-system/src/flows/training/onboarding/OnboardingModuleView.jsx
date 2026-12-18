@@ -1,13 +1,16 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
     Button,
+    CheckboxGroup,
     EmptyState,
     Heading,
+    Icon,
     Illustration,
     Image,
     PageHeader,
+    RadioGroup,
     SectionMessage,
     Sidebar,
     Skeleton,
@@ -18,7 +21,7 @@ import { StepStage } from '@/templates';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import ModuleBlocks from './ModuleBlocks.jsx';
-import { COVER_STEP_ID, stepsOf } from './moduleSteps.js';
+import { COVER_STEP_ID, countWord, isRight, ordinal, stepsOf } from './moduleSteps.js';
 
 /** The patterns this view follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Errors', 'Loading', 'Notifications', 'Common actions', 'Navigation', 'Disabled'];
@@ -80,6 +83,124 @@ ReadingStep.propTypes = {
     profile: PropTypes.object,
 };
 
+/** The picks that count as an answer: a single choice from its first pick, a select-all once as many are picked as there are right answers. */
+const isAnswered = (question, selected) =>
+    question.kind === 'multiple' ? selected.length >= question.correct.length : selected != null;
+
+/**
+ * A quiz question: its stem and options, and at once a line saying right or
+ * Not quite and why. A wrong pick can be changed. Select-all waits until as
+ * many options are picked as there are right ones before it judges.
+ */
+const QuizStep = ({ module, question, entry, onPick }) => {
+    const headingId = useId();
+    const isMultiple = question.kind === 'multiple';
+    const selected = entry?.selected ?? (isMultiple ? [] : null);
+    const judged = isAnswered(question, selected);
+    const right = judged && isRight(question, selected);
+    const Group = isMultiple ? CheckboxGroup : RadioGroup;
+    return (
+        <div style={column('var(--stack-2xl)')}>
+            <div style={column('var(--stack-sm)')}>
+                <div className="body-sm" style={meta}>
+                    {`Quiz · question ${module.quiz.indexOf(question) + 1} of ${module.quiz.length}`}
+                </div>
+                <Heading as="h2" size="lg">Check what you learned</Heading>
+            </div>
+            <div style={column('var(--stack-md)')}>
+                <Heading id={headingId} as="h3" size="sm">{question.question}</Heading>
+                {isMultiple ? <div className="body-sm" style={meta}>Select all that apply</div> : null}
+                <Group
+                    aria-labelledby={headingId}
+                    appearance="soft"
+                    options={question.options}
+                    value={selected}
+                    onChange={(value) => onPick(question, value)}
+                />
+                <p
+                    role="status"
+                    aria-label="Your answer"
+                    className="body-md"
+                    style={{
+                        margin: 0,
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        gap: 'var(--inline-sm)',
+                        color: right ? 'var(--ds-text-success)' : 'var(--ds-text-danger)',
+                    }}
+                >
+                    {judged ? (
+                        <>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', blockSize: '1lh' }}>
+                                <Icon name={right ? 'check' : 'xmark'} size={16} color={right ? 'success' : 'danger'} />
+                            </span>
+                            <span>{right ? question.right : question.wrong}</span>
+                        </>
+                    ) : null}
+                </p>
+            </div>
+        </div>
+    );
+};
+
+QuizStep.propTypes = {
+    module: PropTypes.object.isRequired,
+    question: PropTypes.object.isRequired,
+    entry: PropTypes.object,
+    onPick: PropTypes.func.isRequired,
+};
+
+/** The quiz summary: each question and whether it was right on the first try, with a note that scores are not graded. */
+const QuizDoneStep = ({ module, answers }) => {
+    const firstRight = module.quiz.filter((question) => isRight(question, answers[question.id]?.picks?.[0]));
+    const total = module.quiz.length;
+    const capital = (word) => word.charAt(0).toUpperCase() + word.slice(1);
+    return (
+        <div style={column('var(--stack-2xl)')}>
+            <div style={column('var(--stack-sm)')}>
+                <div className="body-sm" style={meta}>Quiz · done</div>
+                <Heading as="h2" size="lg">Quiz done</Heading>
+            </div>
+            <p className="body-md" style={{ margin: 0, color: 'var(--ds-text)' }}>
+                {`You answered all ${countWord(total)}. ${capital(countWord(firstRight.length))} ${firstRight.length === 1 ? 'was' : 'were'} right on the first try.`}
+            </p>
+            <ul aria-label="Quiz results" style={{ margin: 0, padding: 0, listStyle: 'none' }}>
+                {module.quiz.map((question, index) => {
+                    const picks = answers[question.id]?.picks ?? [];
+                    const first = isRight(question, picks[0]);
+                    const tries = picks.findIndex((pick) => isRight(question, pick)) + 1;
+                    return (
+                        <li
+                            key={question.id}
+                            style={{
+                                display: 'flex',
+                                gap: 'var(--inline-md)',
+                                paddingBlock: 'var(--stack-md)',
+                                borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
+                            }}
+                        >
+                            <span style={{ display: 'inline-flex', alignItems: 'center', blockSize: '1lh' }}>
+                                <Icon name={first ? 'check' : 'rotate'} size={16} color={first ? 'success' : 'subtle'} />
+                            </span>
+                            <div style={column('var(--stack-sm)')}>
+                                <span className="body-md" style={{ color: 'var(--ds-text)' }}>{`${index + 1}. ${question.summaryQuestion}`}</span>
+                                <span className="body-sm" style={meta}>
+                                    {first ? 'Right on the first try.' : `Right on the ${ordinal(Math.max(tries, 2))} try: ${question.reason}`}
+                                </span>
+                            </div>
+                        </li>
+                    );
+                })}
+            </ul>
+            <SectionMessage appearance="secondary" dismissible={false}>
+                Scores are not graded. The quiz is here to help you check what you learned.
+            </SectionMessage>
+        </div>
+    );
+};
+
+QuizDoneStep.propTypes = { module: PropTypes.object.isRequired, answers: PropTypes.object.isRequired };
+
 /**
  * The body of the Onboarding module page: the Sidebar in inner mode, the module
  * title over the current step, and the footer group.
@@ -94,6 +215,8 @@ export const OnboardingModuleViewBody = ({
     saveFailed = false,
     onBack,
     onNext,
+    onAnswer,
+    initialAnswers,
     onSaveAndExit,
     onExitToOnboarding,
     onOpenStep,
@@ -108,6 +231,8 @@ export const OnboardingModuleViewBody = ({
     const [internalStepId, setInternalStepId] = useState(currentStepId ?? COVER_STEP_ID);
     const activeId = currentStepId ?? internalStepId;
     const lastStepId = useRef(activeId);
+    // Each quiz question: what is picked now, and every pick that was judged, first to last.
+    const [answers, setAnswers] = useState(initialAnswers ?? {});
 
     // Focus moves to the page's h1 when the step changes, never on the first render.
     useEffect(() => {
@@ -127,20 +252,31 @@ export const OnboardingModuleViewBody = ({
     const done = doneIds ?? steps.slice(0, index).map((step) => step.id);
 
     const go = (stepId) => setInternalStepId(stepId);
+
+    const handlePick = (question, value) => {
+        const entry = answers[question.id] ?? { picks: [] };
+        const judged = isAnswered(question, value);
+        const picks = judged ? [...entry.picks, value] : entry.picks;
+        setAnswers({ ...answers, [question.id]: { selected: value, picks } });
+        // Only the first judged pick goes to the team.
+        if (judged && entry.picks.length === 0) onAnswer?.(question.id, value);
+    };
+
+    // The Sidebar has one Quiz row for every quiz step; it opens the first.
     const handleSelect = (stepId) => {
-        const step = steps.find((candidate) => candidate.id === stepId);
+        const step = steps.find((candidate) => (candidate.rowId ?? candidate.id) === stepId);
         if (!step || step.kind === 'upcoming') return;
-        go(stepId);
+        go(step.id);
         onOpenStep?.(stepId);
     };
 
     const sidebarInner = useMemo(() => ({
         areaLabel: 'Onboarding',
         label: 'Module sections',
-        rows: isReady ? steps.map((step) => ({
-            id: step.id,
+        rows: isReady ? steps.filter((step, at) => steps.findIndex((other) => (other.rowId ?? other.id) === (step.rowId ?? step.id)) === at).map((step) => ({
+            id: step.rowId ?? step.id,
             text: step.title,
-            done: done.includes(step.id),
+            done: steps.filter((other) => (other.rowId ?? other.id) === (step.rowId ?? step.id)).every((other) => done.includes(other.id)),
             disabled: step.kind === 'upcoming',
             disabledText: step.kind === 'upcoming' ? 'Opens after the reading' : undefined,
         })) : [],
@@ -157,7 +293,7 @@ export const OnboardingModuleViewBody = ({
         <Sidebar
             user="tutor"
             storageKey={null}
-            activeId={isReady ? activeId : undefined}
+            activeId={isReady ? (current.rowId ?? activeId) : undefined}
             inner={sidebarInner}
             onBack={onExitToOnboarding}
             onSelect={handleSelect}
@@ -201,7 +337,10 @@ export const OnboardingModuleViewBody = ({
 
     const isCover = current.kind === 'cover';
     const section = module.sections.find((candidate) => candidate.id === current.id);
-    const nextWaits = !next || next.kind === 'upcoming';
+    const isQuestion = current.kind === 'quiz';
+    const questionEntry = isQuestion ? answers[current.question.id] : undefined;
+    const questionWaits = isQuestion && !(questionEntry && isAnswered(current.question, questionEntry.selected) && isRight(current.question, questionEntry.selected));
+    const nextWaits = !next || next.kind === 'upcoming' || questionWaits;
 
     return (
         <FlowShell
@@ -244,9 +383,17 @@ export const OnboardingModuleViewBody = ({
         >
             {/* Focusable so the keyboard can scroll the page when its content has nothing to focus. */}
             <div tabIndex={0} aria-label={current.title} style={{ outlineOffset: 'var(--focus-ring-width)' }}>
-                <StepStage step={index} axis="down">
+                {/* The stage clips what overflows it, so it grows by the focus ring's reach and the content stays where it was. */}
+                <StepStage
+                    step={index}
+                    axis="down"
+                    style={{ margin: 'calc(var(--focus-ring-width) * -2)', padding: 'calc(var(--focus-ring-width) * 2)' }}
+                >
                     <div style={column('var(--stack-2xl)')}>
-                        {isCover ? <CoverStep module={module} /> : <ReadingStep module={module} section={section} profile={profile} />}
+                        {isCover ? <CoverStep module={module} /> : null}
+                        {current.kind === 'reading' ? <ReadingStep module={module} section={section} profile={profile} /> : null}
+                        {isQuestion ? <QuizStep module={module} question={current.question} entry={questionEntry} onPick={handlePick} /> : null}
+                        {current.kind === 'quiz-done' ? <QuizDoneStep module={module} answers={answers} /> : null}
                         {saveFailed ? (
                             <SectionMessage appearance="warning" title="Couldn't save your progress." dismissible={false}>
                                 Check your connection, then choose Save and exit again.
@@ -276,6 +423,17 @@ OnboardingModuleViewBody.propTypes = {
             title: PropTypes.string.isRequired,
             blocks: PropTypes.arrayOf(PropTypes.object).isRequired,
         })).isRequired,
+        quiz: PropTypes.arrayOf(PropTypes.shape({
+            id: PropTypes.string.isRequired,
+            kind: PropTypes.oneOf(['single', 'multiple']).isRequired,
+            question: PropTypes.string.isRequired,
+            options: PropTypes.arrayOf(PropTypes.shape({ value: PropTypes.string.isRequired, label: PropTypes.string.isRequired })).isRequired,
+            correct: PropTypes.arrayOf(PropTypes.string).isRequired,
+            right: PropTypes.string.isRequired,
+            wrong: PropTypes.string.isRequired,
+            reason: PropTypes.string.isRequired,
+            summaryQuestion: PropTypes.string.isRequired,
+        })),
         upcoming: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string.isRequired, title: PropTypes.string.isRequired })),
     }).isRequired,
     /** The tutor's profile: a block that depends on it shows only the version that fits. */
@@ -294,6 +452,10 @@ OnboardingModuleViewBody.propTypes = {
     onBack: PropTypes.func,
     /** Called with the step id it goes on to. */
     onNext: PropTypes.func,
+    /** Called with a quiz question's id and the tutor's first pick (an option value, or a list of them for select-all); never again for that question. */
+    onAnswer: PropTypes.func,
+    /** Quiz answers to start from, by question id: `{ selected, picks }`, where `picks` are the judged picks in order. */
+    initialAnswers: PropTypes.object,
     /** Called by Save and exit. */
     onSaveAndExit: PropTypes.func,
     /** Called by the inner Sidebar's back row to return to Onboarding. */

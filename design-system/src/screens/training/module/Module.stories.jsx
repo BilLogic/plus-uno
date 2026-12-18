@@ -16,6 +16,14 @@ const TEST = ['!dev'];
 const DONE_BEFORE = {
     'before-students-join': ['before-you-start'],
     tutoring: ['before-you-start', 'before-students-join', 'getting-started'],
+    quiz: ['before-you-start', 'before-students-join', 'getting-started', 'tutoring', 'tools-for-supporting-students'],
+};
+
+/** A tutor's quiz answers: the judged picks in order and what is picked now. */
+const WRONG_THEN_RIGHT = {
+    'help-request': { picks: ['dashboard-turn', 'right-away'], selected: 'right-away' },
+    'needs-you-soon': { picks: [['needs-motivation', 'needs-content-help']], selected: ['needs-motivation', 'needs-content-help'] },
+    'late-student': { picks: ['you'], selected: 'you' },
 };
 
 /**
@@ -25,7 +33,10 @@ const DONE_BEFORE = {
  * what it covers; each reading section is built from content blocks: body
  * text, numbered steps, a note and a status glossary, and a block that depends
  * on the tutor's profile shows only the version that fits, with a line saying
- * why. Quiz and Reflect are listed as coming up.
+ * why. The quiz follows the reading, one question to a step: a pick is judged
+ * at once, a wrong pick can be changed, Next waits for a right answer, and the
+ * summary lists each question's first-try result with no score. Reflect is
+ * listed as coming up.
  *
  * Run: npx vitest run --project=storybook design-system/src/screens/training/module/Module.stories.jsx
  */
@@ -66,10 +77,10 @@ export const BeforeYouStart = {
         await expect(canvasElement.querySelector('[data-testid="module-cover"] img')).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 3, name: 'In this module' })).toBeInTheDocument();
 
-        // The sidebar lists every step; Quiz and Reflect are coming up
+        // The sidebar lists every step; Reflect is coming up
         const rows = within(canvas.getByRole('list', { name: 'Module sections' }));
         await expect(rows.getByRole('button', { name: /Before you start/ })).toHaveAttribute('aria-current', 'page');
-        await expect(rows.getByRole('button', { name: /Quiz/ })).toHaveAttribute('aria-disabled', 'true');
+        await expect(rows.getByRole('button', { name: /Quiz/ })).not.toHaveAttribute('aria-disabled');
         await expect(rows.getByRole('button', { name: /Reflect/ })).toHaveAttribute('aria-disabled', 'true');
 
         // Footer: Save and exit and Start module, no Back
@@ -226,20 +237,161 @@ export const TestHandlers = {
     },
 };
 
-/** Test walk: left alone, the view reads through every section in order and stops where the quiz will start. */
+/**
+ * Board 4, Quiz question, wrong pick: the tutor picked "When their turn comes
+ * on the dashboard"; the page says Not quite and why, the pick can be changed,
+ * and Next waits.
+ */
+export const QuizNotQuite = {
+    name: 'Quiz question, not quite',
+    args: {
+        currentStepId: 'quiz-1',
+        doneIds: DONE_BEFORE.quiz,
+        saved: true,
+        initialAnswers: { 'help-request': { picks: ['dashboard-turn'], selected: 'dashboard-turn' } },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByText('Quiz · question 1 of 3')).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 3, name: /^You are halfway through your rotation/ })).toBeInTheDocument();
+        await expect(canvas.getByRole('radio', { name: 'When their turn comes on the dashboard' })).toBeChecked();
+        await expect(canvas.getByRole('status', { name: 'Your answer' })).toHaveTextContent('Not quite. Help requests come first, even mid-rotation. Pick again.');
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
+    },
+};
+
+/**
+ * Board 5, Quiz question, select all, right: both statuses picked; the page
+ * says Right and why, and Next is on.
+ */
+export const QuizSelectAll = {
+    name: 'Quiz question, select all',
+    args: {
+        currentStepId: 'quiz-2',
+        doneIds: DONE_BEFORE.quiz,
+        saved: true,
+        initialAnswers: WRONG_THEN_RIGHT,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByText('Quiz · question 2 of 3')).toBeInTheDocument();
+        await expect(canvas.getByText('Select all that apply')).toBeInTheDocument();
+        await expect(canvas.getByRole('checkbox', { name: 'Needs motivation' })).toBeChecked();
+        await expect(canvas.getByRole('checkbox', { name: 'Needs content help' })).toBeChecked();
+        await expect(canvas.getByRole('checkbox', { name: 'Working' })).not.toBeChecked();
+        await expect(canvas.getByRole('status', { name: 'Your answer' })).toHaveTextContent('Right. Both point to a student who is stuck, so they come next after help requests.');
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
+    },
+};
+
+/**
+ * Board 6, Quiz done: each question with whether it was right on the first
+ * try, a note that scores are not graded, and no score.
+ */
+export const QuizDone = {
+    name: 'Quiz done',
+    args: {
+        currentStepId: 'quiz-done',
+        doneIds: DONE_BEFORE.quiz,
+        saved: true,
+        initialAnswers: WRONG_THEN_RIGHT,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Quiz done' })).toBeInTheDocument();
+        await expect(canvas.getByText('You answered all three. Two were right on the first try.')).toBeInTheDocument();
+        const results = within(canvas.getByRole('list', { name: 'Quiz results' }));
+        await expect(results.getAllByRole('listitem')).toHaveLength(3);
+        await expect(results.getByText('Right on the second try: help requests come first.')).toBeInTheDocument();
+        await expect(results.getAllByText('Right on the first try.')).toHaveLength(2);
+        await expect(canvas.getByText('Scores are not graded. The quiz is here to help you check what you learned.')).toBeInTheDocument();
+    },
+};
+
+/**
+ * Test walk: a wrong pick is flagged at once and can be changed, Next waits
+ * for a right answer, and only the first pick goes to onAnswer.
+ */
+export const TestQuizWrongPickThenFix = {
+    name: 'Test: a wrong pick can be changed, Next waits and the first pick is handed over',
+    tags: TEST,
+    args: { currentStepId: 'quiz-1', doneIds: DONE_BEFORE.quiz, onAnswer: fn() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByText('Quiz · question 1 of 3')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
+        await userEvent.click(canvas.getByText('After every student has had one visit'));
+        await expect(canvas.getByRole('status', { name: 'Your answer' })).toHaveTextContent(/^Not quite\./);
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
+        await userEvent.click(canvas.getByText('Right away'));
+        await expect(canvas.getByRole('status', { name: 'Your answer' })).toHaveTextContent(/^Right\./);
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
+        await expect(args.onAnswer).toHaveBeenCalledTimes(1);
+        await expect(args.onAnswer).toHaveBeenCalledWith('help-request', 'after-everyone');
+    },
+};
+
+/** Test walk: a select-all question stays quiet until enough are picked, then judges the set. */
+export const TestQuizSelectAll = {
+    name: 'Test: select all judges the set once enough are picked',
+    tags: TEST,
+    args: { currentStepId: 'quiz-2', doneIds: DONE_BEFORE.quiz, onAnswer: fn() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByText('Working'));
+        await expect(canvas.getByRole('status', { name: 'Your answer' })).toBeEmptyDOMElement();
+        await userEvent.click(canvas.getByText('Needs motivation'));
+        await expect(canvas.getByRole('status', { name: 'Your answer' })).toHaveTextContent(/^Not quite\./);
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
+        await userEvent.click(canvas.getByText('Working'));
+        await expect(canvas.getByRole('status', { name: 'Your answer' })).toBeEmptyDOMElement();
+        await userEvent.click(canvas.getByText('Needs content help'));
+        await expect(canvas.getByRole('status', { name: 'Your answer' })).toHaveTextContent(/^Right\./);
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
+        await expect(args.onAnswer).toHaveBeenCalledTimes(1);
+        await expect(args.onAnswer).toHaveBeenCalledWith('needs-you-soon', ['working', 'needs-motivation']);
+    },
+};
+
+/** Test walk: through the whole quiz, one wrong pick on the first question, to a summary that says so. */
+export const TestQuizThrough = {
+    name: 'Test: the quiz runs to a summary of first-try results',
+    tags: TEST,
+    args: { onAnswer: fn() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: /^Quiz/ }));
+        await userEvent.click(await canvas.findByText('Only if the lead tutor asks'));
+        await userEvent.click(canvas.getByText('Right away'));
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await userEvent.click(await canvas.findByText('Needs motivation'));
+        await userEvent.click(canvas.getByText('Needs content help'));
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await expect(await canvas.findByRole('heading', { level: 3, name: 'Who moves a late student to your breakout room?' })).toBeInTheDocument();
+        await userEvent.click(canvas.getByText('You do, if they are assigned to you'));
+        await expect(canvas.getByRole('status', { name: 'Your answer' })).toHaveTextContent(/^Right\./);
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Quiz done' })).toBeInTheDocument();
+        await expect(canvas.getByText('You answered all three. Two were right on the first try.')).toBeInTheDocument();
+        await expect(args.onAnswer).toHaveBeenCalledTimes(3);
+    },
+};
+
+/** Test walk: left alone, the view reads through every section in order and goes on into the quiz, where Next waits for an answer. */
 export const TestReadThrough = {
-    name: 'Test: Next reads through the sections and stops before the quiz',
+    name: 'Test: Next reads through the sections into the quiz',
     tags: TEST,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Start module' }));
         for (const title of ['Before students join', 'Getting started', 'Tutoring', 'Tools for supporting students']) {
             await expect(await canvas.findByRole('heading', { level: 2, name: title })).toBeInTheDocument();
-            if (title !== 'Tools for supporting students') await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+            await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
         }
-        // The quiz is a later step: Next waits, and the rows before it are ticked
+        // The quiz opens: Next waits for an answer, and the rows before it are ticked
+        await expect(await canvas.findByText('Quiz · question 1 of 3')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
-        await expect(canvas.getAllByText('Done').length).toBe(4);
+        await expect(canvas.getAllByText('Done').length).toBe(5);
     },
 };
 
