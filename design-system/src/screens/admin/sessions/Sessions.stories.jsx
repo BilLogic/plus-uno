@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import SessionsPage from '@/flows/admin/sessions/SessionsPage.jsx';
+import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
 import { EXCUSED_FLAGS } from '@/flows/admin/sessions/ApprovalsTable.jsx';
 import { AUTOMATED, CALL_OFFS, DECIDED } from '@/flows/admin/sessions/fixtures.js';
 
@@ -360,10 +361,7 @@ export const TestNoClippedCellsAt1280 = {
         const table = (name) => canvas.getByRole('table', { name });
         const pick = async (label, option) => {
             await userEvent.click(canvas.getByRole('button', { name: label }));
-            const choice = await body.findByRole('option', { name: option });
-            // The list takes no pointer while it opens.
-            await waitFor(() => expect(getComputedStyle(choice).pointerEvents).not.toBe('none'));
-            await userEvent.click(choice);
+            await clickWhenPointable(await body.findByRole('option', { name: option }));
         };
 
         await expect(within(table('Call-offs to decide')).getAllByRole('checkbox', { name: /^Select row/ })).toHaveLength(3);

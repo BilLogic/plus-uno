@@ -2626,6 +2626,25 @@ test('the dangling-pointer check fails on each kind of leak and stays quiet on c
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('the dangling-pointer check skips ratchet records under scripts/baselines and reads the same text anywhere else', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-scan-'));
+  try {
+    const write = (root, rel, text) => {
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      fs.writeFileSync(path.join(root, rel), text);
+    };
+    const full = path.join(dir, 'full');
+    const bare = path.join(dir, 'bare');
+    for (const root of [full, bare]) write(root, 'design-system/agent-views/ds-index.json', JSON.stringify({ topics: {} }));
+    write(full, 'design-system/agent-views/patterns/Forms.md', '# Forms');
+    const leak = '{"design-system/agent-views/patterns/Forms.md": ["a11y"]}';
+    write(bare, 'scripts/baselines/a11y-baseline.json', leak);
+    assert.deepEqual(danglingPointers(bare, full).left, [], 'the baseline names a removed path and is not read');
+    write(bare, 'scripts/other/a11y-baseline.json', leak);
+    assert.deepEqual(danglingPointers(bare, full).left, ['scripts/other/a11y-baseline.json names design-system/agent-views/patterns/Forms.md'], 'the same text in another folder is found');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 /** Every `.md`, `.mdx` and named JSON text of a copy, and the index's strings as lines: what the cuts run on. */
 function cutCorpus(root) {
   const texts = listCopy(root).filter((rel) => /\.mdx?$/.test(rel) || /^design-system\/(?:agent-views\/(?:_placements|_slots|components)\.json|src\/templates\/[^/]+\/[^/]+\.slots\.json)$/.test(rel)).map((rel) => ({ rel, text: copyFile(root, rel) }));

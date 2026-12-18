@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { findEscapes } from '@/storybook-docs/lib/contained-demos.js';
+import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
 
 import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW } from '@/flows/toolkit/fixtures.js';
 import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
@@ -573,10 +574,7 @@ const chooseRange = async (canvasElement, label) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: /^Show: / }));
     const body = within(canvasElement.ownerDocument.body);
-    const choice = await body.findByRole('option', { name: label });
-    // The list takes no pointer while it opens.
-    await waitFor(() => expect(getComputedStyle(choice).pointerEvents).not.toBe('none'));
-    await userEvent.click(choice);
+    await clickWhenPointable(await body.findByRole('option', { name: label }));
     await waitFor(() => expect(canvas.getByRole('button', { name: /^Show: / })).toHaveTextContent(`Show: ${label}`));
 };
 

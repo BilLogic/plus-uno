@@ -424,6 +424,11 @@ The same workflow runs the design system's unit suite, `npm run
 test:design-system` (vitest on jsdom, no browser), as its own `design-system`
 job; its row's `reason` in `scripts/checks.registry.mjs` says why it lives there.
 
+**`jsdom` is pinned to an exact version in `package.json`** (JSON holds no
+comment, so the reason is here). A later minor of it breaks Carousel drag,
+AppFlow and GetReady in that suite. Move the pin only with a green
+`npm run test:design-system` on the new version.
+
 **A story file that stops answering ends the run and names itself.**
 `check:storybook` runs under a stall watchdog, a Vitest reporter in the
 runner's own process: a started file that reports nothing for two minutes, or

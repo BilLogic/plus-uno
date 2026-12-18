@@ -46,7 +46,8 @@ const docId = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace
  * is what an agent in it can open. Code (`.js`, `.jsx`, `.mjs`, `.ts`) is not
  * read: source stays in every arm, with its own comments. The deploy config
  * (`netlify.toml`) is not read either: it holds redirects for the published
- * site, not text an agent builds from.
+ * site, not text an agent builds from. Nor are the ratchet records under
+ * `scripts/baselines/`: they are keyed by story path, not read as text.
  *
  * A copy with no index (code-only) is read against a full copy with none
  * either (control): the topics are none, and the removed files are the layers.

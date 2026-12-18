@@ -54,6 +54,9 @@ const readStorybookProject = () => {
   // Storybook prints advisory boxes to stdout while the plugin loads, so the
   // result rides on its own marked line.
   const line = out.split('\n').find((l) => l.startsWith('PROJECT_JSON:'));
+  if (!line) {
+    throw new Error(`vite.config.js printed no PROJECT_JSON line; stdout was:\n${out}`);
+  }
   return JSON.parse(line.slice('PROJECT_JSON:'.length));
 };
 
