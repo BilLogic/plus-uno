@@ -76,8 +76,8 @@ export const SIDEBAR_SPEC = {
       id: 'row-gap',
       kind: 'siblings',
       within: 'sidebar.group',
-      // Rows only. A section title sits 8 above its list, so it is not part of this 2px rhythm.
-      parts: ['sidebar.row'],
+      // A section title sits on its list like one more row, so it joins this 2px rhythm.
+      parts: ['sidebar.title', 'sidebar.row'],
       expected: 2,
       guide: true,
     },
@@ -85,7 +85,7 @@ export const SIDEBAR_SPEC = {
       id: 'group-gap',
       kind: 'siblings',
       parts: ['sidebar.group'],
-      expected: 16,
+      expected: 20,
       guide: true,
     },
     // Fixed gap: account avatar right edge sits 8 px before account name left edge.

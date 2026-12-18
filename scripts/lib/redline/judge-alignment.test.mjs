@@ -575,14 +575,18 @@ test('modal-fit: closer than 16 to the side, and a body under 80, are named', ()
 
 // heading-gap
 
-const list = (headingBottom, items) => el({ heading: { ...box(12, headingBottom - 32, 216, 32), label: 'Training' }, items, selector: 'ul.plus-template-sidebar__list' });
+const list = (headingBottom, items, height = 32) => el({ heading: { ...box(12, headingBottom - height, 216, height), label: 'Training' }, items, selector: 'ul.plus-template-sidebar__list' });
 
 test('heading-gap: a heading 8 above rows 2 apart passes', () => {
   assert.deepEqual(run([list(196, [item(12, 204, 216, 32), item(12, 238, 216, 32)])], 'heading-gap'), []);
 });
 
-test("heading-gap: the Sidebar's titles sit 2 above rows 2 apart, and are reported", () => {
-  const [finding, ...rest] = run([list(202, [item(12, 204, 216, 32), item(12, 238, 216, 32), item(12, 272, 216, 32)])], 'heading-gap');
+test("heading-gap: the Sidebar's titles are full rows 2 above rows 2 apart, and pass", () => {
+  assert.deepEqual(run([list(202, [item(12, 204, 216, 32), item(12, 238, 216, 32), item(12, 272, 216, 32)])], 'heading-gap'), []);
+});
+
+test('heading-gap: a short heading 2 above rows 2 apart is reported', () => {
+  const [finding, ...rest] = run([list(202, [item(12, 204, 216, 32), item(12, 238, 216, 32), item(12, 272, 216, 32)], 16)], 'heading-gap');
   assert.equal(rest.length, 0);
   assert.equal(finding.label, 'Training');
   assert.equal(finding.measured, 2);
@@ -592,8 +596,8 @@ test("heading-gap: the Sidebar's titles sit 2 above rows 2 apart, and are report
 
 test('heading-gap: closer than the items, and the half-pixel edge', () => {
   assert.equal(run([list(204, [item(12, 204, 216, 32), item(12, 244, 216, 32)])], 'heading-gap')[0].offset, -8);
-  assert.equal(run([list(201.5, [item(12, 204, 216, 32), item(12, 238, 216, 32)])], 'heading-gap').length, 1, '2.5 is still the 2');
-  assert.deepEqual(run([list(201.4, [item(12, 204, 216, 32), item(12, 238, 216, 32)])], 'heading-gap'), []);
+  assert.equal(run([list(201.5, [item(12, 204, 216, 32), item(12, 238, 216, 32)], 16)], 'heading-gap').length, 1, '2.5 is still the 2');
+  assert.deepEqual(run([list(201.4, [item(12, 204, 216, 32), item(12, 238, 216, 32)], 16)], 'heading-gap'), []);
 });
 
 test('heading-gap: a list with no heading, or items side by side, is not judged', () => {

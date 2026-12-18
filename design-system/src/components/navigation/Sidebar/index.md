@@ -111,7 +111,7 @@ Same group: `Breadcrumb` · `Link` · `Pagination` · `Tabs`
 
 1. **Logo row.** The PLUS `Logo`, which goes Home, and the toggle at the end of the row. It is the top band the Page's header row shares: 36 high from the page pad (y 24), centered on y 42, so the first row starts at y 72.
 2. **Group.** Rows under an optional section title. A group without a title has no title row and never collapses.
-3. **Section title.** A full `--control-md` row in the subtlest text, sitting 8 above its list (`--frame-sidebar-title-gap`). On hover and focus the collapse angle shows after it.
+3. **Section title.** A full `--control-md` row in small sentence-case body text and the subtlest color, sitting on its list like one more row, 2 above it (`--frame-sidebar-title-gap`). The light color is intentional: the title steps back so the rows lead, and its color-contrast finding is accepted. On hover and focus the collapse angle shows after it.
 4. **Row.** An icon slot, the label, and a trailing slot for a count, a dot, the external icon or Close.
 5. **Open tabs.** Records a person opened, such as a session or a student, under their row on a thread. Three show, then Show n more.
 6. **Account row.** The avatar and the name, which open the account menu (the name and the role as its header, then Profile, Help Center, Log out), and the bell with its unread count, which opens the Inbox beside the Sidebar, under a divider. The main Sidebar only; the inner sidebar has none.
@@ -139,8 +139,8 @@ The Sidebar's width, 240, belongs to the Frame: see Frame.
 | --- | --- |
 | Pad | 12: `--frame-sidebar-pad`. |
 | Row | 32: `--control-md`; radius 8: `--frame-sidebar-row-radius`; 2 apart: `--frame-sidebar-row-gap`. |
-| Title | 8 above its list: `--frame-sidebar-title-gap`. |
-| Groups | 16 apart: `--frame-sidebar-group-gap`. |
+| Title | 2 above its list, the same as two rows: `--frame-sidebar-title-gap`. |
+| Groups | 20 apart: `--frame-sidebar-group-gap`, so a title sits closer to its own rows than to the group above. |
 | Row text and icon | `--ds-text-subtle` and `--ds-icon-subtle`, at `--body-default`. |
 | Hovered, pressed | `--ds-background-neutral-subtle-hovered`, `-pressed`. |
 | Selected | `--ds-background-selected` with hovered and pressed steps; `--ds-text-selected`, `--ds-icon-selected`. |
@@ -207,7 +207,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-md` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-border` · `--ds-icon` · `--ds-icon-selected` · `--ds-icon-subtle` · `--ds-icon-subtlest` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-selected` · `--ds-text-subtle` · `--ds-text-subtlest` · `--focus-ring-width` · `--frame-head-band` · `--frame-sidebar-group-gap` · `--frame-sidebar-pad` · `--frame-sidebar-row-gap` · `--frame-sidebar-row-radius` · `--frame-sidebar-title-gap` · `--icon-lg` · `--icon-md` · `--icon-sm` · `--inline-lg` · `--inline-sm` · `--label-eyebrow` · `--label-eyebrow-tracking` · `--pad-x-lg` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--page-pad` · `--radius-sm` · `--stack-md` · `--stack-sm` · `--type-weight-medium`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-md` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-border` · `--ds-icon` · `--ds-icon-selected` · `--ds-icon-subtle` · `--ds-icon-subtlest` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-selected` · `--ds-text-subtle` · `--ds-text-subtlest` · `--focus-ring-width` · `--frame-head-band` · `--frame-sidebar-group-gap` · `--frame-sidebar-pad` · `--frame-sidebar-row-gap` · `--frame-sidebar-row-radius` · `--frame-sidebar-title-gap` · `--icon-lg` · `--icon-md` · `--icon-sm` · `--inline-lg` · `--inline-sm` · `--pad-x-lg` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--page-pad` · `--radius-sm` · `--stack-md` · `--stack-sm` · `--type-weight-medium`
 
 From `design-system/src/components/navigation/Sidebar/Sidebar.scss`. Override these through the token layer, never with a literal.
 
