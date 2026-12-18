@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { anatomyFigureIsSound } from '@/storybook-docs/lib/anatomy-asserts.js';
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import ProfileMenu from '@/flows/home/ProfileMenu.jsx';
 import * as stories from './ProfileMenu.stories.jsx';
@@ -14,8 +15,8 @@ export const ANATOMY = [
     { label: 'Menu', selector: '.plus-dropdown-menu', component: 'DropdownMenu', description: 'Opens from the account row in the Sidebar inside a profile menu Popup', side: 'top', at: 'start', holds: true },
     { label: 'Header', selector: '.plus-menu-section-title', component: 'Page-specific', description: 'Name and role in small subtle text', side: 'start', at: 'middle' },
     { label: 'Icon', selector: '.plus-dropdown-menu .plus-icon', component: 'Icon', description: 'Leads each item', side: 'start', at: 'middle' },
-    { label: 'Profile', selector: '.plus-dropdown-menu [role="menuitem"]:first-of-type', component: 'DropdownMenu', description: 'Profile menu item in Popup that opens the profile', side: 'end', at: 'middle' },
-    { label: 'Log out', selector: '.plus-dropdown-menu [role="menuitem"]:last-of-type', component: 'DropdownMenu', description: 'Profile menu item in Popup that ends the session', side: 'end', at: 'end' },
+    { label: 'Profile', selector: '.plus-dropdown-menu [role="menuitem"]:first-of-type', component: 'DropdownMenu', description: 'Profile menu item in Popup that opens the profile', side: 'end', at: 'middle', holds: true },
+    { label: 'Log out', selector: '.plus-dropdown-menu [role="menuitem"]:last-of-type', component: 'DropdownMenu', description: 'Profile menu item in Popup that ends the session', side: 'end', at: 'end', holds: true },
 ];
 
 export const RULES = [
@@ -92,6 +93,7 @@ export const PartPageStory = {
         const root = within(canvasElement.ownerDocument.body);
         const profileItems = await root.findAllByRole('menuitem', { name: /Profile/i });
         expect(profileItems.length).toBeGreaterThan(0);
+        await anatomyFigureIsSound(canvasElement, ANATOMY);
         const picker = canvasElement.querySelector('section[aria-labelledby="heading-states"] [role="combobox"]');
         expect(picker).not.toBeNull();
         await userEvent.click(picker);

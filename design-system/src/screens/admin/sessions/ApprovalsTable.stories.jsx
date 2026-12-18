@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, fn } from 'storybook/test';
 
+import { anatomyPartsAreWhole } from '@/storybook-docs/lib/anatomy-asserts.js';
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import ApprovalsTable, { DecisionPanel, UnexcusedModal } from '@/flows/admin/sessions/ApprovalsTable.jsx';
 import { AUTOMATED, CALL_OFFS, DECIDED } from '@/flows/admin/sessions/fixtures.js';
@@ -96,6 +97,8 @@ export const PartPageStory = {
 
         const propsBlock = canvasElement.querySelector('[data-testid="part-properties"]');
         expect(propsBlock).not.toBeNull();
+
+        await anatomyPartsAreWhole(canvasElement, ANATOMY);
     },
 };
 

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { expect, fn, waitFor, within } from 'storybook/test';
 
+import { anatomyPartsAreWhole } from '@/storybook-docs/lib/anatomy-asserts.js';
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import GoalCheckInSection, { IF_OPTIONS, OTHER, STRATEGY_CAPTION } from '@/flows/toolkit/session/GoalCheckInSection.jsx';
 import StudentModal from '@/flows/toolkit/session/StudentModal.jsx';
@@ -149,6 +150,7 @@ export const PartPageStory = {
         for (const { label, selector } of ANATOMY.filter((a) => !a.description.startsWith(SOME_STEPS))) {
             await expect(live.ownerDocument.querySelector(`section[aria-labelledby="heading-the-part"] ${selector}`), `anatomy "${label}" resolves`).not.toBeNull();
         }
+        await anatomyPartsAreWhole(canvasElement, ANATOMY.filter((a) => !a.description.startsWith(SOME_STEPS)));
     },
 };
 
