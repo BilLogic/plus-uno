@@ -6,7 +6,6 @@ import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { contrastRatio, paintedOver } from '@/storybook-docs/lib/contrast.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { expectChoiceReadOnly } from '@/storybook-docs/lib/field-states.js';
-import { Illustration } from '@/components';
 import Radio from './Radio';
 import { LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 
@@ -462,7 +461,6 @@ export const Tile = () => {
                 value="one"
                 label="One-on-one"
                 description="Work with one student."
-                illustration={<Illustration character="dot" size={96} />}
                 appearance="tile"
                 isChecked={value === 'one'}
                 onChange={(e) => setValue(e.target.value)}
@@ -473,7 +471,6 @@ export const Tile = () => {
                 value="group"
                 label="Small group"
                 description="Guide two to four students."
-                illustration={<Illustration character="all" size={96} />}
                 appearance="tile"
                 isChecked={value === 'group'}
                 onChange={(e) => setValue(e.target.value)}
@@ -489,7 +486,6 @@ Tile.play = async ({ canvasElement }) => {
     await expect(px(getComputedStyle(tile).borderTopWidth)).toBe(2);
     await expect(getComputedStyle(tile).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-selected'));
     await expect(getComputedStyle(first).opacity).toBe('0');
-    await expect(tile.querySelector('.plus-choice-tile-illustration')).toHaveAttribute('aria-hidden', 'true');
 };
 
 const SQUARE_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10'/%3E%3C/svg%3E";
@@ -499,7 +495,6 @@ const BigSvg = () => (
 
 export const TileNarrowLargeIllustrations = () => (
     <div style={{ width: '320px' /* demo frame */, /* 320px: the narrow-phone container width the ticket names */ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-        <Radio id="radio-narrow-character" name="radio-narrow" value="a" label="One-on-one" illustration={<Illustration character="dot" size={240} />} appearance="tile" />
         <Radio id="radio-narrow-svg" name="radio-narrow" value="b" label="Small group" illustration={<BigSvg />} appearance="tile" />
         <Radio
             id="radio-narrow-img"
@@ -511,18 +506,17 @@ export const TileNarrowLargeIllustrations = () => (
         />
         {/* 160px: the smallest container a tile is asked to fit */}
         <div style={{ width: '160px' /* demo frame */ }}>
-            <Radio id="radio-narrow-small" name="radio-narrow-small" value="d" label="Study hall" illustration={<Illustration character="dot" size={240} />} appearance="tile" />
+            <Radio id="radio-narrow-small" name="radio-narrow-small" value="d" label="Study hall" illustration={<img alt="" width="300" height="300" src={SQUARE_IMAGE} />} appearance="tile" />
         </div>
     </div>
 );
 TileNarrowLargeIllustrations.play = async ({ canvasElement }) => {
     const tiles = canvasElement.querySelectorAll('.plus-choice-tile');
-    await expect(tiles.length).toBe(4);
+    await expect(tiles.length).toBe(3);
     for (const tile of tiles) {
         const card = tile.getBoundingClientRect();
         const slotChild = tile.querySelector('.plus-choice-tile-illustration > *');
-        // The line art (limbs included) when the child is a character, else the child itself.
-        const art = (slotChild.querySelector('.plus-illustration__lines') || slotChild).getBoundingClientRect();
+        const art = slotChild.getBoundingClientRect();
         const label = tile.querySelector('.plus-form-radio-label, .plus-form-checkbox-label, label').getBoundingClientRect();
         await expect(art.width).toBeGreaterThan(0);
         await expect(art.bottom).toBeLessThanOrEqual(label.top);

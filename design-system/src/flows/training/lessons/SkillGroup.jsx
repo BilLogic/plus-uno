@@ -74,7 +74,6 @@ export const SkillGroup = ({
                     <LessonCard
                         key={lesson.id}
                         lesson={lesson}
-                        character={group.character}
                         color={group.color}
                         onOpen={onOpenLesson}
                     />
@@ -89,7 +88,6 @@ SkillGroup.propTypes = {
         id: PropTypes.string.isRequired,
         title: PropTypes.string.isRequired,
         tagline: PropTypes.string,
-        character: PropTypes.string,
         color: PropTypes.string,
         clipHref: PropTypes.string,
     }).isRequired,

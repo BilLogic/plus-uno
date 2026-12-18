@@ -2,7 +2,7 @@ import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
 import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 import * as CheckboxStories from './Checkbox.stories.jsx';
-import { Checkbox, Illustration } from '@/components';
+import { Checkbox } from '@/components';
 import {
     ComponentExample,
     DocsInteractivePlayground,
@@ -208,13 +208,13 @@ Use `Checkbox` when a person needs to select one or more options from a list of 
 
 ### Reserve choice tiles for one big question with two to four pictured options.
 
-Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries an `illustration`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
+Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
 
 <DoDontPair
-    doExample={<FigureRow gap="lg"><Checkbox label="Mastering content" description="Concept fluency." illustration={<Illustration character="root" size={48} />} appearance="tile" defaultChecked /><Checkbox label="Student advocacy" description="Self-advocacy skills." illustration={<Illustration character="equal" size={48} />} appearance="tile" /></FigureRow>}
-    doCaption="Two pictured tiles with top-end checkboxes for one focal question."
+    doExample={<FigureRow gap="lg"><Checkbox label="Mastering content" description="Concept fluency." appearance="tile" defaultChecked /><Checkbox label="Student advocacy" description="Self-advocacy skills." appearance="tile" /></FigureRow>}
+    doCaption="Two tiles with descriptions with top-end checkboxes for one focal question."
     dontExample={<FigureRow gap="lg"><Checkbox label="Monday" appearance="tile" /><Checkbox label="Tuesday" appearance="tile" /><Checkbox label="Wednesday" appearance="tile" /></FigureRow>}
-    dontCaption="Plain text options without illustrations drawn as tiles."
+    dontCaption="Bare one-word options drawn as tiles."
 />
 
 ### Say what is being agreed to.

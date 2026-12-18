@@ -1,7 +1,7 @@
 import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
 import { Meta, Title } from '@storybook/addon-docs/blocks';
 
-import { CheckboxGroup, Illustration } from '@/components';
+import { CheckboxGroup } from '@/components';
 import * as CheckboxGroupStories from './CheckboxGroup.stories.jsx';
 import { ComponentExample, DocsInteractivePlayground, DocsTable, DoDontPair, ResourcesBlock } from '@/storybook-docs/ds-docs-layout.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
@@ -90,7 +90,7 @@ A checkbox group asks one question and offers a set of checkbox answers, any num
 
 <ComponentExample of={CheckboxGroupStories.Tiles} title="Choice tiles" description="`appearance=&quot;tile&quot;` lays out 224px pictured tiles inline and wrapping, with a Checkbox at each tile's top end." />
 
-<ComponentExample of={CheckboxGroupStories.TileRest} title="Tile rest" description="Surface fill, default border, centered illustration, label and description." />
+<ComponentExample of={CheckboxGroupStories.TileRest} title="Tile rest" description="Surface fill, default border, centered label and description." />
 
 <ComponentExample of={CheckboxGroupStories.TileHovered} title="Tile hovered" description="Hovered surface fill and brand border." />
 
@@ -272,7 +272,7 @@ The `legend` tells people what the checkboxes answer and names the `<fieldset>` 
 
 ### Reserve choice tiles for one big question with two to four pictured options.
 
-Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries an `illustration`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
+Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
 
 <DoDontPair
     doExample={
@@ -281,8 +281,8 @@ Use `appearance="tile"` when a step asks one focal question with two to four opt
             legend="Which areas do you want to practice?"
             appearance="tile"
             options={[
-                { value: 'content', label: 'Mastering content', description: 'Concept fluency.', illustration: <Illustration character="root" size={48} /> },
-                { value: 'advocacy', label: 'Student advocacy', description: 'Self-advocacy skills.', illustration: <Illustration character="equal" size={48} /> },
+                { value: 'content', label: 'Mastering content', description: 'Concept fluency.' },
+                { value: 'advocacy', label: 'Student advocacy', description: 'Self-advocacy skills.' },
             ]}
         />
     }
@@ -295,7 +295,7 @@ Use `appearance="tile"` when a step asks one focal question with two to four opt
             options={['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']}
         />
     }
-    dontCaption="An ordinary list without illustrations drawn as tiles."
+    dontCaption="An ordinary list drawn as tiles."
 />
 
 ### Explain an error once under the group.
