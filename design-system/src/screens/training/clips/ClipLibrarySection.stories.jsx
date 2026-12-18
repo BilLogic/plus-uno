@@ -92,7 +92,6 @@ export const PartPageStory = {
                     { id: 'landmark-unique', enabled: false },
                     { id: 'duplicate-id', enabled: false },
                     { id: 'duplicate-id-aria', enabled: false },
-                    { id: 'label-content-name-mismatch', enabled: false },
                 ],
             },
         },
