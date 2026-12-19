@@ -33,6 +33,7 @@ import pointerTarget from './pointer-target.mjs';
 import popupPlacement from './popup-placement.mjs';
 import repeatedFacts from './repeated-facts.mjs';
 import rowPitch from './row-pitch.mjs';
+import sectionGap from './section-gap.mjs';
 import shadowFloats from './shadow-floats.mjs';
 import siblingWeight from './sibling-weight.mjs';
 import tableFlush from './table-flush.mjs';
@@ -53,6 +54,7 @@ export const RULES = [
   groupGap,
   controlHeight,
   headingGap,
+  sectionGap,
   cardGutter,
   fourGrid,
   controlPadding,

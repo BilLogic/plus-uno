@@ -647,6 +647,7 @@ export function measure(parts = {}) {
   /** The heights of the controls a row holds, top to bottom: rows that hold controls of different sizes show the sizes on purpose. */
   const controlHeightsOf = (el) =>
     [...el.querySelectorAll('button, input, select, textarea, a.plus-btn')].filter(visible).map((c) => round(c.getBoundingClientRect().height));
+  const TRAIL_CONTROL = 'button, a, input, select, textarea, i, svg, img, [class*="plus-"]';
   /**
    * The axes of a row: the center of its leading mark (a first child that sets
    * no text and is at most 64 wide), where its title starts (the first child
@@ -656,7 +657,9 @@ export function measure(parts = {}) {
   const axesOf = (el) => {
     const kids = flowOf(el);
     if (kids.length < 2) return null;
-    const mark = linesOf(kids[0]) === 0 && kids[0].getBoundingClientRect().width <= 64 ? 0 : -1;
+    // An avatar is a mark whether it shows a picture or initials.
+    const leads = kids[0].matches('.plus-avatar') || linesOf(kids[0]) === 0;
+    const mark = leads && kids[0].getBoundingClientRect().width <= 64 ? 0 : -1;
     const title = kids.findIndex((k, i) => i > mark && linesOf(k) > 0);
     if (title < 0) return null;
     const last = kids.length - 1;
@@ -668,11 +671,24 @@ export function measure(parts = {}) {
       controls: controlHeightsOf(el),
       title: leadOf(kids[title]) ?? round(kids[title].getBoundingClientRect().left),
       trail: last > title ? round(kids[last].getBoundingClientRect().right) : null,
+      // Whether the row ends in plain words, with no control, chip or icon to line up.
+      trailText: last > title && linesOf(kids[last]) > 0 && !kids[last].matches(TRAIL_CONTROL) && !kids[last].querySelector(TRAIL_CONTROL),
     };
   };
   /** The visible text's extent inside an element, as its distance from each edge of the box, or null when it sets none. */
   const textInsetOf = (el) => {
     const r = el.getBoundingClientRect();
+    /** The box text is cut to: each box inside the tile that clips what runs past it (an ellipsis, a scroller). */
+    const cutOf = (node) => {
+      const cut = { left: -Infinity, right: Infinity };
+      for (let box = node; box && box !== el; box = box.parentElement) {
+        if (getComputedStyle(box).overflowX === 'visible' || getComputedStyle(box).display === 'inline') continue;
+        const b = box.getBoundingClientRect();
+        cut.left = Math.max(cut.left, b.left);
+        cut.right = Math.min(cut.right, b.right);
+      }
+      return cut;
+    };
     let left = Infinity;
     let right = -Infinity;
     let top = Infinity;
@@ -680,12 +696,14 @@ export function measure(parts = {}) {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (!node.textContent.trim() || clipped(node.parentElement)) continue;
+      const cut = cutOf(node.parentElement);
       const range = document.createRange();
       range.selectNodeContents(node);
       for (const t of range.getClientRects()) {
-        if (t.width <= 1 || t.height <= 1) continue;
-        left = Math.min(left, t.left);
-        right = Math.max(right, t.right);
+        const [from, to] = [Math.max(t.left, cut.left), Math.min(t.right, cut.right)];
+        if (to - from <= 1 || t.height <= 1) continue;
+        left = Math.min(left, from);
+        right = Math.max(right, to);
         top = Math.min(top, t.top);
         bottom = Math.max(bottom, t.bottom);
       }
@@ -734,6 +752,9 @@ export function measure(parts = {}) {
     }
     return null;
   };
+
+  const STACKED = '.plus-template-section, .plus-template-card';
+  const PAGE_BODY = '.plus-template-page, .plus-template-page-content';
 
   // Pass one: what to measure. A control's drawn box stands in for the control.
   const picked = new Map();
@@ -820,6 +841,8 @@ export function measure(parts = {}) {
       // A row of a repeated list: the list it sits in and its three axes.
       listId: row && el.parentElement && flowOf(el.parentElement).length >= 3 ? domId(el.parentElement) : null,
       axes: row && el.parentElement && flowOf(el.parentElement).length >= 3 ? axesOf(el) : null,
+      // The Page a Section or Card stacks in: the blocks that share it are read as one column.
+      stackId: el.matches(STACKED) && el.parentElement?.matches(PAGE_BODY) ? domId(el.parentElement) : null,
       filled,
       cohort: filled && r.width <= 400 ? cohortOf(el)?.key ?? null : null,
       // The tiles are cells of one grid: only then is a shared width or line count meant.
