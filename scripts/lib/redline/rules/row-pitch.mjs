@@ -5,7 +5,8 @@
  * each row sits one pitch under the one before it, within a pixel; a row whose
  * box is taller than its siblings pushes the next one down and is named. The
  * last row, which has none after it, is held to its height plus the list's
- * usual gap. A list in which a row sets two lines of text is left out: its
+ * usual gap, and only when it is taller: a shorter last row (a step without
+ * the line to the next one) moves nothing below it. A list in which a row sets two lines of text is left out: its
  * rows differ in height by design, as do code lines and rows that hold
  * controls of different sizes.
  */
@@ -31,7 +32,8 @@ export default {
       const line = mode(pitches);
       rows.forEach((row, i) => {
         const offset = round(pitches[i] - line);
-        if (Math.abs(offset) <= PITCH_TOLERANCE) {
+        const isShortLast = i === rows.length - 1 && offset < 0;
+        if (Math.abs(offset) <= PITCH_TOLERANCE || isShortLast) {
           passes.push({ at: boxOf(row.box), guide: { axis: 'y', at: round(row.box.top) } });
           return;
         }

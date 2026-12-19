@@ -48,8 +48,18 @@ that is not the icon's size, moves the mark and the title off the column; each
 row off an axis is named with how far. Rows are held to the rows that have the
 same parts (a title is compared with the titles of rows that have a mark, and
 those without are compared with each other), and rows with the same kind of
-leading mark (an icon row is not held to an avatar row). Code lines, and rows
+leading mark (an icon row is not held to an avatar row). Rows that end in plain
+text end where their words end and have no trailing column. Code lines, and rows
 that show controls of different sizes on purpose, are not read.
+
+## Section gap
+
+Rule id `section-gap` (report).
+
+A Section keeps at least the smallest page stack gap (`--page-stack-sm`) from the
+Card or Section above it in the same Page. At 0 its title sits on the edge of
+the block above. Give a Page its `header`, not a bare `title`, when it holds more
+than one block: the `header` slot lays out the gap.
 
 ## Row pitch
 
@@ -57,7 +67,7 @@ Rule id `row-pitch` (report).
 
 Repeated rows in one list sit one pitch (top to top) apart, within a pixel. A
 row taller than its siblings pushes the next down and is named; the last row is
-held to its height plus the list's gap. A list in which a row sets two lines of
+held to its height plus the list's gap, and only when it is taller. A list in which a row sets two lines of
 text is not judged: its rows differ in height by design.
 
 ## Sibling titles
@@ -67,8 +77,9 @@ Rule id `sibling-weight` (report).
 The line that names each repeated item (the first line of text of a row, tile
 or comment) has one weight across the items that share a parent. A title at 400
 among titles at 500 reads as the odd one out. A navigation (a selected row is
-medium by design), an unread item and a control's own label are not compared,
-and fewer than three items have no majority to be out of.
+medium by design), an unread item, a tag and a control's own label are not
+compared, headings are compared with headings, and fewer than three items have
+no majority to be out of.
 
 ## Tile inset
 

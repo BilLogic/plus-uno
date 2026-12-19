@@ -11,7 +11,8 @@
  * the title axis of the rows that have a mark when it has one, and to that of
  * the rows without when it has none (a menu with icons on some rows), and only
  * rows with a trailing control are held to the trailing axis. When no one axis
- * wins (as many rows on one line as on another) the list is named once.
+ * wins (as many rows on one line as on another) the list is named once, unless
+ * the rows end in plain text: words end where they end, not on a column.
  *
  * Rows are also compared only with rows of the same kind of leading mark (an
  * icon row is not held to an avatar row's axis). A list of code lines, and a
@@ -46,6 +47,8 @@ export default {
         for (const members of sets.values()) {
           if (members.length < 3) continue;
           const lines = modes(members.map((r) => r.axes[axis.key]));
+          // Text that ends where its words end is ragged by nature: with no line most rows end on, it was never a column.
+          if (axis.key === 'trail' && lines.length > 1 && members.every((r) => r.axes.trailText)) continue;
           if (lines.length > 1) {
             findings.push({
               selector: members[0].selector,

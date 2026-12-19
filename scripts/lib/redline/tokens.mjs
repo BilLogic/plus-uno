@@ -148,6 +148,11 @@ export function tileInset(options = {}) {
   return resolvePx(tokenCorpus({ ...options, prefix: '--pad-x-' }), '--pad-x-sm');
 }
 
+/** The least two blocks stacked in a page keep between them: `--page-stack-sm`, read from the token source. */
+export function pageStack(options = {}) {
+  return resolvePx(tokenCorpus({ ...options, prefix: ['--page-stack-', '--space-'] }), '--page-stack-sm');
+}
+
 /**
  * Corner radius values read from the token source: template radii
  * (`--card-radius`, `--modal-radius`, `--dialog-radius`, `--popup-radius`,

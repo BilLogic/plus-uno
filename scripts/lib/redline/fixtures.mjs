@@ -5,7 +5,7 @@
 
 import { judge } from './judge.mjs';
 import { RULES } from './rules/index.mjs';
-import { controlHeights, cornerRadii, layerSteps, modalFit, popupPlacement, spacingSteps, tileInset } from './tokens.mjs';
+import { controlHeights, cornerRadii, layerSteps, modalFit, pageStack, popupPlacement, spacingSteps, tileInset } from './tokens.mjs';
 import { LAYER_LADDER } from './parts.mjs';
 
 let nextId = 0;
@@ -50,6 +50,7 @@ export const VALUES = {
   popup: popupPlacement(),
   modal: modalFit(),
   tileInset: tileInset(),
+  pageStack: pageStack(),
 };
 
 /** The findings of one rule over `elements` at a viewport of `width` × `height`. */
