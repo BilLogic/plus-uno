@@ -368,7 +368,8 @@ export function managerMeasureScript(step) {
       step: ${JSON.stringify(step)},
       mode: document.documentElement.dataset.plusManagerMode,
       sidebar: paint(document.querySelector('.sidebar-container')),
-      selected: paint(document.querySelector('.sidebar-container [data-selected="true"]')),
+      // Storybook paints the row on its ::before layer, over the row's own background.
+      selected: getComputedStyle(document.querySelector('.sidebar-container [data-selected="true"]'), '::before').backgroundColor,
       nonProductFonts,
     };
   })()`;
@@ -406,6 +407,39 @@ export function managerFailures(reads, expected) {
     failures.push('manager: switching Color mode left the sidebar the same color');
   }
   return failures;
+}
+
+/**
+ * The sidebar's sections, in the order Storybook's index serves them, against the
+ * taxonomy's. Storybook ignores a sort it cannot read without a warning, so this
+ * looks at the index and not at the config.
+ *
+ * @param {{title: string}[]} entries the index's entries, in order
+ * @param {unknown[]} order the taxonomy's `storySortOrder`
+ * @returns {string[]}
+ */
+export function sidebarOrderFailures(entries, order) {
+  const served = [...new Set(entries.map((e) => e.title.split('/')[0]))];
+  const want = order.filter((e) => typeof e === 'string' && served.includes(e));
+  const got = served.filter((root) => want.includes(root));
+  if (!want.length) return ['sidebar order: the index holds none of the sections the taxonomy lists'];
+  if (got.join() === want.join()) return [];
+  return [`sidebar order: ${got.join(' · ')}, the taxonomy says ${want.join(' · ')}`];
+}
+
+/**
+ * Every docs page is in the sidebar. A page attached to a story file takes that file's
+ * tags, so a `!dev` there hides the page too unless the page says otherwise.
+ *
+ * @param {{id: string, type: string, importPath: string, tags?: string[]}[]} entries the index's entries
+ * @returns {string[]}
+ */
+export function hiddenDocsFailures(entries) {
+  const docs = entries.filter((e) => e.type === 'docs');
+  if (!docs.length) return ['hidden docs: the index holds no docs page'];
+  return docs
+    .filter((e) => !e.tags?.includes('dev'))
+    .map((e) => `hidden docs: ${e.id} is not in the sidebar. Add tags={['dev']} to the <Meta> in ${e.importPath}.`);
 }
 
 /**

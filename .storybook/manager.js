@@ -89,7 +89,7 @@ const paintSelected = (key) => {
   const { vars = {}, fonts = {} } = THEMES[key] ?? {};
   const bg = vars['--plus-manager-selected-bg'];
   const fg = vars['--plus-manager-selected-fg'];
-  const border = vars['--plus-manager-selected-border'];
+  const bgHovered = vars['--plus-manager-selected-bg-hovered'];
   const fontBase = fonts.fontBase ?? '"Google Sans Flex", "Google Sans Flex Fallback", sans-serif';
   let style = document.getElementById('plus-manager-selected');
   if (!style) {
@@ -100,8 +100,14 @@ const paintSelected = (key) => {
   document.documentElement.dataset.plusManagerMode = key;
   style.textContent =
     `body, button, input, select, textarea { font-family: ${fontBase}; }\n` +
-    `.sidebar-container [data-selected='true'] { background-color: ${bg} !important; color: ${fg} !important; box-shadow: inset 0 0 0 1px ${border}; }\n` +
-    `.sidebar-container [data-selected='true'] svg { color: ${fg} !important; opacity: 0.95; }\n` +
+    // As the app's Sidebar draws it: the selected fill, ink text and the medium weight, no outline.
+    // The fill sits on the layer behind the text.
+    `.sidebar-container .sidebar-item[data-selected='true'] { color: ${fg}; font-weight: 500; }\n` +
+    `.sidebar-container .sidebar-item[data-selected='true'] svg { color: ${fg}; }\n` +
+    `.sidebar-container .sidebar-item[data-selected='true']::before { background: ${bg}; }\n` +
+    `.sidebar-container .sidebar-item[data-selected='true']:hover::before { background: ${bgHovered}; }\n` +
+    // The row's "..." button carries the selected fill and a glow of it; the row already shows the fill.
+    `.sidebar-container .sidebar-item[data-selected='true'] button[data-testid='context-menu'] { background: transparent; box-shadow: none; color: ${fg}; }\n` +
     countTagRules(vars);
 };
 

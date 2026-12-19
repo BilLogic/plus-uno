@@ -36,7 +36,7 @@ Every interactive element can be reached and operated from the keyboard.
 
 - Tab order follows the visual reading order: left to right, top to bottom.
 - Widgets follow standard keyboard patterns: arrow keys move through a menu or radio group, and Escape closes an overlay.
-- New interactive behavior is built on [Base UI](?path=/docs/tech-stack-base-ui--docs) (`@base-ui/react`), which supplies these patterns.
+- New interactive behavior is built on [Base UI](?path=/docs/get-started-develop-base-ui--docs) (`@base-ui/react`), which supplies these patterns.
 
 ## Screen readers
 

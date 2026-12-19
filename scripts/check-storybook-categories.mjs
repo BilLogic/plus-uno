@@ -28,7 +28,7 @@
  *   6. The sidebar's roots lead with the benchmark site's sections plus our
  *      Patterns and Templates, in order: Get started, Foundations, Components,
  *      Patterns, Templates, AI UI. Our own extras (Flows, Screens, Data
- *      visualizations, Tech stack) follow.
+ *      visualizations) follow.
  *   7. Every docs page and story file under `design-system/src/` is titled
  *      under a root the sidebar sort lists, so a page left under a retired
  *      root (`Getting started/…`, `Foundations/Patterns/…`) cannot open a
@@ -480,7 +480,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
   if (sortGroups(taxonomy).join('|') !== groups.join('|')) {
     found.push(
       'storybook.taxonomy.json  storySortOrder lists different Components groups from componentGroups.\n' +
-        '      -> Make them agree, then run `node scripts/sync-storybook-sort.mjs`.',
+        '      -> Make them agree.',
     );
   }
 

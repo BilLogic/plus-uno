@@ -5,10 +5,10 @@ import pkg from '../../../../package.json';
 
 /** One row per package PLUS builds on. `pkg` is the name in `package.json`, whose pin is the version shown; a row without one says where its version comes from. */
 export const TECH_STACK = [
-    { name: 'Base UI', pkg: '@base-ui/react', usedFor: 'Headless behavior for interactive components', wrappedBy: 'Popup, Tooltip, Modal, Tabs, Checkbox, Radio, Radio group, Choice grid, Toggle, Range, Rating, Accordion, Dropdown menu, Fieldset, Spotlight', id: 'tech-stack-base-ui' },
-    { name: 'Font Awesome Free', version: '7.2.0', usedFor: 'Icon glyphs', wrappedBy: 'Icon', id: 'tech-stack-font-awesome' },
-    { name: 'Highcharts', pkg: 'highcharts', usedFor: 'Chart rendering (non-commercial license)', wrappedBy: 'Data visualizations chart components, via highcharts-react-official', id: 'tech-stack-highcharts' },
-    { name: 'Motion', pkg: 'motion', usedFor: 'Interruptible spring presence and height transitions', wrappedBy: 'Flag, Accordion, TreeSelect, TreeTable', id: 'tech-stack-motion' },
+    { name: 'Base UI', pkg: '@base-ui/react', usedFor: 'Headless behavior for interactive components', wrappedBy: 'Popup, Tooltip, Modal, Tabs, Checkbox, Radio, Radio group, Choice grid, Toggle, Range, Rating, Accordion, Dropdown menu, Fieldset, Spotlight', id: 'get-started-develop-base-ui' },
+    { name: 'Font Awesome Free', version: '7.2.0', usedFor: 'Icon glyphs', wrappedBy: 'Icon', id: 'get-started-develop-font-awesome' },
+    { name: 'Highcharts', pkg: 'highcharts', usedFor: 'Chart rendering (non-commercial license)', wrappedBy: 'Data visualizations chart components, via highcharts-react-official', id: 'get-started-develop-highcharts' },
+    { name: 'Motion', pkg: 'motion', usedFor: 'Interruptible spring presence and height transitions', wrappedBy: 'Flag, Accordion, TreeSelect, TreeTable', id: 'get-started-develop-motion' },
     { name: 'Pragmatic drag and drop', pkg: '@atlaskit/pragmatic-drag-and-drop', usedFor: 'Drag and drop', wrappedBy: 'No component yet' },
 ];
 
