@@ -274,23 +274,23 @@ export const TutorRecordPageBody = ({
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' }}>
                                 {/* Summary card skeleton: 4 stat columns of three bars */}
                                 <Card surface="default">
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--card-inline-lg)' }}>
-                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 'var(--card-inline-lg)' }}>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minWidth: 0 }}>
                                             <Skeleton width={100} height={14} />
                                             <Skeleton width={80} height={24} />
                                             <Skeleton width={120} height={16} />
                                         </div>
-                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minWidth: 0 }}>
                                             <Skeleton width={100} height={14} />
                                             <Skeleton width={40} height={24} />
                                             <Skeleton width={140} height={16} />
                                         </div>
-                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minWidth: 0 }}>
                                             <Skeleton width={110} height={14} />
                                             <Skeleton width={40} height={24} />
                                             <Skeleton width={120} height={16} />
                                         </div>
-                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minWidth: 0 }}>
                                             <Skeleton width={80} height={14} />
                                             <Skeleton width={70} height={24} />
                                             <Skeleton width={130} height={16} />
@@ -454,253 +454,256 @@ export const TutorRecordPageBody = ({
                     <Tabs.Tab eventKey="schedule">Schedule</Tabs.Tab>
 
                     {/* Split section: main column (span 8) beside AI coach review card (span 4) */}
-                    <Section
-                        layout="split"
-                        side={(
-                            <Card
-                                title="AI coach review"
-                                actions={(
-                                    <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                                        {tutor.aiCoachReview?.cadence || 'every two weeks'}
+                    {/* Tabs aligns its children to the start, so the content asks for the full width, a page stack under the tabs. */}
+                    <div style={{ inlineSize: '100%', paddingBlockStart: 'var(--page-stack-md)' }}>
+                        <Section
+                            layout="split"
+                            side={(
+                                <Card
+                                    title="AI coach review"
+                                    actions={(
+                                        <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                                            {tutor.aiCoachReview?.cadence || 'every two weeks'}
+                                        </span>
+                                    )}
+                                >
+                                    <span className="body-default" style={{ color: 'var(--ds-text-subtle)' }}>
+                                        {tutor.aiCoachReview?.summary || tutor.coachReview?.text}
                                     </span>
-                                )}
-                            >
-                                <span className="body-default" style={{ color: 'var(--ds-text-subtle)' }}>
-                                    {tutor.aiCoachReview?.summary || tutor.coachReview?.text}
-                                </span>
-                            </Card>
-                        )}
-                    >
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' }}>
-                            {/* Summary Card: 4 stats in one row spanning main column */}
-                            <Card surface="default">
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--card-inline-lg)' }}>
-                                    {/* Column 1: Attended this term */}
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                        <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                                            Attended this term
-                                        </span>
-                                        <Heading size="md" as="div">
-                                            {`${tutor.attendance.attendedCount} of ${tutor.attendance.totalCount}`}
-                                        </Heading>
-                                        <AttendanceStrip
-                                            weeks={tutor.attendance.weeks}
-                                            tooltipText={tutor.attendance.tooltipText}
-                                        />
-                                    </div>
+                                </Card>
+                            )}
+                        >
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' }}>
+                                {/* Summary Card: 4 stats in one row spanning main column */}
+                                <Card surface="default">
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--card-inline-lg)' }}>
+                                        {/* Column 1: Attended this term */}
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                            <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                                                Attended this term
+                                            </span>
+                                            <Heading size="md" as="div">
+                                                {`${tutor.attendance.attendedCount} of ${tutor.attendance.totalCount}`}
+                                            </Heading>
+                                            <AttendanceStrip
+                                                weeks={tutor.attendance.weeks}
+                                                tooltipText={tutor.attendance.tooltipText}
+                                            />
+                                        </div>
 
-                                    {/* Column 2: Reflections owed */}
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                        <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                                            Reflections owed
-                                        </span>
-                                        <Heading size="md" as="div">
-                                            {tutor.reflectionsOwed.count}
-                                        </Heading>
-                                        <div>
-                                            <Link href={tutor.reflectionsOwed.href} appearance="default">
-                                                {tutor.reflectionsOwed.text}
-                                            </Link>
+                                        {/* Column 2: Reflections owed */}
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                            <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                                                Reflections owed
+                                            </span>
+                                            <Heading size="md" as="div">
+                                                {tutor.reflectionsOwed.count}
+                                            </Heading>
+                                            <div>
+                                                <Link href={tutor.reflectionsOwed.href} appearance="default">
+                                                    {tutor.reflectionsOwed.text}
+                                                </Link>
+                                            </div>
+                                        </div>
+
+                                        {/* Column 3: Unexcused this term */}
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                            <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                                                Unexcused this term
+                                            </span>
+                                            <Heading size="md" as="div">
+                                                {tutor.unexcusedThisTerm.count}
+                                            </Heading>
+                                            <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                                                {tutor.unexcusedThisTerm.text}
+                                            </span>
+                                        </div>
+
+                                        {/* Column 4: Next session */}
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                            <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                                                Next session
+                                            </span>
+                                            <Heading size="md" as="div">
+                                                {tutor.nextSession.time}
+                                            </Heading>
+                                            <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                                                {tutor.nextSession.text}
+                                            </span>
                                         </div>
                                     </div>
+                                </Card>
 
-                                    {/* Column 3: Unexcused this term */}
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                        <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                                            Unexcused this term
-                                        </span>
-                                        <Heading size="md" as="div">
-                                            {tutor.unexcusedThisTerm.count}
-                                        </Heading>
-                                        <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                                            {tutor.unexcusedThisTerm.text}
-                                        </span>
-                                    </div>
-
-                                    {/* Column 4: Next session */}
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                        <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                                            Next session
-                                        </span>
-                                        <Heading size="md" as="div">
-                                            {tutor.nextSession.time}
-                                        </Heading>
-                                        <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                                            {tutor.nextSession.text}
-                                        </span>
-                                    </div>
-                                </div>
-                            </Card>
-
-                            {/* Tab Panel Content: Profile, Status, or Schedule */}
-                            <SlideViews activeKey={activeTab} keys={RECORD_TABS} size="page">
-                                {activeTab === 'profile' && (
-                                    <Tabs.Panel eventKey="profile">
-                                        {isEditing ? (
-                                            <Section
-                                                title="Profile"
-                                                footer={(
-                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-md)', width: '100%' }}>
-                                                        {hasSaveFailed && (
-                                                            <SectionMessage
-                                                                appearance="danger"
-                                                                title="Profile didn’t save"
-                                                                dismissible={false}
-                                                            >
-                                                                Your changes are kept. Check your connection, then Try again.
-                                                            </SectionMessage>
-                                                        )}
-                                                        <FooterActions>
-                                                            <Button
-                                                                appearance="primary"
-                                                                text={hasSaveFailed ? 'Try again' : 'Save and update'}
-                                                                onClick={handleSaveProfile}
-                                                                isLoading={isSaving}
+                                {/* Tab Panel Content: Profile, Status, or Schedule */}
+                                <SlideViews activeKey={activeTab} keys={RECORD_TABS} size="page">
+                                    {activeTab === 'profile' && (
+                                        <Tabs.Panel eventKey="profile">
+                                            {isEditing ? (
+                                                <Section
+                                                    title="Profile"
+                                                    footer={(
+                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-md)', width: '100%' }}>
+                                                            {hasSaveFailed && (
+                                                                <SectionMessage
+                                                                    appearance="danger"
+                                                                    title="Profile didn’t save"
+                                                                    dismissible={false}
+                                                                >
+                                                                    Your changes are kept. Check your connection, then Try again.
+                                                                </SectionMessage>
+                                                            )}
+                                                            <FooterActions>
+                                                                <Button
+                                                                    appearance="primary"
+                                                                    text={hasSaveFailed ? 'Try again' : 'Save and update'}
+                                                                    onClick={handleSaveProfile}
+                                                                    isLoading={isSaving}
+                                                                />
+                                                                <Button
+                                                                    appearance="default"
+                                                                    text="Cancel"
+                                                                    onClick={handleCancelEdit}
+                                                                />
+                                                            </FooterActions>
+                                                        </div>
+                                                    )}
+                                                >
+                                                    <Fieldset>
+                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                                                            <TextField
+                                                                name="firstName"
+                                                                label="First name"
+                                                                value={formValues.firstName}
+                                                                onChange={(e) => handleFieldChange('firstName', e.target.value)}
                                                             />
-                                                            <Button
-                                                                appearance="default"
-                                                                text="Cancel"
-                                                                onClick={handleCancelEdit}
+                                                            <TextField
+                                                                name="lastName"
+                                                                label="Last name"
+                                                                value={formValues.lastName}
+                                                                onChange={(e) => handleFieldChange('lastName', e.target.value)}
                                                             />
-                                                        </FooterActions>
+                                                            <TextField
+                                                                name="preferredName"
+                                                                label="Preferred name"
+                                                                value={formValues.preferredName}
+                                                                onChange={(e) => handleFieldChange('preferredName', e.target.value)}
+                                                            />
+                                                            <TextField
+                                                                name="pronouns"
+                                                                label="Pronouns"
+                                                                value={formValues.pronouns}
+                                                                onChange={(e) => handleFieldChange('pronouns', e.target.value)}
+                                                            />
+                                                            <TextField
+                                                                name="plusEmail"
+                                                                label="PLUS email"
+                                                                value={formValues.plusEmail}
+                                                                onChange={(e) => handleFieldChange('plusEmail', e.target.value)}
+                                                            />
+                                                            <TextField
+                                                                name="slackEmail"
+                                                                label="Slack email"
+                                                                value={formValues.slackEmail}
+                                                                onChange={(e) => handleFieldChange('slackEmail', e.target.value)}
+                                                            />
+                                                            <TextField
+                                                                name="university"
+                                                                label="University"
+                                                                value={formValues.university}
+                                                                onChange={(e) => handleFieldChange('university', e.target.value)}
+                                                            />
+                                                            <TextField
+                                                                name="graduates"
+                                                                label="Graduates"
+                                                                value={formValues.graduates}
+                                                                onChange={(e) => handleFieldChange('graduates', e.target.value)}
+                                                            />
+                                                            <TextField
+                                                                name="languages"
+                                                                label="Languages"
+                                                                value={formValues.languages}
+                                                                onChange={(e) => handleFieldChange('languages', e.target.value)}
+                                                            />
+                                                            <TextField
+                                                                name="year"
+                                                                label="Year"
+                                                                value={formValues.year}
+                                                                onChange={(e) => handleFieldChange('year', e.target.value)}
+                                                            />
+                                                        </div>
+                                                    </Fieldset>
+                                                </Section>
+                                            ) : (
+                                                <Section
+                                                    title="Profile"
+                                                    actions={(
+                                                        <Button
+                                                            appearance="subtle"
+                                                            spacing="compact"
+                                                            text="Edit"
+                                                            onClick={handleStartEdit}
+                                                        />
+                                                    )}
+                                                >
+                                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
+                                                        <Facts items={profileLeftFacts} />
+                                                        <Facts items={profileRightFacts} />
                                                     </div>
-                                                )}
-                                            >
-                                                <Fieldset>
-                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                                                        <TextField
-                                                            name="firstName"
-                                                            label="First name"
-                                                            value={formValues.firstName}
-                                                            onChange={(e) => handleFieldChange('firstName', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="lastName"
-                                                            label="Last name"
-                                                            value={formValues.lastName}
-                                                            onChange={(e) => handleFieldChange('lastName', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="preferredName"
-                                                            label="Preferred name"
-                                                            value={formValues.preferredName}
-                                                            onChange={(e) => handleFieldChange('preferredName', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="pronouns"
-                                                            label="Pronouns"
-                                                            value={formValues.pronouns}
-                                                            onChange={(e) => handleFieldChange('pronouns', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="plusEmail"
-                                                            label="PLUS email"
-                                                            value={formValues.plusEmail}
-                                                            onChange={(e) => handleFieldChange('plusEmail', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="slackEmail"
-                                                            label="Slack email"
-                                                            value={formValues.slackEmail}
-                                                            onChange={(e) => handleFieldChange('slackEmail', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="university"
-                                                            label="University"
-                                                            value={formValues.university}
-                                                            onChange={(e) => handleFieldChange('university', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="graduates"
-                                                            label="Graduates"
-                                                            value={formValues.graduates}
-                                                            onChange={(e) => handleFieldChange('graduates', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="languages"
-                                                            label="Languages"
-                                                            value={formValues.languages}
-                                                            onChange={(e) => handleFieldChange('languages', e.target.value)}
-                                                        />
-                                                        <TextField
-                                                            name="year"
-                                                            label="Year"
-                                                            value={formValues.year}
-                                                            onChange={(e) => handleFieldChange('year', e.target.value)}
-                                                        />
-                                                    </div>
-                                                </Fieldset>
-                                            </Section>
-                                        ) : (
-                                            <Section
-                                                title="Profile"
-                                                actions={(
-                                                    <Button
-                                                        appearance="subtle"
-                                                        spacing="compact"
-                                                        text="Edit"
-                                                        onClick={handleStartEdit}
-                                                    />
-                                                )}
-                                            >
+                                                </Section>
+                                            )}
+                                        </Tabs.Panel>
+                                    )}
+
+                                    {activeTab === 'status' && (
+                                        <Tabs.Panel eventKey="status">
+                                            <Section title="Status">
                                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
-                                                    <Facts items={profileLeftFacts} />
-                                                    <Facts items={profileRightFacts} />
+                                                    <Facts items={statusLeftFacts} />
+                                                    <Facts items={statusRightFacts} />
                                                 </div>
                                             </Section>
-                                        )}
-                                    </Tabs.Panel>
-                                )}
+                                        </Tabs.Panel>
+                                    )}
 
-                                {activeTab === 'status' && (
-                                    <Tabs.Panel eventKey="status">
-                                        <Section title="Status">
-                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
-                                                <Facts items={statusLeftFacts} />
-                                                <Facts items={statusRightFacts} />
-                                            </div>
-                                        </Section>
-                                    </Tabs.Panel>
-                                )}
-
-                                {activeTab === 'schedule' && (
-                                    <Tabs.Panel eventKey="schedule">
-                                        <Section title="Schedule">
-                                            <div style={{ display: 'flex', flexDirection: 'column' }}>
-                                                {tutor.schedule.map((slot, index) => (
-                                                    <div
-                                                        key={slot.id || index}
-                                                        style={{
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            justifyContent: 'space-between',
-                                                            paddingBlock: 'var(--stack-md)',
-                                                            ...(index < tutor.schedule.length - 1 ? { borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)' } : {}),
-                                                        }}
-                                                    >
-                                                        <div style={{ display: 'flex', flexDirection: 'column' }}>
-                                                            <span className="heading-xs" style={{ color: 'var(--ds-text)' }}>
-                                                                {slot.time}
-                                                            </span>
-                                                            <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                                                                {slot.location}
+                                    {activeTab === 'schedule' && (
+                                        <Tabs.Panel eventKey="schedule">
+                                            <Section title="Schedule">
+                                                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                                    {tutor.schedule.map((slot, index) => (
+                                                        <div
+                                                            key={slot.id || index}
+                                                            style={{
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'space-between',
+                                                                paddingBlock: 'var(--stack-md)',
+                                                                ...(index < tutor.schedule.length - 1 ? { borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)' } : {}),
+                                                            }}
+                                                        >
+                                                            <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                                                <span className="heading-xs" style={{ color: 'var(--ds-text)' }}>
+                                                                    {slot.time}
+                                                                </span>
+                                                                <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
+                                                                    {slot.location}
+                                                                </span>
+                                                            </div>
+                                                            <span
+                                                                className="body-sm"
+                                                                style={{ color: 'var(--ds-text)' }}
+                                                            >
+                                                                {`${slot.signedUp} of ${slot.needed} tutors`}
                                                             </span>
                                                         </div>
-                                                        <span
-                                                            className="body-sm"
-                                                            style={{ color: 'var(--ds-text)' }}
-                                                        >
-                                                            {`${slot.signedUp} of ${slot.needed} tutors`}
-                                                        </span>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </Section>
-                                    </Tabs.Panel>
-                                )}
-                            </SlideViews>
-                        </div>
-                    </Section>
+                                                    ))}
+                                                </div>
+                                            </Section>
+                                        </Tabs.Panel>
+                                    )}
+                                </SlideViews>
+                            </div>
+                        </Section>
+                    </div>
                 </Tabs>
             </Page>
 

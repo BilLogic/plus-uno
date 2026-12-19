@@ -57,6 +57,7 @@ test('every rule has an id, a description, a severity, a source and a judge', ()
     'group-gap',
     'control-height',
     'heading-gap',
+    'section-gap',
     'card-gutter',
     'four-grid',
     'control-padding',
