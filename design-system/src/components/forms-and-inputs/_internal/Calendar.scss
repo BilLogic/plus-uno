@@ -57,47 +57,58 @@
     color: var(--ds-text);
 }
 
+// One table per month: seven equal columns of the cell width, a gap between weeks.
 .plus-calendar-grid {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--stack-md);
-}
-
-.plus-calendar-weekdays,
-.plus-calendar-week {
-    display: grid;
-    grid-template-columns: repeat(7, var(--plus-calendar-cell));
-    column-gap: 0;
+    table-layout: fixed;
+    width: calc(7 * var(--plus-calendar-cell));
+    border-collapse: separate;
+    border-spacing: 0 var(--stack-sm);
+    // A table also puts the row gap above its first row and below its last; take both back.
+    margin-block: calc(-1 * var(--stack-sm));
 }
 
 // A cell holds one day, centered. The range fill is drawn on the cell, so it
 // spans the whole cell and joins from column to column.
 .plus-calendar-cell {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--plus-calendar-cell);
     height: var(--plus-calendar-day);
+    padding: 0;
+    cursor: pointer;
+
+    &[data-disabled] {
+        cursor: not-allowed;
+    }
+
+    .plus-calendar[data-readonly] & {
+        cursor: default;
+    }
+
+    // The ring is drawn on the day, so the cell's own outline stays off.
+    &:focus {
+        @include plus-ring-reset;
+    }
+
+    &:focus-visible > .plus-calendar-day {
+        @include plus-ring;
+    }
 
     &--in-range {
         background-color: var(--ds-background-selected);
 
-        &[data-column='0'] {
+        &:first-child {
             border-start-start-radius: var(--_calendar-day-radius);
             border-end-start-radius: var(--_calendar-day-radius);
         }
 
-        &[data-column='6'] {
+        &:last-child {
             border-start-end-radius: var(--_calendar-day-radius);
             border-end-end-radius: var(--_calendar-day-radius);
         }
     }
 
     // A range's first and last day fill the half of the cell toward the range.
-    &--range-start:not([data-column='6'])::before,
-    &--range-end:not([data-column='0'])::before {
+    &--range-start:not(:last-child)::before,
+    &--range-end:not(:first-child)::before {
         content: '';
         position: absolute;
         top: 0;
@@ -106,28 +117,21 @@
         pointer-events: none;
     }
 
-    &--range-start:not([data-column='6'])::before {
+    &--range-start:not(:last-child)::before {
         left: 50%;
         right: 0;
     }
 
-    &--range-end:not([data-column='0'])::before {
+    &--range-end:not(:first-child)::before {
         left: 0;
         right: 50%;
     }
 }
 
-.plus-calendar-days {
-    display: flex;
-    flex-direction: column;
-    gap: var(--stack-sm);
-    position: relative;
-    isolation: isolate;
-}
-
 .plus-calendar [data-slide-views] {
     display: grid;
     overflow: clip;
+    overflow-clip-margin: var(--stack-sm); // room for the focus ring on an edge day
 
     > [data-view-role='previous'],
     > [data-view-role='current'] {
@@ -141,6 +145,7 @@
 }
 
 .plus-calendar-weekday {
+    padding: 0 0 calc(var(--stack-md) - var(--stack-sm));
     font: var(--body-sm);
     letter-spacing: var(--body-sm-tracking);
     text-align: center;
@@ -162,13 +167,14 @@
     border: none;
     border-radius: var(--_calendar-day-radius);
     color: var(--ds-text);
-    cursor: pointer;
+    margin-inline: auto;
 
     @include plus-state(
         $states: (
             hovered: (background-color: var(--ds-background-neutral-subtle-hovered)),
         ),
-        $hovered-selector: '&:hover:not(.plus-calendar-day--disabled):not(.plus-calendar-day--selected)'
+        $ring: false,
+        $hovered-selector: '.plus-calendar-cell:hover > &:not(.plus-calendar-day--disabled):not(.plus-calendar-day--selected)'
     );
 
     &--today {

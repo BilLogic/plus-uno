@@ -1886,69 +1886,118 @@
       "import": "import { Calendar } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Calendar/Calendar.jsx",
-      "summary": "Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar`), public for a caller who wants the grid on its own rather than behind a field's popup. It is the same component the pickers use. - **Grid:** only the weeks the month spans, four to six rows of seven cells. Cells outside the month stay empty, and no week is empty. - **Days:** each is a button named with its full date. `aria-pressed` marks the picked day, or both ends of a range; `data-in-range` marks the days between; `aria-current=\"date\"` marks today. - **Bounds:** days before `minDate` or after `maxDate` are disabled. - **Size:** a pixel width, 24, 32 or 40, drawn from the `--calendar-day-*` tokens.",
+      "summary": "Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar`), public for a caller who wants the grid on its own rather than behind a field's popup. It is the same component the pickers use, built on ui-sdk's Calendar, so selection, focus and the keys come from there. - **Grid:** only the weeks the month spans, four to six rows of seven cells, weeks starting on Sunday. Cells outside the month stay empty. - **Days:** each is a `gridcell` named with its full date. `aria-selected` marks the picked day, or the days of a range; `data-range-middle` marks the days between; `aria-current=\"date\"` marks today. - **Mode:** `single` picks one day, `multiple` toggles days, `range` picks a start and then an end. Values are ISO `YYYY-MM-DD` strings. - **Bounds:** days before `min` or after `max` are disabled; `unavailable` names days that cannot be picked but can still be focused. - **Size:** a pixel width, 24, 32 or 40, drawn from the `--calendar-day-*` tokens. - **Keyboard:** one day is in the tab order. Left and Right move by a day, Up and Down by a week, Home and End to the start and end of the week, Page Up and Page Down by a month (Shift for a year), Enter and Space pick. A move past the month on show turns to that month; `min` and `max` stop it. - **Agents:** with ui-sdk's agent bridge on, the calendar reads as one component named by `aria-label`, with its value and month, and can be set to a date. - **Old props:** `viewDate`, `onViewDateChange`, `selected`, `rangeStart`, `rangeEnd`, `minDate`, `maxDate` and `onPick` still work. `onPick` hears the day pressed; a day already picked is silent.",
       "props": [
         {
-          "name": "viewDate",
-          "type": "instanceOf",
-          "required": true,
+          "name": "mode",
+          "type": "enum",
+          "required": false,
           "default": null,
-          "values": null,
-          "description": "Any day in the month on show.",
+          "values": [
+            "single",
+            "multiple",
+            "range"
+          ],
+          "description": "How days are picked: one, several, or a start and an end.",
           "deprecated": null
         },
         {
-          "name": "onViewDateChange",
+          "name": "value",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The picked value: an ISO date, a list of them (`multiple`), or `[start, end]` (`range`).",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The value when uncontrolled.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
           "type": "func",
-          "required": true,
-          "default": null,
-          "values": null,
-          "description": "`(firstOfMonth)` when Previous month or Next month is pressed.",
-          "deprecated": null
-        },
-        {
-          "name": "selected",
-          "type": "string or instanceOf",
           "required": false,
           "default": null,
           "values": null,
-          "description": "The picked day, as ISO `YYYY-MM-DD` or a Date.",
+          "description": "`(value, details)` when a day is picked; a range reports once it has both ends. `details.source` is `\"mouse\"`, `\"keyboard\"` or `\"agent\"`.",
           "deprecated": null
         },
         {
-          "name": "rangeStart",
-          "type": "string or instanceOf",
+          "name": "month",
+          "type": "string",
           "required": false,
           "default": null,
           "values": null,
-          "description": "A range's first day; with `rangeEnd`, the days between are marked.",
+          "description": "The month on show, as `YYYY-MM`.",
           "deprecated": null
         },
         {
-          "name": "rangeEnd",
-          "type": "string or instanceOf",
+          "name": "defaultMonth",
+          "type": "string",
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "The month on show when uncontrolled.",
           "deprecated": null
         },
         {
-          "name": "minDate",
-          "type": "string or instanceOf",
+          "name": "onMonthChange",
+          "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "The earliest day that can be picked, as ISO `YYYY-MM-DD` or a Date. Earlier days are disabled.",
+          "description": "`(month, details)` when the month turns.",
           "deprecated": null
         },
         {
-          "name": "maxDate",
-          "type": "string or instanceOf",
+          "name": "min",
+          "type": "ISO",
           "required": false,
           "default": null,
           "values": null,
-          "description": "The latest day that can be picked, as ISO `YYYY-MM-DD` or a Date. Later days are disabled.",
+          "description": "The earliest day that can be picked, as ISO YYYY-MM-DD.",
+          "deprecated": null
+        },
+        {
+          "name": "max",
+          "type": "ISO",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The latest day that can be picked, as ISO YYYY-MM-DD.",
+          "deprecated": null
+        },
+        {
+          "name": "unavailable",
+          "type": "string or object or func or array",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Days that cannot be picked: an ISO date, `{ from, to }`, `{ weekday: [0, 6] }`, a function, or a list of these.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Whether nothing can be picked or focused.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Whether days can be focused and the month turned, but nothing picked.",
           "deprecated": null
         },
         {
@@ -1965,12 +2014,12 @@
           "deprecated": null
         },
         {
-          "name": "onPick",
-          "type": "func",
-          "required": true,
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
           "default": null,
           "values": null,
-          "description": "`(date)` when an enabled day is pressed.",
+          "description": "The accessible name, which an agent also finds it by (\"Check-in date\").",
           "deprecated": null
         },
         {
@@ -1980,6 +2029,78 @@
           "default": null,
           "values": null,
           "description": null,
+          "deprecated": null
+        },
+        {
+          "name": "viewDate",
+          "type": "instanceOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Old `month`: any day in it.",
+          "deprecated": null
+        },
+        {
+          "name": "onViewDateChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Old `onMonthChange`: `(firstOfMonth)`.",
+          "deprecated": null
+        },
+        {
+          "name": "selected",
+          "type": "DATE",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Old `value` in `single` mode.",
+          "deprecated": null
+        },
+        {
+          "name": "rangeStart",
+          "type": "DATE",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Old `value[0]` in `range` mode.",
+          "deprecated": null
+        },
+        {
+          "name": "rangeEnd",
+          "type": "DATE",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Old `value[1]` in `range` mode.",
+          "deprecated": null
+        },
+        {
+          "name": "minDate",
+          "type": "DATE",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Old name for min.",
+          "deprecated": null
+        },
+        {
+          "name": "maxDate",
+          "type": "DATE",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Old name for max.",
+          "deprecated": null
+        },
+        {
+          "name": "onPick",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Old `onValueChange`: `(date)`, the day pressed.",
           "deprecated": null
         }
       ],
@@ -1998,7 +2119,9 @@
         "SelectedOutOfBounds",
         "HoveredState",
         "KeyboardFocus",
-        "Interactive"
+        "Interactive",
+        "Multiple",
+        "RangeMode"
       ]
     },
     {
@@ -4096,7 +4219,7 @@
       "import": "import { DatePicker } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/DatePicker/DatePicker.jsx",
-      "summary": "DatePicker — a date field that opens a month calendar (Figma `DatePicker`). Built from the shared parts: the field is `FieldBox` with the calendar icon in Trailing, and the calendar is the shared `Calendar` on the `_Listbox` surface, which DateTimePicker opens too. - **Typing:** the field takes MM/DD/YYYY (and, with `range`, two dates joined by a dash). It is checked when you press Enter or leave the field: a real day inside `minDate`…`maxDate` is picked, anything else is kept as typed and marked invalid, and `onChange` is not called. - **Form value:** the field shows the text as typed, but `name` belongs to a hidden input holding the picked day as ISO `YYYY-MM-DD` (`start/end` with `range`), empty until a day is accepted. - **Range:** the first click sets the first day, the second the last; a click before the first day starts again. `onChange` receives `[start, end]`. - **Clearing:** when a value or typed text is in a live field, a subtle `xmark` icon button (`tabIndex={-1}`) sits before the calendar icon and a subtle \"Clear\" button (in the tab order) sits in the calendar footer. Both empty the field, call `onChange` with `''` (or `[null, null]` with `range`) when a pick was set, and keep focus in the input. - **Popup:** opens 4px (`--stack-sm`) below the field, left-aligned (or as `calendarAlign` asks), and flips above with the same gap when there is no room below. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the input, which is the control a screen reader lands on. `label` does not name the plain field: it is the filter trigger's text and turns DatePicker into the filter popup. Name a plain field with `aria-label`, or a visible label tied to it with `htmlFor` and the field's `id`.",
+      "summary": "DatePicker — a date field that opens a month calendar (Figma `DatePicker`). Built from the shared parts: the field is `FieldBox` with the calendar icon in Trailing, and the calendar is the shared `Calendar` on the `_Listbox` surface, which DateTimePicker opens too. - **Typing:** the field takes MM/DD/YYYY (and, with `range`, two dates joined by a dash). It is checked when you press Enter or leave the field: a real day inside `minDate`…`maxDate` is picked, anything else is kept as typed and marked invalid, and `onChange` is not called. - **Form value:** the field shows the text as typed, but `name` belongs to a hidden input holding the picked day as ISO `YYYY-MM-DD` (`start/end` with `range`), empty until a day is accepted. - **Range:** the first click sets the first day, the second the last; a click before the first day ends the range with the two days in order. `onChange` receives `[start, end]` once both are picked; Escape drops a lone first day. - **Clearing:** when a value or typed text is in a live field, a subtle `xmark` icon button (`tabIndex={-1}`) sits before the calendar icon and a subtle \"Clear\" button (in the tab order) sits in the calendar footer. Both empty the field, call `onChange` with `''` (or `[null, null]` with `range`) when a pick was set, and keep focus in the input. - **Popup:** opens 4px (`--stack-sm`) below the field, left-aligned (or as `calendarAlign` asks), and flips above with the same gap when there is no room below. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the input, which is the control a screen reader lands on. `label` does not name the plain field: it is the filter trigger's text and turns DatePicker into the filter popup. Name a plain field with `aria-label`, or a visible label tied to it with `htmlFor` and the field's `id`.",
       "props": [
         {
           "name": "id",

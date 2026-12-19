@@ -76,7 +76,7 @@ CalendarOpensFourPixelsBelow.play = async ({ canvasElement }) => {
     const box = popup.getBoundingClientRect();
     await expect(Math.round(box.top - field.bottom)).toBe(4);
     await expect(Math.round(box.left)).toBe(Math.round(field.left));
-    await expect(page.getByRole('button', { name: /October 21, 2026/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('gridcell', { name: /October 21, 2026/ })).toHaveAttribute('aria-selected', 'true');
 };
 
 /** The time half opens its list of times 4px under the time field. */

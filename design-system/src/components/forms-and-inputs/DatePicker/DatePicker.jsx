@@ -100,7 +100,8 @@ const fromValue = (value, range) => {
  *   hidden input holding the picked day as ISO `YYYY-MM-DD` (`start/end` with
  *   `range`), empty until a day is accepted.
  * - **Range:** the first click sets the first day, the second the last; a click
- *   before the first day starts again. `onChange` receives `[start, end]`.
+ *   before the first day ends the range with the two days in order. `onChange`
+ *   receives `[start, end]` once both are picked; Escape drops a lone first day.
  * - **Clearing:** when a value or typed text is in a live field, a subtle
  *   `xmark` icon button (`tabIndex={-1}`) sits before the calendar icon and a
  *   subtle "Clear" button (in the tab order) sits in the calendar footer. Both
@@ -265,42 +266,43 @@ const DatePicker = ({
         setViewDate(date);
     };
 
-    const pick = (date) => {
-        if (!interactive || !date || outOfBounds(date, minDate, effectiveMaxDate)) return;
-        if (resolvedPresets.length) {
-            const [start, end] = draft;
-            if (!start || end || date < start) {
-                setDraft([date, null]);
-                setDraftPreset(null);
-                return;
-            }
-            const nextDraft = [start, date];
-            setDraft(nextDraft);
-            const match = resolvedPresets.find((preset) => (
-                !isPresetDisabled(preset) && matchesPresetRange(preset, nextDraft, todayDate)
-            ));
-            setDraftPreset(match ? presetKey(match) : null);
-            return;
-        }
-        if (!effectiveRange) {
-            commit(date);
-            setOpen(false);
-            inputRef.current?.focus();
-            return;
-        }
-        const [start, end] = Array.isArray(picked) ? picked : [null, null];
-        if (!start || end || date < start) {
-            commit([date, null]);
-            return;
-        }
-        commit([start, date]);
+    // A finished pick: the field takes it and the popup closes.
+    const pick = (next) => {
+        if (!interactive || !next) return;
+        commit(next);
         setOpen(false);
         inputRef.current?.focus();
     };
 
+    // With presets, a pick waits in the draft for Apply.
+    const draftRange = (nextRange) => {
+        if (!interactive) return;
+        setDraft(nextRange);
+        const match = resolvedPresets.find((preset) => (
+            !isPresetDisabled(preset) && matchesPresetRange(preset, nextRange, todayDate)
+        ));
+        setDraftPreset(match ? presetKey(match) : null);
+    };
+
+    // The calendar keeps a half-picked range of its own; a new key drops it when
+    // the draft or the value is replaced from outside the calendar.
+    const [calendarKey, setCalendarKey] = useState(0);
+    const resetCalendar = () => setCalendarKey((key) => key + 1);
+
+    const calendarProps = {
+        size: 24,
+        'aria-label': props['aria-label'] || label || (effectiveRange ? 'Choose dates' : 'Choose a date'),
+        month: formatIso(viewDate).slice(0, 7),
+        onMonthChange: (month) => setViewDate(parseDate(`${month}-01`)),
+        min: formatIso(parseDate(minDate)) || undefined,
+        max: formatIso(parseDate(effectiveMaxDate)) || undefined,
+    };
+    const isoRange = ([start, end]) => (start && end ? [formatIso(start), formatIso(end)] : null);
+
     const selectPreset = (preset) => {
         if (!interactive || !preset || isPresetDisabled(preset)) return;
         const nextRange = resolvePresetRange(preset, todayDate);
+        resetCalendar();
         setDraft(nextRange);
         setDraftPreset(presetKey(preset));
         setViewDate(nextRange[1] || nextRange[0] || todayDate);
@@ -308,6 +310,7 @@ const DatePicker = ({
 
     const handleDraftClear = () => {
         if (!interactive) return;
+        resetCalendar();
         setDraft([null, null]);
         setDraftPreset(null);
         commit([null, null]);
@@ -366,6 +369,7 @@ const DatePicker = ({
 
     const clear = () => {
         if (!interactive) return;
+        resetCalendar();
         if (!hasPicked) {
             setText('');
             setTypedInvalid(false);
@@ -420,14 +424,16 @@ const DatePicker = ({
             <div className="plus-date-range-popup__divider" aria-hidden="true" />
             <div className="plus-date-range-popup__calendar">
                 <Calendar
-                    size={24}
-                    viewDate={viewDate}
-                    onViewDateChange={setViewDate}
-                    rangeStart={draftStart}
-                    rangeEnd={draftEnd}
-                    minDate={minDate}
-                    maxDate={effectiveMaxDate}
-                    onPick={pick}
+                    key={calendarKey}
+                    {...calendarProps}
+                    mode="range"
+                    value={isoRange(draft)}
+                    onAnchorChange={(start) => {
+                        if (!start) return;
+                        setDraft([null, null]);
+                        setDraftPreset(null);
+                    }}
+                    onValueChange={(value) => draftRange(value.map(parseDate))}
                 />
                 <div className="plus-date-range-popup__footer">
                     <Button
@@ -576,23 +582,39 @@ const DatePicker = ({
                 preserveFieldFocus
                 hugContent
                 id={popupId}
+                // ui-sdk prevents the Escape that drops a lone first day; any other closes.
+                onKeyDown={(event) => {
+                    if (event.key !== 'Escape' || event.defaultPrevented) return;
+                    event.preventDefault();
+                    close();
+                    inputRef.current?.focus();
+                }}
                 role="dialog"
                 aria-label={effectiveRange ? 'Choose dates' : 'Choose a date'}
                 className={resolvedPresets.length ? 'plus-date-popup plus-date-range-popup' : 'plus-date-popup'}
             >
                 {resolvedPresets.length ? presetRangePopupContent : (
                     <>
-                        <Calendar
-                            size={24}
-                            viewDate={viewDate}
-                            onViewDateChange={setViewDate}
-                            selected={effectiveRange ? undefined : picked}
-                            rangeStart={rangeStart}
-                            rangeEnd={rangeEnd}
-                            minDate={minDate}
-                            maxDate={effectiveMaxDate}
-                            onPick={pick}
-                        />
+                        {effectiveRange ? (
+                            <Calendar
+                                key={calendarKey}
+                                {...calendarProps}
+                                mode="range"
+                                value={isoRange([rangeStart, rangeEnd])}
+                                onValueChange={(value) => pick(value.map(parseDate))}
+                            />
+                        ) : (
+                            // Pressing the day already picked clears it in the calendar; here it is a pick again.
+                            <Calendar
+                                {...calendarProps}
+                                value={picked ? formatIso(picked) : null}
+                                deselectable
+                                onValueChange={(value, { source }) => {
+                                    if (!value && source === 'agent') clear();
+                                    else pick(value ? parseDate(value) : picked);
+                                }}
+                            />
+                        )}
                         {hasValue && interactive && (
                             <div className="plus-listbox-footer">
                                 <div className="plus-listbox-footer-actions">

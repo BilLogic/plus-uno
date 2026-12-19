@@ -21,7 +21,7 @@ const Dated = ({ text, id = `dated-${text.toLowerCase().replace(/\s+/g, '-')}`, 
 );
 
 const field = (name = 'Session date') => screen.getByRole('combobox', { name });
-const day = (text) => screen.getByRole('button', { name: new RegExp(text) });
+const day = (text) => screen.getByRole('gridcell', { name: new RegExp(text) });
 const calendar = () => screen.queryByRole('dialog');
 const submitted = (form) => [...new FormData(form).entries()];
 
@@ -150,8 +150,8 @@ describe('DatePicker, the calendar', () => {
         await user.click(field());
         expect(await screen.findByRole('dialog', { name: 'Choose a date' })).toBeInTheDocument();
         expect(field()).toHaveAttribute('aria-expanded', 'true');
-        expect(await screen.findByRole('button', { name: /August 17, 2026/ })).toHaveAttribute('aria-pressed', 'true');
-        expect(day('August 18, 2026')).toHaveAttribute('aria-pressed', 'false');
+        expect(await screen.findByRole('gridcell', { name: /August 17, 2026/ })).toHaveAttribute('aria-selected', 'true');
+        expect(day('August 18, 2026')).toHaveAttribute('aria-selected', 'false');
     });
 
     it('hugs its calendar: the popup is not given the field\'s width as a minimum', async () => {
@@ -168,10 +168,22 @@ describe('DatePicker, the calendar', () => {
         render(<Dated text="Session date" today="2026-10-21" onChange={onChange} />);
         await user.tab();
         await user.keyboard('{ArrowDown}');
-        await user.click(await screen.findByRole('button', { name: /October 14, 2026/ }));
+        await user.click(await screen.findByRole('gridcell', { name: /October 14, 2026/ }));
         expect(onChange).toHaveBeenCalledTimes(1);
         expect(onChange).toHaveBeenCalledWith('2026-10-14');
         expect(field()).toHaveValue('10/14/2026');
+        expect(field()).toHaveAttribute('aria-expanded', 'false');
+        expect(field()).toHaveFocus();
+    });
+
+    it('closes and returns focus to the field when the day already picked is pressed', async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+        render(<Dated text="Session date" defaultValue="2026-10-21" onChange={onChange} />);
+        await user.click(field());
+        await user.click(await screen.findByRole('gridcell', { name: /October 21, 2026/ }));
+        expect(onChange).toHaveBeenLastCalledWith('2026-10-21');
+        expect(field()).toHaveValue('10/21/2026');
         expect(field()).toHaveAttribute('aria-expanded', 'false');
         expect(field()).toHaveFocus();
     });
@@ -209,9 +221,9 @@ describe('DatePicker, the calendar', () => {
         render(<Dated text="Session date" defaultValue="2026-10-21" minDate="2026-10-12" maxDate="2026-10-25" onChange={onChange} />);
         await user.click(field());
         await screen.findByRole('dialog');
-        expect(day('October 11, 2026')).toBeDisabled();
-        expect(day('October 26, 2026')).toBeDisabled();
-        expect(day('October 12, 2026')).toBeEnabled();
+        expect(day('October 11, 2026')).toHaveAttribute('aria-disabled', 'true');
+        expect(day('October 26, 2026')).toHaveAttribute('aria-disabled', 'true');
+        expect(day('October 12, 2026')).not.toHaveAttribute('aria-disabled');
         await user.click(day('October 11, 2026'));
         expect(onChange).not.toHaveBeenCalled();
     });
@@ -221,7 +233,7 @@ describe('DatePicker, the calendar', () => {
         render(<Dated text="Session date" />);
         await user.type(field(), '03/09/2027{Enter}');
         await user.click(field());
-        expect(await screen.findByRole('button', { name: /March 9, 2027/ })).toHaveAttribute('aria-pressed', 'true');
+        expect(await screen.findByRole('gridcell', { name: /March 9, 2027/ })).toHaveAttribute('aria-selected', 'true');
     });
 
     it('turns to the next month and picks a day there', async () => {
@@ -230,19 +242,19 @@ describe('DatePicker, the calendar', () => {
         render(<Dated text="Session date" defaultValue="2026-10-21" onChange={onChange} />);
         await user.click(field());
         await user.click(await screen.findByRole('button', { name: 'Next month' }));
-        await user.click(await screen.findByRole('button', { name: /November 3, 2026/ }));
+        await user.click(await screen.findByRole('gridcell', { name: /November 3, 2026/ }));
         expect(onChange).toHaveBeenLastCalledWith('2026-11-03');
     });
 });
 
 describe('DatePicker, range', () => {
-    it('sets the first day, then the last, and starts again when a third click comes', async () => {
+    it('starts a new range on a full one, and reports it once both days are picked', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
         render(<Dated text="Report period" range defaultValue={['2026-10-05', '2026-10-06']} onChange={onChange} />);
         await user.click(field('Report period'));
-        await user.click(await screen.findByRole('button', { name: /October 19, 2026/ }));
-        expect(onChange).toHaveBeenLastCalledWith(['2026-10-19', null]);
+        await user.click(await screen.findByRole('gridcell', { name: /October 19, 2026/ }));
+        expect(onChange).not.toHaveBeenCalled();
         expect(calendar()).not.toBeNull();
         await user.click(day('October 23, 2026'));
         expect(onChange).toHaveBeenLastCalledWith(['2026-10-19', '2026-10-23']);
@@ -250,14 +262,39 @@ describe('DatePicker, range', () => {
         expect(field('Report period')).toHaveValue('10/19/2026 – 10/23/2026');
     });
 
-    it('starts again, not a backwards range, when the second click comes before the first day', async () => {
+    it('ends the range with the two days in order when the second click comes before the first day', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Report period" range defaultValue={['2026-10-19', null]} onChange={onChange} />);
+        render(<Dated text="Report period" range defaultValue={['2026-10-05', '2026-10-06']} onChange={onChange} />);
         await user.click(field('Report period'));
-        await user.click(await screen.findByRole('button', { name: /October 12, 2026/ }));
-        expect(onChange).toHaveBeenLastCalledWith(['2026-10-12', null]);
-        expect(calendar()).not.toBeNull();
+        await user.click(await screen.findByRole('gridcell', { name: /October 19, 2026/ }));
+        await user.click(day('October 12, 2026'));
+        expect(onChange).toHaveBeenLastCalledWith(['2026-10-12', '2026-10-19']);
+        await waitFor(() => expect(calendar()).toBeNull());
+    });
+
+    it('picks a one-day range when the same day is pressed twice', async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+        render(<Dated text="Report period" range today="2026-10-21" onChange={onChange} />);
+        await user.click(field('Report period'));
+        await user.click(await screen.findByRole('gridcell', { name: /October 19, 2026/ }));
+        await user.click(day('October 19, 2026'));
+        expect(onChange).toHaveBeenLastCalledWith(['2026-10-19', '2026-10-19']);
+        await waitFor(() => expect(calendar()).toBeNull());
+    });
+
+    it('Escape drops a first day picked alone, then closes, and reports nothing', async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+        render(<Dated text="Report period" range today="2026-10-21" onChange={onChange} />);
+        await user.click(field('Report period'));
+        await user.click(await screen.findByRole('gridcell', { name: /October 19, 2026/ }));
+        await user.keyboard('{Escape}');
+        expect(day('October 19, 2026')).toHaveAttribute('aria-selected', 'false');
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(calendar()).toBeNull());
+        expect(onChange).not.toHaveBeenCalled();
     });
 });
 
@@ -347,10 +384,10 @@ describe('DatePicker, with presets', () => {
         render(<Filter onChange={vi.fn()} />);
         await user.click(screen.getByRole('button', { name: 'Created: All time' }));
         const popup = await screen.findByRole('dialog', { name: 'Created' });
-        expect(within(popup).getByRole('button', { name: /October 22, 2026/ })).toBeDisabled();
-        await user.click(within(popup).getByRole('button', { name: /October 8, 2026/ }));
+        expect(within(popup).getByRole('gridcell', { name: /October 22, 2026/ })).toHaveAttribute('aria-disabled', 'true');
+        await user.click(within(popup).getByRole('gridcell', { name: /October 8, 2026/ }));
         expect(within(popup).getByRole('button', { name: 'Apply' })).toBeDisabled();
-        await user.click(within(popup).getByRole('button', { name: /October 13, 2026/ }));
+        await user.click(within(popup).getByRole('gridcell', { name: /October 13, 2026/ }));
         expect(within(popup).getByRole('button', { name: 'Apply' })).toBeEnabled();
     });
 });

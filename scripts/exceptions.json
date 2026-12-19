@@ -4,6 +4,10 @@
     "check:deps": {
       "allowed": [
         {
+          "at": "@ui-sdk/core",
+          "reason": "the peer dependency of @ui-sdk/react, which lists it as a peer and needs it installed beside it; nothing here imports it."
+        },
+        {
           "at": "typescript",
           "reason": "the compiler. Invoked as `tsc` by typecheck and the test build; never imported."
         },
@@ -305,6 +309,14 @@
     },
     "check:prop-names": {
       "allowed": [
+        {
+          "at": "Calendar.disabled",
+          "reason": "ui-sdk's own prop name, passed straight through to its Calendar; the public props follow ui-sdk's names until the pickers move over"
+        },
+        {
+          "at": "Calendar.readOnly",
+          "reason": "ui-sdk's own prop name, passed straight through to its Calendar; the public props follow ui-sdk's names until the pickers move over"
+        },
         {
           "at": "Dialog.loading",
           "reason": "renamed after the modal-width work lands"

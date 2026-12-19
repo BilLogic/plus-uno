@@ -169,7 +169,7 @@ authored half, counted rather than assumed.
 |-----------|------:|:---:|:---:|:---:|
 | [Button](Button/index.md) | 21 | ✅ | ✅ | ✅ |
 | [ButtonGroup](ButtonGroup/index.md) | 5 | ✅ | ✅ | ✅ |
-| [Calendar](Calendar/index.md) | 10 | ✅ | ✅ | ✅ |
+| [Calendar](Calendar/index.md) | 23 | ✅ | ✅ | ✅ |
 | [Cascader](Cascader/index.md) | 17 | ✅ | ✅ | ✅ |
 | [Checkbox](Checkbox/index.md) | 22 | ✅ | ✅ | ✅ |
 | [CheckboxGroup](CheckboxGroup/index.md) | 17 | ✅ | ✅ | ✅ |

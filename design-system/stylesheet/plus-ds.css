@@ -13327,37 +13327,44 @@
     color: var(--ds-text);
   }
   .plus-calendar-grid {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--stack-md);
-  }
-  .plus-calendar-weekdays,
-  .plus-calendar-week {
-    display: grid;
-    grid-template-columns: repeat(7, var(--plus-calendar-cell));
-    column-gap: 0;
+    table-layout: fixed;
+    width: calc(7 * var(--plus-calendar-cell));
+    border-collapse: separate;
+    border-spacing: 0 var(--stack-sm);
+    margin-block: calc(-1 * var(--stack-sm));
   }
   .plus-calendar-cell {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--plus-calendar-cell);
     height: var(--plus-calendar-day);
+    padding: 0;
+    cursor: pointer;
+  }
+  .plus-calendar-cell[data-disabled] {
+    cursor: not-allowed;
+  }
+  .plus-calendar[data-readonly] .plus-calendar-cell {
+    cursor: default;
+  }
+  .plus-calendar-cell:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-calendar-cell:focus-visible > .plus-calendar-day {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
   }
   .plus-calendar-cell--in-range {
     background-color: var(--ds-background-selected);
   }
-  .plus-calendar-cell--in-range[data-column="0"] {
+  .plus-calendar-cell--in-range:first-child {
     border-start-start-radius: var(--_calendar-day-radius);
     border-end-start-radius: var(--_calendar-day-radius);
   }
-  .plus-calendar-cell--in-range[data-column="6"] {
+  .plus-calendar-cell--in-range:last-child {
     border-start-end-radius: var(--_calendar-day-radius);
     border-end-end-radius: var(--_calendar-day-radius);
   }
-  .plus-calendar-cell--range-start:not([data-column="6"])::before, .plus-calendar-cell--range-end:not([data-column="0"])::before {
+  .plus-calendar-cell--range-start:not(:last-child)::before, .plus-calendar-cell--range-end:not(:first-child)::before {
     content: "";
     position: absolute;
     top: 0;
@@ -13365,24 +13372,18 @@
     background-color: var(--ds-background-selected);
     pointer-events: none;
   }
-  .plus-calendar-cell--range-start:not([data-column="6"])::before {
+  .plus-calendar-cell--range-start:not(:last-child)::before {
     left: 50%;
     right: 0;
   }
-  .plus-calendar-cell--range-end:not([data-column="0"])::before {
+  .plus-calendar-cell--range-end:not(:first-child)::before {
     left: 0;
     right: 50%;
-  }
-  .plus-calendar-days {
-    display: flex;
-    flex-direction: column;
-    gap: var(--stack-sm);
-    position: relative;
-    isolation: isolate;
   }
   .plus-calendar [data-slide-views] {
     display: grid;
     overflow: clip;
+    overflow-clip-margin: var(--stack-sm);
   }
   .plus-calendar [data-slide-views] > [data-view-role=previous],
   .plus-calendar [data-slide-views] > [data-view-role=current] {
@@ -13393,6 +13394,7 @@
     pointer-events: none;
   }
   .plus-calendar-weekday {
+    padding: 0 0 calc(var(--stack-md) - var(--stack-sm));
     font: var(--body-sm);
     letter-spacing: var(--body-sm-tracking);
     text-align: center;
@@ -13413,18 +13415,10 @@
     border: none;
     border-radius: var(--_calendar-day-radius);
     color: var(--ds-text);
-    cursor: pointer;
+    margin-inline: auto;
   }
-  .plus-calendar-day:hover:not(.plus-calendar-day--disabled):not(.plus-calendar-day--selected) {
+  .plus-calendar-cell:hover > .plus-calendar-day:not(.plus-calendar-day--disabled):not(.plus-calendar-day--selected) {
     background-color: var(--ds-background-neutral-subtle-hovered);
-  }
-  .plus-calendar-day:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  .plus-calendar-day:focus-visible, .plus-calendar-day[data-focus-visible] {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
   }
   .plus-calendar-day--today {
     color: var(--ds-text-brand);
