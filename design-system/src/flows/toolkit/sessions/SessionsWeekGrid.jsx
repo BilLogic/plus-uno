@@ -1,115 +1,123 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, IconButton, StatusTag } from '@/components';
+import { Button, IconButton, StatusTag, Tooltip } from '@/components';
 
 import { JOIN_OPENS_MINUTES_BEFORE } from '../fixtures.js';
-import { DescribedButton, TipTag } from './describedControls.jsx';
+import { TipTag } from './describedControls.jsx';
 import { formatJoinTime, formatRowTime } from './sessionTimes.js';
+import { REFLECTION_LEFT } from './reflectionLeft.js';
 import { weekLabel } from './slotDates.js';
 import { clockLabel, hourLabel, hoursOfNow, weekOf } from './weekGrid.js';
+import './SessionsWeekGrid.scss';
 
 /** The height of one hour in the grid, declared once on the grid as `--week-hour`. */
-const HOUR_HEIGHT = 'calc(var(--height-300) * 1.5)';
+const HOUR_HEIGHT = 'calc(var(--height-300) * 2.25)';
 const HOUR = 'var(--week-hour)';
 /** The width of the column of hour labels, and of the all-day row's label. */
-const AXIS = 'var(--width-500)';
+const AXIS = 'calc(var(--width-500) * 0.75)';
+/** Where a block's text starts in its column: the block's own inset, then its padding. The day's date starts there too. */
+const TEXT_EDGE = 'calc(var(--inline-sm) + var(--border-width-default) + var(--inline-md))';
 const LINE = 'var(--border-width-default) solid var(--ds-border)';
 
 const subtle = { color: 'var(--ds-text-subtle)' };
 const tabular = { fontVariantNumeric: 'tabular-nums' };
 const inline = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' };
-/** A row in a block that wraps onto a second line rather than clip in a narrow column. */
-const wraps = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-sm)', maxInlineSize: '100%' };
 const bare = { listStyle: 'none', margin: 0, padding: 0 };
 const columns = { display: 'grid', gridTemplateColumns: `${AXIS} repeat(5, minmax(0, 1fr))` };
-
-/** How each kind of block reads: its fill, its edge, and its text. */
-const LOOK = {
-    past: { background: 'var(--ds-surface-sunken)', border: 'var(--border-width-default) solid var(--ds-border)', color: 'var(--ds-text-subtle)' },
-    today: { background: 'var(--ds-background-selected)', border: 'var(--border-width-default) solid var(--ds-background-selected)', color: 'var(--ds-text-selected)' },
-    mine: { background: 'var(--ds-surface)', border: 'var(--border-width-default) solid var(--ds-border-bold)', color: 'var(--ds-text)' },
-    new: { background: 'var(--ds-surface)', border: 'var(--border-width-default) solid var(--ds-border-bold)', color: 'var(--ds-text)' },
-    open: { background: 'var(--ds-surface)', border: 'var(--border-width-default) dashed var(--ds-border-selected)', color: 'var(--ds-text-selected)' },
-    sign: { background: 'var(--ds-surface)', border: 'var(--border-width-default) dotted var(--ds-border-bold)', color: 'var(--ds-text-subtle)' },
-};
 
 /** The id a block's tips hang on, from its day, start and school. */
 const idOf = (block) => `week-${block.key.replace(/[^a-z0-9]+/gi, '-')}`;
 
 /**
- * One block: its time and school, and what it offers. The tutor's own
- * sessions name the school as a link to the session, named with its day and
- * described as the list describes it; today's says when its Zoom opens and
- * offers Open session; an open fill-in offers Take session and a weekly slot
- * Sign up, named as the lists name them; a session signed up for this visit
- * carries its New tag. The time stays whole. A school too long for its column ends in an ellipsis.
+ * The one thing a block does, by its kind: the Button it shows (`text`), or
+ * its school as the link when the block is the whole invitation. `covers` says
+ * the click works anywhere on the block; an open fill-in leaves it to the
+ * Button alone, because taking one puts the tutor on the session at once.
  */
-const Block = ({ block, dayLabel, range, onTakeSession, onSignUp, onOpenSession }) => {
+const actionOf = ({ row, kind }, dayLabel, on) => {
+    const where = `${row.school}, ${dayLabel}`;
+    if (kind === 'open') {
+        return { text: 'Take session', appearance: 'primary', label: `Take session, ${row.school}, ${row.date}`, covers: false, onClick: () => on.onTakeSession?.(row, { from: 'calendar' }) };
+    }
+    if (kind === 'sign') {
+        return { text: 'Sign up', label: `Sign up, ${row.school}, ${row.date}`, covers: true, onClick: () => on.onSignUp?.(row, { from: 'calendar' }) };
+    }
+    if (kind === 'today') {
+        const join = formatJoinTime(row.start ?? row.sortTime, JOIN_OPENS_MINUTES_BEFORE);
+        return {
+            text: 'Open session', label: `Open session, ${where}`, covers: true, showsTip: true, tip: `Join opens ${join}, ${JOIN_OPENS_MINUTES_BEFORE} minutes before the session`, onClick: () => on.onOpenSession?.(row),
+        };
+    }
+    if (kind === 'past') {
+        const left = REFLECTION_LEFT[row.reflection];
+        if (left) return { text: left.action.text, label: `${left.action.text}, ${where}`, covers: true, tip: left.action.tip, onClick: () => on[left.action.handler]?.(row) };
+        if (row.reflection) return { label: where, covers: true, tip: 'Open the session\u2019s reflection, read only', onClick: () => on.onOpenReflection?.(row) };
+        return null;
+    }
+    return { label: where, covers: true, tip: 'Open the session', onClick: () => on.onOpenSession?.(row) };
+};
+
+/**
+ * A block's Button. What it opens is its accessible description; today's also
+ * shows as a tooltip under the block, where it leaves the session readable.
+ */
+const BlockButton = ({ id, action, ...buttonProps }) => {
+    const described = action.tip ? { 'aria-describedby': id } : {};
+    const button = <Button spacing="compact" aria-label={action.label} onClick={action.onClick} {...described} {...buttonProps} />;
+    return (
+        <>
+            {action.showsTip ? <Tooltip text={action.tip} placement="bottom">{button}</Tooltip> : button}
+            {action.tip ? <span id={id} className="visually-hidden">{action.tip}</span> : null}
+        </>
+    );
+};
+
+/**
+ * One block, read top down as a session is named everywhere else: the school,
+ * the teacher and period, then the time, each on its own line from one edge.
+ * In a narrow column the period leaves whole rather than cut mid-word. Under
+ * the lines sits the block's Button, or the New tag on a session signed up
+ * for this visit.
+ */
+const Block = ({ block, dayLabel, range, handlers }) => {
     const { row, kind } = block;
-    const look = LOOK[kind];
     const id = idOf(block);
-    const isOwn = kind === 'today' || kind === 'mine' || kind === 'new';
-    const join = kind === 'today' ? formatJoinTime(row.start ?? row.sortTime, JOIN_OPENS_MINUTES_BEFORE) : null;
-    const time = formatRowTime(row);
+    const action = actionOf(block, dayLabel, handlers);
+    const [teacher, ...period] = row.period.split(', ');
     return (
         <li
+            className="plus-week-block"
             data-block-kind={kind}
+            data-block-covered={action?.covers ? '' : undefined}
             data-row-id={row.id}
             style={{
-                position: 'absolute',
-                insetInline: 'var(--inline-sm)',
                 insetBlockStart: `calc(${HOUR} * ${block.start - range.from} + var(--stack-sm) / 2)`,
                 blockSize: `calc(${HOUR} * ${block.end - block.start} - var(--stack-sm))`,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-                gap: 'var(--stack-sm)',
-                paddingBlock: 'var(--stack-sm)',
-                paddingInline: 'var(--inline-md)',
-                borderRadius: 'var(--radius-md)',
-                overflow: 'hidden',
-                ...look,
             }}
         >
-            <span className="body-sm" style={{ ...inline, flexWrap: 'wrap', maxInlineSize: '100%', minInlineSize: 0 }} data-block-title>
-                <span data-block-time style={{ ...tabular, whiteSpace: 'nowrap', flexShrink: 0 }}>{time}</span>
-                {isOwn ? (
-                    <DescribedButton
-                        id={`${id}-open-tip`}
-                        tip={kind === 'today' ? 'Open the session: Get ready, then Join Zoom' : 'Open the session'}
-                        appearance="link"
-                        spacing="compact"
-                        text={row.school}
-                        aria-label={`${row.school}, ${dayLabel}`}
-                        // At least the 24 pointer-target floor. It shrinks to that and ellipsizes; the time does not.
-                        style={{ minInlineSize: 'var(--control-sm)', flex: '1 1 var(--control-sm)', maxInlineSize: '100%' }}
-                        onClick={() => onOpenSession?.(row)}
-                    />
-                ) : (
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minInlineSize: 0, flex: '1 1 auto', maxInlineSize: '100%' }}>{row.school}</span>
-                )}
-            </span>
-            {kind === 'today' ? (
-                <span style={wraps}>
-                    <span className="body-sm" style={subtle}>{`Join opens ${join}`}</span>
-                    <DescribedButton
-                        id={`${id}-join`}
-                        tip={`Opens at ${join}, ${JOIN_OPENS_MINUTES_BEFORE} minutes before the session`}
-                        text="Open session"
-                        spacing="compact"
-                        aria-label={`Open session, ${row.school}, ${dayLabel}`}
-                        onClick={() => onOpenSession?.(row)}
-                    />
+            <div className="plus-week-block__body">
+                <span className="plus-week-block__lines body-sm" data-block-title>
+                    {action && !action.text ? (
+                        <BlockButton id={`${id}-open-tip`} action={action} appearance="link" className="plus-week-block__school" text={row.school} />
+                    ) : (
+                        <span className="plus-week-block__school body-default" data-block-school>{row.school}</span>
+                    )}
+                    <span className="plus-week-block__teacher" data-block-teacher>
+                        <span>{teacher}</span>
+                        {period.length ? <span>{`, ${period.join(', ')}`}</span> : null}
+                    </span>
+                    <span className="plus-week-block__time" data-block-time>{formatRowTime(row).replaceAll(' ', '\u00a0')}</span>
                 </span>
-            ) : null}
-            {kind === 'open' ? (
-                <Button text="Take session" spacing="compact" aria-label={`Take session, ${row.school}, ${row.date}`} onClick={() => onTakeSession?.(row, { from: 'calendar' })} />
-            ) : null}
-            {kind === 'sign' ? (
-                <Button text="Sign up" spacing="compact" aria-label={`Sign up, ${row.school}, ${row.date}`} onClick={() => onSignUp?.(row, { from: 'calendar' })} />
-            ) : null}
-            {kind === 'new' ? <TipTag id={`${id}-new`} tip={block.tip} appearance="success">New</TipTag> : null}
+                {action?.text ? (
+                    <span className="plus-week-block__action">
+                        <BlockButton id={`${id}-tip`} action={action} appearance={action.appearance ?? 'default'} shouldFitContainer={kind === 'open'} text={action.text} />
+                    </span>
+                ) : null}
+                {kind === 'new' ? (
+                    <span className="plus-week-block__tag"><TipTag id={`${id}-new`} tip={block.tip} appearance="success">New</TipTag></span>
+                ) : null}
+            </div>
         </li>
     );
 };
@@ -165,8 +173,9 @@ WeekNav.propTypes = {
  * shows the tutor's sessions; All sessions adds the fill-ins and weekly slots.
  */
 const SessionsWeekGrid = ({
-    schedule, monday, view = 'mine', today, now, onTakeSession, onSignUp, onOpenSession,
+    schedule, monday, view = 'mine', today, now, onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection,
 }) => {
+    const handlers = { onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection };
     const { range, days } = weekOf(schedule, monday, view);
     const hours = Array.from({ length: range.to - range.from }, (_, i) => range.from + i);
     const nowAt = hoursOfNow(now);
@@ -177,14 +186,14 @@ const SessionsWeekGrid = ({
             <div style={{ ...columns, borderBlockEnd: LINE }}>
                 <span />
                 {days.map((d) => (
-                    <span key={d.day} className="body-sm" style={{ ...inline, ...tabular, paddingBlock: 'var(--stack-md)', paddingInline: 'var(--inline-md)' }}>
-                        <span style={d.day === today ? { color: 'var(--ds-text)', fontWeight: 'var(--type-weight-semibold)' } : subtle}>{d.label}</span>
+                    <span key={d.day} className="body-sm" style={{ ...inline, ...tabular, flexWrap: 'wrap', paddingBlock: 'var(--stack-md)', paddingInline: TEXT_EDGE }}>
+                        <span style={{ whiteSpace: 'nowrap', ...(d.day === today ? { color: 'var(--ds-text)', fontWeight: 'var(--type-weight-semibold)' } : subtle) }}>{d.label}</span>
                         {d.day === today ? <StatusTag appearance="info">Today</StatusTag> : null}
                     </span>
                 ))}
             </div>
             <div style={{ ...columns, borderBlockEnd: LINE }}>
-                <span className="body-sm" style={{ color: 'var(--ds-text-subtlest)', paddingBlock: 'var(--stack-sm)' }}>All day</span>
+                <span className="body-sm" style={{ color: 'var(--ds-text-subtlest)', padding: 'var(--stack-sm) var(--inline-md) var(--stack-sm) 0', textAlign: 'end' }}>All day</span>
                 {days.map((d) => (
                     <ul
                         key={d.day}
@@ -206,7 +215,7 @@ const SessionsWeekGrid = ({
                             key={hour}
                             data-hour={hour}
                             className="body-sm"
-                            style={{ position: 'absolute', insetBlockStart: `calc(${HOUR} * ${hour - range.from} + var(--stack-sm))`, color: 'var(--ds-text-subtlest)' }}
+                            style={{ position: 'absolute', insetInlineEnd: 'var(--inline-md)', insetBlockStart: `calc(${HOUR} * ${hour - range.from} + var(--stack-sm))`, color: 'var(--ds-text-subtlest)' }}
                         >
                             {hourLabel(hour)}
                         </span>
@@ -223,7 +232,7 @@ const SessionsWeekGrid = ({
                         ))}
                         <ul aria-label={d.label} style={bare}>
                             {d.blocks.map((block) => (
-                                <Block key={block.key} block={block} dayLabel={d.label} range={range} onTakeSession={onTakeSession} onSignUp={onSignUp} onOpenSession={onOpenSession} />
+                                <Block key={block.key} block={block} dayLabel={d.label} range={range} handlers={handlers} />
                             ))}
                         </ul>
                         {d.day === today && showNow ? (
@@ -266,8 +275,14 @@ SessionsWeekGrid.propTypes = {
     onTakeSession: PropTypes.func,
     /** A weekly slot's Sign up: called with its row and `{ from: 'calendar' }`. */
     onSignUp: PropTypes.func,
-    /** A session's school, or today's Open session: called with its row. */
+    /** Today's session or one still ahead, opened from its block: called with its row. */
     onOpenSession: PropTypes.func,
+    /** A past session whose reflection is owed: called with its row. */
+    onStartReflection: PropTypes.func,
+    /** A past session whose recording upload stopped: called with its row. */
+    onUpload: PropTypes.func,
+    /** A past session already reflected, opened to read: called with its row. */
+    onOpenReflection: PropTypes.func,
 };
 
 export { SessionsWeekGrid };

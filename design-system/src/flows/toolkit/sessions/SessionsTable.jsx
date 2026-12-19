@@ -19,6 +19,7 @@ import { Table } from '@/templates';
 import { JOIN_OPENS_MINUTES_BEFORE, SESSIONS_DEFAULT_NOW, SUPERVISOR } from '../fixtures.js';
 import { callOffShape, callOffTag, hasCallOffMenu } from './callOff.js';
 import { dayOf, toDate } from './slotDates.js';
+import { REFLECTION_LEFT } from './reflectionLeft.js';
 import { formatJoinTime, formatRowTime } from './sessionTimes.js';
 import CallOffMenu from './CallOffMenu.jsx';
 import { DescribedButton, DescribedText, TipTag } from './describedControls.jsx';
@@ -88,23 +89,6 @@ const tagOf = (row) => {
     if (row.full) return KIND_TAGS.full;
     if (row.kind === 'weekly') return { text: `Weekly · ${row.sessions} sessions`, appearance: 'neutral' };
     return KIND_TAGS[row.kind];
-};
-
-/**
- * What is left of an earlier session that is not reflected yet: its tag, and
- * the one Button that finishes it. `handler` names the callback it reports to.
- * An upload's tip says where it stopped, so it is the row's own `uploadTip`.
- */
-const REFLECTION_LEFT = {
-    owed: {
-        tag: 'Reflection owed',
-        tip: 'Not started. Your session notes are kept until you write it.',
-        action: { text: 'Start reflection', appearance: 'primary', tip: 'Opens the session at its Reflection', handler: 'onStartReflection' },
-    },
-    upload: {
-        tag: 'Upload stopped',
-        action: { text: 'Upload', appearance: 'default', tip: 'Opens the session’s Reflection at the recording', handler: 'onUpload' },
-    },
 };
 
 /** An escalation's tag, by its state. */
@@ -692,6 +676,9 @@ const SessionsTable = ({
                         onTakeSession={onTakeSession}
                         onSignUp={onSignUp}
                         onOpenSession={onOpenSession}
+                        onStartReflection={onStartReflection}
+                        onUpload={onUpload}
+                        onOpenReflection={onOpenReflection}
                     />
                 ) : view === 'all' ? (
                     <DynamicTable

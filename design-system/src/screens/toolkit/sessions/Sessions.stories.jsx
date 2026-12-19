@@ -1280,7 +1280,7 @@ export const ScheduleCalendarNextWeek = calendarStory({
         const grid = await canvas.findByRole('group', { name: 'Calendar, Nov 23 to 27' });
         await expect(hoursOf(canvasElement)[0]).toBe('10 AM');
         await expect(within(grid).getAllByText('Thanksgiving')).toHaveLength(2);
-        await expect(within(grid).getByRole('list', { name: 'Mon, Nov 23' })).toHaveTextContent('1:45–2:45 PMWestview K-8');
+        await expect(within(grid).getByRole('list', { name: 'Mon, Nov 23' })).toHaveTextContent(/Westview K-8.*Mr\. Okafor.*1:45–2:45 PM/);
     },
 });
 
@@ -1357,38 +1357,79 @@ export const CalendarWalk = calendarStory({
     },
 });
 
-/**
- * On a 1280 screen, the week with the most sessions: every block's time and
- * school stay inside the block, the time is whole and inset by the card's
- * padding, and a school too long for its column ends in an ellipsis rather
- * than being cut mid-letter.
- */
+/** Every line of every block: whole, inside its block, and starting on one edge. */
+const expectBlocksWhole = async (canvasElement, count) => {
+    // The Sidebar folds away on the narrow screen, so this waits on the grid and the fonts alone.
+    await within(canvasElement).findByRole('group', { name: /^Calendar, / });
+    await canvasElement.ownerDocument.fonts?.ready;
+    const blocks = [...canvasElement.querySelectorAll('[data-block-kind]')];
+    await expect(blocks).toHaveLength(count);
+    blocks.forEach((block) => {
+        const box = block.getBoundingClientRect();
+        const lines = ['.plus-week-block__school', '[data-block-teacher]', '[data-block-time]'].map((part) => block.querySelector(part));
+        const name = lines.map((line) => line.textContent).join(', ');
+        const lefts = lines.map((line) => {
+            const range = document.createRange();
+            range.selectNodeContents(line);
+            return range.getBoundingClientRect().left;
+        });
+        expect(Math.max(...lefts) - Math.min(...lefts), `${name}: one left edge`).toBeLessThanOrEqual(1);
+        [lines[0], lines[2], ...block.querySelectorAll('.plus-btn-text')].forEach((line) => {
+            expect(line.scrollWidth, `${name}: ${line.textContent} is whole`).toBeLessThanOrEqual(line.clientWidth);
+        });
+        block.querySelectorAll('.plus-week-block__body > *').forEach((part) => {
+            expect(part.getBoundingClientRect().bottom, `${name}: inside the block`).toBeLessThanOrEqual(box.bottom);
+        });
+    });
+};
+
+/** On a 1280 screen, the week with the most sessions: every block reads whole, on one left edge. */
 export const TestBlockTitlesFit = {
     ...AT_1280,
-    name: 'Test: block titles fit their column at 1280',
+    name: 'Test: blocks read whole at 1280',
     args: { state: 'mostInAWeek', defaultFormat: 'calendar', week: '2026-12-14' },
-    play: async ({ canvasElement }) => {
-        await readyToMeasure(canvasElement);
-        const titles = [...canvasElement.querySelectorAll('[data-block-title]')];
-        await expect(titles).toHaveLength(23);
-        const spilled = titles.filter((title) => title.scrollWidth > title.clientWidth).map((title) => title.textContent);
-        await expect(spilled, 'block titles wider than their block').toEqual([]);
-        const times = titles.map((title) => title.querySelector('[data-block-time]'));
-        await expect(times.every(Boolean), 'every block names its time').toBe(true);
-        const cutTimes = times.filter((time) => time.scrollWidth > time.clientWidth).map((time) => time.textContent);
-        await expect(cutTimes, 'the time stays whole').toEqual([]);
-        times.forEach((time) => {
-            const block = time.closest('[data-block-kind]');
-            const pad = parseFloat(getComputedStyle(block).paddingInlineStart);
-            const inset = time.getBoundingClientRect().left - block.getBoundingClientRect().left;
-            expect(inset, `${time.textContent} keeps the card padding`).toBeGreaterThanOrEqual(pad - 0.5);
-        });
-        const labels = titles.map((title) => title.querySelector('.plus-btn-text')).filter(Boolean);
-        const cut = labels.filter((label) => label.scrollWidth > label.clientWidth);
-        await expect(cut.length, 'some schools are too long for their column, so the ellipsis is exercised').toBeGreaterThan(0);
-        cut.forEach((label) => expect(getComputedStyle(label).textOverflow).toBe('ellipsis'));
-    },
+    play: async ({ canvasElement }) => expectBlocksWhole(canvasElement, 23),
 };
+
+/** The same week on a 768 screen, where the columns are tight: the period drops, and a long school or time wraps. */
+export const TestBlocksFitTight = {
+    ...TestBlockTitlesFit,
+    name: 'Test: blocks read whole at 768',
+    render: (args) => (
+        <div style={{ inlineSize: 768, blockSize: 800 }}>
+            {SCROLLBAR_ROOM}
+            <SessionsPage {...args} />
+        </div>
+    ),
+};
+
+/**
+ * A block is one target: a click on its empty corner does its one action.
+ * A fill-in is the exception, since taking it puts the tutor on the session:
+ * only its Button does.
+ */
+export const TestBlockIsOneTarget = calendarStory({
+    name: 'Test: a click anywhere on a block does its action',
+    tags: [...TEST, 'measures-layout'],
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('group', { name: 'Calendar, Nov 16 to 20' });
+        await userEvent.click(pill(canvas, 'All sessions'));
+        await readyToMeasure(canvasElement);
+        const corner = (kind) => {
+            const block = canvasElement.querySelector(`[data-block-kind="${kind}"]`);
+            block.scrollIntoView({ block: 'center' });
+            const box = block.getBoundingClientRect();
+            return document.elementFromPoint(box.right - 8, box.top + box.height / 2);
+        };
+        await userEvent.click(corner('today'));
+        await expect(args.onOpenSession).toHaveBeenCalledWith(expect.objectContaining({ school: 'Lincoln Middle' }));
+        await userEvent.click(corner('past'));
+        await expect(args.onOpenReflection).toHaveBeenCalledWith(expect.objectContaining({ school: 'Westview K-8' }));
+        await userEvent.click(corner('open'));
+        await expect(args.onTakeSession).not.toHaveBeenCalled();
+    },
+});
 
 /**
  * The Calendar sync Modal open over the Sessions page, from the header Calendar sync button.
