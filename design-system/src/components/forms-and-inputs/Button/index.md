@@ -172,7 +172,7 @@ Most buttons need no icon. Add one only when the glyph has an established meanin
 | `href` | string | — | Renders as an anchor when set (and no `as` overrides it). |
 | `target` | string | — | The anchor `target` attribute, such as `_blank`. Used only when the button renders as an anchor. |
 | `rel` | string | — | The anchor `rel` attribute. Used only when the button renders as an anchor. |
-| `role` | string | — | Overrides the default `"button"` ARIA role an anchor-rendered Button takes (e.g. `LinkButton`'s own `"link"`). |
+| `role` | string | — | Overrides the ARIA role of the rendered element. An anchor is a link without it. |
 | `iconBefore` | string or node | — | A Font Awesome Free glyph name, or a node, before the label. |
 | `iconAfter` | string or node | — | A Font Awesome Free glyph name, or a node, after the label. |
 | `id` | string | — | The `id` attribute of the rendered element. |

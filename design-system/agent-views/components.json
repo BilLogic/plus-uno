@@ -1721,7 +1721,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Overrides the default `\"button\"` ARIA role an anchor-rendered Button takes (e.g. `LinkButton`'s own `\"link\"`).",
+          "description": "Overrides the ARIA role of the rendered element. An anchor is a link without it.",
           "deprecated": null
         },
         {

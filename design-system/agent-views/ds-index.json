@@ -3832,7 +3832,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Overrides the default `\"button\"` ARIA role an anchor-rendered Button takes (e.g. `LinkButton`'s own `\"link\"`).",
+					"description": "Overrides the ARIA role of the rendered element. An anchor is a link without it.",
 					"deprecated": null
 				},
 				{
@@ -4052,7 +4052,7 @@
 					"| `href` | string | — | Renders as an anchor when set (and no `as` overrides it). |\n",
 					"| `target` | string | — | The anchor `target` attribute, such as `_blank`. Used only when the button renders as an anchor. |\n",
 					"| `rel` | string | — | The anchor `rel` attribute. Used only when the button renders as an anchor. |\n",
-					"| `role` | string | — | Overrides the default `\"button\"` ARIA role an anchor-rendered Button takes (e.g. `LinkButton`'s own `\"link\"`). |\n",
+					"| `role` | string | — | Overrides the ARIA role of the rendered element. An anchor is a link without it. |\n",
 					"| `iconBefore` | string or node | — | A Font Awesome Free glyph name, or a node, before the label. |\n",
 					"| `iconAfter` | string or node | — | A Font Awesome Free glyph name, or a node, after the label. |\n",
 					"| `id` | string | — | The `id` attribute of the rendered element. |\n",
