@@ -58,6 +58,20 @@ export const Record = {
     },
 };
 
+/**
+ * The open tab fills the page under the tabs, with the AI coach card beside
+ * the main column, and the summary card cuts none of its numbers.
+ * @param {HTMLElement} canvasElement
+ */
+const expectTabFillsPage = async (canvasElement) => {
+    const page = canvasElement.querySelector('.plus-template-page-content').getBoundingClientRect();
+    const section = canvasElement.querySelector('.plus-tabs .plus-template-section').getBoundingClientRect();
+    if (!page.width) return;
+    await expect(Math.abs(section.width - page.width), 'the tab content is as wide as the page').toBeLessThan(1);
+    const summary = canvasElement.querySelector('.plus-tabs .plus-template-card');
+    await expect(summary.scrollWidth, 'the summary card shows its numbers whole').toBeLessThanOrEqual(summary.clientWidth + 1);
+};
+
 /** Board 2: Edit profile (Profile tab with editable TextFields). */
 export const EditProfile = {
     name: 'Edit profile',
@@ -71,6 +85,7 @@ export const EditProfile = {
         const canvas = within(canvasElement);
         const firstNameInput = await canvas.findByLabelText('First name');
         await expect(firstNameInput).toBeInTheDocument();
+        await expectTabFillsPage(canvasElement);
         await expect(canvas.getByLabelText('Last name')).toBeInTheDocument();
         await expect(canvas.getByLabelText('Preferred name')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Save and update' })).toBeInTheDocument();
@@ -129,6 +144,7 @@ export const Status = {
         const canvas = within(canvasElement);
         const clearances = await canvas.findByText('Clearances');
         await expect(clearances).toBeInTheDocument();
+        await expectTabFillsPage(canvasElement);
         await expect(canvas.getByText('All on file')).toBeInTheDocument();
         await expect(canvas.getByText('15 of 15 (10 modules, 5 lessons)')).toBeInTheDocument();
         await expect(canvas.getByText('Sam Rivera (CMU, last names A to K)')).toBeInTheDocument();
@@ -147,6 +163,7 @@ export const Schedule = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const firstTime = await canvas.findByText('Tue 1:40 PM');
+        await expectTabFillsPage(canvasElement);
         await expect(canvas.getByText('Tue 1:40 PM')).toBeInTheDocument();
         await expect(canvas.getByText('Lincoln Middle · Ms. Whitaker')).toBeInTheDocument();
         await expect(canvas.getByText('7 of 5 tutors')).toBeInTheDocument();
