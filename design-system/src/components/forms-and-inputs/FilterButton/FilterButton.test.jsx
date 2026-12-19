@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { createAgent } from '@ui-sdk/react/agent';
+import { describe, it, expect, vi } from 'vitest';
 import FilterButton from './FilterButton';
 
 describe('FilterButton', () => {
@@ -39,5 +40,23 @@ describe('FilterButton', () => {
         const { container } = render(<FilterButton text="Status" />);
         expect(container.querySelector('.plus-filter-btn__label')).toBeNull();
         expect(container.querySelector('.plus-filter-btn__value')).toBeNull();
+    });
+
+    it('disables with disabled and legacy isDisabled, and exposes through agent layer', async () => {
+        const agent = createAgent();
+        const onClick = vi.fn();
+        const { rerender } = render(<FilterButton text="Status" onClick={onClick} />);
+        await agent.act({ steps: [{ ref: 'Status', action: 'press' }] });
+        expect(onClick).toHaveBeenCalledTimes(1);
+
+        rerender(<FilterButton text="Status" disabled onClick={onClick} />);
+        const btn = screen.getByRole('button', { name: 'Status' });
+        expect(btn).toBeDisabled();
+        expect(agent.snapshot().find((c) => c.label === 'Status').actions).toEqual([]);
+
+        rerender(<FilterButton text="Status" isDisabled onClick={onClick} />);
+        expect(btn).toBeDisabled();
+        fireEvent.click(btn);
+        expect(onClick).toHaveBeenCalledTimes(1);
     });
 });

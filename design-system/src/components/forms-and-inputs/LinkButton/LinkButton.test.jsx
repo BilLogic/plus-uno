@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
+import { describe, it, expect, vi } from 'vitest';
 import LinkButton from './LinkButton';
 import LinkIconButton from '../LinkIconButton/LinkIconButton';
 
@@ -23,5 +24,20 @@ describe('LinkIconButton', () => {
         const link = screen.getByRole('link', { name: 'Help Center' });
         expect(link).toHaveAttribute('href', '/help');
         expect(link).toHaveClass('plus-btn--icon-only');
+    });
+
+    it('exposes link buttons through the agent layer', async () => {
+        const agent = createAgent();
+        const onClick = vi.fn((e) => e.preventDefault());
+        render(
+            <>
+                <LinkButton href="/sessions" text="Sessions" onClick={onClick} />
+                <LinkIconButton href="/help" icon="circle-question" label="Help Center" onClick={onClick} />
+            </>
+        );
+        expect(agent.snapshot().find((c) => c.label === 'Sessions').actions).toContain('press');
+        expect(agent.snapshot().find((c) => c.label === 'Help Center').actions).toContain('press');
+        await agent.act({ steps: [{ ref: 'Sessions', action: 'press' }] });
+        expect(onClick).toHaveBeenCalledTimes(1);
     });
 });

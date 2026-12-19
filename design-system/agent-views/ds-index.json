@@ -3742,16 +3742,25 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Called with the click event when the button is activated by mouse or keyboard. It does not fire while `isDisabled` or `isLoading` is set.",
+					"description": "Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set.",
+					"deprecated": null
+				},
+				{
+					"name": "disabled",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Prevents interaction. Avoid it; see Usage.",
 					"deprecated": null
 				},
 				{
 					"name": "isDisabled",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
-					"description": "Prevents interaction. Avoid it; see Usage.",
+					"description": "Deprecated alias for `disabled`.",
 					"deprecated": null
 				},
 				{
@@ -4033,8 +4042,9 @@
 					"| `spacing` | enum | `'default'` | Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tables and tight toolbars; spacious is for modal and panel footers. |\n",
 					"| `shouldFitContainer` | bool | `false` | Stretches the button to the width of its container, with the label centered. |\n",
 					"| `className` | string | — | Extra class names added to the button element beside the component's own. |\n",
-					"| `onClick` | func | — | Called with the click event when the button is activated by mouse or keyboard. It does not fire while `isDisabled` or `isLoading` is set. |\n",
-					"| `isDisabled` | bool | `false` | Prevents interaction. Avoid it; see Usage. |\n",
+					"| `onClick` | func | — | Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set. |\n",
+					"| `disabled` | bool | — | Prevents interaction. Avoid it; see Usage. |\n",
+					"| `isDisabled` | bool | — | Deprecated alias for `disabled`. |\n",
 					"| `isSelected` | bool | — | Marks the button selected and sets `aria-pressed`. |\n",
 					"| `isLoading` | bool | `false` | Shows a spinner in place of the label and blocks interaction. |\n",
 					"| `type` | string | `'button'` | The native button `type`: `button` (default), `submit` or `reset`. Used only when the button renders as a `button` element. |\n",
@@ -15198,12 +15208,21 @@
 					"deprecated": null
 				},
 				{
+					"name": "disabled",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Prevents interaction.",
+					"deprecated": null
+				},
+				{
 					"name": "isDisabled",
 					"type": "bool",
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": null,
+					"description": "Deprecated alias for `disabled`.",
 					"deprecated": null
 				},
 				{
@@ -15397,7 +15416,8 @@
 					"| `appearance` | enum | `'default'` | — |\n",
 					"| `spacing` | enum | — | `default` draws 32. `compact` draws 24. |\n",
 					"| `isSelected` | bool | — | — |\n",
-					"| `isDisabled` | bool | — | — |\n",
+					"| `disabled` | bool | — | Prevents interaction. |\n",
+					"| `isDisabled` | bool | — | Deprecated alias for `disabled`. |\n",
 					"| `isLoading` | bool | — | — |\n",
 					"| `onClick` | func | — | — |\n",
 					"| `className` | string | — | — |\n",
@@ -18260,12 +18280,21 @@
 					"deprecated": null
 				},
 				{
+					"name": "disabled",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending.",
+					"deprecated": null
+				},
+				{
 					"name": "isDisabled",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
-					"description": "Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending.",
+					"description": "Deprecated alias for `disabled`.",
 					"deprecated": null
 				},
 				{
@@ -18283,7 +18312,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Called with the click event when the button is activated. It does not fire while `isDisabled` or `isLoading` is set.",
+					"description": "Called with the click event when the button is activated. It does not fire while `disabled` or `isLoading` is set.",
 					"deprecated": null
 				},
 				{
@@ -18499,9 +18528,10 @@
 					"| `spacing` | enum | `'default'` | `default` draws 32. `compact` draws 24. |\n",
 					"| `shape` | enum | `'default'` | Square by default; `circle` is for top navigation. |\n",
 					"| `isSelected` | bool | — | Marks the button selected and sets `aria-pressed` (leave it unset and the button reports none), except on a menu trigger, which reports `aria-expanded` only. Use it for a toggle such as a list or grid view switch. |\n",
-					"| `isDisabled` | bool | `false` | Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending. |\n",
+					"| `disabled` | bool | — | Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending. |\n",
+					"| `isDisabled` | bool | — | Deprecated alias for `disabled`. |\n",
 					"| `isLoading` | bool | — | Shows a spinner in place of the icon and blocks interaction. |\n",
-					"| `onClick` | func | — | Called with the click event when the button is activated. It does not fire while `isDisabled` or `isLoading` is set. |\n",
+					"| `onClick` | func | — | Called with the click event when the button is activated. It does not fire while `disabled` or `isLoading` is set. |\n",
 					"| `className` | string | — | Extra class names added to the button element beside the component's own. |\n",
 					"| `title` | string | — | Sets the native `title` tooltip. Defaults to `label`; `tooltip` or `isTooltipDisabled` suppresses that default. |\n",
 					"| `tooltip` | node | — | Overrides the tooltip content shown on hover/focus; defaults to `label` when set. |\n",

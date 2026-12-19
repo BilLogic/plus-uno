@@ -446,7 +446,7 @@ const DatePicker = ({
                     <Button
                         appearance="primary"
                         spacing="compact"
-                        isDisabled={!canApply}
+                        disabled={!canApply}
                         onClick={handleDraftApply}
                     >
                         Apply
@@ -475,7 +475,7 @@ const DatePicker = ({
                     text={label ? `${label}: ${summaryText}` : summaryText}
                     appearance="subtle"
                     spacing={spacing}
-                    isDisabled={isDisabled}
+                    disabled={isDisabled}
                     className="plus-date-picker__filter-trigger"
                 />
             );

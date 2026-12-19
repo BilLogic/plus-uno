@@ -118,8 +118,8 @@ export const States = {
     render: () => (
         <div style={row}>
             <SplitButton>
-                <Button text="Disabled" isDisabled />
-                <IconButton icon={angleDown} label="More disabled options" isDisabled aria-haspopup="menu" />
+                <Button text="Disabled" disabled />
+                <IconButton icon={angleDown} label="More disabled options" disabled aria-haspopup="menu" />
             </SplitButton>
             <SplitButton>
                 <Button text="Loading" isLoading />

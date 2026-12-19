@@ -1,13 +1,13 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
+import { Button as SdkButton } from '@ui-sdk/react/button';
+import { Toggle as SdkToggle } from '@ui-sdk/react/toggle';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import AiIcon from '../../ai/AiIcon';
 import Icon from '../../images-and-icons/Icon';
 import Spinner from '../../loading/Spinner/Spinner';
 import './Button.scss';
-
-/** A bare `#` or empty `href` names no real destination; Enter still needs one to fire a click on an anchor. */
-const isTrivialHref = (href) => !href || href.trim() === '#';
 
 export const BUTTON_APPEARANCES = ['default', 'primary', 'subtle', 'warning', 'danger', 'discovery', 'ai', 'link', 'danger-link'];
 export const BUTTON_SPACINGS = ['default', 'compact', 'spacious'];
@@ -57,7 +57,6 @@ export const Button = ({
 
     // Behavior
     onClick,
-    isDisabled = false,
     isSelected,
     isLoading = false,
     type = 'button',
@@ -73,9 +72,10 @@ export const Button = ({
     target,
     rel,
     role,
-    ...props
+    ...rawProps
 }) => {
-    const disabled = isDisabled || isLoading;
+    const { disabled = false, ...props } = resolveLegacyProps('Button', rawProps);
+    const unavailable = Boolean(disabled || isLoading);
     const iconOnly = !text && !children;
     // The AI appearance always carries the sparkle and takes no other leading icon, so it reads as AI before its label does.
     if (appearance === 'ai' && iconOnly && process.env.NODE_ENV !== 'production') {
@@ -83,82 +83,75 @@ export const Button = ({
     }
     const leadingIcon = appearance === 'ai' ? <AiIcon name="generate" /> : iconBefore;
 
-    const btnClasses = clsx(
-        'plus-btn',
-        `plus-btn--${appearance}`,
-        {
-            'plus-btn--compact': spacing === 'compact',
-            'plus-btn--spacious': spacing === 'spacious',
-            'plus-btn--fit-container': shouldFitContainer,
-            'plus-btn--loading': isLoading,
-            'plus-btn--selected': isSelected,
-            'plus-btn--icon-only': iconOnly,
-        },
-        className
-    );
+    const isAnchor = !Component && (href != null || target != null || rel != null);
+    let renderElement;
+    if (Component) {
+        renderElement = (
+            <Component
+                {...(href !== undefined ? { href } : {})}
+                {...(target !== undefined ? { target } : {})}
+                {...(rel !== undefined ? { rel } : {})}
+            />
+        );
+    } else if (isAnchor) {
+        renderElement = <a href={href} target={target} rel={rel} />;
+    }
 
-    const Tag = Component || (href != null || target != null || rel != null ? 'a' : 'button');
-
-    /*
-     * `Tag === 'button'` gets the real `disabled` attribute, which already
-     * blocks clicks and keyboard activation on its own. An anchor has no such
-     * attribute, so the click and the Enter/Space key are handled by hand,
-     * including a trivial (`#` or empty) `href` swallowing the click rather
-     * than letting it navigate nowhere.
-     */
-    const handleAnchorClick = (event) => {
-        if (disabled || (Tag === 'a' && isTrivialHref(href))) event.preventDefault();
-        if (disabled) {
-            event.stopPropagation();
-            return;
-        }
-        onClick?.(event);
-    };
-
-    const tagProps = Tag === 'button'
-        ? { type, disabled, role, onClick: !isLoading ? onClick : undefined }
-        : {
-            role: role ?? 'button',
-            tabIndex: disabled ? undefined : (props.tabIndex ?? 0),
-            href: disabled ? undefined : (href || '#'),
-            target: Tag === 'a' ? target : undefined,
-            rel: Tag === 'a' ? rel : undefined,
-            onClick: handleAnchorClick,
-            onKeyDown: (event) => {
-                // A host that composes behavior in (a menu item's roving focus) keeps its own handler.
-                props.onKeyDown?.(event);
-                if (event.defaultPrevented) return;
-                if (event.key === ' ') {
-                    event.preventDefault();
-                    handleAnchorClick(event);
-                }
+    // A button that says whether it is selected is ui-sdk's Toggle, so an agent reads its state. The parent owns
+    // `isSelected`, and a press from code or an agent reaches `onClick` as a click does.
+    const isToggle = typeof isSelected === 'boolean' && role !== 'link';
+    const Part = isToggle ? SdkToggle : SdkButton;
+    const partProps = isToggle
+        ? {
+            pressed: isSelected,
+            onPressedChange: (_, details) => {
+                if (details.reason === 'imperative') onClick?.(details.event, details);
             },
-        };
+        }
+        : { type, 'aria-current': role === 'link' && isSelected ? 'true' : undefined };
 
     return (
-        <Tag
+        <Part
             id={id}
-            className={btnClasses}
+            {...partProps}
+            disabled={unavailable}
+            focusableWhenDisabled={isLoading ? true : props.focusableWhenDisabled}
+            onClick={onClick}
+            render={renderElement}
+            role={role}
             // A disabled button carries no tooltip, native or otherwise: the reason is visible text beside it.
-            title={disabled ? undefined : title}
+            title={unavailable ? undefined : title}
             data-testid={testId}
-            {...props}
-            {...tagProps}
-            aria-disabled={disabled || undefined}
             aria-busy={isLoading || undefined}
-            aria-pressed={role === 'link' ? undefined : isSelected}
-            aria-current={role === 'link' && isSelected ? 'true' : undefined}
-        >
-            <ButtonContent text={text} iconBefore={leadingIcon} iconAfter={iconAfter}>
-                {children}
-            </ButtonContent>
-            {/* The button's own name and `aria-busy` carry the state, so the spinner is hidden from assistive tech. */}
-            {isLoading && (
-                <span className="plus-btn-spinner" aria-hidden="true">
-                    <Spinner size={16} />
-                </span>
+            {...props}
+            className={(sdkState) => clsx(
+                'plus-btn',
+                `plus-btn--${appearance}`,
+                {
+                    'plus-btn--compact': spacing === 'compact',
+                    'plus-btn--spacious': spacing === 'spacious',
+                    'plus-btn--fit-container': shouldFitContainer,
+                    'plus-btn--loading': isLoading || sdkState.pending,
+                    'plus-btn--selected': isSelected,
+                    'plus-btn--icon-only': iconOnly,
+                },
+                className
             )}
-        </Tag>
+        >
+            {(sdkState) => (
+                <>
+                    <ButtonContent text={text} iconBefore={leadingIcon} iconAfter={iconAfter}>
+                        {children}
+                    </ButtonContent>
+                    {/* The button's own name and `aria-busy` carry the state, so the spinner is hidden from assistive tech. */}
+                    {(isLoading || sdkState.pending) && (
+                        <span className="plus-btn-spinner" aria-hidden="true">
+                            <Spinner size={16} />
+                        </span>
+                    )}
+                </>
+            )}
+        </Part>
     );
 };
 
@@ -182,9 +175,11 @@ Button.propTypes = {
     className: PropTypes.string,
 
     // Behavior
-    /** Called with the click event when the button is activated by mouse or keyboard. It does not fire while `isDisabled` or `isLoading` is set. */
+    /** Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set. */
     onClick: PropTypes.func,
     /** Prevents interaction. Leave an action enabled and explain what is missing when it is pressed; disable only while the action is sending (`isLoading` does it for you). A disabled button leaves the tab order and carries no tooltip. */
+    disabled: PropTypes.bool,
+    /** Deprecated alias for `disabled`. */
     isDisabled: PropTypes.bool,
     /** Marks the button selected and sets `aria-pressed`. For a link role it sets `aria-current` instead. */
     isSelected: PropTypes.bool,
@@ -200,7 +195,7 @@ Button.propTypes = {
     target: PropTypes.string,
     /** The anchor `rel` attribute. Used only when the button renders as an anchor. */
     rel: PropTypes.string,
-    /** Overrides the default `"button"` ARIA role an anchor-rendered Button takes (e.g. `LinkButton`'s own `"link"`). */
+    /** Overrides the ARIA role of the rendered element. An anchor is a link without it. */
     role: PropTypes.string,
 
     // Icons: a Font Awesome Free glyph name (`plus`) or a node.

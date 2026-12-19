@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import Icon from '../../images-and-icons/Icon';
 import ClippedTooltip from '@/lib/ClippedTooltip';
 import { Button } from '../Button/Button';
@@ -19,8 +20,9 @@ export const FilterButton = ({
     hasChevronDown = true,
     appearance = 'default',
     className,
-    ...props
+    ...rawProps
 }) => {
+    const { disabled = false, ...props } = resolveLegacyProps('FilterButton', rawProps);
     const hasMetric = trailingMetric !== undefined && trailingMetric !== null;
     // A value longer than the button ends in an ellipsis; the name and the count keep
     // their places, and the full text opens in a Tooltip on hover and focus.
@@ -29,6 +31,7 @@ export const FilterButton = ({
             {({ measureRef }) => (
                 <Button
                     appearance={appearance}
+                    disabled={disabled}
                     iconAfter={hasChevronDown ? <Icon name="angle-down" size={12} /> : undefined}
                     className={clsx('plus-filter-btn', className)}
                     {...props}
@@ -59,6 +62,9 @@ FilterButton.propTypes = {
     /** `default` draws 32. `compact` draws 24. */
     spacing: PropTypes.oneOf(['default', 'compact']),
     isSelected: PropTypes.bool,
+    /** Prevents interaction. */
+    disabled: PropTypes.bool,
+    /** Deprecated alias for `disabled`. */
     isDisabled: PropTypes.bool,
     isLoading: PropTypes.bool,
     onClick: PropTypes.func,

@@ -1631,16 +1631,25 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the click event when the button is activated by mouse or keyboard. It does not fire while `isDisabled` or `isLoading` is set.",
+          "description": "Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Prevents interaction. Avoid it; see Usage.",
           "deprecated": null
         },
         {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Prevents interaction. Avoid it; see Usage.",
+          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
@@ -6930,12 +6939,21 @@
           "deprecated": null
         },
         {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Prevents interaction.",
+          "deprecated": null
+        },
+        {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
@@ -8311,12 +8329,21 @@
           "deprecated": null
         },
         {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending.",
+          "deprecated": null
+        },
+        {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending.",
+          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
@@ -8334,7 +8361,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the click event when the button is activated. It does not fire while `isDisabled` or `isLoading` is set.",
+          "description": "Called with the click event when the button is activated. It does not fire while `disabled` or `isLoading` is set.",
           "deprecated": null
         },
         {

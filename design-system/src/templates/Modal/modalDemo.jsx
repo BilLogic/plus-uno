@@ -31,7 +31,7 @@ export const ModalStage = ({ children, width = '6-col', height = 'hug', screenWi
 export const TwoCells = ({ secondary = 'Discard', cancel, action, appearance = 'primary', buttonSpacing, isDisabled = false, onAction, onSecondary, onCancel }) => (
     <FooterActions>
         <Button text={cancel ?? secondary} spacing={buttonSpacing} onClick={onSecondary ?? onCancel} />
-        <Button text={action} appearance={appearance} spacing={buttonSpacing} isDisabled={isDisabled} onClick={onAction} />
+        <Button text={action} appearance={appearance} spacing={buttonSpacing} disabled={isDisabled} onClick={onAction} />
     </FooterActions>
 );
 
@@ -90,7 +90,7 @@ export const Steps = ({ start = 1 }) => {
             title="Schedule a session"
             footer={(
                 <FooterActions>
-                    <Button text="Back" isDisabled={at === 0} onClick={() => setAt(at - 1)} />
+                    <Button text="Back" disabled={at === 0} onClick={() => setAt(at - 1)} />
                     <Button text={last ? 'Schedule' : 'Next'} appearance="primary" onClick={() => setAt(Math.min(at + 1, STEP_LABELS.length - 1))} />
                 </FooterActions>
             )}

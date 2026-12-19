@@ -135,7 +135,7 @@ export default {
         },
 
         // BEHAVIOR
-        isDisabled: {
+        disabled: {
             control: 'boolean',
             description: 'Prevents interaction. Avoid it; see Usage.',
             table: { category: 'Behavior' }
@@ -333,7 +333,7 @@ export const States = {
     render: () => (
         <div style={row}>
             <Button text="Selected" isSelected />
-            <Button text="Disabled" appearance="primary" isDisabled />
+            <Button text="Disabled" appearance="primary" disabled />
             <Button text="Loading" appearance="primary" isLoading />
         </div>
     ),
@@ -356,7 +356,8 @@ export const States = {
 
         const loading = canvas.getByRole('button', { name: 'Loading' });
         settled(loading);
-        await expect(loading).toBeDisabled();
+        await expect(loading).not.toHaveAttribute('disabled');
+        await expect(loading).toHaveAttribute('aria-disabled', 'true');
         await expect(loading).toHaveAttribute('aria-busy', 'true');
         await expect(getComputedStyle(loading).backgroundColor, 'loading keeps its ground').toBe(tokenColor(canvasElement, PAINT.primary.ground));
         await expect(getComputedStyle(loading.querySelector('.plus-btn-text')).opacity, 'label is hidden').toBe('0');
@@ -415,7 +416,7 @@ export const Spacious = {
 export const Selected = { render: () => <Button text="Selected" isSelected /> };
 
 /** Disabled is a change of color, not of opacity. */
-export const Disabled = { render: () => <Button appearance="primary" text="Disabled" isDisabled /> };
+export const Disabled = { render: () => <Button appearance="primary" text="Disabled" disabled /> };
 
 /** Loading swaps the label for a 16 Spinner, across all spacings, and blocks interaction. */
 export const Loading = {
@@ -513,7 +514,7 @@ export const Interactive = {
         spacing: 'default',
         iconBefore: 'none',
         iconAfter: 'none',
-        isDisabled: false,
+        disabled: false,
         isSelected: false,
         isLoading: false,
         shouldFitContainer: false
@@ -555,7 +556,7 @@ export const LinkStates = {
         <div style={row}>
             <Button appearance="link" text="Link" />
             <Button appearance="danger-link" text="Danger link" />
-            <Button appearance="link" text="Link disabled" isDisabled />
+            <Button appearance="link" text="Link disabled" disabled />
         </div>
     ),
     play: async ({ canvas, canvasElement }) => {
@@ -593,26 +594,17 @@ export const KeyboardFocus = {
 };
 
 /**
- * `href` renders a real anchor — role="button" by default, Enter and Space
- * both fire `onClick`, and a disabled anchor drops its `href` so it can't
- * navigate (no native `disabled` attribute exists for an `<a>`).
+ * `href` renders a real anchor; ui-sdk keeps it a link with Enter activation,
+ * and marks a disabled link `aria-disabled="true"` with `tabIndex="-1"`.
  */
 export const AnchorKeyboard = {
     parameters: { docs: { disable: true } },
-    render: (args) => {
+    render: () => {
         const [clicks, setClicks] = React.useState(0);
         return (
             <div style={row}>
-                {/*
-                 * A trivial `#` href, not a real destination: Enter and
-                 * Space both fire a real browser navigation on a focused
-                 * anchor unless the click is swallowed, and only a trivial
-                 * href is swallowed (see Button.jsx's `isTrivialHref`) — a
-                 * real `href` navigating away mid-test would crash the
-                 * browser context this play function runs in.
-                 */}
-                <Button text="Enabled link" href="#" onClick={() => setClicks((n) => n + 1)} testId="anchor-enabled" />
-                <Button text="Disabled link" href="https://example.com" isDisabled onClick={() => setClicks((n) => n + 1)} testId="anchor-disabled" />
+                <Button text="Enabled link" href="#enabled" onClick={(e) => { e.preventDefault(); setClicks((n) => n + 1); }} testId="anchor-enabled" />
+                <Button text="Disabled link" href="https://example.com" disabled onClick={() => setClicks((n) => n + 1)} testId="anchor-disabled" />
                 <p data-testid="anchor-clicks">{clicks}</p>
             </div>
         );
@@ -620,18 +612,19 @@ export const AnchorKeyboard = {
     play: async ({ canvas }) => {
         const link = canvas.getByTestId('anchor-enabled');
         await expect(link.tagName).toBe('A');
-        await expect(link).toHaveAttribute('role', 'button');
+        await expect(link).toHaveAttribute('href', '#enabled');
 
         link.focus();
         await expect(link).toHaveFocus();
         await userEvent.keyboard('{Enter}');
-        await userEvent.keyboard(' ');
-        await waitFor(() => expect(canvas.getByTestId('anchor-clicks').textContent).toBe('2'));
+        await waitFor(() => expect(canvas.getByTestId('anchor-clicks').textContent).toBe('1'));
 
         const disabledLink = canvas.getByTestId('anchor-disabled');
-        await expect(disabledLink).not.toHaveAttribute('href');
         await expect(disabledLink).toHaveAttribute('aria-disabled', 'true');
-        await expect(disabledLink).not.toHaveAttribute('tabindex');
+        await expect(disabledLink).toHaveAttribute('tabindex', '-1');
+        await expect(getComputedStyle(disabledLink).pointerEvents).toBe('none');
+        disabledLink.click();
+        await expect(canvas.getByTestId('anchor-clicks').textContent).toBe('1');
     },
 };
 

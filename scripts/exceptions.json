@@ -306,10 +306,6 @@
     "check:prop-names": {
       "allowed": [
         {
-          "at": "Button.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "Cascader.isDisabled",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -434,15 +430,7 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "FilterButton.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "FilterMenu.isOpen",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "IconButton.isDisabled",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -854,10 +842,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Button",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "Card",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -887,7 +871,7 @@
         },
         {
           "at": "CloseButton",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+          "reason": "draws Button, which has the agent layer; the check reads only its own files"
         },
         {
           "at": "DateTag",
@@ -935,7 +919,7 @@
         },
         {
           "at": "FilterButton",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+          "reason": "draws Button, which has the agent layer; the check reads only its own files"
         },
         {
           "at": "FilterMenu",
@@ -951,7 +935,7 @@
         },
         {
           "at": "IconButton",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+          "reason": "draws Button, which has the agent layer; the check reads only its own files"
         },
         {
           "at": "InlineEdit",
@@ -971,11 +955,11 @@
         },
         {
           "at": "LinkButton",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+          "reason": "draws Button, which has the agent layer; the check reads only its own files"
         },
         {
           "at": "LinkIconButton",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+          "reason": "draws Button, which has the agent layer; the check reads only its own files"
         },
         {
           "at": "Modal",

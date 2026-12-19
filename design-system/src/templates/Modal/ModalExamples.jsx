@@ -201,7 +201,7 @@ export const StepsWithBackAndNext = () => {
                 )}
                 footer={(
                     <FooterActions>
-                        <Button text="Back" isDisabled={at === 0} onClick={() => setAt(at - 1)} />
+                        <Button text="Back" disabled={at === 0} onClick={() => setAt(at - 1)} />
                         <Button
                             text={last ? 'Schedule' : 'Next'}
                             appearance="primary"

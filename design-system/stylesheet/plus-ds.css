@@ -5947,10 +5947,10 @@
   .plus-btn.plus-btn--selected.plus-btn--default:active, .plus-btn.plus-btn--selected.plus-btn--default[data-pressed], .plus-btn.plus-btn--selected.plus-btn--subtle:active, .plus-btn.plus-btn--selected.plus-btn--subtle[data-pressed] {
     background-color: var(--ds-background-selected-pressed);
   }
-  .plus-btn:disabled, .plus-btn.disabled {
+  .plus-btn:disabled, .plus-btn[data-disabled], .plus-btn.disabled {
     opacity: 1;
   }
-  .plus-btn:disabled:not(.plus-btn--loading), .plus-btn.disabled:not(.plus-btn--loading) {
+  .plus-btn:disabled:not(.plus-btn--loading):not([data-pending]), .plus-btn[data-disabled]:not(.plus-btn--loading):not([data-pending]), .plus-btn.disabled:not(.plus-btn--loading):not([data-pending]) {
     --_button-fg: var(--ds-text-disabled);
     --_button-icon: var(--ds-icon-disabled);
     background-color: var(--ds-background-disabled);
@@ -5959,17 +5959,18 @@
     pointer-events: none;
     cursor: not-allowed;
   }
-  .plus-btn:disabled:not(.plus-btn--loading).plus-btn--subtle, .plus-btn:disabled:not(.plus-btn--loading).plus-btn--link, .plus-btn:disabled:not(.plus-btn--loading).plus-btn--danger-link, .plus-btn.disabled:not(.plus-btn--loading).plus-btn--subtle, .plus-btn.disabled:not(.plus-btn--loading).plus-btn--link, .plus-btn.disabled:not(.plus-btn--loading).plus-btn--danger-link {
+  .plus-btn:disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--subtle, .plus-btn:disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--link, .plus-btn:disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--danger-link, .plus-btn[data-disabled]:not(.plus-btn--loading):not([data-pending]).plus-btn--subtle, .plus-btn[data-disabled]:not(.plus-btn--loading):not([data-pending]).plus-btn--link, .plus-btn[data-disabled]:not(.plus-btn--loading):not([data-pending]).plus-btn--danger-link, .plus-btn.disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--subtle, .plus-btn.disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--link, .plus-btn.disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--danger-link {
     background-color: transparent;
   }
-  .plus-btn:disabled:not(.plus-btn--loading).plus-btn--link, .plus-btn:disabled:not(.plus-btn--loading).plus-btn--danger-link, .plus-btn.disabled:not(.plus-btn--loading).plus-btn--link, .plus-btn.disabled:not(.plus-btn--loading).plus-btn--danger-link {
+  .plus-btn:disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--link, .plus-btn:disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--danger-link, .plus-btn[data-disabled]:not(.plus-btn--loading):not([data-pending]).plus-btn--link, .plus-btn[data-disabled]:not(.plus-btn--loading):not([data-pending]).plus-btn--danger-link, .plus-btn.disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--link, .plus-btn.disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--danger-link {
     text-decoration: none;
   }
-  .plus-btn--loading {
+  .plus-btn--loading, .plus-btn[data-pending] {
     pointer-events: none;
   }
   .plus-btn--loading .plus-btn-text,
-  .plus-btn--loading .plus-btn-visual {
+  .plus-btn--loading .plus-btn-visual, .plus-btn[data-pending] .plus-btn-text,
+  .plus-btn[data-pending] .plus-btn-visual {
     opacity: 0;
   }
   .plus-btn .plus-btn-spinner {
