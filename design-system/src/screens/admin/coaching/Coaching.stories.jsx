@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
 import CoachingPage from '@/flows/admin/coaching/CoachingPage.jsx';
@@ -281,6 +282,28 @@ export const NothingClippedAt1280 = {
                 await expect(clippedCells(canvas), `cells cut under All tutors, ${area}`).toEqual([]);
                 await expect(brokenMoments(canvas), `moments split across lines under All tutors, ${area}`).toEqual([]);
             }
+        });
+    },
+};
+
+/** At 768 the moment's quote wraps and shows whole, and no row is shorter than the text in it. */
+export const FitsTablet = {
+    name: 'Test: quotes wrap at 768',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        // Widths are only real in a browser: jsdom lays nothing out, so the unit run skips it.
+        if (navigator.userAgent.includes('jsdom')) return;
+        await withTestViewport(768, 1024, async () => {
+            const canvas = within(canvasElement);
+            const flags = await canvas.findByRole('table', { name: 'Flagged recordings' });
+            await waitFor(() => expect(cutCells(flags, [0, 1, 2, 3])).toEqual([]));
+            await expect(brokenHeaderWords(flags)).toEqual([]);
+            const spilled = bodyRows(canvas).filter((row) => {
+                const quote = row.cells[1].querySelector('.plus-btn-text').getBoundingClientRect();
+                const cell = row.getBoundingClientRect();
+                return quote.top < cell.top || quote.bottom > cell.bottom;
+            });
+            await expect(spilled.map((row) => row.textContent)).toEqual([]);
         });
     },
 };

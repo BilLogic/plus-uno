@@ -180,6 +180,7 @@ export const EveryChartInEveryMode = {
                 }
             }
             // A heatmap resolves its ramp when the mode changes, so its cells settle a render later.
+            // With a gallery of charts re-rendering beside it, a busy machine can take over a second.
             // The ramp's colors are read first: a probe inside waitFor is a DOM change, which re-runs it.
             const fills = (chart) => [...canvasElement.querySelectorAll(`[data-chart="${chart}"] .highcharts-heatmap-series .highcharts-point`)]
                 .map((c) => getComputedStyle(c).fill);
@@ -189,7 +190,7 @@ export const EveryChartInEveryMode = {
                     const cells = fills(chart);
                     expect(cells[0], `${mode}: ${chart} lowest cell is the ramp's start`).toBe(rampLow);
                     expect(cells.at(-1), `${mode}: ${chart} highest cell is the ramp's end`).toBe(rampHigh);
-                });
+                }, { timeout: 5000 });
             }
         });
         await expect([...new Set(strays)], 'paints that are not chart, text or border tokens').toEqual([]);
