@@ -284,18 +284,19 @@ export const CalendarColors = () => (
 CalendarColors.parameters = { docs: { disable: true } };
 CalendarColors.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const picked = canvas.getByRole('button', { name: /March 9, 2020/ });
-    const between = canvas.getByRole('button', { name: /March 11, 2020/ });
-    const plain = canvas.getByRole('button', { name: /March 20, 2020/ });
+    const disc = (cell) => cell.querySelector('.plus-calendar-day');
+    const picked = canvas.getByRole('gridcell', { name: /March 9, 2020/ });
+    const between = canvas.getByRole('gridcell', { name: /March 11, 2020/ });
+    const plain = canvas.getByRole('gridcell', { name: /March 20, 2020/ });
     const month = canvasElement.querySelector('.plus-calendar-month');
-    await expect(picked).toHaveClass('plus-calendar-day--selected');
+    await expect(disc(picked)).toHaveClass('plus-calendar-day--selected');
     const betweenCell = between.closest('[role="gridcell"]');
     await expect(betweenCell).toHaveClass('plus-calendar-cell--in-range');
     await inEveryColorModeOf(canvasElement, async (mode, token) => {
-        await expect(getComputedStyle(picked).backgroundColor, `${mode}: picked day`).toBe(token('--ds-background-selected-bold'));
-        await expect(getComputedStyle(picked).color, `${mode}: picked day text`).toBe(token('--ds-text-inverse'));
+        await expect(getComputedStyle(disc(picked)).backgroundColor, `${mode}: picked day`).toBe(token('--ds-background-selected-bold'));
+        await expect(getComputedStyle(disc(picked)).color, `${mode}: picked day text`).toBe(token('--ds-text-inverse'));
         await expect(getComputedStyle(betweenCell).backgroundColor, `${mode}: in-range day`).toBe(token('--ds-background-selected'));
-        await expect(getComputedStyle(plain).color, `${mode}: day text`).toBe(token('--ds-text'));
+        await expect(getComputedStyle(disc(plain)).color, `${mode}: day text`).toBe(token('--ds-text'));
         await expect(getComputedStyle(month).color, `${mode}: month`).toBe(token('--ds-text'));
     });
 };
@@ -459,18 +460,18 @@ RangePicksASpan.play = async ({ args, canvasElement }) => {
     await userEvent.click(input);
 
     // A click on a full range starts a new one.
-    await userEvent.click(await page.findByRole('button', { name: /October 19, 2026/ }));
-    await expect(args.onChange).toHaveBeenLastCalledWith(['2026-10-19', null]);
-    await userEvent.click(page.getByRole('button', { name: /October 23, 2026/ }));
+    await userEvent.click(await page.findByRole('gridcell', { name: /October 19, 2026/ }));
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await userEvent.click(page.getByRole('gridcell', { name: /October 23, 2026/ }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['2026-10-19', '2026-10-23']);
 
     await waitFor(() => expect(input).toHaveValue('10/19/2026 – 10/23/2026'));
     await userEvent.click(input);
-    const day = (n) => page.getByRole('button', { name: new RegExp(`October ${n}, 2026`) });
-    await expect(day(19)).toHaveAttribute('aria-pressed', 'true');
-    await expect(day(23)).toHaveAttribute('aria-pressed', 'true');
-    for (const n of [20, 21, 22]) await expect(day(n)).toHaveAttribute('data-in-range', 'true');
-    await expect(day(24)).not.toHaveAttribute('data-in-range');
+    const day = (n) => page.getByRole('gridcell', { name: new RegExp(`October ${n}, 2026`) });
+    await expect(day(19)).toHaveAttribute('aria-selected', 'true');
+    await expect(day(23)).toHaveAttribute('aria-selected', 'true');
+    for (const n of [20, 21, 22]) await expect(day(n)).toHaveAttribute('data-range-middle');
+    await expect(day(24)).not.toHaveAttribute('data-range-middle');
 };
 
 /** Days before the earliest date or after the latest can't be picked. */
@@ -482,11 +483,11 @@ export const BoundedDatesBehavior = () => (
 BoundedDatesBehavior.parameters = { docs: { disable: true } };
 BoundedDatesBehavior.play = async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('combobox', { name: 'Session date' }));
-    const day = (n) => page.getByRole('button', { name: new RegExp(`October ${n}, 2026`) });
-    await waitFor(() => expect(day(11)).toBeDisabled());
-    await expect(day(26)).toBeDisabled();
-    await expect(day(12)).toBeEnabled();
-    await expect(day(25)).toBeEnabled();
+    const day = (n) => page.getByRole('gridcell', { name: new RegExp(`October ${n}, 2026`) });
+    await waitFor(() => expect(day(11)).toHaveAttribute('aria-disabled', 'true'));
+    await expect(day(26)).toHaveAttribute('aria-disabled', 'true');
+    await expect(day(12)).not.toHaveAttribute('aria-disabled');
+    await expect(day(25)).not.toHaveAttribute('aria-disabled');
 };
 
 /** A typed date is checked against the same span the calendar enforces. */
@@ -508,7 +509,7 @@ TypedEntry.play = async ({ args, canvasElement }) => {
 
     // The calendar follows the typed date.
     await userEvent.click(input);
-    await waitFor(() => expect(page.getByRole('button', { name: /October 21, 2026/ })).toHaveAttribute('aria-pressed', 'true'));
+    await waitFor(() => expect(page.getByRole('gridcell', { name: /October 21, 2026/ })).toHaveAttribute('aria-selected', 'true'));
     await userEvent.keyboard('{Escape}');
 
     // Past the latest date: kept as typed, marked invalid, not reported.
@@ -564,17 +565,17 @@ DaysAnnounceTheirDate.play = async ({ canvasElement }) => {
 
     await userEvent.click(trigger);
 
-    const seventeenth = await waitFor(() => page.getByRole('button', { name: /August 17, 2026/ }));
+    const seventeenth = await waitFor(() => page.getByRole('gridcell', { name: /August 17, 2026/ }));
     await expect(px(getComputedStyle(page.getByRole('button', { name: 'Previous month' }).querySelector('i')).fontSize), 'calendar chevron is --icon-sm').toBe(tokenLength(canvasElement, '--icon-sm'));
     await expect(seventeenth).toBeTruthy();
-    await expect(seventeenth.getAttribute('aria-pressed')).toBe('true');
+    await expect(seventeenth.getAttribute('aria-selected')).toBe('true');
 
-    const pressed = page.getAllByRole('button')
-        .filter((button) => button.getAttribute('aria-pressed') === 'true');
+    const pressed = page.getAllByRole('gridcell')
+        .filter((cell) => cell.getAttribute('aria-selected') === 'true');
     await expect(pressed).toHaveLength(1);
 
-    const eighteenth = page.getByRole('button', { name: /August 18, 2026/ });
-    await expect(eighteenth.getAttribute('aria-pressed')).toBe('false');
+    const eighteenth = page.getByRole('gridcell', { name: /August 18, 2026/ });
+    await expect(eighteenth.getAttribute('aria-selected')).toBe('false');
 };
 
 /** Plain ✕ in the field and Clear in the calendar footer appear with a value, empty it, and keep focus in the field. */
@@ -754,9 +755,9 @@ export const RangePopup = {
         const calendarColumn = popup.querySelector('.plus-date-range-popup__calendar');
         // 7 cells of 28 and the calendar's 8 pad each side.
         await expect(Math.round(calendarColumn.getBoundingClientRect().width), 'calendar column width').toBe(212);
-        const dayCell = within(popup).getByRole('button', { name: /October 9, 2026/ }).closest('[role="gridcell"]');
+        const dayCell = within(popup).getByRole('gridcell', { name: /October 9, 2026/ });
         await expect(Math.round(dayCell.getBoundingClientRect().width), 'day cell width').toBe(28);
-        await expect(Math.round(within(popup).getByRole('button', { name: /October 9, 2026/ }).getBoundingClientRect().width), 'day marker width').toBe(24);
+        await expect(Math.round(within(popup).getByRole('gridcell', { name: /October 9, 2026/ }).querySelector('.plus-calendar-day').getBoundingClientRect().width), 'day marker width').toBe(24);
         await expect(popup.querySelector('.plus-date-range-popup__divider').getBoundingClientRect().width, 'divider').toBe(1);
 
         const presetRows = within(presetColumn).getAllByRole('radio');
@@ -775,16 +776,16 @@ export const RangePopup = {
         await expect(selectedPreset.querySelector('.plus-option-row-selected-mark')).not.toBeNull();
 
         // Days after today (2026-10-21) are disabled when looking back.
-        await expect(within(popup).getByRole('button', { name: /October 22, 2026/ })).toBeDisabled();
+        await expect(within(popup).getByRole('gridcell', { name: /October 22, 2026/ })).toHaveAttribute('aria-disabled', 'true');
 
         // Picking one end keeps Apply disabled; picking the second end enables Apply.
-        await userEvent.click(within(popup).getByRole('button', { name: /October 8, 2026/ }));
+        await userEvent.click(within(popup).getByRole('gridcell', { name: /October 8, 2026/ }));
         await expect(applyBtn).toBeDisabled();
-        await userEvent.click(within(popup).getByRole('button', { name: /October 13, 2026/ }));
+        await userEvent.click(within(popup).getByRole('gridcell', { name: /October 13, 2026/ }));
         await expect(applyBtn).toBeEnabled();
 
         // Range band: mid-week day is unrounded (0px); week-end / week-start round on outer corners.
-        const cellOf = (name) => within(popup).getByRole('button', { name }).closest('[role="gridcell"]');
+        const cellOf = (name) => within(popup).getByRole('gridcell', { name });
         const midWeekStyle = getComputedStyle(cellOf(/October 9, 2026/));
         await expect(px(midWeekStyle.borderTopLeftRadius), 'mid-week top-left').toBe(0);
         await expect(px(midWeekStyle.borderTopRightRadius), 'mid-week top-right').toBe(0);
@@ -927,7 +928,7 @@ export const RangePopupClearCommits = {
         await expect(applyBtn).toBeDisabled();
 
         // Incomplete single-day draft keeps Apply disabled.
-        await userEvent.click(within(popup).getByRole('button', { name: /October 15, 2026/ }));
+        await userEvent.click(within(popup).getByRole('gridcell', { name: /October 15, 2026/ }));
         await expect(applyBtn).toBeDisabled();
 
         await userEvent.keyboard('{Escape}');
@@ -936,7 +937,7 @@ export const RangePopupClearCommits = {
         await userEvent.click(canvas.getByRole('button', { name: 'Created: All time' }));
         const reopened = await page.findByRole('dialog', { name: 'Created' });
         await settleAnimations(reopened);
-        await expect(reopened.querySelectorAll('[aria-pressed="true"]').length).toBe(0);
+        await expect(reopened.querySelectorAll('[aria-selected="true"]').length).toBe(0);
         await expect(within(reopened).getByRole('button', { name: 'Apply' })).toBeDisabled();
     },
 };

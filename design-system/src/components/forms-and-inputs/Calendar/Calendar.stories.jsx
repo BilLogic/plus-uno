@@ -25,13 +25,33 @@ export default {
             options: [24, 32, 40],
             table: { category: 'Design', defaultValue: { summary: '32' } },
         },
+        mode: {
+            control: 'select',
+            options: ['single', 'multiple', 'range'],
+            table: { category: 'Behavior', defaultValue: { summary: 'single' } },
+        },
+        min: {
+            control: 'text',
+            description: 'The earliest day that can be picked, as ISO YYYY-MM-DD.',
+            table: { category: 'Behavior' },
+        },
+        max: {
+            control: 'text',
+            description: 'The latest day that can be picked, as ISO YYYY-MM-DD.',
+            table: { category: 'Behavior' },
+        },
+        disabled: { control: 'boolean', table: { category: 'State' } },
+        readOnly: { control: 'boolean', table: { category: 'State' } },
+        'aria-label': { control: 'text', table: { category: 'Behavior' } },
         minDate: {
             control: 'text',
-            table: { category: 'Behavior' },
+            description: 'Old name for min.',
+            table: { category: 'Old props' },
         },
         maxDate: {
             control: 'text',
-            table: { category: 'Behavior' },
+            description: 'Old name for max.',
+            table: { category: 'Old props' },
         },
     },
 };
@@ -66,9 +86,9 @@ export const PickADay = () => {
 };
 PickADay.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const day = canvas.getByRole('button', { name: /October 21, 2026/ });
+    const day = canvas.getByRole('gridcell', { name: /October 21, 2026/ });
     await userEvent.click(day);
-    await expect(day).toHaveAttribute('aria-pressed', 'true');
+    await expect(day).toHaveAttribute('aria-selected', 'true');
 };
 
 export const ArrowKeys = () => {
@@ -77,7 +97,7 @@ export const ArrowKeys = () => {
 };
 ArrowKeys.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const day = (name) => canvas.getByRole('button', { name: new RegExp(name) });
+    const day = (name) => canvas.getByRole('gridcell', { name: new RegExp(name) });
     // One day is in the tab order; the arrows move from it.
     day('October 21, 2026').focus();
     await userEvent.keyboard('{ArrowRight}{ArrowDown}');
@@ -130,14 +150,17 @@ export const TurnMonthsReduced = {
 /** One story per state, for the Examples tab. */
 const october = new Date(2026, 9, 1);
 const none = () => {};
-const day = (canvasElement, name) => within(canvasElement).getByRole('button', { name });
+const day = (canvasElement, name) => within(canvasElement).getByRole('gridcell', { name });
+// The day's own mark: the cell takes focus and carries the range, the disc inside is what is drawn.
+const disc = (cell) => cell.querySelector('.plus-calendar-day');
 
 export const Default = {
     render: () => <Calendar viewDate={october} onViewDateChange={none} onPick={none} />,
     play: async ({ canvasElement }) => {
         await expect(within(canvasElement).getByText('October 2026')).toBeVisible();
-        // October 2026 spans five weeks: 35 cells, only the 31 days are buttons, the rest stay empty.
-        await expect(canvasElement.querySelectorAll('[role="gridcell"]')).toHaveLength(5 * 7);
+        // October 2026 spans five weeks: 35 cells, only the 31 days are gridcells, the rest stay empty.
+        await expect(canvasElement.querySelectorAll('tbody td')).toHaveLength(5 * 7);
+        await expect(canvasElement.querySelectorAll('[role="gridcell"]')).toHaveLength(31);
         await expect(canvasElement.querySelectorAll('.plus-calendar-day')).toHaveLength(31);
     },
 };
@@ -146,20 +169,19 @@ export const Selected = {
     render: () => <Calendar viewDate={october} onViewDateChange={none} selected="2026-10-21" onPick={none} />,
     play: async ({ canvasElement }) => {
         const picked = day(canvasElement, /October 21, 2026/);
-        await expect(picked).toHaveAttribute('aria-pressed', 'true');
-        await expect(picked).toHaveClass('plus-calendar-day--selected');
-        await expect(getComputedStyle(picked).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-selected-bold'));
+        await expect(picked).toHaveAttribute('aria-selected', 'true');
+        await expect(disc(picked)).toHaveClass('plus-calendar-day--selected');
+        await expect(getComputedStyle(disc(picked)).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-selected-bold'));
     },
 };
 
 export const Range = {
     render: () => <Calendar viewDate={october} onViewDateChange={none} rangeStart="2026-10-12" rangeEnd="2026-10-16" onPick={none} />,
     play: async ({ canvasElement }) => {
-        await expect(day(canvasElement, /October 12, 2026/)).toHaveAttribute('aria-pressed', 'true');
-        await expect(day(canvasElement, /October 16, 2026/)).toHaveAttribute('aria-pressed', 'true');
-        const between = day(canvasElement, /October 14, 2026/);
+        await expect(day(canvasElement, /October 12, 2026/)).toHaveAttribute('aria-selected', 'true');
+        await expect(day(canvasElement, /October 16, 2026/)).toHaveAttribute('aria-selected', 'true');
         // The range fill is on the day's cell, so it spans the whole cell.
-        const cell = between.closest('[role="gridcell"]');
+        const cell = day(canvasElement, /October 14, 2026/);
         await expect(cell).toHaveClass('plus-calendar-cell--in-range');
         await expect(getComputedStyle(cell).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-selected'));
     },
@@ -170,14 +192,14 @@ export const Disabled = {
     play: async ({ canvasElement }) => {
         const before = day(canvasElement, /October 5, 2026/);
         const inside = day(canvasElement, /October 14, 2026/);
-        await expect(before).toBeDisabled();
-        await expect(before).toHaveClass('plus-calendar-day--disabled');
-        await expect(inside).toBeEnabled();
+        await expect(before).toHaveAttribute('aria-disabled', 'true');
+        await expect(disc(before)).toHaveClass('plus-calendar-day--disabled');
+        await expect(inside).not.toHaveAttribute('aria-disabled');
         // A day out of bounds changes color; it does not fade.
-        await expect(getComputedStyle(before).opacity, 'no fade').toBe('1');
+        await expect(getComputedStyle(disc(before)).opacity, 'no fade').toBe('1');
         await inEveryColorModeOf(canvasElement, async (mode, token) => {
-            await expect(getComputedStyle(before).color, `${mode}: disabled day text`).toBe(token('--ds-text-disabled'));
-            await expect(getComputedStyle(inside).color, `${mode}: enabled day text`).toBe(token('--ds-text'));
+            await expect(getComputedStyle(disc(before)).color, `${mode}: disabled day text`).toBe(token('--ds-text-disabled'));
+            await expect(getComputedStyle(disc(inside)).color, `${mode}: enabled day text`).toBe(token('--ds-text'));
         });
     },
 };
@@ -188,11 +210,11 @@ export const SelectedOutOfBounds = {
     render: () => <Calendar viewDate={october} onViewDateChange={none} selected="2026-10-05" minDate="2026-10-12" onPick={none} />,
     play: async ({ canvasElement }) => {
         const picked = day(canvasElement, /October 5, 2026/);
-        await expect(picked).toBeDisabled();
-        await expect(picked).toHaveClass('plus-calendar-day--selected');
+        await expect(picked).toHaveAttribute('aria-disabled', 'true');
+        await expect(disc(picked)).toHaveClass('plus-calendar-day--selected');
         await inEveryColorModeOf(canvasElement, async (mode, token) => {
-            await expect(getComputedStyle(picked).backgroundColor, `${mode}: disabled fill`).toBe(token('--ds-background-disabled'));
-            await expect(getComputedStyle(picked).color, `${mode}: disabled text`).toBe(token('--ds-text-disabled'));
+            await expect(getComputedStyle(disc(picked)).backgroundColor, `${mode}: disabled fill`).toBe(token('--ds-background-disabled'));
+            await expect(getComputedStyle(disc(picked)).color, `${mode}: disabled text`).toBe(token('--ds-text-disabled'));
         });
     },
 };
@@ -203,11 +225,11 @@ export const HoveredState = {
     render: () => <Calendar viewDate={october} onViewDateChange={none} selected="2026-10-21" onPick={none} />,
     play: async ({ canvasElement }) => {
         const plain = day(canvasElement, /October 14, 2026/);
-        plain.style.transition = 'none';
-        const hovered = withForcedPseudo(plain, ':hover', () => getComputedStyle(plain).backgroundColor);
+        disc(plain).style.transition = 'none';
+        const hovered = withForcedPseudo(plain, ':hover', () => getComputedStyle(disc(plain)).backgroundColor);
         await expect(hovered).toBe(tokenColor(canvasElement, '--ds-background-neutral-subtle-hovered'));
         const picked = day(canvasElement, /October 21, 2026/);
-        const stays = withForcedPseudo(picked, ':hover', () => getComputedStyle(picked).backgroundColor);
+        const stays = withForcedPseudo(picked, ':hover', () => getComputedStyle(disc(picked)).backgroundColor);
         await expect(stays, 'a picked day keeps its fill on hover').toBe(tokenColor(canvasElement, '--ds-background-selected-bold'));
     },
 };
@@ -217,7 +239,7 @@ export const KeyboardFocus = {
     parameters: { docs: { disable: true } },
     render: () => <Calendar viewDate={october} onViewDateChange={none} onPick={none} />,
     play: async ({ canvasElement }) => {
-        const next = day(canvasElement, 'Next month');
+        const next = within(canvasElement).getByRole('button', { name: 'Next month' });
         next.style.transition = 'none';
         next.focus({ focusVisible: true });
         const style = getComputedStyle(next);
@@ -227,9 +249,9 @@ export const KeyboardFocus = {
         await expect(style.outlineColor).toBe(tokenColor(canvasElement, '--ds-border-focused'));
         next.blur();
         const picked = day(canvasElement, /October 14, 2026/);
-        picked.style.transition = 'none';
         picked.focus({ focusVisible: true });
-        const dayStyle = getComputedStyle(picked);
+        // The cell takes focus; the ring is drawn on the day inside it.
+        const dayStyle = getComputedStyle(disc(picked));
         await waitFor(() => expect(dayStyle.outlineStyle).toBe('solid'));
         await expect(px(dayStyle.outlineWidth), 'day ring width').toBe(2);
         await expect(dayStyle.outlineColor, 'day ring color').toBe(tokenColor(canvasElement, '--ds-border-focused'));
@@ -256,4 +278,24 @@ export const Interactive = {
     render: ({ minDate, maxDate, ...args }) => (
         <PlaygroundCalendar {...args} minDate={minDate || undefined} maxDate={maxDate || undefined} />
     ),
+};
+
+/** Several days, each toggled by a press, by the new prop names. */
+export const Multiple = {
+    render: () => <Calendar mode="multiple" defaultMonth="2026-10" defaultValue={['2026-10-07', '2026-10-21']} aria-label="Blackout dates" />,
+    play: async ({ canvasElement }) => {
+        await userEvent.click(day(canvasElement, /October 14, 2026/));
+        await expect(day(canvasElement, /October 14, 2026/)).toHaveAttribute('aria-selected', 'true');
+        await expect(day(canvasElement, /October 7, 2026/)).toHaveAttribute('aria-selected', 'true');
+    },
+};
+
+/** A start, then an end; moving between them previews the range. */
+export const RangeMode = {
+    render: () => <Calendar mode="range" defaultMonth="2026-10" aria-label="Stay dates" />,
+    play: async ({ canvasElement }) => {
+        await userEvent.click(day(canvasElement, /October 12, 2026/));
+        await userEvent.click(day(canvasElement, /October 16, 2026/));
+        await expect(day(canvasElement, /October 14, 2026/)).toHaveClass('plus-calendar-cell--in-range');
+    },
 };

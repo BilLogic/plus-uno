@@ -439,7 +439,7 @@ CalendarOpen.play = async ({ canvasElement }) => {
         await userEvent.click(el);
         await waitFor(() => expect(el, `${name} reports open`).toHaveAttribute('aria-expanded', 'true'));
         await waitFor(async () => expect(await doc.findByRole('dialog'), `${name} opens a popup`).toBeVisible());
-        await expect(doc.getByRole('button', { name: DATES[appearance][1] }), `${name} opens on the tag's month with its day picked`).toHaveAttribute('aria-pressed', 'true');
+        await expect(doc.getByRole('gridcell', { name: DATES[appearance][1] }), `${name} opens on the tag's month with its day picked`).toHaveAttribute('aria-selected', 'true');
         await expectGroundUnder(canvasElement, el, undefined, '--ds-background-neutral-subtle-pressed', `${name} open`);
         await expect(getComputedStyle(el.querySelector('.plus-date-tag__chevron i'), '::before').content, `${name} draws angle-up`)
             .toBe(glyphOf(canvasElement, 'fa-angle-up'));

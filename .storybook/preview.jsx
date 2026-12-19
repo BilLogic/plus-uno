@@ -12,6 +12,10 @@ import { mountInPageAnchors } from '../design-system/src/storybook-docs/lib/in-p
 import BrowserFrame from '../design-system/src/storybook-docs/chrome/BrowserFrame';
 import { browserFor, ownsBrowserWindow } from '../design-system/src/storybook-docs/chrome/browserFor';
 import { applyColorModes, COLOR_SCHEME_QUERY } from '../design-system/src/storybook-docs/lib/color-modes.js';
+import { createAgent } from '@ui-sdk/react/agent';
+
+// Development surface only: an agent can read and set ui-sdk components in the stories.
+if (import.meta.env.DEV) window.agent ??= createAgent();
 
 /**
  * Storybook preview configuration for PLUS Design System
