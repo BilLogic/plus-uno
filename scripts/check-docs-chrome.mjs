@@ -36,6 +36,7 @@
  */
 
 import { spawn } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -46,6 +47,8 @@ import {
   measureScript,
   measureWithReloadRetry,
   openAtTopFailures,
+  hiddenDocsFailures,
+  sidebarOrderFailures,
   tocFailures,
   tocMeasureScript,
 } from './docs-chrome.mjs';
@@ -465,7 +468,10 @@ try {
   const top = await measureOpenAtTop(context, base, index);
   const navigation = await measureNavigation(context, base, index);
 
-  const failures = [...chromeFailures(measurements), ...tocProblems, ...managerProblems, ...top.failures, ...navigation];
+  const { storySortOrder } = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'storybook.taxonomy.json'), 'utf8'));
+  const entries = Object.values(index.entries);
+  const sidebar = [...sidebarOrderFailures(entries, storySortOrder), ...hiddenDocsFailures(entries)];
+  const failures = [...chromeFailures(measurements), ...tocProblems, ...managerProblems, ...sidebar, ...top.failures, ...navigation];
   if (failures.length) {
     console.error(`[docs-chrome] ${failures.length} problem(s):`);
     for (const f of failures) console.error(`  -> ${f}`);

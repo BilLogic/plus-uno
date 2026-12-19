@@ -9,12 +9,18 @@ import { resolveManagerThemes } from '../scripts/lib/manager-theme.mjs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+/** The sidebar order, from the IA's single source of truth. */
+const { storySortOrder } = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../storybook.taxonomy.json'), 'utf8'));
+
 /** @type { import('@storybook/react-vite').StorybookConfig } */
 const config = {
   stories: [
     '../design-system/src/**/*.mdx',
     '../design-system/src/**/*.stories.{js,jsx,ts,tsx}',
   ],
+
+  // Storybook sorts by this alone: it ignores a `storySort` in preview.jsx.
+  storySorts: [{ order: storySortOrder }],
 
   addons: [
     '@storybook/addon-links',

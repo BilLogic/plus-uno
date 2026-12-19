@@ -472,3 +472,41 @@ test('managerMeasureScript samples both the sidebar and the toolbar for non-prod
 
 
 
+/* --------------------------------------------------------- the sidebar order */
+
+import { sidebarOrderFailures } from './docs-chrome.mjs';
+
+const ORDER = ['Get started', ['Design', '*'], 'Foundations', 'Components', '*'];
+const titled = (...titles) => titles.map((title) => ({ title }));
+
+test('sidebarOrderFailures: sections in the taxonomy order pass', () => {
+  assert.deepEqual(sidebarOrderFailures(titled('Get started/Design', 'Foundations/Overview', 'Components/Button', 'Other/Page'), ORDER), []);
+});
+
+test('sidebarOrderFailures: an index Storybook left unsorted fails with both orders', () => {
+  const out = sidebarOrderFailures(titled('Components/Button', 'Foundations/Overview', 'Get started/Design'), ORDER);
+  assert.equal(out.length, 1);
+  assert.match(out[0], /Components · Foundations · Get started, the taxonomy says Get started · Foundations · Components/);
+});
+
+test('sidebarOrderFailures: an index with none of the sections fails rather than passing silently', () => {
+  assert.equal(sidebarOrderFailures([], ORDER).length, 1);
+});
+
+/* ------------------------------------------------ every docs page is browsable */
+
+import { hiddenDocsFailures } from './docs-chrome.mjs';
+
+test('hiddenDocsFailures: names a docs page with no dev tag, and leaves stories alone', () => {
+  const out = hiddenDocsFailures([
+    { id: 'a--docs', type: 'docs', importPath: './A.mdx', tags: ['dev'] },
+    { id: 'b--docs', type: 'docs', importPath: './B.mdx', tags: ['test', 'attached-mdx'] },
+    { id: 'b--one', type: 'story', importPath: './B.stories.jsx', tags: ['test'] },
+  ]);
+  assert.equal(out.length, 1);
+  assert.match(out[0], /b--docs is not in the sidebar.*B\.mdx/);
+});
+
+test('hiddenDocsFailures: an index with no docs fails rather than passing silently', () => {
+  assert.equal(hiddenDocsFailures([]).length, 1);
+});

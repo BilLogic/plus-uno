@@ -8718,6 +8718,49 @@
   status = 301
   force = true
 
+# Tech stack folded into Get started/Develop, which became a folder.
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/get-started-develop--docs" }
+  to = "/storybook/?path=/docs/get-started-develop-overview--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/tech-stack-overview--docs" }
+  to = "/storybook/?path=/docs/get-started-develop-tech-stack--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/tech-stack-base-ui--docs" }
+  to = "/storybook/?path=/docs/get-started-develop-base-ui--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/tech-stack-font-awesome--docs" }
+  to = "/storybook/?path=/docs/get-started-develop-font-awesome--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/tech-stack-highcharts--docs" }
+  to = "/storybook/?path=/docs/get-started-develop-highcharts--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/tech-stack-motion--docs" }
+  to = "/storybook/?path=/docs/get-started-develop-motion--docs"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/storybook/*"
   to = "/storybook/:splat"
