@@ -218,13 +218,26 @@ _Avoid_: "density", "small/medium/large"
 The prop that scales the whole component in pixels bound to a token, such as `size=32`.
 _Avoid_: "small", "medium", "large" as sizes
 
-**is… prop**:
-A boolean state prop such as `isDisabled`, `isSelected` or `isLoading`.
-_Avoid_: bare `disabled`, `selected` or `loading` props
+**State**:
+How something is (such as `open`, `disabled` or `selected`). Docs, glossary and agent descriptions use state and **Event** instead of "variant".
+_Avoid_: "variant" for a behavioral state
+
+**Event**:
+What changes a **State** (a press, Escape or an agent action).
+
+**ui-sdk primitive**:
+An unstyled ui-sdk part that supplies behavior, focus and keyboard handling. The word alone means the token tier, **Primitive**.
+
+**Boolean state prop**:
+The name for an on or off **State**: ui-sdk's bare `disabled`, `readOnly`, `required`, `open`, `checked` or `invalid`. `isLoading` and `isSelected` stay for now, and so does `loading` on Dialog and Modal: ui-sdk reports `loading` and `selected` but takes neither as a prop, so the last migration stage picks one spelling.
+_Avoid_: `is…` names like `isDisabled`, `isOpen` or `isChecked` except as temporary aliases during migration
+
+**ui-sdk**:
+The behavior, drag and agent layer (`@ui-sdk/react`, `@ui-sdk/core`) that new and moved interactive components and drag build on, decided in ADR-055.
+_Avoid_: Bootstrap or React-Bootstrap as a precedent; PLUS ships neither (ADR-042)
 
 **Base UI**:
-The one behavior layer every interactive component wraps (focus, keyboard, ARIA, open and close), decided in ADR-037.
-_Avoid_: Bootstrap or React-Bootstrap as a precedent; PLUS ships neither (ADR-042)
+The previous behavior layer kept by unmigrated components until their own move to **ui-sdk** (ADR-037, superseded by ADR-055).
 
 **FieldBox / FieldFrame**:
 FieldBox is an input's box (leading and trailing slots, density, radius); FieldFrame carries its label, caption and error, and is the only piece choice controls share.

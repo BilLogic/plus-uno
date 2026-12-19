@@ -232,7 +232,7 @@ test('a tree without template pages, pattern pages or flows sends an orientation
     assert.doesNotMatch(text, /ds_guide\("(?:templates|patterns|frame|flow)|<pattern>|Frame with the PLUS Sidebar|A screen starts from a template|"filter"|nearest Flow|"flow <name>"|"flows"/);
     assert.doesNotMatch(bare.guide().text, /^1\. Template|^\d\. Blocks/m);
     assert.match(bare.guide().text, /^Build in three stages:\n1\. Pieces/m, 'the stages are renumbered');
-    assert.match(bare.guide().text, /^- Build new interactive behavior on @base-ui\/react/m);
+    assert.match(bare.guide().text, /^- Build new interactive behavior on @ui-sdk\/react/m);
     assert.match(bare.guide().text, /^1\. Pieces — .*\n2\. Polish — .*\n3\. Motion — /m);
     assert.match(bare.guide().text, /^PLUS design system: the React components and tokens every/);
     // A layer left in keeps its words: templates and Frame stay when only the patterns and flows go.

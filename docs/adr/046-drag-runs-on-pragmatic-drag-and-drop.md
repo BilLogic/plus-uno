@@ -1,11 +1,13 @@
 ---
 embodiment: ide
-summary: Pragmatic drag and drop owns pointer drag; Base UI supplies the grab handle and Motion supplies spring travel.
-status: active
-verified: 2026-11-13
+summary: Pragmatic drag and drop owned pointer drag; superseded by ADR-055 (2026-12-19)
+status: superseded
+verified: 2026-12-19
 ---
 
 # ADR-046: Drag runs on Pragmatic drag and drop (2026-11-13)
+
+> **Superseded (2026-12-19) by [ADR-055](055-ui-sdk-is-the-behavior-layer-for-every-component-and-drag.md).** `ui-sdk` replaces Pragmatic drag and drop for drag interactions. Existing Pragmatic drag and drop code stays in place until its own migration lands.
 
 **Decision.** Pointer drag uses `@atlaskit/pragmatic-drag-and-drop`. It is the drag exception to [ADR-037](037-base-ui-is-the-behavior-layer-for-every-component.md). Base UI still supplies the Button grab handle; the drag example owns keyboard reordering and announcements. Motion supplies spring travel, not drag ownership.
 

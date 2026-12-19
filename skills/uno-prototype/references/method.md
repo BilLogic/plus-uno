@@ -191,7 +191,7 @@ what you propose. Filling a gap with invented behavior is a defect, not a draft.
 3. **Local component.** A named component in the build's own `components/`
    folder (`prototypes/<slug>/src/components/`), when an arrangement is used
    twice in the build or carries its own state or behavior. Built from existing
-   components and tokens, with new interactive behavior on Base UI (hard rule 5).
+   components and tokens, with new interactive behavior on ui-sdk (hard rule 5).
 4. **Core candidate.** A local component that another area would use unchanged.
    Keep it local so the build proceeds, record the gap in the artifact manifest,
    and file a `uno-maintain` intake for the missing core component (with the

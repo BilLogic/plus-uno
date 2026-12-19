@@ -353,7 +353,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/check-prop-names.mjs',
-    guards: 'one naming rule for props: boolean state is isDisabled / isOpen style, a look or kind is appearance or type; bare names and variant/tone stay out.',
+    guards: 'one naming rule for props: boolean state uses ui-sdk bare names (disabled, readOnly, required, open, checked, invalid), a look or kind is appearance or type; unallowed old is… names and variant/tone stay out.',
   },
   {
     name: 'check:old-system',

@@ -19,7 +19,7 @@ Sample output: `../examples/review-output-example.md`.
 npm run check:ds-usage -- <dir> --json
 ```
 
-One checker owns every escape (ADR-039): unknown components, deep imports, unknown props and enum values, raw controls (`<button>`, `<input>`, `<select>`, `<textarea>`, clickable `<div>` outside a Base UI part), raw colors, sizes and fonts, unknown and primitive tokens, Font Awesome Pro, retired names, and placement rules. Each finding names its rule ID and what to write instead; the rules, and what each one passes (a `var()` fallback, `0`, unitless numbers), are `docs/engineering/ds-usage-rules.md`.
+One checker owns every escape (ADR-039): unknown components, deep imports, unknown props and enum values, raw controls (`<button>`, `<input>`, `<select>`, `<textarea>`, clickable `<div>` outside a ui-sdk or Base UI part), raw colors, sizes and fonts, unknown and primitive tokens, Font Awesome Pro, retired names, and placement rules. Each finding names its rule ID and what to write instead; the rules, and what each one passes (a `var()` fallback, `0`, unitless numbers), are `docs/engineering/ds-usage-rules.md`.
 
 ## Missing key prop in .map()
 

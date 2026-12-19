@@ -310,20 +310,360 @@
     "check:prop-names": {
       "allowed": [
         {
-          "at": "Calendar.disabled",
-          "reason": "ui-sdk's own prop name, passed straight through to its Calendar; the public props follow ui-sdk's names until the pickers move over"
+          "at": "Button.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Calendar.readOnly",
-          "reason": "ui-sdk's own prop name, passed straight through to its Calendar; the public props follow ui-sdk's names until the pickers move over"
+          "at": "Cascader.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Dialog.loading",
-          "reason": "renamed after the modal-width work lands"
+          "at": "Cascader.isInvalid",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Modal.loading",
-          "reason": "renamed after the modal-width work lands"
+          "at": "Cascader.isRequired",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Checkbox.isChecked",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Checkbox.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Checkbox.isInvalid",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Checkbox.isReadOnly",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Checkbox.isRequired",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "CheckboxGroup.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "CheckboxGroup.isInvalid",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "CheckboxGroup.isReadOnly",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "CheckboxGroup.isRequired",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "ChoiceGrid.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "ChoiceGrid.isReadOnly",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "DatePicker.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "DatePicker.isInvalid",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "DatePicker.isReadOnly",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "DateTag.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "DateTag.isOpen",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "DateTimePicker.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "DateTimePicker.isInvalid",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "DateTimePicker.isReadOnly",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "DateTimePicker.isRequired",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "DropdownMenu.isOpen",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Fieldset.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Fieldset.isRequired",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "FileItem.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "FileItem.isReadOnly",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "FileUpload.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "FileUpload.isReadOnly",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "FileUpload.isRequired",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "FilterButton.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "FilterMenu.isOpen",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "IconButton.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "InlineEditableTextfield.isRequired",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "InlineMessage.isOpen",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "PopupSelect.isOpen",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "PromptInput.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Radio.isChecked",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Radio.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Radio.isInvalid",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Radio.isReadOnly",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Radio.isRequired",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "RadioGroup.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "RadioGroup.isInvalid",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "RadioGroup.isReadOnly",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "RadioGroup.isRequired",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Range.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Rating.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Rating.isRequired",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "RichTextEditor.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "RichTextEditor.isReadOnly",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "SearchField.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "SegmentedControl.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Select.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Select.isInvalid",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Select.isOpen",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Select.isReadOnly",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Select.isRequired",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "SettingRow.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "SettingRow.isReadOnly",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Spotlight.isOpen",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "StatusTag.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "StatusTag.isOpen",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Suggestion.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Tag.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TagGroup.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TagInput.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TagInput.isInvalid",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TagInput.isReadOnly",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TagInput.isRequired",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TextArea.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TextArea.isInvalid",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TextArea.isReadOnly",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TextArea.isRequired",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TextField.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TextField.isInvalid",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TextField.isReadOnly",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TextField.isRequired",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TimePicker.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TimePicker.isInvalid",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TimePicker.isReadOnly",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Toggle.isChecked",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Toggle.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Toggle.isReadOnly",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TreeSelect.isDisabled",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TreeSelect.isInvalid",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TreeSelect.isRequired",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         }
       ]
     },

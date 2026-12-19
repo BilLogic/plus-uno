@@ -146,4 +146,4 @@ When encoding rules via `create_design_system_rules`, include these conventions:
 2. **Color by role** — `--ds-background-*` for fills, `--ds-surface-*` for grounds, `--ds-text-*`, `--ds-icon-*` and `--ds-border-*` for the rest
 3. **Semantic context** — choose token by context (card → `--card-*`, element → the semantics `--pad-*`, `--stack-*`, `--inline-*`, `--radius-*`)
 4. **Font Awesome Free only** — `fa-solid`, `fa-regular`, `fa-brands`. No Pro icons
-5. **PLUS components first** — interactive behavior on Base UI, styled on `--ds-*` tokens; no other UI framework
+5. **PLUS components first** — interactive behavior and drag on ui-sdk (ADR-055; unmigrated components stay on Base UI until their move), styled on `--ds-*` tokens; no other UI framework
