@@ -31,7 +31,7 @@ describe('AiMessage', () => {
         expect(container.firstChild).toHaveAttribute('aria-busy', 'true');
         const texts = container.querySelectorAll('.plus-ai-message__markdown');
         expect(texts[0].querySelector('.plus-ai-message__caret')).toBeNull();
-        expect(texts[1].querySelector('.plus-ai-message__caret')).not.toBeNull();
+        expect(texts[1].querySelector('.plus-ai-message__text .plus-ai-message__caret')).not.toBeNull();
     });
 
     it('shows only the status line while thinking', () => {

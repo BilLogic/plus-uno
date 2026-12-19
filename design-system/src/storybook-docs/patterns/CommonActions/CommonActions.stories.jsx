@@ -289,6 +289,9 @@ export const EditWholeRecord = {
         const editItem = await waitFor(() => canvas.getByRole('menuitem', { name: 'Edit' }));
         await expect(editItem, 'Edit sits in the More menu').toBeInTheDocument();
         await expect(canvas.getByRole('menuitem', { name: 'Remove from group' }), 'beside Remove, which is Default').toBeInTheDocument();
+        const name = canvas.getByText('Ana Ruiz').getBoundingClientRect();
+        const more = canvas.getByRole('button', { name: 'More' }).getBoundingClientRect();
+        await expect(Math.abs((name.top + name.height / 2) - (more.top + more.height / 2)), 'the name and More share a center').toBeLessThanOrEqual(0.5);
         await userEvent.click(editItem);
         await fitsCanvas(canvasElement);
     },
