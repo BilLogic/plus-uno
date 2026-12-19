@@ -130,20 +130,20 @@ const TodayCard = ({
                         blockSize: '100%',
                     }}
                 >
-                    <div
-                        style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'flex-start',
-                            gap: 'var(--inline-md)',
-                            flexWrap: 'wrap',
-                        }}
-                    >
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                        <div
+                            style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                gap: 'var(--inline-md)',
+                                flexWrap: 'wrap',
+                            }}
+                        >
                             <Skeleton shape="text" width="var(--width-1000)" height="var(--height-100)" />
-                            <Skeleton shape="text" width="var(--width-1400)" height="var(--height-200)" />
+                            <Skeleton shape="rect" width="var(--width-1000)" height="var(--control-md)" radius="element-radius-md" />
                         </div>
-                        <Skeleton shape="rect" width="var(--width-1000)" height="var(--control-md)" radius="element-radius-md" />
+                        <Skeleton shape="text" width="var(--width-1400)" height="var(--height-200)" />
                     </div>
 
                     <Skeleton shape="text" width="var(--width-1500)" height="var(--height-100)" />
@@ -420,17 +420,18 @@ const TodayCard = ({
                         blockSize: '100%',
                     }}
                 >
-                    {/* Header: Label + Countdown on the left, Actions on the top right */}
-                    <div
-                        style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'flex-start',
-                            gap: 'var(--inline-md)',
-                            flexWrap: 'wrap',
-                        }}
-                    >
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                    {/* Header: the label and actions share one center line, countdown under them */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                        <div
+                            data-testid="next-session-header"
+                            style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                gap: 'var(--inline-md)',
+                                flexWrap: 'wrap',
+                            }}
+                        >
                             <div
                                 style={{
                                     display: 'inline-flex',
@@ -444,33 +445,32 @@ const TodayCard = ({
                                     {label}
                                 </Heading>
                             </div>
-                            <div
-                                data-testid="countdown"
-                                style={{
-                                    font: 'var(--heading-xl)',
-                                    letterSpacing: 'var(--heading-xl-tracking)',
-                                    fontVariantNumeric: 'tabular-nums',
-                                    color: 'var(--ds-text)',
-                                }}
-                            >
-                                {renderCountdown(countdown, state === 'ending-soon')}
-                            </div>
-                        </div>
 
-                        {/* Actions */}
-                        {actions.length > 0 && (
-                            <div style={{ display: 'flex', gap: 'var(--inline-sm)', flexWrap: 'wrap' }}>
-                                {actions.map((act) => (
-                                    <Tooltip key={act.id} text={act.text}>
-                                        <Button
-                                            appearance={act.appearance}
-                                            text={act.text}
-                                            onClick={act.onClick}
-                                        />
-                                    </Tooltip>
-                                ))}
-                            </div>
-                        )}
+                            {actions.length > 0 && (
+                                <div style={{ display: 'flex', gap: 'var(--inline-sm)', flexWrap: 'wrap' }}>
+                                    {actions.map((act) => (
+                                        <Tooltip key={act.id} text={act.text}>
+                                            <Button
+                                                appearance={act.appearance}
+                                                text={act.text}
+                                                onClick={act.onClick}
+                                            />
+                                        </Tooltip>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                        <div
+                            data-testid="countdown"
+                            style={{
+                                font: 'var(--heading-xl)',
+                                letterSpacing: 'var(--heading-xl-tracking)',
+                                fontVariantNumeric: 'tabular-nums',
+                                color: 'var(--ds-text)',
+                            }}
+                        >
+                            {renderCountdown(countdown, state === 'ending-soon')}
+                        </div>
                     </div>
 
                     {/* Place and time */}
@@ -733,7 +733,7 @@ export const Next5DaysCard = ({
                         gap: 'var(--stack-md)',
                     }}
                 >
-                    <Heading as="h2" size="sm">
+                    <Heading as="h2" size="xs">
                         Next 5 days
                     </Heading>
 
@@ -776,7 +776,7 @@ export const Next5DaysCard = ({
                 }}
             >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                    <Heading as="h2" size="sm">
+                    <Heading as="h2" size="xs">
                         Next 5 days
                     </Heading>
                     {asOf && (
