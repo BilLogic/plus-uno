@@ -169,7 +169,7 @@ WeekNav.propTypes = {
  * for canceled days and closed schools, and hour lines that span the week's
  * sessions. Each session is a block placed by its day and hours, read as
  * drawn: past, today, the tutor's own, new, an open fill-in (dashed) and a
- * weekly slot with a spot left (dotted). A line marks now on today, named for the time. Mine
+ * weekly slot with a spot left (dashed). A line marks now on today, named for the time. Mine
  * shows the tutor's sessions; All sessions adds the fill-ins and weekly slots.
  */
 const SessionsWeekGrid = ({
