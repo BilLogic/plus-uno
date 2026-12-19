@@ -48,7 +48,7 @@ Every embodiment, including Slack.
 2. **Props are read from source** (`read-source-first`, `no-hallucinated-props`): open the component's source before using a prop, and use only the props it declares.
 3. **Icons are Font Awesome Free** (`FA-Free-only`): `fa-solid`, `fa-regular`, `fa-brands`.
 4. **Notion writes follow `docs/connectors/notion/`**: select options, pillars, features and OKRs exact-match the database's own; a missing value is a question for the requester.
-5. **PLUS components first; interactive behavior and drag on ui-sdk** (`PLUS-components-first`): PLUS components before any other framework; new interactive behavior (open/closed state, focus, keyboard) and drag build on headless `ui-sdk` (`@ui-sdk/react`, `@ui-sdk/core`) styled on `--ds-*` tokens (ADR-055); components still on `@base-ui/react` or Pragmatic drag and drop stay there until their own move; all other markup, Storybook docs chrome included, is PLUS components and `--ds-*` tokens. PLUS ships no Bootstrap (ADR-042).
+5. **PLUS components first; behavior and drag on ui-sdk** (`PLUS-components-first`): PLUS components before any other framework; new interactive behavior (open/closed state, focus, keyboard) and drag build on `@ui-sdk/react`, styled on `--ds-*` tokens (ADR-055); components on Base UI wait for their own move; all other markup, Storybook docs chrome included, is PLUS components and `--ds-*` tokens. PLUS ships no Bootstrap (ADR-042).
 
 <!-- ide-only -->
 ### Code authoring — IDE only
