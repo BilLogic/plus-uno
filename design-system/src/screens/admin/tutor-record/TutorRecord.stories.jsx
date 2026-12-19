@@ -207,6 +207,13 @@ export const Loading = {
         await expect(statusMsg).toBeInTheDocument();
         const busyRegion = canvasElement.querySelector('[aria-busy="true"]');
         await expect(busyRegion).toBeInTheDocument();
+        const summary = canvasElement.querySelector('.plus-template-card');
+        await expect(summary).toBeTruthy();
+        const grid = summary.querySelector('[style*="grid-template-columns"]');
+        await expect(grid.style.gridTemplateColumns).toContain('minmax(0');
+        if (summary.clientWidth > 0) {
+            await expect(summary.scrollWidth).toBeLessThanOrEqual(summary.clientWidth + 1);
+        }
     },
 };
 

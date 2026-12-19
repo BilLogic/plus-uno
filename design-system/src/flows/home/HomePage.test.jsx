@@ -212,6 +212,21 @@ describe('HomePageBody', () => {
     });
 
     describe('Next 5 days tiles', () => {
+        it('draws the Next 5 days title in the Card title style', () => {
+            render(
+                <HomePageBody
+                    now={DEFAULT_NOW}
+                    session={HOME_SESSION_DEFAULT}
+                    account={TUTOR}
+                />
+            );
+
+            const next = screen.getByRole('heading', { level: 2, name: 'Next 5 days' });
+            const students = screen.getByRole('heading', { level: 2, name: '6 students in your group' });
+            expect(next).toHaveAttribute('data-size', 'xs');
+            expect(students).toHaveAttribute('data-size', 'xs');
+        });
+
         it("outlines today's tile", () => {
             render(
                 <TodayCard
@@ -557,6 +572,19 @@ describe('HomePageBody', () => {
     });
 
     describe('Loading and failure states (HM-Tutor__loading and HM-Tutor__error)', () => {
+        it('draws the loading Next 5 days title in the Card title style', () => {
+            render(
+                <HomePageBody
+                    now={DEFAULT_NOW}
+                    session={HOME_SESSION_DEFAULT}
+                    account={TUTOR}
+                    status="loading"
+                />
+            );
+
+            expect(screen.getByRole('heading', { level: 2, name: 'Next 5 days' })).toHaveAttribute('data-size', 'xs');
+        });
+
         it('TodayCard renders skeleton when status="loading"', () => {
             const { container } = render(
                 <TodayCard
@@ -1039,6 +1067,8 @@ describe('HomePageBody', () => {
 
             // Next 5 days (no As of at rest)
             expect(screen.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { level: 2, name: 'Next 5 days' })).toHaveAttribute('data-size', 'xs');
+            expect(screen.getByRole('heading', { level: 2, name: '5 students in your group' })).toHaveAttribute('data-size', 'xs');
             expect(screen.queryByText('As of 2:35 PM')).toBeNull();
             const todayTile = screen.getByTestId('day-tile-today');
             expect(todayTile).toHaveTextContent('Thu 19');

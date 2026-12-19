@@ -32,6 +32,22 @@ import {
 } from '@/flows/home/fixtures.js';
 
 /**
+ * Next 5 days uses the Card title style (Heading xs, 14 medium), the same
+ * style as the other side-column titles.
+ * @param {ReturnType<typeof within>} canvas
+ */
+const expectNext5DaysTitleStyle = async (canvas) => {
+    const next = canvas.getByRole('heading', { level: 2, name: 'Next 5 days' });
+    await expect(next).toHaveAttribute('data-size', 'xs');
+    const peer = canvas.queryAllByRole('heading', { level: 2, name: /students in your group|Tutor roster|Student progress/i })[0];
+    if (!peer) return;
+    const nextStyle = window.getComputedStyle(next);
+    const peerStyle = window.getComputedStyle(peer);
+    await expect(nextStyle.fontSize).toBe(peerStyle.fontSize);
+    await expect(nextStyle.fontWeight).toBe(peerStyle.fontWeight);
+};
+
+/**
  * Home › States: the tutor's landing page after logging in.
  * Shows the greeting and the Today card (next session countdown,
  * day timeline with Now, primary action, and Next 5 days).
@@ -87,6 +103,7 @@ export const Tutor = {
 
         // Next 5 days
         await expect(canvas.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+        await expectNext5DaysTitleStyle(canvas);
         const todayTile = canvas.getByTestId('day-tile-today');
         await expect(todayTile).toBeInTheDocument();
         await expect(todayTile).toHaveTextContent('Thu 19');
@@ -133,6 +150,7 @@ export const TutorLoading = {
         // Real section headings stay
         await expect(canvas.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+        await expectNext5DaysTitleStyle(canvas);
         await expect(canvas.getByRole('heading', { level: 2, name: 'Clips' })).toBeInTheDocument();
 
         // To do tabs are hidden until loaded
@@ -185,6 +203,7 @@ export const TutorError = {
         // Other cards stay loaded and usable as drawn
         // Next 5 days
         await expect(canvas.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+        await expectNext5DaysTitleStyle(canvas);
         await expect(canvas.getByText('As of 2:40 PM')).toBeInTheDocument();
         const todayTile = canvas.getByTestId('day-tile-today');
         await expect(todayTile).toHaveTextContent('Thu 19');
@@ -597,6 +616,7 @@ export const Lead = {
 
         // Next 5 days (no As of at rest)
         await expect(canvas.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+        await expectNext5DaysTitleStyle(canvas);
         await expect(canvas.queryByText('As of 2:35 PM')).toBeNull();
         const todayTile = canvas.getByTestId('day-tile-today');
         await expect(todayTile).toHaveTextContent('Thu 19');
@@ -690,6 +710,7 @@ export const LeadError = {
 
         // Next 5 days shows As of 2:35 PM
         await expect(canvas.getByRole('heading', { level: 2, name: 'Next 5 days' })).toBeInTheDocument();
+        await expectNext5DaysTitleStyle(canvas);
         await expect(canvas.getByText('As of 2:35 PM')).toBeInTheDocument();
 
         // Other cards stay loaded and usable as drawn
