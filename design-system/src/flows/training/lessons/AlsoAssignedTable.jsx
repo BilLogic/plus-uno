@@ -4,12 +4,13 @@ import PropTypes from 'prop-types';
 import { Button, DynamicTable, Tile } from '@/components';
 import { Table } from '@/templates';
 
+// Details, Length and Start hold the width their text needs; the lesson takes the rest.
 const HEAD = {
     cells: [
         { key: 'lesson', content: 'Lesson', isSortable: true },
-        { key: 'details', content: 'Details', isSortable: true, width: 'var(--width-2000)' },
-        { key: 'length', content: 'Length', isSortable: true, width: 'var(--width-1000)' },
-        { key: 'action', content: 'Action', isLabelHidden: true, align: 'end', width: 'var(--width-1000)' },
+        { key: 'details', content: 'Details', isSortable: true, width: 'calc(var(--width-500) * 2.5)' },
+        { key: 'length', content: 'Length', isSortable: true, width: 'calc(var(--width-500) * 1.2)' },
+        { key: 'action', content: 'Action', isLabelHidden: true, align: 'end', width: 'var(--width-500)' },
     ],
 };
 

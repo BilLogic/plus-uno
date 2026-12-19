@@ -1,0 +1,43 @@
+/* The First flagged moment cell: the tags, the quote and "+N more", on one line or with the quote wrapped under its notes. */
+
+// The cell's own box is what is measured: the text in it shrinks to its content.
+.plus-table-cell-inner:has(.plus-flag-moment) {
+    container: flag-moment / inline-size;
+}
+
+.plus-flag-moment__line {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-md);
+    min-width: 0;
+}
+
+.plus-flag-moment__note {
+    display: inline-flex;
+    flex: none;
+}
+
+// The quote gives way to its notes and ends in an ellipsis.
+.plus-flag-moment__quote.plus-btn {
+    min-width: 0;
+}
+
+// Under this width the quote leaves the line its notes share and wraps, as tall as its lines.
+@container flag-moment (max-width: 350px) {
+    .plus-flag-moment__line {
+        flex-wrap: wrap;
+        row-gap: var(--stack-sm);
+        padding-block: var(--stack-md);
+    }
+
+    .plus-flag-moment .plus-flag-moment__quote.plus-btn {
+        order: 1;
+        flex: 0 0 100%;
+        justify-content: flex-start;
+        height: auto;
+        min-height: 0;
+        border-width: 0;
+        text-align: start;
+        white-space: normal;
+    }
+}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { TUTOR } from '@/flows/toolkit/fixtures.js';
 import {
@@ -132,6 +133,27 @@ export const Tutor = {
 
         // Clips
         await expect(canvas.getByRole('heading', { level: 2, name: 'Clips' })).toBeInTheDocument();
+    },
+};
+
+/** At 768 the side column moves under the main one, so each takes the page's width. */
+export const TestColumnsStackTablet = {
+    name: 'Test: columns stack at 768',
+    tags: ['!dev'],
+    play: async ({ canvasElement }) => {
+        // Widths are only real in a browser: jsdom lays nothing out, so the unit run skips it.
+        if (navigator.userAgent.includes('jsdom')) return;
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+        const columns = [...canvasElement.querySelector('.plus-home-columns').children];
+        const [main, side] = columns.map((column) => () => column.getBoundingClientRect());
+        await withTestViewport(768, 1024, async () => {
+            await waitFor(() => expect(side().top).toBeGreaterThanOrEqual(main().bottom));
+            await waitFor(() => expect(Math.abs(side().width - main().width)).toBeLessThan(1));
+        });
+        await withTestViewport(1280, 800, async () => {
+            await waitFor(() => expect(side().left).toBeGreaterThanOrEqual(main().right));
+        });
     },
 };
 

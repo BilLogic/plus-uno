@@ -1,0 +1,22 @@
+/*
+ * Home's two columns, 2 to 1. Where the side column would drop under the width
+ * its cards need, the five day tiles above all, it moves under the main one
+ * and both take the full width.
+ */
+
+.plus-home-columns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--inline-lg);
+
+    > :first-child {
+        flex: 2 1 0;
+        min-inline-size: min(100%, calc(var(--width-1400) * 2));
+    }
+
+    > :last-child {
+        flex: 1 1 0;
+        min-inline-size: min(100%, var(--width-2000));
+    }
+}

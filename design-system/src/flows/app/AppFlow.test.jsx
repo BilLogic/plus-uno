@@ -1660,7 +1660,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             await user.click(await screen.findByRole('button', { name: 'Sign up, Westview K-8, Tue from Dec 1' }));
             const signUp = await screen.findByRole('dialog', { name: 'Sign up for Tuesdays?' });
-            await user.click(within(signUp).getByRole('button', { name: 'Sign up for Tuesdays' }));
+            await user.click(within(signUp).getByRole('button', { name: 'Sign up' }));
             await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 5000 });
             await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('5'));
 

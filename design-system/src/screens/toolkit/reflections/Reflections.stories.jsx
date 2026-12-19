@@ -1,5 +1,7 @@
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
 import { chooseReason } from '@/flows/toolkit/no-show/NoShowFlow.play.js';
 import { answerReport } from '@/flows/toolkit/report/ReportFlow.play.js';
 import { answerSessionInformation } from '@/flows/toolkit/reflection/SessionInformationStep.play.js';
@@ -410,6 +412,21 @@ export const RowActions = {
 
         await userEvent.click(canvas.getByRole('button', { name: 'Write reflection' }));
         await expect(args.onWriteReflection).toHaveBeenCalledTimes(1);
+    },
+};
+
+/** At 768 the date, the time and the students show whole. */
+export const TestRowsFitTablet = {
+    name: 'Test: rows fit at 768',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        // Widths are only real in a browser: jsdom lays nothing out, so the unit run skips it.
+        if (navigator.userAgent.includes('jsdom')) return;
+        await withTestViewport(768, 1024, async () => {
+            const table = await within(canvasElement).findByRole('table');
+            await waitFor(() => expect(cutCells(table, [0, 1, 3])).toEqual([]));
+            await expect(brokenHeaderWords(table)).toEqual([]);
+        });
     },
 };
 

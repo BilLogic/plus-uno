@@ -34,20 +34,20 @@ const statusRank = (row) => (row.owed ? (row.due === 'Overdue' ? 1 : 0) : 2);
 
 const subtle = { color: 'var(--ds-text-subtle)' };
 
-// The columns. Status, Action and Time set a width: tags, buttons and a
-// range such as 3:30–4:30 PM must show whole. Date and Students size to
-// their text, so the school column, which clips its text, gets the room
-// they do not use instead of being squeezed to a few letters. The Action
+// The columns. Every column but the school holds the width its longest value
+// needs, so dates, times, students, tags and buttons show whole; the school
+// takes the room left, down to a floor that keeps its teacher readable. A
+// narrow page scrolls the table sideways instead of cutting text. The Action
 // column draws no heading, as the boards draw it, and is still announced
 // as "Action".
 export const HEAD = {
     cells: [
-        { key: 'date', content: 'Date', isSortable: true },
+        { key: 'date', content: 'Date', isSortable: true, width: 'calc(var(--width-500) * 1.3)' },
         { key: 'time', content: 'Time', isSortable: true, width: 'calc(var(--width-500) * 1.4)' },
-        { key: 'school', content: 'School and period', isSortable: true },
-        { key: 'students', content: 'Students', isSortable: true },
-        { key: 'status', content: 'Status', isSortable: true, width: 'var(--width-1400)' },
-        { key: 'action', content: 'Action', isLabelHidden: true, width: 'var(--width-1400)' },
+        { key: 'school', content: 'School and period', isSortable: true, minWidth: 'calc(var(--width-500) * 3)' },
+        { key: 'students', content: 'Students', isSortable: true, width: 'calc(var(--width-500) * 1.5)' },
+        { key: 'status', content: 'Status', isSortable: true, width: 'calc(var(--width-500) * 2.7)' },
+        { key: 'action', content: 'Action', isLabelHidden: true, width: 'calc(var(--width-500) * 2.4)' },
     ],
 };
 
