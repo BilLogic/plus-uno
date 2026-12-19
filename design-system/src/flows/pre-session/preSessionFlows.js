@@ -637,7 +637,7 @@ export const DECIDE_LATE_CALL_OFFS = {
 
 export const NAME_A_NEW_LEAD_BEFORE_DECIDING_A_LEADS_CALL_OFF = {
     id: 'pre-session-name-a-new-lead-before-deciding-a-leads-call-off',
-    docsId: 'flows-pre-session-name-a-new-lead-before-deciding-a-leads-call-off--docs',
+    docsId: 'flows-pre-session-call-off-request-name-a-new-lead-before-deciding-a-lead-s-call-off--docs',
     name: "Name a new lead before deciding a lead's call-off",
     figmaNode: '16401:77343',
     story: 'As a supervisor, I want to name another tutor as lead before deciding a lead tutor call-off so that the session still has a lead.',

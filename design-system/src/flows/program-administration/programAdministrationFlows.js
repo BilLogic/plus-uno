@@ -61,7 +61,7 @@ export const FIND_A_TUTOR_AND_OPEN_THEIR_RECORD = {
 
 export const SEE_A_TUTORS_ATTENDANCE = {
     id: 'program-administration-see-a-tutors-attendance',
-    docsId: 'flows-program-administration-see-a-tutors-attendance--docs',
+    docsId: 'flows-program-administration-supervisor-program-administration-see-a-tutor-s-attendance--docs',
     name: "See a tutor's attendance",
     figmaNode: '16398:69385',
     story: "As a supervisor, I want to see a tutor's term attendance, status, and schedule on their record so that I can check how they are doing.",
@@ -90,7 +90,7 @@ export const SEE_A_TUTORS_ATTENDANCE = {
 
 export const EDIT_A_TUTORS_PROFILE = {
     id: 'program-administration-edit-a-tutors-profile',
-    docsId: 'flows-program-administration-edit-a-tutors-profile--docs',
+    docsId: 'flows-program-administration-tutor-profile-maintenance-edit-a-tutor-s-profile--docs',
     name: "Edit a tutor's profile",
     figmaNode: '16398:77049',
     story: "As a supervisor, I want to edit and save a tutor's profile so that their contact and affiliation details stay current.",
