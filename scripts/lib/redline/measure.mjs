@@ -647,7 +647,7 @@ export function measure(parts = {}) {
   /** The heights of the controls a row holds, top to bottom: rows that hold controls of different sizes show the sizes on purpose. */
   const controlHeightsOf = (el) =>
     [...el.querySelectorAll('button, input, select, textarea, a.plus-btn')].filter(visible).map((c) => round(c.getBoundingClientRect().height));
-  const TRAIL_CONTROL = 'button, a, input, select, textarea, i, svg, img, [class*="plus-"]';
+  const TRAIL_CONTROL = 'button, a, input, select, textarea, i, svg, img, .plus-tag, .plus-count, .plus-avatar';
   /**
    * The axes of a row: the center of its leading mark (a first child that sets
    * no text and is at most 64 wide), where its title starts (the first child

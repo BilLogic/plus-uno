@@ -31,7 +31,7 @@ const PAGE = `<!doctype html><html><head><style>* { box-sizing: border-box; } bo
   <ul style="list-style:none;margin:0;padding:0">
     <li id="t1" style="display:flex;gap:8px"><span>Nov 5</span><span>Asked to redo it.</span></li>
     <li id="t2" style="display:flex;gap:8px"><span>Nov 12</span><button>Open</button></li>
-    <li id="t3" style="display:flex;gap:8px"><span>Nov 19</span><span>Left early.</span></li>
+    <li id="t3" style="display:flex;gap:8px"><span>Nov 19</span><span class="plus-ai-trail__text">Left early.</span></li>
   </ul>
   <div style="display:grid;grid-template-columns:repeat(3,120px)">
     <div id="cut" style="display:flex;background:#eee;padding:8px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">A school name far too long for its tile</span></div>
@@ -57,6 +57,7 @@ test('measure: avatar marks, trailing text, cut text and stacked Sections', { sk
       assert.equal(byId(id).axes.title, 32, `${id} title is the name, not the initials`);
     }
     assert.equal(byId('t1').axes.trailText, true);
+    assert.equal(byId('t3').axes.trailText, true, 'a class of its own does not make words a control');
     assert.equal(byId('t2').axes.trailText, false);
     assert.equal(byId('cut').textInset.right, 8, 'the cut text ends at its own box');
     assert.ok(byId('one').stackId);
