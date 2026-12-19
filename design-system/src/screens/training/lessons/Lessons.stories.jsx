@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
-import { cutCells } from '@/storybook-docs/lib/cut-text.js';
+import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
 import LessonsPage from '@/flows/training/lessons/LessonsPage.jsx';
 import LessonsFlow from '@/flows/training/lessons/LessonsFlow.jsx';
 import {
@@ -343,6 +343,7 @@ export const TestAssignedFitsTablet = {
         await withTestViewport(768, 1024, async () => {
             const table = await within(canvasElement).findByRole('table');
             await waitFor(() => expect(cutCells(table, [0, 1, 2, 3])).toEqual([]));
+            await expect(brokenHeaderWords(table)).toEqual([]);
             await waitFor(() => expect(table.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth));
         });
     },

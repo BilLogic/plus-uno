@@ -1,7 +1,7 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import { cutCells } from '@/storybook-docs/lib/cut-text.js';
+import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
 import CoachingPage from '@/flows/admin/coaching/CoachingPage.jsx';
@@ -297,6 +297,7 @@ export const FitsTablet = {
             const canvas = within(canvasElement);
             const flags = await canvas.findByRole('table', { name: 'Flagged recordings' });
             await waitFor(() => expect(cutCells(flags, [0, 1, 2, 3])).toEqual([]));
+            await expect(brokenHeaderWords(flags)).toEqual([]);
             const spilled = bodyRows(canvas).filter((row) => {
                 const quote = row.cells[1].querySelector('.plus-btn-text').getBoundingClientRect();
                 const cell = row.getBoundingClientRect();

@@ -15,3 +15,24 @@ export const cutCells = (table, columns) => [...table.tBodies].flatMap((body) =>
     .flatMap((row) => columns.map((column) => row.cells[column]))
     .filter((cell) => cell && isCut(cell))
     .map((cell) => cell.textContent);
+
+/**
+ * Words in the table's headers that break across two lines. A header may wrap
+ * between words, never inside one.
+ * @param {HTMLTableElement} table
+ */
+export const brokenHeaderWords = (table) => [...table.tHead.querySelectorAll('th')].flatMap((th) => {
+    const walker = document.createTreeWalker(th, NodeFilter.SHOW_TEXT);
+    const broken = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        // Screen-reader-only text sits in a 1px box and is not drawn.
+        if (node.parentElement.getBoundingClientRect().width <= 1) continue;
+        for (const { 0: word, index } of node.textContent.matchAll(/\S+/g)) {
+            const range = document.createRange();
+            range.setStart(node, index);
+            range.setEnd(node, index + word.length);
+            if (range.getClientRects().length > 1) broken.push(word);
+        }
+    }
+    return broken;
+});

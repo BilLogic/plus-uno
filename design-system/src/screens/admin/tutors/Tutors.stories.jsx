@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
-import { cutCells } from '@/storybook-docs/lib/cut-text.js';
+import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
 import TutorsPage from '@/flows/admin/tutors/TutorsPage.jsx';
 import { ALL_TUTORS, MY_TUTORS, SAMPLE_DUPLICATE_TUTOR, SAMPLE_FAILED_TUTOR } from '@/flows/admin/tutors/fixtures.js';
 
@@ -247,6 +247,7 @@ export const TestNamesAndNextSessionFit = {
         await withTestViewport(1280, 800, async () => {
             const table = await within(canvasElement).findByRole('table');
             await waitFor(() => expect(cutCells(table, [1, 7])).toEqual([]));
+            await expect(brokenHeaderWords(table)).toEqual([]);
         });
     },
 };

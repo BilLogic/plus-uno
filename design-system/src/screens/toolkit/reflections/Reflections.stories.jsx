@@ -1,7 +1,7 @@
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
-import { cutCells } from '@/storybook-docs/lib/cut-text.js';
+import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
 import { chooseReason } from '@/flows/toolkit/no-show/NoShowFlow.play.js';
 import { answerReport } from '@/flows/toolkit/report/ReportFlow.play.js';
 import { answerSessionInformation } from '@/flows/toolkit/reflection/SessionInformationStep.play.js';
@@ -425,6 +425,7 @@ export const TestRowsFitTablet = {
         await withTestViewport(768, 1024, async () => {
             const table = await within(canvasElement).findByRole('table');
             await waitFor(() => expect(cutCells(table, [0, 1, 3])).toEqual([]));
+            await expect(brokenHeaderWords(table)).toEqual([]);
         });
     },
 };
