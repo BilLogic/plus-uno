@@ -78,6 +78,44 @@ const expectSchoolHeaderOneLine = async (canvas) => {
 
 const pill = (canvas, name) => canvas.getByRole('tab', { name });
 
+/**
+ * From 1280 wide the three page blocks keep the Page stack gap, Time shows
+ * whole, and the ring on a view pill that has focus is not clipped by the views scroller.
+ * Tab boxes stay on the section's left edge. Rects are only real in a
+ * browser, so jsdom and narrower frames skip this.
+ */
+const expectReflectionsLayout = async (canvas) => {
+    if (window.innerWidth < 1280) return;
+    const due = canvas.getByTestId('due-banner');
+    const past = canvas.getByTestId('charts-section');
+    const all = canvas.getByTestId('reflections-table');
+    const stack = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--page-stack-md'));
+    await expect(past.getBoundingClientRect().top - due.getBoundingClientRect().bottom, 'Past week sits a page stack below the Due banner').toBeGreaterThanOrEqual(stack - 1);
+    await expect(all.getBoundingClientRect().top - past.getBoundingClientRect().bottom, 'All reflections sits a page stack below Past week').toBeGreaterThanOrEqual(stack - 1);
+
+    const timeCells = [...table(canvas).querySelectorAll('tbody tr')].map((row) => row.querySelectorAll('td')[1]?.querySelector('.plus-table-cell-text'));
+    for (const text of timeCells) {
+        if (!text || !text.clientWidth) continue;
+        await expect(text.scrollWidth, `Time "${text.textContent}" shows whole`).toBeLessThanOrEqual(text.clientWidth + 1);
+        await expect(text.textContent, 'Time keeps AM/PM').toMatch(/[AP]M$/);
+    }
+
+    const views = canvas.getByRole('tablist', { name: 'Which reflections' }).closest('.plus-section-row__views');
+    const tabs = [...views.querySelectorAll('[role="tab"]')];
+    const heading = canvas.getByRole('heading', { name: 'All reflections' });
+    await expect(Math.abs(tabs[0].getBoundingClientRect().left - heading.getBoundingClientRect().left), 'the first pill stays on the section edge').toBeLessThanOrEqual(1);
+    for (const tab of tabs) {
+        await expect(Math.round(tab.getBoundingClientRect().height), `${tab.textContent} stays 32 tall`).toBe(32);
+    }
+    tabs[0].focus();
+    const ring = parseFloat(getComputedStyle(tabs[0]).outlineWidth) + parseFloat(getComputedStyle(tabs[0]).outlineOffset);
+    const tabBox = tabs[0].getBoundingClientRect();
+    const viewsBox = views.getBoundingClientRect();
+    await expect(tabBox.top - ring, 'the focus ring is not cut at the top').toBeGreaterThanOrEqual(viewsBox.top - 0.5);
+    await expect(tabBox.bottom + ring, 'the focus ring is not cut at the bottom').toBeLessThanOrEqual(viewsBox.bottom + 0.5);
+    await expect(tabBox.left - ring, 'the focus ring is not cut at the left').toBeGreaterThanOrEqual(viewsBox.left - 0.5);
+};
+
 /** Walks beyond a drawn board: run as tests, left out of the Storybook sidebar. */
 const TEST = ['!dev'];
 
@@ -264,6 +302,7 @@ export const Owed = {
         await expect(canvas.getByText('1–9 of 9')).toBeInTheDocument();
         await expectActionHeaderHidden(canvas);
         await expectSchoolHeaderOneLine(canvas);
+        await expectReflectionsLayout(canvas);
     },
 };
 
@@ -325,6 +364,7 @@ export const FilterByPills = {
 
         await userEvent.click(pill(canvas, 'All'));
         await expect(bodyRows(canvas)).toHaveLength(9);
+        await expectReflectionsLayout(canvas);
     },
 };
 

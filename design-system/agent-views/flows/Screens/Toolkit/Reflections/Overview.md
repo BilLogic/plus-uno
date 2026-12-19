@@ -37,4 +37,4 @@ Owed, Submitted, WholeFlow
 What this Screen draws belongs to its canvas and its parts.
 
 - **Template:** `Card`, `Frame`, `Page`, `Section`, `Table`
-- **Components:** `BarChart`, `Button`, `DynamicTable`, `EmptyState`, `LineChart`, `Sidebar`, `StackedBarChart`, `StatusTag`, `Tabs`, `Tooltip`
+- **Components:** `BarChart`, `Button`, `DynamicTable`, `EmptyState`, `LineChart`, `PageHeader`, `Sidebar`, `StackedBarChart`, `StatusTag`, `Tabs`, `Tooltip`

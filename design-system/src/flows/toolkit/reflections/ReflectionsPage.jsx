@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
 
-import { Sidebar } from '@/components';
+import { PageHeader, Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
 
 import { REFLECTIONS_PAGE, TODAY_SESSION_TAB, TUTOR } from '../fixtures.js';
@@ -83,7 +83,7 @@ export const ReflectionsPageBody = ({
     }, [returnFocusTo]);
 
     return (
-        <Page title="Reflections">
+        <Page header={<PageHeader title="Reflections" />}>
             <ReflectionDueCard
                 owedCount={owedCount}
                 oldestOwed={data.oldestOwed}
