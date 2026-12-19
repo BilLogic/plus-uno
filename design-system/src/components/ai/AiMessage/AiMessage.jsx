@@ -118,8 +118,12 @@ const AiMessage = ({
                         }
                         return (
                             <div key={index} className="plus-ai-message__markdown">
-                                <AiMarkdown text={part.text} resolveHref={resolveHref} linkTarget={linkTarget} />
-                                {streaming ? <span className="plus-ai-message__caret" aria-hidden="true" /> : null}
+                                <AiMarkdown
+                                    text={part.text}
+                                    resolveHref={resolveHref}
+                                    linkTarget={linkTarget}
+                                    suffix={streaming ? <span className="plus-ai-message__caret" aria-hidden="true" /> : null}
+                                />
                             </div>
                         );
                     }
