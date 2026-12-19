@@ -733,7 +733,7 @@ export const Next5DaysCard = ({
                         gap: 'var(--stack-md)',
                     }}
                 >
-                    <Heading as="h2" size="sm">
+                    <Heading as="h2" size="xs">
                         Next 5 days
                     </Heading>
 
@@ -776,7 +776,7 @@ export const Next5DaysCard = ({
                 }}
             >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                    <Heading as="h2" size="sm">
+                    <Heading as="h2" size="xs">
                         Next 5 days
                     </Heading>
                     {asOf && (

@@ -274,23 +274,23 @@ export const TutorRecordPageBody = ({
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' }}>
                                 {/* Summary card skeleton: 4 stat columns of three bars */}
                                 <Card surface="default">
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--card-inline-lg)' }}>
-                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 'var(--card-inline-lg)' }}>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minWidth: 0 }}>
                                             <Skeleton width={100} height={14} />
                                             <Skeleton width={80} height={24} />
                                             <Skeleton width={120} height={16} />
                                         </div>
-                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minWidth: 0 }}>
                                             <Skeleton width={100} height={14} />
                                             <Skeleton width={40} height={24} />
                                             <Skeleton width={140} height={16} />
                                         </div>
-                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minWidth: 0 }}>
                                             <Skeleton width={110} height={14} />
                                             <Skeleton width={40} height={24} />
                                             <Skeleton width={120} height={16} />
                                         </div>
-                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minWidth: 0 }}>
                                             <Skeleton width={80} height={14} />
                                             <Skeleton width={70} height={24} />
                                             <Skeleton width={130} height={16} />
