@@ -34,15 +34,16 @@ const statusRank = (row) => (row.owed ? (row.due === 'Overdue' ? 1 : 0) : 2);
 
 const subtle = { color: 'var(--ds-text-subtle)' };
 
-// The columns. Only Status and Action set a width: their tags and buttons
-// must show whole. Date, Time and Students size to their text, so the school
-// column, which clips its text, gets the room they do not use instead of
-// being squeezed to a few letters. The Action column draws no heading, as
-// the boards draw it, and is still announced as "Action".
+// The columns. Status, Action and Time set a width: tags, buttons and a
+// range such as 3:30–4:30 PM must show whole. Date and Students size to
+// their text, so the school column, which clips its text, gets the room
+// they do not use instead of being squeezed to a few letters. The Action
+// column draws no heading, as the boards draw it, and is still announced
+// as "Action".
 export const HEAD = {
     cells: [
         { key: 'date', content: 'Date', isSortable: true },
-        { key: 'time', content: 'Time', isSortable: true },
+        { key: 'time', content: 'Time', isSortable: true, width: 'calc(var(--width-500) * 1.4)' },
         { key: 'school', content: 'School and period', isSortable: true },
         { key: 'students', content: 'Students', isSortable: true },
         { key: 'status', content: 'Status', isSortable: true, width: 'var(--width-1400)' },

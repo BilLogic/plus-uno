@@ -139,6 +139,10 @@
     flex: 1 1 auto;
     min-width: 0;
     overflow-x: auto;
+    /* Room for a tab's focus ring, which sits outside the tab. The equal
+       negative margin keeps the tabs on the same box they had without it. */
+    padding: calc(var(--focus-ring-width) + var(--focus-ring-offset));
+    margin: calc(-1 * (var(--focus-ring-width) + var(--focus-ring-offset)));
 }
 
 .plus-section-row__end {

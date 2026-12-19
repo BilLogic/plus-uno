@@ -13869,6 +13869,8 @@
         "--ds-motion-spatial-fast-duration",
         "--ds-text",
         "--ds-text-subtle",
+        "--focus-ring-offset",
+        "--focus-ring-width",
         "--grid-gutter",
         "--heading-md",
         "--heading-md-tracking",
