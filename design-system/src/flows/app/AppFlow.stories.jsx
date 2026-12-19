@@ -73,6 +73,11 @@ export default {
         onAddTutorsSuccess: fn(),
         onImportTutorsSuccess: fn(),
     },
+    // A walk can end while the Sidebar still fades its rows in. Wait for the
+    // swap to finish, so the accessibility scan reads the settled colors.
+    afterEach: async ({ canvasElement }) => {
+        await waitFor(() => expect(canvasElement.querySelector('[data-swapping]')).toBeNull());
+    },
 };
 
 const TEST = ['!dev'];
