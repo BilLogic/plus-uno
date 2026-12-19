@@ -141,6 +141,14 @@ const resolvePx = (corpus, name, seen = []) => {
 };
 
 /**
+ * The least a filled tile or chip keeps between its text and its edge: the
+ * `--pad-x-sm` side padding, read from the token source.
+ */
+export function tileInset(options = {}) {
+  return resolvePx(tokenCorpus({ ...options, prefix: '--pad-x-' }), '--pad-x-sm');
+}
+
+/**
  * Corner radius values read from the token source: template radii
  * (`--card-radius`, `--modal-radius`, `--dialog-radius`, `--popup-radius`,
  * `--table-radius`), button radii (`--button-radius-default`,

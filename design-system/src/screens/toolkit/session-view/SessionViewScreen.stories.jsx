@@ -15,6 +15,7 @@ const SESSION_VIEW_FLOWS = flowsForScreen('Toolkit/Sessions/Detail');
 
 const renderScreenDocs = () => (
     <ScreenPage
+        figmaNode="16162:34124"
         name='Session view'
         area='Toolkit'
         purpose={SESSION_VIEW_PURPOSE}

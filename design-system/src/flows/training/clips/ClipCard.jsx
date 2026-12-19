@@ -36,6 +36,8 @@ const ClipThumbnail = ({ length, color }) => (
             }}
         >
             {length}
+            {/* Keeps the length a separate word from the title that follows it. */}
+            {'\u200B'}
         </span>
     </div>
 );
@@ -64,6 +66,23 @@ const ONE_LINE = {
 };
 
 /**
+ * The card's name, in the order the text is seen: the length, the title, who
+ * is on it, the level, the competency when its tag is drawn, then "video".
+ * @param {{ length: string, title: string, by: string, level: string }} clip
+ * @param {{ title: string }} competency
+ * @param {boolean} hasCompetencyTag
+ * @returns {string}
+ */
+export const clipAccessibleName = (clip, competency, hasCompetencyTag) => [
+    clip.length,
+    clip.title,
+    clip.by,
+    clip.level,
+    hasCompetencyTag ? competency.title : null,
+    'video',
+].filter(Boolean).join(', ');
+
+/**
  * One clip in the library: the thumbnail, the title in medium weight (two lines
  * at most), then who and the level in subtle text on one line. In a single-grid view (Saved, filtered or
  * searched) the card also carries its competency tag, since the groups are gone.
@@ -82,7 +101,7 @@ export const ClipCard = ({ clip, competency, hasCompetencyTag = false, onOpen })
             surface="sunken"
             role="button"
             tabIndex={0}
-            aria-label={`${clip.title}, ${clip.length}, video`}
+            aria-label={clipAccessibleName(clip, competency, hasCompetencyTag)}
             onClick={() => onOpen?.(clip.id)}
             onKeyDown={handleKeyDown}
             image={<ClipThumbnail length={clip.length} color={competency.color} />}
@@ -92,10 +111,17 @@ export const ClipCard = ({ clip, competency, hasCompetencyTag = false, onOpen })
                 <span className="body-default" style={{ ...TWO_LINES, fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
                     {clip.title}
                 </span>
+                {/* A zero-width space keeps the title and the byline two runs of words. */}
+                {'\u200B'}
                 <span className="body-sm" style={{ ...ONE_LINE, color: 'var(--ds-text-subtle)' }}>
                     {`${clip.by} · ${clip.level}`}
                 </span>
-                {hasCompetencyTag ? <CompetencyTag subject={competency.subject} text={competency.title} /> : null}
+                {hasCompetencyTag ? (
+                    <>
+                        {'\u200B'}
+                        <CompetencyTag subject={competency.subject} text={competency.title} />
+                    </>
+                ) : null}
             </div>
         </Card>
     );

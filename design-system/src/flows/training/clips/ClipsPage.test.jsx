@@ -54,10 +54,10 @@ describe('Training › ClipsPage', () => {
             render(<ClipsPage />);
             const motivation = group('Motivation to Learn');
             expect(within(motivation).getAllByRole('button', { name: /, video$/ }).map((el) => el.getAttribute('aria-label'))).toEqual([
-                'Letting the student pick the example, 1:10, video',
-                'An error as a clue, not a fail, 2:03, video',
-                'Praising the strategy, not the answer, 0:38, video',
-                'Naming the effort, 0:36, video',
+                '1:10, Letting the student pick the example, Maya R., Middle school, video',
+                '2:03, An error as a clue, not a fail, A PLUS tutor, Middle school, video',
+                '0:38, Praising the strategy, not the answer, Leah P., Middle school, video',
+                '0:36, Naming the effort, A PLUS tutor, Middle school, video',
             ]);
             expect(within(motivation).getByRole('button', { name: 'See all 5' })).toBeInTheDocument();
             expect(within(group('Build Relationships')).queryByRole('button', { name: /See all/ })).toBeNull();
@@ -66,7 +66,7 @@ describe('Training › ClipsPage', () => {
         it('draws each card with who and the level as the whole byline', () => {
             render(<ClipsPage />);
             // The whole line, so a likes count added to it would fail here.
-            const card = screen.getByRole('button', { name: 'Letting the student pick the example, 1:10, video' });
+            const card = screen.getByRole('button', { name: '1:10, Letting the student pick the example, Maya R., Middle school, video' });
             const lines = [...card.querySelectorAll('span')].map((el) => el.textContent);
             expect(lines).toContain('Maya R. · Middle school');
             expect(lines.filter((text) => text.startsWith('Maya R.'))).toEqual(['Maya R. · Middle school']);
@@ -91,7 +91,7 @@ describe('Training › ClipsPage', () => {
         it('opens a clip from its card', async () => {
             const onOpenClip = vi.fn();
             render(<ClipsPage onOpenClip={onOpenClip} />);
-            await userEvent.click(screen.getByRole('button', { name: 'Asking before showing, 2:26, video' }));
+            await userEvent.click(screen.getByRole('button', { name: '2:26, Asking before showing, A PLUS tutor, Middle school, video' }));
             expect(onOpenClip).toHaveBeenCalledWith('asking-before-showing');
         });
     });
@@ -135,10 +135,10 @@ describe('Training › ClipsPage', () => {
             expect(screen.getByRole('button', { name: 'Competency: Understand Content' })).toBeInTheDocument();
             expect(screen.getByText('4 of 12 clips', { selector: '.plus-section-row__count' })).toBeInTheDocument();
             expect(clipNames()).toEqual([
-                'Asking before showing, 2:26, video',
-                'Asking the student to explain it back, 0:49, video',
-                'One question, then quiet, 0:45, video',
-                'Checking in on how it feels, 0:39, video',
+                '2:26, Asking before showing, A PLUS tutor, Middle school, Understand Content, video',
+                '0:49, Asking the student to explain it back, Diego A., Middle school, Understand Content, video',
+                '0:45, One question, then quiet, Leah P., Middle school, Understand Content, video',
+                '0:39, Checking in on how it feels, A PLUS tutor, Middle school, Understand Content, video',
             ]);
         });
 
@@ -153,7 +153,7 @@ describe('Training › ClipsPage', () => {
         it('narrows to one grid of matching clips', async () => {
             render(<ClipsPage />);
             await userEvent.type(screen.getByRole('searchbox', { name: 'Search clips' }), 'silence');
-            expect(clipNames()).toEqual(['Waiting out the silence, 0:58, video']);
+            expect(clipNames()).toEqual(['0:58, Waiting out the silence, A PLUS tutor, Middle school, Build Relationships, video']);
         });
 
         it('does not match who is on a clip', async () => {
@@ -199,7 +199,7 @@ describe('Training › ClipsPage', () => {
         it('lists saved clips in one grid, each with its competency tag', () => {
             render(<ClipsPage state="saved" />);
             expect(screen.getByRole('tab', { name: 'Saved' })).toHaveAttribute('aria-selected', 'true');
-            expect(clipNames()).toEqual(['Turning “I can’t” into “I can’t yet”, 0:52, video']);
+            expect(clipNames()).toEqual(['0:52, Turning “I can’t” into “I can’t yet”, A PLUS tutor, Middle school, Manage and Understand Feelings, video']);
             expect(screen.getByText('Manage and Understand Feelings')).toBeInTheDocument();
             expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
         });

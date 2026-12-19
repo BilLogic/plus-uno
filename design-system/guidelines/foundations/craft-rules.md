@@ -36,12 +36,68 @@ of tabs side by side has no shared edge. Blocks inside a Card or a Section
 message share the container's left edge; one that bleeds out by the same amount
 on both sides is a bleed, not an indent.
 
+## List axes
+
+Rule id `list-axes` (report).
+
+The rows of a repeated list (rows that share a parent and stack in one column)
+share three axes down it: the center of each row's leading mark, the start of
+its title, and the end of its trailing control. The Sidebar keeps them: its icon
+slots sit on one axis and its labels on another. A bigger leading box, or a ring
+that is not the icon's size, moves the mark and the title off the column; each
+row off an axis is named with how far. Rows are held to the rows that have the
+same parts (a title is compared with the titles of rows that have a mark, and
+those without are compared with each other), and rows with the same kind of
+leading mark (an icon row is not held to an avatar row). Code lines, and rows
+that show controls of different sizes on purpose, are not read.
+
+## Row pitch
+
+Rule id `row-pitch` (report).
+
+Repeated rows in one list sit one pitch (top to top) apart, within a pixel. A
+row taller than its siblings pushes the next down and is named; the last row is
+held to its height plus the list's gap. A list in which a row sets two lines of
+text is not judged: its rows differ in height by design.
+
+## Sibling titles
+
+Rule id `sibling-weight` (report).
+
+The line that names each repeated item (the first line of text of a row, tile
+or comment) has one weight across the items that share a parent. A title at 400
+among titles at 500 reads as the odd one out. A navigation (a selected row is
+medium by design), an unread item and a control's own label are not compared,
+and fewer than three items have no majority to be out of.
+
+## Tile inset
+
+Rule id `text-inset` (report).
+
+Text in a filled tile keeps at least the side padding token (`--pad-x-sm`) from
+the tile's edge, side padding is not smaller than top padding, and sibling tiles
+(the same place in siblings that share a parent) share a width and, for each
+field, a line count. A time that wraps in three tiles of five reads as an error,
+not as content. A shared width and line count apply to cells of one grid laid out
+in one row; content-sized siblings and stacked rows are not held to them. Tags,
+Counts, Avatars, pills, table and calendar cells, and controls have their own
+rules.
+
+## Header centers
+
+Rule id `center-line` (report), across a header.
+
+Items on one flex row share a vertical center (`center-line`). A Card header
+whose title block and action are not one flex row (the heading sits in one
+block and the action in another) is read across its regions: the action's
+center is compared with the title line's center, and the offset is named.
+
 ## Gaps
 
 | Rule | Id | Severity | Holds |
 |---|---|---|---|
 | Groups | `group-gap` | report | The gap between groups is larger than the gap inside them. Equal or smaller fails; larger by less than 8 is reported as weak separation. No upper limit, and no ratio. |
-| Heading | `heading-gap` | gate | A heading sits farther from its list than the items sit from each other. |
+| Heading | `heading-gap` | gate | A heading sits farther from its list than the items sit from each other, or is a full row in the list's rhythm with the larger group gap above it. |
 | Inside a part | `inner-gap` | report | The gap between a component's parts never exceeds its padding. |
 | Control padding | `control-padding` | report | Vertical padding is smaller than horizontal padding on a control. |
 | Card gutter | `card-gutter` | report | Cards side by side sit as far apart as their padding. Equal values are what the rule reports against. |

@@ -49,6 +49,7 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16377:12432"
         part="StudentTable"
         flow="Toolkit"
         component={StudentTable}

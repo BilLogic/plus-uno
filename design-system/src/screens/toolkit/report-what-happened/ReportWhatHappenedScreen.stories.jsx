@@ -15,6 +15,7 @@ const REPORT_WHAT_HAPPENED_FLOWS = flowsForScreen('Toolkit/Reflections/Report wh
 
 const renderScreenDocs = () => (
     <ScreenPage
+        figmaNode="16191:45088"
         name='Report what happened'
         area='Toolkit'
         purpose={REPORT_WHAT_HAPPENED_PURPOSE}

@@ -42,6 +42,7 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16379:24323"
         part="FeedbackItem"
         flow="Toolkit"
         component={FeedbackItem}

@@ -106,6 +106,7 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16377:16876"
         part="GoalCheckInSection"
         flow="Toolkit"
         component={Framed}

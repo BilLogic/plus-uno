@@ -124,7 +124,8 @@ tag, and `default` in table rows and lists.
   dropped with a development warning.
 - **A button with a menu.** With a `menu` it is a `button` with `aria-haspopup="menu"`
   and `aria-expanded`. Its name is the `aria-label`, "field, record: status", so
-  a truncated label stays readable through the name and the menu.
+  a truncated label stays readable through the name and the menu. The name
+  contains the status on the tag. A label that leaves the status out is led by it.
 - **Keyboard.** Enter, Space and ArrowDown open the menu, arrows move through the
   rows, and Escape closes it and returns focus to the tag.
 - **Not a tab stop, unless truncated.** When the label is clipped, the Status tag

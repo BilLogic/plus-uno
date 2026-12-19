@@ -724,8 +724,8 @@ export const MenuLoading = () => (
         <div style={row}>
             {STATUS_TAG_SPACINGS.map((size) => (
                 <React.Fragment key={size}>
-                    <StatusTag spacing={size} menu={menuRows()} aria-label="Attendance, at rest" data-testid={`rest-${size}`}>Present</StatusTag>
-                    <StatusTag spacing={size} menu={menuRows()} aria-label="Attendance, loading" isLoading data-testid={`loading-${size}`}>Present</StatusTag>
+                    <StatusTag spacing={size} menu={menuRows()} aria-label="Attendance, at rest: Present" data-testid={`rest-${size}`}>Present</StatusTag>
+                    <StatusTag spacing={size} menu={menuRows()} aria-label="Attendance, loading: Present" isLoading data-testid={`loading-${size}`}>Present</StatusTag>
                 </React.Fragment>
             ))}
         </div>

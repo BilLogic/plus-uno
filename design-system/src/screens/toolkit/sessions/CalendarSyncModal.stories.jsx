@@ -54,6 +54,7 @@ Live.propTypes = CalendarSyncModal.propTypes;
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16341:49795"
         statePicker
         part="CalendarSyncModal"
         flow="Toolkit"

@@ -241,6 +241,7 @@
         "components": [
           "Avatar",
           "EmptyState",
+          "Heading",
           "Illustration",
           "LinkButton",
           "ProgressBar",

@@ -13,6 +13,7 @@ import {
 
 const renderScreenDocs = () => (
     <ScreenPage
+        figmaNode="16096:154"
         name="Sessions"
         area="Toolkit"
         purpose={SESSIONS_PURPOSE}

@@ -35,6 +35,7 @@ export const RULES = [
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16393:27222"
         part="InboxPanel"
         statePicker
         flow="Home"

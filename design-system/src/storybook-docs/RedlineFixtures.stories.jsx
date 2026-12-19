@@ -146,3 +146,76 @@ export const CraftBreaks = () => (
         </nav>
     </div>
 );
+
+const AXIS_BREAKS = `
+.redline-fixture-axes { display: flex; flex-direction: column; gap: var(--page-stack-md); }
+.redline-fixture-axes .redline-fixture-todo { display: flex; flex-direction: column; gap: var(--stack-sm); margin: 0; padding: 0; }
+.redline-fixture-axes .redline-fixture-todo-row { display: flex; align-items: center; gap: var(--inline-md); }
+.redline-fixture-axes .redline-fixture-todo-lead { display: flex; align-items: center; justify-content: center; inline-size: 32px; block-size: 32px; flex: none; } /* docs-literal: the 32 leading box the To do rows share */
+.redline-fixture-axes .redline-fixture-todo-lead--wide { inline-size: 36px; block-size: 36px; } /* docs-literal: the 36 box that puts the ring 2 off the icon axis and the row 4 taller */
+.redline-fixture-axes .redline-fixture-todo-title { flex: 1; font-weight: var(--type-weight-medium); }
+.redline-fixture-axes .redline-fixture-todo-title--regular { font-weight: var(--type-weight-regular); }
+.redline-fixture-axes .redline-fixture-days { display: grid; grid-template-columns: repeat(5, auto); justify-content: start; gap: var(--inline-sm); }
+.redline-fixture-axes .redline-fixture-day { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; background-color: var(--ds-background-neutral); border-radius: var(--radius-md); text-align: center; } /* docs-literal: the 6px 4px padding Next 5 days tiles had: side smaller than top, text 4 from the edge */
+.redline-fixture-axes .redline-fixture-day--narrow { inline-size: 50px; } /* docs-literal: a tile width that wraps its time */
+.redline-fixture-axes .redline-fixture-day--wide { inline-size: 64px; } /* docs-literal: a tile width that does not */
+.redline-fixture-axes .redline-fixture-header { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: var(--inline-md); }
+.redline-fixture-axes .redline-fixture-header-title { margin: 0; }
+.redline-fixture-axes .redline-fixture-header-action { margin-block-start: 6px; } /* docs-literal: the action sits 6 off the title's center line, in its own block */
+`;
+
+const TODO_ROWS = [
+    { id: 'plan', title: 'Plan the next session', wide: false },
+    { id: 'notes', title: 'Write session notes', wide: false },
+    { id: 'goals', title: 'Review goals', wide: false },
+    { id: 'certified', title: 'Certified', wide: true },
+];
+
+const DAYS = [
+    { day: 'Mon', time: '3:30 PM', narrow: true },
+    { day: 'Tue', time: '4:00 PM', narrow: false },
+    { day: 'Wed', time: '3:30 PM', narrow: true },
+    { day: 'Thu', time: '4:00 PM', narrow: false },
+    { day: 'Fri', time: '3:30 PM', narrow: true },
+];
+
+/**
+ * One screen that breaks each rule that measures a list, a tile set and a
+ * header, once: a To do list whose last row has a 36 leading box (ring and
+ * title off the list's axes, a taller row, a title at 400 among titles at 500),
+ * five day tiles of two widths with 6px 4px padding and a time that wraps in
+ * some, and a Card header whose action sits 6 below its title's center. The
+ * gate run leaves the fixtures out; only the check's own tests measure this one.
+ */
+export const AxisBreaks = () => (
+    <div className="redline-fixture-axes" style={{ maxWidth: 'var(--content-width)', padding: 'var(--page-pad)' }}>
+        <style>{AXIS_BREAKS}</style>
+        <div role="list" className="redline-fixture-todo">
+            {TODO_ROWS.map((row) => (
+                <div key={row.id} role="listitem" className="redline-fixture-todo-row">
+                    <span className={`redline-fixture-todo-lead${row.wide ? ' redline-fixture-todo-lead--wide' : ''}`}>
+                        <i className="fa-solid fa-circle-check" aria-hidden="true" />
+                    </span>
+                    <span className={`redline-fixture-todo-title${row.wide ? ' redline-fixture-todo-title--regular' : ''}`}>{row.title}</span>
+                    <Button text="Open" />
+                </div>
+            ))}
+        </div>
+        <div className="redline-fixture-days">
+            {DAYS.map((d) => (
+                <div key={d.day} className={`redline-fixture-day ${d.narrow ? 'redline-fixture-day--narrow' : 'redline-fixture-day--wide'}`}>
+                    <span>{d.time}</span>
+                    <span>Session</span>
+                </div>
+            ))}
+        </div>
+        <Card>
+            <div className="redline-fixture-header">
+                <h2 className="redline-fixture-header-title">Next session</h2>
+                <div className="redline-fixture-header-action">
+                    <Button text="Open session" />
+                </div>
+            </div>
+        </Card>
+    </div>
+);

@@ -195,14 +195,14 @@ describe('Flows › Admin › Sessions page', () => {
         const onUndo = vi.fn();
         render(<SessionsPage onDecide={onDecide} onUndo={onUndo} />);
         const sidebar = screen.getByRole('navigation', { name: 'Main' });
-        expect(within(sidebar).getByRole('button', { name: /^Sessions\s*4 sessions$/ })).toBeInTheDocument();
+        expect(within(sidebar).getByRole('button', { name: /^Sessions,4 sessions$/ })).toBeInTheDocument();
 
         const p = await openRequest(user, 'Amelia Blue');
         await user.click(p.getByRole('button', { name: 'Excuse, next' }));
 
         await waitFor(() => expect(within(panel()).getByRole('heading', { name: 'Nina Becker · call-off' })).toBeInTheDocument());
         expect(tutorNames()).toEqual(['Nina Becker', 'Diego Alvarez']);
-        expect(within(sidebar).getByRole('button', { name: /^Sessions\s*3 sessions$/ })).toBeInTheDocument();
+        expect(within(sidebar).getByRole('button', { name: /^Sessions,3 sessions$/ })).toBeInTheDocument();
 
         const flag = within(flags()).getByRole('status');
         expect(within(flag).getByText('Excused Amelia Blue')).toBeInTheDocument();
@@ -215,7 +215,7 @@ describe('Flows › Admin › Sessions page', () => {
         await waitFor(() => expect(tutorNames()).toEqual(['Amelia Blue', 'Nina Becker', 'Diego Alvarez']));
         expect(onUndo).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }));
         expect(onDecide).not.toHaveBeenCalled();
-        expect(within(sidebar).getByRole('button', { name: /^Sessions\s*4 sessions$/ })).toBeInTheDocument();
+        expect(within(sidebar).getByRole('button', { name: /^Sessions,4 sessions$/ })).toBeInTheDocument();
         await waitFor(() => expect(screen.getByRole('button', { name: 'Decide Amelia Blue' })).toHaveFocus());
     });
 

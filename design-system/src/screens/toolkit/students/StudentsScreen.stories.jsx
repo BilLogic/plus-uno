@@ -15,6 +15,7 @@ const STUDENTS_FLOWS = flowsForScreen('Toolkit/Students/Overview');
 
 const renderScreenDocs = () => (
     <ScreenPage
+        figmaNode="16150:14454"
         name='Students'
         area='Toolkit'
         purpose={STUDENTS_PURPOSE}

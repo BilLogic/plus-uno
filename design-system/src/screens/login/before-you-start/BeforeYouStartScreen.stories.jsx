@@ -13,6 +13,7 @@ import {
 
 const renderScreenDocs = () => (
     <ScreenPage
+        figmaNode="16138:661"
         name="Before you start"
         area="Login"
         purpose={BEFORE_YOU_START_PURPOSE}

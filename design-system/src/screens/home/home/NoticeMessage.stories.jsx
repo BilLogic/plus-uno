@@ -21,6 +21,7 @@ export const RULES = [
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16393:25950"
         part="NoticeMessage"
         statePicker
         flow="Home"

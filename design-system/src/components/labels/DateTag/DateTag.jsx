@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
+import { nameContainingVisibleText } from '../../../lib/accessibleName';
 import { devWarn } from '../../../lib/devWarn';
 
 import Tooltip from '../../overlays-and-layering/Tooltip';
@@ -116,6 +117,7 @@ export const DateTag = ({
                 aria-busy={isLoading || undefined}
                 disabled={isDisabled || isLoading}
                 {...rest}
+                aria-label={nameContainingVisibleText(rest['aria-label'], children)}
             >
                 <span className="plus-date-tag__content">
                     <span className="plus-date-tag__visual" aria-hidden="true">

@@ -421,12 +421,24 @@ const Sidebar = ({
         />
     ) : null;
 
+    // Spoken after the row's own label, so "Lessons" is heard as
+    // "Lessons, 2 assigned lessons left" rather than one run-on word.
+    const afterLabel = () => <span className="visually-hidden">, </span>;
     const trailing = (item, extra) => {
         const training = trainingCount(item.training, {
             lessonsLeft: effectiveLessonsLeft,
             modulesLeft: effectiveModulesLeft,
         });
-        if (extra) return <span className="plus-template-sidebar__end" data-redline="sidebar.trailing">{extra}</span>;
+        if (extra) {
+            // A number count is spoken after the label. A dot already names itself.
+            const speaksCount = !extra.props?.isDot && extra.props?.value;
+            return (
+                <span className="plus-template-sidebar__end" data-redline="sidebar.trailing">
+                    {speaksCount ? afterLabel() : null}
+                    {extra}
+                </span>
+            );
+        }
         if (item.done) {
             return (
                 <span className="plus-template-sidebar__end plus-template-sidebar__end--icon" data-redline="sidebar.trailing">
@@ -438,6 +450,7 @@ const Sidebar = ({
         if (training) {
             return (
                 <span className="plus-template-sidebar__end" data-redline="sidebar.trailing">
+                    {afterLabel()}
                     <CountTag value={training.count} label={training.label} />
                 </span>
             );
@@ -445,6 +458,7 @@ const Sidebar = ({
         if (item.count) {
             return (
                 <span className="plus-template-sidebar__end" data-redline="sidebar.trailing">
+                    {afterLabel()}
                     <CountTag value={item.count} label={item.countLabel} />
                 </span>
             );
@@ -466,24 +480,27 @@ const Sidebar = ({
         return null;
     };
 
-    const rowContent = (item, extra, labelRef) => (
-        <>
-            {item.textOnly ? null : (
-                <span className="plus-template-sidebar__slot" aria-hidden="true" data-redline="sidebar.icon-slot">
-                    {item.icon ? <Icon name={item.icon} /> : null}
+    const rowContent = (item, extra, labelRef) => {
+        const end = trailing(item, extra);
+        return (
+            <>
+                {item.textOnly ? null : (
+                    <span className="plus-template-sidebar__slot" aria-hidden="true" data-redline="sidebar.icon-slot">
+                        {item.icon ? <Icon name={item.icon} /> : null}
+                    </span>
+                )}
+                <span
+                    ref={labelRef}
+                    className="plus-template-sidebar__label"
+                    data-redline={item.textOnly ? 'sidebar.inner.step-label' : 'sidebar.label'}
+                >
+                    {item.text}
                 </span>
-            )}
-            <span
-                ref={labelRef}
-                className="plus-template-sidebar__label"
-                data-redline={item.textOnly ? 'sidebar.inner.step-label' : 'sidebar.label'}
-            >
-                {item.text}
-            </span>
-            {item.external ? <span className="visually-hidden">(opens in a new tab)</span> : null}
-            {trailing(item, extra)}
-        </>
-    );
+                {item.external ? <span className="visually-hidden">(opens in a new tab)</span> : null}
+                {end}
+            </>
+        );
+    };
 
     /** A row: a link with `href`, else a button. A plain function, so a Tooltip's ref lands on the element. */
     const renderRow = ({ item, rowClass, current, onPress, extra, labelRef, ...rest }) => {
