@@ -23,6 +23,17 @@ import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from 
 
 </FoundationSection>
 
+<FoundationSection title="Shared helpers for component authors">
+
+Three shared helpers, plus ui-sdk's own announcer, support components moving to ui-sdk:
+
+- **Agent layer (`@/lib/agentLayer`).** Components built on `@ui-sdk/react/*` parts already have an agent layer. A custom interactive component uses `useAgentLayer({ name, state, actions }, element)` to expose its accessible name, full current state (including current selection), and possible actions. Keep the state keys and action names the same on every render, and pass the props and ref the element gets to its DOM element. Display-only components are exempt. `npm run check:agent-layer` names an interactive component without one; components still to move are listed in `scripts/exceptions.json`.
+- **Agent bridge (`@/lib/agentBridge`).** `startAgentBridge()` creates `window.agent` once before the page renders. Storybook, published or local, and the prototype scaffold call it; product code and `@/components` never start it.
+- **Old prop names (`@/lib/legacyProps`).** `resolveLegacyProps(componentName, props)` reads the new bare boolean names (`disabled`, `readOnly`, `required`, `open`, `checked`, `invalid`) and falls back to the old `is…` names, letting the bare name win when both are passed, stripping the old keys, and warning once per component and prop in development.
+- **Announcer (`@ui-sdk/core`).** In component code, import `announce` (and `prepareAnnouncements`) directly from `@ui-sdk/core` for screen reader announcements instead of wrapping a custom live region. Visible live regions such as `AiChat` and `Flag` stay as they are.
+
+</FoundationSection>
+
 <FoundationSection title="What not to do">
 
 - Do not import `@ui-sdk/react` or `@ui-sdk/core` in product code. Use the PLUS component, or propose one.
