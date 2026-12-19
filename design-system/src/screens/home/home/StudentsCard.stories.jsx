@@ -48,9 +48,29 @@ const expectAllStudentsOnTitleLine = (root) => {
     }
 };
 
-/** Play for a students card story: the header link sits on the title line. */
+/**
+ * The link labels, not their taller Button boxes, sit on the card's content edges.
+ * @param {HTMLElement} root
+ */
+const expectLinkLabelsOnContentEdges = (root) => {
+    const card = root.querySelector('[data-testid="students-card"]');
+    // The header row spans the card's content, so its box is the content's two edges.
+    const content = card.querySelector('.plus-template-card-heading').parentElement.getBoundingClientRect();
+    const labelBox = (testId) => {
+        const range = document.createRange();
+        range.selectNodeContents(within(card).getByTestId(testId).querySelector('.plus-btn-text'));
+        return range.getBoundingClientRect();
+    };
+    expect(Math.abs(labelBox('all-students-link').right - content.right), 'All students ends on the content edge').toBeLessThan(1.5);
+    if (within(card).queryByTestId('students-more-link')) {
+        expect(Math.abs(labelBox('students-more-link').left - content.left), 'More starts on the content edge').toBeLessThan(1.5);
+    }
+};
+
+/** Play for a students card story: the header link sits on the title line, and both labels on the content edges. */
 const playTitleLineLink = ({ canvasElement }) => {
     expectAllStudentsOnTitleLine(canvasElement);
+    expectLinkLabelsOnContentEdges(canvasElement);
 };
 
 const renderPage = () => (
