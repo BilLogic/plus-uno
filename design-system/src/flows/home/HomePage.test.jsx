@@ -276,41 +276,6 @@ describe('HomePageBody', () => {
             expect(screen.getByText('Canceled')).toBeInTheDocument();
             expect(screen.getByText('Free')).toBeInTheDocument();
         });
-
-        it('shares one column, token padding, the same fill, and one line per field', () => {
-            render(
-                <TodayCard
-                    now={DEFAULT_NOW}
-                    session={HOME_SESSION_DEFAULT}
-                />
-            );
-
-            const grid = screen.getByTestId('next-5-days-grid');
-            expect(grid.style.gridTemplateColumns).toMatch(/repeat\(5,\s*minmax\(0(px)?,\s*1fr\)\)/);
-
-            const tiles = screen.getAllByTestId(/^day-tile-/);
-            expect(tiles).toHaveLength(5);
-
-            for (const tile of tiles) {
-                expect(tile.style.minInlineSize).toMatch(/^0(px)?$/);
-                const box = tile.querySelector('[data-field="box"]');
-                expect(box.style.backgroundColor).toBe('var(--ds-background-neutral)');
-                expect(box.style.paddingBlock).toBe('var(--pad-y-md)');
-                expect(box.style.paddingInline).toBe('var(--pad-x-sm)');
-                const time = tile.querySelector('[data-field="time"]');
-                const status = tile.querySelector('[data-field="status"]');
-                expect(time.style.whiteSpace).toBe('nowrap');
-                expect(time.style.textOverflow).toBe('ellipsis');
-                expect(status.style.whiteSpace).toBe('nowrap');
-                expect(status.style.textOverflow).toBe('ellipsis');
-            }
-
-            const todayTile = screen.getByTestId('day-tile-today');
-            const todayTime = todayTile.querySelector('[data-field="time"]');
-            expect(todayTime.textContent).toBe('3:30');
-            expect(todayTile).toHaveTextContent('3:30 PM');
-            expect(todayTile.querySelector('[data-field="box"]').style.boxShadow).toContain('var(--ds-border-selected)');
-        });
     });
 
     describe('Day timeline', () => {

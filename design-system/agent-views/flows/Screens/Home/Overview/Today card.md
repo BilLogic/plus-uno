@@ -11,7 +11,7 @@ Today card: the top row of tutor Home, showing the next session card (with count
 ## Built from
 
 - **Templates:** `Card`
-- **Components:** `Button`, `Heading`, `Icon`, `SectionMessage`, `Skeleton`, `StatusTag`, `Tooltip`, `VisuallyHidden`
+- **Components:** `Button`, `Heading`, `Icon`, `SectionMessage`, `Skeleton`, `StatusTag`, `Tooltip`
 - **Patterns:** none
 
 ## Where used

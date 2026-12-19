@@ -61,61 +61,6 @@ export default {
 };
 
 /**
- * Next 5 days on the tutor Home story: five equal tiles, side padding at least
- * the top padding, one line in every field, and the same fill on every day.
- * @param {HTMLElement} root
- */
-async function expectDayTiles(root) {
-    const tiles = [...root.querySelectorAll('[data-testid^="day-tile-"]')];
-    await expect(tiles).toHaveLength(5);
-
-    const grid = root.querySelector('[data-testid="next-5-days-grid"]');
-    await expect(grid.style.gridTemplateColumns).toMatch(/repeat\(5,\s*minmax\(0(px)?,\s*1fr\)\)/);
-
-    for (const tile of tiles) {
-        const box = tile.querySelector('[data-field="box"]');
-        await expect(box.style.backgroundColor).toBe('var(--ds-background-neutral)');
-        await expect(box.style.paddingBlock).toBe('var(--pad-y-md)');
-        await expect(box.style.paddingInline).toBe('var(--pad-x-sm)');
-        await expect(tile.querySelector('[data-field="time"]').style.whiteSpace).toBe('nowrap');
-        await expect(tile.querySelector('[data-field="status"]').style.textOverflow).toBe('ellipsis');
-    }
-
-    const widths = tiles.map((tile) => tile.getBoundingClientRect().width);
-    if (Math.max(...widths) === 0) return;
-
-    await expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
-
-    const fills = tiles.map((tile) => getComputedStyle(tile.querySelector('[data-field="box"]')).backgroundColor);
-    await expect(new Set(fills).size).toBe(1);
-    await expect(fills[0]).not.toBe('rgba(0, 0, 0, 0)');
-
-    for (const tile of tiles) {
-        const box = tile.querySelector('[data-field="box"]');
-        const boxRect = box.getBoundingClientRect();
-        const style = getComputedStyle(box);
-        const padX = parseFloat(style.paddingLeft);
-        const padY = parseFloat(style.paddingTop);
-        await expect(padX).toBeGreaterThanOrEqual(padY);
-
-        for (const field of ['day', 'time', 'status']) {
-            const el = tile.querySelector(`[data-field="${field}"]`);
-            await expect(el.getClientRects().length).toBe(1);
-        }
-
-        for (const field of ['time', 'status']) {
-            const el = tile.querySelector(`[data-field="${field}"]`);
-            const rect = el.getBoundingClientRect();
-            await expect(rect.left).toBeGreaterThanOrEqual(boxRect.left + padX - 1);
-            await expect(rect.right).toBeLessThanOrEqual(boxRect.right - padX + 1);
-        }
-
-        const time = tile.querySelector('[data-field="time"]');
-        await expect(time.scrollWidth).toBeLessThanOrEqual(time.clientWidth + 1);
-    }
-}
-
-/**
  * The tutor Home screen at rest.
  * Shows greeting, Next session card, Next 5 days, To do,
  * 6 students in your group, 58 sessions tutored so far, and Clips.
@@ -147,7 +92,6 @@ export const Tutor = {
         await expect(todayTile).toHaveTextContent('Thu 19');
         await expect(todayTile).toHaveTextContent('3:30 PM');
         await expect(todayTile).toHaveTextContent('Today');
-        await expectDayTiles(canvasElement);
 
         const sessionTitle = canvas.getByRole('heading', { level: 2, name: 'Next session' });
         const openSession = canvas.getByRole('button', { name: 'Open session' });
