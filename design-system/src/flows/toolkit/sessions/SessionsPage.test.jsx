@@ -1725,15 +1725,16 @@ describe('Schedule, Calendar', () => {
         expect(within(grid()).getByText('All day')).toBeInTheDocument();
         expect(hours()).toEqual(['12 PM', '1 PM', '2 PM', '3 PM', '4 PM']);
 
-        expect(day('Mon, Nov 16')).toHaveTextContent('2:15–3:15 PMWestview K-8');
-        expect(day('Tue, Nov 17')).toHaveTextContent('3:30–4:30 PMLincoln Middle');
+        expect(day('Mon, Nov 16')).toHaveTextContent(/Westview K-8.*Mr\. Okafor.*2:15–3:15 PM/);
+        expect(day('Tue, Nov 17')).toHaveTextContent(/Lincoln Middle.*Ms\. Whitaker, period 8.*3:30–4:30 PM/);
         const today = day('Thu, Nov 19');
         expect(today).toHaveTextContent('Join opens 3:15 PM');
-        // The school opens the session, named with its date and described as the list describes it.
-        expect(within(today).getByRole('button', { name: 'Lincoln Middle, Thu, Nov 19' }))
-            .toHaveAccessibleDescription('Open the session: Get ready, then Join Zoom');
+        // One action per block: today's is its Button, a past session's is its reflection.
+        expect(within(today).getAllByRole('button')).toHaveLength(1);
         expect(within(today).getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }))
-            .toHaveAccessibleDescription('Opens at 3:15 PM, 15 minutes before the session');
+            .toHaveAccessibleDescription('Join opens 3:15 PM, 15 minutes before the session');
+        expect(within(day('Mon, Nov 16')).getByRole('button', { name: 'Westview K-8, Mon, Nov 16' }))
+            .toHaveAccessibleDescription('Open the session’s reflection, read only');
     });
 
     it('marks now on today with a line named for the time', async () => {
