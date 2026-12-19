@@ -62,3 +62,14 @@ test('sibling-weight: an unread item is medium by design and an item whose namin
   ];
   assert.deepEqual(run(rows, 'sibling-weight'), []);
 });
+
+test('sibling-weight: a tag that opens an item and a heading among plain lines are not compared', () => {
+  const titles = [title('g', 'a', 0, 500), title('g', 'b', 60, 500), title('g', 'c', 120, 500)];
+  const tag = title('g', 'd', 180, 400, { place: { part: true } });
+  assert.deepEqual(run([...titles, tag], 'sibling-weight'), []);
+  const heading = title('g', 'd', 180, 400, { place: { heading: true } });
+  assert.deepEqual(run([...titles, heading], 'sibling-weight'), []);
+  // Headings are still held to the other headings.
+  const headings = ['a', 'b', 'c'].map((k, i) => title('h', k, i * 60, 500, { place: { heading: true } }));
+  assert.equal(run([...headings, title('h', 'd', 180, 400, { place: { heading: true } })], 'sibling-weight').length, 1);
+});

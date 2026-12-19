@@ -14,7 +14,8 @@
  * A shared width and line count are meant only where the tiles are cells of
  * one grid laid out in one row (a week of days). Siblings that size to their
  * content, or stack in a column (buttons, demo frames, rows whose text wraps
- * by content), are not held to one width or one line count.
+ * by content), are not held to one width or one line count. Neither are Cards:
+ * each holds its own content.
  */
 
 import { TOLERANCE, boxOf, groupBy, mode, round, sameLine } from './shared.mjs';
@@ -69,7 +70,8 @@ export default {
           });
         }
       }
-      if (!isTrack(set)) continue;
+      // Cards in a row hold different content: one width is the grid's job, and line counts are the content's.
+      if (!isTrack(set) || set.every((t) => t.classes?.includes(PART_CLASSES.card))) continue;
       const width = mode(set.map((t) => t.box.width));
       for (const tile of set) {
         const offset = round(tile.box.width - width);

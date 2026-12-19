@@ -214,6 +214,12 @@ test('every rule in RULES produces findings with an at that resolves to a box', 
     el({ display: 'flex', direction: 'column', filled: true, cohort: 'g:1', padding: [6, 4, 6, 4], textInset: { left: 4, right: 4, top: 6, bottom: 6 }, items: [{ lines: 1 }], box: box(i * 70, 0, 60, 48) });
   checkRule('text-inset', [dayTile(0), dayTile(1), dayTile(2)]);
 
+  // 7e. section-gap: a Section that starts where the Card above it ends.
+  checkRule('section-gap', [
+    el({ classes: ['plus-template-card'], stackId: 'n1', box: box(264, 164, 992, 78) }),
+    el({ classes: ['plus-template-section'], stackId: 'n1', box: box(264, 242, 992, 370) }),
+  ]);
+
   // 8. table-flush
   const tableEl = el({
     selector: 'table.data',
