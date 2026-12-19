@@ -19,7 +19,7 @@ describe('Content pages', () => {
         const text = readFileSync(join(STYLES, file), 'utf8');
         // A page either titles itself, or attaches to its stories file and takes that file's title.
         const attached = text.match(/^import \* as (\w+) from '\.\/([\w.]+\.stories\.jsx)';$/m);
-        if (attached && text.includes(`<Meta of={${attached[1]}} />`)) {
+        if (attached && text.includes(`<Meta of={${attached[1]}} `)) {
             expect(readFileSync(join(STYLES, attached[2]), 'utf8')).toContain(`title: '${title}'`);
         } else {
             expect(text).toContain(`<Meta title="${title}" />`);

@@ -17,85 +17,31 @@
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,400..700,100&family=Google+Sans+Code:wght@400..500&display=swap" rel="stylesheet">
 
 <style>
-  /* Active story/docs row: the selected tokens (fill, text, 1px outline), written per mode by manager.js. */
-  .sidebar-container [data-selected='true'] {
-    /* docs-literal: the manager has no token stylesheet; 6 and 4 are --radius-md and --radius-sm. */
+  /*
+   * Storybook paints a row's hover, selected and focus looks on its ::before layer, behind
+   * the text. manager.js writes the selected tokens there per mode; this rounds the layer.
+   * design-system/tests/storybook-sidebar.test.js checks that the parts named here still exist.
+   */
+  .sidebar-container .sidebar-item::before {
+    /* docs-literal: the manager has no token stylesheet; 6 is --radius-md. */
     border-radius: 0.375rem;
   }
 
-  .sidebar-container a[href]:hover,
-  .sidebar-container button[role='treeitem']:hover {
-    /* docs-literal: see above. */
-    border-radius: 0.25rem;
-  }
-
   /*
-   * Remove Storybook TypeIcons (14×14) from layout, not just visibility — otherwise
-   * Wrapper5 flex + gap:6 leaves an empty column for docs/story rows under folders.
-   * Chevron lives in a sibling wrapper; it keeps normal flow.
+   * No TypeIcons (the svg with a `type`). A page or story row keeps the icon's empty slot,
+   * so its label starts where a folder's label at the same depth starts.
    */
-  .sidebar-container .sidebar-item
-    :is(
-      button,
-      a[rel='canonical']:is(
-        [href*='path=/story'],
-        [href*='path=/docs'],
-        [href*='path=/test']
-      )
-    )
-    > div:first-child {
-    position: relative;
+  .sidebar-container .sidebar-item svg[type] {
+    visibility: hidden;
   }
 
-  .sidebar-container .sidebar-item
-    :is(
-      button,
-      a[rel='canonical']:is(
-        [href*='path=/story'],
-        [href*='path=/docs'],
-        [href*='path=/test']
-      )
-    )
-    svg[viewBox='0 0 14 14'] {
-    position: absolute !important;
-    left: 0;
-    top: 0;
-    width: 0 !important;
-    height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    overflow: hidden !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
+  /* Folders always show their chevron; Storybook swaps it in for the TypeIcon on hover only. */
+  .sidebar-container .sidebar-item button[slot='chevron'] .static-only {
+    display: none;
   }
 
-  /*
-   * Storybook indents each depth by 18px and pads a leaf row for its TypeIcon, which is
-   * out of layout above. A folder row's label sits after its chevron. Pull every leaf's
-   * content back 6px so a leaf's label starts exactly where a folder's label at the same
-   * depth starts: one label column per depth, chevrons hanging in the gutter.
-   */
-  .sidebar-container .sidebar-item:is([data-nodetype='document'], [data-nodetype='story'])
-    > a
-    > div:first-child {
-    margin-left: -6px;
-  }
-
-  /*
-   * Folder rows top-align their chevron (Storybook's align-items: start), which only
-   * looks centred with Storybook's own shorter font. Google Sans Flex draws its own line box,
-   * so the 8px chevron rode 3.5px above the label. Centre it on the label instead.
-   */
-  .sidebar-container .sidebar-item:is([data-nodetype='group'], [data-nodetype='component'])
-    > button {
+  .sidebar-container .sidebar-item button[slot='chevron'] .hover-only {
+    display: flex;
     align-items: center;
-  }
-
-  /* Storybook's own 2px nudge on the chevron wrapper assumed the top alignment. */
-  .sidebar-container .sidebar-item:is([data-nodetype='group'], [data-nodetype='component'])
-    > button
-    > div:first-child {
-    margin-top: 0;
   }
 </style>

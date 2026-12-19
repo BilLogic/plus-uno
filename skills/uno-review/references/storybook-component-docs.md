@@ -20,7 +20,7 @@ Sidebar order and grouping are generated from
 - **Templates (`Templates/<Name>`):** page, section, card, table, and overlay shells under `design-system/src/templates/` and `design-system/src/storybook-docs/templates/` (agent views in `design-system/agent-views/templates/`).
 - **Patterns (`Patterns/<Name>`):** cross-component interaction and layout rules under `design-system/src/storybook-docs/patterns/` (agent views in `design-system/agent-views/patterns/`).
 - **Flows and Screens (`Flows/<Phase>/<Scenario>/<Flow>`, `Screens/<Area>/<Tab>/<Page>`, Parts after the Screens):** user stories by blueprint phase and scenario and app pages by area and tab, each Part one sidebar entry, sources under `design-system/src/flows/` and `design-system/src/screens/` (agent views in `design-system/agent-views/flows/`). Review them against `design-system/guidelines/documentation-ia.md` § Flows and Screens.
-- **Foundations & Tech stack:** foundation pages under `design-system/src/styles/*.mdx` (agent views in `design-system/agent-views/foundations/`) and package pages under `design-system/src/storybook-docs/tech-stack/`.
+- **Foundations & packages:** foundation pages under `design-system/src/styles/*.mdx` (agent views in `design-system/agent-views/foundations/`) and package pages (`Get started/Develop/<Package>`) under `design-system/src/storybook-docs/tech-stack/`.
 
 ## Page tabs and what to check
 

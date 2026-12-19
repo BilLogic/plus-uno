@@ -72,6 +72,16 @@ const rules = [...toml.matchAll(/from = "\/storybook\/"\n\s+query = \{ path = "\
   (m) => ({ from: m[1], to: m[2], anchor: m[3] }),
 );
 const ids = new Set(PAGES.map((p) => p.id));
+/** Get started pages that moved when Develop became a folder and took in Tech stack. */
+const MOVED_DEVELOP = {
+  'get-started-develop': 'Get started/Develop/Overview',
+  'tech-stack-overview': 'Get started/Develop/Tech stack',
+  'tech-stack-base-ui': 'Get started/Develop/Base UI',
+  'tech-stack-font-awesome': 'Get started/Develop/Font Awesome',
+  'tech-stack-highcharts': 'Get started/Develop/Highcharts',
+  'tech-stack-motion': 'Get started/Develop/Motion',
+};
+
 const FAMILIES = {
   'components-forms-and-inputs-file-upload': 'Components/Forms and inputs/File upload/File upload',
   'components-forms-and-inputs-checkbox': 'Components/Forms and inputs/Checkbox/Checkbox',
@@ -306,12 +316,23 @@ test('the renamed and folded docs ids each redirect to a live page', () => {
   const movedFlowIds = new Set(
     flowShelfMoves().flatMap(({ oldTitle, newTitle }) => [toId(oldTitle), toId(newTitle)]),
   );
-  assert.equal(rules.length, 284);
+  assert.equal(rules.length, 290);
   for (const r of rules) {
     if (movedFlowIds.has(r.from) && movedFlowIds.has(r.to)) continue;
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
-    if (r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS || r.from in MOVED_TRAINING_DOCS || r.from in MOVED_LOGIN_APP_DOCS || r.from in MOVED_ADMIN_DOCS || r.from in MOVED_SCREEN_SHELF) continue;
+    if (r.from in MOVED_DEVELOP || r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS || r.from in MOVED_TRAINING_DOCS || r.from in MOVED_LOGIN_APP_DOCS || r.from in MOVED_ADMIN_DOCS || r.from in MOVED_SCREEN_SHELF) continue;
     assert.ok(ids.has(r.to), `${r.from} redirects to ${r.to}, which is not a page`);
+  }
+});
+
+test('every moved Develop id redirects to a page with that title', () => {
+  const root = new URL('../design-system/src/storybook-docs/', import.meta.url);
+  const sources = ['landing', 'tech-stack']
+    .flatMap((dir) => fs.readdirSync(new URL(`${dir}/`, root)).filter((f) => f.endsWith('.mdx')).map((f) => fs.readFileSync(new URL(`${dir}/${f}`, root), 'utf8')))
+    .join('\n');
+  for (const [from, title] of Object.entries(MOVED_DEVELOP)) {
+    assert.equal(rules.find((r) => r.from === from)?.to, toId(title), `${from} target`);
+    assert.ok(sources.includes(`<Meta title="${title}"`), `no page is titled ${title}`);
   }
 });
 
