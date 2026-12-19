@@ -1406,7 +1406,7 @@ export const TestBlocksFitTight = {
 /**
  * A block is one target: a click on its empty corner does its one action.
  * A fill-in is the exception, since taking it puts the tutor on the session:
- * only its Button does.
+ * only its Button does. Every block's Button fills the block's width.
  */
 export const TestBlockIsOneTarget = calendarStory({
     name: 'Test: a click anywhere on a block does its action',
@@ -1416,6 +1416,12 @@ export const TestBlockIsOneTarget = calendarStory({
         await canvas.findByRole('group', { name: 'Calendar, Nov 16 to 20' });
         await userEvent.click(pill(canvas, 'All sessions'));
         await readyToMeasure(canvasElement);
+        const buttons = [...canvasElement.querySelectorAll('.plus-week-block__action .plus-btn')];
+        await expect(buttons.map((button) => button.textContent)).toEqual(expect.arrayContaining(['Open session', 'Take session']));
+        for (const button of buttons) {
+            const lines = button.closest('.plus-week-block').querySelector('.plus-week-block__lines');
+            await expect(Math.abs(button.getBoundingClientRect().width - lines.getBoundingClientRect().width), `${button.textContent} fills its block`).toBeLessThan(1);
+        }
         const corner = (kind) => {
             const block = canvasElement.querySelector(`[data-block-kind="${kind}"]`);
             block.scrollIntoView({ block: 'center' });

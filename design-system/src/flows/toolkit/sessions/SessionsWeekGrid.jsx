@@ -111,7 +111,7 @@ const Block = ({ block, dayLabel, range, handlers }) => {
                 </span>
                 {action?.text ? (
                     <span className="plus-week-block__action">
-                        <BlockButton id={`${id}-tip`} action={action} appearance={action.appearance ?? 'default'} shouldFitContainer={kind === 'open'} text={action.text} />
+                        <BlockButton id={`${id}-tip`} action={action} appearance={action.appearance ?? 'default'} shouldFitContainer text={action.text} />
                     </span>
                 ) : null}
                 {kind === 'new' ? (

@@ -149,8 +149,8 @@
 );
 
 // A tight column: the padding halves, the name steps down to the size of the
-// lines under it, and the Button fills the width, so a long school and the
-// Button's words still fit whole.
+// lines under it, and the Button drops its side padding, so a long school and
+// the Button's words still fit whole.
 @container week-block (max-width: 130px) {
     .plus-week-block__body {
         padding-inline: var(--inline-sm);
@@ -174,7 +174,6 @@
     }
 
     .plus-week-block__action .plus-btn {
-        inline-size: 100%;
         padding-inline: 0;
     }
 }
