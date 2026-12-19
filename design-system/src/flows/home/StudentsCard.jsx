@@ -8,6 +8,9 @@ export const PART_PATTERNS = ['Empty', 'Overflow'];
 
 const STUDENT_COLORS = ['blue', 'green', 'purple', 'yellow'];
 
+/** A link Button's own padding and edge, taken back so its label, not its box, sits on the card's content edge. */
+const LINK_OUTDENT = 'calc(-1 * (var(--pad-x-md) + var(--border-width-default)))';
+
 /**
  * Centers the All students link on the title's first line. The cell is one
  * title line tall (`1lh` of the card title), so a taller link centers on that
@@ -20,6 +23,7 @@ const TITLE_LINE_LINK = {
     font: 'var(--heading-xs)',
     blockSize: '1lh',
     minBlockSize: 0,
+    marginInlineEnd: LINK_OUTDENT,
 };
 
 /**
@@ -225,7 +229,7 @@ const StudentsCard = ({
                     })}
 
                     {moreCount > 0 && (
-                        <div>
+                        <div style={{ marginInlineStart: LINK_OUTDENT }}>
                             <LinkButton
                                 appearance="link"
                                 text={`+${moreCount} more in this group`}

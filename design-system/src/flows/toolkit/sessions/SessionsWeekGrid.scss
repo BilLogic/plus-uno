@@ -1,0 +1,179 @@
+/* The Calendar's blocks: one look per kind, one target per block, and a tight column's smaller name. */
+
+@use '../../../styles/state' as *;
+
+.plus-week-block {
+    --week-block-fill: var(--ds-background-brand-subtlest);
+
+    position: absolute;
+    inset-inline: var(--inline-sm);
+    box-sizing: border-box;
+    container: week-block / inline-size;
+    overflow: hidden;
+    color: var(--ds-text);
+    // Translucent fills sit on the surface, so an hour line does not show through.
+    background: linear-gradient(var(--week-block-fill), var(--week-block-fill)), var(--ds-surface);
+    border: var(--border-width-default) solid transparent;
+    background-clip: border-box;
+    background-origin: border-box;
+    border-radius: var(--radius-md);
+    transition: box-shadow var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+}
+
+// Filled is the tutor's own: quiet once past, edged today. Dashed on the bare
+// surface is open to take.
+.plus-week-block[data-block-kind='past'] {
+    --week-block-fill: var(--ds-surface-sunken);
+    color: var(--ds-text-subtle);
+}
+
+.plus-week-block[data-block-kind='today'] {
+    border-color: var(--ds-border-selected);
+}
+
+.plus-week-block[data-block-kind='open'],
+.plus-week-block[data-block-kind='sign'] {
+    --week-block-fill: var(--ds-surface);
+    border-style: dashed;
+    border-color: var(--ds-border-bold);
+}
+
+.plus-week-block[data-block-kind='open'] {
+    border-color: var(--ds-border-selected);
+}
+
+.plus-week-block__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    box-sizing: border-box;
+    block-size: 100%;
+    padding: var(--stack-md) var(--inline-md);
+}
+
+.plus-week-block__lines,
+.plus-week-block__action {
+    display: block;
+    inline-size: 100%;
+}
+
+.plus-week-block__action,
+.plus-week-block__tag {
+    margin-block-start: auto;
+}
+
+.plus-week-block__school,
+.plus-week-block__time {
+    display: block;
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.plus-week-block__school {
+    font-weight: var(--type-weight-medium);
+}
+
+// The school as a link is a line of text like the ones under it: the block
+// around it is the pointer target.
+.plus-week-block__school.plus-btn {
+    display: flex;
+    justify-content: flex-start;
+    block-size: auto;
+    min-block-size: 0;
+    padding: 0;
+    border-width: 0;
+    overflow: visible;
+}
+
+// A past session's name is as quiet as the rest of its block.
+[data-block-kind='past'] .plus-week-block__school.plus-btn {
+    color: var(--ds-text-subtle);
+}
+
+.plus-week-block__teacher {
+    display: flex;
+    flex-wrap: wrap;
+    block-size: 1lh;
+    overflow: hidden;
+    color: var(--ds-text-subtle);
+    white-space: pre;
+}
+
+.plus-week-block__time {
+    color: var(--ds-text-subtle);
+    font-variant-numeric: tabular-nums;
+}
+
+// The whole block is the target of its one action: hover lifts it, press
+// settles it, and the focus ring is drawn around it.
+.plus-week-block[data-block-covered] {
+    cursor: pointer;
+
+    .plus-btn {
+        position: static;
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+        }
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: none;
+        }
+    }
+
+    &:has(.plus-btn:focus-visible) {
+        overflow: visible;
+
+        @include plus-ring;
+    }
+}
+
+@include plus-state(
+    (
+        hovered: (
+            box-shadow: var(--card-shadow-raised),
+        ),
+        pressed: (
+            box-shadow: none,
+            --week-block-fill: var(--ds-background-neutral-pressed),
+        ),
+    ),
+    $ring: false,
+    $hovered-selector: '.plus-week-block[data-block-covered]:hover',
+    $pressed-selector: '.plus-week-block[data-block-covered]:active'
+);
+
+// A tight column: the padding halves, the name steps down to the size of the
+// lines under it, and the Button drops its side padding, so a long school and
+// the Button's words still fit whole.
+@container week-block (max-width: 130px) {
+    .plus-week-block__body {
+        padding-inline: var(--inline-sm);
+    }
+
+    .plus-week-block__school,
+    .plus-week-block__school.plus-btn {
+        font: var(--body-sm);
+        font-weight: var(--type-weight-medium);
+        letter-spacing: var(--body-sm-tracking);
+    }
+
+    // With no Button under them, the lines have room to wrap whole.
+    .plus-week-block__lines:last-child {
+        .plus-week-block__school .plus-btn-text,
+        .plus-week-block__school,
+        .plus-week-block__time {
+            white-space: normal;
+            text-align: start;
+        }
+    }
+
+    .plus-week-block__action .plus-btn {
+        padding-inline: 0;
+    }
+}
