@@ -58,6 +58,41 @@ ReflectionsSidebar.propTypes = {
 };
 
 /**
+ * After a form, the Sidebar fades its main rows back in. Focus stays off the
+ * opener until that fade finishes, so the rows are read at full contrast.
+ * Area-change focus on the page title is left alone.
+ * @returns {(() => void) | undefined} Cleanup that stops waiting for the fade.
+ */
+const holdOpenerFocusUntilSidebarSettles = () => {
+    if (typeof document === 'undefined') return undefined;
+    const swap = document.querySelector('.plus-template-sidebar__swap');
+    const opener = document.activeElement;
+    if (
+        !swap?.hasAttribute('data-swapping')
+        || !(opener instanceof HTMLElement)
+        || opener === document.body
+        || !opener.closest('[data-drill-row]')
+    ) {
+        return undefined;
+    }
+    opener.blur();
+    let live = true;
+    const restore = () => {
+        if (!live || swap.hasAttribute('data-swapping')) return;
+        if (opener.isConnected) opener.focus({ preventScroll: true });
+    };
+    const observer = new MutationObserver(restore);
+    observer.observe(swap, { attributes: true, attributeFilter: ['data-swapping'] });
+    restore();
+    return () => {
+        live = false;
+        observer.disconnect();
+        // A remount must see the opener focused, or the next hold never starts.
+        if (opener.isConnected) opener.focus({ preventScroll: true });
+    };
+};
+
+/**
  * The body of the Reflections page (everything inside the Frame):
  * the Due banner, the Past week charts, and All reflections.
  */
@@ -81,6 +116,9 @@ export const ReflectionsPageBody = ({
         const target = originRow?.querySelector('button') ?? originRow;
         target?.focus();
     }, [returnFocusTo]);
+    // Climb focuses the opener as the list returns. Hold that focus until the
+    // Sidebar fade ends, which is after this effect and after the climb layout.
+    useEffect(() => holdOpenerFocusUntilSidebarSettles(), []);
 
     return (
         <Page header={<PageHeader title="Reflections" />}>
