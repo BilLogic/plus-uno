@@ -46,6 +46,7 @@ import InboxPanel from './InboxPanel.jsx';
 import useInbox from './useInbox.js';
 import CertificateModal from './CertificateModal.jsx';
 import useCertificateModal from './useCertificateModal.js';
+import './HomeColumns.scss';
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Indicators', 'Navigation', 'Filtering', 'Common actions', 'Notifications', 'Loading', 'Errors'];
@@ -340,15 +341,10 @@ export const HomePageBody = ({
             return (
                 <div
                     data-testid="home-columns"
-                    style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'minmax(0, 2fr) minmax(var(--width-1400), 1fr)',
-                        gap: 'var(--inline-lg)',
-                        alignItems: 'start',
-                    }}
+                    className="plus-home-columns"
                 >
                     {/* Left column */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', minInlineSize: 0 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
                         <Section title="To do">
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                                 <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text-subtle)' }}>
@@ -422,7 +418,7 @@ export const HomePageBody = ({
                     </div>
 
                     {/* Right column */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', minInlineSize: 0, alignSelf: 'start' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', alignSelf: 'start' }}>
                         <Card surface="sunken" title={newOptional.title} gap="md">
                             <div style={{ display: 'flex', flexDirection: 'column' }}>
                                 <HomeStageRow
@@ -456,15 +452,10 @@ export const HomePageBody = ({
             return (
                 <div
                     data-testid="home-columns"
-                    style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'minmax(0, 2fr) minmax(var(--width-1400), 1fr)',
-                        gap: 'var(--inline-lg)',
-                        alignItems: 'start',
-                    }}
+                    className="plus-home-columns"
                 >
                     {/* Left column */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', minInlineSize: 0 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
                         <Section title="To do">
                             <Card surface="sunken" gap="md">
                                 <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -504,7 +495,7 @@ export const HomePageBody = ({
                     </div>
 
                     {/* Right column */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', minInlineSize: 0, alignSelf: 'start' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', alignSelf: 'start' }}>
                         <Card surface="sunken" title={onboardedFillIn.title} gap="md">
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
@@ -531,15 +522,10 @@ export const HomePageBody = ({
             return (
                 <div
                     data-testid="home-columns"
-                    style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'minmax(0, 2fr) minmax(var(--width-1400), 1fr)',
-                        gap: 'var(--inline-lg)',
-                        alignItems: 'start',
-                    }}
+                    className="plus-home-columns"
                 >
                     {/* Left column */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', minInlineSize: 0 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
                         <Card
                             surface="raised"
                             header={(
@@ -564,7 +550,7 @@ export const HomePageBody = ({
                     </div>
 
                     {/* Right column */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', minInlineSize: 0, alignSelf: 'start' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', alignSelf: 'start' }}>
                         <Card surface="sunken" title={waitingFillIn.title} gap="md">
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
@@ -590,12 +576,7 @@ export const HomePageBody = ({
         return (
             <div
                 data-testid="home-columns"
-                style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'minmax(0, 2fr) minmax(var(--width-1400), 1fr)',
-                    gap: 'var(--inline-lg)',
-                    alignItems: 'start',
-                }}
+                className="plus-home-columns"
             >
                 {/* Left column */}
                 <div
@@ -603,7 +584,6 @@ export const HomePageBody = ({
                         display: 'flex',
                         flexDirection: 'column',
                         gap: 'var(--stack-lg)',
-                        minInlineSize: 0,
                     }}
                 >
                     <TodayCard
@@ -654,7 +634,6 @@ export const HomePageBody = ({
                         display: 'flex',
                         flexDirection: 'column',
                         gap: 'var(--stack-lg)',
-                        minInlineSize: 0,
                         alignSelf: 'start',
                     }}
                 >

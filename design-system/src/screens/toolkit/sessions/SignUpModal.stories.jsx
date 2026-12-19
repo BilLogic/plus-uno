@@ -18,7 +18,7 @@ export const ANATOMY = [
     { label: 'Fit line', selector: FACT(4), component: 'Facts row', description: '"Your Tuesdays": the tutor’s other sessions that day and whether they overlap', side: 'end', at: 'middle' },
     { label: 'Held back', selector: FACT(5), component: 'Facts row', description: 'Students and Zoom are shown only after the tutor signs up', side: 'start', at: 'middle' },
     { label: 'Not now', selector: '.plus-footer-actions button:first-child', component: 'Button, default', description: 'Closes the Modal; nothing changes', side: 'start', at: 'middle' },
-    { label: 'Sign up for Tuesdays', selector: '.plus-footer-actions button:last-child', component: 'Button, primary', description: 'Signs the tutor up in one step; the footer runs on FooterActions', side: 'end', at: 'middle' },
+    { label: 'Sign up', selector: '.plus-footer-actions button:last-child', component: 'Button, primary', description: 'Signs the tutor up in one step; the footer runs on FooterActions', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
@@ -115,7 +115,7 @@ export const SignUpOneStep = {
     play: async ({ canvasElement }) => {
         const dialog = canvasElement.querySelector('[role="dialog"]');
         await expect(dialog).toHaveTextContent('Your Tuesdays');
-        await expect(dialog.querySelector('.plus-footer-actions button:last-child')).toHaveTextContent('Sign up for Tuesdays');
+        await expect(dialog.querySelector('.plus-footer-actions button:last-child')).toHaveTextContent('Sign up');
     },
 };
 

@@ -480,21 +480,24 @@ export const TutorsPageBody = ({
 
     const isOnboardingView = currentView === 'onboarding';
 
-    // Table head columns
+    // Table head columns. Each holds the width its values need, so the long
+    // headers wrap over their short values and Next session shows whole; the
+    // tutor takes the rest.
     const head = useMemo(() => ({
         cells: [
-            { key: 'name', content: 'Tutor', isSortable: true },
-            { key: 'status', content: 'Status', isSortable: true },
-            { key: 'role', content: 'Role', isSortable: true },
-            { key: 'missing', content: 'Missing', isSortable: true },
-            { key: 'unexcused', content: 'Unexcused this term', isSortable: true },
+            { key: 'name', content: 'Tutor', isSortable: true, minWidth: 'calc(var(--width-500) * 1.9)' },
+            { key: 'status', content: 'Status', isSortable: true, width: 'calc(var(--width-500) * 1.2)' },
+            { key: 'role', content: 'Role', isSortable: true, width: 'calc(var(--width-500) * 0.95)' },
+            { key: 'missing', content: 'Missing', isSortable: true, width: 'calc(var(--width-500) * 1.35)' },
+            { key: 'unexcused', content: 'Unexcused this term', isSortable: true, width: 'calc(var(--width-500) * 1.5)' },
             {
                 key: isOnboardingView ? 'onboardingSteps' : 'attendance',
                 content: isOnboardingView ? 'Onboarding steps' : '% attendance',
                 isSortable: true,
+                width: isOnboardingView ? 'calc(var(--width-500) * 2.1)' : 'calc(var(--width-500) * 1.5)',
             },
-            { key: 'nextSession', content: 'Next session', isSortable: true },
-            { key: 'actions', content: 'Action', isLabelHidden: true, isSortable: false },
+            { key: 'nextSession', content: 'Next session', isSortable: true, width: isOnboardingView ? 'calc(var(--width-500) * 1.8)' : 'calc(var(--width-500) * 2.4)' },
+            { key: 'actions', content: 'Action', isLabelHidden: true, isSortable: false, width: 'calc(var(--width-500) * 1.1)' },
         ],
     }), [isOnboardingView]);
 

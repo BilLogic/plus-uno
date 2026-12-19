@@ -117,7 +117,7 @@ const SignUpModal = ({
                 secondaryButton={{ text: 'Not now', onClick: onClose }}
                 primaryButton={filled
                     ? { text: 'See other slots', onClick: onSeeOtherSlots }
-                    : { text: `Sign up for ${days}`, onClick: onSignUp }}
+                    : { text: 'Sign up', onClick: onSignUp }}
             >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                     {filled ? (

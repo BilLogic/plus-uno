@@ -316,14 +316,14 @@ export const SignUpOneStep = {
             'Students and Zoom: Shown after you sign up',
         ]);
         await expect(within(dialog).getByRole('button', { name: 'Not now' })).toBeInTheDocument();
-        await expect(within(dialog).getByRole('button', { name: 'Sign up for Tuesdays' })).toBeEnabled();
+        await expect(within(dialog).getByRole('button', { name: 'Sign up' })).toBeEnabled();
         await expect(args.onSignUp).not.toHaveBeenCalled();
     },
 };
 
 /**
  * Sign up: slot filled while deciding: another tutor took the last spot on the
- * Westview K-8 Tuesdays while the Modal was open. Sign up for Tuesdays finds
+ * Westview K-8 Tuesdays while the Modal was open. Sign up finds
  * it full: the same Modal says "This slot just filled", Tutors reads "5 of 5 ·
  * full", and the primary Button becomes See other slots. The tutor is not
  * signed up, and no Flag shows.
@@ -333,14 +333,14 @@ export const SlotFilledWhileDeciding = {
     args: { state: 'slotFilled' },
     play: async ({ canvasElement, args }) => {
         const dialog = await openWestviewSignUp(canvasElement);
-        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up for Tuesdays' }));
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up' }));
 
         const message = await within(dialog).findByRole('alert');
         await expect(message).toHaveTextContent('This slot just filled');
         await expect(message).toHaveTextContent('Another tutor took the last spot while you were deciding. You are not signed up.');
         await expect(factsOf(dialog)).toContain('Tutors: 5 of 5 · full');
         await expect(within(dialog).getByRole('button', { name: 'See other slots' })).toBeInTheDocument();
-        await expect(within(dialog).queryByRole('button', { name: 'Sign up for Tuesdays' })).toBeNull();
+        await expect(within(dialog).queryByRole('button', { name: 'Sign up' })).toBeNull();
         await expect(args.onSignUp).not.toHaveBeenCalled();
         await expect(args.onSlotFilled).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Westview K-8' }), { from: 'open' });
         await expect(within(canvasElement).queryByText(SIGNED_UP)).toBeNull();
@@ -348,7 +348,7 @@ export const SlotFilledWhileDeciding = {
 };
 
 /**
- * Signed up: the Tuesdays are in your schedule. Sign up for Tuesdays signed
+ * Signed up: the Tuesdays are in your schedule. Sign up signed
  * the tutor up in one step: a Flag says so with View in schedule and Add to
  * calendar, focus on View in schedule; the slot has left Open to you (6 now);
  * and Mine, shown over the Semester, lists the new Tuesdays tagged New.
@@ -359,7 +359,7 @@ export const SignedUp = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const dialog = await openWestviewSignUp(canvasElement);
-        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up for Tuesdays' }));
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up' }));
         await expect(args.onSignUp).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Westview K-8' }), { from: 'open' });
         await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull());
 
@@ -387,7 +387,7 @@ export const ViewInSchedule = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const dialog = await openWestviewSignUp(canvasElement);
-        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up for Tuesdays' }));
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up' }));
         const flag = await flagOf(canvas, SIGNED_UP);
 
         await userEvent.click(within(flag).getByRole('button', { name: 'Add to calendar' }));
@@ -429,7 +429,7 @@ export const SeeOtherSlots = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const dialog = await openWestviewSignUp(canvasElement);
-        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up for Tuesdays' }));
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up' }));
         await userEvent.click(within(dialog).getByRole('button', { name: 'See other slots' }));
 
         await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull());

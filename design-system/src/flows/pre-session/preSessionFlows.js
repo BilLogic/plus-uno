@@ -57,7 +57,7 @@ export const SIGN_UP_FOR_A_WEEKLY_SLOT = {
         },
         {
             number: 2,
-            text: 'For a weekly slot, click Sign up. One Modal shows when, the dates, who is on it and whether it fits the week; click Sign up for Tuesdays. If the last spot filled meanwhile, the same Modal says so and See other slots returns to Open to you. After sign-up a Flag confirms, the slot leaves Open to you and its Tuesdays show in the Schedule tagged New.',
+            text: 'For a weekly slot, click Sign up. One Modal shows when, the dates, who is on it and whether it fits the week; click Sign up. If the last spot filled meanwhile, the same Modal says so and See other slots returns to Open to you. After sign-up a Flag confirms, the slot leaves Open to you and its Tuesdays show in the Schedule tagged New.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'SignedUp',
             parts: ['Sign-up modal'],
@@ -188,7 +188,7 @@ export const PICK_ANOTHER_SLOT_WHEN_MINE_FILLED = {
         },
         {
             number: 2,
-            text: 'Click Sign up for Tuesdays; if the last spot filled while deciding, the same Modal reads "This slot just filled", Tutors shows "5 of 5 · full", and the primary button becomes See other slots.',
+            text: 'Click Sign up; if the last spot filled while deciding, the same Modal reads "This slot just filled", Tutors shows "5 of 5 · full", and the primary button becomes See other slots.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'SlotFilledWhileDeciding',
             parts: ['Sign-up modal'],

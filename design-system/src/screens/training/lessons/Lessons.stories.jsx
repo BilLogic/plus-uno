@@ -1,6 +1,8 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { cutCells } from '@/storybook-docs/lib/cut-text.js';
 import LessonsPage from '@/flows/training/lessons/LessonsPage.jsx';
 import LessonsFlow from '@/flows/training/lessons/LessonsFlow.jsx';
 import {
@@ -327,6 +329,22 @@ export const TestFilters = {
         });
         await expect(canvas.getByText('Reacting to Errors')).toBeInTheDocument();
         await expect(canvas.getByText('Supporting a Growth Mindset')).toBeInTheDocument();
+    },
+};
+
+/** At 768 the assigned lessons show whole, Start included, with no sideways scroll. */
+export const TestAssignedFitsTablet = {
+    name: 'Test: assigned lessons fit at 768',
+    tags: TEST,
+    args: Lessons.args,
+    play: async ({ canvasElement }) => {
+        // Widths are only real in a browser: jsdom lays nothing out, so the unit run skips it.
+        if (navigator.userAgent.includes('jsdom')) return;
+        await withTestViewport(768, 1024, async () => {
+            const table = await within(canvasElement).findByRole('table');
+            await waitFor(() => expect(cutCells(table, [0, 1, 2, 3])).toEqual([]));
+            await waitFor(() => expect(table.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth));
+        });
     },
 };
 

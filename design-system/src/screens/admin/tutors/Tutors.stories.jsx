@@ -1,6 +1,8 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { cutCells } from '@/storybook-docs/lib/cut-text.js';
 import TutorsPage from '@/flows/admin/tutors/TutorsPage.jsx';
 import { ALL_TUTORS, MY_TUTORS, SAMPLE_DUPLICATE_TUTOR, SAMPLE_FAILED_TUTOR } from '@/flows/admin/tutors/fixtures.js';
 
@@ -231,6 +233,21 @@ export const TestSwitchView = {
             expect(canvas.getByRole('button', { name: 'View: All tutors' })).toBeInTheDocument();
         });
         await expect(canvas.getByRole('button', { name: 'University: All' })).toBeInTheDocument();
+    },
+};
+
+/** At 1280 every tutor's name and next session shows whole. */
+export const TestNamesAndNextSessionFit = {
+    name: 'Test: names and next session fit at 1280',
+    tags: TEST,
+    args: MyTutors.args,
+    play: async ({ canvasElement }) => {
+        // Widths are only real in a browser: jsdom lays nothing out, so the unit run skips it.
+        if (navigator.userAgent.includes('jsdom')) return;
+        await withTestViewport(1280, 800, async () => {
+            const table = await within(canvasElement).findByRole('table');
+            await waitFor(() => expect(cutCells(table, [1, 7])).toEqual([]));
+        });
     },
 };
 

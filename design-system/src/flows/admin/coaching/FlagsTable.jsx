@@ -19,6 +19,7 @@ import {
 import { Section, Table } from '@/templates';
 
 import { AREAS, DEFAULT_FILTERS, SEVERITIES } from './fixtures.js';
+import './FlagsTable.scss';
 
 /** The patterns this Part follows, declared for its agent view (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Common actions'];
@@ -26,18 +27,16 @@ export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors
 /** Rows on one page of the table. */
 export const ROWS_PER_PAGE = 15;
 const ALL = 'All';
-/** A tag or note in the moment cell keeps its size; only the quote gives way. */
-const keep = { flex: 'none', display: 'inline-flex' };
 
 // The columns, in the board's proportions: First flagged moment takes the
 // room left, the rest hold a width in steps of the smallest width token, held
 // fixed so the moment cannot squeeze them, and the longest Area, a
-// supervisor's name and the Session header show whole at 1280.
+// supervisor's name and the Session header show whole at every width.
 const WIDTH = {
-    tutor: 'calc(var(--width-500) * 2.2)',
-    area: 'calc(var(--width-500) * 2.9)',
+    tutor: 'calc(var(--width-500) * 1.8)',
+    area: 'calc(var(--width-500) * 2.6)',
     supervisor: 'calc(var(--width-500) * 1.7)',
-    session: 'calc(var(--width-500) * 1.5)',
+    session: 'calc(var(--width-500) * 1.3)',
 };
 const STATUS_OPTIONS = ['To review', 'Decided'];
 const SKELETON_WIDTHS = ['62%', '48%', '70%', '55%', '40%', '66%', '52%', '58%'];
@@ -201,7 +200,7 @@ const FlagsTable = ({
     const head = {
         cells: [
             { key: 'tutor', content: 'Tutor', isSortable: !busy, width: WIDTH.tutor },
-            { key: 'moment', content: 'First flagged moment', isSortable: !busy },
+            { key: 'moment', content: 'First flagged moment', isSortable: !busy, minWidth: 'calc(var(--width-500) * 3)' },
             { key: 'area', content: 'Area', isSortable: !busy, width: WIDTH.area },
             ...(showsSupervisor ? [{ key: 'supervisor', content: 'Supervisor', isSortable: !busy, width: WIDTH.supervisor }] : []),
             { key: 'session', content: 'Session', isSortable: !busy, width: WIDTH.session },
@@ -242,29 +241,30 @@ const FlagsTable = ({
                         key: r.moment,
                         overflow: 'wrap',
                         content: (
-                            // As the board draws it: one line, the tags first, then the quote in its
-                            // own box taking the room left, and "+N more" beside the quote's end.
-                            <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', minWidth: 0 }}>
-                                {r.severity === 'High' && <span style={keep}><StatusTag appearance="danger">High</StatusTag></span>}
-                                {isNew && <span style={keep}><TipTag id={`${id}-${r.id}-new`} tip={`Flagged today, ${today.long}`} appearance="discovery">New</TipTag></span>}
-                                <span style={{ display: 'flex', minWidth: 0 }}>
+                            // One line: the tags, the quote taking the room left, then "+N more". In a narrow
+                            // column the tags and "+N more" share the first line and the quote wraps under them.
+                            <span className="plus-flag-moment">
+                                <span className="plus-flag-moment__line">
+                                    {r.severity === 'High' && <span className="plus-flag-moment__note"><StatusTag appearance="danger">High</StatusTag></span>}
+                                    {isNew && <span className="plus-flag-moment__note"><TipTag id={`${id}-${r.id}-new`} tip={`Flagged today, ${today.long}`} appearance="discovery">New</TipTag></span>}
                                     <Button
                                         appearance="link"
+                                        className="plus-flag-moment__quote"
                                         text={r.moment}
                                         onClick={(event) => {
                                             event.stopPropagation();
                                             onReviewRecording?.(r);
                                         }}
                                     />
+                                    {!isDecided && more > 0 && (
+                                        <span className="plus-flag-moment__note">
+                                            <TipTag id={`${id}-${r.id}-more`} tip={`${r.flags} flags in this recording; you decide them in order`}>
+                                                {`+${more} more`}
+                                            </TipTag>
+                                        </span>
+                                    )}
+                                    {isDecided && <span className="plus-flag-moment__note"><StatusTag appearance={DECISION_APPEARANCE[r.decision]}>{r.decision}</StatusTag></span>}
                                 </span>
-                                {!isDecided && more > 0 && (
-                                    <span style={keep}>
-                                        <TipTag id={`${id}-${r.id}-more`} tip={`${r.flags} flags in this recording; you decide them in order`}>
-                                            {`+${more} more`}
-                                        </TipTag>
-                                    </span>
-                                )}
-                                {isDecided && <span style={keep}><StatusTag appearance={DECISION_APPEARANCE[r.decision]}>{r.decision}</StatusTag></span>}
                             </span>
                         ),
                     },

@@ -30,6 +30,7 @@ import {
 import ToDoSectionSupervisor from './ToDoSectionSupervisor.jsx';
 import InboxPanel from './InboxPanel.jsx';
 import useInbox from './useInbox.js';
+import './HomeColumns.scss';
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = [
@@ -323,12 +324,7 @@ export const SupervisorHomePageBody = ({
         >
             <div
                 data-testid="home-columns"
-                style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'minmax(0, 2fr) minmax(var(--width-1400), 1fr)',
-                    gap: 'var(--inline-lg)',
-                    alignItems: 'start',
-                }}
+                className="plus-home-columns"
             >
                 {/* Main Column */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
