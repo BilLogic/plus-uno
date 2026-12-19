@@ -115,3 +115,11 @@ test("text-inset: a chip's own parts (a tag's avatar, a change tag's inner tag) 
   // A tile whose class only shares the word is still named.
   assert.equal(run([0, 1, 2].map((i) => tile(i, 40, { ...ROW_TIGHT, radius: 4, classes: ['plus-tagline'] })), 'text-inset').length > 0, true);
 });
+
+test('text-inset: Cards in a row hold different content, so their line counts are not compared; their text still keeps its inset', () => {
+  const card = (i, lines, extra = {}) => tile(i, 320, { lines, classes: ['plus-template-card'], ...extra });
+  assert.deepEqual(run([card(0, 10), card(1, 7), card(2, 4)], 'text-inset'), []);
+  const tight = run([card(0, 1), card(1, 1), card(2, 1, { inset: { left: 24, right: 2, top: 6, bottom: 6 } })], 'text-inset');
+  assert.equal(tight.length, 1);
+  assert.equal(tight[0].measured, 2);
+});

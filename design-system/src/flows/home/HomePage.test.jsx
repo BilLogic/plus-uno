@@ -63,6 +63,21 @@ describe('HomePageBody', () => {
             expect(screen.queryByRole('button', { name: 'Join Zoom' })).toBeNull();
         });
 
+        it('puts the session label and Open session on one center line', () => {
+            render(
+                <HomePageBody
+                    now={DEFAULT_NOW}
+                    session={HOME_SESSION_DEFAULT}
+                />
+            );
+
+            const header = screen.getByTestId('next-session-header');
+            expect(header.style.alignItems).toBe('center');
+            expect(within(header).getByRole('heading', { name: 'Next session' })).toBeInTheDocument();
+            expect(within(header).getByRole('button', { name: 'Open session' })).toBeInTheDocument();
+            expect(within(header).queryByTestId('countdown')).toBeNull();
+        });
+
         it('renders Join Zoom as primary action from 15 minutes before start (Starts soon)', () => {
             const onJoin = vi.fn();
             render(

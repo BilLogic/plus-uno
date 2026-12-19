@@ -110,6 +110,14 @@ export const Tutor = {
         await expect(todayTile).toHaveTextContent('3:30 PM');
         await expect(todayTile).toHaveTextContent('Today');
 
+        const sessionTitle = canvas.getByRole('heading', { level: 2, name: 'Next session' });
+        const openSession = canvas.getByRole('button', { name: 'Open session' });
+        const titleBox = sessionTitle.getBoundingClientRect();
+        const openBox = openSession.getBoundingClientRect();
+        const titleCenter = titleBox.top + titleBox.height / 2;
+        const openCenter = openBox.top + openBox.height / 2;
+        await expect(Math.abs(titleCenter - openCenter)).toBeLessThan(1);
+
         // To do
         await expect(canvas.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
         await expect(canvas.getByText("Reflection for Tuesday's session")).toBeInTheDocument();

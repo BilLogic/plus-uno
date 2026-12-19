@@ -139,3 +139,21 @@ test('list-axes: icon rows and avatar rows in one list are each held to their ow
   const off = [icon(100), icon(150), icon(200), row('k1', 250, { mark: 294, title: 316, trail: 905, kind: 'icon' }), avatar(300)];
   assert.equal(run(off, 'list-axes').some((f) => /icon center/.test(f.expected) && f.offset === 2), true);
 });
+
+test('list-axes: ragged text ends are not a trailing axis; a control off its column still is', () => {
+  const ends = [548, 598, 608, 539];
+  const ragged = ends.map((trail, i) => row('r1', 100 + i * 57, { mark: 292, title: 316, trail, trailText: true }));
+  assert.deepEqual(run(ragged, 'list-axes'), []);
+  const controls = ends.map((trail, i) => row('r2', 100 + i * 57, { mark: 292, title: 316, trail }));
+  assert.equal(run(controls, 'list-axes').length, 1);
+  // Text pinned to a column (most rows end on one line) is still held to it.
+  const pinned = [905, 905, 905, 897].map((trail, i) => row('r3', 100 + i * 57, { mark: 292, title: 316, trail, trailText: true }));
+  assert.equal(run(pinned, 'list-axes').length, 1);
+});
+
+test('row-pitch: a shorter last row moves nothing below it and is quiet; a shorter row inside the list is named', () => {
+  const steps = [row('s', 0, GOOD), row('s', 57, GOOD), row('s', 114, GOOD), row('s', 171, GOOD, { box: { height: 33 } })];
+  assert.deepEqual(run(steps, 'row-pitch'), []);
+  const inside = [row('s', 0, GOOD), row('s', 57, GOOD), row('s', 106, GOOD), row('s', 163, GOOD)];
+  assert.equal(run(inside, 'row-pitch').length, 1);
+});
