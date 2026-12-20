@@ -9,7 +9,7 @@ import React, {
     useState,
 } from 'react';
 import PropTypes from 'prop-types';
-import OptionRow from './OptionRow';
+import OptionRow from '@/lib/menu/OptionRow';
 import AnchoredListboxSurface from './AnchoredListboxSurface';
 import { normalizeOption } from './optionShape';
 import ListboxMessage from './ListboxMessage';

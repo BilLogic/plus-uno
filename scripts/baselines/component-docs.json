@@ -507,12 +507,6 @@
         "TreeSelect id": {
           "count": 1
         },
-        "TreeSelect isDisabled": {
-          "count": 1
-        },
-        "TreeSelect onChange": {
-          "count": 1
-        },
         "TreeSelect options": {
           "count": 1
         },

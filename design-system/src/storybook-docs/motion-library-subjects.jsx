@@ -70,6 +70,7 @@ import {
     Toggle,
     Tooltip,
     TreeSelect,
+    Tree,
     TreeTable,
 } from '@/components';
 import { OverlayContainer } from '@/lib/overlay';
@@ -802,6 +803,22 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                     key: student,
                     cells: [{ key: 'student', content: student }, { key: 'status', content: status }],
                 }))}
+            />
+        </div>
+    ),
+
+    Tree: ({ step }) => (
+        <div style={{ width: '100%' }}>
+            <Tree
+                label="Lessons by skill"
+                items={[
+                    { value: 'relationships', label: 'Build Relationships', children: [
+                        { value: 'norms', label: 'Establishing Norms' },
+                        { value: 'trust', label: 'Generating Trust' },
+                    ] },
+                    { value: 'content', label: 'Understand Content' },
+                ]}
+                expanded={step === 'landing' ? ['relationships'] : []}
             />
         </div>
     ),
