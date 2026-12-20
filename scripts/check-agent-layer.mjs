@@ -18,6 +18,7 @@ import path from 'node:path';
 import { REPO_ROOT } from './lib/corpus.mjs';
 import { loadExceptions } from './lib/exceptions.mjs';
 import { main } from './lib/findings.mjs';
+import { trackedFiles } from './lib/tracked-sources.mjs';
 
 export { REPO_ROOT };
 
@@ -50,12 +51,10 @@ const resolveImport = (fromFile, spec, repoRoot) => {
 const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
 
 /** @returns {{code: string, own: string}} the component with the shared files it imports, and its own folder alone */
-const readComponentCode = (sourceRel, repoRoot) => {
-  const sourceAbs = path.join(repoRoot, sourceRel);
-  const dir = path.dirname(sourceAbs);
-  const queue = fs.existsSync(dir)
-    ? fs.readdirSync(dir).filter((f) => SOURCE_EXT.test(f) && !TEST_OR_STORY.test(f)).map((f) => path.join(dir, f))
-    : fs.existsSync(sourceAbs) ? [sourceAbs] : [];
+const readComponentCode = (sourceRel, repoRoot, files) => {
+  const queue = files
+    .filter((f) => path.posix.dirname(f) === path.posix.dirname(sourceRel) && SOURCE_EXT.test(f) && !TEST_OR_STORY.test(f))
+    .map((f) => path.join(repoRoot, f));
 
   const ownFiles = new Set(queue);
   const seen = new Set();
@@ -95,11 +94,12 @@ const isInteractive = (code) =>
 export function findingsOf(facts, allowed = loadExceptions('check:agent-layer', 'allowed'), repoRoot = REPO_ROOT) {
   const allowedSet = new Set(allowed.map((e) => e.at));
   const needed = new Set();
+  const files = trackedFiles(repoRoot, ['design-system/src'], { untracked: true });
   const findings = [];
 
   for (const component of facts.components) {
     if (!component.source) continue;
-    const source = readComponentCode(component.source, repoRoot);
+    const source = readComponentCode(component.source, repoRoot, files);
     if (!isInteractive(source.code) || hasAgentLayer(source)) continue;
     if (allowedSet.has(component.name)) {
       needed.add(component.name);
