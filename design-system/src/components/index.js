@@ -114,6 +114,7 @@ export { default as Heading, HEADING_COLORS, HEADING_SIZES, HeadingContextProvid
 export { default as InlineEdit, INLINE_EDIT_SPACINGS } from '@/components/text-and-data-display/InlineEdit';
 export { default as StaticTable } from '@/components/text-and-data-display/StaticTable';
 export { HeadCell, TableBulkActions, TableCell, TableEmptyBox, TableFooter, TableFooterRow, TableMessageRow, TableRow, TableSummaryRow } from '@/components/text-and-data-display/Table';
+export { default as Timeline, TIMELINE_STATUSES } from '@/components/text-and-data-display/Timeline';
 export { default as TreeTable } from '@/components/text-and-data-display/TreeTable';
 export { default as VisuallyHidden } from '@/components/text-and-data-display/VisuallyHidden';
 

@@ -261,6 +261,9 @@ Tokens one component owns, named for it.
 --tag-gap-compact  /* Horizontal gap between a Tag's parts with compact spacing. */
 --tag-pad-x-end  /* Padding at the end of a Tag with default spacing. */
 --tag-pad-x-end-compact  /* Padding at the end of a Tag with compact spacing. */
+--timeline-dot-size  /* Diameter of the dot beside an event in a Timeline. */
+--timeline-event-radius  /* Rounding of the focus ring around an event in a Timeline. */
+--timeline-gap  /* Vertical gap between two events in a Timeline. */
 --toggle-pad  /* Gap between a Toggle's track and its knob, at both sizes. */
 --toggle-track-height-16  /* Track height of a Toggle with size 16. */
 --toggle-track-height-20  /* Track height of a Toggle with size 20. */
