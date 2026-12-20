@@ -42,7 +42,7 @@ const px = (value) => Number.parseFloat(value);
 /* -------------------------------------------------------------- orientation */
 
 export const Horizontal = () => (
-    <div style={{ ...stack, ...text }}>
+    <div style={{ ...stack, ...text, gap: 'var(--stack-lg)' }}>
         <span>Goals</span>
         <Separator />
         <span>Attendance</span>
@@ -111,10 +111,10 @@ WithWord.play = async ({ canvasElement }) => {
 
 export const InUse = () => (
     <Card>
-        <div style={{ ...stack, ...text }}>
+        <div style={{ ...stack, ...text, gap: 'var(--stack-xl)' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                 <span style={typeStyle('heading-xs')}>Roosevelt Middle</span>
-                <div style={row}>
+                <div style={{ ...row, gap: 'var(--inline-lg)' }}>
                     <span>Wed, Nov 18</span>
                     <Separator orientation="vertical" decorative />
                     <span>3:00 to 4:00 PM</span>

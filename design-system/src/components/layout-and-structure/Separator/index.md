@@ -77,7 +77,7 @@ Same group: `Accordion` · `Carousel` · `PageHeader` · `ScrollBar`
 | Part | Token |
 | --- | --- |
 | Line | `--border-width-default`, `--ds-border` |
-| Word | `--body-sm`, `--ds-text-subtle` |
+| Word | `--body-sm`, `--body-sm-tracking`, `--ds-text-subtle` |
 | Gap beside the word | `--inline-md` |
 
 ## Content guidelines

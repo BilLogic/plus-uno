@@ -33541,7 +33541,7 @@
 					"| Part | Token |\n",
 					"| --- | --- |\n",
 					"| Line | `--border-width-default`, `--ds-border` |\n",
-					"| Word | `--body-sm`, `--ds-text-subtle` |\n",
+					"| Word | `--body-sm`, `--body-sm-tracking`, `--ds-text-subtle` |\n",
 					"| Gap beside the word | `--inline-md` |\n",
 					"\n",
 					"## Content guidelines\n",
