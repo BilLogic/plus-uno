@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import OnboardingPage from './OnboardingPage.jsx';
-import { formatMinutes, moduleRowsOf, progressOf } from './fixtures.js';
+import { formatMinutes, LESSONS, MODULES, moduleRowsOf, progressOf } from './fixtures.js';
 
 afterEach(() => {
     cleanup();
@@ -94,6 +94,16 @@ describe('Training › OnboardingPage', () => {
             expect(within(next).getByText('Not started')).toBeInTheDocument();
             fireEvent.click(within(next).getByRole('button', { name: 'Start' }));
             expect(onStartLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'using-motivational-strategies' }));
+        });
+
+        it('shows a cover on every module and lesson row', () => {
+            render(<OnboardingPage />);
+            for (const [name, steps] of [['Onboarding modules', MODULES], ['Lessons', LESSONS]]) {
+                const table = screen.getByRole('table', { name });
+                const covers = steps.map((step) => rowOf(table, step.title).querySelector('img')?.getAttribute('src') ?? '');
+                steps.forEach((step, i) => expect(covers[i], step.title).toContain(step.id));
+                expect(new Set(covers).size).toBe(steps.length);
+            }
         });
 
         it('lists what else is due before the first session', () => {
