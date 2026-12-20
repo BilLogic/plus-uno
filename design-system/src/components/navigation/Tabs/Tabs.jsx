@@ -455,25 +455,22 @@ const Tabs = ({
 
     /*
      * The view menu opens on the checked row, so the arrow keys start from the
-     * selected view. Focus is placed here once the popup has mounted.
+     * selected view. ui-sdk puts the first focus on the first row or the menu
+     * itself; when that focus arrives, it is passed on to the checked row.
      */
     const triggerId = useId();
     const viewMenuId = useId();
     useEffect(() => {
         if (!isMenu || !menuOpen) return undefined;
-        let frame = 0;
-        let tries = 0;
-        const place = () => {
-            const row = document.getElementById(viewMenuId)?.querySelector('[role="menuitemradio"][aria-checked="true"]');
-            if (row) {
-                row.focus();
-                if (row.ownerDocument.activeElement === row || tries > 8) return;
-            }
-            tries += 1;
-            if (tries <= 10) frame = requestAnimationFrame(place);
+        const passOn = (event) => {
+            const menu = event.target.closest?.('[role="menu"]');
+            if (menu?.id !== viewMenuId) return;
+            document.removeEventListener('focusin', passOn);
+            // After ui-sdk has finished with its own move.
+            queueMicrotask(() => menu.querySelector('[role="menuitemradio"][aria-checked="true"]')?.focus());
         };
-        place();
-        return () => cancelAnimationFrame(frame);
+        document.addEventListener('focusin', passOn);
+        return () => document.removeEventListener('focusin', passOn);
     }, [isMenu, menuOpen, viewMenuId]);
 
     // The end fade shows while there is more of the strip past its end. On a

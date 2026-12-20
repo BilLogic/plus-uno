@@ -154,6 +154,26 @@ describe('DropdownMenu rows', () => {
         expect(screen.getByRole('button', { name: 'Actions' })).toHaveFocus();
     });
 
+    it('gives focus back to its own trigger when Escape closes one of two open menus', async () => {
+        const user = userEvent.setup();
+        render(
+            <>
+                <DropdownMenu defaultOpen trigger={<Button text="First" />}><ButtonItem>One</ButtonItem></DropdownMenu>
+                <DropdownMenu defaultOpen trigger={<Button text="Second" />}><ButtonItem>Two</ButtonItem></DropdownMenu>
+            </>,
+        );
+        const one = await screen.findByRole('menuitem', { name: 'One' });
+        const two = await screen.findByRole('menuitem', { name: 'Two' });
+        // Focus leaves the first menu and comes back, so it has refused to close once.
+        one.focus();
+        two.focus();
+        one.focus();
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('menuitem', { name: 'One' })).toBeNull());
+        expect(screen.getByRole('button', { name: 'First' })).toHaveFocus();
+        expect(screen.getByRole('menuitem', { name: 'Two' })).toBeInTheDocument();
+    });
+
     it.each([
         ['a disabled Button', <Button key="a" text="Actions" disabled />],
         ['a Button with the old name', <Button key="b" text="Actions" isDisabled />],

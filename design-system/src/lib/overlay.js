@@ -583,7 +583,10 @@ export function useLayer({
                 details.cancel?.();
                 const passed = { ...details, reason: 'escape-key', event: details.event, canceled: false };
                 passed.cancel = () => { passed.canceled = true; };
+                const heldFocus = focused.surface?.contains(document.activeElement);
                 focused.close(passed);
+                // ui-sdk may skip giving focus back here: it remembers a close this layer refused earlier.
+                if (heldFocus && !passed.canceled) focused.owner?.focus?.({ preventScroll: true });
                 return;
             }
             const childSurfaces = collectChildSurfaces(surfaceRef.current, openLegacySurfaces);
