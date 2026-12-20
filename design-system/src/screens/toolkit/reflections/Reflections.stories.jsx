@@ -75,7 +75,8 @@ const expectSchoolHeaderOneLine = async (canvas) => {
     if (window.innerWidth < 1280) return;
     const label = (name) => within(within(table(canvas)).getByRole('columnheader', { name: new RegExp(`^${name}`) }))
         .getByText(name).getBoundingClientRect();
-    await expect(label('School and period').height, 'the School and period header is one line').toBe(label('Date').height);
+    await expect(label('School').height, 'the School header is one line').toBe(label('Date').height);
+    await expect(label('Teacher').height, 'the Teacher header is one line').toBe(label('Date').height);
 };
 
 const pill = (canvas, name) => canvas.getByRole('tab', { name });
@@ -299,7 +300,8 @@ export const Owed = {
         const escalation = within(escalated).getByText('Escalation · Closed').closest('[tabindex="0"]');
         await expect(escalation).toHaveAccessibleDescription("Sam R.: Called the school counselor; she checked in with Iris's family that week.");
         await expect(within(escalated).getByRole('button', { name: 'View the reflection for Thu, Nov 12' })).toBeInTheDocument();
-        await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Westview K-8 · Mr. Okafor');
+        await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Westview K-8');
+        await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Mr. Okafor');
         await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Omar');
         await expect(canvas.getByText('1–9 of 9')).toBeInTheDocument();
         await expectActionHeaderHidden(canvas);
@@ -424,7 +426,7 @@ export const TestRowsFitTablet = {
         if (navigator.userAgent.includes('jsdom')) return;
         await withTestViewport(768, 1024, async () => {
             const table = await within(canvasElement).findByRole('table');
-            await waitFor(() => expect(cutCells(table, [0, 1, 3])).toEqual([]));
+            await waitFor(() => expect(cutCells(table, [0, 1, 4])).toEqual([]));
             await expect(brokenHeaderWords(table)).toEqual([]);
         });
     },

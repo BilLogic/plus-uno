@@ -28,6 +28,7 @@ const SaveAndExit = ({ saved, onExit, className, ...linkProps }) => (
     <span className={className} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
         <LinkButton
             {...linkProps}
+            className={className}
             text="Save and exit"
             href="#save-and-exit"
             onClick={(event) => { event.preventDefault(); onExit(); }}

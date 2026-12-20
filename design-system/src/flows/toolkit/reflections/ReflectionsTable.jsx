@@ -35,23 +35,24 @@ const statusRank = (row) => (row.owed ? (row.due === 'Overdue' ? 1 : 0) : 2);
 const subtle = { color: 'var(--ds-text-subtle)' };
 
 // The columns. Every column but the school holds the width its longest value
-// needs, so dates, times, students, tags and buttons show whole; the school
-// takes the room left, down to a floor that keeps its teacher readable. A
+// needs, so dates, times, teachers, students, tags and buttons show whole; the
+// school takes the room left, down to a floor that keeps its name readable. A
 // narrow page scrolls the table sideways instead of cutting text. The Action
 // column draws no heading, as the boards draw it, and is still announced
 // as "Action".
 export const HEAD = {
     cells: [
-        { key: 'date', content: 'Date', isSortable: true, width: 'calc(var(--width-500) * 1.3)' },
+        { key: 'date', content: 'Date', isSortable: true, width: 'calc(var(--width-500) * 1.25)' },
         { key: 'time', content: 'Time', isSortable: true, width: 'calc(var(--width-500) * 1.4)' },
-        { key: 'school', content: 'School and period', isSortable: true, minWidth: 'calc(var(--width-500) * 3)' },
+        { key: 'school', content: 'School', isSortable: true, minWidth: 'calc(var(--width-500) * 1.55)' },
+        { key: 'period', content: 'Teacher', isSortable: true, width: 'calc(var(--width-500) * 2.1)' },
         { key: 'students', content: 'Students', isSortable: true, width: 'calc(var(--width-500) * 1.5)' },
-        { key: 'status', content: 'Status', isSortable: true, width: 'calc(var(--width-500) * 2.7)' },
+        { key: 'status', content: 'Status', isSortable: true, width: 'calc(var(--width-500) * 2.0)' },
         { key: 'action', content: 'Action', isLabelHidden: true, width: 'calc(var(--width-500) * 2.4)' },
     ],
 };
 
-// One table row: date, time, school and period, students, status, and the one Button.
+// One table row: date, time, school, teacher, students, status, and the one Button.
 const tableRow = (row, onOpen) => {
     const action = row.owed ? OWED_ACTIONS[row.owed] : VIEW_ACTION;
     const actionId = row.owed ?? 'view';
@@ -61,21 +62,13 @@ const tableRow = (row, onOpen) => {
         cells: [
             { key: row.sortDate, content: <span style={{ fontWeight: 'var(--type-weight-medium)' }}>{row.date}</span> },
             { key: row.sortTime, content: formatRowTime(row) },
-            {
-                key: row.school,
-                content: (
-                    <span>
-                        {row.school}
-                        <span style={{ color: 'var(--ds-text-subtlest)' }}> · </span>
-                        <span style={subtle}>{row.period}</span>
-                    </span>
-                ),
-            },
+            { key: row.school, content: row.school },
+            { key: row.period, content: <span style={subtle}>{row.period}</span> },
             { key: row.students, content: <span style={subtle}>{row.students}</span> },
             {
                 key: statusRank(row),
                 content: (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
+                    <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-sm)' }}>
                         {row.owed ? (
                             <StatusTag appearance={row.due === 'Overdue' ? 'danger' : 'warning'}>{row.due}</StatusTag>
                         ) : (

@@ -721,6 +721,9 @@ export const StudentsEveryStudentAnswered = {
         await answerStudents(canvas, ['Wren Haddad', 'Tobias Kerr']);
         await waitFor(() => expect(focused(), 'the last section closes with focus on its header').toBe(trigger(canvas, 'Tobias Kerr')));
         await expect(trigger(canvas, 'Tobias Kerr')).toHaveAttribute('aria-expanded', 'false');
+        const stage = canvasElement.querySelector('[data-step-stage]');
+        await waitFor(() => expect(stage).toHaveAttribute('data-step-phase', 'settled'));
+        await expect(getComputedStyle(stage).overflow, 'settled step stage does not clip focus rings').not.toBe('hidden');
     },
 };
 
