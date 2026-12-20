@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import Cascader from './Cascader';
 
 const REGIONS = [
@@ -16,9 +17,61 @@ const REGIONS = [
     { label: 'Wales', value: 'wales' },
 ];
 
-const Harness = ({ initial = [], ...props }) => {
+const DISTRICTS = [
+    {
+        label: 'North District',
+        value: 'north',
+        children: [
+            {
+                label: 'Lincoln Middle',
+                value: 'lincoln',
+                children: [
+                    { label: 'Grade 6', value: 'grade-6' },
+                    { label: 'Grade 7', value: 'grade-7' },
+                ],
+            },
+            {
+                label: 'Roosevelt Elementary',
+                value: 'roosevelt',
+                children: [
+                    { label: 'Grade 4', value: 'grade-4' },
+                    { label: 'Grade 5', value: 'grade-5' },
+                ],
+            },
+        ],
+    },
+    {
+        label: 'South District',
+        value: 'south',
+        children: [
+            {
+                label: 'Jefferson Middle',
+                value: 'jefferson',
+                children: [
+                    { label: 'Grade 7', value: 'grade-7' },
+                    { label: 'Grade 8', value: 'grade-8' },
+                ],
+            },
+        ],
+    },
+];
+
+const Harness = ({ initial = [], options = REGIONS, onValueChange, onChange, ...props }) => {
     const [path, setPath] = useState(initial);
-    return <Cascader id="cc" label="Region" options={REGIONS} value={path} onChange={setPath} {...props} />;
+    return (
+        <Cascader
+            id="cc"
+            label="Region"
+            options={options}
+            value={path}
+            onValueChange={(next, details) => {
+                onValueChange?.(next, details);
+                if (!details?.canceled) setPath(next);
+            }}
+            onChange={onChange}
+            {...props}
+        />
+    );
 };
 
 describe('Cascader', () => {
@@ -46,6 +99,15 @@ describe('Cascader', () => {
         expect(glasgow.querySelector('.plus-option-row-selected-mark')).toBeNull();
     });
 
+    it('names the second column after its parent option label', async () => {
+        const user = userEvent.setup();
+        render(<Harness initial={['scotland', 'glasgow']} />);
+        await user.click(screen.getByRole('combobox', { name: 'Region' }));
+
+        expect(screen.getByRole('listbox', { name: 'Options' })).toBeInTheDocument();
+        expect(screen.getByRole('listbox', { name: 'Options under Scotland' })).toBeInTheDocument();
+    });
+
     it('commits a leaf on click', async () => {
         const user = userEvent.setup();
         render(<Harness />);
@@ -55,6 +117,124 @@ describe('Cascader', () => {
         await user.click(screen.getByRole('option', { name: 'Edinburgh' }));
         expect(trigger).toHaveValue('Scotland / Edinburgh');
         expect(screen.queryByRole('listbox')).toBeNull();
+    });
+
+    it('keeps focus on a branch when pressed with a mouse and opens the next column', async () => {
+        const user = userEvent.setup();
+        render(<Harness options={DISTRICTS} label="Location" />);
+        await user.click(screen.getByRole('combobox', { name: 'Location' }));
+
+        const north = screen.getByRole('option', { name: 'North District' });
+        await user.click(north);
+
+        expect(screen.getByRole('listbox', { name: 'Options under North District' })).toBeInTheDocument();
+        expect(north).toHaveFocus();
+    });
+
+    it('previews on hover without changing the field, clears selection in the previewed column, and picks from the hovered branch', async () => {
+        const user = userEvent.setup();
+        const committed = [];
+        render(
+            <Harness
+                options={DISTRICTS}
+                label="Location"
+                initial={['south', 'jefferson', 'grade-7']}
+                onValueChange={(next) => committed.push(next)}
+            />
+        );
+        const trigger = screen.getByRole('combobox', { name: 'Location' });
+        expect(trigger).toHaveValue('South District / Jefferson Middle / Grade 7');
+
+        await user.click(trigger);
+        await user.hover(screen.getByRole('option', { name: 'North District' }));
+
+        expect(trigger).toHaveValue('South District / Jefferson Middle / Grade 7');
+        const previewed = screen.getByRole('listbox', { name: 'Options under North District' });
+        within(previewed).getAllByRole('option').forEach((row) => {
+            expect(row).toHaveAttribute('aria-selected', 'false');
+        });
+
+        await user.click(within(previewed).getByRole('option', { name: 'Roosevelt Elementary' }));
+        await user.click(screen.getByRole('option', { name: 'Grade 4' }));
+
+        expect(committed).toEqual([['north', 'roosevelt', 'grade-4']]);
+        expect(trigger).toHaveValue('North District / Roosevelt Elementary / Grade 4');
+    });
+
+    it('closes and returns focus when pressing the leaf already chosen', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        render(<Harness initial={['scotland', 'glasgow']} onValueChange={onValueChange} />);
+        const trigger = screen.getByRole('combobox', { name: 'Region' });
+
+        await user.click(trigger);
+        await user.click(screen.getByRole('option', { name: 'Glasgow' }));
+
+        expect(onValueChange).toHaveBeenCalledWith(['scotland', 'glasgow'], expect.objectContaining({ reason: 'item-press' }));
+        expect(screen.queryByRole('listbox')).toBeNull();
+        await waitFor(() => expect(trigger).toHaveFocus());
+    });
+
+    it('calls onValueChange with path and details, and onChange with path', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        const onChange = vi.fn();
+        render(<Harness onValueChange={onValueChange} onChange={onChange} />);
+
+        await user.click(screen.getByRole('combobox', { name: 'Region' }));
+        await user.click(screen.getByRole('option', { name: 'Wales' }));
+
+        expect(onValueChange).toHaveBeenCalledWith(['wales'], expect.objectContaining({ reason: expect.any(String) }));
+        expect(onChange).toHaveBeenCalledWith(['wales']);
+    });
+
+    it('leaves the list open and keeps the old path when details.cancel() is called in onValueChange', async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+        render(
+            <Harness
+                initial={['scotland', 'glasgow']}
+                onValueChange={(_next, details) => details.cancel()}
+                onChange={onChange}
+            />
+        );
+        const trigger = screen.getByRole('combobox', { name: 'Region' });
+        await user.click(trigger);
+        await user.click(screen.getByRole('option', { name: 'Wales' }));
+
+        expect(onChange).not.toHaveBeenCalled();
+        expect(screen.getAllByRole('listbox').length).toBeGreaterThan(0);
+        expect(trigger).toHaveValue('Scotland / Glasgow');
+    });
+
+    it('moves the columns when value changes from the parent while open', async () => {
+        const user = userEvent.setup();
+        const { rerender } = render(
+            <Cascader
+                id="cc"
+                label="Location"
+                options={DISTRICTS}
+                value={['north', 'lincoln', 'grade-6']}
+                onValueChange={() => {}}
+            />
+        );
+        await user.click(screen.getByRole('combobox', { name: 'Location' }));
+        expect(screen.getByRole('listbox', { name: 'Options under North District' })).toBeInTheDocument();
+
+        rerender(
+            <Cascader
+                id="cc"
+                label="Location"
+                options={DISTRICTS}
+                value={['south', 'jefferson', 'grade-7']}
+                onValueChange={() => {}}
+            />
+        );
+
+        await waitFor(() => {
+            expect(screen.getByRole('listbox', { name: 'Options under South District' })).toBeInTheDocument();
+            expect(screen.getByRole('listbox', { name: 'Options under Jefferson Middle' })).toBeInTheDocument();
+        });
     });
 
     it('preserves numeric 0 option values when selecting and displaying a path', async () => {
@@ -74,7 +254,7 @@ describe('Cascader', () => {
             <Harness
                 options={zeroOptions}
                 initial={[0, 1]}
-                onChange={(next) => committed.push(next)}
+                onValueChange={(next) => committed.push(next)}
             />
         );
         const trigger = screen.getByRole('combobox', { name: 'Region' });
@@ -89,11 +269,22 @@ describe('Cascader', () => {
         expect(committed).toEqual([[0, 0]]);
     });
 
-    it('draws the error border and announces errorMessage when isInvalid', () => {
-        render(<Harness isInvalid errorMessage="Pick a region" />);
+    it('draws the error border and announces errorMessage when invalid', () => {
+        render(<Harness invalid errorMessage="Pick a region" />);
         const trigger = screen.getByRole('combobox', { name: 'Region' });
         expect(trigger.closest('.plus-field')).toHaveClass('plus-field--invalid');
         expect(screen.getByRole('alert')).toHaveTextContent('Pick a region');
+    });
+
+    it('still supports legacy isDisabled, isInvalid and isRequired props', () => {
+        const { rerender } = render(<Harness isInvalid isRequired errorMessage="Pick a region" />);
+        const trigger = screen.getByRole('combobox', { name: 'Region' });
+        expect(trigger).toHaveAttribute('aria-required', 'true');
+        expect(trigger.closest('.plus-field')).toHaveClass('plus-field--invalid');
+        expect(screen.getByRole('alert')).toHaveTextContent('Pick a region');
+
+        rerender(<Harness isDisabled />);
+        expect(trigger).toBeDisabled();
     });
 
     it('draws rows at 32 with spacing="compact"', async () => {
@@ -103,10 +294,8 @@ describe('Cascader', () => {
         expect(screen.getAllByRole('option')[0]).toHaveClass('plus-option-row--compact');
     });
 
-    // ADR-037 exception: Base UI has no multi-column listbox, so the Cascader
-    // keeps its own keyboard handler. These tests are what holds it.
+    // Up, Down, Home, End, typing, Enter and Space are ui-sdk's; Left and Right between columns are ours.
     describe('keyboard', () => {
-        const rows = () => screen.getAllByRole('option');
         const focusedName = () => document.activeElement?.textContent;
 
         it('opens on ArrowDown and walks a column with Up, Down, Home and End', async () => {
@@ -115,27 +304,115 @@ describe('Cascader', () => {
             screen.getByRole('combobox', { name: 'Region' }).focus();
             await user.keyboard('{ArrowDown}');
             expect(screen.getAllByRole('listbox')).toHaveLength(1);
-            rows()[0].focus();
+            await waitFor(() => expect(focusedName()).toContain('Scotland'));
             await user.keyboard('{ArrowDown}');
-            expect(focusedName()).toContain('Wales');
+            await waitFor(() => expect(focusedName()).toContain('Wales'));
             await user.keyboard('{ArrowUp}');
-            expect(focusedName()).toContain('Scotland');
+            await waitFor(() => expect(focusedName()).toContain('Scotland'));
             await user.keyboard('{End}');
-            expect(focusedName()).toContain('Wales');
+            await waitFor(() => expect(focusedName()).toContain('Wales'));
             await user.keyboard('{Home}');
-            expect(focusedName()).toContain('Scotland');
+            await waitFor(() => expect(focusedName()).toContain('Scotland'));
+        });
+
+        it('focuses the chosen row in the first column when opening with a path', async () => {
+            const user = userEvent.setup();
+            render(<Harness options={DISTRICTS} label="Location" initial={['south', 'jefferson', 'grade-7']} />);
+            screen.getByRole('combobox', { name: 'Location' }).focus();
+            await user.keyboard('{ArrowDown}');
+            await waitFor(() => expect(screen.getByRole('option', { name: 'South District' })).toHaveFocus());
         });
 
         it('ArrowRight opens the next column and ArrowLeft steps back out', async () => {
             const user = userEvent.setup();
             render(<Harness />);
             await user.click(screen.getByRole('combobox', { name: 'Region' }));
-            screen.getByRole('option', { name: 'Scotland' }).focus();
+            await waitFor(() => expect(screen.getByRole('option', { name: 'Scotland' })).toHaveFocus());
             await user.keyboard('{ArrowRight}');
-            expect(screen.getAllByRole('listbox')).toHaveLength(2);
-            expect(focusedName()).toContain('Edinburgh');
+            await waitFor(() => {
+                expect(screen.getAllByRole('listbox')).toHaveLength(2);
+                expect(focusedName()).toContain('Edinburgh');
+            });
             await user.keyboard('{ArrowLeft}');
-            expect(focusedName()).toContain('Scotland');
+            await waitFor(() => expect(focusedName()).toContain('Scotland'));
+        });
+
+        it('Enter on a branch opens the next column and steps in', async () => {
+            const user = userEvent.setup();
+            render(<Harness options={DISTRICTS} label="Location" />);
+            screen.getByRole('combobox', { name: 'Location' }).focus();
+            await user.keyboard('{ArrowDown}');
+            await waitFor(() => expect(screen.getByRole('option', { name: 'North District' })).toHaveFocus());
+            await user.keyboard('{Enter}');
+            await waitFor(() => {
+                expect(screen.getByRole('listbox', { name: 'Options under North District' })).toBeInTheDocument();
+                expect(focusedName()).toContain('Lincoln Middle');
+            });
+        });
+
+        it('Enter on a branch already in the path steps in too', async () => {
+            const user = userEvent.setup();
+            render(<Harness options={DISTRICTS} label="Location" initial={['north', 'lincoln', 'grade-6']} />);
+            screen.getByRole('combobox', { name: 'Location' }).focus();
+            await user.keyboard('{ArrowDown}');
+            await waitFor(() => expect(screen.getByRole('option', { name: 'North District' })).toHaveFocus());
+            await user.keyboard('{Enter}');
+            await waitFor(() => expect(focusedName()).toContain('Lincoln Middle'));
+        });
+
+        it('Right on a row with no children does nothing', async () => {
+            const user = userEvent.setup();
+            render(<Harness />);
+            const trigger = screen.getByRole('combobox', { name: 'Region' });
+            trigger.focus();
+            await user.keyboard('{ArrowDown}');
+            await waitFor(() => expect(focusedName()).toContain('Scotland'));
+            await user.keyboard('{ArrowDown}');
+            await waitFor(() => expect(focusedName()).toContain('Wales'));
+            await user.keyboard('{ArrowRight}');
+            expect(screen.getAllByRole('listbox')).toHaveLength(1);
+            expect(focusedName()).toContain('Wales');
+            expect(trigger).toHaveValue('');
+        });
+
+        it('skips disabled rows during keyboard navigation', async () => {
+            const user = userEvent.setup();
+            const schoolOptions = [
+                { label: 'Lincoln Middle', value: 'lincoln' },
+                { label: 'Roosevelt Elementary', value: 'roosevelt', disabled: true },
+                { label: 'Jefferson Middle', value: 'jefferson' },
+            ];
+            render(<Harness options={schoolOptions} label="School" />);
+            screen.getByRole('combobox', { name: 'School' }).focus();
+            await user.keyboard('{ArrowDown}');
+            await waitFor(() => expect(focusedName()).toContain('Lincoln Middle'));
+            await user.keyboard('{ArrowDown}');
+            await waitFor(() => expect(focusedName()).toContain('Jefferson Middle'));
+        });
+
+        it('jumps to a matching option when typing a letter', async () => {
+            const user = userEvent.setup();
+            render(<Harness options={DISTRICTS} label="Location" />);
+            screen.getByRole('combobox', { name: 'Location' }).focus();
+            await user.keyboard('{ArrowDown}');
+            await waitFor(() => expect(focusedName()).toContain('North District'));
+            await user.keyboard('s');
+            await waitFor(() => expect(focusedName()).toContain('South District'));
+        });
+
+        it('picks a leaf with Space', async () => {
+            const user = userEvent.setup();
+            render(<Harness />);
+            const trigger = screen.getByRole('combobox', { name: 'Region' });
+            trigger.focus();
+            await user.keyboard('{ArrowDown}');
+            await waitFor(() => expect(focusedName()).toContain('Scotland'));
+            await user.keyboard('{ArrowDown}');
+            await waitFor(() => expect(focusedName()).toContain('Wales'));
+            await user.keyboard(' ');
+            expect(trigger).toHaveValue('Wales');
+            expect(screen.queryByRole('listbox')).toBeNull();
+            await waitFor(() => expect(trigger).toHaveFocus());
         });
 
         it('Enter on a leaf commits the path, closes and returns focus to the field', async () => {
@@ -143,11 +420,13 @@ describe('Cascader', () => {
             render(<Harness />);
             const trigger = screen.getByRole('combobox', { name: 'Region' });
             await user.click(trigger);
-            screen.getByRole('option', { name: 'Scotland' }).focus();
-            await user.keyboard('{ArrowRight}{ArrowDown}{Enter}');
+            await waitFor(() => expect(screen.getByRole('option', { name: 'Scotland' })).toHaveFocus());
+            await user.keyboard('{ArrowRight}');
+            await waitFor(() => expect(focusedName()).toContain('Edinburgh'));
+            await user.keyboard('{ArrowDown}{Enter}');
             expect(trigger).toHaveValue('Scotland / Glasgow');
             expect(screen.queryByRole('listbox')).toBeNull();
-            expect(trigger).toHaveFocus();
+            await waitFor(() => expect(trigger).toHaveFocus());
         });
 
         it('Escape closes and returns focus to the field', async () => {
@@ -155,10 +434,101 @@ describe('Cascader', () => {
             render(<Harness />);
             const trigger = screen.getByRole('combobox', { name: 'Region' });
             await user.click(trigger);
-            screen.getByRole('option', { name: 'Scotland' }).focus();
+            await waitFor(() => expect(screen.getByRole('option', { name: 'Scotland' })).toHaveFocus());
             await user.keyboard('{Escape}');
             expect(screen.queryByRole('listbox')).toBeNull();
-            expect(trigger).toHaveFocus();
+            await waitFor(() => expect(trigger).toHaveFocus());
+        });
+    });
+
+    describe('agent', () => {
+        it('reads value, options and open state while closed', () => {
+            const agent = createAgent();
+            const options = [
+                {
+                    label: 'North District',
+                    value: 'north',
+                    children: [
+                        { label: 'Lincoln Middle', value: 'lincoln' },
+                        { label: 'Roosevelt Elementary', value: 'roosevelt', disabled: true },
+                    ],
+                },
+            ];
+            render(<Harness options={options} label="Location" initial={['north', 'lincoln']} />);
+
+            const entry = agent.snapshot().find((item) => item.component === 'cascader');
+            expect(entry).toBeDefined();
+            expect(entry.value).toEqual(['north', 'lincoln']);
+            expect(entry.open).toBe(false);
+            expect(entry.options).toEqual([
+                { path: ['north'], label: 'North District', hasOptions: true, disabled: false },
+                { path: ['north', 'lincoln'], label: 'Lincoln Middle', hasOptions: false, disabled: false },
+                { path: ['north', 'roosevelt'], label: 'Roosevelt Elementary', hasOptions: false, disabled: true },
+            ]);
+        });
+
+        it('sets a valid path with setValue', async () => {
+            const agent = createAgent();
+            render(<Harness initial={[]} />);
+            const trigger = screen.getByRole('combobox', { name: 'Region' });
+            const entry = agent.snapshot().find((item) => item.component === 'cascader');
+
+            await act(async () => {
+                await agent.act({ steps: [{ ref: entry.ref, action: 'setValue', args: [['scotland', 'glasgow']] }] });
+            });
+
+            expect(trigger).toHaveValue('Scotland / Glasgow');
+            expect(trigger).not.toHaveFocus();
+        });
+
+        it('ignores a half path, an unknown value, and a disabled option in setValue', async () => {
+            const agent = createAgent();
+            const onValueChange = vi.fn();
+            const options = [
+                {
+                    label: 'North District',
+                    value: 'north',
+                    children: [
+                        { label: 'Lincoln Middle', value: 'lincoln' },
+                        { label: 'Roosevelt Elementary', value: 'roosevelt', disabled: true },
+                    ],
+                },
+                {
+                    label: 'South District',
+                    value: 'south',
+                    disabled: true,
+                    children: [{ label: 'Jefferson Middle', value: 'jefferson' }],
+                },
+            ];
+            render(<Harness options={options} label="Location" onValueChange={onValueChange} />);
+            const entry = agent.snapshot().find((item) => item.component === 'cascader');
+
+            await act(async () => {
+                await agent.act({
+                    steps: [
+                        { ref: entry.ref, action: 'setValue', args: [['north']] },
+                        { ref: entry.ref, action: 'setValue', args: [['north', 'unknown']] },
+                        { ref: entry.ref, action: 'setValue', args: [['north', 'roosevelt']] },
+                        { ref: entry.ref, action: 'setValue', args: [['south', 'jefferson']] },
+                    ],
+                });
+            });
+
+            expect(onValueChange).not.toHaveBeenCalled();
+            expect(screen.getByRole('combobox', { name: 'Location' })).toHaveValue('');
+        });
+
+        it('opens the cascader with open', async () => {
+            const agent = createAgent();
+            render(<Harness />);
+            const entry = agent.snapshot().find((item) => item.component === 'cascader');
+
+            await act(async () => {
+                await agent.act({ steps: [{ ref: entry.ref, action: 'open' }] });
+            });
+
+            expect(screen.getByRole('listbox', { name: 'Options' })).toBeInTheDocument();
+            expect(agent.snapshot().find((item) => item.component === 'cascader').open).toBe(true);
         });
     });
 });
@@ -167,7 +537,7 @@ describe('Cascader, invalid icon', () => {
     it('draws one decorative danger icon in the box when invalid, and none when valid', () => {
         const { container, rerender } = render(<Harness />);
         expect(container.querySelector('.plus-field__invalid-icon')).toBeNull();
-        rerender(<Harness isInvalid errorMessage="Pick a region" />);
+        rerender(<Harness invalid errorMessage="Pick a region" />);
         const icons = container.querySelectorAll('.plus-field__invalid-icon');
         expect(icons).toHaveLength(1);
         expect(icons[0]).toHaveClass('fa-circle-exclamation');

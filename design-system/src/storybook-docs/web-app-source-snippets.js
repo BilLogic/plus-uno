@@ -308,7 +308,7 @@ export const webAppSourceSnippets = {
         '  id="cascader-overview"',
         '  value={value}',
         '  options={sampleOptions}',
-        '  onChange={setValue}',
+        '  onValueChange={setValue}',
         '  placeholder="Please select"',
         '/>'
     ]),
