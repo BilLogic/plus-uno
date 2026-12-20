@@ -5660,6 +5660,10 @@
     /* Progress tracker */
     --progress-tracker-connector-width: var(--space-150);
     --progress-tracker-dot-size: var(--space-050);
+    /* Timeline */
+    --timeline-dot-size: var(--space-0625);
+    --timeline-event-radius: var(--radius-sm);
+    --timeline-gap: var(--space-125);
     /* Avatar */
     --avatar-size-96: calc(var(--space-300) * 2);
     --avatar-size-128: calc(var(--space-400) * 2);
@@ -18354,6 +18358,126 @@
     justify-content: flex-end;
     gap: var(--table-inline);
     min-height: var(--table-footer-height);
+  }
+  .plus-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--timeline-gap);
+    min-inline-size: 0;
+  }
+  .plus-timeline__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--timeline-gap);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .plus-timeline__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--timeline-dot-size) minmax(0, 1fr);
+    column-gap: var(--inline-xl);
+    align-items: start;
+    font: var(--body-default);
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-timeline__item:focus-visible .plus-timeline__content {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: 0;
+  }
+  .plus-timeline__item:last-child .plus-timeline__connector {
+    display: none;
+  }
+  .plus-timeline__marker {
+    box-sizing: border-box;
+    grid-column: 1;
+    grid-row: 1;
+    inline-size: var(--timeline-dot-size);
+    block-size: var(--timeline-dot-size);
+    margin-block-start: calc((1lh - var(--timeline-dot-size)) / 2);
+    border-radius: var(--radius-full);
+    border: var(--border-width-selected) solid var(--ds-icon-subtle);
+    background-color: var(--ds-icon-subtle);
+  }
+  .plus-timeline__marker[data-current] {
+    border-color: var(--ds-icon-brand);
+    background-color: var(--ds-icon-brand);
+  }
+  .plus-timeline__marker[data-upcoming] {
+    border-color: var(--ds-icon-subtle);
+    background-color: transparent;
+  }
+  .plus-timeline__connector {
+    position: absolute;
+    inset-block-start: calc((1lh + var(--timeline-dot-size)) / 2 + var(--stack-sm));
+    inset-block-end: calc(-1 * (var(--timeline-gap) + (1lh - var(--timeline-dot-size)) / 2 - var(--stack-sm)));
+    inset-inline-start: calc(var(--timeline-dot-size) / 2);
+    inline-size: 0;
+    margin-inline-start: calc(var(--border-width-default) / -2);
+    border-inline-start: var(--border-width-default) solid var(--ds-border-accent-gray-subtle);
+    pointer-events: none;
+  }
+  .plus-timeline__content {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-sm);
+    min-inline-size: 0;
+    /* Room for the focus ring. The margins take it back on three sides, so the text
+       stays put; the end side keeps it, so the ring never widens the page. */
+    padding: var(--pad-y-md);
+    margin-block: calc(-1 * var(--pad-y-md));
+    margin-inline: calc(-1 * var(--pad-y-md)) 0;
+    border-radius: var(--timeline-event-radius);
+    overflow-wrap: anywhere;
+  }
+  .plus-timeline__title {
+    display: block;
+    margin: 0;
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    font-weight: var(--type-weight-medium);
+    color: var(--ds-text);
+  }
+  .plus-timeline__time {
+    display: block;
+    margin: 0;
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--ds-text-subtle);
+  }
+  .plus-timeline__description {
+    display: block;
+    margin: 0;
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    color: var(--ds-text);
+  }
+  .plus-timeline__loading {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-md);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    color: var(--ds-text-subtle);
+  }
+  .plus-timeline__spinner {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+  @media (forced-colors: active) {
+    .plus-timeline__marker,
+    .plus-timeline__marker[data-current] {
+      background-color: CanvasText;
+      border-color: CanvasText;
+    }
+    .plus-timeline__marker[data-upcoming] {
+      background-color: transparent;
+    }
   }
   /**
    * Tree table: the `_Tree row` on the Dynamic table's cells. Depth is space,

@@ -19235,6 +19235,103 @@
       ]
     },
     {
+      "name": "Timeline",
+      "kind": "component",
+      "import": "import { Timeline } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/Timeline/Timeline.jsx",
+      "summary": "`Timeline` -- dated events in order, such as what happened with one student.",
+      "props": [
+        {
+          "name": "items",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Events to show, in the order given.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name for the list of events.",
+          "deprecated": null
+        },
+        {
+          "name": "feed",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Renders as a feed of articles with Page Up and Page Down navigation when true.",
+          "deprecated": null
+        },
+        {
+          "name": "isLoading",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows the loading row below the list and marks a feed as busy.",
+          "deprecated": null
+        },
+        {
+          "name": "loadingLabel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Text shown beside the spinner while older events load.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Additional CSS class for the outer wrapper.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "ComingUp",
+        "Latest",
+        "Past",
+        "Focused",
+        "LoadingMore",
+        "LongText",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--body-sm",
+        "--body-sm-tracking",
+        "--border-width-default",
+        "--border-width-selected",
+        "--ds-border-accent-gray-subtle",
+        "--ds-icon-brand",
+        "--ds-icon-subtle",
+        "--ds-text",
+        "--ds-text-subtle",
+        "--focus-ring-width",
+        "--inline-md",
+        "--inline-xl",
+        "--pad-y-md",
+        "--radius-full",
+        "--stack-sm",
+        "--timeline-dot-size",
+        "--timeline-event-radius",
+        "--timeline-gap",
+        "--type-weight-medium"
+      ]
+    },
+    {
       "name": "Toggle",
       "kind": "component",
       "import": "import { Toggle } from '@/components';",
