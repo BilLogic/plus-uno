@@ -47,8 +47,8 @@ export const HEAD = {
         { key: 'school', content: 'School', isSortable: true, minWidth: 'calc(var(--width-500) * 1.55)' },
         { key: 'period', content: 'Teacher', isSortable: true, width: 'calc(var(--width-500) * 2.1)' },
         { key: 'students', content: 'Students', isSortable: true, width: 'calc(var(--width-500) * 1.5)' },
-        { key: 'status', content: 'Status', isSortable: true, width: 'calc(var(--width-500) * 2)' },
-        { key: 'action', content: 'Action', isLabelHidden: true, width: 'calc(var(--width-500) * 2.4)' },
+        { key: 'status', content: 'Status', isSortable: true, width: 'calc(var(--width-500) * 1.85)' },
+        { key: 'action', content: 'Action', isLabelHidden: true, width: 'calc(var(--width-500) * 2.55)' },
     ],
 };
 
