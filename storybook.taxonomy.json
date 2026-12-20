@@ -27,6 +27,7 @@
       "Calendar",
       "Checkbox",
       "Checkbox group",
+      "Color picker",
       "Comment",
       "Date time picker",
       "Date picker",
@@ -283,6 +284,7 @@
           "Checkbox",
           "Checkbox group"
         ],
+        "Color picker",
         "Comment",
         "Date time picker",
         [

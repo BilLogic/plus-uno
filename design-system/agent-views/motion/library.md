@@ -117,6 +117,7 @@ Every template's, pattern's and component's enter, exit and change motion, one l
 | CheckboxGroup | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | ChoiceGrid | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | CloseButton | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
+| ColorPicker | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | CommandMenu | component | enter | Open and close an overlay | `--ds-motion-spatial-default` · `--ds-motion-appearance-default` |  |
 | CommandMenu | component | exit | Open and close an overlay | `--ds-motion-spatial-exit` · `--ds-motion-appearance-fast` |  |
 | DatePicker | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |

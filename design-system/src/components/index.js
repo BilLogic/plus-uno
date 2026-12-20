@@ -25,6 +25,7 @@ export { default as Checkbox } from '@/components/forms-and-inputs/Checkbox';
 export { default as CheckboxGroup } from '@/components/forms-and-inputs/CheckboxGroup';
 export { default as ChoiceGrid } from '@/components/forms-and-inputs/ChoiceGrid';
 export { default as CloseButton } from '@/components/forms-and-inputs/CloseButton';
+export { default as ColorPicker, COLOR_PRESETS } from '@/components/forms-and-inputs/ColorPicker';
 export { default as Comment } from '@/components/forms-and-inputs/Comment';
 export { default as DatePicker } from '@/components/forms-and-inputs/DatePicker';
 export { default as DateTimePicker } from '@/components/forms-and-inputs/DateTimePicker';
