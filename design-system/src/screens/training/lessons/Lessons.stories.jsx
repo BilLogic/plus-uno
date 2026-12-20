@@ -3,6 +3,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
+import { expectFillsWindow } from '../expectFillsWindow.js';
 import LessonsPage from '@/flows/training/lessons/LessonsPage.jsx';
 import LessonsFlow from '@/flows/training/lessons/LessonsFlow.jsx';
 import {
@@ -48,6 +49,7 @@ export default {
     tags: ['!dev', '!autodocs'],
     parameters: {
         layout: 'fullscreen',
+        fullPage: true,
     },
     args: {
         groups: SKILL_GROUPS,
@@ -237,6 +239,7 @@ export const CouldntLoadLessons = {
         await expect(canvas.getByRole('heading', { level: 3, name: "Couldn't load lessons" })).toBeInTheDocument();
         await expect(canvas.getByText('Check your connection and try again.')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+        await expectFillsWindow(canvasElement);
     },
 };
 
