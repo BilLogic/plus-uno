@@ -69,6 +69,7 @@ describe('Home: Certificate earned', { timeout: 15_000 }, () => {
             const user = userEvent.setup();
             const onClose = vi.fn();
             render(<CertificateModal show name={TUTOR.name} certificate={CERTIFIED_TUTOR_CERTIFICATE} onClose={onClose} />);
+            await user.tab();
             within(screen.getByTestId('home-certificate')).getByRole('button', { name: 'Copy link' }).focus();
             await screen.findByRole('tooltip');
             await user.keyboard('{Escape}');

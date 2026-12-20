@@ -307,25 +307,27 @@ const linesOf = (el) => {
     return tops.size;
 };
 
-/** Free text runs to this many lines at most: a reason in To decide, beside the selection column, takes three; a note takes two. */
-const freeTextLines = (table) => (table.getAttribute('aria-label') === 'Call-offs to decide' ? 3 : 2);
+/** Free text (a reason or a note) runs to this many lines at most in every table. */
+const FREE_TEXT_LINES = 2;
 
-/** What the table at hand gets wrong: clipped body cells, headers on more than one line, free text (a reason or a note) past its lines. */
+/** What the table at hand gets wrong: clipped body cells, headers past their allowed lines, free text (a reason or a note) past its lines. */
 const tableFaults = (table) => {
-    const maxLines = freeTextLines(table);
+    const isToDecide = table.getAttribute('aria-label') === 'Call-offs to decide';
     // Visually hidden text (the Decide buttons' names) is meant to be one pixel wide.
     const clipped = [...table.querySelectorAll('tbody td, tbody td *')]
         .filter((el) => !el.closest('.visually-hidden'))
         .filter((el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX !== 'visible')
         .map((el) => `clipped: ${el.textContent.trim()}`);
     // The bulk bar mixes a count and buttons, whose text sits at different heights: it is held to one row below.
+    // "Unexcused this term" in To decide may wrap to two lines; every other header stays on one line.
+    const maxHeaderLines = (th) => (isToDecide && th.textContent.trim().startsWith('Unexcused this term') ? 2 : 1);
     const headers = [...table.querySelectorAll('thead th:not(.plus-dynamic-table-bulk)')]
-        .filter((th) => linesOf(th) > 1)
+        .filter((th) => linesOf(th) > maxHeaderLines(th))
         .map((th) => `header on ${linesOf(th)} lines: ${th.textContent.trim()}`);
     const freeText = [...table.querySelectorAll('thead th')].findIndex((th) => ['Reason', 'Note'].includes(th.textContent.trim()));
     const long = freeText < 0 ? [] : [...table.querySelectorAll('tbody tr')]
         .map((tr) => tr.children[freeText])
-        .filter((td) => td && linesOf(td) > maxLines)
+        .filter((td) => td && linesOf(td) > FREE_TEXT_LINES)
         .map((td) => `free text on ${linesOf(td)} lines: ${td.textContent.trim()}`);
     // One row: every piece of the bulk bar is centered within half the shortest piece's height of the others.
     const bar = table.querySelector('.plus-table-bulk-actions');
@@ -341,9 +343,9 @@ const tableFaults = (table) => {
 
 /**
  * On a 1280 screen with the Panel closed, in every view and under both Scopes: every body cell shows its
- * whole text, every header reads on one line, a reason in To decide runs to three lines at most and a note
- * to two. The queue is measured with its selection column under both Scopes, and with the bulk bar in place
- * of its head row.
+ * whole text, every header reads on one line (except "Unexcused this term" in To decide, which may wrap to
+ * two), and a reason or note runs to two lines at most. The queue is measured with its selection column
+ * under both Scopes, and with the bulk bar in place of its head row.
  */
 export const TestNoClippedCellsAt1280 = {
     name: 'Test: table fits at 1280',

@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import { Sidebar } from '@/components';
 
 const groups = [
@@ -70,6 +71,17 @@ describe('Sidebar disclosures', () => {
         expect(screen.getByRole('button', { name: 'Show 2 more' })).toHaveAttribute('aria-expanded', 'false');
     });
 
+    it('still points "Show less" at the tab list after the list was hidden and shown again', async () => {
+        const user = userEvent.setup();
+        renderSidebar();
+        await user.click(screen.getByRole('button', { name: 'Show 2 more' }));
+        await user.click(screen.getByRole('button', { name: 'Hide Sessions tabs' }));
+        expect(screen.queryByRole('button', { name: 'Show less' })).toBeNull();
+        await user.click(screen.getByRole('button', { name: 'Show Sessions tabs' }));
+        const less = screen.getByRole('button', { name: 'Show less' });
+        expect(less.getAttribute('aria-controls')).toBe(screen.getByRole('list', { name: 'Open Sessions' }).id);
+    });
+
     it('opens the account menu from the keyboard and renders the items of each group in a list', async () => {
         const user = userEvent.setup();
         renderSidebar();
@@ -81,6 +93,18 @@ describe('Sidebar disclosures', () => {
         await user.keyboard('{Enter}');
         expect(trigger).toHaveAttribute('aria-expanded', 'true');
         expect(await screen.findByRole('menuitem', { name: 'Log out' })).toBeInTheDocument();
+    });
+
+    it('exposes a Sidebar group to an agent to read and toggle', async () => {
+        const agent = createAgent();
+        renderSidebar();
+        const groupEntry = agent.snapshot().find((c) => c.component === 'collapsible' && c.label === 'Toolkit');
+        expect(groupEntry).toBeDefined();
+        expect(groupEntry.open).toBe(true);
+
+        await agent.act({ steps: [{ ref: groupEntry.ref, action: 'close' }] });
+        expect(screen.queryByRole('button', { name: 'Students' })).toBeNull();
+        expect(agent.snapshot().find((c) => c.ref === groupEntry.ref).open).toBe(false);
     });
 });
 

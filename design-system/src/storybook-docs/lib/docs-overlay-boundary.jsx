@@ -65,24 +65,22 @@ export function DocsOverlayBoundary({ disablePointerEvents = false, containHeigh
             setContainedMinHeight((prev) => (prev === null ? prev : null));
             return;
         }
-        const applied = node.style.minHeight;
-        node.style.minHeight = '';
-        let needed = null;
-        try {
-            const base = node.getBoundingClientRect();
-            let maxBottom = base.bottom;
-            for (const overlay of node.querySelectorAll('[data-side]')) {
-                const rect = overlay.getBoundingClientRect();
-                if (rect.height > 0 && rect.bottom > maxBottom) maxBottom = rect.bottom;
-            }
-            if (maxBottom > base.bottom) {
-                const z = scaled?.zoom ?? 1;
-                needed = `${Math.ceil(node.clientHeight + (maxBottom - base.bottom) / z)}px`;
-            }
-        } finally {
-            node.style.minHeight = applied;
+        const overlays = [...node.querySelectorAll('[data-side]')];
+        if (overlays.length === 0) {
+            setContainedMinHeight((prev) => (prev === null ? prev : null));
+            return;
         }
-        setContainedMinHeight((prev) => (prev === needed ? prev : needed));
+        const base = node.getBoundingClientRect();
+        let maxBottom = base.bottom;
+        for (const overlay of overlays) {
+            const rect = overlay.getBoundingClientRect();
+            if (rect.height > 0 && rect.bottom > maxBottom) maxBottom = rect.bottom;
+        }
+        if (maxBottom > base.bottom) {
+            const z = scaled?.zoom ?? 1;
+            const needed = `${Math.ceil(node.clientHeight + (maxBottom - base.bottom) / z)}px`;
+            setContainedMinHeight((prev) => (prev === needed ? prev : needed));
+        }
     }, [containHeight, node, scaled]);
 
     useLayoutEffect(() => {

@@ -29,8 +29,8 @@
           "deprecated": null
         },
         {
-          "name": "defaultActiveKey",
-          "type": "string or array",
+          "name": "defaultValue",
+          "type": "string or number or array",
           "required": false,
           "default": null,
           "values": null,
@@ -38,12 +38,30 @@
           "deprecated": null
         },
         {
-          "name": "activeKey",
-          "type": "string or array",
+          "name": "defaultActiveKey",
+          "type": "string or number or array",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Controlled active key(s)",
+          "description": "Deprecated alias for `defaultValue`.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "string or number or array",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled open item key(s), or `null` for none",
+          "deprecated": null
+        },
+        {
+          "name": "activeKey",
+          "type": "string or number or array",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Deprecated alias for `value`.",
           "deprecated": null
         },
         {
@@ -77,12 +95,21 @@
           "deprecated": null
         },
         {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Callback `(value, details)` when open items change",
+          "deprecated": null
+        },
+        {
           "name": "onSelect",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Callback when active item changes",
+          "description": "Deprecated alias for `onValueChange`.",
           "deprecated": null
         },
         {
@@ -158,11 +185,18 @@
           "deprecated": false,
           "props": [
             {
-              "name": "eventKey",
-              "type": "string",
-              "required": true,
+              "name": "value",
+              "type": "string or number",
+              "required": false,
               "default": null,
               "description": "Unique key for this accordion item"
+            },
+            {
+              "name": "eventKey",
+              "type": "string or number",
+              "required": false,
+              "default": null,
+              "description": "Deprecated alias for `value`."
             },
             {
               "name": "header",
@@ -2413,7 +2447,7 @@
       "import": "import { Carousel } from '@/components';",
       "group": "layout-and-structure",
       "source": "design-system/src/components/layout-and-structure/Carousel/Carousel.jsx",
-      "summary": "A centered stage of slides: the active one full size and, with `peek`, one neighbor on each side, smaller, faded, drained of color and turned toward it. The slides follow a drag and settle. Under it, a play button whose ring fills over the slide's time, a progress indicator whose current dot stretches into a bar that fills on the same clock, and a caption that changes with the slide. Autoplay holds while the pointer rests on the stage, keyboard focus is inside, the carousel is out of view or the tab is hidden. Under reduced motion it never moves on its own: arrows replace the play button, the current bar shows full and every move is instant.",
+      "summary": "A centered stage of slides: the active one full size and, with `peek`, one neighbor on each side, smaller, faded, drained of color and turned toward it. Built on ui-sdk's Carousel for native scrolling, drag, keyboard, loop, autoplay holding and agent access. Under it, a play button whose ring fills over the slide's time, a progress indicator whose current dot stretches into a bar that fills on the same CSS clock, and a caption that changes with the slide. Under reduced motion it never moves on its own: arrows replace the play button, the current bar shows full and every move fades in place. - **Old props:** `defaultIndex` (0-based) and `onSlideChange` still work; `defaultPage` (1-based) wins when both are given, and both callbacks run.",
       "props": [
         {
           "name": "slides",
@@ -2470,12 +2504,39 @@
           "deprecated": null
         },
         {
+          "name": "page",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The current page, 1-based. Pass it to control the carousel.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultPage",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The page shown first, 1-based, when uncontrolled. Defaults to `1`.",
+          "deprecated": null
+        },
+        {
+          "name": "onPageChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(page, details)` whenever the page changes.",
+          "deprecated": null
+        },
+        {
           "name": "defaultIndex",
           "type": "number",
           "required": false,
           "default": "0",
           "values": null,
-          "description": "The slide shown first. Defaults to `0`.",
+          "description": "Old `defaultPage`: 0-based index of the slide shown first. Defaults to `0`.",
           "deprecated": null
         },
         {
@@ -2484,7 +2545,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the new index whenever the slide changes.",
+          "description": "Old `onPageChange`: called with the 0-based index whenever the slide changes.",
           "deprecated": null
         },
         {
@@ -2534,13 +2595,14 @@
         "Interactive",
         "NoPeek",
         "PauseStopsProgress",
-        "DotRestartsClock",
+        "DotStopsRotation",
         "ArrowKeysMove",
         "SwipeMoves",
         "HoverHolds",
         "InactiveSlidesHidden",
         "RegionIsNamed",
         "NeighborsWrap",
+        "ThreeSlidesWrap",
         "DotFills",
         "StaticBarFull",
         "DotTargets"
@@ -2553,15 +2615,14 @@
         "--carousel-aspect",
         "--carousel-depth",
         "--carousel-distance",
-        "--carousel-drag",
         "--carousel-edge-fade",
+        "--carousel-interval",
+        "--carousel-item-progress",
         "--carousel-neighbor-dim",
         "--carousel-neighbor-saturation",
         "--carousel-neighbor-scale",
         "--carousel-neighbor-turn",
         "--carousel-offset",
-        "--carousel-position",
-        "--carousel-progress",
         "--carousel-ring-size",
         "--carousel-ring-stroke",
         "--carousel-side",
@@ -2583,8 +2644,6 @@
         "--ds-motion-appearance-fast-duration",
         "--ds-motion-appearance-slow",
         "--ds-motion-appearance-slow-duration",
-        "--ds-motion-spatial-default",
-        "--ds-motion-spatial-default-duration",
         "--ds-shadow-raised",
         "--ds-surface",
         "--ds-surface-raised",
@@ -6230,12 +6289,30 @@
           "deprecated": null
         },
         {
+          "name": "open",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controls whether the surrounding lines show. Pair it with `onOpenChange`.",
+          "deprecated": null
+        },
+        {
           "name": "isExpanded",
           "type": "bool",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Controls whether the surrounding lines show. Pair it with `onToggle`.",
+          "description": "Deprecated alias for `open`.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Whether the surrounding lines start shown, when the block holds its own state.",
           "deprecated": null
         },
         {
@@ -6244,7 +6321,16 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Whether the surrounding lines start shown, when the block holds its own state.",
+          "description": "Deprecated alias for `defaultOpen`.",
+          "deprecated": null
+        },
+        {
+          "name": "onOpenChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(open, details)` when \"Show\" or \"Hide conversation around it\" is pressed.",
           "deprecated": null
         },
         {
@@ -6253,7 +6339,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the next expanded state when \"Show\" or \"Hide conversation around it\" is pressed.",
+          "description": "Deprecated alias for `onOpenChange`.",
           "deprecated": null
         },
         {
@@ -10967,7 +11053,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "A ref or element the popup points at when there is no `trigger`: a control that is not itself the popup's opener, such as a toggle whose press opens a follow-up. Drive it with `show`.",
+          "description": "A ref or element the popup points at when there is no `trigger`: a control that is not itself the popup's opener, such as a toggle whose press opens a follow-up. Drive it with `open`.",
           "deprecated": null
         },
         {
@@ -10994,7 +11080,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given.",
+          "description": "Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given, so a popup with an `anchor` and no trigger needs one of them. A link preview is not a dialog and takes no name.",
           "deprecated": null
         },
         {
@@ -11030,12 +11116,30 @@
           "deprecated": null
         },
         {
+          "name": "defaultOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Whether the popup starts open when uncontrolled.",
+          "deprecated": null
+        },
+        {
           "name": "defaultShow",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "Deprecated alias for `defaultOpen`.",
+          "deprecated": null
+        },
+        {
+          "name": "open",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controls whether the popup is open.",
           "deprecated": null
         },
         {
@@ -11044,7 +11148,16 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Deprecated alias for `open`.",
+          "deprecated": null
+        },
+        {
+          "name": "onOpenChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the next open state and ui-sdk's change details (`reason`, `event`, `source`, `cancel()`). Calling `cancel()` keeps the popup as it is.",
           "deprecated": null
         },
         {
@@ -11053,7 +11166,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the next open state and Base UI's change details (`reason`, `event`, `cancel()`). Calling `cancel()` keeps the popup as it is.",
+          "description": "Deprecated alias for `onOpenChange`.",
           "deprecated": null
         },
         {
@@ -11081,6 +11194,15 @@
           "default": null,
           "values": null,
           "description": "Dismiss on a click outside. Defaults to true for every trigger but `manual`.",
+          "deprecated": null
+        },
+        {
+          "name": "initialFocus",
+          "type": "bool or string or func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controls initial focus when the popup opens: `false` / `'none'` leaves focus on the trigger, or a function of the open type (`'keyboard'` or `'pointer'`).",
           "deprecated": null
         },
         {
@@ -11141,7 +11263,8 @@
         "TriggerClick",
         "TriggerHover",
         "TriggerFocus",
-        "TriggerHoverAndClick"
+        "TriggerHoverAndClick",
+        "LinkPreview"
       ],
       "tokens": [
         "--anchor-width",
@@ -15956,7 +16079,7 @@
       "import": "import { Spotlight } from '@/components';",
       "group": "messaging",
       "source": "design-system/src/components/messaging/Spotlight/Spotlight.jsx",
-      "summary": "Spotlight: a one-step onboarding callout anchored to a `SpotlightTarget`, drawn on `Popover.Positioner` from `@base-ui/react`.",
+      "summary": "Spotlight: a one-step onboarding callout anchored to a `SpotlightTarget`, built on `@ui-sdk/react/popover`.",
       "props": [
         {
           "name": "target",
@@ -15971,7 +16094,7 @@
           "name": "placement",
           "type": "enum",
           "required": false,
-          "default": "'bottom'",
+          "default": null,
           "values": [
             "top",
             "top-start",
@@ -16044,7 +16167,7 @@
           "name": "dismissible",
           "type": "bool",
           "required": false,
-          "default": "true",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -16059,12 +16182,21 @@
           "deprecated": null
         },
         {
+          "name": "open",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controls whether the spotlight is open.",
+          "deprecated": null
+        },
+        {
           "name": "isOpen",
           "type": "bool",
           "required": false,
-          "default": "true",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "Deprecated alias for `open`.",
           "deprecated": null
         },
         {
@@ -16975,12 +17107,30 @@
           "deprecated": null
         },
         {
+          "name": "defaultValue",
+          "type": "string or number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The `value` of the tab selected at first, for uncontrolled use.",
+          "deprecated": null
+        },
+        {
           "name": "defaultActiveKey",
           "type": "string or number",
           "required": false,
           "default": null,
           "values": null,
-          "description": "The `eventKey` of the tab selected at first, for uncontrolled use.",
+          "description": "Deprecated alias for `defaultValue`.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "string or number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The `value` of the selected tab, for controlled use. Pair it with `onValueChange`.",
           "deprecated": null
         },
         {
@@ -16989,7 +17139,16 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The `eventKey` of the selected tab, for controlled use. Pair it with `onSelect`.",
+          "description": "Deprecated alias for `value`.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` whenever selection moves.",
           "deprecated": null
         },
         {
@@ -16998,7 +17157,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the newly selected `eventKey` whenever selection moves.",
+          "description": "Deprecated alias for `onValueChange`.",
           "deprecated": null
         }
       ],
@@ -17066,11 +17225,18 @@
           "deprecated": false,
           "props": [
             {
+              "name": "value",
+              "type": "string or number",
+              "required": false,
+              "default": null,
+              "description": "Identifies this tab; matched against the root's `value`/`defaultValue`."
+            },
+            {
               "name": "eventKey",
               "type": "string or number",
-              "required": true,
+              "required": false,
               "default": null,
-              "description": "Identifies this tab; matched against the root's `activeKey`/`defaultActiveKey`."
+              "description": "Deprecated alias for `value`."
             },
             {
               "name": "children",
@@ -17080,11 +17246,18 @@
               "description": "The tab's label."
             },
             {
-              "name": "isDisabled",
+              "name": "disabled",
               "type": "bool",
               "required": false,
               "default": null,
               "description": "Disables this tab: it cannot be selected."
+            },
+            {
+              "name": "isDisabled",
+              "type": "bool",
+              "required": false,
+              "default": null,
+              "description": "Deprecated alias for `disabled`."
             },
             {
               "name": "className",
@@ -17101,11 +17274,18 @@
           "deprecated": false,
           "props": [
             {
+              "name": "value",
+              "type": "string or number",
+              "required": false,
+              "default": null,
+              "description": "Matches the `Tab` with the same `value`."
+            },
+            {
               "name": "eventKey",
               "type": "string or number",
-              "required": true,
+              "required": false,
               "default": null,
-              "description": "Matches the `Tab` with the same `eventKey`."
+              "description": "Deprecated alias for `value`."
             },
             {
               "name": "children",
@@ -19327,7 +19507,7 @@
       "import": "import { Tooltip } from '@/components';",
       "group": "overlays-and-layering",
       "source": "design-system/src/components/overlays-and-layering/Tooltip/Tooltip.jsx",
-      "summary": "One line of help on hover or focus, built on Base UI.",
+      "summary": "One line of help on hover or focus, built on `@ui-sdk/react/tooltip`.",
       "props": [
         {
           "name": "text",
@@ -19389,7 +19569,7 @@
           "deprecated": null
         },
         {
-          "name": "show",
+          "name": "open",
           "type": "bool",
           "required": false,
           "default": null,
@@ -19398,21 +19578,30 @@
           "deprecated": null
         },
         {
+          "name": "show",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Deprecated alias for `open`.",
+          "deprecated": null
+        },
+        {
           "name": "delayShow",
           "type": "number",
           "required": false,
-          "default": "250",
+          "default": "600",
           "values": null,
-          "description": "Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 250.",
+          "description": "Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 600.",
           "deprecated": null
         },
         {
           "name": "delayHide",
           "type": "number",
           "required": false,
-          "default": "400",
+          "default": "0",
           "values": null,
-          "description": "Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 400.",
+          "description": "Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0.",
           "deprecated": null
         }
       ],

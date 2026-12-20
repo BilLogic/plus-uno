@@ -69,7 +69,7 @@ describe('Flows › Toolkit › Session view › Work with students', () => {
         const user = userEvent.setup();
         renderFlow();
         await title('Work with students');
-        await switchTo(user, 'Westview K-8 · Mr. Okafor · today 2:15 PM');
+        await switchTo(user, 'Mr. Okafor · 2:15 PM');
         await title('Get ready');
         await user.click(stage('Work with students'));
         await title('Work with students');
@@ -92,9 +92,9 @@ describe('Flows › Toolkit › Session view › Work with students', () => {
         await title('Work with students');
         expect(attendance('Wren Haddad')).toHaveAccessibleName('Attendance for Wren Haddad: Late');
 
-        await switchTo(user, 'Westview K-8 · Mr. Okafor · today 2:15 PM');
+        await switchTo(user, 'Mr. Okafor · 2:15 PM');
         await title('Get ready');
-        await switchTo(user, 'Lincoln Middle · Ms. Whitaker · today 3:30 PM');
+        await switchTo(user, 'Ms. Whitaker · 3:30 PM');
         await title('Work with students');
         expect(engagement('Wren Haddad')).toHaveAccessibleName('Engagement for Wren Haddad: Fully engaged');
 
