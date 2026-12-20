@@ -1,0 +1,263 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as NavigationMenuStories from './NavigationMenu.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+import MotionSection from '@/storybook-docs/motion-section.jsx';
+
+<Meta of={NavigationMenuStories} tags={['dev']} />
+
+<Title />
+A website's main links, with groups that open as panels.
+
+<DocsTabs of={NavigationMenuStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/navigation/NavigationMenu"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={NavigationMenuStories.InUse} title="Public header" description="Logo, main links with an open panel of described pages, and a Log in action." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## States
+
+<ComponentExample of={NavigationMenuStories.Rest} title="Rest" description="Closed bar showing plain links, group buttons, logo, and Log in action." />
+
+<ComponentExample of={NavigationMenuStories.Open} title="Open" description="Plain links inside a panel hug their text width without extra description lines." />
+
+<ComponentExample of={NavigationMenuStories.CurrentPage} title="Current page" description="Highlights the active top-level link in the row." />
+
+<ComponentExample of={NavigationMenuStories.CurrentInPanel} title="Current page in panel" description="Marks the current page inside a group panel with selected fill and border." />
+
+<ComponentExample of={NavigationMenuStories.Disabled} title="Disabled" description="Dims a disabled group button and keeps its panel from opening." />
+
+<ComponentExample of={NavigationMenuStories.Focused} title="Focused" description="Draws the focus ring around a focused item in the row." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Keyboard and hover
+
+<ComponentExample of={NavigationMenuStories.Keyboard} title="Keyboard navigation" description="Arrow keys open a group, move through its links, and Escape closes back to the button." />
+
+<ComponentExample of={NavigationMenuStories.Hover} title="Hover" description="Hovering opens a panel, swaps cleanly to the next group, and closes when leaving." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Space and long names
+
+<ComponentExample of={NavigationMenuStories.LongNames} title="Long names" description="Wraps long labels inside the panel's maximum width so no row overflows." />
+
+<ComponentExample of={NavigationMenuStories.ManyLinks} title="Many links" description="Scrolls long panels within the available viewport height." />
+
+<ComponentExample of={NavigationMenuStories.SmallScreen} title="Small screen" description="Moves links into one Menu button with collapsible groups when the row does not fit." />
+
+<ComponentExample of={NavigationMenuStories.SmallScreenClosed} title="Small screen closed" description="Keeps the logo, end action, and Menu button aligned when collapsed." />
+
+<ComponentExample of={NavigationMenuStories.SmallScreenLongNames} title="Small screen with long names" description="Wraps long group and link names inside the narrow menu without overflowing." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Motion
+
+<MotionSection component="NavigationMenu" />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={NavigationMenuStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+No PLUS screen uses `NavigationMenu` yet. It fits the top header of a public PLUS site where visitors move between overview pages and topic groups.
+
+When the row does not fit the available width, the links move into one Menu button and each group opens in place. `value` controls which group panel is open in the row and does not open a group inside the small menu.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- `Sidebar`: use inside the PLUS app for persistent workspace navigation.
+- `Tabs`: use to switch views of one subject on the same page.
+- `Menubar`: use for a row of menus containing commands and actions rather than site links.
+- `DropdownMenu`: use for one button that opens a list of actions.
+- `Link`: use for a single link inside text or a sentence.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Before slot** (`elemBefore`). Holds the site logo at the start of the bar.
+2. **Row or Menu** (`items`). Shows plain links and group buttons across the bar, or a single Menu button when collapsed.
+3. **Panel.** A floating surface below the open group button holding the group's links and optional descriptions.
+4. **After slot** (`elemAfter`). Holds one primary end action such as Log in.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Subtle links and group buttons sit in one row with closed chevrons.</td></tr>
+<tr><td>Hovered</td><td>Neutral subtle background on links; hovering a group opens its panel.</td></tr>
+<tr><td>Pressed</td><td>Pressed neutral background, or selected pressed background on a current link.</td></tr>
+<tr><td>Open</td><td>The active group button stays selected with an up chevron and its panel opens below.</td></tr>
+<tr><td>Focused</td><td>Draws the focus ring inside links and around top-level buttons.</td></tr>
+<tr><td>Current page</td><td>Marks the active link with <code>aria-current="page"</code>, the selected fill and edge, and a medium label.</td></tr>
+<tr><td>Disabled</td><td>Disabled group buttons dim and do not open in either the row or the small menu.</td></tr>
+<tr><td>Small</td><td>Collapses the row into a Menu button whose drawer expands groups in place.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Bar layout</td><td><code>--inline-lg</code>, <code>--inline-md</code>, <code>--stack-lg</code>, <code>--pad-x-lg</code>, <code>--ds-surface</code>, <code>--ds-text</code></td></tr>
+<tr><td>Panel surface</td><td><code>--layer-popup</code>, <code>--viewport-width</code>, <code>--viewport-height</code>, <code>--available-height</code>, <code>--ds-surface-overlay</code>, <code>--border-width-default</code>, <code>--popup-radius</code>, <code>--ds-shadow-overlay</code></td></tr>
+<tr><td>Panel content</td><td><code>--popup-min-width</code>, <code>--popup-max-width</code>, <code>--dropdown-menu-pad</code>, <code>--ds-motion-appearance-fast-duration</code>, <code>--ds-motion-appearance-fast</code></td></tr>
+<tr><td>Link states</td><td><code>--ds-background-neutral-subtle-hovered</code>, <code>--ds-background-neutral-subtle-pressed</code>, <code>--focus-ring-width</code></td></tr>
+<tr><td>Described and current links</td><td><code>--stack-sm</code>, <code>--pad-y-lg</code>, <code>--type-weight-medium</code>, <code>--body-default</code>, <code>--body-default-tracking</code>, <code>--ds-text-subtle</code>, <code>--ds-background-selected</code>, <code>--ds-background-selected-hovered</code>, <code>--ds-background-selected-pressed</code>, <code>--ds-text-selected</code>, <code>--ds-border-selected</code></td></tr>
+<tr><td>Small menu and groups</td><td><code>--ds-icon-subtle</code>, <code>--ds-text-disabled</code>, <code>--ds-icon-disabled</code>, <code>--ds-border</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Keep three or four links in each group.
+
+Short panels are easy to scan at a glance and stay comfortable on shorter viewports.
+
+### Name groups by audience or topic.
+
+Use clear names like "For schools" or "For tutors" so visitors recognize their section right away.
+
+### Mark the current page.
+
+Set `current` on the active link so people know where they are both in the bar and inside a group panel.
+
+### Put a group's overview page first in its panel.
+
+A group's name opens a panel and is not itself a link, so visitors need an overview link inside the panel.
+
+### Keep one action at the end.
+
+Reserve `elemAfter` for a single primary action like Log in so the header stays uncluttered.
+
+```jsx
+<NavigationMenu
+    label="Main"
+    elemBefore={<a href="/" aria-label="PLUS home"><Logo /></a>}
+    elemAfter={<LinkButton href="/log-in" appearance="primary">Log in</LinkButton>}
+    items={[
+        {
+            value: 'schools',
+            label: 'For schools',
+            links: [
+                { label: 'How PLUS works', description: 'Math tutoring in the school day', href: '/how', current: true },
+                { label: 'Results', description: 'What students gained last year', href: '/results' },
+            ],
+        },
+        { label: 'About', href: '/about' },
+    ]}
+/>
+```
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Use short one- or two-word names for top-level links and groups.</td><td>Write full sentences in the top navigation bar.</td></tr>
+<tr><td>Write concise one-line descriptions when links need extra context.</td><td>Repeat the link label inside its description.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **Navigation landmark.** Renders real links inside a navigation landmark, never menu or menuitem roles. Name the landmark with `label` whenever a page has more than one navigation region.
+- **Row and panel keys.** Left and Right arrow keys move along the top row. Pressing Down arrow on a group opens its panel and focuses the first link. Up and Down arrow keys move through links inside an open panel, and Home and End jump to the first or last item.
+- **Tab and Escape.** Tab walks through the open panel and continues to the next item in the bar. Escape closes the open panel or the small menu and returns focus to the button that opened it.
+- **Touch and hover.** Tapping or clicking opens a group reliably on touch and pointer devices. Hover is an extra convenience on desktop and never the only way to open a panel.
+- **Reduced motion.** With reduced motion enabled, panel transitions keep only a simple fade.
+- **Agent readable and controllable.** An agent reads which panel is open and can open or close one, and reads each shown link's address and whether it is the current page.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `Sidebar`: persistent vertical navigation inside the PLUS app.
+- `Tabs`: switches between views on the same page.
+- `DropdownMenu`: opens a menu of actions from a button.
+- `Link`: inline text link.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

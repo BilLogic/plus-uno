@@ -157,6 +157,9 @@ Every template's, pattern's and component's enter, exit and change motion, one l
 | Link | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | LinkButton | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | LinkIconButton | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
+| NavigationMenu | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
+| NavigationMenu | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
+| NavigationMenu | component | change | Swap content in place | `--ds-motion-appearance-fast` |  |
 | NotificationItem | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | OneTimeCode | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | PageHeader | component | change | Scroll to a spot on the page | `--ds-motion-linear` |  |

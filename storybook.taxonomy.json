@@ -103,6 +103,7 @@
     "Navigation": [
       "Breadcrumbs",
       "Link",
+      "Navigation menu",
       "Navigation system",
       "Sidebar tab",
       "Pagination",
@@ -381,6 +382,7 @@
       [
         "Breadcrumbs",
         "Link",
+        "Navigation menu",
         "Navigation system",
         [
           "Navigation system",

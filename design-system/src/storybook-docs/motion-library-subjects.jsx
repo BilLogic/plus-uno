@@ -40,6 +40,7 @@ import {
     Link,
     LinkButton,
     LinkIconButton,
+    NavigationMenu,
     NotificationItem,
     OneTimeCode,
     PageHeader,
@@ -520,6 +521,20 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             label="Open in new tab"
             onClick={(e) => e.preventDefault()}
         />
+    ),
+
+    NavigationMenu: ({ event, step }) => (
+        <div style={{ width: '100%' }}>
+            <NavigationMenu
+                label="Main"
+                items={[
+                    { value: 'schools', label: 'For schools', links: [{ label: 'How PLUS works', href: '#how' }, { label: 'Results', href: '#results' }] },
+                    { value: 'tutors', label: 'For tutors', links: [{ label: 'Become a tutor', href: '#tutor' }, { label: 'Training', href: '#training' }] },
+                ]}
+                value={event?.event === 'exit' || step !== 'landing' ? null : 'schools'}
+                onValueChange={NOOP}
+            />
+        </div>
     ),
 
     NotificationItem: ({ step }) => (
