@@ -38,6 +38,7 @@ import {
     LinkButton,
     LinkIconButton,
     NotificationItem,
+    OneTimeCode,
     PageHeader,
     Pagination,
     Popup,
@@ -511,6 +512,15 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 onMarkRead={NOOP}
             />
         </div>
+    ),
+
+    OneTimeCode: ({ step }) => (
+        <OneTimeCode
+            label="Sign-in code"
+            value="123456"
+            isLoading={step === 'landing'}
+            onValueChange={NOOP}
+        />
     ),
 
     PageHeader: () => (
