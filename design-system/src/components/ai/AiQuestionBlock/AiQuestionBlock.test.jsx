@@ -1,6 +1,7 @@
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import AiQuestionBlock, { AI_QUESTION_STATUSES, AI_QUESTION_STEP_MS, AI_QUESTION_TIMEOUT_MS } from '.';
 
 const QUESTION = 'What helped Maya follow the fractions lesson today?';
@@ -14,6 +15,21 @@ const line = () => document.querySelector('.plus-ai-question__status').textConte
 const announcer = () => document.querySelector('.plus-ai-question [role="status"].visually-hidden'); // the Tag carries its own, empty, status
 const THIRD = { key: 'transcript', icon: 'video', label: 'Past transcript', status: 'Reading a past transcript' };
 const EMPTY = 'No question for Maya';
+
+describe('AiQuestionBlock — agent layer', () => {
+    it('exposes the Thought through sources disclosure to an agent', async () => {
+        const agent = createAgent();
+        render(ready({ sources: SOURCES }));
+        const snap = agent.snapshot();
+        const entry = snap.find((c) => c.component === 'collapsible' && c.label === 'Thought through 2 sources');
+        expect(entry).toBeDefined();
+        expect(entry.open).toBe(false);
+
+        await agent.act({ steps: [{ ref: entry.ref, action: 'open' }] });
+        expect(screen.getByText('Today she went quiet.')).toBeInTheDocument();
+        expect(agent.snapshot().find((c) => c.ref === entry.ref).open).toBe(true);
+    });
+});
 
 describe('AiQuestionBlock', () => {
     beforeEach(() => vi.useFakeTimers());
