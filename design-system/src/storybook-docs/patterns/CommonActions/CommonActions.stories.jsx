@@ -391,7 +391,7 @@ export const SendingShown = {
         await settleAnimations(canvasElement.ownerDocument.body);
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
-        await expect(canvas.getByRole('button', { name: 'Save session' }), 'the spinner button disables').toBeDisabled();
+        await expect(canvas.getByRole('button', { name: 'Save session' }), 'the spinner button takes no press').toHaveAttribute('aria-disabled', 'true');
         await expect(canvas.getByRole('button', { name: 'Discard' }), 'Discard stays live').not.toBeDisabled();
         await fitsCanvas(canvasElement);
     },
@@ -409,7 +409,7 @@ export const SendingKeepsWidth = {
         const footer = canvasElement.querySelector('[data-probe="footer"]');
         const before = { width: rect(save).width, height: rect(footer).height };
         await userEvent.click(save);
-        await waitFor(() => expect(save).toBeDisabled());
+        await waitFor(() => expect(save).toHaveAttribute('aria-disabled', 'true'));
         await expect(rect(save).width, 'the button keeps its width').toBeCloseTo(before.width, 0);
         await expect(rect(footer).height, 'the footer keeps its height').toBeCloseTo(before.height, 0);
         await expect(canvas.getByRole('button', { name: 'Discard' }), 'Discard stays live').not.toBeDisabled();
