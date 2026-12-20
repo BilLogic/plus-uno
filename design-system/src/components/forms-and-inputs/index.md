@@ -2,7 +2,7 @@
 
 # Forms and inputs
 
-40 components. Each row links to the generated facts; the three columns after it are the
+41 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -41,6 +41,10 @@ authored half, counted rather than assumed.
 - **[CloseButton](CloseButton/index.md)** — Use `CloseButton` wherever a surface closes as a whole, such as the corner of a `Modal`, the end of a `SectionMessage`, a `Flag` or a `Panel`.
   - For removing one item from a set or using a different glyph, use `IconButton`.
   - For a labeled Cancel action in a footer, use `Button`.
+- **[ColorPicker](ColorPicker/index.md)** — No PLUS screen uses `ColorPicker` yet. Use it when a form needs to store a specific color as data, such as a partner school's color.
+  - `TagInput`: a tag's color is chosen in `TagInput`'s own option menu, from the ten named tag colors, so never put a `ColorPicker` there.
+  - `Select` or `RadioGroup`: use when the choice is a named category that happens to have a color.
+  - `ColorPicker`: use when the color itself is the data and any color may be right.
 - **[Comment](Comment/index.md)** — Use `Comment` for one entry in a threaded discussion, such as a note on a session or a reply in a review thread.
   - For a plain multi-line input with no author or thread context, use `TextArea`.
   - For formatted notes with lists or links, use `RichTextEditor`.
@@ -124,6 +128,7 @@ authored half, counted rather than assumed.
 - **[SearchField](SearchField/index.md)** — Use `SearchField` to find a record by typing. In `active` and `basic` modes, matches appear in the table or list being searched, never under the field: the count sits in that header, and the no-matches message in its body. Pass `suggestions` (an array of strings) in `active` or `basic` mode to suggest matching queries in the panel as someone types; choosing a suggestion fills the field (and runs `onSearch` in `basic` mode).
   - For picking a value from a known option list, use `Select`.
   - For narrowing a list by a category in a Section header, use `FilterButton`, `PopupSelect` or `FilterMenu`.
+  - For finding an action and running it from the keyboard, use `CommandMenu`.
   - For general single-line text entry in a form, use `TextField`.
 - **[SegmentedControl](SegmentedControl/index.md)** — Use `SegmentedControl` to change how the same content is shown: Table or Cards, Day, Week or Month, Form or Code. The choice applies at once and there is no apply step. Exactly one segment is selected.
   - For switching between sections of a page that each hold their own content, use `Tabs`.
@@ -149,6 +154,7 @@ authored half, counted rather than assumed.
   - For one value from a list, use `Select`.
   - For several values from a fixed list nobody adds to, use `Select` with `isMulti`.
   - For up to five multi-select options visible all at once, use `CheckboxGroup`.
+  - For a color saved as its own value, use `ColorPicker`.
 - **[TextArea](TextArea/index.md)** — Use `TextArea` for free-form plain text over several lines, such as session notes, feedback or a reason.
   - For a single-line answer, use `TextField`.
   - For multi-line text that requires formatting such as lists or links, use `RichTextEditor`.
@@ -179,6 +185,7 @@ authored half, counted rather than assumed.
 | [CheckboxGroup](CheckboxGroup/index.md) | 22 | ✅ | ✅ | ✅ |
 | [ChoiceGrid](ChoiceGrid/index.md) | 15 | ✅ | ✅ | ✅ |
 | [CloseButton](CloseButton/index.md) | 5 | ✅ | ✅ | ✅ |
+| [ColorPicker](ColorPicker/index.md) | 23 | ✅ | ✕ | ✅ |
 | [Comment](Comment/index.md) | 14 | ✅ | ✅ | ✅ |
 | [DatePicker](DatePicker/index.md) | 27 | ✅ | ✅ | ✅ |
 | [DateTimePicker](DateTimePicker/index.md) | 32 | ✅ | ✅ | ✅ |
@@ -212,7 +219,7 @@ authored half, counted rather than assumed.
 | [Toggle](Toggle/index.md) | 23 | ✅ | ✅ | ✅ |
 | [TreeSelect](TreeSelect/index.md) | 19 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 39/40 (98%) · Correct/incorrect 36/40 (90%) · Accessibility 39/40 (98%)
+**Authored coverage:** When to use 40/41 (98%) · Correct/incorrect 36/41 (88%) · Accessibility 40/41 (98%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

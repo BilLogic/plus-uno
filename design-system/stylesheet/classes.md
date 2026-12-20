@@ -47,6 +47,8 @@ and markup come from the component's source and docs
 | `CloseButton` | `.plus-close-btn` | `--inverse` |  |
 | `Code` | `.plus-code` |  |  |
 | `CodeBlock` | `.plus-code-block` | `--wrap` | `__line` `__marker` `__number` `__text` |
+| `ColorPicker` | `.plus-color-picker` |  | `__area` `__check` `__chip` `__control` `__custom` `__field` `__hex` `__hue` `__panel` `__popup` `__preset` `__preset--light` `__presets` `__thumb` `__thumb--hue` `__value` |
+| `CommandMenu` | `.plus-command-menu` |  | `__hints` `__list` `__message` `__panel` `__search` |
 | `Comment` | `.plus-comment` | `--highlighted` | `-actions` `-author` `-avatar` `-content` `-edited` `-header` `-main` `-replies` `-restricted` `-row` `-saving` `-time` |
 | `CompetencyTag` | `.plus-competency-tag` | `--spacious` | `__icon` |
 | `CountTag` | `.plus-count` | `--bold` `--danger` `--discovery` `--dot` `--info` `--inverse` `--neutral` `--ring` `--subtle` `--success` `--warning` | `__label` `__value` |
@@ -67,7 +69,7 @@ and markup come from the component's source and docs
 | `FilterMenu` | `.plus-filter-menu` | `--side-by-side` `--stacked` | `__categories` `__category` `__footer` |
 | `Flag` | `.plus-flag` | `--bold` `--error` `--information` `--success` `--timer` `--warning` | `-action` `-actions` `-body` `-container` `-content` `-controls` `-expand` `-header` `-icon` `-interactive-demo` `-interactive-demo__trigger` `-list` `-lone` `-timer` `-timestamp` `-title` |
 | `FooterActions` | `.plus-footer-actions` |  | `__leading` `__leading--single` `__track-1` `__track-1-2` `__track-1-4` `__track-2` `__track-3` `__track-3-4` `__track-4` |
-| `Frame` | `.plus-frame` |  | `__content` `__content--full` `__content--reading` `__edge` `__head` `__head--reading` `__panel` `__panel--docked` `__panel--narrow` `__panel--overlay` `__panel--peek` `__panel-edge` `__panel-host` `__row` `__sidebar` `__sidebar--docked` `__sidebar--raised` `__sidebar-host` `__splitter` `__surface` `__toggle` |
+| `Frame` | `.plus-frame` |  | `__content` `__content--full` `__content--reading` `__edge` `__head` `__head--reading` `__panel` `__panel--docked` `__panel--narrow` `__panel--overlay` `__panel--peek` `__panel-edge` `__row` `__sidebar` `__sidebar--docked` `__sidebar--raised` `__sidebar-host` `__splitter` `__surface` `__toggle` |
 | `GenerativeBorder` | `.plus-generative-border` |  | `__ring` |
 | `Heading` | `.plus-heading` |  |  |
 | `Icon` | `.plus-icon` | `--color-brand` `--color-danger` `--color-default` `--color-disabled` `--color-discovery` `--color-information` `--color-inverse` `--color-selected` `--color-subtle` `--color-subtlest` `--color-success` `--color-warning` `--color-warning-inverse` `--size-12` `--size-16` |  |

@@ -22,7 +22,7 @@ const titleCell = { display: 'flex', alignItems: 'center', gap: 'var(--inline-lg
 
 // The cover slot: 16:9, as wide as the large image size, so its height stays
 // under the compact Button that sets the row height. It is drawn on every
-// module row, empty or not, so titles start at the same left edge.
+// row of the table, empty or not, so titles start at the same left edge.
 const coverSlot = {
     flex: 'none',
     inlineSize: 'var(--image-lg)',
@@ -32,7 +32,7 @@ const coverSlot = {
 };
 const coverImage = { inlineSize: '100%', blockSize: '100%', objectFit: 'cover' };
 
-/** A module's cover thumbnail, decorative: the title names the row. */
+/** A step's cover thumbnail, decorative: the title names the row. */
 const Cover = ({ src }) => (
     <span style={coverSlot} aria-hidden="true">
         {src ? <Image src={src} alt="" style={coverImage} /> : null}
@@ -167,7 +167,7 @@ const stepShape = PropTypes.shape({
     time: PropTypes.string.isRequired,
     status: PropTypes.oneOf(Object.keys(STATUS)).isRequired,
     action: PropTypes.string,
-    /** A module's cover picture (a URL); without one its title keeps its place. */
+    /** The step's cover picture (a URL); without one its title keeps its place. */
     cover: PropTypes.string,
     lockTip: PropTypes.string,
 });

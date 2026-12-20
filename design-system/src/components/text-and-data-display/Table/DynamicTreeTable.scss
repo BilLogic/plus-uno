@@ -38,6 +38,11 @@
         padding-block: var(--table-pad-y-cell);
     }
 
+    // So does a head label that wraps. A sortable one pads its button instead.
+    thead th.plus-table-head-cell--wrap {
+        padding-block: var(--table-pad-y-cell);
+    }
+
     // A row's fill is the pattern's layer alone, so a frozen cell keeps it.
     tbody tr.plus-table-row {
         background-color: transparent;

@@ -389,6 +389,8 @@ export const KeyUnder1024 = {
     name: 'Key state: Under 1024',
     render: () => sized(<PanelFrame label="Session details" panel={<DetailsPanel />} />, FRAME_LAYOUT.dockMin - 124),
     play: async ({ canvasElement }) => {
+        // The Frame measures itself on mount and its Sidebar leaves; a leaving Sidebar is inert.
+        await waitFor(() => expect(canvasElement.querySelector('.plus-frame__sidebar[data-leaving]'), 'the Sidebar has left').toBeNull());
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
         const { frame, panel } = frameParts(canvasElement);

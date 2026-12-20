@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { INERT_SELECTOR, expectFullScale, expectNotInert } from './live-example-asserts.js';
+import { expectFullScale, expectNotInert } from './live-example-asserts.js';
 
 describe('live-example-asserts', () => {
     afterEach(() => {
@@ -9,8 +9,17 @@ describe('live-example-asserts', () => {
     it('passes expectNotInert when only Base UI popup siblings are marked inert', async () => {
         const host = document.createElement('div');
         host.innerHTML = '<div data-base-ui-inert inert></div><button type="button">Open</button>';
-        expect(INERT_SELECTOR).toBe('[inert]:not([data-base-ui-inert])');
         await expectNotInert(host);
+    });
+
+    it('passes the page under a Frame\'s modal Panel, and fails the same page under a docked one', async () => {
+        const row = (panel) => {
+            const host = document.createElement('div');
+            host.innerHTML = `<div class="plus-frame__row"><div class="plus-frame__surface" inert></div><div class="plus-frame__panel" ${panel}></div></div>`;
+            return host;
+        };
+        await expectNotInert(row('aria-modal="true"'));
+        await expect(expectNotInert(row(''))).rejects.toThrow();
     });
 
     it('fails expectNotInert when a non-Base-UI descendant or ancestor is inert', async () => {

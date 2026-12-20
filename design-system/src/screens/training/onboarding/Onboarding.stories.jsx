@@ -100,14 +100,6 @@ export const Onboarding = {
 export const Loading = {
     name: 'Loading',
     args: { state: 'loading' },
-    parameters: {
-        a11y: {
-            config: {
-                // The page area scrolls inside the full-height Frame, and while onboarding loads it holds nothing to focus.
-                rules: [{ id: 'scrollable-region-focusable', enabled: false }],
-            },
-        },
-    },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Onboarding' })).toBeInTheDocument();

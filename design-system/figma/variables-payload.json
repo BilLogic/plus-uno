@@ -1580,6 +1580,34 @@
           }
         },
         {
+          "name": "Picker/area-height",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--picker-area-height)"
+          }
+        },
+        {
+          "name": "Picker/track-height",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--picker-track-height)"
+          }
+        },
+        {
+          "name": "Picker/chip-radius",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--picker-chip-radius)"
+          }
+        },
+        {
+          "name": "Picker/thumb-size",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--picker-thumb-size)"
+          }
+        },
+        {
           "name": "Avatar/size-96",
           "resolvedType": "FLOAT",
           "codeSyntax": {

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
@@ -89,8 +89,11 @@ export const PanelOverlay = ({
     const [pressedOutside, setPressedOutside] = useState(false);
     useEffect(() => { if (visible) setPressedOutside(false); }, [visible]);
     // ui-sdk focuses without scrolling, so a page scrolled down would leave the Panel out of view.
+    // A page that loads with the Panel open stays at its top.
+    const openFromLoad = useRef(open);
+    if (!open) openFromLoad.current = false;
     useEffect(() => {
-        if (!visible || !panelNode) return undefined;
+        if (!visible || !panelNode || openFromLoad.current) return undefined;
         const show = () => [panelNode, document.activeElement].forEach((node) => node.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' }));
         if (panelNode.contains(document.activeElement)) {
             show();
