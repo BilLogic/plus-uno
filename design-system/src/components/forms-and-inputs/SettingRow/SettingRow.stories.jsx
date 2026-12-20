@@ -55,11 +55,11 @@ export default {
             control: 'text',
             table: { category: 'Validation' },
         },
-        isDisabled: {
+        disabled: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
-        isReadOnly: {
+        readOnly: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
@@ -376,7 +376,7 @@ export const DisabledWithReason = {
             <SettingRow
                 label="Calendar invites"
                 description="Connect Google Calendar above to send invites automatically."
-                isDisabled
+                disabled
                 control={<Toggle isChecked={false} onChange={() => {}} />}
             />
         </div>
@@ -402,7 +402,7 @@ export const ReadOnly = {
             <SettingRow
                 label="Background check reminders"
                 description="Managed by your program supervisor; required for active tutors."
-                isReadOnly
+                readOnly
                 control={<Toggle defaultChecked />}
             />
         </div>
@@ -450,8 +450,8 @@ export const Interactive = {
         label: 'Session reminders',
         description: 'Send an email before each scheduled tutoring session.',
         error: '',
-        isDisabled: false,
-        isReadOnly: false,
+        disabled: false,
+        readOnly: false,
     },
     render: (args) => (
         <div style={containerStyle}>

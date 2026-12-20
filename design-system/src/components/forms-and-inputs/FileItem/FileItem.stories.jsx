@@ -81,11 +81,11 @@ export default {
             options: FILE_ITEM_REMOVALS,
             table: { category: 'Behavior' },
         },
-        isReadOnly: {
+        readOnly: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
-        isDisabled: {
+        disabled: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
@@ -388,7 +388,7 @@ export const ReadOnly = {
                 fileType="video"
                 meta="48.2 MB"
                 href="#zoom-recording"
-                isReadOnly
+                readOnly
             />
         </div>
     ),
@@ -409,7 +409,7 @@ export const Disabled = {
                 fileType="video"
                 meta="48.2 MB"
                 href="#zoom-recording"
-                isDisabled
+                disabled
             />
         </div>
     ),
@@ -479,7 +479,7 @@ export const Interactive = {
         fileType: 'video',
         removal: 'cancel',
         href: '',
-        isReadOnly: false,
-        isDisabled: false,
+        readOnly: false,
+        disabled: false,
     },
 };

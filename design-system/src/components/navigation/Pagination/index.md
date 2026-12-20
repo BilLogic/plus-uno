@@ -124,6 +124,7 @@ Don't: Only a window of numbers, with no total.
   shareable, render your own anchors with real URLs.
 - **Focus is a ring inside the segment** (`--focus-ring-width`), and the current page keeps an
   outline in forced-colors mode.
+- **Agents.** Reads `page` and `pageCount` and navigates via `setPage`, `next`, and `previous`.
 
 ## Related
 

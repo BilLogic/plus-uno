@@ -1,5 +1,5 @@
 import { useMotionReduced } from '@/lib/motionPreference';
-import React, { useRef } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { useOverlayPresence } from '@/lib/overlayMotion';
 import PropTypes from 'prop-types';
 
@@ -15,6 +15,8 @@ const Blanket = ({
     screenWidth,
     screenHeight,
     onBlanketClick,
+    onClick,
+    ref,
     className = '',
     style,
     children,
@@ -22,6 +24,11 @@ const Blanket = ({
 }) => {
     const reduced = useMotionReduced();
     const surface = useRef(null);
+    const setSurface = useCallback((node) => {
+        surface.current = node;
+        if (typeof ref === 'function') ref(node);
+        else if (ref) ref.current = node;
+    }, [ref]);
     const present = useOverlayPresence(inline ? show : true, surface);
 
     const classes = [
@@ -45,6 +52,7 @@ const Blanket = ({
     };
 
     const handleClick = (event) => {
+        onClick?.(event);
         if (onBlanketClick && event.target === event.currentTarget) {
             onBlanketClick(event);
         }
@@ -54,19 +62,19 @@ const Blanket = ({
 
     // `data-ending-style` fades the dim out in both modes. Only the inline Blanket goes inert as it
     // leaves: the portaled one holds the focused Dialog, and inert would strip focus to the body
-    // before Base UI can hand it back to the trigger.
+    // before ui-sdk can hand it back to the trigger.
 
     return (
         <div
+            {...props}
             data-reduced={reduced ? 'true' : undefined}
-            ref={surface}
+            ref={setSurface}
             data-ending-style={!show ? '' : undefined}
             aria-hidden={inline && !show ? true : undefined}
             inert={inline && !show ? true : undefined}
             className={classes}
             style={blanketStyle}
             onClick={handleClick}
-            {...props}
         >
             {children}
         </div>
@@ -79,6 +87,8 @@ Blanket.propTypes = {
     screenWidth: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     screenHeight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     onBlanketClick: PropTypes.func,
+    onClick: PropTypes.func,
+    ref: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     className: PropTypes.string,
     style: PropTypes.object,
     children: PropTypes.node,

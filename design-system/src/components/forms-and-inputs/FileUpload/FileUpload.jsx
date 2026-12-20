@@ -1,5 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { useAgentLayer } from '@/lib/agentLayer';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import Button from '@/components/forms-and-inputs/Button';
 import useFieldId from '../useFieldId';
 import { LabelMarker } from '@/lib/field';
@@ -16,36 +18,37 @@ function collectFileItemStatuses(children, out = []) {
         }
         const typeName = child.type?.displayName || child.type?.name;
         if (typeName === 'FileItem' || (child.props && 'status' in child.props && 'name' in child.props)) {
-            out.push(child.props.status);
+            out.push({ name: child.props.name, status: child.props.status });
         }
     });
     return out;
 }
 
 /** FileUpload: a form field that opens the platform file or folder picker, accepts drops, and displays chosen FileItem rows below the drop zone. */
-const FileUpload = ({
-    id,
-    name,
-    label,
-    labelMarker,
-    isRequired = false,
-    description,
-    acceptedFormats,
-    allowFolders = false,
-    isDisabled = false,
-    isReadOnly = false,
-    validation = 'none',
-    validationMessage,
-    buttonText = 'Choose a file',
-    className = '',
-    style,
-    onChange,
-    onDrop,
-    onFocus,
-    onBlur,
-    children,
-    ...props
-}) => {
+const FileUpload = (rawProps) => {
+    const {
+        id,
+        name,
+        label,
+        labelMarker,
+        required = false,
+        description,
+        acceptedFormats,
+        allowFolders = false,
+        disabled = false,
+        readOnly = false,
+        validation = 'none',
+        validationMessage,
+        buttonText = 'Choose a file',
+        className = '',
+        style,
+        onChange,
+        onDrop,
+        onFocus,
+        onBlur,
+        children,
+        ...props
+    } = resolveLegacyProps('FileUpload', rawProps);
     const [isFocused, setIsFocused] = useState(false);
     const [isDragOver, setIsDragOver] = useState(false);
     const dragDepthRef = useRef(0);
@@ -68,18 +71,19 @@ const FileUpload = ({
         }
     };
 
+    const fileItems = useMemo(() => collectFileItemStatuses(children), [children]);
+
     const batchStatus = useMemo(() => {
-        const statuses = collectFileItemStatuses(children);
-        const uploadingCount = statuses.filter((s) => s === 'uploading').length;
+        const uploadingCount = fileItems.filter((item) => item.status === 'uploading').length;
         if (uploadingCount === 0) return null;
-        const doneCount = statuses.filter((s) => s === 'done').length;
+        const doneCount = fileItems.filter((item) => item.status === 'done').length;
         const current = doneCount + uploadingCount;
-        return `Uploading ${current} of ${statuses.length}`;
-    }, [children]);
+        return `Uploading ${current} of ${fileItems.length}`;
+    }, [fileItems]);
 
     const contextValue = useMemo(
-        () => ({ isDisabled, isReadOnly }),
-        [isDisabled, isReadOnly]
+        () => ({ isDisabled: disabled, isReadOnly: readOnly }),
+        [disabled, readOnly]
     );
 
     const handleFocus = (e) => {
@@ -94,40 +98,40 @@ const FileUpload = ({
 
     const handleButtonClick = (e) => {
         e.preventDefault();
-        if (!isDisabled && !isReadOnly && fileInputRef.current) {
+        if (!disabled && !readOnly && fileInputRef.current) {
             fileInputRef.current.click();
         }
     };
 
     const handleFolderClick = (e) => {
         e.preventDefault();
-        if (!isDisabled && !isReadOnly && folderInputRef.current) {
+        if (!disabled && !readOnly && folderInputRef.current) {
             folderInputRef.current.click();
         }
     };
 
     const handleFileChange = (e) => {
-        if (isDisabled || isReadOnly) return;
+        if (disabled || readOnly) return;
         if (onChange) {
             onChange(e);
         }
     };
 
     const handleDragEnter = (e) => {
-        if (isDisabled || isReadOnly) return;
+        if (disabled || readOnly) return;
         e.preventDefault();
         dragDepthRef.current += 1;
         setIsDragOver(true);
     };
 
     const handleDragOver = (e) => {
-        if (isDisabled || isReadOnly) return;
+        if (disabled || readOnly) return;
         e.preventDefault();
         if (!isDragOver) setIsDragOver(true);
     };
 
     const handleDragLeave = (e) => {
-        if (isDisabled || isReadOnly) return;
+        if (disabled || readOnly) return;
         e.preventDefault();
         dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
         if (dragDepthRef.current === 0) {
@@ -138,7 +142,7 @@ const FileUpload = ({
     const handleDrop = (e) => {
         dragDepthRef.current = 0;
         setIsDragOver(false);
-        if (isDisabled || isReadOnly) {
+        if (disabled || readOnly) {
             e.preventDefault();
             return;
         }
@@ -172,6 +176,63 @@ const FileUpload = ({
         ? acceptedFormats.join(',')
         : undefined;
 
+    const multiple = Boolean(allowFolders || props.multiple);
+    const shownMessage = state !== 'none' && validationMessage ? validationMessage : null;
+
+    const fileInput = useAgentLayer(
+        {
+            name: 'file-upload',
+            state: {
+                files: fileItems,
+                accept: acceptAttribute ?? null,
+                multiple,
+                required,
+                invalid: state === 'invalid',
+                message: shownMessage,
+                disabled,
+                readOnly,
+            },
+            actions: {
+                open: () => fileInputRef.current?.click(),
+                addFiles: (files) => {
+                    const list = Array.from(files ?? []);
+                    const nextFiles = multiple ? list : list.slice(0, 1);
+                    if (onChange) {
+                        const target = { files: nextFiles, name, id: fieldId };
+                        onChange({ target, currentTarget: target });
+                    } else {
+                        onDrop?.({ dataTransfer: { files: nextFiles }, preventDefault() {} });
+                    }
+                },
+            },
+        },
+        <input
+            ref={fileInputRef}
+            type="file"
+            id={fieldId}
+            name={name}
+            accept={acceptAttribute}
+            multiple={multiple}
+            disabled={disabled}
+            onChange={handleFileChange}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
+            onClick={readOnly ? (event) => event.preventDefault() : undefined}
+            onKeyDown={readOnly ? (event) => { if (event.key === 'Enter' || event.key === ' ') event.preventDefault(); } : undefined}
+            className="plus-file-upload-input"
+            aria-label={label ? undefined : 'File upload'}
+            {...props}
+            aria-describedby={[
+                props['aria-describedby'],
+                descriptionText ? descriptionId : undefined,
+                validationId,
+            ].filter(Boolean).join(' ') || undefined}
+            aria-required={required || undefined}
+            aria-invalid={state === 'invalid' || undefined}
+            aria-readonly={readOnly || undefined}
+        />
+    );
+
     return (
         <FileUploadContext.Provider value={contextValue}>
             <div
@@ -181,8 +242,8 @@ const FileUpload = ({
                 {(label || batchStatus) && (
                     <div className="plus-file-upload-label-row">
                         {label && (
-                            <label htmlFor={fieldId} className={`plus-file-upload-label ${isDisabled ? 'plus-file-upload-label-disabled' : ''}`}>
-                                {label}<LabelMarker marker={labelMarker} isRequired={isRequired} />
+                            <label htmlFor={fieldId} className={`plus-file-upload-label ${disabled ? 'plus-file-upload-label-disabled' : ''}`}>
+                                {label}<LabelMarker marker={labelMarker} isRequired={required} />
                             </label>
                         )}
                         {batchStatus && (
@@ -206,8 +267,8 @@ const FileUpload = ({
                     onDrop={handleDrop}
                     className={[
                         'plus-file-upload-container',
-                        isDisabled ? 'plus-file-upload-disabled' : '',
-                        isReadOnly ? 'plus-file-upload-readonly' : '',
+                        disabled ? 'plus-file-upload-disabled' : '',
+                        readOnly ? 'plus-file-upload-readonly' : '',
                         state !== 'none' ? `plus-file-upload-${state}` : '',
                         isFocused ? 'plus-file-upload-focused' : '',
                         isDragOver ? 'plus-file-upload-drag-over' : '',
@@ -220,31 +281,7 @@ const FileUpload = ({
                     )}
 
                     <div className="plus-file-upload-button-container">
-                        <input
-                            ref={fileInputRef}
-                            type="file"
-                            id={fieldId}
-                            name={name}
-                            accept={acceptAttribute}
-                            multiple={allowFolders ? true : props.multiple}
-                            disabled={isDisabled}
-                            onChange={handleFileChange}
-                            onFocus={handleFocus}
-                            onBlur={handleBlur}
-                            onClick={isReadOnly ? (event) => event.preventDefault() : undefined}
-                            onKeyDown={isReadOnly ? (event) => { if (event.key === 'Enter' || event.key === ' ') event.preventDefault(); } : undefined}
-                            className="plus-file-upload-input"
-                            aria-label={label ? undefined : 'File upload'}
-                            {...props}
-                            aria-describedby={[
-                                props['aria-describedby'],
-                                descriptionText ? descriptionId : undefined,
-                                validationId,
-                            ].filter(Boolean).join(' ') || undefined}
-                            aria-required={isRequired || undefined}
-                            aria-invalid={state === 'invalid' || undefined}
-                            aria-readonly={isReadOnly || undefined}
-                        />
+                        {fileInput}
                         {allowFolders && (
                             <input
                                 ref={setFolderInputNode}
@@ -252,19 +289,19 @@ const FileUpload = ({
                                 multiple
                                 tabIndex={-1}
                                 aria-hidden="true"
-                                disabled={isDisabled}
+                                disabled={disabled}
                                 onChange={handleFileChange}
                                 className="plus-file-upload-input"
                             />
                         )}
-                        {!isReadOnly && (
+                        {!readOnly && (
                             allowFolders ? (
                                 <p className="plus-file-upload-drop-line">
                                     <Button
                                         appearance="subtle"
                                         spacing="compact"
                                         className="plus-file-upload-inline-action"
-                                        disabled={isDisabled}
+                                        disabled={disabled}
                                         onClick={handleButtonClick}
                                         onFocus={handleFocus}
                                         onBlur={handleBlur}
@@ -276,7 +313,7 @@ const FileUpload = ({
                                         appearance="subtle"
                                         spacing="compact"
                                         className="plus-file-upload-inline-action"
-                                        disabled={isDisabled}
+                                        disabled={disabled}
                                         onClick={handleFolderClick}
                                         onFocus={handleFocus}
                                         onBlur={handleBlur}
@@ -289,7 +326,7 @@ const FileUpload = ({
                                 <Button
                                     text={buttonText}
                                     appearance="primary"
-                                    disabled={isDisabled}
+                                    disabled={disabled}
                                     onClick={handleButtonClick}
                                     onFocus={handleFocus}
                                     onBlur={handleBlur}
@@ -327,6 +364,8 @@ FileUpload.propTypes = {
     /** Marks the form's minority case in plain text after the label: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Sets `aria-required` on the file input. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
+    required: PropTypes.bool,
+    /** @deprecated Use `required`. */
     isRequired: PropTypes.bool,
     /** Help text inside the field, such as size limits. When omitted, it is built from `acceptedFormats`. */
     description: PropTypes.string,
@@ -334,8 +373,12 @@ FileUpload.propTypes = {
     /** Shows the `"Choose files or a folder, or drop them here"` line and enables picking or dropping a folder. */
     allowFolders: PropTypes.bool,
     /** Disables the picker controls and file input and dims the field and its FileItem rows. */
+    disabled: PropTypes.bool,
+    /** @deprecated Use `disabled`. */
     isDisabled: PropTypes.bool,
     /** Shows the field and its files without a way to choose or remove files. */
+    readOnly: PropTypes.bool,
+    /** @deprecated Use `readOnly`. */
     isReadOnly: PropTypes.bool,
     /** `none` (default) shows no state, `invalid` draws the error state and `valid` the success state. Pair `invalid` or `valid` with `validationMessage`. */
     validation: PropTypes.oneOf(['none', 'invalid', 'valid']),

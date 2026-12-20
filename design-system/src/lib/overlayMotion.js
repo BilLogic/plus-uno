@@ -19,8 +19,11 @@ export function useOverlayPresence(open, ref) {
     return open || present;
 }
 
-/** Modal scale originates at the control that opened it, captured before focus moves. */
-export function useOverlayOrigin(open, ref) {
+/**
+ * Modal scale originates at the control that opened it, captured before focus moves.
+ * Pass the surface's `node` too when ui-sdk may put it on the page a render after `open`.
+ */
+export function useOverlayOrigin(open, ref, node) {
     const trigger = useRef(null);
     if (open && !trigger.current) trigger.current = document.activeElement;
     useLayoutEffect(() => {
@@ -31,7 +34,7 @@ export function useOverlayOrigin(open, ref) {
         const a = anchor.getBoundingClientRect();
         const b = surface.getBoundingClientRect();
         surface.style.setProperty('--plus-overlay-origin', `${a.left + a.width / 2 - b.left}px ${a.top + a.height / 2 - b.top}px`);
-    }, [open, ref]);
+    }, [open, ref, node]);
 }
 
 /** Latch the opening input method; keys used inside an open menu do not restart it. */

@@ -13,6 +13,8 @@ import {
     useBoundedOverlay,
     useLayer,
     escapeIsTaken,
+    pageLayerProps,
+    useModalLayer,
     useOverlaySlot,
     useTooltipEscapeClaim,
     isPressInRaisedOverlay,
@@ -380,5 +382,85 @@ describe('useLayer and escapeIsTaken', () => {
         const { result } = renderHook(() => useLayer({ placement: 'top' }), { wrapper });
         expect(result.current.container).toBe(canvas);
         expect(result.current.contentProps.collisionPadding).toBe(-10000);
+    });
+});
+
+describe('pageLayerProps', () => {
+    it('prevents the top layer on an opening beforetoggle of the element itself', () => {
+        const props = pageLayerProps('--layer-blanket');
+        const el = document.createElement('div');
+        const open = new Event('beforetoggle', { cancelable: true });
+        open.newState = 'open';
+        Object.defineProperty(open, 'target', { value: el });
+        Object.defineProperty(open, 'currentTarget', { value: el });
+        props.onBeforeToggleCapture(open);
+        expect(open.defaultPrevented).toBe(true);
+    });
+});
+
+describe('useModalLayer', () => {
+    afterEach(() => { document.body.innerHTML = ''; });
+
+    const letGoEscape = (target, layerOptions) => {
+        // A pinned layer's root lets the press go: it is prevented and marked as let go.
+        const { result, unmount } = renderHook(() => useLayer({ dismissible: false, open: true, ...layerOptions }));
+        const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+        event.preventDefault();
+        result.current.onOpenChange(false, { reason: 'escape-key', event, cancel: () => {} });
+        return { event, unmount, target };
+    };
+
+    it('hands a let-go Escape to onEscape once', () => {
+        const surface = document.createElement('div');
+        document.body.appendChild(surface);
+        const onEscape = vi.fn();
+        const { unmount } = renderHook(() => useModalLayer({ open: true, surface, onEscape }));
+        const { event, unmount: unmountLayer } = letGoEscape(surface);
+        surface.dispatchEvent(event);
+        expect(onEscape).toHaveBeenCalledTimes(1);
+        unmountLayer();
+        unmount();
+    });
+
+    it('does not hear an Escape that no layer let go, or after closing', () => {
+        const surface = document.createElement('div');
+        document.body.appendChild(surface);
+        const onEscape = vi.fn();
+        const { rerender } = renderHook(({ open }) => useModalLayer({ open, surface, onEscape }), { initialProps: { open: true } });
+        surface.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        expect(onEscape).not.toHaveBeenCalled();
+        const { event, unmount } = letGoEscape(surface);
+        rerender({ open: false });
+        surface.dispatchEvent(event);
+        expect(onEscape).not.toHaveBeenCalled();
+        unmount();
+    });
+
+    it('leaves the Escape to another open layer opened inside the surface', () => {
+        const surface = document.createElement('div');
+        const trigger = document.createElement('button');
+        surface.appendChild(trigger);
+        document.body.appendChild(surface);
+        const onEscape = vi.fn();
+        renderHook(() => useModalLayer({ open: true, surface, onEscape }));
+        const inner = renderHook(() => useLayer({ triggerNode: trigger, open: true }));
+        const { event, unmount } = letGoEscape(surface);
+        surface.dispatchEvent(event);
+        expect(onEscape).not.toHaveBeenCalled();
+        unmount();
+        inner.unmount();
+    });
+
+    it('makes escapeIsTaken true for a press inside the Modal while open', () => {
+        const surface = document.createElement('div');
+        const inside = document.createElement('button');
+        surface.appendChild(inside);
+        document.body.appendChild(surface);
+        const press = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+        inside.dispatchEvent(press);
+        const { rerender } = renderHook(({ open }) => useModalLayer({ open, surface }), { initialProps: { open: true } });
+        expect(escapeIsTaken(press, null)).toBe(true);
+        rerender({ open: false });
+        expect(escapeIsTaken(press, null)).toBe(false);
     });
 });

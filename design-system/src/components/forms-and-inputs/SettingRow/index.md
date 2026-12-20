@@ -93,7 +93,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | Saved | Change takes effect immediately and confirms via a `Flag` in `FlagGroup`. |
 | Error | `error` renders under `description` with `role="alert"` in `--ds-text-danger` and sets `aria-invalid="true"` on the control. |
 | Disabled | Label dims to `--ds-text-disabled` and the control disables; `description` keeps `--ds-text-subtle` so the reason stays readable. |
-| Read-only | Full contrast and keyboard focus preserved; value controls receive `isReadOnly` and ignore changes. |
+| Read-only | Full contrast and keyboard focus preserved; value controls become read-only and ignore changes. |
 
 ### Tokens
 
@@ -121,10 +121,10 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `control` | node | — | The setting's control at the end: a `Toggle` (with no own label), a compact `Select`, or a `Button`. |
 | `status` | node | — | Optional `StatusTag` shown beside `label`, never inside the control slot. |
 | `error` | node | — | Inline error message shown under `description` when saving or changing the setting fails. |
-| `isDisabled` | bool | `false` | Dims the setting label and forwards `isDisabled` to `control` while keeping `description` readable as the reason. |
-| `isReadOnly` | bool | `false` | Marks the setting read-only and forwards `isReadOnly` to value controls. |
+| `disabled` | bool | — | Dims the setting label and forwards `isDisabled` to `control` while keeping `description` readable as the reason. |
+| `readOnly` | bool | — | Marks the setting read-only and forwards `isReadOnly` to value controls. |
 | `id` | string | — | Optional id on the row container; also prefixes the generated label and description ids. |
-| `className` | string | `''` | Extra class names added to the row container. |
+| `className` | string | — | Extra class names added to the row container. |
 | `style` | object | — | Inline style on the row container. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 

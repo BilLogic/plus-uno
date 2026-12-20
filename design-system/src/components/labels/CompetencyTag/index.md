@@ -96,7 +96,7 @@ Same group: `ChangeTag` · `CountTag` · `DateTag` · `StatusTag` · `Tag` · `T
 | Rest | A span with no role. The five subjects are the hues orange, teal, lime, magenta and brown. |
 | Hovered, pressed | None until `isSelected` makes it selectable; then the subject's subtlest and subtlest pressed steps, as `Tag`. |
 | Focused | Only when selectable or removable: shows the focus ring; see Border. |
-| Disabled | `isDisabled`, or a disabled field, drops it to the disabled ground and words and removes the ×. |
+| Disabled | `disabled`, or a disabled field, drops it to the disabled ground and words and removes the ×. |
 
 ### Tokens
 

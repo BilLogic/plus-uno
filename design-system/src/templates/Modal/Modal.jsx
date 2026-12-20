@@ -1,9 +1,10 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Dialog as BaseDialog } from '@base-ui/react/dialog';
+import { Dialog as UiDialog, DialogViewport, DialogContent } from '@ui-sdk/react/dialog';
 import { Dialog, DIALOG_HEIGHTS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS, DIALOG_WIDTHS } from '@/components';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { useOverlaySlot, reportFocusLost, escapeIsTaken } from '@/lib/overlay';
+import { useOverlaySlot, reportFocusLost, useModalLayer, pageLayerProps, getOverlayPortalRoot } from '@/lib/overlay';
+import { warnRenamed } from '@/lib/legacyProps';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
 import './Modal.scss';
@@ -14,22 +15,37 @@ export const MODAL_WIDTH_SCREENS = DIALOG_WIDTH_SCREENS;
 export const MODAL_HEIGHTS = DIALOG_HEIGHTS;
 export const MODAL_WIDTH_PX = DIALOG_WIDTH_PX;
 
+/** Details for a close that ui-sdk did not report: the Close button, an inline Blanket press, a let-go Escape. */
+const closeDetails = (reason, event) => {
+    const details = {
+        reason,
+        event,
+        canceled: false,
+        cancel() { details.canceled = true; },
+    };
+    return details;
+};
+
 /**
  * Modal template (`@/templates`): a Dialog on a Blanket with modal behavior on
- * `@base-ui/react` Dialog (portal, focus trap, Escape, scroll lock, and the
- * blanket-press rule). One Modal is open at a time (`useOverlaySlot`).
+ * ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the
+ * blanket-press rule). It stays out of the browser's top layer, on the page's
+ * `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`).
  *
  * `inline` renders the Blanket + Dialog in flow for docs previews and static
  * stages without a portal, focus trap, Escape handling or scroll lock.
  */
 const Modal = ({
-    show = false,
+    id,
+    open: openProp,
+    show,
     blanket = true,
     keyboard = true,
     inline = false,
     screenWidth,
     screenHeight,
     onClose,
+    onOpenChange,
     className = '',
     children,
     // The defaults the Dialog already has, named here so the generated docs show them.
@@ -42,18 +58,46 @@ const Modal = ({
     ...dialogProps
 }) => {
     const reduced = useMotionReduced();
+    if (show !== undefined) warnRenamed('Modal', 'show', 'open');
+    const isOpen = openProp ?? show ?? false;
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
+    const onOpenChangeRef = useRef(onOpenChange);
+    onOpenChangeRef.current = onOpenChange;
 
-    const slotOpen = !inline && show;
-    const [placed, triggerRef] = useOverlaySlot(slotOpen, () => onCloseRef.current?.());
-    const visible = inline ? show : (show && placed);
+    const slotOpen = !inline && isOpen;
+    const [placed, triggerRef] = useOverlaySlot(slotOpen, () => {
+        onOpenChangeRef.current?.(false, closeDetails('refused'));
+        onCloseRef.current?.();
+    });
+    const visible = inline ? isOpen : (isOpen && placed);
 
     const panelRef = useRef(null);
+    const [panelNode, setPanelNode] = useState(null);
+    const setPanel = useCallback((node) => {
+        panelRef.current = node;
+        setPanelNode(node);
+    }, []);
     const present = useOverlayPresence(visible, panelRef);
-    useOverlayOrigin(visible, panelRef);
+    useOverlayOrigin(visible, panelRef, panelNode);
 
-    // Base UI captures focus before opening and returns it to the trigger on close.
+    const blanketCloses = blanket !== false && blanket !== 'static';
+    const requestClose = (details) => {
+        onOpenChange?.(false, details);
+        if (!details.canceled) onClose?.(details.event);
+    };
+    useModalLayer({
+        open: visible && !inline,
+        // Set in a layout effect; the panel's arrival renders again, so this is the trigger by then.
+        owner: triggerRef.current,
+        // Popups mount in the blanket beside the panel.
+        surface: panelNode?.closest?.('.plus-modal-blanket') ?? null,
+        onEscape: (event) => {
+            if (keyboard) requestClose(closeDetails('escape-key', event));
+        },
+    });
+
+    // ui-sdk captures focus before opening and returns it to the trigger on close.
     // A modal opened from a floating sidebar hands focus back to the sidebar toggle
     // since the trigger unmounts as the sidebar closes.
     const sidebarFocusFallback = useRef(null);
@@ -78,21 +122,18 @@ const Modal = ({
         return undefined;
     };
 
-    const blanketCloses = blanket !== false && blanket !== 'static';
     const handleOpenChange = (nextOpen, details) => {
         if (nextOpen) return;
-        if (details?.reason === 'escape-key' && (!keyboard || escapeIsTaken(details.event, panelRef.current))) {
-            details?.cancel?.();
-            details?.allowPropagation?.();
+        if (details?.reason === 'escape-key' && !keyboard) {
+            details.cancel?.();
             return;
         }
-        if (details?.reason === 'outside-press' && !blanketCloses) return;
-        onClose?.(details?.event);
+        requestClose(details);
     };
 
     const modalClassName = ['plus-modal', className].filter(Boolean).join(' ');
 
-    const panelProps = { ...dialogProps, width, height, showCloseButton, showBottomButtons, dividers, loading, onClose, className: modalClassName };
+    const panelProps = { ...dialogProps, width, height, showCloseButton, showBottomButtons, dividers, loading, onClose: (event) => requestClose(closeDetails('close-press', event)), className: modalClassName };
 
     if (inline) {
         if (!present && !visible) return null;
@@ -102,10 +143,11 @@ const Modal = ({
                 inline
                 screenWidth={screenWidth}
                 screenHeight={screenHeight}
-                onBlanketClick={blanketCloses ? onClose : undefined}
+                onBlanketClick={blanketCloses ? (event) => requestClose(closeDetails('outside-press', event)) : undefined}
             >
                 <Dialog
                     {...panelProps}
+                    id={id}
                     ref={panelRef}
                     role="dialog"
                     aria-modal="false"
@@ -118,24 +160,33 @@ const Modal = ({
         );
     }
 
+    // ui-sdk names the panel from its own title; the Dialog names itself from its title or `ariaLabel`.
+    const drawPanel = ({ 'aria-labelledby': _labelledBy, 'aria-describedby': _describedBy, 'aria-label': _label, id: theirId, ...theirs }) => (
+        <Dialog {...theirs} {...panelProps} id={id ?? theirId}>
+            {children}
+        </Dialog>
+    );
+
     return (
-        <BaseDialog.Root open={visible} onOpenChange={handleOpenChange}>
-            <BaseDialog.Portal>
-                <Blanket show={visible}>
-                    <BaseDialog.Popup
-                        ref={panelRef}
-                        aria-modal="true"
-                        data-reduced={reduced ? 'true' : undefined}
-                        finalFocus={finalFocus}
-                        render={(popupProps) => (
-                            <Dialog {...popupProps} {...panelProps}>
-                                {children}
-                            </Dialog>
-                        )}
-                    />
-                </Blanket>
-            </BaseDialog.Portal>
-        </BaseDialog.Root>
+        <UiDialog
+            open={visible}
+            onOpenChange={handleOpenChange}
+            dismissible={keyboard || blanketCloses}
+            closeOnOutsidePress={blanketCloses}
+            container={getOverlayPortalRoot()}
+        >
+            <DialogViewport
+                {...pageLayerProps('--layer-blanket')}
+                render={(viewportProps) => <Blanket {...viewportProps} show={visible} />}
+            >
+                <DialogContent
+                    finalFocus={finalFocus}
+                    data-reduced={reduced ? 'true' : undefined}
+                    ref={setPanel}
+                    render={drawPanel}
+                />
+            </DialogViewport>
+        </UiDialog>
     );
 };
 
@@ -205,6 +256,8 @@ Modal.propTypes = {
     /** Skeleton bars in place of the body while its content loads. */
     loading: PropTypes.bool,
     /** Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close. */
+    open: PropTypes.bool,
+    /** Deprecated alias for `open`. */
     show: PropTypes.bool,
     /** `true` (default): a press on the Blanket closes. `static` or `false`: the Blanket shows but refuses to close on a press. */
     blanket: PropTypes.oneOf([true, false, 'static']),
@@ -218,6 +271,8 @@ Modal.propTypes = {
     screenHeight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     /** Called when the modal asks to close: Close button, Escape (unless `keyboard` is false) or a press on the Blanket (unless `blanket` blocks it). */
     onClose: PropTypes.func,
+    /** Called with `false` and the change details (`reason`: `close-press`, `escape-key` or `outside-press`, `event`, `cancel()`) when the modal asks to close, before `onClose`. Calling `cancel()` keeps it open and skips `onClose`. A second modal that is refused reports `refused`, which cannot be canceled. */
+    onOpenChange: PropTypes.func,
     /** `4-col` · `6-col` · `8-col` · `10-col`: 4 · 6 · 8 · 10 columns of the screen grid plus the modal pad. */
     width: PropTypes.oneOfType([PropTypes.oneOf(['4-col', '6-col', '8-col', '10-col']), PropTypes.number, PropTypes.string]),
     /** Extra class names added to the dialog panel. */

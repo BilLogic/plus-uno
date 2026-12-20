@@ -101,24 +101,24 @@ export const EditInPanel = () => (
 );
 
 export const EditInModal = () => (
-    <Modal show title="Ana Ruiz" footer={<SaveFooter />}>
+    <Modal open title="Ana Ruiz" footer={<SaveFooter />}>
         <SessionFields />
     </Modal>
 );
 
 export const ErrorOnField = () => (
-    <Modal show title="Log a session" footer={<LogSessionFooter />}>
+    <Modal open title="Log a session" footer={<LogSessionFooter />}>
         <TextField label="Student" isRequired defaultValue="" isInvalid errorMessage="Enter the student’s name" />
     </Modal>
 );
 
 export const ErrorInSecondDialog = () => (
     <>
-        <Modal show title="Log a session" footer={<LogSessionFooter />}>
+        <Modal open title="Log a session" footer={<LogSessionFooter />}>
             <TextField label="Student" isRequired defaultValue="" isInvalid />
         </Modal>
         <Modal
-            show
+            open
             width="4-col"
             title="Something went wrong"
             footer={<FooterActions><Button text="OK" appearance="primary" /></FooterActions>}

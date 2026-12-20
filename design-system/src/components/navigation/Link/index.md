@@ -74,6 +74,7 @@ Don't: A standalone action dressed as a link; use a button.
   reader announces the behavior before it happens.
 - **`children` is required.** A link always needs visible or accessible text
   — there is no icon-only mode.
+- **Agents.** Reads `href` and `opensInNewTab` on the anchor and presses the link.
 
 ## Related
 

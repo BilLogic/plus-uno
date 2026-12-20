@@ -9,6 +9,7 @@
     position: fixed;
     inset: 0;
     z-index: var(--layer-blanket);
+    // Set here because the Blanket stays out of the top layer, so no popover rule shows it.
     display: flex;
     align-items: center;
     justify-content: center;

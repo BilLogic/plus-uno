@@ -752,7 +752,7 @@ MenuLoading.play = async ({ canvasElement }) => {
 };
 
 /** Disabled: the disabled background and text, never an opacity fade, and it does not open. */
-export const MenuDisabled = () => <MenuMatrix tagProps={{ isDisabled: true }} />;
+export const MenuDisabled = () => <MenuMatrix tagProps={{ disabled: true }} />;
 MenuDisabled.play = async ({ canvasElement }) => {
     const doc = inDocument(canvasElement);
     await eachMenuTag(canvasElement, async (el, appearance, size, name) => {
@@ -806,7 +806,7 @@ export const InteractiveMenu = {
         appearance: 'success',
         spacing: 'default',
         isLoading: false,
-        isDisabled: false,
+        disabled: false,
     },
     argTypes: {
         appearance: { control: 'select', options: STATUS_TAG_APPEARANCES },

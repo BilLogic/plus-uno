@@ -150,16 +150,16 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `StatusTag` · `Tag`
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `children` | node (required) | — | The date, as people say it: "Due tomorrow", "2 days overdue". |
-| `appearance` | enum | `'neutral'` | `neutral` (not close), `warning` (due soon) or `danger` (overdue). Drives the fixed icon too. |
-| `spacing` | enum | `'default'` | `default` (20) in rows, lists and sentences; `spacious` (32) beside a heading. |
-| `maxWidth` | number or string | `200` | The widest the Date tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip. |
+| `appearance` | enum | — | `neutral` (not close), `warning` (due soon) or `danger` (overdue). Drives the fixed icon too. |
+| `spacing` | enum | — | `default` (20) in rows, lists and sentences; `spacious` (32) beside a heading. |
+| `maxWidth` | number or string | — | The widest the Date tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip. |
 | `menu` | node | — | The popup's content, normally a `Calendar`. With it the tag is a button that opens the popup; without it the tag is a label. Name it with `aria-label`: "Due date, Session 12: Due tomorrow". |
-| `isOpen` | bool | — | Controlled open state of the popup. Pair it with `onOpenChange`. The open tag is drawn as selected. |
+| `open` | bool | — | Controlled open state of the popup. Pair it with `onOpenChange`. The open tag is drawn as selected. |
 | `defaultOpen` | bool | — | Whether an uncontrolled popup starts open. |
 | `onOpenChange` | func | — | Called with the next open state when the popup opens or closes. |
-| `isLoading` | bool | `false` | A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed. |
-| `isDisabled` | bool | `false` | Prevents opening the popup. Drawn in the disabled tokens, never faded. |
-| `className` | string | `''` | Extra class names added to the tag element beside the component's own. |
+| `isLoading` | bool | — | A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed. |
+| `disabled` | bool | — | Prevents opening the popup. Drawn in the disabled tokens, never faded. |
+| `className` | string | — | Extra class names added to the tag element beside the component's own. |
 | `id` | string | — | The `id` attribute of the tag element. |
 
 ## Variants

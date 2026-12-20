@@ -91,7 +91,8 @@ Each row keeps its height and the extension stays visible. See [Overflow](?path=
 - **Real file input and keyboard picker.** The `<label>` points at the native `<input type="file">` via `htmlFor`, preserving `accept`, `disabled`, and keyboard activation while outlining the drop zone with the focus ring.
 - **Polite batch announcements.** The `"Uploading 2 of 6"` batch status in the label row carries `role="status"` and `aria-live="polite"` so progress updates are announced without stealing focus.
 - **Attached description and validation.** The format help text and the validation message each carry an id and the input references both in reading order through `aria-describedby`, alongside `aria-invalid` when `validation="invalid"`.
-- **Propagated read-only and disabled states.** `isReadOnly` and `isDisabled` flow to `FileItem` children automatically so non-editable fields expose no stray removal buttons.
+- **Propagated read-only and disabled states.** `readOnly` and `disabled` flow to `FileItem` children automatically so non-editable fields expose no stray removal buttons.
+- **Agents.** Reads `files`, `accept`, `multiple`, `required`, `invalid`, `message`, `disabled`, and `readOnly` on the file input, opens the picker via `open`, and supplies files via `addFiles`.
 
 ## Related
 
@@ -106,7 +107,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 
 1. **Label row.** Names the field, carries an optional minority marker (`"(optional)"` or `"(required)"`) in plain text, and displays the batch upload status (`Uploading 2 of 6`) at its end while any `FileItem` child uploads.
 2. **Description.** Help text inside the drop zone, built from `acceptedFormats` when `description` is omitted.
-3. **Picker / drop line.** Either a primary `Button` (`buttonText`) or, with `allowFolders`, the `"Choose files or a folder, or drop them here"` line with inline file and folder triggers. Absent when `isReadOnly`.
+3. **Picker / drop line.** Either a primary `Button` (`buttonText`) or, with `allowFolders`, the `"Choose files or a folder, or drop them here"` line with inline file and folder triggers. Absent when `readOnly`.
 4. **Files (`children`).** `FileItem` rows rendered in one bordered list below the drop zone.
 5. **Message.** The field-level validation message, with an icon, under the list.
 
@@ -150,16 +151,16 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `name` | string | — | — |
 | `label` | node | — | The visible label above the field. Without one, the file input is named "File upload". |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `isRequired` | bool | `false` | Sets `aria-required` on the file input. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `required` | bool | — | Sets `aria-required` on the file input. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `description` | string | — | Help text inside the field, such as size limits. When omitted, it is built from `acceptedFormats`. |
 | `acceptedFormats` | arrayOf | — | — |
-| `allowFolders` | bool | `false` | Shows the `"Choose files or a folder, or drop them here"` line and enables picking or dropping a folder. |
-| `isDisabled` | bool | `false` | Disables the picker controls and file input and dims the field and its FileItem rows. |
-| `isReadOnly` | bool | `false` | Shows the field and its files without a way to choose or remove files. |
-| `validation` | enum | `'none'` | `none` (default) shows no state, `invalid` draws the error state and `valid` the success state. Pair `invalid` or `valid` with `validationMessage`. |
+| `allowFolders` | bool | — | Shows the `"Choose files or a folder, or drop them here"` line and enables picking or dropping a folder. |
+| `disabled` | bool | — | Disables the picker controls and file input and dims the field and its FileItem rows. |
+| `readOnly` | bool | — | Shows the field and its files without a way to choose or remove files. |
+| `validation` | enum | — | `none` (default) shows no state, `invalid` draws the error state and `valid` the success state. Pair `invalid` or `valid` with `validationMessage`. |
 | `validationMessage` | string | — | Message shown under the field for the `invalid` or `valid` state. Not shown when `validation` is `none`. |
-| `buttonText` | string | `'Choose a file'` | The label of the choose-file button when `allowFolders` is false. Defaults to `Choose a file`. |
-| `className` | string | `''` | — |
+| `buttonText` | string | — | The label of the choose-file button when `allowFolders` is false. Defaults to `Choose a file`. |
+| `className` | string | — | — |
 | `style` | object | — | — |
 | `onChange` | func | — | — |
 | `onDrop` | func | — | Called with the drop event when files or folders are dropped onto the drop zone. |
