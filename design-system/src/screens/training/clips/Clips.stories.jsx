@@ -3,6 +3,8 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import ClipsPage from '@/flows/training/clips/ClipsPage.jsx';
 import { MALIK_REED } from '@/flows/training/clips/fixtures.js';
 
+import { expectFillsWindow } from '../expectFillsWindow.js';
+
 const TEST = ['!dev'];
 
 /**
@@ -19,6 +21,7 @@ export default {
     tags: ['!dev', '!autodocs'],
     parameters: {
         layout: 'fullscreen',
+        fullPage: true,
     },
     args: {
         account: MALIK_REED,
@@ -43,7 +46,7 @@ export const Library = {
         await expect(canvas.getByRole('button', { name: 'See all 5' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Competency: All' })).toBeInTheDocument();
         // The whole byline, so a likes count added to it would fail here.
-        await expect(canvas.getByText('Maya R. · Middle school', { selector: 'span' })).toBeInTheDocument();
+        await expect(canvas.getByText(/^Maya R\. · Middle school\u200B?$/, { selector: 'span' })).toBeInTheDocument();
 
         await userEvent.click(canvas.getByRole('button', { name: 'Suggest a clip' }));
         await expect(args.onSuggest).toHaveBeenCalled();
@@ -109,6 +112,7 @@ export const SavedEmpty = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { name: 'Nothing saved yet' })).toBeInTheDocument();
+        await expectFillsWindow(canvasElement);
     },
 };
 
