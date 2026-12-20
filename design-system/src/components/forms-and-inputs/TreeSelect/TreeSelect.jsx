@@ -55,18 +55,6 @@ const flattenAgentOptions = (options, parent = null, result = []) => {
     return result;
 };
 
-/** Values of every ancestor of `key` in `nodes` (outermost first). */
-const findAncestorValues = (nodes, key, trail = []) => {
-    for (const node of nodes) {
-        if (node.value === key) return trail;
-        if (node.children?.length) {
-            const found = findAncestorValues(node.children, key, [...trail, node.value]);
-            if (found) return found;
-        }
-    }
-    return null;
-};
-
 const FocusOnOpen = ({ treeRef, nodes, expanded, target }) => {
     useEffect(() => {
         const tree = treeRef.current;
@@ -205,13 +193,12 @@ const TreeSelect = (rawProps) => {
         setExpanded((previous) => {
             const next = new Set(previous);
             selectedKeys.forEach((selectedKey) => {
-                const ancestors = findAncestorValues(nodes, selectedKey);
-                if (ancestors) ancestors.forEach((ancestor) => next.add(ancestor));
+                if (collection.has(selectedKey)) collection.ancestors(selectedKey).forEach((ancestor) => next.add(ancestor));
             });
             return next.size === previous.length ? previous : Array.from(next);
         });
         setIsOpen(true);
-    }, [disabled, nodes, selectedKeys]);
+    }, [disabled, collection, selectedKeys]);
 
     const closeAndReturnFocus = useCallback(() => {
         setIsOpen(false);
@@ -290,15 +277,14 @@ const TreeSelect = (rawProps) => {
                     return option !== undefined && !isOptionDisabled(option);
                 });
             if (next.length > 0 && wantedKeys.length === 0) return;
-            let checkedKeys = [];
-            wantedKeys.forEach((key) => {
-                if (!checkedKeys.includes(key)) {
-                    checkedKeys = toggleTreeChecked(collection, checkedKeys, key, {
-                        strategy: 'branch',
-                        checkable: enabled,
-                    });
-                }
-            });
+            // A parent brings its own children, so a child named beside it is not toggled again.
+            const wanted = new Set(wantedKeys);
+            const checkedKeys = [...wanted]
+                .filter((key) => !collection.ancestors(key).some((ancestor) => wanted.has(ancestor)))
+                .reduce((checked, key) => toggleTreeChecked(collection, checked, key, {
+                    strategy: 'branch',
+                    checkable: enabled,
+                }), []);
             emitChange(checkedKeys.map(toOriginal), { reason: 'agent', event: null });
         },
     }), [disabled, isMulti, openTree, byKey, emitChange, collection, enabled, toOriginal]);

@@ -94,10 +94,10 @@ const TreeRows = ({
                             && elemAfter !== null
                             && elemAfter !== false
                             && elemAfter !== '';
-                        // The end item describes the row. It is no part of the row's name.
                         const afterId = hasAfter ? `${p.id}-after` : undefined;
                         const messageId = showMessage ? `${p.id}-message` : undefined;
-                        const describedBy = [afterId, messageId].filter(Boolean).join(' ') || undefined;
+                        // The end item is text on the row, so it is in the row's name too.
+                        const labelledBy = [p['aria-labelledby'], afterId].filter(Boolean).join(' ');
 
                         const elemBefore = [
                             <OptionRow.Indent key="indent" level={level - 1} />,
@@ -136,9 +136,10 @@ const TreeRows = ({
                                     spacing={spacing}
                                     aria-selected={p['aria-selected']}
                                     aria-disabled={p['aria-disabled']}
-                                    aria-describedby={describedBy}
+                                    aria-labelledby={labelledBy}
+                                    aria-describedby={messageId}
                                     elemBefore={elemBefore}
-                                    elemAfter={hasAfter ? <span id={afterId} aria-hidden="true">{elemAfter}</span> : undefined}
+                                    elemAfter={hasAfter ? <span id={afterId}>{elemAfter}</span> : undefined}
                                 />
                                 <AnimatePresence initial={false}>
                                     {showMessage && (

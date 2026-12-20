@@ -104,7 +104,7 @@ export const InUse = () => {
 
 InUse.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const parentRow = canvas.getByRole('treeitem', { name: 'Build Relationships' });
+    const parentRow = canvas.getByRole('treeitem', { name: /^Build Relationships/ });
     const childRow = canvas.getByRole('treeitem', { name: 'Getting to Know Students' });
     const selectedRow = canvas.getByRole('treeitem', { name: 'Generating Trust' });
 
@@ -139,7 +139,7 @@ export const Hovered = () => (
 );
 
 Hovered.play = async ({ canvasElement }) => {
-    const row = within(canvasElement).getByRole('treeitem', { name: 'Motivation to Learn' });
+    const row = within(canvasElement).getByRole('treeitem', { name: /^Motivation to Learn/ });
     await inEveryColorModeOf(canvasElement, async (mode, token) => {
         await expect(
             withForcedPseudo(row, ':hover', () => getComputedStyle(row).backgroundColor),
@@ -156,7 +156,7 @@ export const Focused = () => (
 
 Focused.play = async ({ canvasElement }) => {
     await userEvent.tab();
-    const firstRow = within(canvasElement).getByRole('treeitem', { name: 'Motivation to Learn' });
+    const firstRow = within(canvasElement).getByRole('treeitem', { name: /^Motivation to Learn/ });
     await expect(firstRow).toHaveFocus();
     await expect(getComputedStyle(firstRow).outlineStyle, 'ring on keyboard focus').toBe('solid');
 };
@@ -216,9 +216,9 @@ export const LoadingItems = () => (
 
 LoadingItems.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('treeitem', { name: 'Build Relationships' }));
+    await userEvent.click(canvas.getByRole('treeitem', { name: /^Build Relationships/ }));
     await waitFor(() => expect(canvasElement.querySelector('.plus-tree-message')).toHaveTextContent('Loading lessons'));
-    const row = canvas.getByRole('treeitem', { name: 'Build Relationships' });
+    const row = canvas.getByRole('treeitem', { name: /^Build Relationships/ });
     await expect(
         canvasElement.querySelector('.plus-spinner').getBoundingClientRect().left - row.getBoundingClientRect().left,
         'the message steps in one level',
@@ -240,7 +240,7 @@ export const FailedToLoad = () => (
 
 FailedToLoad.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('treeitem', { name: 'Build Relationships' }));
+    await userEvent.click(canvas.getByRole('treeitem', { name: /^Build Relationships/ }));
     await waitFor(() => expect(canvas.getByText('Couldn’t load.')).toBeVisible());
 };
 

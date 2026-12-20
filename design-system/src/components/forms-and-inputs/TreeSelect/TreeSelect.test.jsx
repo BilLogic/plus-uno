@@ -162,8 +162,8 @@ describe('TreeSelect', () => {
         const tree = await open(user);
         await user.click(within(tree).getByRole('treeitem', { name: 'Middle schools' }));
         const next = onValueChange.mock.calls[0][0];
-        expect(next).toContain('lincoln-middle');
-        expect(next).not.toContain('roosevelt-k8');
+        // The parent is only partly checked, so it is not in the value either.
+        expect(next).toEqual(['lincoln-middle']);
     });
 
     it('closes when pressing the already-picked row', async () => {
@@ -288,6 +288,27 @@ describe('TreeSelect — agent layer', () => {
             await agent.act({ steps: [{ ref: multiEntry.ref, action: 'setValue', args: [['middle-schools']] }] });
         });
         expect(screen.getByRole('combobox', { name: 'Site' })).toHaveValue('Middle schools');
+    });
+});
+
+describe('TreeSelect — agent layer, disabled child', () => {
+    it('keeps the checks when an agent names a parent and its child together', async () => {
+        const agent = createAgent();
+        const onValueChange = vi.fn();
+        const options = [{
+            label: 'Middle schools',
+            value: 'middle-schools',
+            children: [
+                { label: 'Lincoln Middle', value: 'lincoln-middle' },
+                { label: 'Roosevelt K-8', value: 'roosevelt-k8', disabled: true },
+            ],
+        }];
+        render(<TreeSelect id="ts-agent-dis" label="Site" options={options} value={[]} isMulti onValueChange={onValueChange} />);
+        const entry = agent.snapshot().find((e) => e.component === 'tree-select');
+        await act(async () => {
+            await agent.act({ steps: [{ ref: entry.ref, action: 'setValue', args: [['lincoln-middle', 'middle-schools']] }] });
+        });
+        expect(onValueChange).toHaveBeenCalledWith(['lincoln-middle'], expect.any(Object));
     });
 });
 

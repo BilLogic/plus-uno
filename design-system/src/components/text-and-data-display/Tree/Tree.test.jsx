@@ -31,7 +31,7 @@ const LESSONS = [
 ];
 
 describe('Tree', () => {
-    it('names the tree and draws treeitems with level, position, set size, and count description', () => {
+    it('names the tree and draws treeitems with level, position, set size, and the count in the name', () => {
         render(
             <Tree
                 label="Lessons by skill"
@@ -48,9 +48,9 @@ describe('Tree', () => {
         expect(rows[1]).toHaveAttribute('aria-posinset', '1');
         expect(rows[1]).toHaveAttribute('aria-setsize', '3');
 
-        // Accessible name is the label only; the count describes the row.
-        const buildRow = within(tree).getByRole('treeitem', { name: 'Build Relationships' });
-        expect(buildRow).toHaveAccessibleDescription('3');
+        // The end count is part of the row's name, because it is part of its text.
+        expect(rows[0]).toHaveAccessibleName('Build Relationships 3');
+        expect(rows[1]).toHaveAccessibleName('Getting to Know Students');
     });
 
     it('uses one Tab stop and navigates with Down, Up, Home, End, Right, Left, typing, and asterisk', async () => {
@@ -71,21 +71,21 @@ describe('Tree', () => {
 
         before.focus();
         await user.tab();
-        expect(screen.getByRole('treeitem', { name: 'Build Relationships' })).toHaveFocus();
+        expect(screen.getByRole('treeitem', { name: /^Build Relationships/ })).toHaveFocus();
         await user.tab();
         expect(after).toHaveFocus();
 
-        const buildRow = screen.getByRole('treeitem', { name: 'Build Relationships' });
+        const buildRow = screen.getByRole('treeitem', { name: /^Build Relationships/ });
         buildRow.focus();
 
         await user.keyboard('{ArrowDown}');
-        expect(screen.getByRole('treeitem', { name: 'Motivation to Learn' })).toHaveFocus();
+        expect(screen.getByRole('treeitem', { name: /^Motivation to Learn/ })).toHaveFocus();
 
         await user.keyboard('{End}');
         expect(screen.getByRole('treeitem', { name: 'Understand Content' })).toHaveFocus();
 
         await user.keyboard('{ArrowUp}');
-        expect(screen.getByRole('treeitem', { name: 'Motivation to Learn' })).toHaveFocus();
+        expect(screen.getByRole('treeitem', { name: /^Motivation to Learn/ })).toHaveFocus();
 
         await user.keyboard('{Home}');
         expect(buildRow).toHaveFocus();
@@ -106,8 +106,8 @@ describe('Tree', () => {
 
         // Asterisk opens all sibling branches at the current level.
         await user.keyboard('*');
-        expect(screen.getByRole('treeitem', { name: 'Build Relationships' })).toHaveAttribute('aria-expanded', 'true');
-        expect(screen.getByRole('treeitem', { name: 'Motivation to Learn' })).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByRole('treeitem', { name: /^Build Relationships/ })).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByRole('treeitem', { name: /^Motivation to Learn/ })).toHaveAttribute('aria-expanded', 'true');
     });
 
     it('selects and opens on click with details, while the caret opens without selecting', async () => {
@@ -115,13 +115,13 @@ describe('Tree', () => {
         const onValueChange = vi.fn();
         render(<Tree label="Lessons by skill" items={LESSONS} onValueChange={onValueChange} />);
 
-        const motivation = screen.getByRole('treeitem', { name: 'Motivation to Learn' });
+        const motivation = screen.getByRole('treeitem', { name: /^Motivation to Learn/ });
         await user.click(motivation.querySelector('.plus-option-row-toggle'));
         expect(motivation).toHaveAttribute('aria-expanded', 'true');
         expect(motivation).toHaveAttribute('aria-selected', 'false');
         expect(onValueChange).not.toHaveBeenCalled();
 
-        const build = screen.getByRole('treeitem', { name: 'Build Relationships' });
+        const build = screen.getByRole('treeitem', { name: /^Build Relationships/ });
         await user.click(build);
         expect(build).toHaveAttribute('aria-selected', 'true');
         expect(build).toHaveAttribute('aria-expanded', 'true');
@@ -146,7 +146,7 @@ describe('Tree', () => {
             />,
         );
 
-        const build = screen.getByRole('treeitem', { name: 'Build Relationships' });
+        const build = screen.getByRole('treeitem', { name: /^Build Relationships/ });
         await user.click(build);
         expect(onValueChange).toHaveBeenCalledWith('build-relationships', expect.any(Object));
         expect(onExpandedChange).toHaveBeenCalledWith(['build-relationships'], expect.any(Object));
@@ -177,7 +177,7 @@ describe('Tree', () => {
         ];
         render(<Tree label="Lessons by skill" items={items} onValueChange={onValueChange} />);
 
-        const first = screen.getByRole('treeitem', { name: 'Build Relationships' });
+        const first = screen.getByRole('treeitem', { name: /^Build Relationships/ });
         const second = screen.getByRole('treeitem', { name: 'Understand Content' });
         first.focus();
         await user.keyboard('{ArrowDown}');
@@ -215,7 +215,7 @@ describe('Tree', () => {
             />,
         );
 
-        const build = screen.getByRole('treeitem', { name: 'Build Relationships' });
+        const build = screen.getByRole('treeitem', { name: /^Build Relationships/ });
         expect(build).toHaveAttribute('aria-checked', 'mixed');
 
         // Caret expands without changing checked state.
@@ -237,13 +237,14 @@ describe('Tree', () => {
         await user.click(build);
         expect(norms).toHaveAttribute('aria-checked', 'false');
 
-        // Checking the parent checks enabled children, skips disabled child, and includes the parent.
+        // Checking the parent checks enabled children, and skips the disabled child, which leaves the parent partly checked.
         onCheckedChange.mockClear();
         await user.click(build);
         expect(screen.getByRole('treeitem', { name: 'Getting to Know Students' })).toHaveAttribute('aria-checked', 'true');
         expect(screen.getByRole('treeitem', { name: 'Generating Trust' })).not.toHaveAttribute('aria-checked', 'true');
+        expect(build).toHaveAttribute('aria-checked', 'mixed');
         const lastList = onCheckedChange.mock.calls.at(-1)[0];
-        expect(lastList).toContain('build-relationships');
+        expect(lastList).not.toContain('build-relationships');
         expect(lastList).not.toContain('generating-trust');
     });
 
@@ -280,7 +281,7 @@ describe('Tree', () => {
         };
 
         render(<AsyncHarness />);
-        const build = screen.getByRole('treeitem', { name: 'Build Relationships' });
+        const build = screen.getByRole('treeitem', { name: /^Build Relationships/ });
 
         // First expand rejects and shows Try again.
         await user.click(build);
@@ -324,7 +325,7 @@ describe('Tree', () => {
         };
 
         render(<RetryHarness />);
-        const build = screen.getByRole('treeitem', { name: 'Build Relationships' });
+        const build = screen.getByRole('treeitem', { name: /^Build Relationships/ });
         build.focus();
         await user.keyboard('{ArrowRight}');
         await waitFor(() => expect(screen.getByText('Couldn’t load.')).toBeInTheDocument());

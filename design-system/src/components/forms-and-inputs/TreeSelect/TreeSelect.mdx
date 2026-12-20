@@ -238,7 +238,8 @@ With `isMulti`, picking a parent node cascades the check to its enabled
 descendants, while a disabled child is left alone when its parent is checked.
 A branch with only some descendants checked shows an indeterminate mark rather
 than fully checked or unchecked. `value` reflects the actual set of checked
-nodes, including parents whose enabled subtree is complete.
+nodes, and a parent joins it once every child is checked. A parent with an
+unchecked disabled child stays partly checked and is left out.
 
 ```jsx
 <TreeSelect
