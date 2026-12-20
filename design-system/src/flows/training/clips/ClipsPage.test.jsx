@@ -68,7 +68,7 @@ describe('Training › ClipsPage', () => {
             render(<ClipsPage />);
             // The whole line, so a likes count added to it would fail here.
             const card = screen.getByRole('button', { name: '1:10, Letting the student pick the example, Maya R., Middle school, video' });
-            const lines = [...card.querySelectorAll('span')].map((el) => el.textContent);
+            const lines = [...card.querySelectorAll('span')].map((el) => el.textContent.replace(/\u200B/g, ''));
             expect(lines).toContain('Maya R. · Middle school');
             expect(lines.filter((text) => text.startsWith('Maya R.'))).toEqual(['Maya R. · Middle school']);
         });
