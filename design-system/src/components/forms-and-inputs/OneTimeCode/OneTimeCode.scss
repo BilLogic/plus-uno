@@ -112,6 +112,12 @@
 }
 
 @media (forced-colors: active) {
+    // High contrast repaints the hidden input's text and caret over the boxes
+    // unless it is told to leave them alone.
+    .plus-one-time-code__boxes input {
+        forced-color-adjust: none;
+    }
+
     .plus-one-time-code__box[data-active],
     .plus-one-time-code__boxes--invalid .plus-one-time-code__box[data-active] {
         @include plus-ring($ring-token: Highlight);

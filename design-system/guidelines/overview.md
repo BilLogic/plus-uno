@@ -20,11 +20,11 @@ For Figma input or write-back, start at [`figma/registry-load-gate.md`](figma/re
 
 | Task | Read |
 |---|---|
-| DS terminology | [`design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) |
+| DS terms | [`design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) |
 | Components or tokens: existence, names, facts (usage, rules, props, variants) | [`components/index.md`](../agent-views/components/index.md) and [`tokens/tokens.md`](../agent-views/tokens/tokens.md), then the component's generated file, `design-system/src/components/<group>/<Name>/index.md` (`<Name>.md` when filed flat) (the text `ds_get` returns) |
 | A disabled state | [`patterns/Disabled.md`](../agent-views/patterns/Disabled.md) |
 | A slot prop | [`coding.md`](../../docs/engineering/coding.md) § Slot names |
-| Animating anything | Foundations › Expression › Motion ([`MotionPhysics.mdx`](../src/styles/MotionPhysics.mdx), then the page for the transition), then [`motion/library.md`](../agent-views/motion/library.md) for the component's event-to-token row and the Motion section of its generated file |
+| Animation | Foundations › Expression › Motion ([`MotionPhysics.mdx`](../src/styles/MotionPhysics.mdx), then the page for the transition), then [`motion/library.md`](../agent-views/motion/library.md) for the component's event-to-token row and the Motion section of its generated file |
 | A sound | Foundations › Expression › Sound ([`SoundOverview.mdx`](../src/styles/SoundOverview.mdx), then `SoundWhenToPlay.mdx`), then the row's Motion section for its `sound` cell; code: [`sound.md`](../../docs/engineering/sound.md) |
-| A component's API, or a story's code | [`ds-mcp.md`](../../docs/connectors/ds-mcp.md) (`plus-ds` / `npm run ds`) and [`storybook-mcp.md`](../../docs/connectors/storybook-mcp.md) |
+| Verifying a component's API, or writing a story's code | [`ds-mcp.md`](../../docs/connectors/ds-mcp.md) (`plus-ds` / `npm run ds`) and [`storybook-mcp.md`](../../docs/connectors/storybook-mcp.md) |
 | Laying out on the grid, or matching a Figma frame's breakpoint modes | [`Grid.mdx`](../src/styles/Grid.mdx) (`npm run ds -- guide grid`) |

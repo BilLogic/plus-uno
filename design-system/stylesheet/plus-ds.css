@@ -11825,6 +11825,9 @@
     display: inline-flex;
   }
   @media (forced-colors: active) {
+    .plus-one-time-code__boxes input {
+      forced-color-adjust: none;
+    }
     .plus-one-time-code__box[data-active],
     .plus-one-time-code__boxes--invalid .plus-one-time-code__box[data-active] {
       outline: var(--focus-ring-width) solid Highlight;
