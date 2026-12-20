@@ -2,7 +2,7 @@
 
 # Radio
 
-Radio — single option within a named radio group. Supports controlled (`isChecked`) and uncontrolled (`defaultChecked`) usage. Built on Base UI's Radio, wrapped in `FieldFrame` (A7) for the label and the description caption. Base UI's Radio has no standalone `checked` prop — selection lives on a `RadioGroup` ancestor. `RadioGroup` renders one real, shared Base UI `RadioGroup` around all of its options and passes each one `grouped`, so the group gets Base UI's native roving-tabindex keyboard nav across options for free, same as `ChoiceGrid`'s radio-type rows. A `Radio` used on its own (no `grouped`, the default) — a lone question, a `ChoiceGrid` cell, or sibling Radios sharing a bare `name` the way the "Group" story composes them — owns a private, single-item group instead, so it stays independently controllable exactly like the native input it replaces. That private group keeps its own `role="radiogroup"` (axe rejects `aria-readonly`/ `aria-required` on a role-less `div`) but drops the `aria-labelledby` it would otherwise inherit from an ambient Fieldset legend it has no business naming itself after.
+Radio — single option within a named radio group. Supports controlled (`checked`) and uncontrolled (`defaultChecked`) usage. Built on ui-sdk's Radio, wrapped in `FieldFrame` (A7) for the label and the description caption. ui-sdk's Radio has no standalone `checked` prop — selection lives on a `RadioGroup` ancestor. `RadioGroup` renders one real, shared ui-sdk `RadioGroup` around all of its options and passes each one `grouped`, so the group gets ui-sdk's native roving-tabindex keyboard nav across options for free, same as `ChoiceGrid`'s radio-type rows. A `Radio` used on its own (no `grouped`, the default) owns a private, single-item group wrapping `FieldFrame`, so the radio button itself joins `FieldFrame` (keeping `id`, `htmlFor`, and `aria-describedby` on the button) while the private group is named by the radio's own label id (or caller `aria-label` / `aria-labelledby`).
 
 **Import:** `import { Radio } from '@/components';`
 
@@ -155,22 +155,28 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `name` | string (required) | — | Form key of the radio group. Options that belong together share it, and it is reported in `onChange`. |
 | `label` | node | — | The text that names this option. |
 | `value` | string or number | — | Form value of this option, and the `target.value` that `onChange` reports when it is chosen. |
-| `isChecked` | bool | — | Controlled selected state. Pair it with `onChange`; when it is set, `defaultChecked` is ignored. |
+| `checked` | bool | — | Controlled selected state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored. |
+| `isChecked` | bool | — | Deprecated alias for `checked`. |
 | `defaultChecked` | bool | — | Whether an uncontrolled radio starts selected. |
-| `isInvalid` | bool | `false` | Draws the error state, for an option that fails validation. |
-| `isDisabled` | bool | `false` | Prevents interaction and dims this option. |
-| `isReadOnly` | bool | `false` | Shows the option without letting the user change it. |
+| `invalid` | bool | — | Draws the error state, for an option that fails validation. |
+| `isInvalid` | bool | — | Deprecated alias for `invalid`. |
+| `disabled` | bool | — | Prevents interaction and dims this option. |
+| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
+| `readOnly` | bool | — | Shows the option without letting the user change it. |
+| `isReadOnly` | bool | — | Deprecated alias for `readOnly`. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `isRequired` | bool | `false` | Sets the required constraint (`aria-required`) on a standalone radio. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `required` | bool | — | Sets the required constraint (`aria-required`) on a standalone radio. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `isRequired` | bool | — | Deprecated alias for `required`. |
 | `description` | node | — | Secondary text under the label. It describes the option; it does not name it. |
 | `illustration` | node | — | Decorative picture shown above the label when `appearance` is `tile`. |
-| `appearance` | enum | `'plain'` | `plain` (default) is a radio beside its label; `card` draws a bordered row; `soft` draws a neutral row without a radio dot; `tile` draws a centered pictured tile. |
-| `grouped` | bool | `false` | Set by `RadioGroup`. Not for direct use. |
-| `onChange` | func | — | Called with `{ target: { name, value, checked: true } }` when the option is chosen. A radio never reports being unchecked. |
+| `appearance` | enum | — | `plain` (default) is a radio beside its label; `card` draws a bordered row; `soft` draws a neutral row without a radio dot; `tile` draws a centered pictured tile. |
+| `grouped` | bool | — | Set by `RadioGroup`. Not for direct use. |
+| `onCheckedChange` | func | — | Called with `(checked, details)` when the option's checked state changes. |
+| `onChange` | func | — | Deprecated. Called with `{ target: { name, value, checked: true } }` when the option is chosen; use `onCheckedChange`. |
 | `onFocus` | func | — | Called with the focus event when the radio gains focus. |
 | `onBlur` | func | — | Called with the blur event when the radio loses focus. |
 | `onClick` | func | — | Called with the click event on the radio button. |
-| `className` | string | `''` | Extra class on the wrapper around the radio and its label. |
+| `className` | string | — | Extra class on the wrapper around the radio and its label. |
 | `style` | object | — | Inline style on the wrapper around the radio and its label. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 

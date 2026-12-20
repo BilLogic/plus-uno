@@ -137,7 +137,7 @@ RadioGroupWithoutIds.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expectNoDanglingLabels(canvasElement);
 
-    const radios = Array.from(canvasElement.querySelectorAll('input[type="radio"]'));
+    const radios = Array.from(canvasElement.querySelectorAll('[role="radio"]'));
     await expect(radios).toHaveLength(5);
 
     // The half a dangling-`for` check cannot see: every option carries an id,
@@ -154,12 +154,10 @@ RadioGroupWithoutIds.play = async ({ canvasElement }) => {
         ['Email', 'email'],
         ['Text message', 'sms'],
     ]) {
-        // Base UI points the label at the hidden native input AND names the
-        // accessible `role="radio"` span with it, so one label now resolves
-        // two elements; the native input is the one this loop wants.
-        const radio = canvas.getAllByLabelText(text).find((el) => el.tagName === 'INPUT');
-        await expect(radio.getAttribute('type')).toBe('radio');
-        await expect(radio.value).toBe(value);
+        const radio = canvas.getByRole('radio', { name: text });
+        const input = radio.nextElementSibling;
+        await expect(input?.getAttribute('type')).toBe('radio');
+        await expect(input?.value).toBe(value);
     }
 };
 
@@ -336,6 +334,6 @@ ExplicitIds.play = async ({ canvasElement }) => {
     }
 
     // Additive, never a rename: the id the caller passed is on the control.
-    await expect(doc.getElementById('la-cadence').getAttribute('type')).toBe('radio');
-    await expect(doc.getElementById('la-reminder-option-0').getAttribute('type')).toBe('radio');
+    await expect(doc.getElementById('la-cadence').getAttribute('role')).toBe('radio');
+    await expect(doc.getElementById('la-reminder-option-0').getAttribute('role')).toBe('radio');
 };

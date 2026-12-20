@@ -376,10 +376,10 @@ const DynamicTable = ({
                             <th scope="col" className="plus-table-head-cell plus-table-cell--align-icon plus-dynamic-table-select">
                                 <Checkbox
                                     aria-label="Select all rows"
-                                    isChecked={allOnPage}
+                                    checked={allOnPage}
                                     isIndeterminate={selectedOnPage > 0 && !allOnPage}
-                                    isDisabled={visibleKeys.length === 0}
-                                    onChange={toggleAll}
+                                    disabled={visibleKeys.length === 0}
+                                    onCheckedChange={toggleAll}
                                 />
                             </th>
                         )}
@@ -439,8 +439,8 @@ const DynamicTable = ({
                                     >
                                         <Checkbox
                                             aria-label={`Select row ${start + rowIndex + 1}`}
-                                            isChecked={rowSelected}
-                                            onChange={() => toggleRow(key)}
+                                            checked={rowSelected}
+                                            onCheckedChange={() => toggleRow(key)}
                                         />
                                     </td>
                                 )}

@@ -226,7 +226,7 @@ FieldCaption.propTypes = {
 };
 
 // Whether a Fieldset around this field is disabled. The Base UI controls
-// (Checkbox, Radio, Range, Toggle) read it because ui-sdk's FieldSet cannot
+// (Range, Toggle) read it because ui-sdk's FieldSet cannot
 // reach them; each stops reading it when it leaves Base UI.
 const FieldsetDisabledContext = createContext(false);
 export const FieldsetDisabledProvider = FieldsetDisabledContext.Provider;
