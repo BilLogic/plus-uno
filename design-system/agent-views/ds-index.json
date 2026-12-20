@@ -65111,7 +65111,7 @@
 			"name": "Try a demo",
 			"area": "Login",
 			"title": "Screens/Login/Try a demo",
-			"purpose": "Login › Try a demo: visitors choose between Supervisor and Tutor demo views. Covers the two illustrated choice tiles, validation, and continuing with a choice.",
+			"purpose": "Login › Try a demo: visitors choose between Supervisor and Tutor demo views. Covers the two choice tiles, validation, and continuing with a choice.",
 			"view": "design-system/agent-views/flows/Screens/Login/Try a demo.md",
 			"source": "design-system/src/flows/login",
 			"templates": [
@@ -65152,7 +65152,7 @@
 					"\n",
 					"## Purpose\n",
 					"\n",
-					"Login › Try a demo: visitors choose between Supervisor and Tutor demo views. Covers the two illustrated choice tiles, validation, and continuing with a choice.\n",
+					"Login › Try a demo: visitors choose between Supervisor and Tutor demo views. Covers the two choice tiles, validation, and continuing with a choice.\n",
 					"\n",
 					"**Summary:** main template `Card`; 2 states; 0 parts.\n",
 					"\n",

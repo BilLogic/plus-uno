@@ -27,7 +27,7 @@ const renderScreenDocs = () => (
 
 /**
  * Login › Try a demo: visitors choose between Supervisor and Tutor demo views.
- * Covers the two illustrated choice tiles, validation, and continuing with a choice.
+ * Covers the two choice tiles, validation, and continuing with a choice.
  */
 export default {
     title: 'Screens/Login/Try a demo',
