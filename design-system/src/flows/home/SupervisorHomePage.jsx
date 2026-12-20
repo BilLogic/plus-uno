@@ -49,7 +49,7 @@ export const FLOW_PATTERNS = [
  */
 const SupervisorHomeSidebar = ({
     onInbox,
-    isInboxOpen = false,
+    inboxOpen = false,
     inboxCount = 4,
     account = SUPERVISOR_ACCOUNT,
     onSelect,
@@ -59,7 +59,7 @@ const SupervisorHomeSidebar = ({
         activeId="home"
         account={account}
         inboxCount={inboxCount}
-        isInboxOpen={isInboxOpen}
+        inboxOpen={inboxOpen}
         onInbox={onInbox}
         onSelect={onSelect}
         groups={SUPERVISOR_SIDEBAR_GROUPS}
@@ -69,7 +69,7 @@ const SupervisorHomeSidebar = ({
 SupervisorHomeSidebar.propTypes = {
     account: PropTypes.object,
     inboxCount: PropTypes.number,
-    isInboxOpen: PropTypes.bool,
+    inboxOpen: PropTypes.bool,
     onInbox: PropTypes.func,
     onSelect: PropTypes.func,
 };
@@ -712,7 +712,7 @@ const SupervisorHomePage = ({
     onMarkAllRead,
 }) => {
     const {
-        isOpen: isInboxOpen,
+        open: isInboxOpen,
         items: currentInboxItems,
         inboxCount: effectiveInboxCount,
         host,
@@ -723,7 +723,7 @@ const SupervisorHomePage = ({
         handleOpenChange: handleInboxOpenChange,
         handleMarkAllRead: handleMarkAllReadLocal,
     } = useInbox({
-        isOpen: controlledInboxOpen,
+        open: controlledInboxOpen,
         defaultOpen: defaultInboxOpen,
         onOpenChange: onInboxOpenChange,
         onInbox,
@@ -741,7 +741,7 @@ const SupervisorHomePage = ({
                     <SupervisorHomeSidebar
                         account={account}
                         inboxCount={effectiveInboxCount}
-                        isInboxOpen={isInboxOpen}
+                        inboxOpen={isInboxOpen}
                         onInbox={handleInboxToggle}
                         onSelect={onSelectSidebar}
                     />
@@ -771,7 +771,7 @@ const SupervisorHomePage = ({
             </Frame>
             {host ? (
                 <PanelOverlay
-                    isOpen={isInboxOpen}
+                    open={isInboxOpen}
                     onOpenChange={handleInboxOpenChange}
                     placement="start"
                     label="Inbox"

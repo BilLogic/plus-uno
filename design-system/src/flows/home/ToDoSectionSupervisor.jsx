@@ -53,7 +53,7 @@ const ToDoSectionSupervisor = ({
     const callOffsStatus = isCallOffsControlled ? callOffsStatusProp : internalCallOffsStatus;
 
     const filterMenuProps = isFilterOpenProp !== undefined
-        ? { isOpen: isFilterOpenProp, onOpenChange: onFilterOpenChange }
+        ? { open: isFilterOpenProp, onOpenChange: onFilterOpenChange }
         : { defaultOpen: defaultFilterOpen, onOpenChange: onFilterOpenChange };
 
     const handleKindSelect = (kindId) => {
