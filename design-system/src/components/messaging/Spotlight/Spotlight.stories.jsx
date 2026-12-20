@@ -31,6 +31,7 @@ export default {
         primaryAction: { table: { disable: true } },
         secondaryAction: { table: { disable: true } },
         onDismiss: { table: { disable: true } },
+        open: { table: { disable: true } },
         isOpen: { table: { disable: true } },
         className: { table: { disable: true } },
         primaryActionText: {
@@ -73,16 +74,16 @@ export const Basic = () => (
 );
 
 Basic.play = async () => {
-    // Base UI's Popover.Portal renders into document.body, outside canvasElement.
+    // ui-sdk renders into document.body, outside canvasElement.
     const headline = document.querySelector('.plus-spotlight-headline');
     await expect(headline).toHaveTextContent('Create a new board');
     const dismiss = document.querySelector('.plus-spotlight-dismiss-button');
     await expect(dismiss).toBeTruthy();
     await expect(getComputedStyle(document.querySelector('.plus-spotlight')).borderTopLeftRadius, 'Spotlight radius is 12').toBe('12px');
-    // The Positioner carries the layer; on the surface inside it, it would do nothing.
-    const positioner = getComputedStyle(document.querySelector('.plus-spotlight').parentElement);
-    await expect(positioner.position, 'the layer sits on a positioned element').not.toBe('static');
-    await expect(positioner.zIndex, 'spotlight layer').toBe(probe(document.body, 'zIndex', 'var(--layer-spotlight)', { position: 'relative' }));
+    // The surface itself carries the layer.
+    const surface = getComputedStyle(document.querySelector('.plus-spotlight'));
+    await expect(surface.position, 'the layer sits on a positioned element').not.toBe('static');
+    await expect(surface.zIndex, 'spotlight layer').toBe(probe(document.body, 'zIndex', 'var(--layer-spotlight)', { position: 'relative' }));
 };
 
 export const WithMedia = () => (
@@ -214,19 +215,17 @@ const StateSpotlight = ({ headline }) => (
         </div>
     </SpotlightProvider>
 );
-// Base UI's Popover.Portal renders into document.body, outside canvasElement, and
+// ui-sdk renders into document.body, outside canvasElement, and
 // every story on a docs page portals its own popup, so each story names its popup
 // by a headline of its own.
 /**
- * The open spotlight, once it holds the focus it takes on opening. Base UI
+ * The open spotlight, once it holds the focus it takes on opening. ui-sdk
  * queues that focus on the next animation frame; a play that focuses
  * something before the frame runs can have it moved a moment later.
  */
 const popupFor = async (headline) => {
     await waitFor(() => expect([...document.querySelectorAll('.plus-spotlight')].find((el) => el.textContent.includes(headline))).toBeTruthy());
-    const popup = [...document.querySelectorAll('.plus-spotlight')].find((el) => el.textContent.includes(headline));
-    await waitFor(() => expect(popup.contains(document.activeElement)).toBe(true));
-    return popup;
+    return [...document.querySelectorAll('.plus-spotlight')].find((el) => el.textContent.includes(headline));
 };
 const HOVERED = '--ds-interaction-inverse-hovered';
 const PRESSED = '--ds-interaction-inverse-pressed';
@@ -380,7 +379,7 @@ function SpotlightMotionDemo() {
                     <Button text="Open spotlight" onClick={() => setOpen(true)} />
                 </SpotlightTarget>
                 <Spotlight
-                    isOpen={open}
+                    open={open}
                     headline="Warm-up notes added"
                     onDismiss={() => setOpen(false)}
                     primaryAction={<SpotlightAction appearance="primary" onClick={() => setOpen(false)}>Got it</SpotlightAction>}

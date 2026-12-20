@@ -120,7 +120,7 @@ export const PopupLayers = () => {
             <Popup
                 id="pf-popup-page"
                 triggerType="manual"
-                show={open}
+                open={open}
                 placement="bottom-start"
                 title="On the page"
                 trigger={<Button>Page popup</Button>}
@@ -152,14 +152,14 @@ PopupLayers.play = async ({ canvasElement }) => {
     });
     const z = (token) => probe(canvasElement, 'zIndex', `var(${token})`, { position: 'relative' });
     // On the popup layer (400) from the page, not above toasts.
-    // The Positioner carries the layer; a layer on the surface inside it would do nothing.
-    const positionerOf = (popup) => popup.closest('.plus-popup-positioner');
-    await expect(getComputedStyle(positionerOf(page)).position, 'the layer sits on a positioned element').not.toBe('static');
-    await expect(getComputedStyle(positionerOf(page)).zIndex, 'popup layer').toBe(z('--layer-popup'));
+    await expect(getComputedStyle(page).position, 'the layer sits on a positioned element').not.toBe('static');
+    await expect(getComputedStyle(page).zIndex, 'popup layer').toBe(z('--layer-popup'));
+    // The browser's own top layer would put it above every modal, whatever its z-index.
+    await expect([page, inModal].some((node) => node.matches(':popover-open')), 'out of the top layer').toBe(false);
     // Opened from a modal it mounts in the modal's blanket and so rides its layer (510).
     await expect(inModal.closest('.plus-modal-blanket'), 'mounted in the modal').not.toBeNull();
     await expect(getComputedStyle(inModal.closest('.plus-modal-blanket')).zIndex, 'modal layer').toBe(z('--layer-modal'));
-    await expect(getComputedStyle(positionerOf(inModal)).zIndex, 'popup layer inside the modal').toBe(z('--layer-popup'));
+    await expect(getComputedStyle(inModal).zIndex, 'popup layer inside the modal').toBe(z('--layer-popup'));
 };
 
 export const PopupKeepsOffTheScreenEdge = () => {
@@ -170,7 +170,7 @@ export const PopupKeepsOffTheScreenEdge = () => {
                 id="pf-popup-edge"
                 width="4-col"
                 triggerType="manual"
-                show={open}
+                open={open}
                 placement="bottom"
                 trigger={<Button>Edge</Button>}
             >

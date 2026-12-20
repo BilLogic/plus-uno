@@ -1,8 +1,16 @@
-import React from 'react';
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import React, { useRef } from 'react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import { OverlayContainer } from '@/lib/overlay';
 import Spotlight, { SpotlightAction, SpotlightProvider, SpotlightTarget } from './Spotlight';
+
+afterEach(() => {
+    cleanup();
+    document.body.innerHTML = '';
+    vi.restoreAllMocks();
+});
 
 function renderSpotlight(extraProps = {}) {
     return render(
@@ -38,7 +46,7 @@ describe('Spotlight', () => {
         expect(screen.getByText('2 of 4')).toBeInTheDocument();
     });
 
-    it('portals to document.body in the app, and stays inside an OverlayContainer when bounded', () => {
+    it('portals to document.body in the app, and stays inside an OverlayContainer when bounded', async () => {
         const { container: appRoot, unmount } = renderSpotlight({ headline: 'App spotlight' });
         expect(appRoot.querySelector('.plus-spotlight')).toBeNull();
         expect(document.body.querySelector('.plus-spotlight')).not.toBeNull();
@@ -56,7 +64,7 @@ describe('Spotlight', () => {
         );
         const popup = canvas.querySelector('.plus-spotlight');
         expect(popup).not.toBeNull();
-        expect(popup.closest('[data-side]')).toHaveAttribute('data-side', 'bottom');
+        await waitFor(() => expect(popup.closest('[data-side]')).toHaveAttribute('data-side', 'bottom'));
         canvas.remove();
     });
 });
@@ -70,5 +78,77 @@ describe('SpotlightAction', () => {
     it('renders a button otherwise', () => {
         render(<SpotlightAction>Go</SpotlightAction>);
         expect(screen.getByRole('button', { name: 'Go' })).toBeInTheDocument();
+    });
+});
+
+describe('Spotlight dismissal, target forms, legacy props, and agent layer', () => {
+    it('calls onDismiss on Escape and outside press when dismissible, and ignores them when dismissible={false}', async () => {
+        const user = userEvent.setup();
+        const onDismiss = vi.fn();
+        function Controlled({ dismissible }) {
+            const [open, setOpen] = React.useState(true);
+            return (
+                <div>
+                    <button type="button" id="t">Target</button>
+                    <button type="button">Outside</button>
+                    <Spotlight
+                        target={() => document.getElementById('t')}
+                        headline="Tip"
+                        open={open}
+                        dismissible={dismissible}
+                        onDismiss={() => { onDismiss(); setOpen(false); }}
+                    >
+                        Body
+                    </Spotlight>
+                </div>
+            );
+        }
+        const { rerender } = render(<Controlled key="1" dismissible />);
+        await user.keyboard('{Escape}');
+        expect(onDismiss).toHaveBeenCalledTimes(1);
+
+        rerender(<Controlled key="2" dismissible />);
+        await user.click(screen.getByRole('button', { name: 'Outside' }));
+        expect(onDismiss).toHaveBeenCalledTimes(2);
+
+        rerender(<Controlled key="3" dismissible={false} />);
+        await user.keyboard('{Escape}');
+        await user.click(screen.getByRole('button', { name: 'Outside' }));
+        expect(onDismiss).toHaveBeenCalledTimes(2);
+    });
+
+    it('accepts target as a ref, a function, or an element, and supports open / isOpen', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        function RefTarget() {
+            const ref = useRef(null);
+            return (
+                <>
+                    <button ref={ref} type="button">Ref target</button>
+                    <Spotlight target={ref} headline="From ref" open={false} isOpen={true}>Body</Spotlight>
+                </>
+            );
+        }
+        render(<RefTarget />);
+        expect(screen.queryByRole('dialog', { name: 'From ref' })).toBeNull();
+        expect(warn).toHaveBeenCalledTimes(1);
+
+        const el = document.createElement('button');
+        document.body.appendChild(el);
+        render(<Spotlight target={el} headline="From element">Body</Spotlight>);
+        expect(screen.getByRole('dialog', { name: 'From element' })).toBeInTheDocument();
+        el.remove();
+    });
+
+    it('exposes name and open to a ui-sdk agent, and calls onDismiss when closed by setOpen(false)', async () => {
+        const agent = createAgent();
+        const onDismiss = vi.fn();
+        renderSpotlight({ onDismiss });
+        const entry = agent.snapshot().find((item) => item.component === 'popover');
+        expect(entry).toBeDefined();
+        expect(entry.open).toBe(true);
+        expect(entry.actions).toContain('setOpen');
+
+        await agent.act({ steps: [{ ref: entry.ref, action: 'setOpen', args: [false] }] });
+        expect(onDismiss).toHaveBeenCalledTimes(1);
     });
 });

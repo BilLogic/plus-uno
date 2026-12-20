@@ -8,6 +8,14 @@ export const isName = (bare) => `is${bare[0].toUpperCase()}${bare.slice(1)}`;
 
 const warned = new Set();
 
+/** Warns once per component and prop, in development, that a prop has a new name. */
+export const warnRenamed = (component, oldName, newName) => {
+    const key = `${component}.${oldName}`;
+    if (warned.has(key)) return;
+    warned.add(key);
+    devWarn(component)(`\`${oldName}\` is deprecated; use \`${newName}\`.`);
+};
+
 /**
  * Reads a component's new bare boolean props (`disabled`, `readOnly`,
  * `required`, `open`, `checked`, `invalid`) and falls back to the old `is…`
@@ -21,7 +29,6 @@ const warned = new Set();
  */
 export const resolveLegacyProps = (component, props) => {
     const next = { ...props };
-    const warn = devWarn(component);
 
     for (const bare of BARE_BOOLEANS) {
         const legacy = isName(bare);
@@ -32,11 +39,7 @@ export const resolveLegacyProps = (component, props) => {
 
         if (legacyValue === undefined) continue;
 
-        const key = `${component}.${legacy}`;
-        if (!warned.has(key)) {
-            warned.add(key);
-            warn(`\`${legacy}\` is deprecated; use \`${bare}\`.`);
-        }
+        warnRenamed(component, legacy, bare);
 
         if (next[bare] === undefined) {
             next[bare] = legacyValue;

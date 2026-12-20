@@ -35,11 +35,12 @@ const shownSessions = (applied) => SESSIONS.filter((session) => Object.entries(a
     .every(([category, picked]) => picked.length === 0 || picked.includes(session[category])));
 
 /** The open menu, found in the document it portals to. */
-const openMenu = async (canvasElement) => {
+// Opened by a person it takes focus; rendered open (`defaultOpen`) it leaves focus alone.
+const openMenu = async (canvasElement, { takesFocus = true } = {}) => {
     const doc = canvasElement.ownerDocument;
     await waitFor(() => expect(doc.querySelector('.plus-filter-menu')).not.toBeNull());
     const menu = doc.querySelector('.plus-filter-menu');
-    await waitFor(() => expect(menu.contains(doc.activeElement)).toBe(true));
+    if (takesFocus) await waitFor(() => expect(menu.contains(doc.activeElement)).toBe(true));
     return menu;
 };
 
@@ -178,7 +179,7 @@ export const Stacked = {
         </div>
     ),
     play: async ({ canvasElement }) => {
-        const menu = await openMenu(canvasElement);
+        const menu = await openMenu(canvasElement, { takesFocus: false });
         await expect(menu).toHaveClass('plus-filter-menu--stacked', 'plus-popup--4-col');
         const groups = within(menu).getAllByRole('group');
         await expect(groups).toHaveLength(5);
@@ -200,7 +201,7 @@ export const Placement = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const trigger = canvas.getByRole('button', { name: 'Filters' });
-        const menu = await openMenu(canvasElement);
+        const menu = await openMenu(canvasElement, { takesFocus: false });
         const triggerBox = trigger.getBoundingClientRect();
         const menuBox = menu.getBoundingClientRect();
         await expect(menuBox.right, 'end edge meets the trigger').toBeCloseTo(triggerBox.right, 0);
@@ -246,7 +247,7 @@ export const Overflow = {
         </div>
     ),
     play: async ({ canvasElement }) => {
-        const menu = await openMenu(canvasElement);
+        const menu = await openMenu(canvasElement, { takesFocus: false });
         const doc = canvasElement.ownerDocument;
         await expectNoSilentClip(menu);
         await expect(menu.scrollWidth).toBeLessThanOrEqual(menu.clientWidth + 1);
