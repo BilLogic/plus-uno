@@ -89,6 +89,7 @@ export const AiFeedback = ({ value, defaultValue = null, onFeedback, className =
                     anchor={downRef}
                     className="plus-ai-feedback__popup"
                     rootClose
+                    finalFocus={() => downRef.current}
                 >
                     <div className="plus-ai-feedback__ask">
                         <TextArea

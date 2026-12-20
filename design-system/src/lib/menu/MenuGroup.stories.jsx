@@ -210,7 +210,8 @@ export const Disabled = {
 /** Truncate: a custom row longer than its menu keeps one line and ends in an ellipsis; its full text opens in a Tooltip on hover and focus, only while it is clipped. */
 export const Overflow = {
     render: () => (
-        <div style={{ width: '240px' /* demo frame */ }}>
+        // Padded so the row is not at the screen's corner, where the play's pointer goes when it leaves.
+        <div style={{ width: '240px' /* demo frame */, padding: 'var(--pad-x-lg)' }}>
             <MenuGroup>
                 <CustomItem>{LONG_SCHOOL}</CustomItem>
                 <CustomItem>Lincoln Middle</CustomItem>

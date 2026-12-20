@@ -333,6 +333,18 @@ const openDismissibleLayers = new Set();
 // is open in document.body. Remove when those parts move to ui-sdk.
 const openLegacySurfaces = new Set();
 
+// The trigger of the unmigrated menu or list that closed last, until the next
+// press or key. Base UI hands focus back to it after a popup opened by a menu
+// row already took focus. Remove with `useLegacySurface`.
+let closedLegacyOwner = null;
+const forgetClosedLegacyOwner = () => { closedLegacyOwner = null; };
+const noteClosedLegacyOwner = (owner) => {
+    closedLegacyOwner = owner;
+    const doc = owner?.ownerDocument;
+    doc?.addEventListener('pointerdown', forgetClosedLegacyOwner, { capture: true, once: true });
+    doc?.addEventListener('keydown', forgetClosedLegacyOwner, { capture: true, once: true });
+};
+
 /**
  * Registers an unmigrated floating surface (DropdownMenu, AnchoredListboxSurface)
  * while open so moved ui-sdk layers do not treat presses or focus inside it as
@@ -364,6 +376,7 @@ export function useLegacySurface(active, owner, surface) {
         sync(surface !== undefined ? surface : nodeRef.current);
         return () => {
             if (entryRef.current) {
+                if (!activeRef.current) noteClosedLegacyOwner(entryRef.current.owner);
                 openLegacySurfaces.delete(entryRef.current);
                 entryRef.current = null;
             }
@@ -501,6 +514,18 @@ function focusLeftAnotherLayer(details, surface, owner) {
 }
 
 /**
+ * A closed menu handing focus back to its trigger, when the popup one of its
+ * rows opened already holds focus. Nobody left the popup, so it stays open and
+ * gets its focus back: returns the node that had it.
+ */
+function takenByClosedMenu(details, surface) {
+    if (details?.reason !== 'focus-out' || details.event?.type !== 'focusin') return null;
+    const from = details.event.relatedTarget;
+    if (!closedLegacyOwner?.contains(details.event.target) || !surface?.contains(from)) return null;
+    return from;
+}
+
+/**
  * ui-sdk gives Escape to the layer opened last. With several popups open side
  * by side it belongs to the one that holds focus, so that one is found here.
  */
@@ -582,6 +607,12 @@ export function useLayer({
             }
             if (focusLeftAnotherLayer(details, surfaceRef.current, owner)) {
                 details.cancel?.();
+                return;
+            }
+            const held = takesFocus && takenByClosedMenu(details, surfaceRef.current);
+            if (held) {
+                details.cancel?.();
+                held.focus({ preventScroll: true });
                 return;
             }
             const focused = takesFocus && details?.reason === 'escape-key' && focusedSibling(details.event, owner);

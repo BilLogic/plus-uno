@@ -250,6 +250,34 @@ describe('Popup', () => {
         expect(screen.getByRole('dialog', { name: 'Options popup' })).toBeInTheDocument();
     });
 
+    it('stays open with its focus when the menu whose row opened it closes, and still closes when focus leaves', async () => {
+        const user = userEvent.setup();
+        const FromMenu = () => {
+            const row = useRef(null);
+            const [open, setOpen] = useState(false);
+            return (
+                <div ref={row}>
+                    <DropdownMenu trigger={<Button text="More" />}>
+                        <ButtonItem onClick={() => setOpen(true)}>Ask for help</ButtonItem>
+                    </DropdownMenu>
+                    <Popup anchor={row} open={open} onOpenChange={setOpen} title="Need help?">
+                        <button type="button">Not now</button>
+                    </Popup>
+                </div>
+            );
+        };
+        render(<FromMenu />);
+        const more = screen.getByRole('button', { name: 'More' });
+        await user.click(more);
+        await user.click(await screen.findByRole('menuitem', { name: 'Ask for help' }));
+        await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+        const dialog = await screen.findByRole('dialog', { name: 'Need help?' });
+        await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+
+        await user.click(more);
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Need help?' })).toBeNull());
+    });
+
     it('opens a link preview on hover and keyboard focus without dialog role or aria-expanded', async () => {
         const user = userEvent.setup();
         render(
