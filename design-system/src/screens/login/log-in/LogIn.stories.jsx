@@ -222,8 +222,8 @@ export const TestKeyboardNavigation = {
 /** The unit run has no layout to measure. */
 const hasNoLayout = () => navigator.userAgent.includes('jsdom');
 
-/** Once the page is drawn: the scrolling page area under the browser bar, the page and the login column inside it. */
-const findPageArea = async (canvasElement) => {
+/** Once the page is drawn: the page, the login column inside it, and the page area that scrolls under a browser bar (none without one). */
+const findLoginLayout = async (canvasElement) => {
     await within(canvasElement).findByRole('heading', { level: 1, name: 'Log in to PLUS' });
     const area = canvasElement.querySelector('.plus-page-view__well');
     const page = canvasElement.querySelector('.plus-template-page');
@@ -242,7 +242,7 @@ export const TestCenteredUnderBrowserBar = {
     parameters: { browserFrame: 'chrome' },
     play: async ({ canvasElement }) => {
         if (hasNoLayout()) return;
-        const { area, page, column } = await findPageArea(canvasElement);
+        const { area, page, column } = await findLoginLayout(canvasElement);
         await waitFor(() => expect(Math.abs(middleOf(column) - middleOf(area)), 'the column is centered in the page area').toBeLessThanOrEqual(1));
         await expect(area.scrollHeight, 'the page has nothing to scroll').toBeLessThanOrEqual(area.clientHeight);
         await expect(page.offsetHeight, 'the page fills the page area').toBe(area.clientHeight);
@@ -256,7 +256,7 @@ export const TestCenteredInWindow = {
     parameters: { browserFrame: 'none' },
     play: async ({ canvasElement }) => {
         if (hasNoLayout()) return;
-        const { page, column } = await findPageArea(canvasElement);
+        const { page, column } = await findLoginLayout(canvasElement);
         await waitFor(() => expect(page.offsetHeight, 'the page fills the window').toBe(window.innerHeight));
         await waitFor(() => expect(Math.abs(middleOf(column) - window.innerHeight / 2), 'the column is centered in the window').toBeLessThanOrEqual(1));
     },
@@ -274,11 +274,12 @@ export const TestTallContentScrolls = {
     ),
     play: async ({ canvasElement }) => {
         if (hasNoLayout()) return;
-        const { area, page, column } = await findPageArea(canvasElement);
+        const { area, column } = await findLoginLayout(canvasElement);
         await waitFor(() => expect(area.scrollHeight, 'the page scrolls').toBeGreaterThan(area.clientHeight));
-        const pageBox = page.getBoundingClientRect();
-        const columnBox = column.getBoundingClientRect();
-        await expect(columnBox.top, 'the top is not cut').toBeGreaterThanOrEqual(pageBox.top);
-        await expect(columnBox.bottom, 'the last line is not cut').toBeLessThanOrEqual(pageBox.bottom);
+        const areaBox = area.getBoundingClientRect();
+        await expect(column.getBoundingClientRect().top, 'the top is not cut').toBeGreaterThanOrEqual(areaBox.top);
+        area.scrollTop = area.scrollHeight;
+        await expect(column.getBoundingClientRect().bottom, 'the last line is not cut').toBeLessThanOrEqual(areaBox.bottom);
+        area.scrollTop = 0;
     },
 };
