@@ -17,6 +17,8 @@ import certifiedScene from '@/assets/images/illustrations/scenes/certified.webp'
 import noAccessScene from '@/assets/images/illustrations/scenes/no-access.webp';
 import noMatchesScene from '@/assets/images/illustrations/scenes/no-matches.webp';
 import whatAGoalIsScene from '@/assets/images/illustrations/scenes/what-a-goal-is.webp';
+import demoSupervisorScene from '@/assets/images/illustrations/scenes/demo-supervisor.webp';
+import demoTutorScene from '@/assets/images/illustrations/scenes/demo-tutor.webp';
 
 /**
  * A PLUS illustration scene: a drawn moment of online tutoring, shipped as a
@@ -59,6 +61,8 @@ const RASTER_SCENES = {
     'no-access': noAccessScene,
     'no-matches': noMatchesScene,
     'what-a-goal-is': whatAGoalIsScene,
+    'demo-supervisor': demoSupervisorScene,
+    'demo-tutor': demoTutorScene,
 };
 
 export const ILLUSTRATION_SCENES = [...Object.keys(SCENES), ...Object.keys(RASTER_SCENES)];

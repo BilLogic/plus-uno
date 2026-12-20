@@ -249,6 +249,14 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'CommandMenu',
+    tier: 'component',
+    events: {
+      enter: { transition: 'Open and close an overlay', spatial: 'spatial.default', appearance: 'appearance.default', note: 'Opens as a Modal does: scales from 96% and fades in while the Blanket dims.' },
+      exit: { transition: 'Open and close an overlay', spatial: 'spatial.exit', appearance: 'appearance.fast', note: 'Leaves as a Modal does, at 98%, fading. Results change with no motion as someone types.' },
+    },
+  },
+  {
     name: 'Popup',
     tier: 'component',
     events: {
@@ -363,6 +371,13 @@ export const MOTION_REGISTRY = [
     tier: 'component',
     events: {
       change: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Border color changes on focus and error. An error message makes room, then fades in; it fades, then the room closes, once the field is fixed.' },
+    },
+  },
+  {
+    name: 'ColorPicker',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'The field border changes color on hover, focus and error. An error message makes room, then fades in; it fades, then the room closes, once the color is fixed. The popup fades as every Popup does. The dots follow the pointer and the keys at once, with no easing.' },
     },
   },
   {

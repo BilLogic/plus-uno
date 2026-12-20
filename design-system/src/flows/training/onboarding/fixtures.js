@@ -6,6 +6,7 @@
 
 import { LEAD_ACCOUNT } from '../../home/fixtures.js';
 import { ANA_SOTO } from '../lessons/fixtures.js';
+import { lessonBanner } from '../lessons/lessonBanners.js';
 import { moduleCover } from './moduleCovers.js';
 
 export { ANA_SOTO, LEAD_ACCOUNT };
@@ -84,7 +85,7 @@ export const moduleRowsOf = (modulesDone) => MODULES.map((module, index) => {
 
 /** The lesson rows: done ones, then each one not started with its Start. */
 export const lessonRowsOf = (lessonsDone) => LESSONS.map((lesson, index) => {
-    const base = { ...lesson, number: index + 1, time: formatMinutes(lesson.minutes) };
+    const base = { ...lesson, number: index + 1, time: formatMinutes(lesson.minutes), cover: lessonBanner(lesson.id) };
     if (index < lessonsDone) return { ...base, status: 'done' };
     return { ...base, status: 'not-started', action: 'Start' };
 });

@@ -2288,7 +2288,7 @@ test('the components that render a template are found by rule and gone from both
   const { parseDsIndex } = await import('./lib/ds-lookup.mjs');
   const c = ladderCopies();
   const bound = evalMod.templateBoundComponents(REPO_ROOT);
-  assert.deepEqual(bound.map((b) => b.name), ['AiChat', 'AiQuestionBlock'], 'the components whose own source imports a template today');
+  assert.deepEqual(bound.map((b) => b.name), ['AiChat', 'AiQuestionBlock', 'CommandMenu'], 'the components whose own source imports a template today');
   assert.deepEqual(evalMod.templateBoundComponents(c['templates-flows']), bound, 'the rung above holds them');
   for (const arm of ['code-only', 'essentials']) {
     const files = listCopy(c[arm]);
@@ -2306,11 +2306,11 @@ test('the components that render a template are found by rule and gone from both
   const names = new Set(bound.map((b) => b.name));
   assert.deepEqual(facts.components.filter((e) => names.has(e.name)).map((e) => e.name), [], 'components.json');
   assert.deepEqual(index.entries.filter((e) => names.has(e.name)).map((e) => e.name), [], 'the lookup entries');
-  assert.ok(!index.barrels['@/components'].some((n) => /^(?:AiChat|AiQuestionBlock|AI_CHAT_|AI_QUESTION_|useAiChat$)/.test(n)), 'the lookup barrel');
+  assert.ok(!index.barrels['@/components'].some((n) => /^(?:AiChat|AiQuestionBlock|CommandMenu|AI_CHAT_|AI_QUESTION_|useAiChat$)/.test(n)), 'the lookup barrel');
   assert.ok(!index.figmaAliases.some((a) => names.has(a.name)) && !Object.keys(index.backEdges).some((n) => names.has(n)), 'the aliases and edges');
   assert.ok(!Object.keys(JSON.parse(copyFile(c.essentials, 'design-system/agent-views/_aliases.json')).components).some((n) => names.has(n)), 'the vocabulary');
   for (const rel of ['design-system/agent-views/components/index.md', 'design-system/src/components/ai/index.md', 'design-system/agent-views/motion/library.md']) {
-    assert.doesNotMatch(copyFile(c.essentials, rel), /\]\((?:[^)]*\/)?(?:AiChat|AiQuestionBlock)\/|^\|\s*(?:AiChat|AiQuestionBlock)\s*\|/m, rel);
+    assert.doesNotMatch(copyFile(c.essentials, rel), /\]\((?:[^)]*\/)?(?:AiChat|AiQuestionBlock|CommandMenu)\/|^\|\s*(?:AiChat|AiQuestionBlock|CommandMenu)\s*\|/m, rel);
   }
 });
 

@@ -145,7 +145,7 @@ Don't: A link in a tooltip: moving toward it leaves the trigger, and the tooltip
 - `IconButton`: use when pairing an icon-only button's required `label` with a tooltip on hover and focus.
 - Disabled: use when explaining unavailable actions in visible page text rather than a tooltip.
 
-Same group: `Popup`
+Same group: `CommandMenu` · `Popup`
 
 ## Parts
 
