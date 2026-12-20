@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import Tooltip from '@/components/overlays-and-layering/Tooltip/Tooltip';
 import { useIsTruncated } from '@/lib/useIsTruncated';
-import Icon from '../../images-and-icons/Icon';
+import Icon from '@/components/images-and-icons/Icon';
 import './OptionRow.scss';
 
 /** The Figma row's Leading slot holds at most this many items. */

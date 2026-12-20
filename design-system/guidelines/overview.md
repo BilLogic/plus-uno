@@ -4,7 +4,7 @@ summary: The staged build — Template, Blocks, Pieces, Polish, Motion — and w
 
 # Building a PLUS screen
 
-A screen starts from a template (`@/templates`) and each choice from its pattern, built in five stages. A brief-shaped `ds_find` query (or three or more names) returns the kit for all five, with the nearest Flow as a worked example.
+A screen starts from a template (`@/templates`), each choice from its pattern, in five stages. A brief-shaped `ds_find` query (or three or more names) returns the kit for all five, with the nearest Flow as a worked example.
 
 | Stage | What it settles | Where the answer comes from |
 |---|---|---|

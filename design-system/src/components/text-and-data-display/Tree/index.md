@@ -70,7 +70,7 @@ Mark an unloaded branch with an empty `children` array, then update `items` insi
 
 - **One Tab stop.** Tab enters the active row and leaves the tree on the next Tab.
 - **Full tree keyboard navigation.** Up and Down move through visible rows; Home and End jump to the first and last visible rows; Right opens a closed branch or moves into its first child; Left closes an open branch or moves to its parent; Enter activates or selects the row; Space checks the row when `checkable`, and otherwise selects it or clears it when it is already selected; typing letters jumps to a matching label; asterisk opens all sibling branches at the current level.
-- **Screen reader output.** Each row exposes its level, position, set size, expanded state, and described end item or message. Expanding, collapsing, loading, and load failures are announced automatically, including telling the user to press Right Arrow to retry a failed load.
+- **Screen reader output.** Each row exposes its level, position, set size, expanded state, and any message under it. Expanding, collapsing, loading, and load failures are announced automatically, including telling the user to press Right Arrow to retry a failed load.
 - **Agents.** The tree exposes its label, value, expanded keys, checked keys, and flat item metadata (parent, whether it has items, disabled state, loading keys, and failed keys) to agents.
 
 ## Related
@@ -86,7 +86,7 @@ Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `
 
 1. **Row.** One item in the tree, indented by its level.
 2. **Caret.** Opens or closes a branch without selecting or checking the row.
-3. **Label.** The item's accessible name.
+3. **Label.** The item's accessible name, together with the end item.
 4. **Checkbox** (optional). Shown on every row when `checkable` is true.
 5. **End item** (optional). One short value at the row's end, such as a child count.
 6. **Message** (optional). Shown beneath a branch while children load or when loading fails.

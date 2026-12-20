@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Tree as SdkTree } from '@ui-sdk/react/tree';
 import { useAgentLayer } from '@/lib/agentLayer';
-import TreeRows, { useTreeChecks } from '../../forms-and-inputs/_internal/TreeRows';
+import TreeRows, { useTreeChecks } from '@/lib/menu/TreeRows';
 import './Tree.scss';
 
 const toSdkNodes = (items) => items.map((item) => {

@@ -7,7 +7,7 @@ import { resolveLegacyProps } from '@/lib/legacyProps';
 import { useAgentLayer } from '@/lib/agentLayer';
 import useFieldId from '../useFieldId';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
-import TreeRows, { useTreeChecks } from '../_internal/TreeRows';
+import TreeRows, { useTreeChecks } from '@/lib/menu/TreeRows';
 import {
     getOptionChildren,
     getOptionText,

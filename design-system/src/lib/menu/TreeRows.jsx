@@ -10,7 +10,7 @@ import {
 import { createTreeCollection, treeDataNodes } from '@ui-sdk/core/tree';
 import { AnimatePresence, HeightSurface } from '@/lib/heightMotion';
 import Spinner from '@/components/loading/Spinner/Spinner';
-import { Button } from '../Button/Button';
+import { Button } from '@/components/forms-and-inputs/Button/Button';
 import OptionRow from './OptionRow';
 import './TreeRows.scss';
 
