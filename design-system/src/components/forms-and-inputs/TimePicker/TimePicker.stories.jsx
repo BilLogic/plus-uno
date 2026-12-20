@@ -142,12 +142,14 @@ PickTime.play = async ({ canvasElement }) => {
     await userEvent.click(input);
     await userEvent.type(input, '9:30');
     await userEvent.click(await body.findByRole('option', { name: '9:30 AM' }));
-    await expect(canvas.getByText('09:30 AM')).toBeVisible();
+    // ui-sdk keeps a hidden text area with the value for the browser's autofill.
+    const shown = { ignore: 'textarea' };
+    await expect(canvas.getByText('09:30 AM', shown)).toBeVisible();
 
     // A time that is not in the list is read from what was typed.
     await userEvent.click(input);
     await userEvent.type(input, '1405{Enter}');
-    await expect(canvas.getByText('02:05 PM')).toBeVisible();
+    await expect(canvas.getByText('02:05 PM', shown)).toBeVisible();
 };
 
 export const TwentyFourHourValueIsSplit = () => (

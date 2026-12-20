@@ -105,6 +105,28 @@
     overscroll-behavior: contain;
 }
 
+/* The list scrolls inside its body, and a message above it stays in view. */
+.plus-listbox-body--list {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    > .plus-listbox-message {
+        flex-shrink: 0;
+    }
+
+    > .plus-listbox-options {
+        position: relative;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+
+        > * {
+            flex-shrink: 0;
+        }
+    }
+}
+
 /*
  * A row's own controls, laid over the highlighted row at its padding: the
  * first child over the Leading slot, the last over the Trailing end. The band

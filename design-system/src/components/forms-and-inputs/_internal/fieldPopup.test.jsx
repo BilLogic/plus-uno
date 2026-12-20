@@ -39,7 +39,7 @@ describe.each(fields)('%s field popup contract', (_name, field, { hugs }) => {
         await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
     });
 
-    it('retains the surface until the exit animation finishes', async () => {
+    it('retains an inert surface until the exit animation finishes', async () => {
         render(field());
         const trigger = screen.getByRole('combobox', { name: 'Field' });
         fireEvent.click(trigger);
@@ -50,6 +50,8 @@ describe.each(fields)('%s field popup contract', (_name, field, { hugs }) => {
         fireEvent.pointerDown(document.body);
         expect(surface).toBeInTheDocument();
         expect(surface).toHaveAttribute('data-ending-style');
+        expect(surface).toHaveAttribute('aria-hidden', 'true');
+        expect(surface).toHaveAttribute('inert');
         await act(async () => finish());
         expect(surface).not.toBeInTheDocument();
     });
@@ -77,6 +79,8 @@ describe.each(fields)('%s field popup contract', (_name, field, { hugs }) => {
         await act(async () => finish());
         expect(surface).toBeInTheDocument();
         expect(surface).not.toHaveAttribute('data-ending-style');
+        expect(surface).not.toHaveAttribute('aria-hidden');
+        expect(surface).not.toHaveAttribute('inert');
     });
 
     it('stays below the field and shifts inside an OverlayContainer', () => {
@@ -94,5 +98,15 @@ describe.each(fields)('%s field popup contract', (_name, field, { hugs }) => {
         // A list is at least its field wide (the anchor's width, set by ui-sdk); a calendar popup hugs its calendar.
         expect(surface.style.getPropertyValue('--anchor-width')).toBe('200px');
         expect(surface.classList.contains('plus-listbox--hug')).toBe(hugs);
+    });
+});
+
+describe('a popup that is a list', () => {
+    it('is not a dialog without a name', () => {
+        render(<TreeSelect label="Topic" options={[{ value: 'a', label: 'A' }]} />);
+        fireEvent.click(screen.getByRole('combobox', { name: 'Topic' }));
+        const surface = document.querySelector('.plus-listbox');
+        expect(surface).not.toHaveAttribute('role');
+        expect(surface).not.toHaveAttribute('aria-labelledby');
     });
 });

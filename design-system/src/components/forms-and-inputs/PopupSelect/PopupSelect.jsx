@@ -126,6 +126,18 @@ const PopupSelect = (rawProps) => {
         onChange?.(next, option.source);
     };
 
+    /** Gives the trigger focus after a close, unless the person has already moved to another control. */
+    const returnFocus = () => {
+        const focused = document.activeElement;
+        if (!focused || focused === document.body || layer.surfaceNode?.contains(focused)) triggerEl?.focus();
+    };
+
+    /** A pick asks to close with its own details: the value's have already been used. */
+    const closeAfterPick = (event) => {
+        const details = { reason: 'item-press', event, canceled: false, cancel: () => { details.canceled = true; } };
+        setOpen(false, details);
+    };
+
     const rowProps = {
         id: listId,
         options: normalized.filter((option) => !query || matchesText(option.text, query.trim())),
@@ -172,7 +184,7 @@ const PopupSelect = (rawProps) => {
                 onQueryChange={(text, details) => setQuery(details.reason === 'input-change' ? text : '')}
                 open={isOpen}
                 onOpenChange={layer.onOpenChange}
-                onOpenChangeComplete={(next) => { if (!next) triggerEl?.focus(); }}
+                onOpenChangeComplete={(next) => { if (!next) returnFocus(); }}
                 onValueChange={pick}
                 onHighlight={(_item, details) => optionListRef.current?.reveal(details.index)}
                 modal={false}
@@ -216,17 +228,19 @@ const PopupSelect = (rawProps) => {
                 value={current ?? null}
                 itemToValue={(next) => String(next)}
                 items={toListItems(shown)}
+                onHighlight={(_item, details) => optionListRef.current?.reveal(details.index)}
                 onValueChange={(next, details) => {
                     pick(next, details);
-                    setOpen(false, details);
+                    closeAfterPick(details.event);
                 }}
             >
                 <OptionList
+                    ref={optionListRef}
                     parts={listboxParts}
                     options={shown}
                     value={current}
                     // Pressing the row already picked changes nothing, so ui-sdk stays quiet: close here.
-                    onItemPress={(next) => { if (next === current) setOpen(false); }}
+                    onItemPress={(next, event) => { if (next === current) closeAfterPick(event); }}
                     {...listProps}
                 />
             </Listbox>

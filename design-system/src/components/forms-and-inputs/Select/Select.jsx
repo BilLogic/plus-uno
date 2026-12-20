@@ -560,6 +560,8 @@ const Select = (rawProps) => {
         onOpenChange: layer.onOpenChange,
         onValueChange: handleValueChange,
         onLoadMore: paging.loadMore,
+        // ui-sdk marks the list busy and waits for the rows before it says how many there are.
+        status: listLoading || paging.busy ? 'loading' : (paging.failed ? 'error' : 'idle'),
         onHighlight: (_value, details) => optionListRef.current?.reveal(details.index),
         modal: false,
         loop: false,

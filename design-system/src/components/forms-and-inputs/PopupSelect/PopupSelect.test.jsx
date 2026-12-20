@@ -40,6 +40,16 @@ describe('PopupSelect, with search', () => {
         await waitFor(() => expect(screen.getByRole('button', { name: 'Status' })).toHaveFocus());
     });
 
+    it('leaves focus on the control that was pressed outside', async () => {
+        const user = userEvent.setup();
+        render(<><PopupSelect label="Status" options={STATUS} /><input aria-label="Name" /></>);
+        await user.click(screen.getByRole('button', { name: 'Status' }));
+        await screen.findByRole('combobox', { name: 'Search status' });
+        await user.click(screen.getByRole('textbox', { name: 'Name' }));
+        await waitFor(() => expect(screen.queryAllByRole('option')).toHaveLength(0));
+        expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
+    });
+
     it('hands a trigger function open and isOpen', async () => {
         const user = userEvent.setup();
         const trigger = vi.fn(({ open }) => <button type="button">{open ? 'Open' : 'Shut'}</button>);
@@ -64,6 +74,17 @@ describe('PopupSelect, without search', () => {
         expect(onChange).toHaveBeenCalledTimes(1);
         await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
         await waitFor(() => expect(screen.getByRole('button', { name: /Status: / })).toHaveFocus());
+    });
+
+    it('draws the highlighted row of a long list', async () => {
+        const user = userEvent.setup();
+        const many = Array.from({ length: 300 }, (_, i) => ({ value: i, label: `Row ${i}` }));
+        render(<PopupSelect label="Row" options={many} isSearchable={false} />);
+        await user.click(screen.getByRole('button', { name: 'Row' }));
+        const list = await screen.findByRole('listbox', { name: 'Row' });
+        await waitFor(() => expect(list).toHaveFocus());
+        await user.keyboard('{End}');
+        expect(await screen.findByRole('option', { name: 'Row 299' })).toBeInTheDocument();
     });
 
     it('closes when the row already picked is pressed', async () => {

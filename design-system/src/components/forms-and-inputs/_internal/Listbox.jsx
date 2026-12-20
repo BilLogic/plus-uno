@@ -216,7 +216,6 @@ const Listbox = ({
 
     useImperativeHandle(ref, () => ({ handleKeyDown, highlight }));
 
-    /* ---------- placement ---------- */
     const surfaceRef = useRef(null);
     const bodyRef = useRef(null);
     /* ---------- the row's own controls ---------- */

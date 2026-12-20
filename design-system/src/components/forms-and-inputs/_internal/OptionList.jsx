@@ -101,6 +101,9 @@ export const OptionListSurface = ({ Content, layer, open, className = '', childr
             className={['plus-listbox', 'plus-listbox--floating', className].filter(Boolean).join(' ')}
             data-reduced={reduced ? 'true' : undefined}
             data-instant={keyboard ? 'keyboard' : undefined}
+            // A closing list is out of reach while it fades.
+            aria-hidden={!open ? true : undefined}
+            inert={!open ? true : undefined}
         >
             {children}
         </Content>
@@ -120,8 +123,9 @@ OptionListSurface.propTypes = {
  * (Combobox, Select or Listbox). It owns no state: ui-sdk keeps ids, roles,
  * selection, the highlight and scrolling to it; the caller filters `options`.
  *
- * Past `VIRTUALIZE_ABOVE` options only the rows on screen are drawn; the root's
- * `onHighlight` should call `ref.current.reveal(index)` to scroll to a row.
+ * Past `VIRTUALIZE_ABOVE` options only the rows on screen are drawn, without
+ * group headings. The root's `onHighlight` must then call
+ * `ref.current.reveal(index)`, which scrolls to the row.
  *
  * @param {object} props
  * @returns {JSX.Element}
@@ -268,14 +272,17 @@ const OptionList = ({
     const content = (
         <>
             {header && <div className="plus-listbox-header">{header}</div>}
-            <div
-                ref={bodyRef}
-                className="plus-listbox-body"
-                onScroll={virtual ? (event) => setScrollTop(event.currentTarget.scrollTop) : undefined}
-            >
+            <div className="plus-listbox-body plus-listbox-body--list">
                 {/* A message is not an option, so it sits beside the list, above any Create row. */}
                 {message}
-                <List id={id} className="plus-listbox-options" {...props}>
+                {/* The list scrolls itself: it is the combobox's popup, so the field's keys reach all of it. */}
+                <List
+                    ref={bodyRef}
+                    id={id}
+                    className="plus-listbox-options"
+                    onScroll={virtual ? (event) => setScrollTop(event.currentTarget.scrollTop) : undefined}
+                    {...props}
+                >
                     {selectAll && SelectAll && (
                         <SelectAll
                             render={(sdkProps, state) => (
@@ -285,10 +292,9 @@ const OptionList = ({
                                 >
                                     <span
                                         aria-hidden="true"
-                                        className={['plus-select-all-mark', state.checked ? 'is-checked' : '', state.indeterminate ? 'is-mixed' : ''].filter(Boolean).join(' ')}
+                                        className={['plus-select-all-mark', state.checked ? 'is-checked' : ''].filter(Boolean).join(' ')}
                                     >
                                         {state.checked && <Icon name="check" size={12} />}
-                                        {!state.checked && state.indeterminate && <Icon name="minus" size={12} />}
                                     </span>
                                     {selectAll === true ? 'Select all' : selectAll}
                                 </div>

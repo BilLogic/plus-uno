@@ -1,8 +1,8 @@
-import { useCallback, useLayoutEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { Popover, PopoverContent } from '@ui-sdk/react/popover';
 import { useLayer } from '@/lib/overlay';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { useKeyboardOpen } from '@/lib/overlayMotion';
+import { useKeyboardOpen, useOverlayPresence } from '@/lib/overlayMotion';
 import './Listbox.scss';
 
 /** Which side of the field the popup lines up with. */
@@ -35,6 +35,10 @@ export default function AnchoredListboxSurface({
 }) {
     const reduced = useMotionReduced();
     const keyboard = useKeyboardOpen(open);
+    // An unanchored list has no ui-sdk popup to hold it for its exit fade.
+    const ownRef = useRef(null);
+    const inlineRef = surfaceRef ?? ownRef;
+    const inlinePresent = useOverlayPresence(Boolean(open && !anchorRef), inlineRef);
     // The anchor has to be the element, so it is read into state after the field has mounted.
     const [anchor, setAnchor] = useState(null);
     useLayoutEffect(() => { setAnchor(anchorRef?.current ?? null); });
@@ -59,14 +63,17 @@ export default function AnchoredListboxSurface({
     const classes = ['plus-listbox', anchorRef ? 'plus-listbox--floating' : '', hugContent ? 'plus-listbox--hug' : '', className].filter(Boolean).join(' ');
 
     if (!anchorRef) {
-        if (!open) return null;
+        if (!inlinePresent) return null;
         return (
             <div
                 {...props}
-                ref={surfaceRef}
+                ref={inlineRef}
                 className={classes}
                 data-reduced={reduced ? 'true' : undefined}
                 data-instant={keyboard ? 'keyboard' : undefined}
+                data-ending-style={!open ? '' : undefined}
+                aria-hidden={!open ? true : undefined}
+                inert={!open ? true : undefined}
                 style={style}
             >
                 {children}
@@ -108,12 +115,20 @@ function AnchoredPopover({
                 ref={setRef}
                 initialFocus="none"
                 finalFocus="none"
-                role={props.role}
+                // ui-sdk allows only dialog-like roles here, named by a trigger this popup does not have.
+                // A list is not a dialog, so without a caller's role the surface has none.
+                render={props.role ? undefined : ({ role: _role, 'aria-labelledby': _by, ...rest }) => <div {...rest} />}
                 className={classes}
                 data-reduced={reduced ? 'true' : undefined}
                 data-instant={keyboard ? 'keyboard' : undefined}
+                // A closing popup is out of reach while it fades.
+                aria-hidden={!open ? true : undefined}
+                inert={!open ? true : undefined}
                 style={{ ...contentProps.style, ...style }}
-                onMouseDown={preserveFieldFocus ? (event) => event.preventDefault() : props.onMouseDown}
+                onMouseDown={(event) => {
+                    props.onMouseDown?.(event);
+                    if (preserveFieldFocus) event.preventDefault();
+                }}
             >
                 {children}
             </PopoverContent>
