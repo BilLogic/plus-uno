@@ -3,10 +3,19 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
+import { expectModalInWindow } from '@/storybook-docs/lib/modal-in-window.js';
 import TutorsPage from '@/flows/admin/tutors/TutorsPage.jsx';
 import { ALL_TUTORS, MY_TUTORS, SAMPLE_DUPLICATE_TUTOR, SAMPLE_FAILED_TUTOR } from '@/flows/admin/tutors/fixtures.js';
 
 const TEST = ['!dev'];
+
+/** At 1280, every cell of the table reads in full. Widths are only real in a browser, so the unit run skips it. */
+const expectNoCutCells = async (getTable) => {
+    if (navigator.userAgent.includes('jsdom')) return;
+    await withTestViewport(1280, 800, async () => {
+        await waitFor(() => expect(cutCells(getTable(), [0, 1])).toEqual([]));
+    });
+};
 
 /**
  * Admin › Tutors: a supervisor's roster of tutors. It lists who is active,
@@ -238,7 +247,7 @@ export const TestSwitchView = {
 
 /** At 1280 every tutor's name and next session shows whole. */
 export const TestNamesAndNextSessionFit = {
-    name: 'Test: names and next session fit at 1280',
+    name: 'Test: names, missing work and next session fit at 1280',
     tags: TEST,
     args: MyTutors.args,
     play: async ({ canvasElement }) => {
@@ -246,7 +255,7 @@ export const TestNamesAndNextSessionFit = {
         if (navigator.userAgent.includes('jsdom')) return;
         await withTestViewport(1280, 800, async () => {
             const table = await within(canvasElement).findByRole('table');
-            await waitFor(() => expect(cutCells(table, [1, 7])).toEqual([]));
+            await waitFor(() => expect(cutCells(table, [1, 2, 3, 4, 5, 6, 7])).toEqual([]));
             await expect(brokenHeaderWords(table)).toEqual([]);
         });
     },
@@ -340,6 +349,7 @@ export const ExportThisList = {
         await expect(within(dialog).getByText('It follows this view and its filters: My tutors, no filters on.')).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Not now' })).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Export' })).toBeInTheDocument();
+        await expectModalInWindow(canvasElement, () => body.getByRole('dialog', { name: 'Export tutors' }));
     },
 };
 
@@ -359,6 +369,7 @@ export const ExportSelectedRows = {
         await expect(within(dialog).getByText('With the columns of this view: My tutors.')).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Not now' })).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Export' })).toBeInTheDocument();
+        await expectModalInWindow(canvasElement, () => body.getByRole('dialog', { name: 'Export tutors' }));
     },
 };
 
@@ -607,6 +618,19 @@ export const TestExportModalDismissalAndFocus = {
         await waitFor(() => {
             expect(moreBtn).toHaveFocus();
         });
+
+        // Escape closes it from the page too, as after a press on plain text.
+        await waitFor(() => expect(body.queryByRole('menuitem', { name: 'Export this list' })).toBeNull());
+        await userEvent.click(moreBtn);
+        const exportMenuItem3 = await body.findByRole('menuitem', { name: 'Export this list' });
+        await waitFor(() => expect(window.getComputedStyle(exportMenuItem3).pointerEvents).not.toBe('none'));
+        await userEvent.click(exportMenuItem3);
+        const dialog3 = await body.findByRole('dialog', { name: 'Export tutors' });
+        await waitFor(() => expect(within(dialog3).getByRole('button', { name: 'Export' })).toHaveFocus());
+        canvasElement.ownerDocument.activeElement.blur();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(body.queryByRole('dialog', { name: 'Export tutors' })).toBeNull());
+        await waitFor(() => expect(moreBtn).toHaveFocus());
     },
 };
 
@@ -663,6 +687,7 @@ export const AddOneTutor = {
 
         const addBtn = within(dialog).getByRole('button', { name: 'Add tutor' });
         await expect(addBtn).toBeEnabled();
+        await expectModalInWindow(canvasElement, () => body.getByRole('dialog', { name: 'Add a new tutor' }));
     },
 };
 
@@ -689,6 +714,7 @@ export const FieldErrors = {
 
         const addBtn = within(dialog).getByRole('button', { name: 'Add tutor' });
         await expect(addBtn).toBeEnabled();
+        await expectModalInWindow(canvasElement, () => body.getByRole('dialog', { name: 'Add a new tutor' }));
     },
 };
 
@@ -718,6 +744,7 @@ export const DuplicateEmail = {
 
         const addBtn = within(dialog).getByRole('button', { name: 'Add tutor' });
         await expect(addBtn).toBeEnabled();
+        await expectModalInWindow(canvasElement, () => body.getByRole('dialog', { name: 'Add a new tutor' }));
     },
 };
 
@@ -748,6 +775,7 @@ export const AddDidntWork = {
 
         const tryAgainBtn = within(dialog).getByRole('button', { name: 'Try again' });
         await expect(tryAgainBtn).toBeEnabled();
+        await expectModalInWindow(canvasElement, () => body.getByRole('dialog', { name: 'Add a new tutor' }));
     },
 };
 
@@ -782,6 +810,7 @@ export const ChooseACSV = {
         const importBtn = within(dialog).getByRole('button', { name: 'Import tutors' });
         await expect(importBtn).toBeInTheDocument();
         await expect(importBtn).toBeDisabled();
+        await expectModalInWindow(canvasElement, () => body.getByRole('dialog', { name: 'Add a new tutor' }));
     },
 };
 
@@ -811,6 +840,7 @@ export const ReadingTheFile = {
         const importBtn = within(dialog).getByRole('button', { name: 'Import tutors' });
         await expect(importBtn).toBeInTheDocument();
         await expect(importBtn).toBeDisabled();
+        await expectModalInWindow(canvasElement, () => body.getByRole('dialog', { name: 'Add a new tutor' }));
     },
 };
 
@@ -832,6 +862,7 @@ export const RowsNeedAttention = {
         await expect(dialog).toBeInTheDocument();
 
         await expect(within(dialog).getByText('3 rows need attention')).toBeInTheDocument();
+        await expectNoCutCells(() => within(body.getByRole('dialog', { name: 'Add a new tutor' })).getByRole('table'));
         await expect(within(dialog).getByRole('button', { name: 'Download 3 rows' })).toBeInTheDocument();
 
         await expect(within(dialog).getByText('Leah Park')).toBeInTheDocument();
@@ -842,6 +873,7 @@ export const RowsNeedAttention = {
         await expect(within(dialog).getByText(/12 Carnegie Mellon, 6 Pitt, 3 Duquesne/)).toBeInTheDocument();
         const importBtn = within(dialog).getByRole('button', { name: 'Import 21 tutors' });
         await expect(importBtn).toBeEnabled();
+        await expectModalInWindow(canvasElement, () => body.getByRole('dialog', { name: 'Add a new tutor' }));
     },
 };
 
@@ -1062,7 +1094,7 @@ export const TestAddTutorsDismissAndFocus = {
         await waitFor(async () => {
             await expect(body.queryByRole('dialog', { name: 'Add a new tutor' })).toBeNull();
         });
-        await expect(addTutorsBtn).toHaveFocus();
+        await waitFor(() => expect(addTutorsBtn).toHaveFocus());
 
         // 2. Open again and test Close button
         await userEvent.click(addTutorsBtn);
@@ -1075,7 +1107,15 @@ export const TestAddTutorsDismissAndFocus = {
         await waitFor(async () => {
             await expect(body.queryByRole('dialog', { name: 'Add a new tutor' })).toBeNull();
         });
-        await expect(addTutorsBtn).toHaveFocus();
+        await waitFor(() => expect(addTutorsBtn).toHaveFocus());
+
+        // 3. Focus starts inside the Modal, and Escape closes it.
+        await userEvent.click(addTutorsBtn);
+        const dialog3 = await body.findByRole('dialog', { name: 'Add a new tutor' });
+        await waitFor(() => expect(within(dialog3).getByRole('button', { name: 'Close' })).toHaveFocus());
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(body.queryByRole('dialog', { name: 'Add a new tutor' })).toBeNull());
+        await waitFor(() => expect(addTutorsBtn).toHaveFocus());
     },
 };
 

@@ -1,10 +1,11 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
 import { Button, PageHeader, Sidebar } from '@/components';
 import { Frame, Page } from '@/templates';
 
+import { FrameOverlay, FrameOverlayHost } from '../../shared/FrameOverlay.jsx';
 import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TODAY_SESSION_TAB, TUTOR, slotDays } from '../fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS } from '../reflections/ReflectionsPage.jsx';
 import SessionsTable, {
@@ -86,14 +87,6 @@ const focusFirst = (...elements) => {
     return Boolean(element);
 };
 
-/**
- * Where the page draws its Modal, from the page that owns the Frame: `host`,
- * the layer over the whole Frame, and `setCovered`, which makes the Frame
- * behind it inert and hidden from assistive tech while the Modal is open.
- * Without it (the body alone), the Modal draws in place over the page body.
- */
-export const SessionsOverlay = createContext(null);
-
 /** Stand-ins for the tutor's feed link and the help article: nothing is served at either. A host passes the real ones. */
 const SAMPLE_CALENDAR_FEED = 'https://app.example.edu/calendar/feed/sample-token.ics';
 const SAMPLE_CALENDAR_HELP = 'https://help.example.edu/calendar-sync';
@@ -158,7 +151,7 @@ const SessionsPageContent = ({
     const [signing, setSigning] = useState(null);
     // The session whose call-off Modal is open, or closing: `{ row, mode, open }`.
     const [callingOff, setCallingOff] = useState(null);
-    const overlay = useContext(SessionsOverlay);
+    const overlay = useContext(FrameOverlay);
     const pageRef = useRef(null);
     const focusAfterRender = useRef(null);
 
@@ -416,7 +409,7 @@ export const SessionsPageBody = ({
     const headerButton = useRef(null);
     // What opened Calendar sync: the header Button, or a Flag's Add to calendar.
     const opener = useRef(null);
-    const overlay = useContext(SessionsOverlay);
+    const overlay = useContext(FrameOverlay);
 
     const openSync = (from) => {
         opener.current = from ?? headerButton.current;
@@ -527,23 +520,13 @@ SessionsPageBody.propTypes = {
  * call-off Modal, with Withdraw call-off after; every other row action
  * reports its row through a callback, and nothing opens yet.
  */
-const SessionsPage = ({ onInbox = () => {}, ...bodyProps }) => {
-    const [host, setHost] = useState(null);
-    const [covered, setCovered] = useState(false);
-    return (
-        <div style={{ position: 'relative', blockSize: '100%' }}>
-            {/* The sign-up or call-off Modal covers the whole Frame: the Sidebar and page behind it are inert and hidden from assistive tech. */}
-            <div inert={covered || undefined} aria-hidden={covered || undefined} style={{ blockSize: '100%' }}>
-                <SessionsOverlay.Provider value={{ host, setCovered }}>
-                    <Frame sidebarDocked sidebar={<SessionsSidebar onInbox={onInbox} />}>
-                        <SessionsPageBody {...bodyProps} />
-                    </Frame>
-                </SessionsOverlay.Provider>
-            </div>
-            <div ref={setHost} />
-        </div>
-    );
-};
+const SessionsPage = ({ onInbox = () => {}, ...bodyProps }) => (
+    <FrameOverlayHost>
+        <Frame sidebarDocked sidebar={<SessionsSidebar onInbox={onInbox} />}>
+            <SessionsPageBody {...bodyProps} />
+        </Frame>
+    </FrameOverlayHost>
+);
 
 SessionsPage.propTypes = {
     ...SessionsPageBody.propTypes,

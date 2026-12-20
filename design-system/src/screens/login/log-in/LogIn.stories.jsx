@@ -1,5 +1,7 @@
+import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import LoginPage from '@/flows/login/LoginPage.jsx';
 import LoginView from '@/flows/login/LoginView.jsx';
 import { LOGIN_USER } from '@/flows/login/fixtures.js';
 
@@ -214,5 +216,70 @@ export const TestKeyboardNavigation = {
         await expect(demoBtn).toHaveFocus();
         await userEvent.tab();
         await expect(contactLink).toHaveFocus();
+    },
+};
+
+/** The unit run has no layout to measure. */
+const hasNoLayout = () => navigator.userAgent.includes('jsdom');
+
+/** Once the page is drawn: the page, the login column inside it, and the page area that scrolls under a browser bar (none without one). */
+const findLoginLayout = async (canvasElement) => {
+    await within(canvasElement).findByRole('heading', { level: 1, name: 'Log in to PLUS' });
+    const area = canvasElement.querySelector('.plus-page-view__well');
+    const page = canvasElement.querySelector('.plus-template-page');
+    return { area, page, column: page.firstElementChild };
+};
+
+const middleOf = (element) => {
+    const box = element.getBoundingClientRect();
+    return box.top + box.height / 2;
+};
+
+/** Under a browser bar the column sits in the middle of the page area, with nothing to scroll. */
+export const TestCenteredUnderBrowserBar = {
+    name: 'Test: centered under the browser bar',
+    tags: TEST,
+    parameters: { browserFrame: 'chrome' },
+    play: async ({ canvasElement }) => {
+        if (hasNoLayout()) return;
+        const { area, page, column } = await findLoginLayout(canvasElement);
+        await waitFor(() => expect(Math.abs(middleOf(column) - middleOf(area)), 'the column is centered in the page area').toBeLessThanOrEqual(1));
+        await expect(area.scrollHeight, 'the page has nothing to scroll').toBeLessThanOrEqual(area.clientHeight);
+        await expect(page.offsetHeight, 'the page fills the page area').toBe(area.clientHeight);
+    },
+};
+
+/** With no browser bar the page fills the window and the column sits in its middle. */
+export const TestCenteredInWindow = {
+    name: 'Test: centered with no browser bar',
+    tags: TEST,
+    parameters: { browserFrame: 'none' },
+    play: async ({ canvasElement }) => {
+        if (hasNoLayout()) return;
+        const { page, column } = await findLoginLayout(canvasElement);
+        await waitFor(() => expect(page.offsetHeight, 'the page fills the window').toBe(window.innerHeight));
+        await waitFor(() => expect(Math.abs(middleOf(column) - window.innerHeight / 2), 'the column is centered in the window').toBeLessThanOrEqual(1));
+    },
+};
+
+/** Content taller than the window scrolls from its top to its last line, never cut. */
+export const TestTallContentScrolls = {
+    name: 'Test: content taller than the window scrolls',
+    tags: TEST,
+    parameters: { browserFrame: 'chrome' },
+    render: () => (
+        <LoginPage title="Log in to PLUS">
+            <div style={{ blockSize: '150vh' }} />
+        </LoginPage>
+    ),
+    play: async ({ canvasElement }) => {
+        if (hasNoLayout()) return;
+        const { area, column } = await findLoginLayout(canvasElement);
+        await waitFor(() => expect(area.scrollHeight, 'the page scrolls').toBeGreaterThan(area.clientHeight));
+        const areaBox = area.getBoundingClientRect();
+        await expect(column.getBoundingClientRect().top, 'the top is not cut').toBeGreaterThanOrEqual(areaBox.top);
+        area.scrollTop = area.scrollHeight;
+        await expect(column.getBoundingClientRect().bottom, 'the last line is not cut').toBeLessThanOrEqual(areaBox.bottom);
+        area.scrollTop = 0;
     },
 };

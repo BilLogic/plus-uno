@@ -877,6 +877,8 @@ export const CallOffSent = {
         await expect(tipTagOf(monday, 'Called off · Auto'))
             .toHaveAccessibleDescription('Sent Thu Nov 19, 1:48 PM. More than 12 hours out, so it is approved automatically. Sam R. is told.');
         await waitFor(() => expect(within(monday).getByRole('button', { name: MORE_MONDAY })).toHaveFocus());
+        // Resting the pointer on the Flag holds its countdown, so the story stays on it.
+        await userEvent.hover(await flagOf(canvas, 'Call-off approved'));
     },
 };
 
