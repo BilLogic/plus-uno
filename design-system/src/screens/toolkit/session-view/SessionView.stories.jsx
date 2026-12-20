@@ -969,6 +969,9 @@ const pageFaults = (canvasElement, canvas) => {
 /** Test stories: run by the test runners, kept out of the sidebar. */
 const TEST = ['!dev'];
 
+/** A story that measures the layout: it runs in the browser only, since jsdom lays nothing out. */
+const MEASURES = { tags: [...TEST, 'measures-layout'] };
+
 /** Measures on a 1280 screen, in the page's own fonts, once the Sidebar is docked open beside the page. */
 const AT_1280 = {
     tags: [...TEST, 'measures-layout'],
@@ -1048,7 +1051,7 @@ export const TestStudentRowsFitAt1280 = {
  */
 export const TestStudentRowsFitAt768 = {
     name: 'Test: Work with students fits at 768',
-    tags: ['!dev', 'measures-layout'],
+    ...MEASURES,
     args: { initialStage: 'work-with-students', roster: PEAK_ROSTER, initialRecorded: PEAK_RECORDED },
     play: async ({ canvasElement }) => {
         await withTestViewport(768, 1024, async () => {
