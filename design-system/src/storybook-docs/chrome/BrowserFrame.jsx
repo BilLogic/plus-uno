@@ -19,7 +19,11 @@ const DRAWN = new Set(['chrome', 'safari', 'edge']);
 
 const BrowserContext = createContext(false);
 
-const URL_PATH = '/app/sessions';
+const HOST = 'plus-uno.netlify.app';
+/** The bar of a window given no page: the app itself. */
+const APP = { title: '', path: '/app' };
+const pageShape = PropTypes.shape({ title: PropTypes.string, path: PropTypes.string });
+const tabTitle = ({ title }) => (title ? `${title} · PLUS` : 'PLUS');
 
 const Glyph = ({ name, regular = false }) => (
     <i className={`${regular ? 'fa-regular' : 'fa-solid'} fa-${name}`} aria-hidden="true" />
@@ -30,14 +34,14 @@ const Lights = () => (
     <span className="plus-browser-frame__lights" aria-hidden="true"><b /><b /><b /></span>
 );
 
-const ChromeBar = ({ edge = false }) => (
+const ChromeBar = ({ page, edge = false }) => (
     <>
         <div className="plus-browser-frame__tabs">
             <Lights />
             {edge && <Glyph name="table-columns" />}
             <div className="plus-browser-frame__tab">
                 <span className="plus-browser-frame__favicon" />
-                <span className="plus-browser-frame__tab-title">Sessions · PLUS</span>
+                <span className="plus-browser-frame__tab-title">{tabTitle(page)}</span>
                 <Glyph name="xmark" />
             </div>
             <Glyph name="plus" />
@@ -48,7 +52,7 @@ const ChromeBar = ({ edge = false }) => (
             <Glyph name="rotate-right" />
             <div className="plus-browser-frame__omnibox">
                 <Glyph name="lock" />
-                <span>plus-uno.netlify.app<em>{URL_PATH}</em></span>
+                <span>{HOST}<em>{page.path}</em></span>
             </div>
             <Glyph name="star" regular />
             {edge ? (
@@ -61,9 +65,10 @@ const ChromeBar = ({ edge = false }) => (
         </div>
     </>
 );
-ChromeBar.propTypes = { edge: PropTypes.bool };
+ChromeBar.propTypes = { page: pageShape.isRequired, edge: PropTypes.bool };
 
-const SafariBar = () => (
+/** Safari with one tab draws no tab strip, so the field names the page: its name and path, with no host, so the longest fits the field. */
+const SafariBar = ({ page }) => (
     <div className="plus-browser-frame__toolbar plus-browser-frame__toolbar--safari">
         <Lights />
         <Glyph name="table-columns" />
@@ -71,7 +76,7 @@ const SafariBar = () => (
         <Glyph name="chevron-right" />
         <div className="plus-browser-frame__field">
             <Glyph name="lock" />
-            <span>plus-uno.netlify.app</span>
+            <span className="plus-browser-frame__field-text">{page.title || 'PLUS'} <em>{page.path}</em></span>
             <Glyph name="rotate-right" />
         </div>
         <span className="plus-browser-frame__tools">
@@ -81,20 +86,22 @@ const SafariBar = () => (
         </span>
     </div>
 );
+SafariBar.propTypes = { page: pageShape.isRequired };
 
 /**
  * @param {object} props
  * @param {'none' | 'chrome' | 'safari' | 'edge'} [props.browser]  the window chrome; none renders the children bare
  * @param {'auto' | 'always'} [props.view]  when the view control shows: only for a page wider than its column, or always
+ * @param {{ title: string, path: string }} [props.page]  the page the bar names (see `pageFor`); the app itself when omitted
  * @param {React.ReactNode} props.children
  */
-const BrowserFrame = ({ browser = 'none', view = 'auto', children }) => {
+const BrowserFrame = ({ browser = 'none', view = 'auto', page = APP, children }) => {
     const nested = useContext(BrowserContext);
     if (nested || !DRAWN.has(browser)) return <>{children}</>;
-    return <DrawnFrame browser={browser} viewMode={view}>{children}</DrawnFrame>;
+    return <DrawnFrame browser={browser} viewMode={view} page={page}>{children}</DrawnFrame>;
 };
 
-const DrawnFrame = ({ browser, viewMode, children }) => {
+const DrawnFrame = ({ browser, viewMode, page, children }) => {
     const pageView = usePageView(viewMode);
     // In a story's own canvas the drawn window is the viewport: it fills the real window's height and the page
     // gets what the bar leaves, so an app screen sized by the viewport scrolls inside its Page area, not the real window.
@@ -109,7 +116,7 @@ const DrawnFrame = ({ browser, viewMode, children }) => {
                     {view.showBar && <PageViewBar view={view} ids={ids} />}
                     <div className={`plus-browser-frame plus-browser-frame--${browser}`} data-browser={browser}>
                         <div className="plus-browser-frame__chrome" aria-hidden="true">
-                            {browser === 'safari' ? <SafariBar /> : <ChromeBar edge={browser === 'edge'} />}
+                            {browser === 'safari' ? <SafariBar page={page} /> : <ChromeBar page={page} edge={browser === 'edge'} />}
                         </div>
                         <div className="plus-browser-frame__page">
                             <PageViewWell view={view}>{children}</PageViewWell>
@@ -120,12 +127,14 @@ const DrawnFrame = ({ browser, viewMode, children }) => {
         </BrowserContext.Provider>
     );
 };
-DrawnFrame.propTypes = { browser: PropTypes.oneOf(BROWSER_OPTIONS).isRequired, viewMode: PropTypes.oneOf(['always', 'auto']).isRequired, children: PropTypes.node.isRequired };
+DrawnFrame.propTypes = { browser: PropTypes.oneOf(BROWSER_OPTIONS).isRequired, viewMode: PropTypes.oneOf(['always', 'auto']).isRequired, page: pageShape.isRequired, children: PropTypes.node.isRequired };
 
 BrowserFrame.propTypes = {
     browser: PropTypes.oneOf(BROWSER_OPTIONS),
     /** `auto` draws the view control only when the page is wider than its column; `always` draws it on every page. */
     view: PropTypes.oneOf(['always', 'auto']),
+    /** The page the bar names: its name and its path. The app itself when omitted. */
+    page: pageShape,
     children: PropTypes.node.isRequired,
 };
 

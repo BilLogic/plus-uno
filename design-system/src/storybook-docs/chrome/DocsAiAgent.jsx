@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { AI_CHAT_STORAGE_KEY, AiChat, AiIcon, IconButton, useAiChat } from '@/components';
 import DocsFab from './DocsFab';
+import { useFullPageStory } from './fullPageStory';
 import { createAgentResponder } from './docsAgent';
 import { interceptDocsLinks, navigateInPlace } from './docsNavigate';
 import { answerDocsQuery, buildDocsEntries, parseComponentNames } from './docsSearch';
@@ -21,9 +22,11 @@ export const docsHref = (id, type) => (
     new URL(`./?path=/${type === 'docs' ? 'docs' : 'story'}/${id}`, window.location.href).href
 );
 
-/** The floating button's AI chat action: opens chat in the popup. */
+/** The floating button's AI chat action: opens chat in the popup. No button while a full-page story is open: it would cover the screen. */
 const AgentAction = () => {
     const { dispatch } = useAiChat();
+    const isFullPageStory = useFullPageStory();
+    if (isFullPageStory) return null;
     return (
         <DocsFab aiAgent={(
             <IconButton
