@@ -10994,7 +10994,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given. A link preview is not a dialog and takes no name.",
+          "description": "Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given, so a popup with an `anchor` and no trigger needs one of them. A link preview is not a dialog and takes no name.",
           "deprecated": null
         },
         {

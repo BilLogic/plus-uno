@@ -133,7 +133,7 @@ const Popup = ({
     const titleId = useId();
     const generatedTriggerId = useId();
     const triggerId = triggerElement?.props?.id ?? generatedTriggerId;
-    const labelledBy = title ? titleId : (label || !hasTrigger ? undefined : triggerId);
+    const labelledBy = title ? titleId : (label ? undefined : triggerId);
 
     const resolvedInitialFocus = typeof initialFocus === 'function'
         ? (initialFocus(keyboardOpen ? 'keyboard' : 'pointer') ? 'auto' : 'none')
@@ -226,7 +226,7 @@ Popup.propTypes = {
      * @ds-context Used in: Popup.title (ds guide popup)
      */
     title: PropTypes.node,
-    /** Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given. A link preview is not a dialog and takes no name. */
+    /** Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given, so a popup with an `anchor` and no trigger needs one of them. A link preview is not a dialog and takes no name. */
     label: PropTypes.string,
     /** Where the popup opens relative to its trigger: a side (`top`, `bottom`, `left` or `right`), optionally with `-start` or `-end` alignment such as `bottom-start`. `auto` starts at the bottom and moves to the side that fits. Defaults to `top`. */
     placement: PropTypes.oneOf(POPUP_PLACEMENTS),

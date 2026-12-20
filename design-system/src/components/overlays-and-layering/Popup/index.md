@@ -178,7 +178,7 @@ Same group: `Tooltip`
 | `anchor` | object or func | — | A ref or element the popup points at when there is no `trigger`: a control that is not itself the popup's opener, such as a toggle whose press opens a follow-up. Drive it with `open`. |
 | `children` | node (required) | — | The popup's body content. |
 | `title` | node | — | Popup title |
-| `label` | string | — | Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given. A link preview is not a dialog and takes no name. |
+| `label` | string | — | Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given, so a popup with an `anchor` and no trigger needs one of them. A link preview is not a dialog and takes no name. |
 | `placement` | enum | `'top'` | Popup placement |
 | `triggerType` | string or arrayOf | `'click'` | Trigger behavior |
 | `defaultOpen` | bool | — | Whether the popup starts open when uncontrolled. |
