@@ -28,6 +28,7 @@ export interface BakedProp {
 export interface BakedComponent {
   name: string;
   kind?: string;
+  /** Only where it is not the line the barrels give. */
   import?: string;
   group?: string;
   source?: string;
@@ -212,10 +213,12 @@ export function dsFacts(baked: BakedDsFacts = DS_FACTS): DsFacts {
   function lookupName(name: string): DsAnswer {
     const invented = inventedComponents.get(name);
     const record = records.get(name);
+    const from = barrelNames.find(([, names]) => names.has(name))?.[0];
+    const barrelImport = from ? importLine(name, from) : null;
     if (record) {
       return answer(name, "exists", {
         kind: record.kind ?? "component",
-        import: record.import ?? null,
+        import: record.import ?? barrelImport,
         group: record.group ?? null,
         source: record.source ?? null,
         summary: record.summary ?? null,
@@ -224,8 +227,7 @@ export function dsFacts(baked: BakedDsFacts = DS_FACTS): DsFacts {
         ...note(invented),
       });
     }
-    const from = barrelNames.find(([, names]) => names.has(name))?.[0];
-    if (from) return answer(name, "exists", { kind: "export", import: importLine(name, from), ...note(invented) });
+    if (barrelImport) return answer(name, "exists", { kind: "export", import: barrelImport, ...note(invented) });
     if (invented) return answer(name, "not-here", note(invented));
     return answer(name, "unknown");
   }

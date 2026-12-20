@@ -1608,6 +1608,34 @@
           }
         },
         {
+          "name": "Waterfall/bar-height",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--waterfall-bar-height)"
+          }
+        },
+        {
+          "name": "Waterfall/bar-label-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--waterfall-bar-label-width)"
+          }
+        },
+        {
+          "name": "Waterfall/bar-min-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--waterfall-bar-min-width)"
+          }
+        },
+        {
+          "name": "Waterfall/bar-radius",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--waterfall-bar-radius)"
+          }
+        },
+        {
           "name": "Cropper/edge",
           "resolvedType": "FLOAT",
           "codeSyntax": {

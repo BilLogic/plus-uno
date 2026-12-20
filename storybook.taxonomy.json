@@ -128,7 +128,8 @@
       "Tree",
       "Tree table",
       "Timeline",
-      "Visually hidden"
+      "Visually hidden",
+      "Waterfall"
     ]
   },
   "$aiComponentsComment": "AI components: titled AI UI/Components/<name>, folder lives under components/ai/ (check:storybook-categories).",
@@ -415,7 +416,8 @@
         "Dynamic table",
         "Tree",
         "Tree table",
-        "Visually hidden"
+        "Visually hidden",
+        "Waterfall"
       ]
     ],
     "Patterns",

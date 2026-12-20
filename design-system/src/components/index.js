@@ -124,6 +124,7 @@ export { default as Timeline, TIMELINE_STATUSES } from '@/components/text-and-da
 export { default as Tree } from '@/components/text-and-data-display/Tree';
 export { default as TreeTable } from '@/components/text-and-data-display/TreeTable';
 export { default as VisuallyHidden } from '@/components/text-and-data-display/VisuallyHidden';
+export { default as Waterfall, createWaterfallController, WATERFALL_STATUSES } from '@/components/text-and-data-display/Waterfall';
 
 // Siblings of components/, not groups inside it.
 export * from '@/dataviz';

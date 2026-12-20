@@ -58,19 +58,27 @@ describe("the baked DS facts", () => {
       {
         name: "Button",
         kind: "component",
-        import: "import { Button } from '@/components';",
         group: "forms",
         source: "x/Button.jsx",
         doc: "design-system/src/components/forms/Button/index.md",
         props: [{ name: "appearance", type: "enum", values: ["primary", "subtle"], default: "primary" }],
       },
-      { name: "Card", kind: "template", import: "import { Card } from '@/templates';", group: "Card", source: "p/Card.jsx", summary: "A raised container." },
+      { name: "Card", kind: "template", group: "Card", source: "p/Card.jsx", summary: "A raised container." },
     ]);
     assert.deepEqual(baked.barrels, { "@/components": ["BUTTON_SIZES", "Button"], "@/templates": ["Card"] });
     assert.deepEqual(baked.tokens, [["--stack-md", "semantic", 0, "var(--space-050)", "Gap between items."]]);
     assert.deepEqual(baked.tokenGroups, ["Ladder Semantics"]);
     assert.deepEqual(baked.inventions.components, [{ not: "Tile", use: ["Card"], why: "a template" }]);
     assert.deepEqual(baked.retired, [["--stack-xl", "--stack-lg"]]);
+  });
+
+  it("keeps an import line only where the barrels would give another one", () => {
+    const facts = fakeFacts();
+    // In both barrels, as Section is: the first barrel is not where it is imported from.
+    facts.barrels["@/components"].add("Card");
+    const [button, card] = bakeFacts(facts, { inventions: INVENTIONS }).components;
+    assert.equal("import" in button, false);
+    assert.equal(card.import, "import { Card } from '@/templates';");
   });
 
   it("renders a typed module the Worker imports", () => {

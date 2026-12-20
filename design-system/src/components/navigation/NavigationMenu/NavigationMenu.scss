@@ -116,14 +116,13 @@
     color: var(--ds-text);
     @include plus-state(
         (
-            hovered: (background-color: var(--ds-background-neutral-subtle-hovered)),
-            pressed: (background-color: var(--ds-background-neutral-subtle-pressed)),
+            hovered: (background-color: var(--ds-background-neutral-subtle-hovered), color: var(--ds-text)),
+            pressed: (background-color: var(--ds-background-neutral-subtle-pressed), color: var(--ds-text)),
         ),
         $ring-width: var(--focus-ring-width),
         $ring-offset: calc(-1 * var(--focus-ring-width))
     );
 
-    &:hover,
     &:visited {
         color: var(--ds-text);
     }
@@ -161,14 +160,13 @@
 
     @include plus-state(
         (
-            hovered: (background-color: var(--ds-background-selected-hovered)),
-            pressed: (background-color: var(--ds-background-selected-pressed)),
+            hovered: (background-color: var(--ds-background-selected-hovered), color: var(--ds-text-selected)),
+            pressed: (background-color: var(--ds-background-selected-pressed), color: var(--ds-text-selected)),
         ),
         $ring-width: var(--focus-ring-width),
         $ring-offset: calc(-1 * var(--focus-ring-width))
     );
 
-    &:hover,
     &:visited {
         color: var(--ds-text-selected);
     }

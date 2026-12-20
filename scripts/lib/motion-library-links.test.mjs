@@ -95,9 +95,9 @@ test('deriveMotionLibraryLinks resolves <Meta of={...}> and <Meta title="..."> f
   });
 });
 
-test('live repo links match all 94 MotionSection tags across the 93 docs pages', () => {
+test('live repo links match all 95 MotionSection tags across the 94 docs pages', () => {
   const links = deriveMotionLibraryLinks();
-  assert.equal(Object.keys(links).length, 94);
+  assert.equal(Object.keys(links).length, 95);
   assert.equal(links['template:Blanket'], '?path=/docs/templates-modal--docs#blanket-motion');
   assert.equal(links['template:Modal'], '?path=/docs/templates-modal--docs#motion');
 });
