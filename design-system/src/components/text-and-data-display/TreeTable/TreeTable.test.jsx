@@ -1,5 +1,6 @@
 import React from 'react';
 import { act, render, screen, within, fireEvent, waitFor } from '@testing-library/react';
+import { createAgent } from '@ui-sdk/react/agent';
 import { describe, expect, it, vi } from 'vitest';
 import TreeTable from '.';
 
@@ -124,8 +125,58 @@ describe('TreeTable', () => {
         const onExpandedChange = vi.fn();
         render(<TreeTable head={head} items={items} expandedIds={[]} onExpandedChange={onExpandedChange} />);
         fireEvent.click(row('Lincoln Middle').querySelector('.plus-tree-table-toggle'));
-        expect(onExpandedChange).toHaveBeenCalledWith(['lincoln']);
+        expect(onExpandedChange).toHaveBeenCalledWith(['lincoln'], expect.objectContaining({ canceled: false }));
         expect(row('Lincoln Middle')).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('keeps number ids numbers', () => {
+        const onExpandedChange = vi.fn();
+        const numbered = [{ id: 7, cells: [{ content: 'Seven' }, { content: 'x' }, { content: '1' }], children: [] }];
+        render(<TreeTable head={head} items={numbered} onExpandedChange={onExpandedChange} />);
+        fireEvent.click(row('Seven').querySelector('.plus-tree-table-toggle'));
+        expect(onExpandedChange).toHaveBeenCalledWith([7], expect.anything());
+    });
+
+    it('stops a change when the page cancels it', () => {
+        render(<TreeTable head={head} items={items} onExpandedChange={(ids, details) => details.cancel()} />);
+        fireEvent.click(row('Lincoln Middle').querySelector('.plus-tree-table-toggle'));
+        expect(row('Lincoln Middle')).toHaveAttribute('aria-expanded', 'false');
+    });
+});
+
+describe('TreeTable and an agent', () => {
+    const entry = (agent) => agent.snapshot().find((item) => /tree ?table/i.test(String(item.component)));
+
+    it('lists the table once and expands and collapses a parent', async () => {
+        const agent = createAgent();
+        render(<TreeTable head={head} items={items} label="Schools" />);
+        expect(agent.snapshot().filter((item) => /tree ?table/i.test(String(item.component)))).toHaveLength(1);
+        expect(entry(agent).actions).toEqual(expect.arrayContaining(['expand', 'collapse']));
+
+        await agent.act({ steps: [{ ref: entry(agent).ref, action: 'expand', args: ['lincoln'] }] });
+        expect(row('Lincoln Middle')).toHaveAttribute('aria-expanded', 'true');
+        expect(entry(agent).expanded).toEqual(['lincoln']);
+
+        await agent.act({ steps: [{ ref: entry(agent).ref, action: 'collapse', args: ['lincoln'] }] });
+        expect(row('Lincoln Middle')).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('does nothing for a row that is not a parent, or already so', async () => {
+        const agent = createAgent();
+        const onExpandedChange = vi.fn();
+        render(<TreeTable head={head} items={items} label="Schools" onExpandedChange={onExpandedChange} />);
+        await agent.act({ steps: [{ ref: entry(agent).ref, action: 'collapse', args: ['lincoln'] }] });
+        await agent.act({ steps: [{ ref: entry(agent).ref, action: 'expand', args: ['nobody'] }] });
+        expect(onExpandedChange).not.toHaveBeenCalled();
+    });
+
+    it('starts loading the children of a row an agent opens', async () => {
+        const agent = createAgent();
+        const loadChildren = vi.fn(() => new Promise(() => {}));
+        render(<TreeTable head={head} items={items} label="Schools" loadChildren={loadChildren} />);
+        await agent.act({ steps: [{ ref: entry(agent).ref, action: 'expand', args: ['roosevelt'] }] });
+        expect(loadChildren).toHaveBeenCalledWith(expect.objectContaining({ id: 'roosevelt' }));
+        expect(row('Roosevelt K-8')).toHaveAttribute('aria-busy', 'true');
     });
 });
 

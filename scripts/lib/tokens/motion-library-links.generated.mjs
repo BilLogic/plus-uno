@@ -32,6 +32,7 @@ export const MOTION_LIBRARY_LINKS = Object.freeze({
   "component:LinkButton": "?path=/docs/components-forms-and-inputs-button-link-button--docs#motion",
   "component:LinkIconButton": "?path=/docs/components-forms-and-inputs-button-link-icon-button--docs#motion",
   "component:NotificationItem": "?path=/docs/components-messaging-notification-item--docs#motion",
+  "component:OneTimeCode": "?path=/docs/components-forms-and-inputs-one-time-code--docs#motion",
   "component:PageHeader": "?path=/docs/components-layout-and-structure-page-header--docs#motion",
   "component:Pagination": "?path=/docs/components-navigation-pagination--docs#motion",
   "component:Popup": "?path=/docs/components-overlays-and-layering-popup--docs#motion",
