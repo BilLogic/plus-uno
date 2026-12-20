@@ -150,7 +150,9 @@
     block-size: var(--picker-thumb-size);
     translate: -50% -50%;
     border-radius: var(--radius-full);
-    border: calc(var(--border-width-selected) + var(--border-width-default)) solid var(--ds-icon-inverse);
+    --thumb-edge: calc(var(--border-width-selected) + var(--border-width-default));
+
+    border: var(--thumb-edge) solid var(--ds-icon-inverse);
     background-color: var(--picked-color);
     box-shadow: var(--ds-shadow-raised);
     cursor: grab;
@@ -162,7 +164,23 @@
 
     &:focus-visible {
         @include plus-ring();
+    }
+
+    // White behind the focus ring, so the ring reads on any color in the area.
+    // Below zero, or it paints over the ring.
+    &::after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: calc(-1 * var(--thumb-edge));
+        border-radius: inherit;
         box-shadow: 0 0 0 calc(3 * var(--focus-ring-width)) var(--ds-icon-inverse);
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    &:focus-visible::after {
+        visibility: visible;
     }
 
     &[data-dragging] {

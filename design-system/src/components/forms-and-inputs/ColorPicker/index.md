@@ -158,7 +158,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--anchor-width` · `--available-height` · `--border-width-default` · `--border-width-selected` · `--control-sm` · `--ds-background-disabled` · `--ds-border` · `--ds-border-disabled` · `--ds-border-input` · `--ds-icon` · `--ds-icon-inverse` · `--ds-shadow-raised` · `--field-gap` · `--field-width-md` · `--field-width-xl` · `--focus-ring-width` · `--icon-md` · `--picked-color` · `--picked-edge` · `--picked-hue` · `--picker-area-height` · `--picker-chip-radius` · `--picker-thumb-size` · `--picker-track-height` · `--popup-gap-screen` · `--radius-control-md` · `--radius-control-sm` · `--radius-full` · `--stack-lg`
+`--anchor-width` · `--available-height` · `--border-width-default` · `--border-width-selected` · `--control-sm` · `--ds-background-disabled` · `--ds-border` · `--ds-border-disabled` · `--ds-border-input` · `--ds-icon` · `--ds-icon-inverse` · `--ds-shadow-raised` · `--field-gap` · `--field-width-md` · `--field-width-xl` · `--focus-ring-width` · `--icon-md` · `--picked-color` · `--picked-edge` · `--picked-hue` · `--picker-area-height` · `--picker-chip-radius` · `--picker-thumb-size` · `--picker-track-height` · `--popup-gap-screen` · `--radius-control-md` · `--radius-control-sm` · `--radius-full` · `--stack-lg` · `--thumb-edge`
 
 From `design-system/src/components/forms-and-inputs/ColorPicker/ColorPicker.scss`. Override these through the token layer, never with a literal.
 
