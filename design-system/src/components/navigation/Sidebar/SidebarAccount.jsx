@@ -79,7 +79,7 @@ const SidebarAccount = ({
             <span className="plus-sidebar-account__hit">
                 <DropdownMenu
                     trigger={trigger}
-                    isOpen={open}
+                    open={open}
                     onOpenChange={setOpen}
                     placement="top-start"
                     spacing="compact"

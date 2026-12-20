@@ -501,10 +501,10 @@ export const TestDisabledMenuItems = {
         await userEvent.click(moreBtn);
 
         const leadItem = await body.findByRole('menuitem', { name: 'Make lead tutor' });
-        await expect(leadItem).toBeDisabled();
+        await expect(leadItem).toHaveAttribute('aria-disabled', 'true');
 
         const moveItem = body.getByRole('menuitem', { name: 'Move to another supervisor' });
-        await expect(moveItem).toBeDisabled();
+        await expect(moveItem).toHaveAttribute('aria-disabled', 'true');
     },
 };
 

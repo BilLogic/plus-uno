@@ -51,7 +51,7 @@ authored half, counted rather than assumed.
 - **[DateTimePicker](DateTimePicker/index.md)** — Use `DateTimePicker` when a date and a time are one combined answer, such as a session's start or a deadline. The date's form value is ISO `YYYY-MM-DD`; the field shows what was typed.
   - For a date or date range with no time, use `DatePicker`.
   - For a time of day with no date, use `TimePicker`.
-- **[DropdownMenu](DropdownMenu/index.md)** — Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links (`Section`, `ButtonItem`, `LinkItem`, `CustomItem`).
+- **[DropdownMenu](DropdownMenu/index.md)** — Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links (`Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`).
   - For picking a value in a form field, use `Select`.
   - For picking a single view or filter value from a button, use `PopupSelect`.
   - For one primary action joined to an angle menu of related actions, use `SplitButton`.
@@ -182,12 +182,12 @@ authored half, counted rather than assumed.
 | [Comment](Comment/index.md) | 14 | ✅ | ✅ | ✅ |
 | [DatePicker](DatePicker/index.md) | 26 | ✅ | ✅ | ✅ |
 | [DateTimePicker](DateTimePicker/index.md) | 31 | ✅ | ✅ | ✅ |
-| [DropdownMenu](DropdownMenu/index.md) | 17 | ✅ | ✅ | ✅ |
+| [DropdownMenu](DropdownMenu/index.md) | 18 | ✅ | ✅ | ✅ |
 | [Fieldset](Fieldset.md) | 11 | ✅ | ✅ | ✅ |
 | [FileItem](FileItem/index.md) | 15 | ✅ | ✅ | ✅ |
 | [FileUpload](FileUpload/index.md) | 20 | ✅ | ✅ | ✅ |
 | [FilterButton](FilterButton/index.md) | 13 | ✅ | ✅ | ✅ |
-| [FilterMenu](FilterMenu/index.md) | 16 | ✅ | ✕ | ✅ |
+| [FilterMenu](FilterMenu/index.md) | 17 | ✅ | ✕ | ✅ |
 | [FooterActions](FooterActions/index.md) | 4 | ✅ | ✅ | ✅ |
 | [IconButton](IconButton/index.md) | 15 | ✅ | ✅ | ✅ |
 | [InlineEditableTextfield](InlineEditableTextfield/index.md) | 21 | ✕ | ✕ | ✕ |

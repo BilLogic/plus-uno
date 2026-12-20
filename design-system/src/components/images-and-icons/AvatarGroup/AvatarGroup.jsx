@@ -69,7 +69,7 @@ export const AvatarGroup = ({
                 <span className="plus-avatar-group__item">
                     <DropdownMenu
                         trigger={toggle}
-                        isOpen={open}
+                        open={open}
                         onOpenChange={setOpen}
                     >
                         {rows}

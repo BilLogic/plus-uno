@@ -1,0 +1,7 @@
+// Menubar: a row of menu triggers, spaced by the inline gap.
+.plus-menubar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--inline-md);
+}

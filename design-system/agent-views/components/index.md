@@ -199,6 +199,7 @@ A template is a shell that owns the frame (fill, pad, radius, elevation) and lea
 - [TextField](../../src/components/forms-and-inputs/TextField/index.md)
 - [Tile](../../src/components/images-and-icons/Tile/index.md)
 - [TimePicker](../../src/components/forms-and-inputs/TimePicker/index.md)
+- [Timeline](../../src/components/text-and-data-display/Timeline/index.md)
 - [Toggle](../../src/components/forms-and-inputs/Toggle/index.md)
 - [Tooltip](../../src/components/overlays-and-layering/Tooltip/index.md)
 - [TreeSelect](../../src/components/forms-and-inputs/TreeSelect/index.md)

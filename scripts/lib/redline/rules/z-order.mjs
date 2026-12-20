@@ -4,7 +4,7 @@
  * Tooltip, bottom to top, each step a `--layer-*` token (`layers`, read from
  * the token source).
  *
- * The part that carries a layer is the positioned one: a Popup's positioner,
+ * The part that carries a layer is the positioned one: a Popup's surface,
  * the Blanket, the Modal on it, the Flag container. It sits on its step when
  * its z-index is the step's value, exactly: the ladder is strict. A carrier
  * on another step's value is named with the step it should sit on; one on a
@@ -16,7 +16,7 @@
 import { is } from '../parts.mjs';
 import { TOLERANCE, hasAncestor, indexById, nearest, round } from './shared.mjs';
 
-const POPUPS = ['popup', 'menuPositioner', 'listbox'];
+const POPUPS = ['popup', 'menu', 'listbox'];
 
 /** Why a z-index is off its step: on another step, or off the ladder with its nearest step. */
 function whereItSits(zIndex, layers) {

@@ -100,6 +100,12 @@ describe('optionShape', () => {
         });
     });
 
+    it('reads `disabled` and the old `isDisabled`, and the new name wins', () => {
+        expect(normalizeOption({ value: 'a', disabled: true }).isDisabled).toBe(true);
+        expect(normalizeOption({ value: 'a', isDisabled: true }).isDisabled).toBe(true);
+        expect(normalizeOption({ value: 'a', disabled: false, isDisabled: true }).isDisabled).toBe(false);
+    });
+
     it('normalizes disabled, children, and listbox row metadata', () => {
         const child = { value: 'c', label: 'Child' };
         const parent = {

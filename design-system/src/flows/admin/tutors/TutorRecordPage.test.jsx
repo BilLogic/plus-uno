@@ -63,10 +63,10 @@ describe('Flows › Admin › Tutor record', () => {
             expect(removeOption).toBeInTheDocument();
 
             const leadOption = screen.getByRole('menuitem', { name: 'Make lead tutor' });
-            expect(leadOption).toBeDisabled();
+            expect(leadOption).toHaveAttribute('aria-disabled', 'true');
 
             const moveOption = screen.getByRole('menuitem', { name: 'Move to another supervisor' });
-            expect(moveOption).toBeDisabled();
+            expect(moveOption).toHaveAttribute('aria-disabled', 'true');
         });
 
         it('renders summary cards with attendance strip, reflections owed, unexcused, next session, and AI coach review', () => {

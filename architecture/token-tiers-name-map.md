@@ -325,6 +325,9 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Comment | `--comment-replies-indent` |  |
 | Progress tracker | `--progress-tracker-connector-width` |  |
 | Progress tracker | `--progress-tracker-dot-size` |  |
+| Timeline | `--timeline-dot-size` |  |
+| Timeline | `--timeline-event-radius` |  |
+| Timeline | `--timeline-gap` |  |
 | Avatar | `--avatar-size-96` |  |
 | Avatar | `--avatar-size-128` |  |
 | Spinner | `--spinner-size-sm` |  |

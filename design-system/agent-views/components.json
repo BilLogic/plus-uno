@@ -5504,7 +5504,7 @@
       "import": "import { DropdownMenu } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/DropdownMenu/DropdownMenu.jsx",
-      "summary": "DropdownMenu: a trigger that opens a list of menu items in a floating popup. Positioning and dismissal (outside click, Escape) are Base UI Menu's; the rows are `ButtonItem`, `LinkItem`, `CustomItem` and `Section`, which this folder's `index.js` re-exports.",
+      "summary": "DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports.",
       "props": [
         {
           "name": "trigger",
@@ -5521,11 +5521,11 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The menu's rows: `Section`, `ButtonItem`, `LinkItem`, `CustomItem`.",
+          "description": "The menu's rows: `Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`.",
           "deprecated": null
         },
         {
-          "name": "isOpen",
+          "name": "open",
           "type": "bool",
           "required": false,
           "default": null,
@@ -5534,10 +5534,19 @@
           "deprecated": null
         },
         {
+          "name": "isOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Deprecated alias for `open`.",
+          "deprecated": null
+        },
+        {
           "name": "defaultOpen",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Whether an uncontrolled menu starts open.",
           "deprecated": null
@@ -5548,14 +5557,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the next open state (a boolean) when the menu opens or closes: trigger press, outside click, Escape or picking a row.",
+          "description": "Called with the next open state and ui-sdk's change details (`reason`, `event`, `source`, `cancel()`) when the menu opens or closes: trigger press, outside press, Escape or picking a row. Calling `cancel()` keeps the menu as it is.",
           "deprecated": null
         },
         {
           "name": "placement",
           "type": "enum",
           "required": false,
-          "default": "'bottom-start'",
+          "default": null,
           "values": [
             "top",
             "bottom",
@@ -5577,7 +5586,7 @@
           "name": "shouldFlip",
           "type": "bool",
           "required": false,
-          "default": "true",
+          "default": null,
           "values": null,
           "description": "Flips to the opposite side when there isn't room.",
           "deprecated": null
@@ -5586,7 +5595,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -5598,7 +5607,7 @@
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Shows one \"Loading options\" row, with a spinner, in place of the menu's rows while its options load. Never skeleton rows.",
           "deprecated": null
@@ -5607,7 +5616,7 @@
           "name": "hasError",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Shows \"Couldn't load options\" with a Retry row in place of the menu's rows, after loading failed.",
           "deprecated": null
@@ -5670,7 +5679,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class on the menu popup, beside `plus-dropdown-menu`.",
           "deprecated": null
@@ -5696,7 +5705,9 @@
         "KeyboardFocus",
         "OpenMenuEdge",
         "BestPracticesLive",
-        "Overflow"
+        "Overflow",
+        "CheckboxAndRadioRows",
+        "Menubar"
       ],
       "tokens": [
         "--body-default",
@@ -5706,6 +5717,7 @@
         "--dropdown-menu-max-width",
         "--ds-shadow-overlay",
         "--ds-surface-overlay",
+        "--ds-text",
         "--ds-text-subtle",
         "--layer-popup",
         "--pad-x-md",
@@ -7268,9 +7280,9 @@
           "name": "categories",
           "type": "arrayOf",
           "required": true,
-          "default": "[]",
+          "default": null,
           "values": null,
-          "description": "The filter categories, in order: `{ id, label, options }`. Options are strings, or `{ value, label, isDisabled }`. Each category is a list of checkboxes; pick as many as apply.",
+          "description": "The filter categories, in order: `{ id, label, options }`. Options are strings, or `{ value, label, disabled }`. Each category is a list of checkboxes; pick as many as apply.",
           "deprecated": null
         },
         {
@@ -7304,7 +7316,7 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "default": "'Filters'",
+          "default": null,
           "values": null,
           "description": "Names the menu and the Filter icon button: \"Filters\", read \"Filters, 2 applied\" once two are.",
           "deprecated": null
@@ -7315,14 +7327,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "A trigger of your own, or `({ isOpen, count }) => node`. Without it the Filter icon button is drawn.",
+          "description": "A trigger of your own, or `({ open, isOpen, count }) => node` (`isOpen` is the old name of `open`). Without it the Filter icon button is drawn.",
           "deprecated": null
         },
         {
           "name": "placement",
           "type": "enum",
           "required": false,
-          "default": "'bottom-end'",
+          "default": null,
           "values": [
             "bottom-start",
             "bottom-end"
@@ -7346,7 +7358,7 @@
           "name": "width",
           "type": "enum",
           "required": false,
-          "default": "'3-col'",
+          "default": null,
           "values": [
             "3-col",
             "4-col"
@@ -7355,7 +7367,7 @@
           "deprecated": null
         },
         {
-          "name": "isOpen",
+          "name": "open",
           "type": "bool",
           "required": false,
           "default": null,
@@ -7364,12 +7376,21 @@
           "deprecated": null
         },
         {
+          "name": "isOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Deprecated alias for `open`.",
+          "deprecated": null
+        },
+        {
           "name": "defaultOpen",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Opens the menu on first render, when `isOpen` is left out.",
+          "description": "Opens the menu on first render, when `open` is left out.",
           "deprecated": null
         },
         {
@@ -7385,7 +7406,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -7397,7 +7418,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra classes on the popup.",
           "deprecated": null
@@ -19638,6 +19659,103 @@
         "KeyboardFocus",
         "Interactive",
         "Overflow"
+      ]
+    },
+    {
+      "name": "Timeline",
+      "kind": "component",
+      "import": "import { Timeline } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/Timeline/Timeline.jsx",
+      "summary": "`Timeline` -- dated events in order, such as what happened with one student.",
+      "props": [
+        {
+          "name": "items",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Events to show, in the order given.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name for the list of events.",
+          "deprecated": null
+        },
+        {
+          "name": "feed",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Renders as a feed of articles with Page Up and Page Down navigation when true.",
+          "deprecated": null
+        },
+        {
+          "name": "isLoading",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows the loading row below the list and marks a feed as busy.",
+          "deprecated": null
+        },
+        {
+          "name": "loadingLabel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Text shown beside the spinner while older events load.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Additional CSS class for the outer wrapper.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "ComingUp",
+        "Latest",
+        "Past",
+        "Focused",
+        "LoadingMore",
+        "LongText",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--body-sm",
+        "--body-sm-tracking",
+        "--border-width-default",
+        "--border-width-selected",
+        "--ds-border-accent-gray-subtle",
+        "--ds-icon-brand",
+        "--ds-icon-subtle",
+        "--ds-text",
+        "--ds-text-subtle",
+        "--focus-ring-width",
+        "--inline-md",
+        "--inline-xl",
+        "--pad-y-md",
+        "--radius-full",
+        "--stack-sm",
+        "--timeline-dot-size",
+        "--timeline-event-radius",
+        "--timeline-gap",
+        "--type-weight-medium"
       ]
     },
     {
