@@ -327,6 +327,9 @@ SelectAllHiddenPast50.play = async ({ canvasElement }) => {
     await userEvent.click(all);
     // Tutor 1, 10–19 and 100–120: 1 + 10 + 21.
     await expect(canvas.getByTestId('count')).toHaveTextContent(/^32$/);
+    // The search stays, so the rows it picked stay in view.
+    await expect(field).toHaveValue('Tutor 1');
+    await expect(page().getByRole('option', { name: 'Select all' })).toBeVisible();
 };
 
 /** With a pick limit, the rest of the rows are disabled and the list says why. */
@@ -450,7 +453,7 @@ ClearButton.play = async ({ args, canvasElement }) => {
     await expect(filledListbox.querySelector('.fa-circle-xmark')).toBeNull();
     const footerClear = within(filledListbox.querySelector('.plus-listbox-footer')).getByRole('button', { name: 'Clear' });
     await expect(footerClear).toHaveClass('plus-btn--subtle');
-    
+
     args.onChange.mockClear();
     await userEvent.click(footerClear);
     await expect(chosen.textContent).toBe('');

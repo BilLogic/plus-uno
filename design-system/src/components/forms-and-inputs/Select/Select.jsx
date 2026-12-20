@@ -221,7 +221,8 @@ const Select = (rawProps) => {
     const choose = (next) => {
         if (multi && commitOnClose && isOpen) picked.stage(next);
         else commit(next);
-        if (multi && filter) setTyped(null);
+        // A pick starts the next search. Select all changes several at once, and keeps the rows it changed in view.
+        if (multi && filter && Math.abs(next.length - current.length) === 1) setTyped(null);
     };
 
     /** Runs `fn` with `reason` for `onValueChange`. */
