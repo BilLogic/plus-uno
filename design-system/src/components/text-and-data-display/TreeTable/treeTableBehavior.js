@@ -5,7 +5,7 @@ import { definePrimitive, createChange, createRovingFocus } from '@ui-sdk/core';
  * keys, and which parents are open. React draws the rows and the page owns
  * `expanded`, so a person and an agent open a row the same way.
  *
- * `rows` is every row on screen, in order: `{ id, parentId, isParent, expanded }`, all strings.
+ * `rows` is every row on screen, in order: `{ id, parentId, isParent, expanded }`, the ids as strings.
  */
 export const treeTable = definePrimitive({
     name: 'TreeTable',
@@ -57,7 +57,7 @@ export const treeTable = definePrimitive({
                 const row = rowOf(id);
                 const toggles = (event.key === 'ArrowRight' && row?.isParent && !row.expanded)
                     || (event.key === 'ArrowLeft' && row?.expanded)
-                    || event.key === 'Enter';
+                    || (event.key === 'Enter' && row?.isParent);
                 if (toggles) {
                     event.preventDefault();
                     toggle(id, event);

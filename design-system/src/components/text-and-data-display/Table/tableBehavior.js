@@ -116,7 +116,9 @@ export const dynamicTable = definePrimitive({
             rowKeydown(event, el) {
                 if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'a') {
                     event.preventDefault();
-                    toggleAll({ event });
+                    // It only ever selects: a second press keeps the rows selected.
+                    const { rowKeys, selected } = context.store.get();
+                    if (!rowKeys.every((rowKey) => selected.includes(rowKey))) toggleAll({ event });
                     return;
                 }
                 const moved = roving.keydown(event, el);
@@ -130,7 +132,6 @@ export const dynamicTable = definePrimitive({
                 resize.pointerdown(event, key, 'e', el);
             },
             resizeKey(event, key) {
-                measure();
                 resize.keydown(event, key, 'e');
             },
 
@@ -141,13 +142,13 @@ export const dynamicTable = definePrimitive({
                 const next = keys.map(String).filter((key) => allowed.has(key));
                 return change('selected', next, { reason: 'imperative' });
             },
-            setSort(key, order) {
+            setSort(key, order, reason = 'imperative') {
                 if (!context.store.get().sortableKeys.includes(key) || !ORDERS.includes(order)) return false;
-                return change('sort', { key, order }, { reason: 'imperative' });
+                return change('sort', { key, order }, { reason });
             },
-            setPage(page) {
+            setPage(page, reason = 'imperative') {
                 if (!Number.isInteger(page) || page < 1 || page > context.store.get().pages) return false;
-                return change('page', page, { reason: 'imperative' });
+                return change('page', page, { reason });
             },
             setColumnWidth(key, px) {
                 const column = sizedColumns(columns()).find((item) => item.key === key);
@@ -183,6 +184,8 @@ export const dynamicTable = definePrimitive({
                 'data-dragging': part.api.resize.dragging(state, part.key) ? '' : undefined,
             })),
             on: {
+                // The widths may have changed since the table was drawn.
+                focus: (event, { api }) => api.measure(),
                 pointerdown: (event, { el, api, key }) => api.resizeDown(event, key, el),
                 keydown: (event, { api, key }) => api.resizeKey(event, key),
             },

@@ -604,6 +604,16 @@ describe('DynamicTable keyboard and selection', () => {
         await user.keyboard('{Control>}a{/Control}');
         expect(selectAll()).toBeChecked();
         expect(screen.getByRole('status')).toHaveTextContent('3 selected');
+        await user.keyboard('{Control>}a{/Control}');
+        expect(screen.getByRole('status')).toHaveTextContent('3 selected');
+    });
+
+    it('tells the page a press from an agent', async () => {
+        const user = userEvent.setup();
+        const onSetPage = vi.fn();
+        render(<DynamicTable head={head} rows={rows} rowsPerPage={3} onSetPage={onSetPage} />);
+        await user.click(screen.getByRole('button', { name: /next/i }));
+        expect(onSetPage).toHaveBeenCalledWith(2, expect.objectContaining({ reason: 'item-press' }));
     });
 
     it('keeps number keys numbers', async () => {

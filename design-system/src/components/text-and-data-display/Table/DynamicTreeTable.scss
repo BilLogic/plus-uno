@@ -144,8 +144,6 @@
     display: flex;
     justify-content: flex-end;
     width: var(--inline-md);
-    cursor: col-resize;
-    touch-action: none;
 
     &::after {
         content: '';

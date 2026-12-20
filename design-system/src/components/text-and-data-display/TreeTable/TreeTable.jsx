@@ -221,7 +221,6 @@ const TreeTable = ({
                         return (
                             <HeightRow key={item.id}><TreeRow
                                 id={String(item.id)}
-                                data-tree-id={item.id}
                                 className={classes('plus-tree-table-row', level > 0 && 'plus-tree-table-row--motion', shouldExpandOnClick && row.isParent && 'plus-tree-table-row--expands')}
                                 aria-level={level + 1}
                                 aria-posinset={row.posinset}

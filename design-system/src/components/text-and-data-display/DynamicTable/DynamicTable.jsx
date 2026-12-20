@@ -364,7 +364,7 @@ const DynamicTable = ({
                 <Pagination
                     currentPage={currentPage}
                     totalPages={pages}
-                    onPageChange={(next) => api.setPage(next)}
+                    onPageChange={(next) => api.setPage(next, 'item-press')}
                     navigator={narrow ? 'text' : 'icon'}
                     // Two tables on a page need two pager landmarks with different names.
                     label={label ? `${label} pages` : undefined}
@@ -422,7 +422,7 @@ const DynamicTable = ({
                 icon={cell.icon}
                 isSortable={Boolean(cell.isSortable)}
                 sort={cell.isSortable && cell.key === sortKey ? sortOrder : 'none'}
-                onSort={cell.isSortable ? (order) => api.setSort(columns[index].key, order) : undefined}
+                onSort={cell.isSortable ? (order) => api.setSort(columns[index].key, order, 'item-press') : undefined}
                 align={cell.align}
                 width={resized && index < lastColumn ? undefined : cell.width}
                 // The column's own floor, so it holds beside other columns with no width.
