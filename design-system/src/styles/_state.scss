@@ -90,8 +90,10 @@
                 @include plus-state-apply($pressed);
             }
         } @else {
+            // A toggle's `data-pressed` says it is selected, not that it is being
+            // pressed now; `aria-pressed` is what tells the two apart.
             &:active,
-            &[data-pressed] {
+            &[data-pressed]:not([aria-pressed]) {
                 @include plus-state-apply($pressed);
             }
         }

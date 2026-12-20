@@ -519,7 +519,7 @@ export const Interactive = {
         isLoading: false,
         shouldFitContainer: false
     },
-    render: ({ isSelected, ...args }) => <Button {...args} isSelected={isSelected || undefined} />
+    render: (args) => <Button {...args} />
 };
 
 /**
@@ -623,6 +623,8 @@ export const AnchorKeyboard = {
         await expect(disabledLink).toHaveAttribute('aria-disabled', 'true');
         await expect(disabledLink).toHaveAttribute('tabindex', '-1');
         await expect(getComputedStyle(disabledLink).pointerEvents).toBe('none');
+        disabledLink.focus();
+        await userEvent.keyboard('{Enter}');
         disabledLink.click();
         await expect(canvas.getByTestId('anchor-clicks').textContent).toBe('1');
     },

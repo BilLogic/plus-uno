@@ -1631,7 +1631,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set.",
+          "description": "Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles.",
           "deprecated": null
         },
         {
@@ -6944,7 +6944,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Prevents interaction.",
+          "description": "Prevents interaction. Leave the filter enabled where you can, and say what is missing beside it.",
           "deprecated": null
         },
         {

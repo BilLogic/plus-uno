@@ -150,6 +150,7 @@ export default defineConfig({
             '@storybook/addon-vitest/internal/test-utils',
             '@storybook/react-vite',
             '@ui-sdk/react/button',
+            '@ui-sdk/react/toggle',
             'axe-core',
             'motion/react',
             'prop-types',

@@ -99,7 +99,19 @@ export const Button = ({
 
     // A button that says whether it is selected is ui-sdk's Toggle, so an agent reads its state. The parent owns
     // `isSelected`, and a press from code or an agent reaches `onClick` as a click does.
-    const isToggle = typeof isSelected === 'boolean' && role !== 'link';
+    // Moving between a boolean and unset rebuilds the element, so a caller passes one or the other throughout.
+    const isToggle = typeof isSelected === 'boolean' && role !== 'link' && type === 'button';
+    // ui-sdk keeps a failed action in its own state. The page's error handling still has to hear of it.
+    const handleClick = onClick && ((event, details) => {
+        try {
+            const result = onClick(event, details);
+            result?.then?.(undefined, reportError);
+            return result;
+        } catch (error) {
+            reportError(error);
+            throw error;
+        }
+    });
     const Part = isToggle ? SdkToggle : SdkButton;
     const partProps = isToggle
         ? {
@@ -108,7 +120,11 @@ export const Button = ({
                 if (details.reason === 'imperative') onClick?.(details.event, details);
             },
         }
-        : { type, 'aria-current': role === 'link' && isSelected ? 'true' : undefined };
+        : {
+            type,
+            'aria-pressed': role === 'link' ? undefined : isSelected,
+            'aria-current': role === 'link' && isSelected ? 'true' : undefined,
+        };
 
     return (
         <Part
@@ -116,7 +132,7 @@ export const Button = ({
             {...partProps}
             disabled={unavailable}
             focusableWhenDisabled={isLoading ? true : props.focusableWhenDisabled}
-            onClick={onClick}
+            onClick={isToggle ? onClick : handleClick}
             render={renderElement}
             role={role}
             // A disabled button carries no tooltip, native or otherwise: the reason is visible text beside it.
@@ -175,15 +191,15 @@ Button.propTypes = {
     className: PropTypes.string,
 
     // Behavior
-    /** Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set. */
+    /** Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles. */
     onClick: PropTypes.func,
-    /** Prevents interaction. Leave an action enabled and explain what is missing when it is pressed; disable only while the action is sending (`isLoading` does it for you). A disabled button leaves the tab order and carries no tooltip. */
+    /** Prevents interaction. Leave an action enabled and explain what is missing when it is pressed; disable only while the action is sending (`isLoading` blocks the press for you). A disabled button leaves the tab order and carries no tooltip. */
     disabled: PropTypes.bool,
     /** Deprecated alias for `disabled`. */
     isDisabled: PropTypes.bool,
-    /** Marks the button selected and sets `aria-pressed`. For a link role it sets `aria-current` instead. */
+    /** Marks the button selected and sets `aria-pressed`. For a link role it sets `aria-current` instead. Keep it a boolean while the button is on screen; leave it out on a button that is never selected. */
     isSelected: PropTypes.bool,
-    /** Shows a spinner in place of the label, blocks interaction and sets `aria-busy`. */
+    /** Shows a spinner in place of the label, blocks interaction and sets `aria-busy`. The button keeps keyboard focus. */
     isLoading: PropTypes.bool,
     /** The native button `type`: `button` (default), `submit` or `reset`. Used only when the button renders as a `button` element. */
     type: PropTypes.string,

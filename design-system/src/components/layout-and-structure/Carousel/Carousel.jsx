@@ -422,7 +422,7 @@ const Carousel = ({
                             icon={<Icon name="chevron-left" size={12} />}
                             label="Previous slide"
                             shape="circle"
-                            isDisabled={!wraps && index === 0}
+                            disabled={!wraps && index === 0}
                             onClick={() => goTo(index - 1)}
                         />
                     )}
@@ -437,7 +437,7 @@ const Carousel = ({
                             icon={<Icon name="chevron-right" size={12} />}
                             label="Next slide"
                             shape="circle"
-                            isDisabled={!wraps && index === count - 1}
+                            disabled={!wraps && index === count - 1}
                             onClick={() => goTo(index + 1)}
                         />
                     )}

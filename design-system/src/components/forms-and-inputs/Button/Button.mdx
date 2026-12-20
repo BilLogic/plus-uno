@@ -47,7 +47,7 @@ export const figmaMeta = {
     "isSelected": {
       "type": "boolean"
     },
-    "isDisabled": {
+    "disabled": {
       "type": "boolean"
     },
     "isLoading": {
@@ -355,10 +355,10 @@ The button keeps its height, its icons stay at their ends and it never leaves it
 ## Accessibility
 
 - **Action vs. navigation.** `Button` renders a `<button>`; use `LinkButton` for navigation so screen readers announce the right role.
-- **Disabled state.** A disabled button leaves the tab order, receives no events, and never takes a tooltip or an `aria-disabled` stand-in. See [Disabled](?path=/docs/patterns-states-disabled--docs).
+- **Disabled state.** A disabled button leaves the tab order, receives no events and never takes a tooltip. A disabled link does the same through `aria-disabled`. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 - **Icon-only buttons.** A button with no visible label is an `IconButton`, which requires a `label`.
 - **Focus.** The focus ring is 2px in `--ds-border-focused`. Never remove it.
-- **Loading and selected.** `isLoading` blocks interaction, sets `aria-busy`, and keeps the label in the accessibility tree. `isSelected` sets `aria-pressed`.
+- **Loading and selected.** `isLoading` blocks interaction, sets `aria-busy` and `aria-disabled`, keeps keyboard focus on the button, and keeps the label in the accessibility tree. `isSelected` sets `aria-pressed`.
 
 </div>
 

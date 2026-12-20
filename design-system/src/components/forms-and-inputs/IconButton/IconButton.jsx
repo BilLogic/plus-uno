@@ -32,8 +32,8 @@ export const IconButton = ({
     // Zero or absent draws no count; a count above zero is itself the selected state.
     const hasMetric = Number.parseInt(trailingMetric, 10) > 0;
     const selected = Boolean(isSelected) || hasMetric;
-    // A button given no `isSelected` and no count is not a toggle, so it reports no aria-pressed.
-    const isToggle = isSelected !== undefined || hasMetric;
+    // A button given neither `isSelected` nor a count, zero included, is not a toggle, so it reports no aria-pressed.
+    const isToggle = isSelected !== undefined || trailingMetric !== undefined;
     // A menu trigger reports aria-expanded only; the selected fill stays, aria-pressed goes.
     const isMenuTrigger = props['aria-expanded'] !== undefined || props['aria-haspopup'] !== undefined;
     const button = (

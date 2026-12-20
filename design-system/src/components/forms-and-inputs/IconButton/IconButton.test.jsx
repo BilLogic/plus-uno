@@ -87,6 +87,15 @@ describe('IconButton', () => {
         expect(button.querySelector('.plus-icon-btn__metric')).toBeNull();
     });
 
+    it('stays the same element, with focus, when its count leaves zero', () => {
+        const { rerender } = render(<IconButton icon="filter" label="Filters" trailingMetric={0} />);
+        const button = screen.getByRole('button', { name: 'Filters' });
+        button.focus();
+        rerender(<IconButton icon="filter" label="Filters" trailingMetric={1} />);
+        expect(screen.getByRole('button', { name: 'Filters, 1 applied' })).toBe(button);
+        expect(button).toHaveFocus();
+    });
+
     it('draws the selected fill by itself for a count above zero', () => {
         render(<IconButton icon="filter" label="Filters" trailingMetric={3} />);
         const button = screen.getByRole('button', { name: 'Filters, 3 applied' });

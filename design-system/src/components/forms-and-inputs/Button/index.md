@@ -89,10 +89,10 @@ The button keeps its height, its icons stay at their ends and it never leaves it
 ## Accessibility
 
 - **Action vs. navigation.** `Button` renders a `<button>`; use `LinkButton` for navigation so screen readers announce the right role.
-- **Disabled state.** A disabled button leaves the tab order, receives no events, and never takes a tooltip or an `aria-disabled` stand-in. See [Disabled](?path=/docs/patterns-states-disabled--docs).
+- **Disabled state.** A disabled button leaves the tab order, receives no events and never takes a tooltip. A disabled link does the same through `aria-disabled`. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 - **Icon-only buttons.** A button with no visible label is an `IconButton`, which requires a `label`.
 - **Focus.** The focus ring is 2px in `--ds-border-focused`. Never remove it.
-- **Loading and selected.** `isLoading` blocks interaction, sets `aria-busy`, and keeps the label in the accessibility tree. `isSelected` sets `aria-pressed`.
+- **Loading and selected.** `isLoading` blocks interaction, sets `aria-busy` and `aria-disabled`, keeps keyboard focus on the button, and keeps the label in the accessibility tree. `isSelected` sets `aria-pressed`.
 
 ## Related
 
@@ -162,7 +162,7 @@ Most buttons need no icon. Add one only when the glyph has an established meanin
 | `spacing` | enum | `'default'` | Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tables and tight toolbars; spacious is for modal and panel footers. |
 | `shouldFitContainer` | bool | `false` | Stretches the button to the width of its container, with the label centered. |
 | `className` | string | — | Extra class names added to the button element beside the component's own. |
-| `onClick` | func | — | Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set. |
+| `onClick` | func | — | Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles. |
 | `disabled` | bool | — | Prevents interaction. Avoid it; see Usage. |
 | `isDisabled` | bool | — | Deprecated alias for `disabled`. |
 | `isSelected` | bool | — | Marks the button selected and sets `aria-pressed`. |

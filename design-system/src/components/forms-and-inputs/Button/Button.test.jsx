@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { createAgent } from '@ui-sdk/react/agent';
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import Icon from '../../images-and-icons/Icon';
 import Button, { BUTTON_APPEARANCES, BUTTON_SPACINGS } from './Button';
 
@@ -166,6 +166,31 @@ describe('Button', () => {
         expect(container.querySelector('.plus-btn-visual--before i')).toHaveClass('fa-solid', 'fa-plus');
         expect(container.querySelector('.plus-btn-visual--before i')).not.toHaveClass('plus-icon--size-12');
         expect(container.querySelector('.plus-btn-visual--after i')).toHaveClass('fa-solid', 'fa-chevron-right', 'plus-icon--size-12');
+    });
+});
+
+describe('Button failures', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it.each([
+        ['throws', () => { throw new Error('Save failed'); }],
+        ['rejects', () => Promise.reject(new Error('Save failed'))],
+    ])('reports an action that %s, and can be pressed again', async (_, action) => {
+        const report = vi.fn();
+        vi.stubGlobal('reportError', report);
+        const onClick = vi.fn(action);
+        render(<Button text="Save" onClick={onClick} />);
+        fireEvent.click(screen.getByRole('button'));
+        await waitFor(() => expect(report).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ message: 'Save failed' })));
+        await waitFor(() => expect(screen.getByRole('button')).not.toHaveAttribute('aria-disabled', 'true'));
+        fireEvent.click(screen.getByRole('button'));
+        expect(onClick).toHaveBeenCalledTimes(2);
+    });
+
+    it('keeps its type when it is selected', () => {
+        render(<Button type="submit" text="Send" isSelected />);
+        expect(screen.getByRole('button')).toHaveAttribute('type', 'submit');
+        expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true');
     });
 });
 
