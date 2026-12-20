@@ -1,5 +1,5 @@
 /**
- * Radio — a round control (`.plus-form-radio`, Base UI's `role="radio"` span)
+ * Radio — a round control (`.plus-form-radio`, a `role="radio"` button)
  * and a dot span (`.plus-form-radio-indicator`) scaled in on `[data-checked]`,
  * in a 24 row with the label. `isInvalid` marks the unselected radio only.
  */
@@ -7,6 +7,11 @@
 @use '../../../styles/reduced-motion' as *;
 @use '../_internal/choice-soft';
 @use '../_internal/choice-tile';
+
+// A lone Radio's private group: for names and keys only, never a box in the layout.
+.plus-form-radio-alone {
+    display: contents;
+}
 
 .plus-form-radio-wrapper {
     --plus-choice-indent: calc(var(--radio-control-size) + var(--inline-md));
@@ -24,8 +29,9 @@
 }
 
 .plus-form-radio {
-    // Base UI draws the control as a span; inline, it would drop its width and
-    // keep only its edge whenever no flex parent blockifies it (a lone Radio).
+    appearance: none;
+    // ui-sdk draws the control as a button; inline-block keeps its width and
+    // height whenever no flex parent blockifies it.
     display: inline-block;
     width: var(--radio-control-size);
     height: var(--radio-control-size);

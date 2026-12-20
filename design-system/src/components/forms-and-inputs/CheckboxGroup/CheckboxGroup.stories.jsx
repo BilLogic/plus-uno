@@ -35,10 +35,10 @@ export default {
             table: { category: 'Design' },
         },
         error: { control: 'text', table: { category: 'Behavior' } },
-        isRequired: { control: 'boolean', table: { category: 'Behavior' } },
-        isDisabled: { control: 'boolean', table: { category: 'Behavior' } },
-        isReadOnly: { control: 'boolean', table: { category: 'Behavior' } },
-        isInvalid: { control: 'boolean', table: { category: 'State' } },
+        required: { control: 'boolean', table: { category: 'Behavior' } },
+        disabled: { control: 'boolean', table: { category: 'Behavior' } },
+        readOnly: { control: 'boolean', table: { category: 'Behavior' } },
+        invalid: { control: 'boolean', table: { category: 'State' } },
     },
 };
 
@@ -84,7 +84,7 @@ export const Overview = () => {
                 legend="Which subjects can you tutor?"
                 options={subjects}
                 value={picked}
-                onChange={setPicked}
+                onValueChange={setPicked}
             />
             <p className="body-default" style={{ margin: 0 }} data-testid="cbg-overview-value">
                 Picked: {picked.join(', ') || 'none'}
@@ -170,7 +170,7 @@ export const Soft = () => {
                 appearance="soft"
                 options={described}
                 value={picked}
-                onChange={setPicked}
+                onValueChange={setPicked}
             />
         </div>
     );
@@ -242,7 +242,7 @@ export const Tiles = () => {
             orientation="inline"
             options={tileChoices}
             value={picked}
-            onChange={setPicked}
+            onValueChange={setPicked}
         />
     );
 };
@@ -284,7 +284,7 @@ export const Selected = {
 };
 
 export const Required = {
-    render: () => <CheckboxGroup name="cbg-ex-req" legend="Subjects" options={subjects} isRequired labelMarker="required" />,
+    render: () => <CheckboxGroup name="cbg-ex-req" legend="Subjects" options={subjects} required labelMarker="required" />,
     play: async ({ canvasElement }) => {
         const group = within(canvasElement).getByRole('group', { name: 'Subjects (required)' });
         await expect(group.tagName).toBe('FIELDSET');
@@ -297,7 +297,7 @@ export const Invalid = {
             name="cbg-ex-invalid"
             legend="Subjects"
             options={subjects}
-            isRequired
+            required
             error="Select at least one subject."
         />
     ),
@@ -311,7 +311,7 @@ export const Invalid = {
 };
 
 export const ReadOnly = {
-    render: () => <CheckboxGroup name="cbg-ex-ro" legend="Subjects" options={subjects} defaultValue={['math']} isReadOnly />,
+    render: () => <CheckboxGroup name="cbg-ex-ro" legend="Subjects" options={subjects} defaultValue={['math']} readOnly />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const reading = canvas.getByRole('checkbox', { name: 'Reading' });
@@ -322,7 +322,7 @@ export const ReadOnly = {
 };
 
 export const Disabled = {
-    render: () => <CheckboxGroup name="cbg-ex-dis" legend="Subjects" options={subjects} defaultValue={['math']} isDisabled />,
+    render: () => <CheckboxGroup name="cbg-ex-dis" legend="Subjects" options={subjects} defaultValue={['math']} disabled />,
     play: async ({ canvasElement }) => {
         const boxes = within(canvasElement).getAllByRole('checkbox');
         await expect(boxes.every((b) => b.hasAttribute('data-disabled'))).toBe(true);
@@ -402,7 +402,7 @@ export const TileInvalid = {
             legend="Focus areas"
             appearance="tile"
             options={tileChoices.slice(0, 2)}
-            isRequired
+            required
             error="Select at least one focus area."
         />
     ),
@@ -422,7 +422,7 @@ export const TileReadOnly = {
             appearance="tile"
             options={tileChoices.slice(0, 2)}
             defaultValue={['mastering-content']}
-            isReadOnly
+            readOnly
         />
     ),
     play: async ({ canvasElement }) => {
@@ -441,7 +441,7 @@ export const TileDisabled = {
             appearance="tile"
             options={tileChoices.slice(0, 2)}
             defaultValue={['mastering-content']}
-            isDisabled
+            disabled
         />
     ),
     play: async ({ canvasElement }) => {
@@ -534,7 +534,7 @@ export const SoftInvalid = {
             legend="Reminders"
             appearance="soft"
             options={softOptions}
-            isRequired
+            required
             error="Pick at least one reminder."
         />
     ),
@@ -566,7 +566,7 @@ export const SoftInvalidSelected = {
 };
 
 export const SoftReadOnly = {
-    render: () => <CheckboxGroup name="cbg-soft-readonly" legend="Reminders" appearance="soft" options={softOptions} defaultValue={['email']} isReadOnly />,
+    render: () => <CheckboxGroup name="cbg-soft-readonly" legend="Reminders" appearance="soft" options={softOptions} defaultValue={['email']} readOnly />,
     play: async ({ canvasElement }) => {
         const [selected, other] = softRows(canvasElement);
         const box = within(selected).getByRole('checkbox', { name: 'Email summary' });
@@ -589,7 +589,7 @@ export const SoftReadOnly = {
 };
 
 export const SoftDisabled = {
-    render: () => <CheckboxGroup name="cbg-soft-disabled" legend="Reminders" appearance="soft" options={softOptions} defaultValue={['email']} isDisabled />,
+    render: () => <CheckboxGroup name="cbg-soft-disabled" legend="Reminders" appearance="soft" options={softOptions} defaultValue={['email']} disabled />,
     play: async ({ canvasElement }) => {
         const [selected, other] = softRows(canvasElement);
         for (const row of [selected, other]) {
@@ -604,7 +604,7 @@ export const SoftDisabled = {
         await expect(box).toHaveAttribute('data-disabled');
         await userEvent.tab();
         await expect(canvasElement.querySelector('fieldset').contains(document.activeElement)).toBe(false);
-        await expect(within(selected).getByRole('checkbox', { name: 'Email summary' })).toHaveAttribute('tabindex', '-1');
+        await expect(box).toBeDisabled();
     },
 };
 
@@ -618,7 +618,7 @@ export const Interactive = (args) => {
                 name="cbg-interactive"
                 options={activeOptions}
                 value={picked}
-                onChange={setPicked}
+                onValueChange={setPicked}
             />
         </div>
     );
@@ -628,9 +628,9 @@ Interactive.args = {
     orientation: 'stacked',
     appearance: 'plain',
     error: '',
-    isRequired: false,
-    isDisabled: false,
-    isReadOnly: false,
+    required: false,
+    disabled: false,
+    readOnly: false,
 };
 
 /** Wrap: a legend and options longer than their line take more lines; the group stays inside its well. */

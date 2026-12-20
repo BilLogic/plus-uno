@@ -440,7 +440,7 @@ export const TestQuizSelectAll = {
         await expect(canvas.getByRole('status', { name: 'Your answer' })).toHaveTextContent(/^Right\./);
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
         await expect(args.onAnswer).toHaveBeenCalledTimes(1);
-        await expect(args.onAnswer).toHaveBeenCalledWith('needs-you-soon', ['working', 'needs-motivation']);
+        await expect(args.onAnswer).toHaveBeenCalledWith('needs-you-soon', ['needs-motivation', 'working']); // option order
     },
 };
 

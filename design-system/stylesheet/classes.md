@@ -96,7 +96,7 @@ and markup come from the component's source and docs
 | `PromptInput` | `.plus-prompt-input` |  | `__attachments` `__composer` `__control` `__drop` `__field` `__frame` `__menu` `__refusal` `__skill` `__toolbar` `__tools` `__trailing-group` |
 | `PromptStarters` | `.plus-prompt-starters` |  |  |
 | `ProvenanceIndicator` | `.plus-provenance` |  | `__source` |
-| `Radio` | `.plus-form-radio` |  | `-indicator` `-invalid` `-label` `-row` `-wrapper` |
+| `Radio` | `.plus-form-radio` |  | `-alone` `-indicator` `-invalid` `-label` `-row` `-wrapper` |
 | `RadioGroup` | `.plus-radio-group-fit` |  |  |
 | `Range` | `.plus-form-range` |  | `-control` `-indicator` `-label` `-row` `-thumb` `-track` `-wrapper` |
 | `Rating` | `.plus-rating-item` |  | `-disabled` `-label` `-selected` `-unselected` `-wrapper` |

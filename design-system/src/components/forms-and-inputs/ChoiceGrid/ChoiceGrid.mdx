@@ -204,16 +204,16 @@ It is fully controlled: `values` is `{ rowId: columnId }` in `radio` mode and `{
 
 ## Best practices
 
-### `onChange` has two shapes, and only one of them is the new state.
+### `onValueChange` returns the full next `values` object for both types.
+
+`onValueChange(nextValues, details)` passes the updated `values` object in both `radio` and `checkbox` modes. The deprecated `onChange` still keeps its two shapes (`(rowId, columnId)` for radio and `(nextValues)` for checkbox).
 
 ```jsx
-// radio: the two ids that changed. Merge them yourself.
 <ChoiceGrid type="radio" values={v} rows={rows} columns={cols}
-            onChange={(rowId, columnId) => setV({ ...v, [rowId]: columnId })} />
+            onValueChange={(next) => setV(next)} />
 
-// checkbox: the whole new values object, already merged.
 <ChoiceGrid type="checkbox" values={v} rows={rows} columns={cols}
-            onChange={(next) => setV(next)} />
+            onValueChange={(next) => setV(next)} />
 ```
 
 In checkbox mode the merge copies the top level and the row it changes, so the `values` you passed in is left as it was and can be compared against the next one.
@@ -229,9 +229,9 @@ Every cell is a control, so a six-by-five grid is thirty tab stops. Past that, a
 ### Give the grid a question above it.
 
 <DoDontPair
-    doExample={<div><p>How often did each happen?</p><ChoiceGrid type="radio" rows={scaleRows} columns={scaleColumns} values={{ punctuality: 'often', preparation: 'sometimes' }} onChange={() => {}} /></div>}
+    doExample={<div><p>How often did each happen?</p><ChoiceGrid type="radio" rows={scaleRows} columns={scaleColumns} values={{ punctuality: 'often', preparation: 'sometimes' }} onValueChange={() => {}} /></div>}
     doCaption="A question above the grid that every row answers."
-    dontExample={<div><ChoiceGrid type="radio" rows={scaleRows} columns={scaleColumns} values={{ punctuality: 'often', preparation: 'sometimes' }} onChange={() => {}} /></div>}
+    dontExample={<div><ChoiceGrid type="radio" rows={scaleRows} columns={scaleColumns} values={{ punctuality: 'often', preparation: 'sometimes' }} onValueChange={() => {}} /></div>}
     dontCaption="The same grid with no question: nothing says what the scale measures."
 />
 
@@ -240,9 +240,9 @@ Every cell is a control, so a six-by-five grid is thirty tab stops. Past that, a
 The control type tells people how many answers a row takes.
 
 <DoDontPair
-    doExample={<ChoiceGrid type="radio" rows={sessionRows} columns={sessionColumns} values={{ monday: 'morning', tuesday: 'evening' }} onChange={() => {}} />}
+    doExample={<ChoiceGrid type="radio" rows={sessionRows} columns={sessionColumns} values={{ monday: 'morning', tuesday: 'evening' }} onValueChange={() => {}} />}
     doCaption="Radios, for one preferred time each day."
-    dontExample={<ChoiceGrid type="checkbox" rows={sessionRows} columns={sessionColumns} values={{ monday: { morning: true }, tuesday: { evening: true } }} onChange={() => {}} />}
+    dontExample={<ChoiceGrid type="checkbox" rows={sessionRows} columns={sessionColumns} values={{ monday: { morning: true }, tuesday: { evening: true } }} onValueChange={() => {}} />}
     dontCaption="Checkboxes for the same single-answer rows."
 />
 
@@ -251,9 +251,9 @@ The control type tells people how many answers a row takes.
 Checkboxes signal that a row accepts more than one answer.
 
 <DoDontPair
-    doExample={<ChoiceGrid type="checkbox" rows={toolRows} columns={toolColumns} values={{ maya: { zoom: true, docs: true }, sam: { slack: true } }} onChange={() => {}} />}
+    doExample={<ChoiceGrid type="checkbox" rows={toolRows} columns={toolColumns} values={{ maya: { zoom: true, docs: true }, sam: { slack: true } }} onValueChange={() => {}} />}
     doCaption="Checkboxes, for every tool each tutor uses."
-    dontExample={<ChoiceGrid type="radio" rows={toolRows} columns={toolColumns} values={{ maya: 'zoom', sam: 'slack' }} onChange={() => {}} />}
+    dontExample={<ChoiceGrid type="radio" rows={toolRows} columns={toolColumns} values={{ maya: 'zoom', sam: 'slack' }} onValueChange={() => {}} />}
     dontCaption="Radios, where several tools apply to a row."
 />
 
@@ -262,9 +262,9 @@ Checkboxes signal that a row accepts more than one answer.
 Mixed control sizes make a grid hard to scan. `size` is set per grid, so grids that sit together in one form share it too.
 
 <DoDontPair
-    doExample={<FigureStack><ChoiceGrid type="radio" size={14} rows={sessionRows} columns={sessionColumns} values={{ monday: 'morning' }} onChange={() => {}} /><ChoiceGrid type="radio" size={14} rows={scaleRows} columns={scaleColumns} values={{ punctuality: 'often' }} onChange={() => {}} /></FigureStack>}
+    doExample={<FigureStack><ChoiceGrid type="radio" size={14} rows={sessionRows} columns={sessionColumns} values={{ monday: 'morning' }} onValueChange={() => {}} /><ChoiceGrid type="radio" size={14} rows={scaleRows} columns={scaleColumns} values={{ punctuality: 'often' }} onValueChange={() => {}} /></FigureStack>}
     doCaption="One size (`size={14}`) across both grids."
-    dontExample={<FigureStack><ChoiceGrid type="radio" size={14} rows={sessionRows} columns={sessionColumns} values={{ monday: 'morning' }} onChange={() => {}} /><ChoiceGrid type="radio" size={12} rows={scaleRows} columns={scaleColumns} values={{ punctuality: 'often' }} onChange={() => {}} /></FigureStack>}
+    dontExample={<FigureStack><ChoiceGrid type="radio" size={14} rows={sessionRows} columns={sessionColumns} values={{ monday: 'morning' }} onValueChange={() => {}} /><ChoiceGrid type="radio" size={12} rows={scaleRows} columns={scaleColumns} values={{ punctuality: 'often' }} onValueChange={() => {}} /></FigureStack>}
     dontCaption="A `size={12}` grid under a `size={14}` grid."
 />
 

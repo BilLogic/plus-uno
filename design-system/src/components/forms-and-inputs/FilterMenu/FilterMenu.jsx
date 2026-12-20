@@ -143,8 +143,8 @@ const FilterMenu = ({
                                     name={category.id}
                                     value={optionValue}
                                     label={optionLabel}
-                                    isDisabled={isDisabled}
-                                    isChecked={(draft[category.id] ?? []).includes(optionValue)}
+                                    disabled={isDisabled}
+                                    checked={(draft[category.id] ?? []).includes(optionValue)}
                                     onChange={(event) => toggle(category.id, optionValue, event.target.checked)}
                                 />
                             );

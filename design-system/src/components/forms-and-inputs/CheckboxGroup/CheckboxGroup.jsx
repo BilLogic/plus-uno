@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
+import { CheckboxGroup as SdkCheckboxGroup } from '@ui-sdk/react/checkbox';
 import Fieldset from '../Fieldset';
 import Checkbox from '../Checkbox';
 import useFieldId from '../useFieldId';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import './CheckboxGroup.scss';
 
 /** An option as `{ value, label, ... }`, whether it was given as a string or an object. */
@@ -16,74 +18,91 @@ const normalize = (option) => (
  * CheckboxGroup — one question and its checkbox answers, any number of which
  * may be chosen.
  *
- * Mirrors `RadioGroup` on `Fieldset`: a `<fieldset>` named by `legend`, stacked
- * or inline (wrapping 224px tiles when `appearance` is `tile`), with an array
- * `value`, `onChange(nextArray)`, and one group `error` announced via `Fieldset`.
- * `isDisabled` on the group overrides every `Checkbox`'s own.
+ * Built on ui-sdk's `CheckboxGroup` rendered as `Fieldset`: a `<fieldset>`
+ * named by `legend`, stacked or inline (wrapping 224px tiles when
+ * `appearance` is `tile`), with an array `value`, `onValueChange(nextArray, details)`,
+ * and one group `error` announced via `Fieldset`. `disabled` on the group
+ * overrides every `Checkbox`'s own.
  */
-const CheckboxGroup = ({
-    id,
-    name,
-    legend,
-    orientation = 'stacked',
-    options = [],
-    value,
-    defaultValue,
-    onChange,
-    appearance = 'plain',
-    labelMarker,
-    isRequired = false,
-    isDisabled = false,
-    isReadOnly = false,
-    isInvalid,
-    error,
-    className = '',
-    style,
-    ...props
-}) => {
+const CheckboxGroup = (rawProps) => {
+    const {
+        id,
+        name,
+        legend,
+        orientation = 'stacked',
+        options = [],
+        value,
+        defaultValue,
+        onValueChange,
+        onChange,
+        appearance = 'plain',
+        labelMarker,
+        required = false,
+        disabled = false,
+        readOnly = false,
+        invalid,
+        error,
+        className = '',
+        style,
+        'aria-label': ariaLabel,
+        'aria-labelledby': ariaLabelledBy,
+        ...props
+    } = resolveLegacyProps('CheckboxGroup', rawProps);
+
     const isControlled = value !== undefined;
     const [internalValue, setInternalValue] = useState(() => (Array.isArray(defaultValue) ? defaultValue : []));
     const answers = isControlled ? (Array.isArray(value) ? value : []) : internalValue;
 
     const fieldId = useFieldId(id);
     const groupName = name || fieldId;
-    const invalid = isInvalid ?? Boolean(error);
+    const isInvalid = invalid ?? Boolean(error);
 
-    const toggle = (optionValue, checked) => {
-        if (isDisabled || isReadOnly) return;
-        const next = checked
-            ? (answers.includes(optionValue) ? answers : [...answers, optionValue])
-            : answers.filter((v) => v !== optionValue);
-        if (!isControlled) setInternalValue(next);
-        onChange?.(next);
+    const normalizedOptions = useMemo(() => options.map(normalize), [options]);
+    const valueMap = useMemo(() => {
+        const map = new Map();
+        for (const opt of normalizedOptions) {
+            map.set(String(opt.value), opt.value);
+        }
+        return map;
+    }, [normalizedOptions]);
+    const allValues = useMemo(
+        () => normalizedOptions.map((opt) => String(opt.value)),
+        [normalizedOptions],
+    );
+
+    const handleValueChange = (nextStrings, details) => {
+        const nextValues = nextStrings.map((s) => valueMap.get(s) ?? s);
+        if (!isControlled) setInternalValue(nextValues);
+        onValueChange?.(nextValues, details);
+        onChange?.(nextValues);
     };
 
-    const renderOption = (option, index) => {
+    const renderOption = (opt, index) => {
         const {
             value: optionValue,
             label,
             description,
             illustration,
-            isDisabled: optionDisabled,
+            disabled: optionDisabledProp,
+            isDisabled: optionLegacyDisabled,
             id: optionId,
             reveal,
-        } = normalize(option);
+        } = opt;
+        const optionDisabled = optionDisabledProp ?? optionLegacyDisabled;
         const checked = answers.includes(optionValue);
         return (
             <div key={optionId || `${optionValue}`} className="plus-checkbox-group-item">
                 <Checkbox
+                    grouped
                     id={optionId || `${fieldId}-option-${index}`}
-                    name={groupName}
                     value={optionValue}
                     label={label}
                     description={description}
                     illustration={illustration}
                     appearance={appearance}
-                    isChecked={checked}
-                    onChange={(event) => toggle(optionValue, event.target.checked)}
-                    isDisabled={isDisabled || optionDisabled}
-                    isReadOnly={isReadOnly}
-                    isInvalid={invalid}
+                    disabled={disabled || optionDisabled}
+                    readOnly={readOnly}
+                    invalid={isInvalid}
                 />
                 {reveal && checked && (
                     <div className="plus-checkbox-group-reveal">{reveal}</div>
@@ -91,6 +110,9 @@ const CheckboxGroup = ({
             </div>
         );
     };
+
+    const legendId = legend ? `${fieldId}-legend` : undefined;
+    const groupLabelledBy = ariaLabelledBy ?? (ariaLabel ? undefined : legendId);
 
     const classes = [
         'plus-checkbox-group',
@@ -101,22 +123,39 @@ const CheckboxGroup = ({
         className,
     ].filter(Boolean).join(' ');
 
+    const sdkValue = value === undefined ? undefined : (Array.isArray(value) ? value.map(String) : []);
+    const sdkDefaultValue = defaultValue === undefined ? undefined : (Array.isArray(defaultValue) ? defaultValue.map(String) : []);
+
     return (
-        <Fieldset
-            id={fieldId}
-            legend={legend}
-            labelMarker={labelMarker}
-            disabled={isDisabled}
-            required={isRequired}
-            error={error}
-            className={classes}
-            style={style}
-            {...props}
+        <SdkCheckboxGroup
+            name={groupName}
+            value={sdkValue}
+            defaultValue={sdkDefaultValue}
+            allValues={allValues}
+            onValueChange={handleValueChange}
+            disabled={disabled}
+            readOnly={readOnly}
+            required={required}
+            aria-label={ariaLabel}
+            aria-labelledby={groupLabelledBy}
+            render={(
+                <Fieldset
+                    id={fieldId}
+                    legend={legend}
+                    labelMarker={labelMarker}
+                    disabled={disabled}
+                    required={required}
+                    error={error}
+                    className={classes}
+                    style={style}
+                    {...props}
+                />
+            )}
         >
             <div className="plus-checkbox-group-options">
-                {options.map(renderOption)}
+                {normalizedOptions.map(renderOption)}
             </div>
-        </Fieldset>
+        </SdkCheckboxGroup>
     );
 };
 
@@ -134,7 +173,7 @@ CheckboxGroup.propTypes = {
     /**
      * The choices. A string is its own value and label. An object can add a
      * `description` under the label, a decorative `illustration` (for `tile`),
-     * `isDisabled`, an `id`, and `reveal`: content shown under the option while
+     * `disabled`, an `id`, and `reveal`: content shown under the option while
      * it is selected.
      */
     options: PropTypes.arrayOf(PropTypes.oneOfType([
@@ -144,28 +183,40 @@ CheckboxGroup.propTypes = {
             label: PropTypes.node.isRequired,
             description: PropTypes.node,
             illustration: PropTypes.node,
+            disabled: PropTypes.bool,
+            /** Deprecated alias for `disabled`. */
             isDisabled: PropTypes.bool,
             id: PropTypes.string,
             reveal: PropTypes.node,
         }),
     ])).isRequired,
-    /** Controlled selected option values. Pair with `onChange`. */
+    /** Controlled selected option values. Pair with `onValueChange`. */
     value: PropTypes.arrayOf(optionValueType),
     /** Option values selected at the start when uncontrolled. Defaults to `[]`. */
     defaultValue: PropTypes.arrayOf(optionValueType),
-    /** Receives the next array of selected option values when a box is toggled. */
+    /** Called with `(value, details)` when a box is toggled. */
+    onValueChange: PropTypes.func,
+    /** Deprecated. Receives the next array of selected option values when a box is toggled; use `onValueChange`. */
     onChange: PropTypes.func,
     /** Passed to every Checkbox. `card` draws each as a bordered row; `soft` draws each as a neutral row without a checkbox; `tile` draws centered pictured tiles with a Checkbox at the top end. */
     appearance: PropTypes.oneOf(['plain', 'card', 'soft', 'tile']),
     /** Marks the form's minority case in plain text after the legend: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Announces the group as required to assistive technology. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
+    required: PropTypes.bool,
+    /** Deprecated alias for `required`. */
     isRequired: PropTypes.bool,
-    /** Overrides every Checkbox's own `isDisabled`. */
+    /** Overrides every Checkbox's own `disabled`. */
+    disabled: PropTypes.bool,
+    /** Deprecated alias for `disabled`. */
     isDisabled: PropTypes.bool,
     /** Shown and focusable, not changeable. */
+    readOnly: PropTypes.bool,
+    /** Deprecated alias for `readOnly`. */
     isReadOnly: PropTypes.bool,
     /** Marks every unselected Checkbox as failing validation. Defaults to whether `error` is set. */
+    invalid: PropTypes.bool,
+    /** Deprecated alias for `invalid`. */
     isInvalid: PropTypes.bool,
     /** One error for the group, announced when it appears. */
     error: PropTypes.node,
