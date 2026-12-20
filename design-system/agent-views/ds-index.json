@@ -19042,7 +19042,9 @@
 						"certified",
 						"no-access",
 						"no-matches",
-						"what-a-goal-is"
+						"what-a-goal-is",
+						"demo-supervisor",
+						"demo-tutor"
 					],
 					"description": "Which scene: a drawn moment of online tutoring, for a full view met once or one card or notice.",
 					"deprecated": null
@@ -19188,7 +19190,7 @@
 					"\n",
 					"## Variants\n",
 					"\n",
-					"**`scene`** — `generating-trust` · `determining-what-students-know` · `prompting-students-to-explain` · `continue-banner` · `all-caught-up` · `couldnt-load` · `no-students-yet` · `couldnt-load-object` · `no-students-yet-object` · `goal-met` · `connected` · `add-students` · `first-sign-in` · `module-complete` · `certified` · `no-access` · `no-matches` · `what-a-goal-is`\n",
+					"**`scene`** — `generating-trust` · `determining-what-students-know` · `prompting-students-to-explain` · `continue-banner` · `all-caught-up` · `couldnt-load` · `no-students-yet` · `couldnt-load-object` · `no-students-yet-object` · `goal-met` · `connected` · `add-students` · `first-sign-in` · `module-complete` · `certified` · `no-access` · `no-matches` · `what-a-goal-is` · `demo-supervisor` · `demo-tutor`\n",
 					"\n",
 					"The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.\n",
 					"\n",
@@ -54663,6 +54665,7 @@
 				"Button",
 				"Card",
 				"Heading",
+				"Illustration",
 				"Link",
 				"Login card",
 				"Login page",
@@ -67157,6 +67160,7 @@
 			"components": [
 				"Button",
 				"Heading",
+				"Illustration",
 				"Link",
 				"Logo",
 				"RadioGroup",
@@ -67211,7 +67215,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Template:** `Card`, `Page`\n",
-					"- **Components:** `Button`, `Heading`, `Link`, `Logo`, `RadioGroup`, `VisuallyHidden`\n"
+					"- **Components:** `Button`, `Heading`, `Illustration`, `Link`, `Logo`, `RadioGroup`, `VisuallyHidden`\n"
 				]
 			}
 		},

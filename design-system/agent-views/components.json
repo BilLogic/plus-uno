@@ -8791,7 +8791,9 @@
             "certified",
             "no-access",
             "no-matches",
-            "what-a-goal-is"
+            "what-a-goal-is",
+            "demo-supervisor",
+            "demo-tutor"
           ],
           "description": "Which scene: a drawn moment of online tutoring, for a full view met once or one card or notice.",
           "deprecated": null
