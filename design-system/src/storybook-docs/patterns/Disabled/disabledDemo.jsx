@@ -200,7 +200,7 @@ export const SelfEvident = () => {
     return (
         <div style={column}>
             <div style={buttons}>
-                <Button text="Back" appearance="subtle" isDisabled={step === 0} onClick={() => setStep(0)} />
+                <Button text="Back" appearance="subtle" disabled={step === 0} onClick={() => setStep(0)} />
                 <Button text="Next" appearance="primary" onClick={() => setStep(1)} />
             </div>
             <TextField
@@ -213,7 +213,7 @@ export const SelfEvident = () => {
                 <Button
                     text="Remove school"
                     appearance="danger"
-                    isDisabled={confirm !== 'Lincoln Middle School'}
+                    disabled={confirm !== 'Lincoln Middle School'}
                     onClick={noop}
                 />
             </div>

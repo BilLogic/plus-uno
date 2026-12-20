@@ -486,7 +486,7 @@ export const OnboardingModuleViewBody = ({
                         appearance="primary"
                         spacing="default"
                         text="Finish module"
-                        isDisabled={!reflection.trim()}
+                        disabled={!reflection.trim()}
                         onClick={finish}
                     />
                 ) : (
@@ -495,7 +495,7 @@ export const OnboardingModuleViewBody = ({
                         appearance="primary"
                         spacing="default"
                         text={isCover ? 'Start module' : 'Next'}
-                        isDisabled={nextWaits}
+                        disabled={nextWaits}
                         onClick={() => { go(next.id); onNext?.(next.id); }}
                     />
                 ),

@@ -347,7 +347,7 @@ export const LessonViewBody = ({
                     appearance="primary"
                     spacing="default"
                     text={nextButtonText}
-                    isDisabled={isNextDisabled}
+                    disabled={isNextDisabled}
                     aria-describedby={isNextBlockedByFeedback ? nextReasonId : undefined}
                     onClick={onNext}
                 />,

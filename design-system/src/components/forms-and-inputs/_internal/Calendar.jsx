@@ -100,7 +100,7 @@ const MonthSlide = ({ month }) => {
 };
 
 const step = (icon, label) => (props) => (
-    <IconButton {...props} isDisabled={props.disabled} icon={<Icon name={icon} size={12} />} label={label} appearance="subtle" spacing="compact" isTooltipDisabled className="plus-calendar-nav" />
+    <IconButton {...props} disabled={props.disabled} icon={<Icon name={icon} size={12} />} label={label} appearance="subtle" spacing="compact" isTooltipDisabled className="plus-calendar-nav" />
 );
 
 /**

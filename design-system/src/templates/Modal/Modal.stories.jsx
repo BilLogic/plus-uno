@@ -878,10 +878,10 @@ export const TierTypeName = {
     render: () => sized(<Demo.TierTypeName />),
     play: async ({ canvas, canvasElement }) => {
         await settleAnimations(canvasElement);
-        await expect(canvas.getByRole('button', { name: 'Delete group' }), 'Danger waits for the name').toHaveAttribute('aria-disabled', 'true');
+        await expect(canvas.getByRole('button', { name: 'Delete group' }), 'Danger waits for the name').toBeDisabled();
         await expect(canvas.getByText('Type Fractions group to enable Delete group.'), 'the caption carries the reason').toBeVisible();
         await userEvent.type(canvas.getByRole('textbox', { name: /Group name/ }), 'Fractions group');
-        await waitFor(() => expect(canvas.getByRole('button', { name: 'Delete group' })).not.toHaveAttribute('aria-disabled', 'true'));
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Delete group' })).toBeEnabled());
         await buttonsInside(canvasElement);
     },
 };

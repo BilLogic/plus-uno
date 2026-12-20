@@ -792,7 +792,7 @@ export const TutorInbox = {
 
         const allTab = within(panel).getByRole('tab', { name: 'All' });
         expect(allTab).toHaveAttribute('aria-selected', 'true');
-        expect(panel.contains(document.activeElement)).toBe(true);
+        await waitFor(() => expect(panel.contains(document.activeElement)).toBe(true));
 
         const inboxH2 = within(panel).getByRole('heading', { level: 2, name: 'Inbox' });
         expect(inboxH2).toBeInTheDocument();
@@ -882,7 +882,7 @@ export const LeadInbox = {
 
         const allTab = within(panel).getByRole('tab', { name: 'All' });
         expect(allTab).toHaveAttribute('aria-selected', 'true');
-        expect(panel.contains(document.activeElement)).toBe(true);
+        await waitFor(() => expect(panel.contains(document.activeElement)).toBe(true));
 
         const inboxH2 = within(panel).getByRole('heading', { level: 2, name: 'Inbox' });
         expect(inboxH2).toBeInTheDocument();
@@ -1228,7 +1228,7 @@ export const SupervisorInbox = {
 
         const allTab = within(panel).getByRole('tab', { name: 'All' });
         expect(allTab).toHaveAttribute('aria-selected', 'true');
-        expect(panel.contains(document.activeElement)).toBe(true);
+        await waitFor(() => expect(panel.contains(document.activeElement)).toBe(true));
 
         const inboxH2 = within(panel).getByRole('heading', { level: 2, name: 'Inbox' });
         expect(inboxH2).toBeInTheDocument();

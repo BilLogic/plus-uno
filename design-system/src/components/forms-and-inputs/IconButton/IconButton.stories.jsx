@@ -24,7 +24,7 @@ export default {
         shape: { control: 'inline-radio', options: ['default', 'circle'], table: { category: 'Design' } },
         trailingMetric: { control: 'number', table: { category: 'Content' } },
         isSelected: { control: 'boolean', table: { category: 'Behavior' } },
-        isDisabled: { control: 'boolean', table: { category: 'Behavior' } },
+        disabled: { control: 'boolean', table: { category: 'Behavior' } },
         isLoading: { control: 'boolean', table: { category: 'Behavior' } },
         onClick: { table: { disable: true } },
     },
@@ -95,7 +95,7 @@ export const States = {
         <div style={row}>
             <IconButton icon="list-ul" label="List view" appearance="subtle" isSelected />
             <IconButton icon="list-ul" label="Grid view" appearance="subtle" />
-            <IconButton icon="trash" label="Delete disabled" isDisabled />
+            <IconButton icon="trash" label="Delete disabled" disabled />
             <IconButton icon="pen" label="Saving" isLoading />
         </div>
     ),
@@ -160,7 +160,7 @@ export const Selected = {
 };
 
 export const Disabled = {
-    render: () => <IconButton icon="trash" label="Delete unavailable" isDisabled />,
+    render: () => <IconButton icon="trash" label="Delete unavailable" disabled />,
     play: async ({ canvasElement }) => {
         await expect(within(canvasElement).getByRole('button', { name: 'Delete unavailable' })).toBeDisabled();
     },
@@ -170,7 +170,7 @@ export const Disabled = {
 export const DisabledWithReason = {
     render: () => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--stack-md)' }}>
-            <IconButton icon="trash" label="Delete session" tooltip="Remove this session" isDisabled />
+            <IconButton icon="trash" label="Delete session" tooltip="Remove this session" disabled />
             <span>Open sessions cannot be deleted. End the session first.</span>
         </div>
     ),

@@ -3742,16 +3742,25 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Called with the click event when the button is activated by mouse or keyboard. It does not fire while `isDisabled` or `isLoading` is set.",
+					"description": "Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles.",
+					"deprecated": null
+				},
+				{
+					"name": "disabled",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Prevents interaction. Avoid it; see Usage.",
 					"deprecated": null
 				},
 				{
 					"name": "isDisabled",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
-					"description": "Prevents interaction. Avoid it; see Usage.",
+					"description": "Deprecated alias for `disabled`.",
 					"deprecated": null
 				},
 				{
@@ -3823,7 +3832,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Overrides the default `\"button\"` ARIA role an anchor-rendered Button takes (e.g. `LinkButton`'s own `\"link\"`).",
+					"description": "Overrides the ARIA role of the rendered element. An anchor is a link without it.",
 					"deprecated": null
 				},
 				{
@@ -3960,10 +3969,10 @@
 					"## Accessibility\n",
 					"\n",
 					"- **Action vs. navigation.** `Button` renders a `<button>`; use `LinkButton` for navigation so screen readers announce the right role.\n",
-					"- **Disabled state.** A disabled button leaves the tab order, receives no events, and never takes a tooltip or an `aria-disabled` stand-in. See [Disabled](?path=/docs/patterns-states-disabled--docs).\n",
+					"- **Disabled state.** A disabled button leaves the tab order, receives no events and never takes a tooltip. A disabled link does the same through `aria-disabled`. See [Disabled](?path=/docs/patterns-states-disabled--docs).\n",
 					"- **Icon-only buttons.** A button with no visible label is an `IconButton`, which requires a `label`.\n",
 					"- **Focus.** The focus ring is 2px in `--ds-border-focused`. Never remove it.\n",
-					"- **Loading and selected.** `isLoading` blocks interaction, sets `aria-busy`, and keeps the label in the accessibility tree. `isSelected` sets `aria-pressed`.\n",
+					"- **Loading and selected.** `isLoading` blocks interaction, sets `aria-busy` and `aria-disabled`, keeps keyboard focus on the button, and keeps the label in the accessibility tree. `isSelected` sets `aria-pressed`.\n",
 					"\n",
 					"## Related\n",
 					"\n",
@@ -4033,8 +4042,9 @@
 					"| `spacing` | enum | `'default'` | Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tables and tight toolbars; spacious is for modal and panel footers. |\n",
 					"| `shouldFitContainer` | bool | `false` | Stretches the button to the width of its container, with the label centered. |\n",
 					"| `className` | string | — | Extra class names added to the button element beside the component's own. |\n",
-					"| `onClick` | func | — | Called with the click event when the button is activated by mouse or keyboard. It does not fire while `isDisabled` or `isLoading` is set. |\n",
-					"| `isDisabled` | bool | `false` | Prevents interaction. Avoid it; see Usage. |\n",
+					"| `onClick` | func | — | Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles. |\n",
+					"| `disabled` | bool | — | Prevents interaction. Avoid it; see Usage. |\n",
+					"| `isDisabled` | bool | — | Deprecated alias for `disabled`. |\n",
 					"| `isSelected` | bool | — | Marks the button selected and sets `aria-pressed`. |\n",
 					"| `isLoading` | bool | `false` | Shows a spinner in place of the label and blocks interaction. |\n",
 					"| `type` | string | `'button'` | The native button `type`: `button` (default), `submit` or `reset`. Used only when the button renders as a `button` element. |\n",
@@ -4042,7 +4052,7 @@
 					"| `href` | string | — | Renders as an anchor when set (and no `as` overrides it). |\n",
 					"| `target` | string | — | The anchor `target` attribute, such as `_blank`. Used only when the button renders as an anchor. |\n",
 					"| `rel` | string | — | The anchor `rel` attribute. Used only when the button renders as an anchor. |\n",
-					"| `role` | string | — | Overrides the default `\"button\"` ARIA role an anchor-rendered Button takes (e.g. `LinkButton`'s own `\"link\"`). |\n",
+					"| `role` | string | — | Overrides the ARIA role of the rendered element. An anchor is a link without it. |\n",
 					"| `iconBefore` | string or node | — | A Font Awesome Free glyph name, or a node, before the label. |\n",
 					"| `iconAfter` | string or node | — | A Font Awesome Free glyph name, or a node, after the label. |\n",
 					"| `id` | string | — | The `id` attribute of the rendered element. |\n",
@@ -15198,12 +15208,21 @@
 					"deprecated": null
 				},
 				{
+					"name": "disabled",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Prevents interaction. Leave the filter enabled where you can, and say what is missing beside it.",
+					"deprecated": null
+				},
+				{
 					"name": "isDisabled",
 					"type": "bool",
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": null,
+					"description": "Deprecated alias for `disabled`.",
 					"deprecated": null
 				},
 				{
@@ -15397,7 +15416,8 @@
 					"| `appearance` | enum | `'default'` | — |\n",
 					"| `spacing` | enum | — | `default` draws 32. `compact` draws 24. |\n",
 					"| `isSelected` | bool | — | — |\n",
-					"| `isDisabled` | bool | — | — |\n",
+					"| `disabled` | bool | — | Prevents interaction. Leave the filter enabled where you can, and say what is missing beside it. |\n",
+					"| `isDisabled` | bool | — | Deprecated alias for `disabled`. |\n",
 					"| `isLoading` | bool | — | — |\n",
 					"| `onClick` | func | — | — |\n",
 					"| `className` | string | — | — |\n",
@@ -15434,7 +15454,7 @@
 							"appearance": "appearance",
 							"spacing": "spacing",
 							"isSelected": "isSelected",
-							"isDisabled": "isDisabled",
+							"disabled": "disabled",
 							"isLoading": "isLoading"
 						}
 					}
@@ -15963,7 +15983,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` on a bold flag draws a button that navigates.",
+					"description": "Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button.",
 					"deprecated": null
 				},
 				{
@@ -16321,7 +16341,7 @@
 					"| `appearance` | enum | `'normal'` | `normal` (default), `information`, `warning`, `error` or `success`. |\n",
 					"| `title` | node (required) | — | What happened, in a few words. |\n",
 					"| `children` | node | — | An optional description under the title. |\n",
-					"| `actions` | arrayOf | — | Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` on a bold flag draws a button that navigates. |\n",
+					"| `actions` | arrayOf | — | Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. |\n",
 					"| `icon` | string or node | — | The default flag's leading icon: a status icon name, or an element such as an Avatar. Unset, the information icon in the subtle icon color. Ignored on a bold flag, which shows its appearance's icon. |\n",
 					"| `defaultExpanded` | bool | `false` | Whether a bold flag starts expanded. |\n",
 					"| `show` | bool | `true` | Whether the flag renders. Defaults to true; false renders nothing and stops the auto-close timer. |\n",
@@ -18260,12 +18280,21 @@
 					"deprecated": null
 				},
 				{
+					"name": "disabled",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending.",
+					"deprecated": null
+				},
+				{
 					"name": "isDisabled",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
-					"description": "Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending.",
+					"description": "Deprecated alias for `disabled`.",
 					"deprecated": null
 				},
 				{
@@ -18283,7 +18312,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Called with the click event when the button is activated. It does not fire while `isDisabled` or `isLoading` is set.",
+					"description": "Called with the click event when the button is activated. It does not fire while `disabled` or `isLoading` is set.",
 					"deprecated": null
 				},
 				{
@@ -18499,9 +18528,10 @@
 					"| `spacing` | enum | `'default'` | `default` draws 32. `compact` draws 24. |\n",
 					"| `shape` | enum | `'default'` | Square by default; `circle` is for top navigation. |\n",
 					"| `isSelected` | bool | — | Marks the button selected and sets `aria-pressed` (leave it unset and the button reports none), except on a menu trigger, which reports `aria-expanded` only. Use it for a toggle such as a list or grid view switch. |\n",
-					"| `isDisabled` | bool | `false` | Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending. |\n",
+					"| `disabled` | bool | — | Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending. |\n",
+					"| `isDisabled` | bool | — | Deprecated alias for `disabled`. |\n",
 					"| `isLoading` | bool | — | Shows a spinner in place of the icon and blocks interaction. |\n",
-					"| `onClick` | func | — | Called with the click event when the button is activated. It does not fire while `isDisabled` or `isLoading` is set. |\n",
+					"| `onClick` | func | — | Called with the click event when the button is activated. It does not fire while `disabled` or `isLoading` is set. |\n",
 					"| `className` | string | — | Extra class names added to the button element beside the component's own. |\n",
 					"| `title` | string | — | Sets the native `title` tooltip. Defaults to `label`; `tooltip` or `isTooltipDisabled` suppresses that default. |\n",
 					"| `tooltip` | node | — | Overrides the tooltip content shown on hover/focus; defaults to `label` when set. |\n",
@@ -41764,7 +41794,7 @@
 					"```jsx\n",
 					"// Incorrect: the disabled button cannot show the tooltip.\n",
 					"<Tooltip text=\"Add the session notes first\">\n",
-					"  <Button appearance=\"primary\" text=\"Save notes\" isDisabled />\n",
+					"  <Button appearance=\"primary\" text=\"Save notes\" disabled />\n",
 					"</Tooltip>\n",
 					"\n",
 					"// Correct: the button stays enabled and the reason is text on the page.\n",
@@ -41958,7 +41988,7 @@
 						"```jsx\n",
 						"// Incorrect: the disabled button cannot show the tooltip.\n",
 						"<Tooltip text=\"Add the session notes first\">\n",
-						"  <Button appearance=\"primary\" text=\"Save notes\" isDisabled />\n",
+						"  <Button appearance=\"primary\" text=\"Save notes\" disabled />\n",
 						"</Tooltip>\n",
 						"\n",
 						"// Correct: the button stays enabled and the reason is text on the page.\n",

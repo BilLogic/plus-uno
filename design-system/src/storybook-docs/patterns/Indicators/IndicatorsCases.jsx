@@ -126,7 +126,7 @@ export const OnNavigationCase = () => {
                 <Button
                     appearance="subtle"
                     spacing="compact"
-                    isDisabled={selectedCount === 0}
+                    disabled={selectedCount === 0}
                     onClick={handleOne}
                 >
                     Handle item

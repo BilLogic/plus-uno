@@ -107,7 +107,7 @@ const SuggestionCard = ({
                 <Button
                     appearance="primary"
                     text="Save"
-                    isDisabled={!draft.trim()}
+                    disabled={!draft.trim()}
                     onClick={() => {
                         const next = draft.trim();
                         setSavedReason(next);

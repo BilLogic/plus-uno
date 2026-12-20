@@ -83,7 +83,7 @@ A disabled control takes no hover and no focus, so a tooltip on it never opens, 
 ```jsx
 // Incorrect: the disabled button cannot show the tooltip.
 <Tooltip text="Add the session notes first">
-  <Button appearance="primary" text="Save notes" isDisabled />
+  <Button appearance="primary" text="Save notes" disabled />
 </Tooltip>
 
 // Correct: the button stays enabled and the reason is text on the page.

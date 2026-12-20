@@ -200,7 +200,7 @@ const InlineEdit = ({
                                     spacing={buttonSpacing}
                                     icon="xmark"
                                     label={cancelLabel}
-                                    isDisabled={busy}
+                                    disabled={busy}
                                     onMouseDown={keepFocus}
                                     onClick={cancel}
                                 />

@@ -216,7 +216,7 @@ export const KeySending = {
         await expectFullScale(canvasElement);
         const save = canvas.getByRole('button', { name: /Save session/ });
         const cancel = canvas.getByRole('button', { name: 'Cancel' });
-        await expect(save, 'busy and not pressable').toBeDisabled();
+        await expect(save, 'busy and not pressable').toHaveAttribute('aria-disabled', 'true');
         await expect(cancel, 'Cancel stays live').toBeEnabled();
         await fitsCanvas(canvasElement);
         await userEvent.click(cancel);

@@ -245,7 +245,7 @@ const PromptInput = ({
             label="Stop generating"
             className="plus-prompt-input__send plus-prompt-input__send--stop"
             // Stop is never held back by `isDisabled`: a generation must stay cancelable.
-            isDisabled={!onStop}
+            disabled={!onStop}
             onClick={() => onStop?.()}
         />
     ) : (
@@ -254,7 +254,7 @@ const PromptInput = ({
             label="Send"
             appearance="primary"
             className="plus-prompt-input__send"
-            isDisabled={!canSend}
+            disabled={!canSend}
             onClick={submit}
         />
     );
@@ -268,7 +268,7 @@ const PromptInput = ({
                         icon="paperclip"
                         label="Attach files"
                         appearance="subtle"
-                        isDisabled={isDisabled}
+                        disabled={isDisabled}
                         onClick={() => pickerRef.current?.click()}
                     />
                     <input
@@ -290,7 +290,7 @@ const PromptInput = ({
                     icon="wand-magic-sparkles"
                     label="Skills"
                     appearance="subtle"
-                    isDisabled={isDisabled}
+                    disabled={isDisabled}
                     aria-haspopup="listbox"
                     aria-expanded={menuOpen}
                     // Pressing it must not blur the text, which would close the menu first.

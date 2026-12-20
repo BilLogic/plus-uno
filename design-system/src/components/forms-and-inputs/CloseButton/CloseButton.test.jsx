@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
+import { describe, expect, it, vi } from 'vitest';
 import CloseButton from './CloseButton';
 
 describe('CloseButton', () => {
@@ -17,5 +18,13 @@ describe('CloseButton', () => {
     it('has no `tone` prop: the old name no longer sets the appearance', () => {
         render(<CloseButton label="Close" tone="inverse" />);
         expect(screen.getByRole('button', { name: 'Close' })).not.toHaveClass('plus-close-btn--inverse');
+    });
+
+    it('can be pressed through the agent layer', async () => {
+        const agent = createAgent();
+        const onClick = vi.fn();
+        render(<CloseButton label="Dismiss" onClick={onClick} />);
+        await agent.act({ steps: [{ ref: 'Dismiss', action: 'press' }] });
+        expect(onClick).toHaveBeenCalledTimes(1);
     });
 });

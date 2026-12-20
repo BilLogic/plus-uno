@@ -128,7 +128,7 @@ export const MultiStepTask = ({
                             style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}
                             leadingAction={<LinkButton text="Save and exit" href="#save-and-exit" appearance="link" spacing="default" onClick={(event) => { event.preventDefault(); onSaveAndExit?.(); }} />}
                         >
-                            <Button text="Back" spacing="default" isDisabled={at === 0} onClick={() => go(at - 1)} />
+                            <Button text="Back" spacing="default" disabled={at === 0} onClick={() => go(at - 1)} />
                             <Button text={last ? 'Finish' : 'Next'} appearance="primary" spacing="default" onClick={() => go(Math.min(at + 1, labels.length - 1))} />
                         </FooterActions>
                     </div>

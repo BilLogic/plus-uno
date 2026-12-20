@@ -487,7 +487,7 @@ const SearchField = ({
                         label={name}
                         tooltip={name}
                         appearance="subtle"
-                        isDisabled={isDisabled}
+                        disabled={isDisabled}
                         onClick={openField}
                     />
                 </span>
