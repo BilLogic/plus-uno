@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { Dialog as UiDialog, DialogViewport, DialogContent } from '@ui-sdk/react/dialog';
 import { Dialog, DIALOG_HEIGHTS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS, DIALOG_WIDTHS } from '@/components';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { useOverlaySlot, reportFocusLost, useModalLayer, pageLayerProps, getOverlayPortalRoot } from '@/lib/overlay';
+import { useOverlaySlot, reportFocusLost, useSurfaceLayer, pageLayerProps, getOverlayPortalRoot, closeDetails } from '@/lib/overlay';
 import { warnRenamed } from '@/lib/legacyProps';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
@@ -14,17 +14,6 @@ export const MODAL_WIDTHS = DIALOG_WIDTHS;
 export const MODAL_WIDTH_SCREENS = DIALOG_WIDTH_SCREENS;
 export const MODAL_HEIGHTS = DIALOG_HEIGHTS;
 export const MODAL_WIDTH_PX = DIALOG_WIDTH_PX;
-
-/** Details for a close that ui-sdk did not report: the Close button, an inline Blanket press, a let-go Escape. */
-const closeDetails = (reason, event) => {
-    const details = {
-        reason,
-        event,
-        canceled: false,
-        cancel() { details.canceled = true; },
-    };
-    return details;
-};
 
 /**
  * Modal template (`@/templates`): a Dialog on a Blanket with modal behavior on
@@ -86,7 +75,7 @@ const Modal = ({
         onOpenChange?.(false, details);
         if (!details.canceled) onClose?.(details.event);
     };
-    useModalLayer({
+    useSurfaceLayer({
         open: visible && !inline,
         // Set in a layout effect; the panel's arrival renders again, so this is the trigger by then.
         owner: triggerRef.current,

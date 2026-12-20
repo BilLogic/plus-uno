@@ -478,10 +478,6 @@
     "check:agent-layer": {
       "allowed": [
         {
-          "at": "AiChat",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "AiNoteCleanup",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -539,10 +535,6 @@
         },
         {
           "at": "Page",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Panel",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
