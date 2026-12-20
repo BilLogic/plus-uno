@@ -131,6 +131,25 @@ describe('Flows › Toolkit › Parts › Roster changes', () => {
         expect(screen.queryByText('Preferred name didn’t save')).toBeNull();
     });
 
+    it('puts the failure message under the field row, announced as an alert, and Try again is described by it', async () => {
+        const user = userEvent.setup();
+        const onSave = vi.fn(() => Promise.reject(new Error('offline')));
+        render(<PreferredNameEdit legalName="Iris Calloway" defaultValue="Iris" onSave={onSave} />);
+        const field = screen.getByRole('textbox', { name: 'Preferred name' });
+        await user.clear(field);
+        await user.type(field, 'Izzy');
+        expect(screen.queryByRole('alert')).toBeNull();
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+        const message = await screen.findByRole('alert');
+        const retry = screen.getByRole('button', { name: 'Try again' });
+        // In reading order the message follows the field and its buttons.
+        expect(field.compareDocumentPosition(message) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(retry.compareDocumentPosition(message) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(retry).toHaveAccessibleDescription(/Preferred name didn’t save/);
+        // The field keeps the legal name as its description.
+        expect(field).toHaveAccessibleDescription('Legal name stays Iris Calloway.');
+    });
+
     it('ignores second press on Try again while save is in flight', async () => {
         const user = userEvent.setup();
         let finishSave;

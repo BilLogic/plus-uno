@@ -166,9 +166,7 @@ Ranges.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const slider = canvas.getByRole('slider', { name: 'Range' });
     await expect(heightOf(slider), 'slider').toBe(32);
-    // Range names its slider through `aria-labelledby`, not a native
-    // `label[for]` — Base UI's Slider has no DOM-query label lookup the way
-    // Checkbox and Radio do (see Range.jsx).
+    // Range names its slider through `aria-labelledby`, not a native `label[for]`.
     await expectLabel(canvasElement.querySelector('.plus-field-label'), 'range label', '400');
 };
 
@@ -181,7 +179,7 @@ RatingItems.play = async ({ canvasElement }) => {
     for (const item of items) {
         await expect(heightOf(item)).toBe(32);
         await expect(Math.round(box(item).width)).toBe(32);
-        await expect(getComputedStyle(item.querySelector('i')).fontSize).toBe('16px');
+        await expect(getComputedStyle(item.closest('.plus-rating-item').querySelector('i')).fontSize).toBe('16px');
     }
 };
 

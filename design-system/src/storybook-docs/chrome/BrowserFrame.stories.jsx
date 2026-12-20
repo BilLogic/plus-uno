@@ -43,9 +43,9 @@ export const ViewControl = {
     const page = canvas.getByTestId("wide-page");
 
     // A story's own canvas keeps real size; Fit (the default on a docs page) shows the whole page, scaled, with no sideways scroll.
-    await expect(canvas.getByRole("button", { name: "100%" })).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(canvas.getByRole("button", { name: "Fit" }));
-    await expect(canvas.getByRole("button", { name: "Fit" })).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.getByRole("radio", { name: "100%" })).toHaveAttribute("aria-checked", "true");
+    await userEvent.click(canvas.getByRole("radio", { name: "Fit" }));
+    await expect(canvas.getByRole("radio", { name: "Fit" })).toHaveAttribute("aria-checked", "true");
     await waitFor(() => expect(well.dataset.scale).not.toBe("1"));
     const box = page.getBoundingClientRect();
     await expect(box.right, "Fit draws the whole page inside the well").toBeLessThanOrEqual(well.getBoundingClientRect().right + 1);
@@ -56,12 +56,12 @@ export const ViewControl = {
     await expect(well.offsetHeight).toBeLessThanOrEqual(Math.ceil(box.height) + 1);
 
     // A zoom change rescales without relayout.
-    await userEvent.click(canvas.getByRole("button", { name: "50%" }));
+    await userEvent.click(canvas.getByRole("radio", { name: "50%" }));
     await waitFor(() => expect(well.dataset.scale).toBe("0.5"));
     await expect(page.offsetWidth).toBe(PAGE_WIDTH);
 
     // 100% is actual size and scrolls inside its own well.
-    await userEvent.click(canvas.getByRole("button", { name: "100%" }));
+    await userEvent.click(canvas.getByRole("radio", { name: "100%" }));
     await waitFor(() => expect(getComputedStyle(well).overflowX).toBe("auto"));
     await expect(well.scrollWidth).toBeGreaterThan(well.clientWidth);
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth + 1);
@@ -79,7 +79,7 @@ export const ViewportHeightPage = {
     const canvas = within(canvasElement);
     const well = canvasElement.querySelector(".plus-page-view__well");
     const page = canvas.getByTestId("tall-page");
-    await userEvent.click(canvas.getByRole("button", { name: "Fit" }));
+    await userEvent.click(canvas.getByRole("radio", { name: "Fit" }));
     await waitFor(() => expect(Number(well.dataset.scale)).toBeLessThan(1));
     await expect(page.offsetHeight, "the page keeps its viewport height").toBeGreaterThanOrEqual(window.innerHeight);
     await expect(well.offsetHeight, "the well follows the scaled page").toBeCloseTo(Math.ceil(page.offsetHeight * Number(well.dataset.scale)), 0);
@@ -90,7 +90,7 @@ export const FocusableScrollRegion = {
   render: () => <WidePage />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "100%" }));
+    await userEvent.click(canvas.getByRole("radio", { name: "100%" }));
     const region = await canvas.findByLabelText("Page preview, scrollable");
     await expect(region).toHaveAttribute("tabindex", "0");
     region.focus();

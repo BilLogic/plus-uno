@@ -424,7 +424,8 @@
         "components": [
           "Button",
           "Link",
-          "SectionMessage"
+          "SectionMessage",
+          "Separator"
         ],
         "templates": [
           "Card"

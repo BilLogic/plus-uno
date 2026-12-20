@@ -7456,7 +7456,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": "'normal'",
+          "default": null,
           "values": [
             "normal",
             "information",
@@ -7507,18 +7507,27 @@
           "name": "defaultExpanded",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Whether a bold flag starts expanded.",
+          "deprecated": null
+        },
+        {
+          "name": "open",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Whether the flag is open. Defaults to true; false closes it.",
           "deprecated": null
         },
         {
           "name": "show",
           "type": "bool",
           "required": false,
-          "default": "true",
+          "default": null,
           "values": null,
-          "description": "Whether the flag renders. Defaults to true; false renders nothing and stops the auto-close timer.",
+          "description": "Deprecated alias for `open`.",
           "deprecated": null
         },
         {
@@ -7527,14 +7536,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with no arguments when the dismiss button is pressed and when the auto-close timer ends. The caller sets `show` to false.",
+          "description": "Called when the flag asks to close, with ui-sdk's details: `reason` is `close-press`, `escape-key`, `swipe`, `timeout` or, for an agent, `imperative`. The caller sets `open` to false.",
           "deprecated": null
         },
         {
           "name": "delay",
           "type": "number",
           "required": false,
-          "default": "FLAG_AUTO_CLOSE_MS",
+          "default": null,
           "values": null,
           "description": "How long it stays before closing itself, in ms. `FLAG_AUTO_CLOSE_MS` by default; keep it at that or more so a slow reader is not cut off.",
           "deprecated": null
@@ -7552,16 +7561,16 @@
           "name": "timer",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Draws a 4 px countdown bar as the flag's top cap, emptying over `delay`, and steps the corners from 12 to 4. For a timed action such as Undo: the first action undoes, `onDismiss` commits. The bar and the wait pause while the flag is hovered or focused.",
+          "description": "Draws a 4 px countdown bar as the flag's top cap, emptying over `delay`, and steps the corners from 12 to 4. For a timed action such as Undo: the first action undoes, `onDismiss` commits. The bar and the wait pause together.",
           "deprecated": null
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class on the flag surface.",
           "deprecated": null
@@ -7570,7 +7579,7 @@
           "name": "headerClass",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class on the header row that holds the title and timestamp.",
           "deprecated": null
@@ -7579,7 +7588,7 @@
           "name": "bodyClass",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class on the description container.",
           "deprecated": null
@@ -7721,6 +7730,9 @@
         "--popup-radius",
         "--radius-md",
         "--stack-sm",
+        "--toast-duration",
+        "--toast-swipe-x",
+        "--toast-swipe-y",
         "--type-weight-medium"
       ]
     },
@@ -12999,7 +13011,7 @@
       "import": "import { Range } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Range/Range.jsx",
-      "summary": "Range — slider over a numeric span. A range input carries its value, never its meaning: \"49\" says nothing about what is being set. `label` is the only thing that names it, so it takes the same pair as `Input` — `label` for the text, `showLabel={false}` to hide that text without taking the name away (#213). Built on Base UI's Slider, wrapped in `FieldFrame` (A7) for the disabled fade. Base UI's Slider has no DOM-query label lookup the way Checkbox and Radio do — `Slider.Thumb`'s accessible name only ever comes from an explicit `aria-label`/`aria-labelledby` or an ambient `Field.Label` registration — so the label here points at the thumb directly via `aria-labelledby` on `Slider.Root`, which `Slider.Root` forwards to every `Slider.Thumb` beneath it.",
+      "summary": "Range — slider over a numeric span. A range input carries its value, never its meaning: \"49\" says nothing about what is being set. `label` is the only thing that names it, so it takes the same pair as `Input` — `label` for the text, `showLabel={false}` to hide that text without taking the name away. Built on ui-sdk's Slider, wrapped in `FieldFrame` (A7) for the disabled color. The focusable control is the native range input inside the thumb, so the name and the description go to `SliderThumb`, which puts them on it.",
       "props": [
         {
           "name": "id",
@@ -13032,7 +13044,7 @@
           "name": "showLabel",
           "type": "bool",
           "required": false,
-          "default": "true",
+          "default": null,
           "values": null,
           "description": "Render the label visually hidden rather than visible. It still names the slider.",
           "deprecated": null
@@ -13041,7 +13053,7 @@
           "name": "min",
           "type": "number",
           "required": false,
-          "default": "0",
+          "default": null,
           "values": null,
           "description": "The smallest value. Defaults to 0.",
           "deprecated": null
@@ -13050,7 +13062,7 @@
           "name": "max",
           "type": "number",
           "required": false,
-          "default": "100",
+          "default": null,
           "values": null,
           "description": "The largest value. Defaults to 100.",
           "deprecated": null
@@ -13061,7 +13073,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The current value, for a controlled slider. Pair it with `onChange`, or use `defaultValue` to leave the slider uncontrolled.",
+          "description": "The current value, for a controlled slider. Pair it with `onValueChange`, or use `defaultValue` to leave the slider uncontrolled.",
           "deprecated": null
         },
         {
@@ -13077,18 +13089,36 @@
           "name": "step",
           "type": "number",
           "required": false,
-          "default": "1",
+          "default": null,
           "values": null,
           "description": "How much the value moves per key press or drag step. Defaults to 1.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Prevents interaction and dims the slider.",
           "deprecated": null
         },
         {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Prevents interaction and dims the slider.",
+          "description": "Deprecated alias for `disabled`.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` as the value moves.",
           "deprecated": null
         },
         {
@@ -13097,14 +13127,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The dot and bar, in px; the track follows. Unset keeps the default rendering.",
+          "description": "Deprecated. Called with the new value as a number, then the event that moved it; use `onValueChange`.",
           "deprecated": null
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -13158,7 +13188,7 @@
       "import": "import { Rating } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Rating/Rating.jsx",
-      "summary": "Rating component with 5 stars, supporting two types: 1. With \"Comments\" label below 2. With numeric labels (1-5) above each star",
+      "summary": "Rating — one score out of five, in two types: icons with an optional comments label under them, or icons with a number above each. Built on ui-sdk's Rating: a `radiogroup` of five `radio` buttons with one tab stop, arrow keys that move the value and stop at the ends, and hidden inputs that send it with its form under `name`. Each radio lies unseen over its star; the star itself is a span that draws the circle and the icon. The label is a `span` with an id, since there is no single control for a `<label for>` to point at, and `id` lands on the group.",
       "props": [
         {
           "name": "id",
@@ -13200,28 +13230,37 @@
           "deprecated": null
         },
         {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Marks the radiogroup required (`aria-required`). Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
+          "deprecated": null
+        },
+        {
           "name": "isRequired",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Marks the radiogroup required (`aria-required`). Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
+          "description": "Deprecated alias for `required`.",
           "deprecated": null
         },
         {
           "name": "value",
           "type": "number",
           "required": false,
-          "default": "0",
+          "default": null,
           "values": null,
-          "description": "Current rating, 0 for none up to 5. Every star up to it is filled. Update it from `onChange`.",
+          "description": "Current rating, 0 for none up to 5. Every star up to it is filled. Update it from `onValueChange`.",
           "deprecated": null
         },
         {
           "name": "type",
           "type": "enum",
           "required": false,
-          "default": "'comments'",
+          "default": null,
           "values": [
             "comments",
             "numeric"
@@ -13233,7 +13272,7 @@
           "name": "showCommentsLabel",
           "type": "bool",
           "required": false,
-          "default": "true",
+          "default": null,
           "values": null,
           "description": "Shows `commentsLabel` under the stars. Applies to the `comments` type only.",
           "deprecated": null
@@ -13242,18 +13281,36 @@
           "name": "commentsLabel",
           "type": "node",
           "required": false,
-          "default": "'Comments'",
+          "default": null,
           "values": null,
           "description": "Text under the stars in the `comments` type. Defaults to \"Comments\".",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Disables every icon so no rating can be picked.",
           "deprecated": null
         },
         {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Disables every icon so no rating can be picked.",
+          "description": "Deprecated alias for `disabled`.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when a different star is picked. `value` is 1 to 5, or `null` when the rating is cleared.",
           "deprecated": null
         },
         {
@@ -13262,14 +13319,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the new rating (1 to 5) when the user picks a different star.",
+          "description": "Deprecated. Called with the new rating, 1 to 5 or 0 when it is cleared; use `onValueChange`.",
           "deprecated": null
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class on the wrapper around the label and stars.",
           "deprecated": null
@@ -13287,7 +13344,7 @@
           "name": "icon",
           "type": "enum",
           "required": false,
-          "default": "'star'",
+          "default": null,
           "values": [
             "star",
             "thumbs-up"
@@ -13347,57 +13404,6 @@
         "--stack-md",
         "--stack-sm",
         "--type-weight-regular"
-      ],
-      "subComponents": [
-        {
-          "name": "Item",
-          "impl": "RatingItem",
-          "deprecated": false,
-          "props": [
-            {
-              "name": "value",
-              "type": "number",
-              "required": true,
-              "default": null,
-              "description": "The rating this item stands for, 1 to 5. It is the value `onChange` reports when the item is picked."
-            },
-            {
-              "name": "selected",
-              "type": "bool",
-              "required": false,
-              "default": null,
-              "description": "Filled — true for every item up to the rating."
-            },
-            {
-              "name": "type",
-              "type": "enum",
-              "required": false,
-              "default": null,
-              "description": "`numeric` prints the value above the icon; `comments` shows the icon alone."
-            },
-            {
-              "name": "icon",
-              "type": "enum",
-              "required": false,
-              "default": null,
-              "description": "The glyph for the item: `star` (default) or `thumbs-up`."
-            },
-            {
-              "name": "disabled",
-              "type": "bool",
-              "required": false,
-              "default": null,
-              "description": "Disables the item. Rating passes its `isDisabled` here."
-            },
-            {
-              "name": "className",
-              "type": "string",
-              "required": false,
-              "default": null,
-              "description": "Extra class on the item circle, beside `plus-rating-item`."
-            }
-          ]
-        }
       ]
     },
     {
@@ -14643,7 +14649,7 @@
       "import": "import { SegmentedControl } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/SegmentedControl/SegmentedControl.jsx",
-      "summary": "Segmented control: switches how the same content is shown (Table / Cards, Day / Week / Month, Form / Code). Exactly one segment is selected and the view changes at once, with no apply step. Built on Base UI's ToggleGroup, single and required: a group of toggle buttons with `aria-pressed`, not a radiogroup or a tablist. Arrow keys move between segments; Space or Enter selects. One raised indicator sits under the selected segment at rest and glides to the new one on a spatial spring; under reduced motion it fades in there. It is measured, so it follows the track and the segments when the container resizes, the fonts load or the options change.",
+      "summary": "Segmented control: switches how the same content is shown (Table / Cards, Day / Week / Month, Form / Code). Exactly one segment is selected and the view changes at once, with no apply step. Built on ui-sdk's SegmentedControl: a `radiogroup` of `radio` segments with one tab stop. An arrow key selects the next segment as it moves there, and wraps at the ends.",
       "props": [
         {
           "name": "label",
@@ -14658,9 +14664,9 @@
           "name": "options",
           "type": "arrayOf",
           "required": true,
-          "default": "[]",
+          "default": null,
           "values": null,
-          "description": "The segments: `{ value, label, icon, isIconOnly, isDisabled }`.",
+          "description": "The segments: `{ value, label, icon, isIconOnly, disabled }`.",
           "deprecated": null
         },
         {
@@ -14669,7 +14675,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The selected segment's value. Pair it with `onChange`; when set, `defaultValue` is ignored. Keep it set, or leave it out, for the life of the control.",
+          "description": "The selected segment's value. Pair it with `onValueChange`; when set, `defaultValue` is ignored. Keep it set, or leave it out, for the life of the control.",
           "deprecated": null
         },
         {
@@ -14682,19 +14688,28 @@
           "deprecated": null
         },
         {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when a different segment is picked.",
+          "deprecated": null
+        },
+        {
           "name": "onChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the chosen segment's value when the person picks a different segment.",
+          "description": "Deprecated. Called with the chosen segment's value; use `onValueChange`.",
           "deprecated": null
         },
         {
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -14706,18 +14721,27 @@
           "name": "shouldFitContainer",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Segments share the container width equally.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Prevents interaction with every segment.",
           "deprecated": null
         },
         {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Prevents interaction with every segment.",
+          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
@@ -14771,6 +14795,8 @@
         "--ds-icon-subtle",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
+        "--ds-motion-spatial-fast",
+        "--ds-motion-spatial-fast-duration",
         "--ds-shadow-raised",
         "--ds-surface-raised",
         "--ds-text",
@@ -14784,6 +14810,10 @@
         "--pad-y-sm",
         "--radius-control-md",
         "--radius-control-sm",
+        "--segmented-control-indicator-height",
+        "--segmented-control-indicator-left",
+        "--segmented-control-indicator-top",
+        "--segmented-control-indicator-width",
         "--type-weight-medium"
       ]
     },
@@ -15280,6 +15310,70 @@
         "--select-check-size",
         "--stack-md",
         "--stack-sm"
+      ]
+    },
+    {
+      "name": "Separator",
+      "kind": "component",
+      "import": "import { Separator } from '@/components';",
+      "group": "layout-and-structure",
+      "source": "design-system/src/components/layout-and-structure/Separator/Separator.jsx",
+      "summary": "A thin line between groups of content, horizontal or vertical. A horizontal line can hold one short word, such as \"or\". It only divides: it takes no focus and has no hover or disabled state. With a word, the word is plain text between two drawn lines. The `separator` role hides its children from screen readers, so that line does not take it.",
+      "props": [
+        {
+          "name": "orientation",
+          "type": "enum",
+          "required": false,
+          "default": "'horizontal'",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "description": "Which way the line runs. A vertical line takes the height of the row it sits in.",
+          "deprecated": null
+        },
+        {
+          "name": "decorative",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Hides the line from assistive technology, for a line that only repeats what headings or spacing already say.",
+          "deprecated": null
+        },
+        {
+          "name": "children",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "One short word in the middle of a horizontal line, such as \"or\".",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra classes for placement.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Horizontal",
+        "Vertical",
+        "WithWord",
+        "InUse",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-sm",
+        "--body-sm-tracking",
+        "--border-width-default",
+        "--ds-border",
+        "--ds-text-subtle",
+        "--inline-md"
       ]
     },
     {
@@ -19337,7 +19431,7 @@
       "import": "import { Toggle } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Toggle/Toggle.jsx",
-      "summary": "Toggle — turns one setting on or off, and the change takes effect at once. Controlled with `isChecked` or uncontrolled with `defaultChecked`. Built on Base UI's Switch: a `role=\"switch\"` span with a hidden checkbox beside it for form submission. `readOnly` blocks the change at the root, so no hand-rolled click guard is needed. Extra attributes (`aria-label`, `aria-describedby`) go to the switch root.",
+      "summary": "Toggle — turns one setting on or off, and the change takes effect at once. Controlled with `checked` or uncontrolled with `defaultChecked`. Built on ui-sdk's Switch: a `role=\"switch\"` button with a hidden checkbox beside it for form submission. Space switches it; Enter submits the form around it, as on a Checkbox. Extra attributes (`aria-label`, `aria-describedby`) go to the switch button.",
       "props": [
         {
           "name": "id",
@@ -19354,7 +19448,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Form key sent with the hidden checkbox and reported in `onChange`.",
+          "description": "Form key sent with the hidden checkbox and sent in the `onChange` payload.",
           "deprecated": null
         },
         {
@@ -19370,9 +19464,18 @@
           "name": "value",
           "type": "string or number",
           "required": false,
-          "default": "'on'",
+          "default": null,
           "values": null,
-          "description": "Form value sent when the toggle is on, and reported as `target.value` in `onChange`. Defaults to `on`.",
+          "description": "Form value sent when the toggle is on, and sent in the `onChange` payload. Defaults to `on`.",
+          "deprecated": null
+        },
+        {
+          "name": "checked",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled on or off state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored.",
           "deprecated": null
         },
         {
@@ -19381,7 +19484,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Controlled on or off state. Pair it with `onChange`; when it is set, `defaultChecked` is ignored.",
+          "description": "Deprecated alias for `checked`.",
           "deprecated": null
         },
         {
@@ -19397,7 +19500,7 @@
           "name": "size",
           "type": "enum",
           "required": false,
-          "default": "16",
+          "default": null,
           "values": [
             "16",
             "20"
@@ -19406,30 +19509,57 @@
           "deprecated": null
         },
         {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Prevents interaction and dims the toggle.",
+          "deprecated": null
+        },
+        {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Prevents interaction and dims the toggle.",
+          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Shows a spinner while a change is being saved and ignores input.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows the state without letting the user switch it.",
           "deprecated": null
         },
         {
           "name": "isReadOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Shows the state without letting the user switch it.",
+          "description": "Deprecated alias for `readOnly`.",
+          "deprecated": null
+        },
+        {
+          "name": "onCheckedChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(checked, details)` when the toggle is switched. Not called while it is read-only or loading.",
           "deprecated": null
         },
         {
@@ -19438,7 +19568,16 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with `{ target: { name, value, checked } }` when the user switches it. Not called while the toggle is read-only or loading.",
+          "description": "Deprecated. Called with `{ target: { name, value, checked } }` when the toggle is switched; use `onCheckedChange`.",
+          "deprecated": null
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Replaces the `switch` role, such as `checkbox` where that is how people know the setting.",
           "deprecated": null
         },
         {
@@ -19474,14 +19613,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the key event on the switch, before Enter toggles it. Call `preventDefault()` to stop that.",
+          "description": "Called with the key event on the switch, before the switch handles it.",
           "deprecated": null
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class on the wrapper around the track and label.",
           "deprecated": null

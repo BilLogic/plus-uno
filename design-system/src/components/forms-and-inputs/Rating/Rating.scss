@@ -78,6 +78,7 @@
         $states: (
             hovered: (background-color: var(--ds-background-neutral-hovered)),
         ),
+        $ring: false,
         $hovered-selector: '&:not(.plus-rating-item-disabled):hover'
     );
     @include plus-state(
@@ -87,6 +88,20 @@
         $ring: false,
         $pressed-selector: '&:not(.plus-rating-item-disabled):active'
     );
+
+    // The radio lies unseen over the star and takes the press and the focus,
+    // so the star draws the ring for it.
+    [role='radio'] {
+        cursor: inherit;
+
+        &:focus {
+            @include plus-ring-reset;
+        }
+    }
+
+    &:has([role='radio']:focus-visible) {
+        @include plus-ring();
+    }
 }
 
 // Unselected state (outlined star)

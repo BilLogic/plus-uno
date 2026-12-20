@@ -22,6 +22,6 @@ describe('ReportFlow, the session switcher', () => {
         render(<ReportFlow session={session} />);
         await screen.findByRole('heading', { level: 1, name: 'Report what happened' });
         expect(screen.getByRole('button', { name: /^Switch session: / }))
-            .toHaveAccessibleName('Switch session: Westview K-8 · Mr. Okafor · Mon Nov 9 2:15');
+            .toHaveAccessibleName('Switch session: Mr. Okafor · Mon Nov 9 2:15');
     });
 });

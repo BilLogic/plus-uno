@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
@@ -40,11 +40,11 @@ export default {
             options: ['comments', 'numeric'],
             table: { category: 'Design' }
         },
-        isDisabled: {
+        disabled: {
             control: 'boolean',
             table: { category: 'Behavior' }
         },
-        isRequired: {
+        required: {
             control: 'boolean',
             table: { category: 'Content' }
         },
@@ -54,9 +54,15 @@ export default {
         },
         onChange: {
             table: { disable: true, category: 'Development' }
+        },
+        onValueChange: {
+            table: { disable: true, category: 'Development' }
         }
     }
 };
+
+/** The drawn star under a radio: the radio lies unseen over it. */
+const starOf = (radio) => radio.closest('.plus-rating-item');
 
 const ratingCol = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-2xl)', maxWidth: 'var(--content-max-width-reading)' };
 
@@ -68,10 +74,10 @@ export const Overview = () => {
             <Rating
                 id="rating-overview"
                 label="How was the session?"
-                isRequired
+                required
                 value={value}
                 type="comments"
-                onChange={setValue}
+                onValueChange={setValue}
             />
         </div>
     );
@@ -95,10 +101,10 @@ export const Content = () => {
                 <Rating
                     id="rating-content"
                     label="How was the session?"
-                    isRequired
+                    required
                     value={value}
                     type="comments"
-                    onChange={setValue}
+                    onValueChange={setValue}
                 />
             </section>
         </div>
@@ -116,14 +122,14 @@ export const Variants = () => {
                 <p className="body-default" style={{ marginBottom: 'var(--stack-lg)', color: 'var(--ds-text-subtle)' }}>
                     Label appears below the stars for open-ended feedback flows.
                 </p>
-                <Rating id="rating-comments-type" value={commentsValue} type="comments" onChange={setCommentsValue} />
+                <Rating id="rating-comments-type" value={commentsValue} type="comments" onValueChange={setCommentsValue} />
             </section>
             <section>
                 <span style={{ display: 'block', marginBottom: 'var(--stack-md)', ...typeStyle('body-default'), color: 'var(--ds-text-subtle)' }}>NUMERIC</span>
                 <p className="body-default" style={{ marginBottom: 'var(--stack-lg)', color: 'var(--ds-text-subtle)' }}>
                     Numeric labels above each star for more explicit scales.
                 </p>
-                <Rating id="rating-numeric-type" value={numericValue} type="numeric" onChange={setNumericValue} />
+                <Rating id="rating-numeric-type" value={numericValue} type="numeric" onValueChange={setNumericValue} />
             </section>
         </div>
     );
@@ -137,8 +143,8 @@ export const InteractionStates = () => (
                 Disabled ratings remain visible but cannot be changed.
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-2xl)' }}>
-                <Rating id="rating-disabled-comments" value={3} type="comments" isDisabled />
-                <Rating id="rating-disabled-numeric" value={3} type="numeric" isDisabled />
+                <Rating id="rating-disabled-comments" value={3} type="comments" disabled />
+                <Rating id="rating-disabled-numeric" value={3} type="numeric" disabled />
             </div>
         </section>
     </div>
@@ -155,20 +161,20 @@ export const Interactive = (args) => {
         <div style={{ maxWidth: '400px' /* demo frame */ }}>
             <Rating
                 label={args.label}
-                isRequired={args.isRequired}
+                required={args.required}
                 type={args.type}
-                isDisabled={args.isDisabled}
+                disabled={args.disabled}
                 value={value}
-                onChange={setValue}
+                onValueChange={setValue}
             />
         </div>
     );
 };
 Interactive.args = {
     label: 'How was the session?',
-    isRequired: false,
+    required: false,
     type: 'comments',
-    isDisabled: false,
+    disabled: false,
 };
 Interactive.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -176,11 +182,11 @@ Interactive.play = async ({ canvasElement }) => {
     await userEvent.click(star4);
     await settleAnimations(canvasElement);
     await expect(star4).toHaveAttribute('aria-checked', 'true');
-    await expect(getComputedStyle(star4.querySelector('i')).color).toBe(tokenColor(canvasElement, '--ds-icon-inverse'));
+    await expect(getComputedStyle(starOf(star4).querySelector('i')).color).toBe(tokenColor(canvasElement, '--ds-icon-inverse'));
 
     const star5 = canvas.getByRole('radio', { name: 'Rate 5' });
     await userEvent.click(star5);
-    await expect(star5.style.getPropertyValue('--plus-rating-stagger')).toBe('0ms');
+    await expect(starOf(star5).style.getPropertyValue('--plus-rating-stagger')).toBe('0ms');
     await settleAnimations(canvasElement);
     await expect(star5).toHaveAttribute('aria-checked', 'true');
 };
@@ -188,7 +194,7 @@ Interactive.play = async ({ canvasElement }) => {
 /** Each prop shows up in the DOM: numeric labels, comments label, icon family, minority marker. */
 export const PropsRender = () => (
     <div style={ratingCol}>
-        <Rating id="rating-props-numeric" label="Session pacing" type="numeric" icon="thumbs-up" isRequired labelMarker="required" value={2} />
+        <Rating id="rating-props-numeric" label="Session pacing" type="numeric" icon="thumbs-up" required labelMarker="required" value={2} />
         <Rating id="rating-props-comments" label="Tutor feedback" type="comments" commentsLabel="Tell us more" value={2} />
     </div>
 );
@@ -209,13 +215,13 @@ PropsRender.play = async ({ canvasElement }) => {
     await expect(within(comments.parentElement).queryByText('1')).toBeNull();
 
     // icon=thumbs-up: filled for items up to the value, outline after.
-    const items = within(numeric).getAllByRole('radio');
+    const items = within(numeric).getAllByRole('radio').map(starOf);
     await expect(items[1].querySelector('i').className).toContain('fa-thumbs-up');
     await expect(items[1].querySelector('i').className).toContain('fa-solid');
     await expect(items[2].querySelector('i').className).toContain('fa-regular');
-    await expect(within(comments).getAllByRole('radio')[0].querySelector('i').className).toContain('fa-star');
+    await expect(starOf(within(comments).getAllByRole('radio')[0]).querySelector('i').className).toContain('fa-star');
 
-    // isRequired: aria-required sits on the required radiogroup only.
+    // required: aria-required sits on the required radiogroup only.
     await expect(numeric).toHaveAttribute('aria-required', 'true');
     await expect(comments).not.toHaveAttribute('aria-required');
 };
@@ -225,12 +231,12 @@ const frame = { maxWidth: '480px' /* demo frame */ };
 
 const stateRender = (id, type, props) => () => (
     <div style={frame}>
-        <Rating id={id} label="How was the session?" type={type} onChange={() => {}} {...props} />
+        <Rating id={id} label="How was the session?" type={type} onValueChange={fn()} {...props} />
     </div>
 );
 
 const itemOf = (canvasElement, n) => {
-    const item = within(canvasElement).getByRole('radio', { name: `Rate ${n}` });
+    const item = starOf(within(canvasElement).getByRole('radio', { name: `Rate ${n}` }));
     item.style.transition = 'none';
     return item;
 };
@@ -274,12 +280,12 @@ const statePlays = {
     focused: async ({ canvasElement }) => {
         const item = itemOf(canvasElement, 3);
         await userEvent.tab();
-        await expect(document.activeElement).toBe(item);
+        await expect(document.activeElement).toBe(within(item).getByRole('radio'));
         const style = getComputedStyle(item);
         await waitFor(() => expect(style.outlineStyle).toBe('solid'));
         await expect(px(style.outlineWidth)).toBe(2);
         await expect(style.outlineColor).toBe(tokenColor(canvasElement, '--ds-border-focused'));
-        item.blur();
+        document.activeElement.blur();
     },
     disabled: async ({ canvasElement }) => {
         const item = itemOf(canvasElement, 2);
@@ -298,7 +304,7 @@ export const Pressed = state('rating-ex-press', 'comments', { value: 2 }, stateP
 export const SelectedHovered = state('rating-ex-selected-hover', 'comments', { value: 3 }, statePlays.selectedHovered);
 export const SelectedPressed = state('rating-ex-selected-press', 'comments', { value: 3 }, statePlays.selectedPressed);
 export const Focused = state('rating-ex-focus', 'comments', { value: 3 }, statePlays.focused);
-export const Disabled = state('rating-ex-disabled', 'comments', { value: 3, isDisabled: true }, statePlays.disabled);
+export const Disabled = state('rating-ex-disabled', 'comments', { value: 3, disabled: true }, statePlays.disabled);
 
 export const UnratedNumeric = state('rating-num-off', 'numeric', { value: 0 }, statePlays.rest);
 export const RatedNumeric = state('rating-num-on', 'numeric', { value: 3 }, statePlays.selected);
@@ -307,7 +313,7 @@ export const PressedNumeric = state('rating-num-press', 'numeric', { value: 2 },
 export const SelectedHoveredNumeric = state('rating-num-selected-hover', 'numeric', { value: 3 }, statePlays.selectedHovered);
 export const SelectedPressedNumeric = state('rating-num-selected-press', 'numeric', { value: 3 }, statePlays.selectedPressed);
 export const FocusedNumeric = state('rating-num-focus', 'numeric', { value: 3 }, statePlays.focused);
-export const DisabledNumeric = state('rating-num-disabled', 'numeric', { value: 3, isDisabled: true }, statePlays.disabled);
+export const DisabledNumeric = state('rating-num-disabled', 'numeric', { value: 3, disabled: true }, statePlays.disabled);
 
 /** The thumbs-up glyph wears the same brand selected fill as the star. */
 export const RatedThumbsUp = state('rating-ex-thumbs', 'comments', { value: 3, icon: 'thumbs-up' }, async ({ canvasElement }) => {
@@ -323,7 +329,7 @@ export const RatedThumbsUp = state('rating-ex-thumbs', 'comments', { value: 3, i
 export const Required = {
     render: () => (
         <div style={frame}>
-            <Rating id="rating-ex-required" label="How was the session?" isRequired labelMarker="required" value={0} onChange={() => {}} />
+            <Rating id="rating-ex-required" label="How was the session?" required labelMarker="required" value={0} onValueChange={fn()} />
         </div>
     ),
     play: async ({ canvasElement }) => {
