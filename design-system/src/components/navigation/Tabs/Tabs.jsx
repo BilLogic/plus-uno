@@ -23,7 +23,7 @@ import { resolveLegacyProps } from '@/lib/legacyProps';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { usePageNarrow } from '@/lib/pageWidth';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
-import { ButtonItem } from '@/lib/menu';
+import { RadioItem, Section } from '@/lib/menu';
 import DropdownMenu from '../../forms-and-inputs/DropdownMenu';
 import Icon from '../../images-and-icons/Icon';
 import CountTag from '../../labels/CountTag';
@@ -455,26 +455,22 @@ const Tabs = ({
 
     /*
      * The view menu opens on the checked row, so the arrow keys start from the
-     * selected view. Its rows are ButtonItems with their own roving focus, not
-     * Menu items, so focus is placed here once the popup has mounted.
+     * selected view. ui-sdk puts the first focus on the first row or the menu
+     * itself; when that focus arrives, it is passed on to the checked row.
      */
     const triggerId = useId();
     const viewMenuId = useId();
     useEffect(() => {
         if (!isMenu || !menuOpen) return undefined;
-        let frame = 0;
-        let tries = 0;
-        const place = () => {
-            const row = document.getElementById(viewMenuId)?.querySelector('[role="menuitemradio"][aria-checked="true"]');
-            if (row) {
-                row.focus();
-                if (row.ownerDocument.activeElement === row || tries > 8) return;
-            }
-            tries += 1;
-            if (tries <= 10) frame = requestAnimationFrame(place);
+        const passOn = (event) => {
+            const menu = event.target.closest?.('[role="menu"]');
+            if (menu?.id !== viewMenuId) return;
+            document.removeEventListener('focusin', passOn);
+            // After ui-sdk has finished with its own move.
+            queueMicrotask(() => menu.querySelector('[role="menuitemradio"][aria-checked="true"]')?.focus());
         };
-        place();
-        return () => cancelAnimationFrame(frame);
+        document.addEventListener('focusin', passOn);
+        return () => document.removeEventListener('focusin', passOn);
     }, [isMenu, menuOpen, viewMenuId]);
 
     // The end fade shows while there is more of the strip past its end. On a
@@ -574,29 +570,36 @@ const Tabs = ({
         }
     };
 
-    // One menu row per tab: a radio row, checked while its tab is selected.
+    // One menu row per tab: a radio row, checked while its tab is selected. A pick closes the menu.
     const menuRow = (tab, { hasCheck = false } = {}) => {
         const rawKey = tabKeyOf(tab.props);
         const checked = String(rawKey) === String(selectedKey);
         const disabled = tabDisabledOf(tab.props);
         return (
-            <ButtonItem
+            <RadioItem
                 key={String(rawKey)}
-                role="menuitemradio"
-                aria-checked={checked}
+                value={String(rawKey)}
                 isSelected={checked}
-                isDisabled={disabled}
+                disabled={disabled}
+                closeOnSelect
                 elemAfter={hasCheck && checked ? <Icon name="check" size={16} className="plus-tabs-menu-check" /> : undefined}
-                onClick={() => {
-                    select(rawKey);
-                    // A radio row is not one DropdownMenu closes on its own.
-                    setMenuOpen(false);
-                }}
             >
                 {labelText(tab.props.children) || String(rawKey)}
-            </ButtonItem>
+            </RadioItem>
         );
     };
+
+    const menuRows = (menuTabs, options) => (
+        <Section
+            value={selectedKey !== undefined && selectedKey !== null ? String(selectedKey) : ''}
+            onValueChange={(next) => {
+                const picked = menuTabs.find((tab) => String(tabKeyOf(tab.props)) === next);
+                if (picked) select(tabKeyOf(picked.props));
+            }}
+        >
+            {menuTabs.map((tab) => menuRow(tab, options))}
+        </Section>
+    );
 
     const rootClasses = [
         'plus-tabs',
@@ -646,7 +649,7 @@ const Tabs = ({
                 // Narrow pill views: the selected pill alone, a menu button
                 // whose menu lists every view with the selected one checked.
                 <DropdownMenu
-                    isOpen={menuOpen}
+                    open={menuOpen}
                     onOpenChange={setMenuOpen}
                     id={viewMenuId}
                     trigger={(
@@ -658,7 +661,7 @@ const Tabs = ({
                         </ViewMenuTrigger>
                     )}
                 >
-                    {tabs.map((tab) => menuRow(tab, { hasCheck: true }))}
+                    {menuRows(tabs, { hasCheck: true })}
                 </DropdownMenu>
             ) : (
                 <SdkTabsList
@@ -669,7 +672,7 @@ const Tabs = ({
                     {collapses ? tabs.slice(0, visibleCount) : tabs}
                     {collapses && hiddenTabs.length > 0 && (
                         <DropdownMenu
-                            isOpen={menuOpen}
+                            open={menuOpen}
                             onOpenChange={setMenuOpen}
                             trigger={(
                                 <MoreTab
@@ -679,7 +682,7 @@ const Tabs = ({
                                 />
                             )}
                         >
-                            {hiddenTabs.map((tab) => menuRow(tab))}
+                            {menuRows(hiddenTabs)}
                         </DropdownMenu>
                     )}
                 </SdkTabsList>

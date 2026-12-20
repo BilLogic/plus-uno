@@ -349,10 +349,10 @@ export const KeyOpensWithAFade = {
     },
 };
 
-/** No room below: the layer opens above its trigger and stays 8 from the stage's edge. */
+/** No room below: the layer opens above its trigger. A menu flips against the screen, not this stage, so the picture asks for the side it would flip to. */
 export const KeyFlipped = {
     name: 'Key: Flipped',
-    render: () => <Demo.PopupStage height={320} side="end" align="end">{(mount) => <Demo.Menu mount={mount} />}</Demo.PopupStage>,
+    render: () => <Demo.PopupStage height={320} side="end" align="end">{(mount) => <Demo.Menu mount={mount} placement="top-end" />}</Demo.PopupStage>,
     play: async ({ canvas, canvasElement }) => {
         const layer = await holdsInStage(canvasElement, '.plus-dropdown-menu');
         const more = canvas.getByRole('button', { name: 'More' });

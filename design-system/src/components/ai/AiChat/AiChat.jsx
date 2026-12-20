@@ -117,7 +117,7 @@ const ChatSurface = ({ presentation }) => {
                 placement="bottom-end"
                 trigger={<IconButton icon="ellipsis" label="More actions" spacing="compact" appearance="subtle" />}
             >
-                <ButtonItem isDisabled={messages.length === 0} onClick={copy}>Copy conversation</ButtonItem>
+                <ButtonItem disabled={messages.length === 0} onClick={copy}>Copy conversation</ButtonItem>
             </DropdownMenu>
             <IconButton icon="xmark" label="Close chat" spacing="compact" appearance="subtle" onClick={() => dispatch({ type: 'close' })} />
         </>
