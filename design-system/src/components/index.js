@@ -81,7 +81,7 @@ export { default as PageHeader } from '@/components/layout-and-structure/PageHea
 export { default as ScrollBar } from '@/components/layout-and-structure/ScrollBar';
 export { default as Separator } from '@/components/layout-and-structure/Separator';
 
-export { default as ProgressBar, PROGRESS_BAR_APPEARANCES } from '@/components/loading/ProgressBar';
+export { default as ProgressBar, PROGRESS_BAR_APPEARANCES, PROGRESS_BAR_TYPES } from '@/components/loading/ProgressBar';
 export { default as ProgressRing, PROGRESS_RING_APPEARANCES, PROGRESS_RING_SIZES } from '@/components/loading/ProgressRing';
 export { default as Skeleton } from '@/components/loading/Skeleton';
 export { default as Spinner, SPINNER_APPEARANCES, SPINNER_SIZES } from '@/components/loading/Spinner';

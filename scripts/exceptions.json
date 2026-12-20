@@ -758,10 +758,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "ProgressTracker",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "PromptStarters",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
