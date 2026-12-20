@@ -164,6 +164,7 @@ export default defineConfig({
             '@ui-sdk/react/password-input',
             '@ui-sdk/react/popover',
             '@ui-sdk/react/radio',
+            '@ui-sdk/react/separator',
             '@ui-sdk/react/tabs',
             '@ui-sdk/react/textarea',
             '@ui-sdk/react/toggle',

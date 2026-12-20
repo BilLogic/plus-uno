@@ -11,7 +11,7 @@ The log-in Card: one primary raised Card with the ways in (Google, Clever, Try a
 ## Built from
 
 - **Templates:** `Card`
-- **Components:** `Button`, `Link`, `SectionMessage`
+- **Components:** `Button`, `Link`, `SectionMessage`, `Separator`
 - **Patterns:** none
 
 ## Where used

@@ -15232,6 +15232,70 @@
       ]
     },
     {
+      "name": "Separator",
+      "kind": "component",
+      "import": "import { Separator } from '@/components';",
+      "group": "layout-and-structure",
+      "source": "design-system/src/components/layout-and-structure/Separator/Separator.jsx",
+      "summary": "A thin line between groups of content, horizontal or vertical. A horizontal line can hold one short word, such as \"or\". It only divides: it takes no focus and has no hover or disabled state. With a word, the word is plain text between two drawn lines. The `separator` role hides its children from screen readers, so that line does not take it.",
+      "props": [
+        {
+          "name": "orientation",
+          "type": "enum",
+          "required": false,
+          "default": "'horizontal'",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "description": "Which way the line runs. A vertical line takes the height of the row it sits in.",
+          "deprecated": null
+        },
+        {
+          "name": "decorative",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Hides the line from assistive technology, for a line that only repeats what headings or spacing already say.",
+          "deprecated": null
+        },
+        {
+          "name": "children",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "One short word in the middle of a horizontal line, such as \"or\".",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra classes for placement.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Horizontal",
+        "Vertical",
+        "WithWord",
+        "InUse",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-sm",
+        "--body-sm-tracking",
+        "--border-width-default",
+        "--ds-border",
+        "--ds-text-subtle",
+        "--inline-md"
+      ]
+    },
+    {
       "name": "SettingRow",
       "kind": "component",
       "import": "import { SettingRow } from '@/components';",
