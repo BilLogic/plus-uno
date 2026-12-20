@@ -20,7 +20,7 @@ export default {
     parameters: {
         docs: {
             description: {
-                component: 'Tabs is a WAI-ARIA tab strip built on Base UI\'s Tabs: a `role="tablist"` of buttons with roving tabindex, arrow-key navigation and a labeled panel per tab.'
+                component: 'Tabs is a WAI-ARIA tab strip built on ui-sdk\'s Tabs: a `role="tablist"` of buttons with roving tabindex, arrow-key navigation and a labeled panel per tab.'
             }
         }
     },
@@ -48,6 +48,15 @@ export default {
             description: 'Horizontal alignment of the tab strip',
             table: { category: 'Layout' }
         },
+        value: {
+            table: { disable: true, category: 'Development' }
+        },
+        defaultValue: {
+            table: { disable: true, category: 'Development' }
+        },
+        onValueChange: {
+            table: { disable: true, category: 'Development' }
+        },
         activeKey: {
             table: { disable: true, category: 'Development' }
         },
@@ -67,13 +76,13 @@ export default {
 const col = { display: 'flex', flexDirection: 'column', gap: '48px' /* token gap: 48px */ };
 
 export const Overview = () => {
-    const [activeKey, setActiveKey] = useState('1');
+    const [value, setValue] = useState('1');
 
     return (
-        <Tabs activeKey={activeKey} onSelect={(k) => setActiveKey(k)}>
-            <Tabs.Tab eventKey="1">Home</Tabs.Tab>
-            <Tabs.Tab eventKey="2">Profile</Tabs.Tab>
-            <Tabs.Tab eventKey="3">Messages</Tabs.Tab>
+        <Tabs value={value} onValueChange={(k) => setValue(k)}>
+            <Tabs.Tab value="1">Home</Tabs.Tab>
+            <Tabs.Tab value="2">Profile</Tabs.Tab>
+            <Tabs.Tab value="3">Messages</Tabs.Tab>
         </Tabs>
     );
 };
@@ -113,10 +122,10 @@ export const Layout = () => (
     <div style={col}>
         <section>
             <DemoLabel>JUSTIFIED</DemoLabel>
-            <Tabs alignment="justified" defaultActiveKey="1">
-                <Tabs.Tab eventKey="1">Overview</Tabs.Tab>
-                <Tabs.Tab eventKey="2">Sessions</Tabs.Tab>
-                <Tabs.Tab eventKey="3">Reports</Tabs.Tab>
+            <Tabs alignment="justified" defaultValue="1">
+                <Tabs.Tab value="1">Overview</Tabs.Tab>
+                <Tabs.Tab value="2">Sessions</Tabs.Tab>
+                <Tabs.Tab value="3">Reports</Tabs.Tab>
             </Tabs>
         </section>
     </div>
@@ -140,10 +149,10 @@ export const Alignment = () => (
         {['left', 'center', 'right'].map((alignment) => (
             <section key={alignment}>
                 <DemoLabel>{alignment.toUpperCase()}</DemoLabel>
-                <Tabs alignment={alignment} defaultActiveKey="1">
-                    <Tabs.Tab eventKey="1">Overview</Tabs.Tab>
-                    <Tabs.Tab eventKey="2">Sessions</Tabs.Tab>
-                    <Tabs.Tab eventKey="3">Reports</Tabs.Tab>
+                <Tabs alignment={alignment} defaultValue="1">
+                    <Tabs.Tab value="1">Overview</Tabs.Tab>
+                    <Tabs.Tab value="2">Sessions</Tabs.Tab>
+                    <Tabs.Tab value="3">Reports</Tabs.Tab>
                 </Tabs>
             </section>
         ))}
@@ -154,18 +163,18 @@ export const Appearance = () => (
     <div style={col}>
         <section>
             <DemoLabel>DEFAULT (UNDERLINE)</DemoLabel>
-            <Tabs defaultActiveKey="1">
-                <Tabs.Tab eventKey="1">Overview</Tabs.Tab>
-                <Tabs.Tab eventKey="2">Sessions</Tabs.Tab>
-                <Tabs.Tab eventKey="3">Reports</Tabs.Tab>
+            <Tabs defaultValue="1">
+                <Tabs.Tab value="1">Overview</Tabs.Tab>
+                <Tabs.Tab value="2">Sessions</Tabs.Tab>
+                <Tabs.Tab value="3">Reports</Tabs.Tab>
             </Tabs>
         </section>
         <section>
             <DemoLabel>PILL</DemoLabel>
-            <Tabs appearance="pill" defaultActiveKey="1">
-                <Tabs.Tab eventKey="1">Overview</Tabs.Tab>
-                <Tabs.Tab eventKey="2">Sessions</Tabs.Tab>
-                <Tabs.Tab eventKey="3">Reports</Tabs.Tab>
+            <Tabs appearance="pill" defaultValue="1">
+                <Tabs.Tab value="1">Overview</Tabs.Tab>
+                <Tabs.Tab value="2">Sessions</Tabs.Tab>
+                <Tabs.Tab value="3">Reports</Tabs.Tab>
             </Tabs>
         </section>
     </div>
@@ -174,9 +183,9 @@ export const Appearance = () => (
 /** One size: a 32 tab, padded --pad-x-lg, its top rounded by Radius / Control md. */
 export const UnderlineRadius = () => (
     <div style={col}>
-        <Tabs defaultActiveKey="1" data-testid="default">
-            <Tabs.Tab eventKey="1">Overview</Tabs.Tab>
-            <Tabs.Tab eventKey="2">Sessions</Tabs.Tab>
+        <Tabs defaultValue="1" data-testid="default">
+            <Tabs.Tab value="1">Overview</Tabs.Tab>
+            <Tabs.Tab value="2">Sessions</Tabs.Tab>
         </Tabs>
     </div>
 );
@@ -208,18 +217,18 @@ export const WithCount = {
         <div style={col}>
             <section>
                 <DemoLabel>UNDERLINE</DemoLabel>
-                <Tabs defaultActiveKey="1">
-                    <Tabs.Tab eventKey="1">Overview</Tabs.Tab>
-                    <Tabs.Tab eventKey="2">Sessions <CountTag value={4} label="4 sessions" /></Tabs.Tab>
-                    <Tabs.Tab eventKey="3">Messages <CountTag value={12} isBold appearance="danger" label="12 unread" /></Tabs.Tab>
+                <Tabs defaultValue="1">
+                    <Tabs.Tab value="1">Overview</Tabs.Tab>
+                    <Tabs.Tab value="2">Sessions <CountTag value={4} label="4 sessions" /></Tabs.Tab>
+                    <Tabs.Tab value="3">Messages <CountTag value={12} isBold appearance="danger" label="12 unread" /></Tabs.Tab>
                 </Tabs>
             </section>
             <section>
                 <DemoLabel>PILL</DemoLabel>
-                <Tabs appearance="pill" defaultActiveKey="1">
-                    <Tabs.Tab eventKey="1">Overview</Tabs.Tab>
-                    <Tabs.Tab eventKey="2">Sessions <CountTag value={4} label="4 sessions" /></Tabs.Tab>
-                    <Tabs.Tab eventKey="3">Messages <CountTag value={12} isBold appearance="danger" label="12 unread" /></Tabs.Tab>
+                <Tabs appearance="pill" defaultValue="1">
+                    <Tabs.Tab value="1">Overview</Tabs.Tab>
+                    <Tabs.Tab value="2">Sessions <CountTag value={4} label="4 sessions" /></Tabs.Tab>
+                    <Tabs.Tab value="3">Messages <CountTag value={12} isBold appearance="danger" label="12 unread" /></Tabs.Tab>
                 </Tabs>
             </section>
         </div>
@@ -246,22 +255,22 @@ export const WithCount = {
 
 /**
  * A tab wired to a panel: `aria-controls`/`aria-labelledby` are handled by
- * Base UI, and a disabled tab is still reachable by the arrow keys (so its
+ * ui-sdk, and a disabled tab is still reachable by the arrow keys (so its
  * existence stays discoverable) but is never selected.
  */
 export const WithPanels = () => {
-    const [activeKey, setActiveKey] = useState('1');
+    const [value, setValue] = useState('1');
 
     return (
-        <Tabs activeKey={activeKey} onSelect={(k) => setActiveKey(k)}>
-            <Tabs.Tab eventKey="1">Overview</Tabs.Tab>
-            <Tabs.Tab eventKey="2">Sessions</Tabs.Tab>
-            <Tabs.Tab eventKey="3" isDisabled>
+        <Tabs value={value} onValueChange={(k) => setValue(k)}>
+            <Tabs.Tab value="1">Overview</Tabs.Tab>
+            <Tabs.Tab value="2">Sessions</Tabs.Tab>
+            <Tabs.Tab value="3" disabled>
                 Reports
             </Tabs.Tab>
-            <Tabs.Panel eventKey="1">Everything at a glance.</Tabs.Panel>
-            <Tabs.Panel eventKey="2">The sessions on the books.</Tabs.Panel>
-            <Tabs.Panel eventKey="3">Nothing to report.</Tabs.Panel>
+            <Tabs.Panel value="1">Everything at a glance.</Tabs.Panel>
+            <Tabs.Panel value="2">The sessions on the books.</Tabs.Panel>
+            <Tabs.Panel value="3">Nothing to report.</Tabs.Panel>
         </Tabs>
     );
 };
@@ -276,17 +285,17 @@ function InteractionStatesDemos() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' /* token gap: 32px */ }}>
                 <div>
                     <p className="body-sm" style={{ marginBottom: 'var(--stack-xl)', fontWeight: 'var(--type-weight-medium)' }}>Unselected tab states</p>
-                    <Tabs defaultActiveKey="none">
-                        <Tabs.Tab eventKey="default">Default</Tabs.Tab>
-                        <Tabs.Tab eventKey="hover" className="pseudo-hover">Hovered</Tabs.Tab>
-                        <Tabs.Tab eventKey="focus" className="pseudo-focus">Focused</Tabs.Tab>
-                        <Tabs.Tab eventKey="pressed" className="pseudo-pressed">Pressed</Tabs.Tab>
+                    <Tabs defaultValue="none">
+                        <Tabs.Tab value="default">Default</Tabs.Tab>
+                        <Tabs.Tab value="hover" className="pseudo-hover">Hovered</Tabs.Tab>
+                        <Tabs.Tab value="focus" className="pseudo-focus">Focused</Tabs.Tab>
+                        <Tabs.Tab value="pressed" className="pseudo-pressed">Pressed</Tabs.Tab>
                     </Tabs>
                 </div>
                 <div>
                     <p className="body-sm" style={{ marginBottom: 'var(--stack-xl)', fontWeight: 'var(--type-weight-medium)' }}>Disabled</p>
-                    <Tabs defaultActiveKey="none">
-                        <Tabs.Tab eventKey="disabled" isDisabled>Disabled</Tabs.Tab>
+                    <Tabs defaultValue="none">
+                        <Tabs.Tab value="disabled" disabled>Disabled</Tabs.Tab>
                     </Tabs>
                 </div>
             </div>
@@ -301,19 +310,19 @@ export const InteractionStates = () => (
 );
 
 export const Interactive = (args) => {
-    const [activeKey, setActiveKey] = useState('1');
+    const [value, setValue] = useState('1');
 
     return (
         <Tabs
             appearance={args.appearance}
             overflow={args.overflow}
             alignment={args.alignment}
-            activeKey={activeKey}
-            onSelect={(k) => setActiveKey(k)}
+            value={value}
+            onValueChange={(k) => setValue(k)}
         >
-            <Tabs.Tab eventKey="1">Overview</Tabs.Tab>
-            <Tabs.Tab eventKey="2">Sessions</Tabs.Tab>
-            <Tabs.Tab eventKey="3">Progress</Tabs.Tab>
+            <Tabs.Tab value="1">Overview</Tabs.Tab>
+            <Tabs.Tab value="2">Sessions</Tabs.Tab>
+            <Tabs.Tab value="3">Progress</Tabs.Tab>
         </Tabs>
     );
 };
@@ -327,10 +336,10 @@ Interactive.args = {
 /* ------------------------------------------------------------------- states */
 
 const StateTabs = (props) => (
-    <Tabs defaultActiveKey="1" {...props}>
-        <Tabs.Tab eventKey="1">Overview</Tabs.Tab>
-        <Tabs.Tab eventKey="2">Sessions</Tabs.Tab>
-        <Tabs.Tab eventKey="3" isDisabled>Reports</Tabs.Tab>
+    <Tabs defaultValue="1" {...props}>
+        <Tabs.Tab value="1">Overview</Tabs.Tab>
+        <Tabs.Tab value="2">Sessions</Tabs.Tab>
+        <Tabs.Tab value="3" disabled>Reports</Tabs.Tab>
     </Tabs>
 );
 const tabOf = (canvasElement, name) => within(canvasElement).getByRole('tab', { name });
@@ -420,9 +429,9 @@ export const Disabled = {
 export const Overflow = {
     render: () => (
         <div style={{ width: '360px' /* demo frame */ }}>
-            <Tabs defaultActiveKey="one">
-                <Tabs.Tab eventKey="one">Overview</Tabs.Tab>
-                <Tabs.Tab eventKey="two">{LONG_TOPIC}</Tabs.Tab>
+            <Tabs defaultValue="one">
+                <Tabs.Tab value="one">Overview</Tabs.Tab>
+                <Tabs.Tab value="two">{LONG_TOPIC}</Tabs.Tab>
             </Tabs>
         </div>
     ),
@@ -449,9 +458,9 @@ const TOPICS = ['Overview', 'Sessions', 'Progress', 'Reflections', 'Feedback', '
 export const OverflowMore = {
     render: () => (
         <div style={{ width: '440px' /* demo frame */ }}>
-            <Tabs defaultActiveKey="Overview">
-                {TOPICS.map((name) => <Tabs.Tab key={name} eventKey={name}>{name}</Tabs.Tab>)}
-                {TOPICS.map((name) => <Tabs.Panel key={name} eventKey={name}>{name} view</Tabs.Panel>)}
+            <Tabs defaultValue="Overview">
+                {TOPICS.map((name) => <Tabs.Tab key={name} value={name}>{name}</Tabs.Tab>)}
+                {TOPICS.map((name) => <Tabs.Panel key={name} value={name}>{name} view</Tabs.Panel>)}
             </Tabs>
         </div>
     ),
@@ -511,9 +520,9 @@ const OnNarrowPage = ({ children }) => (
 export const NarrowScroll = {
     render: () => (
         <OnNarrowPage>
-            <Tabs defaultActiveKey="Overview" aria-label="Student pages">
-                {PAGE_TABS.map((name) => <Tabs.Tab key={name} eventKey={name}>{name}</Tabs.Tab>)}
-                {PAGE_TABS.map((name) => <Tabs.Panel key={name} eventKey={name}>{name} page</Tabs.Panel>)}
+            <Tabs defaultValue="Overview" aria-label="Student pages">
+                {PAGE_TABS.map((name) => <Tabs.Tab key={name} value={name}>{name}</Tabs.Tab>)}
+                {PAGE_TABS.map((name) => <Tabs.Panel key={name} value={name}>{name} page</Tabs.Panel>)}
             </Tabs>
         </OnNarrowPage>
     ),
@@ -554,9 +563,9 @@ export const NarrowScroll = {
 export const NarrowMenu = {
     render: () => (
         <OnNarrowPage>
-            <Tabs appearance="pill" defaultActiveKey="Active">
-                {VIEWS.map((name) => <Tabs.Tab key={name} eventKey={name}>{name}</Tabs.Tab>)}
-                {VIEWS.map((name) => <Tabs.Panel key={name} eventKey={name}>{name} students</Tabs.Panel>)}
+            <Tabs appearance="pill" defaultValue="Active">
+                {VIEWS.map((name) => <Tabs.Tab key={name} value={name}>{name}</Tabs.Tab>)}
+                {VIEWS.map((name) => <Tabs.Panel key={name} value={name}>{name} students</Tabs.Panel>)}
             </Tabs>
         </OnNarrowPage>
     ),

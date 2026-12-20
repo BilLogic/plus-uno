@@ -16,7 +16,7 @@
 import { is } from '../parts.mjs';
 import { TOLERANCE, hasAncestor, indexById, nearest, round } from './shared.mjs';
 
-const POPUPS = ['popupPositioner', 'menuPositioner', 'listbox'];
+const POPUPS = ['popup', 'menuPositioner', 'listbox'];
 
 /** Why a z-index is off its step: on another step, or off the ladder with its nearest step. */
 function whereItSits(zIndex, layers) {

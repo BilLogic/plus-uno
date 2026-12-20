@@ -1,5 +1,6 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import AiMessage, { AiFeedback } from '.';
 
@@ -59,6 +60,16 @@ describe('AiFeedback', () => {
         await waitFor(() => expect(down()).toHaveFocus());
         expect(onFeedback).toHaveBeenCalledTimes(1);
         expect(down()).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('hands focus back on a press outside, also where the press on the thumb did not focus it, as in Safari', async () => {
+        const user = userEvent.setup();
+        render(<AiFeedback onFeedback={() => {}} />);
+        fireEvent.click(down());
+        await waitFor(() => expect(screen.getByRole('dialog')).toContainElement(document.activeElement));
+        await user.click(document.body);
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+        await waitFor(() => expect(down()).toHaveFocus());
     });
 
     it('follows a controlled value', () => {

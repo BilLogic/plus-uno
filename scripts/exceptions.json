@@ -450,10 +450,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Spotlight.isOpen",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "StatusTag.isDisabled",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -690,23 +686,11 @@
     "check:agent-layer": {
       "allowed": [
         {
-          "at": "Accordion",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "AiChat",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "AiMessage",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "AiNoteCleanup",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "AiQuestionBlock",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -719,10 +703,6 @@
         },
         {
           "at": "Card",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Carousel",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -751,10 +731,6 @@
         },
         {
           "at": "DynamicTable",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "EvidenceBlock",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -826,14 +802,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Popup",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "PopupSelect",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "ProgressIndicator",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -854,14 +822,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "RichTextEditor",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Section",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "SectionMessage",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -870,11 +830,7 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Sidebar",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Spotlight",
+          "at": "RichTextEditor",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -887,10 +843,6 @@
         },
         {
           "at": "Table",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Tabs",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -907,10 +859,6 @@
         },
         {
           "at": "Toggle",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Tooltip",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {

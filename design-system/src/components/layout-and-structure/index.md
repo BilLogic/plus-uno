@@ -20,8 +20,8 @@ authored half, counted rather than assumed.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [Accordion](Accordion/index.md) | 10 | ✅ | ✅ | ✅ |
-| [Carousel](Carousel/index.md) | 12 | ✅ | ✅ | ✅ |
+| [Accordion](Accordion/index.md) | 13 | ✅ | ✅ | ✅ |
+| [Carousel](Carousel/index.md) | 15 | ✅ | ✅ | ✅ |
 | [PageHeader](PageHeader/index.md) | 8 | ✅ | ✅ | ✅ |
 | [ScrollBar](ScrollBar/index.md) | 7 | ✅ | ✅ | ✅ |
 

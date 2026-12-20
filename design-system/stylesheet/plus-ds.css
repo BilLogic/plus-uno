@@ -6447,25 +6447,20 @@
   /*
    * Carousel
    * A centered stage: the active slide full size, one neighbor on each side,
-   * smaller, dimmed, desaturated and turned toward it in depth. Under it one row of controls (the
-   * play button in its ring and the dots, or arrows and the dots when it does
-   * not autoplay), then the caption.
+   * smaller, dimmed, desaturated and turned toward it in depth. Under it one row
+   * of controls (the play button in its ring and the dots, or arrows and the dots
+   * when it does not autoplay), then the caption.
    *
    * The play button and arrows are IconButtons and the caption title a Heading;
    * they keep their own states, as does the ProgressIndicator under the stage.
-   * This sheet lays them out and draws the ring. `--carousel-progress` (0 to 1)
-   * is written by the component's clock, which also hands the same value to the
-   * progress indicator.
-   *
-   * Placement is CSS: the stage is a size container, the slide width is a share
-   * of it, and each slide reads its `--carousel-offset` from the active one plus
-   * `--carousel-drag`, the part of a step a drag has moved the row. Position,
-   * scale, turn, dimming and color all follow that one number, so they track a
-   * drag continuously. The shares, the step, the neighbor scale, turn, depth,
-   * dimming and saturation are geometry ratios with no token, so they are named here.
+   * Native scroll, drag, keyboard and rotation come from ui-sdk's Carousel, which
+   * writes `--carousel-item-progress` (-1 to 1) on each item and `--carousel-interval`,
+   * `data-playing` and `data-paused` on the root. Scale, turn, dimming and
+   * saturation follow `--carousel-item-progress` on every frame; the ring arc
+   * and current dot fill run CSS keyframe animations on `--carousel-interval`.
    */
   .plus-carousel {
-    --carousel-progress: 0;
+    --carousel-interval: 0ms;
     --carousel-slide-share: 0.62;
     --carousel-slide-share-md: 0.68;
     --carousel-slide-share-sm: 0.74;
@@ -6483,28 +6478,40 @@
     width: 100%;
     border-radius: var(--card-radius);
   }
-  .plus-carousel:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  .plus-carousel:focus-visible, .plus-carousel[data-focus-visible] {
+  .plus-carousel:has(.plus-carousel-viewport:focus-visible) {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
   }
+  @media (forced-colors: active) {
+    .plus-carousel:has(.plus-carousel-viewport:focus-visible) {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: var(--focus-ring-width);
+    }
+  }
   .plus-carousel-stage {
     position: relative;
-    overflow: hidden;
-    overflow: clip;
     container-type: inline-size;
-    padding-block: var(--stack-2xl) var(--stack-xl);
-    touch-action: pan-y;
     mask-image: linear-gradient(90deg, transparent, black var(--carousel-edge-fade), black calc(100% - var(--carousel-edge-fade)), transparent);
   }
+  .plus-carousel-viewport {
+    padding-block: var(--stack-2xl) var(--stack-xl);
+    scrollbar-width: none;
+  }
+  .plus-carousel-viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .plus-carousel-viewport:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-carousel-viewport[data-dragging] {
+    cursor: grabbing;
+  }
   .plus-carousel-track {
-    --carousel-drag: 0;
     --carousel-slide-width: min(var(--carousel-slide-max), calc(var(--carousel-slide-share) * 100cqw));
     --carousel-step: calc(var(--carousel-slide-width) * var(--carousel-step-share));
-    position: relative;
+    width: max-content;
+    padding-inline: calc((100cqw - var(--carousel-step)) / 2);
     height: calc(var(--carousel-slide-width) / var(--carousel-aspect, 1.6));
   }
   @container (max-width: 699px) {
@@ -6517,29 +6524,33 @@
       --carousel-slide-share: var(--carousel-slide-share-sm);
     }
   }
-  .plus-carousel-slide {
-    --carousel-position: calc(var(--carousel-offset, 0) + var(--carousel-drag));
-    --carousel-side: clamp(-1, var(--carousel-position), 1);
-    --carousel-distance: max(var(--carousel-side), -1 * var(--carousel-side));
-    position: absolute;
-    top: 0;
-    left: 50%;
+  .plus-carousel-item {
+    --carousel-item-progress: var(--carousel-offset, 0);
     width: var(--carousel-slide-width);
     height: 100%;
-    margin-left: calc(var(--carousel-slide-width) / -2);
-    transform: translateX(calc(var(--carousel-position) * var(--carousel-step))) perspective(calc(var(--carousel-slide-width) * var(--carousel-depth))) rotateY(calc(-1 * var(--carousel-side) * var(--carousel-neighbor-turn))) scale(calc(1 - (1 - var(--carousel-neighbor-scale)) * var(--carousel-distance)));
+    margin-inline: calc((var(--carousel-step) - var(--carousel-slide-width)) / 2);
+    pointer-events: none;
+  }
+  .plus-carousel-item[data-active] {
+    z-index: 1;
+  }
+  .plus-carousel-slide {
+    --carousel-side: var(--carousel-item-progress);
+    --carousel-distance: max(var(--carousel-side), -1 * var(--carousel-side));
+    height: 100%;
+    pointer-events: auto;
+    transform: perspective(calc(var(--carousel-slide-width) * var(--carousel-depth))) rotateY(calc(-1 * var(--carousel-side) * var(--carousel-neighbor-turn))) scale(calc(1 - (1 - var(--carousel-neighbor-scale)) * var(--carousel-distance)));
     transform-origin: 50% 50%;
     cursor: pointer;
-    transition: transform var(--ds-motion-spatial-default-duration) var(--ds-motion-spatial-default), opacity var(--ds-motion-appearance-slow-duration) var(--ds-motion-appearance-slow);
+    transition: opacity var(--ds-motion-appearance-slow-duration) var(--ds-motion-appearance-slow);
   }
   .plus-carousel-slide--active {
-    z-index: 1;
     cursor: auto;
   }
   .plus-carousel-slide--away {
     opacity: 0;
     visibility: hidden;
-    transition: transform var(--ds-motion-spatial-default-duration) var(--ds-motion-spatial-default), opacity var(--ds-motion-appearance-slow-duration) var(--ds-motion-appearance-slow), visibility var(--ds-motion-appearance-slow-duration) steps(1, end);
+    transition: opacity var(--ds-motion-appearance-slow-duration) var(--ds-motion-appearance-slow), visibility var(--ds-motion-appearance-slow-duration) steps(1, end);
   }
   .plus-carousel-card {
     --ds-utility-elevation-surface-current: var(--ds-surface-raised);
@@ -6551,7 +6562,6 @@
     box-shadow: var(--ds-shadow-raised);
     color: var(--ds-text);
     filter: saturate(calc(1 - (1 - var(--carousel-neighbor-saturation)) * var(--carousel-distance)));
-    transition: filter var(--ds-motion-appearance-slow-duration) var(--ds-motion-appearance-slow);
   }
   .plus-carousel-card::after {
     content: "";
@@ -6561,15 +6571,6 @@
     background-color: var(--ds-surface);
     opacity: calc(var(--carousel-neighbor-dim) * var(--carousel-distance));
     pointer-events: none;
-    transition: opacity var(--ds-motion-appearance-slow-duration) var(--ds-motion-appearance-slow);
-  }
-  .plus-carousel-track[data-dragging] {
-    cursor: grabbing;
-  }
-  .plus-carousel-track[data-dragging] .plus-carousel-slide,
-  .plus-carousel-track[data-dragging] .plus-carousel-card,
-  .plus-carousel-track[data-dragging] .plus-carousel-card::after {
-    transition: none;
   }
   .plus-carousel-content {
     height: 100%;
@@ -6610,11 +6611,37 @@
   .plus-carousel-ring-track {
     stroke: var(--ds-border);
   }
+  @keyframes plus-carousel-ring {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes plus-carousel-bar {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
   .plus-carousel-ring-progress {
     stroke: var(--ds-background-brand-bold);
     stroke-linecap: round;
     stroke-dasharray: 1;
-    stroke-dashoffset: calc(1 - var(--carousel-progress));
+    stroke-dashoffset: 1;
+  }
+  .plus-carousel[data-playing] .plus-carousel-ring-progress {
+    animation: plus-carousel-ring var(--carousel-interval) linear forwards;
+  }
+  .plus-carousel[data-playing] .plus-progress-indicator__fill {
+    animation: plus-carousel-bar var(--carousel-interval) linear both;
+  }
+  .plus-carousel[data-paused] .plus-carousel-ring-progress,
+  .plus-carousel[data-paused] .plus-progress-indicator__fill {
+    animation-play-state: paused;
   }
   .plus-carousel-caption {
     max-width: var(--content-max-width-reading);
@@ -6649,8 +6676,6 @@
     visibility: hidden;
   }
   .plus-carousel--reduced .plus-carousel-slide,
-  .plus-carousel--reduced .plus-carousel-card,
-  .plus-carousel--reduced .plus-carousel-card::after,
   .plus-carousel--reduced .plus-carousel-caption-inner {
     transition: none;
   }
@@ -6857,6 +6882,7 @@
   }
   .plus-popup {
     display: flex;
+    z-index: var(--layer-popup);
     flex-direction: column;
     gap: var(--stack-md);
     width: max-content;
@@ -6916,6 +6942,9 @@
   .plus-popup[data-open][data-instant=click], .plus-popup[data-instant=keyboard] {
     animation: none;
   }
+  .plus-popup[hidden] {
+    display: none;
+  }
   .plus-popup .plus-popup-title {
     color: var(--ds-text);
     font: var(--heading-xs);
@@ -6953,9 +6982,6 @@
   .plus-popup-trigger:focus-visible, .plus-popup-trigger[data-focus-visible] {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
-  }
-  .plus-popup-positioner {
-    z-index: var(--layer-popup);
   }
   /*
    * Pagination: one pill of segments. A page is a 32 row (`--control-md`), 24
@@ -7134,6 +7160,8 @@
    * forced colors the fill is dropped, so an outline keeps the tag's edge.
    */
   .plus-tooltip {
+    display: block;
+    z-index: var(--layer-tooltip);
     box-sizing: border-box;
     padding: var(--tooltip-pad-y) var(--pad-x-sm);
     max-width: var(--tooltip-max-width);
@@ -7144,8 +7172,8 @@
     letter-spacing: var(--body-sm-tracking);
     text-align: left;
   }
-  .plus-tooltip-positioner {
-    z-index: var(--layer-tooltip);
+  .plus-tooltip[hidden] {
+    display: none;
   }
   @media (forced-colors: active) {
     .plus-tooltip {
@@ -8083,12 +8111,12 @@
    * the underline (default) or the fill (pill); disabled is text.disabled.
    *
    * Hover, press, selection and disabled all draw through the state mixin
-   * (`design-system/src/styles/_state.scss`): Base UI's Tab sets `aria-selected`
+   * (`design-system/src/styles/_state.scss`): ui-sdk's Tab sets `aria-selected`
    * and `aria-disabled` as real attributes, which the mixin's default selectors
    * already read (`[aria-selected='true']`, `[aria-disabled='true']`,
    * `[data-disabled]`), so no selector overrides are needed for those. The
    * exception is the selected tab's OWN hover/press step, a different fill per
-   * appearance — that nests a second `plus-state` call under `&[data-active]`
+   * appearance — that nests a second `plus-state` call under `&[data-selected]`
    * with `$hovered-selector`/`$pressed-selector`, the mixin's own sanctioned way
    * to key a state off a compound selector.
    */
@@ -8113,7 +8141,7 @@
     background-color: var(--ds-border-selected);
     z-index: 2;
   }
-  .plus-tabs--appearance-default[data-gliding=true] .plus-tab[data-active], .plus-tabs--appearance-default[data-gliding=true] [data-active].plus-tab-ghost {
+  .plus-tabs--appearance-default[data-gliding=true] .plus-tab[data-selected], .plus-tabs--appearance-default[data-gliding=true] [data-selected].plus-tab-ghost {
     border-image: linear-gradient(transparent, transparent) 1;
   }
   .plus-tabs--appearance-default[data-gliding=true] > .plus-tabs-indicator {
@@ -8128,7 +8156,7 @@
     position: relative;
     z-index: 1;
   }
-  .plus-tabs--appearance-pill[data-gliding=true] .plus-tab[data-active], .plus-tabs--appearance-pill[data-gliding=true] [data-active].plus-tab-ghost {
+  .plus-tabs--appearance-pill[data-gliding=true] .plus-tab[data-selected], .plus-tabs--appearance-pill[data-gliding=true] [data-selected].plus-tab-ghost {
     background-color: transparent;
   }
   .plus-tabs--collapse {
@@ -8154,6 +8182,7 @@
     max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
+    scroll-padding-inline-end: var(--tabs-edge-fade);
     scrollbar-width: none;
     overscroll-behavior-x: contain;
   }
@@ -8175,7 +8204,6 @@
     box-shadow: inset 0 calc(-1 * var(--border-width-default)) 0 var(--ds-border);
   }
   .plus-tabs--scroll.plus-tabs--appearance-default .plus-tab, .plus-tabs--scroll.plus-tabs--appearance-default .plus-tab-ghost,
-  .plus-tabs--scroll.plus-tabs--appearance-default .plus-tab[data-active],
   .plus-tabs--scroll.plus-tabs--appearance-default .plus-tab[aria-selected=true],
   .plus-tabs--scroll.plus-tabs--appearance-default .plus-tab[data-selected] {
     margin-bottom: 0;
@@ -8268,10 +8296,10 @@
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
   }
-  .plus-tab.pseudo-hover:not([data-disabled]):not([data-active]), .pseudo-hover.plus-tab-ghost:not([data-disabled]):not([data-active]) {
+  .plus-tab.pseudo-hover:not([data-disabled]):not([data-selected]), .pseudo-hover.plus-tab-ghost:not([data-disabled]):not([data-selected]) {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-tab.pseudo-pressed:not([data-disabled]):not([data-active]), .pseudo-pressed.plus-tab-ghost:not([data-disabled]):not([data-active]) {
+  .plus-tab.pseudo-pressed:not([data-disabled]):not([data-selected]), .pseudo-pressed.plus-tab-ghost:not([data-disabled]):not([data-selected]) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   .plus-tab.pseudo-focus:not([data-disabled]), .pseudo-focus.plus-tab-ghost:not([data-disabled]) {
@@ -8311,10 +8339,10 @@
     border-bottom-width: var(--border-width-selected);
     margin-bottom: calc(var(--border-width-default) - var(--border-width-selected));
   }
-  .plus-tabs--appearance-default .plus-tab[data-active]:hover, .plus-tabs--appearance-default [data-active].plus-tab-ghost:hover {
+  .plus-tabs--appearance-default .plus-tab[data-selected]:hover, .plus-tabs--appearance-default [data-selected].plus-tab-ghost:hover {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-tabs--appearance-default .plus-tab[data-active]:active, .plus-tabs--appearance-default [data-active].plus-tab-ghost:active {
+  .plus-tabs--appearance-default .plus-tab[data-selected]:active, .plus-tabs--appearance-default [data-selected].plus-tab-ghost:active {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   .plus-tabs--appearance-pill .plus-tabs-list {
@@ -8333,19 +8361,19 @@
     color: var(--ds-text);
     background-color: var(--ds-background-neutral);
   }
-  .plus-tabs--appearance-pill .plus-tab[data-active]:hover, .plus-tabs--appearance-pill [data-active].plus-tab-ghost:hover {
+  .plus-tabs--appearance-pill .plus-tab[data-selected]:hover, .plus-tabs--appearance-pill [data-selected].plus-tab-ghost:hover {
     background-color: var(--ds-background-neutral-hovered);
   }
-  .plus-tabs--appearance-pill .plus-tab[data-active]:active, .plus-tabs--appearance-pill [data-active].plus-tab-ghost:active {
+  .plus-tabs--appearance-pill .plus-tab[data-selected]:active, .plus-tabs--appearance-pill [data-selected].plus-tab-ghost:active {
     background-color: var(--ds-background-neutral-pressed);
   }
   /*
    * The panel a tab controls.
    *
-   * Carries `tabindex="0"` (set by Base UI) so a keyboard user can reach panel
-   * content that holds nothing focusable of its own, which means it takes
-   * focus and needs a visible ring. `:focus-visible` rather than `:focus`, so
-   * clicking into the panel does not draw one.
+   * Carries `tabindex="0"` when the panel holds nothing focusable (set by ui-sdk)
+   * so a keyboard user can reach panel content that holds nothing focusable of
+   * its own, which means it takes focus and needs a visible ring. `:focus-visible`
+   * rather than `:focus`, so clicking into the panel does not draw one.
    */
   .plus-tabs-panel {
     padding-top: var(--section-stack-sm);
@@ -8550,7 +8578,7 @@
   }
   /*
    * Accordion Component Styles
-   * Built on Base UI's Accordion (ADR-037); styled on `--ds-*` role tokens.
+   * Built on ui-sdk's Accordion; styled on `--ds-*` role tokens.
    *
    * Appearances:
    * - separated (default): each item is its own container on the card surface, stacked with a gap
@@ -8558,7 +8586,7 @@
    *
    * States:
    * - Default: surface bg, border
-   * - Expanded ([data-panel-open] on the trigger): selected bg in grouped; separated stays plain
+   * - Expanded ([data-open] on the trigger): selected bg in grouped; separated stays plain
    * - Focus: 2px ring via the state mixin
    * - Pressed: neutral-subtle-pressed bg
    * - Disabled: 38% opacity (78% for flush)
@@ -8583,7 +8611,7 @@
     border-bottom-left-radius: var(--card-radius);
     border-bottom-right-radius: var(--card-radius);
   }
-  .plus-accordion--grouped .plus-accordion-item:last-of-type .plus-accordion-trigger:not([data-panel-open]), .plus-accordion--flush .plus-accordion-item:last-of-type .plus-accordion-trigger:not([data-panel-open]) {
+  .plus-accordion--grouped .plus-accordion-item:last-of-type .plus-accordion-trigger:not([data-open]), .plus-accordion--flush .plus-accordion-item:last-of-type .plus-accordion-trigger:not([data-open]) {
     border-bottom-left-radius: var(--card-radius);
     border-bottom-right-radius: var(--card-radius);
   }
@@ -8628,11 +8656,11 @@
       transition-property: none;
       animation: plus-reduced-fade-off var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
     }
-    .plus-accordion .plus-accordion-trigger[data-panel-open] .plus-accordion-chevron {
+    .plus-accordion .plus-accordion-trigger[data-open] .plus-accordion-chevron {
       animation-name: plus-reduced-fade-on;
     }
   }
-  .plus-accordion .plus-accordion-trigger[data-panel-open] .plus-accordion-chevron {
+  .plus-accordion .plus-accordion-trigger[data-open] .plus-accordion-chevron {
     transform: rotate(-180deg);
   }
   .plus-accordion .plus-accordion-trigger:hover, .plus-accordion .plus-accordion-trigger[data-hovered] {
@@ -8654,10 +8682,10 @@
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
   }
-  .plus-accordion .plus-accordion-trigger[data-panel-open] {
+  .plus-accordion .plus-accordion-trigger[data-open] {
     background-color: var(--ds-background-selected);
   }
-  .plus-accordion .plus-accordion-trigger[data-panel-open]:hover, .plus-accordion .plus-accordion-trigger[data-panel-open][data-hovered] {
+  .plus-accordion .plus-accordion-trigger[data-open]:hover, .plus-accordion .plus-accordion-trigger[data-open][data-hovered] {
     background-color: var(--ds-background-selected-hovered);
   }
   .plus-accordion .plus-accordion-body {
@@ -8704,15 +8732,15 @@
     border-radius: calc(var(--card-radius) - var(--border-width-default));
     color: var(--ds-text);
   }
-  .plus-accordion--separated .plus-accordion-trigger[data-panel-open] {
+  .plus-accordion--separated .plus-accordion-trigger[data-open] {
     background-color: var(--ds-surface);
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
   }
-  .plus-accordion--separated .plus-accordion-trigger[data-panel-open]:hover, .plus-accordion--separated .plus-accordion-trigger[data-panel-open][data-hovered] {
+  .plus-accordion--separated .plus-accordion-trigger[data-open]:hover, .plus-accordion--separated .plus-accordion-trigger[data-open][data-hovered] {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-accordion--separated .plus-accordion-trigger[data-panel-open]:active, .plus-accordion--separated .plus-accordion-trigger[data-panel-open][data-pressed]:where(:not([aria-pressed])) {
+  .plus-accordion--separated .plus-accordion-trigger[data-open]:active, .plus-accordion--separated .plus-accordion-trigger[data-open][data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   .plus-accordion--separated .plus-accordion-body {
@@ -9649,7 +9677,7 @@
   .plus-ai-question__thought .plus-btn i {
     transition: transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
   }
-  .plus-ai-question__thought .plus-btn[data-panel-open] i {
+  .plus-ai-question__thought .plus-btn[data-open] i {
     transform: rotate(180deg);
   }
   .plus-ai-question__findings {
@@ -16625,10 +16653,9 @@
       transform: scale(0.98);
     }
   }
-  .plus-spotlight-positioner {
-    z-index: var(--layer-spotlight);
-  }
   .plus-spotlight {
+    display: block;
+    z-index: var(--layer-spotlight);
     --plus-overlay-origin: center;
     animation: plus-overlay-scale-in var(--ds-motion-spatial-default-duration) var(--ds-motion-spatial-default), plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
@@ -16665,6 +16692,9 @@
     border-radius: var(--popup-radius);
     padding: var(--spotlight-pad);
     box-shadow: var(--ds-shadow-overlay);
+  }
+  .plus-spotlight[hidden] {
+    display: none;
   }
   .plus-spotlight-header {
     display: flex;
@@ -20135,11 +20165,11 @@
       transition-property: none;
       animation: plus-reduced-fade-off var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
     }
-    .plus-template-section-detail-trigger[data-panel-open] .plus-template-section-detail-chevron {
+    .plus-template-section-detail-trigger[data-open] .plus-template-section-detail-chevron {
       animation-name: plus-reduced-fade-on;
     }
   }
-  .plus-template-section-detail-trigger[data-panel-open] .plus-template-section-detail-chevron {
+  .plus-template-section-detail-trigger[data-open] .plus-template-section-detail-chevron {
     transform: rotate(-180deg);
   }
   .plus-template-section-detail-body {

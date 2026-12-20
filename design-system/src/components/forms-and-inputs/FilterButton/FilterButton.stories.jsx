@@ -201,7 +201,8 @@ export const Interactive = {
 /** Truncate: a chosen value longer than the button ends in an ellipsis inside the button; the name and the count keep their places and the full value opens in a Tooltip on hover and focus. A filter takes one value here: a menu that picks several shows its choice as a count in `trailingMetric`. */
 export const Overflow = {
     render: () => (
-        <div style={{ width: '220px' /* demo frame */ }}>
+        // Padded so the button is not at the screen's corner, where the play's pointer goes when it leaves.
+        <div style={{ width: '220px' /* demo frame */, padding: 'var(--pad-x-lg)' }}>
             <FilterButton label="School" text={LONG_SCHOOL} trailingMetric={3} />
         </div>
     ),

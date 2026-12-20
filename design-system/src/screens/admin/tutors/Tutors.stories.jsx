@@ -739,8 +739,13 @@ export const DuplicateEmail = {
         await expect(within(dialog).getByRole('textbox', { name: 'Last name' })).toHaveValue('Chen');
         await expect(within(dialog).getByRole('textbox', { name: 'Assigned supervisor' })).toHaveValue('Sam Rivera · last names A to K');
 
-        await expect(within(dialog).getByText(/Use a different email, or/)).toBeInTheDocument();
-        await expect(within(dialog).getByRole('link', { name: 'open Marcus Chen’s profile' })).toBeInTheDocument();
+        const sentence = within(dialog).getByText(/Use a different email, or/);
+        const profileLink = within(dialog).getByRole('link', { name: 'open Marcus Chen’s profile' });
+        await expect(sentence).toHaveTextContent(/^Use a different email, or open Marcus Chen’s profile\.$/);
+        // The link is part of the sentence: its text size, and no padding to open a gap around it.
+        const linkStyle = window.getComputedStyle(profileLink);
+        await expect(linkStyle.fontSize).toBe(window.getComputedStyle(sentence).fontSize);
+        await expect(parseFloat(linkStyle.paddingInlineStart) || 0).toBe(0);
 
         const addBtn = within(dialog).getByRole('button', { name: 'Add tutor' });
         await expect(addBtn).toBeEnabled();
