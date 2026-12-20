@@ -42,9 +42,9 @@ export const ContrastPairings = {
     ),
     play: async ({ canvas, canvasElement }) => {
         await expect(canvas.getAllByText('Active').length).toBe(2);
-        await userEvent.click(canvas.getByRole('button', { name: 'Dark' }));
+        await userEvent.click(canvas.getByRole('radio', { name: 'Dark' }));
         await expect(canvasElement.querySelectorAll('[data-color-mode]')).toHaveLength(1);
-        await userEvent.click(canvas.getByRole('button', { name: 'Light and dark' }));
+        await userEvent.click(canvas.getByRole('radio', { name: 'Light and dark' }));
         await expect(canvasElement.querySelectorAll('[data-color-mode]')).toHaveLength(2);
     },
 };

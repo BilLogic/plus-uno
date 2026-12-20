@@ -15,7 +15,7 @@ describe('SegmentedControl under reduced motion', () => {
     it('drops the fade when motion comes back on', async () => {
         const user = userEvent.setup();
         const { container, rerender } = render(<SegmentedControl label="View" options={OPTIONS} />);
-        await user.click(screen.getByRole('button', { name: 'B' }));
+        await user.click(screen.getByRole('radio', { name: 'B' }));
         const indicator = container.querySelector('.plus-segmented-control__indicator');
         expect(indicator.dataset.fade).toBeDefined();
         motion.reduced = false;
@@ -28,10 +28,10 @@ describe('SegmentedControl under reduced motion', () => {
         const { container } = render(<SegmentedControl label="View" options={OPTIONS} />);
         const indicator = container.querySelector('.plus-segmented-control__indicator');
         expect(indicator.dataset.fade).toBeUndefined();
-        await user.click(screen.getByRole('button', { name: 'B' }));
+        await user.click(screen.getByRole('radio', { name: 'B' }));
         const first = indicator.dataset.fade;
         expect(first).toBeDefined();
-        await user.click(screen.getByRole('button', { name: 'C' }));
+        await user.click(screen.getByRole('radio', { name: 'C' }));
         expect(indicator.dataset.fade).toBeDefined();
         expect(indicator.dataset.fade).not.toBe(first);
     });

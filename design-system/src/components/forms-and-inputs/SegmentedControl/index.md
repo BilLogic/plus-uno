@@ -2,7 +2,7 @@
 
 # SegmentedControl
 
-Segmented control: switches how the same content is shown (Table / Cards, Day / Week / Month, Form / Code). Exactly one segment is selected and the view changes at once, with no apply step. Built on Base UI's ToggleGroup, single and required: a group of toggle buttons with `aria-pressed`, not a radiogroup or a tablist. Arrow keys move between segments; Space or Enter selects. One raised indicator sits under the selected segment at rest and glides to the new one on a spatial spring; under reduced motion it fades in there. It is measured, so it follows the track and the segments when the container resizes, the fonts load or the options change.
+Segmented control: switches how the same content is shown (Table / Cards, Day / Week / Month, Form / Code). Exactly one segment is selected and the view changes at once, with no apply step. Built on ui-sdk's SegmentedControl: a `radiogroup` of `radio` segments with one tab stop. An arrow key selects the next segment as it moves there, and wraps at the ends.
 
 **Import:** `import { SegmentedControl } from '@/components';`
 
@@ -24,7 +24,7 @@ Use `SegmentedControl` to change how the same content is shown: Table or Cards, 
 <SegmentedControl
     label="Format"
     value={format}
-    onChange={setFormat}
+    onValueChange={setFormat}
     options={[
         { value: 'table', label: 'Table', icon: 'table-list', isIconOnly: true },
         { value: 'cards', label: 'Cards', icon: 'grip', isIconOnly: true },
@@ -38,7 +38,7 @@ SegmentedControl reads these motion tokens and no literal duration or curve.
 
 | Event | Transition | Tokens | What it does |
 | --- | --- | --- | --- |
-| change | Switch views | `--ds-motion-spatial-fast` | The raised indicator glides to the chosen segment. Under reduced motion it does not glide and the segment takes its fill at once. |
+| change | Switch views | `--ds-motion-spatial-fast` | The raised indicator glides to the chosen segment. Under reduced motion it jumps there and fades in. |
 
 ## Alternatives
 
@@ -75,8 +75,8 @@ The segments share the width equally instead of hugging their labels. Labels tha
 
 ## Accessibility
 
-- **A group of toggle buttons.** The control is `role="group"` named by `label`, and each segment is a button with `aria-pressed`. It is not a radiogroup or a tablist, because choosing a segment changes a view in place and does not move to another page region.
-- **Keyboard.** Tab enters the control on the selected segment. Arrow keys move focus between segments and wrap at the ends. Space or Enter selects the focused segment.
+- **A radio group.** The control is a `radiogroup` named by `label`, and each segment is a `radio` with `aria-checked`. It is not a tablist, because choosing a segment changes a view in place and does not move to another page region.
+- **Keyboard.** Tab enters the control on the selected segment. An arrow key selects the next segment as it moves there, skips a disabled one and wraps at the ends.
 - **One always selected.** Pressing the selected segment keeps it selected.
 - **Icon-only.** The `label` is the accessible name, and the Tooltip shows on hover and on keyboard focus.
 - **Reduced motion.** The indicator fades in under the new segment with no slide.
@@ -92,14 +92,14 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 ## Parts
 
 1. **Track.** A neutral fill that holds the segments, inset by 2. It reads on the sunken page and on white.
-2. **Segments.** Text, an icon with text, or an icon alone. Each is a toggle button.
-3. **Indicator.** One raised surface with a 1px neutral edge, under the selected segment at rest. It is measured, so it follows the segments when the container resizes, the fonts load or the options change, and it slides to the new segment when the choice changes.
+2. **Segments.** Text, an icon with text, or an icon alone. Each is one radio.
+3. **Indicator.** One raised surface with a 1px neutral edge, under the selected segment at rest. It is measured, so it follows the segments when the container resizes, the fonts load or the options change, and it slides to the new place when the choice changes.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Selected | The indicator sits under the segment, and the segment takes the default ink and sets `aria-pressed="true"`. The edge is 3:1 or better against the track in dark and in both increased-contrast themes, so selection never rests on the fill alone. |
+| Selected | The indicator sits under the segment, and the segment takes the default ink and sets `aria-checked="true"`. The edge is 3:1 or better against the track in dark and in both increased-contrast themes, so selection never rests on the fill alone. |
 | Hovered, pressed | An unselected segment takes the neutral hovered and pressed fills. The selected segment keeps its indicator unchanged. |
 | Focused | A 2px ring on the segment, inside the track, for keyboard focus only. |
 | Disabled | The disabled ink, and the segment leaves the tab order. |
@@ -126,13 +126,15 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `label` | string (required) | — | The group's accessible name. |
-| `options` | arrayOf (required) | `[]` | The segments: `{ value, label, icon, isIconOnly, isDisabled }`. |
-| `value` | string | — | The selected segment's value. Pair it with `onChange`; when set, `defaultValue` is ignored. Keep it set, or leave it out, for the life of the control. |
+| `options` | arrayOf (required) | — | The segments: `{ value, label, icon, isIconOnly, disabled }`. |
+| `value` | string | — | The selected segment's value. Pair it with `onValueChange`; when set, `defaultValue` is ignored. Keep it set, or leave it out, for the life of the control. |
 | `defaultValue` | string | — | Starting value of an uncontrolled control. Defaults to the first enabled segment. |
-| `onChange` | func | — | Called with the chosen segment's value when the person picks a different segment. |
-| `spacing` | enum | `'default'` | `default` is 32 high; `compact` is 24. |
-| `shouldFitContainer` | bool | `false` | Segments share the container width equally. |
-| `isDisabled` | bool | `false` | Prevents interaction with every segment. |
+| `onValueChange` | func | — | Called with `(value, details)` when a different segment is picked. |
+| `onChange` | func | — | Deprecated. Called with the chosen segment's value; use `onValueChange`. |
+| `spacing` | enum | — | `default` is 32 high; `compact` is 24. |
+| `shouldFitContainer` | bool | — | Segments share the container width equally. |
+| `disabled` | bool | — | Prevents interaction with every segment. |
+| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
 | `className` | string | — | Extra class on the group. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 
@@ -144,7 +146,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--body-default` · `--border-width-default` · `--control-md` · `--control-sm` · `--ds-background-neutral` · `--ds-background-neutral-hovered` · `--ds-background-neutral-pressed` · `--ds-border` · `--ds-border-bold` · `--ds-icon` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-raised` · `--ds-surface-raised` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-width` · `--icon-md` · `--inline-sm` · `--pad-x-md` · `--pad-x-sm` · `--pad-y-sm` · `--radius-control-md` · `--radius-control-sm` · `--type-weight-medium`
+`--body-default` · `--border-width-default` · `--control-md` · `--control-sm` · `--ds-background-neutral` · `--ds-background-neutral-hovered` · `--ds-background-neutral-pressed` · `--ds-border` · `--ds-border-bold` · `--ds-icon` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-shadow-raised` · `--ds-surface-raised` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-width` · `--icon-md` · `--inline-sm` · `--pad-x-md` · `--pad-x-sm` · `--pad-y-sm` · `--radius-control-md` · `--radius-control-sm` · `--segmented-control-indicator-height` · `--segmented-control-indicator-left` · `--segmented-control-indicator-top` · `--segmented-control-indicator-width` · `--type-weight-medium`
 
 From `design-system/src/components/forms-and-inputs/SegmentedControl/SegmentedControl.scss`. Override these through the token layer, never with a literal.
 

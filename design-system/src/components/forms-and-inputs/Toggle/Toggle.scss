@@ -1,6 +1,6 @@
 /**
- * Toggle — a track and a thumb, in a 24 row with the label. Built on Base
- * UI's Switch: the track is the `role="switch"` span (`.plus-toggle`), and
+ * Toggle — a track and a thumb, in a 24 row with the label. Built on
+ * ui-sdk's Switch: the track is the `role="switch"` button (`.plus-toggle`), and
  * the thumb is its own span (`.plus-toggle-thumb`), not a pseudo-element.
  * 16: track 32×16, thumb 12. 20: track 40×20, thumb 16. Pad 2 on both.
  * Off: neutral bold track. On: selected bold track. The thumb is `icon.inverse`.
@@ -118,11 +118,10 @@
     align-items: center;
 }
 
-.plus-toggle-disabled {
-    .plus-toggle-label {
-        color: var(--ds-text-disabled);
-        cursor: not-allowed;
-    }
+// Read from the switch, so a disabled fieldset around the toggle counts too.
+.plus-toggle[data-disabled] ~ .plus-toggle-label {
+    color: var(--ds-text-disabled);
+    cursor: not-allowed;
 }
 
 // Read-only keeps full contrast, has no hover and drops the pointer affordance.

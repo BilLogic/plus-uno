@@ -65,11 +65,11 @@ describe('BrowserFrame', () => {
 
     it('puts a labeled view control on a drawn frame and none on a bare one', () => {
         const bare = render(<BrowserFrame browser="none"><p>page</p></BrowserFrame>);
-        expect(bare.queryByRole('group', { name: 'Page zoom' })).toBeNull();
+        expect(bare.queryByRole('radiogroup', { name: 'Page zoom' })).toBeNull();
         bare.unmount();
         render(<div className="sbdocs"><BrowserFrame browser="chrome" view="always"><p>page</p></BrowserFrame></div>);
-        const group = screen.getByRole('group', { name: 'Page zoom' });
-        expect(within(group).getByRole('button', { name: 'Fit' })).toHaveAttribute('aria-pressed', 'true');
+        const group = screen.getByRole('radiogroup', { name: 'Page zoom' });
+        expect(within(group).getByRole('radio', { name: 'Fit' })).toHaveAttribute('aria-checked', 'true');
         expect(screen.getByRole('button', { name: 'Full screen' })).toBeInTheDocument();
     });
 
@@ -77,10 +77,10 @@ describe('BrowserFrame', () => {
         const user = userEvent.setup();
         const { container } = render(<div className="sbdocs"><BrowserFrame browser="chrome" view="always"><p>page</p></BrowserFrame></div>);
         expect(container.querySelector('.plus-page-view__well')).toHaveAttribute('data-zoom', 'fit');
-        await user.click(screen.getByRole('button', { name: '50%' }));
+        await user.click(screen.getByRole('radio', { name: '50%' }));
         expect(container.querySelector('.plus-page-view__well')).toHaveAttribute('data-zoom', '50');
-        expect(screen.getByRole('button', { name: '50%' })).toHaveAttribute('aria-pressed', 'true');
-        expect(screen.getByRole('button', { name: 'Fit' })).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.getByRole('radio', { name: '50%' })).toHaveAttribute('aria-checked', 'true');
+        expect(screen.getByRole('radio', { name: 'Fit' })).toHaveAttribute('aria-checked', 'false');
     });
 
     it('turns the same page into a full-screen layer, closes on Escape and returns focus', async () => {
@@ -105,7 +105,7 @@ describe('BrowserFrame', () => {
     it('names no scroll region while the page fits', async () => {
         const user = userEvent.setup();
         render(<div className="sbdocs"><BrowserFrame browser="chrome" view="always"><p>page</p></BrowserFrame></div>);
-        await user.click(screen.getByRole('button', { name: '100%' }));
+        await user.click(screen.getByRole('radio', { name: '100%' }));
         expect(screen.queryByLabelText('Page preview, scrollable')).toBeNull();
     });
 
@@ -115,7 +115,7 @@ describe('BrowserFrame', () => {
                 <PageView mode="always"><p>page</p></PageView>
             </BrowserFrame>,
         );
-        expect(screen.getAllByRole('group', { name: 'Page zoom' })).toHaveLength(1);
+        expect(screen.getAllByRole('radiogroup', { name: 'Page zoom' })).toHaveLength(1);
     });
 
     it('keeps the page at real size outside a docs page', () => {
@@ -125,12 +125,12 @@ describe('BrowserFrame', () => {
 
     it('draws no control on a frame whose page fits its column', () => {
         render(<BrowserFrame browser="chrome"><p>page</p></BrowserFrame>);
-        expect(screen.queryByRole('group', { name: 'Page zoom' })).toBeNull();
+        expect(screen.queryByRole('radiogroup', { name: 'Page zoom' })).toBeNull();
     });
 
     it('draws no control for a stage that fits its column', () => {
         render(<PageView mode="auto"><p>fits</p></PageView>);
-        expect(screen.queryByRole('group', { name: 'Page zoom' })).toBeNull();
+        expect(screen.queryByRole('radiogroup', { name: 'Page zoom' })).toBeNull();
     });
 
     it('reads no numbered primitive tokens in BrowserFrame or BrowserWindow', () => {
