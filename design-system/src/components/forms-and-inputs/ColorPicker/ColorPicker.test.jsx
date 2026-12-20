@@ -164,7 +164,7 @@ describe('ColorPicker', () => {
         await user.clear(hexInput);
         await user.type(hexInput, 'reddish');
         expect(status).toBeEmptyDOMElement();
-        await user.tab();
+        await user.tab({ shift: true });
         expect(hexInput.value.toLowerCase()).toBe('#147d6a');
         expect(status).toHaveTextContent('“reddish” is not a color. The color is still Teal, #147d6a.');
         await user.click(within(dialog).getByRole('option', { name: 'Lime' }));

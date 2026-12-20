@@ -11059,6 +11059,7 @@
     inline-size: clamp(var(--field-width-md), var(--anchor-width, 0px), var(--field-width-xl));
     min-width: 0;
     max-width: calc(100vw - 2 * var(--popup-gap-screen));
+    --available-height: 100vh;
     max-height: var(--available-height);
     overflow-y: auto;
   }

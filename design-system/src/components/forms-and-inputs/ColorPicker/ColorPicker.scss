@@ -46,6 +46,9 @@
     min-width: 0;
     max-width: calc(100vw - 2 * var(--popup-gap-screen));
     // In a short window, or zoomed in, the popup scrolls so Hex stays in reach.
+    // ui-sdk measures the room left on the element itself; this is the value before it does.
+    --available-height: 100vh;
+
     max-height: var(--available-height);
     overflow-y: auto;
 }
