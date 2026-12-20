@@ -12,7 +12,7 @@ Implementation requirements only. For design rules, load `design-system/guidelin
 
 - React, built with Vite, documented in Storybook. No Bootstrap (ADR-042).
 - SCSS with design tokens from `design-system/src/tokens/`.
-- Every interactive component's behavior is built on Base UI (`@base-ui/react`, headless), styled on `--ds-*` tokens — ADR-037, widening the AI-only scope ADR-036 set.
+- New interactive behavior and drag build on `ui-sdk` (`@ui-sdk/react`, `@ui-sdk/core`, headless), styled on `--ds-*` tokens — ADR-055; components still on Base UI (`@base-ui/react`) or Pragmatic drag and drop stay there until their own move.
 - Versions live in `package.json` and nowhere else — read them there rather than from a doc that goes stale on the next bump.
 
 ## PR branches
@@ -93,7 +93,7 @@ When mirroring existing code: nearest `*.stories.jsx` → `prototypes/**`.
 
 ## Styles & Providers
 
-- Use PLUS components first. An interactive PLUS component's behavior comes from Base UI (ADR-037); layout is PLUS components and `--ds-*` tokens.
+- Use PLUS components first. New interactive behavior and drag come from `ui-sdk` (ADR-055), while unmigrated components stay on Base UI or Pragmatic drag and drop until their own move; layout is PLUS components and `--ds-*` tokens.
 - Load `main.scss` for token variables and the element baseline (`_base.scss`)
 - Prototype Vite configs must set `@` alias or imports fail
 

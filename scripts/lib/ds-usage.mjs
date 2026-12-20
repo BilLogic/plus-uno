@@ -475,14 +475,14 @@ function declaredNames(text, imports) {
 }
 
 const RAW_CONTROL_FIX = {
-  button: 'use `Button`, `IconButton` or `CloseButton` from `@/components` (or a Base UI part for new interactive behavior)',
+  button: 'use `Button`, `IconButton` or `CloseButton` from `@/components` (or a ui-sdk part for new interactive behavior)',
   input: 'use `TextField`, `SearchField`, `Checkbox`, `Radio`, `Toggle` or `Range` from `@/components`',
   select: 'use `Select`, `PopupSelect`, `FilterButton` or `FilterMenu` from `@/components`',
   textarea: 'use `TextArea` from `@/components`',
 };
 
 function rawControlEscapes(imports, elements, add) {
-  if (imports.some((imp) => /^@base-ui\/react(?:\/|$)/.test(imp.source))) return;
+  if (imports.some((imp) => /^@(?:ui-sdk|base-ui)\/react(?:\/|$)/.test(imp.source))) return;
   const renderSpans = elements.flatMap((el) =>
     el.attributes.filter((a) => a.name === 'render' && a.end !== undefined).map((a) => [a.index, a.end]),
   );
@@ -496,7 +496,7 @@ function rawControlEscapes(imports, elements, add) {
         'ds/no-raw-control',
         el.index + 1,
         'click handler on a raw `<div>` is not an accessible control',
-        'use `Button`, `IconButton`, `Card` (with `onClick`), or a Base UI part (`@base-ui/react`)',
+        'use `Button`, `IconButton`, `Card` (with `onClick`), or a ui-sdk part (`@ui-sdk/react`)',
       );
     }
   }

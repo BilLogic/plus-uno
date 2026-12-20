@@ -136,7 +136,7 @@ Build in ${number} stages:
 ${stages.map((s, i) => `${i + 1}. ${s.text}`).join('\n')}
 
 Hard rules:
-- ${order.length > 1 ? `${order.join(', then ').replace(/^./, (c) => c.toUpperCase())}; build` : 'Build'} new interactive behavior on @base-ui/react styled with tokens.
+- ${order.length > 1 ? `${order.join(', then ').replace(/^./, (c) => c.toUpperCase())}; build` : 'Build'} new interactive behavior on @ui-sdk/react styled with tokens.
 - Props and values come from ds_get, never from memory.
 - Style with semantic, template or component tokens (ds_tokens); never a literal, never a primitive (--palette-*, --space-<n>).
 - Icons are Font Awesome Free: fa-solid, fa-regular, fa-brands.

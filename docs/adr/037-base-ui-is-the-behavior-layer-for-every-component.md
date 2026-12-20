@@ -1,11 +1,13 @@
 ---
 embodiment: ide
-summary: Base UI (@base-ui/react, pinned per ADR-036) is the headless behavior layer for every interactive PLUS component, not just AI surfaces; supersedes ADR-009, widens ADR-036 (2026-11-03)
-status: active
-verified: 2026-11-03
+summary: Base UI (@base-ui/react, pinned per ADR-036) was the headless behavior layer for every interactive PLUS component; superseded by ADR-055 (2026-12-19)
+status: superseded
+verified: 2026-12-19
 ---
 
 # ADR-037: Base UI is the behavior layer for every component (2026-11-03)
+
+> **Superseded (2026-12-19) by [ADR-055](055-ui-sdk-is-the-behavior-layer-for-every-component-and-drag.md).** `ui-sdk` replaces Base UI as the behavior layer for every interactive component. Components still on Base UI stay there until their own migration lands.
 
 **Decision.** Every interactive PLUS component — buttons, fields, dialogs, menus, tooltips, anything with open/closed state, focus management, or keyboard interaction — takes its behavior from `@base-ui/react`, pinned to the version ADR-036 names. PLUS styles it with SCSS on `--ds-*` tokens, targeting its `data-*` state attributes and the named state tokens, the same pattern ADR-036 set for AI components. PLUS components first, then Base UI for the behavior underneath; React-Bootstrap is no longer the fallback for an interactive component's behavior. Bootstrap markup stays available for non-interactive layout where no Base UI part applies.
 
