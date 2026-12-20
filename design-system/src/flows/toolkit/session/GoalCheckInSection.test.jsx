@@ -157,11 +157,15 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
         expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({ progress: 3, effort: 25 }));
     });
 
-    it('marks a step not reached yet as no button, and keeps steps reached after going back', async () => {
+    it('keeps a step not reached yet closed, and keeps steps reached after going back', async () => {
         const user = userEvent.setup();
         render(<Harness goals={IRIS} />);
-        expect(within(tracker()).queryByRole('button', { name: /Effort/ }), 'not reached yet').toBeNull();
+        expect(within(tracker()).queryByRole('button', { name: /Effort/ }), 'no step opens from the first').toBeNull();
         await press(user, 'Next');
+        const ahead = within(tracker()).getByRole('button', { name: /Strategy/ });
+        expect(ahead, 'not reached yet').toHaveAttribute('aria-disabled', 'true');
+        await user.click(ahead);
+        expect(current(), 'and pressing it does nothing').toBe('Effort');
         await press(user, 'Next');
         await user.click(within(tracker()).getByRole('button', { name: /Progress/ }));
         expect(current()).toBe('Progress');
@@ -272,7 +276,7 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
             await user.click(within(tracker()).getByRole('button', { name: /Progress/ }));
             expect(current()).toBe('Progress');
             expect(screen.getByRole('heading', { level: 2, name: 'How many skills will you finish each week?' })).toHaveFocus();
-            expect(within(tracker()).getByRole('button', { name: /Strategy/ }), 'Strategy was reached, so it stays reachable').toBeInTheDocument();
+            expect(within(tracker()).getByRole('button', { name: /Strategy/ }), 'Strategy was reached, so it stays reachable').not.toHaveAttribute('aria-disabled');
         });
     });
 

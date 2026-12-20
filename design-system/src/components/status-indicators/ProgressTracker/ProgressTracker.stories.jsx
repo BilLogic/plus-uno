@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { expect, fireEvent, waitFor, within } from 'storybook/test';
+import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 
@@ -82,18 +82,87 @@ export const Spacing = () => (
     </div>
 );
 
-export const Clickable = () => {
-    const items = ITEMS.map((item) => ({
-        ...item,
-        onClick: item.status !== 'disabled' ? () => {} : undefined,
-    }));
-    return <ProgressTracker items={items} />;
+export const Clickable = {
+    args: {
+        onStepClick: fn(),
+    },
+    render: (args) => {
+        const items = ITEMS.map((item) => ({
+            ...item,
+            onClick: item.status !== 'disabled' ? args.onStepClick : undefined,
+        }));
+        return <ProgressTracker items={items} />;
+    },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const unvisitedButton = canvas.getByRole('button', { name: /Session reflection/ });
+        await fireEvent.click(unvisitedButton);
+        await expect(args.onStepClick).toHaveBeenCalled();
+        await expect(canvas.getByRole('button', { name: /Form feedback/ })).toHaveAttribute('aria-disabled', 'true');
+    },
 };
-Clickable.play = async ({ canvasElement }) => {
+
+export const Links = () => (
+    <ProgressTracker
+        label="Reflection steps"
+        items={[
+            { id: 'one', label: 'Session information', status: 'visited', href: '#session-information' },
+            { id: 'two', label: 'Student reflection', status: 'current' },
+            { id: 'three', label: 'Session reflection', status: 'unvisited', href: '#session-reflection' },
+            { id: 'four', label: 'Form feedback', status: 'disabled', href: '#form-feedback' },
+        ]}
+    />
+);
+Links.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const unvisitedButton = canvas.getByRole('button', { name: /Session reflection/ });
-    await fireEvent.click(unvisitedButton);
-    await expect(canvas.queryByRole('button', { name: /Form feedback/ })).not.toBeInTheDocument();
+    const visitedLink = canvas.getByRole('link', { name: 'Completed Session information' });
+    await expect(visitedLink).toHaveAttribute('href', '#session-information');
+    await expect(visitedLink).not.toHaveAttribute('role');
+    await expect(visitedLink).not.toHaveAttribute('type');
+    await expect(canvas.getByRole('button', { name: 'Form feedback' })).toHaveAttribute('aria-disabled', 'true');
+};
+
+export const Keyboard = {
+    args: {
+        onValueChange: fn(),
+    },
+    render: (args) => {
+        const [current, setCurrent] = useState(1);
+        const items = STEPS.map((step, index) => ({
+            ...step,
+            status: index < current ? 'visited' : index === current ? 'current' : 'unvisited',
+        }));
+        return (
+            <ProgressTracker
+                label="Reflection steps"
+                items={items}
+                onValueChange={(id, details) => {
+                    const nextIndex = STEPS.findIndex((step) => step.id === id);
+                    if (nextIndex !== -1) {
+                        setCurrent(nextIndex);
+                    }
+                    args.onValueChange(id, details);
+                }}
+            />
+        );
+    },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const currentButton = canvas.getByRole('button', { name: 'Student reflection' });
+        const nextButton = canvas.getByRole('button', { name: 'Session reflection' });
+        const firstButton = canvas.getByRole('button', { name: 'Completed Session information' });
+
+        await userEvent.tab();
+        await expect(currentButton).toHaveFocus();
+        await userEvent.keyboard('{ArrowRight}');
+        await expect(nextButton).toHaveFocus();
+        await userEvent.keyboard('{ArrowLeft}');
+        await userEvent.keyboard('{ArrowLeft}');
+        await expect(firstButton).toHaveFocus();
+        await userEvent.keyboard('{Enter}');
+        await expect(args.onValueChange).toHaveBeenCalledWith('one', expect.any(Object));
+        await expect(canvasElement.querySelector('.plus-progress-tracker__item--current')).toHaveTextContent('Session information');
+    },
 };
 
 export const Completed = () => (
@@ -162,11 +231,11 @@ Focused.play = async ({ canvasElement }) => {
     step.blur();
 };
 
-/** Disabled: the step takes the disabled ink, is no link or button and says so. */
+/** Disabled: the step takes the disabled ink, stays a button with aria-disabled="true" so arrow keys can announce it. */
 export const Disabled = () => <ProgressTracker items={ITEMS} />;
 Disabled.play = async ({ canvasElement }) => {
     const step = itemOf(canvasElement, 'Form feedback');
     await expect(step).toHaveAttribute('aria-disabled', 'true');
-    await expect(step.tagName).toBe('SPAN');
+    await expect(step.tagName).toBe('BUTTON');
     await expect(getComputedStyle(step).color).toBe(tokenColor(canvasElement, '--ds-text-disabled'));
 };

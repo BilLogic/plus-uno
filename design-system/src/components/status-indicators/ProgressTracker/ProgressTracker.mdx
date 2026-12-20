@@ -60,11 +60,15 @@ Unlike `ProgressIndicator`, every step shows its own name.
 
 ## Status
 
-A step's status drives its marker and whether it is reachable: `visited` shows a check, `current` and `unvisited` show a dot, `visited-current` shows the check on the current step's selected ground, and `disabled` steps take neither `href` nor `onClick`.
+A step's status drives its marker and whether it is reachable: `visited` shows a check, `current` and `unvisited` show a dot, `visited-current` shows the check on the current step's selected ground, and `disabled` steps cannot be opened even when `href`, `onClick`, or `onValueChange` is passed.
 
 <ComponentExample of={ProgressTrackerStories.Default} title="Default" description="Four steps: one visited, one current, one unvisited, one disabled." />
 
-<ComponentExample of={ProgressTrackerStories.Clickable} title="Clickable" description="Clicking a reachable step runs its action. Disabled steps have no control at all." />
+<ComponentExample of={ProgressTrackerStories.Clickable} title="Clickable" description="Clicking a reachable step runs its action. Disabled steps are announced as unavailable and do nothing when pressed." />
+
+<ComponentExample of={ProgressTrackerStories.Links} title="Links" description="Steps with href render as real links while keeping arrow-key navigation across the tracker." />
+
+<ComponentExample of={ProgressTrackerStories.Keyboard} title="Keyboard" description="One Tab stop enters the current step; arrow keys move between steps, and Enter or Space opens a reachable step." />
 
 <ComponentExample of={ProgressTrackerStories.Completed} title="Completed" description="Every step visited but the last, which is current." />
 
@@ -150,7 +154,7 @@ reflection with named sections.
 
 1. **Marker.** A circle for unvisited, current and disabled steps; a success check for a visited or visited-current step.
 2. **Label.** One line, truncating with an ellipsis.
-3. **Step.** A link, a button or plain text, with `aria-current="step"` on the current one.
+3. **Step.** A link, a button or plain text (when the tracker is read-only), with `aria-current="step"` on the current one.
 4. **Rule.** A hairline joining horizontal steps.
 
 ### States
@@ -161,10 +165,10 @@ reflection with named sections.
 </thead>
 <tbody>
 <tr><td>Rest</td><td>Subtle text on no ground; the current step is on the selected ground in medium weight.</td></tr>
-<tr><td>Hovered</td><td>A link or button step takes the subtle neutral hovered ground.</td></tr>
-<tr><td>Pressed</td><td>A link or button step takes the subtle neutral pressed ground.</td></tr>
-<tr><td>Focused</td><td>A link or button step shows the focus ring inset in the step; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
-<tr><td>Disabled</td><td>Disabled ink and icon; neither a link nor a button, and <code>aria-disabled</code>.</td></tr>
+<tr><td>Hovered</td><td>A reachable link or button step takes the subtle neutral hovered ground.</td></tr>
+<tr><td>Pressed</td><td>A reachable link or button step takes the subtle neutral pressed ground.</td></tr>
+<tr><td>Focused</td><td>A step in an interactive tracker shows the focus ring inset in the step; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
+<tr><td>Disabled</td><td>Disabled ink and icon; rendered as a focusable button with <code>aria-disabled="true"</code> in an interactive tracker (or plain text with <code>aria-disabled</code> when read-only) so screen readers announce it as unavailable.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -193,7 +197,7 @@ reflection with named sections.
 
 ### Set an item's status and its action separately.
 
-`status` alone decides how a step looks. Give any non-`disabled` item an `href` or `onClick` to make it reachable; without either, it renders as plain text even if its status says it can be revisited.
+`status` alone decides how a step looks. Give any non-`disabled` item an `href` or `onClick`, or pass `onValueChange` to the tracker, to make steps reachable. When no step can open and `onValueChange` is omitted, the tracker is read-only and every step renders as plain text.
 
 ```jsx
 <ProgressTracker
@@ -283,7 +287,7 @@ Stack the steps in a narrow column such as a sidebar; keep the row when there is
 
 ### Mark unreachable steps `disabled`.
 
-A `disabled` item renders neither a link nor a button regardless of what `href` or `onClick` is passed, keeping a step someone cannot reach yet out of the tab order.
+A `disabled` item cannot be opened regardless of what `href` or `onClick` is passed. In an interactive tracker it stays reachable by arrow keys with `aria-disabled="true"` so people hear what steps lie ahead, while Tab enters only the current step.
 
 </div>
 
@@ -316,9 +320,15 @@ A `disabled` item renders neither a link nor a button regardless of what `href` 
 - **A done step says so.** The check on every `visited` and `visited-current`
   step is named "Completed"; a `visited-current` step is current too, so it
   is announced as completed and current.
-- **Reachable steps are real links or buttons.** Tab reaches any non-`disabled`
-  step that carries `href` or `onClick`; `disabled` steps are marked
-  `aria-disabled` and are not in the tab order.
+- **Keyboard navigation.** An interactive tracker has one Tab stop on the
+  current step (or the first reachable step when none is current). Arrow keys
+  move between steps, `Home` and `End` jump to the first and last steps, and
+  `Enter` or `Space` opens a reachable step. Steps that cannot open carry
+  `aria-disabled="true"`, are announced as unavailable, and do nothing when
+  pressed.
+- **Read-only trackers are plain text.** When no step can open and
+  `onValueChange` is omitted, every step renders as plain text with no Tab
+  stop.
 
 </div>
 
