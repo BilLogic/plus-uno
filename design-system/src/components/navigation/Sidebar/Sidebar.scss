@@ -662,7 +662,7 @@ button.plus-template-sidebar__title {
 .plus-sidebar-account__bell-glyphs .plus-sidebar-account__bell-count {
     position: absolute;
     inset-inline-end: calc(50% - var(--inline-sm) - var(--plus-count-min));
-    inset-block-end: calc(100% - var(--space-0125));
+    inset-block-end: calc(100% - var(--pad-y-sm));
     background-color: var(--ds-surface);
     background-image: linear-gradient(var(--ds-background-neutral), var(--ds-background-neutral));
 }

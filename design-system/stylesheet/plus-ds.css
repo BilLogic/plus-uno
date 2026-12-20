@@ -17327,10 +17327,12 @@
   .plus-sidebar-account__bell-glyphs i {
     font-size: var(--icon-md);
   }
-  .plus-sidebar-account__bell-count {
+  .plus-sidebar-account__bell-glyphs .plus-sidebar-account__bell-count {
     position: absolute;
-    inset-block-start: calc(-1 * var(--stack-sm));
-    inset-inline-start: calc(-1 * var(--inline-sm));
+    inset-inline-end: calc(50% - var(--inline-sm) - var(--plus-count-min));
+    inset-block-end: calc(100% - var(--pad-y-sm));
+    background-color: var(--ds-surface);
+    background-image: linear-gradient(var(--ds-background-neutral), var(--ds-background-neutral));
   }
   /**
    * SidebarTab Styles
@@ -19904,6 +19906,10 @@
     background-color: var(--ds-surface);
     box-shadow: 0 0 0 var(--page-border-width) var(--ds-border-surface);
   }
+  .plus-frame__surface:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
   .plus-frame__surface .plus-template-page {
     padding: 0;
     background-color: transparent;
@@ -20087,9 +20093,6 @@
   .plus-frame__splitter:focus-visible, .plus-frame__splitter[data-focus-visible] {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
-  }
-  .plus-frame__panel-host {
-    display: contents;
   }
   .plus-frame__sidebar-host {
     display: contents;
