@@ -258,8 +258,8 @@ const TreeSelect = (rawProps) => {
     }), [selectedValues, isMulti, agentOptions, isOpen, disabled, invalid, required]);
 
     const agentActions = useMemo(() => ({
-        open: openTree,
-        close: () => setIsOpen(false),
+        // Not `open` and `close`: with a list as the value, ui-sdk reads those as "open which item?".
+        setOpen: (next) => (next ? openTree() : setIsOpen(false)),
         setValue: (next) => {
             if (disabled) return;
             if (!isMulti) {
