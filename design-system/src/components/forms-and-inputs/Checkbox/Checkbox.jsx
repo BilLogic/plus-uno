@@ -1,83 +1,104 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
+import { Checkbox as SdkCheckbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 import useFieldId from '../useFieldId';
 import { choiceClasses, activateChoiceTile } from '../choiceItem';
-import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription, useFieldsetDisabled } from '@/lib/field';
+import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription } from '@/lib/field';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import './Checkbox.scss';
 
 /**
  * Checkbox — single boolean control with optional indeterminate state.
- * Supports controlled (`isChecked`) and uncontrolled (`defaultChecked`) usage.
+ * Supports controlled (`checked`) and uncontrolled (`defaultChecked`) usage.
  *
- * Built on Base UI's Checkbox: a `role="checkbox"` span with a hidden native
+ * Built on ui-sdk's Checkbox: a `role="checkbox"` button with a hidden native
  * input beside it for form submission, wrapped in `FieldFrame` (A7) for the
- * label and the description caption. `isInvalid` marks the unselected box
+ * label and the description caption. `invalid` marks the unselected box
  * only, through `aria-invalid` scoped off `data-checked` in the stylesheet.
  */
-const Checkbox = ({
-    id,
-    name,
-    label,
-    value,
-    isChecked,
-    defaultChecked,
-    isIndeterminate = false,
-    /** Marks the unselected box as failing validation. A selected box does not change. */
-    isInvalid = false,
-    isDisabled = false,
-    /**
-     * Shown and announced, not changeable. Unlike `isDisabled` the box stays in
-     * the tab order and keeps full contrast, so the answer can still be read.
-     */
-    isReadOnly = false,
-    labelMarker,
-    isRequired = false,
-    /** Secondary text under the label. It describes the box; it does not name it. */
-    description,
-    /** Decorative picture shown above the label when `appearance` is `tile`. */
-    illustration,
-    /** `card` draws the choice as a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. */
-    appearance = 'plain',
-    onChange,
-    onFocus,
-    onBlur,
-    onClick,
-    className = '',
-    style,
-    testId,
-    ...props
-}) => {
+const Checkbox = (rawProps) => {
+    const {
+        id,
+        name,
+        label,
+        value,
+        checked,
+        defaultChecked,
+        isIndeterminate = false,
+        /** Marks the unselected box as failing validation. A selected box does not change. */
+        invalid = false,
+        disabled = false,
+        /**
+         * Shown and announced, not changeable. Unlike `disabled` the box stays in
+         * the tab order and keeps full contrast, so the answer can still be read.
+         */
+        readOnly = false,
+        labelMarker,
+        required = false,
+        /** Secondary text under the label. It describes the box; it does not name it. */
+        description,
+        /** Decorative picture shown above the label when `appearance` is `tile`. */
+        illustration,
+        /** `card` draws the choice as a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. */
+        appearance = 'plain',
+        /** Set by `CheckboxGroup`: takes state from the ambient ui-sdk CheckboxGroup. Not for direct use. */
+        grouped = false,
+        onCheckedChange,
+        onChange,
+        onFocus,
+        onBlur,
+        onClick,
+        className = '',
+        style,
+        testId,
+        ref,
+        ...props
+    } = resolveLegacyProps('Checkbox', rawProps);
+
     const fieldId = useFieldId(id);
-    const fieldsetDisabled = useFieldsetDisabled();
-    const disabled = isDisabled || fieldsetDisabled;
-    const isControlled = isChecked !== undefined;
+    const isControlled = checked !== undefined;
+    const [internalChecked, setInternalChecked] = useState(() => Boolean(defaultChecked));
     const isTile = appearance === 'tile';
     const isSoft = appearance === 'soft';
     const isCard = appearance === 'card';
-    const tone = isInvalid ? 'invalid' : undefined;
+    const tone = invalid ? 'invalid' : undefined;
     const { control } = toneProps(tone);
     const { 'aria-describedby': describedBy, ...inputRest } = props;
     const { messageId, describedBy: computedDescribedBy } = fieldDescription({
         fieldId, message: description, describedBy,
     });
 
-    const handleCheckedChange = (checked) => {
-        onChange?.({ target: { name, value, checked } });
+    const currentChecked = isIndeterminate
+        ? 'indeterminate'
+        : (isControlled ? Boolean(checked) : internalChecked);
+
+    const checkedProps = grouped
+        ? (isIndeterminate ? { checked: 'indeterminate' } : {})
+        : {
+            checked: currentChecked,
+            ...(isControlled ? {} : { defaultChecked: Boolean(defaultChecked) }),
+        };
+
+    const handleCheckedChange = (nextChecked, details) => {
+        if (!grouped && !isControlled) {
+            setInternalChecked(Boolean(nextChecked));
+        }
+        onCheckedChange?.(nextChecked, details);
+        onChange?.({ target: { name, value, checked: nextChecked } });
     };
 
     const wrapperClasses = [
         'plus-form-checkbox-wrapper',
         isIndeterminate ? 'plus-form-checkbox-indeterminate' : '',
-        isInvalid ? 'plus-form-checkbox-invalid' : '',
-        choiceClasses({ appearance, readOnly: isReadOnly }),
+        invalid ? 'plus-form-checkbox-invalid' : '',
+        choiceClasses({ appearance, readOnly }),
         className,
     ].filter(Boolean).join(' ');
 
     return (
         <FieldFrame
             disabled={disabled}
-            invalid={isInvalid}
+            invalid={invalid}
             className={wrapperClasses}
             style={style}
             onClick={isTile || isSoft || isCard ? activateChoiceTile : undefined}
@@ -88,16 +109,14 @@ const Checkbox = ({
                 </div>
             )}
             <div className="plus-form-checkbox-row">
-                <BaseCheckbox.Root
+                <SdkCheckbox
+                    ref={ref}
                     id={fieldId}
-                    name={name}
-                    value={value}
-                    checked={isControlled ? isChecked : undefined}
-                    defaultChecked={!isControlled ? defaultChecked : undefined}
+                    name={grouped ? undefined : name}
+                    value={value !== undefined ? String(value) : undefined}
                     disabled={disabled}
-                    readOnly={isReadOnly}
-                    required={isRequired}
-                    indeterminate={isIndeterminate}
+                    readOnly={readOnly}
+                    required={required}
                     onCheckedChange={handleCheckedChange}
                     onFocus={onFocus}
                     onBlur={onBlur}
@@ -105,12 +124,13 @@ const Checkbox = ({
                     className="plus-form-checkbox"
                     aria-describedby={computedDescribedBy}
                     data-testid={testId}
+                    {...checkedProps}
                     {...control}
                     {...inputRest}
                 >
-                    <BaseCheckbox.Indicator keepMounted className="plus-form-checkbox-indicator" />
-                </BaseCheckbox.Root>
-                <FieldLabel htmlFor={fieldId} labelMarker={labelMarker} isRequired={isRequired} name={name} className="plus-form-checkbox-label">
+                    <CheckboxIndicator keepMounted className="plus-form-checkbox-indicator" />
+                </SdkCheckbox>
+                <FieldLabel htmlFor={fieldId} labelMarker={labelMarker} isRequired={required} name={name} className="plus-form-checkbox-label">
                     {label}
                 </FieldLabel>
                 {isSoft && (
@@ -134,21 +154,31 @@ Checkbox.propTypes = {
     label: PropTypes.node,
     /** The value submitted with a form when the box is selected, and sent in the `onChange` payload. */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    /** Whether the box is selected. Pass it, with `onChange`, to control the checkbox. */
+    /** Whether the box is selected. Pass it, with `onCheckedChange`, to control the checkbox. */
+    checked: PropTypes.bool,
+    /** Deprecated alias for `checked`. */
     isChecked: PropTypes.bool,
-    /** Whether the box starts selected, when `isChecked` is not controlling it. */
+    /** Whether the box starts selected, when `checked` is not controlling it. */
     defaultChecked: PropTypes.bool,
     /** Shows the mixed state, for a parent whose children are only partly selected. */
     isIndeterminate: PropTypes.bool,
     /** Draws the error state, for a choice that fails validation. */
+    invalid: PropTypes.bool,
+    /** Deprecated alias for `invalid`. */
     isInvalid: PropTypes.bool,
     /** Prevents interaction and dims the checkbox. */
+    disabled: PropTypes.bool,
+    /** Deprecated alias for `disabled`. */
     isDisabled: PropTypes.bool,
     /** Shows the state without letting the user change it. */
+    readOnly: PropTypes.bool,
+    /** Deprecated alias for `readOnly`. */
     isReadOnly: PropTypes.bool,
     /** Marks the form's minority case in plain text after the label: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Sets the required constraint (`aria-required`) on the checkbox. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
+    required: PropTypes.bool,
+    /** Deprecated alias for `required`. */
     isRequired: PropTypes.bool,
     /** Secondary text under the label. It describes the box and does not name it. */
     description: PropTypes.node,
@@ -156,7 +186,11 @@ Checkbox.propTypes = {
     illustration: PropTypes.node,
     /** `plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. */
     appearance: PropTypes.oneOf(['plain', 'card', 'soft', 'tile']),
-    /** Called with `{ target: { name, value, checked } }` when the box is toggled. */
+    /** Set by `CheckboxGroup`. Not for direct use. */
+    grouped: PropTypes.bool,
+    /** Called with `(checked, details)` when the box is toggled. */
+    onCheckedChange: PropTypes.func,
+    /** Deprecated. Called with `{ target: { name, value, checked } }` when the box is toggled; use `onCheckedChange`. */
     onChange: PropTypes.func,
     /** Called with the focus event when the checkbox gains focus. */
     onFocus: PropTypes.func,

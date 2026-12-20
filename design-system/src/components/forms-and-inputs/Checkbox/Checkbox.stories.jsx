@@ -38,23 +38,23 @@ export default {
             options: ['plain', 'card', 'soft', 'tile'],
             table: { category: 'Design' },
         },
-        isChecked: { table: { disable: true, category: 'Development' } },
+        checked: { table: { disable: true, category: 'Development' } },
         isIndeterminate: {
             control: 'boolean',
             description: 'Mixed state, for a parent of partly selected children',
             table: { category: 'State' },
         },
-        isInvalid: {
+        invalid: {
             control: 'boolean',
             description: 'Marks the unselected box as failing validation',
             table: { category: 'State' },
         },
-        isDisabled: {
+        disabled: {
             control: 'boolean',
             description: 'Disable the checkbox',
             table: { category: 'Behavior' },
         },
-        isRequired: {
+        required: {
             control: 'boolean',
             description: 'Set aria-required on the checkbox',
             table: { category: 'Behavior' },
@@ -65,7 +65,7 @@ export default {
             description: 'Minority marker after the label',
             table: { category: 'Content' },
         },
-        isReadOnly: {
+        readOnly: {
             control: 'boolean',
             description: 'Shown and announced, not changeable',
             table: { category: 'Behavior' },
@@ -98,8 +98,8 @@ export const States = () => (
         <Checkbox id="cb-unchecked" label="Unselected" />
         <Checkbox id="cb-checked" label="Selected" defaultChecked />
         <Checkbox id="cb-indeterminate" label="Mixed" isIndeterminate />
-        <Checkbox id="cb-disabled" label="Disabled" isDisabled />
-        <Checkbox id="cb-disabled-on" label="Disabled and selected" isDisabled defaultChecked />
+        <Checkbox id="cb-disabled" label="Disabled" disabled />
+        <Checkbox id="cb-disabled-on" label="Disabled and selected" disabled defaultChecked />
     </div>
 );
 
@@ -117,8 +117,8 @@ export const Content = () => (
  */
 export const Invalid = () => (
     <div style={stack}>
-        <Checkbox id="cb-invalid" label="I accept the terms" isInvalid />
-        <Checkbox id="cb-invalid-on" label="Selected stays selected" isInvalid defaultChecked />
+        <Checkbox id="cb-invalid" label="I accept the terms" invalid />
+        <Checkbox id="cb-invalid-on" label="Selected stays selected" invalid defaultChecked />
     </div>
 );
 Invalid.play = async ({ canvasElement }) => {
@@ -138,23 +138,23 @@ export const SelectAll = () => {
     const [picked, setPicked] = useState({ mon: true, tue: false, wed: false });
     const keys = Object.keys(picked);
     const count = keys.filter((k) => picked[k]).length;
-    const toggleAll = (event) => setPicked(Object.fromEntries(keys.map((k) => [k, event.target.checked])));
+    const toggleAll = (next) => setPicked(Object.fromEntries(keys.map((k) => [k, next])));
     return (
         <div style={stack}>
             <Checkbox
                 id="cb-all"
                 label="All days"
-                isChecked={count === keys.length}
+                checked={count === keys.length}
                 isIndeterminate={count > 0 && count < keys.length}
-                onChange={toggleAll}
+                onCheckedChange={toggleAll}
             />
             {keys.map((k) => (
                 <div key={k} style={{ paddingLeft: 'var(--stack-lg)' }}>
                     <Checkbox
                         id={`cb-${k}`}
                         label={k}
-                        isChecked={picked[k]}
-                        onChange={(event) => setPicked({ ...picked, [k]: event.target.checked })}
+                        checked={picked[k]}
+                        onCheckedChange={(next) => setPicked({ ...picked, [k]: next })}
                     />
                 </div>
             ))}
@@ -186,8 +186,8 @@ export const CheckboxGroup = () => {
                 legend="Reason for request"
                 options={options}
                 value={picked}
-                onChange={setPicked}
-                isRequired
+                onValueChange={setPicked}
+                required
             />
             <p className="body-default" style={{ margin: 0 }} data-testid="checkbox-group-value">Picked: {picked.join(', ') || 'none'}</p>
         </div>
@@ -209,13 +209,13 @@ export const Interactive = (args) => {
             id="checkbox-interactive"
             name="checkbox-interactive"
             label={args.label}
-            isChecked={checked}
+            checked={checked}
             isIndeterminate={args.isIndeterminate}
-            isInvalid={args.isInvalid}
-            isDisabled={args.isDisabled}
-            isRequired={args.isRequired}
-            isReadOnly={args.isReadOnly}
-            onChange={(e) => setChecked(e.target.checked)}
+            invalid={args.invalid}
+            disabled={args.disabled}
+            required={args.required}
+            readOnly={args.readOnly}
+            onCheckedChange={(next) => setChecked(next)}
         />
     );
 };
@@ -223,10 +223,10 @@ export const Interactive = (args) => {
 Interactive.args = {
     label: 'Send session recap',
     isIndeterminate: false,
-    isInvalid: false,
-    isDisabled: false,
-    isRequired: false,
-    isReadOnly: false,
+    invalid: false,
+    disabled: false,
+    required: false,
+    readOnly: false,
 };
 
 /**
@@ -235,8 +235,8 @@ Interactive.args = {
  */
 export const ReadOnly = () => (
     <div style={stack}>
-        <Checkbox id="checkbox-readonly-on" label="Background check complete" defaultChecked isReadOnly />
-        <Checkbox id="checkbox-readonly-off" label="Training complete" isReadOnly />
+        <Checkbox id="checkbox-readonly-on" label="Background check complete" defaultChecked readOnly />
+        <Checkbox id="checkbox-readonly-off" label="Training complete" readOnly />
     </div>
 );
 ReadOnly.play = async ({ canvasElement }) => {
@@ -312,7 +312,7 @@ export const HoverStep = () => (
     <div style={stack}>
         <Checkbox id="checkbox-hover" label="Checked" defaultChecked />
         <Checkbox id="checkbox-hover-off" label="Unchecked" />
-        <Checkbox id="checkbox-hover-disabled" label="Disabled" defaultChecked isDisabled />
+        <Checkbox id="checkbox-hover-disabled" label="Disabled" defaultChecked disabled />
     </div>
 );
 HoverStep.parameters = { docs: { disable: true } };
@@ -381,7 +381,7 @@ export const Mixed = {
 };
 
 export const Disabled = {
-    render: () => <Checkbox id="cb-ex-disabled" label="Not available" isDisabled />,
+    render: () => <Checkbox id="cb-ex-disabled" label="Not available" disabled />,
     play: async ({ canvasElement }) => {
         const el = box(canvasElement, 'Not available');
         await expect(el).toHaveAttribute('data-disabled');
@@ -396,7 +396,7 @@ export const Disabled = {
 
 /** Disabled for a prerequisite the person can fix here; the description says what to do and stays at full contrast. */
 export const DisabledWithReason = {
-    render: () => <Checkbox id="cb-ex-reason" label="Text me reminders" description="Add a phone number first." isDisabled />,
+    render: () => <Checkbox id="cb-ex-reason" label="Text me reminders" description="Add a phone number first." disabled />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const el = box(canvasElement, 'Text me reminders');
@@ -409,7 +409,7 @@ export const DisabledWithReason = {
 };
 
 export const Required = {
-    render: () => <Checkbox id="cb-ex-required" label="I accept the terms" isRequired labelMarker="required" />,
+    render: () => <Checkbox id="cb-ex-required" label="I accept the terms" required labelMarker="required" />,
     play: async ({ canvasElement }) => {
         const cb = within(canvasElement).getByRole('checkbox', { name: 'I accept the terms' });
         await expect(cb).toHaveAttribute('aria-required', 'true');
