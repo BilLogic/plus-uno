@@ -3996,6 +3996,270 @@
       ]
     },
     {
+      "name": "ColorPicker",
+      "kind": "component",
+      "import": "import { ColorPicker } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/ColorPicker/ColorPicker.jsx",
+      "summary": "Form field for choosing a single color from presets or custom controls. ui-sdk manages dragging, keyboard steps, color parsing, and form submission.",
+      "props": [
+        {
+          "name": "label",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Visible label above the field.",
+          "deprecated": null
+        },
+        {
+          "name": "labelMarker",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "required",
+            "optional"
+          ],
+          "description": "Marks the form's minority case in plain text after the label: `required` or `optional`.",
+          "deprecated": null
+        },
+        {
+          "name": "isLabelHidden",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Hides the label visually while keeping it in the DOM to name the field.",
+          "deprecated": null
+        },
+        {
+          "name": "info",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Text for an info tooltip beside the label.",
+          "deprecated": null
+        },
+        {
+          "name": "caption",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Standing help shown under the field when no error message is active.",
+          "deprecated": null
+        },
+        {
+          "name": "invalid",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Draws the error border, focus ring, and alert icon on the field.",
+          "deprecated": null
+        },
+        {
+          "name": "errorMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Error message shown under the field when `invalid` is true.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Disables the field and stops the popup from opening.",
+          "deprecated": null
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Id of the field button, which the label points at. A generated id is used when omitted.",
+          "deprecated": null
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Form key used when submitting the selected hex color.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled hex color value.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Starting hex color for an uncontrolled picker; defaults to `#000000`.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` on every step of a drag, key press, or preset pick.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueCommit",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` once a drag, key press, or typed color finishes.",
+          "deprecated": null
+        },
+        {
+          "name": "presets",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "List of `{ value, label }` preset swatches shown at the top of the popup.",
+          "deprecated": null
+        },
+        {
+          "name": "open",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled open state of the color popup.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Starting open state for an uncontrolled popup.",
+          "deprecated": null
+        },
+        {
+          "name": "onOpenChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(open, details)` when the popup opens or closes.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class on the outer field wrapper, beside `plus-color-picker`.",
+          "deprecated": null
+        },
+        {
+          "name": "style",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Inline style on the outer field wrapper.",
+          "deprecated": null
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Maps to `data-testid` on the field button.",
+          "deprecated": null
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Accessible name for the field when no visible label is provided.",
+          "deprecated": null
+        },
+        {
+          "name": "aria-describedby",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra element ids describing the field; the caption message id is appended.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Closed",
+        "Presets",
+        "Custom",
+        "Disabled",
+        "Invalid",
+        "Focused",
+        "Narrow",
+        "OwnPresets",
+        "Interactive"
+      ],
+      "tokens": [
+        "--anchor-width",
+        "--available-height",
+        "--border-width-default",
+        "--border-width-selected",
+        "--control-sm",
+        "--ds-background-disabled",
+        "--ds-border",
+        "--ds-border-disabled",
+        "--ds-border-input",
+        "--ds-icon",
+        "--ds-icon-inverse",
+        "--ds-shadow-raised",
+        "--field-gap",
+        "--field-width-md",
+        "--field-width-xl",
+        "--focus-ring-width",
+        "--icon-md",
+        "--picked-color",
+        "--picked-edge",
+        "--picked-hue",
+        "--picker-area-height",
+        "--picker-chip-radius",
+        "--picker-thumb-size",
+        "--picker-track-height",
+        "--popup-gap-screen",
+        "--radius-control-md",
+        "--radius-control-sm",
+        "--radius-full",
+        "--stack-lg",
+        "--thumb-edge"
+      ]
+    },
+    {
       "name": "Comment",
       "kind": "component",
       "import": "import { Comment } from '@/components';",

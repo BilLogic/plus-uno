@@ -1,0 +1,217 @@
+@use '../../../styles/state' as *;
+
+.plus-color-picker__control {
+    inline-size: 100%;
+}
+
+.plus-color-picker__field {
+    text-align: start;
+    cursor: pointer;
+
+    &:disabled {
+        cursor: not-allowed;
+    }
+}
+
+.plus-color-picker__value {
+    display: flex;
+    align-items: center;
+    gap: var(--field-gap);
+    min-inline-size: 0;
+}
+
+.plus-color-picker__hex {
+    text-transform: uppercase;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.plus-color-picker__chip {
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+    flex: none;
+    border-radius: var(--picker-chip-radius);
+    background-color: var(--picked-color);
+    box-shadow: inset 0 0 0 var(--border-width-default) var(--ds-border);
+}
+
+.plus-field--disabled .plus-color-picker__chip {
+    background-color: var(--ds-background-disabled);
+    box-shadow: inset 0 0 0 var(--border-width-default) var(--ds-border-disabled);
+}
+
+.plus-popup.plus-color-picker__popup {
+    inline-size: clamp(var(--field-width-md), var(--anchor-width, 0px), var(--field-width-xl));
+    min-width: 0;
+    max-width: calc(100vw - 2 * var(--popup-gap-screen));
+    // In a short window, or zoomed in, the popup scrolls so Hex stays in reach.
+    // ui-sdk measures the room left on the element itself; this is the value before it does.
+    --available-height: 100vh;
+
+    max-height: var(--available-height);
+    overflow-y: auto;
+}
+
+.plus-color-picker__panel {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-lg);
+}
+
+.plus-color-picker__presets {
+    display: grid;
+    grid-template-columns: repeat(5, var(--control-sm));
+    justify-content: space-between;
+    row-gap: var(--stack-lg);
+
+    @container (min-width: 300px) {
+        grid-template-columns: repeat(10, var(--control-sm));
+    }
+}
+
+.plus-color-picker__preset {
+    position: relative;
+    inline-size: var(--control-sm);
+    block-size: var(--control-sm);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control-sm);
+    background-color: var(--picked-color);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+
+    --picked-edge: var(--ds-border);
+
+    @include plus-state((hovered: (--picked-edge: var(--ds-border-input))));
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: inset 0 0 0 var(--border-width-default) var(--picked-edge);
+        pointer-events: none;
+    }
+
+}
+
+.plus-color-picker__check {
+    position: relative;
+    color: var(--ds-icon-inverse);
+    visibility: hidden;
+
+    .plus-color-picker__preset[data-selected] & {
+        visibility: visible;
+    }
+
+    .plus-color-picker__preset--light & {
+        color: var(--ds-icon);
+    }
+}
+
+.plus-color-picker__custom {
+    align-self: center;
+}
+
+.plus-color-picker__area {
+    position: relative;
+    block-size: var(--picker-area-height);
+    border-radius: var(--radius-control-md);
+    // Saturation across, brightness up: white to the hue, under black from below.
+    // These are the color space itself, so they are not tokens and never change with the mode.
+    background:
+        linear-gradient(to top, black, transparent),
+        linear-gradient(to right, white, var(--picked-hue));
+    cursor: crosshair;
+}
+
+.plus-color-picker__hue {
+    position: relative;
+    block-size: var(--picker-track-height);
+    border-radius: var(--radius-full);
+    // Every hue in order, the color space itself.
+    background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red);
+    cursor: pointer;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        inset-block: calc((var(--picker-track-height) - var(--control-sm)) / 2);
+    }
+}
+
+.plus-color-picker__thumb {
+    box-sizing: border-box;
+    inline-size: var(--picker-thumb-size);
+    block-size: var(--picker-thumb-size);
+    translate: -50% -50%;
+    border-radius: var(--radius-full);
+    --thumb-edge: calc(var(--border-width-selected) + var(--border-width-default));
+
+    border: var(--thumb-edge) solid var(--ds-icon-inverse);
+    background-color: var(--picked-color);
+    box-shadow: var(--ds-shadow-raised);
+    cursor: grab;
+
+    &:focus {
+        @include plus-ring-reset;
+        box-shadow: var(--ds-shadow-raised);
+    }
+
+    &:focus-visible {
+        @include plus-ring();
+    }
+
+    // White behind the focus ring, so the ring reads on any color in the area.
+    // Below zero, or it paints over the ring.
+    &::after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: calc(-1 * var(--thumb-edge));
+        border-radius: inherit;
+        box-shadow: 0 0 0 calc(3 * var(--focus-ring-width)) var(--ds-icon-inverse);
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    &:focus-visible::after {
+        visibility: visible;
+    }
+
+    &[data-dragging] {
+        cursor: grabbing;
+    }
+
+    &[data-disabled] {
+        cursor: not-allowed;
+    }
+}
+
+.plus-color-picker__thumb--hue {
+    inset-block-start: 50%;
+    z-index: 1;
+}
+
+@media (forced-colors: active) {
+    .plus-color-picker__chip,
+    .plus-color-picker__preset,
+    .plus-color-picker__area,
+    .plus-color-picker__hue,
+    .plus-color-picker__thumb {
+        forced-color-adjust: none;
+    }
+
+    .plus-color-picker__preset::before {
+        box-shadow: inset 0 0 0 var(--border-width-default) CanvasText;
+    }
+
+    .plus-color-picker__preset:focus-visible,
+    .plus-color-picker__thumb:focus-visible {
+        @include plus-ring($ring-token: Highlight);
+    }
+}

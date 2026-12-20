@@ -204,6 +204,10 @@ Tokens one component owns, named for it.
 --page-header-gap  /* Horizontal gap between a PageHeader title and its actions. */
 --page-header-stack  /* Vertical gap between a PageHeader breadcrumbs row, title row and bottom bar. */
 --page-text-line  /* Line height the page body gives text that sets no text style of its own. */
+--picker-area-height  /* Height of the area people drag in to choose a color in a Color picker. */
+--picker-chip-radius  /* Corner rounding of the small square that shows the chosen color in a Color picker. */
+--picker-thumb-size  /* Diameter of the dot that marks the color in a Color picker's area and hue slider. */
+--picker-track-height  /* Height of the hue slider in a Color picker. */
 --popup-clip-reach  /* Gutter around a Popup or menu in a story stage, so its shadow and the menu are never cut. */
 --popup-max-width  /* Widest an auto-width Popup grows to fit its content, unless its trigger is wider. */
 --popup-min-width  /* Narrowest an auto-width Popup gets, unless its trigger is wider. */

@@ -366,6 +366,13 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'ColorPicker',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'The field border changes color on hover, focus and error. An error message makes room, then fades in; it fades, then the room closes, once the color is fixed. The popup fades as every Popup does. The dots follow the pointer and the keys at once, with no easing.' },
+    },
+  },
+  {
     name: 'OneTimeCode',
     tier: 'component',
     events: {

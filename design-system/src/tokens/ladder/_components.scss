@@ -221,6 +221,12 @@
     --timeline-event-radius: var(--radius-sm);
     --timeline-gap: var(--space-125);
 
+    /* Color picker */
+    --picker-area-height: calc(var(--space-400) * 2);
+    --picker-track-height: var(--space-075);
+    --picker-chip-radius: var(--radius-sm);
+    --picker-thumb-size: var(--space-100);
+
     /* Avatar */
     --avatar-size-96: calc(var(--space-300) * 2);
     --avatar-size-128: calc(var(--space-400) * 2);
