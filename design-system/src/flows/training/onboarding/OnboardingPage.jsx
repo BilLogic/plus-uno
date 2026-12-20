@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Icon, Link, ProgressBar, Sidebar, Skeleton, VisuallyHidden } from '@/components';
+import { Button, Icon, Link, ProgressBar, Sidebar, Skeleton, VisuallyHidden } from '@/components';
 import { Frame, Page, Section } from '@/templates';
 
 import { INBOX_COUNT, ONBOARDING_PAGE, modulesPageOf } from './fixtures.js';
@@ -118,23 +118,9 @@ const AlsoRow = ({ item, onAction }) => (
             {item.external ? (
                 <Link href={item.href} isOpenInNewWindow>{item.action}</Link>
             ) : (
-                <span>
-                    <Link
-                        href="#"
-                        role="button"
-                        onClick={(event) => {
-                            event.preventDefault();
-                            onAction?.(item);
-                        }}
-                        onKeyDown={(event) => {
-                            if (event.key === ' ') {
-                                event.preventDefault();
-                                onAction?.(item);
-                            }
-                        }}
-                    >
-                        {item.action}
-                    </Link>
+                // The link-styled Button has side padding and an edge; pull it back so its label starts on the text edge.
+                <span style={{ marginInlineStart: 'calc(-1 * (var(--pad-x-md) + var(--border-width-default)))' }}>
+                    <Button appearance="link" text={item.action} onClick={() => onAction?.(item)} />
                 </span>
             )}
         </div>
