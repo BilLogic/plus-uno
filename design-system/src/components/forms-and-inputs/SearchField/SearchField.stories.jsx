@@ -302,13 +302,15 @@ const FocusedDemo = (args) => {
     );
 };
 
-/** The panel opens right under the field, at least as wide as it. */
+/** The panel opens right under the field, at least as wide as it, and never closer than 8px to the screen's edge. */
 const expectPanelUnderField = async (input) => waitFor(() => {
     const field = input.closest('.plus-search-field').getBoundingClientRect();
     const panel = input.ownerDocument.querySelector('.plus-search-field__popup').getBoundingClientRect();
-    expect(Math.abs(panel.left - field.left)).toBeLessThanOrEqual(1);
-    expect(Math.abs(panel.top - field.bottom - 4)).toBeLessThanOrEqual(1);
-    expect(panel.width).toBeGreaterThanOrEqual(field.width - 1);
+    expect({
+        left: Math.round(panel.left),
+        gap: Math.round(panel.top - field.bottom),
+        isNarrower: panel.width < field.width - 1,
+    }).toEqual({ left: Math.round(Math.max(field.left, 8)), gap: 4, isNarrower: false });
 });
 
 /** Focused opens a panel under the field: recent searches, grouped matches, See all. */
