@@ -145,6 +145,14 @@ describe('Accordion — interaction and disclosure', () => {
         await waitFor(() => expect(screen.queryByText('Notes from the session.')).toBeNull());
     });
 
+    it('moves focus to the header when a panel that holds focus closes', async () => {
+        const items = [{ value: 'a', header: 'Notes', body: <button type="button">Edit</button> }];
+        const { rerender } = render(<Accordion items={items} value="a" />);
+        screen.getByRole('button', { name: 'Edit' }).focus();
+        rerender(<Accordion items={items} value={null} />);
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Notes' })).toHaveFocus());
+    });
+
     it('uses the next heading level and names each open region by its header', () => {
         render(
             <HeadingLevelContext.Provider value={2}>
