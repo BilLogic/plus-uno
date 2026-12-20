@@ -566,9 +566,9 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             }}
         >
             <SearchField label="Search actions and pages" placeholder="Search actions and pages" />
-            <div style={{ paddingTop: 'var(--stack-sm)' }}>
-                <OptionRow role="presentation" label="Start goal check-in" highlighted />
-                <OptionRow role="presentation" label="Sessions" />
+            <div role="listbox" aria-label="Actions" style={{ paddingTop: 'var(--stack-sm)' }}>
+                <OptionRow label="Start goal check-in" highlighted />
+                <OptionRow label="Sessions" />
             </div>
         </div>
     ),

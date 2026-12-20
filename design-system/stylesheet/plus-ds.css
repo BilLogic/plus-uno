@@ -6320,8 +6320,9 @@
   }
   .plus-modal-blanket {
     transform-origin: var(--transform-origin, var(--plus-overlay-origin, center));
+    --layer-popup: var(--layer-modal);
   }
-  .plus-modal-blanket > * {
+  :where(.plus-modal-blanket) > :where(*) {
     z-index: var(--layer-modal);
   }
   .plus-modal-blanket > .plus-dialog,
