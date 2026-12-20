@@ -627,8 +627,6 @@ export const DS_FACTS: BakedDsFacts = {
 {"not":"TagInput required / disabled / readOnly","use":["TagInput.isRequired","TagInput.isDisabled","TagInput.isReadOnly"]},
 {"not":"RichTextEditor readOnly / disabled","use":["RichTextEditor.isReadOnly","RichTextEditor.isDisabled"]},
 {"not":"InlineEditableTextfield required","use":["InlineEditableTextfield.isRequired"]},
-{"not":"Select open","use":["Select.isOpen"]},
-{"not":"PopupSelect open","use":["PopupSelect.isOpen"]},
 {"not":"FilterMenu open","use":["FilterMenu.isOpen"]},
 {"not":"DropdownMenu loading","use":["DropdownMenu.isLoading"]},
 {"not":"Section loading","use":["Section.isLoading"]},

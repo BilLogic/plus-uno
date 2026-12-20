@@ -130,11 +130,11 @@ const CallOffModal = ({
                         placeholder="Choose a reason"
                         options={CALL_OFF_REASONS}
                         value={reason ?? ''}
-                        onChange={pickReason}
+                        onValueChange={pickReason}
                         onBlur={() => { if (!reason) setReasonError(REASON_ERROR); }}
                         isSearchable={false}
-                        isRequired
-                        isInvalid={Boolean(reasonError)}
+                        required
+                        invalid={Boolean(reasonError)}
                         errorMessage={reasonError}
                     />
                 </div>

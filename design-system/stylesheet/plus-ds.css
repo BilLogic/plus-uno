@@ -12831,6 +12831,43 @@
     font-size: var(--icon-sm);
     cursor: pointer;
   }
+  .plus-select-all {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--stack-md);
+    width: 100%;
+    box-sizing: border-box;
+    padding: var(--pad-y-md) var(--pad-x-md);
+    border-bottom: var(--border-width-default) solid var(--ds-border);
+    background-color: var(--ds-surface-overlay);
+    color: var(--ds-text);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    text-align: left;
+    cursor: pointer;
+  }
+  .plus-select-all:hover, .plus-select-all.is-highlighted {
+    background-image: linear-gradient(var(--ds-background-neutral-subtle-hovered), var(--ds-background-neutral-subtle-hovered));
+  }
+  .plus-select-all-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--select-check-size);
+    height: var(--select-check-size);
+    border: var(--border-width-default) solid var(--ds-border-input);
+    background-color: var(--ds-background-input);
+    border-radius: var(--radius-md);
+    font-size: var(--icon-sm);
+  }
+  .plus-select-all-mark.is-checked {
+    border-color: var(--ds-border-selected);
+    background-color: var(--ds-background-selected-bold);
+    color: var(--ds-icon-inverse);
+  }
   .plus-select-hint {
     display: block;
     padding: var(--pad-x-xs) var(--pad-x-md);
@@ -12846,6 +12883,13 @@
   }
   .plus-select-truncate .plus-field__content {
     overflow: hidden;
+  }
+  @media (forced-colors: active) {
+    .plus-select-all-mark.is-checked {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
   }
   /**
    * The five-slot item-row anatomy (`__start`, `__body`, `__label`,
@@ -13685,50 +13729,6 @@
   }
   .plus-listbox[data-open][data-instant=click], .plus-listbox[data-instant=keyboard] {
     animation: none;
-  }
-  .plus-select-all {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: var(--stack-md);
-    width: 100%;
-    box-sizing: border-box;
-    padding: var(--pad-y-md) var(--pad-x-md);
-    border-bottom: var(--border-width-default) solid var(--ds-border);
-    background-color: var(--ds-surface-overlay);
-    color: var(--ds-text);
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-    text-align: left;
-    cursor: pointer;
-  }
-  .plus-select-all:hover, .plus-select-all.is-highlighted {
-    background-image: linear-gradient(var(--ds-background-neutral-subtle-hovered), var(--ds-background-neutral-subtle-hovered));
-  }
-  .plus-select-all-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--select-check-size);
-    height: var(--select-check-size);
-    border: var(--border-width-default) solid var(--ds-border-input);
-    background-color: var(--ds-background-input);
-    border-radius: var(--radius-md);
-    font-size: var(--icon-sm);
-  }
-  .plus-select-all-mark.is-checked {
-    border-color: var(--ds-border-selected);
-    background-color: var(--ds-background-selected-bold);
-    color: var(--ds-icon-inverse);
-  }
-  @media (forced-colors: active) {
-    .plus-select-all-mark.is-checked {
-      forced-color-adjust: none;
-      background-color: Highlight;
-      color: HighlightText;
-    }
   }
   /*
    * OptionRow — the one row of every option list (Figma: Dropdown list Item,

@@ -620,7 +620,7 @@ export const TutorsPageBody = ({
                     trigger={trigger}
                     value={currentView}
                     options={VIEW_OPTIONS}
-                    onChange={handleViewChange}
+                    onValueChange={handleViewChange}
                     isSearchable={false}
                 />
             ),
@@ -635,7 +635,7 @@ export const TutorsPageBody = ({
                     trigger={trigger}
                     value={filters.status}
                     options={STATUS_OPTIONS}
-                    onChange={(val) => handleFilterChange('status', val)}
+                    onValueChange={(val) => handleFilterChange('status', val)}
                     isSearchable={false}
                 />
             ),
@@ -650,7 +650,7 @@ export const TutorsPageBody = ({
                     trigger={trigger}
                     value={filters.role}
                     options={ROLE_OPTIONS}
-                    onChange={(val) => handleFilterChange('role', val)}
+                    onValueChange={(val) => handleFilterChange('role', val)}
                     isSearchable={false}
                 />
             ),
@@ -665,7 +665,7 @@ export const TutorsPageBody = ({
                     trigger={trigger}
                     value={filters.missing}
                     options={MISSING_OPTIONS}
-                    onChange={(val) => handleFilterChange('missing', val)}
+                    onValueChange={(val) => handleFilterChange('missing', val)}
                     isSearchable={false}
                 />
             ),
@@ -683,7 +683,7 @@ export const TutorsPageBody = ({
                     trigger={trigger}
                     value={filters.university}
                     options={UNIVERSITY_OPTIONS}
-                    onChange={(val) => handleFilterChange('university', val)}
+                    onValueChange={(val) => handleFilterChange('university', val)}
                     isSearchable={false}
                 />
             ),
@@ -700,7 +700,7 @@ export const TutorsPageBody = ({
                 trigger={trigger}
                 value={filters.nextSession}
                 options={NEXT_SESSION_OPTIONS}
-                onChange={(val) => handleFilterChange('nextSession', val)}
+                onValueChange={(val) => handleFilterChange('nextSession', val)}
                 isSearchable={false}
             />
         ),

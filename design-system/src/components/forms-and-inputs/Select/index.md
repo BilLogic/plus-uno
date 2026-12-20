@@ -282,7 +282,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--body-sm` · `--body-sm-tracking` · `--ds-icon-subtle` · `--ds-text` · `--ds-text-subtle` · `--ds-text-subtlest` · `--icon-sm` · `--pad-x-md` · `--pad-x-xs` · `--stack-sm`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-background-input` · `--ds-background-neutral-subtle-hovered` · `--ds-background-selected-bold` · `--ds-border` · `--ds-border-input` · `--ds-border-selected` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtle` · `--ds-text-subtlest` · `--icon-sm` · `--pad-x-md` · `--pad-x-xs` · `--pad-y-md` · `--radius-md` · `--select-check-size` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/forms-and-inputs/Select/Select.scss`. Override these through the token layer, never with a literal.
 

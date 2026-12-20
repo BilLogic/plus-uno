@@ -63,8 +63,6 @@ Names agents reach for that this system does not have, or has retired. Write the
 | `TagInput required / disabled / readOnly` | `isRequired`, `isDisabled`, `isReadOnly` |
 | `RichTextEditor readOnly / disabled` | `isReadOnly`, `isDisabled` |
 | `InlineEditableTextfield required` | `isRequired` |
-| `Select open` | `isOpen` |
-| `PopupSelect open` | `isOpen` |
 | `FilterMenu open` | `isOpen` |
 | `DropdownMenu loading` | `isLoading` |
 | `Section loading` | `isLoading` |

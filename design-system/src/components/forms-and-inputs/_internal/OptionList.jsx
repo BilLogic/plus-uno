@@ -15,7 +15,6 @@ import OptionRow from './OptionRow';
 import ListboxMessage from './ListboxMessage';
 import { normalizeOption } from './optionShape';
 import './Listbox.scss';
-import './OptionList.scss';
 
 /** Past this many options, only the rows on screen are drawn. */
 export const VIRTUALIZE_ABOVE = 100;

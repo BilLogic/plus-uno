@@ -899,7 +899,7 @@ const ApprovalsTable = ({
                     label="View"
                     value={view}
                     options={VIEW_OPTIONS}
-                    onChange={changeView}
+                    onValueChange={changeView}
                     isSearchable={false}
                 />
             ),
@@ -914,7 +914,7 @@ const ApprovalsTable = ({
                     label="Scope"
                     value={scope}
                     options={SCOPE_OPTIONS}
-                    onChange={changeScope}
+                    onValueChange={changeScope}
                     isSearchable={false}
                 />
             ),
@@ -931,7 +931,7 @@ const ApprovalsTable = ({
                         label="School"
                         value={filters.school}
                         options={schoolOptions}
-                        onChange={(value) => setFilter('school', value)}
+                        onValueChange={(value) => setFilter('school', value)}
                         isSearchable={false}
                     />
                 ),
@@ -947,7 +947,7 @@ const ApprovalsTable = ({
                         label="Type"
                         value={filters.type}
                         options={typeOptions}
-                        onChange={(value) => setFilter('type', value)}
+                        onValueChange={(value) => setFilter('type', value)}
                         isSearchable={false}
                     />
                 ),
