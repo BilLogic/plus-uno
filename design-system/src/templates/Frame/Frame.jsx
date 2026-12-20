@@ -46,6 +46,16 @@ const writePanelMemory = (key, memory) => {
     }
 };
 
+/** The props ui-sdk gives its dialog content, without the dialog's own role and name: the Frame's areas bring theirs. */
+const withoutDialogNaming = ({
+    role: _role,
+    'aria-label': _label,
+    'aria-labelledby': _labelledBy,
+    'aria-describedby': _describedBy,
+    'aria-modal': _modal,
+    ...rest
+}) => rest;
+
 /** A toggle that can take focus: on the page, and not inside a Sidebar that is leaving. */
 const canFocus = (el) => Boolean(el?.isConnected && !el.closest('[inert]'));
 
@@ -154,7 +164,7 @@ const Frame = ({
     const panelLeaveTimer = useRef(null);
     const frameWidth = useOwnWidth(frameRef);
     // A page that scrolls and holds nothing to Tab to is itself a tab stop.
-    const surfaceTabIndex = useScrollTabStop(surfaceRef);
+    const surfaceTabIndex = useScrollTabStop(surfaceRef, surfaceDirect);
     const setPanelNode = useCallback((el) => {
         panelRef.current = el;
         setPanelNodeState(el);
@@ -330,7 +340,7 @@ const Frame = ({
         setHand(!opening ? false : true);
     }, [cancelLeave, setHand, setPanelOpen]);
 
-    // The agent's way to open or close the Sidebar: as the toggle would, with no focus move.
+    // The agent's way to open or close the Sidebar: as the toggle would, with focus moved only when it was in what closes.
     const setSidebarOpen = useCallback((next) => {
         if (typeof next !== 'boolean') return;
         cancelLeave();
@@ -339,6 +349,7 @@ const Frame = ({
         if (current === 'peeking' && !next) return;
         if (current !== 'peeking' && next === (current === 'docked' || current === 'overlay')) return;
         if (next && narrowRef.current && panelStateRef.current === 'overlay') setPanelOpen(false);
+        if (!next) refocusToggle.current = Boolean((raisedRef.current ?? dockedRef.current)?.contains(document.activeElement));
         setHand(next);
     }, [cancelLeave, setHand, setPanelOpen]);
 
@@ -370,6 +381,15 @@ const Frame = ({
         return () => document.removeEventListener('keydown', onKeyDown);
     }, [hasSidebar, toggle]);
 
+    // Escape closes a raised Sidebar and hands focus to the toggle that is left,
+    // unless what was opened from inside it (the Inbox) takes it first.
+    const escapeSidebar = useCallback((event) => {
+        if (giveEscapeToInner(event, raisedRef.current)) return false;
+        refocusToggle.current = true;
+        closeRaised();
+        return true;
+    }, [closeRaised]);
+
     // Opening a modal closes a floating Sidebar; a docked one stays. A modal
     // opened from inside the floating Sidebar loses its trigger with it, so
     // once that modal closes, focus goes to the toggle.
@@ -395,16 +415,14 @@ const Frame = ({
             // From inside the Panel it closes, floating or a docked AI panel; from the
             // Page only a floating one does, after the Sidebar.
             const panelFloats = panelOverlayOpenRef.current;
-            if ((panelFloats || panelDockedOpenRef.current) && panelRef.current?.contains(event.keyEvent.target)) {
-                setPanelOpen(false);
-            } else if (raisedNow) {
-                refocusToggle.current = true;
-                closeRaised();
-            } else if (panelFloats) {
-                setPanelOpen(false);
-            }
+            const escapePanel = () => {
+                if (!giveEscapeToInner(event.keyEvent, panelRef.current)) setPanelOpen(false);
+            };
+            if ((panelFloats || panelDockedOpenRef.current) && panelRef.current?.contains(event.keyEvent.target)) escapePanel();
+            else if (raisedNow) escapeSidebar(event.keyEvent);
+            else if (panelFloats) escapePanel();
         }
-    }), [closeRaised, setPanelOpen]);
+    }), [closeRaised, escapeSidebar, setPanelOpen]);
 
     /**
      * A raised Sidebar is a non-modal ui-sdk `Dialog`, and the Frame keeps the
@@ -423,24 +441,18 @@ const Frame = ({
                 return;
             }
         } else if (details?.reason === 'escape-key') {
-            if (giveEscapeToInner(details.event, raisedNode)) {
-                details.cancel();
-                return;
-            }
-            refocusToggle.current = true;
+            if (!escapeSidebar(details.event)) details.cancel();
+            return;
         }
         closeRaised();
     };
 
-    // Escape from the Page closes a raised Sidebar and hands focus to the toggle that is left.
+    // Escape from the Page closes it too.
     useSurfaceLayer({
         open: raised,
         surface: raisedNode,
         anywhere: true,
-        onEscape: () => {
-            refocusToggle.current = true;
-            closeRaised();
-        },
+        onEscape: escapeSidebar,
     });
 
     /* ------------------------------------------------------------- panel */
@@ -545,13 +557,13 @@ const Frame = ({
     }, [panelModal, panelShown, panelPeekShown]);
 
     // Opening moves focus in, docked or floating. A peek never takes it, and
-    // neither does a docked Panel that was already open when the Frame mounted
-    // (a reload must not steal focus).
-    const panelOpenOnMountRef = useRef(panelShown);
+    // neither does a docked Panel that no person just opened: one already open
+    // when the Frame mounted (a reload must not steal focus), or an agent's.
+    const panelOpenedQuietlyRef = useRef(panelShown);
     useEffect(() => {
-        if (!panelShown) panelOpenOnMountRef.current = false;
+        if (!panelShown) panelOpenedQuietlyRef.current = false;
     }, [panelShown]);
-    const panelInitialFocus = panelPeekShown || (panelOpenOnMountRef.current && panelState === 'docked') ? 'none' : 'auto';
+    const panelInitialFocus = panelPeekShown || (panelOpenedQuietlyRef.current && panelState === 'docked') ? 'none' : 'auto';
 
     // Closing hands focus back to what opened it, or to the toggle that is left
     // if that opener left the page. ui-sdk only asks when focus was inside or lost.
@@ -602,17 +614,9 @@ const Frame = ({
         // The splitter resizes from 1024 up; under it the Panel is fixed at 320, or full width under 768.
         const resizable = mode !== 'peek' && !lookNarrow;
         // ui-sdk names and roles the content as a dialog; the Panel is a landmark named by `panelLabel`.
-        return ({
-            'aria-labelledby': _labelledBy,
-            'aria-describedby': _describedBy,
-            'aria-label': _label,
-            'aria-modal': _modal,
-            role: _role,
-            style: theirStyle,
-            ...theirs
-        }) => (
+        return (theirs) => (
             <div
-                {...theirs}
+                {...withoutDialogNaming(theirs)}
                 // Modal overlays take dialog; docked, peeking, or non-modal floating Details stay a complementary landmark.
                 role={panelModal ? 'dialog' : 'complementary'}
                 aria-modal={panelModal ? 'true' : undefined}
@@ -621,7 +625,7 @@ const Frame = ({
                 className={`plus-frame__panel plus-frame__panel--${mode}${mode === 'overlay' && lookNarrow ? ' plus-frame__panel--narrow' : ''}`}
                 data-entering={panelEnteringRef.current ? 'true' : undefined}
                 data-reduced={reduced ? 'true' : undefined}
-                style={{ ...theirStyle, '--frame-panel-width': `${width}px` }}
+                style={{ ...theirs.style, '--frame-panel-width': `${width}px` }}
                 onPointerEnter={panelPeekShown ? cancelPanelLeave : undefined}
                 onPointerLeave={panelPeekShown ? leavePanel : undefined}
             >
@@ -658,24 +662,16 @@ const Frame = ({
     // Floating, it is the content of a non-modal ui-sdk `Dialog`, with no role or name of its own:
     // `theirs` are the props ui-sdk gives it (its ref and data attributes), minus the dialog's naming.
     const sidebarPanel = (isRaised, leaving, entering, theirs = {}) => {
-        const {
-            'aria-labelledby': _labelledBy,
-            'aria-describedby': _describedBy,
-            'aria-label': _label,
-            'aria-modal': _modal,
-            role: _role,
-            ...dialogProps
-        } = theirs;
         return (
             <div
-                {...(isRaised ? dialogProps : { ref: dockedRef })}
+                {...(isRaised ? withoutDialogNaming(theirs) : { ref: dockedRef })}
                 id={leaving ? undefined : sidebarId}
                 className={`plus-frame__sidebar plus-frame__sidebar--${isRaised ? 'raised' : 'docked'}`}
                 data-entering={!leaving && entering ? 'true' : undefined}
                 data-reduced={reduced ? 'true' : undefined}
                 data-leaving={leaving && readyRef.current ? 'true' : undefined}
                 hidden={leaving && (isRaised ? docked : !readyRef.current) ? true : undefined}
-                style={isRaised ? dialogProps.style : (leaving && raised ? { visibility: 'hidden' } : undefined)}
+                style={isRaised ? theirs.style : (leaving && raised ? { visibility: 'hidden' } : undefined)}
                 inert={panelModal || leaving}
                 aria-hidden={leaving ? true : undefined}
                 onPointerEnter={isRaised && !leaving ? cancelLeave : undefined}
@@ -745,8 +741,10 @@ const Frame = ({
     else if (hasPanel) panelMode = panelShown ? panelState : 'closed';
     const agentSetPanelOpen = (next) => {
         if (!hasPanel || typeof next !== 'boolean') return;
-        if (next !== panelOpen) setPanelOpen(next);
-        else if (!next) setPanelPeeking(false);
+        if (next !== panelOpen) {
+            panelOpenedQuietlyRef.current = next;
+            setPanelOpen(next);
+        } else if (!next) setPanelPeeking(false);
     };
 
     return useAgentLayer({

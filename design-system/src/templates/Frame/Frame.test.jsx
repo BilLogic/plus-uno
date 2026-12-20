@@ -7,6 +7,7 @@ import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Breadcrumb, ButtonItem, DropdownMenu } from '@/components';
 import { PanelOverlay } from '../Panel';
+import { reportTooltipEscape } from '@/lib/overlay';
 import { ComponentExample, exampleSlug } from '@/storybook-docs/ds-docs-layout.jsx';
 import { TypeCard } from '@/storybook-docs/lib/template-page.jsx';
 import { BarInOrder, BarScrambled, BareColumn, BareWithSidebar, CODE, MultiStepInnerSidebar, MultiStepStepsInPage } from './FrameCases.jsx';
@@ -500,6 +501,44 @@ describe('Frame raised Sidebar on ui-sdk', () => {
         await userEvent.keyboard('{Escape}');
         await sidebarGone();
     });
+
+    it('gives an Escape that a Tooltip handled to the Inbox opened from the Sidebar first', async () => {
+        const Inbox = () => {
+            const [open, setOpen] = useState(false);
+            const ref = useRef(null);
+            return (
+                <nav aria-label="Primary">
+                    <button ref={ref} type="button" onClick={() => setOpen((o) => !o)}>Bell</button>
+                    <PanelOverlay open={open} onOpenChange={setOpen} label="Inbox" triggerRef={ref}>
+                        <p>Notifications</p>
+                    </PanelOverlay>
+                </nav>
+            );
+        };
+        drawRaised(<Inbox />);
+        await openSidebar();
+        const bell = screen.getByRole('button', { name: 'Bell' });
+        await userEvent.click(bell);
+        await screen.findByRole('complementary', { name: 'Inbox' });
+        const pressed = new KeyboardEvent('keydown', { key: 'Escape' });
+        Object.defineProperty(pressed, 'target', { value: bell });
+        act(() => reportTooltipEscape(pressed));
+        await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Inbox' })).toBeNull());
+        expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
+        act(() => reportTooltipEscape(pressed));
+        await sidebarGone();
+    });
+
+    it('hands focus to the toggle when an agent closes the Sidebar that holds it', async () => {
+        drawRaised();
+        await openSidebar();
+        screen.getByRole('link', { name: 'Link' }).focus();
+        const agent = createAgent();
+        const { ref } = agent.snapshot().find((item) => item.component === 'frame');
+        await act(async () => { await agent.act({ steps: [{ ref, action: 'setSidebarOpen', args: [false] }] }); });
+        await sidebarGone();
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Open sidebar' })).toHaveFocus());
+    });
 });
 
 describe('Frame docked AI panel on ui-sdk', () => {
@@ -565,6 +604,17 @@ describe('Frame docked AI panel on ui-sdk', () => {
         expect(panelUp()).not.toBeNull();
         await userEvent.click(screen.getByRole('button', { name: 'Page button' }));
         expect(panelUp()).not.toBeNull();
+    });
+
+    it('leaves focus where it was when an agent opens it', async () => {
+        render(<Demo />);
+        const page = screen.getByRole('button', { name: 'Page button' });
+        page.focus();
+        const agent = createAgent();
+        const { ref } = agent.snapshot().find((item) => item.component === 'frame');
+        await act(async () => { await agent.act({ steps: [{ ref, action: 'setPanelOpen', args: [true] }] }); });
+        await waitFor(() => expect(panelUp()).not.toBeNull());
+        expect(page).toHaveFocus();
     });
 
     it('leaves focus on the body when it is open on mount', async () => {

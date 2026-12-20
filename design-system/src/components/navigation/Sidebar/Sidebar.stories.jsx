@@ -764,7 +764,7 @@ export const InboxCount = {
     render: (args) => (
         <div style={{ display: 'flex', gap: 24 }}>
             <Live {...args} inboxCount={4} />
-            <Live {...args} inboxCount={12} />
+            <Live {...args} label="Second" inboxCount={12} />
         </div>
     ),
     play: async ({ canvasElement }) => {

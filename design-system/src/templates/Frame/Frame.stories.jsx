@@ -139,7 +139,11 @@ const parts = (canvasElement) => {
         surface: frame.querySelector('.plus-frame__surface'),
         content: frame.querySelector('.plus-frame__content'),
         // The Sidebar's `nav` is the navigation landmark; the box around it is what docks or floats.
-        sidebar: () => canvas.queryByRole('navigation', { name: 'Main' })?.closest('.plus-frame__sidebar') ?? null,
+        // Role queries do not know `inert`, which takes the Sidebar out of reach under a modal Panel.
+        sidebar: () => {
+            const box = canvas.queryByRole('navigation', { name: 'Main' })?.closest('.plus-frame__sidebar');
+            return box && !box.closest('[inert]') ? box : null;
+        },
         // Under an open modal the page is hidden from assistive tech, so the
         // Sidebar is found among the hidden roles: still there, still docked.
         coveredSidebar: () => canvas.queryByRole('navigation', { name: 'Main', hidden: true })?.closest('.plus-frame__sidebar') ?? null,
@@ -1313,8 +1317,7 @@ export const PanelFieldKeepsEscapeAt1100 = {
 
 /**
  * A Panel whose first control is an icon button with a Tooltip, as a chat
- * header's "New chat" is, so the Tooltip opens when the overlay moves focus to
- * it. Its body opens a Popup drawn outside the Frame whose button has a Tooltip too.
+ * header's "New chat" is, and the overlay moves focus to it. Its body opens a Popup drawn outside the Frame whose button has a Tooltip too.
  */
 const TooltipChatPanel = () => {
     const panel = usePanelControl();
@@ -1371,14 +1374,18 @@ const openTooltipPanel = async (p, doc) => {
     await waitFor(() => expect(p.panel(), 'the Panel opens').not.toBeNull());
     const first = within(p.panel()).getByRole('button', { name: 'New chat' });
     await waitFor(() => expect(first, 'focus moves to its first control').toHaveFocus());
-    await waitFor(() => expect(shownTooltip(doc), 'whose Tooltip shows').not.toBeNull());
+    // Focus the Panel moved opens no Tooltip; reaching the control by keyboard does.
+    await expect(shownTooltip(doc, 'Start a new chat'), 'with no Tooltip').toBeNull();
+    first.blur();
+    focusByKeyboard(first);
+    await waitFor(() => expect(shownTooltip(doc), 'its Tooltip shows on keyboard focus').not.toBeNull());
     return opener;
 };
 
 /**
- * 768: opening an overlay Panel moves focus to its first control, whose
- * Tooltip opens on focus. The user never asked for that Tooltip, so it costs
- * no press: one Escape closes the Panel, and focus goes back to the opener.
+ * 768: opening an overlay Panel moves focus to its first control, without its
+ * Tooltip. Reached again by keyboard, the Tooltip shows. The user never asked
+ * for it, so it costs no press: one Escape closes the Panel, and focus goes back to the opener.
  */
 export const OverlayPanelTooltipEscapeAt768 = {
     parameters: { frameWidth: 768 },
@@ -2375,7 +2382,7 @@ export const ResponsiveWidth = {
 
         setWidth(L.dockMin - 64);
         await panelIs(p, 'overlay');
-        await expect(p.sidebar(), 'under 1024 the Sidebar never docks').toBeNull();
+        await waitFor(() => expect(p.coveredSidebar(), 'under 1024 the Sidebar never docks').toBeNull());
 
         setWidth(L.sidebarWidth + L.panelDefault + L.contentFloor + 64);
         await sidebarIs(p, 'docked');

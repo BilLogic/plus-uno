@@ -34,9 +34,10 @@ const overflows = (el) => el.scrollHeight > el.clientHeight || el.scrollWidth > 
  * returns `-1` until focus leaves, so focus does not fall to the body.
  *
  * @param {{ current: Element | null }} ref the scrolling element
+ * @param {unknown} [remountKey] changes when `ref` gets a new element, so that one is watched
  * @returns {0 | -1 | undefined}
  */
-export function useScrollTabStop(ref) {
+export function useScrollTabStop(ref, remountKey) {
     // 'stop' (tabindex 0), 'hold' (-1 while focused), or 'none'.
     const [mode, setMode] = useState('none');
 
@@ -93,10 +94,8 @@ export function useScrollTabStop(ref) {
             mutation?.disconnect();
             el.removeEventListener('blur', onBlur);
         };
-    }, [ref, measure]);
+    }, [ref, measure, remountKey]);
 
     if (mode === 'stop') return 0;
     return mode === 'hold' ? -1 : undefined;
 }
-
-export default useScrollTabStop;
