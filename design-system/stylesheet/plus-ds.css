@@ -11207,10 +11207,9 @@
    * menu; a keyboard open is instant, the in-app Reduced setting shows it with no
    * animation, and the system's reduced-motion setting keeps the fade.
    */
-  .plus-dropdown-menu-positioner {
-    z-index: var(--layer-popup);
-  }
   .plus-dropdown-menu {
+    z-index: var(--layer-popup);
+    padding: 0;
     box-sizing: border-box;
     max-height: var(--dropdown-menu-max-height);
     max-width: var(--dropdown-menu-max-width);
@@ -11219,6 +11218,7 @@
     border: var(--border-width-default) solid transparent;
     border-radius: var(--popup-radius);
     box-shadow: var(--ds-shadow-overlay);
+    outline: none;
     animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
   .plus-dropdown-menu[data-ending-style], .plus-dropdown-menu[data-leaving] {
@@ -11245,6 +11245,9 @@
   .plus-dropdown-menu[data-open][data-instant=click], .plus-dropdown-menu[data-instant=keyboard] {
     animation: none;
   }
+  .plus-dropdown-menu[hidden] {
+    display: none;
+  }
   .plus-dropdown-menu .plus-menu-group {
     max-height: var(--dropdown-menu-max-height);
   }
@@ -11256,6 +11259,12 @@
     color: var(--ds-text-subtle);
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
+  }
+  .plus-menubar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--inline-md);
   }
   .plus-fieldset {
     display: flex;

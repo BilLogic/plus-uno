@@ -2,7 +2,7 @@ import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from '
 import PropTypes from 'prop-types';
 import Tag, { TagContext, resolveTagKind, useTagContext } from '../Tag';
 import DropdownMenu from '../../forms-and-inputs/DropdownMenu';
-import { ButtonItem, CustomItem } from '@/lib/menu';
+import { ButtonItem, CheckboxItem, CustomItem } from '@/lib/menu';
 import Icon from '../../images-and-icons/Icon';
 import './TagGroup.scss';
 
@@ -65,11 +65,10 @@ const isSuggestion = (child) => {
 
 /**
  * A hidden tag's row in the `+n` menu, keeping the tag's action. A selectable
- * tag is a toggle row (`aria-pressed`) that stays open on a pick (`data-keep-
- * open`), so the change is seen where it was made. A link tag is a link item
- * to the same address, with a trailing arrow for "goes somewhere". A tag
- * still saving, whatever its behavior, is a disabled, busy row that cannot be
- * pressed. Anything else is a static row that only says the words: nothing to
+ * tag is a checkbox row that stays open on a pick, so the change is seen
+ * where it was made. A link tag is a link item to the same address, with a
+ * trailing arrow for "goes somewhere". A tag still saving, whatever its
+ * behavior, is a disabled, busy row that cannot be pressed. Anything else is a static row that only says the words: nothing to
  * press, nothing to focus, and remove is not offered here, only on the row.
  */
 const menuRowOf = (child) => {
@@ -78,23 +77,19 @@ const menuRowOf = (child) => {
     const kind = resolveTagKind(props);
     // Saving, whatever the behavior: the disabled row, busy, not actionable.
     if (props.isLoading) {
-        return <ButtonItem key={child.key} isDisabled aria-busy="true">{text}</ButtonItem>;
+        return <ButtonItem key={child.key} disabled aria-busy="true">{text}</ButtonItem>;
     }
     switch (kind) {
         case 'selectable':
-            // `menuitemcheckbox`, not `menuitem` + `aria-pressed`: `aria-pressed`
-            // is a toggle-button attribute, not one `menuitem` allows.
             return (
-                <ButtonItem
+                <CheckboxItem
                     key={child.key}
-                    role="menuitemcheckbox"
+                    checked={Boolean(props.isSelected)}
                     isSelected={Boolean(props.isSelected)}
-                    aria-checked={Boolean(props.isSelected)}
-                    data-keep-open="true"
                     onClick={props.onClick}
                 >
                     {text}
-                </ButtonItem>
+                </CheckboxItem>
             );
         case 'link':
             return (
@@ -297,7 +292,7 @@ export const TagGroup = ({
             // Escape closes it with focus back on `+n`.
             <DropdownMenu
                 trigger={tag}
-                isOpen={menuIsOpen}
+                open={menuIsOpen}
                 onOpenChange={(next) => setMenuOpen(next && !isDisabled)}
             >
                 {items.slice(shown).map(menuRowOf)}

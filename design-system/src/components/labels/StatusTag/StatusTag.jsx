@@ -139,7 +139,6 @@ export const StatusTag = ({
                 id={id}
                 className={classes}
                 style={{ '--plus-status-max': cap }}
-                aria-haspopup="menu"
                 aria-busy={isLoading || undefined}
                 disabled={isDisabled || isLoading}
                 {...rest}
@@ -167,7 +166,7 @@ export const StatusTag = ({
         return (
             <DropdownMenu
                 trigger={trigger}
-                isOpen={open}
+                open={open}
                 onOpenChange={setOpen}
             >
                 {menu}

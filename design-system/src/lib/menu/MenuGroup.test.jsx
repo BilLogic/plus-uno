@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { MenuGroup, ButtonItem, LinkItem, Section } from './index';
+import { describe, expect, it, vi } from 'vitest';
+import { MenuGroup, ButtonItem, LinkItem, RadioItem, Section } from './index';
 
 describe('MenuGroup', () => {
     it('renders ButtonItem and LinkItem rows with the menuitem role', () => {
@@ -53,6 +53,23 @@ describe('MenuGroup', () => {
         one.focus();
         fireEvent.keyDown(one, { key: 'ArrowDown' });
         expect(document.activeElement).toBe(three);
+    });
+
+    it('marks a standalone row disabled under the new and the old prop name', () => {
+        render(
+            <MenuGroup>
+                <ButtonItem disabled>New</ButtonItem>
+                <ButtonItem isDisabled>Old</ButtonItem>
+            </MenuGroup>
+        );
+        expect(screen.getByRole('menuitem', { name: 'New' })).toHaveAttribute('aria-disabled', 'true');
+        expect(screen.getByRole('menuitem', { name: 'Old' })).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    it('throws for a radio row outside a DropdownMenu', () => {
+        const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        expect(() => render(<RadioItem value="a">Loose</RadioItem>)).toThrow(/DropdownMenu/);
+        spy.mockRestore();
     });
 
     it('applies spacing classes for default, compact, and spacious and does not read density', () => {

@@ -18,7 +18,7 @@ test('shadow-floats: the Range thumb, the current Carousel slide and a Dialog su
 });
 
 const LAYERS = [
-  { step: 'menu', token: '--layer-popup', value: 400, carriers: ['popup', 'menuPositioner', 'listbox'] },
+  { step: 'menu', token: '--layer-popup', value: 400, carriers: ['popup', 'menu', 'listbox'] },
   { step: 'Blanket', token: '--layer-blanket', value: 500, carriers: ['blanket'] },
   { step: 'Modal', token: '--layer-modal', value: 510, carriers: ['modal'] },
 ];

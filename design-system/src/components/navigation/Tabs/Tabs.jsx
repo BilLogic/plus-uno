@@ -23,7 +23,7 @@ import { resolveLegacyProps } from '@/lib/legacyProps';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { usePageNarrow } from '@/lib/pageWidth';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
-import { ButtonItem } from '@/lib/menu';
+import { RadioItem, Section } from '@/lib/menu';
 import DropdownMenu from '../../forms-and-inputs/DropdownMenu';
 import Icon from '../../images-and-icons/Icon';
 import CountTag from '../../labels/CountTag';
@@ -455,8 +455,7 @@ const Tabs = ({
 
     /*
      * The view menu opens on the checked row, so the arrow keys start from the
-     * selected view. Its rows are ButtonItems with their own roving focus, not
-     * Menu items, so focus is placed here once the popup has mounted.
+     * selected view. Focus is placed here once the popup has mounted.
      */
     const triggerId = useId();
     const viewMenuId = useId();
@@ -574,29 +573,37 @@ const Tabs = ({
         }
     };
 
-    // One menu row per tab: a radio row, checked while its tab is selected.
+    // One menu row per tab: a radio row, checked while its tab is selected. The
+    // rows sit in a Section that is a radio group, which closes the menu after a pick.
     const menuRow = (tab, { hasCheck = false } = {}) => {
         const rawKey = tabKeyOf(tab.props);
         const checked = String(rawKey) === String(selectedKey);
         const disabled = tabDisabledOf(tab.props);
         return (
-            <ButtonItem
+            <RadioItem
                 key={String(rawKey)}
-                role="menuitemradio"
-                aria-checked={checked}
+                value={String(rawKey)}
                 isSelected={checked}
-                isDisabled={disabled}
+                disabled={disabled}
+                closeOnSelect
                 elemAfter={hasCheck && checked ? <Icon name="check" size={16} className="plus-tabs-menu-check" /> : undefined}
-                onClick={() => {
-                    select(rawKey);
-                    // A radio row is not one DropdownMenu closes on its own.
-                    setMenuOpen(false);
-                }}
             >
                 {labelText(tab.props.children) || String(rawKey)}
-            </ButtonItem>
+            </RadioItem>
         );
     };
+
+    const menuRows = (menuTabs, options) => (
+        <Section
+            value={selectedKey !== undefined && selectedKey !== null ? String(selectedKey) : ''}
+            onValueChange={(next) => {
+                const picked = menuTabs.find((tab) => String(tabKeyOf(tab.props)) === next);
+                if (picked) select(tabKeyOf(picked.props));
+            }}
+        >
+            {menuTabs.map((tab) => menuRow(tab, options))}
+        </Section>
+    );
 
     const rootClasses = [
         'plus-tabs',
@@ -646,7 +653,7 @@ const Tabs = ({
                 // Narrow pill views: the selected pill alone, a menu button
                 // whose menu lists every view with the selected one checked.
                 <DropdownMenu
-                    isOpen={menuOpen}
+                    open={menuOpen}
                     onOpenChange={setMenuOpen}
                     id={viewMenuId}
                     trigger={(
@@ -658,7 +665,7 @@ const Tabs = ({
                         </ViewMenuTrigger>
                     )}
                 >
-                    {tabs.map((tab) => menuRow(tab, { hasCheck: true }))}
+                    {menuRows(tabs, { hasCheck: true })}
                 </DropdownMenu>
             ) : (
                 <SdkTabsList
@@ -669,7 +676,7 @@ const Tabs = ({
                     {collapses ? tabs.slice(0, visibleCount) : tabs}
                     {collapses && hiddenTabs.length > 0 && (
                         <DropdownMenu
-                            isOpen={menuOpen}
+                            open={menuOpen}
                             onOpenChange={setMenuOpen}
                             trigger={(
                                 <MoreTab
@@ -679,7 +686,7 @@ const Tabs = ({
                                 />
                             )}
                         >
-                            {hiddenTabs.map((tab) => menuRow(tab))}
+                            {menuRows(hiddenTabs)}
                         </DropdownMenu>
                     )}
                 </SdkTabsList>

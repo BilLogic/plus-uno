@@ -11,13 +11,12 @@
  */
 @use '../../../styles/overlay-motion' as *;
 
-// The Positioner is the positioned element, so it carries the layer: a layer on
-// the surface inside it does nothing, and a docked Sidebar would cover it.
-.plus-dropdown-menu-positioner {
-    z-index: var(--layer-popup);
-}
-
+// The layer sits on the surface itself; ui-sdk positions it. The panel is a
+// focus stop for the menu but draws no outline of its own, since the rows
+// show focus.
 .plus-dropdown-menu {
+    z-index: var(--layer-popup);
+    padding: 0;
     box-sizing: border-box;
     max-height: var(--dropdown-menu-max-height);
     max-width: var(--dropdown-menu-max-width);
@@ -28,7 +27,12 @@
     border: var(--border-width-default) solid transparent;
     border-radius: var(--popup-radius);
     box-shadow: var(--ds-shadow-overlay);
+    outline: none;
     @include menu-fade;
+
+    &[hidden] {
+        display: none;
+    }
 
     .plus-menu-group {
         max-height: var(--dropdown-menu-max-height);

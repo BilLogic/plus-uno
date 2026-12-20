@@ -354,10 +354,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "DropdownMenu.isOpen",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "FileItem.isDisabled",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -694,10 +690,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "AvatarGroup",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "Breadcrumb",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -723,10 +715,6 @@
         },
         {
           "at": "Dialog",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "DropdownMenu",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -830,10 +818,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "RichTextEditor",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "StatusTag",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -847,10 +831,6 @@
         },
         {
           "at": "Tag",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TagGroup",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
