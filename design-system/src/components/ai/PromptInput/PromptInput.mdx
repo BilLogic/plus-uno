@@ -21,12 +21,12 @@ export const figmaMeta = {
       "isComponentSet": true,
       "codeDefaults": {
         "isLoading": false,
-        "isDisabled": false
+        "disabled": false
       },
       "variantProps": {
         "state": "state",
         "isLoading": "isLoading",
-        "isDisabled": "isDisabled"
+        "isDisabled": "disabled"
       },
       "variantValueMap": {}
     }
@@ -69,7 +69,9 @@ The composer for AI prompts: a growing text area with staged files and a picked 
 
 <ComponentExample of={PromptInputStories.CannotSendWhenEmpty} title="Empty" description="Nothing sends without text, a skill or an uploaded file." />
 
-<ComponentExample of={PromptInputStories.Skills} title="AI skills" description='With skills, "/" at the start of a word or the Skills button opens a list above the composer. Arrows move, Enter or Tab picks, Escape keeps the text. Backspace at the start removes the picked skill. The names here are examples.' />
+<ComponentExample of={PromptInputStories.Skills} title="AI skills" description='With skills, "/" at the start of a word or the Skills button opens a list above the composer. The button types the "/" in the text. Arrows move, Enter or Tab picks, Escape keeps the text. The list closes when nothing matches, so Enter sends again. Backspace at the start removes the picked skill. The names here are examples.' />
+
+<ComponentExample of={PromptInputStories.Mentions} title="Mentions" description='With mentions, "@" at the start of a word lists the people or records a person can name. A pick writes the name in the text. The names here are made up.' />
 
 <ComponentExample of={PromptInputStories.AddsFiles} title="Attachments" description="With onAddFiles, files come in by drop, paste or the attach button. A refused file says why in one line. Pasted text stays text, however long." />
 
@@ -159,7 +161,7 @@ For a plain multiline field without send-on-Enter or loading behavior, use `Text
 4. **Tools** (optional). At the toolbar's start: the start slot, attach and Skills.
 5. **Actions** (optional). Extra controls beside the send button.
 6. **Send.** A default (32) primary icon button at the toolbar's end; while loading it becomes Stop.
-7. **Skill list** (while open). Icon, name and description, above the composer, or "No matching skills".
+7. **Skill list** (while open). Icon, name and description, above the composer. It closes when nothing matches. The `@` list has the same rows, and the icon is optional there.
 8. **Drop target** (while files are dragged over). "Drop files to attach".
 
 ### States
@@ -174,7 +176,7 @@ For a plain multiline field without send-on-Enter or loading behavior, use `Text
 <tr><td>Pressed</td><td>No step of its own on the field; the send button takes its own pressed fill.</td></tr>
 <tr><td>Focused</td><td>A <code>--focus-ring-width</code> ring in <code>--ds-border-focused</code>, <code>--focus-ring-width</code> off the box.</td></tr>
 <tr><td>Disabled</td><td>The field takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and nothing sends.</td></tr>
-<tr><td>Loading</td><td>Send becomes Stop, and a GenerativeBorder rings the field and sets <code>aria-busy</code>. Stop is never held back by <code>isDisabled</code>.</td></tr>
+<tr><td>Loading</td><td>Send becomes Stop, and a GenerativeBorder rings the field and sets <code>aria-busy</code>. Stop is never held back by <code>disabled</code>.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -238,7 +240,7 @@ A disabled field blocks follow-up questions.
 <DoDontPair
     doExample={<PromptInput label="Message to AI chat" placeholder="Ask about a student, a session or a lesson" />}
     doCaption="An idle field takes the next question."
-    dontExample={<PromptInput label="Message to AI chat" placeholder="Ask about a student, a session or a lesson" isDisabled />}
+    dontExample={<PromptInput label="Message to AI chat" placeholder="Ask about a student, a session or a lesson" disabled />}
     dontCaption="A disabled idle field blocks the next question."
 />
 
@@ -280,7 +282,8 @@ A disabled field blocks follow-up questions.
 
 - **`label` is required** and is the field's only accessible name — there is
   no visible label by default.
-- **The skill list keeps focus in the text.** While open the text area is a combobox pointing at the highlighted row; adding and removing a skill, and a refused file, are announced politely.
+- **The lists keep focus in the text.** While one is open the text area points at the highlighted row, and the list is named "Skills" or "Mentions". Adding and removing a skill, and a refused file, are announced politely.
+- **Agents.** An agent can read the text, the picked skill, the files and whether it can send. It can draft the text and pick or remove a skill. Sending stays with the person.
 - **Drop is never the only way in.** The attach button opens the file picker from the keyboard.
 - **Send and Stop are both labeled buttons**, each with its own
   `aria-label`, not just an icon.

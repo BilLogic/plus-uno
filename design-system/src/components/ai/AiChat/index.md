@@ -10,7 +10,7 @@ Also asked as: chat, assistant, chatbot, conversation.
 
 **Source:** `design-system/src/components/ai/AiChat/AiChat.jsx`
 
-**Stories:** `design-system/src/components/ai/AiChat/AiChat.stories.jsx` — Overview, Popup, PanelMode, Fullscreen, Interactive, SwitchingModes, ConversationFollowsTheMode, SentWithASkill, RemembersThePanel, RemembersFullscreenClosed, PopupIsFullScreenUnder768, PopupStaysAPopupAt768, HeaderControls, ModalLeavesThePopupOpen, FloatingChatKeyboard, TrustMarks, RepliesWithSources, DocsAgent, DocsAgentFallback
+**Stories:** `design-system/src/components/ai/AiChat/AiChat.stories.jsx` — Overview, Popup, PanelMode, Fullscreen, Interactive, SwitchingModes, ConversationFollowsTheMode, SentWithASkill, ScrollingUpStopsFollowing, RemembersThePanel, RemembersFullscreenClosed, PopupIsFullScreenUnder768, PopupStaysAPopupAt768, HeaderControls, ModalLeavesThePopupOpen, FloatingChatKeyboard, TrustMarks, RepliesWithSources, DocsAgent, DocsAgentFallback
 
 **Storybook page:** `design-system/src/components/ai/AiChat/AiChat.mdx`
 
@@ -89,11 +89,14 @@ Don't: An answer from records with nothing to check it against.
 ## Accessibility
 
 - The button is named by `title`, AI chat by default, and so is the Panel's complementary landmark unless `panelLabel` names it.
-- The conversation is a log that announces new messages politely.
+- The conversation is a log. It follows new messages while you are at the end, and stops when you scroll up.
+- An answer is announced once, when it is finished, in plain words.
+- Escape leaves full screen. On a screen narrower than 768 it closes the chat.
 - Every reply carries one AI icon named "AI", so no answer reads as a person's to a screen reader.
 - The thumbs are a group named "Rate this answer". A rated thumb is pressed, and a status line confirms the rating.
 - The popup without the button (`launcher={false}`) takes focus in its prompt input on open, and Escape closes it.
 - Full screen is a dialog named by `title`, and focus moves into it.
+- **Agents.** An agent can read the conversation and draft a message. Sending, rating and clearing stay with the person.
 
 ## Related
 
@@ -165,6 +168,7 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 | `onFeedback` | func | — | Called with the answer and `{ rating }` (or `{ rating: 'down', comment }`) when a person rates it. Every answer offers thumbs. |
 | `starters` | arrayOf | — | `{ id, label, text }` prompts offered in the empty conversation, under its opening line. |
 | `skills` | arrayOf | — | AI skills the composer offers, as `PromptInput`'s `skills`. A sent message shows the one it used. |
+| `mentions` | arrayOf | — | People or records a person can name, as `PromptInput`'s `mentions`. Typing `@` in the composer lists them. |
 | `title` | string | `'AI chat'` | The chat's name: the header title, the button's label and the Panel landmark. |
 | `placeholder` | string | `'Ask anything'` | The prompt input's placeholder: what this chat can be asked about. Keep it to one line. |
 | `emptyText` | string | `'Ask about what you are working on.'` | The line an empty conversation opens with, above the starters. |

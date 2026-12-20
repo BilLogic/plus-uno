@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useTagContext } from '../../labels/Tag';
+import { useAgentLayer } from '@/lib/agentLayer';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import Icon from '../../images-and-icons/Icon';
 import './Suggestion.scss';
 
@@ -18,7 +20,7 @@ import './Suggestion.scss';
  * The component does not change itself when accepted; the field that owns the
  * value decides what appears next.
  *
- * DISABLED. `isDisabled` disables one suggestion; a disabled field or TagGroup
+ * DISABLED. `disabled` disables one suggestion; a disabled field or TagGroup
  * disables all of them through `TagContext`, the value a Tag reads, so a
  * suggestion can never disagree with the tags beside it. Disabled, it is a native disabled button:
  * out of the tab order, announced as disabled, and never accepted.
@@ -33,20 +35,22 @@ const ICONS = {
 };
 
 /** Suggestion: a tag for a value or question the system proposes, which a person accepts or leaves. */
-export const Suggestion = ({
-    label,
-    type = 'insert',
-    value,
-    text,
-    onAccept,
-    onClick,
-    isDisabled: isDisabledProp = false,
-    className = '',
-    id,
-    ...rest
-}) => {
+export const Suggestion = (rawProps) => {
+    const {
+        label,
+        type = 'insert',
+        value,
+        text,
+        onAccept,
+        onClick,
+        disabled: disabledProp = false,
+        className = '',
+        id,
+        ...rest
+    } = resolveLegacyProps('Suggestion', rawProps);
+    const buttonRef = useRef(null);
     const { isDisabled: fieldDisabled = false } = useTagContext() || {};
-    const isDisabled = Boolean(isDisabledProp || fieldDisabled);
+    const isDisabled = Boolean(disabledProp || fieldDisabled);
     const isPrompt = type === 'prompt';
     // Anything but `prompt` is an insert, so an unknown type still renders one.
     const kind = isPrompt ? 'prompt' : 'insert';
@@ -61,9 +65,16 @@ export const Suggestion = ({
         className,
     ].filter(Boolean).join(' ');
 
-    return (
+    return useAgentLayer(
+        {
+            name: 'suggestion',
+            state: { type: kind, text: isPrompt ? (text ?? label) : label, disabled: isDisabled },
+            actions: { accept: () => buttonRef.current?.click() },
+        },
         <button
             {...rest}
+            ref={buttonRef}
+            data-agent-confirm={isPrompt ? `Uses the suggested prompt ${label}` : `Adds the suggested value ${label}`}
             type="button"
             id={id}
             className={classes}
@@ -80,7 +91,7 @@ export const Suggestion = ({
         >
             <Icon name={ICONS[kind]} className="plus-suggestion__icon" />
             <span className="plus-suggestion__label">{label}</span>
-        </button>
+        </button>,
     );
 };
 
@@ -103,6 +114,8 @@ Suggestion.propTypes = {
     /** Called with the value (insert) or the text (prompt), then the click event. */
     onAccept: PropTypes.func,
     /** Disables this suggestion. A disabled field or TagGroup disables all of its suggestions through `TagContext`. */
+    disabled: PropTypes.bool,
+    /** @deprecated Use `disabled`. */
     isDisabled: PropTypes.bool,
     /** Fires on press, before `onAccept`. It never replaces `onAccept`. */
     onClick: PropTypes.func,

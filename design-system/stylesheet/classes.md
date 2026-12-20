@@ -24,7 +24,7 @@ and markup come from the component's source and docs
 | Component | Root class | Modifiers | Parts |
 |---|---|---|---|
 | `Accordion` | `.plus-accordion` | `--flush` `--grouped` `--separated` | `-body` `-chevron` `-elem` `-header` `-item` `-item--disabled` `-item--has-elem` `-summary` `-text` `-trigger` |
-| `AiChat` | `.plus-ai-chat` | `--fullscreen` | `__body` `__compose` `__disclaimer` `__empty` `__empty-text` `__fab` `__floating` `__footer` `__fullscreen` `__message` `__message--user` `__messages` `__popup` `__text` `__title-icon` |
+| `AiChat` | `.plus-ai-chat` | `--fullscreen` | `__body` `__compose` `__disclaimer` `__empty` `__empty-text` `__fab` `__floating` `__footer` `__fullscreen` `__list` `__message` `__message--user` `__messages` `__popup` `__scroll` `__text` `__title-icon` |
 | `AiIcon` | `.plus-ai-icon` | `--12` `--16` |  |
 | `AiMessage` | `.plus-ai-message` | `--thinking` | `__body` `__caret` `__icon` `__markdown` `__part` `__text` `__typing` |
 | `AiNoteCleanup` | `.plus-ai-note` |  | `__actions` `__ai` `__change` `__count` `__dot` `__field` `__label` `__legend` `__mark` `__review` `__separator` `__steps` `__sweep` `__text` `__time` `__was` |
@@ -69,7 +69,7 @@ and markup come from the component's source and docs
 | `FilterMenu` | `.plus-filter-menu` | `--side-by-side` `--stacked` | `__categories` `__category` `__footer` |
 | `Flag` | `.plus-flag` | `--bold` `--error` `--information` `--success` `--timer` `--warning` | `-action` `-actions` `-body` `-container` `-content` `-controls` `-expand` `-header` `-icon` `-interactive-demo` `-interactive-demo__trigger` `-list` `-lone` `-timer` `-timestamp` `-title` |
 | `FooterActions` | `.plus-footer-actions` |  | `__leading` `__leading--single` `__track-1` `__track-1-2` `__track-1-4` `__track-2` `__track-3` `__track-3-4` `__track-4` |
-| `Frame` | `.plus-frame` |  | `__content` `__content--full` `__content--reading` `__edge` `__head` `__head--reading` `__panel` `__panel--docked` `__panel--narrow` `__panel--overlay` `__panel--peek` `__panel-edge` `__panel-host` `__row` `__sidebar` `__sidebar--docked` `__sidebar--raised` `__sidebar-host` `__splitter` `__surface` `__toggle` |
+| `Frame` | `.plus-frame` |  | `__content` `__content--full` `__content--reading` `__edge` `__head` `__head--reading` `__panel` `__panel--docked` `__panel--narrow` `__panel--overlay` `__panel--peek` `__panel-edge` `__row` `__sidebar` `__sidebar--docked` `__sidebar--raised` `__sidebar-host` `__splitter` `__surface` `__toggle` |
 | `GenerativeBorder` | `.plus-generative-border` |  | `__ring` |
 | `Heading` | `.plus-heading` |  |  |
 | `Icon` | `.plus-icon` | `--color-brand` `--color-danger` `--color-default` `--color-disabled` `--color-discovery` `--color-information` `--color-inverse` `--color-selected` `--color-subtle` `--color-subtlest` `--color-success` `--color-warning` `--color-warning-inverse` `--size-12` `--size-16` |  |
@@ -97,7 +97,7 @@ and markup come from the component's source and docs
 | `ProgressIndicator` | `.plus-progress-indicator` | `--help` `--interactive` `--inverted` `--primary` `--size-12` `--spacing-compact` `--spacing-spacious` `--timed` | `__bar` `__dot` `__dot--selected` `__fill` |
 | `ProgressRing` | `.plus-progress-ring` | `--empty` `--inverse` | `__fill` `__svg` `__track` |
 | `ProgressTracker` | `.plus-progress-tracker` | `--compact` `--default` `--horizontal` `--spacious` `--vertical` | `__dot` `__icon` `__icon--visited` `__item` `__item--current` `__item--disabled` `__item--reachable` `__item--visited-current` `__item-wrap` `__label` `__list` |
-| `PromptInput` | `.plus-prompt-input` |  | `__attachments` `__composer` `__control` `__drop` `__field` `__frame` `__menu` `__refusal` `__skill` `__toolbar` `__tools` `__trailing-group` |
+| `PromptInput` | `.plus-prompt-input` |  | `__attachments` `__composer` `__control` `__drop` `__field` `__frame` `__refusal` `__skill` `__toolbar` `__tools` `__trailing-group` |
 | `PromptStarters` | `.plus-prompt-starters` |  |  |
 | `ProvenanceIndicator` | `.plus-provenance` |  | `__source` |
 | `Radio` | `.plus-form-radio` |  | `-alone` `-indicator` `-invalid` `-label` `-row` `-wrapper` |

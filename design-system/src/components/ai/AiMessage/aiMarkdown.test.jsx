@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { AiMarkdown, isSafeHref, parseBlocks } from './aiMarkdown';
+import { AiMarkdown, isSafeHref, parseBlocks, plainText } from './aiMarkdown';
 
 describe('parseBlocks', () => {
     it('splits paragraphs, headings, lists and fenced code', () => {
@@ -39,5 +39,17 @@ describe('AiMarkdown', () => {
     it('lets the host rewrite link addresses', () => {
         render(<AiMarkdown text="[Color](color)" resolveHref={(h) => `/docs/${h}`} />);
         expect(screen.getByRole('link', { name: 'Color' })).toHaveAttribute('href', '/docs/color');
+    });
+});
+
+describe('plainText', () => {
+    it('reads Markdown as words: blocks and list items joined by a space, links as their label, code as its text', () => {
+        const markdown = '## Plan\n\nRead the **docs** and *then* [open the page](https://example.com).\n\n- first `code`\n- second\n\n```js\nrun()\n```';
+        expect(plainText(markdown)).toBe('Plan Read the docs and then open the page. first code second run()');
+    });
+
+    it('is empty for nothing', () => {
+        expect(plainText('')).toBe('');
+        expect(plainText(undefined)).toBe('');
     });
 });

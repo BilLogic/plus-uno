@@ -9214,7 +9214,7 @@
     min-height: 0;
     height: 100%;
   }
-  .plus-ai-chat--fullscreen .plus-ai-chat__messages, .plus-ai-chat--fullscreen .plus-ai-chat__footer {
+  .plus-ai-chat--fullscreen .plus-ai-chat__scroll, .plus-ai-chat--fullscreen .plus-ai-chat__footer {
     width: 100%;
     max-width: var(--content-max-width-reading);
     margin-inline: auto;
@@ -9224,13 +9224,23 @@
     flex: 1 1 auto;
     min-height: 0;
   }
-  .plus-ai-chat__messages {
+  .plus-ai-chat__scroll {
     display: flex;
-    flex-direction: column;
     flex: 1 1 auto;
-    gap: var(--stack-md);
+    min-width: 0;
+    min-height: 0;
+  }
+  .plus-ai-chat__messages {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
     overflow-y: auto;
     box-sizing: border-box;
+  }
+  .plus-ai-chat__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-md);
   }
   .plus-ai-chat__empty {
     display: flex;
@@ -10271,12 +10281,6 @@
   .plus-prompt-input__trailing-group {
     margin-inline-start: auto;
   }
-  .plus-prompt-input__menu {
-    position: absolute;
-    inset-block-end: calc(100% + var(--stack-sm));
-    inset-inline: 0;
-    z-index: 1;
-  }
   .plus-prompt-input__drop {
     position: absolute;
     inset: 0;
@@ -10301,6 +10305,15 @@
     }
   }
   .plus-prompt-skills {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-sizing: border-box;
+    width: var(--anchor-width, auto);
+    z-index: var(--layer-popup);
+    display: block;
     border-radius: var(--radius-control-lg);
     background-color: var(--ds-surface-overlay);
     box-shadow: var(--ds-shadow-overlay);
@@ -10326,10 +10339,11 @@
   .plus-prompt-skills__option[aria-selected=true] {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-prompt-skills__option > :first-child {
+  .plus-prompt-skills__icon {
+    display: inline-flex;
     flex: none;
+    justify-content: center;
     width: 1.25em;
-    text-align: center;
   }
   .plus-prompt-skills__text {
     display: flex;
@@ -10338,12 +10352,6 @@
   }
   .plus-prompt-skills__description {
     font: var(--body-sm);
-    color: var(--ds-text-subtle);
-  }
-  .plus-prompt-skills__empty {
-    margin: 0;
-    padding: var(--pad-y-md) var(--pad-x-md);
-    font: var(--body-default);
     color: var(--ds-text-subtle);
   }
   .plus-prompt-starters {
@@ -17698,10 +17706,12 @@
   .plus-sidebar-account__bell-glyphs i {
     font-size: var(--icon-md);
   }
-  .plus-sidebar-account__bell-count {
+  .plus-sidebar-account__bell-glyphs .plus-sidebar-account__bell-count {
     position: absolute;
-    inset-block-start: calc(-1 * var(--stack-sm));
-    inset-inline-start: calc(-1 * var(--inline-sm));
+    inset-inline-end: calc(50% - var(--inline-sm) - var(--plus-count-min));
+    inset-block-end: calc(100% - var(--pad-y-sm));
+    background-color: var(--ds-surface);
+    background-image: linear-gradient(var(--ds-background-neutral), var(--ds-background-neutral));
   }
   /**
    * SidebarTab Styles
@@ -20590,6 +20600,10 @@
     background-color: var(--ds-surface);
     box-shadow: 0 0 0 var(--page-border-width) var(--ds-border-surface);
   }
+  .plus-frame__surface:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
   .plus-frame__surface .plus-template-page {
     padding: 0;
     background-color: transparent;
@@ -20773,9 +20787,6 @@
   .plus-frame__splitter:focus-visible, .plus-frame__splitter[data-focus-visible] {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
-  }
-  .plus-frame__panel-host {
-    display: contents;
   }
   .plus-frame__sidebar-host {
     display: contents;
@@ -21036,6 +21047,9 @@
   }
   .plus-panel-overlay[data-open][data-instant=click], .plus-panel-overlay[data-instant=keyboard] {
     animation: none;
+  }
+  .plus-panel-overlay :focus {
+    scroll-margin: var(--panel-pad);
   }
   .plus-panel-overlay--start {
     inset-inline-start: var(--frame-sidebar-width);

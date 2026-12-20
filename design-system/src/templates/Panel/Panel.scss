@@ -72,6 +72,7 @@
     position: absolute;
     inset-block: 0;
     z-index: var(--layer-dialog);
+    // Set here because this stays out of the browser's top layer, which would otherwise own `display`.
     display: flex;
     flex-direction: column;
     max-width: 100%;
@@ -79,6 +80,9 @@
     box-shadow: var(--ds-shadow-overlay);
 
     @include menu-fade;
+
+    // Scrolled into view on open, a focused control keeps room for its ring.
+    :focus { scroll-margin: var(--panel-pad); }
 }
 
 // Beside the Sidebar: it starts where the docked Sidebar ends and is as wide as the Inbox.
