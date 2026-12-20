@@ -1,14 +1,20 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { draggable, dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
-import { disableNativeDragPreview } from '@atlaskit/pragmatic-drag-and-drop/element/disable-native-drag-preview';
+import { Combobox, ComboboxInput, createComboboxController } from '@ui-sdk/react/combobox';
+import { Listbox as SdkListbox } from '@ui-sdk/react/listbox';
 import Tag, { TAG_COLORS } from '@/components/labels/Tag';
 import TagGroup from '@/components/labels/TagGroup';
 import IconButton from '@/components/forms-and-inputs/IconButton';
 import TextField from '../TextField/TextField';
 import useFieldId from '../useFieldId';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
-import Listbox, { ListboxMessage } from '../_internal/Listbox';
+import { resolveLegacyProps } from '@/lib/legacyProps';
+import { useLayer } from '@/lib/overlay';
+import { useAgentLayer } from '@/lib/agentLayer';
+import { dropLine, useSortable } from '@/lib/sortable';
+import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
+import ListboxMessage from '../_internal/ListboxMessage';
+import OptionList, { OptionListSurface, comboboxParts, listboxParts, toListItems } from '../_internal/OptionList';
 import Icon from '../../images-and-icons/Icon';
 import './TagInput.scss';
 
@@ -39,78 +45,6 @@ const REORDER_KEYS_SPOKEN = 'Space or Enter picks the row up. Up and down arrows
 
 /** Pasted text splits into tags on commas and line breaks. */
 const PASTE_SEPARATOR = /[,\n\r]+/;
-
-/**
- * A row's reorder handle. Pragmatic drag and drop carries the pointer drag
- * (ADR-046); the keys stay with the handle's own key handler.
- */
-const ReorderGrip = React.forwardRef(function ReorderGrip({ drag, onMouseDown, ...props }, ref) {
-    const elementRef = useRef(null);
-    const dragRef = useRef(drag);
-    dragRef.current = drag;
-    useEffect(() => {
-        const element = elementRef.current;
-        if (!element) return undefined;
-        let dragging = false;
-        let dropTarget = () => {};
-        const end = () => {
-            dragging = false;
-            dropTarget();
-            dropTarget = () => {};
-        };
-        const stopDragging = draggable({
-            element,
-            onGenerateDragPreview: ({ nativeSetDragImage }) => disableNativeDragPreview({ nativeSetDragImage }),
-            onDragStart: () => {
-                // The list takes the drop, so a release outside it (or Escape) reads as a cancel.
-                const list = dragRef.current.listElement();
-                if (list) dropTarget = dropTargetForElements({ element: list });
-                dragging = true;
-                dragRef.current.start();
-            },
-            onDrag: ({ location }) => dragRef.current.move(location.current.input.clientY),
-            onDrop: ({ location }) => {
-                if (!dragging) return;
-                end();
-                // The last drag frame can be dropped unreported, so the slot comes from where the pointer let go.
-                if (location.current.dropTargets.length) {
-                    dragRef.current.move(location.current.input.clientY);
-                    dragRef.current.drop();
-                } else {
-                    dragRef.current.cancel();
-                }
-                dragRef.current.returnFocus();
-            },
-        });
-        return () => {
-            stopDragging();
-            // A handle that goes away mid-drag cancels the move and stops the list taking drops.
-            if (dragging) {
-                end();
-                dragRef.current.cancel();
-            }
-        };
-    }, []);
-    return (
-        <IconButton
-            {...props}
-            ref={(node) => {
-                elementRef.current = node;
-                if (typeof ref === 'function') ref(node);
-                else if (ref) ref.current = node;
-            }}
-            // The list holds a press so the entry keeps focus; the handle's press must reach the browser to start a drag.
-            onMouseDown={(event) => {
-                event.stopPropagation();
-                if (onMouseDown) onMouseDown(event);
-            }}
-            // A mouse press that never became a drag hands focus back to the entry; a key's click (detail 0) stays.
-            onClick={(event) => {
-                if (event.detail > 0) dragRef.current.returnFocus();
-            }}
-        />
-    );
-});
 
 const warn = (message) => {
     if (process.env.NODE_ENV === 'production') return;
@@ -144,63 +78,71 @@ const valueOf = (item) => (typeof item === 'object' && item !== null ? item.valu
 
 const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
+function moveIndices(prevOrder, nextOrder) {
+    let first = -1;
+    let last = -1;
+    for (let i = 0; i < prevOrder.length; i += 1) {
+        if (prevOrder[i] !== nextOrder[i]) {
+            if (first === -1) first = i;
+            last = i;
+        }
+    }
+    if (first === -1 || first === last) return null;
+    if (
+        prevOrder[first] === nextOrder[last]
+        && prevOrder.slice(first + 1, last + 1).every((k, i) => k === nextOrder[first + i])
+    ) {
+        return { from: first, to: last };
+    }
+    if (
+        prevOrder[last] === nextOrder[first]
+        && prevOrder.slice(first, last).every((k, i) => k === nextOrder[first + 1 + i])
+    ) {
+        return { from: last, to: first };
+    }
+    return null;
+}
+
 let temporaryIds = 0;
 
 /**
- * TagInput — a field of Tags with a text entry after them, modeled on
- * Notion's multi-select.
- *
- * Focusing the field opens a list of the options. Typing filters it and
- * highlights the first match; Enter or a click adds the highlighted option. A
- * "Create *text*" row is offered when no option matches the text exactly,
- * ignoring case. It previews the new tag as the Tag it will be, in the random
- * Tag color it will get, and creating reports that color once through
- * `onCreate`. Backspace in an empty entry removes the last tag, and Esc
- * closes the list and clears only the typed text.
- *
- * People can tidy the options where they pick them, as in Notion. With
- * `onRename`, `onDelete` or `onColorChange`, the highlighted row shows a "…"
- * that opens the option's menu: its name, Delete, and Tag's ten colors.
- * With `onReorder`, each row has a handle to drag, or to pick up with Space
- * and move with the arrows. Without these handlers neither appears.
- *
- * Built on the shared parts: `_Field` is the box, `Listbox` the list and its
- * rows, and the tags are Tags in a TagGroup. Without focus the tags collapse
- * into "+n"; with focus they wrap, up to three rows, then scroll.
+ * TagInput - a field of Tags with a text entry after them, built on ui-sdk
+ * Combobox, OptionList, and useSortable.
  */
-const TagInput = ({
-    id,
-    name,
-    label,
-    labelMarker,
-    isRequired = false,
-    info,
-    caption,
-    placeholder = 'Select or create a tag',
-    // Required (PropTypes says so); an empty list keeps a field that forgot it
-    // working, with only the Create row to offer.
-    options = [],
-    tags,
-    defaultTags = [],
-    spacing = 'default',
-    isDisabled = false,
-    isReadOnly = false,
-    isInvalid = false,
-    errorMessage,
-    maxLength,
-    maxTags,
-    onAdd,
-    onCreate,
-    onRemove,
-    onChange,
-    onRename,
-    onDelete,
-    onColorChange,
-    onReorder,
-    className = '',
-    style,
-    ...props
-}) => {
+const TagInput = (rawProps) => {
+    const {
+        id,
+        name,
+        label,
+        labelMarker,
+        required = false,
+        info,
+        caption,
+        placeholder = 'Select or create a tag',
+        options = [],
+        tags,
+        defaultTags = [],
+        spacing = 'default',
+        disabled = false,
+        readOnly = false,
+        invalid = false,
+        errorMessage,
+        maxLength,
+        maxTags,
+        onAdd,
+        onCreate,
+        onRemove,
+        onValueChange,
+        onChange,
+        onRename,
+        onDelete,
+        onColorChange,
+        onReorder,
+        className = '',
+        style,
+        ...props
+    } = resolveLegacyProps('TagInput', rawProps);
+
     const [internalTags, setInternalTags] = useState(defaultTags);
     const isControlled = Array.isArray(tags);
     const currentTags = isControlled ? tags : internalTags;
@@ -210,81 +152,152 @@ const TagInput = ({
 
     const fieldId = useFieldId(id);
     const listId = `${fieldId}-listbox`;
-    const labelText = typeof label === 'string' ? label : 'Tags';
+    const labelText = typeof label === 'string' ? label : (props['aria-label'] || 'Tags');
 
     const inputRef = useRef(null);
     const anchorRef = useRef(null);
-    const listRef = useRef(null);
+    const [anchorEl, setAnchorEl] = useState(null);
+    const menuSurfaceRef = useRef(null);
+    const [controller] = useState(() => createComboboxController());
     const [open, setOpen] = useState(false);
     const [focused, setFocused] = useState(false);
     const [filter, setFilter] = useState('');
-    const [activeId, setActiveId] = useState();
+    const [highlightedValue, setHighlightedValue] = useState(undefined);
     const [announcement, setAnnouncement] = useState('');
     /** The color the next created tag gets, picked ahead so the Create row can show it. */
     const [nextColor, setNextColor] = useState(randomColor);
 
-    const editable = !isDisabled && !isReadOnly;
-    // A × is offered only where pressing it can remove something: a list
-    // TagInput keeps itself, or a controlled one with a handler.
-    const canRemove = editable && (!isControlled || Boolean(onRemove || onChange));
+    const editable = !disabled && !readOnly;
+    const canRemove = editable && (!isControlled || Boolean(onRemove || onValueChange || onChange));
     const atLimit = maxTags !== undefined && currentTags.length >= maxTags;
+    const listOpen = open && editable;
 
     const announce = (message) => {
-        // Cleared first, so the same message twice is still announced twice.
         setAnnouncement('');
         requestAnimationFrame(() => setAnnouncement(message));
     };
 
-    const commit = (next) => {
+    const commit = (next, details = { reason: 'imperative' }) => {
         latestTags.current = next;
         if (!isControlled) setInternalTags(next);
+        if (onValueChange) onValueChange(next, details);
         if (onChange) onChange(next);
     };
 
     const hasTag = (text) => latestTags.current.some((tag) => same(textOf(tag), text));
 
     /* ---------- tidying the options: the "…" menu and reordering ---------- */
-    // Each appears only when the caller passed a handler for it.
     const hasMenu = editable && Boolean(onRename || onDelete || onColorChange);
-    // Reordering moves rows of the whole list, so it waits until the filter is clear.
     const canReorder = editable && Boolean(onReorder) && !filter.trim();
-    /** The option whose menu is open: `{ index }`, its place in `options`. */
     const [menu, setMenu] = useState(null);
-    /** A row being moved: `{ from, to, pointer }`, places in `options`. */
-    const [reorder, setReorder] = useState(null);
-    const reorderRef = useRef(null);
-    reorderRef.current = reorder;
     const moreRef = useRef(null);
     const gripRef = useRef(null);
     const returnFocusTo = useRef(null);
 
-    /** Where the drop line goes while a row moves, as the row it sits on and which edge. */
-    const dropAt = useMemo(() => {
-        if (!reorder || reorder.to === reorder.from) return null;
-        const row = reorder.to < reorder.from ? reorder.to : reorder.to + 1;
-        return row < options.length ? { row, edge: 'before' } : { row: options.length - 1, edge: 'after' };
-    }, [reorder, options.length]);
+    const optionEntries = useMemo(() => {
+        const counts = new Map();
+        for (const option of options) {
+            const base = String(valueOf(option));
+            counts.set(base, (counts.get(base) ?? 0) + 1);
+        }
+        return options.map((option, index) => {
+            const base = String(valueOf(option));
+            const key = counts.get(base) > 1 ? `${base}-${index}` : base;
+            return {
+                key,
+                index,
+                option,
+                text: textOf(option),
+            };
+        });
+    }, [options]);
+
+    const optionKeys = useMemo(() => optionEntries.map((entry) => entry.key), [optionEntries]);
+    const sortableItems = useMemo(
+        () => optionEntries.map((entry) => ({ value: entry.key, label: entry.text, disabled: false })),
+        [optionEntries],
+    );
+
+    const sortable = useSortable({
+        name: 'tag-input-order',
+        exposed: false,
+        value: optionKeys,
+        items: sortableItems,
+        disabled: !canReorder,
+        onValueChange: (nextKeys, details) => {
+            const moved = moveIndices(optionKeys, nextKeys);
+            if (moved && onReorder) {
+                const movedText = optionEntries[moved.from]?.text;
+                onReorder(moved.from, moved.to);
+                if (details?.reason === 'drag') {
+                    requestAnimationFrame(() => inputRef.current?.focus());
+                } else if (details?.reason === 'move-key' && movedText) {
+                    setHighlightedValue(movedText);
+                    requestAnimationFrame(() => {
+                        controller.highlight(movedText);
+                        gripRef.current?.focus();
+                    });
+                }
+            }
+        },
+    });
+
+    // Cancel any active move if reordering turns off mid-drag.
+    useEffect(() => {
+        if (!canReorder && sortable.heldKey) {
+            sortable.cancel();
+        }
+    }, [canReorder, sortable]);
+
+    // Return focus to the entry when a pointer drag ends even if the row stayed in place.
+    const wasByPointerRef = useRef(false);
+    useEffect(() => {
+        if (wasByPointerRef.current && !sortable.byPointer && listOpen && !menu) {
+            inputRef.current?.focus();
+        }
+        wasByPointerRef.current = sortable.byPointer;
+    }, [sortable.byPointer, listOpen, menu]);
+
+    const drop = dropLine(optionKeys, sortable.draft);
+
+    const pinnedOption = useMemo(() => {
+        if (menu) return optionEntries.find((entry) => entry.key === menu.key);
+        if (sortable.heldKey) return optionEntries.find((entry) => entry.key === sortable.heldKey);
+        return undefined;
+    }, [menu, sortable.heldKey, optionEntries]);
+
+    const actionsValue = hasMenu || canReorder
+        ? (pinnedOption ? pinnedOption.text : highlightedValue)
+        : undefined;
+
+    const actionsEntry = useMemo(
+        () => (actionsValue !== undefined ? optionEntries.find((entry) => entry.text === actionsValue) : undefined),
+        [actionsValue, optionEntries],
+    );
 
     /* ---------- the list: the caller's options, and any tag not among them ---------- */
     const listOptions = useMemo(() => {
-        const known = options.map((option, index) => ({
-            source: option, text: textOf(option), color: option.color, index,
+        const known = optionEntries.map((entry) => ({
+            source: entry.option,
+            text: entry.text,
+            color: entry.option.color,
+            entry,
         }));
         currentTags.forEach((tag) => {
             if (!known.some((option) => same(option.text, textOf(tag)))) {
                 known.push({ source: tag, text: textOf(tag), color: tag.color });
             }
         });
-        // An exact match, ignoring case, comes first so it is the one Enter picks.
+
         const query = filter.trim();
-        const exact = query ? known.findIndex((option) => same(option.text, query)) : -1;
-        if (exact > 0) known.unshift(...known.splice(exact, 1));
-        // The row the handle button is laid over: the pinned one, else the highlighted one.
-        const pinned = menu?.index ?? reorder?.from;
-        const activeRow = activeId?.startsWith(`${listId}-option-`) ? Number(activeId.slice(listId.length + 8)) : -1;
-        // The Listbox filters by `value`, so the row's value is its text and its
-        // label is the Tag the person will get.
-        return known.map((option, row) => ({
+        const filtered = query
+            ? known.filter((option) => option.text.toLowerCase().includes(query.toLowerCase()))
+            : known;
+        // An exact match, ignoring case, comes first so it is the one Enter picks.
+        const exact = query ? filtered.findIndex((option) => same(option.text, query)) : -1;
+        if (exact > 0) filtered.unshift(...filtered.splice(exact, 1));
+
+        return filtered.map((option) => ({
             value: option.text,
             label: (
                 <Tag color={tagColorOf(typeof option.source === 'object' ? option.color : undefined)}>
@@ -292,96 +305,109 @@ const TagInput = ({
                 </Tag>
             ),
             source: option.source,
-            // The handle, drawn on every option row; the one under the pointer is a button.
-            elemBefore: canReorder && option.index !== undefined
+            elemBefore: canReorder && option.entry
                 ? (
                     <Icon
                         name="grip-vertical"
                         size={12}
-                        className={`plus-tag-input__grip-mark${
-                            (pinned !== undefined ? option.index === pinned : row === activeRow) ? ' is-covered' : ''
-                        }`}
+                        className={`plus-tag-input__grip-mark${actionsValue === option.text ? ' is-covered' : ''}`}
                     />
                 )
                 : undefined,
-            dragging: reorder !== null && option.index === reorder.from,
-            dropIndicator: dropAt && option.index === dropAt.row ? dropAt.edge : undefined,
-            optionIndex: option.index,
+            dragging: Boolean(option.entry && sortable.heldKey === option.entry.key),
+            dropIndicator: option.entry && drop && drop.key === option.entry.key ? drop.edge : undefined,
+            optionIndex: option.entry?.index,
+            optionKey: option.entry?.key,
         }));
-    }, [options, currentTags, filter, canReorder, reorder, dropAt, menu, activeId, listId]);
+    }, [optionEntries, currentTags, filter, canReorder, actionsValue, sortable.heldKey, drop]);
 
-    /** The list row, by its place in the Listbox's options, of an option by its place in `options`. */
-    const rowOf = (index) => listOptions.findIndex((option) => option.optionIndex === index);
+    const comboboxValue = useMemo(() => {
+        const matched = [];
+        const seen = new Set();
+        for (const tag of currentTags) {
+            const tagText = textOf(tag);
+            const option = listOptions.find((opt) => same(opt.value, tagText));
+            if (option && !seen.has(option.value)) {
+                seen.add(option.value);
+                matched.push(option.value);
+            }
+        }
+        return matched;
+    }, [currentTags, listOptions]);
 
     /* ---------- adding ---------- */
-    const add = (tag) => {
+    const add = (tag, details = { reason: 'item-press' }) => {
         const text = textOf(tag);
         if (hasTag(text) || (maxTags !== undefined && latestTags.current.length >= maxTags)) return false;
-        commit([...latestTags.current, tag]);
+        commit([...latestTags.current, tag], details);
         if (onAdd) onAdd(tag);
         announce(`${text} added`);
         return true;
     };
 
-    const pickOption = (option) => {
+    const pickOption = (option, details) => {
         const tag = typeof option === 'object'
             ? { value: valueOf(option), text: textOf(option), ...(option.color ? { color: option.color } : {}) }
             : option;
-        return add(tag);
+        return add(tag, details);
     };
 
     const create = (raw, color = randomColor()) => {
         const text = maxLength !== undefined ? raw.trim().slice(0, maxLength) : raw.trim();
-        if (!text) return;
+        if (!text) return false;
         const existing = options.find((option) => same(textOf(option), text));
-        if (existing) { pickOption(existing); return; }
-        if (hasTag(text)) return;
+        if (existing) return pickOption(existing, { reason: 'item-press' });
+        if (hasTag(text)) return false;
+        if (maxTags !== undefined && latestTags.current.length >= maxTags) return false;
 
         temporaryIds += 1;
         const temporaryId = `new-${temporaryIds}`;
         const result = onCreate ? onCreate({ value: text, color }) : undefined;
 
         if (result && typeof result.then === 'function') {
-            // Pending: the tag holds a temporary id and shows saving until the
-            // caller confirms it with the id it stored.
-            if (!add({ value: temporaryId, text, color, pending: true })) return;
+            if (!add({ value: temporaryId, text, color, pending: true }, { reason: 'create' })) return false;
             result.then(
-                (confirmed) => commit(latestTags.current.map((tag) => (
-                    tag.value === temporaryId ? { value: confirmed ?? text, text, color } : tag
-                ))),
+                (confirmed) => commit(
+                    latestTags.current.map((tag) => (
+                        tag.value === temporaryId ? { value: confirmed ?? text, text, color } : tag
+                    )),
+                    { reason: 'create' },
+                ),
                 () => {
-                    commit(latestTags.current.filter((tag) => tag.value !== temporaryId));
+                    commit(
+                        latestTags.current.filter((tag) => tag.value !== temporaryId),
+                        { reason: 'create' },
+                    );
                     setFilter(text);
                     announce(`Could not add ${text}`);
-                }
+                },
             );
-            return;
+            return true;
         }
-        add({ value: result ?? text, text, color });
+        return add({ value: result ?? text, text, color }, { reason: 'create' });
     };
 
-    const removeAt = (index) => {
-        if (!canRemove) return;
+    const removeAt = (index, details = { reason: 'remove-press' }) => {
+        if (!canRemove) return false;
         const removed = latestTags.current[index];
-        commit(latestTags.current.filter((_, i) => i !== index));
+        if (removed === undefined) return false;
+        commit(latestTags.current.filter((_, i) => i !== index), details);
         if (onRemove) onRemove(index, removed);
         announce(`${textOf(removed)} removed`);
+        return true;
     };
 
     /* ---------- the "…" menu: rename, delete, color ---------- */
-    const menuOption = menu ? options[menu.index] : undefined;
+    const menuEntry = menu ? optionEntries.find((entry) => entry.key === menu.key) : undefined;
+    const menuOption = menuEntry?.option;
     const menuListId = `${fieldId}-option-menu`;
     const menuListRef = useRef(null);
     const renameRef = useRef(null);
     const [renameDraft, setRenameDraft] = useState('');
-    /** Whether the arrows have walked the menu, so Enter picks a row rather than renaming. */
-    const [menuNavigated, setMenuNavigated] = useState(false);
-    const [menuActiveId, setMenuActiveId] = useState();
 
-    const openMenu = (index) => {
-        setMenu({ index });
-        setRenameDraft(textOf(options[index]));
-        setMenuNavigated(false);
+    const openMenu = (entry) => {
+        setMenu({ key: entry.key });
+        setRenameDraft(entry.text);
     };
 
     /** Closes the menu. `focus` is where focus goes after: the "…", the entry, or nowhere. */
@@ -390,12 +416,12 @@ const TagInput = ({
         setMenu(null);
     };
 
-    // Focus moves into the menu when it opens and back when it closes. A frame
-    // later, so the menu has been placed and shown before it takes focus.
     useEffect(() => {
         let target = null;
         if (menu) {
-            target = () => renameRef.current ?? document.getElementById(menuListId)?.closest('.plus-listbox-body');
+            target = () => renameRef.current
+                ?? menuSurfaceRef.current?.querySelector('[role="option"]')
+                ?? menuSurfaceRef.current;
         } else if (returnFocusTo.current === 'more') {
             target = () => moreRef.current;
         } else if (returnFocusTo.current === 'entry') {
@@ -405,7 +431,7 @@ const TagInput = ({
         if (!target) return undefined;
         const frame = requestAnimationFrame(() => target()?.focus());
         return () => cancelAnimationFrame(frame);
-    }, [menu, menuListId]);
+    }, [menu]);
 
     /** Applies a change to every picked tag made from the option with this value or text. */
     const updatePicked = (option, change) => {
@@ -413,46 +439,68 @@ const TagInput = ({
         const text = textOf(option);
         const matches = (tag) => valueOf(tag) === value || same(textOf(tag), text);
         if (!latestTags.current.some(matches)) return;
-        commit(latestTags.current.flatMap((tag) => (matches(tag) ? change(tag) : [tag])));
+        commit(
+            latestTags.current.flatMap((tag) => (matches(tag) ? change(tag) : [tag])),
+            { reason: 'option-update' },
+        );
+    };
+
+    const renameOptionValue = (option, next) => {
+        const old = textOf(option);
+        if (!next || next === old) return false;
+        onRename(valueOf(option), next);
+        updatePicked(option, (tag) => {
+            if (typeof tag !== 'object') return [next];
+            return [tag.label !== undefined ? { ...tag, label: next } : { ...tag, text: next }];
+        });
+        announce(`${old} renamed to ${next}`);
+        return true;
+    };
+
+    const deleteOptionValue = (option) => {
+        const value = valueOf(option);
+        const text = textOf(option);
+        onDelete(value);
+        const removed = latestTags.current
+            .map((tag, index) => ({ tag, index }))
+            .filter(({ tag }) => valueOf(tag) === value || same(textOf(tag), text));
+        if (removed.length) {
+            commit(
+                latestTags.current.filter((_, index) => !removed.some((r) => r.index === index)),
+                { reason: 'remove-press' },
+            );
+            if (onRemove) removed.reverse().forEach(({ tag, index }) => onRemove(index, tag));
+        }
+        announce(`${text} deleted`);
+        return true;
+    };
+
+    const recolorOptionValue = (option, color) => {
+        onColorChange(valueOf(option), color);
+        updatePicked(option, (tag) => [typeof tag === 'object' ? { ...tag, color } : { value: tag, text: tag, color }]);
+        announce(`${textOf(option)} is now ${COLOR_NAMES[color]}`);
+        return true;
     };
 
     const rename = () => {
-        const option = menuOption;
-        const old = textOf(option);
         const next = (maxLength !== undefined ? renameDraft.slice(0, maxLength) : renameDraft).trim();
-        if (next && next !== old) {
-            onRename(valueOf(option), next);
-            updatePicked(option, (tag) => {
-                if (typeof tag !== 'object') return [next];
-                return [tag.label !== undefined ? { ...tag, label: next } : { ...tag, text: next }];
-            });
-            announce(`${old} renamed to ${next}`);
+        if (menuOption && onRename) {
+            renameOptionValue(menuOption, next);
         }
         closeMenu('more');
     };
 
     const remove = () => {
-        const option = menuOption;
-        const value = valueOf(option);
-        const text = textOf(option);
-        onDelete(value);
-        // A picked tag made from the deleted option goes with it.
-        const removed = latestTags.current
-            .map((tag, index) => ({ tag, index }))
-            .filter(({ tag }) => valueOf(tag) === value || same(textOf(tag), text));
-        if (removed.length) {
-            commit(latestTags.current.filter((_, index) => !removed.some((r) => r.index === index)));
-            if (onRemove) removed.reverse().forEach(({ tag, index }) => onRemove(index, tag));
+        if (menuOption && onDelete) {
+            deleteOptionValue(menuOption);
         }
-        announce(`${text} deleted`);
         closeMenu('entry');
     };
 
     const recolor = (color) => {
-        const option = menuOption;
-        onColorChange(valueOf(option), color);
-        updatePicked(option, (tag) => [typeof tag === 'object' ? { ...tag, color } : { value: tag, text: tag, color }]);
-        announce(`${textOf(option)} is now ${COLOR_NAMES[color]}`);
+        if (menuOption && onColorChange) {
+            recolorOptionValue(menuOption, color);
+        }
         closeMenu('more');
     };
 
@@ -468,7 +516,6 @@ const TagInput = ({
         if (onColorChange) {
             TAG_COLORS.forEach((color) => rows.push({
                 value: color,
-                // The color is the whole point of a color row, so the swatch is on.
                 label: <Tag color={color} swatchBefore>{COLOR_NAMES[color]}</Tag>,
                 group: 'Color',
             }));
@@ -477,213 +524,37 @@ const TagInput = ({
     }, [onDelete, onColorChange]);
 
     const handleRenameKeyDown = (event) => {
-        const list = menuListRef.current;
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
-            if (!menuNavigated) {
-                // The cursor starts on the current color; the first arrow starts from an end instead.
-                setMenuNavigated(true);
-                list?.highlight(event.key === 'ArrowDown' ? 0 : menuOptions.length - 1);
-            } else {
-                list?.handleKeyDown(event);
+            const opts = Array.from(
+                menuSurfaceRef.current?.querySelectorAll('[role="option"]:not([aria-disabled="true"])') ?? [],
+            );
+            if (opts.length) {
+                const target = event.key === 'ArrowDown' ? opts[0] : opts[opts.length - 1];
+                target.focus();
             }
             return;
         }
         if (event.key === 'Enter') {
             event.preventDefault();
-            if (menuNavigated && list) list.handleKeyDown(event);
-            else if (onRename) rename();
+            if (onRename) rename();
             return;
         }
         if (event.key === 'Escape') {
             event.preventDefault();
+            event.stopPropagation();
             closeMenu('more');
         }
     };
 
-    /* ---------- reordering: by the handle's drag, or by its keys ---------- */
-    const reorderText = (index) => textOf(options[index]);
-    const position = (index) => `position ${index + 1} of ${options.length}`;
-
-    const pickUp = (index, pointer = false) => {
-        const next = { from: index, to: index, pointer };
-        reorderRef.current = next;
-        setReorder(next);
-        if (!pointer) announce(`${reorderText(index)} picked up, ${position(index)}. ${REORDER_KEYS_SPOKEN}`);
-    };
-
-    const moveTo = (to) => {
-        const current = reorderRef.current;
-        if (!current) return;
-        const clamped = Math.min(Math.max(to, 0), options.length - 1);
-        if (clamped === current.to) return;
-        const next = { ...current, to: clamped };
-        reorderRef.current = next;
-        setReorder(next);
-        if (!current.pointer) announce(`${reorderText(current.from)}, ${position(clamped)}`);
-    };
-
-    const drop = () => {
-        const current = reorderRef.current;
-        if (!current) return;
-        reorderRef.current = null;
-        setReorder(null);
-        const text = reorderText(current.from);
-        if (current.to !== current.from) onReorder(current.from, current.to);
-        announce(`${text} dropped, ${position(current.to)}`);
-        // The cursor follows the row to its new place, so it can be moved again.
-        listRef.current?.highlight(current.to);
-    };
-
-    const cancelReorder = () => {
-        const current = reorderRef.current;
-        if (!current) return;
-        reorderRef.current = null;
-        setReorder(null);
-        announce(`Reorder canceled. ${reorderText(current.from)} is back at ${position(current.from)}`);
-    };
-
-    const handleGripKeyDown = (index, event) => {
-        if (reorderRef.current) {
-            const { to } = reorderRef.current;
-            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                event.preventDefault();
-                moveTo(to + (event.key === 'ArrowDown' ? 1 : -1));
-            } else if (event.key === ' ' || event.key === 'Enter') {
-                event.preventDefault();
-                drop();
-            } else if (event.key === 'Escape') {
-                event.preventDefault();
-                cancelReorder();
-            } else if (event.key === 'Tab') {
-                cancelReorder();
-            }
-            return;
-        }
-        if (event.key === ' ' || event.key === 'Enter') {
-            event.preventDefault();
-            pickUp(index);
-        } else if (event.key === 'Escape' || (event.key === 'Tab' && event.shiftKey)) {
-            event.preventDefault();
-            inputRef.current?.focus();
-        }
-    };
-
-    /** The slot under the pointer: before the first row whose middle is below it. */
-    const slotAt = (clientY) => {
-        for (let index = 0; index < options.length; index += 1) {
-            const row = document.getElementById(`${listId}-option-${rowOf(index)}`);
-            if (row) {
-                const box = row.getBoundingClientRect();
-                if (clientY < box.top + box.height / 2) return index;
-            }
-        }
-        return options.length;
-    };
-
-    /** What a handle's drag calls: the row it moves, the list that takes the drop, and the slot under the pointer. */
-    const gripDrag = (index) => ({
-        listElement: () => document.getElementById(listId)?.closest('.plus-listbox') ?? null,
-        start: () => pickUp(index, true),
-        move: (clientY) => {
-            const slot = slotAt(clientY);
-            moveTo(slot > index ? slot - 1 : slot);
-        },
-        drop,
-        cancel: cancelReorder,
-        returnFocus: () => inputRef.current?.focus(),
-    });
-
-    /** A row's handle and "…", drawn by the Listbox over the highlighted row. */
-    const rowActions = (hasMenu || canReorder) ? (row) => {
-        const index = row.optionIndex;
-        if (index === undefined) return null;
-        const text = textOf(options[index]);
-        return (
-            <>
-                {canReorder && (
-                    <ReorderGrip
-                        ref={gripRef}
-                        drag={gripDrag(index)}
-                        // Safari focuses a button on press only with an explicit tabindex; without focus, the list closes.
-                        tabIndex={0}
-                        appearance="subtle"
-                        spacing="compact"
-                        icon="grip-vertical"
-                        label={`Reorder ${text}`}
-                        aria-describedby={`${fieldId}-reorder-keys`}
-                        className="plus-tag-input__row-action plus-tag-input__grip"
-                        onKeyDown={(event) => handleGripKeyDown(index, event)}
-                        onBlur={(event) => {
-                            // A pointer drag ends on its own drop or cancel; focus moving mid-drag is not one.
-                            if (!reorderRef.current?.pointer) cancelReorder();
-                            handleBlur(event);
-                        }}
-                    />
-                )}
-                {hasMenu && (
-                    <IconButton
-                        ref={moreRef}
-                        appearance="subtle"
-                        spacing="compact"
-                        icon="ellipsis"
-                        label={`Options for ${text}`}
-                        aria-haspopup="listbox"
-                        aria-expanded={Boolean(menu)}
-                        aria-controls={menu ? menuListId : undefined}
-                        className="plus-tag-input__row-action plus-tag-input__more"
-                        onClick={() => (menu ? closeMenu('more') : openMenu(index))}
-                        onKeyDown={(event) => {
-                            if (event.key === 'Tab' && event.shiftKey && !canReorder) {
-                                event.preventDefault();
-                                inputRef.current?.focus();
-                            }
-                        }}
-                        onBlur={handleBlur}
-                    />
-                )}
-            </>
-        );
-    } : undefined;
-
-    /* ---------- the entry ---------- */
-    const handleKeyDown = (event) => {
-        if (!editable) return;
-        // Tab from the entry reaches the highlighted row's handle or "…".
-        if (event.key === 'Tab' && !event.shiftKey && open && (gripRef.current || moreRef.current)) {
-            event.preventDefault();
-            (gripRef.current ?? moreRef.current).focus();
-            return;
-        }
-        if (event.key === 'Backspace' && !filter && latestTags.current.length > 0) {
-            event.preventDefault();
-            removeAt(latestTags.current.length - 1);
-            return;
-        }
-        if (!open && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
-            event.preventDefault();
-            setOpen(true);
-            return;
-        }
-        if (open && listRef.current) listRef.current.handleKeyDown(event);
-    };
-
-    const handlePaste = (event) => {
-        if (!editable) return;
-        const text = event.clipboardData.getData('text');
-        if (!PASTE_SEPARATOR.test(text)) return;
-        event.preventDefault();
-        text.split(PASTE_SEPARATOR).map((part) => part.trim()).filter(Boolean).forEach((part) => create(part));
-        setFilter('');
-    };
-
     /* ---------- focus: the field expands while it has it ---------- */
-    const insideMenu = (node) => Boolean(node)
-        && Boolean(document.getElementById(menuListId)?.closest('.plus-listbox')?.contains(node));
-    const inside = (node) => Boolean(node) && (
-        anchorRef.current?.contains(node)
-        || document.getElementById(listId)?.closest('.plus-listbox')?.contains(node)
-        || insideMenu(node)
+    const insideMenu = (node) => Boolean(node && menuSurfaceRef.current?.contains(node));
+    const inside = (node) => Boolean(
+        node && (
+            anchorRef.current?.contains(node)
+            || layer.surfaceNode?.contains(node)
+            || insideMenu(node)
+        ),
     );
 
     const handleFocus = () => {
@@ -697,29 +568,167 @@ const TagInput = ({
         setOpen(false);
     };
 
-    const handleClose = (reason, event) => {
-        // A pick keeps the list open, so several can be added in a row.
-        if (reason === 'select') return;
-        // A press in an option's menu is not outside the field's list.
-        if (reason === 'outside' && insideMenu(event?.target)) return;
-        setOpen(false);
-    };
+    const layer = useLayer({
+        placement: 'bottom-start',
+        anchor: anchorEl,
+        layer: '--layer-popup',
+        open: listOpen,
+        onOpenChange: (next, details) => {
+            if (!editable) return;
+            // Focus shared by the field, the list and an option's menu is `handleBlur`'s to judge.
+            if (!next && (details?.reason === 'focus-out'
+                || (details?.reason === 'outside-press' && inside(details.event?.target)))) {
+                details.cancel?.();
+                return;
+            }
+            if (!next && details?.reason === 'escape-key') setFilter('');
+            setOpen(next);
+        },
+    });
 
     useEffect(() => {
         if (!editable) setOpen(false);
     }, [editable]);
 
-    // Closing the list closes what was open over it.
     useEffect(() => {
         if (open && editable) return;
         setMenu(null);
-        reorderRef.current = null;
-        setReorder(null);
+        if (sortable.heldKey) sortable.cancel();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open, editable]);
 
+    /* ---------- Combobox value & query handlers ---------- */
+    const handleComboboxValueChange = (next, details) => {
+        const nextList = next ?? [];
+        const added = nextList.filter((v) => !comboboxValue.includes(v));
+        const removed = comboboxValue.filter((v) => !nextList.includes(v));
+        if (removed.length > 0 && added.length === 0) {
+            details.cancel?.();
+            return;
+        }
+        if (added.length > 0) {
+            if (atLimit) {
+                details.cancel?.();
+                return;
+            }
+            for (const text of added) {
+                const option = listOptions.find((opt) => opt.value === text);
+                if (option) pickOption(option.source, { reason: details?.reason ?? 'item-press', event: details?.event });
+            }
+            setFilter('');
+        }
+    };
+
+    const handleQueryChange = (text, details) => {
+        if (details?.reason === 'input-change') {
+            setFilter(text);
+        }
+    };
+
+    /* ---------- row actions band ---------- */
+    const rowActions = (hasMenu || canReorder) ? (val) => {
+        const entry = optionEntries.find((item) => item.text === val);
+        if (!entry) return null;
+        const grip = canReorder ? sortable.gripProps(entry.key) : undefined;
+        return (
+            <>
+                {canReorder && (
+                    <IconButton
+                        ref={gripRef}
+                        tabIndex={0}
+                        appearance="subtle"
+                        spacing="compact"
+                        icon="grip-vertical"
+                        label={`Reorder ${entry.text}`}
+                        aria-describedby={`${fieldId}-reorder-keys`}
+                        className="plus-tag-input__row-action plus-tag-input__grip"
+                        onPointerDown={(event) => {
+                            event.stopPropagation();
+                            grip.onPointerDown(event);
+                        }}
+                        onMouseDown={(event) => {
+                            event.stopPropagation();
+                        }}
+                        onClick={(event) => {
+                            if (event.detail > 0) inputRef.current?.focus();
+                        }}
+                        onKeyDown={(event) => {
+                            const wasHeld = Boolean(sortable.heldKey);
+                            grip.onKeyDown(event);
+                            if (!wasHeld && (event.key === 'Escape' || (event.key === 'Tab' && event.shiftKey))) {
+                                event.preventDefault();
+                                inputRef.current?.focus();
+                            }
+                        }}
+                        onBlur={handleBlur}
+                    />
+                )}
+                {hasMenu && (
+                    <IconButton
+                        ref={moreRef}
+                        appearance="subtle"
+                        spacing="compact"
+                        icon="ellipsis"
+                        label={`Options for ${entry.text}`}
+                        aria-haspopup="listbox"
+                        aria-expanded={Boolean(menu)}
+                        aria-controls={menu ? menuListId : undefined}
+                        className="plus-tag-input__row-action plus-tag-input__more"
+                        onClick={() => (menu ? closeMenu('more') : openMenu(entry))}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Tab' && event.shiftKey && !canReorder) {
+                                event.preventDefault();
+                                inputRef.current?.focus();
+                            }
+                        }}
+                        onBlur={handleBlur}
+                    />
+                )}
+            </>
+        );
+    } : undefined;
+
+    const rowRef = canReorder
+        ? (val) => {
+                const entry = optionEntries.find((item) => item.text === val);
+                if (!entry || (actionsEntry && entry.key === actionsEntry.key)) return undefined;
+                return sortable.itemRef(entry.key);
+            }
+        : undefined;
+
+    /* ---------- the entry ---------- */
+    const handleKeyDown = (event) => {
+        if (props.onKeyDown) props.onKeyDown(event);
+        if (event.defaultPrevented || !editable) return;
+        // Tab from the entry reaches the highlighted row's handle or "…".
+        if (event.key === 'Tab' && !event.shiftKey && listOpen && (gripRef.current || moreRef.current)) {
+            event.preventDefault();
+            (gripRef.current ?? moreRef.current).focus();
+            return;
+        }
+        if (event.key === 'Backspace' && !filter && latestTags.current.length > 0) {
+            event.preventDefault();
+            removeAt(latestTags.current.length - 1);
+            return;
+        }
+        if (!listOpen && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+            event.preventDefault();
+            setOpen(true);
+        }
+    };
+
+    const handlePaste = (event) => {
+        if (!editable) return;
+        const text = event.clipboardData.getData('text');
+        if (!PASTE_SEPARATOR.test(text)) return;
+        event.preventDefault();
+        text.split(PASTE_SEPARATOR).map((part) => part.trim()).filter(Boolean).forEach((part) => create(part));
+        setFilter('');
+    };
+
     /* ---------- validation and description ---------- */
-    const tone = isInvalid ? 'invalid' : 'help';
-    const message = (isInvalid && errorMessage) || caption;
+    const tone = invalid ? 'invalid' : 'help';
+    const message = (invalid && errorMessage) || caption;
     const { messageId, describedBy } = fieldDescription({
         fieldId,
         message,
@@ -733,174 +742,276 @@ const TagInput = ({
         currentTags.length > 0 ? 'plus-tag-input__content--has-tags' : '',
     ].filter(Boolean).join(' ');
 
-    const listOpen = open && editable;
+    const canShowCreate = !atLimit
+        && filter.trim().length > 0
+        && !listOptions.some((option) => same(option.value, filter.trim()));
+
+    const setAnchorRef = useCallback((node) => {
+        anchorRef.current = node;
+        setAnchorEl(node);
+    }, []);
+
+    /* ---------- agent layer ---------- */
+    const agentState = useMemo(() => ({
+        value: currentTags.map((tag) => ({
+            value: String(valueOf(tag)),
+            text: textOf(tag),
+            color: tagColorOf(typeof tag === 'object' ? tag.color : undefined),
+        })),
+        options: options.map((option) => ({
+            value: String(valueOf(option)),
+            text: textOf(option),
+            color: tagColorOf(typeof option === 'object' ? option.color : undefined),
+        })),
+        open: listOpen,
+        disabled: Boolean(disabled),
+        readOnly: Boolean(readOnly),
+        invalid: Boolean(invalid),
+        required: Boolean(required),
+        maxTags: maxTags ?? null,
+    }), [currentTags, options, listOpen, disabled, readOnly, invalid, required, maxTags]);
+
+    const agentAnchor = useAgentLayer(
+        {
+            name: 'tag-input',
+            state: agentState,
+            actions: {
+                addTag(text) {
+                    if (!editable || typeof text !== 'string') return false;
+                    const trimmed = (maxLength !== undefined ? text.trim().slice(0, maxLength) : text.trim());
+                    if (!trimmed || hasTag(trimmed) || atLimit) return false;
+                    const existing = options.find((option) => same(textOf(option), trimmed));
+                    if (existing) return pickOption(existing, { reason: 'imperative' });
+                    const created = create(trimmed, nextColor);
+                    if (created) setNextColor(randomColor());
+                    return created;
+                },
+                removeTag(text) {
+                    if (!canRemove || typeof text !== 'string') return false;
+                    const index = latestTags.current.findIndex(
+                        (tag) => same(textOf(tag), text) || String(valueOf(tag)) === text,
+                    );
+                    if (index === -1) return false;
+                    return removeAt(index, { reason: 'imperative' });
+                },
+                renameOption(value, nextName) {
+                    if (!editable || !onRename || typeof nextName !== 'string') return false;
+                    const option = options.find((opt) => String(valueOf(opt)) === String(value));
+                    if (!option) return false;
+                    const next = (maxLength !== undefined ? nextName.slice(0, maxLength) : nextName).trim();
+                    return renameOptionValue(option, next);
+                },
+                deleteOption(value) {
+                    if (!editable || !onDelete) return false;
+                    const option = options.find((opt) => String(valueOf(opt)) === String(value));
+                    if (!option) return false;
+                    return deleteOptionValue(option);
+                },
+                changeOptionColor(value, color) {
+                    if (!editable || !onColorChange || !TAG_COLORS.includes(color)) return false;
+                    const option = options.find((opt) => String(valueOf(opt)) === String(value));
+                    if (!option) return false;
+                    return recolorOptionValue(option, color);
+                },
+                moveOption(value, position) {
+                    if (!editable || !onReorder) return false;
+                    const from = options.findIndex((opt) => String(valueOf(opt)) === String(value));
+                    if (from === -1) return false;
+                    if (!Number.isInteger(position) || position < 1 || position > options.length) return false;
+                    const to = position - 1;
+                    if (from !== to) onReorder(from, to);
+                    return true;
+                },
+            },
+        },
+        <div
+            ref={setAnchorRef}
+            id={`${fieldId}-container`}
+            role="group"
+            aria-label={labelText}
+            className="plus-tag-input__anchor"
+            onFocus={handleFocus}
+            onBlur={handleBlur}
+        >
+            <FieldBox
+                spacing={spacing}
+                grow
+                disabled={disabled}
+                readOnly={readOnly}
+                {...toneProps(tone).field}
+                invalidIcon
+                className="plus-tag-input__field"
+            >
+                <div
+                    className={contentClasses}
+                    onMouseDown={(event) => {
+                        const onOverflow = Boolean(event.target.closest('.plus-tag-group__overflow'));
+                        if (event.target.closest('button') && !onOverflow) return;
+                        if (event.target === inputRef.current || !inputRef.current) return;
+                        event.preventDefault();
+                        inputRef.current.focus();
+                        if (editable) setOpen(true);
+                    }}
+                >
+                    {currentTags.length > 0 && (
+                        <TagGroup
+                            label={`Selected: ${labelText}`}
+                            isDisabled={disabled}
+                            overflow={expanded ? 'wrap' : 'collapse'}
+                            onOverflowClick={() => inputRef.current?.focus()}
+                            className="plus-tag-input__tags"
+                        >
+                            {currentTags.map((tag, index) => {
+                                const text = textOf(tag);
+                                return (
+                                    <Tag
+                                        key={`${index}-${text}`}
+                                        color={tagColorOf(typeof tag === 'object' ? tag.color : undefined)}
+                                        isRemovable={canRemove}
+                                        isLoading={typeof tag === 'object' && Boolean(tag.pending)}
+                                        onAfterRemoveAction={canRemove ? () => removeAt(index) : undefined}
+                                    >
+                                        {text}
+                                    </Tag>
+                                );
+                            })}
+                        </TagGroup>
+                    )}
+                    <ComboboxInput
+                        {...props}
+                        ref={inputRef}
+                        id={fieldId}
+                        name={name}
+                        type="text"
+                        className="plus-field__control plus-tag-input__entry"
+                        aria-required={required || undefined}
+                        {...toneProps(tone).control}
+                        aria-describedby={describedBy}
+                        autoComplete="off"
+                        spellCheck={false}
+                        placeholder={currentTags.length === 0 ? placeholder : undefined}
+                        maxLength={maxLength}
+                        disabled={disabled}
+                        readOnly={readOnly}
+                        aria-readonly={readOnly || undefined}
+                        onClick={() => { if (editable) setOpen(true); }}
+                        onKeyDown={handleKeyDown}
+                        onPaste={handlePaste}
+                    />
+                </div>
+            </FieldBox>
+        </div>,
+    );
 
     return (
-        <FieldFrame disabled={isDisabled} invalid={tone === 'invalid'} className={`plus-tag-input ${className}`.trim()} style={style}>
-            <FieldLabel htmlFor={fieldId} labelMarker={labelMarker} isRequired={isRequired} info={info}>
+        <FieldFrame disabled={disabled} invalid={tone === 'invalid'} className={`plus-tag-input ${className}`.trim()} style={style}>
+            <FieldLabel htmlFor={fieldId} labelMarker={labelMarker} isRequired={required} info={info}>
                 {label}
             </FieldLabel>
-            <div
-                ref={anchorRef}
-                // Public since the field was a container of tags; kept for callers who pass `id`.
-                id={`${fieldId}-container`}
-                className="plus-tag-input__anchor"
-                onFocus={handleFocus}
-                onBlur={handleBlur}
-            >
-                <FieldBox
-                    spacing={spacing}
-                    grow
-                    disabled={isDisabled}
-                    readOnly={isReadOnly}
-                    {...toneProps(tone).field}
-                    invalidIcon
-                    className="plus-tag-input__field"
-                >
-                    <div
-                        className={contentClasses}
-                        onMouseDown={(event) => {
-                            /*
-                             * A press anywhere in the field but a tag's × puts the
-                             * caret in the entry. That includes "+n": focus expands
-                             * the field, which shows every tag and drops the "+n"
-                             * before its click could land.
-                             */
-                            const onOverflow = Boolean(event.target.closest('.plus-tag-group__overflow'));
-                            if (event.target.closest('button') && !onOverflow) return;
-                            if (event.target === inputRef.current || !inputRef.current) return;
-                            event.preventDefault();
-                            inputRef.current.focus();
-                            if (editable) setOpen(true);
-                        }}
-                    >
-                        {currentTags.length > 0 && (
-                            <TagGroup
-                                label={`Selected: ${labelText}`}
-                                isDisabled={isDisabled}
-                                overflow={expanded ? 'wrap' : 'collapse'}
-                                onOverflowClick={() => inputRef.current?.focus()}
-                                className="plus-tag-input__tags"
-                            >
-                                {currentTags.map((tag, index) => {
-                                    const text = textOf(tag);
-                                    return (
-                                        <Tag
-                                            // Values can repeat, so the position is part of the key.
-                                            key={`${index}-${text}`}
-                                            color={tagColorOf(typeof tag === 'object' ? tag.color : undefined)}
-                                            isRemovable={canRemove}
-                                            isLoading={typeof tag === 'object' && Boolean(tag.pending)}
-                                            onAfterRemoveAction={canRemove ? () => removeAt(index) : undefined}
-                                        >
-                                            {text}
-                                        </Tag>
-                                    );
-                                })}
-                            </TagGroup>
-                        )}
-                        <input
-                            ref={inputRef}
-                            id={fieldId}
-                            name={name}
-                            type="text"
-                            className="plus-field__control plus-tag-input__entry"
-                            role="combobox"
-                            aria-expanded={listOpen}
-                            aria-controls={listId}
-                            aria-autocomplete="list"
-                            aria-activedescendant={listOpen ? activeId : undefined}
-                            aria-required={isRequired || undefined}
-                            {...toneProps(tone).control}
-                            aria-describedby={describedBy}
-                            autoComplete="off"
-                            spellCheck={false}
-                            placeholder={currentTags.length === 0 ? placeholder : undefined}
-                            value={filter}
-                            maxLength={maxLength}
-                            disabled={isDisabled}
-                            readOnly={isReadOnly}
-                            aria-readonly={isReadOnly || undefined}
-                            onChange={(event) => { setFilter(event.target.value); setOpen(true); }}
-                            onClick={() => { if (editable) setOpen(true); }}
-                            onKeyDown={handleKeyDown}
-                            onPaste={handlePaste}
-                            {...props}
-                        />
-                    </div>
-                </FieldBox>
-            </div>
-            <FieldCaption messageId={messageId} message={message} tone={tone} />
-            <Listbox
-                ref={listRef}
-                id={listId}
-                aria-label={`${labelText} options`}
+            <Combobox
+                multiple
+                modal={false}
+                loop={false}
+                filter={false}
+                autoHighlight="always"
+                controller={controller}
+                query={filter}
+                onQueryChange={handleQueryChange}
+                value={comboboxValue}
+                items={toListItems(listOptions)}
                 open={listOpen}
-                anchorRef={anchorRef}
-                options={listOptions}
-                value={null}
-                onChange={(_, option) => {
-                    pickOption(option.source);
-                    setFilter('');
-                }}
-                filter={filter}
-                onFilterChange={setFilter}
-                onCreate={atLimit ? undefined : (text) => {
-                    create(text, nextColor);
-                    setNextColor(randomColor());
-                    setFilter('');
-                }}
-                createLabel={(text) => <Tag color={nextColor}>{text}</Tag>}
-                onActiveChange={setActiveId}
-                onClose={handleClose}
-                header={(
-                    <div className="plus-tag-input__hint">
-                        {reorder ? REORDER_HINT : 'Select an option or create one'}
-                    </div>
-                )}
-                footer={atLimit ? <ListboxMessage kind="limit">{`You can pick up to ${maxTags}`}</ListboxMessage> : undefined}
-                rowActions={rowActions}
-                // The handle and "…" stay on their row while its menu is open or it is moving.
-                rowActionsIndex={(() => {
-                    const pinned = menu?.index ?? reorder?.from;
-                    if (pinned === undefined) return undefined;
-                    const row = rowOf(pinned);
-                    return row < 0 ? undefined : row;
-                })()}
-            />
+                onOpenChange={layer.onOpenChange}
+                onValueChange={handleComboboxValueChange}
+                onHighlight={(val) => setHighlightedValue(val ?? undefined)}
+                disabled={disabled}
+                container={layer.container}
+            >
+                {agentAnchor}
+                <OptionListSurface Content={comboboxParts.Content} layer={layer} open={listOpen}>
+                    <OptionList
+                        parts={comboboxParts}
+                        id={listId}
+                        aria-label={`${labelText} options`}
+                        // ui-sdk names the list after the entry; naming it by itself keeps its own label.
+                        aria-labelledby={listId}
+                        options={listOptions}
+                        marker="none"
+                        virtualize={!canReorder}
+                        header={(
+                            <div className="plus-tag-input__hint">
+                                {sortable.heldKey ? REORDER_HINT : 'Select an option or create one'}
+                            </div>
+                        )}
+                        footer={atLimit ? <ListboxMessage kind="limit">{`You can pick up to ${maxTags}`}</ListboxMessage> : undefined}
+                        onCreate={canShowCreate ? (text) => {
+                            create(text, nextColor);
+                            setNextColor(randomColor());
+                            setFilter('');
+                        } : undefined}
+                        createLabel={(text) => <Tag color={nextColor}>{text}</Tag>}
+                        rowActions={rowActions}
+                        actionsValue={actionsValue}
+                        actionsRef={canReorder && actionsEntry ? sortable.itemRef(actionsEntry.key) : undefined}
+                        rowRef={rowRef}
+                    />
+                </OptionListSurface>
+            </Combobox>
+            <FieldCaption messageId={messageId} message={message} tone={tone} />
             {menuOption && listOpen && (
-                <Listbox
-                    ref={menuListRef}
-                    id={menuListId}
-                    aria-label={`Options for ${textOf(menuOption)}`}
-                    className="plus-tag-input__menu"
+                <AnchoredListboxSurface
                     open
                     anchorRef={moreRef}
                     align="right"
-                    options={menuOptions}
-                    value={onColorChange ? tagColorOf(typeof menuOption === 'object' ? menuOption.color : undefined) : null}
-                    onChange={(next) => (next === DELETE ? remove() : recolor(next))}
-                    onActiveChange={setMenuActiveId}
+                    surfaceRef={menuSurfaceRef}
+                    preserveFieldFocus
+                    className="plus-tag-input__menu"
                     onClose={(reason) => {
                         if (reason !== 'select') closeMenu(reason === 'outside' ? null : 'more');
                     }}
-                    header={onRename ? (
-                        <div className="plus-tag-input__rename">
-                            <TextField
-                                label="Name"
-                                isLabelHidden
-                                spacing="compact"
-                                value={renameDraft}
-                                inputRef={renameRef}
-                                aria-controls={menuListId}
-                                aria-activedescendant={menuNavigated ? menuActiveId : undefined}
-                                onChange={(event) => { setRenameDraft(event.target.value); setMenuNavigated(false); }}
-                                onKeyDown={handleRenameKeyDown}
-                                onBlur={handleBlur}
-                            />
+                >
+                    {onRename && (
+                        <div className="plus-listbox-header">
+                            <div className="plus-tag-input__rename">
+                                <TextField
+                                    label="Name"
+                                    isLabelHidden
+                                    spacing="compact"
+                                    value={renameDraft}
+                                    inputRef={renameRef}
+                                    onChange={(event) => setRenameDraft(event.target.value)}
+                                    onKeyDown={handleRenameKeyDown}
+                                    onBlur={handleBlur}
+                                />
+                            </div>
                         </div>
-                    ) : undefined}
-                />
+                    )}
+                    <SdkListbox
+                        ref={menuListRef}
+                        id={menuListId}
+                        aria-label={`Options for ${textOf(menuOption)}`}
+                        items={toListItems(menuOptions)}
+                        value={onColorChange ? tagColorOf(typeof menuOption === 'object' ? menuOption.color : undefined) : null}
+                        onValueChange={(next) => {
+                            if (next === DELETE) remove();
+                            else if (next) recolor(next);
+                        }}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Escape') {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                closeMenu('more');
+                            }
+                        }}
+                        onBlur={handleBlur}
+                    >
+                        <OptionList
+                            parts={listboxParts}
+                            options={menuOptions}
+                            value={onColorChange ? tagColorOf(typeof menuOption === 'object' ? menuOption.color : undefined) : undefined}
+                            embedded
+                        />
+                    </SdkListbox>
+                </AnchoredListboxSurface>
             )}
             {canReorder && (
                 <div id={`${fieldId}-reorder-keys`} className="visually-hidden">{REORDER_KEYS_SPOKEN}</div>
@@ -927,7 +1038,7 @@ TagInput.propTypes = {
     /** Marks the form's minority case in plain text after the label: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
-    isRequired: PropTypes.bool,
+    required: PropTypes.bool,
     /** Text for an info tooltip beside the label. */
     info: PropTypes.node,
     /** Standing help under the field. A validation message takes its place. */
@@ -948,18 +1059,19 @@ TagInput.propTypes = {
             color: PropTypes.oneOf(ACCEPTED_COLORS),
         }),
     ])).isRequired,
-    /** The picked tags, controlled. Pass `onChange` with it. */
+    /** The picked tags, controlled. Pass `onValueChange` or `onChange` with it. */
     tags: PropTypes.arrayOf(tagShape),
     /** The picked tags at first, uncontrolled. */
     defaultTags: PropTypes.arrayOf(tagShape),
     /** `default` draws a 40 field and `compact` a 32 one. */
     spacing: PropTypes.oneOf(['default', 'compact']),
     /** Disables every tag and the entry. */
-    isDisabled: PropTypes.bool,
+    disabled: PropTypes.bool,
     /** Shows the tags with no × and no entry, on the read-only fill. */
-    isReadOnly: PropTypes.bool,
-    isInvalid: PropTypes.bool,
-    /** Shown under the field, and announced, while `isInvalid` is set. */
+    readOnly: PropTypes.bool,
+    /** Draws the error state and shows `errorMessage` under the field. */
+    invalid: PropTypes.bool,
+    /** Shown under the field, and announced, while `invalid` is set. */
     errorMessage: PropTypes.node,
     /** The longest a new value can be. */
     maxLength: PropTypes.number,
@@ -976,6 +1088,8 @@ TagInput.propTypes = {
     onCreate: PropTypes.func,
     /** `(index, tag)`: a tag was removed. */
     onRemove: PropTypes.func,
+    /** `(tags, details)`: the new list, after any add, remove or option change. */
+    onValueChange: PropTypes.func,
     /** `(tags)`: the new list, after any add or remove. */
     onChange: PropTypes.func,
     /**

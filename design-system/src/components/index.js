@@ -112,6 +112,7 @@ export { default as DynamicTable } from '@/components/text-and-data-display/Dyna
 export { default as Facts } from '@/components/text-and-data-display/Facts';
 export { default as Heading, HEADING_COLORS, HEADING_SIZES, HeadingContextProvider, useHeadingLevel } from '@/components/text-and-data-display/Heading';
 export { default as InlineEdit, INLINE_EDIT_SPACINGS } from '@/components/text-and-data-display/InlineEdit';
+export { default as SortableList } from '@/components/text-and-data-display/SortableList';
 export { default as StaticTable } from '@/components/text-and-data-display/StaticTable';
 export { HeadCell, TableBulkActions, TableCell, TableEmptyBox, TableFooter, TableFooterRow, TableMessageRow, TableRow, TableSummaryRow } from '@/components/text-and-data-display/Table';
 export { default as Timeline, TIMELINE_STATUSES } from '@/components/text-and-data-display/Timeline';

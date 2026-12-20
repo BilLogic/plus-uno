@@ -3,7 +3,8 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { DatePicker, TextField, TextArea } from '@/components';
 import Select from './Select';
-import Listbox from './_internal/Listbox';
+import { Listbox } from '@ui-sdk/react/listbox';
+import OptionList, { listboxParts, toListItems } from './_internal/OptionList';
 
 /**
  * Seeing where focus is, and what is selected, in every color mode.
@@ -130,8 +131,12 @@ export const ForcedColorsKeepFocusAndSelection = () => (
         <TextField id="fv-amount" label="Amount" elemBeforeInput="£" />
         <DatePicker id="fv-date" aria-label="Date" />
         <Select aria-label="Site" options={[{ value: 'lincoln', label: 'Lincoln Middle' }]} />
-        <Listbox aria-label="Day" options={['Monday', 'Tuesday']} defaultValue="Tuesday" />
-        <Listbox aria-label="Days" mode="multi" options={['Monday', 'Tuesday']} defaultValue={['Tuesday']} />
+        <Listbox aria-label="Day" className="plus-listbox" virtualFocus items={toListItems(['Monday', 'Tuesday'])} defaultValue="Tuesday">
+            <OptionList parts={listboxParts} options={['Monday', 'Tuesday']} />
+        </Listbox>
+        <Listbox aria-label="Days" className="plus-listbox" multiple items={toListItems(['Monday', 'Tuesday'])} defaultValue={['Tuesday']}>
+            <OptionList parts={listboxParts} options={['Monday', 'Tuesday']} multi />
+        </Listbox>
     </div>
 );
 

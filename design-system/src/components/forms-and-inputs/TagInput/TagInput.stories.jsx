@@ -401,7 +401,7 @@ export const TemporaryIdUntilConfirmed = {
 /** Read-only: the tags show on the read-only fill, with no × and no list. */
 export const ReadOnly = () => (
     <div style={stack}>
-        <TagInput label="Topics" options={TOPICS} defaultTags={['Session prep', 'Tutor coaching']} isReadOnly />
+        <TagInput label="Topics" options={TOPICS} defaultTags={['Session prep', 'Tutor coaching']} readOnly />
     </div>
 );
 
@@ -426,8 +426,8 @@ export const Invalid = () => (
         <TagInput
             label="Topics"
             options={TOPICS}
-            isRequired
-            isInvalid
+            required
+            invalid
             errorMessage="Pick at least one topic"
         />
     </div>
@@ -460,7 +460,7 @@ Invalid.play = async ({ canvasElement }) => {
 /** Disabled: every tag is disabled, with no × and no entry. */
 export const Disabled = () => (
     <div style={stack}>
-        <TagInput label="Topics" options={TOPICS} defaultTags={['Session prep', 'Tutor coaching']} isDisabled />
+        <TagInput label="Topics" options={TOPICS} defaultTags={['Session prep', 'Tutor coaching']} disabled />
     </div>
 );
 
@@ -621,17 +621,14 @@ export const OptionMenuChangesColor = {
         await expect(args.onColorChangeSpy).toHaveBeenCalledWith('decision-recall', 'teal');
         await waitFor(() => expect(more).toHaveFocus());
 
-        // The keyboard: Enter on the "…", then the arrows walk the rows from the top.
+        // The keyboard: Enter on the "…", then the arrows move real focus into the list.
         await userEvent.keyboard('{Enter}');
         const name = await body.findByRole('textbox', { name: 'Name' });
         await waitFor(() => expect(name).toHaveFocus());
         const reopened = body.getByRole('listbox', { name: 'Options for Decision recall' });
         await expect(within(reopened).getByRole('option', { name: 'Teal' })).toHaveAttribute('aria-selected', 'true');
         await userEvent.keyboard('{ArrowDown}');
-        await expect(name).toHaveAttribute(
-            'aria-activedescendant',
-            within(reopened).getByRole('option', { name: 'Delete' }).id
-        );
+        await expect(within(reopened).getByRole('option', { name: 'Delete' })).toHaveFocus();
         await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
         await expect(args.onColorChangeSpy).toHaveBeenLastCalledWith('decision-recall', 'blue');
     },
@@ -640,7 +637,7 @@ export const OptionMenuChangesColor = {
 /**
  * The keyboard reorders: Tab from the entry reaches the highlighted row's
  * handle, Space picks the row up, the arrows move it, Space drops it and Esc
- * cancels. Each step is announced.
+ * cancels. Each step is announced by ui-sdk.
  */
 export const KeyboardReorder = {
     args: tidyArgs(),
@@ -648,6 +645,7 @@ export const KeyboardReorder = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const body = bodyOf(canvasElement);
+        const liveRegion = () => canvasElement.ownerDocument.body.querySelector('[aria-live="assertive"]');
         await userEvent.click(canvas.getByRole('combobox', { name: 'Topics' }));
         await body.findByRole('listbox', { name: 'Topics options' });
 
@@ -656,25 +654,37 @@ export const KeyboardReorder = {
         await expect(handle).toHaveFocus();
 
         await userEvent.keyboard(' ');
-        await waitFor(() => expect(announcer(canvasElement)).toHaveTextContent('Design judgment picked up, position 1 of 4'));
+        await waitFor(() => expect(liveRegion()).toHaveTextContent('Picked up Design judgment, position 1 of 4.'));
         await expect(body.getByRole('option', { name: 'Design judgment' })).toHaveClass('is-dragging');
         await userEvent.keyboard('{ArrowDown}{ArrowDown}');
-        await waitFor(() => expect(announcer(canvasElement)).toHaveTextContent('position 3 of 4'));
+        await waitFor(() => expect(liveRegion()).toHaveTextContent('Design judgment, position 3 of 4.'));
         await expect(body.getByRole('option', { name: 'Dev coordination' })).toHaveClass('has-drop-indicator');
         await userEvent.keyboard('{Escape}');
         await expect(args.onReorderSpy).not.toHaveBeenCalled();
-        await waitFor(() => expect(announcer(canvasElement)).toHaveTextContent('Reorder canceled'));
+        await waitFor(() => expect(liveRegion()).toHaveTextContent('Moved Design judgment back to position 1 of 4.'));
         await expect(body.getByRole('option', { name: 'Design judgment' })).not.toHaveClass('is-dragging');
 
         await userEvent.keyboard(' {ArrowDown}{ArrowDown}{Enter}');
         await expect(args.onReorderSpy).toHaveBeenCalledWith(0, 2);
-        await waitFor(() => expect(announcer(canvasElement)).toHaveTextContent('Design judgment dropped, position 3 of 4'));
+        await waitFor(() => expect(liveRegion()).toHaveTextContent('Dropped Design judgment at position 3 of 4.'));
         await expect(rowNames(canvasElement)).toEqual(
             ['Decision recall', 'Design system taxonomy', 'Design judgment', 'Dev coordination']
         );
         await waitFor(() => expect(body.getByRole('button', { name: 'Reorder Design judgment' })).toHaveFocus());
     },
 };
+
+const pointerEvent = (type, { clientX, clientY, buttons = 1 }) => new PointerEvent(type, {
+    bubbles: true,
+    cancelable: true,
+    pointerId: 1,
+    pointerType: 'mouse',
+    isPrimary: true,
+    button: 0,
+    buttons,
+    clientX,
+    clientY,
+});
 
 /** A drag by the handle moves a row, and a line marks where it will land. */
 export const DragReorder = {
@@ -688,36 +698,29 @@ export const DragReorder = {
         await userEvent.hover(within(listbox).getByRole('option', { name: 'Design judgment' }));
         const handle = body.getByRole('button', { name: 'Reorder Design judgment' });
 
-        // Pragmatic drag and drop listens for the browser's own drag events.
         const start = handle.getBoundingClientRect();
-        const transfer = new DataTransfer();
-        const fire = (target, type, y) => target.dispatchEvent(new DragEvent(type, {
-            bubbles: true, cancelable: true, clientX: start.left + 2, clientY: y, dataTransfer: transfer,
-        }));
-        fire(handle, 'dragstart', start.top + 2);
-        // The engine starts the drag a beat after dragstart; the row lifts once it has.
+        const x = start.left + start.width / 2;
+        const y = start.top + start.height / 2;
+        handle.dispatchEvent(pointerEvent('pointerdown', { clientX: x, clientY: y }));
+        document.dispatchEvent(pointerEvent('pointermove', { clientX: x, clientY: y + 6 }));
         await waitFor(() => expect(within(listbox).getByRole('option', { name: 'Design judgment' })).toHaveClass('is-dragging'));
+
         const dev = within(listbox).getByRole('option', { name: 'Dev coordination' });
         const box = dev.getBoundingClientRect();
-        const y = box.top + box.height * 0.75;
-        fire(dev, 'dragenter', y);
-        // The engine reports a drag once per frame, so the pointer keeps moving until the line shows.
-        await waitFor(() => {
-            fire(dev, 'dragover', y);
-            expect(dev).toHaveClass('has-drop-indicator-after');
-        });
+        const targetY = box.top + box.height * 0.75;
+        document.dispatchEvent(pointerEvent('pointermove', { clientX: x, clientY: targetY }));
+        await waitFor(() => expect(dev).toHaveClass('has-drop-indicator-after'));
         await expect(within(listbox).getByRole('option', { name: 'Design judgment' })).toHaveClass('is-dragging');
 
-        fire(dev, 'drop', y);
-        fire(handle, 'dragend', y);
-        await expect(args.onReorderSpy).toHaveBeenCalledWith(0, 3);
+        document.dispatchEvent(pointerEvent('pointerup', { clientX: x, clientY: targetY, buttons: 0 }));
+        await waitFor(() => expect(args.onReorderSpy).toHaveBeenCalledWith(0, 3));
         await expect(rowNames(canvasElement)).toEqual(
             ['Decision recall', 'Design system taxonomy', 'Dev coordination', 'Design judgment']
         );
     },
 };
 
-/** Opens the list, points at a row and returns its handle and a way to fire the browser's drag events. */
+/** Opens the list, points at a row and returns its handle and a way to fire pointer events. */
 const startDrag = async (canvasElement, name) => {
     const body = bodyOf(canvasElement);
     await userEvent.click(within(canvasElement).getByRole('combobox', { name: 'Topics' }));
@@ -725,19 +728,20 @@ const startDrag = async (canvasElement, name) => {
     await userEvent.hover(within(listbox).getByRole('option', { name }));
     const handle = body.getByRole('button', { name: `Reorder ${name}` });
     const start = handle.getBoundingClientRect();
-    const transfer = new DataTransfer();
-    const fire = (target, type, y) => target.dispatchEvent(new DragEvent(type, {
-        bubbles: true, cancelable: true, clientX: start.left + 2, clientY: y, dataTransfer: transfer,
-    }));
+    const x = start.left + start.width / 2;
+    const y = start.top + start.height / 2;
+    const fire = (target, type, nextY, buttons = 1) => target.dispatchEvent(
+        pointerEvent(type, { clientX: x, clientY: nextY, buttons }),
+    );
     const lowerQuarter = (rowName) => {
         const box = within(listbox).getByRole('option', { name: rowName }).getBoundingClientRect();
         return box.top + box.height * 0.75;
     };
-    return { listbox, handle, start, fire, lowerQuarter };
+    return { listbox, handle, x, y, fire, lowerQuarter };
 };
 
 /**
- * A press on the handle leaves the browser free to start its drag, while a
+ * A press on the handle leaves the pointer free to start a drag, while a
  * press elsewhere in the list still keeps the entry's focus.
  */
 export const DragHandlePressStartsDrag = {
@@ -750,7 +754,6 @@ export const DragHandlePressStartsDrag = {
             target.dispatchEvent(event);
             return event.defaultPrevented;
         };
-        await expect(handle).toHaveAttribute('draggable', 'true');
         await expect(press(handle)).toBe(false);
         await expect(press(within(listbox).getByRole('option', { name: 'Decision recall' }))).toBe(true);
         // A press and release that never drags leaves the entry ready to type in.
@@ -759,28 +762,23 @@ export const DragHandlePressStartsDrag = {
     },
 };
 
-/** The drop lands where the pointer was let go, even when no drag frame reported that spot. */
+/** The drop lands where the pointer was let go, even when the pointer moved earlier. */
 export const DragDropsWherePointerIs = {
     args: tidyArgs(),
     render: (args) => <div style={stack}><Tidy {...args} /></div>,
     play: async ({ canvasElement, args }) => {
-        const { listbox, handle, fire, lowerQuarter } = await startDrag(canvasElement, 'Design judgment');
-        fire(handle, 'dragstart', handle.getBoundingClientRect().top + 2);
+        const { listbox, handle, y, fire, lowerQuarter } = await startDrag(canvasElement, 'Design judgment');
+        fire(handle, 'pointerdown', y);
+        fire(document, 'pointermove', y + 6);
         await waitFor(() => expect(within(listbox).getByRole('option', { name: 'Design judgment' })).toHaveClass('is-dragging'));
         const dev = within(listbox).getByRole('option', { name: 'Dev coordination' });
-        fire(dev, 'dragenter', lowerQuarter('Dev coordination'));
-        await waitFor(() => {
-            fire(dev, 'dragover', lowerQuarter('Dev coordination'));
-            expect(dev).toHaveClass('has-drop-indicator-after');
-        });
+        fire(document, 'pointermove', lowerQuarter('Dev coordination'));
+        await waitFor(() => expect(dev).toHaveClass('has-drop-indicator-after'));
 
-        // The pointer moves up a row and lets go in the same frame.
-        const recall = within(listbox).getByRole('option', { name: 'Decision recall' });
-        const y = lowerQuarter('Decision recall');
-        fire(recall, 'dragover', y);
-        fire(recall, 'drop', y);
-        fire(handle, 'dragend', y);
-        await expect(args.onReorderSpy).toHaveBeenCalledWith(0, 1);
+        const targetY = lowerQuarter('Decision recall');
+        fire(document, 'pointermove', targetY);
+        fire(document, 'pointerup', targetY, 0);
+        await waitFor(() => expect(args.onReorderSpy).toHaveBeenCalledWith(0, 1));
         await expect(rowNames(canvasElement)).toEqual(
             ['Decision recall', 'Design judgment', 'Design system taxonomy', 'Dev coordination']
         );
@@ -806,24 +804,27 @@ export const DragHandleRemovedMidDrag = {
     render: (args) => <LockableTidy {...args} />,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
+        const liveRegion = () => canvasElement.ownerDocument.body.querySelector('[aria-live="assertive"]');
         const warn = spyOn(console, 'warn');
         try {
-            const { listbox, handle, fire } = await startDrag(canvasElement, 'Design judgment');
-            fire(handle, 'dragstart', handle.getBoundingClientRect().top + 2);
+            const { listbox, handle, y, fire } = await startDrag(canvasElement, 'Design judgment');
+            fire(handle, 'pointerdown', y);
+            fire(document, 'pointermove', y + 6);
             await waitFor(() => expect(within(listbox).getByRole('option', { name: 'Design judgment' })).toHaveClass('is-dragging'));
 
             canvas.getByRole('button', { name: 'Lock order' }).click();
             await waitFor(() => expect(handle).not.toBeInTheDocument());
             await expect(within(listbox).getByRole('option', { name: 'Design judgment' })).not.toHaveClass('is-dragging');
-            await waitFor(() => expect(announcer(canvasElement)).toHaveTextContent('Reorder canceled'));
-            fire(canvasElement.ownerDocument.body, 'dragend', 0);
+            await waitFor(() => expect(liveRegion()).toHaveTextContent(/Moved Design judgment back to position 1 of 4/));
+            fire(document, 'pointerup', y + 6, 0);
             await expect(args.onReorderSpy).not.toHaveBeenCalled();
 
             canvas.getByRole('button', { name: 'Unlock order' }).click();
             const again = await startDrag(canvasElement, 'Design judgment');
-            again.fire(again.handle, 'dragstart', again.handle.getBoundingClientRect().top + 2);
+            again.fire(again.handle, 'pointerdown', again.y);
+            again.fire(document, 'pointermove', again.y + 6);
             await waitFor(() => expect(within(again.listbox).getByRole('option', { name: 'Design judgment' })).toHaveClass('is-dragging'));
-            again.fire(again.handle, 'dragend', 0);
+            again.fire(document, 'pointerup', again.y + 6, 0);
             await expect(warn).not.toHaveBeenCalledWith(
                 expect.stringContaining('already registered'), expect.anything()
             );
@@ -911,21 +912,21 @@ export const Interactive = {
     args: {
         label: 'Topics',
         caption: '',
-        isRequired: false,
+        required: false,
         spacing: 'default',
-        isDisabled: false,
-        isReadOnly: false,
-        isInvalid: false,
+        disabled: false,
+        readOnly: false,
+        invalid: false,
         errorMessage: 'Pick at least one topic',
     },
     argTypes: {
         label: { control: 'text', table: { category: 'Content' } },
         caption: { control: 'text', table: { category: 'Content' } },
-        isRequired: { control: 'boolean', table: { category: 'Content' } },
+        required: { control: 'boolean', table: { category: 'Content' } },
         spacing: { control: 'radio', options: ['default', 'compact'], table: { category: 'Design' } },
-        isDisabled: { control: 'boolean', table: { category: 'Behavior' } },
-        isReadOnly: { control: 'boolean', table: { category: 'Behavior' } },
-        isInvalid: { control: 'boolean', table: { category: 'Behavior' } },
+        disabled: { control: 'boolean', table: { category: 'Behavior' } },
+        readOnly: { control: 'boolean', table: { category: 'Behavior' } },
+        invalid: { control: 'boolean', table: { category: 'Behavior' } },
         errorMessage: { control: 'text', table: { category: 'Content' } },
         onCreateSpy: { table: { disable: true } },
     },
@@ -952,7 +953,7 @@ export const Focused = {
 };
 
 export const FieldDisabled = {
-    render: () => <div style={wrap}><TagInput id="taginput-ex-disabled" label="Topics" options={TOPICS} isDisabled /></div>,
+    render: () => <div style={wrap}><TagInput id="taginput-ex-disabled" label="Topics" options={TOPICS} disabled /></div>,
     play: async ({ canvasElement }) => expectDisabled(canvasElement, controlOf(canvasElement)),
 };
 

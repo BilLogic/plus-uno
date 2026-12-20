@@ -200,7 +200,7 @@ authored half, counted rather than assumed.
 | [Select](Select/index.md) | 46 | ✅ | ✅ | ✅ |
 | [SettingRow](SettingRow/index.md) | 11 | ✅ | ✅ | ✅ |
 | [SplitButton](SplitButton/index.md) | 3 | ✅ | ✅ | ✅ |
-| [TagInput](TagInput/index.md) | 28 | ✅ | ✅ | ✅ |
+| [TagInput](TagInput/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextArea](TextArea/index.md) | 33 | ✅ | ✅ | ✅ |
 | [TextField](TextField/index.md) | 41 | ✅ | ✅ | ✅ |
 | [TimePicker](TimePicker/index.md) | 17 | ✅ | ✅ | ✅ |

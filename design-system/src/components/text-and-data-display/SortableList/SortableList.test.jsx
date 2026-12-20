@@ -1,0 +1,271 @@
+import React, { useState } from 'react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
+import SortableList from '.';
+
+const sampleItems = [
+  { id: 'a', label: 'Getting to Know Students' },
+  { id: 'b', label: 'Establishing Norms' },
+  { id: 'c', label: 'Generating Trust' },
+];
+
+describe('SortableList', () => {
+  it('orders items from defaultValue, value, and appends missing items', () => {
+    const { rerender } = render(
+      <SortableList items={sampleItems} defaultValue={['c', 'a']} label="Lessons" />,
+    );
+    const list = screen.getByRole('list', { name: 'Lessons' });
+    const rows = within(list).getAllByRole('listitem');
+    expect(rows.map((r) => r.textContent)).toEqual([
+      'Generating Trust',
+      'Getting to Know Students',
+      'Establishing Norms',
+    ]);
+
+    rerender(
+      <SortableList items={sampleItems} value={['b', 'unknown', 'c']} label="Lessons" />,
+    );
+    expect(within(list).getAllByRole('listitem').map((r) => r.textContent)).toEqual([
+      'Establishing Norms',
+      'Generating Trust',
+      'Getting to Know Students',
+    ]);
+  });
+
+  it('picks up, moves, and drops with the keyboard, calling onValueChange once with move-key', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <SortableList items={sampleItems} label="Lessons" onValueChange={onValueChange} />,
+    );
+
+    const firstHandle = screen.getByRole('button', { name: 'Move Getting to Know Students' });
+    firstHandle.focus();
+
+    await user.keyboard(' ');
+    expect(firstHandle.closest('li')).toHaveAttribute('data-held', 'keyboard');
+
+    await user.keyboard('{ArrowDown}');
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    await user.keyboard(' ');
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith(
+      ['b', 'a', 'c'],
+      expect.objectContaining({ reason: 'move-key' }),
+    );
+    expect(screen.getByRole('button', { name: 'Move Getting to Know Students' })).toHaveFocus();
+    expect(firstHandle.closest('li')).not.toHaveAttribute('data-held');
+  });
+
+  it('puts the item back on Escape without calling onValueChange or reaching a parent', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const parentKeyDown = vi.fn();
+
+    render(
+      <div onKeyDown={parentKeyDown}>
+        <SortableList items={sampleItems} label="Lessons" onValueChange={onValueChange} />
+      </div>,
+    );
+
+    const handle = screen.getByRole('button', { name: 'Move Getting to Know Students' });
+    handle.focus();
+
+    await user.keyboard(' ');
+    await user.keyboard('{ArrowDown}');
+    await user.keyboard('{Escape}');
+
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(parentKeyDown.mock.calls.map(([event]) => event.key)).not.toContain('Escape');
+    expect(screen.getAllByRole('listitem').map((r) => r.textContent)).toEqual([
+      'Getting to Know Students',
+      'Establishing Norms',
+      'Generating Trust',
+    ]);
+  });
+
+  it('goes back when controlled without updating value', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <SortableList
+        items={sampleItems}
+        value={['a', 'b', 'c']}
+        onValueChange={onValueChange}
+        label="Lessons"
+      />,
+    );
+
+    const handle = screen.getByRole('button', { name: 'Move Getting to Know Students' });
+    handle.focus();
+
+    await user.keyboard(' ');
+    await user.keyboard('{ArrowDown}');
+    await user.keyboard(' ');
+
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    // ui-sdk gives a late value one second before it puts the row back.
+    await waitFor(
+      () =>
+        expect(screen.getAllByRole('listitem').map((r) => r.textContent)).toEqual([
+          'Getting to Know Students',
+          'Establishing Norms',
+          'Generating Trust',
+        ]),
+      { timeout: 2500 },
+    );
+  });
+
+  it('disables an individual item and the whole list, including legacy isDisabled', () => {
+    const { rerender } = render(
+      <SortableList
+        items={[
+          { id: 'a', label: 'One' },
+          { id: 'b', label: 'Two', disabled: true },
+        ]}
+        onRemove={vi.fn()}
+        label="Lessons"
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Move One' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Move Two' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Remove Two' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Move Two' }).closest('li')).toHaveAttribute(
+      'data-disabled',
+    );
+
+    rerender(
+      <SortableList items={sampleItems} isDisabled onRemove={vi.fn()} label="Lessons" />,
+    );
+    for (const btn of screen.getAllByRole('button')) {
+      expect(btn).toBeDisabled();
+    }
+  });
+
+  it('shows numbers only when numbered and remove buttons only when onRemove is passed', () => {
+    const { rerender } = render(<SortableList items={sampleItems} label="Lessons" />);
+    expect(screen.queryByText('1')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Remove/ })).toBeNull();
+
+    const onRemove = vi.fn();
+    rerender(
+      <SortableList items={sampleItems} numbered onRemove={onRemove} label="Lessons" />,
+    );
+    const num = screen.getByText('1');
+    expect(num).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getAllByRole('button', { name: /Remove/ })).toHaveLength(3);
+  });
+
+  it('moves focus when removing a middle, last, or only row, skipping disabled rows', async () => {
+    const user = userEvent.setup();
+
+    function Controlled() {
+      const [items, setItems] = useState([
+        { id: 'a', label: 'One' },
+        { id: 'b', label: 'Two' },
+        { id: 'c', label: 'Three', disabled: true },
+        { id: 'd', label: 'Four' },
+      ]);
+      return (
+        <SortableList
+          items={items}
+          label="Lessons"
+          onRemove={(id) => setItems((prev) => prev.filter((item) => item.id !== id))}
+        />
+      );
+    }
+
+    render(<Controlled />);
+
+    const removeTwo = screen.getByRole('button', { name: 'Remove Two' });
+    removeTwo.focus();
+    await user.click(removeTwo);
+    expect(screen.getByRole('button', { name: 'Remove Four' })).toHaveFocus();
+
+    const removeFour = screen.getByRole('button', { name: 'Remove Four' });
+    await user.click(removeFour);
+    expect(screen.getByRole('button', { name: 'Remove One' })).toHaveFocus();
+
+    const removeOne = screen.getByRole('button', { name: 'Remove One' });
+    await user.click(removeOne);
+    const list = screen.getByRole('list', { name: 'Lessons' });
+    expect(list).toHaveAttribute('tabindex', '-1');
+    expect(list).toHaveFocus();
+  });
+
+  it('keeps focus when onRemove does not take the item out', async () => {
+    const user = userEvent.setup();
+    render(<SortableList items={sampleItems} label="Lessons" onRemove={vi.fn()} />);
+
+    const removeOne = screen.getByRole('button', { name: 'Remove Getting to Know Students' });
+    removeOne.focus();
+    await user.click(removeOne);
+    expect(removeOne).toHaveFocus();
+  });
+
+  it('forwards ref and rest props to the ul and className along with plus-sortable-list', () => {
+    const ref = React.createRef();
+    render(
+      <SortableList
+        ref={ref}
+        items={sampleItems}
+        label="Lessons"
+        className="custom"
+        data-testid="my-list"
+      />,
+    );
+    const list = screen.getByRole('list', { name: 'Lessons' });
+    expect(ref.current).toBe(list);
+    expect(list).toHaveClass('plus-sortable-list', 'custom');
+    expect(list).toHaveAttribute('data-testid', 'my-list');
+  });
+});
+
+describe('SortableList - agent layer', () => {
+  it('exposes sortable-list entry and supports move and remove actions', async () => {
+    const agent = createAgent();
+    const onValueChange = vi.fn();
+    const onRemove = vi.fn();
+
+    render(
+      <SortableList
+        items={sampleItems}
+        label="Lessons"
+        onValueChange={onValueChange}
+        onRemove={onRemove}
+      />,
+    );
+
+    const entry = agent.snapshot().find((e) => e.component === 'sortable-list');
+    expect(entry).toBeDefined();
+    expect(entry.label).toBe('Lessons');
+    expect(entry.value).toEqual(['a', 'b', 'c']);
+    expect(entry.items).toEqual([
+      { value: 'a', label: 'Getting to Know Students' },
+      { value: 'b', label: 'Establishing Norms' },
+      { value: 'c', label: 'Generating Trust' },
+    ]);
+    expect(entry.actions).toEqual(expect.arrayContaining(['move', 'remove']));
+
+    await act(() =>
+      agent.act({
+        steps: [{ ref: entry.ref, action: 'move', args: ['c', 1] }],
+      }),
+    );
+    expect(onValueChange).toHaveBeenCalledWith(
+      ['c', 'a', 'b'],
+      expect.objectContaining({ reason: 'imperative' }),
+    );
+
+    await act(() =>
+      agent.act({
+        steps: [{ ref: entry.ref, action: 'remove', args: ['b'] }],
+      }),
+    );
+    expect(onRemove).toHaveBeenCalledWith('b');
+  });
+});

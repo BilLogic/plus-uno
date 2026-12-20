@@ -149,6 +149,7 @@ export default defineConfig({
             '@storybook/addon-vitest/internal/setup-file',
             '@storybook/addon-vitest/internal/test-utils',
             '@storybook/react-vite',
+            '@ui-sdk/core',
             '@ui-sdk/core/text-match',
             '@ui-sdk/core/toast',
             '@ui-sdk/react/accordion',

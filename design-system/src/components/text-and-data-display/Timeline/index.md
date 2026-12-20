@@ -67,7 +67,7 @@ Pass events newest first (`Timeline` renders items in the order given and never 
 - `TimelineChart`: for events plotted on a time axis.
 - `DynamicTable`: when people sort or compare many records.
 
-Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit` · `StaticTable` · `TreeTable` · `VisuallyHidden`
+Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit` · `SortableList` · `StaticTable` · `TreeTable` · `VisuallyHidden`
 
 ## Parts
 

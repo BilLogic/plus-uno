@@ -3328,10 +3328,10 @@
               "compact"
             ]
           },
-          "isDisabled": {
+          "disabled": {
             "type": "boolean"
           },
-          "isReadOnly": {
+          "readOnly": {
             "type": "boolean"
           }
         }

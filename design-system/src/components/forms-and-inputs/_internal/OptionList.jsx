@@ -1,4 +1,4 @@
-import React, { useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import {
     ComboboxContent, ComboboxCreate, ComboboxGroup, ComboboxGroupLabel, ComboboxItem, ComboboxList, ComboboxSelectAll,
@@ -139,6 +139,11 @@ const OptionList = ({
     spacing = 'default',
     header,
     footer,
+    rowActions,
+    actionsValue,
+    actionsRef,
+    rowRef,
+    virtualize = true,
     loading = false,
     error,
     onRetry,
@@ -155,13 +160,66 @@ const OptionList = ({
 }) => {
     const { List, Item, Group, GroupLabel, Create, SelectAll } = parts;
     const all = options.map((option, index) => normalizeOption(option, index));
-    const virtual = all.length > VIRTUALIZE_ABOVE;
+    const virtual = virtualize && all.length > VIRTUALIZE_ABOVE;
     const bodyRef = useRef(null);
     const [rowHeight, setRowHeight] = useState(FALLBACK_ROW_HEIGHT);
     const [scrollTop, setScrollTop] = useState(0);
     const [viewport, setViewport] = useState(300);
+    const [actionsBox, setActionsBox] = useState(null);
+
+    // Cache merged row refs by rowRef identity so React 19 does not rebind on every render.
+    const latestSdkRefs = useRef(new Map());
+    const mergedRowRefs = useRef(new Map());
+    const getRowRef = (optionValue, sdkRef) => {
+        const key = String(optionValue);
+        latestSdkRefs.current.set(key, sdkRef);
+        const extraRef = rowRef ? rowRef(optionValue) : undefined;
+        if (!extraRef) {
+            mergedRowRefs.current.delete(key);
+            return sdkRef;
+        }
+        const cached = mergedRowRefs.current.get(key);
+        if (cached && cached.extraRef === extraRef) return cached.callback;
+        const callback = (node) => {
+            const currentSdkRef = latestSdkRefs.current.get(key);
+            const cleanSdk = typeof currentSdkRef === 'function'
+                ? currentSdkRef(node)
+                : (currentSdkRef ? ((currentSdkRef.current = node), undefined) : undefined);
+            const cleanExtra = typeof extraRef === 'function'
+                ? extraRef(node)
+                : ((extraRef.current = node), undefined);
+            if (typeof cleanSdk === 'function' || typeof cleanExtra === 'function') {
+                return () => {
+                    if (typeof cleanSdk === 'function') cleanSdk();
+                    if (typeof cleanExtra === 'function') cleanExtra();
+                };
+            }
+            return undefined;
+        };
+        mergedRowRefs.current.set(key, { extraRef, callback });
+        return callback;
+    };
+
+    const measureActions = useCallback(() => {
+        const list = bodyRef.current;
+        if (!list || !rowActions || actionsValue === undefined || actionsValue === null) {
+            setActionsBox((prev) => (prev === null ? prev : null));
+            return;
+        }
+        const target = String(actionsValue);
+        const rowNode = Array.from(list.querySelectorAll('[data-value]')).find(
+            (el) => el.getAttribute('data-value') === target,
+        );
+        const next = rowNode
+            ? { top: rowNode.offsetTop - list.scrollTop, height: rowNode.offsetHeight }
+            : null;
+        setActionsBox((prev) => (
+            prev && next && prev.top === next.top && prev.height === next.height ? prev : next
+        ));
+    }, [actionsValue, rowActions]);
 
     useLayoutEffect(() => {
+        measureActions();
         if (!virtual || !bodyRef.current) return;
         const row = bodyRef.current.querySelector('.plus-option-row--option');
         if (row && row.offsetHeight && row.offsetHeight !== rowHeight) setRowHeight(row.offsetHeight);
@@ -207,12 +265,15 @@ const OptionList = ({
                     return (
                         <OptionRow
                             {...sdkProps}
+                            ref={getRowRef(option.value, sdkProps.ref)}
+                            data-value={option.value}
                             label={option.label}
                             description={option.description}
-                            selected={state.selected}
+                            selected={marker === 'none' ? false : state.selected}
+                            aria-selected={sdkProps['aria-selected']}
                             disabled={state.disabled}
                             highlighted={state.highlighted}
-                            check={!multi && marker !== 'radio'}
+                            check={!multi && marker === 'check'}
                             dragging={option.dragging}
                             dropIndicator={option.dropIndicator}
                             elemBefore={before.length ? before : undefined}
@@ -268,6 +329,10 @@ const OptionList = ({
         });
     }
 
+    const actions = rowActions && actionsValue !== undefined && actionsValue !== null
+        ? rowActions(actionsValue)
+        : null;
+
     const content = (
         <>
             {header && <div className="plus-listbox-header">{header}</div>}
@@ -279,7 +344,10 @@ const OptionList = ({
                     ref={bodyRef}
                     id={id}
                     className="plus-listbox-options"
-                    onScroll={virtual ? (event) => setScrollTop(event.currentTarget.scrollTop) : undefined}
+                    onScroll={virtual || rowActions ? (event) => {
+                        if (virtual) setScrollTop(event.currentTarget.scrollTop);
+                        if (rowActions) measureActions();
+                    } : undefined}
                     {...props}
                 >
                     {selectAll && SelectAll && (
@@ -316,6 +384,16 @@ const OptionList = ({
                         />
                     )}
                 </List>
+                {actions && (
+                    <div
+                        ref={actionsRef}
+                        className="plus-listbox-row-actions"
+                        style={actionsBox ? { top: actionsBox.top, height: actionsBox.height } : { visibility: 'hidden' }}
+                        onKeyDown={(event) => event.stopPropagation()}
+                    >
+                        {actions}
+                    </div>
+                )}
             </div>
             {footer && <div className="plus-listbox-footer">{footer}</div>}
         </>
@@ -343,11 +421,21 @@ OptionList.propTypes = {
     multi: PropTypes.bool,
     /** The root's value, used only to open a long list at the picked row. */
     value: PropTypes.any,
-    /** How a single pick is marked: `check` or `radio`. */
-    marker: PropTypes.oneOf(['check', 'radio']),
+    /** How a single pick is marked: `check`, `radio` or `none`. */
+    marker: PropTypes.oneOf(['check', 'radio', 'none']),
     spacing: PropTypes.oneOf(['default', 'compact']),
     header: PropTypes.node,
     footer: PropTypes.node,
+    /** `(value)`: controls laid over the row matching `actionsValue`. */
+    rowActions: PropTypes.func,
+    /** Option value the row-actions band sits over. */
+    actionsValue: PropTypes.any,
+    /** Ref attached to the row-actions band. */
+    actionsRef: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
+    /** `(value)`: ref callback for an option's element. */
+    rowRef: PropTypes.func,
+    /** Virtualizes lists above `VIRTUALIZE_ABOVE` when true. */
+    virtualize: PropTypes.bool,
     loading: PropTypes.bool,
     error: PropTypes.node,
     onRetry: PropTypes.func,
