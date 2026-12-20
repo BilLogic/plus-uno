@@ -65,7 +65,7 @@ and markup come from the component's source and docs
 | `FileUpload` | `.plus-file-upload-valid` |  |  |
 | `FilterButton` | `.plus-filter-btn` |  | `__label` `__metric` `__text` `__value` |
 | `FilterMenu` | `.plus-filter-menu` | `--side-by-side` `--stacked` | `__categories` `__category` `__footer` |
-| `Flag` | `.plus-flag` | `--bold` `--error` `--information` `--success` `--timer` `--warning` | `-action` `-actions` `-body` `-container` `-content` `-controls` `-expand` `-header` `-icon` `-interactive-demo` `-interactive-demo__trigger` `-timer` `-timestamp` `-title` |
+| `Flag` | `.plus-flag` | `--bold` `--error` `--information` `--success` `--timer` `--warning` | `-action` `-actions` `-body` `-container` `-content` `-controls` `-expand` `-header` `-icon` `-interactive-demo` `-interactive-demo__trigger` `-list` `-lone` `-timer` `-timestamp` `-title` |
 | `FooterActions` | `.plus-footer-actions` |  | `__leading` `__leading--single` `__track-1` `__track-1-2` `__track-1-4` `__track-2` `__track-3` `__track-3-4` `__track-4` |
 | `Frame` | `.plus-frame` |  | `__content` `__content--full` `__content--reading` `__edge` `__head` `__head--reading` `__panel` `__panel--docked` `__panel--narrow` `__panel--overlay` `__panel--peek` `__panel-edge` `__panel-host` `__row` `__sidebar` `__sidebar--docked` `__sidebar--raised` `__sidebar-host` `__splitter` `__surface` `__toggle` |
 | `GenerativeBorder` | `.plus-generative-border` |  | `__ring` |

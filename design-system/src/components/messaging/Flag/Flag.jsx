@@ -1,9 +1,13 @@
 import { useMotionReduced } from '@/lib/motionPreference';
-import { useOverlayPresence } from '@/lib/overlayMotion';
+import { useAgentLayer } from '@/lib/agentLayer';
+import { devWarn } from '@/lib/devWarn';
 import { FlagStackContext, useFlagGroupCoordinator, useFlagQueue, useFlagStack } from '@/lib/flagStackMotion';
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import PropTypes from 'prop-types';
 import { LayoutGroup, animate, motion } from 'motion/react';
+import { createToaster, toastRegion } from '@ui-sdk/core/toast';
+import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
 import CloseButton from '@/components/forms-and-inputs/CloseButton';
 import ProgressBar from '@/components/loading/ProgressBar';
@@ -48,6 +52,81 @@ function playOnLand(appearance, token, reduced) {
 /** Warning and error are urgent: they interrupt a screen reader and stay until dismissed. */
 const URGENT_APPEARANCES = ['warning', 'error'];
 
+/** ui-sdk's names for the two appearances it calls something else. */
+const TOAST_TYPES = { normal: 'default', information: 'info' };
+
+/** The ui-sdk toast region a Flag belongs to: `{ region, toaster }`. */
+const FlagRegionContext = createContext(null);
+/** The toast id of the Flag a part sits in. */
+const FlagIdContext = createContext(null);
+
+/**
+ * ui-sdk's toast region around the Flags inside it: one countdown pause, one announcer, F6, Escape
+ * and swipe for all of them. The caller draws the Flags and holds which are open, so each Flag
+ * draws its own toast in place and the region never leaves one out.
+ */
+const FlagRegion = ({ position = 'top-end', label = 'Notifications', role, children, ...props }) => {
+    const [toaster] = useState(() => createToaster());
+    const [side, align] = position.split('-');
+    const region = usePrimitive(toastRegion, {
+        toaster,
+        side: side === 'bottom' ? 'bottom' : 'top',
+        align: align ?? 'end',
+        maxVisible: Infinity,
+        expanded: true,
+        placed: true,
+        label,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the handle changes with every option, its instance never does
+    const context = useMemo(() => ({ region, toaster }), [region.instance, toaster]);
+    // ui-sdk lifts its region into the browser's top layer as a popover. A FlagGroup keeps the place
+    // its `containerPosition` and the layer scale give it.
+    const regionRef = useRef(null);
+    useLayoutEffect(() => { regionRef.current?.removeAttribute('popover'); });
+    const list = usePart(region, 'list', {}, { className: 'plus-flag-list', children }, 'ol');
+    const element = usePart(region, 'region', {}, {
+        ...props,
+        ref: regionRef,
+        children: list,
+        render: role && ((part) => <section {...part} role={role} />),
+    }, 'section');
+    return <FlagRegionContext.Provider value={context}>{element}</FlagRegionContext.Provider>;
+};
+
+/** One of the toast's two texts. ui-sdk names the flag by them and reads them out. */
+const FlagText = ({ part, tag, ...props }) => {
+    const { region } = useContext(FlagRegionContext);
+    return usePart(region, part, { id: useContext(FlagIdContext) }, props, tag);
+};
+
+/** The shared CloseButton as the toast's own close button, so ui-sdk knows why the flag closed. */
+const FlagClose = () => {
+    const { region } = useContext(FlagRegionContext);
+    const toast = useContext(FlagIdContext);
+    return usePart(region, 'close', { id: useId(), toast }, { render: <CloseButton label="Dismiss flag" spacing="compact" /> });
+};
+
+/** The flag's own element: ui-sdk's toast attributes arrive as props, and the agent layer goes around them. */
+const FlagItem = ({ agent, surface, ref, ...props }) => {
+    // motion reads a ref only as the element mounts, and ui-sdk's comes one render later.
+    useLayoutEffect(() => {
+        ref?.(surface.current);
+        return () => ref?.(null);
+    }, [ref, surface]);
+    return useAgentLayer(agent, <motion.li {...props} ref={surface} />);
+};
+
+const warnFlag = devWarn('Flag');
+let warnedShow = false;
+/** `open` was `show`. The old name still works, `open` wins, and it warns once in development. */
+const useOpen = (open, show) => {
+    if (show !== undefined && !warnedShow) {
+        warnedShow = true;
+        warnFlag('`show` is deprecated; use `open`.');
+    }
+    return Boolean(open ?? show ?? true);
+};
+
 /** A default flag's action: a link when it has an `href`, otherwise a link-styled button. */
 const ActionTag = ({ action }) => {
     const Tag = action.href ? 'a' : 'button';
@@ -73,7 +152,22 @@ const ActionTag = ({ action }) => {
  * (its bold fill, no ×, collapsed to its title behind a chevron, actions as
  * buttons).
  */
-export const Flag = ({
+export const Flag = ({ open: openProp, show, onExited, ...props }) => {
+    const open = useOpen(openProp, show);
+    const inRegion = useContext(FlagRegionContext);
+    // A flag on its own brings its own region, on the page only while the flag is.
+    const [present, setPresent] = useState(open);
+    if (open && !present) setPresent(true);
+    if (inRegion) return <FlagSurface {...props} open={open} onExited={onExited} />;
+    if (!present) return null;
+    return (
+        <FlagRegion className="plus-flag-lone" role="group" label={typeof props.title === 'string' ? props.title : undefined}>
+            <FlagSurface {...props} open={open} onExited={() => { setPresent(false); onExited?.(); }} />
+        </FlagRegion>
+    );
+};
+
+const FlagSurface = ({
     id,
     appearance = 'normal', // 'normal' (default), 'information', 'warning', 'error', 'success'
     title,
@@ -81,7 +175,7 @@ export const Flag = ({
     actions,
     icon,
     defaultExpanded = false,
-    show = true,
+    open,
     onDismiss,
     delay = FLAG_AUTO_CLOSE_MS,
     autohide,
@@ -105,17 +199,6 @@ export const Flag = ({
     const isUrgent = URGENT_APPEARANCES.includes(flagAppearance);
 
     /*
-     * #325. Politeness follows the message. Every toast used to be
-     * `role="alert"` with `aria-live="assertive"`, so "Saved" cut across
-     * whatever a screen reader was in the middle of saying. Assertive is for
-     * something that has gone wrong and changes what the user should do next;
-     * everything else waits its turn. `role` and `aria-live` are set together
-     * because a mismatched pair is worse than either alone.
-     */
-    const liveRole = isUrgent ? 'alert' : 'status';
-    const livePoliteness = isUrgent ? 'assertive' : 'polite';
-
-    /*
      * Normal, information and success close themselves after 8 seconds;
      * warning and error never close themselves, whatever `autohide` says: they
      * ask for something to be done. A caller's `delay` sets the wait.
@@ -126,79 +209,60 @@ export const Flag = ({
     const [expanded, setExpanded] = useState(defaultExpanded);
     const showDetails = !bold || (hasDetails && expanded);
 
-    // Only the latest onDismiss fires; changing it mid-countdown does not
-    // restart the timer.
-    const onDismissRef = useRef(onDismiss);
-    useEffect(() => {
-        onDismissRef.current = onDismiss;
-    }, [onDismiss]);
+    const { region, toaster } = useContext(FlagRegionContext);
+    const toastId = useId();
+    const { instance } = region;
+    const state = useSyncExternalStore(instance.subscribe, instance.get, instance.get);
+    const item = state.items.find(({ toast }) => toast.id === toastId);
+    const counts = timer && closesItself && delay > 0;
+    const duration = closesItself && delay > 0 ? delay : Infinity;
+    const paused = open && Boolean(item) && state.paused && Number.isFinite(duration);
 
     // How the flag is leaving: 'timeout' flies out the way it came, 'hand' fades in place.
     const exitKind = useRef('timeout');
-    useEffect(() => { if (show) exitKind.current = 'timeout'; }, [show]);
-    const dismissByHand = (event) => {
-        exitKind.current = 'hand';
-        onDismiss?.(event);
+    const asked = useRef(false);
+    const timedOut = useRef(false);
+
+    /*
+     * The caller holds whether the flag is open, so ui-sdk's close asks it. A caller that keeps the
+     * flag open keeps it, and hears once that its time ran out, not again every `delay`.
+     */
+    const closing = useRef(null);
+    closing.current = (details) => {
+        const byAgent = asked.current;
+        asked.current = false;
+        if (details.reason === 'imperative' && !byAgent) return;
+        const ranOut = details.reason === 'timeout';
+        if (!(ranOut && timedOut.current)) {
+            timedOut.current = ranOut;
+            exitKind.current = ranOut ? 'timeout' : 'hand';
+            flushSync(() => onDismiss?.(details));
+        }
+        if (toaster.toasts().some((toast) => toast.id === toastId)) details.cancel();
     };
 
-    /*
-     * The wait pauses while the flag is hovered or holds focus, so reading it never costs the
-     * chance to act, and resumes with the time that was left. Hover and focus are tracked apart:
-     * leaving one while the other holds keeps it paused.
-     */
-    const [hovered, setHovered] = useState(false);
-    const [focused, setFocused] = useState(false);
-    const paused = hovered || focused;
-    const remaining = useRef(delay);
-    useEffect(() => {
-        remaining.current = delay;
-        // A flag removed under the pointer or the focus gets no leave or blur: clear both with it.
-        if (!show) {
-            setHovered(false);
-            setFocused(false);
-        }
-    }, [delay, show]);
+    // An update reads the flag out again and starts its time over, so only its own words and kind make one.
+    const spokenTitle = typeof title === 'string' ? title : undefined;
+    const spokenDescription = typeof children === 'string' ? children : undefined;
+    useLayoutEffect(() => {
+        if (!open) return;
+        timedOut.current = false;
+        toaster({
+            id: toastId,
+            title: spokenTitle,
+            description: spokenDescription,
+            type: TOAST_TYPES[flagAppearance] ?? flagAppearance,
+            priority: isUrgent ? 'assertive' : 'polite',
+            duration,
+            dismissible: !bold,
+            onDismiss: (details) => closing.current(details),
+        });
+    }, [open, toaster, toastId, spokenTitle, spokenDescription, flagAppearance, isUrgent, duration, bold]);
 
     /*
-     * The bar. Only a flag that closes itself counts down. Driven with `animate` rather than a CSS
-     * animation, so the app-wide reduced-motion rule (which turns CSS animations off) leaves the
-     * countdown running: it is information, not movement. It pauses with the wait.
-     */
-    const barRef = useRef(null);
-    const countdown = useRef(null);
-    const counts = timer && closesItself && delay > 0;
-    useEffect(() => {
-        const fill = barRef.current?.querySelector('.plus-progressbar-fill');
-        if (!show || !counts || !fill) return undefined;
-        const controls = animate(fill, { transform: ['scaleX(1)', 'scaleX(0)'] }, { duration: delay / 1000, ease: 'linear' });
-        countdown.current = controls;
-        return () => { controls.stop(); countdown.current = null; };
-    }, [show, counts, delay]);
-    useEffect(() => {
-        if (paused) countdown.current?.pause();
-        else countdown.current?.play();
-    }, [paused, show, counts, delay]);
-
-    useEffect(() => {
-        if (!show || !closesItself || !(delay > 0) || paused) return undefined;
-        const startedAt = Date.now();
-        const timeout = setTimeout(() => {
-            exitKind.current = 'timeout';
-            onDismissRef.current?.();
-        }, remaining.current);
-        return () => {
-            clearTimeout(timeout);
-            remaining.current = Math.max(0, remaining.current - (Date.now() - startedAt));
-        };
-    }, [show, closesItself, delay, paused]);
-
-    /*
-     * Leaving. A flag that was showing keeps its place until its exit animation ends, then
-     * unmounts, in every motion setting. Timed out, it flies toward the top-right on
-     * `spatial.exit`; closed by hand, it fades in place on `appearance.fast`. Under reduced
-     * motion the shared Reduced policy removes CSS movement. Removal waits for finite exit animations.
-     */
-    /*
+     * Leaving. ui-sdk keeps the flag until its exit animation ends. Timed out, it flies toward the
+     * top-right on `spatial.exit`; closed by hand, it fades in place on `appearance.fast`.
+     *
      * The stack closes up. A leaving flag drops out of the flow at once, held where it stood,
      * so the gap closes as it goes. The flags that stay glide to their new places on
      * `spatial.default` (a layout animation); under reduced motion they stay put in time and
@@ -208,7 +272,7 @@ export const Flag = ({
     const osReduced = useMotionReduced();
     const reduced = reducedMotion ?? stack?.reducedMotion ?? osReduced;
     const surface = useRef(null);
-    const present = useOverlayPresence(show, surface);
+    const present = Boolean(item);
     const wasPresentRef = useRef(present);
     const lastTop = useRef(null);
     const [arrivalSlot, setArrivalSlot] = useState({ delayMs: 0, playSound: true });
@@ -223,14 +287,16 @@ export const Flag = ({
     useLayoutEffect(() => {
         const el = surface.current;
         if (!el) return;
-        if (!show) {
-            Object.assign(el.style, {
-                position: 'absolute',
-                top: `${el.offsetTop}px`,
-                left: `${el.offsetLeft}px`,
-                width: `${el.offsetWidth}px`,
-                margin: '0',
-            });
+        if (!open) {
+            if (el.style.position !== 'absolute') {
+                Object.assign(el.style, {
+                    position: 'absolute',
+                    top: `${el.offsetTop}px`,
+                    left: `${el.offsetLeft}px`,
+                    width: `${el.offsetWidth}px`,
+                    margin: '0',
+                });
+            }
             lastTop.current = null;
             return;
         }
@@ -240,6 +306,18 @@ export const Flag = ({
         }
         lastTop.current = el.offsetTop;
     });
+
+    // Closing: ui-sdk starts the exit as the toast goes, so the flag says first which exit it takes.
+    useLayoutEffect(() => {
+        if (open) {
+            exitKind.current = 'timeout';
+            return undefined;
+        }
+        surface.current?.setAttribute('data-leaving', exitKind.current);
+        toaster.dismiss(toastId);
+        return undefined;
+    }, [open, toaster, toastId]);
+    useLayoutEffect(() => () => toaster.dismiss(toastId), [toaster, toastId]);
 
     /*
      * Its sound plays once as the flag lands, when it is shown, through the one
@@ -257,7 +335,7 @@ export const Flag = ({
             stack: groupStack,
             staggerDelayMs: explicitDelay,
         } = landing.current;
-        if (!show) return;
+        if (!open) return;
         const slot = groupStack ? groupStack.claimArrivalSlot() : { delayMs: 0, playSound: true };
         const resolvedDelay = explicitDelay ?? slot.delayMs;
         if (resolvedDelay > 0) {
@@ -266,38 +344,43 @@ export const Flag = ({
         if (token !== false && token !== '' && slot.playSound) {
             playOnLand(currentAppearance, token, isReduced);
         }
-    }, [show]);
+    }, [open]);
 
-    if (!present) return null;
-
-    const effectiveDelay = show && !reduced ? (staggerDelayMs ?? arrivalSlot.delayMs) : 0;
+    const effectiveDelay = open && !reduced ? (staggerDelayMs ?? arrivalSlot.delayMs) : 0;
     const mergedStyle = effectiveDelay > 0
         ? { animationDelay: `${effectiveDelay}ms`, ...style }
         : style;
 
-    return (
-        <motion.div
-            ref={surface}
-            layout={show && !reduced ? 'position' : false}
+    const agent = {
+        name: 'flag',
+        state: { appearance: flagAppearance, expanded: showDetails && hasDetails, paused, dismissible: !bold },
+        actions: {
+            // A bold flag has no × for a person either: its own action ends it.
+            dismiss: () => {
+                if (bold) return;
+                asked.current = true;
+                toaster.dismiss(toastId);
+            },
+            expand: () => { if (bold && hasDetails) setExpanded(true); },
+            collapse: () => { if (bold) setExpanded(false); },
+        },
+    };
+    const flag = (
+        <FlagItem
+            agent={agent}
+            {...props}
+            surface={surface}
+            layout={open && !reduced ? 'position' : false}
             transition={CLOSE_UP}
             id={id}
             data-reduced={reduced ? 'true' : 'false'}
-            data-leaving={!show ? exitKind.current : undefined}
+            data-leaving={!open ? exitKind.current : undefined}
             className={`plus-flag plus-flag--${flagAppearance}${bold ? ' plus-flag--bold' : ''}${timer ? ' plus-flag--timer' : ''} ${className}`}
-            data-paused={paused ? 'true' : undefined}
             style={mergedStyle}
-            role={liveRole}
-            aria-live={livePoliteness}
-            aria-atomic="true"
-            {...props}
-            onMouseEnter={(event) => { setHovered(true); props.onMouseEnter?.(event); }}
-            onMouseLeave={(event) => { setHovered(false); props.onMouseLeave?.(event); }}
-            onFocus={(event) => { setFocused(true); props.onFocus?.(event); }}
-            onBlur={(event) => { setFocused(false); props.onBlur?.(event); }}
         >
             {timer && (
                 // The top cap, decorative: it counts down over `delay` (linear) and pauses with the wait.
-                <div className="plus-flag-timer" ref={barRef} aria-hidden="true" data-counting={counts ? 'true' : undefined}>
+                <div key={item?.toast.version} className="plus-flag-timer" aria-hidden="true" data-counting={counts ? 'true' : undefined}>
                     <ProgressBar value={100} ariaLabel="Time left" />
                 </div>
             )}
@@ -317,13 +400,13 @@ export const Flag = ({
             </div>
             <div className="plus-flag-content">
                 <div className={`plus-flag-header ${headerClass}`}>
-                    <strong className="plus-flag-title">{title}</strong>
+                    <FlagText part="title" tag="strong" className="plus-flag-title">{title}</FlagText>
                     {timestamp && <small className="plus-flag-timestamp">{timestamp}</small>}
                 </div>
                 {showDetails && children && (
-                    <div className={`plus-flag-body ${bodyClass}`}>
+                    <FlagText part="description" tag="div" className={`plus-flag-body ${bodyClass}`}>
                         {children}
-                    </div>
+                    </FlagText>
                 )}
                 {showDetails && actions && actions.length > 0 && (
                     <div className="plus-flag-actions">
@@ -366,10 +449,18 @@ export const Flag = ({
                     )}
                     {/* The shared CloseButton, default tone on the flag's surface, or
                         inverse on a bold one. A message is dismissed, not closed. */}
-                    {!bold && <CloseButton label="Dismiss flag" spacing="compact" onClick={dismissByHand} />}
+                    {!bold && <FlagClose />}
                 </div>
             )}
-        </motion.div>
+        </FlagItem>
+    );
+    const toast = usePart(region, 'root', { id: toastId }, { render: flag }, 'li');
+    // ui-sdk draws the toast once it is registered, after the first render. The flag is on the page
+    // from the first one, so a caller can move focus into it as it opens.
+    return (
+        <FlagIdContext.Provider value={toastId}>
+            {toast ?? (open ? flag : null)}
+        </FlagIdContext.Provider>
     );
 };
 
@@ -393,15 +484,17 @@ Flag.propTypes = {
     icon: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
     /** Whether a bold flag starts expanded. */
     defaultExpanded: PropTypes.bool,
-    /** Whether the flag renders. Defaults to true; false renders nothing and stops the auto-close timer. */
+    /** Whether the flag is open. Defaults to true; false closes it. */
+    open: PropTypes.bool,
+    /** Deprecated alias for `open`. */
     show: PropTypes.bool,
-    /** Called with no arguments when the dismiss button is pressed and when the auto-close timer ends. The caller sets `show` to false. */
+    /** Called when the flag asks to close, with ui-sdk's details: `reason` is `close-press`, `escape-key`, `swipe`, `timeout` or, for an agent, `imperative`. The caller sets `open` to false. */
     onDismiss: PropTypes.func,
     /** How long it stays before closing itself, in ms. `FLAG_AUTO_CLOSE_MS` by default; keep it at that or more so a slow reader is not cut off. */
     delay: PropTypes.number,
     /** Close itself after `delay`. Defaults to true for normal, information and success; warning and error never close themselves. */
     autohide: PropTypes.bool,
-    /** Draws a 4 px countdown bar as the flag's top cap, emptying over `delay`, and steps the corners from 12 to 4. For a timed action such as Undo: the first action undoes, `onDismiss` commits. The bar and the wait pause while the flag is hovered or focused. */
+    /** Draws a 4 px countdown bar as the flag's top cap, emptying over `delay`, and steps the corners from 12 to 4. For a timed action such as Undo: the first action undoes, `onDismiss` commits. The bar and the wait pause together. */
     timer: PropTypes.bool,
     /** Extra class on the flag surface. */
     className: PropTypes.string,
@@ -436,6 +529,7 @@ export const FlagGroup = ({
     flags,
     onDismiss,
     children,
+    'aria-label': label,
     ...props
 }) => {
     const coordinator = useFlagGroupCoordinator(reducedMotion);
@@ -463,24 +557,24 @@ export const FlagGroup = ({
     const renderQueueItems = () => {
         if (!Array.isArray(flags)) return children;
         const activeIds = new Set(flags.map((item) => item.id));
-        const merged = flags.map((item) => ({ item, show: true }));
+        const merged = flags.map((item) => ({ item, open: true }));
         const pending = leavingFlags
             .filter(({ item }) => !activeIds.has(item.id))
             .sort((a, b) => a.index - b.index);
         for (const entry of pending) {
             const insertAt = Math.min(entry.index, merged.length);
-            merged.splice(insertAt, 0, { item: entry.item, show: false });
+            merged.splice(insertAt, 0, { item: entry.item, open: false });
         }
-        return merged.map(({ item, show }) => {
+        return merged.map(({ item, open }) => {
             const { id: flagId, children: description, description: altDescription, onDismiss: itemDismiss, ...rest } = item;
             return (
                 <Flag
                     key={flagId}
                     id={flagId}
-                    show={show}
-                    onDismiss={() => {
-                        itemDismiss?.(flagId);
-                        onDismiss?.(flagId);
+                    open={open}
+                    onDismiss={(details) => {
+                        itemDismiss?.(flagId, details);
+                        onDismiss?.(flagId, details);
                     }}
                     onExited={() => {
                         setLeavingFlags((current) => current.filter((entry) => entry.item.id !== flagId));
@@ -496,14 +590,18 @@ export const FlagGroup = ({
     return (
         <FlagStackContext.Provider value={coordinator}>
             <LayoutGroup id={coordinator.groupId}>
-                <div
+                <FlagRegion
+                    position={position}
+                    label={label}
+                    // In the page's flow it is part of the page; over the page it is a landmark.
+                    role={containerPosition === 'static' ? 'group' : undefined}
                     data-position={position}
                     data-container-position={containerPosition}
                     className={`plus-flag-container ${className}`}
                     {...props}
                 >
                     {renderQueueItems()}
-                </div>
+                </FlagRegion>
             </LayoutGroup>
         </FlagStackContext.Provider>
     );
@@ -521,8 +619,10 @@ FlagGroup.propTypes = {
         id: PropTypes.string.isRequired,
         title: PropTypes.node.isRequired,
     })),
-    /** Called with `flag.id` when an item in `flags` is dismissed or times out. */
+    /** Called with `flag.id` and the flag's own `onDismiss` details when an item in `flags` is dismissed or times out. */
     onDismiss: PropTypes.func,
+    /** Names the group for assistive tech. `Notifications` by default; give each its own when a page has two. */
+    'aria-label': PropTypes.string,
     className: PropTypes.string,
     children: PropTypes.node
 };

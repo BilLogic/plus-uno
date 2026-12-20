@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
+import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Flag, FlagGroup, FLAG_AUTO_CLOSE_MS, FLAG_APPEARANCES } from './Flag';
+import { Flag, FlagGroup, FLAG_AUTO_CLOSE_MS, FLAG_APPEARANCES, useFlagQueue } from './Flag';
 import { resetSound, unlockAudio } from '@/sound/play';
 import { scoreFor } from '@/sound/score';
 import { setSoundEnabled } from '@/sound/settings';
@@ -21,7 +22,7 @@ describe('Flag timing', () => {
 
     it.each(['normal', 'success', 'information'])('closes a %s flag after 8 seconds, not before', (appearance) => {
         const onClose = vi.fn();
-        render(<Flag appearance={appearance} title="Saved" show onDismiss={onClose}>Done.</Flag>);
+        render(<Flag appearance={appearance} title="Saved" open onDismiss={onClose}>Done.</Flag>);
         act(() => { vi.advanceTimersByTime(FLAG_AUTO_CLOSE_MS - 1); });
         expect(onClose).not.toHaveBeenCalled();
         act(() => { vi.advanceTimersByTime(1); });
@@ -30,14 +31,14 @@ describe('Flag timing', () => {
 
     it.each(['warning', 'error'])('keeps a %s flag open until it is dismissed', (appearance) => {
         const onClose = vi.fn();
-        render(<Flag appearance={appearance} title="Upload failed" show onDismiss={onClose}>Try again.</Flag>);
+        render(<Flag appearance={appearance} title="Upload failed" open onDismiss={onClose}>Try again.</Flag>);
         act(() => { vi.advanceTimersByTime(60000); });
         expect(onClose).not.toHaveBeenCalled();
     });
 
     it('lets a caller set the wait on a flag that closes itself', () => {
         const onClose = vi.fn();
-        render(<Flag appearance="success" title="Gone" show onDismiss={onClose} delay={9000}>x</Flag>);
+        render(<Flag appearance="success" title="Gone" open onDismiss={onClose} delay={9000}>x</Flag>);
         act(() => { vi.advanceTimersByTime(8999); });
         expect(onClose).not.toHaveBeenCalled();
         act(() => { vi.advanceTimersByTime(1); });
@@ -46,19 +47,19 @@ describe('Flag timing', () => {
 
     it('never closes a warning or error flag itself, even with autohide', () => {
         const onClose = vi.fn();
-        render(<Flag appearance="error" title="Gone" show onDismiss={onClose} autohide delay={3000}>x</Flag>);
+        render(<Flag appearance="error" title="Gone" open onDismiss={onClose} autohide delay={3000}>x</Flag>);
         act(() => { vi.advanceTimersByTime(60000); });
         expect(onClose).not.toHaveBeenCalled();
     });
 });
 
 describe('Flag visibility', () => {
-    it('renders nothing when show is false', () => {
-        render(<Flag title="Saved" show={false} onDismiss={() => {}}>Done.</Flag>);
+    it('renders nothing when open is false', () => {
+        render(<Flag title="Saved" open={false} onDismiss={() => {}}>Done.</Flag>);
         expect(screen.queryByText('Done.')).not.toBeInTheDocument();
     });
 
-    it('shows by default even without an explicit show prop', () => {
+    it('shows by default even without an explicit open prop', () => {
         render(<Flag title="Saved" onDismiss={() => {}}>Done.</Flag>);
         expect(screen.getByText('Done.')).toBeInTheDocument();
     });
@@ -77,13 +78,6 @@ describe('Flag appearance', () => {
     it('is normal by default', () => {
         render(<Flag title="T" autohide={false} data-testid="flag" />);
         expect(screen.getByTestId('flag')).toHaveClass('plus-flag--normal');
-    });
-
-    it('speaks assertively only for warning and error', () => {
-        const { rerender } = render(<Flag appearance="error" title="T" autohide={false} data-testid="flag" />);
-        expect(screen.getByTestId('flag')).toHaveAttribute('role', 'alert');
-        rerender(<Flag appearance="success" title="T" autohide={false} data-testid="flag" />);
-        expect(screen.getByTestId('flag')).toHaveAttribute('role', 'status');
     });
 
     it('is bold for every appearance but normal', () => {
@@ -222,6 +216,7 @@ describe('FlagGroup', () => {
 
 describe('Flag timer', () => {
     afterEach(() => { vi.useRealTimers(); });
+    const region = () => document.querySelector('.plus-flag').closest('section');
     const bar = () => document.querySelector('.plus-flag-timer .plus-progressbar-fill');
 
     it('draws the countdown bar only with timer', () => {
@@ -242,63 +237,69 @@ describe('Flag timer', () => {
         expect(document.querySelector('.plus-flag-timer')).not.toHaveAttribute('data-counting');
     });
 
-    it('drops a stuck hover when the flag is hidden', () => {
+    it('drops a stuck hover when the flag is closed', () => {
         const { rerender } = render(<Flag title="Saved" />);
-        fireEvent.mouseEnter(document.querySelector('.plus-flag'));
-        rerender(<Flag title="Saved" show={false} />);
-        rerender(<Flag title="Saved" show />);
-        expect(document.querySelector('.plus-flag')).not.toHaveAttribute('data-paused');
+        fireEvent.pointerEnter(region());
+        rerender(<Flag title="Saved" open={false} />);
+        rerender(<Flag title="Saved" open />);
+        expect(document.querySelector('.plus-flag:not([data-leaving])')).not.toHaveAttribute('data-paused');
     });
 
     it('keeps a caller handler beside the pause', () => {
         const onMouseEnter = vi.fn();
         render(<Flag title="Saved" onMouseEnter={onMouseEnter} />);
         fireEvent.mouseEnter(document.querySelector('.plus-flag'));
+        fireEvent.pointerEnter(region());
         expect(onMouseEnter).toHaveBeenCalled();
-        expect(document.querySelector('.plus-flag')).toHaveAttribute('data-paused', 'true');
+        expect(document.querySelector('.plus-flag')).toHaveAttribute('data-paused');
     });
 
-    it('pauses on hover and resumes on leave, for any flag', () => {
+    it('holds every flag in the group while one is hovered, and goes on with the time that was left', () => {
         vi.useFakeTimers();
-        const onDismiss = vi.fn();
-        render(<Flag title="Saved" delay={1000} onDismiss={onDismiss} />);
-        const flag = document.querySelector('.plus-flag');
+        const first = vi.fn();
+        const second = vi.fn();
+        render(<FlagGroup><Flag title="One" delay={1000} onDismiss={first} /><Flag title="Two" delay={1000} onDismiss={second} /></FlagGroup>);
         act(() => { vi.advanceTimersByTime(600); });
-        fireEvent.mouseEnter(flag);
-        expect(flag).toHaveAttribute('data-paused', 'true');
+        fireEvent.pointerEnter(region());
+        for (const flag of document.querySelectorAll('.plus-flag')) expect(flag).toHaveAttribute('data-paused');
         act(() => { vi.advanceTimersByTime(5000); });
-        expect(onDismiss).not.toHaveBeenCalled();
-        fireEvent.mouseLeave(flag);
-        expect(flag).not.toHaveAttribute('data-paused');
+        expect(first).not.toHaveBeenCalled();
+        fireEvent.pointerLeave(region());
+        expect(document.querySelector('.plus-flag')).not.toHaveAttribute('data-paused');
         act(() => { vi.advanceTimersByTime(399); });
-        expect(onDismiss).not.toHaveBeenCalled();
+        expect(first).not.toHaveBeenCalled();
         act(() => { vi.advanceTimersByTime(2); });
-        expect(onDismiss).toHaveBeenCalledTimes(1);
+        expect(first).toHaveBeenCalledTimes(1);
+        expect(second).toHaveBeenCalledTimes(1);
     });
 
-    it('pauses on focus and resumes on blur', () => {
+    it('holds while the keyboard is on it, also when the pointer leaves', () => {
         vi.useFakeTimers();
         const onDismiss = vi.fn();
-        render(<Flag title="Saved" delay={1000} onDismiss={onDismiss} />);
+        render(<><button type="button">Page</button><Flag title="Saved" delay={1000} onDismiss={onDismiss} /></>);
         const flag = document.querySelector('.plus-flag');
-        fireEvent.focus(screen.getByRole('button', { name: 'Dismiss flag' }));
-        expect(flag).toHaveAttribute('data-paused', 'true');
+        fireEvent.pointerEnter(region());
+        fireEvent.keyDown(document.body, { key: 'Tab' });
+        act(() => { screen.getByRole('button', { name: 'Dismiss flag' }).focus(); });
+        fireEvent.pointerLeave(region());
+        expect(flag).toHaveAttribute('data-paused');
         act(() => { vi.advanceTimersByTime(3000); });
         expect(onDismiss).not.toHaveBeenCalled();
-        fireEvent.blur(screen.getByRole('button', { name: 'Dismiss flag' }));
+        act(() => { screen.getByRole('button', { name: 'Page' }).focus(); });
         act(() => { vi.advanceTimersByTime(1001); });
         expect(onDismiss).toHaveBeenCalledTimes(1);
     });
 
-    it('stays paused while hovered even if focus leaves', () => {
+    it('holds while the window is away', () => {
         vi.useFakeTimers();
-        render(<Flag title="Saved" delay={1000} onDismiss={() => {}} />);
-        const flag = document.querySelector('.plus-flag');
-        const close = screen.getByRole('button', { name: 'Dismiss flag' });
-        fireEvent.mouseEnter(flag);
-        fireEvent.focus(close);
-        fireEvent.blur(close);
-        expect(flag).toHaveAttribute('data-paused', 'true');
+        const onDismiss = vi.fn();
+        render(<Flag title="Saved" delay={1000} onDismiss={onDismiss} />);
+        fireEvent.blur(window);
+        act(() => { vi.advanceTimersByTime(5000); });
+        expect(onDismiss).not.toHaveBeenCalled();
+        fireEvent.focus(window);
+        act(() => { vi.advanceTimersByTime(1001); });
+        expect(onDismiss).toHaveBeenCalledTimes(1);
     });
 
     it('commits onDismiss once when the timer ends', () => {
@@ -321,34 +322,212 @@ describe('Flag exit', () => {
 
     const Controlled = ({ delay }) => {
         const [shown, setShown] = useState(true);
-        return <Flag title="Saved" show={shown} delay={delay} onDismiss={() => setShown(false)}>Done.</Flag>;
+        return <Flag title="Saved" open={shown} delay={delay} onDismiss={() => setShown(false)}>Done.</Flag>;
     };
-    const flagEl = () => screen.getByText('Saved').closest('.plus-flag');
+    const flagEl = () => document.querySelector('.plus-flag');
+    // jsdom runs no CSS animation, so the exit is one the test ends itself.
+    const holdExit = () => {
+        let end;
+        const finished = new Promise((resolve) => { end = resolve; });
+        flagEl().getAnimations = () => [{ finished, pending: true, effect: { getComputedTiming: () => ({ endTime: 60000, localTime: 0 }) } }];
+        return () => act(async () => end());
+    };
 
     it('flies out when it times out, then is gone', async () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
         render(<Controlled delay={1000} />);
+        const endExit = holdExit();
         act(() => { vi.advanceTimersByTime(1000); });
         expect(flagEl()).toHaveAttribute('data-leaving', 'timeout');
-        fireEvent.animationEnd(flagEl());
-        await waitFor(() => expect(screen.queryByText('Saved')).toBeNull());
+        await endExit();
+        expect(flagEl()).toBeNull();
     });
 
     it('fades in place when closed by hand, then is gone', async () => {
         render(<Controlled />);
+        const endExit = holdExit();
         fireEvent.click(screen.getByRole('button', { name: 'Dismiss flag' }));
         expect(flagEl()).toHaveAttribute('data-leaving', 'hand');
-        fireEvent.animationEnd(flagEl());
-        await waitFor(() => expect(screen.queryByText('Saved')).toBeNull());
+        await endExit();
+        expect(flagEl()).toBeNull();
     });
 
     it('under reduced motion it is still there right after the trigger, then gone after the fade', async () => {
         vi.stubGlobal('matchMedia', (query) => ({ matches: query.includes('reduce'), addEventListener() {}, removeEventListener() {} }));
         render(<Controlled />);
+        const endExit = holdExit();
         fireEvent.click(screen.getByRole('button', { name: 'Dismiss flag' }));
-        expect(screen.getByText('Saved')).toBeInTheDocument();
-        fireEvent.animationEnd(flagEl());
-        await waitFor(() => expect(screen.queryByText('Saved')).toBeNull());
+        expect(flagEl()).toBeInTheDocument();
+        await endExit();
+        expect(flagEl()).toBeNull();
+    });
+});
+
+describe('Flag closing', () => {
+    afterEach(() => { vi.useRealTimers(); });
+
+    it.each([
+        ['close-press', () => fireEvent.click(screen.getByRole('button', { name: 'Dismiss flag' }))],
+        ['escape-key', () => fireEvent.keyDown(document.querySelector('.plus-flag'), { key: 'Escape' })],
+        ['timeout', () => act(() => { vi.advanceTimersByTime(FLAG_AUTO_CLOSE_MS); })],
+    ])('tells the caller why: %s', (reason, close) => {
+        vi.useFakeTimers();
+        const onDismiss = vi.fn();
+        render(<Flag title="Saved" onDismiss={onDismiss} />);
+        close();
+        expect(onDismiss).toHaveBeenCalledTimes(1);
+        expect(onDismiss.mock.calls[0][0].reason).toBe(reason);
+    });
+
+    it('does not close a bold flag on Escape', () => {
+        const onDismiss = vi.fn();
+        render(<Flag appearance="success" title="Saved" onDismiss={onDismiss} />);
+        fireEvent.keyDown(document.querySelector('.plus-flag'), { key: 'Escape' });
+        expect(onDismiss).not.toHaveBeenCalled();
+    });
+
+    it('stays when the caller keeps it open, and says once that its time ran out', () => {
+        vi.useFakeTimers();
+        const onDismiss = vi.fn();
+        render(<Flag title="Saved" delay={1000} onDismiss={onDismiss} />);
+        act(() => { vi.advanceTimersByTime(5000); });
+        expect(onDismiss).toHaveBeenCalledTimes(1);
+        expect(document.querySelector('.plus-flag')).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Dismiss flag' }));
+        expect(onDismiss).toHaveBeenCalledTimes(2);
+    });
+
+    it('is not told when the caller closes it, and reports the end of the exit once', async () => {
+        const onDismiss = vi.fn();
+        const onExited = vi.fn();
+        const { container, rerender } = render(<Flag title="Saved" onDismiss={onDismiss} onExited={onExited} />);
+        rerender(<Flag title="Saved" open={false} onDismiss={onDismiss} onExited={onExited} />);
+        await waitFor(() => expect(container).toBeEmptyDOMElement());
+        expect(onDismiss).not.toHaveBeenCalled();
+        expect(onExited).toHaveBeenCalledTimes(1);
+    });
+
+    it('still takes the old show, and open wins', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const { container, rerender } = render(<Flag title="Saved" show={false} />);
+        expect(container).toBeEmptyDOMElement();
+        rerender(<Flag title="Saved" show={false} open />);
+        expect(document.querySelector('.plus-flag')).toBeInTheDocument();
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(warn).toHaveBeenCalledWith('[Flag] `show` is deprecated; use `open`.');
+        warn.mockRestore();
+    });
+});
+
+describe('Flag keyboard and speech', () => {
+    it('F6 moves focus to the newest flag and back', () => {
+        const Page = ({ more }) => (
+            <>
+                <button type="button">Page</button>
+                <FlagGroup>{more && <Flag title="Newest" />}<Flag title="First" /></FlagGroup>
+            </>
+        );
+        const { rerender } = render(<Page />);
+        rerender(<Page more />);
+        const page = screen.getByRole('button', { name: 'Page' });
+        act(() => { page.focus(); });
+        fireEvent.keyDown(page, { key: 'F6' });
+        expect(screen.getByRole('listitem', { name: 'Newest' })).toHaveFocus();
+        fireEvent.keyDown(document.activeElement, { key: 'F6' });
+        expect(page).toHaveFocus();
+    });
+
+    it('is a named, described item in a named region', () => {
+        render(<FlagGroup aria-label="Saves"><Flag title="Saved">Done.</Flag></FlagGroup>);
+        expect(screen.getByRole('region', { name: 'Saves' })).toBeInTheDocument();
+        const flag = screen.getByRole('listitem', { name: 'Saved' });
+        expect(flag).toHaveAccessibleDescription('Done.');
+        expect(flag).not.toHaveAttribute('aria-live');
+    });
+
+    it('is a landmark over the page, and a plain group in its flow', () => {
+        const { rerender } = render(<FlagGroup><Flag title="Saved" /></FlagGroup>);
+        expect(screen.getByRole('region', { name: 'Notifications' })).toBeInTheDocument();
+        rerender(<FlagGroup containerPosition="static"><Flag title="Saved" /></FlagGroup>);
+        expect(screen.queryByRole('region')).toBeNull();
+        expect(screen.getByRole('group', { name: 'Notifications' })).toBeInTheDocument();
+    });
+
+    it.each([['error', 'assertive'], ['warning', 'assertive'], ['success', 'polite'], ['normal', 'polite']])('reads a %s flag out once, %s', async (appearance, politeness) => {
+        const title = `Spoken ${appearance}`;
+        render(<Flag appearance={appearance} title={title} autohide={false} />);
+        const spoken = () => [...document.querySelectorAll('[aria-live]')].filter((el) => el.textContent.includes(title));
+        await waitFor(() => expect(spoken()).toHaveLength(1));
+        expect(spoken()[0]).toHaveAttribute('aria-live', politeness);
+    });
+});
+
+describe('Flag agent layer', () => {
+    const flagIn = (agent) => agent.snapshot().find((entry) => entry.component === 'flag');
+
+    it('tells an agent its name and state, and lets it dismiss', async () => {
+        const agent = createAgent();
+        const onDismiss = vi.fn();
+        render(<Flag title="Notes saved" autohide={false} onDismiss={onDismiss}>Maya can read them.</Flag>);
+        const flag = flagIn(agent);
+        expect(flag).toMatchObject({ label: 'Notes saved', appearance: 'normal', expanded: true, paused: false, dismissible: true });
+        expect(flag.actions).toEqual(expect.arrayContaining(['dismiss', 'expand', 'collapse']));
+        const result = await agent.act({ steps: [{ ref: flag.ref, action: 'dismiss' }] });
+        expect(result.ok).toBe(true);
+        expect(onDismiss).toHaveBeenCalledTimes(1);
+    });
+
+    it('opens and closes a bold flag, and cannot dismiss it', async () => {
+        const agent = createAgent();
+        const onDismiss = vi.fn();
+        render(<Flag appearance="error" title="Upload failed" onDismiss={onDismiss}>Too large.</Flag>);
+        const { ref } = flagIn(agent);
+        expect(flagIn(agent)).toMatchObject({ expanded: false, dismissible: false });
+        await agent.act({ steps: [{ ref, action: 'expand' }] });
+        expect(screen.getByText('Too large.')).toBeInTheDocument();
+        await agent.act({ steps: [{ ref, action: 'collapse' }] });
+        expect(screen.queryByText('Too large.')).not.toBeInTheDocument();
+        await agent.act({ steps: [{ ref, action: 'dismiss' }] });
+        expect(onDismiss).not.toHaveBeenCalled();
+    });
+});
+
+describe('useFlagQueue', () => {
+    const ids = (flags) => flags.map(({ id }) => id);
+    const flag = (id) => ({ id, title: id });
+
+    it('shows the newest up to the cap; the older ones wait and come back', () => {
+        const { result } = renderHook(() => useFlagQueue([flag('f1'), flag('f2')], { maxVisible: 2 }));
+        expect(ids(result.current.visible)).toEqual(['f2', 'f1']);
+        act(() => { result.current.push(flag('f3')); });
+        expect(ids(result.current.visible)).toEqual(['f3', 'f2']);
+        expect(ids(result.current.queued)).toEqual(['f1']);
+        act(() => { result.current.dismiss('f3'); });
+        expect(ids(result.current.visible)).toEqual(['f2', 'f1']);
+        expect(result.current.queued).toEqual([]);
+        act(() => { result.current.clear(); });
+        expect(result.current.visible).toEqual([]);
+    });
+
+    it('gives a flag an id, and updates one that is already there', () => {
+        const { result } = renderHook(() => useFlagQueue());
+        let made;
+        act(() => { made = result.current.pushBurst([{ title: 'One' }, { title: 'Two' }]); });
+        expect(new Set(made).size).toBe(2);
+        act(() => { result.current.push({ id: made[0], title: 'One, changed' }); });
+        expect(result.current.visible.map(({ title }) => title)).toEqual(['Two', 'One, changed']);
+    });
+
+    it('drives a FlagGroup: a dismissed flag leaves, and the one waiting comes up', async () => {
+        const Queue = () => {
+            const queue = useFlagQueue([flag('f1'), flag('f2'), flag('f3')], { maxVisible: 2 });
+            return <FlagGroup flags={queue.visible} onDismiss={queue.dismiss} />;
+        };
+        render(<Queue />);
+        expect(screen.queryByText('f1')).toBeNull();
+        fireEvent.click(screen.getAllByRole('button', { name: 'Dismiss flag' })[0]);
+        await waitFor(() => expect(screen.queryByText('f3')).toBeNull());
+        expect(screen.getAllByRole('listitem').map((el) => el.querySelector('.plus-flag-title').textContent)).toEqual(['f2', 'f1']);
     });
 });
 
@@ -467,9 +646,16 @@ describe('Flag sound', () => {
         expect(flagEl()).toHaveAttribute('data-reduced', 'true');
     });
 
-    it('a hidden flag plays nothing', () => {
+    it('flags that arrive together enter 20 ms apart and sound once', () => {
         reducedMotion(false);
-        render(<Flag title="Saved" show={false} />);
+        render(<FlagGroup><Flag title="One" /><Flag title="Two" /></FlagGroup>);
+        expect(audio.starts).toHaveLength(scoreFor('notify').events.length);
+        expect(screen.getByText('Two').closest('.plus-flag').style.animationDelay).toBe('20ms');
+    });
+
+    it('a closed flag plays nothing', () => {
+        reducedMotion(false);
+        render(<Flag title="Saved" open={false} />);
         expect(audio.starts).toHaveLength(0);
     });
 });

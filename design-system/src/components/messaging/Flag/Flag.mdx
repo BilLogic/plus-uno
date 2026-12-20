@@ -72,7 +72,7 @@ reply. It appears over the page and goes away on its own or when dismissed.
 
 ## Behavior
 
-<ComponentExample of={FlagStories.UndoTimer} title="Undo with a timer" description="`timer` adds a countdown bar as the top cap and steps the corners down. Undo is the first action; the change commits in `onDismiss`. Hover or focus pauses the wait for every flag, and the bar dims while it is paused." />
+<ComponentExample of={FlagStories.UndoTimer} title="Undo with a timer" description="`timer` adds a countdown bar as the top cap and steps the corners down. Undo is the first action; the change commits in `onDismiss`. Hover or keyboard focus on any flag pauses the wait for the whole group, and the bar dims while it is paused." />
 
 <ComponentExample of={FlagStories.Dismiss} title="Dismiss" description="The shared CloseButton, last in a default flag's row. A bold flag has none." />
 
@@ -126,8 +126,9 @@ reply. It appears over the page and goes away on its own or when dismissed.
 ## Usage
 
 Use `Flag` to confirm something that has already happened and needs no reply:
-saved, sent, copied. `show` and `onDismiss` are yours; the component holds no
-state. `FlagGroup` positions a stack of them.
+saved, sent, copied. `open` and `onDismiss` are yours; the component holds no
+state, and `onDismiss` says why the flag is closing. `FlagGroup` positions a stack of them,
+and `useFlagQueue` keeps the newest on screen while older ones wait their turn.
 
 `appearance` alone decides the kind of flag and its controls. A **default flag**
 (`normal`) is for passive news a person can clear: the overlay surface, an `icon`
@@ -138,7 +139,8 @@ opens its description and actions behind a chevron; its actions are buttons.
 
 ### The dismiss rule
 
-- The × is on default flags only, never on bold.
+- The × is on default flags only, never on bold. Escape on a focused default flag, or a swipe
+  toward the screen edge, closes it too.
 - A bold flag leaves when its action resolves it, or, for information and success,
   when it times out. Warning and error never close themselves and offer a next action.
 - A `FlagGroup` never mixes dismissible and non-dismissible flags: a stack is all
@@ -201,10 +203,11 @@ A flag plays a sound as it lands: Error for an error flag, Notify for every othe
 <tr><td>Rest</td><td>The appearance icon color on the overlay surface; a bold flag fills the surface instead.</td></tr>
 <tr><td>Hovered</td><td>The flag does not react; Dismiss and the toggle take the subtle hovered step.</td></tr>
 <tr><td>Pressed</td><td>Dismiss and the toggle take the subtle pressed step.</td></tr>
-<tr><td>Focused</td><td>Dismiss, the toggle and each action show the focus ring; the ring is inverse on a bold fill.</td></tr>
+<tr><td>Focused</td><td>The flag itself, Dismiss, the toggle and each action show the focus ring. On a bold fill the ring of the controls is inverse.</td></tr>
 <tr><td>Disabled</td><td>Not supported.</td></tr>
 <tr><td>Expanded</td><td>A bold flag shows its description and actions; collapsed, only the title.</td></tr>
 <tr><td>Autohide</td><td>Normal, information and success close after <code>delay</code> (default 8000 ms, <code>FLAG_AUTO_CLOSE_MS</code>; keep any <code>delay</code> at that or longer); warning and error never close themselves.</td></tr>
+<tr><td>Paused</td><td>The wait holds for the whole group while one flag is hovered or has keyboard focus, and while the window or tab is away; a countdown bar dims.</td></tr>
 <tr><td>Dismissed</td><td>The flag leaves the stack.</td></tr>
 </tbody>
 </DocsTable>
@@ -320,18 +323,17 @@ The × is on default flags only, so a stack is all default flags or all bold.
 
 ## Accessibility
 
-- **Only warning and error interrupt.** Those two appearances are `role="alert"`
-  with `aria-live="assertive"`. Every other appearance is `role="status"` with
-  `aria-live="polite"`, so a success flag waits for the screen reader to finish
-  what it is saying. Every appearance is `aria-atomic`, so the flag is read as one
-  message.
+- **Only warning and error interrupt.** Those two are read out at once. Every other
+  appearance waits for the screen reader to finish what it is saying. A flag's title and
+  description are read once, as one message, and flags that arrive together are read together.
+- **The keyboard reaches a flag.** F6 moves focus to the newest flag, and F6 again goes back.
+  Escape closes a focused default flag; focus then moves to the next flag, or back.
+- **A group over the page is a landmark.** It is named "Notifications" while it holds a flag. Give
+  each group its own `aria-label` when a page has two. A `static` group is a named group instead.
 - **The timeout is a timing limit.** Content that disappears on its own has to
   be dismissible or extendable to satisfy WCAG's timing rule. The ×
   is what does that on a default flag; a bold flag that times out is information or
   success, and one that does not is warning or error, which offer an action.
-- **Announcement needs the region to already exist.** A flag mounted at the same
-  moment as its container may not be announced at all. Render `FlagGroup`
-  with the page and put flags into it.
 - **The dismiss button is the shared `CloseButton`** on a default flag's surface, with an `aria-hidden` ×. The × and its focus ring are at least 3:1 on that surface.
 - **The appearance icon is decorative.** It is `aria-hidden`, so the title beside it
   carries the meaning; the color and icon should never carry it alone.

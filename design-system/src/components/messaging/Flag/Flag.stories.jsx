@@ -51,7 +51,7 @@ export default {
             control: 'text',
             table: { category: 'Content' }
         },
-        show: {
+        open: {
             control: 'boolean',
             table: { category: 'Behavior' }
         },
@@ -132,7 +132,7 @@ export const BackgroundFailure = () => (
 BackgroundFailure.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const flag = canvasElement.querySelector('.plus-flag');
-    await expect(flag.getAttribute('role'), 'a failure interrupts').toBe('alert');
+    await waitFor(() => expect(canvasElement.ownerDocument.querySelector('[aria-live="assertive"]'), 'a failure interrupts').toHaveTextContent("Couldn't sync notes"));
     // Read once the enter fade has begun: at its first frame the flag is still at opacity 0.
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Try again' }), 'retry in the flag').toBeVisible());
     await expect(canvas.queryByRole('button', { name: 'Dismiss flag' }), 'a bold flag has no ×').toBeNull();
@@ -167,18 +167,18 @@ Bold.play = async ({ canvasElement }) => {
     await expect(labelRatio, `action label on the bold fill is ${labelRatio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
 };
 
-const FlagInteractiveWrapper = ({ appearance, position, title, children, show, autohide, delay }) => {
-    const [isOpen, setIsOpen] = useState(show);
+const FlagInteractiveWrapper = ({ appearance, position, title, children, open, autohide, delay }) => {
+    const [isOpen, setIsOpen] = useState(open);
 
     React.useEffect(() => {
-        setIsOpen(show);
-    }, [show]);
+        setIsOpen(open);
+    }, [open]);
 
     return (
         <div className="plus-flag-interactive-demo">
             <FlagGroup position={position} style={{ padding: 'var(--card-pad)' }}>
                 <Flag
-                    show={isOpen}
+                    open={isOpen}
                     onDismiss={() => setIsOpen(false)}
                     title={title}
                     appearance={appearance}
@@ -198,7 +198,7 @@ const FlagInteractiveWrapper = ({ appearance, position, title, children, show, a
 
 export const Interactive = (args) => <FlagInteractiveWrapper {...args} />;
 Interactive.args = {
-    show: false,
+    open: false,
     appearance: 'success',
     position: 'top-end',
     title: 'Plan saved',
@@ -252,7 +252,7 @@ export const Dismiss = () => {
                 title="Notes copied"
                 timestamp="Just now"
                 autohide={false}
-                show={!closed}
+                open={!closed}
                 onDismiss={() => setClosed(true)}
                 data-testid="dismiss-normal"
             >
@@ -305,7 +305,7 @@ Dismiss.play = async ({ canvasElement }) => {
 /**
  * A timed action: `timer` draws a 4 px bar as the top cap, emptying over `delay`, and steps the
  * corners from 12 to 4. The first action is Undo; the change commits in `onDismiss`. Hover or
- * focus pauses the wait and dims the bar.
+ * keyboard focus pauses the wait and dims the bar.
  */
 export const UndoTimer = () => {
     const [state, setState] = useState('timed');
@@ -314,7 +314,7 @@ export const UndoTimer = () => {
             <Flag
                 title={state === 'restored' ? 'Session restored' : 'Session archived'}
                 timer={state === 'timed'}
-                show={state !== 'committed'}
+                open={state !== 'committed'}
                 delay={60000}
                 actions={state === 'timed' ? [{ text: 'Undo', onClick: () => setState('restored') }] : undefined}
                 onDismiss={() => setState((current) => (current === 'timed' ? 'committed' : current))}
@@ -335,7 +335,7 @@ UndoTimer.play = async ({ canvasElement }) => {
     }
     // Hover pauses and dims.
     await userEvent.hover(flag);
-    await expect(flag).toHaveAttribute('data-paused', 'true');
+    await expect(flag).toHaveAttribute('data-paused');
     await waitFor(() => expect(Number(getComputedStyle(bar).opacity), 'the bar dims').toBeLessThan(1));
     await userEvent.unhover(flag);
     await waitFor(() => expect(flag).not.toHaveAttribute('data-paused'));
@@ -353,7 +353,7 @@ UndoTimer.play = async ({ canvasElement }) => {
 export const FlagContent = () => (
     <FlagPerStyle
         flagProps={(style) => ({
-            show: true,
+            open: true,
             defaultExpanded: true,
             'data-testid': `flag-${style}`,
             children: `The ${style} flag's message.`,
@@ -395,7 +395,7 @@ FlagContent.play = async ({ canvasElement }) => {
  * An appearance outside the list renders as the default, normal.
  */
 export const UnknownAppearance = () => (
-    <Flag appearance="not-an-appearance" title="Unknown appearance" show autohide={false} data-testid="unknown-appearance">
+    <Flag appearance="not-an-appearance" title="Unknown appearance" autohide={false} data-testid="unknown-appearance">
         Falls back to normal.
     </Flag>
 );
@@ -414,7 +414,7 @@ const StateFlag = ({ actions }) => (
         Your session plan is saved for Monday.
     </Flag>
 );
-const flagRoot = (canvasElement) => within(canvasElement).getByRole('status');
+const flagRoot = (canvasElement) => canvasElement.querySelector('.plus-flag');
 const dismissOf = (canvasElement) => within(canvasElement).getByRole('button', { name: 'Dismiss flag' });
 const actionsList = [{ text: 'View plan', onClick: () => {} }];
 
@@ -507,7 +507,7 @@ const LandsWithNotifyStory = () => {
                     <Button appearance="default" text={enabled ? 'Sound on' : 'Sound off'} onClick={() => setEnabled(!enabled)} />
                 </div>
                 <FlagGroup position="top-end" containerPosition="absolute">
-                    <Flag id="flag-lands-with-notify" show={shown} onDismiss={() => setShown(false)} appearance="success" title="Plan saved">
+                    <Flag id="flag-lands-with-notify" open={shown} onDismiss={() => setShown(false)} appearance="success" title="Plan saved">
                         Your session plan is saved for Monday.
                     </Flag>
                 </FlagGroup>
@@ -565,14 +565,14 @@ const ClosingStack = ({ reducedMotion }) => {
     return (
         <div style={{ position: 'relative', display: 'flex', gap: 'var(--inline-2xl)', height: 360 /* token gap: 360px */ }}>
             <div style={STACK_SLOT}>
-                <FlagGroup position="top-start" containerPosition="absolute" reducedMotion={reducedMotion} data-testid="stack-three">
+                <FlagGroup position="top-start" containerPosition="absolute" reducedMotion={reducedMotion} aria-label="Three flags" data-testid="stack-three">
                     <Flag title="First" autohide={false} data-testid="three-first" />
-                    <Flag title="Middle" autohide={false} show={middleOpen} onDismiss={() => setMiddleOpen(false)} data-testid="three-middle" />
+                    <Flag title="Middle" autohide={false} open={middleOpen} onDismiss={() => setMiddleOpen(false)} data-testid="three-middle" />
                     <Flag title="Last" autohide={false} data-testid="three-last" />
                 </FlagGroup>
             </div>
             <div style={STACK_SLOT}>
-                <FlagGroup position="top-start" containerPosition="absolute" reducedMotion={reducedMotion} data-testid="stack-two">
+                <FlagGroup position="top-start" containerPosition="absolute" reducedMotion={reducedMotion} aria-label="Two flags" data-testid="stack-two">
                     <Flag title="First" autohide={false} data-testid="two-first" />
                     <Flag title="Last" autohide={false} data-testid="two-last" />
                 </FlagGroup>
@@ -625,13 +625,13 @@ Overview.play = async ({ canvasElement }) => {
 };
 
 const MotionFlag = () => {
-    const [show, setShow] = useState(false);
-    return <><Button text="Show flag" onClick={() => setShow(true)} /><Flag show={show} title="Session saved" autohide={false} sound={false} onDismiss={() => setShow(false)} /></>;
+    const [open, setOpen] = useState(false);
+    return <><Button text="Show flag" onClick={() => setOpen(true)} /><Flag open={open} title="Session saved" autohide={false} sound={false} onDismiss={() => setOpen(false)} /></>;
 };
 const flagMotionPlay = (reduced = false) => async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Show flag' }));
-    const flag = await canvas.findByRole('status');
+    const flag = await canvas.findByRole('listitem', { name: 'Session saved' });
     await expectOverlayExit(flag, () => canvas.getByRole('button', { name: 'Dismiss flag' }).click(), reduced);
 };
 export const MotionOpenClose = { render: MotionFlag, play: flagMotionPlay() };
@@ -643,16 +643,13 @@ export const MotionExitCompletes = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Show flag' }));
-        const flag = await canvas.findByRole('status');
+        const flag = await canvas.findByRole('listitem', { name: 'Session saved' });
         canvas.getByRole('button', { name: 'Dismiss flag' }).click();
         await waitFor(() => expect(flag).toHaveAttribute('data-leaving', 'hand'));
         const exits = flag.getAnimations();
         await expect(exits.length).toBeGreaterThan(0);
-        exits.forEach((animation) => animation.pause());
-        // A timer must never win over an unfinished spring.
-        await new Promise((resolve) => setTimeout(resolve, 850));
-        await expect(flag.isConnected).toBe(true);
-        exits.forEach((animation) => animation.finish());
+        // Nothing may cut the exit short: taking the flag away early cancels its animations, and `finished` rejects.
+        await Promise.all(exits.map((animation) => animation.finished));
         await waitFor(() => expect(flag.isConnected).toBe(false));
     },
 };
@@ -695,18 +692,18 @@ const playQueueStack = (reduced = false) => async ({ canvasElement }) => {
     const group = canvas.getByTestId('flag-queue-group');
 
     // Initial two flags: newest ('Schedule updated') sits above 'Note saved'.
-    const initialTitles = () => Array.from(group.querySelectorAll(':scope > .plus-flag:not([data-leaving]) .plus-flag-title')).map((el) => el.textContent);
+    const initialTitles = () => Array.from(group.querySelectorAll('.plus-flag:not([data-leaving]) .plus-flag-title')).map((el) => el.textContent);
     await expect(initialTitles()).toEqual(['Schedule updated', 'Note saved']);
     await expect(canvas.getByTestId('queued-count')).toHaveTextContent('0 queued');
 
-    // Push a burst of two notices onto a cap-3 stack: 'Session logged' enters on top, 'Roster synced' waits in queue.
+    // Push a burst of two notices onto a cap-3 stack: both show, and the oldest, 'Note saved', steps out to wait.
     await userEvent.click(canvas.getByRole('button', { name: 'Queue two notices' }));
     await expect(canvas.getByTestId('queued-count')).toHaveTextContent('1 queued');
-    await expect(initialTitles()).toEqual(['Session logged', 'Schedule updated', 'Note saved']);
+    await expect(initialTitles()).toEqual(['Roster synced', 'Session logged', 'Schedule updated']);
 
     await settleAnimations(canvasElement);
 
-    // Dismiss 'Schedule updated' in the middle: it stays mounted for its exit while 'Roster synced' promotes from the queue.
+    // Dismiss 'Schedule updated' in the middle: it stays mounted for its exit while 'Note saved' comes back from the queue.
     const schedFlag = canvas.getByText('Schedule updated').closest('.plus-flag');
     await userEvent.click(within(schedFlag).getByRole('button', { name: 'Dismiss flag' }));
     if (!reduced) {
