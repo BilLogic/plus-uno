@@ -153,6 +153,7 @@ export default defineConfig({
             '@ui-sdk/react/agent',
             '@ui-sdk/react/autocomplete',
             '@ui-sdk/react/button',
+            '@ui-sdk/react/carousel',
             '@ui-sdk/react/field',
             '@ui-sdk/react/input',
             '@ui-sdk/react/number-input',

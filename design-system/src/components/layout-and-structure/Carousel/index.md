@@ -2,7 +2,7 @@
 
 # Carousel
 
-A centered stage of slides: the active one full size and, with `peek`, one neighbor on each side, smaller, faded, drained of color and turned toward it. The slides follow a drag and settle. Under it, a play button whose ring fills over the slide's time, a progress indicator whose current dot stretches into a bar that fills on the same clock, and a caption that changes with the slide. Autoplay holds while the pointer rests on the stage, keyboard focus is inside, the carousel is out of view or the tab is hidden. Under reduced motion it never moves on its own: arrows replace the play button, the current bar shows full and every move is instant.
+A centered stage of slides: the active one full size and, with `peek`, one neighbor on each side, smaller, faded, drained of color and turned toward it. Built on ui-sdk's Carousel for native scrolling, drag, keyboard, loop, autoplay holding and agent access. Under it, a play button whose ring fills over the slide's time, a progress indicator whose current dot stretches into a bar that fills on the same CSS clock, and a caption that changes with the slide. Under reduced motion it never moves on its own: arrows replace the play button, the current bar shows full and every move fades in place. - **Old props:** `defaultIndex` (0-based) and `onSlideChange` still work; `defaultPage` (1-based) wins when both are given, and both callbacks run.
 
 Also asked as: slideshow, gallery.
 
@@ -10,7 +10,7 @@ Also asked as: slideshow, gallery.
 
 **Source:** `design-system/src/components/layout-and-structure/Carousel/Carousel.jsx`
 
-**Stories:** `design-system/src/components/layout-and-structure/Carousel/Carousel.stories.jsx` — Overview, Static, NoLoop, CaptionFadesInPlace, FewSlides, ReducedMotion, Interactive, NoPeek, PauseStopsProgress, DotRestartsClock, ArrowKeysMove, SwipeMoves, HoverHolds, InactiveSlidesHidden, RegionIsNamed, NeighborsWrap, DotFills, StaticBarFull, DotTargets
+**Stories:** `design-system/src/components/layout-and-structure/Carousel/Carousel.stories.jsx` — Overview, Static, NoLoop, CaptionFadesInPlace, FewSlides, ReducedMotion, Interactive, NoPeek, PauseStopsProgress, DotStopsRotation, ArrowKeysMove, SwipeMoves, HoverHolds, InactiveSlidesHidden, RegionIsNamed, NeighborsWrap, DotFills, StaticBarFull, DotTargets
 
 **Storybook page:** `design-system/src/components/layout-and-structure/Carousel/Carousel.mdx`
 
@@ -26,8 +26,9 @@ any moment, so nothing a person must read or act on belongs in it.
 and `description` fill the caption under the controls and name each step in the
 progress indicator. Autoplay is on by default (`interval` `5000`), and loops.
 `peek` shows the neighbors; turn it off to show the current slide alone.
-`onSlideChange` gets the new index. Give the region a name with `aria-label` or
-`aria-labelledby`.
+`page` and `defaultPage` are 1-based, and `onPageChange(page, details)` runs on
+every change (`defaultIndex` and `onSlideChange` still work). Give the region a
+name with `aria-label` or `aria-labelledby`.
 
 ## Motion
 
@@ -35,7 +36,7 @@ Carousel reads these motion tokens and no literal duration or curve.
 
 | Event | Transition | Tokens | What it does |
 | --- | --- | --- | --- |
-| change | Step to the next or previous | `--ds-motion-spatial-default` | No autoplay by default; if it plays, it has a visible pause. Neighbors turn toward the active slide; the row follows a drag and settles on the nearest slide. |
+| change | Step to the next or previous | `--ds-motion-spatial-default` | Autoplay has a visible pause. Neighbors turn toward the active slide; the row follows a drag and settles on ui-sdk's spring. |
 | enter | Update a value or state | `--ds-motion-appearance-default` | The caption fades in place with no vertical travel. |
 | exit | Update a value or state | `--ds-motion-appearance-fast` | The caption fades out in place before the next words swap in. |
 
@@ -80,11 +81,11 @@ Autoplay moves on whether or not a person finished. Turn it off with `autoplay={
   the current one carries `aria-current="step"`.
 - **Only the active slide is read.** Each slide is a group; the others are
   `aria-hidden` and inert, so focus never lands behind the front card.
-- **Keyboard focus holds the clock.** Tabbing into the carousel stops
+- **Keyboard focus stops rotation.** Tabbing into the carousel stops
   autoplay so nothing moves under a keyboard user; pressing Play starts it
-  again. A mouse click on a control does not hold it.
-- **Arrow keys move the stage.** With focus on the region or a control,
-  ArrowLeft and ArrowRight move a slide either way.
+  again.
+- **Arrow keys move the stage.** With focus on the viewport, ArrowLeft and
+  ArrowRight move a slide either way, and Home and End jump to the ends.
 - **The caption speaks only when asked.** It is a polite live region while the
   carousel is paused or does not autoplay, and silent while it plays, so it
   never talks over a screen reader on its own.
@@ -103,7 +104,7 @@ Same group: `Accordion` · `PageHeader` · `ScrollBar`
 1. **Stage.** Full width, with the edges fading out.
 2. **Slide.** A card, centered. A neighbor on each side sits in the same row, scaled down, faded, desaturated and turned toward the center; clicking one brings it to the front.
 3. **Play button.** A subtle circle `IconButton`, Pause while playing and Play while paused, inside a ring whose arc fills over the slide's time.
-4. **Progress indicator.** A selectable `ProgressIndicator`, one step per slide. The current step stretches into a bar (`--control-md`) whose fill grows from the start edge over the slide's time. Choosing a step moves to its slide and restarts the clock.
+4. **Progress indicator.** A selectable `ProgressIndicator`, one step per slide. The current step stretches into a bar (`--control-md`) whose fill grows from the start edge over the slide's time. Choosing a step moves to its slide and stops rotation until Play.
 5. **Arrows.** Circle `IconButton`s, shown when the carousel does not autoplay, in place of the play button.
 6. **Caption.** The active slide's title as a `Heading` and one line of body text, centered under the controls.
 
@@ -111,12 +112,12 @@ Same group: `Accordion` · `PageHeader` · `ScrollBar`
 
 | State | What changes |
 | --- | --- |
-| Playing | The ring arc and the bar fill together in `--ds-background-brand-bold`. |
-| Paused | The play icon shows. The arc and the bar hold where they stopped. |
-| Held | The clock stops while the pointer rests on the stage, keyboard focus is inside, the carousel is out of view or the tab is hidden. It resumes where it held. Pressing Play starts it again even with focus inside. |
+| Playing | The ring arc and the bar fill together in `--ds-background-brand-bold` on `--carousel-interval`. |
+| Paused | The play icon shows. The ring is empty and the bar shows full. |
+| Held | Hovering anywhere on the carousel, hiding the tab or scrolling the carousel out of view pauses the clock in place and resumes when you leave. Keyboard focus moving in or choosing a slide stops rotation until Play. |
 | Hovered, pressed, focused | The play button and the arrows keep the states of `IconButton`. The indicator steps keep the states of `ProgressIndicator`. |
 | Reduced motion or no autoplay | No ring; the bar shows full. |
-| Disabled arrow | Without `loop`, at the first or last slide. |
+| Disabled arrow | Without `loop`, at the first or last slide; stays focusable with `aria-disabled`. |
 
 ### Tokens
 
@@ -140,8 +141,11 @@ Same group: `Accordion` · `PageHeader` · `ScrollBar`
 | `peek` | bool | `true` | Shows the neighbors at each side, smaller and faded. Off, only the current slide shows. Defaults to `true`. |
 | `loop` | bool | `true` | Lets the arrows and arrow keys wrap from the last slide to the first. Autoplay always wraps. Defaults to `true`. |
 | `aspectRatio` | number | `16 / 10` | Width over height of a slide. Defaults to `16 / 10`. |
-| `defaultIndex` | number | `0` | The slide shown first. Defaults to `0`. |
-| `onSlideChange` | func | — | Called with the new index whenever the slide changes. |
+| `page` | number | — | The current page, 1-based. Pass it to control the carousel. |
+| `defaultPage` | number | — | The page shown first, 1-based, when uncontrolled. Defaults to `1`. |
+| `onPageChange` | func | — | Called with `(page, details)` whenever the page changes. |
+| `defaultIndex` | number | `0` | Old `defaultPage`: 0-based index of the slide shown first. Defaults to `0`. |
+| `onSlideChange` | func | — | Old `onPageChange`: called with the 0-based index whenever the slide changes. |
 | `className` | string | — | Extra class names on the root, beside `plus-carousel`. |
 | `style` | object | — | Inline styles on the root. |
 | `aria-label` | requireName | — | Names the carousel region. This or `aria-labelledby` is required. |
@@ -149,7 +153,7 @@ Same group: `Accordion` · `PageHeader` · `ScrollBar`
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-selected` · `--card-radius` · `--carousel-aspect` · `--carousel-depth` · `--carousel-distance` · `--carousel-drag` · `--carousel-edge-fade` · `--carousel-neighbor-dim` · `--carousel-neighbor-saturation` · `--carousel-neighbor-scale` · `--carousel-neighbor-turn` · `--carousel-offset` · `--carousel-position` · `--carousel-progress` · `--carousel-ring-size` · `--carousel-ring-stroke` · `--carousel-side` · `--carousel-slide-max` · `--carousel-slide-max-width` · `--carousel-slide-share` · `--carousel-slide-share-md` · `--carousel-slide-share-sm` · `--carousel-slide-width` · `--carousel-step` · `--carousel-step-share` · `--content-max-width-reading` · `--control-lg` · `--ds-background-brand-bold` · `--ds-border` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-appearance-slow` · `--ds-motion-appearance-slow-duration` · `--ds-motion-spatial-default` · `--ds-motion-spatial-default-duration` · `--ds-shadow-raised` · `--ds-surface` · `--ds-surface-raised` · `--ds-text` · `--ds-text-subtle` · `--inline-md` · `--stack-2xl` · `--stack-sm` · `--stack-xl`
+`--body-default` · `--body-default-tracking` · `--border-width-selected` · `--card-radius` · `--carousel-aspect` · `--carousel-depth` · `--carousel-distance` · `--carousel-edge-fade` · `--carousel-interval` · `--carousel-item-progress` · `--carousel-neighbor-dim` · `--carousel-neighbor-saturation` · `--carousel-neighbor-scale` · `--carousel-neighbor-turn` · `--carousel-offset` · `--carousel-ring-size` · `--carousel-ring-stroke` · `--carousel-side` · `--carousel-slide-max` · `--carousel-slide-max-width` · `--carousel-slide-share` · `--carousel-slide-share-md` · `--carousel-slide-share-sm` · `--carousel-slide-width` · `--carousel-step` · `--carousel-step-share` · `--content-max-width-reading` · `--control-lg` · `--ds-background-brand-bold` · `--ds-border` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-appearance-slow` · `--ds-motion-appearance-slow-duration` · `--ds-shadow-raised` · `--ds-surface` · `--ds-surface-raised` · `--ds-text` · `--ds-text-subtle` · `--inline-md` · `--stack-2xl` · `--stack-sm` · `--stack-xl`
 
 From `design-system/src/components/layout-and-structure/Carousel/Carousel.scss`. Override these through the token layer, never with a literal.
 

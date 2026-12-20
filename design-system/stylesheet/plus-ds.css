@@ -6447,25 +6447,19 @@
   /*
    * Carousel
    * A centered stage: the active slide full size, one neighbor on each side,
-   * smaller, dimmed, desaturated and turned toward it in depth. Under it one row of controls (the
-   * play button in its ring and the dots, or arrows and the dots when it does
-   * not autoplay), then the caption.
+   * smaller, dimmed, desaturated and turned toward it in depth. Under it one row
+   * of controls (the play button in its ring and the dots, or arrows and the dots
+   * when it does not autoplay), then the caption.
    *
    * The play button and arrows are IconButtons and the caption title a Heading;
    * they keep their own states, as does the ProgressIndicator under the stage.
-   * This sheet lays them out and draws the ring. `--carousel-progress` (0 to 1)
-   * is written by the component's clock, which also hands the same value to the
-   * progress indicator.
-   *
-   * Placement is CSS: the stage is a size container, the slide width is a share
-   * of it, and each slide reads its `--carousel-offset` from the active one plus
-   * `--carousel-drag`, the part of a step a drag has moved the row. Position,
-   * scale, turn, dimming and color all follow that one number, so they track a
-   * drag continuously. The shares, the step, the neighbor scale, turn, depth,
-   * dimming and saturation are geometry ratios with no token, so they are named here.
+   * Native scroll, drag, keyboard and rotation come from ui-sdk's Carousel, which
+   * writes `--carousel-item-progress` (-1 to 1) on each item and `--carousel-interval`,
+   * `data-playing` and `data-paused` on the root. Scale, turn, dimming and
+   * saturation follow `--carousel-item-progress` on every frame; the ring arc
+   * and current dot fill run CSS keyframe animations on `--carousel-interval`.
    */
   .plus-carousel {
-    --carousel-progress: 0;
     --carousel-slide-share: 0.62;
     --carousel-slide-share-md: 0.68;
     --carousel-slide-share-sm: 0.74;
@@ -6483,28 +6477,35 @@
     width: 100%;
     border-radius: var(--card-radius);
   }
-  .plus-carousel:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  .plus-carousel:focus-visible, .plus-carousel[data-focus-visible] {
+  .plus-carousel:has(.plus-carousel-viewport:focus-visible) {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
   }
   .plus-carousel-stage {
     position: relative;
-    overflow: hidden;
-    overflow: clip;
     container-type: inline-size;
-    padding-block: var(--stack-2xl) var(--stack-xl);
     touch-action: pan-y;
     mask-image: linear-gradient(90deg, transparent, black var(--carousel-edge-fade), black calc(100% - var(--carousel-edge-fade)), transparent);
   }
+  .plus-carousel-viewport {
+    padding-block: var(--stack-2xl) var(--stack-xl);
+    scrollbar-width: none;
+  }
+  .plus-carousel-viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .plus-carousel-viewport:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-carousel-viewport[data-dragging] {
+    cursor: grabbing;
+  }
   .plus-carousel-track {
-    --carousel-drag: 0;
     --carousel-slide-width: min(var(--carousel-slide-max), calc(var(--carousel-slide-share) * 100cqw));
     --carousel-step: calc(var(--carousel-slide-width) * var(--carousel-step-share));
-    position: relative;
+    width: max-content;
+    padding-inline: calc((100cqw - var(--carousel-step)) / 2);
     height: calc(var(--carousel-slide-width) / var(--carousel-aspect, 1.6));
   }
   @container (max-width: 699px) {
@@ -6517,29 +6518,32 @@
       --carousel-slide-share: var(--carousel-slide-share-sm);
     }
   }
-  .plus-carousel-slide {
-    --carousel-position: calc(var(--carousel-offset, 0) + var(--carousel-drag));
-    --carousel-side: clamp(-1, var(--carousel-position), 1);
-    --carousel-distance: max(var(--carousel-side), -1 * var(--carousel-side));
-    position: absolute;
-    top: 0;
-    left: 50%;
+  .plus-carousel-item {
     width: var(--carousel-slide-width);
     height: 100%;
-    margin-left: calc(var(--carousel-slide-width) / -2);
-    transform: translateX(calc(var(--carousel-position) * var(--carousel-step))) perspective(calc(var(--carousel-slide-width) * var(--carousel-depth))) rotateY(calc(-1 * var(--carousel-side) * var(--carousel-neighbor-turn))) scale(calc(1 - (1 - var(--carousel-neighbor-scale)) * var(--carousel-distance)));
+    margin-inline: calc((var(--carousel-step) - var(--carousel-slide-width)) / 2);
+    pointer-events: none;
+  }
+  .plus-carousel-item[data-active] {
+    z-index: 1;
+  }
+  .plus-carousel-slide {
+    --carousel-side: var(--carousel-item-progress, var(--carousel-offset, 0));
+    --carousel-distance: max(var(--carousel-side), -1 * var(--carousel-side));
+    height: 100%;
+    pointer-events: auto;
+    transform: perspective(calc(var(--carousel-slide-width) * var(--carousel-depth))) rotateY(calc(-1 * var(--carousel-side) * var(--carousel-neighbor-turn))) scale(calc(1 - (1 - var(--carousel-neighbor-scale)) * var(--carousel-distance)));
     transform-origin: 50% 50%;
     cursor: pointer;
-    transition: transform var(--ds-motion-spatial-default-duration) var(--ds-motion-spatial-default), opacity var(--ds-motion-appearance-slow-duration) var(--ds-motion-appearance-slow);
+    transition: opacity var(--ds-motion-appearance-slow-duration) var(--ds-motion-appearance-slow);
   }
   .plus-carousel-slide--active {
-    z-index: 1;
     cursor: auto;
   }
   .plus-carousel-slide--away {
     opacity: 0;
     visibility: hidden;
-    transition: transform var(--ds-motion-spatial-default-duration) var(--ds-motion-spatial-default), opacity var(--ds-motion-appearance-slow-duration) var(--ds-motion-appearance-slow), visibility var(--ds-motion-appearance-slow-duration) steps(1, end);
+    transition: opacity var(--ds-motion-appearance-slow-duration) var(--ds-motion-appearance-slow), visibility var(--ds-motion-appearance-slow-duration) steps(1, end);
   }
   .plus-carousel-card {
     --ds-utility-elevation-surface-current: var(--ds-surface-raised);
@@ -6551,7 +6555,6 @@
     box-shadow: var(--ds-shadow-raised);
     color: var(--ds-text);
     filter: saturate(calc(1 - (1 - var(--carousel-neighbor-saturation)) * var(--carousel-distance)));
-    transition: filter var(--ds-motion-appearance-slow-duration) var(--ds-motion-appearance-slow);
   }
   .plus-carousel-card::after {
     content: "";
@@ -6561,15 +6564,6 @@
     background-color: var(--ds-surface);
     opacity: calc(var(--carousel-neighbor-dim) * var(--carousel-distance));
     pointer-events: none;
-    transition: opacity var(--ds-motion-appearance-slow-duration) var(--ds-motion-appearance-slow);
-  }
-  .plus-carousel-track[data-dragging] {
-    cursor: grabbing;
-  }
-  .plus-carousel-track[data-dragging] .plus-carousel-slide,
-  .plus-carousel-track[data-dragging] .plus-carousel-card,
-  .plus-carousel-track[data-dragging] .plus-carousel-card::after {
-    transition: none;
   }
   .plus-carousel-content {
     height: 100%;
@@ -6610,11 +6604,37 @@
   .plus-carousel-ring-track {
     stroke: var(--ds-border);
   }
+  @keyframes plus-carousel-ring {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes plus-carousel-bar {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
   .plus-carousel-ring-progress {
     stroke: var(--ds-background-brand-bold);
     stroke-linecap: round;
     stroke-dasharray: 1;
-    stroke-dashoffset: calc(1 - var(--carousel-progress));
+    stroke-dashoffset: 1;
+  }
+  .plus-carousel[data-playing] .plus-carousel-ring-progress {
+    animation: plus-carousel-ring var(--carousel-interval) linear forwards;
+  }
+  .plus-carousel[data-playing] .plus-progress-indicator__fill {
+    animation: plus-carousel-bar var(--carousel-interval) linear both;
+  }
+  .plus-carousel[data-paused] .plus-carousel-ring-progress,
+  .plus-carousel[data-paused] .plus-progress-indicator__fill {
+    animation-play-state: paused;
   }
   .plus-carousel-caption {
     max-width: var(--content-max-width-reading);
@@ -6649,8 +6669,6 @@
     visibility: hidden;
   }
   .plus-carousel--reduced .plus-carousel-slide,
-  .plus-carousel--reduced .plus-carousel-card,
-  .plus-carousel--reduced .plus-carousel-card::after,
   .plus-carousel--reduced .plus-carousel-caption-inner {
     transition: none;
   }

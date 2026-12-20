@@ -8,7 +8,7 @@ export default {
     title: 'Components/Layout and structure/Carousel',
     component: Carousel,
     tags: ['!dev', '!autodocs'],
-    args: { onSlideChange: fn() },
+    args: { onPageChange: fn() },
     parameters: {
         docs: {
             description: {
@@ -20,6 +20,9 @@ export default {
         slides: { table: { disable: true } },
         style: { table: { disable: true } },
         className: { table: { disable: true } },
+        page: { table: { disable: true } },
+        defaultPage: { table: { disable: true } },
+        onPageChange: { table: { disable: true } },
         onSlideChange: { table: { disable: true } },
         defaultIndex: { table: { disable: true } },
         'aria-label': { table: { disable: true } },
@@ -112,11 +115,11 @@ export const NoLoop = {
     args: { autoplay: false, loop: false },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(canvas.getByRole('button', { name: 'Previous slide' })).toBeDisabled();
+        await expect(canvas.getByRole('button', { name: 'Previous slide' })).toHaveAttribute('aria-disabled', 'true');
         // The first slide has no neighbor on its left: nothing wraps round.
         await expect(slideAt(canvasElement, 4)).toHaveClass('plus-carousel-slide--away');
         await userEvent.click(canvas.getByRole('button', { name: /^Slide 5 of 5/ }));
-        await waitFor(() => expect(canvas.getByRole('button', { name: 'Next slide' })).toBeDisabled());
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Next slide' })).toHaveAttribute('aria-disabled', 'true'));
         await expect(slideAt(canvasElement, 0)).toHaveClass('plus-carousel-slide--away');
     },
 };
@@ -185,11 +188,23 @@ const pointerOffStage = async (canvasElement) => {
     await userEvent.unhover(canvasElement.querySelector('.plus-carousel-stage'));
 };
 
-// Waits for the clock to pass `min`. The real cursor's hover can land after
+const ringProgressOf = (canvasElement) => {
+    const ring = canvasElement.querySelector('.plus-carousel-ring-progress');
+    if (!ring) return 0;
+    const offset = parseFloat(getComputedStyle(ring).strokeDashoffset || '1');
+    return 1 - offset;
+};
+const slideAt = (canvasElement, k) => canvasElement.querySelectorAll('.plus-carousel-slide')[k];
+const activeLabel = (canvasElement) => (
+    canvasElement.querySelector('.plus-carousel-item[data-active]')?.getAttribute('aria-label')
+);
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Waits for the CSS clock to pass `min`. The real cursor's hover can land after
 // the story's own unhover, so each check takes the pointer off the stage again.
 const clockPasses = (canvasElement, min) => waitFor(async () => {
     await pointerOffStage(canvasElement);
-    expect(progressOf(canvasElement)).toBeGreaterThan(min);
+    expect(ringProgressOf(canvasElement)).toBeGreaterThan(min);
 }, { timeout: 4000 });
 
 const fakeReducedMotion = () => {
@@ -250,16 +265,7 @@ export const NoPeek = {
 
 /* -------------------------------------------------------------------- tests */
 
-const progressOf = (canvasElement) => parseFloat(
-    canvasElement.querySelector('.plus-carousel').style.getPropertyValue('--carousel-progress') || '0'
-);
-const slideAt = (canvasElement, k) => canvasElement.querySelectorAll('.plus-carousel-slide')[k];
-const activeLabel = (canvasElement) => (
-    canvasElement.querySelector('.plus-carousel-slide:not([aria-hidden])')?.getAttribute('aria-label')
-);
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/** The pause button stops the clock where it is; Play picks it up from there. */
+/** The pause button stops rotation; Play starts a fresh interval. */
 export const PauseStopsProgress = {
     render: () => <CarouselFrame interval={3000} />,
     beforeEach: clockReady,
@@ -273,43 +279,36 @@ export const PauseStopsProgress = {
         pause.click();
         await waitFor(() => expect(canvas.getByRole('button', { name: 'Play' })).toBeTruthy());
         await expect(canvasElement.querySelector('.plus-carousel')).toHaveClass('plus-carousel--paused');
-
-        const held = progressOf(canvasElement);
-        await wait(400);
-        await expect(progressOf(canvasElement)).toBe(held);
+        await expect(ringProgressOf(canvasElement)).toBe(0);
 
         canvas.getByRole('button', { name: 'Play' }).click();
-        await waitFor(() => expect(progressOf(canvasElement)).toBeGreaterThan(held), { timeout: 4000 });
-        await expect(canvas.getByRole('button', { name: 'Pause' })).toBeTruthy();
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Pause' })).toBeTruthy());
+        await clockPasses(canvasElement, 0.03);
     },
 };
 
-/** Choosing a dot moves to its slide and starts that slide's clock over; it does not pause. */
-export const DotRestartsClock = {
+/** Choosing a dot moves to its slide and stops rotation until Play. */
+export const DotStopsRotation = {
     render: () => <CarouselFrame interval={3000} />,
     beforeEach: clockReady,
     play: async ({ canvasElement }) => {
         await pointerOffStage(canvasElement);
         const canvas = within(canvasElement);
-        await clockPasses(canvasElement, 0.1);
+        await clockPasses(canvasElement, 0.05);
 
         const third = canvas.getByRole('button', { name: 'Slide 3 of 5: Training that fits between sessions' });
         await userEvent.click(third);
         await waitFor(() => expect(third).toHaveAttribute('aria-current', 'step'));
         await expect(activeLabel(canvasElement)).toBe('3 of 5');
-        await expect(progressOf(canvasElement)).toBeLessThan(0.1);
-
-        await expect(canvas.getByRole('button', { name: 'Pause' })).toBeTruthy();
-        await clockPasses(canvasElement, 0.03);
+        await expect(canvas.getByRole('button', { name: 'Play' })).toBeTruthy();
     },
 };
 
-/** ArrowRight and ArrowLeft on the region move a slide either way. */
+/** ArrowRight and ArrowLeft on the viewport move a slide either way. */
 export const ArrowKeysMove = {
     render: () => <CarouselFrame autoplay={false} />,
     play: async ({ canvasElement }) => {
-        const canvas = within(canvasElement);
-        canvas.getByRole('region', { name: "What's new for tutors" }).focus();
+        canvasElement.querySelector('.plus-carousel-viewport').focus();
         await userEvent.keyboard('{ArrowRight}');
         await waitFor(() => expect(activeLabel(canvasElement)).toBe('2 of 5'));
         await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
@@ -317,32 +316,39 @@ export const ArrowKeysMove = {
     },
 };
 
-/** A sideways drag on the stage past the threshold moves one slide; a short one does not. */
+/** A sideways drag on the viewport past the threshold moves one slide; a short, slow one does not. */
 export const SwipeMoves = {
     render: () => <CarouselFrame autoplay={false} />,
     play: async ({ canvasElement }) => {
-        const stage = canvasElement.querySelector('.plus-carousel-stage');
-        const box = stage.getBoundingClientRect();
+        const viewport = canvasElement.querySelector('.plus-carousel-viewport');
+        const box = viewport.getBoundingClientRect();
         const y = box.top + box.height / 2;
-        const drag = (fromX, toX) => {
-            const at = (type, x) => stage.dispatchEvent(new PointerEvent(type, {
-                bubbles: true, button: 0, pointerType: 'mouse', clientX: x, clientY: y,
+        const drag = async (fromX, toX, stepMs = 0) => {
+            const at = (type, x) => viewport.dispatchEvent(new PointerEvent(type, {
+                bubbles: true, button: 0, pointerId: 1, pointerType: 'mouse', clientX: x, clientY: y,
             }));
             at('pointerdown', fromX);
+            const steps = 4;
+            for (let i = 1; i <= steps; i++) {
+                if (stepMs) await wait(stepMs);
+                at('pointermove', fromX + ((toX - fromX) * i) / steps);
+            }
+            if (stepMs) await wait(stepMs);
             at('pointerup', toX);
         };
         const mid = box.left + box.width / 2;
-        drag(mid, mid - 20);
-        await wait(50);
+        await drag(mid, mid - 16, 40);
+        await wait(200);
         await expect(activeLabel(canvasElement)).toBe('1 of 5');
-        drag(mid + 60, mid - 60);
+        await drag(mid + 160, mid - 160, 16);
         await waitFor(() => expect(activeLabel(canvasElement)).toBe('2 of 5'));
-        drag(mid - 60, mid + 60);
+        await wait(500);
+        await drag(mid - 160, mid + 160, 16);
         await waitFor(() => expect(activeLabel(canvasElement)).toBe('1 of 5'));
     },
 };
 
-/** The pointer resting on the stage holds the clock; leaving lets it run on. */
+/** The pointer resting on the carousel pauses the clock; leaving lets it run on. */
 export const HoverHolds = {
     render: () => <CarouselFrame interval={3000} />,
     beforeEach: clockReady,
@@ -350,15 +356,17 @@ export const HoverHolds = {
         await pointerOffStage(canvasElement);
         await clockPasses(canvasElement, 0.03);
         const stage = canvasElement.querySelector('.plus-carousel-stage');
+        const ring = canvasElement.querySelector('.plus-carousel-ring-progress');
 
         await userEvent.hover(stage);
-        await wait(50);
-        const held = progressOf(canvasElement);
-        await wait(400);
-        await expect(progressOf(canvasElement)).toBe(held);
+        await waitFor(() => expect(getComputedStyle(ring).animationPlayState).toBe('paused'));
+        const held = ringProgressOf(canvasElement);
+        await wait(300);
+        await expect(Math.abs(ringProgressOf(canvasElement) - held)).toBeLessThan(0.02);
 
         await userEvent.unhover(stage);
-        await waitFor(() => expect(progressOf(canvasElement)).toBeGreaterThan(held), { timeout: 4000 });
+        await waitFor(() => expect(getComputedStyle(ring).animationPlayState).toBe('running'));
+        await waitFor(() => expect(ringProgressOf(canvasElement)).toBeGreaterThan(held), { timeout: 4000 });
     },
 };
 
@@ -366,13 +374,14 @@ export const HoverHolds = {
 export const InactiveSlidesHidden = {
     render: () => <CarouselFrame autoplay={false} />,
     play: async ({ canvasElement }) => {
-        const slides = [...canvasElement.querySelectorAll('.plus-carousel-slide')];
-        await expect(slides).toHaveLength(5);
-        slides.forEach((slide, k) => {
-            expect(slide).toHaveAttribute('role', 'group');
-            expect(slide).toHaveAttribute('aria-roledescription', 'slide');
-            expect(slide).toHaveAttribute('aria-label', `${k + 1} of 5`);
-            const card = slide.querySelector('.plus-carousel-card');
+        const items = [...canvasElement.querySelectorAll('.plus-carousel-item')];
+        await expect(items).toHaveLength(5);
+        items.forEach((item, k) => {
+            expect(item).toHaveAttribute('role', 'group');
+            expect(item).toHaveAttribute('aria-roledescription', 'slide');
+            expect(item).toHaveAttribute('aria-label', `${k + 1} of 5`);
+            const slide = item.querySelector('.plus-carousel-slide');
+            const card = item.querySelector('.plus-carousel-card');
             if (k === 0) {
                 expect(slide).not.toHaveAttribute('aria-hidden');
                 expect(card.inert).toBe(false);
@@ -404,9 +413,9 @@ export const RegionIsNamed = {
 export const NeighborsWrap = {
     render: () => <CarouselFrame autoplay={false} />,
     play: async ({ canvasElement }) => {
-        const offsets = [...canvasElement.querySelectorAll('.plus-carousel-slide')]
-            .map((slide) => slide.style.getPropertyValue('--carousel-offset'));
-        await expect(offsets).toEqual(['0', '1', '2', '-2', '-1']);
+        const offsets = [...canvasElement.querySelectorAll('.plus-carousel-item')]
+            .map((item) => item.style.getPropertyValue('--carousel-offset'));
+        await expect(offsets).toEqual(['0', '1', '1', '-1', '-1']);
         await expect(slideAt(canvasElement, 4)).not.toHaveClass('plus-carousel-slide--away');
         await expect(slideAt(canvasElement, 2)).toHaveClass('plus-carousel-slide--away');
         await expect(getComputedStyle(slideAt(canvasElement, 1)).transform).toContain('matrix3d');
@@ -436,7 +445,7 @@ export const DotFills = {
         await clockPasses(canvasElement, 0.1);
         await waitFor(() => expect(fillScale(dots[0])).toBeGreaterThan(0.05));
         // The bar and the ring read the same clock.
-        await expect(Math.abs(fillScale(dots[0]) - progressOf(canvasElement))).toBeLessThan(0.1);
+        await expect(Math.abs(fillScale(dots[0]) - ringProgressOf(canvasElement))).toBeLessThan(0.15);
         await expect(fillScale(dots[1])).toBe(0);
     },
 };
