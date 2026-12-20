@@ -92,8 +92,16 @@ describe('Tabs — panels', () => {
     });
 
     it('puts the panel in the tab sequence only when it holds nothing focusable', () => {
-        withPanels();
+        const { unmount } = withPanels();
         expect(screen.getByRole('tabpanel')).toHaveAttribute('tabindex', '0');
+        unmount();
+        render(
+            <Tabs defaultValue="one">
+                <Tabs.Tab value="one">First</Tabs.Tab>
+                <Tabs.Panel value="one"><button type="button">Save</button></Tabs.Panel>
+            </Tabs>,
+        );
+        expect(screen.getByRole('tabpanel')).not.toHaveAttribute('tabindex');
     });
 
     it('supports numeric keys, keeps last value when value becomes undefined, and supports legacy props', () => {
