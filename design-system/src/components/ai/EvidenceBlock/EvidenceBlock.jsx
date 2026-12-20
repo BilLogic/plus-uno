@@ -1,5 +1,6 @@
-import React, { useId, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { Collapsible, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import { headingTag, useHeadingLevel } from '@/lib/headingLevel';
 import Button from '../../forms-and-inputs/Button';
 import LinkButton from '../../forms-and-inputs/LinkButton';
@@ -64,6 +65,9 @@ const EvidenceBlock = ({
     before = [],
     after = [],
     recording,
+    open,
+    defaultOpen,
+    onOpenChange,
     isExpanded,
     defaultExpanded = false,
     onToggle,
@@ -71,16 +75,27 @@ const EvidenceBlock = ({
     className = '',
 }) => {
     const Title = headingTag(useHeadingLevel() + 1);
-    const controlled = isExpanded !== undefined;
-    const [own, setOwn] = useState(defaultExpanded);
-    const expanded = controlled ? isExpanded : own;
+    const controlledOpen = open !== undefined ? open : isExpanded;
+    const initialOpen = defaultOpen !== undefined ? defaultOpen : defaultExpanded;
+    const isControlled = controlledOpen !== undefined;
+    const [own, setOwn] = useState(initialOpen);
+    const lastControlledRef = useRef(isControlled ? controlledOpen : initialOpen);
+    const wasControlledRef = useRef(isControlled);
+    if (isControlled) {
+        lastControlledRef.current = controlledOpen;
+    } else if (wasControlledRef.current && own !== lastControlledRef.current) {
+        setOwn(lastControlledRef.current);
+    }
+    wasControlledRef.current = isControlled;
+
+    const expanded = isControlled ? controlledOpen : own;
     const regionId = useId();
     const isChart = kind === 'chart';
     const hasAround = !isChart && (before.length > 0 || after.length > 0);
 
-    const toggle = () => {
-        const next = !expanded;
-        if (!controlled) setOwn(next);
+    const handleOpenChange = (next, details) => {
+        if (!isControlled) setOwn(next);
+        onOpenChange?.(next, details);
         onToggle?.(next);
     };
 
@@ -88,32 +103,43 @@ const EvidenceBlock = ({
     const at = recording?.time ?? (typeof recording?.start === 'number' ? clock(recording.start) : undefined);
     const recordingName = !isChart && at ? `Open recording at ${at}` : 'Open recording';
 
+    const bodyContent = (
+        <div className="plus-evidence__body">
+            {isChart ? children : (
+                <ul id={regionId} className="plus-evidence__lines">
+                    {spoken.map((line, index) => <Line key={`${line.time ?? ''}-${index}`} {...line} />)}
+                </ul>
+            )}
+            {(hasAround || recording) && (
+                <div className="plus-evidence__actions">
+                    {hasAround && (
+                        <CollapsibleTrigger
+                            render={(triggerProps) => (
+                                <Button
+                                    {...triggerProps}
+                                    appearance="link"
+                                    text={expanded ? 'Hide conversation around it' : 'Show conversation around it'}
+                                    aria-controls={regionId}
+                                />
+                            )}
+                        />
+                    )}
+                    {recording && (
+                        <LinkButton appearance="link" href={recordingHref(recording)} text={recordingName} />
+                    )}
+                </div>
+            )}
+        </div>
+    );
+
     return (
         <div className={['plus-evidence', className].filter(Boolean).join(' ')}>
             <Title className="plus-evidence__title">{title}</Title>
-            <div className="plus-evidence__body">
-                {isChart ? children : (
-                    <ul id={regionId} className="plus-evidence__lines">
-                        {spoken.map((line, index) => <Line key={`${line.time ?? ''}-${index}`} {...line} />)}
-                    </ul>
-                )}
-                {(hasAround || recording) && (
-                    <div className="plus-evidence__actions">
-                        {hasAround && (
-                            <Button
-                                appearance="link"
-                                text={expanded ? 'Hide conversation around it' : 'Show conversation around it'}
-                                aria-expanded={expanded}
-                                aria-controls={regionId}
-                                onClick={toggle}
-                            />
-                        )}
-                        {recording && (
-                            <LinkButton appearance="link" href={recordingHref(recording)} text={recordingName} />
-                        )}
-                    </div>
-                )}
-            </div>
+            {hasAround ? (
+                <Collapsible open={expanded} onOpenChange={handleOpenChange}>
+                    {bodyContent}
+                </Collapsible>
+            ) : bodyContent}
         </div>
     );
 };
@@ -136,11 +162,17 @@ EvidenceBlock.propTypes = {
         end: PropTypes.number,
         time: PropTypes.string,
     }),
-    /** Controls whether the surrounding lines show. Pair it with `onToggle`. */
+    /** Controls whether the surrounding lines show. Pair it with `onOpenChange`. */
+    open: PropTypes.bool,
+    /** Deprecated alias for `open`. */
     isExpanded: PropTypes.bool,
     /** Whether the surrounding lines start shown, when the block holds its own state. */
+    defaultOpen: PropTypes.bool,
+    /** Deprecated alias for `defaultOpen`. */
     defaultExpanded: PropTypes.bool,
-    /** Called with the next expanded state when "Show" or "Hide conversation around it" is pressed. */
+    /** Called with `(open, details)` when "Show" or "Hide conversation around it" is pressed. */
+    onOpenChange: PropTypes.func,
+    /** Deprecated alias for `onOpenChange`. */
     onToggle: PropTypes.func,
     /** `chart` only: the chart that is the evidence. */
     children: PropTypes.node,

@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import { Sidebar } from '@/components';
 
 const groups = [
@@ -81,6 +82,18 @@ describe('Sidebar disclosures', () => {
         await user.keyboard('{Enter}');
         expect(trigger).toHaveAttribute('aria-expanded', 'true');
         expect(await screen.findByRole('menuitem', { name: 'Log out' })).toBeInTheDocument();
+    });
+
+    it('exposes a Sidebar group to an agent to read and toggle', async () => {
+        const agent = createAgent();
+        renderSidebar();
+        const groupEntry = agent.snapshot().find((c) => c.component === 'collapsible' && c.label === 'Toolkit');
+        expect(groupEntry).toBeDefined();
+        expect(groupEntry.open).toBe(true);
+
+        await agent.act({ steps: [{ ref: groupEntry.ref, action: 'close' }] });
+        expect(screen.queryByRole('button', { name: 'Students' })).toBeNull();
+        expect(agent.snapshot().find((c) => c.ref === groupEntry.ref).open).toBe(false);
     });
 });
 

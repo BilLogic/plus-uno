@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
+import { createAgent } from '@ui-sdk/react/agent';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import Section from './Section';
 
 /**
- * The Section's optional `detail` prop renders an inline expand built on Base
- * UI's Collapsible: a disclosure trigger opens the detail region in place
+ * The Section's optional `detail` prop renders an inline expand built on
+ * ui-sdk's Collapsible: a disclosure trigger opens the detail region in place
  * inside the Section and pushes the content below it down.
  */
 const renderDetail = (props = {}) => render(
@@ -120,5 +121,38 @@ describe('Section detail (inline expand)', () => {
 
         rerender(<Section title="Sessions" detail={null}>Body</Section>);
         expect(container.querySelector('.plus-template-section-detail')).toBeNull();
+    });
+
+    it('keeps closed detail region inert and aria-hidden without hidden, and unmounts body after closing', async () => {
+        const { container } = renderDetail();
+        const trigger = screen.getByRole('button', { name: /Ava Thompson/ });
+        const region = container.querySelector('.plus-template-section-detail-region');
+        expect(region).toHaveAttribute('inert');
+        expect(region).toHaveAttribute('aria-hidden', 'true');
+        expect(region).not.toHaveAttribute('hidden');
+
+        await userEvent.click(trigger);
+        expect(region).not.toHaveAttribute('inert');
+        expect(region).not.toHaveAttribute('aria-hidden');
+        expect(region).not.toHaveAttribute('hidden');
+
+        await userEvent.click(trigger);
+        expect(region).toHaveAttribute('inert');
+        expect(region).toHaveAttribute('aria-hidden', 'true');
+        expect(region).not.toHaveAttribute('hidden');
+        await waitFor(() => expect(screen.queryByRole('region', { name: 'Ava Thompson' })).toBeNull());
+    });
+
+    it('exposes detail state and actions to an agent', async () => {
+        const agent = createAgent();
+        renderDetail();
+        const entry = agent.snapshot().find((c) => c.component === 'collapsible');
+        expect(entry).toBeDefined();
+        expect(entry.label).toContain('Ava Thompson');
+        expect(entry.open).toBe(false);
+
+        await agent.act({ steps: [{ ref: entry.ref, action: 'open' }] });
+        expect(screen.getByRole('region', { name: 'Ava Thompson' })).toBeInTheDocument();
+        expect(agent.snapshot().find((c) => c.ref === entry.ref).open).toBe(true);
     });
 });

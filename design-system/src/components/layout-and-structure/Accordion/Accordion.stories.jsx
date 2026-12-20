@@ -57,6 +57,15 @@ export default {
         },
 
         // DEVELOPMENT
+        defaultValue: {
+            table: { disable: true, category: 'Development' }
+        },
+        value: {
+            table: { disable: true, category: 'Development' }
+        },
+        onValueChange: {
+            table: { disable: true, category: 'Development' }
+        },
         defaultActiveKey: {
             table: { disable: true, category: 'Development' }
         },
@@ -82,17 +91,17 @@ export default {
 // Sample accordion content
 const sampleItems = [
     {
-        eventKey: '0',
+        value: '0',
         header: 'Session notes',
         body: 'Worked through two-step equations. Maya explained each step back before moving on.'
     },
     {
-        eventKey: '1',
+        value: '1',
         header: 'Goals',
         body: 'Solve multi-step equations without a worked example by the end of the month.'
     },
     {
-        eventKey: '2',
+        value: '2',
         header: 'Progress',
         body: 'Three of four practice sets finished, up from one last week.'
     }
@@ -119,20 +128,20 @@ function AccordionVariantsDemos() {
                 <p className="body-default" style={{ marginBottom: 'var(--stack-xl)' }}>
                     Separated accordion: each item is its own container, with one open at a time.
                 </p>
-                <Accordion items={sampleItems} defaultActiveKey="0" />
+                <Accordion items={sampleItems} defaultValue="0" />
             </section>
             <section>
                 <p className="body-default" style={{ marginBottom: 'var(--stack-xl)' }}>
                     Grouped accordion: one bordered box with dividers between items.
                 </p>
-                <Accordion items={groupedSampleItems} defaultActiveKey="0" appearance="grouped" />
+                <Accordion items={groupedSampleItems} defaultValue="0" appearance="grouped" />
             </section>
             <section>
                 <p className="body-default" style={{ marginBottom: 'var(--stack-xl)' }}>
                     Borderless accordion for seamless integration with surrounding content.
                 </p>
                 <div style={{ border: 'var(--border-width-default) dashed var(--ds-border)', padding: 0 }}>
-                    <Accordion items={flushSampleItems} defaultActiveKey="0" flush />
+                    <Accordion items={flushSampleItems} defaultValue="0" flush />
                 </div>
             </section>
         </>
@@ -147,7 +156,7 @@ function AccordionBehaviorDemos() {
                 <p className="body-default" style={{ marginBottom: 'var(--stack-xl)' }}>
                     Multiple accordion items can be open simultaneously.
                 </p>
-                <Accordion items={sampleItems} defaultActiveKey={['0', '1']} alwaysOpen />
+                <Accordion items={sampleItems} defaultValue={['0', '1']} alwaysOpen />
             </section>
             <section>
                 <DemoLabel>ALL COLLAPSED</DemoLabel>
@@ -169,11 +178,11 @@ function AccordionInteractionDemos() {
             </p>
             <Accordion
                 items={[
-                    { eventKey: '0', header: 'Session notes', body: 'Worked through two-step equations with Maya K. at Lincoln Middle.' },
-                    { eventKey: '1', header: 'Parent summary', body: 'Available once your session reflection is submitted.', disabled: true },
-                    { eventKey: '2', header: 'Next steps', body: 'Assign two practice sets on solving equations before Thursday.' }
+                    { value: '0', header: 'Session notes', body: 'Worked through two-step equations with Maya K. at Lincoln Middle.' },
+                    { value: '1', header: 'Parent summary', body: 'Available once your session reflection is submitted.', disabled: true },
+                    { value: '2', header: 'Next steps', body: 'Assign two practice sets on solving equations before Thursday.' }
                 ]}
-                defaultActiveKey="0"
+                defaultValue="0"
             />
         </section>
     );
@@ -186,14 +195,14 @@ function AccordionContentDemos() {
             <p className="body-default" style={{ marginBottom: 'var(--stack-xl)' }}>
                 Accordion supports both the <code>items</code> array prop and direct child components.
             </p>
-            <Accordion defaultActiveKey="custom-1">
-                <Accordion.Item eventKey="custom-1" header="Session plan">
+            <Accordion defaultValue="custom-1">
+                <Accordion.Item value="custom-1" header="Session plan">
                     <p>Review the warm-up problems and target goal before starting the call.</p>
                     <Button appearance="primary" spacing="compact">
                         Open lesson plan
                     </Button>
                 </Accordion.Item>
-                <Accordion.Item eventKey="custom-2" header="Warm-up check">
+                <Accordion.Item value="custom-2" header="Warm-up check">
                     <p>Three quick problems on two-step equations to check recall from Tuesday.</p>
                 </Accordion.Item>
             </Accordion>
@@ -231,7 +240,7 @@ export const Content = () => (
 
 export const Overview = () => (
     <div style={{ width: '100%' }}>
-        <Accordion items={sampleItems} defaultActiveKey="0" />
+        <Accordion items={sampleItems} defaultValue="0" />
     </div>
 );
 Overview.parameters = {
@@ -246,32 +255,32 @@ Overview.parameters = {
  */
 const interactiveItems = [
     {
-        eventKey: '0',
+        value: '0',
         header: 'Session notes',
         body: 'Worked through two-step equations with Maya K. and checked three practice problems.'
     },
     {
-        eventKey: '1',
+        value: '1',
         header: 'Goals',
         body: 'Solve equations with variables on both sides without a worked example by Nov 24.'
     },
     {
-        eventKey: '2',
+        value: '2',
         header: 'Materials',
         body: 'Linear equations slide deck and Lincoln Middle Grade 7 practice worksheet.'
     },
     {
-        eventKey: '3',
+        value: '3',
         header: 'Practice sets',
         body: 'Two independent sets assigned for Thursday before the next check-in.'
     },
     {
-        eventKey: '4',
+        value: '4',
         header: 'Attendance',
         body: 'Maya K. joined on time at 3:30 PM ET for the full 45-minute math session.'
     },
     {
-        eventKey: '5',
+        value: '5',
         header: 'Lead tutor note',
         body: 'Good pacing during the warm-up; leave five minutes for the exit ticket.'
     }
@@ -287,7 +296,7 @@ export const Interactive = (args) => {
                 flush={args.flush}
                 alwaysOpen={args.alwaysOpen}
                 items={items}
-                defaultActiveKey={args.alwaysOpen ? ['0'] : '0'}
+                defaultValue={args.alwaysOpen ? ['0'] : '0'}
             />
         </div>
     );
@@ -302,13 +311,13 @@ Interactive.args = {
 
 /* ------------------------------------------------------------------- states */
 
-const Sections = ({ defaultActiveKey, disabled = false, appearance }) => (
+const Sections = ({ defaultValue, disabled = false, appearance }) => (
     <div style={{ maxWidth: '520px' }}>
-        <Accordion defaultActiveKey={defaultActiveKey} appearance={appearance}>
-            <Accordion.Item eventKey="0" header="Session notes" disabled={disabled}>
+        <Accordion defaultValue={defaultValue} appearance={appearance}>
+            <Accordion.Item value="0" header="Session notes" disabled={disabled}>
                 <p>Notes from the last session.</p>
             </Accordion.Item>
-            <Accordion.Item eventKey="1" header="Goals">
+            <Accordion.Item value="1" header="Goals">
                 <p>Goals for the next session.</p>
             </Accordion.Item>
         </Accordion>
@@ -370,7 +379,7 @@ export const Focused = {
 
 /** Expanded: the header stays plain on the surface, the border closes around the open body, and a press closes it again. */
 export const Expanded = {
-    render: () => <Sections defaultActiveKey="0" />,
+    render: () => <Sections defaultValue="0" />,
     play: async ({ canvasElement }) => {
         const el = trigger(canvasElement);
         await expect(el).toHaveAttribute('aria-expanded', 'true');
@@ -383,7 +392,7 @@ export const Expanded = {
 
 /** Expanded, grouped: the selected ground, a press closes it again, and the last item open closes the box's border. */
 export const ExpandedGrouped = {
-    render: () => <Sections defaultActiveKey="0" appearance="grouped" />,
+    render: () => <Sections defaultValue="0" appearance="grouped" />,
     play: async ({ canvasElement }) => {
         const el = trigger(canvasElement);
         await expect(el).toHaveAttribute('aria-expanded', 'true');
@@ -397,12 +406,12 @@ export const ExpandedGrouped = {
     },
 };
 
-/** Disabled: dimmed to the disabled opacity, out of the tab order, never opens. */
+/** Disabled: dimmed to the disabled opacity, marked aria-disabled, never opens. */
 export const Disabled = {
     render: () => <Sections disabled />,
     play: async ({ canvasElement }) => {
         const el = trigger(canvasElement);
-        await expect(el).toBeDisabled();
+        await expect(el).toHaveAttribute('aria-disabled', 'true');
         const item = el.closest('.plus-accordion-item');
         await expect(getComputedStyle(item).opacity).toBe(probe(canvasElement, 'opacity', 'var(--ds-opacity-disabled)'));
         await userEvent.click(el, { pointerEventsCheck: 0 });
@@ -425,7 +434,7 @@ const expansionPlay = async ({ canvasElement }, reduced = false) => {
     await waitFor(() => expect(detail.isConnected).toBe(false));
 };
 export const MotionOpenClose = {
-    render: () => <Accordion items={[{ eventKey: 'notes', header: 'Session notes', body: 'Notes from the session' }]} />,
+    render: () => <Accordion items={[{ value: 'notes', header: 'Session notes', body: 'Notes from the session' }]} />,
     play: expansionPlay,
 };
 export const MotionReduced = {
@@ -437,9 +446,9 @@ export const MotionReduced = {
 /* --------------------------------------------------- separated + summary */
 
 const reflectionStudents = [
-    { eventKey: 'maya', name: 'Maya K.', summary: 'Engaged · 2 tags · note added', body: 'Explained each step back before moving on. Two tags: persistence, checking work.' },
-    { eventKey: 'jon', name: 'Jon P.', summary: 'Quiet · 1 tag', body: 'Needed a prompt to start the second set; finished it without help.' },
-    { eventKey: 'ana', name: 'Ana R.', summary: 'Distracted · no tags yet', body: 'Joined late and left early. Nothing to tag yet.' },
+    { value: 'maya', name: 'Maya K.', summary: 'Engaged · 2 tags · note added', body: 'Explained each step back before moving on. Two tags: persistence, checking work.' },
+    { value: 'jon', name: 'Jon P.', summary: 'Quiet · 1 tag', body: 'Needed a prompt to start the second set; finished it without help.' },
+    { value: 'ana', name: 'Ana R.', summary: 'Distracted · no tags yet', body: 'Joined late and left early. Nothing to tag yet.' },
 ];
 
 const reflectionItems = reflectionStudents.map(({ name, ...item }) => ({
@@ -452,7 +461,7 @@ const reflectionItems = reflectionStudents.map(({ name, ...item }) => ({
 export const WithSummary = {
     render: () => (
         <div style={{ maxWidth: '520px' }}>
-            <Accordion items={reflectionItems} defaultActiveKey="maya" />
+            <Accordion items={reflectionItems} defaultValue="maya" />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -498,7 +507,7 @@ export const OpenCloseByClickAndKeyboard = {
         await expect(jon).toHaveAttribute('aria-expanded', 'false');
         await userEvent.keyboard('{Tab}');
         await expect(canvas.getByRole('button', { name: /Ana R\./ })).toHaveFocus();
-        // Base UI's accordion has no arrow-key navigation; Tab and Shift+Tab move between headers.
+        // ui-sdk's accordion has no arrow-key navigation; Tab and Shift+Tab move between headers.
         await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
         await expect(jon).toHaveFocus();
     },
@@ -510,7 +519,7 @@ export const Overflow = {
         <div style={{ maxWidth: '360px' }}>
             <Accordion
                 items={[{
-                    eventKey: 'long',
+                    value: 'long',
                     header: 'Alexandria Montgomery-Featherstonehaugh, Lincoln Middle School Grade 7 math',
                     summary: 'Engaged throughout the warm-up and the first practice set · 4 tags · note added after the session',
                     elemBefore: <Avatar name="Alexandria Montgomery" size={32} />,

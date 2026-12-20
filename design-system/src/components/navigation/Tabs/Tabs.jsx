@@ -1,14 +1,8 @@
 /**
- * `Tabs` — a WAI-ARIA tab strip, built on Base UI's `Tabs`.
+ * `Tabs` — a WAI-ARIA tab strip, built on ui-sdk's `Tabs`.
  *
  * There is one mode: every strip is a real `role="tablist"` (roving tabindex,
  * arrow-key navigation, a labeled panel).
- *
- * Selection lives on the root, so the vocabulary is `eventKey` /
- * `activeKey` / `defaultActiveKey` / `onSelect` rather than a per-tab
- * `isSelected` (a tab cannot select itself) or Base UI's `value` /
- * `defaultValue` / `onValueChange`; `Accordion` makes the same choice.
- * `isDisabled` is per tab.
  *
  * `overflow="auto"` (the default) folds extra tabs into More, and on a narrow
  * page (under 768, read from the Frame) takes the narrow form: an underline
@@ -17,9 +11,15 @@
  */
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Tabs as BaseTabs } from '@base-ui/react/tabs';
+import {
+    Tabs as SdkTabs,
+    TabsList as SdkTabsList,
+    TabsPanel as SdkTabsPanel,
+    TabsTab as SdkTabsTab,
+} from '@ui-sdk/react/tabs';
 import { animate } from 'motion/react';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { usePageNarrow } from '@/lib/pageWidth';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
@@ -76,6 +76,8 @@ const TAB_GHOSTS = '[data-tab-ghost]';
 const MORE_GHOST = '[data-tab-more-ghost]';
 
 const isTab = (child) => React.isValidElement(child) && child.type === Tab;
+const tabKeyOf = (tabProps) => (tabProps.value !== undefined ? tabProps.value : tabProps.eventKey);
+const tabDisabledOf = (tabProps) => Boolean(tabProps.disabled !== undefined ? tabProps.disabled : tabProps.isDisabled);
 
 /**
  * How many of `widths` fit in `available`, with `gap` between them and room
@@ -98,39 +100,47 @@ const countThatFit = (widths, available, gap, moreWidth) => {
 };
 
 const Tab = ({
+    value,
     eventKey,
-    isDisabled = false,
     children,
     className = '',
-    ...props
-}) => (
-    // A label longer than the tab's cap ends in an ellipsis; its full text is a
-    // Tooltip on hover and focus, only while it is clipped. The tab is already
-    // a tab stop, so the Tooltip adds none.
-    <ClippedTooltip text={labelText(children)}>
-        {({ measureRef }) => (
-            <BaseTabs.Tab
-                value={eventKey}
-                disabled={isDisabled}
-                className={`plus-tab ${className}`}
-                {...props}
-            >
-                {React.Children.map(children, (child) => (
-                    typeof child === 'string'
-                        ? <span ref={measureRef} className="plus-tab-label">{child}</span>
-                        : child
-                ))}
-            </BaseTabs.Tab>
-        )}
-    </ClippedTooltip>
-);
+    ...rawProps
+}) => {
+    const { disabled = false, ...props } = resolveLegacyProps('Tabs.Tab', rawProps);
+    const rawKey = value !== undefined ? value : eventKey;
+    return (
+        // A label longer than the tab's cap ends in an ellipsis; its full text is a
+        // Tooltip on hover and focus, only while it is clipped. The tab is already
+        // a tab stop, so the Tooltip adds none.
+        <ClippedTooltip text={labelText(children)}>
+            {({ measureRef }) => (
+                <SdkTabsTab
+                    value={String(rawKey)}
+                    disabled={disabled}
+                    className={`plus-tab ${className}`}
+                    {...props}
+                >
+                    {React.Children.map(children, (child) => (
+                        typeof child === 'string'
+                            ? <span ref={measureRef} className="plus-tab-label">{child}</span>
+                            : child
+                    ))}
+                </SdkTabsTab>
+            )}
+        </ClippedTooltip>
+    );
+};
 
 Tab.propTypes = {
-    /** Identifies this tab; matched against the root's `activeKey`/`defaultActiveKey`. */
-    eventKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    /** Identifies this tab; matched against the root's `value`/`defaultValue`. */
+    value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    /** Deprecated alias for `value`. */
+    eventKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** The tab's label. */
     children: PropTypes.node,
     /** Disables this tab: it cannot be selected. */
+    disabled: PropTypes.bool,
+    /** Deprecated alias for `disabled`. */
     isDisabled: PropTypes.bool,
     /** Extra class on the tab, beside `plus-tab`. */
     className: PropTypes.string
@@ -139,29 +149,34 @@ Tab.propTypes = {
 /**
  * The panel one tab controls.
  *
- * A thin wrapper over Base UI's `Tabs.Panel`, which does the work itself:
- * mounting only the active panel's
- * content (or hiding it, with `keepMounted`), and wiring `aria-labelledby`
+ * A thin wrapper over ui-sdk's `TabsPanel`, which mounts only the active panel's
+ * content (or hides it, with `keepMounted`), and wires `aria-labelledby`
  * to the matching tab.
  */
 const Panel = ({
+    value,
     eventKey,
     children,
     className = '',
     ...props
-}) => (
-    <BaseTabs.Panel
-        value={eventKey}
-        className={`plus-tabs-panel ${className}`}
-        {...props}
-    >
-        {children}
-    </BaseTabs.Panel>
-);
+}) => {
+    const rawKey = value !== undefined ? value : eventKey;
+    return (
+        <SdkTabsPanel
+            value={String(rawKey)}
+            className={`plus-tabs-panel ${className}`}
+            {...props}
+        >
+            {children}
+        </SdkTabsPanel>
+    );
+};
 
 Panel.propTypes = {
-    /** Matches the `Tab` with the same `eventKey`. */
-    eventKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    /** Matches the `Tab` with the same `value`. */
+    value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    /** Deprecated alias for `value`. */
+    eventKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** The content shown while the matching tab is selected. */
     children: PropTypes.node,
     /** Extra class on the panel, beside `plus-tabs-panel`. */
@@ -171,7 +186,7 @@ Panel.propTypes = {
 /**
  * The tab a collapsing strip folds its extras into. It names how many tabs it
  * holds, marks itself selected while one of them is, and opens their menu.
- * It is a tab to the keyboard and a menu trigger to Base UI's Menu.
+ * It is a tab to the keyboard and a menu trigger to DropdownMenu.
  */
 // DropdownMenu hands its trigger `isSelected: open`; More's selection is its own `holdsSelection`, which that cannot overwrite.
 const MoreTab = React.forwardRef(({ count, holdsSelection, isSelected: _open, className = '', ...props }, ref) => (
@@ -180,7 +195,7 @@ const MoreTab = React.forwardRef(({ count, holdsSelection, isSelected: _open, cl
         type="button"
         role="tab"
         data-more=""
-        data-active={holdsSelection ? '' : undefined}
+        data-selected={holdsSelection ? '' : undefined}
         aria-selected={Boolean(holdsSelection)}
         aria-label={`More, ${count} more ${count === 1 ? 'tab' : 'tabs'}`}
         tabIndex={holdsSelection ? 0 : -1}
@@ -211,7 +226,6 @@ const ViewMenuTrigger = React.forwardRef(({ children, isSelected: _open, classNa
         ref={ref}
         type="button"
         data-selected=""
-        data-active=""
         className={`plus-tab plus-tab--menu ${className}`}
         {...props}
     >
@@ -235,6 +249,9 @@ const Tabs = ({
     appearance = 'default',
     overflow = 'auto',
     className = '',
+    defaultValue,
+    value,
+    onValueChange,
     defaultActiveKey,
     activeKey,
     onSelect,
@@ -243,12 +260,17 @@ const Tabs = ({
 }) => {
     // Children split into the tabs the tablist owns and everything else
     // (panels, most often) rendered as root-level siblings after it — a
-    // tablist's children must all be tabs, same reasoning `NavTabsAsTabs` had.
+    // tablist's children must all be tabs.
     const tabs = [];
     const rest = [];
+    const keyMap = new Map();
     React.Children.forEach(children, (child) => {
         if (isTab(child)) {
             tabs.push(child);
+            const rawKey = tabKeyOf(child.props);
+            if (rawKey !== undefined && rawKey !== null) {
+                keyMap.set(String(rawKey), rawKey);
+            }
         } else {
             rest.push(child);
         }
@@ -265,6 +287,7 @@ const Tabs = ({
     const lastTabRef = useRef(null);
     const animRef = useRef(null);
     const scrollAnimRef = useRef(null);
+    const scrollLeftRef = useRef(0);
     const placedRef = useRef(false);
     const modeRef = useRef(null);
     const reduced = useMotionReduced();
@@ -276,9 +299,84 @@ const Tabs = ({
     const collapses = mode === 'collapse';
     const scrolls = mode === 'scroll';
     const isMenu = mode === 'menu';
-    // Every form but wrap holds the selection here: a tab folded into More or
-    // listed in the view menu is selected by name, which no Base UI tab is.
-    const managed = mode !== 'wrap';
+
+    const controlledValue = value !== undefined ? value : activeKey;
+    const initialValue = defaultValue !== undefined ? defaultValue : defaultActiveKey;
+    const firstTab = tabs.find((tab) => !tabDisabledOf(tab.props));
+    const firstKey = firstTab ? tabKeyOf(firstTab.props) : undefined;
+
+    const [ownKey, setOwnKey] = useState(initialValue !== undefined ? initialValue : firstKey);
+    const isControlled = controlledValue !== undefined;
+    const lastControlledRef = useRef(isControlled ? controlledValue : (initialValue !== undefined ? initialValue : firstKey));
+    const wasControlledRef = useRef(isControlled);
+    if (isControlled) {
+        lastControlledRef.current = controlledValue;
+    } else if (wasControlledRef.current && ownKey !== lastControlledRef.current) {
+        setOwnKey(lastControlledRef.current);
+    }
+    wasControlledRef.current = isControlled;
+
+    const selectedKey = isControlled ? controlledValue : ownKey;
+    const select = (key, details) => {
+        if (!isControlled) setOwnKey(key);
+        onValueChange?.(key, details);
+        onSelect?.(key, details);
+    };
+
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [shown, setShown] = useState(tabs.length);
+    const tabKeys = tabs.map((tab) => String(tabKeyOf(tab.props))).join('|');
+    const visibleCount = collapses ? Math.min(shown, tabs.length) : tabs.length;
+    const hiddenTabs = collapses ? tabs.slice(visibleCount) : [];
+    const holdsSelection = hiddenTabs.some((tab) => String(tabKeyOf(tab.props)) === String(selectedKey));
+    const selectedTab = tabs.find((tab) => String(tabKeyOf(tab.props)) === String(selectedKey)) ?? tabs[0];
+
+    /*
+     * A scrolling strip keeps the selected tab in view, clear of the end fade.
+     * It is placed at once when the strip first scrolls, and scrolls on
+     * spatial.fast when the selection moves; under reduced motion it jumps.
+     * Runs before the indicator effect so ui-sdk's synchronous scroll-into-view
+     * is restored before paint and before the indicator reads box positions.
+     */
+    useLayoutEffect(() => {
+        const listEl = listRef.current;
+        if (!scrolls || !listEl) {
+            placedRef.current = false;
+            return;
+        }
+        const activeEl = listEl.querySelector('[role="tab"][aria-selected="true"]');
+        if (!activeEl) return;
+        const target = scrollTargetFor(listEl, activeEl);
+        scrollAnimRef.current?.stop?.();
+        scrollAnimRef.current = null;
+        if (!placedRef.current || reduced) {
+            placedRef.current = true;
+            listEl.scrollLeft = target;
+            scrollLeftRef.current = listEl.scrollLeft;
+            return;
+        }
+        const from = scrollLeftRef.current;
+        if (Math.abs(target - from) < 0.5) {
+            listEl.scrollLeft = target;
+            scrollLeftRef.current = listEl.scrollLeft;
+            return;
+        }
+        listEl.scrollLeft = from;
+        const anim = animate(from, target, {
+            ...SPRINGS['spatial.fast'].productive,
+            onUpdate: (val) => {
+                listEl.scrollLeft = val;
+                scrollLeftRef.current = val;
+            },
+        });
+        scrollAnimRef.current = anim;
+        Promise.resolve(anim.finished).then(() => {
+            if (scrollAnimRef.current === anim) {
+                scrollAnimRef.current = null;
+                scrollLeftRef.current = listEl.scrollLeft;
+            }
+        });
+    }, [scrolls, selectedKey, tabKeys, reduced]);
 
     useLayoutEffect(() => {
         const rootEl = rootRef.current;
@@ -361,58 +459,10 @@ const Tabs = ({
         scrollAnimRef.current?.stop?.();
     }, []);
 
-    const firstKey = tabs.find((tab) => !tab.props.isDisabled)?.props.eventKey;
-    const [ownKey, setOwnKey] = useState(defaultActiveKey ?? firstKey);
-    const selectedKey = activeKey !== undefined ? activeKey : ownKey;
-    const select = (key, details) => {
-        if (activeKey === undefined) setOwnKey(key);
-        onSelect?.(key, details);
-    };
-
-    const [menuOpen, setMenuOpen] = useState(false);
-    const [shown, setShown] = useState(tabs.length);
-    const tabKeys = tabs.map((tab) => tab.props.eventKey).join('|');
-    const visibleCount = collapses ? Math.min(shown, tabs.length) : tabs.length;
-    const hiddenTabs = tabs.slice(visibleCount);
-    const holdsSelection = hiddenTabs.some((tab) => tab.props.eventKey === selectedKey);
-    const selectedTab = tabs.find((tab) => tab.props.eventKey === selectedKey) ?? tabs[0];
-
-    /*
-     * A scrolling strip keeps the selected tab in view, clear of the end fade.
-     * It is placed at once when the strip first scrolls, and scrolls on
-     * spatial.fast when the selection moves; under reduced motion it jumps.
-     */
-    useLayoutEffect(() => {
-        const listEl = listRef.current;
-        if (!scrolls || !listEl) {
-            placedRef.current = false;
-            return;
-        }
-        const activeEl = listEl.querySelector('[role="tab"][aria-selected="true"]');
-        if (!activeEl) return;
-        const target = scrollTargetFor(listEl, activeEl);
-        scrollAnimRef.current?.stop?.();
-        scrollAnimRef.current = null;
-        if (!placedRef.current || reduced) {
-            placedRef.current = true;
-            listEl.scrollLeft = target;
-            return;
-        }
-        if (Math.abs(target - listEl.scrollLeft) < 0.5) return;
-        const anim = animate(listEl.scrollLeft, target, {
-            ...SPRINGS['spatial.fast'].productive,
-            onUpdate: (value) => { listEl.scrollLeft = value; },
-        });
-        scrollAnimRef.current = anim;
-        Promise.resolve(anim.finished).then(() => {
-            if (scrollAnimRef.current === anim) scrollAnimRef.current = null;
-        });
-    }, [scrolls, selectedKey, tabKeys, reduced]);
-
     /*
      * The view menu opens on the checked row, so the arrow keys start from the
      * selected view. Its rows are ButtonItems with their own roving focus, not
-     * Base UI Menu items, so focus is placed here once the popup has mounted.
+     * Menu items, so focus is placed here once the popup has mounted.
      */
     const triggerId = useId();
     const viewMenuId = useId();
@@ -440,12 +490,16 @@ const Tabs = ({
         const listEl = listRef.current;
         if (!scrolls || !rootEl || !listEl) return undefined;
         const update = () => {
+            if (!scrollAnimRef.current) scrollLeftRef.current = listEl.scrollLeft;
             if (listEl.scrollLeft + listEl.clientWidth < listEl.scrollWidth - 1) rootEl.dataset.overflowEnd = '';
             else delete rootEl.dataset.overflowEnd;
         };
         const resize = () => {
             const activeEl = listEl.querySelector('[role="tab"][aria-selected="true"]');
-            if (activeEl && !scrollAnimRef.current) listEl.scrollLeft = scrollTargetFor(listEl, activeEl);
+            if (activeEl && !scrollAnimRef.current) {
+                listEl.scrollLeft = scrollTargetFor(listEl, activeEl);
+                scrollLeftRef.current = listEl.scrollLeft;
+            }
             update();
         };
         update();
@@ -499,7 +553,7 @@ const Tabs = ({
 
     /*
      * More is a tab in the strip and a menu trigger. Arrow keys reach it from
-     * the last visible tab (and Home/End wrap through it); Base UI's roving
+     * the last visible tab (and Home/End wrap through it); ui-sdk's roving
      * only knows its own tabs, so the step onto and off More is made here. Home goes to the first tab, End to More.
      */
     const moreRef = useRef(null);
@@ -527,22 +581,24 @@ const Tabs = ({
 
     // One menu row per tab: a radio row, checked while its tab is selected.
     const menuRow = (tab, { hasCheck = false } = {}) => {
-        const checked = tab.props.eventKey === selectedKey;
+        const rawKey = tabKeyOf(tab.props);
+        const checked = String(rawKey) === String(selectedKey);
+        const disabled = tabDisabledOf(tab.props);
         return (
             <ButtonItem
-                key={tab.props.eventKey}
+                key={String(rawKey)}
                 role="menuitemradio"
                 aria-checked={checked}
                 isSelected={checked}
-                isDisabled={tab.props.isDisabled}
+                isDisabled={disabled}
                 elemAfter={hasCheck && checked ? <Icon name="check" size={16} className="plus-tabs-menu-check" /> : undefined}
                 onClick={() => {
-                    select(tab.props.eventKey);
+                    select(rawKey);
                     // A radio row is not one DropdownMenu closes on its own.
                     setMenuOpen(false);
                 }}
             >
-                {labelText(tab.props.children) || String(tab.props.eventKey)}
+                {labelText(tab.props.children) || String(rawKey)}
             </ButtonItem>
         );
     };
@@ -565,21 +621,28 @@ const Tabs = ({
      * role, and each panel is labeled by the trigger.
      */
     const { 'aria-label': stripLabel, ...rootProps } = props;
-    const selectedLabel = labelText(selectedTab?.props.children) || String(selectedTab?.props.eventKey ?? '');
+    const selectedLabel = labelText(selectedTab?.props.children) || String(selectedTab ? tabKeyOf(selectedTab.props) : '');
     const panels = isMenu
         ? rest.map((child) => (React.isValidElement(child) && child.type === Panel
             ? React.cloneElement(child, { 'aria-labelledby': triggerId })
             : child))
         : rest;
 
+    // Tabs folded into More or listed in the narrow pill menu are not shown as
+    // ui-sdk tabs in the strip, so we register them inside a hidden
+    // `[data-slot="tabs-content"]` container so the agent layer can still read
+    // their labels, block disabled ones, and select them by key or label.
+    const agentOnlyTabs = isMenu ? tabs : hiddenTabs;
+
     return (
-        <BaseTabs.Root
+        <SdkTabs
             ref={rootRef}
             id={id}
-            {...(managed
-                ? { value: selectedKey }
-                : { defaultValue: defaultActiveKey, value: activeKey })}
-            onValueChange={(value, eventDetails) => (managed ? select(value, eventDetails) : onSelect?.(value, eventDetails))}
+            value={selectedKey !== undefined && selectedKey !== null ? String(selectedKey) : null}
+            onValueChange={(nextStr, details) => {
+                const originalKey = nextStr !== null && keyMap.has(nextStr) ? keyMap.get(nextStr) : nextStr;
+                select(originalKey, details);
+            }}
             className={rootClasses}
             {...(isMenu ? rootProps : props)}
         >
@@ -603,12 +666,9 @@ const Tabs = ({
                     {tabs.map((tab) => menuRow(tab, { hasCheck: true }))}
                 </DropdownMenu>
             ) : (
-                /* `activateOnFocus`: arrow keys move selection immediately;
-                   Base UI's own default waits for Enter/Space. */
-                <BaseTabs.List
+                <SdkTabsList
                     ref={listRef}
                     className={listClasses}
-                    activateOnFocus
                     onKeyDownCapture={collapses ? handleListKeyDown : undefined}
                 >
                     {collapses ? tabs.slice(0, visibleCount) : tabs}
@@ -627,19 +687,40 @@ const Tabs = ({
                             {hiddenTabs.map((tab) => menuRow(tab))}
                         </DropdownMenu>
                     )}
-                </BaseTabs.List>
+                </SdkTabsList>
+            )}
+            {agentOnlyTabs.length > 0 && (
+                <div hidden data-slot="tabs-content">
+                    {agentOnlyTabs.map((tab) => {
+                        const rawKey = tabKeyOf(tab.props);
+                        const disabled = tabDisabledOf(tab.props);
+                        return (
+                            <SdkTabsTab
+                                key={String(rawKey)}
+                                value={String(rawKey)}
+                                disabled={disabled}
+                                render={(tabProps) => <span {...tabProps} role={undefined} />}
+                            >
+                                {labelText(tab.props.children) || String(rawKey)}
+                            </SdkTabsTab>
+                        );
+                    })}
+                </div>
             )}
             {collapses && (
                 // Hidden copies of the whole row, read for widths only: the
                 // strip draws just the tabs that fit.
                 <div className="plus-tabs-ghosts" aria-hidden="true">
-                    {tabs.map((tab) => (
-                        <span key={tab.props.eventKey} className="plus-tab-ghost" data-tab-ghost="">
-                            {React.Children.map(tab.props.children, (child) => (
-                                typeof child === 'string' ? <span className="plus-tab-label">{child}</span> : child
-                            ))}
-                        </span>
-                    ))}
+                    {tabs.map((tab) => {
+                        const rawKey = tabKeyOf(tab.props);
+                        return (
+                            <span key={String(rawKey)} className="plus-tab-ghost" data-tab-ghost="">
+                                {React.Children.map(tab.props.children, (child) => (
+                                    typeof child === 'string' ? <span className="plus-tab-label">{child}</span> : child
+                                ))}
+                            </span>
+                        );
+                    })}
                     <span className="plus-tab-ghost" data-tab-more-ghost="">
                         <span className="plus-tab-label">More</span>
                         <CountTag value={Number('8'.repeat(moreDigits))} />
@@ -647,7 +728,7 @@ const Tabs = ({
                 </div>
             )}
             {panels}
-        </BaseTabs.Root>
+        </SdkTabs>
     );
 };
 
@@ -664,11 +745,17 @@ Tabs.propTypes = {
     className: PropTypes.string,
     /** Id set on the tabs root. */
     id: PropTypes.string,
-    /** The `eventKey` of the tab selected at first, for uncontrolled use. */
+    /** The `value` of the tab selected at first, for uncontrolled use. */
+    defaultValue: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    /** Deprecated alias for `defaultValue`. */
     defaultActiveKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    /** The `eventKey` of the selected tab, for controlled use. Pair it with `onSelect`. */
+    /** The `value` of the selected tab, for controlled use. Pair it with `onValueChange`. */
+    value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    /** Deprecated alias for `value`. */
     activeKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    /** Called with the newly selected `eventKey` whenever selection moves. */
+    /** Called with `(value, details)` whenever selection moves. */
+    onValueChange: PropTypes.func,
+    /** Deprecated alias for `onValueChange`. */
     onSelect: PropTypes.func
 };
 

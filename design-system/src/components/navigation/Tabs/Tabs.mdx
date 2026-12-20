@@ -142,8 +142,8 @@ Compose it from `Tabs.Tab` children, and declare a `Tabs.Panel` alongside each
 one when the tab's content should be owned by the component rather than rendered
 separately.
 
-It can be uncontrolled (`defaultActiveKey`) or controlled (`activeKey` plus
-`onSelect`). `alignment` covers left, center, right and `justified`, which
+It can be uncontrolled (`defaultValue`) or controlled (`value` plus
+`onValueChange`). `alignment` covers left, center, right and `justified`, which
 stretches the tabs to fill the bar. `appearance` is `default` (an underline) or
 `pill` (a filled, rounded selected tab). There is one size: a 32 tab
 (`--control-md`). `overflow` is `auto` by default: extra tabs fold into More,
@@ -215,34 +215,34 @@ while a pill strip becomes one pill that opens a menu of every view. `collapse`,
 
 ## Best practices
 
-### Pass `onSelect` whenever `activeKey` is controlled.
+### Pass `onValueChange` whenever `value` is controlled.
 
 ```jsx
-// Incorrect — activeKey pins the bar and nothing updates it.
-<Tabs activeKey="overview">
-  <Tabs.Tab eventKey="overview">Overview</Tabs.Tab>
-  <Tabs.Tab eventKey="sessions">Sessions</Tabs.Tab>
+// Incorrect — value pins the bar and nothing updates it.
+<Tabs value="overview">
+  <Tabs.Tab value="overview">Overview</Tabs.Tab>
+  <Tabs.Tab value="sessions">Sessions</Tabs.Tab>
 </Tabs>
 
 // Correct.
-<Tabs activeKey={tab} onSelect={setTab}>
-  <Tabs.Tab eventKey="overview">Overview</Tabs.Tab>
-  <Tabs.Tab eventKey="sessions">Sessions</Tabs.Tab>
+<Tabs value={tab} onValueChange={setTab}>
+  <Tabs.Tab value="overview">Overview</Tabs.Tab>
+  <Tabs.Tab value="sessions">Sessions</Tabs.Tab>
 </Tabs>
 ```
 
-### Give every `Tabs.Tab` an `eventKey`.
+### Give every `Tabs.Tab` a `value`.
 
 ```jsx
-// Incorrect — with no eventKey, there is no key to compare against activeKey,
-// so the tab never shows as selected and onSelect fires with nothing useful.
-<Tabs activeKey={tab} onSelect={setTab}>
+// Incorrect — with no value, there is no key to compare against value,
+// so the tab never shows as selected and onValueChange fires with nothing useful.
+<Tabs value={tab} onValueChange={setTab}>
   <Tabs.Tab>Overview</Tabs.Tab>
 </Tabs>
 
 // Correct.
-<Tabs activeKey={tab} onSelect={setTab}>
-  <Tabs.Tab eventKey="overview">Overview</Tabs.Tab>
+<Tabs value={tab} onValueChange={setTab}>
+  <Tabs.Tab value="overview">Overview</Tabs.Tab>
 </Tabs>
 ```
 
@@ -251,9 +251,9 @@ while a pill strip becomes one pill that opens a menu of every view. `collapse`,
 Each label is one or two words naming a view of the same subject: Overview, Sessions, Progress. Parallel wording lets people scan the strip without reading it.
 
 <DoDontPair
-    doExample={<Tabs defaultActiveKey="0"><Tabs.Tab eventKey="0">Overview</Tabs.Tab><Tabs.Tab eventKey="1">Sessions</Tabs.Tab><Tabs.Tab eventKey="2">Progress</Tabs.Tab></Tabs>}
+    doExample={<Tabs defaultValue="0"><Tabs.Tab value="0">Overview</Tabs.Tab><Tabs.Tab value="1">Sessions</Tabs.Tab><Tabs.Tab value="2">Progress</Tabs.Tab></Tabs>}
     doCaption="Short nouns for views of the same subject."
-    dontExample={<Tabs defaultActiveKey="0"><Tabs.Tab eventKey="0">View the overview</Tabs.Tab><Tabs.Tab eventKey="1">Sessions list</Tabs.Tab><Tabs.Tab eventKey="2">Show progress</Tabs.Tab></Tabs>}
+    dontExample={<Tabs defaultValue="0"><Tabs.Tab value="0">View the overview</Tabs.Tab><Tabs.Tab value="1">Sessions list</Tabs.Tab><Tabs.Tab value="2">Show progress</Tabs.Tab></Tabs>}
     dontCaption="Mixed verbs and phrases that do not scan."
 />
 
@@ -262,9 +262,9 @@ Each label is one or two words naming a view of the same subject: Overview, Sess
 The underline suits a strip that sits above page content. The pill suits a strip inside a card or toolbar, where a filled selected tab reads as a control.
 
 <DoDontPair
-    doExample={<FigureBox tone="surface"><Tabs defaultActiveKey="0" appearance="pill"><Tabs.Tab eventKey="0">Overview</Tabs.Tab><Tabs.Tab eventKey="1">Sessions</Tabs.Tab><Tabs.Tab eventKey="2">Progress</Tabs.Tab></Tabs></FigureBox>}
+    doExample={<FigureBox tone="surface"><Tabs defaultValue="0" appearance="pill"><Tabs.Tab value="0">Overview</Tabs.Tab><Tabs.Tab value="1">Sessions</Tabs.Tab><Tabs.Tab value="2">Progress</Tabs.Tab></Tabs></FigureBox>}
     doCaption="A pill strip inside a card reads as a control."
-    dontExample={<FigureBox tone="surface"><Tabs defaultActiveKey="0"><Tabs.Tab eventKey="0">Overview</Tabs.Tab><Tabs.Tab eventKey="1">Sessions</Tabs.Tab><Tabs.Tab eventKey="2">Progress</Tabs.Tab></Tabs></FigureBox>}
+    dontExample={<FigureBox tone="surface"><Tabs defaultValue="0"><Tabs.Tab value="0">Overview</Tabs.Tab><Tabs.Tab value="1">Sessions</Tabs.Tab><Tabs.Tab value="2">Progress</Tabs.Tab></Tabs></FigureBox>}
     dontCaption="The page-level underline inside a card, where it reads as a stray rule."
 />
 
@@ -273,9 +273,9 @@ The underline suits a strip that sits above page content. The pill suits a strip
 A label names a view. A count or status in it changes the name and breaks the parallel wording.
 
 <DoDontPair
-    doExample={<Tabs defaultActiveKey="0"><Tabs.Tab eventKey="0">Overview</Tabs.Tab><Tabs.Tab eventKey="1">Sessions</Tabs.Tab><Tabs.Tab eventKey="2">Progress</Tabs.Tab></Tabs>}
+    doExample={<Tabs defaultValue="0"><Tabs.Tab value="0">Overview</Tabs.Tab><Tabs.Tab value="1">Sessions</Tabs.Tab><Tabs.Tab value="2">Progress</Tabs.Tab></Tabs>}
     doCaption="The label names the view."
-    dontExample={<Tabs defaultActiveKey="0"><Tabs.Tab eventKey="0">Overview</Tabs.Tab><Tabs.Tab eventKey="1">Sessions (12)</Tabs.Tab><Tabs.Tab eventKey="2">Progress (new)</Tabs.Tab></Tabs>}
+    dontExample={<Tabs defaultValue="0"><Tabs.Tab value="0">Overview</Tabs.Tab><Tabs.Tab value="1">Sessions (12)</Tabs.Tab><Tabs.Tab value="2">Progress (new)</Tabs.Tab></Tabs>}
     dontCaption="Counts and status in the label."
 />
 
@@ -288,9 +288,9 @@ The Tooltip is on only while the label is clipped. Tabs that do not fit fold int
 A `pill` strip is a fixed set of views of one subject, decided when the page is designed, so it has no add-view control and people cannot create, rename, reorder or remove a tab. A strip that must grow with the data is a list or a `Select`, not tabs. A page has one tab system: the underline strip under the page header switches the page's sections, and a pill strip inside a card switches that card's views, without stacking two strips of the same kind. For a second-level choice inside a view, use a quick filter after Search: a `FilterButton` ("Status: Upcoming") that opens a `PopupSelect`.
 
 <DoDontPair
-    doExample={<FigureStack><Tabs defaultActiveKey="0"><Tabs.Tab eventKey="0">Overview</Tabs.Tab><Tabs.Tab eventKey="1">Sessions</Tabs.Tab><Tabs.Tab eventKey="2">Progress</Tabs.Tab></Tabs><PopupSelect label="Status" defaultValue="upcoming" options={[{ value: 'upcoming', label: 'Upcoming' }, { value: 'past', label: 'Past' }]} /></FigureStack>}
+    doExample={<FigureStack><Tabs defaultValue="0"><Tabs.Tab value="0">Overview</Tabs.Tab><Tabs.Tab value="1">Sessions</Tabs.Tab><Tabs.Tab value="2">Progress</Tabs.Tab></Tabs><PopupSelect label="Status" defaultValue="upcoming" options={[{ value: 'upcoming', label: 'Upcoming' }, { value: 'past', label: 'Past' }]} /></FigureStack>}
     doCaption="One strip for the sections; a quick filter for the choice inside one."
-    dontExample={<FigureStack><Tabs defaultActiveKey="0"><Tabs.Tab eventKey="0">Overview</Tabs.Tab><Tabs.Tab eventKey="1">Sessions</Tabs.Tab><Tabs.Tab eventKey="2">Progress</Tabs.Tab></Tabs><Tabs defaultActiveKey="0" appearance="pill"><Tabs.Tab eventKey="0">Upcoming</Tabs.Tab><Tabs.Tab eventKey="1">Past</Tabs.Tab></Tabs></FigureStack>}
+    dontExample={<FigureStack><Tabs defaultValue="0"><Tabs.Tab value="0">Overview</Tabs.Tab><Tabs.Tab value="1">Sessions</Tabs.Tab><Tabs.Tab value="2">Progress</Tabs.Tab></Tabs><Tabs defaultValue="0" appearance="pill"><Tabs.Tab value="0">Upcoming</Tabs.Tab><Tabs.Tab value="1">Past</Tabs.Tab></Tabs></FigureStack>}
     dontCaption="A second strip under the first, so two tab systems compete."
 />
 
@@ -330,8 +330,8 @@ Switching tabs is a frequent action. The selected marker transitions quickly, an
   `<button>` elements, so activating one pushes no history entry and moves no
   scroll position.
 - **A disabled tab stays reachable by the arrow keys**, so its existence is
-  discoverable, but is never selected — `isDisabled` keeps it out of
-  `activeKey` contention without removing it from the strip's keyboard path.
+  discoverable, but is never selected — `disabled` keeps it out of
+  `value` contention without removing it from the strip's keyboard path.
 - **`aria-controls` is omitted rather than dangled.** A `Tabs.Tab` with no
   matching `Tabs.Panel` gets no pointer at all.
 - **Narrow pill views are a menu button.** The selected pill carries

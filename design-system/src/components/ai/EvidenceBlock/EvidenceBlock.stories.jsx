@@ -32,8 +32,10 @@ export default {
     argTypes: {
         kind: { control: 'inline-radio', options: EVIDENCE_KINDS },
         title: { control: 'text' },
-        isExpanded: { control: 'boolean' },
-        defaultExpanded: { control: 'boolean' },
+        open: { control: 'boolean' },
+        defaultOpen: { control: 'boolean' },
+        isExpanded: { table: { disable: true } },
+        defaultExpanded: { table: { disable: true } },
         lines: { control: false },
         before: { control: false },
         after: { control: false },
@@ -83,10 +85,10 @@ Excerpt.play = async ({ canvasElement }) => {
 
 /** "Show conversation around it" opens the lines either side of the excerpt, in order. */
 export const AroundIt = {
-    args: { onToggle: fn() },
-    render: ({ onToggle }) => (
+    args: { onOpenChange: fn() },
+    render: ({ onOpenChange }) => (
         <div style={frame}>
-            <EvidenceBlock lines={LINES} before={BEFORE} after={AFTER} recording={RECORDING} onToggle={onToggle} />
+            <EvidenceBlock lines={LINES} before={BEFORE} after={AFTER} recording={RECORDING} onOpenChange={onOpenChange} />
         </div>
     ),
     play: async ({ canvasElement, args }) => {
@@ -96,7 +98,7 @@ export const AroundIt = {
         await expect(canvas.queryByText(/Welcome, everyone/)).toBeNull();
 
         await userEvent.click(show);
-        await expect(args.onToggle).toHaveBeenLastCalledWith(true);
+        await expect(args.onOpenChange).toHaveBeenLastCalledWith(true, expect.anything());
         const hide = canvas.getByRole('button', { name: 'Hide conversation around it' });
         await expect(hide).toHaveAttribute('aria-expanded', 'true');
         const order = [...canvasElement.querySelectorAll('li')].map((li) => li.textContent);
@@ -105,7 +107,7 @@ export const AroundIt = {
         await expect(canvasElement.querySelectorAll('mark'), 'the claim is still the one highlight').toHaveLength(1);
 
         await userEvent.click(hide);
-        await expect(args.onToggle).toHaveBeenLastCalledWith(false);
+        await expect(args.onOpenChange).toHaveBeenLastCalledWith(false, expect.anything());
         await expect(canvas.queryByText(/Welcome, everyone/)).toBeNull();
         await expect(canvas.getByRole('button', { name: 'Show conversation around it' })).toHaveFocus();
     },
@@ -116,7 +118,7 @@ export const Controlled = () => {
     const [open, setOpen] = useState(true);
     return (
         <div style={frame}>
-            <EvidenceBlock lines={LINES} before={BEFORE} after={AFTER} recording={RECORDING} isExpanded={open} onToggle={setOpen} />
+            <EvidenceBlock lines={LINES} before={BEFORE} after={AFTER} recording={RECORDING} open={open} onOpenChange={setOpen} />
         </div>
     );
 };

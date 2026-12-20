@@ -23,8 +23,8 @@ one of them matters at a time — a settings page, a FAQ, the optional detail
 under a form. Each item is collapsed until asked for, so the page keeps its
 shape and the headers stay a readable index of what is there.
 
-It is uncontrolled by default: give it `defaultActiveKey` and it tracks the open
-item itself. Pass `activeKey` and `onSelect` together to control it. `alwaysOpen`
+It is uncontrolled by default: give it `defaultValue` and it tracks the open
+item itself. Pass `value` and `onValueChange` together to control it. `alwaysOpen`
 lets more than one item stay open at once. Each item is its own container by
 default (`appearance="separated"`); use `appearance="grouped"` for one bordered box with
 dividers, and `flush` to drop that box when the accordion sits inside a card or panel.
@@ -74,7 +74,7 @@ Don't: Grouped on the bare page, where a list of people reads as one block.
 ```jsx
 // Incorrect — the items array is dropped when children exist.
 <Accordion items={sections}>
-    <Accordion.Item eventKey="0" header="One">…</Accordion.Item>
+    <Accordion.Item value="0" header="One">…</Accordion.Item>
 </Accordion>
 
 // Correct — pick one:
@@ -85,10 +85,10 @@ Don't: Grouped on the bare page, where a list of people reads as one block.
 
 ```jsx
 // Incorrect — with alwaysOpen and a string key, opening another item replaces the selection.
-<Accordion alwaysOpen defaultActiveKey="0" items={sections} />
+<Accordion alwaysOpen defaultValue="0" items={sections} />
 
 // Correct.
-<Accordion alwaysOpen defaultActiveKey={['0']} items={sections} />
+<Accordion alwaysOpen defaultValue={['0']} items={sections} />
 ```
 
 ### Use `appearance="grouped"` or `flush` inside another bordered surface. {#use-appearance-grouped-or-flush-inside-another-bordered-surface}
@@ -107,10 +107,13 @@ as a card. On the bare page, keep the default separated look.
   to it, not just land there in document order.
 - **Write `header` as a heading.** It becomes the text of a heading, so it is
   read both in place and in the heading list.
-- **`disabled` is a real disabled button.** It leaves the tab order and a press
-  never opens it. Say why in text inside or beside the item, never in a tooltip
-  on the header. The body stays in the DOM, so omit the item if its content is
-  not for this reader.
+- **`disabled` keeps the header in the tab order.** It sets
+  `aria-disabled="true"` so people can discover the item, and a press never
+  opens it. Say why in text inside or beside the item, never in a tooltip on
+  the header.
+- **Name an accordion for assistive tech and agents.** Pass `aria-label` or
+  `aria-labelledby` on `Accordion` when a section heading does not already
+  name it.
 - **Focus stays on the header after a toggle.** Opening an item does not move
   focus into the body and does not scroll it into view, so the user keeps their
   place.
@@ -139,7 +142,7 @@ Same group: `Carousel` · `PageHeader` · `ScrollBar`
 | Pressed | `--ds-background-neutral-subtle-pressed`. |
 | Focused | Shows the focus ring with no fill change; see Border. |
 | Expanded | Separated: the header stays on the surface. Grouped: `--ds-background-selected`, and `--ds-background-selected-hovered` under the pointer. The chevron turns up. |
-| Disabled | The item is dimmed to `--ds-opacity-disabled`. The trigger is announced as disabled, leaves the tab order, and a press never opens it. |
+| Disabled | The item is dimmed to `--ds-opacity-disabled`. The trigger carries `aria-disabled="true"`, stays in the tab order, and a press never opens it. |
 
 ### Tokens
 
@@ -169,12 +172,15 @@ Same group: `Carousel` · `PageHeader` · `ScrollBar`
 |------|------|---------|-------------|
 | `items` | arrayOf | `[]` | Array of accordion item configurations |
 | `children` | node | — | Child AccordionItem components (alternative to items array) |
-| `defaultActiveKey` | string or array | — | Initially expanded item(s) - single key or array for alwaysOpen |
-| `activeKey` | string or array | — | Controlled active key(s) |
+| `defaultValue` | string or number or array | — | Initially expanded item(s) - single key or array for alwaysOpen |
+| `defaultActiveKey` | string or number or array | — | Deprecated alias for `defaultValue`. |
+| `value` | string or number or array | — | Controlled open item key(s), or `null` for none |
+| `activeKey` | string or number or array | — | Deprecated alias for `value`. |
 | `appearance` | enum | `'separated'` | Separated gives each item its own container; grouped is one bordered box with dividers |
 | `flush` | bool | `false` | Grouped look without the outer border, for an accordion inside a card or panel |
 | `alwaysOpen` | bool | `false` | Allow multiple items to be open simultaneously |
-| `onSelect` | func | — | Callback when active item changes |
+| `onValueChange` | func | — | Callback `(value, details)` when open items change |
+| `onSelect` | func | — | Deprecated alias for `onValueChange`. |
 | `className` | string | `''` | Additional CSS classes |
 | `id` | string | — | HTML ID attribute |
 
@@ -192,7 +198,8 @@ Implemented as `AccordionItem`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `eventKey` | string (required) | — | Unique key for this accordion item |
+| `value` | string or number | — | Unique key for this accordion item |
+| `eventKey` | string or number | — | Deprecated alias for `value`. |
 | `header` | node (required) | — | Header content (title text or node) |
 | `summary` | node | — | One line of subtle text under the title, such as a status or a count. A longer line is cut with an ellipsis. |
 | `elemBefore` | node | — | An avatar or an icon before the title. In the separated appearance the open body indents to the title's start. |

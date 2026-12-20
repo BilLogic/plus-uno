@@ -770,23 +770,11 @@
     "check:agent-layer": {
       "allowed": [
         {
-          "at": "Accordion",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "AiChat",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "AiMessage",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "AiNoteCleanup",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "AiQuestionBlock",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -843,10 +831,6 @@
         },
         {
           "at": "DynamicTable",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "EvidenceBlock",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -958,19 +942,11 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Section",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "SectionMessage",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
           "at": "SegmentedControl",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Sidebar",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -987,10 +963,6 @@
         },
         {
           "at": "Table",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Tabs",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {

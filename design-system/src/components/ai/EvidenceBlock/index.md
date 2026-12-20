@@ -100,9 +100,12 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | `before` | arrayOf | `[]` | The lines just before the excerpt, shown by "Show conversation around it". |
 | `after` | arrayOf | `[]` | The lines just after the excerpt, shown by "Show conversation around it". |
 | `recording` | shape | — | The recording the evidence comes from. `href` is its address, `start` and `end` the span in seconds, and `time` the words for the start when they differ from the clock (`4:09`). |
-| `isExpanded` | bool | — | Controls whether the surrounding lines show. Pair it with `onToggle`. |
-| `defaultExpanded` | bool | `false` | Whether the surrounding lines start shown, when the block holds its own state. |
-| `onToggle` | func | — | Called with the next expanded state when "Show" or "Hide conversation around it" is pressed. |
+| `open` | bool | — | Controls whether the surrounding lines show. Pair it with `onOpenChange`. |
+| `isExpanded` | bool | — | Deprecated alias for `open`. |
+| `defaultOpen` | bool | — | Whether the surrounding lines start shown, when the block holds its own state. |
+| `defaultExpanded` | bool | `false` | Deprecated alias for `defaultOpen`. |
+| `onOpenChange` | func | — | Called with `(open, details)` when "Show" or "Hide conversation around it" is pressed. |
+| `onToggle` | func | — | Deprecated alias for `onOpenChange`. |
 | `children` | node | — | `chart` only: the chart that is the evidence. |
 | `className` | string | `''` | Extra class names added to the block beside the component's own. |
 
