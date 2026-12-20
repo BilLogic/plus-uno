@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import { nameContainingVisibleText } from '../../../lib/accessibleName';
 import { devWarn } from '../../../lib/devWarn';
 
@@ -42,38 +43,39 @@ export const DATE_TAG_ICONS = {
 const warn = devWarn('DateTag');
 
 /** An outlined label for a due or event date, such as "Due tomorrow". The app picks the appearance from how close the date is; it is never a button. */
-export const DateTag = ({
-    children,
-    appearance = 'neutral',
-    spacing = 'default',
-    maxWidth = 200,
-    menu,
-    isOpen,
-    defaultOpen,
-    onOpenChange,
-    isLoading = false,
-    isDisabled = false,
-    className = '',
-    id,
-    onClick,
-    role,
-    tabIndex,
-    ...rest
-}) => {
+export const DateTag = (rawProps) => {
+    const {
+        children,
+        appearance = 'neutral',
+        spacing = 'default',
+        maxWidth = 200,
+        menu,
+        open: openProp,
+        defaultOpen,
+        onOpenChange,
+        isLoading = false,
+        disabled = false,
+        className = '',
+        id,
+        onClick,
+        role,
+        tabIndex,
+        ...rest
+    } = resolveLegacyProps('DateTag', rawProps);
     /*
      * Anything that would make it a control is dropped, not passed through: a
      * click handler, a role, a tab stop. Whether it takes focus is decided by
      * truncation alone.
      */
     const isMenu = menu !== undefined && menu !== null && menu !== false;
-    const { isOpen: open, setOpen } = useTagOpen({ isOpen, defaultOpen, onOpenChange });
+    const { isOpen: open, setOpen } = useTagOpen({ isOpen: openProp, defaultOpen, onOpenChange });
     for (const [name, value] of [['onClick', onClick], ['role', role], ['tabIndex', tabIndex]]) {
         if (value !== undefined) {
             warn(`\`${name}\` is ignored: a Date tag is a label. Give it a \`menu\` to let a person change the date in place.`);
         }
     }
     if (!isMenu) {
-        for (const [name, value] of [['isOpen', isOpen], ['defaultOpen', defaultOpen], ['onOpenChange', onOpenChange], ['isLoading', isLoading || undefined], ['isDisabled', isDisabled || undefined]]) {
+        for (const [name, value] of [['open', openProp], ['defaultOpen', defaultOpen], ['onOpenChange', onOpenChange], ['isLoading', isLoading || undefined], ['disabled', disabled || undefined]]) {
             if (value !== undefined) warn(`\`${name}\` does nothing without a \`menu\`.`);
         }
     }
@@ -115,7 +117,7 @@ export const DateTag = ({
                 className={classes}
                 style={{ '--plus-date-tag-max': typeof maxWidth === 'number' ? `${maxWidth}px` : maxWidth }}
                 aria-busy={isLoading || undefined}
-                disabled={isDisabled || isLoading}
+                disabled={disabled || isLoading}
                 {...rest}
                 aria-label={nameContainingVisibleText(rest['aria-label'], children)}
             >
@@ -185,6 +187,8 @@ DateTag.propTypes = {
     /** The popup's content, normally a `Calendar`. With it the tag is a button that opens the popup; without it the tag is a label. Name it with `aria-label`: "Due date, Session 12: Due tomorrow". */
     menu: PropTypes.node,
     /** Controlled open state of the popup. Pair it with `onOpenChange`. The open tag is drawn as selected. */
+    open: PropTypes.bool,
+    /** @deprecated Use `open`. */
     isOpen: PropTypes.bool,
     /** Whether an uncontrolled popup starts open. */
     defaultOpen: PropTypes.bool,
@@ -193,6 +197,8 @@ DateTag.propTypes = {
     /** A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed. */
     isLoading: PropTypes.bool,
     /** Prevents opening the popup. Drawn in the disabled tokens, never faded. */
+    disabled: PropTypes.bool,
+    /** @deprecated Use `disabled`. */
     isDisabled: PropTypes.bool,
     /** Extra class names added to the tag element beside the component's own. */
     className: PropTypes.string,

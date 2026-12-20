@@ -3509,6 +3509,7 @@
 					"  nesting.\n",
 					"- **`id` lands on the last item.** Not on the `nav`. If you need to point an\n",
 					"  `aria-describedby` or a test at the trail as a whole, use `className`.\n",
+					"- **Agents.** Reads `levels` and `current` on the trail and opens any level by label via `open(text)`.\n",
 					"\n",
 					"## Related\n",
 					"\n",
@@ -5272,6 +5273,7 @@
 					"- The hover lift is never the only cue that a card is clickable. Pair it with a visible action or a link in the card.\n",
 					"- Every card keeps a 1px border (transparent on sunken and raised) so forced colors draw its edge.\n",
 					"- Text sits on each surface in `--ds-text` and `--ds-text-subtle`, which meet contrast in every color mode.\n",
+					"- **Agents.** When clickable, reads `label` and activates the card via `open`.\n",
 					"\n",
 					"## Related\n",
 					"\n",
@@ -9396,7 +9398,7 @@
 					"| Rest | A span with no role. The five subjects are the hues orange, teal, lime, magenta and brown. |\n",
 					"| Hovered, pressed | None until `isSelected` makes it selectable; then the subject's subtlest and subtlest pressed steps, as `Tag`. |\n",
 					"| Focused | Only when selectable or removable: shows the focus ring; see Border. |\n",
-					"| Disabled | `isDisabled`, or a disabled field, drops it to the disabled ground and words and removes the ×. |\n",
+					"| Disabled | `disabled`, or a disabled field, drops it to the disabled ground and words and removes the ×. |\n",
 					"\n",
 					"### Tokens\n",
 					"\n",
@@ -10455,7 +10457,7 @@
 					"name": "appearance",
 					"type": "enum",
 					"required": false,
-					"default": "'neutral'",
+					"default": null,
 					"values": [
 						"neutral",
 						"warning",
@@ -10468,7 +10470,7 @@
 					"name": "spacing",
 					"type": "enum",
 					"required": false,
-					"default": "'default'",
+					"default": null,
 					"values": [
 						"default",
 						"spacious"
@@ -10480,7 +10482,7 @@
 					"name": "maxWidth",
 					"type": "number or string",
 					"required": false,
-					"default": "200",
+					"default": null,
 					"values": null,
 					"description": "The widest the Date tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip.",
 					"deprecated": null
@@ -10495,13 +10497,24 @@
 					"deprecated": null
 				},
 				{
-					"name": "isOpen",
+					"name": "open",
 					"type": "bool",
 					"required": false,
 					"default": null,
 					"values": null,
 					"description": "Controlled open state of the popup. Pair it with `onOpenChange`. The open tag is drawn as selected.",
 					"deprecated": null
+				},
+				{
+					"name": "isOpen",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Use `open`.",
+					"deprecated": {
+						"replacement": "open"
+					}
 				},
 				{
 					"name": "defaultOpen",
@@ -10525,25 +10538,36 @@
 					"name": "isLoading",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
 					"description": "A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed.",
+					"deprecated": null
+				},
+				{
+					"name": "disabled",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Prevents opening the popup. Drawn in the disabled tokens, never faded.",
 					"deprecated": null
 				},
 				{
 					"name": "isDisabled",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
-					"description": "Prevents opening the popup. Drawn in the disabled tokens, never faded.",
-					"deprecated": null
+					"description": "Use `disabled`.",
+					"deprecated": {
+						"replacement": "disabled"
+					}
 				},
 				{
 					"name": "className",
 					"type": "string",
 					"required": false,
-					"default": "''",
+					"default": null,
 					"values": null,
 					"description": "Extra class names added to the tag element beside the component's own.",
 					"deprecated": null
@@ -10716,16 +10740,16 @@
 					"| Prop | Type | Default | Description |\n",
 					"|------|------|---------|-------------|\n",
 					"| `children` | node (required) | — | The date, as people say it: \"Due tomorrow\", \"2 days overdue\". |\n",
-					"| `appearance` | enum | `'neutral'` | `neutral` (not close), `warning` (due soon) or `danger` (overdue). Drives the fixed icon too. |\n",
-					"| `spacing` | enum | `'default'` | `default` (20) in rows, lists and sentences; `spacious` (32) beside a heading. |\n",
-					"| `maxWidth` | number or string | `200` | The widest the Date tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip. |\n",
+					"| `appearance` | enum | — | `neutral` (not close), `warning` (due soon) or `danger` (overdue). Drives the fixed icon too. |\n",
+					"| `spacing` | enum | — | `default` (20) in rows, lists and sentences; `spacious` (32) beside a heading. |\n",
+					"| `maxWidth` | number or string | — | The widest the Date tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip. |\n",
 					"| `menu` | node | — | The popup's content, normally a `Calendar`. With it the tag is a button that opens the popup; without it the tag is a label. Name it with `aria-label`: \"Due date, Session 12: Due tomorrow\". |\n",
-					"| `isOpen` | bool | — | Controlled open state of the popup. Pair it with `onOpenChange`. The open tag is drawn as selected. |\n",
+					"| `open` | bool | — | Controlled open state of the popup. Pair it with `onOpenChange`. The open tag is drawn as selected. |\n",
 					"| `defaultOpen` | bool | — | Whether an uncontrolled popup starts open. |\n",
 					"| `onOpenChange` | func | — | Called with the next open state when the popup opens or closes. |\n",
-					"| `isLoading` | bool | `false` | A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed. |\n",
-					"| `isDisabled` | bool | `false` | Prevents opening the popup. Drawn in the disabled tokens, never faded. |\n",
-					"| `className` | string | `''` | Extra class names added to the tag element beside the component's own. |\n",
+					"| `isLoading` | bool | — | A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed. |\n",
+					"| `disabled` | bool | — | Prevents opening the popup. Drawn in the disabled tokens, never faded. |\n",
+					"| `className` | string | — | Extra class names added to the tag element beside the component's own. |\n",
 					"| `id` | string | — | The `id` attribute of the tag element. |\n",
 					"\n",
 					"## Variants\n",
@@ -14692,7 +14716,7 @@
 					"name": "kind",
 					"type": "enum",
 					"required": false,
-					"default": "'file'",
+					"default": null,
 					"values": [
 						"file",
 						"folder"
@@ -14750,22 +14774,44 @@
 					"deprecated": null
 				},
 				{
+					"name": "readOnly",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Hides all end actions while keeping full contrast, for read-only views and static attachments.",
+					"deprecated": null
+				},
+				{
 					"name": "isReadOnly",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
-					"description": "Hides all end actions while keeping full contrast, for read-only views and static attachments.",
+					"description": "Use `readOnly`.",
+					"deprecated": {
+						"replacement": "readOnly"
+					}
+				},
+				{
+					"name": "disabled",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Hides end actions, disables opening links, and dims the row.",
 					"deprecated": null
 				},
 				{
 					"name": "isDisabled",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
-					"description": "Hides end actions, disables opening links, and dims the row.",
-					"deprecated": null
+					"description": "Use `disabled`.",
+					"deprecated": {
+						"replacement": "disabled"
+					}
 				},
 				{
 					"name": "id",
@@ -14780,7 +14826,7 @@
 					"name": "className",
 					"type": "string",
 					"required": false,
-					"default": "''",
+					"default": null,
 					"values": null,
 					"description": "Extra class names added to the row container.",
 					"deprecated": null
@@ -14862,6 +14908,7 @@
 					"- **Determinate upload progress.** While `status=\"uploading\"`, `ProgressRing` announces `role=\"progressbar\"` with `aria-label=\"Uploading <name>\"` and `aria-valuenow`.\n",
 					"- **Named per-file actions.** Cancel, Remove, and Delete `IconButton` controls include the file name in their accessible label (`\"Remove zoom_0.mp4\"`, `\"Delete signed_consent.pdf\"`) so screen-reader users can distinguish rows in a batch.\n",
 					"- **Keyboard-accessible delete confirmation.** `removal=\"delete\"` opens a Base UI `Popup` dialog that traps Escape and outside clicks to cancel cleanly and returns focus to the trigger.\n",
+					"- **Agents.** Reads `label`, `status`, `progress`, `error`, `href`, `confirming`, `disabled`, and `readOnly`, and runs `remove` (which opens confirmation for `delete`) and `retry`.\n",
 					"\n",
 					"## Related\n",
 					"\n",
@@ -14876,7 +14923,7 @@
 					"1. **Lead (`start`).** A `--image-md` (`32px`) slot. A `done` item sits in a gray `Tile` 32: the folder icon when `kind=\"folder\"`, or the matching file-type icon when `kind=\"file\"`. A status stays bare and centered in the slot, never in a Tile: a `subtlest` clock when `queued`, a 16 `ProgressRing` when `uploading` (the same 16 as the other status icons, so the row does not jump), a danger icon on `error`.\n",
 					"2. **Name (`label`).** Single-line name that truncates before the extension so `.mp4` or `.pdf` remains readable, wrapped in a `Tooltip` with the full name. Opens via `Link` when `href` is set on a `done` item.\n",
 					"3. **Meta (`description`).** Single-line secondary status: `Waiting` when `queued`, `Uploading · <n>%` when `uploading`, `meta` (or `Uploaded`) when `done`, and the `error` message in danger text on `error`.\n",
-					"4. **Actions (`end`).** Omitted when `isReadOnly` or `isDisabled`. Draws a compact subtle X `IconButton` for `cancel` and `remove`, or a trash `IconButton` that confirms via `Popup` for `delete`. On `error`, a compact subtle `Retry` `Button` precedes the X control.\n",
+					"4. **Actions (`end`).** Omitted when `readOnly` or `disabled`. Draws a compact subtle X `IconButton` for `cancel` and `remove`, or a trash `IconButton` that confirms via `Popup` for `delete`. On `error`, a compact subtle `Retry` `Button` precedes the X control.\n",
 					"\n",
 					"### States\n",
 					"\n",
@@ -14915,16 +14962,16 @@
 					"| `status` | enum (required) | — | Current upload lifecycle state of the item. |\n",
 					"| `progress` | number | — | Upload percent from 0 to 100 while `status` is `uploading`. |\n",
 					"| `error` | node | — | One-sentence cause and fix shown on `status=\"error\"`. |\n",
-					"| `kind` | enum | `'file'` | `file` (default) or `folder` (uses the folder icon when done and shows file count in `meta`). |\n",
+					"| `kind` | enum | — | `file` (default) or `folder` (uses the folder icon when done and shows file count in `meta`). |\n",
 					"| `fileType` | string | — | Explicit file category or extension (`pdf`, `video`, `audio`, `image`, `archive`, `word`, `spreadsheet`, `presentation`, `code`, `text`, `file`). Inferred from `name` when omitted. |\n",
 					"| `removal` | enum | — | `cancel` (in-flight upload X), `remove` (unsaved form X), or `delete` (saved attachment trash icon that confirms first). |\n",
 					"| `onRemove` | func | — | Called when the user cancels, removes, or confirms deleting the item. |\n",
 					"| `onRetry` | func | — | Called when the user presses Retry on an `error` item. |\n",
 					"| `href` | string | — | Destination URL that opens a completed (`status=\"done\"`) file. |\n",
-					"| `isReadOnly` | bool | `false` | Hides all end actions while keeping full contrast, for read-only views and static attachments. |\n",
-					"| `isDisabled` | bool | `false` | Hides end actions, disables opening links, and dims the row. |\n",
+					"| `readOnly` | bool | — | Hides all end actions while keeping full contrast, for read-only views and static attachments. |\n",
+					"| `disabled` | bool | — | Hides end actions, disables opening links, and dims the row. |\n",
 					"| `id` | string | — | Element id on the row container. |\n",
-					"| `className` | string | `''` | Extra class names added to the row container. |\n",
+					"| `className` | string | — | Extra class names added to the row container. |\n",
 					"\n",
 					"## Variants\n",
 					"\n",
@@ -15054,13 +15101,24 @@
 					"deprecated": null
 				},
 				{
-					"name": "isRequired",
+					"name": "required",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
 					"description": "Sets `aria-required` on the file input. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
 					"deprecated": null
+				},
+				{
+					"name": "isRequired",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Use `required`.",
+					"deprecated": {
+						"replacement": "required"
+					}
 				},
 				{
 					"name": "description",
@@ -15084,34 +15142,56 @@
 					"name": "allowFolders",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
 					"description": "Shows the `\"Choose files or a folder, or drop them here\"` line and enables picking or dropping a folder.",
+					"deprecated": null
+				},
+				{
+					"name": "disabled",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Disables the picker controls and file input and dims the field and its FileItem rows.",
 					"deprecated": null
 				},
 				{
 					"name": "isDisabled",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
-					"description": "Disables the picker controls and file input and dims the field and its FileItem rows.",
+					"description": "Use `disabled`.",
+					"deprecated": {
+						"replacement": "disabled"
+					}
+				},
+				{
+					"name": "readOnly",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Shows the field and its files without a way to choose or remove files.",
 					"deprecated": null
 				},
 				{
 					"name": "isReadOnly",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
-					"description": "Shows the field and its files without a way to choose or remove files.",
-					"deprecated": null
+					"description": "Use `readOnly`.",
+					"deprecated": {
+						"replacement": "readOnly"
+					}
 				},
 				{
 					"name": "validation",
 					"type": "enum",
 					"required": false,
-					"default": "'none'",
+					"default": null,
 					"values": [
 						"none",
 						"invalid",
@@ -15133,7 +15213,7 @@
 					"name": "buttonText",
 					"type": "string",
 					"required": false,
-					"default": "'Choose a file'",
+					"default": null,
 					"values": null,
 					"description": "The label of the choose-file button when `allowFolders` is false. Defaults to `Choose a file`.",
 					"deprecated": null
@@ -15142,7 +15222,7 @@
 					"name": "className",
 					"type": "string",
 					"required": false,
-					"default": "''",
+					"default": null,
 					"values": null,
 					"description": null,
 					"deprecated": null
@@ -15301,7 +15381,8 @@
 					"- **Real file input and keyboard picker.** The `<label>` points at the native `<input type=\"file\">` via `htmlFor`, preserving `accept`, `disabled`, and keyboard activation while outlining the drop zone with the focus ring.\n",
 					"- **Polite batch announcements.** The `\"Uploading 2 of 6\"` batch status in the label row carries `role=\"status\"` and `aria-live=\"polite\"` so progress updates are announced without stealing focus.\n",
 					"- **Attached description and validation.** The format help text and the validation message each carry an id and the input references both in reading order through `aria-describedby`, alongside `aria-invalid` when `validation=\"invalid\"`.\n",
-					"- **Propagated read-only and disabled states.** `isReadOnly` and `isDisabled` flow to `FileItem` children automatically so non-editable fields expose no stray removal buttons.\n",
+					"- **Propagated read-only and disabled states.** `readOnly` and `disabled` flow to `FileItem` children automatically so non-editable fields expose no stray removal buttons.\n",
+					"- **Agents.** Reads `files`, `accept`, `multiple`, `required`, `invalid`, `message`, `disabled`, and `readOnly` on the file input, opens the picker via `open`, and supplies files via `addFiles`.\n",
 					"\n",
 					"## Related\n",
 					"\n",
@@ -15316,7 +15397,7 @@
 					"\n",
 					"1. **Label row.** Names the field, carries an optional minority marker (`\"(optional)\"` or `\"(required)\"`) in plain text, and displays the batch upload status (`Uploading 2 of 6`) at its end while any `FileItem` child uploads.\n",
 					"2. **Description.** Help text inside the drop zone, built from `acceptedFormats` when `description` is omitted.\n",
-					"3. **Picker / drop line.** Either a primary `Button` (`buttonText`) or, with `allowFolders`, the `\"Choose files or a folder, or drop them here\"` line with inline file and folder triggers. Absent when `isReadOnly`.\n",
+					"3. **Picker / drop line.** Either a primary `Button` (`buttonText`) or, with `allowFolders`, the `\"Choose files or a folder, or drop them here\"` line with inline file and folder triggers. Absent when `readOnly`.\n",
 					"4. **Files (`children`).** `FileItem` rows rendered in one bordered list below the drop zone.\n",
 					"5. **Message.** The field-level validation message, with an icon, under the list.\n",
 					"\n",
@@ -15360,16 +15441,16 @@
 					"| `name` | string | — | — |\n",
 					"| `label` | node | — | The visible label above the field. Without one, the file input is named \"File upload\". |\n",
 					"| `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |\n",
-					"| `isRequired` | bool | `false` | Sets `aria-required` on the file input. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form. |\n",
+					"| `required` | bool | — | Sets `aria-required` on the file input. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form. |\n",
 					"| `description` | string | — | Help text inside the field, such as size limits. When omitted, it is built from `acceptedFormats`. |\n",
 					"| `acceptedFormats` | arrayOf | — | — |\n",
-					"| `allowFolders` | bool | `false` | Shows the `\"Choose files or a folder, or drop them here\"` line and enables picking or dropping a folder. |\n",
-					"| `isDisabled` | bool | `false` | Disables the picker controls and file input and dims the field and its FileItem rows. |\n",
-					"| `isReadOnly` | bool | `false` | Shows the field and its files without a way to choose or remove files. |\n",
-					"| `validation` | enum | `'none'` | `none` (default) shows no state, `invalid` draws the error state and `valid` the success state. Pair `invalid` or `valid` with `validationMessage`. |\n",
+					"| `allowFolders` | bool | — | Shows the `\"Choose files or a folder, or drop them here\"` line and enables picking or dropping a folder. |\n",
+					"| `disabled` | bool | — | Disables the picker controls and file input and dims the field and its FileItem rows. |\n",
+					"| `readOnly` | bool | — | Shows the field and its files without a way to choose or remove files. |\n",
+					"| `validation` | enum | — | `none` (default) shows no state, `invalid` draws the error state and `valid` the success state. Pair `invalid` or `valid` with `validationMessage`. |\n",
 					"| `validationMessage` | string | — | Message shown under the field for the `invalid` or `valid` state. Not shown when `validation` is `none`. |\n",
-					"| `buttonText` | string | `'Choose a file'` | The label of the choose-file button when `allowFolders` is false. Defaults to `Choose a file`. |\n",
-					"| `className` | string | `''` | — |\n",
+					"| `buttonText` | string | — | The label of the choose-file button when `allowFolders` is false. Defaults to `Choose a file`. |\n",
+					"| `className` | string | — | — |\n",
 					"| `style` | object | — | — |\n",
 					"| `onChange` | func | — | — |\n",
 					"| `onDrop` | func | — | Called with the drop event when files or folders are dropped onto the drop zone. |\n",
@@ -19787,6 +19868,7 @@
 					"  `role=\"alert\"`, and the field is `aria-invalid`.\n",
 					"- **The buttons are named.** The check and the cross are icon-only, named by\n",
 					"  `confirmLabel` and `cancelLabel`.\n",
+					"- **Agents.** Reads `label`, `value`, `draft`, `editing`, `saving`, and `error`, and drives the flow with `edit`, `change`, `confirm`, and `cancel`.\n",
 					"\n",
 					"## Related\n",
 					"\n",
@@ -19991,7 +20073,7 @@
 					"name": "defaultValue",
 					"type": "string",
 					"required": false,
-					"default": "''",
+					"default": null,
 					"values": null,
 					"description": "The starting text when the field holds it itself.",
 					"deprecated": null
@@ -20018,19 +20100,30 @@
 					"name": "type",
 					"type": "string",
 					"required": false,
-					"default": "'text'",
+					"default": null,
 					"values": null,
 					"description": null,
+					"deprecated": null
+				},
+				{
+					"name": "required",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Sets `aria-required` on the field.",
 					"deprecated": null
 				},
 				{
 					"name": "isRequired",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
-					"description": "Sets `aria-required` on the field.",
-					"deprecated": null
+					"description": "Use `required`.",
+					"deprecated": {
+						"replacement": "required"
+					}
 				},
 				{
 					"name": "onConfirm",
@@ -20099,7 +20192,7 @@
 					"name": "spacing",
 					"type": "enum",
 					"required": false,
-					"default": "'default'",
+					"default": null,
 					"values": [
 						"default",
 						"compact"
@@ -20191,11 +20284,11 @@
 					"| `id` | string | — | — |\n",
 					"| `label` | node | — | Shown above both views and naming the field. |\n",
 					"| `value` | string | — | The saved text, when the parent holds it. |\n",
-					"| `defaultValue` | string | `''` | The starting text when the field holds it itself. |\n",
+					"| `defaultValue` | string | — | The starting text when the field holds it itself. |\n",
 					"| `placeholder` | string | — | Shown in the read view when there is no text, and in the field. |\n",
 					"| `maxLength` | number | — | — |\n",
-					"| `type` | string | `'text'` | — |\n",
-					"| `isRequired` | bool | `false` | Sets `aria-required` on the field. |\n",
+					"| `type` | string | — | — |\n",
+					"| `required` | bool | — | Sets `aria-required` on the field. |\n",
 					"| `onConfirm` | func | — | Called with the new text. Throw or reject to keep the field open with the error. |\n",
 					"| `validate` | func | — | Returns a message to refuse the text, or nothing to accept it. May be async. |\n",
 					"| `onCancel` | func | — | — |\n",
@@ -20203,7 +20296,7 @@
 					"| `keepEditViewOpenOnBlur` | bool | — | — |\n",
 					"| `startWithEditViewOpen` | bool | — | — |\n",
 					"| `hideActionButtons` | bool | — | — |\n",
-					"| `spacing` | enum | `'default'` | Field and button height: `default` (40) or `compact` (32). |\n",
+					"| `spacing` | enum | — | Field and button height: `default` (40) or `compact` (32). |\n",
 					"| `readViewFitContainerWidth` | bool | — | — |\n",
 					"| `editLabel` | string | — | — |\n",
 					"| `confirmLabel` | string | — | — |\n",
@@ -20249,7 +20342,7 @@
 					"name": "appearance",
 					"type": "enum",
 					"required": false,
-					"default": "'info'",
+					"default": null,
 					"values": [
 						"info",
 						"warning",
@@ -20290,7 +20383,7 @@
 					"name": "placement",
 					"type": "enum",
 					"required": false,
-					"default": "'bottom-start'",
+					"default": null,
 					"values": [
 						"auto",
 						"top",
@@ -20313,9 +20406,18 @@
 					"name": "defaultOpen",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
 					"description": "Whether the message popup starts open.",
+					"deprecated": null
+				},
+				{
+					"name": "open",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Controls whether the popup is open. Pair with `onOpenChange`.",
 					"deprecated": null
 				},
 				{
@@ -20324,8 +20426,10 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Controls whether the popup is open. Pair with `onOpenChange`.",
-					"deprecated": null
+					"description": "Use `open`.",
+					"deprecated": {
+						"replacement": "open"
+					}
 				},
 				{
 					"name": "onOpenChange",
@@ -20349,7 +20453,7 @@
 					"name": "className",
 					"type": "string",
 					"required": false,
-					"default": "''",
+					"default": null,
 					"values": null,
 					"description": null,
 					"deprecated": null
@@ -20507,16 +20611,16 @@
 					"\n",
 					"| Prop | Type | Default | Description |\n",
 					"|------|------|---------|-------------|\n",
-					"| `appearance` | enum | `'info'` | The trigger's icon and tint. |\n",
+					"| `appearance` | enum | — | The trigger's icon and tint. |\n",
 					"| `label` | string (required) | — | The trigger icon's accessible name and tooltip. Required: it is the only visible part before the popup opens. |\n",
 					"| `title` | node | — | Bolded first line of the popup. |\n",
 					"| `secondaryText` | node | — | A second line, when the title alone does not say enough. |\n",
-					"| `placement` | enum | `'bottom-start'` | Where the popup opens relative to the trigger. |\n",
-					"| `defaultOpen` | bool | `false` | Whether the message popup starts open. |\n",
-					"| `isOpen` | bool | — | Controls whether the popup is open. Pair with `onOpenChange`. |\n",
+					"| `placement` | enum | — | Where the popup opens relative to the trigger. |\n",
+					"| `defaultOpen` | bool | — | Whether the message popup starts open. |\n",
+					"| `open` | bool | — | Controls whether the popup is open. Pair with `onOpenChange`. |\n",
 					"| `onOpenChange` | func | — | Called with the next open state and Base UI's change details, `onOpenChange(isOpen, details)`, when a press, Escape or an outside press changes it. `details.cancel()` keeps the popup as it is. |\n",
 					"| `children` | node | — | The popup's body content. |\n",
-					"| `className` | string | `''` | — |\n",
+					"| `className` | string | — | — |\n",
 					"| `id` | string | — | — |\n",
 					"\n",
 					"## Variants\n",
@@ -20773,6 +20877,7 @@
 					"  reader announces the behavior before it happens.\n",
 					"- **`children` is required.** A link always needs visible or accessible text\n",
 					"  — there is no icon-only mode.\n",
+					"- **Agents.** Reads `href` and `opensInNewTab` on the anchor and presses the link.\n",
 					"\n",
 					"## Related\n",
 					"\n",
@@ -22670,6 +22775,7 @@
 					"- **Unread state announced in words.** The unread dot is `aria-hidden=\"true\"` and paired with visually hidden `\"Unread\"` inside the link, so assistive technology announces unread status without relying on color or shape.\n",
 					"- **No duplicate actor announcement.** `actor` sits in an `aria-hidden=\"true\"` start slot because `title` names who acted.\n",
 					"- **Keyboard-reachable Mark as read.** Focusing the row link triggers `:focus-within`, revealing `\"Mark as read\"` as the next Tab stop.\n",
+					"- **Agents.** The row tells an agent its text, `unread` and `href`. An agent can `open` it, and `markRead` while it is unread.\n",
 					"\n",
 					"## Related\n",
 					"\n",
@@ -24516,6 +24622,7 @@
 					"  shareable, render your own anchors with real URLs.\n",
 					"- **Focus is a ring inside the segment** (`--focus-ring-width`), and the current page keeps an\n",
 					"  outline in forced-colors mode.\n",
+					"- **Agents.** Reads `page` and `pageCount` and navigates via `setPage`, `next`, and `previous`.\n",
 					"\n",
 					"## Related\n",
 					"\n",
@@ -26770,6 +26877,7 @@
 					"- **The bar is hidden from assistive technology.** Its fill is a picture of\n",
 					"  time; `aria-current` still names the current step.\n",
 					"- **Reduced motion shows the bar full**, so nothing grows on screen.\n",
+					"- **Agents.** When interactive, reads `steps`, `selectedIndex`, and `progress` and selects a step via `select`.\n",
 					"\n",
 					"## Related\n",
 					"\n",
@@ -30535,7 +30643,7 @@
 					"name": "defaultValue",
 					"type": "string",
 					"required": false,
-					"default": "''",
+					"default": null,
 					"values": null,
 					"description": null,
 					"deprecated": null
@@ -30544,7 +30652,7 @@
 					"name": "spacing",
 					"type": "enum",
 					"required": false,
-					"default": "'default'",
+					"default": null,
 					"values": [
 						"default",
 						"compact"
@@ -30553,22 +30661,44 @@
 					"deprecated": null
 				},
 				{
+					"name": "readOnly",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Shows the content without letting the user edit it, and disables the toolbar.",
+					"deprecated": null
+				},
+				{
 					"name": "isReadOnly",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
-					"description": "Shows the content without letting the user edit it, and disables the toolbar.",
+					"description": "Use `readOnly`.",
+					"deprecated": {
+						"replacement": "readOnly"
+					}
+				},
+				{
+					"name": "disabled",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Prevents interaction, disables the toolbar and dims the editor.",
 					"deprecated": null
 				},
 				{
 					"name": "isDisabled",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
-					"description": "Prevents interaction, disables the toolbar and dims the editor.",
-					"deprecated": null
+					"description": "Use `disabled`.",
+					"deprecated": {
+						"replacement": "disabled"
+					}
 				},
 				{
 					"name": "minHeight",
@@ -30592,7 +30722,7 @@
 					"name": "toolbarPreset",
 					"type": "enum",
 					"required": false,
-					"default": "'compact'",
+					"default": null,
 					"values": [
 						"compact",
 						"full"
@@ -30604,7 +30734,7 @@
 					"name": "className",
 					"type": "string",
 					"required": false,
-					"default": "''",
+					"default": null,
 					"values": null,
 					"description": null,
 					"deprecated": null
@@ -30696,7 +30826,7 @@
 					"\n",
 					"### Use read-only for content people read. {#use-read-only-for-content-people-read}\n",
 					"\n",
-					"Set `isReadOnly` on content people need to read: it stays in the tab order at full contrast, so it can be selected and copied. Keep `isDisabled` for an editor that is unavailable; it steps down and leaves the tab order.\n",
+					"Set `readOnly` on content people need to read: it stays in the tab order at full contrast, so it can be selected and copied. Keep `disabled` for an editor that is unavailable; it steps down and leaves the tab order.\n",
 					"\n",
 					"### Use the placeholder for a hint. {#use-the-placeholder-for-a-hint}\n",
 					"\n",
@@ -30737,9 +30867,10 @@
 					"\n",
 					"- **The editable region announces itself as a multi-line textbox.** `role=\"textbox\"` with `aria-multiline`, and `aria-readonly` while it is read-only and `aria-disabled` while it is disabled.\n",
 					"- **`label` names it, and is effectively required.** The prop renders a `span` above the editor and the region points at it with `aria-labelledby`. A `label` element cannot be used, because `contentEditable` is not a form control for `htmlFor` to bind to. Without a `label` the region is a named role with no name, which a screen-reader user hears as nothing.\n",
-					"- **The toolbar buttons are named.** Each carries an `aria-label` from its definition, and the bold, italic and underline set is a `role=\"group\"` labeled \"Bold, italic, and underline\". Their pressed state is tracked internally and is not exposed as `aria-pressed`.\n",
+					"- **The toolbar is one tab stop.** Left and Right, Home and End move between its buttons, and each format button reports `aria-pressed`.\n",
 					"- **The placeholder is CSS.** It is drawn from a `data-placeholder` attribute, so it is not part of the accessible name and may not be announced at all.\n",
 					"- **Keep the formatting optional.** Anything that only exists as bold text or a color in the body is invisible to someone hearing the page. Structure it with lists and headings instead.\n",
+					"- **Agents.** The text area tells an agent its `value`, `block`, `formats`, `disabled` and `readOnly`. `setText` replaces the content with plain text, and `format` applies a button or block style to the selected text, or to all of it when none is selected.\n",
 					"\n",
 					"## Related\n",
 					"\n",
@@ -30798,14 +30929,14 @@
 					"| `label` | node | — | The editor's name, rendered above it and pointed at by the region. |\n",
 					"| `placeholder` | string | — | Hint text shown while the editor is empty. |\n",
 					"| `value` | string | — | — |\n",
-					"| `defaultValue` | string | `''` | — |\n",
-					"| `spacing` | enum | `'default'` | `default` or `compact`. |\n",
-					"| `isReadOnly` | bool | `false` | Shows the content without letting the user edit it, and disables the toolbar. |\n",
-					"| `isDisabled` | bool | `false` | Prevents interaction, disables the toolbar and dims the editor. |\n",
+					"| `defaultValue` | string | — | — |\n",
+					"| `spacing` | enum | — | `default` or `compact`. |\n",
+					"| `readOnly` | bool | — | Shows the content without letting the user edit it, and disables the toolbar. |\n",
+					"| `disabled` | bool | — | Prevents interaction, disables the toolbar and dims the editor. |\n",
 					"| `minHeight` | number | — | Minimum height of the editing area, in pixels. |\n",
 					"| `toolbarButtons` | arrayOf | — | — |\n",
-					"| `toolbarPreset` | enum | `'compact'` | `compact` (default) is the short toolbar for messages; `full` is the extended set of formatting controls. Passing `toolbarButtons` uses the full toolbar with those buttons. |\n",
-					"| `className` | string | `''` | — |\n",
+					"| `toolbarPreset` | enum | — | `compact` (default) is the short toolbar for messages; `full` is the extended set of formatting controls. Passing `toolbarButtons` uses the full toolbar with those buttons. |\n",
+					"| `className` | string | — | — |\n",
 					"| `style` | object | — | — |\n",
 					"| `onChange` | func | — | — |\n",
 					"| `onFocus` | func | — | — |\n",
@@ -30864,7 +30995,7 @@
 						"\n",
 						"### Use read-only for content people read.\n",
 						"\n",
-						"Set `isReadOnly` on content people need to read: it stays in the tab order at full contrast, so it can be selected and copied. Keep `isDisabled` for an editor that is unavailable; it steps down and leaves the tab order.\n",
+						"Set `readOnly` on content people need to read: it stays in the tab order at full contrast, so it can be selected and copied. Keep `disabled` for an editor that is unavailable; it steps down and leaves the tab order.\n",
 						"\n",
 						"### Use the placeholder for a hint.\n",
 						"\n",
@@ -32812,6 +32943,7 @@
 					"  warning do not rely on color alone to look different.\n",
 					"- **Links keep the text color.** A link in the body is told from the text by\n",
 					"  its underline alone.\n",
+					"- **Agents.** Reads `label`, `appearance`, `choices`, and `dismissible`, clicks an action by label via `choose(text)`, and dismisses dismissible messages via `dismiss`.\n",
 					"\n",
 					"## Related\n",
 					"\n",
@@ -34478,22 +34610,44 @@
 					"deprecated": null
 				},
 				{
+					"name": "disabled",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Dims the setting label and forwards `isDisabled` to `control` while keeping `description` readable as the reason.",
+					"deprecated": null
+				},
+				{
 					"name": "isDisabled",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
-					"description": "Dims the setting label and forwards `isDisabled` to `control` while keeping `description` readable as the reason.",
+					"description": "Use `disabled`.",
+					"deprecated": {
+						"replacement": "disabled"
+					}
+				},
+				{
+					"name": "readOnly",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Marks the setting read-only and forwards `isReadOnly` to value controls.",
 					"deprecated": null
 				},
 				{
 					"name": "isReadOnly",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
-					"description": "Marks the setting read-only and forwards `isReadOnly` to value controls.",
-					"deprecated": null
+					"description": "Use `readOnly`.",
+					"deprecated": {
+						"replacement": "readOnly"
+					}
 				},
 				{
 					"name": "id",
@@ -34508,7 +34662,7 @@
 					"name": "className",
 					"type": "string",
 					"required": false,
-					"default": "''",
+					"default": null,
 					"values": null,
 					"description": "Extra class names added to the row container.",
 					"deprecated": null
@@ -34633,7 +34787,7 @@
 					"| Saved | Change takes effect immediately and confirms via a `Flag` in `FlagGroup`. |\n",
 					"| Error | `error` renders under `description` with `role=\"alert\"` in `--ds-text-danger` and sets `aria-invalid=\"true\"` on the control. |\n",
 					"| Disabled | Label dims to `--ds-text-disabled` and the control disables; `description` keeps `--ds-text-subtle` so the reason stays readable. |\n",
-					"| Read-only | Full contrast and keyboard focus preserved; value controls receive `isReadOnly` and ignore changes. |\n",
+					"| Read-only | Full contrast and keyboard focus preserved; value controls become read-only and ignore changes. |\n",
 					"\n",
 					"### Tokens\n",
 					"\n",
@@ -34661,10 +34815,10 @@
 					"| `control` | node | — | The setting's control at the end: a `Toggle` (with no own label), a compact `Select`, or a `Button`. |\n",
 					"| `status` | node | — | Optional `StatusTag` shown beside `label`, never inside the control slot. |\n",
 					"| `error` | node | — | Inline error message shown under `description` when saving or changing the setting fails. |\n",
-					"| `isDisabled` | bool | `false` | Dims the setting label and forwards `isDisabled` to `control` while keeping `description` readable as the reason. |\n",
-					"| `isReadOnly` | bool | `false` | Marks the setting read-only and forwards `isReadOnly` to value controls. |\n",
+					"| `disabled` | bool | — | Dims the setting label and forwards `isDisabled` to `control` while keeping `description` readable as the reason. |\n",
+					"| `readOnly` | bool | — | Marks the setting read-only and forwards `isReadOnly` to value controls. |\n",
 					"| `id` | string | — | Optional id on the row container; also prefixes the generated label and description ids. |\n",
-					"| `className` | string | `''` | Extra class names added to the row container. |\n",
+					"| `className` | string | — | Extra class names added to the row container. |\n",
 					"| `style` | object | — | Inline style on the row container. |\n",
 					"| `testId` | string | — | Maps to `data-testid`, for test queries. |\n",
 					"\n",
@@ -37354,7 +37508,7 @@
 					"name": "appearance",
 					"type": "enum",
 					"required": false,
-					"default": "'neutral'",
+					"default": null,
 					"values": [
 						"neutral",
 						"success",
@@ -37370,7 +37524,7 @@
 					"name": "spacing",
 					"type": "enum",
 					"required": false,
-					"default": "'default'",
+					"default": null,
 					"values": [
 						"default",
 						"spacious"
@@ -37428,7 +37582,7 @@
 					"name": "maxWidth",
 					"type": "number or string",
 					"required": false,
-					"default": "200",
+					"default": null,
 					"values": null,
 					"description": "The widest the Status tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip.",
 					"deprecated": null
@@ -37443,13 +37597,24 @@
 					"deprecated": null
 				},
 				{
-					"name": "isOpen",
+					"name": "open",
 					"type": "bool",
 					"required": false,
 					"default": null,
 					"values": null,
 					"description": "Controlled open state of the menu. Pair it with `onOpenChange`. The open tag is drawn as selected.",
 					"deprecated": null
+				},
+				{
+					"name": "isOpen",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Use `open`.",
+					"deprecated": {
+						"replacement": "open"
+					}
 				},
 				{
 					"name": "defaultOpen",
@@ -37473,25 +37638,36 @@
 					"name": "isLoading",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
 					"description": "A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed.",
+					"deprecated": null
+				},
+				{
+					"name": "disabled",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Prevents opening the menu. Drawn in the disabled tokens, never faded.",
 					"deprecated": null
 				},
 				{
 					"name": "isDisabled",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
-					"description": "Prevents opening the menu. Drawn in the disabled tokens, never faded.",
-					"deprecated": null
+					"description": "Use `disabled`.",
+					"deprecated": {
+						"replacement": "disabled"
+					}
 				},
 				{
 					"name": "className",
 					"type": "string",
 					"required": false,
-					"default": "''",
+					"default": null,
 					"values": null,
 					"description": "Extra class names added to the tag element beside the component's own.",
 					"deprecated": null
@@ -37708,20 +37884,20 @@
 					"| Prop | Type | Default | Description |\n",
 					"|------|------|---------|-------------|\n",
 					"| `children` | node (required) | — | The status text, as people say it: \"Needs review\", \"Due tomorrow\". |\n",
-					"| `appearance` | enum | `'neutral'` | The meaning. Info is Tertiary; discovery is the curriculum purple. |\n",
-					"| `spacing` | enum | `'default'` | `default` (20) in rows, lists and sentences; `spacious` (32) beside a heading. |\n",
+					"| `appearance` | enum | — | The meaning. Info is Tertiary; discovery is the curriculum purple. |\n",
+					"| `spacing` | enum | — | `default` (20) in rows, lists and sentences; `spacious` (32) beside a heading. |\n",
 					"| `material` | enum | — | Colored material for a status over media or a material surface: bold or subtle, in the appearance's color. Not for neutral. |\n",
 					"| `iconBefore` | string | — | One icon before the label: a Font Awesome Free name (`circle-check`). |\n",
 					"| `trailingMetric` | number or string | — | A small count at the end of the tag, a 16 Count tag nested inside it. Hidden at 0. |\n",
 					"| `trailingMetricAppearance` | enum | — | The Count tag's appearance. Defaults to the Status tag's own. |\n",
-					"| `maxWidth` | number or string | `200` | The widest the Status tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip. |\n",
+					"| `maxWidth` | number or string | — | The widest the Status tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip. |\n",
 					"| `menu` | node | — | The menu's rows, `ButtonItem`s from `@/components`, the current one `isSelected`. With it the tag is a button that opens the menu; without it the tag is a label. Name it with `aria-label`: \"Attendance, Hermione Granger: Present\". |\n",
-					"| `isOpen` | bool | — | Controlled open state of the menu. Pair it with `onOpenChange`. The open tag is drawn as selected. |\n",
+					"| `open` | bool | — | Controlled open state of the menu. Pair it with `onOpenChange`. The open tag is drawn as selected. |\n",
 					"| `defaultOpen` | bool | — | Whether an uncontrolled menu starts open. |\n",
 					"| `onOpenChange` | func | — | Called with the next open state when the menu opens or closes. |\n",
-					"| `isLoading` | bool | `false` | A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed. |\n",
-					"| `isDisabled` | bool | `false` | Prevents opening the menu. Drawn in the disabled tokens, never faded. |\n",
-					"| `className` | string | `''` | Extra class names added to the tag element beside the component's own. |\n",
+					"| `isLoading` | bool | — | A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed. |\n",
+					"| `disabled` | bool | — | Prevents opening the menu. Drawn in the disabled tokens, never faded. |\n",
+					"| `className` | string | — | Extra class names added to the tag element beside the component's own. |\n",
 					"| `id` | string | — | The `id` attribute of the tag element. |\n",
 					"\n",
 					"## Variants\n",
@@ -39261,7 +39437,7 @@
 					"name": "color",
 					"type": "enum",
 					"required": false,
-					"default": "'gray'",
+					"default": null,
 					"values": [
 						"gray",
 						"blue",
@@ -39281,7 +39457,7 @@
 					"name": "type",
 					"type": "enum",
 					"required": false,
-					"default": "'plain'",
+					"default": null,
 					"values": [
 						"plain",
 						"person",
@@ -39331,7 +39507,7 @@
 					"name": "maxWidth",
 					"type": "number or string",
 					"required": false,
-					"default": "180",
+					"default": null,
 					"values": null,
 					"description": "Caps the whole tag (default 180). A clipped label ellipsizes and shows its full text as a tooltip.",
 					"deprecated": null
@@ -39367,13 +39543,13 @@
 					"name": "isRemovable",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
 					"description": "Adds a Remove button, with the 2px focus ring on the button itself. Not shown while the tag is disabled.",
 					"deprecated": null
 				},
 				{
-					"name": "isDisabled",
+					"name": "disabled",
 					"type": "bool",
 					"required": false,
 					"default": null,
@@ -39382,10 +39558,21 @@
 					"deprecated": null
 				},
 				{
+					"name": "isDisabled",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Use `disabled`.",
+					"deprecated": {
+						"replacement": "disabled"
+					}
+				},
+				{
 					"name": "isLoading",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
 					"description": "Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done.",
 					"deprecated": null
@@ -39394,7 +39581,7 @@
 					"name": "isElevated",
 					"type": "bool",
 					"required": false,
-					"default": "false",
+					"default": null,
 					"values": null,
 					"description": "For a tag on an image or video: a solid surface fill, no border and the Elevation 2 shadow, with the hue kept on the swatch, when there is one, or the avatar's own fill. Disabled keeps the ground and shadow and turns the content Secondary (Text). Focus on the tag or a link's × has a surface gap inside the ring. Read-only and link tags only; ignored with a warning on removable and selectable ones.",
 					"deprecated": null
@@ -39415,7 +39602,7 @@
 					"name": "materialColor",
 					"type": "enum",
 					"required": false,
-					"default": "'brand'",
+					"default": null,
 					"values": [
 						"brand",
 						"success",
@@ -39458,7 +39645,7 @@
 					"name": "className",
 					"type": "string",
 					"required": false,
-					"default": "''",
+					"default": null,
 					"values": null,
 					"description": "Extra class on the tag element.",
 					"deprecated": null
@@ -39605,11 +39792,11 @@
 					"\n",
 					"### Disable one tag, or the whole field. {#disable-one-tag-or-the-whole-field}\n",
 					"\n",
-					"`isDisabled` disables one tag. A field or group that is disabled says so once,\n",
+					"`disabled` disables one tag. A field or group that is disabled says so once,\n",
 					"and every tag inside follows:\n",
 					"\n",
 					"```jsx\n",
-					"<Tag isDisabled>Grade 4</Tag>\n",
+					"<Tag disabled>Grade 4</Tag>\n",
 					"\n",
 					"<TagContext.Provider value={{ isDisabled: true }}>\n",
 					"    <Tag isRemovable onAfterRemoveAction={drop}>Grade 4</Tag>\n",
@@ -39649,7 +39836,7 @@
 					"  (or a link's ×) and the ring is filled in the surface color, so the ring\n",
 					"  reads on a dark picture.\n",
 					"- **Disabled tags take no focus, and say they are disabled.** They come from\n",
-					"  `isDisabled` or a disabled field. A selectable tag is a native disabled button, announced as\n",
+					"  `disabled` or a disabled field. A selectable tag is a native disabled button, announced as\n",
 					"  disabled. Every other tag is a span, which has no disabled state a screen\n",
 					"  reader announces, so it ends with visually hidden text and is read as\n",
 					"  \"Science, disabled\".\n",
@@ -39660,6 +39847,7 @@
 					"  technology; an avatar image has empty alt text. The tag's words name the\n",
 					"  person, agent or team, so the initials are never read out or folded into the\n",
 					"  ×'s name.\n",
+					"- **Agents.** A selectable, link or removable tag tells an agent its `text`, `selected`, `href`, `loading` and `disabled`. An agent can press it, and `remove` one that has a ×. A read-only tag is not listed.\n",
 					"\n",
 					"## Related\n",
 					"\n",
@@ -39712,26 +39900,26 @@
 					"|------|------|---------|-------------|\n",
 					"| `text` | string | — | The label (alternative to children). |\n",
 					"| `children` | node | — | The label (takes precedence over `text`). |\n",
-					"| `color` | enum | `'gray'` | A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. On an avatar type the border is neutral and the color fills the avatar; gray agents fill discovery (the AI purple) and gray teams the lightest blue. |\n",
-					"| `type` | enum | `'plain'` | What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round), `agent` (hexagon) and `team` (square) lead with a 16 avatar. |\n",
+					"| `color` | enum | — | A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. On an avatar type the border is neutral and the color fills the avatar; gray agents fill discovery (the AI purple) and gray teams the lightest blue. |\n",
+					"| `type` | enum | — | What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round), `agent` (hexagon) and `team` (square) lead with a 16 avatar. |\n",
 					"| `avatar` | string or node | — | The avatar of a person, agent or team tag: an image source, or a node. Missing or broken, it falls back to initials. Decorative. |\n",
 					"| `trailingMetric` | number or string | — | Selectable tags only: a neutral Count tag after the label, such as a filter's result count. Ignored with a warning elsewhere. |\n",
 					"| `elemBefore` | node | — | The leading icon slot, empty by default: an icon in front of the text, for when the icon carries meaning. Plain tags only: an avatar type leads with its avatar. Sits after `swatchBefore` when both are set. |\n",
 					"| `swatchBefore` | bool or string | — | A 10 color square in front of the text, off by default, for a tag that uses color for wayfinding such as a chart legend entry. `true` draws it in the tag's own color; a background color token (`background-accent-blue-bolder`, or `--ds-background-accent-blue-bolder`) draws a custom one. Never a raw CSS color. Plain tags only. |\n",
-					"| `maxWidth` | number or string | `180` | Caps the whole tag (default 180). A clipped label ellipsizes and shows its full text as a tooltip. |\n",
+					"| `maxWidth` | number or string | — | Caps the whole tag (default 180). A clipped label ellipsizes and shows its full text as a tooltip. |\n",
 					"| `href` | string | — | Makes the tag a link to this address. |\n",
 					"| `linkComponent` | elementType | — | Router link to render instead of `<a>` for a link tag. |\n",
 					"| `isSelected` | bool | — | Makes the tag a toggle, true or false: it publishes `aria-pressed` and fires `onClick`. Leave it out for a tag that is not selectable. |\n",
-					"| `isRemovable` | bool | `false` | Adds a Remove button, with the 2px focus ring on the button itself. Not shown while the tag is disabled. |\n",
-					"| `isDisabled` | bool | — | Disables this tag. A field disables all of its tags through `TagContext`. |\n",
-					"| `isLoading` | bool | `false` | Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done. |\n",
-					"| `isElevated` | bool | `false` | For a tag on an image or video: a solid surface fill, no border and the Elevation 2 shadow, with the hue kept on the swatch, when there is one, or the avatar's own fill. Disabled keeps the ground and shadow and turns the content Secondary (Text). Focus on the tag or a link's × has a surface gap inside the ring. Read-only and link tags only; ignored with a warning on removable and selectable ones. |\n",
+					"| `isRemovable` | bool | — | Adds a Remove button, with the 2px focus ring on the button itself. Not shown while the tag is disabled. |\n",
+					"| `disabled` | bool | — | Disables this tag. A field disables all of its tags through `TagContext`. |\n",
+					"| `isLoading` | bool | — | Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done. |\n",
+					"| `isElevated` | bool | — | For a tag on an image or video: a solid surface fill, no border and the Elevation 2 shadow, with the hue kept on the swatch, when there is one, or the avatar's own fill. Disabled keeps the ground and shadow and turns the content Secondary (Text). Focus on the tag or a link's × has a surface gap inside the ring. Read-only and link tags only; ignored with a warning on removable and selectable ones. |\n",
 					"| `material` | enum | — | Colored material for a read-only tag over media or a material surface: a bold or subtle fill with the material edge. |\n",
-					"| `materialColor` | enum | `'brand'` | The color of the material: a status, brand or category identity. |\n",
+					"| `materialColor` | enum | — | The color of the material: a status, brand or category identity. |\n",
 					"| `onClick` | func | — | Fires on a selectable tag and on a link. |\n",
 					"| `onAfterRemoveAction` | func | — | Called with the tag's text and the event after the Remove button is pressed. The caller removes the tag. |\n",
 					"| `removeButtonLabel` | string | — | Overrides the Remove button's accessible name. Defaults to `Remove <label>`. |\n",
-					"| `className` | string | `''` | Extra class on the tag element. |\n",
+					"| `className` | string | — | Extra class on the tag element. |\n",
 					"| `id` | string | — | Id set on the tag element. |\n",
 					"| `style` | object | — | Inline style on the tag element, merged over the `maxWidth` cap. |\n",
 					"\n",
@@ -39865,11 +40053,11 @@
 						"\n",
 						"### Disable one tag, or the whole field.\n",
 						"\n",
-						"`isDisabled` disables one tag. A field or group that is disabled says so once,\n",
+						"`disabled` disables one tag. A field or group that is disabled says so once,\n",
 						"and every tag inside follows:\n",
 						"\n",
 						"```jsx\n",
-						"<Tag isDisabled>Grade 4</Tag>\n",
+						"<Tag disabled>Grade 4</Tag>\n",
 						"\n",
 						"<TagContext.Provider value={{ isDisabled: true }}>\n",
 						"    <Tag isRemovable onAfterRemoveAction={drop}>Grade 4</Tag>\n",
@@ -39931,7 +40119,7 @@
 					"name": "overflow",
 					"type": "enum",
 					"required": false,
-					"default": "'wrap'",
+					"default": null,
 					"values": [
 						"wrap",
 						"collapse"
@@ -39943,7 +40131,7 @@
 					"name": "alignment",
 					"type": "enum",
 					"required": false,
-					"default": "'start'",
+					"default": null,
 					"values": [
 						"start",
 						"end"
@@ -39952,13 +40140,24 @@
 					"deprecated": null
 				},
 				{
-					"name": "isDisabled",
+					"name": "disabled",
 					"type": "bool",
 					"required": false,
 					"default": null,
 					"values": null,
 					"description": "Disables every Tag and Suggestion in the group, as a disabled field does.",
 					"deprecated": null
+				},
+				{
+					"name": "isDisabled",
+					"type": "bool",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Use `disabled`.",
+					"deprecated": {
+						"replacement": "disabled"
+					}
 				},
 				{
 					"name": "maxVisible",
@@ -39991,7 +40190,7 @@
 					"name": "className",
 					"type": "string",
 					"required": false,
-					"default": "''",
+					"default": null,
 					"values": null,
 					"description": null,
 					"deprecated": null
@@ -40065,7 +40264,7 @@
 					"\n",
 					"### Disable the whole group when read-only. {#disable-the-whole-group-when-read-only}\n",
 					"\n",
-					"Pass `isDisabled` on the group so every `Tag` and `Suggestion` inside follows as a unit; never disable one tag and leave its neighbors live.\n",
+					"Pass `disabled` on the group so every `Tag` and `Suggestion` inside follows as a unit; never disable one tag and leave its neighbors live.\n",
 					"\n",
 					"Do: The whole group disabled.\n",
 					"Don't: A read-only group that looks editable.\n",
@@ -40103,7 +40302,7 @@
 					"| Rest | A wrapping row, or a collapsed row with a `+n` tag. |\n",
 					"| Hovered, pressed | None on the group. Each tag reacts as it would alone. |\n",
 					"| Focused | None on the list. Tab reaches the controls inside it in order: selectable tags, links, ×, suggestions, the overflow tag. |\n",
-					"| Disabled | `isDisabled` disables every tag and suggestion and the overflow menu, as a disabled field does. |\n",
+					"| Disabled | `disabled` disables every tag and suggestion and the overflow menu, as a disabled field does. |\n",
 					"\n",
 					"### Tokens\n",
 					"\n",
@@ -40127,13 +40326,13 @@
 					"|------|------|---------|-------------|\n",
 					"| `children` | node | — | The tags, and any Suggestions offered beside them. Suggestions always sit at the end, after `+n`, and are never counted or hidden; they must be direct children, or components that carry Suggestion's `isSuggestion` marker. `null` and `false` are skipped rather than counted. |\n",
 					"| `label` | string | — | The group's accessible name — what this set of tags is. |\n",
-					"| `overflow` | enum | `'wrap'` | `wrap` flows onto more lines; `collapse` keeps one line, shows as many tags as fit, and puts the rest behind `+n`. |\n",
-					"| `alignment` | enum | `'start'` | `end` lines the tags and the `+n` up on the end edge, for a right-aligned table column. |\n",
-					"| `isDisabled` | bool | — | Disables every Tag and Suggestion in the group, as a disabled field does. |\n",
+					"| `overflow` | enum | — | `wrap` flows onto more lines; `collapse` keeps one line, shows as many tags as fit, and puts the rest behind `+n`. |\n",
+					"| `alignment` | enum | — | `end` lines the tags and the `+n` up on the end edge, for a right-aligned table column. |\n",
+					"| `disabled` | bool | — | Disables every Tag and Suggestion in the group, as a disabled field does. |\n",
 					"| `maxVisible` | number | — | `collapse` only: the most tags to show before `+n`, even when more would fit. By default, as many as fit. |\n",
 					"| `overflowLabel` | func | — | Formats the overflow tag's visible label. Defaults to `+n`; its accessible name starts with that label: \"+3 more tags\" (\"+1 more tag\"), or \"<label>, 3 more tags\" for a custom one. |\n",
 					"| `onOverflowClick` | func | — | Replaces the `+n` menu — for opening a picker or a panel instead. |\n",
-					"| `className` | string | `''` | — |\n",
+					"| `className` | string | — | — |\n",
 					"| `id` | string | — | — |\n",
 					"\n",
 					"## Variants\n",
@@ -40200,7 +40399,7 @@
 						"\n",
 						"### Disable the whole group when read-only.\n",
 						"\n",
-						"Pass `isDisabled` on the group so every `Tag` and `Suggestion` inside follows as a unit; never disable one tag and leave its neighbors live.\n",
+						"Pass `disabled` on the group so every `Tag` and `Suggestion` inside follows as a unit; never disable one tag and leave its neighbors live.\n",
 						"\n",
 						"Do: The whole group disabled.\n",
 						"Don't: A read-only group that looks editable.\n",
@@ -48638,6 +48837,7 @@
 					"- The hover lift is never the only cue that a card is clickable. Pair it with a visible action or a link in the card.\n",
 					"- Every card keeps a 1px border (transparent on sunken and raised) so forced colors draw its edge.\n",
 					"- Text sits on each surface in `--ds-text` and `--ds-text-subtle`, which meet contrast in every color mode.\n",
+					"- **Agents.** When clickable, reads `label` and activates the card via `open`.\n",
 					"\n",
 					"## Related\n",
 					"\n",
@@ -86727,6 +86927,7 @@
 				"- The hover lift is never the only cue that a card is clickable. Pair it with a visible action or a link in the card.\n",
 				"- Every card keeps a 1px border (transparent on sunken and raised) so forced colors draw its edge.\n",
 				"- Text sits on each surface in `--ds-text` and `--ds-text-subtle`, which meet contrast in every color mode.\n",
+				"- **Agents.** When clickable, reads `label` and activates the card via `open`.\n",
 				"\n",
 				"## Related\n",
 				"\n",

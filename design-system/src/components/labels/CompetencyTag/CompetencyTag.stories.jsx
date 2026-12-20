@@ -265,7 +265,7 @@ export const Focused = {
 
 /** Disabled: the disabled ground and words, as any Tag. */
 export const Disabled = {
-    render: () => <CompetencyTag subject="mastering-content" isSelected={false} isDisabled data-testid="competency" />,
+    render: () => <CompetencyTag subject="mastering-content" isSelected={false} disabled data-testid="competency" />,
     play: async ({ canvasElement }) => {
         const el = within(canvasElement).getByTestId('competency');
         await expect(el).toBeDisabled();

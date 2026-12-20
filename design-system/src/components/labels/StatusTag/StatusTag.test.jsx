@@ -84,14 +84,14 @@ describe('StatusTag with a menu', () => {
         await waitFor(() => expect(screen.queryByRole('menuitem', { name: 'Late' })).toBeNull());
     });
 
-    it('reports open changes, and honors a controlled isOpen', async () => {
+    it('reports open changes, and honors a controlled open', async () => {
         const user = userEvent.setup();
         const onOpenChange = vi.fn();
-        const { rerender } = render(<Tag isOpen={false} onOpenChange={onOpenChange} />);
+        const { rerender } = render(<Tag open={false} onOpenChange={onOpenChange} />);
         await user.click(screen.getByRole('button', { name: NAME }));
         await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(true));
         expect(screen.queryByRole('menuitem', { name: 'Late' })).toBeNull();
-        rerender(<Tag isOpen onOpenChange={onOpenChange} />);
+        rerender(<Tag open onOpenChange={onOpenChange} />);
         expect(await screen.findByRole('menuitem', { name: 'Late' })).toBeInTheDocument();
     });
 
@@ -102,7 +102,7 @@ describe('StatusTag with a menu', () => {
 
     it('cannot be opened while disabled', async () => {
         const user = userEvent.setup();
-        render(<Tag isDisabled />);
+        render(<Tag disabled />);
         const trigger = screen.getByRole('button', { name: NAME });
         expect(trigger).toBeDisabled();
         await user.click(trigger);

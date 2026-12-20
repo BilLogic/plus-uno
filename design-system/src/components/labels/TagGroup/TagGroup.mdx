@@ -95,7 +95,7 @@ collapses, which edge it lines up on, and whether it is disabled.
 
 <ComponentExample of={TagGroupStories.CustomOverflowAction} title="Custom overflow action" description={<><code>onOverflowClick</code> replaces the menu, for opening a picker instead.</>} />
 
-<ComponentExample of={TagGroupStories.Disabled} title="Disabled" description={<><code>isDisabled</code> disables every Tag and Suggestion in the group, as a disabled field does: no ×, nothing to focus, nothing to press.</>} />
+<ComponentExample of={TagGroupStories.Disabled} title="Disabled" description={<><code>disabled</code> disables every Tag and Suggestion in the group, as a disabled field does: no ×, nothing to focus, nothing to press.</>} />
 
 </div>
 
@@ -175,7 +175,7 @@ at the end of the row, after the tags and `+n`.
 <tr><td>Rest</td><td>A wrapping row, or a collapsed row with a <code>+n</code> tag.</td></tr>
 <tr><td>Hovered, pressed</td><td>None on the group. Each tag reacts as it would alone.</td></tr>
 <tr><td>Focused</td><td>None on the list. Tab reaches the controls inside it in order: selectable tags, links, ×, suggestions, the overflow tag.</td></tr>
-<tr><td>Disabled</td><td><code>isDisabled</code> disables every tag and suggestion and the overflow menu, as a disabled field does.</td></tr>
+<tr><td>Disabled</td><td><code>disabled</code> disables every tag and suggestion and the overflow menu, as a disabled field does.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -224,10 +224,10 @@ at the end of the row, after the tags and `+n`.
 
 ### Disable the whole group when read-only.
 
-Pass `isDisabled` on the group so every `Tag` and `Suggestion` inside follows as a unit; never disable one tag and leave its neighbors live.
+Pass `disabled` on the group so every `Tag` and `Suggestion` inside follows as a unit; never disable one tag and leave its neighbors live.
 
 <DoDontPair
-    doExample={<TagGroup label="Focus areas" isDisabled><Tag color="blue" isRemovable onAfterRemoveAction={() => {}}>Lincoln Middle</Tag><Tag color="lime" isRemovable onAfterRemoveAction={() => {}}>Advocacy</Tag><Tag color="purple" isRemovable onAfterRemoveAction={() => {}}>Fractions</Tag><Tag color="magenta" isRemovable onAfterRemoveAction={() => {}}>Relationships</Tag><Tag color="teal" isRemovable onAfterRemoveAction={() => {}}>Roosevelt K-8</Tag></TagGroup>}
+    doExample={<TagGroup label="Focus areas" disabled><Tag color="blue" isRemovable onAfterRemoveAction={() => {}}>Lincoln Middle</Tag><Tag color="lime" isRemovable onAfterRemoveAction={() => {}}>Advocacy</Tag><Tag color="purple" isRemovable onAfterRemoveAction={() => {}}>Fractions</Tag><Tag color="magenta" isRemovable onAfterRemoveAction={() => {}}>Relationships</Tag><Tag color="teal" isRemovable onAfterRemoveAction={() => {}}>Roosevelt K-8</Tag></TagGroup>}
     doCaption="The whole group disabled."
     dontExample={<TagGroup label="Focus areas"><Tag color="blue" isRemovable onAfterRemoveAction={() => {}}>Lincoln Middle</Tag><Tag color="lime" isRemovable onAfterRemoveAction={() => {}}>Advocacy</Tag><Tag color="purple" isRemovable onAfterRemoveAction={() => {}}>Fractions</Tag><Tag color="magenta" isRemovable onAfterRemoveAction={() => {}}>Relationships</Tag><Tag color="teal" isRemovable onAfterRemoveAction={() => {}}>Roosevelt K-8</Tag></TagGroup>}
     dontCaption="A read-only group that looks editable."

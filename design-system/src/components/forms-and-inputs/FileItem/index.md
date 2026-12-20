@@ -68,6 +68,7 @@ The name keeps its start and its extension, and the full name opens in a Tooltip
 - **Determinate upload progress.** While `status="uploading"`, `ProgressRing` announces `role="progressbar"` with `aria-label="Uploading <name>"` and `aria-valuenow`.
 - **Named per-file actions.** Cancel, Remove, and Delete `IconButton` controls include the file name in their accessible label (`"Remove zoom_0.mp4"`, `"Delete signed_consent.pdf"`) so screen-reader users can distinguish rows in a batch.
 - **Keyboard-accessible delete confirmation.** `removal="delete"` opens a Base UI `Popup` dialog that traps Escape and outside clicks to cancel cleanly and returns focus to the trigger.
+- **Agents.** Reads `label`, `status`, `progress`, `error`, `href`, `confirming`, `disabled`, and `readOnly`, and runs `remove` (which opens confirmation for `delete`) and `retry`.
 
 ## Related
 
@@ -82,7 +83,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 1. **Lead (`start`).** A `--image-md` (`32px`) slot. A `done` item sits in a gray `Tile` 32: the folder icon when `kind="folder"`, or the matching file-type icon when `kind="file"`. A status stays bare and centered in the slot, never in a Tile: a `subtlest` clock when `queued`, a 16 `ProgressRing` when `uploading` (the same 16 as the other status icons, so the row does not jump), a danger icon on `error`.
 2. **Name (`label`).** Single-line name that truncates before the extension so `.mp4` or `.pdf` remains readable, wrapped in a `Tooltip` with the full name. Opens via `Link` when `href` is set on a `done` item.
 3. **Meta (`description`).** Single-line secondary status: `Waiting` when `queued`, `Uploading · <n>%` when `uploading`, `meta` (or `Uploaded`) when `done`, and the `error` message in danger text on `error`.
-4. **Actions (`end`).** Omitted when `isReadOnly` or `isDisabled`. Draws a compact subtle X `IconButton` for `cancel` and `remove`, or a trash `IconButton` that confirms via `Popup` for `delete`. On `error`, a compact subtle `Retry` `Button` precedes the X control.
+4. **Actions (`end`).** Omitted when `readOnly` or `disabled`. Draws a compact subtle X `IconButton` for `cancel` and `remove`, or a trash `IconButton` that confirms via `Popup` for `delete`. On `error`, a compact subtle `Retry` `Button` precedes the X control.
 
 ### States
 
@@ -121,16 +122,16 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `status` | enum (required) | — | Current upload lifecycle state of the item. |
 | `progress` | number | — | Upload percent from 0 to 100 while `status` is `uploading`. |
 | `error` | node | — | One-sentence cause and fix shown on `status="error"`. |
-| `kind` | enum | `'file'` | `file` (default) or `folder` (uses the folder icon when done and shows file count in `meta`). |
+| `kind` | enum | — | `file` (default) or `folder` (uses the folder icon when done and shows file count in `meta`). |
 | `fileType` | string | — | Explicit file category or extension (`pdf`, `video`, `audio`, `image`, `archive`, `word`, `spreadsheet`, `presentation`, `code`, `text`, `file`). Inferred from `name` when omitted. |
 | `removal` | enum | — | `cancel` (in-flight upload X), `remove` (unsaved form X), or `delete` (saved attachment trash icon that confirms first). |
 | `onRemove` | func | — | Called when the user cancels, removes, or confirms deleting the item. |
 | `onRetry` | func | — | Called when the user presses Retry on an `error` item. |
 | `href` | string | — | Destination URL that opens a completed (`status="done"`) file. |
-| `isReadOnly` | bool | `false` | Hides all end actions while keeping full contrast, for read-only views and static attachments. |
-| `isDisabled` | bool | `false` | Hides end actions, disables opening links, and dims the row. |
+| `readOnly` | bool | — | Hides all end actions while keeping full contrast, for read-only views and static attachments. |
+| `disabled` | bool | — | Hides end actions, disables opening links, and dims the row. |
 | `id` | string | — | Element id on the row container. |
-| `className` | string | `''` | Extra class names added to the row container. |
+| `className` | string | — | Extra class names added to the row container. |
 
 ## Variants
 

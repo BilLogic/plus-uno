@@ -35,7 +35,7 @@ export default {
             control: 'text',
             table: { category: 'Content' },
         },
-        isRequired: {
+        required: {
             control: 'boolean',
             table: { category: 'Content' },
         },
@@ -51,11 +51,11 @@ export default {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
-        isDisabled: {
+        disabled: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
-        isReadOnly: {
+        readOnly: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
@@ -124,7 +124,7 @@ export const Styles = () => (
             <FileUpload
                 id="file-upload-error"
                 label="Upload files"
-                isRequired
+                required
                 acceptedFormats={formats}
                 buttonText="Choose a file"
                 validation="invalid"
@@ -136,7 +136,7 @@ export const Styles = () => (
             <FileUpload
                 id="file-upload-valid"
                 label="Upload files"
-                isRequired
+                required
                 acceptedFormats={formats}
                 buttonText="Choose a file"
                 validation="valid"
@@ -153,7 +153,7 @@ export const InteractionStates = () => (
             <FileUpload
                 id="file-upload-default"
                 label="Upload files"
-                isRequired
+                required
                 acceptedFormats={formats}
                 buttonText="Choose a file"
             />
@@ -163,7 +163,7 @@ export const InteractionStates = () => (
             <FileUpload
                 id="file-upload-focus"
                 label="Upload files"
-                isRequired
+                required
                 acceptedFormats={formats}
                 buttonText="Choose a file"
             />
@@ -173,10 +173,10 @@ export const InteractionStates = () => (
             <FileUpload
                 id="file-upload-disabled"
                 label="Upload files"
-                isRequired
+                required
                 acceptedFormats={formats}
                 buttonText="Choose a file"
-                isDisabled
+                disabled
             />
         </div>
     </div>
@@ -346,7 +346,7 @@ export const WithFiles = {
             <FileUpload
                 id="file-upload-with-files"
                 label="Upload session recording"
-                isRequired
+                required
                 description="Upload this session’s Zoom recording. Single files and .zip work too."
                 acceptedFormats={formats}
                 buttonText="Choose a file"
@@ -458,7 +458,7 @@ export const ReadOnly = {
                 id="file-upload-read-only"
                 label="Session recording"
                 description="Uploaded by the tutor after the session."
-                isReadOnly
+                readOnly
             >
                 <FileItem
                     name="zoom_0.mp4"
@@ -480,7 +480,7 @@ export const ReadOnly = {
 export const Required = {
     render: () => (
         <div style={wrap}>
-            <FileUpload id="file-upload-ex-required" label="Upload files" isRequired labelMarker="required" acceptedFormats={formats} buttonText="Choose a file" />
+            <FileUpload id="file-upload-ex-required" label="Upload files" required labelMarker="required" acceptedFormats={formats} buttonText="Choose a file" />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -537,7 +537,7 @@ export const Disabled = {
                 label="Upload files"
                 acceptedFormats={formats}
                 buttonText="Choose a file"
-                isDisabled
+                disabled
             >
                 <FileItem name="zoom_0.mp4" status="done" fileType="video" meta="48.2 MB" />
             </FileUpload>
@@ -603,12 +603,12 @@ export const Interactive = (args) => (
 
 Interactive.args = {
     label: 'Upload files',
-    isRequired: true,
+    required: true,
     description: '',
     buttonText: 'Choose a file',
     allowFolders: false,
-    isDisabled: false,
-    isReadOnly: false,
+    disabled: false,
+    readOnly: false,
     validation: 'none',
     validationMessage: '',
 };

@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { useAgentLayer } from '@/lib/agentLayer';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import DropdownMenu, { ButtonItem, LinkItem } from '../../forms-and-inputs/DropdownMenu';
 import IconButton from '../../forms-and-inputs/IconButton';
@@ -45,79 +46,97 @@ const Breadcrumb = ({ items = [], id, separator = '/', label = 'breadcrumb', cla
             ...items.slice(-2).map((item, i) => ({ item, index: items.length - 2 + i })),
         ]
         : items.map((item, index) => ({ item, index }));
-    return (
-    <nav
-        {...dataProps}
-        aria-label={label}
-        className={`plus-breadcrumb ${className}`}
-        style={{ ...style, '--plus-breadcrumb-divider': typeof separator === 'string' ? `'${separator}'` : separator }}
-    >
-        <ol className="plus-breadcrumb-list">
-            {rows.map(({ item, index, fold }) => {
-                if (fold) {
-                    return (
-                        <li key="fold" className="plus-breadcrumb-item plus-breadcrumb-fold">
-                            <DropdownMenu
-                                trigger={<IconButton icon="ellipsis" label="Show hidden levels" appearance="subtle" spacing="compact" />}
-                                spacing="compact"
-                            >
-                                {hidden.map((level, i) => (
-                                    level.href ? (
-                                        <LinkItem
-                                            key={i}
-                                            href={level.href}
-                                            onClick={level.onClick ? (e) => { e.preventDefault(); level.onClick(e); } : undefined}
-                                        >
-                                            {level.text}
-                                        </LinkItem>
-                                    ) : (
-                                        <ButtonItem key={i} onClick={level.onClick}>{level.text}</ButtonItem>
-                                    )
-                                ))}
-                            </DropdownMenu>
-                        </li>
-                    );
-                }
-                const isLast = index === items.length - 1;
-                // A level lists a parent, so it is a link. One given no href is plain text, never marked as the current page.
-                const isPlain = !item.href;
-                return isPlain ? (
-                    <ClippedTooltip key={index} text={item.text}>
-                        {({ measureRef, truncated }) => (
-                            <li
-                                ref={measureRef}
-                                tabIndex={truncated ? 0 : undefined}
-                                id={isLast && id ? id : undefined}
-                                className="plus-breadcrumb-item plus-breadcrumb-plain"
-                            >
-                                {item.text}
+    return useAgentLayer(
+        {
+            name: 'breadcrumb',
+            state: {
+                levels: items.map((item) => ({ text: item.text, href: item.href ?? null })),
+                current: items.length > 0 ? items[items.length - 1].text : null,
+            },
+            actions: {
+                open(text) {
+                    const item = items.find((entry) => entry.text === text);
+                    if (!item) return;
+                    if (item.onClick) {
+                        item.onClick(new Event('click', { cancelable: true }));
+                    } else if (item.href) {
+                        window.location.assign(item.href);
+                    }
+                },
+            },
+        },
+        <nav
+            {...dataProps}
+            aria-label={label}
+            className={`plus-breadcrumb ${className}`}
+            style={{ ...style, '--plus-breadcrumb-divider': typeof separator === 'string' ? `'${separator}'` : separator }}
+        >
+            <ol className="plus-breadcrumb-list">
+                {rows.map(({ item, index, fold }) => {
+                    if (fold) {
+                        return (
+                            <li key="fold" className="plus-breadcrumb-item plus-breadcrumb-fold">
+                                <DropdownMenu
+                                    trigger={<IconButton icon="ellipsis" label="Show hidden levels" appearance="subtle" spacing="compact" />}
+                                    spacing="compact"
+                                >
+                                    {hidden.map((level, i) => (
+                                        level.href ? (
+                                            <LinkItem
+                                                key={i}
+                                                href={level.href}
+                                                onClick={level.onClick ? (e) => { e.preventDefault(); level.onClick(e); } : undefined}
+                                            >
+                                                {level.text}
+                                            </LinkItem>
+                                        ) : (
+                                            <ButtonItem key={i} onClick={level.onClick}>{level.text}</ButtonItem>
+                                        )
+                                    ))}
+                                </DropdownMenu>
                             </li>
-                        )}
-                    </ClippedTooltip>
-                ) : (
-                    <li key={index} id={isLast && id ? id : undefined} className="plus-breadcrumb-item plus-breadcrumb-link">
-                        <ClippedTooltip text={item.text}>
-                            {({ measureRef }) => (
-                                <a
+                        );
+                    }
+                    const isLast = index === items.length - 1;
+                    // A level lists a parent, so it is a link. One given no href is plain text, never marked as the current page.
+                    const isPlain = !item.href;
+                    return isPlain ? (
+                        <ClippedTooltip key={index} text={item.text}>
+                            {({ measureRef, truncated }) => (
+                                <li
                                     ref={measureRef}
-                                    className="plus-breadcrumb-text"
-                                    href={item.href}
-                                    onClick={(e) => {
-                                        if (item.onClick) {
-                                            e.preventDefault();
-                                            item.onClick(e);
-                                        }
-                                    }}
+                                    tabIndex={truncated ? 0 : undefined}
+                                    id={isLast && id ? id : undefined}
+                                    className="plus-breadcrumb-item plus-breadcrumb-plain"
                                 >
                                     {item.text}
-                                </a>
+                                </li>
                             )}
                         </ClippedTooltip>
-                    </li>
-                );
-            })}
-        </ol>
-    </nav>
+                    ) : (
+                        <li key={index} id={isLast && id ? id : undefined} className="plus-breadcrumb-item plus-breadcrumb-link">
+                            <ClippedTooltip text={item.text}>
+                                {({ measureRef }) => (
+                                    <a
+                                        ref={measureRef}
+                                        className="plus-breadcrumb-text"
+                                        href={item.href}
+                                        onClick={(e) => {
+                                            if (item.onClick) {
+                                                e.preventDefault();
+                                                item.onClick(e);
+                                            }
+                                        }}
+                                    >
+                                        {item.text}
+                                    </a>
+                                )}
+                            </ClippedTooltip>
+                        </li>
+                    );
+                })}
+            </ol>
+        </nav>
     );
 };
 

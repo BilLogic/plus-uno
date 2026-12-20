@@ -1,5 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import PropTypes from 'prop-types';
+import { clsx } from 'clsx';
+import { Toolbar, ToolbarButton } from '@ui-sdk/react/toolbar';
+import { useAgentLayer } from '@/lib/agentLayer';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import useFieldId from '@/components/forms-and-inputs/useFieldId';
 import DropdownMenu from '@/components/forms-and-inputs/DropdownMenu/DropdownMenu';
 import { ButtonItem } from '@/lib/menu';
@@ -54,33 +58,55 @@ function normalizeBlockTag(raw) {
     return 'p';
 }
 
+/*
+ * The block menu's trigger, joined to the toolbar's one tab stop. Dropdown menu
+ * hands its trigger `isSelected` while open; as a Button prop that would make
+ * it a toggle with `aria-pressed`, so here it is only the selected look.
+ */
+const BlockTrigger = ({ isSelected, className, children, ...props }) => (
+    <ToolbarButton
+        {...props}
+        render={(
+            <Button
+                appearance="subtle"
+                spacing="default"
+                className={clsx('plus-rich-text-editor-block-toggle', isSelected && 'plus-btn--selected', className)}
+                iconAfter={<Icon name="angle-down" size={12} />}
+            >
+                {children}
+            </Button>
+        )}
+    />
+);
+
 /** RichTextEditor: a text field with a formatting toolbar, for where the formatting is part of the meaning. */
-const RichTextEditor = ({
-    id,
-    name,
-    /**
-     * #329. The editor's name. The editable region was a bare
-     * `contentEditable` div: no role, no name, and `id` applied to the outer
-     * container, so a `label` pointing at it named a `div`. Someone hearing the
-     * page reached an editable area that did not say what it was for.
-     */
-    label,
-    placeholder,
-    value,
-    defaultValue = '',
-    spacing = 'default',
-    isReadOnly = false,
-    isDisabled = false,
-    minHeight,
-    toolbarButtons,
-    toolbarPreset = 'compact',
-    className = '',
-    style,
-    onChange,
-    onFocus,
-    onBlur,
-    ...props
-}) => {
+const RichTextEditor = (rawProps) => {
+    const {
+        id,
+        name,
+        /**
+         * #329. The editor's name. The editable region was a bare
+         * `contentEditable` div: no role, no name, and `id` applied to the outer
+         * container, so a `label` pointing at it named a `div`. Someone hearing the
+         * page reached an editable area that did not say what it was for.
+         */
+        label,
+        placeholder,
+        value,
+        defaultValue = '',
+        spacing = 'default',
+        readOnly = false,
+        disabled = false,
+        minHeight,
+        toolbarButtons,
+        toolbarPreset = 'compact',
+        className = '',
+        style,
+        onChange,
+        onFocus,
+        onBlur,
+        ...props
+    } = resolveLegacyProps('RichTextEditor', rawProps);
     const fieldId = useFieldId(id);
     const editorId = `${fieldId}-editor`;
     const labelId = label ? `${fieldId}-label` : undefined;
@@ -88,6 +114,7 @@ const RichTextEditor = ({
     const containerRef = useRef(null);
     const [toolbarState, setToolbarState] = useState({});
     const [blockFormat, setBlockFormat] = useState('p');
+    const [html, setHtml] = useState(() => String((value !== undefined ? value : defaultValue) ?? ''));
 
     const useFullToolbar = toolbarPreset === 'full' || toolbarButtons != null;
     // Both presets draw 32 buttons: a 16 icon needs the 32 control's room.
@@ -135,8 +162,16 @@ const RichTextEditor = ({
         selection.addRange(lastRange.current);
     };
 
+    // An agent cannot select text, so its format covers the selected text, or all of it when none is.
+    const selectAllIfUnselected = () => {
+        const selection = document.getSelection();
+        if (!editorRef.current || !selection || (lastRange.current && !lastRange.current.collapsed)) return;
+        selection.selectAllChildren(editorRef.current);
+        lastRange.current = selection.getRangeAt(0).cloneRange();
+    };
+
     const execCommand = (command, val) => {
-        if (isDisabled || isReadOnly) return;
+        if (disabled || readOnly) return;
         restoreSelection();
 
         if (command === 'createLink' && !val) {
@@ -158,15 +193,16 @@ const RichTextEditor = ({
 
     const handleInput = () => {
         if (editorRef.current) {
-            const html = editorRef.current.innerHTML;
-            const hasContent = html.trim().length > 0 || editorRef.current.textContent.trim().length > 0;
+            const nextHtml = editorRef.current.innerHTML;
+            setHtml(nextHtml);
+            const hasContent = nextHtml.trim().length > 0 || editorRef.current.textContent.trim().length > 0;
 
             if (containerRef.current) {
                 containerRef.current.classList.toggle('plus-rich-text-editor-has-value', hasContent);
             }
 
             if (onChange) {
-                onChange(html);
+                onChange(nextHtml);
             }
         }
     };
@@ -176,6 +212,7 @@ const RichTextEditor = ({
             const initialContent = value !== undefined ? value : defaultValue;
             if (editorRef.current.innerHTML !== initialContent) {
                 editorRef.current.innerHTML = initialContent;
+                setHtml(editorRef.current.innerHTML);
                 const hasContent = initialContent.trim().length > 0 || editorRef.current.textContent.trim().length > 0;
                 if (containerRef.current) {
                     containerRef.current.classList.toggle('plus-rich-text-editor-has-value', hasContent);
@@ -188,6 +225,7 @@ const RichTextEditor = ({
         if (value !== undefined && editorRef.current && editorRef.current.innerHTML !== value) {
             if (document.activeElement !== editorRef.current) {
                 editorRef.current.innerHTML = value;
+                setHtml(editorRef.current.innerHTML);
                 const hasContent = value.trim().length > 0 || editorRef.current.textContent.trim().length > 0;
                 if (containerRef.current) {
                     containerRef.current.classList.toggle('plus-rich-text-editor-has-value', hasContent);
@@ -200,8 +238,8 @@ const RichTextEditor = ({
         'plus-rich-text-editor',
         spacing === 'compact' ? 'plus-rich-text-editor--compact' : '',
         useFullToolbar ? 'plus-rich-text-editor--full' : '',
-        isReadOnly ? 'plus-rich-text-editor-readonly' : '',
-        isDisabled ? 'plus-rich-text-editor-disabled' : '',
+        readOnly ? 'plus-rich-text-editor-readonly' : '',
+        disabled ? 'plus-rich-text-editor-disabled' : '',
         className
     ].filter(Boolean).join(' ');
 
@@ -219,12 +257,14 @@ const RichTextEditor = ({
                 appearance="subtle"
                 icon={icon}
                 label={def.title}
-                isSelected={Boolean(toolbarState[btnKey])}
+                // A ui-sdk Toggle in a toolbar stays in the tab order while disabled. An editor that cannot be edited has no pressed state to show, so its buttons are plain ones that leave it.
+                isSelected={disabled || readOnly ? undefined : Boolean(toolbarState[btnKey])}
+                focusableWhenDisabled={false}
                 onClick={(e) => {
-                    e.preventDefault();
+                    e?.preventDefault?.();
                     execCommand(def.command, def.value);
                 }}
-                disabled={isDisabled || isReadOnly}
+                disabled={disabled || readOnly}
             />
         );
     };
@@ -235,9 +275,79 @@ const RichTextEditor = ({
      * group is for a choice between options; these are separate commands.
      */
     const renderFullToolbar = () => (
-        <div className="plus-rich-text-editor-full-group" role="group" aria-label="Rich text formatting">
+        <div className="plus-rich-text-editor-full-group">
             {(toolbarButtons || FULL_DEFAULT_BUTTONS).map((btnKey) => renderFormatButton(btnKey))}
         </div>
+    );
+
+    const contentElement = useAgentLayer(
+        {
+            name: 'rich-text-editor',
+            state: {
+                value: html,
+                block: blockFormat,
+                formats: Object.keys(toolbarState).filter((key) => toolbarState[key]),
+                disabled,
+                readOnly,
+            },
+            actions: {
+                setText: (text) => {
+                    if (disabled || readOnly || !editorRef.current) return;
+                    editorRef.current.textContent = String(text);
+                    // The old selection pointed into the text that was replaced.
+                    lastRange.current = null;
+                    handleInput();
+                    updateToolbarState();
+                },
+                format: (formatName) => {
+                    if (disabled || readOnly) return;
+                    if (formatName === 'link' || formatName === 'image') return;
+                    if (BLOCK_OPTIONS.some((o) => o.value === formatName)) {
+                        selectAllIfUnselected();
+                        execCommand('formatBlock', formatName);
+                        return;
+                    }
+                    const def = Object.prototype.hasOwnProperty.call(BUTTON_DEFS, formatName)
+                        ? BUTTON_DEFS[formatName]
+                        : null;
+                    if (!def) return;
+                    selectAllIfUnselected();
+                    execCommand(def.command, def.value);
+                },
+            },
+        },
+        <div
+            ref={editorRef}
+            id={editorId}
+            className="plus-rich-text-editor-content"
+            contentEditable={!readOnly && !disabled}
+            /*
+             * #329. `textbox` with `aria-multiline` is what a contentEditable
+             * region has to say about itself; without it, it is announced as
+             * a group of whatever happens to be inside. `aria-readonly`
+             * tracks the same flag that turns editing off, so the two cannot
+             * drift.
+             */
+            role="textbox"
+            aria-multiline="true"
+            aria-labelledby={labelId}
+            aria-readonly={readOnly || undefined}
+            aria-disabled={disabled || undefined}
+            // Read-only is a value to read: it stays in the tab order. Disabled leaves it.
+            tabIndex={readOnly && !disabled ? 0 : undefined}
+            data-placeholder={placeholder}
+            style={{ minHeight: minHeight ? `${minHeight}px` : undefined }}
+            onInput={handleInput}
+            onFocus={(e) => {
+                updateToolbarState();
+                if (onFocus) onFocus(e);
+            }}
+            onBlur={(e) => {
+                if (onBlur) onBlur(e);
+            }}
+            onKeyUp={updateToolbarState}
+            onMouseUp={updateToolbarState}
+        />
     );
 
     return (
@@ -259,7 +369,8 @@ const RichTextEditor = ({
               * Field's is.
               */}
             <div className="plus-rich-text-editor-box">
-                <div className="plus-rich-text-editor-toolbar">
+                {/* Its buttons carry `disabled`: on the toolbar itself it would keep them in the tab order. */}
+                <Toolbar className="plus-rich-text-editor-toolbar" aria-label="Rich text formatting">
                     {useFullToolbar ? (
                         renderFullToolbar()
                     ) : (
@@ -268,16 +379,13 @@ const RichTextEditor = ({
                                 spacing="compact"
                                 minWidth="var(--dropdown-menu-min-width)"
                                 trigger={(
-                                    <Button
+                                    <BlockTrigger
                                         id={`${fieldId}-block-format`}
-                                        appearance="subtle"
-                                        spacing={toolbarBtnSpacing}
-                                        className="plus-rich-text-editor-block-toggle"
-                                        iconAfter={<Icon name="angle-down" size={12} />}
-                                        disabled={isDisabled || isReadOnly}
+                                        disabled={disabled || readOnly}
+                                        focusableWhenDisabled={false}
                                     >
                                         {blockLabel}
-                                    </Button>
+                                    </BlockTrigger>
                                 )}
                             >
                                 {BLOCK_OPTIONS.map((opt) => (
@@ -305,42 +413,11 @@ const RichTextEditor = ({
                             </div>
                         </>
                     )}
-                </div>
+                </Toolbar>
 
-                <div
-                    ref={editorRef}
-                    id={editorId}
-                    className="plus-rich-text-editor-content"
-                    contentEditable={!isReadOnly && !isDisabled}
-                    /*
-                     * #329. `textbox` with `aria-multiline` is what a contentEditable
-                     * region has to say about itself; without it, it is announced as
-                     * a group of whatever happens to be inside. `aria-readonly`
-                     * tracks the same flag that turns editing off, so the two cannot
-                     * drift.
-                     */
-                    role="textbox"
-                    aria-multiline="true"
-                    aria-labelledby={labelId}
-                    aria-readonly={isReadOnly || undefined}
-                    aria-disabled={isDisabled || undefined}
-                    // Read-only is a value to read: it stays in the tab order. Disabled leaves it.
-                    tabIndex={isReadOnly && !isDisabled ? 0 : undefined}
-                    data-placeholder={placeholder}
-                    style={{ minHeight: minHeight ? `${minHeight}px` : undefined }}
-                    onInput={handleInput}
-                    onFocus={(e) => {
-                        updateToolbarState();
-                        if (onFocus) onFocus(e);
-                    }}
-                    onBlur={(e) => {
-                        if (onBlur) onBlur(e);
-                    }}
-                    onKeyUp={updateToolbarState}
-                    onMouseUp={updateToolbarState}
-                />
+                {contentElement}
             </div>
-            {name && <input type="hidden" name={name} value={value || (editorRef.current?.innerHTML || '')} />}
+            {name && <input type="hidden" name={name} value={value || html} />}
         </div>
     );
 };
@@ -357,8 +434,12 @@ RichTextEditor.propTypes = {
     /** `default` or `compact`. */
     spacing: PropTypes.oneOf(['default', 'compact']),
     /** Shows the content without letting the user edit it, and disables the toolbar. */
+    readOnly: PropTypes.bool,
+    /** @deprecated Use `readOnly`. */
     isReadOnly: PropTypes.bool,
     /** Prevents interaction, disables the toolbar and dims the editor. */
+    disabled: PropTypes.bool,
+    /** @deprecated Use `disabled`. */
     isDisabled: PropTypes.bool,
     /** Minimum height of the editing area, in pixels. */
     minHeight: PropTypes.number,
