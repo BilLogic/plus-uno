@@ -64,6 +64,7 @@ export { default as AvatarGroup } from '@/components/images-and-icons/AvatarGrou
 export { default as Icon, ICON_COLORS, ICON_SIZES, ICON_STYLES } from '@/components/images-and-icons/Icon';
 export { default as Illustration, ILLUSTRATION_SCENES, ILLUSTRATION_SIZES } from '@/components/images-and-icons/Illustration';
 export { default as Image, IMAGE_FITS, IMAGE_SIZES } from '@/components/images-and-icons/Image';
+export { default as ImageCropper, createImageCropperController, cropImage } from '@/components/images-and-icons/ImageCropper';
 export { default as Logo } from '@/components/images-and-icons/Logo';
 export { default as Object, createObjectIcon, GoalIcon, LessonIcon, NoteIcon, OBJECT_SIZES, ReflectionIcon, SessionIcon, StudentIcon } from '@/components/images-and-icons/Object';
 export { default as Tile, TILE_APPEARANCES, TILE_COLORS, TILE_CONTENTS, TILE_SIZES } from '@/components/images-and-icons/Tile';

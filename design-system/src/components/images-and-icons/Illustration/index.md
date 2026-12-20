@@ -62,7 +62,7 @@ Don't: A title that repeats the heading, so it is read twice.
 - Illustrations: use when choosing a scene.
 - `EmptyState`: use when pairing a scene with a heading, body and action in an empty view.
 
-Same group: `Avatar` · `AvatarGroup` · `Icon` · `Image` · `Object` · `Tile`
+Same group: `Avatar` · `AvatarGroup` · `Icon` · `Image` · `ImageCropper` · `Object` · `Tile`
 
 ## Parts
 

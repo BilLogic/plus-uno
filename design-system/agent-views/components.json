@@ -9460,6 +9460,250 @@
       ]
     },
     {
+      "name": "ImageCropper",
+      "kind": "component",
+      "import": "import { ImageCropper } from '@/components';",
+      "group": "images-and-icons",
+      "source": "design-system/src/components/images-and-icons/ImageCropper/ImageCropper.jsx",
+      "summary": "Lets people choose the part of a picture to keep in either a circle frame or a resizable box. ui-sdk manages dragging, pinching, wheel, keyboard stepping, bounds, and aspect constraints.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name for the cropper group, passed to `aria-label`.",
+          "deprecated": null
+        },
+        {
+          "name": "src",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Address of the picture to crop. Omit while loading the address to show the loading state.",
+          "deprecated": null
+        },
+        {
+          "name": "alt",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Alternative text describing the picture itself.",
+          "deprecated": null
+        },
+        {
+          "name": "shape",
+          "type": "enum",
+          "required": false,
+          "default": "'rectangle'",
+          "values": [
+            "rectangle",
+            "circle"
+          ],
+          "description": "Shape of the kept area: a rectangle or a circle.",
+          "deprecated": null
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "box",
+            "frame"
+          ],
+          "description": "Interaction mode: `frame` moves the photo under a still window; `box` resizes a box over the photo.",
+          "deprecated": null
+        },
+        {
+          "name": "aspectRatio",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Fixed width-to-height ratio of the crop area. Defaults to `1` for a circle and free otherwise.",
+          "deprecated": null
+        },
+        {
+          "name": "crop",
+          "type": "cropShape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled crop area in whole pixels of the turned picture, or `null` when none is set yet.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultCrop",
+          "type": "cropShape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Starting crop area for an uncontrolled cropper.",
+          "deprecated": null
+        },
+        {
+          "name": "onCropChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(crop, details)` whenever the crop area changes.",
+          "deprecated": null
+        },
+        {
+          "name": "onCropCommit",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(crop, details)` when a crop gesture or control change finishes.",
+          "deprecated": null
+        },
+        {
+          "name": "minWidth",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Minimum kept width in picture pixels.",
+          "deprecated": null
+        },
+        {
+          "name": "minHeight",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Minimum kept height in picture pixels.",
+          "deprecated": null
+        },
+        {
+          "name": "maxZoom",
+          "type": "number",
+          "required": false,
+          "default": "5",
+          "values": null,
+          "description": "How far a person can zoom in. In a box it also sets the smallest box: 5 allows a fifth of the picture.",
+          "deprecated": null
+        },
+        {
+          "name": "showReset",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Shows a Reset button in the toolbar that restores the starting crop.",
+          "deprecated": null
+        },
+        {
+          "name": "controller",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "External controller created with `createImageCropperController()` for imperative updates.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Disables dragging, resizing, zooming, rotating, and resetting.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class on the root element, beside `plus-image-cropper`.",
+          "deprecated": null
+        },
+        {
+          "name": "style",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Inline style on the root element.",
+          "deprecated": null
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Maps to `data-testid` on the root element.",
+          "deprecated": null
+        },
+        {
+          "name": "ref",
+          "type": "func or shape or any",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Ref forwarded to the root element.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "ProfilePhoto",
+        "WideBox",
+        "LockedShape",
+        "Moving",
+        "Focused",
+        "BoxFocused",
+        "Loading",
+        "Failed",
+        "VeryWide",
+        "VeryTall",
+        "TallPhoto",
+        "Disabled",
+        "DisabledBox",
+        "Narrow",
+        "MakeFile",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--border-width-default",
+        "--border-width-selected",
+        "--control-sm",
+        "--cropper-edge",
+        "--cropper-frame-pad",
+        "--cropper-handle-radius",
+        "--cropper-handle-size",
+        "--cropper-max-height",
+        "--cropper-radius",
+        "--ds-blanket",
+        "--ds-border-disabled",
+        "--ds-border-selected",
+        "--ds-icon-inverse",
+        "--ds-icon-subtle",
+        "--ds-motion-appearance-fast",
+        "--ds-motion-appearance-fast-duration",
+        "--ds-surface-sunken",
+        "--ds-text-subtle",
+        "--focus-ring-width",
+        "--image-cropper-aspect-ratio",
+        "--inline-xl",
+        "--pad-x-sm",
+        "--radius-full",
+        "--stack-md",
+        "--stack-xl"
+      ]
+    },
+    {
       "name": "InlineEdit",
       "kind": "component",
       "import": "import { InlineEdit } from '@/components';",

@@ -227,6 +227,14 @@
     --picker-chip-radius: var(--radius-sm);
     --picker-thumb-size: var(--space-100);
 
+    /* Image cropper */
+    --cropper-edge: var(--space-075);
+    --cropper-frame-pad: var(--space-125);
+    --cropper-handle-radius: var(--radius-md);
+    --cropper-handle-size: var(--space-100);
+    --cropper-max-height: var(--size-2500);
+    --cropper-radius: var(--radius-lg);
+
     /* Avatar */
     --avatar-size-96: calc(var(--space-300) * 2);
     --avatar-size-128: calc(var(--space-400) * 2);

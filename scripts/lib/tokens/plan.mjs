@@ -459,6 +459,12 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Color picker', new: '--picker-track-height', old: null, ref: 'var(--space-075)', use: 'Height of the hue slider in a Color picker.' },
   { tier: 'components', group: 'Color picker', new: '--picker-chip-radius', old: null, ref: 'var(--radius-sm)', use: 'Corner rounding of the small square that shows the chosen color in a Color picker.' },
   { tier: 'components', group: 'Color picker', new: '--picker-thumb-size', old: null, ref: 'var(--space-100)', use: 'Diameter of the dot that marks the color in a Color picker\'s area and hue slider.' },
+  { tier: 'components', group: 'Image cropper', new: '--cropper-edge', old: null, ref: 'var(--space-075)', use: 'Room around the picture in an Image cropper, so a handle at its edge shows whole.' },
+  { tier: 'components', group: 'Image cropper', new: '--cropper-frame-pad', old: null, ref: 'var(--space-125)', use: 'Room around the still circle or box in an Image cropper whose picture moves.' },
+  { tier: 'components', group: 'Image cropper', new: '--cropper-handle-radius', old: null, ref: 'var(--radius-md)', use: 'Corner rounding of a resize handle in an Image cropper.' },
+  { tier: 'components', group: 'Image cropper', new: '--cropper-handle-size', old: null, ref: 'var(--space-100)', use: 'Width and height of a resize handle in an Image cropper.' },
+  { tier: 'components', group: 'Image cropper', new: '--cropper-max-height', old: null, ref: 'var(--size-2500)', use: 'Tallest a picture is drawn in an Image cropper.' },
+  { tier: 'components', group: 'Image cropper', new: '--cropper-radius', old: null, ref: 'var(--radius-lg)', use: 'Corner rounding of the picture area in an Image cropper.' },
   { tier: 'components', group: 'Avatar', new: '--avatar-size-96', old: null, ref: 'calc(var(--space-300) * 2)', use: 'Size of an extra-large UserAvatar, such as in a profile header.' },
   { tier: 'components', group: 'Avatar', new: '--avatar-size-128', old: null, ref: 'calc(var(--space-400) * 2)', use: 'Size of the largest UserAvatar, such as on a profile page.' },
 
