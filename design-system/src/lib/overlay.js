@@ -4,8 +4,9 @@ import { mergeProps } from '@ui-sdk/react/primitive';
 /**
  * The shared overlay module: owns the portal container, the document-wide
  * stacked-overlay count for Modals, `useLayer` for ui-sdk floating layers,
- * Escape coordination between ui-sdk layers and the surfaces still on Base UI
- * (the Frame's Sidebar and its own Panel area), and the two product rules that hang off the Modal stack.
+ * Escape coordination between ui-sdk layers and the surfaces the Frame hosts
+ * (its floating Sidebar and Panel area), and the two product rules that hang off the Modal stack.
+ * Nothing in the design system's templates is on Base UI.
  *
  * - **Portal container.** `getOverlayPortalRoot()` is `document.body` itself
  *   (no dedicated wrapper, so tests and tools reading body's direct children
@@ -323,8 +324,8 @@ const BOUNDED_COLLISION_PADDING = -10000;
 // Escape events that ui-sdk prevented before onOpenChange ran, but the layer
 // kept itself open and let the press go to enclosing surfaces.
 const letGoEscapes = new WeakSet();
-// Open dismissible ui-sdk layers ({ owner, surface, takesFocus, close }) so a Section
-// and the Sidebar (Base UI or their own listeners) know an inner layer will take Escape.
+// Open dismissible ui-sdk layers ({ owner, surface, takesFocus, escape }) so a Section
+// and the Sidebar know an inner layer will take Escape.
 const openDismissibleLayers = new Set();
 
 /** Open surfaces in `registry` opened from inside `root`, however deep. */
@@ -404,7 +405,7 @@ export function useSurfaceLayer({ open, owner, surface, anywhere = false, onEsca
     latest.current = onEscape;
     useEffect(() => {
         if (!open) return undefined;
-        const entry = { owner, surface, takesFocus: true, isHost: true, anywhere };
+        const entry = { owner, surface, takesFocus: true, isHost: true, anywhere, escape: (event) => latest.current?.(event) };
         openDismissibleLayers.add(entry);
         const isLastHost = () => [...openDismissibleLayers].reverse().find((other) => other.isHost && other.anywhere) === entry;
         const onKeyDown = (event) => {
@@ -421,6 +422,25 @@ export function useSurfaceLayer({ open, owner, surface, anywhere = false, onEsca
             window.removeEventListener('keydown', onKeyDown);
         };
     }, [open, owner, surface, anywhere]);
+}
+
+/**
+ * Hands an Escape to what was opened from inside `surface`: the most recently
+ * opened host layer whose owner is inside `surface` (and that is not `surface`
+ * itself) closes first. ui-sdk gives Escape to the surface holding focus, so
+ * this lets an Inbox opened from the Sidebar's bell close before the Sidebar.
+ *
+ * @param {KeyboardEvent | null | undefined} event
+ * @param {Element | null | undefined} surface
+ * @returns {boolean} whether an inner layer took the Escape
+ */
+export function giveEscapeToInner(event, surface) {
+    if (!surface) return false;
+    const inner = [...openDismissibleLayers].reverse().find((entry) => entry.isHost
+        && entry.surface !== surface && entry.owner && surface.contains(entry.owner));
+    if (!inner) return false;
+    inner.escape(event);
+    return true;
 }
 
 /** The element a value names: an element, a ref or a function returning one. */

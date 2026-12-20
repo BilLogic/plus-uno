@@ -267,7 +267,7 @@ export const InboxInSidebar = ({ defaultOpen = true, initialAllRead = false }) =
                             groups={SIDEBAR_GROUPS}
                             activeId="sessions"
                             inboxCount={unreadCount}
-                            isInboxOpen={open}
+                            inboxOpen={open}
                             onInbox={() => setOpen((prev) => !prev)}
                             account={{ name: 'Maya Chen', role: 'Tutor' }}
                             storageKey={null}
