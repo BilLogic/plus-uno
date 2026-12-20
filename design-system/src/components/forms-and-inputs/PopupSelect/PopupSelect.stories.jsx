@@ -274,7 +274,8 @@ export const Interactive = {
 /** Truncate: a chosen value longer than the trigger ends in an ellipsis, and the full text opens in a Tooltip while the trigger is focused. */
 export const Overflow = {
     render: () => (
-        <div style={{ width: '220px' /* demo frame */ }}>
+        // Padded so the trigger is not at the screen's corner, where the play's pointer goes when it leaves.
+        <div style={{ width: '220px' /* demo frame */, padding: 'var(--pad-x-lg)' }}>
             <PopupSelect label="School" options={[LONG_SCHOOL, 'Lincoln Middle']} defaultValue={LONG_SCHOOL} isSearchable={false} />
         </div>
     ),

@@ -326,7 +326,7 @@ const BOUNDED_COLLISION_PADDING = -10000;
 // Escape events that ui-sdk prevented before onOpenChange ran, but the layer
 // kept itself open and let the press go to enclosing surfaces.
 const letGoEscapes = new WeakSet();
-// Open dismissible ui-sdk layers ({ owner, surface }) so Base UI document
+// Open dismissible ui-sdk layers ({ owner, surface, layer, close }) so Base UI document
 // listeners that run ahead of ui-sdk know an inner layer will take Escape.
 const openDismissibleLayers = new Set();
 // Temporary registry for unmigrated DropdownMenu and AnchoredListboxSurface
@@ -371,15 +371,16 @@ export function useLegacySurface(active, owner, surface) {
     return sync;
 }
 
-function collectChildLegacySurfaces(root) {
-    if (!root || openLegacySurfaces.size === 0) return [];
+/** Open surfaces in `registry` opened from inside `root`, however deep. */
+function collectChildSurfaces(root, registry) {
+    if (!root || registry.size === 0) return [];
     const roots = [root];
     const found = [];
     let added = true;
     while (added) {
         added = false;
-        for (const entry of openLegacySurfaces) {
-            if (found.includes(entry.surface)) continue;
+        for (const entry of registry) {
+            if (!entry.surface || found.includes(entry.surface)) continue;
             if (roots.some((node) => node?.contains?.(entry.owner))) {
                 found.push(entry.surface);
                 roots.push(entry.surface);
@@ -416,8 +417,11 @@ function resolveAnchorValue(anchor) {
     return anchor;
 }
 
+// Keeps a surface out of the browser's top layer, which would put it above every
+// Modal. Passed as the capture handler: React hears `beforetoggle` on the element
+// itself only when React set its `popover` attribute, and ui-sdk sets it by hand.
 const preventTopLayer = (event) => {
-    if (event.newState === 'open') event.preventDefault();
+    if (event.newState === 'open' && event.target === event.currentTarget) event.preventDefault();
 };
 
 /**
@@ -435,26 +439,78 @@ export const renderTrigger = (element, own = {}) => (sdkProps) => {
     return cloneElement(element, mergeProps(theirs, element.props, own));
 };
 
+const START_AT_REST = { below: false, alignOffset: 0 };
+
 /**
- * True when neither the asked side nor its opposite has room, so a `left` or
- * `right` surface opens below instead, as on a phone. ui-sdk tries only the
- * opposite side.
+ * The two placement rules ui-sdk does not have. A `left` or `right` surface
+ * with room on neither side opens below instead, as on a phone (ui-sdk tries
+ * only the opposite side). Inside an `OverlayContainer` the surface keeps its
+ * side and slides along it to stay within `boundary` (ui-sdk knows only the
+ * screen).
  */
-function useNoRoomBeside({ open, side, anchor, surface, sideOffset }) {
-    const [noRoom, setNoRoom] = useState(false);
+function usePlacementFit({ open, side, align, anchor, surface, sideOffset, boundary }) {
+    const [fit, setFit] = useState(START_AT_REST);
+    const beside = side === 'left' || side === 'right';
     useLayoutEffect(() => {
         // Kept while closing, so the surface leaves from where it was.
         if (!open || !surface || !anchor?.getBoundingClientRect) return undefined;
         const measure = () => {
             const box = anchor.getBoundingClientRect();
-            const room = Math.max(box.left, document.documentElement.clientWidth - box.right);
-            setNoRoom(surface.offsetWidth + sideOffset + SCREEN_GAP > room);
+            const next = { ...START_AT_REST };
+            if (boundary) {
+                const room = boundary.getBoundingClientRect();
+                const [start, end, size, from, to] = beside
+                    ? [box.top, box.bottom, surface.offsetHeight, room.top, room.bottom]
+                    : [box.left, box.right, surface.offsetWidth, room.left, room.right];
+                const wanted = { start, end: end - size, center: (start + end - size) / 2 }[align];
+                const kept = Math.max(from + SCREEN_GAP, Math.min(wanted, to - SCREEN_GAP - size));
+                next.alignOffset = align === 'end' ? wanted - kept : kept - wanted;
+            } else if (beside) {
+                const room = Math.max(box.left, document.documentElement.clientWidth - box.right);
+                next.below = surface.offsetWidth + sideOffset + SCREEN_GAP > room;
+            }
+            setFit((prev) => (prev.below === next.below && prev.alignOffset === next.alignOffset ? prev : next));
         };
         measure();
         window.addEventListener('resize', measure);
-        return () => window.removeEventListener('resize', measure);
-    }, [open, anchor, surface, sideOffset]);
-    return noRoom && (side === 'left' || side === 'right');
+        const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+        observer?.observe(surface);
+        if (boundary) observer?.observe(boundary);
+        return () => {
+            window.removeEventListener('resize', measure);
+            observer?.disconnect();
+        };
+    }, [open, beside, align, anchor, surface, sideOffset, boundary]);
+    return { side: beside && fit.below ? 'bottom' : side, alignOffset: fit.alignOffset };
+}
+
+const TOOLTIP_LAYER = '--layer-tooltip';
+
+/**
+ * ui-sdk closes a layer whenever focus lands outside it. Focus that was not in
+ * the layer has not left it, so a popup opened by code or beside another one
+ * stays open.
+ */
+function focusLeftAnotherLayer(details, surface, owner) {
+    if (details?.reason !== 'focus-out' || details.event?.type !== 'focusin') return false;
+    const from = details.event.relatedTarget;
+    return ![surface, owner,
+        ...collectChildSurfaces(surface, openLegacySurfaces),
+        ...collectChildSurfaces(surface, openDismissibleLayers),
+    ].some((node) => from && node?.contains?.(from));
+}
+
+/**
+ * ui-sdk gives Escape to the layer opened last. With several popups open side
+ * by side it belongs to the one that holds focus, so that one is found here.
+ */
+function focusedSibling(event, owner, layer) {
+    const target = event?.target;
+    if (!target || layer === TOOLTIP_LAYER) return undefined;
+    const holds = (entry) => entry.owner?.contains?.(target) || entry.surface?.contains(target);
+    const entries = [...openDismissibleLayers].filter((entry) => entry.layer !== TOOLTIP_LAYER && holds(entry));
+    if (entries.some((entry) => entry.owner === owner || entry.surface?.contains(owner))) return undefined;
+    return entries.at(-1);
 }
 
 /**
@@ -493,12 +549,13 @@ export function useLayer({
         : container;
     const resolvedContainer = bounded ? bounded.container : (explicitContainer ?? overlayMountOf(fromNode));
 
+    const close = useRef(null);
     useEffect(() => {
         if (!open || !dismissible) return undefined;
-        const entry = { owner: fromNode, surface: surfaceNode };
+        const entry = { owner: fromNode, surface: surfaceNode, layer, close: (details) => close.current(false, details) };
         openDismissibleLayers.add(entry);
         return () => { openDismissibleLayers.delete(entry); };
-    }, [open, dismissible, fromNode, surfaceNode]);
+    }, [open, dismissible, fromNode, surfaceNode, layer]);
 
     const handleOpenChange = (next, details) => {
         const owner = fromNode;
@@ -519,7 +576,19 @@ export function useLayer({
                 details?.cancel?.();
                 return;
             }
-            const childSurfaces = collectChildLegacySurfaces(surfaceRef.current);
+            if (focusLeftAnotherLayer(details, surfaceRef.current, owner)) {
+                details.cancel?.();
+                return;
+            }
+            const focused = details?.reason === 'escape-key' && focusedSibling(details.event, owner, layer);
+            if (focused) {
+                details.cancel?.();
+                const passed = { ...details, reason: 'escape-key', event: details.event, canceled: false };
+                passed.cancel = () => { passed.canceled = true; };
+                focused.close(passed);
+                return;
+            }
+            const childSurfaces = collectChildSurfaces(surfaceRef.current, openLegacySurfaces);
             if (childSurfaces.length > 0) {
                 if (details?.reason === 'escape-key') {
                     if (details?.event) letGoEscapes.add(details.event);
@@ -549,10 +618,14 @@ export function useLayer({
         }
     };
 
+    close.current = handleOpenChange;
+
     const { side, align } = sideAlignOf(placement);
-    const noRoomBeside = useNoRoomBeside({
-        open: open && !bounded,
+    const fit = usePlacementFit({
+        open,
         side,
+        align,
+        boundary: bounded?.collisionBoundary,
         anchor: anchorElement ?? triggerNode,
         surface: surfaceNode,
         sideOffset,
@@ -565,13 +638,13 @@ export function useLayer({
     };
 
     const contentProps = {
-        side: noRoomBeside ? 'bottom' : side,
+        ...fit,
         align,
         sideOffset,
         collisionPadding: bounded ? BOUNDED_COLLISION_PADDING : SCREEN_GAP,
         ...(anchor !== undefined ? { anchor: anchorElement ?? undefined } : {}),
         container: resolvedContainer,
-        onBeforeToggle: preventTopLayer,
+        onBeforeToggleCapture: preventTopLayer,
         ref: setSurfaceRef,
         ...(!SUPPORTS_TOP_LAYER && layer ? { style: { zIndex: `var(${layer})` } } : {}),
     };

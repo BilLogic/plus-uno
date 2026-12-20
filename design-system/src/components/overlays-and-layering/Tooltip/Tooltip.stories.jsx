@@ -276,7 +276,12 @@ export const Overflow = {
 };
 
 // Open and close at the component seam, including retained exit and OS reduction.
-const MotionTooltip = () => <Tooltip text="Session details" delayShow={0} delayHide={0}><Button text="Details" /></Tooltip>;
+// Padded so the trigger is not at the screen's corner, where the play's pointer goes when it leaves.
+const MotionTooltip = () => (
+    <div style={{ padding: 'var(--pad-x-lg)' }}>
+        <Tooltip text="Session details" delayShow={0} delayHide={0}><Button text="Details" /></Tooltip>
+    </div>
+);
 const tooltipMotionPlay = async ({ canvasElement }, reduced = false) => {
     const trigger = within(canvasElement).getByRole('button', { name: 'Details' });
     await userEvent.hover(trigger);

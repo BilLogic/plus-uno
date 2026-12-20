@@ -19,8 +19,8 @@ import './Tooltip.scss';
  * @param {string} [props.className]
  * @param {boolean} [props.open] - Controlled visibility (skips hover delay)
  * @param {boolean} [props.show] - Deprecated alias for `open`
- * @param {number} [props.delayShow=250] - ms before show on hover/focus
- * @param {number} [props.delayHide=400] - ms before hide
+ * @param {number} [props.delayShow=600] - ms before show on hover/focus
+ * @param {number} [props.delayHide=0] - ms before hide
  */
 const Tooltip = ({
     text,
@@ -31,8 +31,9 @@ const Tooltip = ({
     className = '',
     open: openProp,
     show,
-    delayShow = 250,
-    delayHide = 400,
+    delayShow = 600,
+    delayHide = 0,
+    ...outerTriggerProps
 }) => {
     if (show !== undefined) warnRenamed('Tooltip', 'show', 'open');
     const controlledOpen = openProp !== undefined ? openProp : show;
@@ -97,7 +98,7 @@ const Tooltip = ({
             container={layer.container}
         >
             <TooltipTrigger
-                render={(sdkProps) => renderTrigger(triggerElement, {
+                render={(sdkProps) => renderTrigger(renderTrigger(triggerElement)(outerTriggerProps), {
                     ref: setTriggerNode,
                     'aria-describedby': [
                         triggerElement.props['aria-describedby'],
@@ -140,9 +141,9 @@ Tooltip.propTypes = {
     open: PropTypes.bool,
     /** Deprecated alias for `open`. */
     show: PropTypes.bool,
-    /** Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 250. */
+    /** Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 600. */
     delayShow: PropTypes.number,
-    /** Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 400. */
+    /** Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0. */
     delayHide: PropTypes.number,
 };
 
