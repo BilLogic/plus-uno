@@ -776,8 +776,8 @@ const chooseIllness = async (canvasElement, dialog) => {
     await Promise.all((illness.closest('.plus-listbox--floating').getAnimations?.() ?? []).map((motion) => motion.finished.catch(() => {})));
     await expect(findEscapes(canvasElement)).toEqual([]);
     await userEvent.click(illness);
-    // The list leaves on its exit motion, which runs slowly in a window without focus.
-    await waitFor(() => expect(canvasElement.ownerDocument.body.querySelector('.plus-listbox--floating')).toBeNull(), { timeout: 5000 });
+    // The list leaves on its exit motion, which runs slowly in a window without focus. Closed, it stays in the page, hidden.
+    await waitFor(() => expect(canvasElement.ownerDocument.body.querySelector('.plus-listbox--floating:not([hidden])')).toBeNull(), { timeout: 5000 });
 };
 
 /** Calls off Monday's session at Westview K-8, more than 12 hours out, and waits for the Modal to close. */
