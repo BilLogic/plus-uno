@@ -1559,6 +1559,27 @@
           }
         },
         {
+          "name": "Timeline/dot-size",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--timeline-dot-size)"
+          }
+        },
+        {
+          "name": "Timeline/event-radius",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--timeline-event-radius)"
+          }
+        },
+        {
+          "name": "Timeline/gap",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--timeline-gap)"
+          }
+        },
+        {
           "name": "Avatar/size-96",
           "resolvedType": "FLOAT",
           "codeSyntax": {

@@ -177,6 +177,7 @@ export default defineConfig({
             '@ui-sdk/react/slider',
             '@ui-sdk/react/switch',
             '@ui-sdk/react/toggle',
+            '@ui-sdk/react/timeline',
             '@ui-sdk/react/tooltip',
             'axe-core',
             'motion/react',
