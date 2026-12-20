@@ -54,7 +54,7 @@ export const InUse = {
                         style={{
                             display: 'flex',
                             flexDirection: 'column',
-                            gap: 'var(--stack-xs)',
+                            gap: 'var(--stack-sm)',
                         }}
                     >
                         <span style={typeStyle('heading-xs')}>Check your email</span>

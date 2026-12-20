@@ -59,8 +59,15 @@
     border-block-start: var(--border-width-selected) solid var(--ds-icon-disabled);
 }
 
-.plus-one-time-code__boxes:not([data-disabled]):not(.plus-one-time-code__boxes--loading):not(.plus-one-time-code__boxes--invalid):hover .plus-one-time-code__box {
-    border-color: var(--ds-border-focused);
+// The boxes are one field, so they react to the pointer together.
+.plus-one-time-code__boxes {
+    @include plus-state(
+        $states: (
+            hovered: (border-color: var(--ds-border-focused)),
+        ),
+        $ring: false,
+        $hovered-selector: '&:hover:not([data-disabled]):not(.plus-one-time-code__boxes--loading):not(.plus-one-time-code__boxes--invalid) .plus-one-time-code__box'
+    );
 }
 
 .plus-one-time-code__boxes--invalid .plus-one-time-code__box {
