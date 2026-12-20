@@ -46,6 +46,12 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             expect(record.removeImpact).not.toMatch(/\b(He|She|His|Her)\b/);
         });
 
+        it('never signs up more tutors than a session needs', () => {
+            const slots = [...ALL_TUTORS, ...MY_TUTORS].flatMap((t) => createRecordForTutor(t, SUPERVISOR_ACCOUNT).schedule);
+            expect(slots.length).toBeGreaterThan(0);
+            slots.forEach((slot) => expect(slot.signedUp).toBeLessThanOrEqual(slot.needed));
+        });
+
         it('assigns Dana Morris supervisor for CMU tutors with surnames L to Z', () => {
             const zoeTutor = ALL_TUTORS.find((t) => t.surname === 'Lang');
             expect(zoeTutor).toBeDefined();

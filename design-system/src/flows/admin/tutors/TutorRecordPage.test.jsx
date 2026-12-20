@@ -124,10 +124,10 @@ describe('Flows › Admin › Tutor record', () => {
 
             expect(await screen.findByText('Tue 1:40 PM')).toBeInTheDocument();
             expect(screen.getByText('Lincoln Middle · Ms. Whitaker')).toBeInTheDocument();
-            expect(screen.getByText('7 of 5 tutors')).toBeInTheDocument();
+            expect(screen.getByText('5 of 5 tutors')).toBeInTheDocument();
             expect(screen.getAllByText('Fri 9:10 AM').length).toBeGreaterThanOrEqual(2);
             expect(screen.getAllByText('Roosevelt Middle · Ms. Park').length).toBeGreaterThanOrEqual(2);
-            expect(screen.getByText('6 of 5 tutors')).toBeInTheDocument();
+            expect(screen.getByText('4 of 5 tutors')).toBeInTheDocument();
         });
 
         it('navigates tabs using arrow keys', async () => {

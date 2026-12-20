@@ -169,10 +169,10 @@ export const Schedule = {
         await expectTabFillsPage(canvasElement);
         await expect(canvas.getByText('Tue 1:40 PM')).toBeInTheDocument();
         await expect(canvas.getByText('Lincoln Middle · Ms. Whitaker')).toBeInTheDocument();
-        await expect(canvas.getByText('7 of 5 tutors')).toBeInTheDocument();
+        await expect(canvas.getByText('5 of 5 tutors')).toBeInTheDocument();
         await expect(canvas.getAllByText('Fri 9:10 AM').length).toBeGreaterThanOrEqual(1);
         await expect(canvas.getAllByText('Roosevelt Middle · Ms. Park').length).toBeGreaterThanOrEqual(1);
-        await expect(canvas.getByText('6 of 5 tutors')).toBeInTheDocument();
+        await expect(canvas.getByText('4 of 5 tutors')).toBeInTheDocument();
     },
 };
 
@@ -251,6 +251,34 @@ export const CouldntLoad = {
         await expect(header).toBeInTheDocument();
         await expect(canvas.getByText('The record timed out. Nothing was changed.')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    },
+};
+
+const LOAD_STATES = ['ready', 'loading', 'failed'];
+
+/** The breadcrumb keeps its place while the record loads, once it has loaded, and after it failed to load. */
+export const TestBreadcrumbStaysPut = {
+    name: 'Test: breadcrumb stays put across load states',
+    tags: TEST,
+    render: (args) => LOAD_STATES.map((loadStatus) => (
+        <div key={loadStatus} data-load-status={loadStatus} style={{ blockSize: '100vh' }}>
+            <TutorRecordPage {...args} loadStatus={loadStatus} />
+        </div>
+    )),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByText('Loading tutor…');
+        await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
+        await canvas.findByText('Tutor record didn’t load');
+
+        // jsdom lays nothing out, so there every top is 0; the browser run measures them.
+        const [ready, loading, failed] = LOAD_STATES.map((loadStatus) => {
+            const page = canvasElement.querySelector(`[data-load-status="${loadStatus}"]`);
+            const breadcrumb = within(page).getByRole('navigation', { name: 'breadcrumb' });
+            return breadcrumb.getBoundingClientRect().top - page.getBoundingClientRect().top;
+        });
+        await expect(loading, 'loading against loaded').toBeCloseTo(ready, 0);
+        await expect(failed, 'failed against loaded').toBeCloseTo(ready, 0);
     },
 };
 
