@@ -1,6 +1,7 @@
 import React, { createContext, useContext } from 'react';
 import PropTypes from 'prop-types';
 import { PageViewBar, PageViewProvider, PageViewWell, layerProps, usePageView, usePageViewIds } from './PageView';
+import { pageFor } from './pageFor';
 import './BrowserFrame.scss';
 
 /**
@@ -21,7 +22,7 @@ const BrowserContext = createContext(false);
 
 const HOST = 'plus-uno.netlify.app';
 /** The bar of a window given no page: the app itself. */
-const APP = { title: '', path: '/app' };
+const APP = pageFor();
 const pageShape = PropTypes.shape({ title: PropTypes.string, path: PropTypes.string });
 const tabTitle = ({ title }) => (title ? `${title} · PLUS` : 'PLUS');
 

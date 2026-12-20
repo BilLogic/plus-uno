@@ -1,16 +1,19 @@
 import { useLayoutEffect, useSyncExternalStore } from 'react';
 import PropTypes from 'prop-types';
 
-let open = 0;
+let openCount = 0;
 const listeners = new Set();
-const change = (by) => {
-    open += by;
+const adjustOpenCount = (by) => {
+    openCount += by;
     listeners.forEach((listener) => listener());
 };
 const subscribe = (listener) => {
     listeners.add(listener);
     return () => listeners.delete(listener);
 };
+
+/** Whether a story context is a full page (`parameters.fullPage`) open on its own, not on a docs page. */
+export const isFullPageStory = ({ viewMode, parameters } = {}) => viewMode === 'story' && !!parameters?.fullPage;
 
 /**
  * Says that a full-page story is open on its own, for as long as it is mounted.
@@ -20,8 +23,8 @@ const subscribe = (listener) => {
 export const FullPageStory = ({ active, children }) => {
     useLayoutEffect(() => {
         if (!active) return undefined;
-        change(1);
-        return () => change(-1);
+        adjustOpenCount(1);
+        return () => adjustOpenCount(-1);
     }, [active]);
     return children;
 };
@@ -29,4 +32,4 @@ export const FullPageStory = ({ active, children }) => {
 FullPageStory.propTypes = { active: PropTypes.bool.isRequired, children: PropTypes.node.isRequired };
 
 /** Whether a full-page story is open on its own. */
-export const useFullPageStory = () => useSyncExternalStore(subscribe, () => open > 0);
+export const useFullPageStory = () => useSyncExternalStore(subscribe, () => openCount > 0);

@@ -1,11 +1,11 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import DocsAiAgent from './DocsAiAgent';
-import { FullPageStory } from './fullPageStory';
+import { FullPageStory, isFullPageStory } from './fullPageStory';
 
 const fab = () => screen.queryByRole('button', { name: 'Prototype links' });
 const Preview = ({ fullPage, viewMode }) => (
-    <FullPageStory active={fullPage && viewMode === 'story'}><p>story</p></FullPageStory>
+    <FullPageStory active={isFullPageStory({ viewMode, parameters: { fullPage } })}><p>story</p></FullPageStory>
 );
 
 describe('the docs floating button steps aside for a full-page story', () => {

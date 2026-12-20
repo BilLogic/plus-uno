@@ -25,8 +25,8 @@ export const docsHref = (id, type) => (
 /** The floating button's AI chat action: opens chat in the popup. No button while a full-page story is open: it would cover the screen. */
 const AgentAction = () => {
     const { dispatch } = useAiChat();
-    const isFullPageStory = useFullPageStory();
-    if (isFullPageStory) return null;
+    const fullPageStoryOpen = useFullPageStory();
+    if (fullPageStoryOpen) return null;
     return (
         <DocsFab aiAgent={(
             <IconButton

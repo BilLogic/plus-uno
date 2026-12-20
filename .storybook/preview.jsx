@@ -12,7 +12,7 @@ import { mountInPageAnchors } from '../design-system/src/storybook-docs/lib/in-p
 import BrowserFrame from '../design-system/src/storybook-docs/chrome/BrowserFrame';
 import { browserFor, ownsBrowserWindow } from '../design-system/src/storybook-docs/chrome/browserFor';
 import { pageFor } from '../design-system/src/storybook-docs/chrome/pageFor';
-import { FullPageStory } from '../design-system/src/storybook-docs/chrome/fullPageStory';
+import { FullPageStory, isFullPageStory } from '../design-system/src/storybook-docs/chrome/fullPageStory';
 import { applyColorModes, COLOR_SCHEME_QUERY } from '../design-system/src/storybook-docs/lib/color-modes.js';
 import { startAgentBridge } from '../design-system/src/lib/agentBridge.js';
 
@@ -292,7 +292,7 @@ const preview = {
     ),
     // The docs' floating button steps aside while a full page is open on its own.
     (Story, context) => (
-      <FullPageStory active={context.viewMode === 'story' && !!context.parameters.fullPage}>
+      <FullPageStory active={isFullPageStory(context)}>
         <Story />
       </FullPageStory>
     ),
