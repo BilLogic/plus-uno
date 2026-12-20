@@ -436,6 +436,22 @@ describe('Tabs — narrow', () => {
         expect(screen.getByText('Inactive list')).toBeInTheDocument();
     });
 
+    it('menu: opens on the checked row when it is not the first, by keyboard and by mouse', async () => {
+        const user = userEvent.setup();
+        renderViews({ overflow: 'menu', defaultActiveKey: 'Inactive' });
+        const trigger = screen.getByRole('button', { name: 'Inactive' });
+        const checked = () => screen.getByRole('menuitemradio', { name: 'Inactive' });
+        trigger.focus();
+        await user.keyboard('{Enter}');
+        await waitFor(() => expect(checked()).toHaveFocus());
+        await user.keyboard('{ArrowDown}');
+        expect(screen.getByRole('menuitemradio', { name: 'All' })).toHaveFocus();
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+        await user.click(trigger);
+        await waitFor(() => expect(checked()).toHaveFocus());
+    });
+
     it('menu: names the trigger from the strip label and labels the panel with it', () => {
         const { container } = renderViews({ overflow: 'menu', 'aria-label': 'Views' });
         const trigger = screen.getByRole('button', { name: 'Views: Active' });

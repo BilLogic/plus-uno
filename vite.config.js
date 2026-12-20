@@ -161,6 +161,8 @@ export default defineConfig({
             '@ui-sdk/react/field',
             '@ui-sdk/react/hover-card',
             '@ui-sdk/react/input',
+            '@ui-sdk/react/menu',
+            '@ui-sdk/react/menubar',
             '@ui-sdk/react/meter',
             '@ui-sdk/react/number-input',
             '@ui-sdk/react/password-input',

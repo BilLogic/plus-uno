@@ -219,7 +219,7 @@ const MENU_GROUP = 'lib/menu/MenuGroup.scss';
 test('Menu item: neutral hovered and pressed, selected neutral ink, focus ring inside only', () => {
   expectRule(MENU_GROUP, '.plus-menu-item:hover', { 'background-color': layer('--ds-background-neutral-subtle-hovered') });
   expectRule(MENU_GROUP, '.plus-menu-item:active', { 'background-color': layer('--ds-background-neutral-subtle-pressed') });
-  expectRule(MENU_GROUP, '.plus-menu-item[aria-current=true]', { 'background-color': layer('--ds-background-selected') });
+  expectRule(MENU_GROUP, '.plus-menu-item.plus-menu-item--selected', { 'background-color': layer('--ds-background-selected') });
   // Inside the row: a row spans the scrolling menu's full width, so a ring outside it is clipped.
   expectRule(MENU_GROUP, '.plus-menu-item:focus-visible', DS_RING_INSIDE);
   expectNoFill(MENU_GROUP, '.plus-menu-item:focus-visible');

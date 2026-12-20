@@ -592,5 +592,14 @@ export const NarrowMenu = {
         await waitFor(() => expect(body.queryAllByRole('menuitemradio')).toHaveLength(0));
         await expect(await canvas.findByRole('button', { name: 'All' }), 'the pill names the new view').toBeInTheDocument();
         await expect(canvas.getByText('All students')).toBeInTheDocument();
+
+        // Opened again, the arrow keys start from the checked view.
+        canvas.getByRole('button', { name: 'All' }).focus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(body.getByRole('menuitemradio', { name: 'All' })).toHaveFocus());
+        await userEvent.keyboard('{ArrowUp}');
+        await expect(body.getByRole('menuitemradio', { name: 'Inactive' })).toHaveFocus();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(body.queryAllByRole('menuitemradio')).toHaveLength(0));
     },
 };

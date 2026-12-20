@@ -1,7 +1,8 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Button, Icon } from '@/components';
-import { ButtonItem, LinkItem, Section } from '@/lib/menu';
+import { ButtonItem, CheckboxItem, LinkItem, RadioItem, Section } from '@/lib/menu';
+import MenubarRow from './Menubar';
 import { DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { computedShadow, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
@@ -110,7 +111,7 @@ export const WithSections = () => (
         <DropdownMenu trigger={<Button>Views</Button>}>
             <Section title="Manage">
                 <ButtonItem onClick={() => {}}>Rename</ButtonItem>
-                <ButtonItem onClick={() => {}} isDisabled>Archive</ButtonItem>
+                <ButtonItem onClick={() => {}} disabled>Archive</ButtonItem>
             </Section>
             <Section title="Go to" hasSeparator>
                 <LinkItem href="#report">Open report</LinkItem>
@@ -121,7 +122,7 @@ export const WithSections = () => (
 
 export const Loading = () => (
     <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 224px' /* demo frame */ }}>
-        <DropdownMenu trigger={<Button>Assignees</Button>} isLoading isOpen onOpenChange={() => {}} />
+        <DropdownMenu trigger={<Button>Assignees</Button>} isLoading open onOpenChange={() => {}} />
     </div>
 );
 
@@ -134,7 +135,7 @@ Loading.play = async ({ canvasElement }) => {
 /** After a failed load the menu says so and offers Retry, which leaves the menu open. */
 export const LoadFailed = () => (
     <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 224px' /* demo frame */ }}>
-        <DropdownMenu trigger={<Button>Assignees</Button>} hasError onRetry={onRetry} isOpen onOpenChange={() => {}} />
+        <DropdownMenu trigger={<Button>Assignees</Button>} hasError onRetry={onRetry} open onOpenChange={() => {}} />
     </div>
 );
 
@@ -251,7 +252,7 @@ export const Default = {
 export const Open = {
     render: () => (
         <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 224px' /* demo frame */ }}>
-            <DropdownMenu trigger={<Button text="Actions" />} isOpen onOpenChange={noop}>
+            <DropdownMenu trigger={<Button text="Actions" />} open onOpenChange={noop}>
                 {basicMenu}
             </DropdownMenu>
         </div>
@@ -284,7 +285,7 @@ export const OpensWithAFade = {
 export const CompactRows = {
     render: () => (
         <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 224px' /* demo frame */ }}>
-            <DropdownMenu trigger={<Button text="Compact" />} spacing="compact" isOpen onOpenChange={noop}>
+            <DropdownMenu trigger={<Button text="Compact" />} spacing="compact" open onOpenChange={noop}>
                 {basicMenu}
             </DropdownMenu>
         </div>
@@ -298,9 +299,9 @@ export const CompactRows = {
 export const DisabledRow = {
     render: () => (
         <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 224px' /* demo frame */ }}>
-            <DropdownMenu trigger={<Button text="Manage" />} isOpen onOpenChange={noop}>
+            <DropdownMenu trigger={<Button text="Manage" />} open onOpenChange={noop}>
                 <ButtonItem onClick={noop}>Rename</ButtonItem>
-                <ButtonItem onClick={noop} isDisabled>Archive</ButtonItem>
+                <ButtonItem onClick={noop} disabled>Archive</ButtonItem>
             </DropdownMenu>
         </div>
     ),
@@ -315,9 +316,9 @@ export const DisabledRow = {
 export const DisabledRowWithReason = {
     render: () => (
         <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 224px' /* demo frame */ }}>
-            <DropdownMenu trigger={<Button text="Manage" />} isOpen onOpenChange={noop}>
+            <DropdownMenu trigger={<Button text="Manage" />} open onOpenChange={noop}>
                 <ButtonItem onClick={noop}>Rename</ButtonItem>
-                <ButtonItem onClick={noop} isDisabled description="End the open session first">Archive</ButtonItem>
+                <ButtonItem onClick={noop} disabled description="End the open session first">Archive</ButtonItem>
             </DropdownMenu>
         </div>
     ),
@@ -334,7 +335,7 @@ export const HoveredState = {
     parameters: { docs: { disable: true } },
     render: () => (
         <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 224px' /* demo frame */ }}>
-            <DropdownMenu trigger={<Button text="Actions" />} isOpen onOpenChange={noop}>
+            <DropdownMenu trigger={<Button text="Actions" />} open onOpenChange={noop}>
                 {basicMenu}
             </DropdownMenu>
         </div>
@@ -443,7 +444,6 @@ export const BestPracticesLive = {
             await expect(well.scrollWidth).toBeLessThanOrEqual(well.clientWidth + 1);
             for (const el of [well, ...well.querySelectorAll('*')]) {
                 await expect(['1', 'normal']).toContain(win.getComputedStyle(el).zoom);
-                if (el.hasAttribute('data-base-ui-focus-guard')) continue;
                 const rect = el.getBoundingClientRect();
                 if (rect.width > 0) {
                     await expect(rect.left).toBeGreaterThanOrEqual(cardRect.left - 1);
@@ -468,6 +468,9 @@ export const BestPracticesLive = {
             await waitFor(() => expect(within(dontCard).getByRole('menuitem', { name: dontFirst })).toBeVisible());
 
             await userEvent.click(doTrigger);
+            // A mouse press puts focus on the menu; the first arrow key takes it to the first row.
+            await waitFor(() => expect(within(doCard).getByRole('menu')).toHaveFocus());
+            await userEvent.keyboard('{ArrowDown}');
             await waitFor(() => expect(within(doCard).getByRole('menuitem', { name: doItems[0] })).toHaveFocus());
             await userEvent.keyboard('{ArrowDown}');
             await waitFor(() => expect(within(doCard).getByRole('menuitem', { name: doItems[1] })).toHaveFocus());
@@ -477,7 +480,7 @@ export const BestPracticesLive = {
             await waitFor(() => expect(within(dontCard).queryByRole('menuitem', { name: dontFirst })).toBeNull());
             await waitFor(() => expect(within(doCard).getByRole('menuitem', { name: doItems[0] })).toBeVisible());
             await userEvent.click(within(dontCard).getByRole('button', { name: 'Session actions' }));
-            await waitFor(() => expect(within(dontCard).getByRole('menuitem', { name: dontFirst })).toHaveFocus());
+            await waitFor(() => expect(within(dontCard).getByRole('menu')).toHaveFocus());
         }
     },
 };
@@ -508,6 +511,82 @@ export const Overflow = {
         await expect(menu.getBoundingClientRect().right).toBeLessThanOrEqual(doc.documentElement.clientWidth);
         await expect(Math.round(long.getBoundingClientRect().height)).toBe(Math.round(within(menu).getByRole('menuitem', { name: 'Lincoln Middle' }).getBoundingClientRect().height));
         await expectFullTextReachable(canvasElement, long, LONG_SCHOOL);
+        await userEvent.keyboard('{Escape}');
+    },
+};
+
+/** Checkbox and radio rows keep the menu open when chosen; radio rows sit in a Section that holds the chosen value. Callers pass the tick in elemAfter. */
+export const CheckboxAndRadioRows = {
+    render: () => {
+        const Example = () => {
+            const [hidden, setHidden] = React.useState(false);
+            const [sort, setSort] = React.useState('name');
+            const tick = <Icon name="check" size={16} />;
+            return (
+                <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 224px' /* demo frame */ }}>
+                    <DropdownMenu trigger={<Button text="View" iconAfter={<Icon name="angle-down" size={12} />} />}>
+                        <Section title="Show">
+                            <CheckboxItem checked={hidden} onCheckedChange={setHidden} elemAfter={hidden ? tick : undefined}>
+                                Hidden files
+                            </CheckboxItem>
+                        </Section>
+                        <Section title="Sort by" hasSeparator value={sort} onValueChange={setSort}>
+                            <RadioItem value="name" elemAfter={sort === 'name' ? tick : undefined}>Name</RadioItem>
+                            <RadioItem value="date" elemAfter={sort === 'date' ? tick : undefined}>Date</RadioItem>
+                        </Section>
+                    </DropdownMenu>
+                </div>
+            );
+        };
+        return <Example />;
+    },
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'View' }));
+        const page = body(canvasElement);
+        const check = await page.findByRole('menuitemcheckbox', { name: 'Hidden files' });
+        await userEvent.click(check);
+        await expect(page.getByRole('menuitemcheckbox', { name: 'Hidden files' })).toHaveAttribute('aria-checked', 'true');
+        await userEvent.click(page.getByRole('menuitemradio', { name: 'Date' }));
+        await expect(page.getByRole('menuitemradio', { name: 'Date' })).toHaveAttribute('aria-checked', 'true');
+        await expect(page.getByRole('menuitemradio', { name: 'Name' })).toHaveAttribute('aria-checked', 'false');
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(page.queryByRole('menu')).toBeNull());
+    },
+};
+
+/** Menubar: several menus in one row with one tab stop. Right moves to the next trigger, Down opens, and Right while open opens the next menu. */
+export const Menubar = {
+    render: () => (
+        <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 160px' /* demo frame */ }}>
+            <MenubarRow label="Session menus">
+                <DropdownMenu trigger={<Button text="File" appearance="subtle" />}>
+                    <ButtonItem onClick={noop}>New session</ButtonItem>
+                    <ButtonItem onClick={noop}>Open</ButtonItem>
+                </DropdownMenu>
+                <DropdownMenu trigger={<Button text="Edit" appearance="subtle" />}>
+                    <ButtonItem onClick={noop}>Rename</ButtonItem>
+                    <ButtonItem onClick={noop}>Duplicate</ButtonItem>
+                </DropdownMenu>
+                <DropdownMenu trigger={<Button text="View" appearance="subtle" />}>
+                    <ButtonItem onClick={noop}>Zoom in</ButtonItem>
+                    <ButtonItem onClick={noop}>Zoom out</ButtonItem>
+                </DropdownMenu>
+            </MenubarRow>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const bar = within(canvasElement).getByRole('menubar', { name: 'Session menus' });
+        const file = within(bar).getByRole('menuitem', { name: 'File' });
+        file.focus();
+        await userEvent.keyboard('{ArrowRight}');
+        const edit = within(bar).getByRole('menuitem', { name: 'Edit' });
+        await expect(edit).toHaveFocus();
+        await userEvent.keyboard('{ArrowDown}');
+        const page = body(canvasElement);
+        await page.findByRole('menuitem', { name: 'Rename' });
+        await userEvent.keyboard('{ArrowRight}');
+        await page.findByRole('menuitem', { name: 'Zoom in' });
+        await waitFor(() => expect(page.queryByRole('menuitem', { name: 'Rename' })).toBeNull());
         await userEvent.keyboard('{Escape}');
     },
 };

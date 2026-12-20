@@ -11240,17 +11240,20 @@
    * menu; a keyboard open is instant, the in-app Reduced setting shows it with no
    * animation, and the system's reduced-motion setting keeps the fade.
    */
-  .plus-dropdown-menu-positioner {
-    z-index: var(--layer-popup);
-  }
   .plus-dropdown-menu {
+    display: block;
+    z-index: var(--layer-popup);
+    padding: 0;
     box-sizing: border-box;
     max-height: var(--dropdown-menu-max-height);
     max-width: var(--dropdown-menu-max-width);
     overflow: hidden;
     background-color: var(--ds-surface-overlay);
+    color: var(--ds-text);
     border: var(--border-width-default) solid transparent;
     border-radius: var(--popup-radius);
+    outline: none;
+    box-shadow: none;
     box-shadow: var(--ds-shadow-overlay);
     animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
@@ -11278,6 +11281,9 @@
   .plus-dropdown-menu[data-open][data-instant=click], .plus-dropdown-menu[data-instant=keyboard] {
     animation: none;
   }
+  .plus-dropdown-menu[hidden] {
+    display: none;
+  }
   .plus-dropdown-menu .plus-menu-group {
     max-height: var(--dropdown-menu-max-height);
   }
@@ -11289,6 +11295,12 @@
     color: var(--ds-text-subtle);
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
+  }
+  .plus-menubar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--inline-md);
   }
   .plus-fieldset {
     display: flex;
@@ -18967,6 +18979,7 @@
     background: none;
     text-decoration: none;
     cursor: pointer;
+    user-select: none;
   }
   .plus-menu-item:hover, .plus-menu-item[data-hovered] {
     background-color: var(--ds-background-neutral-subtle-hovered);
@@ -18974,7 +18987,7 @@
   .plus-menu-item:active, .plus-menu-item[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
-  .plus-menu-item.active, .plus-menu-item[aria-selected=true], .plus-menu-item[aria-current=true], .plus-menu-item[data-selected] {
+  .plus-menu-item.plus-menu-item--selected {
     background-color: var(--ds-background-selected);
   }
   .plus-menu-item:disabled, .plus-menu-item[aria-disabled=true], .plus-menu-item[data-disabled] {
