@@ -381,6 +381,7 @@ export const FAMILIES = [
   { family: 'image-cropper', prefix: '--cropper-', what: 'the Image cropper maximum height, corner radius, room around the picture and handle size' },
   { family: 'color-picker', prefix: '--picker-', what: 'the Color picker area height, hue slider height, color square radius and dot size' },
   { family: 'timeline', prefix: '--timeline-', what: 'the Timeline dot size, event focus ring radius and gap between events' },
+  { family: 'waterfall', prefix: '--waterfall-bar-', what: 'the Waterfall bar height, corner radius, narrowest width and the room kept for its time' },
   { family: 'tooltip', prefix: '--tooltip-', what: 'Tooltip maximum width and vertical padding' },
   { family: 'tile', prefix: '--tile-', what: 'Tile radius where a size has no shared radius role' },
   { family: 'col', prefix: '--col-', what: 'grid column widths' },

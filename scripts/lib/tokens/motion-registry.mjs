@@ -666,6 +666,13 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'Waterfall',
+    tier: 'component',
+    events: {
+      expand: { transition: 'Expand and collapse', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Rows open and close under their group by spring height. Bars move to new times at once. Reduced motion holds the final size and fades.' },
+    },
+  },
+  {
     name: 'TreeTable',
     tier: 'component',
     events: {

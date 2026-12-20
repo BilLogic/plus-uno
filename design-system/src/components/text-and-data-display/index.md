@@ -2,7 +2,7 @@
 
 # Text and data display
 
-12 components. Each row links to the generated facts; the three columns after it are the
+13 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -40,6 +40,12 @@ authored half, counted rather than assumed.
 - **[VisuallyHidden](VisuallyHidden/index.md)** — Use `VisuallyHidden` when the words a screen reader needs are not words a sighted person needs: the name of an icon-only button, the title of a table column that holds only checkboxes, the count in a status message, a table caption the layout already explains.
   - For an icon-only button that already takes a required `label` prop, use `IconButton`.
   - For a short visible label on hover and focus over a control, use `Tooltip`.
+- **[Waterfall](Waterfall/index.md)** — No PLUS screen uses `Waterfall` yet. It fits diagnostic views such as showing why an uno-bot answer took six seconds.
+  - To compare totals, such as minutes per student, use a bar chart instead.
+  - To show a value over days or weeks, use a line chart.
+  - `Timeline`: use for dated events in chronological order.
+  - `TreeTable`: use for nested rows with multiple columns of data.
+  - `ProgressTracker`: use for sequential steps a person works through.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
@@ -55,8 +61,9 @@ authored half, counted rather than assumed.
 | [Tree](Tree/index.md) | 17 | ✅ | ✕ | ✅ |
 | [TreeTable](TreeTable/index.md) | 12 | ✅ | ✅ | ✅ |
 | [VisuallyHidden](VisuallyHidden/index.md) | 3 | ✅ | ✅ | ✅ |
+| [Waterfall](Waterfall/index.md) | 14 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 12/12 (100%) · Correct/incorrect 9/12 (75%) · Accessibility 12/12 (100%)
+**Authored coverage:** When to use 13/13 (100%) · Correct/incorrect 9/13 (69%) · Accessibility 13/13 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

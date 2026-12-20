@@ -279,6 +279,10 @@ Tokens one component owns, named for it.
 --toggle-track-height-20  /* Track height of a Toggle with size 20. */
 --toggle-track-width-16  /* Track width of a Toggle with size 16. */
 --toggle-track-width-20  /* Track width of a Toggle with size 20. */
+--waterfall-bar-height  /* Height of a step's bar in a Waterfall. */
+--waterfall-bar-label-width  /* Room kept after the time axis in a Waterfall, for the time beside the last bar. */
+--waterfall-bar-min-width  /* Narrowest a bar is drawn in a Waterfall, so a very short step still shows. */
+--waterfall-bar-radius  /* Corner rounding of a bar in a Waterfall. */
 ```
 
 ## Layers

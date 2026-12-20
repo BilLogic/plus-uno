@@ -332,6 +332,10 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Color picker | `--picker-track-height` |  |
 | Color picker | `--picker-chip-radius` |  |
 | Color picker | `--picker-thumb-size` |  |
+| Waterfall | `--waterfall-bar-height` |  |
+| Waterfall | `--waterfall-bar-label-width` |  |
+| Waterfall | `--waterfall-bar-min-width` |  |
+| Waterfall | `--waterfall-bar-radius` |  |
 | Image cropper | `--cropper-edge` |  |
 | Image cropper | `--cropper-frame-pad` |  |
 | Image cropper | `--cropper-handle-radius` |  |
