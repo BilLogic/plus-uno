@@ -340,7 +340,7 @@ export const ExportThisList = {
     args: {
         view: 'my-tutors',
         tutors: MY_TUTORS,
-        defaultExportModal: { isOpen: true, mode: 'list' },
+        defaultExportModal: { open: true, mode: 'list' },
     },
     play: async ({ canvasElement }) => {
         const body = within(canvasElement.ownerDocument.body);
@@ -360,7 +360,7 @@ export const ExportSelectedRows = {
         view: 'my-tutors',
         tutors: MY_TUTORS,
         defaultSelectedRowKeys: ['dev-kapoor', 'marcus-chen', 'evan-brooks'],
-        defaultExportModal: { isOpen: true, mode: 'selected' },
+        defaultExportModal: { open: true, mode: 'selected' },
     },
     play: async ({ canvasElement }) => {
         const body = within(canvasElement.ownerDocument.body);
@@ -665,7 +665,7 @@ export const AddOneTutor = {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
         defaultAddTutorsModal: {
-            isOpen: true,
+            open: true,
             defaultActiveTab: 'individual',
         },
     },
@@ -698,7 +698,7 @@ export const FieldErrors = {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
         defaultAddTutorsModal: {
-            isOpen: true,
+            open: true,
             defaultActiveTab: 'individual',
             defaultTried: true,
         },
@@ -725,7 +725,7 @@ export const DuplicateEmail = {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
         defaultAddTutorsModal: {
-            isOpen: true,
+            open: true,
             defaultActiveTab: 'individual',
             initialValues: SAMPLE_DUPLICATE_TUTOR,
         },
@@ -746,6 +746,14 @@ export const DuplicateEmail = {
         const linkStyle = window.getComputedStyle(profileLink);
         await expect(linkStyle.fontSize).toBe(window.getComputedStyle(sentence).fontSize);
         await expect(parseFloat(linkStyle.paddingInlineStart) || 0).toBe(0);
+        // The Link takes its own click, by mouse and by Enter, and keeps the page in place.
+        const startHash = window.location.hash;
+        await userEvent.click(profileLink);
+        await expect(window.location.hash).toBe(startHash);
+        profileLink.focus();
+        await userEvent.keyboard('{Enter}');
+        await expect(window.location.hash).toBe(startHash);
+        await expect(within(dialog).getByRole('textbox', { name: 'PLUS account email' })).toHaveValue('marcus.chen@example.edu');
 
         const addBtn = within(dialog).getByRole('button', { name: 'Add tutor' });
         await expect(addBtn).toBeEnabled();
@@ -760,7 +768,7 @@ export const AddDidntWork = {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
         defaultAddTutorsModal: {
-            isOpen: true,
+            open: true,
             defaultActiveTab: 'individual',
             defaultFailed: true,
             initialValues: SAMPLE_FAILED_TUTOR,
@@ -791,7 +799,7 @@ export const ChooseACSV = {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
         defaultAddTutorsModal: {
-            isOpen: true,
+            open: true,
             defaultActiveTab: 'multiple',
             defaultStep: 'upload',
         },
@@ -826,7 +834,7 @@ export const ReadingTheFile = {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
         defaultAddTutorsModal: {
-            isOpen: true,
+            open: true,
             defaultActiveTab: 'multiple',
             defaultStep: 'parsing',
         },
@@ -856,7 +864,7 @@ export const RowsNeedAttention = {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
         defaultAddTutorsModal: {
-            isOpen: true,
+            open: true,
             defaultActiveTab: 'multiple',
             defaultStep: 'rows',
         },
@@ -917,7 +925,7 @@ export const TestAddOneTutorFlow = {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
         defaultAddTutorsModal: {
-            isOpen: true,
+            open: true,
             defaultActiveTab: 'individual',
         },
     },
@@ -965,7 +973,7 @@ export const TestFixAttentionRows = {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
         defaultAddTutorsModal: {
-            isOpen: true,
+            open: true,
             defaultActiveTab: 'multiple',
             defaultStep: 'rows',
         },
@@ -1011,7 +1019,7 @@ export const TestChooseFileFlow = {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
         defaultAddTutorsModal: {
-            isOpen: true,
+            open: true,
             defaultActiveTab: 'multiple',
             defaultStep: 'upload',
         },
@@ -1043,7 +1051,7 @@ export const TestImportFlow = {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
         defaultAddTutorsModal: {
-            isOpen: true,
+            open: true,
             defaultActiveTab: 'multiple',
             defaultStep: 'rows',
         },
