@@ -7,8 +7,8 @@ import { MONTHS } from './sessions/slotDates.js';
  * session, and the session shown added to today's when it is not among them.
  */
 
-/** A switcher line: "Lincoln Middle · Ms. Whitaker · today 3:30". */
-export const switcherText = (session) => `${session.school} · ${session.teacher} · ${session.startLabel}`;
+/** A switcher line: the teacher, then the time: "Ms. Whitaker · 3:30 PM" today, "Ms. Whitaker · Wed Nov 18 3:30 PM" another day. */
+export const switcherText = (session) => `${session.teacher} · ${(session.startLabel ?? '').replace(/^today\s+/, '')}`;
 
 /** The switcher's options, one per session, in the order given. */
 export const switcherOptions = (sessions) => sessions.map((s) => ({ id: s.id, text: switcherText(s) }));

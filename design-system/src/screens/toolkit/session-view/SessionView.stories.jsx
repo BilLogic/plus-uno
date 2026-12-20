@@ -9,11 +9,13 @@ import {
     PEAK_RECORDED,
     PEAK_ROSTER,
     PRE_SESSION_ROSTER,
+    REFLECTION_SESSION,
     REPORT_SENT_TIME,
     ROSTER_OUTCOMES,
     WALK_IN,
     WORKING_RECORDED,
 } from '@/flows/toolkit/fixtures.js';
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import SessionFlow from '@/flows/toolkit/session/SessionFlow.jsx';
 import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from '@/flows/toolkit/session/studentRowsTesting.js';
 
@@ -210,6 +212,34 @@ export const TestChecklistWalk = {
 };
 
 /**
+ * The fault in a switcher line, or null: the text from its start to the end of the
+ * teacher must sit inside every clipping box around it (an ellipsis or overflow
+ * cuts it otherwise). Widths are only real in a browser, so jsdom reports none.
+ */
+const teacherFault = (el) => {
+    if (navigator.userAgent.includes('jsdom')) return null;
+    const doc = el.ownerDocument;
+    const label = el.textContent.trim();
+    const walker = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const at = node.textContent.indexOf(' · ');
+        if (at < 0) continue;
+        const range = doc.createRange();
+        range.setStart(node, 0);
+        range.setEnd(node, at);
+        const end = range.getBoundingClientRect().right;
+        for (let box = node.parentElement; box; box = box === el ? null : box.parentElement) {
+            const clips = box === el || getComputedStyle(box).overflowX !== 'visible';
+            if (clips && end > box.getBoundingClientRect().right + 0.5) return `teacher cut: ${label}`;
+        }
+        return null;
+    }
+    return `no teacher in: ${label}`;
+};
+/** A session on another day than today, for the switcher's other-day line. */
+const OTHER_DAY = { id: 'lincoln-nov-18', school: 'Lincoln Middle', teacher: 'Ms. Whitaker', startLabel: 'Wed Nov 18 3:30 PM' };
+
+/**
  * Board 6.2, Session switcher: tutor. On Work with students, the switcher is
  * open on the sessions the tutor signed up for today, in time order, today's
  * Lincoln Middle session chosen.
@@ -220,12 +250,33 @@ export const SessionSwitcherTutor = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Work with students');
-        await userEvent.click(within(nav(canvas)).getByRole('button', { name: 'Switch session: Lincoln Middle · Ms. Whitaker · today 3:30 PM' }));
+        const switcher = within(nav(canvas)).getByRole('button', { name: 'Switch session: Ms. Whitaker · 3:30 PM' });
+        await userEvent.click(switcher);
         const options = await page(canvasElement).findAllByRole('menuitem');
         await expect(options.map((o) => o.textContent)).toEqual([
-            'Westview K-8 · Mr. Okafor · today 2:15 PM',
-            'Lincoln Middle · Ms. Whitaker · today 3:30 PM',
+            'Mr. Okafor · 2:15 PM',
+            'Ms. Whitaker · 3:30 PM',
         ]);
+        // The teacher reads whole in the button and in every row.
+        await expect(teacherFault(switcher), 'the button').toBeNull();
+        await expect(options.map(teacherFault).filter(Boolean), 'the rows').toEqual([]);
+    },
+};
+
+/** Session switcher for a session on another day: its day and time follow the teacher. */
+export const SessionSwitcherOtherDay = {
+    name: 'Session switcher: another day',
+    args: { initialStage: 'work-with-students', session: { ...REFLECTION_SESSION, ...OTHER_DAY } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        const switcher = within(nav(canvas)).getByRole('button', { name: /^Switch session: / });
+        await expect(switcher).toHaveAccessibleName('Switch session: Ms. Whitaker · Wed Nov 18 3:30 PM');
+        await userEvent.click(switcher);
+        const options = await page(canvasElement).findAllByRole('menuitem');
+        await expect(options.map((o) => o.textContent)).toContain('Ms. Whitaker · Wed Nov 18 3:30 PM');
+        await expect(teacherFault(switcher), 'the button').toBeNull();
+        await expect(options.map(teacherFault).filter(Boolean), 'the rows').toEqual([]);
     },
 };
 
@@ -238,14 +289,14 @@ export const TestSwitchSessions = {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Work with students');
         await userEvent.click(within(nav(canvas)).getByRole('button', { name: /^Switch session/ }));
-        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: 'Westview K-8 · Mr. Okafor · today 2:15 PM' }));
+        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: 'Mr. Okafor · 2:15 PM' }));
         await pageTitle(canvas, 'Get ready');
         await expect(stage(canvas, 'Get ready')).not.toHaveTextContent('Done');
         // The first menu has finished closing before the switcher opens again.
         await waitFor(() => expect(page(canvasElement).queryByRole('menu')).toBeNull());
 
         await userEvent.click(within(nav(canvas)).getByRole('button', { name: /^Switch session/ }));
-        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: 'Lincoln Middle · Ms. Whitaker · today 3:30 PM' }));
+        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: 'Ms. Whitaker · 3:30 PM' }));
         await pageTitle(canvas, 'Work with students');
         await expect(stage(canvas, 'Get ready')).toHaveTextContent('Done');
     },
@@ -822,6 +873,11 @@ export const NeedHelpRequest = {
         await expect(within(help).getByRole('button', { name: 'Not now' })).toBeInTheDocument();
         await expect(within(help).getByRole('button', { name: 'Request lead tutor' })).toBeInTheDocument();
         await expect(args.onRequestLead).not.toHaveBeenCalled();
+        // The buttons sit 8px apart, so the focus ring on one does not touch the other.
+        const notNow = within(help).getByRole('button', { name: 'Not now' }).getBoundingClientRect();
+        const request = within(help).getByRole('button', { name: 'Request lead tutor' }).getBoundingClientRect();
+        // jsdom lays nothing out, so it has no gap to measure.
+        if (request.width > 0) await expect(request.left - notNow.right).toBeGreaterThanOrEqual(8);
     },
 };
 
@@ -913,6 +969,9 @@ const pageFaults = (canvasElement, canvas) => {
 /** Test stories: run by the test runners, kept out of the sidebar. */
 const TEST = ['!dev'];
 
+/** A story that measures the layout: it runs in the browser only, since jsdom lays nothing out. */
+const MEASURES = { tags: [...TEST, 'measures-layout'] };
+
 /** Measures on a 1280 screen, in the page's own fonts, once the Sidebar is docked open beside the page. */
 const AT_1280 = {
     tags: [...TEST, 'measures-layout'],
@@ -982,6 +1041,37 @@ export const TestStudentRowsFitAt1280 = {
         await expect(studentsTable(canvas), 'the rows are drawn').toBeVisible();
         await expect(tableFaults(canvas), 'Students').toEqual([]);
         await expect(pageFaults(canvasElement, canvas), 'Work with students').toEqual([]);
+    },
+};
+
+/**
+ * At 768 by 1024, Work with students at its peak of eleven students: every
+ * name reads whole and each row's Notes and goals button sits inside the
+ * table's visible box, with no sideways scroll.
+ */
+export const TestStudentRowsFitAt768 = {
+    name: 'Test: Work with students fits at 768',
+    ...MEASURES,
+    args: { initialStage: 'work-with-students', roster: PEAK_ROSTER, initialRecorded: PEAK_RECORDED },
+    play: async ({ canvasElement }) => {
+        await withTestViewport(768, 1024, async () => {
+            const canvas = within(canvasElement);
+            await pageTitle(canvas, 'Work with students');
+            await canvasElement.ownerDocument.fonts?.ready;
+            const table = await canvas.findByRole('table', { name: 'Students' });
+            const box = table.closest('.plus-dynamic-table');
+            await waitFor(() => expect(tableFaults(canvas), 'Students').toEqual([]));
+            const names = [...table.querySelectorAll('[data-cell="student"] .body-default')];
+            await expect(names.length, 'every student drawn').toBe(PEAK_ROSTER.length);
+            names.forEach((name) => expect(name.scrollWidth, `name whole: ${name.textContent}`).toBeLessThanOrEqual(name.clientWidth));
+            await expect(box.scrollWidth, 'no sideways scroll').toBeLessThanOrEqual(box.clientWidth);
+            const visible = box.getBoundingClientRect();
+            within(table).getAllByRole('button', { name: /^Notes and goals, / }).forEach((button) => {
+                const at = button.getBoundingClientRect();
+                expect(at.left, `${button.getAttribute('aria-label')} inside the table`).toBeGreaterThanOrEqual(visible.left);
+                expect(at.right, `${button.getAttribute('aria-label')} inside the table`).toBeLessThanOrEqual(visible.right + 0.5);
+            });
+        });
     },
 };
 
@@ -1240,12 +1330,26 @@ export const RosterNameSaveFailed = {
     play: async ({ canvasElement }) => {
         const dialog = await page(canvasElement).findByRole('dialog', { name: 'Iris Calloway' });
         const field = within(dialog).getByRole('textbox', { name: 'Preferred name' });
+        const more = within(dialog).getByRole('button', { name: 'More' });
+        const middle = (el) => el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2;
+        // The pop-up is centered, so it moves as it grows: More is judged against the field, not the screen.
+        const offset = () => middle(more) - middle(field);
+        const before = offset();
+        await expect(Math.abs(before), 'More level with the field').toBeLessThanOrEqual(1);
         await userEvent.clear(field);
         await userEvent.type(field, 'Izzy');
         await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
         await expect(within(dialog).getByText('Preferred name didn’t save')).toBeInTheDocument();
         await expect(within(dialog).getByText('Your name is kept. Check your connection, then Try again.')).toBeInTheDocument();
         await expect(field).toHaveValue('Izzy');
+        // The header stays steady: More and Close sit where they were, and the message sits under the field row.
+        const message = within(dialog).getByRole('alert');
+        await expect(Math.abs(offset() - before), 'More stays level with the field').toBeLessThanOrEqual(0.5);
+        await expect(Math.abs(middle(within(dialog).getByRole('button', { name: 'Close' })) - middle(more)), 'Close level with More').toBeLessThanOrEqual(0.5);
+        const retry = within(dialog).getByRole('button', { name: 'Try again' });
+        await expect(message.getBoundingClientRect().top, 'message under the field row').toBeGreaterThanOrEqual(retry.getBoundingClientRect().bottom - 0.5);
+        await expect(message.getBoundingClientRect().left, 'message starts at the field').toBeLessThanOrEqual(field.getBoundingClientRect().left + 0.5);
+        await expect(retry).toHaveAccessibleDescription(/Preferred name didn’t save/);
     },
 };
 

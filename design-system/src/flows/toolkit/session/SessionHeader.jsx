@@ -93,7 +93,7 @@ const SessionHeader = ({ title, requestedAt = null, onRequestLead }) => {
                                     <p className="body-sm" style={subtle}>{help.text}</p>
                                 </div>
                             ))}
-                            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--inline-sm)' }}>
+                            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--inline-md)' }}>
                                 <Button text="Not now" spacing="compact" onClick={closeHelp} />
                                 <Button text="Request lead tutor" appearance="primary" spacing="compact" onClick={request} />
                             </div>
