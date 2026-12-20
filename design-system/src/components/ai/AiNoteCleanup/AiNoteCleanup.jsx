@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Button as BaseButton } from '@base-ui/react/button';
+import { useAgentLayer } from '@/lib/agentLayer';
 import Button from '../../forms-and-inputs/Button';
 import TextArea from '../../forms-and-inputs/TextArea';
 import Icon from '../../images-and-icons/Icon';
@@ -148,7 +148,19 @@ const AiNoteCleanup = ({
     if (working) announcement = AI_NOTE_STEPS[step] ?? '';
     if (view === 'review' && left > 0) announcement = `${left} ${left === 1 ? 'change' : 'changes'} to review`;
 
-    return (
+    return useAgentLayer(
+        {
+            name: 'ai-note-cleanup',
+            state: {
+                label,
+                status: view,
+                value: text,
+                left,
+                changes: changes.map((change) => ({
+                    id: change.id, from: change.from, to: change.to, decision: decisions[change.id] ?? null,
+                })),
+            },
+        },
         <div ref={rootRef} className={classes}>
             {view === 'review' ? (
                 <>
@@ -168,12 +180,12 @@ const AiNoteCleanup = ({
                                         placement="top"
                                         label={`Change from ${segment.from}`}
                                         data-ai-note={fieldId}
-                                        trigger={<BaseButton className="plus-ai-note__change" data-change={segment.id}>{segment.to}</BaseButton>}
+                                        trigger={<button type="button" className="plus-ai-note__change" data-change={segment.id}>{segment.to}</button>}
                                     >
                                         <div className="plus-ai-note__was">
                                             <span>Was <s>{segment.from}</s></span>
-                                            <Button appearance="subtle" spacing="compact" iconBefore="check" text="Keep" onClick={() => decide([segment.id], 'kept')} />
-                                            <Button appearance="subtle" spacing="compact" iconBefore="rotate-left" text="Undo" onClick={() => decide([segment.id], 'undone')} />
+                                            <Button appearance="subtle" spacing="compact" iconBefore="check" text="Keep" onClick={() => decide([segment.id], 'kept')} data-agent-confirm="Keeps this change" />
+                                            <Button appearance="subtle" spacing="compact" iconBefore="rotate-left" text="Undo" onClick={() => decide([segment.id], 'undone')} data-agent-confirm="Undoes this change" />
                                         </div>
                                     </Popup>
                                 );
@@ -182,9 +194,9 @@ const AiNoteCleanup = ({
                         <div className="plus-ai-note__actions">
                             <span className="plus-ai-note__count">{`${left} ${left === 1 ? 'change' : 'changes'}`}</span>
                             <span className="plus-ai-note__separator" aria-hidden="true">·</span>
-                            <Button appearance="subtle" spacing="compact" text="Undo all" onClick={() => decide(undecided(), 'undone')} />
+                            <Button appearance="subtle" spacing="compact" text="Undo all" onClick={() => decide(undecided(), 'undone')} data-agent-confirm="Undoes every change" />
                             <span className="plus-ai-note__separator" aria-hidden="true">·</span>
-                            <Button appearance="primary" spacing="compact" text="Keep all" onClick={() => decide(undecided(), 'kept')} />
+                            <Button appearance="primary" spacing="compact" text="Keep all" onClick={() => decide(undecided(), 'kept')} data-agent-confirm="Keeps every change" />
                         </div>
                     </div>
                 </>
@@ -235,7 +247,7 @@ const AiNoteCleanup = ({
             )}
             {/* Mounted in every state, so each change of words is announced. */}
             <span className="visually-hidden" role="status">{announcement}</span>
-        </div>
+        </div>,
     );
 };
 

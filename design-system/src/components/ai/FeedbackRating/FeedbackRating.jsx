@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { useAgentLayer } from '@/lib/agentLayer';
 import Button from '../../forms-and-inputs/Button';
 import TextArea from '../../forms-and-inputs/TextArea';
 import VisuallyHidden from '../../text-and-data-display/VisuallyHidden';
@@ -67,8 +68,24 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
         setSent(true);
     };
 
-    return (
-        <div ref={rootRef} className={['plus-feedback-rating', className].filter(Boolean).join(' ')}>
+    return useAgentLayer(
+        {
+            name: 'feedback-rating',
+            state: { label, rating: rating ?? null, comment, asking },
+            actions: {
+                setRating: (next) => {
+                    const chosen = RATINGS[next] ? next : null;
+                    if (chosen === (rating ?? null)) return;
+                    // A press on the chosen one clears it; any other press chooses it.
+                    rate(chosen ?? rating);
+                },
+            },
+        },
+        <div
+            ref={rootRef}
+            data-agent-confirm="Rates this item in the person's name"
+            className={['plus-feedback-rating', className].filter(Boolean).join(' ')}
+        >
             <div role="group" aria-label={label} className="plus-feedback-rating__buttons">
                 {FEEDBACK_RATINGS.map((key) => (
                     <Button
@@ -96,7 +113,7 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
                 </div>
             )}
             <VisuallyHidden role="status">{RATINGS[rating]?.heard ?? ''}</VisuallyHidden>
-        </div>
+        </div>,
     );
 };
 

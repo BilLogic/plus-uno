@@ -3,6 +3,10 @@ import React, {
 } from 'react';
 import PropTypes from 'prop-types';
 import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
+import {
+    ScrollArea, ScrollAreaContent, ScrollAreaViewport, createScrollAreaController,
+} from '@ui-sdk/react/scroll-area';
+import { useAgentLayer } from '@/lib/agentLayer';
 import { getOverlayPortalRoot, pageLayerProps, useSurfaceLayer } from '@/lib/overlay';
 import {
     AiIcon,
@@ -13,6 +17,7 @@ import {
     Popup,
     PromptInput,
     PromptStarters,
+    VisuallyHidden,
 } from '@/components';
 // The template modules, not the barrel (docs/engineering/coding.md § Imports): this file loads while the components barrel does, and
 // the barrel would pull every template (and the components they read at load) in ahead of the components.
@@ -39,6 +44,7 @@ import {
 import './AiChat.scss';
 import Tag from '../../labels/Tag';
 import SkillIcon from '../PromptInput/SkillIcon';
+import { plainText } from '../AiMessage/aiMarkdown';
 
 const NARROW_QUERY = `(max-width: ${AI_CHAT_FULLSCREEN_BELOW - 0.02}px)`;
 
@@ -81,14 +87,32 @@ const transcriptOf = (messages) => messages
 const ChatSurface = ({ presentation }) => {
     const chat = useAiChat();
     const {
-        title, placeholder, emptyText, messages, loading, draft, setDraft, starters, skills, dispatch, clear, send, stop, narrow, linkTarget, resolveHref, rate,
+        title, placeholder, emptyText, messages, loading, draft, setDraft, starters, skills, mentions, dispatch, clear, send, stop, narrow, linkTarget, resolveHref, rate,
     } = chat;
-    const listRef = useRef(null);
+    const [scroller] = useState(() => createScrollAreaController());
+    const last = messages[messages.length - 1] ?? null;
+    const seenId = useRef(last?.id ?? null);
+    const [said, setSaid] = useState(null);
 
+    // A message that arrives after mount: the reader's own goes into view; an answer is announced once.
+    // A restored conversation and a change of mode are present at mount, so they say nothing.
     useEffect(() => {
-        const list = listRef.current;
-        if (list) list.scrollTop = list.scrollHeight;
-    }, [messages, loading]);
+        const id = last?.id ?? null;
+        if (id === seenId.current) return;
+        seenId.current = id;
+        if (!last) {
+            setSaid(null);
+        } else if (last.role === 'user') {
+            scroller.scrollToEnd({ behavior: 'instant' });
+        } else {
+            setSaid(last);
+        }
+    }, [last, scroller]);
+
+    const agentMessages = useMemo(
+        () => messages.map((m) => ({ role: m.role, text: m.text, rating: m.feedback ?? null })),
+        [messages],
+    );
 
     const copy = () => {
         window.navigator?.clipboard?.writeText(transcriptOf(messages));
@@ -97,7 +121,7 @@ const ChatSurface = ({ presentation }) => {
     const inPanel = presentation === 'panel';
     const actions = (
         <>
-            <IconButton icon="eraser" label="Clear chat" spacing="compact" appearance="subtle" disabled={messages.length === 0} onClick={clear} />
+            <IconButton icon="eraser" label="Clear chat" spacing="compact" appearance="subtle" disabled={messages.length === 0} onClick={clear} data-agent-confirm="Clears the conversation" />
             <IconButton
                 icon={inPanel ? 'window-restore' : 'table-columns'}
                 label={inPanel ? 'Move to popup' : 'Move to Panel'}
@@ -124,47 +148,60 @@ const ChatSurface = ({ presentation }) => {
         </>
     );
 
-    const surface = (
+    const surface = useAgentLayer(
+        {
+            name: 'ai-chat',
+            state: { label: title, mode: presentation, loading, messages: agentMessages },
+            actions: {
+                setMode: (mode) => {
+                    if (AI_CHAT_MODES.includes(mode)) dispatch({ type: 'setMode', mode });
+                },
+            },
+        },
         <PanelContainer className={`plus-ai-chat plus-ai-chat--${presentation}`} data-ai-chat-presentation={presentation}>
             <PanelHeader titleIcon={<AiIcon name="ask" className="plus-ai-chat__title-icon" />} title={title} actions={actions} />
             <PanelBody className="plus-ai-chat__body">
-                <div ref={listRef} className="plus-ai-chat__messages" role="log" aria-label="Conversation" aria-live="polite">
-                    {messages.length === 0 ? (
-                        <div className="plus-ai-chat__empty">
-                            <p className="plus-ai-chat__empty-text">{emptyText}</p>
-                            {starters?.length ? (
-                                <PromptStarters label="Suggested prompts" starters={starters} onSelect={(s) => setDraft(s.text ?? s.label)} />
+                <ScrollArea stickToEnd controller={scroller} className="plus-ai-chat__scroll">
+                    <ScrollAreaViewport className="plus-ai-chat__messages" role="log" aria-label="Conversation" aria-live="off">
+                        <ScrollAreaContent className="plus-ai-chat__list">
+                            {messages.length === 0 ? (
+                                <div className="plus-ai-chat__empty">
+                                    <p className="plus-ai-chat__empty-text">{emptyText}</p>
+                                    {starters?.length ? (
+                                        <PromptStarters label="Suggested prompts" starters={starters} onSelect={(s) => setDraft(s.text ?? s.label)} />
+                                    ) : null}
+                                </div>
+                            ) : messages.map((m) => (
+                                <div key={m.id} className={`plus-ai-chat__message plus-ai-chat__message--${m.role}`}>
+                                    {m.role === 'ai'
+                                        ? (
+                                            <AiMessage
+                                                className="plus-ai-chat__text"
+                                                text={m.text}
+                                                sources={m.sources}
+                                                linkTarget={linkTarget}
+                                                resolveHref={resolveHref}
+                                                feedback={m.feedback ?? null}
+                                                onFeedback={(feedback) => rate(m, feedback)}
+                                            />
+                                        )
+                                        : (
+                                            <>
+                                                {/* The picked skill, read-only, above what was typed. */}
+                                                {m.skill ? <SentSkill skill={skills?.find((item) => item.value === m.skill)} /> : null}
+                                                {m.text ? <p className="plus-ai-chat__text">{m.text}</p> : null}
+                                            </>
+                                        )}
+                                </div>
+                            ))}
+                            {loading ? (
+                                <div className="plus-ai-chat__message plus-ai-chat__message--ai">
+                                    <AiMessage className="plus-ai-chat__text" status="thinking" />
+                                </div>
                             ) : null}
-                        </div>
-                    ) : messages.map((m) => (
-                        <div key={m.id} className={`plus-ai-chat__message plus-ai-chat__message--${m.role}`}>
-                            {m.role === 'ai'
-                                ? (
-                                    <AiMessage
-                                        className="plus-ai-chat__text"
-                                        text={m.text}
-                                        sources={m.sources}
-                                        linkTarget={linkTarget}
-                                        resolveHref={resolveHref}
-                                        feedback={m.feedback ?? null}
-                                        onFeedback={(feedback) => rate(m, feedback)}
-                                    />
-                                )
-                                : (
-                                    <>
-                                        {/* The picked skill, read-only, above what was typed. */}
-                                        {m.skill ? <SentSkill skill={skills?.find((item) => item.value === m.skill)} /> : null}
-                                        {m.text ? <p className="plus-ai-chat__text">{m.text}</p> : null}
-                                    </>
-                                )}
-                        </div>
-                    ))}
-                    {loading ? (
-                        <div className="plus-ai-chat__message plus-ai-chat__message--ai">
-                            <AiMessage className="plus-ai-chat__text" status="thinking" />
-                        </div>
-                    ) : null}
-                </div>
+                        </ScrollAreaContent>
+                    </ScrollAreaViewport>
+                </ScrollArea>
             </PanelBody>
             <PanelFooter className="plus-ai-chat__footer">
                 <div className="plus-ai-chat__compose">
@@ -174,6 +211,7 @@ const ChatSurface = ({ presentation }) => {
                         value={draft}
                         onChange={(event) => setDraft(event.target.value)}
                         skills={skills}
+                        mentions={mentions}
                         onSubmit={(text, extra) => { setDraft(''); send(text, extra?.skill); }}
                         isLoading={loading}
                         onStop={stop}
@@ -182,7 +220,11 @@ const ChatSurface = ({ presentation }) => {
                 {/* Fallibility, said once under the input, never per message. */}
                 <p className="plus-ai-chat__disclaimer">{AI_CHAT_DISCLAIMER}</p>
             </PanelFooter>
-        </PanelContainer>
+            {/* Always mounted and empty at first, so only an answer that arrives is read out. Inside the surface: full screen makes the rest of the page inert. */}
+            <VisuallyHidden role="status">
+                {said ? <span key={said.id}>AI: {plainText(said.text)}</span> : null}
+            </VisuallyHidden>
+        </PanelContainer>,
     );
 
     // The Panel area already hosts its content; a popup and full screen host their own, so the surface fills them.
@@ -235,7 +277,8 @@ const Launcher = () => {
 
     const handleFullscreenChange = (next) => {
         if (next) return;
-        dispatch({ type: state.mode === 'fullscreen' ? 'toggleFullscreen' : 'close' });
+        // Under 768 the popup is full screen again, so there is no mode to go back to: leave chat.
+        dispatch({ type: state.mode === 'fullscreen' && !narrow ? 'toggleFullscreen' : 'close' });
     };
 
     return (
@@ -302,6 +345,7 @@ const AiChat = ({
     onFeedback,
     starters,
     skills,
+    mentions,
     title = 'AI chat',
     placeholder = 'Ask anything',
     emptyText = 'Ask about what you are working on.',
@@ -373,8 +417,8 @@ const AiChat = ({
     }, [onFeedback]);
 
     const value = useMemo(() => ({
-        title, placeholder, emptyText, messages, loading, draft, setDraft, starters, skills, state, dispatch, clear, send, stop, narrow, launcher, linkTarget, resolveHref, rate,
-    }), [launcher, linkTarget, resolveHref, title, placeholder, emptyText, messages, loading, draft, starters, skills, state, clear, send, stop, narrow, rate]);
+        title, placeholder, emptyText, messages, loading, draft, setDraft, starters, skills, mentions, state, dispatch, clear, send, stop, narrow, launcher, linkTarget, resolveHref, rate,
+    }), [launcher, linkTarget, resolveHref, title, placeholder, emptyText, messages, loading, draft, starters, skills, mentions, state, clear, send, stop, narrow, rate]);
 
     return (
         <AiChatContext.Provider value={value}>
@@ -420,6 +464,13 @@ AiChat.propTypes = {
     })),
     /** AI skills the composer offers, as `PromptInput`'s `skills`. A sent message shows the one it used. */
     skills: PropTypes.arrayOf(PropTypes.shape({
+        value: PropTypes.string.isRequired,
+        label: PropTypes.string.isRequired,
+        description: PropTypes.string,
+        icon: PropTypes.string,
+    })),
+    /** People or records a person can name, as `PromptInput`'s `mentions`. Typing `@` in the composer lists them. */
+    mentions: PropTypes.arrayOf(PropTypes.shape({
         value: PropTypes.string.isRequired,
         label: PropTypes.string.isRequired,
         description: PropTypes.string,

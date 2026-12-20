@@ -217,12 +217,69 @@ export const SentWithASkill = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Skills' }));
-        await userEvent.click(canvas.getByRole('option', { name: /Summarize session notes/ }));
+        // The list is on the document body, outside the canvas.
+        await userEvent.click(await within(document.body).findByRole('option', { name: /Summarize session notes/ }));
         await userEvent.type(canvas.getByRole('textbox', { name: 'Message to AI chat' }), 'For Maya{Enter}');
         const log = within(canvas.getByRole('log', { name: 'Conversation' }));
         await expect(log.getByText('Summarize session notes')).toBeVisible();
         await expect(log.getByText('For Maya')).toBeVisible();
         await expect(log.queryByRole('button', { name: /Remove/ })).toBeNull();
+    },
+};
+
+const LONG_ANSWER = Array.from({ length: 10 }, (_, i) => `Line ${i + 1} of a long answer about today’s sessions at Lincoln Middle.`).join('\n\n');
+const answerSlowly = async () => {
+    await new Promise((resolve) => { setTimeout(resolve, 700); });
+    return LONG_ANSWER;
+};
+
+/** The chat follows new answers while the reader is at the end, lets go when the reader scrolls up, and follows again once back at the end. */
+export const ScrollingUpStopsFollowing = {
+    args: {
+        defaultMode: 'panel',
+        defaultOpen: true,
+        storageKey: null,
+        height: DOCS_HEIGHT,
+        respond: answerSlowly,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const field = canvas.getByRole('textbox', { name: 'Message to AI chat' });
+        const log = canvas.getByRole('log', { name: 'Conversation' });
+        const atEnd = () => log.scrollHeight - log.clientHeight - log.scrollTop < 2;
+        let answers = 0;
+        const say = (text) => userEvent.type(field, `${text}{Enter}`);
+        const answered = async () => {
+            answers += 1;
+            await waitFor(() => expect(canvas.getAllByText(/Line 1 of a long answer/)).toHaveLength(answers), { timeout: 4000 });
+        };
+        const ask = async (text) => {
+            await say(text);
+            await answered();
+        };
+
+        // Send until it overflows.
+        await ask('First question');
+        while (log.scrollHeight <= log.clientHeight + 40 && answers < 6) {
+            await ask(`Question ${answers + 1}`);
+        }
+        await expect(log.scrollHeight).toBeGreaterThan(log.clientHeight);
+        await waitFor(() => expect(atEnd()).toBe(true));
+
+        // The reader's own message goes into view; then the reader scrolls up and the chat lets go.
+        await say('While I read');
+        log.scrollTop = 0;
+        await waitFor(() => expect(log).not.toHaveAttribute('data-sticking'));
+
+        // The answer arrives and the view stays where the reader left it.
+        await answered();
+        await expect(log.scrollTop).toBe(0);
+
+        // Back at the end, the next answer is followed again.
+        log.scrollTop = log.scrollHeight;
+        await waitFor(() => expect(log).toHaveAttribute('data-sticking'));
+        await ask('Back at the end');
+        await waitFor(() => expect(atEnd()).toBe(true));
     },
 };
 

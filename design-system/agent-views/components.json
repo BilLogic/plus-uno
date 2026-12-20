@@ -356,6 +356,15 @@
           "deprecated": null
         },
         {
+          "name": "mentions",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "People or records a person can name, as `PromptInput`'s `mentions`. Typing `@` in the composer lists them.",
+          "deprecated": null
+        },
+        {
           "name": "title",
           "type": "string",
           "required": false,
@@ -410,6 +419,7 @@
         "SwitchingModes",
         "ConversationFollowsTheMode",
         "SentWithASkill",
+        "ScrollingUpStopsFollowing",
         "RemembersThePanel",
         "RemembersFullscreenClosed",
         "PopupIsFullScreenUnder768",
@@ -12474,7 +12484,7 @@
       "import": "import { PromptInput } from '@/components';",
       "group": "ai",
       "source": "design-system/src/components/ai/PromptInput/PromptInput.jsx",
-      "summary": "Where a person writes to the AI: a composer. The text area spans the top and grows from one line to five, then scrolls. Picked skill and staged files sit above it; a toolbar row sits beneath, with tools at the start and extra actions plus send at the end. - **value / defaultValue / onChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(text, { skill, attachments })** runs on Enter or the send button. A message sends on text, a picked skill or an uploaded file. Shift+Enter starts a new line. Nothing sends while a file uploads, while disabled or loading, or while an input method is mid-composition. - **skills** adds the Skills button and the `/` menu. One skill at most, held by `skill` / `defaultSkill` / `onSkillChange`. - **onAddFiles(files, source)** adds the attach button, drop and paste. The owner uploads the files and passes them back through `attachments`. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton` and `GenerativeBorder`.",
+      "summary": "Where a person writes to the AI: a composer. The text area spans the top and grows from one line to five, then scrolls. Picked skill and staged files sit above it; a toolbar row sits beneath, with tools at the start and extra actions plus send at the end. - **value / defaultValue / onChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(text, { skill, attachments })** runs on Enter or the send button. A message sends on text, a picked skill or an uploaded file. Shift+Enter starts a new line. Nothing sends while a file uploads, while disabled or loading, or while an input method is mid-composition. - **skills** adds the Skills button and the `/` list. One skill at most, held by `skill` / `defaultSkill` / `onSkillChange`. - **mentions** adds the `@` list: a pick writes the name in the text. - **onAddFiles(files, source)** adds the attach button, drop and paste. The owner uploads the files and passes them back through `attachments`. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton` and `GenerativeBorder`.",
       "props": [
         {
           "name": "id",
@@ -12507,7 +12517,7 @@
           "name": "defaultValue",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "The starting text of an uncontrolled field.",
           "deprecated": null
@@ -12534,7 +12544,7 @@
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "A reply is being generated: the send button becomes Stop and the field gets a GenerativeBorder.",
           "deprecated": null
@@ -12558,13 +12568,24 @@
           "deprecated": null
         },
         {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Disables the field, its buttons and the lists.",
+          "deprecated": null
+        },
+        {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": null,
-          "deprecated": null
+          "description": "Use `disabled`.",
+          "deprecated": {
+            "replacement": "disabled"
+          }
         },
         {
           "name": "startSlot",
@@ -12579,7 +12600,7 @@
           "name": "attachments",
           "type": "arrayOf",
           "required": false,
-          "default": "[]",
+          "default": null,
           "values": null,
           "description": "Staged files, as `FileItem` props, shown above the text. Only `status=\"done\"` files send.",
           "deprecated": null
@@ -12615,9 +12636,18 @@
           "name": "skills",
           "type": "arrayOf",
           "required": false,
-          "default": "[]",
+          "default": null,
           "values": null,
-          "description": "AI skills a person can pick. With none there is no Skills button and no `/` menu.",
+          "description": "AI skills a person can pick. With none there is no Skills button and no `/` list.",
+          "deprecated": null
+        },
+        {
+          "name": "mentions",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "People or records a person can name. Typing `@` lists them; a pick writes the name in the text.",
           "deprecated": null
         },
         {
@@ -12633,7 +12663,7 @@
           "name": "defaultSkill",
           "type": "string",
           "required": false,
-          "default": "null",
+          "default": null,
           "values": null,
           "description": "The starting skill of an uncontrolled field.",
           "deprecated": null
@@ -12672,7 +12702,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -12701,6 +12731,7 @@
         "UploadingHoldsSend",
         "AddsFiles",
         "Skills",
+        "Mentions",
         "NoSkills",
         "ComposingDoesNotSend",
         "Focused",
@@ -17538,7 +17569,7 @@
           "name": "type",
           "type": "enum",
           "required": false,
-          "default": "'insert'",
+          "default": null,
           "values": [
             "insert",
             "prompt"
@@ -17574,13 +17605,24 @@
           "deprecated": null
         },
         {
-          "name": "isDisabled",
+          "name": "disabled",
           "type": "bool",
           "required": false,
           "default": null,
           "values": null,
           "description": "Disables this suggestion. A disabled field or TagGroup disables all of its suggestions through `TagContext`.",
           "deprecated": null
+        },
+        {
+          "name": "isDisabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Use `disabled`.",
+          "deprecated": {
+            "replacement": "disabled"
+          }
         },
         {
           "name": "onClick",
@@ -17595,7 +17637,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null

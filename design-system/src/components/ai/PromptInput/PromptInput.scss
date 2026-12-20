@@ -85,14 +85,6 @@
     margin-inline-start: auto;
 }
 
-// The skill menu opens above the composer, on the composer's width.
-.plus-prompt-input__menu {
-    position: absolute;
-    inset-block-end: calc(100% + var(--stack-sm));
-    inset-inline: 0;
-    z-index: 1;
-}
-
 // While files are dragged over it.
 .plus-prompt-input__drop {
     position: absolute;
