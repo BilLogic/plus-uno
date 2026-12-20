@@ -1,0 +1,191 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as SeparatorStories from './Separator.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={SeparatorStories} tags={['dev']} />
+
+<Title />
+A thin line between groups of content.
+
+<DocsTabs of={SeparatorStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/layout-and-structure/Separator"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Orientation
+
+<ComponentExample of={SeparatorStories.Horizontal} title="Horizontal" description="Runs the full width of the stack it sits in. The default." />
+
+<ComponentExample of={SeparatorStories.Vertical} title="Vertical" description="Takes the height of the row it sits in." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content
+
+<ComponentExample of={SeparatorStories.WithWord} title="With a word" description="A horizontal line can hold one short word between two choices." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={SeparatorStories.InUse} title="A session summary" description="Vertical lines between facts in a row, and one horizontal line between two groups." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={SeparatorStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Separator` between two groups of content when space alone does not keep them apart. The Log in card uses it, with the word "or", between the log in buttons and Try a demo.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For groups that each have a title, use `Section` or `Card`; the title and space already separate them.
+- For lines between the rows of a list or table, use the lines `Accordion`, `SettingRow` and `Table` draw themselves.
+- For groups of rows in a menu, use the line a `DropdownMenu` section draws itself.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Line.** One thin line, horizontal or vertical.
+2. **Word** (optional). One short word in the middle of a horizontal line.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>A line in the border color.</td></tr>
+<tr><td>Hovered, pressed</td><td>Does not react.</td></tr>
+<tr><td>Focused</td><td>Not a control; Tab skips it.</td></tr>
+<tr><td>Disabled</td><td>Not applicable; never dimmed.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Line</td><td><code>--border-width-default</code>, <code>--ds-border</code></td></tr>
+<tr><td>Word</td><td><code>--body-sm</code>, <code>--ds-text-subtle</code></td></tr>
+<tr><td>Gap beside the word</td><td><code>--inline-md</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Try space before a `Separator`.
+
+A wider gap often separates two groups well enough. Add the line when the groups still read as one.
+
+### Set the distance with the gap around the `Separator`.
+
+The line has no margin. Put it in a stack or row and let that container's `gap` space both sides evenly.
+
+```jsx
+// Incorrect: a vertical line outside a row has no height to take.
+<div><Separator orientation="vertical" /></div>
+
+// Correct.
+<div style={{ display: 'flex', gap: 'var(--inline-md)' }}>
+    <span>Wed, Nov 18</span>
+    <Separator orientation="vertical" decorative />
+    <span>12 students</span>
+</div>
+```
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Use one short lowercase word, such as "or".</td><td>Put a title or a sentence on the line; use <code>Heading</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **A plain line is announced.** It has the `separator` role and its orientation, so a screen reader can say that one group ended.
+- **Mark repeated lines `decorative`.** Lines between short facts in a row add noise; `decorative` hides them from assistive technology.
+- **A word is read as text.** A line with a word has no `separator` role, because that role hides what is inside it.
+- **Agents skip it.** It has nothing to read or change, so ui-sdk leaves it out of what an agent sees.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `Section`: use when the groups have titles.
+- `Card`: use when each group stands on its own surface.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>
