@@ -88,6 +88,7 @@ const Modal = ({
     };
     useModalLayer({
         open: visible && !inline,
+        // Set in a layout effect; the panel's arrival renders again, so this is the trigger by then.
         owner: triggerRef.current,
         // Popups mount in the blanket beside the panel.
         surface: panelNode?.closest?.('.plus-modal-blanket') ?? null,
@@ -270,7 +271,7 @@ Modal.propTypes = {
     screenHeight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     /** Called when the modal asks to close: Close button, Escape (unless `keyboard` is false) or a press on the Blanket (unless `blanket` blocks it). */
     onClose: PropTypes.func,
-    /** Called with `false` and the change details (`reason`: `close-press`, `escape-key` or `outside-press`, `event`, `cancel()`) when the modal asks to close, before `onClose`. Calling `cancel()` keeps it open and skips `onClose`. */
+    /** Called with `false` and the change details (`reason`: `close-press`, `escape-key` or `outside-press`, `event`, `cancel()`) when the modal asks to close, before `onClose`. Calling `cancel()` keeps it open and skips `onClose`. A second modal that is refused reports `refused`, which cannot be canceled. */
     onOpenChange: PropTypes.func,
     /** `4-col` · `6-col` · `8-col` · `10-col`: 4 · 6 · 8 · 10 columns of the screen grid plus the modal pad. */
     width: PropTypes.oneOfType([PropTypes.oneOf(['4-col', '6-col', '8-col', '10-col']), PropTypes.number, PropTypes.string]),

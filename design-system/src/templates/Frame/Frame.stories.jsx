@@ -875,7 +875,7 @@ export const ModalLeavesDockedSidebar = {
         const trigger = p.canvas.getByRole('button', { name: 'Page settings' });
         await userEvent.click(trigger);
         await waitFor(() => expect(dialog(canvasElement)).not.toBeNull());
-        await expect(p.sidebar(), 'hidden from assistive tech under the modal').toBeNull();
+        await waitFor(() => expect(p.sidebar(), 'hidden from assistive tech under the modal').toBeNull());
         await expect(p.coveredSidebar(), 'still docked').not.toBeNull();
         await expect(getComputedStyle(p.coveredSidebar()).position).not.toBe('absolute');
 

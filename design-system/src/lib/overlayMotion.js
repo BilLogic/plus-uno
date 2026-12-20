@@ -19,8 +19,10 @@ export function useOverlayPresence(open, ref) {
     return open || present;
 }
 
-/** Modal scale originates at the control that opened it, captured before focus moves.
- * `node` (optional) is the surface's node: ui-sdk may put it on the page a render after `open`, so the effect reruns then. */
+/**
+ * Modal scale originates at the control that opened it, captured before focus moves.
+ * Pass the surface's `node` too when ui-sdk may put it on the page a render after `open`.
+ */
 export function useOverlayOrigin(open, ref, node) {
     const trigger = useRef(null);
     if (open && !trigger.current) trigger.current = document.activeElement;

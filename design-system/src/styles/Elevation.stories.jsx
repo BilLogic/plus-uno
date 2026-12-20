@@ -386,7 +386,7 @@ export const ModalOnBlanket = {
     render: () => (
         <Modal
             inline
-            show
+            open
             screenWidth={768}
             screenHeight={420}
             width="6-col"
@@ -702,7 +702,7 @@ export const BlockingOnBlanket = {
     render: () => (
         <DoDont>
             <Do caption="The Modal on the Blanket takes the blocking shadow.">
-                <Modal inline show screenWidth={360} screenHeight={300} width={280} title="Move session" body="To 4:30 PM?" primaryButton={{ text: 'Move', onClick: () => {} }} onClose={() => {}} />
+                <Modal inline open screenWidth={360} screenHeight={300} width={280} title="Move session" body="To 4:30 PM?" primaryButton={{ text: 'Move', onClick: () => {} }} onClose={() => {}} />
             </Do>
             <Dont caption="A Panel with the blocking shadow and no Blanket: if it needs full attention, make it a Modal.">
                 <BlockingPanelDontFigure />

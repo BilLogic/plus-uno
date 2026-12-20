@@ -4,8 +4,8 @@ import { mergeProps } from '@ui-sdk/react/primitive';
 /**
  * The shared overlay module: owns the portal container, the document-wide
  * stacked-overlay count for Modals, `useLayer` for ui-sdk floating layers,
- * Escape coordination between ui-sdk layers and Panel or Frame (still Base UI), and the two
- * product rules that hang off the Modal stack.
+ * Escape coordination between ui-sdk layers and the surfaces still on Base UI
+ * (Panel, the Frame's Sidebar), and the two product rules that hang off the Modal stack.
  *
  * - **Portal container.** `getOverlayPortalRoot()` is `document.body` itself
  *   (no dedicated wrapper, so tests and tools reading body's direct children
@@ -384,7 +384,7 @@ export function useModalLayer({ open, owner, surface, onEscape }) {
     latest.current = onEscape;
     useEffect(() => {
         if (!open) return undefined;
-        const entry = { owner, surface, takesFocus: true, isModal: true, close: () => {} };
+        const entry = { owner, surface, takesFocus: true, isModal: true };
         openDismissibleLayers.add(entry);
         const onKeyDown = (event) => {
             if (event.key !== 'Escape' || !letGoEscapes.has(event)) return;

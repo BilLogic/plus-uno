@@ -95,7 +95,7 @@ A title takes more lines and never ends in an ellipsis; the close button keeps i
 
 ### Use `Modal` from `@/templates` when a task needs a Blanket and focus trap. {#use-modal-from-templates-when-a-task-needs-a-blanket-and-focus-trap}
 
-`Dialog` draws the panel inline; `Modal` places it on a Blanket with Base UI
+`Dialog` draws the panel inline; `Modal` places it on a Blanket with ui-sdk
 focus management, Escape dismissal and scroll lock.
 
 Do: Use `Modal` for live overlay confirmations and short forms.
