@@ -10,7 +10,7 @@ How a table sits on a page: a Section header over a Static, Dynamic or Tree tabl
 
 The examples on this page follow the toolbar's Color mode switch.
 
-Also asked as: list of records, data table on a page, sortable list, records with filters, rows and columns, grid, table pattern.
+Also asked as: list of records, data table on a page, table with sortable columns, records with filters, rows and columns, grid, table pattern.
 
 **Import:** `import { Table } from '@/templates';`
 

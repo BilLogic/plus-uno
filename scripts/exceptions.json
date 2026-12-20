@@ -396,22 +396,6 @@
         {
           "at": "TagGroup.isDisabled",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TagInput.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TagInput.isInvalid",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TagInput.isReadOnly",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TagInput.isRequired",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         }
       ]
     },

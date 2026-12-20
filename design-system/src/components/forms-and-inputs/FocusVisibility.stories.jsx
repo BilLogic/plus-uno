@@ -3,7 +3,8 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { DatePicker, TextField, TextArea } from '@/components';
 import Select from './Select';
-import Listbox from './_internal/Listbox';
+import { Listbox } from '@ui-sdk/react/listbox';
+import OptionList, { listboxParts, toListItems } from './_internal/OptionList';
 
 /**
  * Seeing where focus is, and what is selected, in every color mode.
@@ -130,8 +131,12 @@ export const ForcedColorsKeepFocusAndSelection = () => (
         <TextField id="fv-amount" label="Amount" elemBeforeInput="£" />
         <DatePicker id="fv-date" aria-label="Date" />
         <Select aria-label="Site" options={[{ value: 'lincoln', label: 'Lincoln Middle' }]} />
-        <Listbox aria-label="Day" options={['Monday', 'Tuesday']} defaultValue="Tuesday" />
-        <Listbox aria-label="Days" mode="multi" options={['Monday', 'Tuesday']} defaultValue={['Tuesday']} />
+        <Listbox aria-label="Day" className="plus-listbox" items={toListItems(['Monday', 'Tuesday'])} defaultValue="Tuesday">
+            <OptionList parts={listboxParts} options={['Monday', 'Tuesday']} />
+        </Listbox>
+        <Listbox aria-label="Days" className="plus-listbox" multiple items={toListItems(['Monday', 'Tuesday'])} defaultValue={['Tuesday']}>
+            <OptionList parts={listboxParts} options={['Monday', 'Tuesday']} multi />
+        </Listbox>
     </div>
 );
 
@@ -148,7 +153,6 @@ ForcedColorsKeepFocusAndSelection.play = async ({ canvasElement }) => {
         canvas.getByRole('textbox', { name: 'Amount' }),
         canvas.getByRole('combobox', { name: 'Date' }),
         canvas.getByRole('combobox', { name: 'Site' }),
-        canvas.getByRole('listbox', { name: 'Day' }),
     ];
     for (const field of fields) {
         field.focus();
@@ -160,6 +164,12 @@ ForcedColorsKeepFocusAndSelection.play = async ({ canvasElement }) => {
             `${field.getAttribute('aria-label') || field.id || field.textContent} shows focus`,
         ).toBe(true);
     }
+
+    // A list hands focus to its option, which draws the ring.
+    const days = canvas.getByRole('listbox', { name: 'Day' });
+    days.focus();
+    await expect(document.activeElement).toBe(within(days).getByRole('option', { name: 'Tuesday' }));
+    await expect(outlined(document.activeElement), 'Day shows focus').toBe(true);
     document.activeElement.blur();
 
     // Selection. A multi-select row's checkbox mark takes a forced fill and the

@@ -79,7 +79,7 @@ const readComponentCode = (sourceRel, repoRoot, files) => {
 const hasAgentLayer = ({ code, own }) => /@ui-sdk\/react\/|useAgentLayer\(|definePrimitive\(/.test(code) && !/@base-ui\/react/.test(own);
 
 const isInteractive = (code) =>
-  /@(ui-sdk|base-ui)\/react|@atlaskit\/pragmatic-drag-and-drop|definePrimitive\b|useAgentLayer\b/.test(code) ||
+  /@(ui-sdk|base-ui)\/react|definePrimitive\b|useAgentLayer\b/.test(code) ||
   /<(button|input|select|textarea)\b/.test(code) ||
   /<a\b[^>]*\bhref/.test(code) ||
   /\brole=["'](button|checkbox|radio|switch|tab|slider|combobox|listbox|menu|menuitem|dialog|alertdialog|textbox|spinbutton|grid|tree|option)["']/.test(code) ||

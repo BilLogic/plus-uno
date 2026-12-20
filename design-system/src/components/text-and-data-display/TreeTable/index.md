@@ -87,7 +87,7 @@ Don't: A link in the row, where a press means two things.
 - `DynamicTable`: use when sorting, selecting or paging flat rows on the same table shell.
 - Table: use when choosing between Static, Dynamic and Tree tables.
 
-Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit` · `StaticTable` · `Timeline` · `Tree` · `VisuallyHidden`
+Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `VisuallyHidden`
 
 ## Parts
 
