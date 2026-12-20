@@ -3,7 +3,7 @@ import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import Modal, { MODAL_HEIGHTS, MODAL_WIDTHS, MODAL_WIDTH_PX } from './Modal';
-import { Button, ButtonItem, DatePicker, DropdownMenu, FooterActions, FlagGroup, IconButton, Popup, Select, Tooltip, useFlagQueue } from '@/components';
+import { Button, ButtonItem, ColorPicker, DatePicker, DropdownMenu, FooterActions, FlagGroup, IconButton, Popup, Select, Tooltip, useFlagQueue } from '@/components';
 import { PanelBody, PanelCloseAction, PanelContainer, PanelHeader } from '@/templates';
 import { footerTracks } from '@/storybook-docs/lib/full-bleed-footer.jsx';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
@@ -619,6 +619,7 @@ const EveryPopupOpensAboveHost = () => {
                     </DropdownMenu>
                     <Select label="Site" options={OPTIONS} />
                     <DatePicker aria-label="Session date" placeholder="MM/DD/YYYY" />
+                    <ColorPicker label="School color" defaultValue="#2272ba" />
                     <Popup trigger={<Button text="Details" />} title="Session details">
                         <p>Thursday at 4:30 PM</p>
                     </Popup>
@@ -678,6 +679,21 @@ EveryPopupOpensAboveIt.play = async ({ canvasElement }) => {
         () => doc.findByRole('dialog', { name: 'Choose a date' }),
         'the calendar',
     );
+    // A preset takes the press, the picker stays open, and Escape closes it before the Modal.
+    await opensAndEscapes(
+        () => userEvent.click(doc.getByRole('button', { name: /School color/ })),
+        async () => {
+            const picker = await doc.findByRole('dialog', { name: 'School color' });
+            await settleAnimations(ownerDoc.body);
+            const preset = within(picker).getAllByRole('option').find((option) => option.getAttribute('aria-selected') !== 'true');
+            await expectOnTop(preset, 'a color preset');
+            await userEvent.click(preset);
+            await waitFor(() => expect(preset).toHaveAttribute('aria-selected', 'true'));
+            return picker;
+        },
+        'the color picker',
+    );
+    await expect(doc.getByRole('button', { name: /School color/ }), 'focus is back on the field').toHaveFocus();
     await opensAndEscapes(
         () => userEvent.click(doc.getByRole('button', { name: 'Details' })),
         () => doc.findByText('Thursday at 4:30 PM'),
