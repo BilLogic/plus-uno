@@ -75,7 +75,7 @@ const RecordingUploadSection = ({
                 id={id}
                 description="Upload the whole Zoom folder so video, audio and chat come in together."
                 allowFolders
-                isDisabled={isDisabled}
+                disabled={isDisabled}
                 validation={validation}
                 validationMessage={validationMessage}
                 onChange={pick}

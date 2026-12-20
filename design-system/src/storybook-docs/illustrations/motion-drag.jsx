@@ -1,9 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@base-ui/react/button';
 import { animate } from 'motion';
-import { draggable, dropTargetForElements, monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
-import { disableNativeDragPreview } from '@atlaskit/pragmatic-drag-and-drop/element/disable-native-drag-preview';
-import { combine } from '@atlaskit/pragmatic-drag-and-drop/combine';
+import { bindDrag, dragThreshold } from '@ui-sdk/core';
 import { useReducedMotion } from 'motion/react';
 
 import { Icon, VisuallyHidden } from '@/components';
@@ -15,7 +13,7 @@ import { dropInto, dropOnto, locate, orderKey, step } from './drag-model.js';
 /**
  * Reorder items, with a hand on them: drag within a list, drag between two
  * lists, or move by keyboard through each item's grab handle. Built on
- * Pragmatic drag and drop for the pointer and Base UI for the handle; every
+ * ui-sdk for the pointer and Base UI for the handle; every
  * motion reads a spring token, never a time of its own.
  *
  *  - What you carry follows by weight (02-physics § Weight): a tag trails on
@@ -38,8 +36,9 @@ const LABEL = (id) => `Item ${id.toUpperCase()}`;
 
 const px = (n) => `${n}px`;
 const rectOf = (el) => el.getBoundingClientRect();
+const containsPoint = (box, x, y) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
 
-const Item = ({ id, kind, held, accent, grabbed, onKeyDown, register }) => {
+const Item = ({ id, kind, held, accent, grabbed, onKeyDown, onPointerDown, register }) => {
   const ref = useRef(null);
   const handle = useRef(null);
   useEffect(() => register(id, ref.current, handle.current, kind), [id, kind, register]);
@@ -72,7 +71,8 @@ const Item = ({ id, kind, held, accent, grabbed, onKeyDown, register }) => {
         aria-label={`Grab ${LABEL(id)}`}
         aria-pressed={!!grabbed}
         onKeyDown={(e) => onKeyDown(e, id)}
-        style={{ all: 'unset', cursor: 'grab', display: 'inline-flex', color: accent ? PAINT.accent : PAINT.placeholderText, outlineOffset: 2 }}
+        onPointerDown={(e) => onPointerDown(e, id)}
+        style={{ all: 'unset', cursor: 'grab', touchAction: 'none', display: 'inline-flex', color: accent ? PAINT.accent : PAINT.placeholderText, outlineOffset: 2 }}
       >
         <Icon name="grip-vertical" />
       </Button>
@@ -153,96 +153,142 @@ export const DragReorder = ({ between = false, reduced: forcedReduced, fastForwa
     setLists(next);
   };
 
-  // ---- Pointer: Pragmatic drag and drop ----
-  useEffect(() => {
-    const cleanups = [];
-    for (const [id, { el, handle }] of nodes.current) {
-      cleanups.push(
-        combine(
-          draggable({
-            element: el,
-            dragHandle: handle,
-            getInitialData: () => ({ id }),
-            onGenerateDragPreview: ({ nativeSetDragImage }) => disableNativeDragPreview({ nativeSetDragImage }),
-          }),
-          dropTargetForElements({ element: el, getData: () => ({ type: 'item', id }) }),
-        ),
-      );
+  const dragCleanup = useRef(null);
+  useEffect(() => () => {
+    dragCleanup.current?.();
+    dragCleanup.current = null;
+  }, []);
+
+  // ---- Pointer: ui-sdk ----
+  const hitTarget = (x, y, id) => {
+    // Over its own place, the order shown is the one to keep.
+    if (containsPoint(rectOf(nodes.current.get(id).el), x, y)) return { type: 'own', id };
+    for (const [targetId, { el }] of nodes.current) {
+      if (containsPoint(rectOf(el), x, y)) {
+        return { type: 'item', id: targetId };
+      }
     }
     for (const [list, el] of listNodes.current) {
-      cleanups.push(dropTargetForElements({ element: el, getData: () => ({ type: 'list', list }) }));
+      if (containsPoint(rectOf(el), x, y)) {
+        return { type: 'list', list };
+      }
     }
-    return () => cleanups.forEach((fn) => fn());
-  }, [lists]);
+    return null;
+  };
 
-  useEffect(() => {
-    let fx; let fy; let fxAnim; let fyAnim;
-    const follow = (id, x, y) => {
-      const { el, kind } = nodes.current.get(id);
-      const box = rectOf(el);
+  const targetOf = (hit, id, base) => {
+    if (!hit) return base;
+    if (hit.type === 'own') return latest.current;
+    if (hit.type === 'item') return dropOnto(base, id, hit.id);
+    return dropInto(base, id, hit.list);
+  };
+
+  const onPointerDown = (e, id) => {
+    const slot = nodes.current.get(id);
+    if (!slot?.el) return;
+    dragCleanup.current?.();
+    dragCleanup.current = null;
+
+    let fx;
+    let fy;
+    let fxAnim;
+    let fyAnim;
+
+    const follow = (x, y) => {
+      const current = nodes.current.get(id);
+      if (!current) return;
+      const box = rectOf(current.el);
       const target = [x - box.width / 2, y - box.height / 2];
-      const cfg = { ...springFor(WEIGHT[kind], mode) };
-      if (reduced) { fx = target[0]; fy = target[1]; setFloat({ id, x: fx, y: fy, w: box.width, h: box.height }); return; }
-      fxAnim?.stop(); fyAnim?.stop();
+      const cfg = { ...springFor(WEIGHT[current.kind], mode) };
+      if (reduced) {
+        fx = target[0];
+        fy = target[1];
+        setFloat({ id, x: fx, y: fy, w: box.width, h: box.height });
+        return;
+      }
+      fxAnim?.stop();
+      fyAnim?.stop();
       const at = (axis) => (axis === 0 ? fx : fy);
       const set = () => setFloat({ id, x: fx, y: fy, w: box.width, h: box.height });
       fxAnim = animate(at(0) ?? target[0], target[0], { ...cfg, onUpdate: (v) => { fx = v; set(); } });
       fyAnim = animate(at(1) ?? target[1], target[1], { ...cfg, onUpdate: (v) => { fy = v; set(); } });
     };
-    const targetOf = (location, id, base) => {
-      const hit = location.current.dropTargets[0];
-      if (!hit) return base;
-      if (hit.data.type === 'item') return dropOnto(base, id, hit.data.id);
-      return dropInto(base, id, hit.data.list);
-    };
-    return monitorForElements({
-      onDragStart: ({ source, location }) => {
+
+    const stopDrag = bindDrag(slot.el, e.nativeEvent, {
+      threshold: dragThreshold,
+      cancelOnEscape: true,
+      onStart: (startEvent) => {
         origin.current = latest.current;
         pointerTrail.current = [];
-        setHeldId(source.data.id);
+        setHeldId(id);
         setHint(null);
         setPhase('dragging');
-        const { clientX, clientY } = location.current.input;
-        const { el } = nodes.current.get(source.data.id);
-        const box = rectOf(el);
-        fx = box.left; fy = box.top;
-        follow(source.data.id, clientX, clientY);
+        const box = rectOf(slot.el);
+        fx = box.left;
+        fy = box.top;
+        const startX = startEvent?.x ?? startEvent?.clientX ?? e.clientX;
+        const startY = startEvent?.y ?? startEvent?.clientY ?? e.clientY;
+        follow(startX, startY);
       },
-      onDrag: ({ source, location }) => {
-        const { clientX, clientY } = location.current.input;
-        pointerTrail.current.push({ x: clientX, y: clientY, t: performance.now() });
+      onMove: ({ x, y }) => {
+        pointerTrail.current.push({ x, y, t: performance.now() });
         pointerTrail.current = pointerTrail.current.slice(-6);
-        follow(source.data.id, clientX, clientY);
-        const hit = location.current.dropTargets.find((t) => t.data.type === 'list') ?? location.current.dropTargets[0];
-        setOver(hit ? (hit.data.type === 'list' ? hit.data.list : locate(latest.current, hit.data.id).list) : null);
-        const next = targetOf(location, source.data.id, origin.current);
+        follow(x, y);
+        const hit = hitTarget(x, y, id);
+        setOver(hit ? (hit.type === 'list' ? hit.list : locate(latest.current, hit.id).list) : null);
+        const next = targetOf(hit, id, origin.current);
         if (JSON.stringify(next) !== JSON.stringify(latest.current)) {
           snapshot();
           setLists(next);
         }
       },
-      onDrop: ({ source, location }) => {
-        const id = source.data.id;
+      onEnd: (endEvent, canceled) => {
+        dragCleanup.current = null;
         setOver(null);
-        const next = targetOf(location, id, origin.current);
-        fxAnim?.stop(); fyAnim?.stop();
-        if (JSON.stringify(next) !== JSON.stringify(latest.current)) {
-          snapshot();
-          setLists(next);
+        fxAnim?.stop();
+        fyAnim?.stop();
+        if (canceled) {
+          if (origin.current && JSON.stringify(origin.current) !== JSON.stringify(latest.current)) {
+            snapshot();
+            setLists(origin.current);
+          }
+        } else {
+          const endX = endEvent?.clientX ?? pointerTrail.current[pointerTrail.current.length - 1]?.x;
+          const endY = endEvent?.clientY ?? pointerTrail.current[pointerTrail.current.length - 1]?.y;
+          const hit = endX !== undefined && endY !== undefined ? hitTarget(endX, endY, id) : null;
+          if (hit) {
+            const next = targetOf(hit, id, origin.current);
+            if (JSON.stringify(next) !== JSON.stringify(latest.current)) {
+              snapshot();
+              setLists(next);
+            }
+          }
         }
         // Release velocity, in px/s, from the last few pointer samples.
         const trail = pointerTrail.current;
-        const a = trail[0]; const b = trail[trail.length - 1];
+        const a = trail[0];
+        const b = trail[trail.length - 1];
         const dt = a && b && b.t > a.t ? (b.t - a.t) / 1000 : 0;
-        const vx = dt ? (b.x - a.x) / dt : 0;
-        const vy = dt ? (b.y - a.y) / dt : 0;
+        const vx = canceled ? 0 : (dt ? (b.x - a.x) / dt : 0);
+        const vy = canceled ? 0 : (dt ? (b.y - a.y) / dt : 0);
         requestAnimationFrame(() => {
-          const slot = nodes.current.get(id);
-          if (!slot) return;
-          const to = rectOf(slot.el);
+          const targetSlot = nodes.current.get(id);
+          if (!targetSlot) {
+            setFloat(null);
+            setHeldId(null);
+            return;
+          }
+          const to = rectOf(targetSlot.el);
           const from = { x: fx ?? to.left, y: fy ?? to.top };
-          const finish = () => { setFloat(null); setHeldId(null); };
-          if (reduced) { finish(); track(animate(0, 1, { ...springFor('appearance.fast', mode), onUpdate: (t) => { slot.el.style.opacity = String(0.4 + 0.6 * t); }, onComplete: () => { slot.el.style.opacity = ''; } })); return; }
+          const finish = () => {
+            setFloat(null);
+            setHeldId(null);
+          };
+          if (reduced) {
+            finish();
+            track(animate(0, 1, { ...springFor('appearance.fast', mode), onUpdate: (t) => { targetSlot.el.style.opacity = String(0.4 + 0.6 * t); }, onComplete: () => { targetSlot.el.style.opacity = ''; } }));
+            return;
+          }
           const cfg = springFor('spatial.fast', mode);
           const ax = animate(from.x, to.left, { ...cfg, velocity: vx, onUpdate: (v) => { fx = v; setFloat((f) => f && { ...f, x: v }); } });
           const ay = animate(from.y, to.top, { ...cfg, velocity: vy, onUpdate: (v) => { fy = v; setFloat((f) => f && { ...f, y: v }); } });
@@ -253,7 +299,13 @@ export const DragReorder = ({ between = false, reduced: forcedReduced, fastForwa
         setPhase('settling');
       },
     });
-  }, [mode, reduced, fastForward, track]);
+
+    dragCleanup.current = () => {
+      fxAnim?.stop();
+      fyAnim?.stop();
+      stopDrag?.();
+    };
+  };
 
   // ---- Keyboard: grab, move, drop, cancel ----
   const where = (ls, id) => {
@@ -340,7 +392,7 @@ export const DragReorder = ({ between = false, reduced: forcedReduced, fastForwa
           style={{ flex: 1, margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', minHeight: 140, borderRadius: CORNER_TOKEN.shape, background: over === list && between ? PAINT.rowSelected : 'transparent' }}
         >
           {lists[list].map((id) => (
-            <Item key={id} id={id} kind={kindOf(id, list)} held={heldId === id} accent={id === SUBJECT || grabbed === id} grabbed={grabbed === id} onKeyDown={onKeyDown} register={register} />
+            <Item key={id} id={id} kind={kindOf(id, list)} held={heldId === id} accent={id === SUBJECT || grabbed === id} grabbed={grabbed === id} onKeyDown={onKeyDown} onPointerDown={onPointerDown} register={register} />
           ))}
         </ul>
       ))}

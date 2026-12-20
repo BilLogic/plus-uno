@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, RadioGroup, VisuallyHidden } from '@/components';
+import { Button, Illustration, RadioGroup, VisuallyHidden } from '@/components';
 import { Card } from '@/templates';
 import LoginPage from './LoginPage.jsx';
 
@@ -13,11 +13,13 @@ export const DEMO_OPTIONS = [
         value: 'supervisor',
         label: 'Supervisor',
         description: 'Supervise tutors and sessions',
+        illustration: <Illustration scene="demo-supervisor" size={160} />,
     },
     {
         value: 'tutor',
         label: 'Tutor',
         description: 'Run sessions with students',
+        illustration: <Illustration scene="demo-tutor" size={160} />,
     },
 ];
 

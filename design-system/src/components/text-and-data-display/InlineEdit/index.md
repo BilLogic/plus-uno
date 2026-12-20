@@ -92,13 +92,14 @@ thought, and keep the buttons so there is a clear way out.
   `role="alert"`, and the field is `aria-invalid`.
 - **The buttons are named.** The check and the cross are icon-only, named by
   `confirmLabel` and `cancelLabel`.
+- **Agents.** Reads `label`, `value`, `draft`, `editing`, `saving`, and `error`, and drives the flow with `edit`, `change`, `confirm`, and `cancel`.
 
 ## Related
 
 - `TextField`: use when configuring the text input inside `InlineEditableTextfield` or editing in place with `appearance="subtle"`.
 - `TextArea`: use when passing a multi-line edit view to `InlineEdit`.
 
-Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `StaticTable` · `Timeline` · `Tree` · `TreeTable` · `VisuallyHidden`
+Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `TreeTable` · `VisuallyHidden`
 
 ## Parts
 

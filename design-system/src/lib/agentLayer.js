@@ -23,9 +23,10 @@ import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
  *   actions?: Record<string, (...args: any[]) => unknown>,
  * }} config
  * @param {import('react').ReactElement} element
+ * @param {Record<string, unknown>} [props] what a Tooltip, Popup or menu adds to the element, its ref included
  * @returns {import('react').ReactElement}
  */
-export const useAgentLayer = ({ name, state = {}, actions = {} }, element) => {
+export const useAgentLayer = ({ name, state = {}, actions = {} }, element, props = {}) => {
     const latest = useRef(actions);
     latest.current = actions;
 
@@ -42,5 +43,5 @@ export const useAgentLayer = ({ name, state = {}, actions = {} }, element) => {
         });
     });
 
-    return usePart(usePrimitive(primitive, { state }), 'root', {}, { render: element });
+    return usePart(usePrimitive(primitive, { state }), 'root', {}, { ...props, render: element });
 };

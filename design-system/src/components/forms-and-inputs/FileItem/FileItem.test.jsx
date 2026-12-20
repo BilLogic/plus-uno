@@ -211,7 +211,7 @@ describe('FileItem', () => {
                 name="zoom_0.mp4"
                 status="error"
                 error="Timed out. Try again."
-                isReadOnly
+                readOnly
                 onRemove={onRemove}
                 onRetry={onRetry}
             />
@@ -224,7 +224,7 @@ describe('FileItem', () => {
                 name="zoom_0.mp4"
                 status="done"
                 href="/files/zoom_0.mp4"
-                isDisabled
+                disabled
                 onRemove={onRemove}
             />
         );

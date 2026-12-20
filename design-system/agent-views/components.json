@@ -2696,7 +2696,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Help under the field. With `isInvalid`, `errorMessage` takes its place and is announced.",
+          "description": "Help under the field. With `invalid`, `errorMessage` takes its place and is announced.",
           "deprecated": null
         },
         {
@@ -2712,18 +2712,18 @@
           "name": "value",
           "type": "arrayOf",
           "required": false,
-          "default": "NO_PATH",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "The chosen path, outermost value first.",
           "deprecated": null
         },
         {
           "name": "options",
           "type": "arrayOf",
           "required": false,
-          "default": "[]",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "The first level. An option with `children` opens the next column.",
           "deprecated": null
         },
         {
@@ -2732,14 +2732,23 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Use `onValueChange`. Still called with the whole path.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the whole path and ui-sdk's details when a person or an agent picks a last level.",
           "deprecated": null
         },
         {
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "default": "'Please select'",
+          "default": null,
           "values": null,
           "description": "Hint text shown in the field while no path is selected. Defaults to `Please select`.",
           "deprecated": null
@@ -2748,7 +2757,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -2757,12 +2766,12 @@
           "deprecated": null
         },
         {
-          "name": "isDisabled",
+          "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null
         },
         {
@@ -2778,19 +2787,19 @@
           "deprecated": null
         },
         {
-          "name": "isRequired",
+          "name": "required",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Sets `aria-required` on the combobox. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
         },
         {
-          "name": "isInvalid",
+          "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption.",
           "deprecated": null
@@ -2808,7 +2817,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -4744,7 +4753,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": "'neutral'",
+          "default": null,
           "values": [
             "neutral",
             "warning",
@@ -4757,7 +4766,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "spacious"
@@ -4769,7 +4778,7 @@
           "name": "maxWidth",
           "type": "number or string",
           "required": false,
-          "default": "200",
+          "default": null,
           "values": null,
           "description": "The widest the Date tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip.",
           "deprecated": null
@@ -4784,13 +4793,24 @@
           "deprecated": null
         },
         {
-          "name": "isOpen",
+          "name": "open",
           "type": "bool",
           "required": false,
           "default": null,
           "values": null,
           "description": "Controlled open state of the popup. Pair it with `onOpenChange`. The open tag is drawn as selected.",
           "deprecated": null
+        },
+        {
+          "name": "isOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Use `open`.",
+          "deprecated": {
+            "replacement": "open"
+          }
         },
         {
           "name": "defaultOpen",
@@ -4814,25 +4834,36 @@
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Prevents opening the popup. Drawn in the disabled tokens, never faded.",
           "deprecated": null
         },
         {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Prevents opening the popup. Drawn in the disabled tokens, never faded.",
-          "deprecated": null
+          "description": "Use `disabled`.",
+          "deprecated": {
+            "replacement": "disabled"
+          }
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class names added to the tag element beside the component's own.",
           "deprecated": null
@@ -6764,7 +6795,7 @@
           "name": "kind",
           "type": "enum",
           "required": false,
-          "default": "'file'",
+          "default": null,
           "values": [
             "file",
             "folder"
@@ -6822,22 +6853,44 @@
           "deprecated": null
         },
         {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Hides all end actions while keeping full contrast, for read-only views and static attachments.",
+          "deprecated": null
+        },
+        {
           "name": "isReadOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Hides all end actions while keeping full contrast, for read-only views and static attachments.",
+          "description": "Use `readOnly`.",
+          "deprecated": {
+            "replacement": "readOnly"
+          }
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Hides end actions, disables opening links, and dims the row.",
           "deprecated": null
         },
         {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Hides end actions, disables opening links, and dims the row.",
-          "deprecated": null
+          "description": "Use `disabled`.",
+          "deprecated": {
+            "replacement": "disabled"
+          }
         },
         {
           "name": "id",
@@ -6852,7 +6905,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class names added to the row container.",
           "deprecated": null
@@ -6949,13 +7002,24 @@
           "deprecated": null
         },
         {
-          "name": "isRequired",
+          "name": "required",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Sets `aria-required` on the file input. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
+        },
+        {
+          "name": "isRequired",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Use `required`.",
+          "deprecated": {
+            "replacement": "required"
+          }
         },
         {
           "name": "description",
@@ -6979,34 +7043,56 @@
           "name": "allowFolders",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Shows the `\"Choose files or a folder, or drop them here\"` line and enables picking or dropping a folder.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Disables the picker controls and file input and dims the field and its FileItem rows.",
           "deprecated": null
         },
         {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Disables the picker controls and file input and dims the field and its FileItem rows.",
+          "description": "Use `disabled`.",
+          "deprecated": {
+            "replacement": "disabled"
+          }
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows the field and its files without a way to choose or remove files.",
           "deprecated": null
         },
         {
           "name": "isReadOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Shows the field and its files without a way to choose or remove files.",
-          "deprecated": null
+          "description": "Use `readOnly`.",
+          "deprecated": {
+            "replacement": "readOnly"
+          }
         },
         {
           "name": "validation",
           "type": "enum",
           "required": false,
-          "default": "'none'",
+          "default": null,
           "values": [
             "none",
             "invalid",
@@ -7028,7 +7114,7 @@
           "name": "buttonText",
           "type": "string",
           "required": false,
-          "default": "'Choose a file'",
+          "default": null,
           "values": null,
           "description": "The label of the choose-file button when `allowFolders` is false. Defaults to `Choose a file`.",
           "deprecated": null
@@ -7037,7 +7123,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -8791,7 +8877,9 @@
             "certified",
             "no-access",
             "no-matches",
-            "what-a-goal-is"
+            "what-a-goal-is",
+            "demo-supervisor",
+            "demo-tutor"
           ],
           "description": "Which scene: a drawn moment of online tutoring, for a full view met once or one card or notice.",
           "deprecated": null
@@ -9188,7 +9276,7 @@
           "name": "defaultValue",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "The starting text when the field holds it itself.",
           "deprecated": null
@@ -9215,19 +9303,30 @@
           "name": "type",
           "type": "string",
           "required": false,
-          "default": "'text'",
+          "default": null,
           "values": null,
           "description": null,
+          "deprecated": null
+        },
+        {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Sets `aria-required` on the field.",
           "deprecated": null
         },
         {
           "name": "isRequired",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Sets `aria-required` on the field.",
-          "deprecated": null
+          "description": "Use `required`.",
+          "deprecated": {
+            "replacement": "required"
+          }
         },
         {
           "name": "onConfirm",
@@ -9296,7 +9395,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -9363,7 +9462,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": "'info'",
+          "default": null,
           "values": [
             "info",
             "warning",
@@ -9404,7 +9503,7 @@
           "name": "placement",
           "type": "enum",
           "required": false,
-          "default": "'bottom-start'",
+          "default": null,
           "values": [
             "auto",
             "top",
@@ -9427,9 +9526,18 @@
           "name": "defaultOpen",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Whether the message popup starts open.",
+          "deprecated": null
+        },
+        {
+          "name": "open",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controls whether the popup is open. Pair with `onOpenChange`.",
           "deprecated": null
         },
         {
@@ -9438,8 +9546,10 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Controls whether the popup is open. Pair with `onOpenChange`.",
-          "deprecated": null
+          "description": "Use `open`.",
+          "deprecated": {
+            "replacement": "open"
+          }
         },
         {
           "name": "onOpenChange",
@@ -9463,7 +9573,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -13813,7 +13923,7 @@
           "name": "defaultValue",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -13822,7 +13932,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -13831,22 +13941,44 @@
           "deprecated": null
         },
         {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows the content without letting the user edit it, and disables the toolbar.",
+          "deprecated": null
+        },
+        {
           "name": "isReadOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Shows the content without letting the user edit it, and disables the toolbar.",
+          "description": "Use `readOnly`.",
+          "deprecated": {
+            "replacement": "readOnly"
+          }
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Prevents interaction, disables the toolbar and dims the editor.",
           "deprecated": null
         },
         {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Prevents interaction, disables the toolbar and dims the editor.",
-          "deprecated": null
+          "description": "Use `disabled`.",
+          "deprecated": {
+            "replacement": "disabled"
+          }
         },
         {
           "name": "minHeight",
@@ -13870,7 +14002,7 @@
           "name": "toolbarPreset",
           "type": "enum",
           "required": false,
-          "default": "'compact'",
+          "default": null,
           "values": [
             "compact",
             "full"
@@ -13882,7 +14014,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -15792,22 +15924,44 @@
           "deprecated": null
         },
         {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Dims the setting label and forwards `isDisabled` to `control` while keeping `description` readable as the reason.",
+          "deprecated": null
+        },
+        {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Dims the setting label and forwards `isDisabled` to `control` while keeping `description` readable as the reason.",
+          "description": "Use `disabled`.",
+          "deprecated": {
+            "replacement": "disabled"
+          }
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Marks the setting read-only and forwards `isReadOnly` to value controls.",
           "deprecated": null
         },
         {
           "name": "isReadOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Marks the setting read-only and forwards `isReadOnly` to value controls.",
-          "deprecated": null
+          "description": "Use `readOnly`.",
+          "deprecated": {
+            "replacement": "readOnly"
+          }
         },
         {
           "name": "id",
@@ -15822,7 +15976,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class names added to the row container.",
           "deprecated": null
@@ -16447,6 +16601,138 @@
       ]
     },
     {
+      "name": "SortableList",
+      "kind": "component",
+      "import": "import { SortableList } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/SortableList/SortableList.jsx",
+      "summary": "`SortableList` -- a list people put in order by dragging or from the keyboard.",
+      "props": [
+        {
+          "name": "items",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Items shown in the list.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled order of item ids.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Initial order of item ids when uncontrolled.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when the order changes.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name for the list.",
+          "deprecated": null
+        },
+        {
+          "name": "numbered",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows position numbers beside each row.",
+          "deprecated": null
+        },
+        {
+          "name": "onRemove",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows a remove button on each row and calls back with the item id.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Disables reordering and removal for the whole list.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Additional CSS class for the list element.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Rest",
+        "Hovered",
+        "Focused",
+        "Disabled",
+        "Dragging",
+        "KeyboardMoving",
+        "DragDrops",
+        "RemoveMovesFocus",
+        "LongText",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--border-width-default",
+        "--border-width-selected",
+        "--control-lg",
+        "--control-sm",
+        "--drag-x",
+        "--drag-y",
+        "--ds-background-neutral-subtle-hovered",
+        "--ds-border",
+        "--ds-border-selected",
+        "--ds-icon-disabled",
+        "--ds-icon-subtle",
+        "--ds-shadow-overlay",
+        "--ds-surface-overlay",
+        "--ds-text",
+        "--ds-text-disabled",
+        "--ds-text-subtle",
+        "--focus-ring-offset",
+        "--focus-ring-width",
+        "--icon-sm",
+        "--inline-md",
+        "--pad-x-md",
+        "--pad-x-xs",
+        "--radius-control-md",
+        "--radius-control-sm"
+      ]
+    },
+    {
       "name": "Spinner",
       "kind": "component",
       "import": "import { Spinner } from '@/components';",
@@ -16953,7 +17239,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": "'neutral'",
+          "default": null,
           "values": [
             "neutral",
             "success",
@@ -16969,7 +17255,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "spacious"
@@ -17027,7 +17313,7 @@
           "name": "maxWidth",
           "type": "number or string",
           "required": false,
-          "default": "200",
+          "default": null,
           "values": null,
           "description": "The widest the Status tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip.",
           "deprecated": null
@@ -17042,13 +17328,24 @@
           "deprecated": null
         },
         {
-          "name": "isOpen",
+          "name": "open",
           "type": "bool",
           "required": false,
           "default": null,
           "values": null,
           "description": "Controlled open state of the menu. Pair it with `onOpenChange`. The open tag is drawn as selected.",
           "deprecated": null
+        },
+        {
+          "name": "isOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Use `open`.",
+          "deprecated": {
+            "replacement": "open"
+          }
         },
         {
           "name": "defaultOpen",
@@ -17072,25 +17369,36 @@
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Prevents opening the menu. Drawn in the disabled tokens, never faded.",
           "deprecated": null
         },
         {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Prevents opening the menu. Drawn in the disabled tokens, never faded.",
-          "deprecated": null
+          "description": "Use `disabled`.",
+          "deprecated": {
+            "replacement": "disabled"
+          }
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class names added to the tag element beside the component's own.",
           "deprecated": null
@@ -17842,7 +18150,7 @@
           "name": "color",
           "type": "enum",
           "required": false,
-          "default": "'gray'",
+          "default": null,
           "values": [
             "gray",
             "blue",
@@ -17862,7 +18170,7 @@
           "name": "type",
           "type": "enum",
           "required": false,
-          "default": "'plain'",
+          "default": null,
           "values": [
             "plain",
             "person",
@@ -17912,7 +18220,7 @@
           "name": "maxWidth",
           "type": "number or string",
           "required": false,
-          "default": "180",
+          "default": null,
           "values": null,
           "description": "Caps the whole tag (default 180). A clipped label ellipsizes and shows its full text as a tooltip.",
           "deprecated": null
@@ -17948,13 +18256,13 @@
           "name": "isRemovable",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Adds a Remove button, with the 2px focus ring on the button itself. Not shown while the tag is disabled.",
           "deprecated": null
         },
         {
-          "name": "isDisabled",
+          "name": "disabled",
           "type": "bool",
           "required": false,
           "default": null,
@@ -17963,10 +18271,21 @@
           "deprecated": null
         },
         {
+          "name": "isDisabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Use `disabled`.",
+          "deprecated": {
+            "replacement": "disabled"
+          }
+        },
+        {
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done.",
           "deprecated": null
@@ -17975,7 +18294,7 @@
           "name": "isElevated",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "For a tag on an image or video: a solid surface fill, no border and the Elevation 2 shadow, with the hue kept on the swatch, when there is one, or the avatar's own fill. Disabled keeps the ground and shadow and turns the content Secondary (Text). Focus on the tag or a link's × has a surface gap inside the ring. Read-only and link tags only; ignored with a warning on removable and selectable ones.",
           "deprecated": null
@@ -17996,7 +18315,7 @@
           "name": "materialColor",
           "type": "enum",
           "required": false,
-          "default": "'brand'",
+          "default": null,
           "values": [
             "brand",
             "success",
@@ -18039,7 +18358,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class on the tag element.",
           "deprecated": null
@@ -18245,7 +18564,7 @@
           "name": "overflow",
           "type": "enum",
           "required": false,
-          "default": "'wrap'",
+          "default": null,
           "values": [
             "wrap",
             "collapse"
@@ -18257,7 +18576,7 @@
           "name": "alignment",
           "type": "enum",
           "required": false,
-          "default": "'start'",
+          "default": null,
           "values": [
             "start",
             "end"
@@ -18266,13 +18585,24 @@
           "deprecated": null
         },
         {
-          "name": "isDisabled",
+          "name": "disabled",
           "type": "bool",
           "required": false,
           "default": null,
           "values": null,
           "description": "Disables every Tag and Suggestion in the group, as a disabled field does.",
           "deprecated": null
+        },
+        {
+          "name": "isDisabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Use `disabled`.",
+          "deprecated": {
+            "replacement": "disabled"
+          }
         },
         {
           "name": "maxVisible",
@@ -18305,7 +18635,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -18357,7 +18687,7 @@
       "import": "import { TagInput } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TagInput/TagInput.jsx",
-      "summary": "TagInput — a field of Tags with a text entry after them, modeled on Notion's multi-select. Focusing the field opens a list of the options. Typing filters it and highlights the first match; Enter or a click adds the highlighted option. A \"Create *text*\" row is offered when no option matches the text exactly, ignoring case. It previews the new tag as the Tag it will be, in the random Tag color it will get, and creating reports that color once through `onCreate`. Backspace in an empty entry removes the last tag, and Esc closes the list and clears only the typed text. People can tidy the options where they pick them, as in Notion. With `onRename`, `onDelete` or `onColorChange`, the highlighted row shows a \"…\" that opens the option's menu: its name, Delete, and Tag's ten colors. With `onReorder`, each row has a handle to drag, or to pick up with Space and move with the arrows. Without these handlers neither appears. Built on the shared parts: `_Field` is the box, `Listbox` the list and its rows, and the tags are Tags in a TagGroup. Without focus the tags collapse into \"+n\"; with focus they wrap, up to three rows, then scroll.",
+      "summary": "TagInput - a field of Tags with a text entry after them, built on ui-sdk Combobox, OptionList, and useSortable.",
       "props": [
         {
           "name": "id",
@@ -18399,10 +18729,10 @@
           "deprecated": null
         },
         {
-          "name": "isRequired",
+          "name": "required",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Sets `aria-required` on the combobox. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
@@ -18429,7 +18759,7 @@
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "default": "'Select or create a tag'",
+          "default": null,
           "values": null,
           "description": "Shown in the entry while there are no tags.",
           "deprecated": null
@@ -18438,7 +18768,7 @@
           "name": "options",
           "type": "arrayOf",
           "required": true,
-          "default": "[]",
+          "default": null,
           "values": null,
           "description": "The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. Required; the caller owns the list and adds what `onCreate` reports to it.",
           "deprecated": null
@@ -18449,14 +18779,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The picked tags, controlled. Pass `onChange` with it.",
+          "description": "The picked tags, controlled. Pass `onValueChange` or `onChange` with it.",
           "deprecated": null
         },
         {
           "name": "defaultTags",
           "type": "arrayOf",
           "required": false,
-          "default": "[]",
+          "default": null,
           "values": null,
           "description": "The picked tags at first, uncontrolled.",
           "deprecated": null
@@ -18465,7 +18795,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -18474,30 +18804,30 @@
           "deprecated": null
         },
         {
-          "name": "isDisabled",
+          "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables every tag and the entry.",
           "deprecated": null
         },
         {
-          "name": "isReadOnly",
+          "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Shows the tags with no × and no entry, on the read-only fill.",
           "deprecated": null
         },
         {
-          "name": "isInvalid",
+          "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "Draws the error state and shows `errorMessage` under the field.",
           "deprecated": null
         },
         {
@@ -18506,7 +18836,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Shown under the field, and announced, while `isInvalid` is set.",
+          "description": "Shown under the field, and announced, while `invalid` is set.",
           "deprecated": null
         },
         {
@@ -18552,6 +18882,15 @@
           "default": null,
           "values": null,
           "description": "`(index, tag)`: a tag was removed.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`(tags, details)`: the new list, after any add, remove or option change.",
           "deprecated": null
         },
         {
@@ -18603,7 +18942,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -18662,6 +19001,7 @@
         "--body-sm",
         "--body-sm-tracking",
         "--border-width-default",
+        "--dropdown-menu-pad",
         "--ds-border",
         "--ds-icon-subtle",
         "--ds-text-subtle",

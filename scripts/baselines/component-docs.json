@@ -30,19 +30,7 @@
         "Cascader id": {
           "count": 1
         },
-        "Cascader isDisabled": {
-          "count": 1
-        },
-        "Cascader onChange": {
-          "count": 1
-        },
-        "Cascader options": {
-          "count": 1
-        },
         "Cascader style": {
-          "count": 1
-        },
-        "Cascader value": {
           "count": 1
         },
         "ChoiceGrid className": {
@@ -484,9 +472,6 @@
           "count": 1
         },
         "TagInput id": {
-          "count": 1
-        },
-        "TagInput isInvalid": {
           "count": 1
         },
         "TagInput name": {

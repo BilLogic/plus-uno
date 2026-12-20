@@ -80,7 +80,7 @@ Mark an unloaded branch with an empty `children` array, then update `items` insi
 - `Accordion`: use for stacked sections of content.
 - `Cascader`: use for choosing one hierarchical path across columns.
 
-Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit` · `StaticTable` · `Timeline` · `TreeTable` · `VisuallyHidden`
+Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit` · `SortableList` · `StaticTable` · `Timeline` · `TreeTable` · `VisuallyHidden`
 
 ## Parts
 

@@ -123,6 +123,7 @@ a message back when it genuinely changes, remount it with a new `key`.
   warning do not rely on color alone to look different.
 - **Links keep the text color.** A link in the body is told from the text by
   its underline alone.
+- **Agents.** Reads `label`, `appearance`, `choices`, and `dismissible`, clicks an action by label via `choose(text)`, and dismisses dismissible messages via `dismiss`.
 
 ## Related
 

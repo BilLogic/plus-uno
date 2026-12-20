@@ -61,7 +61,7 @@ describe('FileUpload', () => {
     it('shows the files but offers no way to choose one when read-only', () => {
         const onChange = vi.fn();
         const { container } = render(
-            <FileUpload label="Recording" isReadOnly onChange={onChange}>
+            <FileUpload label="Recording" readOnly onChange={onChange}>
                 <span>zoom_0.mp4</span>
             </FileUpload>
         );
@@ -72,7 +72,7 @@ describe('FileUpload', () => {
     });
 
     it('keeps a read-only field in the tab order and does not open the picker', () => {
-        const { container } = render(<FileUpload label="Recording" isReadOnly />);
+        const { container } = render(<FileUpload label="Recording" readOnly />);
         const input = container.querySelector('input[type="file"]');
         expect(input.tabIndex).toBeGreaterThanOrEqual(0);
         expect(input).not.toBeDisabled();
@@ -141,16 +141,16 @@ describe('FileUpload', () => {
         expect(container.querySelector('input[type="file"]')).toHaveAttribute('accept', '.zip,.mp4');
     });
 
-    it('propagates isReadOnly and isDisabled to FileItem children', () => {
+    it('propagates readOnly and disabled to FileItem children', () => {
         const { rerender } = render(
-            <FileUpload label="Session recordings" isReadOnly>
+            <FileUpload label="Session recordings" readOnly>
                 <FileItem name="zoom_0.mp4" status="done" meta="42 MB" onRemove={vi.fn()} />
             </FileUpload>
         );
         expect(screen.queryAllByRole('button')).toHaveLength(0);
 
         rerender(
-            <FileUpload label="Session recordings" isDisabled>
+            <FileUpload label="Session recordings" disabled>
                 <FileItem name="zoom_0.mp4" status="done" meta="42 MB" onRemove={vi.fn()} />
             </FileUpload>
         );

@@ -1630,14 +1630,14 @@ AnswerTags.play = async ({ canvasElement }) => {
     await expect(ratios, 'a click toggles').toHaveAttribute('aria-pressed', 'false');
 };
 
-/* ------------------------------------------------------------- isDisabled */
+/* ------------------------------------------------------------- disabled */
 
-/** `isDisabled` disables one tag without a field around it. */
+/** `disabled` disables one tag without a field around it. */
 export const IsDisabled = () => (
     <div style={row}>
-        <Tag isDisabled color="blue" data-testid="plain">Read only</Tag>
-        <Tag isDisabled isSelected={false} color="blue" data-testid="toggle">Selectable</Tag>
-        <Tag isDisabled isRemovable color="blue" onAfterRemoveAction={() => {}} data-testid="removable">Removable</Tag>
+        <Tag disabled color="blue" data-testid="plain">Read only</Tag>
+        <Tag disabled isSelected={false} color="blue" data-testid="toggle">Selectable</Tag>
+        <Tag disabled isRemovable color="blue" onAfterRemoveAction={() => {}} data-testid="removable">Removable</Tag>
         <Tag color="blue" data-testid="enabled">Enabled</Tag>
     </div>
 );
@@ -1668,7 +1668,7 @@ Interactive.args = {
     color: 'blue',
     type: 'plain',
     isRemovable: false,
-    isDisabled: false,
+    disabled: false,
     isLoading: false,
 };
 
@@ -1726,7 +1726,7 @@ export const Focused = {
 
 /** Disabled: the disabled ground and words, no ×, out of the tab order, and held under hover and press. */
 export const Disabled = {
-    render: () => <Tag isSelected={false} isRemovable onAfterRemoveAction={() => {}} color="blue" isDisabled>Science</Tag>,
+    render: () => <Tag isSelected={false} isRemovable onAfterRemoveAction={() => {}} color="blue" disabled>Science</Tag>,
     play: async ({ canvasElement }) => {
         const tag = within(canvasElement).getByRole('button', { name: 'Science' });
         await expect(tag).toBeDisabled();

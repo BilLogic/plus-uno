@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { useAgentLayer } from '@/lib/agentLayer';
 import Icon from '../../images-and-icons/Icon';
 import './Pagination.scss';
 
@@ -120,7 +121,19 @@ const Pagination = ({
         }
     };
 
-    return (
+    return useAgentLayer(
+        {
+            name: 'pagination',
+            state: {
+                page: currentPage,
+                pageCount: totalPages,
+            },
+            actions: {
+                setPage: goTo,
+                next: () => goTo(currentPage + 1),
+                previous: () => goTo(currentPage - 1),
+            },
+        },
         <nav aria-label={label} id={id}>
             <ul
                 className={cx(

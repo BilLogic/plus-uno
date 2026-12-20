@@ -1,0 +1,145 @@
+@use '../../../styles/state' as *;
+
+.plus-sortable-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+
+  &:focus-visible {
+    @include plus-ring($ring-width: var(--focus-ring-width), $ring-offset: var(--focus-ring-offset));
+  }
+}
+
+.plus-sortable-list__row {
+  position: relative;
+  min-height: var(--control-lg);
+  padding-inline: var(--pad-x-md);
+  padding-block: var(--pad-x-xs);
+  border-radius: var(--radius-control-md);
+  display: flex;
+  align-items: center;
+  gap: var(--inline-md);
+  font: var(--body-default);
+  letter-spacing: var(--body-default-tracking);
+  color: var(--ds-text);
+
+  @include plus-state(
+    (
+      hovered: (
+        background-color: var(--ds-background-neutral-subtle-hovered)
+      )
+    ),
+    $ring: false,
+    $hovered-selector: '&:hover:not([data-disabled], [data-held="pointer"]), &[data-held="keyboard"]'
+  );
+
+  &[data-disabled] {
+    cursor: not-allowed;
+
+    .plus-sortable-list__label,
+    .plus-sortable-list__number {
+      color: var(--ds-text-disabled);
+    }
+
+    .plus-sortable-list__handle {
+      color: var(--ds-icon-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  &[data-held='pointer'] {
+    // ui-sdk sets both on the row as the pointer moves.
+    --drag-x: 0px;
+    --drag-y: 0px;
+
+    background-color: var(--ds-surface-overlay);
+    box-shadow: var(--ds-shadow-overlay);
+    outline: var(--border-width-default) solid var(--ds-border);
+    outline-offset: calc(-1 * var(--border-width-default));
+    position: relative;
+    z-index: 1;
+    cursor: grabbing;
+    transform: translate(var(--drag-x), var(--drag-y));
+    pointer-events: none;
+    transition: none;
+
+    .plus-sortable-list__handle {
+      cursor: grabbing;
+    }
+  }
+
+  &[data-drop]::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    height: var(--border-width-selected);
+    background-color: var(--ds-border-selected);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  &[data-drop='before']::before {
+    top: 0;
+  }
+
+  &[data-drop='after']::before {
+    bottom: 0;
+  }
+}
+
+.plus-sortable-list__handle {
+  width: var(--control-sm);
+  height: var(--control-sm);
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-control-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ds-icon-subtle);
+  cursor: grab;
+  touch-action: none;
+
+  &:focus-visible {
+    @include plus-ring(
+      $ring-offset: calc(-1 * var(--focus-ring-width)),
+      $ring-width: var(--focus-ring-width)
+    );
+  }
+}
+
+.plus-sortable-list__number {
+  color: var(--ds-text-subtle);
+  min-width: var(--icon-sm);
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+}
+
+.plus-sortable-list__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.plus-sortable-list__remove {
+  flex: 0 0 auto;
+}
+
+@media (forced-colors: active) {
+  .plus-sortable-list__row[data-held='pointer'],
+  .plus-sortable-list__row[data-held='keyboard'] {
+    @include plus-ring(
+      $ring-offset: calc(-1 * var(--border-width-selected)),
+      $ring-token: Highlight,
+      $ring-width: var(--border-width-selected)
+    );
+  }
+
+  .plus-sortable-list__row[data-drop]::before {
+    background-color: Highlight;
+  }
+}

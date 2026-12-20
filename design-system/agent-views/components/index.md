@@ -60,7 +60,6 @@ Names agents reach for that this system does not have, or has retired. Write the
 | `Rating variant` | `type` |
 | `CloseButton tone` | `appearance` |
 | `Card size` | `minWidth` (a Card has no size; name the minimum width (224, 304 or 480) and let the text set the height. A top image takes imageRatio.) |
-| `TagInput required / disabled / readOnly` | `isRequired`, `isDisabled`, `isReadOnly` |
 | `RichTextEditor readOnly / disabled` | `isReadOnly`, `isDisabled` |
 | `InlineEditableTextfield required` | `isRequired` |
 | `FilterMenu open` | `isOpen` |
@@ -97,7 +96,7 @@ A template is a shell that owns the frame (fill, pad, radius, elevation) and lea
 |   | [`Panel`](../../src/templates/Panel/Panel.mdx) | `import { Panel } from '@/templates';` | A full-height layer with no Blanket. Details floats over the right of the Page at every width; Notifications, the Inbox, sits at the start beside the Sidebar. Two types: Details and Notifications. Only the AI panel docks, as a Frame region. |
 |   | [`Popup`](../../src/templates/Popup/Popup.mdx) | `import { Popup } from '@/components';` | A floating layer that hangs off its trigger and closes on an outside click. Six types: menu, profile menu, select list, content, filter menu and stacked filter menu. |
 
-## UI components (105)
+## UI components (106)
 
 - [Accordion](../../src/components/layout-and-structure/Accordion/index.md)
 - [AiChat](../../src/components/ai/AiChat/index.md)
@@ -183,6 +182,7 @@ A template is a shell that owns the frame (fill, pad, radius, elevation) and lea
 - [SettingRow](../../src/components/forms-and-inputs/SettingRow/index.md)
 - [Sidebar](../../src/components/navigation/Sidebar/index.md)
 - [Skeleton](../../src/components/loading/Skeleton/index.md)
+- [SortableList](../../src/components/text-and-data-display/SortableList/index.md)
 - [Spinner](../../src/components/loading/Spinner/index.md)
 - [SplitButton](../../src/components/forms-and-inputs/SplitButton/index.md)
 - [Spotlight](../../src/components/messaging/Spotlight/index.md)

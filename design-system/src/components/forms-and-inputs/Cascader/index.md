@@ -50,14 +50,14 @@ Don't: An enabled field with no options to show.
 
 ### Show the chosen path in the field. {#show-the-chosen-path-in-the-field}
 
-A filled field shows the choice; an empty one cannot confirm it. `value` is the whole path, outermost value first, and `onChange` fires with the path as each column is chosen. Pass and read the whole array, since the levels between are part of the answer.
+A filled field shows the choice; an empty one cannot confirm it. `value` is the whole path, outermost value first, and `onValueChange` fires with the whole path once the last level is picked. Pass and read the whole array, since the levels between are part of the answer.
 
 Do: The field shows the whole chosen path.
 Don't: An empty field after a choice cannot confirm it.
 
 ### Mark a failed pick on the field. {#mark-a-failed-pick-on-the-field}
 
-With `isInvalid`, the field draws the danger border and icon, and `errorMessage` replaces the caption.
+With `invalid`, the field draws the danger border and icon, and `errorMessage` replaces the caption.
 
 Do: A failed pick draws the danger border, so the error is seen at the field.
 Don't: A failed pick still draws the normal border, so nothing marks the error.
@@ -72,8 +72,14 @@ The full path opens in a Tooltip on hover and focus, only while it is clipped. T
   accessible value matches what's visibly shown.
 - **Without a visible label, name the field explicitly** with `aria-label`
   or `aria-labelledby`.
+- **Keyboard:** Down, Enter or Space on the field opens it; Up, Down, Home, End
+  and typing a letter move in a column; Right or Enter opens the next column;
+  Left goes back; Enter or Space picks; Tab moves between columns; Escape
+  closes and returns focus to the field.
 - **Disabled nodes are skipped, not just dimmed** — they take no focus and
   can't be chosen at any column.
+- **Agents:** an agent can read the path, the options and whether it is open
+  while the field is closed, and can open, close and set it.
 
 ## Related
 
@@ -130,19 +136,20 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Checkbox` · `CheckboxGr
 | `id` | string | — | — |
 | `name` | string | — | Submitted with a form through hidden inputs, one per path segment. |
 | `label` | node | — | The visible label above the field. Without one, pass `aria-label` or `aria-labelledby`. |
-| `caption` | node | — | Help under the field. With `isInvalid`, `errorMessage` takes its place and is announced. |
+| `caption` | node | — | Help under the field. With `invalid`, `errorMessage` takes its place and is announced. |
 | `info` | node | — | Text for the info tooltip beside the label. |
-| `value` | arrayOf | `NO_PATH` | — |
-| `options` | arrayOf | `[]` | — |
-| `onChange` | func | — | — |
-| `placeholder` | string | `'Please select'` | Hint text shown in the field while no path is selected. Defaults to `Please select`. |
-| `spacing` | enum | `'default'` | `default` draws 40 and `compact` draws 32. |
-| `isDisabled` | bool | `false` | — |
+| `value` | arrayOf | — | The chosen path, outermost value first. |
+| `options` | arrayOf | — | The first level. An option with `children` opens the next column. |
+| `onChange` | func | — | Use `onValueChange`. Still called with the whole path. |
+| `onValueChange` | func | — | Called with the whole path and ui-sdk's details when a person or an agent picks a last level. |
+| `placeholder` | string | — | Hint text shown in the field while no path is selected. Defaults to `Please select`. |
+| `spacing` | enum | — | `default` draws 40 and `compact` draws 32. |
+| `disabled` | bool | — | The field cannot be opened, and its value is not submitted. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `isRequired` | bool | `false` | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `isInvalid` | bool | `false` | Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. |
+| `required` | bool | — | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `invalid` | bool | — | Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. |
 | `errorMessage` | node | — | — |
-| `className` | string | `''` | — |
+| `className` | string | — | — |
 | `style` | object | — | — |
 
 ## Variants

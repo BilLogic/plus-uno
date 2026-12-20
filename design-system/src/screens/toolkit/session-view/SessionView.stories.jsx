@@ -1262,11 +1262,13 @@ const editName = async (canvasElement, name) => {
     await userEvent.click(items.find((i) => i.textContent === 'Edit preferred name'));
     return dialog;
 };
-/** Opens Report a roster change on a student's pop-up; resolves to the report. */
+/** Opens Report a roster change on a student's pop-up; resolves to the report once it has put focus on its first choice, a frame after it opens. */
 const openReport = async (canvasElement, name) => {
     const { items } = await openMore(canvasElement, name);
     await userEvent.click(items.find((i) => i.textContent === 'Report a roster change'));
-    return page(canvasElement).findByRole('dialog', { name: `Report a roster change: ${name}` });
+    const report = await page(canvasElement).findByRole('dialog', { name: `Report a roster change: ${name}` });
+    await waitFor(() => expect(within(report).getAllByRole('radio')[0]).toHaveFocus());
+    return report;
 };
 const rowOf = (canvasElement, name) => within(canvasElement).getByRole('row', { name: new RegExp(name) });
 const flagNamed = (canvasElement, title) => within(canvasElement).findByText(title).then((el) => el.closest('.plus-flag'));
