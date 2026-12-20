@@ -8,8 +8,6 @@ export const PART_PATTERNS = ['Empty', 'Overflow'];
 
 const STUDENT_COLORS = ['blue', 'green', 'purple', 'yellow'];
 
-/** A link Button's own padding and edge, taken back so its label, not its box, sits on the card's content edge. */
-const LINK_OUTDENT = 'calc(-1 * (var(--pad-x-md) + var(--border-width-default)))';
 
 /**
  * Centers the All students link on the title's first line. The cell is one

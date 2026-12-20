@@ -3,6 +3,8 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import ClipsPage from '@/flows/training/clips/ClipsPage.jsx';
 import { MALIK_REED } from '@/flows/training/clips/fixtures.js';
 
+import { expectFillsWindow } from '../expectFillsWindow.js';
+
 const TEST = ['!dev'];
 
 /**
@@ -110,6 +112,7 @@ export const SavedEmpty = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { name: 'Nothing saved yet' })).toBeInTheDocument();
+        await expectFillsWindow(canvasElement);
     },
 };
 

@@ -9,22 +9,20 @@ const defaultParameters = (file) => {
     return match ? match[1] : '';
 };
 
+const FILES = [
+    'onboarding/Onboarding.stories.jsx',
+    'clips/Clips.stories.jsx',
+    'lessons/Lessons.stories.jsx',
+    'lesson/Lesson.stories.jsx',
+    'module/Module.stories.jsx',
+];
+
 describe('Training screen stories fill the window', () => {
-    it.each([
-        'onboarding/Onboarding.stories.jsx',
-        'clips/Clips.stories.jsx',
-        'lessons/Lessons.stories.jsx',
-        'module/Module.stories.jsx',
-    ])('%s sets fullPage: true on its default export', (file) => {
+    it.each(FILES)('%s sets fullPage: true on its default export', (file) => {
         expect(defaultParameters(file), file).toMatch(/fullPage: true/);
     });
 
-    it.each([
-        'onboarding/Onboarding.stories.jsx',
-        'clips/Clips.stories.jsx',
-        'lessons/Lessons.stories.jsx',
-        'module/Module.stories.jsx',
-    ])('%s turns fullPage off on no story', (file) => {
+    it.each(FILES)('%s turns fullPage off on no story', (file) => {
         expect(readFileSync(join(__dirname, file), 'utf8'), file).not.toMatch(/fullPage: false/);
     });
 });

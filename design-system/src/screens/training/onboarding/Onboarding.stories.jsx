@@ -1,6 +1,7 @@
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { expectFillsWindow } from '../expectFillsWindow.js';
 
 import OnboardingPage from '@/flows/training/onboarding/OnboardingPage.jsx';
 
@@ -129,6 +130,7 @@ export const Done = {
         await expect(args.onPickFirstSession).toHaveBeenCalledTimes(1);
         await expect(canvas.getByRole('button', { name: 'All 10 modules done' })).toHaveAttribute('aria-expanded', 'false');
         await expect(canvas.getByRole('button', { name: 'All 5 lessons done' })).toHaveAttribute('aria-expanded', 'false');
+        await expectFillsWindow(canvasElement);
     },
 };
 

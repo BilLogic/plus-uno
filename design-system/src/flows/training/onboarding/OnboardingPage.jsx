@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import { Button, Icon, Link, ProgressBar, Sidebar, Skeleton, VisuallyHidden } from '@/components';
 import { Frame, Page, Section } from '@/templates';
 
+import { LINK_OUTDENT } from '../../shared/linkOutdent.js';
 import { INBOX_COUNT, ONBOARDING_PAGE, modulesPageOf } from './fixtures.js';
 import OnboardingModuleCard from './OnboardingModuleCard.jsx';
 import CertificateCard from './CertificateCard.jsx';
@@ -119,7 +120,7 @@ const AlsoRow = ({ item, onAction }) => (
                 <Link href={item.href} isOpenInNewWindow>{item.action}</Link>
             ) : (
                 // The link-styled Button has side padding and an edge; pull it back so its label starts on the text edge.
-                <span style={{ marginInlineStart: 'calc(-1 * (var(--pad-x-md) + var(--border-width-default)))' }}>
+                <span style={{ marginInlineStart: LINK_OUTDENT }}>
                     <Button appearance="link" text={item.action} onClick={() => onAction?.(item)} />
                 </span>
             )}
