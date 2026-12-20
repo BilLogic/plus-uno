@@ -11252,8 +11252,9 @@
     color: var(--ds-text);
     border: var(--border-width-default) solid transparent;
     border-radius: var(--popup-radius);
-    box-shadow: var(--ds-shadow-overlay);
     outline: none;
+    box-shadow: none;
+    box-shadow: var(--ds-shadow-overlay);
     animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
   .plus-dropdown-menu[data-ending-style], .plus-dropdown-menu[data-leaving] {

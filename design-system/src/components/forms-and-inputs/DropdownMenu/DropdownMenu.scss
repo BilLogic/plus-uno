@@ -10,6 +10,7 @@
  * animation, and the system's reduced-motion setting keeps the fade.
  */
 @use '../../../styles/overlay-motion' as *;
+@use '../../../styles/state' as *;
 
 // The layer sits on the surface itself; ui-sdk positions it. The panel is a
 // focus stop for the menu but draws no outline of its own, since the rows
@@ -29,8 +30,9 @@
     // forced colors, where shadows are dropped.
     border: var(--border-width-default) solid transparent;
     border-radius: var(--popup-radius);
+    // Before the shadow, because the reset clears `box-shadow` too.
+    @include plus-ring-reset;
     box-shadow: var(--ds-shadow-overlay);
-    outline: none;
     @include menu-fade;
 
     &[hidden] {
