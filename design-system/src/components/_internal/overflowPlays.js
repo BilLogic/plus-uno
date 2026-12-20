@@ -76,6 +76,16 @@ export const expectTrailingKept = async (box, trailing) => {
 };
 
 /**
+ * Focus a control the way a Tab press lands on it. A Tooltip opens on focus
+ * only when the last thing used was the keyboard, so `.focus()` alone after a
+ * click shows none.
+ */
+export const focusByKeyboard = (control) => {
+    control.ownerDocument.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    control.focus();
+};
+
+/**
  * The full text of a clipped control opens in a Tooltip on hover and again on
  * focus, and closes when the pointer or focus leaves.
  */
@@ -87,8 +97,7 @@ export const expectFullTextReachable = async (canvasElement, control, text) => {
     await waitFor(() => expect(body.queryByRole('tooltip')).toBeNull());
     // A menu moves focus to the hovered row; start from none so keyboard focus is what opens the Tooltip.
     control.blur();
-    control.ownerDocument.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
-    control.focus();
+    focusByKeyboard(control);
     await waitFor(() => expect(body.getByRole('tooltip')).toHaveTextContent(text));
     control.blur();
     await waitFor(() => expect(body.queryByRole('tooltip')).toBeNull());

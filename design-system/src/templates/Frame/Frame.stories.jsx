@@ -1,3 +1,4 @@
+import { focusByKeyboard } from '../../components/_internal/overflowPlays';
 import React, { useEffect, useRef, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
@@ -513,16 +514,13 @@ export const PopupTooltipKeepsSidebarAt768 = {
         const doc = canvasElement.ownerDocument;
         await userEvent.click(p.toggle);
         await waitFor(() => expect(p.sidebar()).not.toBeNull());
-        const optionsBtn = within(p.sidebar()).getByRole('button', { name: 'Options' });
-        optionsBtn.focus();
-        await userEvent.keyboard('{Enter}');
+        await userEvent.click(within(p.sidebar()).getByRole('button', { name: 'Options' }));
         const archive = await within(doc.body).findByRole('button', { name: 'Archive' });
         await expect(p.frame.contains(archive), 'the popup is drawn outside the Frame').toBe(false);
 
         // Reach its button by keyboard, so its Tooltip opens on focus.
         archive.blur();
-        doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
-        archive.focus();
+        focusByKeyboard(archive);
         await expect(archive).toHaveFocus();
         await waitFor(() => expect(doc.querySelector('[role="tooltip"][data-open]'), 'its Tooltip shows').not.toBeNull());
 
@@ -1434,8 +1432,7 @@ export const TooltipEscapeClosesItsSurfaceAt1100 = {
         };
         const tooltipOn = async (button, text) => {
             button.blur();
-            doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
-            button.focus();
+            focusByKeyboard(button);
             await waitFor(() => expect(shownTooltip(doc, text), `"${text}" shows`).not.toBeNull());
             await userEvent.keyboard('{Escape}');
             await waitFor(() => expect(shownTooltip(doc, text), `Escape closes "${text}"`).toBeNull());
@@ -1501,8 +1498,7 @@ const detailParts = (p) => ({
 const escapeFromDetail = async (p, doc) => {
     const d = detailParts(p);
     await expect(d.trigger(), 'the detail is open').toHaveAttribute('aria-expanded', 'true');
-    doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
-    d.edit().focus();
+    focusByKeyboard(d.edit());
     await waitFor(() => expect(shownTooltip(doc, 'Edit this session'), 'its Tooltip shows').not.toBeNull());
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(d.trigger(), 'the first Escape closes the detail').toHaveAttribute('aria-expanded', 'false'));
@@ -1561,15 +1557,13 @@ export const PanelPopupTooltipKeepsPanelAt768 = {
         const doc = canvasElement.ownerDocument;
         await openTooltipPanel(p, doc);
         const options = within(p.panel()).getByRole('button', { name: 'Options' });
-        options.focus();
-        await userEvent.keyboard('{Enter}');
+        await userEvent.click(options);
         const archive = await within(doc.body).findByRole('button', { name: 'Archive' });
         await expect(p.frame.contains(archive), 'the popup is drawn outside the Frame').toBe(false);
 
         // Reach its button by keyboard, so its Tooltip opens on focus.
         archive.blur();
-        doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
-        archive.focus();
+        focusByKeyboard(archive);
         await expect(archive).toHaveFocus();
         await waitFor(() => expect(shownTooltip(doc), 'its Tooltip shows').not.toBeNull());
 
@@ -1621,8 +1615,7 @@ export const DockedPanelTooltipKeepsPanelAt1440 = {
         const doc = canvasElement.ownerDocument;
         await openPanel(p);
         await expect(getComputedStyle(p.panel()).position, 'docked').not.toBe('absolute');
-        doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
-        within(p.panel()).getByRole('button', { name: 'New chat' }).focus();
+        focusByKeyboard(within(p.panel()).getByRole('button', { name: 'New chat' }));
         await waitFor(() => expect(shownTooltip(doc), 'its Tooltip shows').not.toBeNull());
 
         await userEvent.keyboard('{Escape}');
