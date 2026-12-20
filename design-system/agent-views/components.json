@@ -5717,6 +5717,7 @@
         "--dropdown-menu-max-width",
         "--ds-shadow-overlay",
         "--ds-surface-overlay",
+        "--ds-text",
         "--ds-text-subtle",
         "--layer-popup",
         "--pad-x-md",

@@ -12343,7 +12343,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default` · `--body-default-tracking` · `--border-width-default` · `--dropdown-menu-max-height` · `--dropdown-menu-max-width` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text-subtle` · `--layer-popup` · `--pad-x-md` · `--pad-y-md` · `--popup-radius` · `--stack-md`\n",
+					"`--body-default` · `--body-default-tracking` · `--border-width-default` · `--dropdown-menu-max-height` · `--dropdown-menu-max-width` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtle` · `--layer-popup` · `--pad-x-md` · `--pad-y-md` · `--popup-radius` · `--stack-md`\n",
 					"\n",
 					"From `design-system/src/components/forms-and-inputs/DropdownMenu/DropdownMenu.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",

@@ -154,6 +154,16 @@ describe('DropdownMenu rows', () => {
         expect(screen.getByRole('button', { name: 'Actions' })).toHaveFocus();
     });
 
+    it('draws its trigger as pressed while open, without saying so to a screen reader', async () => {
+        const user = userEvent.setup();
+        render(<DropdownMenu trigger={<button type="button">Actions</button>}><ButtonItem>Row</ButtonItem></DropdownMenu>);
+        const trigger = screen.getByRole('button', { name: 'Actions' });
+        expect(trigger).not.toHaveAttribute('data-pressed');
+        await user.click(trigger);
+        expect(trigger).toHaveAttribute('data-pressed');
+        expect(trigger).not.toHaveAttribute('aria-pressed');
+    });
+
     it('gives focus back to its own trigger when Escape closes one of two open menus', async () => {
         const user = userEvent.setup();
         render(

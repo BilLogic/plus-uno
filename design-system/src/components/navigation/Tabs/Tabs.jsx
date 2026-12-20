@@ -570,8 +570,7 @@ const Tabs = ({
         }
     };
 
-    // One menu row per tab: a radio row, checked while its tab is selected. The
-    // rows sit in a Section that is a radio group, which closes the menu after a pick.
+    // One menu row per tab: a radio row, checked while its tab is selected. A pick closes the menu.
     const menuRow = (tab, { hasCheck = false } = {}) => {
         const rawKey = tabKeyOf(tab.props);
         const checked = String(rawKey) === String(selectedKey);

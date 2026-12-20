@@ -78,6 +78,8 @@ const DropdownMenu = (allProps) => {
     const drawTrigger = renderTrigger(trigger, {
         ref: setTriggerNode,
         disabled,
+        // An open menu keeps its trigger drawn as pressed (`plus-state`).
+        'data-pressed': open ? '' : undefined,
         ...(isComponent && !fillsByClass ? { isSelected: open } : {}),
         ...(fillsByClass ? { className: clsx(trigger.props.className, open && 'plus-btn--selected') } : {}),
     });
