@@ -25,10 +25,15 @@
   letter-spacing: var(--body-default-tracking);
   color: var(--ds-text);
 
-  &:not([data-disabled], [data-held='pointer']):hover,
-  &[data-held='keyboard'] {
-    background-color: var(--ds-background-neutral-subtle-hovered);
-  }
+  @include plus-state(
+    (
+      hovered: (
+        background-color: var(--ds-background-neutral-subtle-hovered)
+      )
+    ),
+    $ring: false,
+    $hovered-selector: '&:hover:not([data-disabled], [data-held="pointer"]), &[data-held="keyboard"]'
+  );
 
   &[data-disabled] {
     cursor: not-allowed;
@@ -127,8 +132,11 @@
 @media (forced-colors: active) {
   .plus-sortable-list__row[data-held='pointer'],
   .plus-sortable-list__row[data-held='keyboard'] {
-    outline: var(--border-width-selected) solid Highlight;
-    outline-offset: calc(-1 * var(--border-width-selected));
+    @include plus-ring(
+      $ring-offset: calc(-1 * var(--border-width-selected)),
+      $ring-token: Highlight,
+      $ring-width: var(--border-width-selected)
+    );
   }
 
   .plus-sortable-list__row[data-drop]::before {

@@ -18187,7 +18187,7 @@
     letter-spacing: var(--body-default-tracking);
     color: var(--ds-text);
   }
-  .plus-sortable-list__row:not([data-disabled], [data-held=pointer]):hover, .plus-sortable-list__row[data-held=keyboard] {
+  .plus-sortable-list__row:hover:not([data-disabled], [data-held=pointer]), .plus-sortable-list__row[data-held=keyboard] {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
   .plus-sortable-list__row[data-disabled] {

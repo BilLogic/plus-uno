@@ -4,6 +4,8 @@
 
 `SortableList` -- a list people put in order by dragging or from the keyboard.
 
+Also asked as: reorderable list, drag to reorder, draggable list, change the order.
+
 **Import:** `import { SortableList } from '@/components';`
 
 **Source:** `design-system/src/components/text-and-data-display/SortableList/SortableList.jsx`

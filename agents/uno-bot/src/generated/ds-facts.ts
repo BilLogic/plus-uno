@@ -634,7 +634,6 @@ export const DS_FACTS: BakedDsFacts = {
 {"not":"Rating variant","use":["Rating.type"]},
 {"not":"CloseButton tone","use":["CloseButton.appearance"]},
 {"not":"Card size","use":["Card.minWidth"],"why":"a Card has no size; name the minimum width (224, 304 or 480) and let the text set the height. A top image takes imageRatio."},
-{"not":"TagInput required / disabled / readOnly","use":["TagInput.isRequired","TagInput.isDisabled","TagInput.isReadOnly"]},
 {"not":"RichTextEditor readOnly / disabled","use":["RichTextEditor.isReadOnly","RichTextEditor.isDisabled"]},
 {"not":"InlineEditableTextfield required","use":["InlineEditableTextfield.isRequired"]},
 {"not":"FilterMenu open","use":["FilterMenu.isOpen"]},

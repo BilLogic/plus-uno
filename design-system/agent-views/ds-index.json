@@ -35156,7 +35156,12 @@
 			"source": "design-system/src/components/text-and-data-display/SortableList/SortableList.jsx",
 			"aliasOf": null,
 			"summary": "`SortableList` -- a list people put in order by dragging or from the keyboard.",
-			"aliases": [],
+			"aliases": [
+				"reorderable list",
+				"drag to reorder",
+				"draggable list",
+				"change the order"
+			],
 			"props": [
 				{
 					"name": "items",
@@ -35251,6 +35256,8 @@
 					"# SortableList\n",
 					"\n",
 					"`SortableList` -- a list people put in order by dragging or from the keyboard.\n",
+					"\n",
+					"Also asked as: reorderable list, drag to reorder, draggable list, change the order.\n",
 					"\n",
 					"**Import:** `import { SortableList } from '@/components';`\n",
 					"\n",
@@ -37590,7 +37597,7 @@
 			"aliases": [
 				"list of records",
 				"data table on a page",
-				"sortable list",
+				"table with sortable columns",
 				"records with filters",
 				"rows and columns",
 				"grid",
@@ -37811,7 +37818,7 @@
 					"\n",
 					"The examples on this page follow the toolbar's Color mode switch.\n",
 					"\n",
-					"Also asked as: list of records, data table on a page, sortable list, records with filters, rows and columns, grid, table pattern.\n",
+					"Also asked as: list of records, data table on a page, table with sortable columns, records with filters, rows and columns, grid, table pattern.\n",
 					"\n",
 					"**Import:** `import { Table } from '@/templates';`\n",
 					"\n",
@@ -68882,14 +68889,6 @@
 				"why": "a Card has no size; name the minimum width (224, 304 or 480) and let the text set the height. A top image takes imageRatio."
 			},
 			{
-				"not": "TagInput required / disabled / readOnly",
-				"use": [
-					"TagInput.isRequired",
-					"TagInput.isDisabled",
-					"TagInput.isReadOnly"
-				]
-			},
-			{
 				"not": "RichTextEditor readOnly / disabled",
 				"use": [
 					"RichTextEditor.isReadOnly",
@@ -87384,7 +87383,7 @@
 				"\n",
 				"The examples on this page follow the toolbar's Color mode switch.\n",
 				"\n",
-				"Also asked as: list of records, data table on a page, sortable list, records with filters, rows and columns, grid, table pattern.\n",
+				"Also asked as: list of records, data table on a page, table with sortable columns, records with filters, rows and columns, grid, table pattern.\n",
 				"\n",
 				"**Import:** `import { Table } from '@/templates';`\n",
 				"\n",
