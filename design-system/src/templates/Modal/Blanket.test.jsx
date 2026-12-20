@@ -27,7 +27,7 @@ describe('Blanket', () => {
         const ref = vi.fn();
         const onBeforeToggleCapture = vi.fn();
         const { container } = render(
-            <Blanket ref={ref} show popover="manual" data-open="" hidden={false} data-ending-style="x" data-reduced="no" onBeforeToggleCapture={onBeforeToggleCapture}><p>Inside</p></Blanket>,
+            <Blanket ref={ref} show popover="manual" data-open="" hidden={false} {...{ 'data-ending-style': 'x', 'data-reduced': 'no' }} onBeforeToggleCapture={onBeforeToggleCapture}><p>Inside</p></Blanket>,
         );
         const blanket = container.querySelector('.plus-modal-blanket');
         expect(ref).toHaveBeenCalledWith(blanket);
