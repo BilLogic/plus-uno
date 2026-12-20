@@ -124,7 +124,7 @@ and `description` fill the caption under the controls and name each step in the
 progress indicator. Autoplay is on by default (`interval` `5000`), and loops.
 `peek` shows the neighbors; turn it off to show the current slide alone.
 `page` and `defaultPage` are 1-based, and `onPageChange(page, details)` runs on
-every change (`defaultIndex` and `onSlideChange` still work). Give the region a
+every change (`defaultIndex` and `onSlideChange` still work; `defaultPage` wins over `defaultIndex`). Give the region a
 name with `aria-label` or `aria-labelledby`.
 
 </div>

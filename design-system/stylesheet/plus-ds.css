@@ -6460,6 +6460,7 @@
    * and current dot fill run CSS keyframe animations on `--carousel-interval`.
    */
   .plus-carousel {
+    --carousel-interval: 0ms;
     --carousel-slide-share: 0.62;
     --carousel-slide-share-md: 0.68;
     --carousel-slide-share-sm: 0.74;
@@ -6481,10 +6482,15 @@
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
   }
+  @media (forced-colors: active) {
+    .plus-carousel:has(.plus-carousel-viewport:focus-visible) {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: var(--focus-ring-width);
+    }
+  }
   .plus-carousel-stage {
     position: relative;
     container-type: inline-size;
-    touch-action: pan-y;
     mask-image: linear-gradient(90deg, transparent, black var(--carousel-edge-fade), black calc(100% - var(--carousel-edge-fade)), transparent);
   }
   .plus-carousel-viewport {
@@ -6519,6 +6525,7 @@
     }
   }
   .plus-carousel-item {
+    --carousel-item-progress: var(--carousel-offset, 0);
     width: var(--carousel-slide-width);
     height: 100%;
     margin-inline: calc((var(--carousel-step) - var(--carousel-slide-width)) / 2);
@@ -6528,7 +6535,7 @@
     z-index: 1;
   }
   .plus-carousel-slide {
-    --carousel-side: var(--carousel-item-progress, var(--carousel-offset, 0));
+    --carousel-side: var(--carousel-item-progress);
     --carousel-distance: max(var(--carousel-side), -1 * var(--carousel-side));
     height: 100%;
     pointer-events: auto;

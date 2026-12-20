@@ -42,6 +42,10 @@
 
     &:has(.plus-carousel-viewport:focus-visible) {
         @include plus-ring;
+
+        @media (forced-colors: active) {
+            @include plus-ring($ring-token: Highlight);
+        }
     }
 }
 

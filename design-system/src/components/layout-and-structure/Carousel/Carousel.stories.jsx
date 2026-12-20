@@ -8,7 +8,7 @@ export default {
     title: 'Components/Layout and structure/Carousel',
     component: Carousel,
     tags: ['!dev', '!autodocs'],
-    args: { onPageChange: fn() },
+    args: { onPageChange: fn(), onSlideChange: fn() },
     parameters: {
         docs: {
             description: {
@@ -380,13 +380,12 @@ export const InactiveSlidesHidden = {
             expect(item).toHaveAttribute('role', 'group');
             expect(item).toHaveAttribute('aria-roledescription', 'slide');
             expect(item).toHaveAttribute('aria-label', `${k + 1} of 5`);
-            const slide = item.querySelector('.plus-carousel-slide');
             const card = item.querySelector('.plus-carousel-card');
             if (k === 0) {
-                expect(slide).not.toHaveAttribute('aria-hidden');
+                expect(item).not.toHaveAttribute('aria-hidden');
                 expect(card.inert).toBe(false);
             } else {
-                expect(slide).toHaveAttribute('aria-hidden', 'true');
+                expect(item).toHaveAttribute('aria-hidden', 'true');
                 expect(card.inert).toBe(true);
             }
         });
@@ -419,6 +418,26 @@ export const NeighborsWrap = {
         await expect(slideAt(canvasElement, 4)).not.toHaveClass('plus-carousel-slide--away');
         await expect(slideAt(canvasElement, 2)).toHaveClass('plus-carousel-slide--away');
         await expect(getComputedStyle(slideAt(canvasElement, 1)).transform).toContain('matrix3d');
+    },
+};
+
+/** With three slides, the neighbor that changes sides stays out of sight until the row rests. */
+export const ThreeSlidesWrap = {
+    render: () => <CarouselFrame autoplay={false} slides={featureSlides.slice(0, 3)} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const last = slideAt(canvasElement, 2);
+        await expect(last).not.toHaveClass('plus-carousel-slide--away');
+        await userEvent.click(canvas.getByRole('button', { name: 'Next slide' }));
+        await expect(activeLabel(canvasElement)).toBe('2 of 3');
+        // It sat on the left and belongs on the right now.
+        await expect(last).toHaveClass('plus-carousel-slide--away');
+        await waitFor(() => expect(last).not.toHaveClass('plus-carousel-slide--away'));
+        await userEvent.click(canvas.getByRole('button', { name: 'Next slide' }));
+        await waitFor(() => expect(activeLabel(canvasElement)).toBe('3 of 3'));
+        await waitFor(() => canvasElement.querySelectorAll('.plus-carousel-slide').forEach((slide) => {
+            expect(slide).not.toHaveClass('plus-carousel-slide--away');
+        }));
     },
 };
 

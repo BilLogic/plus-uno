@@ -10,7 +10,7 @@ Also asked as: slideshow, gallery.
 
 **Source:** `design-system/src/components/layout-and-structure/Carousel/Carousel.jsx`
 
-**Stories:** `design-system/src/components/layout-and-structure/Carousel/Carousel.stories.jsx` — Overview, Static, NoLoop, CaptionFadesInPlace, FewSlides, ReducedMotion, Interactive, NoPeek, PauseStopsProgress, DotStopsRotation, ArrowKeysMove, SwipeMoves, HoverHolds, InactiveSlidesHidden, RegionIsNamed, NeighborsWrap, DotFills, StaticBarFull, DotTargets
+**Stories:** `design-system/src/components/layout-and-structure/Carousel/Carousel.stories.jsx` — Overview, Static, NoLoop, CaptionFadesInPlace, FewSlides, ReducedMotion, Interactive, NoPeek, PauseStopsProgress, DotStopsRotation, ArrowKeysMove, SwipeMoves, HoverHolds, InactiveSlidesHidden, RegionIsNamed, NeighborsWrap, ThreeSlidesWrap, DotFills, StaticBarFull, DotTargets
 
 **Storybook page:** `design-system/src/components/layout-and-structure/Carousel/Carousel.mdx`
 
@@ -27,7 +27,7 @@ and `description` fill the caption under the controls and name each step in the
 progress indicator. Autoplay is on by default (`interval` `5000`), and loops.
 `peek` shows the neighbors; turn it off to show the current slide alone.
 `page` and `defaultPage` are 1-based, and `onPageChange(page, details)` runs on
-every change (`defaultIndex` and `onSlideChange` still work). Give the region a
+every change (`defaultIndex` and `onSlideChange` still work; `defaultPage` wins over `defaultIndex`). Give the region a
 name with `aria-label` or `aria-labelledby`.
 
 ## Motion
@@ -112,7 +112,7 @@ Same group: `Accordion` · `PageHeader` · `ScrollBar`
 
 | State | What changes |
 | --- | --- |
-| Playing | The ring arc and the bar fill together in `--ds-background-brand-bold` on `--carousel-interval`. |
+| Playing | The ring arc and the bar fill together in `--ds-background-brand-bold`. |
 | Paused | The play icon shows. The ring is empty and the bar shows full. |
 | Held | Hovering anywhere on the carousel, hiding the tab or scrolling the carousel out of view pauses the clock in place and resumes when you leave. Keyboard focus moving in or choosing a slide stops rotation until Play. |
 | Hovered, pressed, focused | The play button and the arrows keep the states of `IconButton`. The indicator steps keep the states of `ProgressIndicator`. |

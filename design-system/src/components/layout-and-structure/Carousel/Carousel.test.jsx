@@ -156,14 +156,14 @@ describe('Carousel (ui-sdk)', () => {
     it('keeps only the active slide usable and reads caption once', () => {
         const { container } = render(<Carousel aria-label="Tour" slides={SLIDES} autoplay={false} />);
 
-        const slides = [...container.querySelectorAll('.plus-carousel-slide')];
-        slides.forEach((slide, k) => {
-            const card = slide.querySelector('.plus-carousel-card');
+        const items = [...container.querySelectorAll('.plus-carousel-item')];
+        items.forEach((item, k) => {
+            const card = item.querySelector('.plus-carousel-card');
             if (k === 0) {
-                expect(slide).not.toHaveAttribute('aria-hidden');
+                expect(item).not.toHaveAttribute('aria-hidden');
                 expect(card).not.toHaveAttribute('inert');
             } else {
-                expect(slide).toHaveAttribute('aria-hidden', 'true');
+                expect(item).toHaveAttribute('aria-hidden', 'true');
                 expect(card).toHaveAttribute('inert');
             }
         });

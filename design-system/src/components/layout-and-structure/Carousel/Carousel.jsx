@@ -214,15 +214,14 @@ const Carousel = ({
                                         const side = Math.max(-1, Math.min(1, offset));
                                         const away = Math.abs(offset) >= 2 || (!active && changesSides);
                                         return (
-                                            <CarouselItem key={item.id ?? k} className="plus-carousel-item" style={{ '--carousel-offset': side }}>
+                                            <CarouselItem key={item.id ?? k} className="plus-carousel-item" aria-hidden={active ? undefined : true} style={{ '--carousel-offset': side }}>
                                                 <div
                                                     className={[
                                                         'plus-carousel-slide',
                                                         active && 'plus-carousel-slide--active',
                                                         away && 'plus-carousel-slide--away',
                                                     ].filter(Boolean).join(' ')}
-                                                    aria-hidden={active ? undefined : true}
-                                                    onClick={active ? undefined : (event) => controller.setPage(k + 1, { reason: 'item-press', event })}
+                                                    onClick={active ? undefined : (event) => controller.setPage(k + 1, { reason: 'item-press', event: event.nativeEvent })}
                                                 >
                                                     <div className="plus-carousel-card" inert={!active}>
                                                         <SlideMedia item={item} index={k} />

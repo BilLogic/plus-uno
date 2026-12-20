@@ -2568,6 +2568,7 @@
         "InactiveSlidesHidden",
         "RegionIsNamed",
         "NeighborsWrap",
+        "ThreeSlidesWrap",
         "DotFills",
         "StaticBarFull",
         "DotTargets"
