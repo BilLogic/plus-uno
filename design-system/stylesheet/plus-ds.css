@@ -7894,6 +7894,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    padding: calc(2 * var(--focus-ring-width));
+    margin: calc(-2 * var(--focus-ring-width));
   }
   .plus-table tbody .plus-table-cell--truncate .plus-table-cell-text :is(.plus-btn--link, .plus-btn--danger-link) {
     min-width: var(--control-sm);
@@ -7901,7 +7903,7 @@
   }
   .plus-table tbody .plus-table-cell--truncate .plus-table-cell-text:focus-visible {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: calc(-1 * var(--focus-ring-width));
+    outline-offset: calc(-3 * var(--focus-ring-width));
   }
   .plus-table tbody .plus-table-cell--align-text .plus-table-cell-text :is(.plus-btn--link, .plus-btn--danger-link) {
     padding-inline: 0;
@@ -18397,6 +18399,9 @@
     height: var(--plus-table-row-height);
   }
   .plus-table-shell-table.plus-dynamic-table-table tbody td:is(.plus-table-cell--wrap, .plus-table-cell--lines-2) {
+    padding-block: var(--table-pad-y-cell);
+  }
+  .plus-table-shell-table.plus-dynamic-table-table thead th.plus-table-head-cell--wrap {
     padding-block: var(--table-pad-y-cell);
   }
   .plus-table-shell-table.plus-dynamic-table-table tbody tr.plus-table-row {

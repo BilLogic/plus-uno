@@ -6615,6 +6615,8 @@
         "Overflow",
         "ResizableColumns",
         "WrappedRows",
+        "WrappedHeadRow",
+        "FocusRingInCells",
         "ErrorView"
       ]
     },
