@@ -6,20 +6,20 @@ import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from 
 <FoundationHero
     kind="Develop"
     title="Base UI"
-    summary="Headless behavior kept by unmigrated components until they move to ui-sdk."
+    summary="The earlier headless behavior package, kept for a few places outside the components."
 />
 
 <FoundationContents />
 
 <FoundationSection title="What it is for">
 
-`@base-ui/react` supplies open and closed state, focus management, keyboard navigation and ARIA roles for interactive components that have not moved to <DocsLink id="get-started-develop-ui-sdk">ui-sdk</DocsLink> yet. PLUS styles Base UI's `data-*` state attributes with `--ds-*` tokens.
+`@base-ui/react` was the headless behavior layer before <DocsLink id="get-started-develop-ui-sdk">ui-sdk</DocsLink>. Every PLUS component and template runs on ui-sdk, so nothing new is built on Base UI.
 
 </FoundationSection>
 
 <FoundationSection title="What wraps it">
 
-Components not yet moved to ui-sdk still wrap a Base UI part, including <DocsLink id="components-overlays-and-layering-popup">Popup</DocsLink>, <DocsLink id="components-overlays-and-layering-tooltip">Tooltip</DocsLink>, <DocsLink id="templates-modal">Modal</DocsLink>, <DocsLink id="components-navigation-tabs">Tabs</DocsLink>, <DocsLink id="components-forms-and-inputs-toggle">Toggle</DocsLink>, <DocsLink id="components-forms-and-inputs-range">Range</DocsLink>, <DocsLink id="components-forms-and-inputs-rating">Rating</DocsLink>, <DocsLink id="components-layout-and-structure-accordion">Accordion</DocsLink>, <DocsLink id="components-forms-and-inputs-dropdown-menu">Dropdown menu</DocsLink>, <DocsLink id="components-forms-and-inputs-fieldset">Fieldset</DocsLink> and <DocsLink id="components-messaging-spotlight">Spotlight</DocsLink>, plus the internal field frame (`FieldFrame`), the <DocsLink id="templates-frame">Frame</DocsLink> template and the <DocsLink id="ai-ui-components-ai-chat">AI chat</DocsLink> component.
+No component wraps Base UI. Three places still import it directly: the button on the timeline of Home's Today card, the floating menu button in the corner of these docs, and the grab handle in the drag demo on the Motion pages.
 
 </FoundationSection>
 

@@ -15704,7 +15704,7 @@
 					"- **Full file name stays accessible.** Visually truncated names expose a single unbroken accessible text node for screen readers and Links, and reveal the full name in a `Tooltip` on hover or focus.\n",
 					"- **Determinate upload progress.** While `status=\"uploading\"`, `ProgressRing` announces `role=\"progressbar\"` with `aria-label=\"Uploading <name>\"` and `aria-valuenow`.\n",
 					"- **Named per-file actions.** Cancel, Remove, and Delete `IconButton` controls include the file name in their accessible label (`\"Remove zoom_0.mp4\"`, `\"Delete signed_consent.pdf\"`) so screen-reader users can distinguish rows in a batch.\n",
-					"- **Keyboard-accessible delete confirmation.** `removal=\"delete\"` opens a Base UI `Popup` dialog that traps Escape and outside clicks to cancel cleanly and returns focus to the trigger.\n",
+					"- **Keyboard-accessible delete confirmation.** `removal=\"delete\"` opens a `Popup` dialog that traps Escape and outside clicks to cancel cleanly and returns focus to the trigger.\n",
 					"- **Agents.** Reads `label`, `status`, `progress`, `error`, `href`, `confirming`, `disabled`, and `readOnly`, and runs `remove` (which opens confirmation for `delete`) and `retry`.\n",
 					"\n",
 					"## Related\n",
@@ -21675,7 +21675,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Called with the next open state and Base UI's change details, `onOpenChange(isOpen, details)`, when a press, Escape or an outside press changes it. `details.cancel()` keeps the popup as it is.",
+					"description": "Called with the next open state and ui-sdk's change details, `onOpenChange(isOpen, details)`, when a press, Escape or an outside press changes it. `details.cancel()` keeps the popup as it is.",
 					"deprecated": null
 				},
 				{
@@ -21856,7 +21856,7 @@
 					"| `placement` | enum | — | Where the popup opens relative to the trigger. |\n",
 					"| `defaultOpen` | bool | — | Whether the message popup starts open. |\n",
 					"| `open` | bool | — | Controls whether the popup is open. Pair with `onOpenChange`. |\n",
-					"| `onOpenChange` | func | — | Called with the next open state and Base UI's change details, `onOpenChange(isOpen, details)`, when a press, Escape or an outside press changes it. `details.cancel()` keeps the popup as it is. |\n",
+					"| `onOpenChange` | func | — | Called with the next open state and ui-sdk's change details, `onOpenChange(isOpen, details)`, when a press, Escape or an outside press changes it. `details.cancel()` keeps the popup as it is. |\n",
 					"| `children` | node | — | The popup's body content. |\n",
 					"| `className` | string | — | — |\n",
 					"| `id` | string | — | — |\n",

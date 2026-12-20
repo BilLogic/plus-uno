@@ -91,7 +91,7 @@ InlineMessage.propTypes = {
     open: PropTypes.bool,
     /** @deprecated Use `open`. */
     isOpen: PropTypes.bool,
-    /** Called with the next open state and Base UI's change details, `onOpenChange(isOpen, details)`, when a press, Escape or an outside press changes it. `details.cancel()` keeps the popup as it is. */
+    /** Called with the next open state and ui-sdk's change details, `onOpenChange(isOpen, details)`, when a press, Escape or an outside press changes it. `details.cancel()` keeps the popup as it is. */
     onOpenChange: PropTypes.func,
     /** The popup's body content. */
     children: PropTypes.node,
