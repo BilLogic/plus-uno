@@ -35,6 +35,7 @@ import {
     IconButton,
     InlineEdit,
     InlineEditableTextfield,
+    ImageCropper,
     InlineMessage,
     Link,
     LinkButton,
@@ -75,6 +76,7 @@ import {
     Tree,
     TreeTable,
 } from '@/components';
+import lessonBanner from '@/assets/images/lessons/banners/generating-trust.webp';
 import { OverlayContainer } from '@/lib/overlay';
 import OptionRow from '@/lib/menu/OptionRow';
 import { BEAT, springFor } from '@/storybook-docs/illustrations/motion.jsx';
@@ -482,6 +484,10 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 onConfirm={NOOP}
             />
         </div>
+    ),
+
+    ImageCropper: () => (
+        <ImageCropper label="Lesson banner" src={lessonBanner} />
     ),
 
     InlineMessage: () => (

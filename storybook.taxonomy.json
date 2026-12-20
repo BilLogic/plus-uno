@@ -62,6 +62,7 @@
       "Icon",
       "Illustration",
       "Image",
+      "Image cropper",
       "Logo",
       "Object",
       "Tile"
@@ -332,6 +333,7 @@
         "Icon",
         "Illustration",
         "Image",
+        "Image cropper",
         "Logo",
         "Object",
         "Tile"

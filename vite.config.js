@@ -168,6 +168,8 @@ export default defineConfig({
             '@ui-sdk/react/dialog',
             '@ui-sdk/react/field',
             '@ui-sdk/react/hover-card',
+            '@ui-sdk/react/image',
+            '@ui-sdk/react/image-cropper',
             '@ui-sdk/react/input',
             '@ui-sdk/react/listbox',
             '@ui-sdk/react/menu',

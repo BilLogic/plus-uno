@@ -1608,6 +1608,48 @@
           }
         },
         {
+          "name": "Cropper/edge",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--cropper-edge)"
+          }
+        },
+        {
+          "name": "Cropper/frame-pad",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--cropper-frame-pad)"
+          }
+        },
+        {
+          "name": "Cropper/handle-radius",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--cropper-handle-radius)"
+          }
+        },
+        {
+          "name": "Cropper/handle-size",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--cropper-handle-size)"
+          }
+        },
+        {
+          "name": "Cropper/max-height",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--cropper-max-height)"
+          }
+        },
+        {
+          "name": "Cropper/radius",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--cropper-radius)"
+          }
+        },
+        {
           "name": "Avatar/size-96",
           "resolvedType": "FLOAT",
           "codeSyntax": {

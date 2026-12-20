@@ -174,6 +174,12 @@ Tokens one component owns, named for it.
 --comment-replies-stack  /* Vertical gap above nested replies in a Comment. */
 --count-tag-dot-size  /* Size of the dot in a CountTag. */
 --count-tag-ring-width  /* Cutout ring width around a CountTag pinned to an icon or avatar. */
+--cropper-edge  /* Room around the picture in an Image cropper, so a handle at its edge shows whole. */
+--cropper-frame-pad  /* Room around the still circle or box in an Image cropper whose picture moves. */
+--cropper-handle-radius  /* Corner rounding of a resize handle in an Image cropper. */
+--cropper-handle-size  /* Width and height of a resize handle in an Image cropper. */
+--cropper-max-height  /* Tallest a picture is drawn in an Image cropper. */
+--cropper-radius  /* Corner rounding of the picture area in an Image cropper. */
 --dialog-body-min-height  /* Minimum height of a Dialog's body, so a short body does not collapse the dialog. */
 --dialog-inline-lg  /* Horizontal gap between columns in a Dialog. */
 --dialog-inline-md  /* Horizontal gap between the actions in a Dialog footer. */

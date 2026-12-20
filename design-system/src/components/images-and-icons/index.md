@@ -2,7 +2,7 @@
 
 # Images and icons
 
-7 components. Each row links to the generated facts; the three columns after it are the
+8 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -28,6 +28,10 @@ authored half, counted rather than assumed.
   - For a typed glyph standing in for a kind of record, use `Object`.
   - For a person or an agent's picture or initials, use `Avatar`.
   - For a vector PLUS character, use `Illustration`.
+- **[ImageCropper](ImageCropper/index.md)** — No PLUS screen uses `ImageCropper` yet. It fits flows such as adjusting a tutor's profile photo or framing a lesson banner.
+  - `FileUpload`: use to let people choose the image file from their device first.
+  - `Image`: use to show a picture when no cropping is needed.
+  - `Avatar`: use to show the cropped profile photo once saved.
 - **[Object](Object/index.md)** — Use an `Object` icon (`SessionIcon`, `StudentIcon`, `ReflectionIcon`, `LessonIcon`, `GoalIcon` or `NoteIcon`) beside the name of the record it represents: a session in a list, a student in a reference, a note in a breadcrumb. Each kind is its own fixed Font Awesome Free glyph (`size` is `12` or `16`, and `label` defaults to the kind's name unless `label=""` marks it decorative) — there is no `icon` prop to swap it for another kind.
   - For a larger square picture of a school or tool or lesson, use `Tile`.
   - For a general-purpose Font Awesome Free glyph, use `Icon`.
@@ -45,10 +49,11 @@ authored half, counted rather than assumed.
 | [Icon](Icon/index.md) | 7 | ✅ | ✅ | ✅ |
 | [Illustration](Illustration/index.md) | 5 | ✅ | ✅ | ✅ |
 | [Image](Image/index.md) | 8 | ✅ | ✅ | ✅ |
+| [ImageCropper](ImageCropper/index.md) | 20 | ✅ | ✕ | ✅ |
 | [Object](Object/index.md) | 4 | ✅ | ✅ | ✅ |
 | [Tile](Tile/index.md) | 10 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 7/7 (100%) · Correct/incorrect 7/7 (100%) · Accessibility 7/7 (100%)
+**Authored coverage:** When to use 8/8 (100%) · Correct/incorrect 7/8 (88%) · Accessibility 8/8 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

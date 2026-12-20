@@ -74,7 +74,7 @@ Don't: A second glyph to hint at a status.
 - `StatusTag`: use when pairing a record's kind with its workflow state.
 - `Breadcrumb`: use when showing a record icon in a hierarchy trail.
 
-Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · `Tile`
+Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · `ImageCropper` · `Tile`
 
 ## Parts
 
