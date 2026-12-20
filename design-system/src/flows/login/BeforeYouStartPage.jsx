@@ -94,9 +94,9 @@ const BeforeYouStartPage = ({
                                 </>
                             }
                             labelMarker="required"
-                            isRequired
-                            isInvalid={hasError}
-                            isChecked={accepted}
+                            required
+                            invalid={hasError}
+                            checked={accepted}
                             onChange={(event) => {
                                 setAccepted(event.target.checked);
                                 if (hasError) setHasError(false);
