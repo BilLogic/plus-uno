@@ -27,7 +27,7 @@ import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
 import { ReflectionFlowBody } from '../reflection/ReflectionFlow.jsx';
-import { SessionsOverlay } from '../sessions/SessionsPage.jsx';
+import { FrameOverlay } from '../../shared/FrameOverlay.jsx';
 import GetReady from './GetReady.jsx';
 import SessionHeader from './SessionHeader.jsx';
 import { reportChangeText, RosterOutcomes, rosterTagOf, shownAs, WalkInPrompt } from './RosterChangesSection.jsx';
@@ -132,7 +132,7 @@ const reflectAnswers = (draftAnswers, roster, recorded, notes) => {
  * Session information show and change; so is each student's Today's note,
  * written in the student pop-up and shown as Reflect's Session note. It
  * reports its inner Sidebar (`onSidebarChange`) to a host that owns the
- * Frame, and draws the pop-up on the host's layer (`SessionsOverlay`) when
+ * Frame, and draws the pop-up on the host's layer (`FrameOverlay`) when
  * there is one.
  */
 export const SessionFlowBody = ({
@@ -176,7 +176,7 @@ export const SessionFlowBody = ({
     const [popup, setPopup] = useState(() => (initialPopup
         ? { student: rosterOf(session).find((s) => s.id === initialPopup.studentId), open: true, key: 1, opener: null, preset: initialPopup }
         : null));
-    const overlay = useContext(SessionsOverlay);
+    const overlay = useContext(FrameOverlay);
     const root = useRef(null);
     const focusAfterRender = useRef(null);
     // Set by a move the tutor makes, so the stage's title takes focus once it is drawn; never on first open.

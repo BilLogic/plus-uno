@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import { Sidebar } from '@/components';
 import { Frame } from '@/templates';
 
+import { FrameOverlayHost } from '../../shared/FrameOverlay.jsx';
 import {
     INBOX_COUNT,
     MY_TUTORS,
@@ -118,35 +119,37 @@ const TutorsFlow = ({
 
     return (
         <div ref={rootRef} style={{ inlineSize: '100%', minBlockSize: '100%' }}>
-            <Frame
-                sidebarDocked
-                sidebar={(
-                    <Sidebar
-                        storageKey={null}
-                        groups={SUPERVISOR_SIDEBAR_GROUPS}
-                        tabs={session.sidebarTabs}
-                        activeId={session.sidebarActiveId}
+            <FrameOverlayHost>
+                <Frame
+                    sidebarDocked
+                    sidebar={(
+                        <Sidebar
+                            storageKey={null}
+                            groups={SUPERVISOR_SIDEBAR_GROUPS}
+                            tabs={session.sidebarTabs}
+                            activeId={session.sidebarActiveId}
+                            account={account}
+                            inboxCount={inboxCount}
+                            onInbox={onInbox}
+                            onSelect={handleSelect}
+                            onSelectTab={session.handleSelectTab}
+                            onCloseTab={session.handleCloseTab}
+                        />
+                    )}
+                >
+                    <TutorsViews
+                        session={session}
                         account={account}
                         inboxCount={inboxCount}
+                        onExport={onExport}
+                        onImportTutorsSuccess={onImportTutorsSuccess}
                         onInbox={onInbox}
-                        onSelect={handleSelect}
-                        onSelectTab={session.handleSelectTab}
-                        onCloseTab={session.handleCloseTab}
+                        onBackToList={onBackToList}
+                        defaultExportModal={defaultExportModal}
+                        defaultAddTutorsModal={defaultAddTutorsModal}
                     />
-                )}
-            >
-                <TutorsViews
-                    session={session}
-                    account={account}
-                    inboxCount={inboxCount}
-                    onExport={onExport}
-                    onImportTutorsSuccess={onImportTutorsSuccess}
-                    onInbox={onInbox}
-                    onBackToList={onBackToList}
-                    defaultExportModal={defaultExportModal}
-                    defaultAddTutorsModal={defaultAddTutorsModal}
-                />
-            </Frame>
+                </Frame>
+            </FrameOverlayHost>
         </div>
     );
 };

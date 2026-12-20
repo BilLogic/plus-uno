@@ -9,6 +9,7 @@ import { answerWrapUp } from '../toolkit/reflection/WrapUpStep.play.js';
 import { answerReport } from '../toolkit/report/ReportFlow.play.js';
 import { TUTOR } from '../toolkit/fixtures.js';
 import { OPEN_SESSION_TABS } from '../toolkit/sessions/SessionsPage.jsx';
+import { openTutorsModals } from '../admin/tutors/TutorsFlow.play.js';
 import { MY_TUTORS, SUPERVISOR_ACCOUNT } from '../admin/tutors/fixtures.js';
 import {
     JOURNEY_ASSIGNED,
@@ -1050,6 +1051,14 @@ export const TestSupervisorReducedMotion = {
         await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
         await waitFor(() => expect(within(main).getByRole('button', { name: 'Ben Carter' })).toHaveFocus(), { timeout: 4000 });
     },
+};
+
+/** In the app, Add tutors and Remove tutor cover the whole Frame and read whole in the window. */
+export const TestTutorsModalsCoverTheFrame = {
+    name: 'Test: Add tutors and Remove tutor cover the Frame',
+    tags: TEST,
+    args: TestSupervisorReducedMotion.args,
+    play: ({ canvasElement }) => openTutorsModals(canvasElement),
 };
 
 /**

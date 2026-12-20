@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { expectModalInWindow } from '@/storybook-docs/lib/modal-in-window.js';
 import TutorRecordPage from '@/flows/admin/tutors/TutorRecordPage.jsx';
 import { BEN_CARTER_RECORD, BEN_CARTER_SAVED_RECORD } from '@/flows/admin/tutors/fixtures.js';
 
@@ -109,6 +110,8 @@ export const Saved = {
         await expect(flag).toBeInTheDocument();
         await expect(within(flag).getByText('Profile saved')).toBeInTheDocument();
         await expect(within(flag).getByText('Preferred name is now “Ben C.”')).toBeInTheDocument();
+        // Resting the pointer on the Flag holds its countdown, so the story stays on it.
+        await userEvent.hover(flag);
     },
 };
 
@@ -189,6 +192,7 @@ export const RemoveTutor = {
         await expect(within(dialog).getByText(/He leaves Tue 1:40 PM Lincoln and Fri 9:10 AM Roosevelt/)).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Remove tutor' })).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Keep tutor' })).toBeInTheDocument();
+        await expectModalInWindow(canvasElement, () => canvas.getByRole('dialog', { name: 'Remove Ben Carter from PLUS?' }));
     },
 };
 
@@ -209,6 +213,7 @@ export const RemoveDidntWork = {
         await expect(within(alert).getByText('Ben Carter wasn’t removed')).toBeInTheDocument();
         const tryAgainBtn = within(dialog).getByRole('button', { name: 'Try again' });
         await expect(tryAgainBtn).toBeInTheDocument();
+        await expectModalInWindow(canvasElement, () => canvas.getByRole('dialog', { name: 'Remove Ben Carter from PLUS?' }));
     },
 };
 
