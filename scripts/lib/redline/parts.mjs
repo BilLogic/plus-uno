@@ -24,11 +24,10 @@ export const PART_CLASSES = {
   modal: 'plus-modal',
   dialog: 'plus-dialog',
   dialogBody: 'plus-dialog-body',
-  // The Popup family: the positioners carry the layer, the surfaces are what a reader sees.
-  popupPositioner: 'plus-popup-positioner',
+  // The Popup family: menu still uses a Base UI positioner; popup and listbox carry their own layers.
   menuPositioner: 'plus-dropdown-menu-positioner',
-  tooltipPositioner: 'plus-tooltip-positioner',
   popup: 'plus-popup',
+  tooltip: 'plus-tooltip',
   menu: 'plus-dropdown-menu',
   listbox: 'plus-listbox',
   // components/messaging/Flag/Flag.scss: the container carries the layer.
@@ -105,11 +104,11 @@ export const LAYER_LADDER = [
   { step: 'overlay', token: '--layer-navigation', carriers: ['sidebarRaised', 'panelOverlay', 'panelPeek', 'panelLayer'], offsets: ['--layer-frame-edge', '--layer-frame-panel-peek'] },
   // A floating Panel and the full-screen AI chat: right on this step on their own, or on the Frame offset inside the Frame.
   { step: 'dialog', token: '--layer-dialog', carriers: ['panelOverlay', 'panelPeek', 'panelLayer'], offsets: [] },
-  { step: 'menu', token: '--layer-popup', carriers: ['popupPositioner', 'menuPositioner', 'listbox'] },
+  { step: 'menu', token: '--layer-popup', carriers: ['popup', 'menuPositioner', 'listbox'] },
   { step: 'Blanket', token: '--layer-blanket', carriers: ['blanket'] },
   { step: 'Modal', token: '--layer-modal', carriers: ['modal'] },
   { step: 'Flag', token: '--layer-flag', carriers: ['flagContainer'] },
-  { step: 'Tooltip', token: '--layer-tooltip', carriers: ['tooltipPositioner'] },
+  { step: 'Tooltip', token: '--layer-tooltip', carriers: ['tooltip'] },
 ];
 
 /**

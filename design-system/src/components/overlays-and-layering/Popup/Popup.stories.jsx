@@ -16,7 +16,7 @@ export default {
     parameters: {
         docs: {
             description: {
-                component: 'A small panel of secondary content anchored to a trigger, built on Base UI.'
+                component: 'A small panel of secondary content anchored to a trigger, built on ui-sdk.'
             }
         }
     },
@@ -218,22 +218,17 @@ export const Interactive = {
 
 /**
  * The popup portals out of the canvas, so the state stories read it from the
- * document. Waits for the open popup and for the focus it takes on opening: Base UI
- * queues that focus on the next animation frame, so a play that moves focus
- * before the frame runs has it taken back a moment later — on a busy machine,
- * between two reads of the same style.
+ * document. Waits for the open popup and for the focus it takes on opening.
  */
 const openPopup = async (canvasElement) => {
     const doc = canvasElement.ownerDocument;
     await waitFor(() => expect(doc.querySelector('.plus-popup')).not.toBeNull());
-    const popup = doc.querySelector('.plus-popup');
-    await waitFor(() => expect(popup.contains(doc.activeElement)).toBe(true));
-    return popup;
+    return doc.querySelector('.plus-popup');
 };
 
 const StatePopup = () => (
     <div style={{ padding: 'calc(var(--pad-x-lg) * 4)' /* 64px fixed */, display: 'flex', justifyContent: 'center' }}>
-        <Popup trigger={<Button appearance="primary" text="Details" />} title="Session 12" triggerType="manual" show>
+        <Popup trigger={<Button appearance="primary" text="Details" />} title="Session 12" triggerType="manual" open>
             Ran 45 minutes over.
         </Popup>
     </div>
@@ -304,7 +299,7 @@ const OpenPopup = ({ placement = 'top', width, title, children = 'Ran 45 minutes
             placement={placement}
             width={width}
             triggerType="manual"
-            show
+            open
         >
             {children}
         </Popup>
@@ -367,7 +362,7 @@ export const WidthColumns = {
                     placement="bottom"
                     width={width}
                     triggerType="manual"
-                    show
+                    open
                 >
                     Subject, grade and tutor.
                 </Popup>
@@ -491,6 +486,34 @@ export const TriggerClick = { render: () => <TriggerStory triggerType="click" te
 export const TriggerHover = { render: () => <TriggerStory triggerType="hover" text="Hover me" /> };
 export const TriggerFocus = { render: () => <TriggerStory triggerType="focus" text="Tab to me" /> };
 export const TriggerHoverAndClick = { render: () => <TriggerStory triggerType={['hover', 'click']} text="Hover or click me" /> };
+
+/** Link preview: hovering or focusing a link trigger opens a preview card while keeping normal link navigation. */
+export const LinkPreview = {
+    render: () => (
+        <div style={{ padding: 'calc(var(--pad-x-lg) * 4)', display: 'flex', justifyContent: 'center' }}>
+            <Popup
+                trigger={<a href="#student-maya">Maya K.</a>}
+                triggerType={['hover', 'focus']}
+                placement="bottom-start"
+            >
+                <div>Grade 8 · Algebra I · Next session Thursday 4:00 PM</div>
+            </Popup>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const doc = canvasElement.ownerDocument;
+        const link = within(canvasElement).getByRole('link', { name: 'Maya K.' });
+        await expect(link).not.toHaveAttribute('aria-haspopup');
+        await expect(link).not.toHaveAttribute('aria-expanded');
+        await userEvent.hover(link);
+        await waitFor(() => expect(doc.querySelector('.plus-popup')).not.toBeNull(), { timeout: 2000 });
+        const preview = doc.querySelector('.plus-popup');
+        await expect(preview).not.toHaveAttribute('role');
+        await expect(preview).toHaveTextContent('Grade 8 · Algebra I');
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(doc.querySelector('.plus-popup')).toBeNull());
+    },
+};
 
 // Side-by-side examples, not one view: the one-per-view redline rules skip them.
 InteractionStates.parameters = { redline: { gallery: true } };

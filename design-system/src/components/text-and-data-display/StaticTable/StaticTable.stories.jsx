@@ -5,7 +5,7 @@ import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.j
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { StaticTable, HeadCell } from '@/components';
 import { iconClass } from '../../../lib/icon';
-import { LONG_SENTENCE, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
+import { LONG_SENTENCE, expectNoSilentClip, expectInsideWell, expectFullTextReachable, focusByKeyboard } from '../../_internal/overflowPlays';
 
 export default {
     title: 'Components/Text and data display/Static table',
@@ -207,7 +207,7 @@ export const Cells = {
         // cell that fits is neither.
         await expect(canvas.getByText('Marcus Lee'), 'a name that fits is not a tab stop').not.toHaveAttribute('tabindex');
         await expect(note).toHaveAttribute('tabindex', '0');
-        note.focus();
+        focusByKeyboard(note);
         await expect(note).toHaveFocus();
         await waitFor(() => expect(within(canvasElement.ownerDocument.body).getByRole('tooltip')).toHaveTextContent(/A very long single-line note/));
         note.blur();
@@ -294,7 +294,7 @@ export const HeadCells = {
         const clippedHead = long.closest('.plus-table-head-cell-inner');
         await expect(canvas.getByText('Student').closest('.plus-table-head-cell-inner'), 'a name that fits is not a tab stop').not.toHaveAttribute('tabindex');
         await expect(clippedHead).toHaveAttribute('tabindex', '0');
-        clippedHead.focus();
+        focusByKeyboard(clippedHead);
         await waitFor(() => expect(within(canvasElement.ownerDocument.body).getByRole('tooltip')).toHaveTextContent(/far too long/));
         clippedHead.blur();
         await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('tooltip')).toBeNull());

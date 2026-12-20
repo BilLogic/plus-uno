@@ -134,7 +134,7 @@ export const ProfileMenu = ({ mount, ...props }) => (
 /** Content: a short explanation at 4-col, the cap. */
 export const Content = ({ mount, width = '4-col', ...props }) => (
     <Popup
-        show
+        open
         triggerType="manual"
         container={mount}
         width={width}

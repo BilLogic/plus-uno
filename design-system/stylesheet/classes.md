@@ -87,7 +87,7 @@ and markup come from the component's source and docs
 | `PageHeader` | `.plus-page-header` |  | `-actions` `-bottom-bar` `-breadcrumbs` `-row` `-title` |
 | `Pagination` | `.plus-pagination` | `--compact` | `__gap` `__item` `__navigator` `__navigator--icon` `__page` |
 | `Panel` | `.plus-panel` | `--hosted` | `-action-group` `-body` `-disclaimer` `-footer` `-header` `-header-title` `-overlay` `-overlay--end` `-overlay--start` `-subheader` |
-| `Popup` | `.plus-popup` | `--3-col` `--4-col` | `-body` `-overview-static` `-positioner` `-title` `-trigger` |
+| `Popup` | `.plus-popup` | `--3-col` `--4-col` | `-body` `-overview-static` `-title` `-trigger` |
 | `PopupSelect` | `.plus-popup-select` |  |  |
 | `ProgressBar` | `.plus-progressbar` | `--indeterminate` `--inverse` `--success` | `-fill` |
 | `ProgressIndicator` | `.plus-progress-indicator` | `--help` `--interactive` `--inverted` `--primary` `--size-12` `--spacing-compact` `--spacing-spacious` `--timed` | `__bar` `__dot` `__dot--selected` `__fill` |
@@ -112,7 +112,7 @@ and markup come from the component's source and docs
 | `Skeleton` | `.plus-skeleton` | `--circle` `--count` `--shimmer` `--status` `--status-spacious` `--tag` `--tag-narrow` `--tag-person` `--tag-widest` `--text` | `-group--lines` `-group--tags` |
 | `Spinner` | `.plus-spinner` | `--invert` |  |
 | `SplitButton` | `.plus-btn` | `--ai` `--circle` `--compact` `--danger` `--danger-link` `--default` `--discovery` `--fit-container` `--icon-only` `--link` `--loading` `--primary` `--selected` `--spacious` `--subtle` `--warning` |  |
-| `Spotlight` | `.plus-spotlight` |  | `-action` `-action--primary` `-action--secondary` `-actions` `-body` `-dismiss` `-footer` `-header` `-headline` `-media` `-positioner` `-step-count` |
+| `Spotlight` | `.plus-spotlight` |  | `-action` `-action--primary` `-action--secondary` `-actions` `-body` `-dismiss` `-footer` `-header` `-headline` `-media` `-step-count` |
 | `StaticTable` | no class of its own: built from other components | | |
 | `StatusTag` | `.plus-status` | `--danger` `--discovery` `--info` `--loading` `--material-bold` `--material-brand` `--material-danger` `--material-discovery` `--material-information` `--material-subtle` `--material-success` `--material-warning` `--menu` `--neutral` `--spacious` `--success` `--warning` | `__chevron` `__content` `__label` `__spinner` `__visual` |
 | `Suggestion` | `.plus-suggestion` |  | `__icon` `__label` |
@@ -127,7 +127,7 @@ and markup come from the component's source and docs
 | `Timeline` | `.plus-timeline` |  | `__connector` `__content` `__description` `__item` `__list` `__loading` `__marker` `__spinner` `__time` `__title` |
 | `TimePicker` | `.plus-time-picker` |  |  |
 | `Toggle` | `.plus-toggle` |  | `-20` `-disabled` `-label` `-row` `-spinner` `-thumb` `-wrapper` |
-| `Tooltip` | `.plus-tooltip` |  | `-positioner` |
+| `Tooltip` | `.plus-tooltip` |  |  |
 | `TreeSelect` | `.plus-tree-select-field` |  |  |
 | `TreeTable` | `.plus-tree-table-toggle` | `--collapsed` `--expanded` |  |
 | `VisuallyHidden` | no class of its own: built from other components | | |

@@ -53,6 +53,7 @@ const DropdownMenu = ({
         placement,
         container,
         collisionAvoidance: { side: shouldFlip ? 'flip' : 'none' },
+        open,
         onOpenChange: handleOpenChange,
     });
 
@@ -79,6 +80,7 @@ const DropdownMenu = ({
             <BaseMenu.Portal container={floating.container}>
                 <BaseMenu.Positioner {...floating.positionerProps} className="plus-dropdown-menu-positioner">
                     <BaseMenu.Popup
+                        ref={floating.surfaceRef}
                         data-reduced={reduced ? 'true' : undefined}
                         id={id}
                         data-testid={testId}

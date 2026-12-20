@@ -25,11 +25,12 @@ const pad = { padding: 'var(--popup-clip-reach)', minHeight: '448px' /* token ga
 const bar = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--inline-md)' };
 
 /** The open menu, found in the document it portals to. */
-const openMenu = async (canvasElement) => {
+// Opened by a person it takes focus; rendered open (`defaultOpen`) it leaves focus alone.
+const openMenu = async (canvasElement, { takesFocus = true } = {}) => {
     const doc = canvasElement.ownerDocument;
     await waitFor(() => expect(doc.querySelector('.plus-popup-select')).not.toBeNull());
     const menu = doc.querySelector('.plus-popup-select');
-    await waitFor(() => expect(menu.contains(doc.activeElement)).toBe(true));
+    if (takesFocus) await waitFor(() => expect(menu.contains(doc.activeElement)).toBe(true));
     return menu;
 };
 
@@ -187,7 +188,7 @@ export const Placement = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const start = canvas.getByRole('button', { name: 'Site' });
-        const menu = await openMenu(canvasElement);
+        const menu = await openMenu(canvasElement, { takesFocus: false });
         const startBox = start.getBoundingClientRect();
         const menuBox = menu.getBoundingClientRect();
         await expect(menuBox.left, 'start edge meets the trigger').toBeCloseTo(startBox.left, 0);
@@ -273,7 +274,8 @@ export const Interactive = {
 /** Truncate: a chosen value longer than the trigger ends in an ellipsis, and the full text opens in a Tooltip while the trigger is focused. */
 export const Overflow = {
     render: () => (
-        <div style={{ width: '220px' /* demo frame */ }}>
+        // Padded so the trigger is not at the screen's corner, where the play's pointer goes when it leaves.
+        <div style={{ width: '220px' /* demo frame */, padding: 'var(--pad-x-lg)' }}>
             <PopupSelect label="School" options={[LONG_SCHOOL, 'Lincoln Middle']} defaultValue={LONG_SCHOOL} isSearchable={false} />
         </div>
     ),
