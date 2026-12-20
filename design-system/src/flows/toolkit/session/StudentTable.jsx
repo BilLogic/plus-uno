@@ -200,17 +200,13 @@ export const recordedShape = PropTypes.shape({
 
 /** The load error, drawn across the whole table under the head row. */
 const LoadError = ({ onRetry }) => (
-    // The table's message box shrinks to its content. One grid track that may grow to the screen's width, and
-    // shrink to nothing, lets the box take the whole row without widening the table.
-    <span style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 100vw)' }}>
-        <SectionMessage
-            appearance="danger"
-            dismissible={false}
-            actions={[{ text: 'Try again', onClick: () => onRetry?.() }]}
-        >
-            Could not load students for this session. Try again, or reload the page.
-        </SectionMessage>
-    </span>
+    <SectionMessage
+        appearance="danger"
+        dismissible={false}
+        actions={[{ text: 'Try again', onClick: () => onRetry?.() }]}
+    >
+        Could not load students for this session. Try again, or reload the page.
+    </SectionMessage>
 );
 
 LoadError.propTypes = { onRetry: PropTypes.func };

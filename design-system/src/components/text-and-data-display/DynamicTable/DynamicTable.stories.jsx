@@ -1015,3 +1015,94 @@ export const Overflow = {
         await expectFullTextReachable(canvasElement, note, LONG_SENTENCE);
     },
 };
+
+/** Resizable columns: `isResizable` draws a handle on a column's end edge. Drag it, or focus it and press the arrow keys (Shift or Page Up and Down for bigger steps, Home and End for the limits). The last column has no handle: it takes the room that is left. */
+export const ResizableColumns = {
+    args: {
+        label: 'Students',
+        head: {
+            cells: [
+                { key: 'student', content: 'Student', isResizable: true },
+                { key: 'tutor', content: 'Tutor', isResizable: true },
+                { key: 'last', content: 'Last session', isResizable: true },
+                { key: 'sessions', content: 'Sessions', align: 'number' }
+            ]
+        },
+        rows
+    },
+    render: (args) => <div style={{ width: '960px' /* demo frame */ }}><DynamicTable {...args} /></div>,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const [student, tutor] = canvas.getAllByRole('columnheader');
+        await expect(canvas.queryByRole('separator', { name: 'Resize Sessions' }), 'the last column has no handle').toBeNull();
+        const tutorBefore = tutor.getBoundingClientRect().width;
+        const before = student.getBoundingClientRect().width;
+        const handle = canvas.getByRole('separator', { name: 'Resize Student' });
+        handle.focus();
+        await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+        await waitFor(() => expect(Math.round(student.getBoundingClientRect().width)).toBe(Math.round(before) + 16));
+        await expect(Math.round(tutor.getBoundingClientRect().width), 'the other columns hold still').toBe(Math.round(tutorBefore));
+        await expect(handle).toHaveAttribute('aria-valuenow', String(Math.round(before) + 16));
+        await userEvent.keyboard('{ArrowLeft}');
+        await waitFor(() => expect(Math.round(student.getBoundingClientRect().width)).toBe(Math.round(before) + 8));
+        // A drag moves the edge with the pointer.
+        const box = handle.getBoundingClientRect();
+        const x = box.left + box.width / 2;
+        const y = box.top + box.height / 2;
+        const dragFrom = student.getBoundingClientRect().width;
+        await userEvent.pointer([
+            { keys: '[MouseLeft>]', target: handle, coords: { clientX: x, clientY: y } },
+            { coords: { clientX: x + 40, clientY: y } },
+            { keys: '[/MouseLeft]', coords: { clientX: x + 40, clientY: y } }
+        ]);
+        await waitFor(() => expect(Math.round(student.getBoundingClientRect().width)).toBeGreaterThan(Math.round(dragFrom)));
+    }
+};
+
+/** A wrapped or two-line cell grows its row and keeps its block padding; a one-line row stays at the row height. */
+export const WrappedRows = {
+    args: {
+        label: 'Students',
+        isFixedSize: true,
+        head: {
+            cells: [
+                { key: 'student', content: 'Student', width: '480px' },
+                { key: 'missing', content: 'Missing', width: '240px' }
+            ]
+        },
+        rows: [
+            { key: 'wrapped', cells: [{ content: 'Ava Thompson' }, { content: '2 reflections, 1 recording and 3 lessons', overflow: 'wrap' }] },
+            { key: 'two', cells: [{ content: 'Sofia Ramirez', secondary: 'Grade 7' }, { content: '1 lesson' }] },
+            { key: 'one', cells: [{ content: 'Marcus Lee' }, { content: '1 lesson', overflow: 'wrap' }] }
+        ]
+    },
+    render: (args) => <div style={{ width: '720px' /* demo frame */ }}><DynamicTable {...args} /></div>,
+    play: async ({ canvasElement }) => {
+        const [wrapped, two, one] = bodyRows(within(canvasElement));
+        const height = (row) => Math.round(row.getBoundingClientRect().height);
+        for (const cell of [within(wrapped).getAllByRole('cell')[1], within(two).getAllByRole('cell')[0]]) {
+            await expect(getComputedStyle(cell).paddingTop).toBe('4px');
+            await expect(getComputedStyle(cell).paddingBottom).toBe('4px');
+        }
+        await expect(height(wrapped), 'two lines make the row 48 tall').toBe(48);
+        await expect(height(one), 'one line keeps the row at 40').toBe(40);
+    }
+};
+
+/** An EmptyState as the error view is centered in the table. */
+export const ErrorView = {
+    args: {
+        label: 'Students',
+        head,
+        rows,
+        state: 'error',
+        errorView: <EmptyState spacing="compact" header="Couldn’t load the students" description="Check your connection and try again." />
+    },
+    play: async ({ canvasElement }) => {
+        const table = canvasElement.querySelector('table');
+        const message = canvasElement.querySelector('.plus-empty-state');
+        const tableBox = table.getBoundingClientRect();
+        const box = message.getBoundingClientRect();
+        await expect(Math.abs((box.left + box.right) / 2 - (tableBox.left + tableBox.right) / 2), 'centered across the table').toBeLessThanOrEqual(1);
+    }
+};
