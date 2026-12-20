@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Input as SdkInput } from '@ui-sdk/react/input';
@@ -124,6 +124,12 @@ const SearchField = (rawProps) => {
     const [motion, setMotion] = useState(null);
 
     const rootRef = useRef(null);
+    // Held as state too: the panel is placed against the element, which ui-sdk needs itself, not a ref to it.
+    const [rootElement, setRootElement] = useState(null);
+    const setRoot = useCallback((node) => {
+        rootRef.current = node;
+        setRootElement(node);
+    }, []);
     const inputRef = useRef(null);
     const iconRef = useRef(null);
     const focusNext = useRef(null);
@@ -505,7 +511,7 @@ const SearchField = (rawProps) => {
                 />,
             )}
             <AutocompleteContent
-                anchor={rootRef}
+                anchor={rootElement}
                 container={panelContainer}
                 side="bottom"
                 align="start"
@@ -538,7 +544,7 @@ const SearchField = (rawProps) => {
 
     return (
         <div
-            ref={rootRef}
+            ref={setRoot}
             className={clsx(
                 'plus-search-field',
                 `plus-search-field--${spacing}`,

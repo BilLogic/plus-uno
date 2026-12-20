@@ -7,6 +7,7 @@ import Checkbox from './Checkbox';
 import Radio from './Radio';
 import Toggle from './Toggle';
 import Range from './Range';
+import TextField from './TextField';
 
 describe('Fieldset', () => {
     it('renders a fieldset named by its legend and described by its error', () => {
@@ -20,6 +21,13 @@ describe('Fieldset', () => {
         const alert = screen.getByRole('alert');
         expect(alert).toHaveTextContent('Pick at least one.');
         expect(group.getAttribute('aria-describedby')).toContain(alert.id);
+    });
+
+    it('draws a text field inside a disabled Fieldset as disabled', () => {
+        render(<Fieldset legend="Group" disabled><TextField label="Name" /></Fieldset>);
+        const input = screen.getByLabelText('Name');
+        expect(input).toBeDisabled();
+        expect(input.closest('.plus-field')).toHaveClass('plus-field--disabled');
     });
 
     it('disables a Checkbox, Radio, Toggle and Range inside a disabled Fieldset', async () => {
