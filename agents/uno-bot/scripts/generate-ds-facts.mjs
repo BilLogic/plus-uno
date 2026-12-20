@@ -10,7 +10,7 @@
 // precedence check read the same facts the IDE does, with no fetch at all.
 //
 // WHAT IS KEPT. Only what the bot answers with: each component's and template's
-// kind, import, group, summary, source, generated doc and props (name, type,
+// kind, import (where the barrels do not already say it), group, summary, source, generated doc and props (name, type,
 // values, default, whether required, a deprecation); each token's tier, group,
 // value and intent; the names each public barrel exports; and the names that
 // are not here, with what to use instead. Prop descriptions stay in the
@@ -72,12 +72,19 @@ export function generatedDocFor(root, name) {
  * @param {{ docFor?: (name: string) => string | null, inventions: { components: object[], props: object[], tokens: object[] } }} opts
  */
 export function bakeFacts(facts, { docFor = () => null, inventions }) {
+  // The barrels already say where a name is imported from, so a component carries
+  // its import line only where it differs from what the lookup works out from them.
+  const barrels = Object.entries(facts.barrels);
+  const fromBarrels = (name) => {
+    const spec = barrels.find(([, names]) => [...names].includes(name))?.[0];
+    return spec ? `import { ${name} } from '${spec}';` : null;
+  };
   const components = facts.manifests.components.components.map(({ name }) => {
     const a = facts.lookup(name);
     return compact({
       name,
       kind: a.kind,
-      import: a.import,
+      import: a.import === fromBarrels(name) ? null : a.import,
       group: a.group,
       source: a.source,
       doc: a.kind === "component" ? docFor(name) : null,

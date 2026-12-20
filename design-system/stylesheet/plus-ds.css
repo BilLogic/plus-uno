@@ -5669,6 +5669,11 @@
     --picker-track-height: var(--space-075);
     --picker-chip-radius: var(--radius-sm);
     --picker-thumb-size: var(--space-100);
+    /* Waterfall */
+    --waterfall-bar-height: var(--size-075);
+    --waterfall-bar-label-width: var(--space-400);
+    --waterfall-bar-min-width: var(--space-025);
+    --waterfall-bar-radius: var(--radius-sm);
     /* Image cropper */
     --cropper-edge: var(--space-075);
     --cropper-frame-pad: var(--space-125);
@@ -19092,6 +19097,235 @@
   }
   .plus-tree-table-cell-height > .plus-table-cell-inner {
     width: 100%;
+  }
+  /* One set of columns, so the ticks and the bars line up. */
+  .plus-waterfall {
+    container-type: inline-size;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+  .plus-waterfall__grid {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    /* The sticky header stacks inside the trace, never over the page around it. */
+    isolation: isolate;
+    /* Starting values. ui-sdk sets the real ones on each row and tick. */
+    --waterfall-size: 0%;
+    --waterfall-start: 0%;
+    --waterfall-tick: 0%;
+  }
+  /* The time axis stays in view while a long trace scrolls, on the surface it sits on. */
+  .plus-waterfall__header {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: var(--inline-md);
+    align-items: center;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--layer-card);
+    background-color: var(--ds-utility-elevation-surface-current);
+    box-sizing: border-box;
+    min-block-size: var(--control-md);
+    padding-inline: var(--pad-x-md);
+    border-block-end: var(--border-width-default) solid var(--ds-border);
+    color: var(--ds-text-subtle);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+  }
+  .plus-waterfall__axis {
+    position: relative;
+    block-size: 1lh;
+    inline-size: calc(100% - var(--waterfall-bar-label-width));
+  }
+  .plus-waterfall__tick {
+    position: absolute;
+    inset-inline-start: var(--waterfall-tick);
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+  .plus-waterfall__tick:dir(rtl) {
+    transform: translateX(50%);
+  }
+  .plus-waterfall__tick:first-child {
+    transform: none;
+  }
+  .plus-waterfall__row {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-md);
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding-inline: var(--pad-x-md);
+    margin: 0;
+    border: none;
+    border-radius: var(--radius-control-md);
+    color: var(--ds-text);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    height: var(--control-md);
+    min-height: var(--control-md);
+    padding-block: var(--pad-y-md);
+  }
+  .plus-waterfall__row:has(.plus-option-row-description, .plus-menu-item-description) {
+    height: auto;
+  }
+  .plus-waterfall__row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: var(--inline-md);
+    align-items: center;
+    /* Indent and Toggle read these from the row around them. */
+    --plus-option-row-indent-step: var(--option-row-indent-step);
+    --plus-option-row-toggle-size: var(--icon-md);
+    /* Keeps a row that takes focus clear of the sticky header. */
+    scroll-margin-block-start: var(--control-xl);
+    background-color: transparent;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  .plus-waterfall__row:hover {
+    background-color: var(--ds-background-neutral-subtle-hovered);
+  }
+  .plus-waterfall__row:active {
+    background-color: var(--ds-background-neutral-subtle-pressed);
+  }
+  .plus-waterfall__row[data-selected] {
+    background-color: var(--ds-background-selected);
+    color: var(--ds-text-selected);
+  }
+  .plus-waterfall__row[data-selected]:hover {
+    background-color: var(--ds-background-selected-hovered);
+  }
+  .plus-waterfall__row[data-selected]:active {
+    background-color: var(--ds-background-selected-pressed);
+  }
+  .plus-waterfall__row:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-waterfall__row:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .plus-waterfall__name,
+  .plus-waterfall__cell {
+    min-inline-size: 0;
+    border-radius: var(--radius-control-sm);
+  }
+  .plus-waterfall__name:focus,
+  .plus-waterfall__cell:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-waterfall__name:focus-visible,
+  .plus-waterfall__cell:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .plus-waterfall__name {
+    display: flex;
+    align-items: center;
+  }
+  .plus-waterfall__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-inline-start: var(--option-row-control-gap);
+  }
+  .plus-waterfall__failed {
+    flex: none;
+    margin-inline-start: var(--inline-sm);
+    color: var(--ds-icon-danger);
+  }
+  .plus-waterfall__track {
+    display: block;
+    position: relative;
+    block-size: var(--waterfall-bar-height);
+    inline-size: calc(100% - var(--waterfall-bar-label-width));
+  }
+  .plus-waterfall__bar {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--waterfall-start);
+    inline-size: max(var(--waterfall-size), var(--waterfall-bar-min-width));
+    border-radius: var(--waterfall-bar-radius);
+    background-color: var(--chart-brand);
+  }
+  .plus-waterfall__row[data-status=failed] .plus-waterfall__bar {
+    background-color: var(--chart-danger);
+  }
+  .plus-waterfall__row[data-status=running] .plus-waterfall__bar {
+    background-color: transparent;
+    background-image: linear-gradient(to right, var(--chart-brand) 55%, transparent);
+  }
+  .plus-waterfall__row[data-status=running] .plus-waterfall__bar:dir(rtl) {
+    background-image: linear-gradient(to left, var(--chart-brand) 55%, transparent);
+  }
+  .plus-waterfall__time {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc(var(--waterfall-start) + max(var(--waterfall-size), var(--waterfall-bar-min-width)));
+    margin-inline-start: var(--inline-md);
+    transform: translateY(-50%);
+    white-space: nowrap;
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--ds-text-subtle);
+  }
+  .plus-waterfall__loading {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-md);
+    min-block-size: var(--control-md);
+    padding-inline: var(--pad-x-md);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    color: var(--ds-text-subtle);
+  }
+  .plus-waterfall__spinner {
+    display: inline-flex;
+    flex: none;
+  }
+  @container (max-width: 479px) {
+    .plus-waterfall__header {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: var(--pad-y-sm);
+      row-gap: var(--stack-sm);
+    }
+    .plus-waterfall__row {
+      grid-template-columns: minmax(0, 1fr);
+      block-size: auto;
+      padding-block: var(--pad-y-md);
+      row-gap: var(--stack-sm);
+    }
+  }
+  @media (forced-colors: active) {
+    .plus-waterfall__bar {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+    .plus-waterfall__row[data-status=failed] .plus-waterfall__bar {
+      background-color: CanvasText;
+    }
+    .plus-waterfall__row[data-status=running] .plus-waterfall__bar {
+      background-color: transparent;
+      background-image: linear-gradient(to right, CanvasText 55%, transparent);
+    }
+    .plus-waterfall__row[data-status=running] .plus-waterfall__bar:dir(rtl) {
+      background-image: linear-gradient(to left, CanvasText 55%, transparent);
+    }
+    .plus-waterfall__row:focus-visible,
+    .plus-waterfall__name:focus-visible,
+    .plus-waterfall__cell:focus-visible {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
+    .plus-waterfall__row[data-selected] .plus-waterfall__label {
+      text-decoration: underline;
+    }
   }
   /*
    * Label heights — written down once, for the labels and their skeletons.

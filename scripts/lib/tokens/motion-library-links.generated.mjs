@@ -70,6 +70,7 @@ export const MOTION_LIBRARY_LINKS = Object.freeze({
   "component:Tooltip": "?path=/docs/components-overlays-and-layering-tooltip--docs#motion",
   "component:TreeSelect": "?path=/docs/components-forms-and-inputs-select-tree-select--docs#motion",
   "component:TreeTable": "?path=/docs/components-text-and-data-display-tree-table--docs#motion",
+  "component:Waterfall": "?path=/docs/components-text-and-data-display-waterfall--docs#motion",
   "pattern:AI suggests, you decide": "?path=/docs/ai-ui-ai-suggests-you-decide--docs#foundation-motion",
   "pattern:Common actions": "?path=/docs/patterns-common-actions--docs#motion",
   "pattern:Disabled": "?path=/docs/patterns-states-disabled--docs#motion",

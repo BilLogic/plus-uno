@@ -199,6 +199,7 @@ export default defineConfig({
             '@ui-sdk/react/tooltip',
             '@ui-sdk/react/trigger-menu',
             '@ui-sdk/react/tree',
+            '@ui-sdk/react/waterfall',
             'axe-core',
             'motion/react',
             'prop-types',

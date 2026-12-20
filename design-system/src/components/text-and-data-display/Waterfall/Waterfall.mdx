@@ -1,0 +1,260 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as WaterfallStories from './Waterfall.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+import MotionSection from '@/storybook-docs/motion-section.jsx';
+
+<Meta of={WaterfallStories} tags={['dev']} />
+
+<Title />
+The steps of one run as bars on a shared time axis.
+
+<DocsTabs of={WaterfallStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/Waterfall"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={WaterfallStories.InUse} title="Answer a question" description="A nested trace inside a card showing how long each step took on one shared time axis." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Timing and nesting
+
+<ComponentExample of={WaterfallStories.Overlapping} title="Overlapping steps" description="Bars that overlap on the time axis ran at the same time." />
+
+<ComponentExample of={WaterfallStories.Closed} title="Closed group" description="Groups hide their child steps until opened with the caret or keyboard." />
+
+<ComponentExample of={WaterfallStories.VeryShort} title="Very short step" description="A brief step keeps a visible minimum bar width and prints its exact time in a smaller unit." />
+
+<ComponentExample of={WaterfallStories.Minutes} title="Longer runs in minutes" description="Runs over a minute switch the shared axis and times to minutes." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## States
+
+<ComponentExample of={WaterfallStories.Hovered} title="Hovered" description="Highlights a row on pointer hover." />
+
+<ComponentExample of={WaterfallStories.Focused} title="Focused" description="Shows an inside focus ring on keyboard focus." />
+
+<ComponentExample of={WaterfallStories.Selected} title="Selected" description="Fills the chosen row with the selected background." />
+
+<ComponentExample of={WaterfallStories.Failed} title="Failed" description="Marks a failed step with the danger bar color and an exclamation icon." />
+
+<ComponentExample of={WaterfallStories.Running} title="Running" description="Fades the bar at the end and prints Running until the step finishes." />
+
+<ComponentExample of={WaterfallStories.Loading} title="Loading" description="Shows a spinner and status label while waiting for the first steps." />
+
+<ComponentExample of={WaterfallStories.LoadingMore} title="Loading more steps" description="Shows the loading indicator below steps that are already on screen." />
+
+<ComponentExample of={WaterfallStories.Empty} title="Empty" description="Shows the compact empty state when no steps exist and nothing is loading." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Long names, scale, and space
+
+<ComponentExample of={WaterfallStories.LongNames} title="Long names" description="Clips long names with an ellipsis and shows the full name in a tooltip on hover or focus." />
+
+<ComponentExample of={WaterfallStories.LongTrace} title="Long trace" description="The time axis stays in view while a long trace scrolls." />
+
+<ComponentExample of={WaterfallStories.Narrow} title="Narrow space" description="Stacks each bar underneath its step name while keeping bars aligned with the axis." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Motion
+
+<MotionSection component="Waterfall" />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={WaterfallStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+No PLUS screen uses `Waterfall` yet. It fits diagnostic views such as showing why an uno-bot answer took six seconds.
+
+Pass step start and duration times in milliseconds from the start of the run. Bars that overlap on the shared time axis ran at the same time.
+
+A step that is too short to see on a long axis is drawn at a minimum width so it stays easy to spot, and its exact time is always written next to the bar.
+
+```jsx
+const [selected, setSelected] = useState('search');
+
+<Waterfall
+    label="Answer a question"
+    items={steps}
+    value={selected}
+    onValueChange={(next) => setSelected(next)}
+    defaultExpanded={['answer', 'look-up']}
+/>;
+```
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- To compare totals, such as minutes per student, use a bar chart instead.
+- To show a value over days or weeks, use a line chart.
+- `Timeline`: use for dated events in chronological order.
+- `TreeTable`: use for nested rows with multiple columns of data.
+- `ProgressTracker`: use for sequential steps a person works through.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Header.** Shows the Step column label and the shared time axis, and stays in view while a long trace scrolls.
+2. **Row.** Holds one step's name cell and bar cell on a shared grid.
+3. **Caret.** Opens or closes a group without changing the chosen step.
+4. **Name cell.** Displays indentation, the caret or leaf space, the clipped step name, and an optional failure icon.
+5. **Bar and time.** Shows when the step started, how long it ran, and its written duration or Running status.
+6. **Loading row.** Sits below any visible steps with a spinner and status text when `isLoading` is true.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Complete</td><td>Solid brand bar with the formatted duration beside it.</td></tr>
+<tr><td>Running</td><td>Bar that fades out at its end, with Running beside it. Without a <code>duration</code> it reaches the latest time in the trace.</td></tr>
+<tr><td>Failed</td><td>Danger bar with an exclamation icon beside the step name.</td></tr>
+<tr><td>Selected</td><td>Selected row fill and selected text color across the row.</td></tr>
+<tr><td>Focused</td><td>Inside focus ring on the active row, name cell, or bar cell.</td></tr>
+<tr><td>Loading</td><td>Spinner and loading label shown below any loaded steps; hides empty state.</td></tr>
+<tr><td>Empty</td><td>Shows the compact empty state when no steps exist and nothing is loading.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Bar geometry</td><td><code>--waterfall-bar-height</code>, <code>--waterfall-bar-min-width</code>, <code>--waterfall-bar-radius</code>, <code>--waterfall-bar-label-width</code></td></tr>
+<tr><td>Bar colors</td><td><code>--chart-brand</code>, <code>--chart-danger</code></td></tr>
+<tr><td>Row states</td><td><code>--ds-background-neutral-subtle-hovered</code>, <code>--ds-background-neutral-subtle-pressed</code>, <code>--ds-background-selected</code>, <code>--ds-background-selected-hovered</code>, <code>--ds-background-selected-pressed</code>, <code>--ds-text-selected</code></td></tr>
+<tr><td>Header and labels</td><td><code>--ds-utility-elevation-surface-current</code>, <code>--ds-border</code>, <code>--ds-text-subtle</code>, <code>--ds-icon-danger</code>, <code>--body-sm</code>, <code>--body-sm-tracking</code>, <code>--body-default</code>, <code>--body-default-tracking</code></td></tr>
+<tr><td>Spacing and layout</td><td><code>--control-md</code>, <code>--inline-sm</code>, <code>--inline-md</code>, <code>--stack-sm</code>, <code>--pad-x-md</code>, <code>--pad-y-sm</code>, <code>--pad-y-md</code>, <code>--option-row-indent-step</code>, <code>--option-row-control-gap</code>, <code>--icon-md</code></td></tr>
+<tr><td>Borders, focus, and motion</td><td><code>--border-width-default</code>, <code>--radius-control-sm</code>, <code>--focus-ring-width</code>, <code>--ds-motion-appearance-fast-duration</code>, <code>--ds-motion-appearance-fast</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Open only the groups that matter in a long trace.
+
+Only open rows are drawn in the grid. Keep deep or noisy branches collapsed by default so people can scan the main phases first.
+
+### Mark parent groups failed when a child makes them fail.
+
+A closed group hides its child rows, so set the group's `status` to `'failed'` too when an inner failure caused the group to fail.
+
+### Use short names that start with a verb.
+
+Start step names with an action such as "Search blueprint" or "Write the answer" so narrow columns stay clear.
+
+### Show step details beside the trace.
+
+Use `onValueChange` to show full metadata, logs, or error details for the chosen step in a panel beside the trace.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Start step names with short action verbs.</td><td>Write long sentences or repeat times inside the step name.</td></tr>
+<tr><td>Pass a clear trace <code>label</code> naming the run.</td><td>Include keyboard instructions in the accessible label.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **One tab stop.** Tab enters the trace on one active row and Tab again leaves it.
+- **Full keyboard navigation.** Up arrow and Down arrow move between rows; Right arrow opens a closed row or moves into its name cell and bar cell; Left arrow returns to the row, closes an open row, or moves to its parent; Home, End, Page Up, and Page Down jump across the trace; Enter or Space chooses the row; typing letters jumps to a matching step name.
+- **Spoken timing and status.** Each row announces its step name together with its start time, length, and failed or running status.
+- **Beyond color alone.** Failed steps show an exclamation icon and running steps display Running beside the bar, so status never relies on color alone.
+- **Full names when clipped.** A cut-off step name opens in a tooltip on pointer hover or when the name cell receives keyboard focus.
+- **Narrow layout.** On a narrow container, each bar stacks beneath its step name while staying aligned with the shared axis.
+- **Agent readable and controllable.** Agents read the trace label, selected step, open groups, flat step list with parent and timing fields, and loading state, and can select, open, or close steps.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `Timeline`: shows dated events in order.
+- `TreeTable`: shows nested items with multiple data columns.
+- `ProgressTracker`: shows sequential steps a person completes.
+- `Tree`: shows nested items without a time axis.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

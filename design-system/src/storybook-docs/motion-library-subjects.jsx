@@ -75,6 +75,7 @@ import {
     TreeSelect,
     Tree,
     TreeTable,
+    Waterfall,
 } from '@/components';
 import lessonBanner from '@/assets/images/lessons/banners/generating-trust.webp';
 import { OverlayContainer } from '@/lib/overlay';
@@ -856,6 +857,26 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                     { value: 'content', label: 'Understand Content' },
                 ]}
                 expanded={step === 'landing' ? ['relationships'] : []}
+            />
+        </div>
+    ),
+
+    Waterfall: ({ step }) => (
+        <div style={{ width: '100%' }}>
+            <Waterfall
+                label="Answer a question"
+                items={[{
+                    value: 'answer',
+                    label: 'Answer a question',
+                    start: 0,
+                    duration: 5900,
+                    children: [
+                        { value: 'plan', label: 'Plan', start: 0, duration: 600 },
+                        { value: 'write', label: 'Write the answer', start: 600, duration: 5300 },
+                    ],
+                }]}
+                expanded={step === 'landing' ? ['answer'] : []}
+                onExpandedChange={NOOP}
             />
         </div>
     ),
