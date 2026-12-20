@@ -14,6 +14,7 @@ import {
 import { useShortcut } from '@ui-sdk/react/shortcuts';
 import Modal from '@/templates/Modal';
 import OptionRow from '@/lib/menu/OptionRow';
+import { useAgentLayer } from '@/lib/agentLayer';
 import SearchBox from '../../forms-and-inputs/_internal/SearchBox';
 import useFieldId from '../../forms-and-inputs/useFieldId';
 import Icon from '../../images-and-icons/Icon';
@@ -29,28 +30,36 @@ const toSdkItem = (action) => ({
     shortcut: action.shortcut,
 });
 
+/** One heading for each group name, where the group first appears. */
 const toGroupedItems = (list) => {
     const result = [];
-    let currentGroup = null;
+    const groups = new Map();
     for (const action of list) {
         const item = toSdkItem(action);
-        if (action.group) {
-            if (currentGroup && currentGroup.label === action.group) {
-                currentGroup.items.push(item);
-            } else {
-                currentGroup = { type: 'group', label: action.group, items: [item] };
-                result.push(currentGroup);
-            }
-        } else {
-            currentGroup = null;
+        if (!action.group) {
             result.push(item);
+        } else if (groups.has(action.group)) {
+            groups.get(action.group).items.push(item);
+        } else {
+            const group = { type: 'group', label: action.group, items: [item] };
+            groups.set(action.group, group);
+            result.push(group);
         }
     }
     return result;
 };
 
+/** What a screen reader hears after a pause in typing. With no rows, the message on screen says it. */
+const announceResults = ({ count, loading }) => {
+    if (loading) return count ? 'Searching' : null;
+    return count === 1 ? '1 result' : `${count} results`;
+};
+
+/** What ui-sdk's own `command` entry leaves out: the wait, the action in progress and the dimmed rows. */
+const CommandState = ({ state, children }) => useAgentLayer({ name: 'command-menu', state }, children);
+
 const CommandPanel = ({
-    panelRef,
+    layerRef,
     actions,
     suggestedActions,
     onAction,
@@ -64,6 +73,7 @@ const CommandPanel = ({
     const inputRef = useRef(null);
     const [query, setQuery] = useState(defaultQuery);
     const typing = query.trim() !== '';
+    const [running, setRunning] = useState([]);
 
     const flat = useMemo(() => actions.map(toSdkItem), [actions]);
     const grouped = useMemo(
@@ -82,6 +92,19 @@ const CommandPanel = ({
         }
         return map;
     }, [actions, suggestedActions]);
+
+    const unavailable = (typing ? actions : suggestedActions ?? actions)
+        .filter((action) => action.disabled)
+        .map((action) => action.label);
+
+    const runAction = (value, details) => {
+        const result = onAction(value, details);
+        if (!result) return undefined;
+        const done = () => setRunning((list) => list.filter((item) => item !== value));
+        setRunning((list) => [...list, value]);
+        result.then(done, done);
+        return result;
+    };
 
     const renderItem = (entry) => {
         const icon = iconByValue.get(entry.value);
@@ -122,63 +145,66 @@ const CommandPanel = ({
     });
 
     return (
-        <Command
-            ref={panelRef}
-            className="plus-command-menu__panel"
-            items={flat}
-            emptyItems={grouped}
-            filter={filter ? 'contains' : false}
-            status={loading ? 'loading' : 'idle'}
-            query={query}
-            onQueryChange={(next, details) => {
-                setQuery(next);
-                onQueryChange?.(next, details);
-            }}
-            onAction={onAction}
-        >
-            <div className="plus-command-menu__search">
-                <SearchBox
-                    fieldId={fieldId}
-                    label={placeholder}
-                    loading={loading}
-                    hasText={query !== ''}
-                    onClear={(event) => {
-                        setQuery('');
-                        onQueryChange?.('', { reason: 'clear', event });
-                        inputRef.current?.focus();
-                    }}
-                >
-                    <CommandInput
-                        ref={inputRef}
-                        id={fieldId}
-                        placeholder={placeholder}
-                        className="plus-field__control plus-text-field__control"
-                    />
-                </SearchBox>
-            </div>
-            <CommandEmpty className="plus-command-menu__message">
-                {({ loading: isLoading, empty }) => {
-                    if (!empty) return null;
-                    if (isLoading) return 'Searching';
-                    if (typing) return `No matches for \u201C${query.trim()}\u201D`;
-                    return 'No actions';
+        <CommandState state={{ loading, running, unavailable }}>
+            <Command
+                className="plus-command-menu__panel"
+                items={flat}
+                emptyItems={grouped}
+                filter={filter ? 'contains' : false}
+                status={loading ? 'loading' : 'idle'}
+                announcement={announceResults}
+                query={query}
+                onQueryChange={(next, details) => {
+                    setQuery(next);
+                    onQueryChange?.(next, details);
                 }}
-            </CommandEmpty>
-            <CommandList className="plus-command-menu__list plus-scrollbar">
-                {({ items }) => renderRows(items)}
-            </CommandList>
-            {!typing && (
-                <div className="plus-command-menu__hints" aria-hidden="true">
-                    <span>
-                        <Icon name="arrow-up" size={12} />
-                        <Icon name="arrow-down" size={12} />
-                        {' '}to move
-                    </span>
-                    <span>Enter to run</span>
-                    <span>Esc to close</span>
+                onAction={runAction}
+            >
+                <div ref={layerRef} className="plus-command-menu__search">
+                    <SearchBox
+                        fieldId={fieldId}
+                        label={placeholder}
+                        loading={loading}
+                        loadingLabel=""
+                        hasText={query !== ''}
+                        onClear={(event) => {
+                            setQuery('');
+                            onQueryChange?.('', { reason: 'clear', event });
+                            inputRef.current?.focus();
+                        }}
+                    >
+                        <CommandInput
+                            ref={inputRef}
+                            id={fieldId}
+                            placeholder={placeholder}
+                            className="plus-field__control plus-text-field__control"
+                        />
+                    </SearchBox>
                 </div>
-            )}
-        </Command>
+                <CommandEmpty className="plus-command-menu__message">
+                    {({ loading: isLoading, empty }) => {
+                        if (!empty) return null;
+                        if (isLoading) return 'Searching';
+                        if (typing) return `No matches for \u201C${query.trim()}\u201D`;
+                        return 'No actions';
+                    }}
+                </CommandEmpty>
+                <CommandList className="plus-command-menu__list plus-scrollbar">
+                    {({ items }) => renderRows(items)}
+                </CommandList>
+                {!typing && (
+                    <div className="plus-command-menu__hints" aria-hidden="true">
+                        <span>
+                            <Icon name="arrow-up" size={12} />
+                            <Icon name="arrow-down" size={12} />
+                            {' '}to move
+                        </span>
+                        <span>Enter to run</span>
+                        <span>Esc to close</span>
+                    </div>
+                )}
+            </Command>
+        </CommandState>
     );
 };
 
@@ -202,7 +228,7 @@ function CommandMenu({
     className = '',
     ...props
 }) {
-    const panelRef = useRef(null);
+    const layerRef = useRef(null);
     const openingIdRef = useRef(0);
 
     useEffect(() => {
@@ -212,7 +238,7 @@ function CommandMenu({
     useShortcut(
         shortcut,
         (event) => onOpenChange?.(!open, { reason: 'shortcut', event }),
-        { layer: open ? panelRef : undefined },
+        { layer: open ? layerRef : undefined },
     );
 
     const handleAction = (value, details) => {
@@ -240,7 +266,7 @@ function CommandMenu({
             className={`plus-command-menu ${className}`.trim()}
         >
             <CommandPanel
-                panelRef={panelRef}
+                layerRef={layerRef}
                 actions={actions}
                 suggestedActions={suggestedActions}
                 onAction={handleAction}

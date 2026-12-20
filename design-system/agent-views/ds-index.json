@@ -9060,7 +9060,7 @@
 					"- **Focus restoration.** Closing the menu returns focus to the button or element that opened it.\n",
 					"- **Announced shortcuts.** Row shortcuts are exposed with `aria-keyshortcuts` so screen readers announce them with the action.\n",
 					"- **Live result status.** Result counts, loading status, and empty messages are announced through live status updates.\n",
-					"- **Agent readable and actionable.** Exposes the dialog and command state, query, highlighted item, and action list to agents with `setQuery` and `run` actions.\n",
+					"- **Agent readable and actionable.** Agents read the search text, the highlighted action, the list, and what is loading, running or unavailable. They can search with `setQuery` and run an action with `run`.\n",
 					"\n",
 					"## Related\n",
 					"\n",

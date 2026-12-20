@@ -78,7 +78,7 @@ const [open, setOpen] = useState(false);
 - **Focus restoration.** Closing the menu returns focus to the button or element that opened it.
 - **Announced shortcuts.** Row shortcuts are exposed with `aria-keyshortcuts` so screen readers announce them with the action.
 - **Live result status.** Result counts, loading status, and empty messages are announced through live status updates.
-- **Agent readable and actionable.** Exposes the dialog and command state, query, highlighted item, and action list to agents with `setQuery` and `run` actions.
+- **Agent readable and actionable.** Agents read the search text, the highlighted action, the list, and what is loading, running or unavailable. They can search with `setQuery` and run an action with `run`.
 
 ## Related
 

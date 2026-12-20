@@ -12,6 +12,7 @@ const SearchBox = ({
     spacing = 'default',
     disabled = false,
     loading = false,
+    loadingLabel = 'Searching',
     hasText = false,
     clearLabel = 'Clear search',
     onClear,
@@ -25,7 +26,7 @@ const SearchBox = ({
             spacing={spacing}
             disabled={disabled}
             elemBefore={loading
-                ? <Spinner size={16} label="Searching" className="plus-search-field__spinner" />
+                ? <Spinner size={16} label={loadingLabel} className="plus-search-field__spinner" />
                 : <i className={iconClass('magnifying-glass')} aria-hidden="true" />}
             elemAfter={hasText && !disabled ? (
                 <IconButton
@@ -49,6 +50,8 @@ SearchBox.propTypes = {
     spacing: PropTypes.oneOf(['default', 'compact']),
     disabled: PropTypes.bool,
     loading: PropTypes.bool,
+    /** Read by assistive tech; empty when the list says it. */
+    loadingLabel: PropTypes.string,
     hasText: PropTypes.bool,
     clearLabel: PropTypes.string,
     onClear: PropTypes.func,

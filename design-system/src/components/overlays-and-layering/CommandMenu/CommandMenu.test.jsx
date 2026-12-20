@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -91,6 +91,11 @@ function Host({
 }
 
 describe('CommandMenu', () => {
+    // jsdom has no layout, so ui-sdk would find no visible field to focus.
+    const { checkVisibility } = Element.prototype;
+    beforeAll(() => { Element.prototype.checkVisibility = () => true; });
+    afterAll(() => { Element.prototype.checkVisibility = checkVisibility; });
+
     it('opens with focus in the field, shows suggestedActions in groups, and highlights the first action', async () => {
         const user = userEvent.setup();
         render(<Host />);
@@ -109,6 +114,12 @@ describe('CommandMenu', () => {
         await waitFor(() => {
             expect(input).toHaveAttribute('aria-activedescendant', options[0].id);
         });
+    });
+
+    it('draws one heading for each group, and groups `actions` when nothing is suggested', async () => {
+        render(<Host initialOpen suggestedActions={null} />);
+        await screen.findByRole('dialog', { name: 'Command menu' });
+        expect(screen.getAllByRole('group', { name: 'Go to' })).toHaveLength(1);
     });
 
     it('filters actions without headings, marks matches, searches keywords ignoring case, shows empty status, and clears back to focus', async () => {
@@ -338,7 +349,8 @@ describe('CommandMenu', () => {
         );
 
         await screen.findByRole('dialog', { name: 'Command menu' });
-        expect(screen.getByRole('status')).toHaveTextContent('Searching');
+        expect(screen.getAllByText('Searching')).toHaveLength(1);
+        expect(screen.getByText('Searching')).toHaveAttribute('role', 'status');
 
         rerender(
             <Host initialOpen loading={false} filter={false} actions={ACTIONS} suggestedActions={ACTIONS} />,
@@ -388,6 +400,28 @@ describe('CommandMenu', () => {
         expect(screen.queryByRole('dialog', { name: 'Command menu' })).not.toBeInTheDocument();
     });
 
+    it('tells agents what is loading, running and unavailable', async () => {
+        const user = userEvent.setup();
+        const agent = createAgent();
+        let finish;
+        const read = () => agent.snapshot().find((item) => item.component === 'command-menu');
+        const actions = [
+            { value: 'export', label: 'Export tutors' },
+            { value: 'merge', label: 'Merge students', disabled: true },
+        ];
+        render(
+            <Host initialOpen loading actions={actions} suggestedActions={null} onAction={() => new Promise((_, reject) => { finish = reject; })} />,
+        );
+        await screen.findByRole('dialog', { name: 'Command menu' });
+        expect(read()).toMatchObject({ loading: true, running: [], unavailable: ['Merge students'] });
+
+        await user.click(screen.getByRole('option', { name: 'Export tutors' }));
+        await waitFor(() => expect(read().running).toEqual(['export']));
+        await act(async () => { finish(new Error('Offline')); });
+        await waitFor(() => expect(read().running).toEqual([]));
+        expect(screen.getByRole('dialog', { name: 'Command menu' })).toBeInTheDocument();
+    });
+
     it('exposes command state and actions to agents', async () => {
         const agent = createAgent();
         const onAction = vi.fn();
@@ -396,11 +430,12 @@ describe('CommandMenu', () => {
         await screen.findByRole('dialog', { name: 'Command menu' });
 
         const snap = agent.snapshot();
-        const entry = snap.entries.find((item) => item.component === 'command');
+        const entry = snap.find((item) => item.component === 'command');
         expect(entry).toBeDefined();
         expect(entry.actions).toEqual(expect.arrayContaining(['run', 'setQuery']));
         expect(entry.items.length).toBeGreaterThan(0);
         expect(entry.items[0].label).toBeTruthy();
+        expect(entry.label).toBe('Search actions and pages');
 
         await act(async () => {
             await agent.act({

@@ -221,8 +221,8 @@ export const Suggested = {
     ),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const searchBox = canvasElement.querySelector('.plus-command-menu__search .plus-field-box');
-        await expect(Math.round(searchBox.getBoundingClientRect().height)).toBe(40);
+        const searchBox = canvasElement.querySelector('.plus-command-menu__search .plus-field');
+        await expect(searchBox.offsetHeight).toBe(40);
 
         const firstRow = canvas.getAllByRole('option')[0];
         await inEveryColorModeOf(canvasElement, async (mode, token) => {
@@ -246,8 +246,8 @@ export const Typing = {
         />
     ),
     play: async ({ canvasElement }) => {
-        const searchBox = canvasElement.querySelector('.plus-command-menu__search .plus-field-box');
-        await expect(Math.round(searchBox.getBoundingClientRect().height)).toBe(40);
+        const searchBox = canvasElement.querySelector('.plus-command-menu__search .plus-field');
+        await expect(searchBox.offsetHeight).toBe(40);
 
         const mark = canvasElement.querySelector('.plus-command-menu mark');
         await expect(mark).toBeTruthy();
@@ -358,9 +358,6 @@ export const LongList = {
 
         await userEvent.click(input);
         await userEvent.keyboard('{ArrowUp}');
-        if (input.getAttribute('aria-activedescendant') !== last.id) {
-            await userEvent.keyboard('{End}');
-        }
 
         await waitFor(() => {
             expect(input).toHaveAttribute('aria-activedescendant', last.id);
