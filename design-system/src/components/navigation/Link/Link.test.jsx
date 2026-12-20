@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import PropTypes from 'prop-types';
+import { describe, expect, it, vi } from 'vitest';
 import Link from './Link';
 
 describe('Link', () => {
@@ -20,5 +21,19 @@ describe('Link', () => {
         const link = screen.getByRole('link', { name: 'X' });
         expect(link).toHaveAttribute('target', '_self');
         expect(link).toHaveAttribute('rel', 'author');
+    });
+
+    it('declares onClick and hands the anchor’s click to it, which may keep the page in place', () => {
+        expect(Link.propTypes.onClick).toBe(PropTypes.func);
+        let target = null;
+        const onClick = vi.fn((event) => {
+            target = event.currentTarget;
+            event.preventDefault();
+        });
+        render(<Link href="#profile" onClick={onClick}>Profile</Link>);
+        const link = screen.getByRole('link', { name: 'Profile' });
+        expect(fireEvent.click(link)).toBe(false);
+        expect(onClick).toHaveBeenCalledTimes(1);
+        expect(target).toBe(link);
     });
 });

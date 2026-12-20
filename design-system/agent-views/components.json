@@ -10348,6 +10348,15 @@
           "deprecated": null
         },
         {
+          "name": "onClick",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Runs on a click or an Enter press on the anchor; call `event.preventDefault()` to stay on the page and act in place.",
+          "deprecated": null
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
