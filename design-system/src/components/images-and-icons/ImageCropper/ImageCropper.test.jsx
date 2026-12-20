@@ -18,6 +18,9 @@ const load = (width = 1200, height = 800) => {
     return img;
 };
 
+/** What the live line says. The Spinner beside it is a status too, with no words of its own. */
+const said = () => screen.getAllByRole('status', { hidden: true }).map((node) => node.textContent).join('');
+
 const isDisabledElement = (element) =>
     element.hasAttribute('disabled') || element.getAttribute('aria-disabled') === 'true';
 
@@ -32,7 +35,7 @@ describe('ImageCropper', () => {
         const group = screen.getByRole('group', { name: 'Profile photo' });
 
         expect(group).toHaveAttribute('aria-busy', 'true');
-        expect(screen.getByRole('status')).toHaveTextContent('Loading photo');
+        expect(said()).toBe('Loading photo');
         expect(screen.queryByRole('slider', { name: 'Crop' })).not.toBeInTheDocument();
         expect(isDisabledElement(screen.getByRole('slider', { name: 'Zoom' }))).toBe(true);
         expect(screen.getByRole('button', { name: 'Rotate' })).toBeDisabled();
@@ -43,7 +46,7 @@ describe('ImageCropper', () => {
         const group = screen.getByRole('group', { name: 'Profile photo' });
 
         expect(group).toHaveAttribute('aria-busy', 'true');
-        expect(screen.getByRole('status')).toHaveTextContent('Loading photo');
+        expect(said()).toBe('Loading photo');
         expect(screen.queryByRole('slider', { name: 'Crop' })).not.toBeInTheDocument();
         expect(isDisabledElement(screen.getByRole('slider', { name: 'Zoom' }))).toBe(true);
         expect(screen.getByRole('button', { name: 'Rotate' })).toBeDisabled();
@@ -342,7 +345,7 @@ describe('ImageCropper', () => {
             fireEvent.error(firstImg);
         });
 
-        expect(screen.getByRole('status')).toHaveTextContent('Couldn’t load this photo.');
+        expect(said()).toBe('Couldn’t load this photo.');
         const tryAgainBtn = screen.getByRole('button', { name: 'Try again' });
         expect(tryAgainBtn).toBeInTheDocument();
 
@@ -352,12 +355,12 @@ describe('ImageCropper', () => {
         const secondImg = document.querySelector('.plus-image-cropper__image');
 
         expect(secondImg).not.toBe(firstImg);
-        expect(screen.getByRole('status')).toHaveTextContent('Loading photo');
+        expect(said()).toBe('Loading photo');
         expect(document.activeElement).toBe(group);
 
         load(1200, 800);
         expect(screen.getByRole('slider', { name: 'Crop' })).toBeInTheDocument();
-        expect(screen.getByRole('status')).toHaveTextContent('');
+        expect(said()).toBe('');
     });
 
     it('keeps a controlled crop when the parent does not update it', async () => {
@@ -476,7 +479,7 @@ describe('ImageCropper', () => {
         const entry = agent.snapshot().find((item) => item.component === 'image-cropper');
 
         expect(entry).toBeDefined();
-        expect(entry.name).toBe('Profile photo');
+        expect(entry.label).toBe('Profile photo');
         expect(entry.crop).toMatchObject({ x: 200, y: 0, width: 800, height: 800 });
         expect(entry.disabled).toBe(false);
 

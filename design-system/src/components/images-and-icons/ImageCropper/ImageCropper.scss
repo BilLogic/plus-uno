@@ -172,7 +172,7 @@
     &__toolbar {
         display: flex;
         align-items: center;
-        gap: var(--inline-lg);
+        gap: var(--inline-xl);
         color: var(--ds-icon-subtle);
 
         .plus-form-range-wrapper {
@@ -186,9 +186,14 @@
             @include plus-ring($ring-token: Highlight);
         }
 
-        &__selection {
-            border-color: CanvasText;
+        // The line, the lines in thirds and the shade sit on a picture, so they keep their own colors.
+        &__selection,
+        &__shade,
+        &__grid {
+            forced-color-adjust: none;
+        }
 
+        &__selection {
             &:focus-visible {
                 @include plus-ring($ring-offset: 0px, $ring-width: var(--focus-ring-width), $ring-token: Highlight);
             }

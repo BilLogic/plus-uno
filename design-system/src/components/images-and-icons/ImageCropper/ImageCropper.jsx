@@ -32,7 +32,7 @@ const shadeClip = (crop, natural) => {
     const right = (shown.width - crop.x - crop.width) / crop.width;
     const bottom = (shown.height - crop.y - crop.height) / crop.height;
     return {
-        clipPath: `inset(${-100 * top}% ${-100 * right}% ${-100 * bottom}% ${-100 * left}%)`,
+        clipPath: `inset(${-100 * top}% ${-100 * right}% ${-100 * bottom}% ${-100 * left}% round var(--cropper-radius))`,
     };
 };
 

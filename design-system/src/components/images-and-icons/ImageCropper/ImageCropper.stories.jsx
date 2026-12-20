@@ -6,14 +6,14 @@ import tutor from '@/assets/images/lessons/banners/prompting-students-to-explain
 import lesson from '@/assets/images/lessons/banners/generating-trust.webp';
 import ImageCropper, { cropImage } from './index';
 
-const FACE = { x: 590, y: 10, width: 440, height: 440 };
+const FACE = { x: 625, y: 45, width: 380, height: 380 };
 
 const drawn = (width, height) =>
     `data:image/svg+xml,${encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="lightsteelblue"/><circle cx="50%" cy="50%" r="60" fill="goldenrod"/></svg>`,
     )}`;
 
-const drag = async (target, dx, dy, { release = true } = {}) => {
+const drag = async (target, dx, dy, { release = true, user = userEvent } = {}) => {
     const rect = target.getBoundingClientRect();
     const startX = rect.left + rect.width / 2;
     const startY = rect.top + rect.height / 2;
@@ -25,7 +25,7 @@ const drag = async (target, dx, dy, { release = true } = {}) => {
     if (release) {
         steps.push({ keys: '[/MouseLeft]', target, coords: { clientX: startX + dx, clientY: startY + dy } });
     }
-    await userEvent.pointer(steps);
+    await user.pointer(steps);
     return { endX: startX + dx, endY: startY + dy };
 };
 
@@ -116,13 +116,14 @@ export const ProfilePhoto = {
         await expect(Math.abs(vpRect.bottom - circleBefore.bottom - 20)).toBeLessThanOrEqual(1);
 
         const initialText = crop.getAttribute('aria-valuetext');
-        const { endX, endY } = await drag(viewport, 60, 0, { release: false });
+        const user = userEvent.setup(); // one session, so the later release knows the button is down
+        const { endX, endY } = await drag(viewport, 60, 0, { release: false, user });
 
         await waitFor(() => {
             expect(getComputedStyle(grid).opacity).toBe('1');
         });
 
-        await userEvent.pointer([
+        await user.pointer([
             { keys: '[/MouseLeft]', target: viewport, coords: { clientX: endX, clientY: endY } },
         ]);
 
@@ -427,7 +428,9 @@ export const Narrow = {
     render: () => (
         <div
             style={{
+                boxSizing: 'border-box',
                 width: '320px' /* demo frame */,
+                maxWidth: '100%',
                 padding: 'var(--pad-x-lg)',
                 display: 'flex',
                 flexDirection: 'column',

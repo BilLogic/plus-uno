@@ -51,7 +51,7 @@ Choose the part of a picture to keep by dragging, zooming or using the keyboard.
 
 <ComponentExample of={ImageCropperStories.Moving} title="Moving" description="Shows the rule-of-thirds grid lines while dragging." />
 
-<ComponentExample of={ImageCropperStories.Focused} title="Focused frame" description="Draws the focus ring outside the selection border." />
+<ComponentExample of={ImageCropperStories.Focused} title="Focused circle" description="Draws the focus ring outside the selection border." />
 
 <ComponentExample of={ImageCropperStories.BoxFocused} title="Focused handle" description="Each handle is its own tab stop with a focus ring." />
 
@@ -59,7 +59,7 @@ Choose the part of a picture to keep by dragging, zooming or using the keyboard.
 
 <ComponentExample of={ImageCropperStories.Failed} title="Failed to load" description="Shows an error message and a Try again button that reloads the picture." />
 
-<ComponentExample of={ImageCropperStories.Disabled} title="Disabled frame" description="Locks the cropper and toolbar controls against pointer and keyboard input." />
+<ComponentExample of={ImageCropperStories.Disabled} title="Disabled circle" description="Locks the cropper and toolbar controls against pointer and keyboard input." />
 
 <ComponentExample of={ImageCropperStories.DisabledBox} title="Disabled box" description="Disables dragging, resizing, and handle interactions while keeping the picture visible." />
 
@@ -197,7 +197,7 @@ const file = await cropImage(photoUrl, crop, { width: 256, shape: 'circle' });
 <tr><td>Surface and shade</td><td><code>--ds-surface-sunken</code>, <code>--ds-blanket</code></td></tr>
 <tr><td>Selection and handles</td><td><code>--border-width-selected</code>, <code>--border-width-default</code>, <code>--ds-icon-inverse</code>, <code>--ds-border-selected</code>, <code>--ds-border-disabled</code>, <code>--focus-ring-width</code></td></tr>
 <tr><td>Grid motion</td><td><code>--ds-motion-appearance-fast-duration</code>, <code>--ds-motion-appearance-fast</code></td></tr>
-<tr><td>Status and toolbar</td><td><code>--stack-xl</code>, <code>--stack-md</code>, <code>--inline-lg</code>, <code>--pad-x-sm</code>, <code>--ds-text-subtle</code>, <code>--ds-icon-subtle</code>, <code>--body-default</code>, <code>--body-default-tracking</code></td></tr>
+<tr><td>Status and toolbar</td><td><code>--stack-xl</code>, <code>--stack-md</code>, <code>--inline-xl</code>, <code>--pad-x-sm</code>, <code>--ds-text-subtle</code>, <code>--ds-icon-subtle</code>, <code>--body-default</code>, <code>--body-default-tracking</code></td></tr>
 </tbody>
 </DocsTable>
 

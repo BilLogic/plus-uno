@@ -14523,7 +14523,7 @@
   .plus-image-cropper__toolbar {
     display: flex;
     align-items: center;
-    gap: var(--inline-lg);
+    gap: var(--inline-xl);
     color: var(--ds-icon-subtle);
   }
   .plus-image-cropper__toolbar .plus-form-range-wrapper {
@@ -14535,8 +14535,8 @@
       outline: var(--focus-ring-width) solid Highlight;
       outline-offset: var(--focus-ring-width);
     }
-    .plus-image-cropper__selection {
-      border-color: CanvasText;
+    .plus-image-cropper__selection, .plus-image-cropper__shade, .plus-image-cropper__grid {
+      forced-color-adjust: none;
     }
     .plus-image-cropper__selection:focus-visible {
       outline: var(--focus-ring-width) solid Highlight;

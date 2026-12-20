@@ -9684,7 +9684,7 @@
         "--ds-text-subtle",
         "--focus-ring-width",
         "--image-cropper-aspect-ratio",
-        "--inline-lg",
+        "--inline-xl",
         "--pad-x-sm",
         "--radius-full",
         "--stack-md",

@@ -123,7 +123,7 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 | Surface and shade | `--ds-surface-sunken`, `--ds-blanket` |
 | Selection and handles | `--border-width-selected`, `--border-width-default`, `--ds-icon-inverse`, `--ds-border-selected`, `--ds-border-disabled`, `--focus-ring-width` |
 | Grid motion | `--ds-motion-appearance-fast-duration`, `--ds-motion-appearance-fast` |
-| Status and toolbar | `--stack-xl`, `--stack-md`, `--inline-lg`, `--pad-x-sm`, `--ds-text-subtle`, `--ds-icon-subtle`, `--body-default`, `--body-default-tracking` |
+| Status and toolbar | `--stack-xl`, `--stack-md`, `--inline-xl`, `--pad-x-sm`, `--ds-text-subtle`, `--ds-icon-subtle`, `--body-default`, `--body-default-tracking` |
 
 ## Content guidelines
 
@@ -167,7 +167,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-sm` · `--cropper-edge` · `--cropper-frame-pad` · `--cropper-handle-radius` · `--cropper-handle-size` · `--cropper-max-height` · `--cropper-radius` · `--ds-blanket` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-surface-sunken` · `--ds-text-subtle` · `--focus-ring-width` · `--image-cropper-aspect-ratio` · `--inline-lg` · `--pad-x-sm` · `--radius-full` · `--stack-md` · `--stack-xl`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-sm` · `--cropper-edge` · `--cropper-frame-pad` · `--cropper-handle-radius` · `--cropper-handle-size` · `--cropper-max-height` · `--cropper-radius` · `--ds-blanket` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-surface-sunken` · `--ds-text-subtle` · `--focus-ring-width` · `--image-cropper-aspect-ratio` · `--inline-xl` · `--pad-x-sm` · `--radius-full` · `--stack-md` · `--stack-xl`
 
 From `design-system/src/components/images-and-icons/ImageCropper/ImageCropper.scss`. Override these through the token layer, never with a literal.
 
