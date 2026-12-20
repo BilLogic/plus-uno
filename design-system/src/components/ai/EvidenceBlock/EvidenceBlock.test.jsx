@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import EvidenceBlock, { EVIDENCE_KINDS, recordingHref } from '.';
@@ -80,6 +80,16 @@ describe('EvidenceBlock', () => {
 
         rerender(excerpt({ isExpanded: false, onToggle }));
         expect(screen.queryByText('Welcome, everyone.')).toBeNull();
+    });
+
+    it('points its toggle at the lines, whether it starts open or shut', async () => {
+        for (const defaultOpen of [false, true]) {
+            const { unmount } = render(excerpt({ defaultOpen }));
+            await act(async () => {});
+            const toggle = screen.getByRole('button', { name: /conversation around it/ });
+            expect(document.getElementById(toggle.getAttribute('aria-controls'))).toBe(screen.getByRole('list'));
+            unmount();
+        }
     });
 
     it('exposes its open state and actions to an agent', async () => {

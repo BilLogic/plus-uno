@@ -71,6 +71,17 @@ describe('Sidebar disclosures', () => {
         expect(screen.getByRole('button', { name: 'Show 2 more' })).toHaveAttribute('aria-expanded', 'false');
     });
 
+    it('still points "Show less" at the tab list after the list was hidden and shown again', async () => {
+        const user = userEvent.setup();
+        renderSidebar();
+        await user.click(screen.getByRole('button', { name: 'Show 2 more' }));
+        await user.click(screen.getByRole('button', { name: 'Hide Sessions tabs' }));
+        expect(screen.queryByRole('button', { name: 'Show less' })).toBeNull();
+        await user.click(screen.getByRole('button', { name: 'Show Sessions tabs' }));
+        const less = screen.getByRole('button', { name: 'Show less' });
+        expect(less.getAttribute('aria-controls')).toBe(screen.getByRole('list', { name: 'Open Sessions' }).id);
+    });
+
     it('opens the account menu from the keyboard and renders the items of each group in a list', async () => {
         const user = userEvent.setup();
         renderSidebar();

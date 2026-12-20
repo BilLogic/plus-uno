@@ -1,6 +1,7 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useId, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Collapsible, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
+import { Collapsible } from '@ui-sdk/react/collapsible';
+import { ControlsTrigger } from '@/lib/ControlsTrigger';
 import { headingTag, useHeadingLevel } from '@/lib/headingLevel';
 import Button from '../../forms-and-inputs/Button';
 import LinkButton from '../../forms-and-inputs/LinkButton';
@@ -79,14 +80,8 @@ const EvidenceBlock = ({
     const initialOpen = defaultOpen !== undefined ? defaultOpen : defaultExpanded;
     const isControlled = controlledOpen !== undefined;
     const [own, setOwn] = useState(initialOpen);
-    const lastControlledRef = useRef(isControlled ? controlledOpen : initialOpen);
-    const wasControlledRef = useRef(isControlled);
-    if (isControlled) {
-        lastControlledRef.current = controlledOpen;
-    } else if (wasControlledRef.current && own !== lastControlledRef.current) {
-        setOwn(lastControlledRef.current);
-    }
-    wasControlledRef.current = isControlled;
+    // Follows the controlled value, so the lines stay put if that value goes away.
+    if (isControlled && controlledOpen !== own) setOwn(controlledOpen);
 
     const expanded = isControlled ? controlledOpen : own;
     const regionId = useId();
@@ -113,13 +108,13 @@ const EvidenceBlock = ({
             {(hasAround || recording) && (
                 <div className="plus-evidence__actions">
                     {hasAround && (
-                        <CollapsibleTrigger
+                        <ControlsTrigger
+                            controls={regionId}
                             render={(triggerProps) => (
                                 <Button
                                     {...triggerProps}
                                     appearance="link"
                                     text={expanded ? 'Hide conversation around it' : 'Show conversation around it'}
-                                    aria-controls={regionId}
                                 />
                             )}
                         />

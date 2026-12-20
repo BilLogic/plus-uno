@@ -334,6 +334,17 @@ describe('Tabs — overflow collapse', () => {
         expect(screen.getByRole('tab', { name: 'Tab c' })).toHaveFocus();
     });
 
+    it('keeps More out of the tab order until it holds the selection, and selects the tab an arrow key lands on from More', async () => {
+        const user = userEvent.setup();
+        renderFolded();
+        const more = screen.getByRole('tab', { name: /^More/ });
+        expect(more).toHaveAttribute('tabindex', '-1');
+        more.focus();
+        await user.keyboard('{ArrowLeft}');
+        expect(screen.getByRole('tab', { name: 'Tab c' })).toHaveFocus();
+        expect(screen.getByRole('tab', { name: 'Tab c' })).toHaveAttribute('aria-selected', 'true');
+    });
+
     it('loops through More: the first tab steps back onto it, End and Home bracket the strip', async () => {
         const user = userEvent.setup();
         renderFolded();

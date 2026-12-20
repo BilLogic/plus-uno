@@ -4,6 +4,7 @@ import { animate } from 'motion/react';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
+import { ControlsTrigger } from '@/lib/ControlsTrigger';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { measureRelativeBox } from '@/lib/navigationMotion';
 import Button from '../../forms-and-inputs/Button';
@@ -704,15 +705,15 @@ const Sidebar = ({
                             open={all}
                             onOpenChange={() => flip(setShowingAll, item.id)}
                         >
-                            <CollapsibleTrigger
+                            <ControlsTrigger
                                 className="plus-template-sidebar__row"
                                 data-redline="sidebar.row"
                                 // The extra tabs are rows of the list this row sits in, so it points at that list, not at a panel of its own.
-                                render={(props) => <button {...props} aria-controls={listId} />}
+                                controls={listId}
                             >
                                 <span className="plus-template-sidebar__slot" aria-hidden="true" data-redline="sidebar.icon-slot" />
                                 <span className="plus-template-sidebar__label" data-redline="sidebar.label">{all ? 'Show less' : `Show ${more} more`}</span>
-                            </CollapsibleTrigger>
+                            </ControlsTrigger>
                         </Collapsible>
                     ) : null}
                 </CollapsiblePanel>

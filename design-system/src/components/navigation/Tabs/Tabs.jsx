@@ -198,9 +198,9 @@ const MoreTab = React.forwardRef(({ count, holdsSelection, isSelected: _open, cl
         data-selected={holdsSelection ? '' : undefined}
         aria-selected={Boolean(holdsSelection)}
         aria-label={`More, ${count} more ${count === 1 ? 'tab' : 'tabs'}`}
-        tabIndex={holdsSelection ? 0 : -1}
         className={`plus-tab plus-tab--more ${className}`}
         {...props}
+        tabIndex={holdsSelection ? 0 : -1}
     >
         {/* A zero-width space keeps "More" and the count as two words, so the name "More, 5 more tabs" contains the visible text. */}
         <span className="plus-tab-label">More{'\u200B'}</span>
@@ -305,16 +305,10 @@ const Tabs = ({
     const firstTab = tabs.find((tab) => !tabDisabledOf(tab.props));
     const firstKey = firstTab ? tabKeyOf(firstTab.props) : undefined;
 
-    const [ownKey, setOwnKey] = useState(initialValue !== undefined ? initialValue : firstKey);
+    const [ownKey, setOwnKey] = useState(initialValue ?? firstKey);
     const isControlled = controlledValue !== undefined;
-    const lastControlledRef = useRef(isControlled ? controlledValue : (initialValue !== undefined ? initialValue : firstKey));
-    const wasControlledRef = useRef(isControlled);
-    if (isControlled) {
-        lastControlledRef.current = controlledValue;
-    } else if (wasControlledRef.current && ownKey !== lastControlledRef.current) {
-        setOwnKey(lastControlledRef.current);
-    }
-    wasControlledRef.current = isControlled;
+    // Follows the controlled value, so the strip stays put if that value goes away.
+    if (isControlled && controlledValue !== ownKey) setOwnKey(controlledValue);
 
     const selectedKey = isControlled ? controlledValue : ownKey;
     const select = (key, details) => {
@@ -561,11 +555,12 @@ const Tabs = ({
         const more = moreRef.current;
         if (!more) return;
         const tabEls = Array.from(listRef.current.querySelectorAll('[role="tab"]:not([data-more])'));
-        const focusTab = (el) => { event.preventDefault(); event.stopPropagation(); el?.focus(); };
+        // Landing on a tab selects it, as the arrow keys do between tabs; a disabled one only takes focus.
+        const moveTo = (el) => { event.preventDefault(); event.stopPropagation(); el?.focus(); el?.click(); };
         if (event.target === more) {
-            if (event.key === 'ArrowLeft') focusTab(tabEls[tabEls.length - 1]);
-            else if (event.key === 'ArrowRight' || event.key === 'Home') focusTab(tabEls[0]);
-            else if (event.key === 'End') focusTab(more);
+            if (event.key === 'ArrowLeft') moveTo(tabEls[tabEls.length - 1]);
+            else if (event.key === 'ArrowRight' || event.key === 'Home') moveTo(tabEls[0]);
+            else if (event.key === 'End') { event.preventDefault(); event.stopPropagation(); }
             return;
         }
         const last = tabEls[tabEls.length - 1];
