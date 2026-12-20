@@ -213,10 +213,10 @@ A placeholder shows what a good answer looks like.
 
 ### Show an error on the field itself.
 
-The field carries the invalid state. Use `isInvalid` only when the form cannot go on.
+The field carries the invalid state. Use `invalid` only when the form cannot go on.
 
 <DoDontPair
-    doExample={<TextArea label="Note for the tutor" rows={1} placeholder="Add a note for the tutor" isInvalid errorMessage="Add a note before you send." />}
+    doExample={<TextArea label="Note for the tutor" rows={1} placeholder="Add a note for the tutor" invalid errorMessage="Add a note before you send." />}
     doCaption="The field shows the invalid state."
     dontExample={<TextArea label="Note for the tutor" rows={1} placeholder="Add a note for the tutor" />}
     dontCaption="A default field gives no sign of the problem."
@@ -249,12 +249,12 @@ Set `maxLength` when something downstream truncates; do not add a limit just to 
 
 ### Use read-only for fixed values and disabled for unavailable ones.
 
-`isReadOnly` shows a value someone could change but this person cannot right now: it stays in the tab order at full contrast, can be selected and copied, takes the neutral fill, has no hover and says `aria-readonly`. Say why in the caption. `isDisabled` is for a field that does not apply yet, and takes it out of the tab order. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+`readOnly` shows a value someone could change but this person cannot right now: it stays in the tab order at full contrast, can be selected and copied, takes the neutral fill, has no hover and says `aria-readonly`. Say why in the caption. `disabled` is for a field that does not apply yet, and takes it out of the tab order. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 <DoDontPair
-    doExample={<TextArea label="Session summary" defaultValue="Worked through fractions." isReadOnly caption="Locked after the session ends." />}
+    doExample={<TextArea label="Session summary" defaultValue="Worked through fractions." readOnly caption="Locked after the session ends." />}
     doCaption="Read-only keeps the value readable, and the caption says why."
-    dontExample={<TextArea label="Session summary" defaultValue="Worked through fractions." isDisabled caption="Locked after the session ends." />}
+    dontExample={<TextArea label="Session summary" defaultValue="Worked through fractions." disabled caption="Locked after the session ends." />}
     dontCaption="Disabled dims a value people need to read."
 />
 
@@ -288,8 +288,8 @@ The field keeps its width, scrolls vertically past `rows` and can be resized fro
 
 - **The label is associated whether you pass `id` or not**, and `isLabelHidden`
   clips it out of sight without removing the name.
-- **`isRequired` sets `required` and `aria-required`.** An empty required field fails the form's own check: submit is blocked and the field draws itself invalid until it is typed in.
-- **An error is announced.** `isInvalid` sets `aria-invalid` and renders the
+- **`required` sets `required` and `aria-required`.** An empty required field fails the form's own check: submit is blocked and the field draws itself invalid until it is typed in.
+- **An error is announced.** `invalid` sets `aria-invalid` and renders the
   message with `role="alert"`; a warning, a success message and standing help are
   described. A count is part of the description.
 - **Focus is a ring**, with no change of fill.

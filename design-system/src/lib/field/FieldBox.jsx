@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import Icon from '@/components/images-and-icons/Icon';
+import { useFieldsetDisabled } from './FieldFrame';
 import './FieldBox.scss';
 
 /**
@@ -31,7 +32,7 @@ import './FieldBox.scss';
 const FieldBox = ({
     spacing = 'default',
     subtle = false,
-    disabled = false,
+    disabled: disabledProp = false,
     readOnly = false,
     invalid = false,
     invalidIcon = false,
@@ -48,6 +49,9 @@ const FieldBox = ({
     style,
     ...props
 }) => {
+    // Inside a disabled Fieldset the control is off, so its box looks off too.
+    const fieldsetDisabled = useFieldsetDisabled();
+    const disabled = disabledProp || fieldsetDisabled;
     const classes = [
         'plus-field',
         `plus-field--${spacing}`,

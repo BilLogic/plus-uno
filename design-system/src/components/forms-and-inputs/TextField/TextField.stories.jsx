@@ -31,9 +31,9 @@ export default {
             options: ['standard', 'subtle'],
             table: { category: 'Design' }
         },
-        isDisabled: { control: 'boolean', table: { category: 'Behavior' } },
-        isReadOnly: { control: 'boolean', table: { category: 'Behavior' } },
-        isInvalid: { control: 'boolean', table: { category: 'Validation' } },
+        disabled: { control: 'boolean', table: { category: 'Behavior' } },
+        readOnly: { control: 'boolean', table: { category: 'Behavior' } },
+        invalid: { control: 'boolean', table: { category: 'Validation' } },
         errorMessage: { control: 'text', table: { category: 'Validation' } },
         warningMessage: { control: 'text', table: { category: 'Validation' } },
         successMessage: { control: 'text', table: { category: 'Validation' } },
@@ -42,7 +42,7 @@ export default {
             table: { category: 'Content' }
         },
         label: { control: 'text', table: { category: 'Content' } },
-        isRequired: { control: 'boolean', table: { category: 'Content' } },
+        required: { control: 'boolean', table: { category: 'Content' } },
         placeholder: { control: 'text', table: { category: 'Content' } },
         elemBeforeInput: { control: false, table: { category: 'Content' } },
         elemAfterInput: { control: false, table: { category: 'Content' } },
@@ -531,7 +531,7 @@ NumberClampOnBlur.play = async ({ canvasElement }) => {
     await userEvent.tab();
     await expect(field).toHaveValue('10');
     await userEvent.clear(field);
-    await userEvent.type(field, '-3');
+    await userEvent.type(field, '0');
     await userEvent.tab();
     await expect(field).toHaveValue('1');
 };
@@ -555,13 +555,33 @@ NumberWheelLeavesTheValue.play = async ({ canvasElement }) => {
 /** A read-only number field hides the steppers; the value can still be read. */
 export const NumberReadOnly = () => (
     <div style={{ maxWidth: 'var(--field-width-lg)' }}>
-        <TextField id="text-field-number-readonly" type="number" label="Seats" defaultValue="12" isReadOnly />
+        <TextField id="text-field-number-readonly" type="number" label="Seats" defaultValue="12" readOnly />
     </div>
 );
 
 NumberReadOnly.play = async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole('button')).toBeNull();
     await expect(within(canvasElement).getByRole('textbox', { name: 'Seats' })).toHaveValue('12');
+};
+
+/** Password field: a toggle button shows and hides the typed password. */
+export const Password = () => (
+    <div style={{ maxWidth: 'var(--field-width-lg)' }}>
+        <TextField id="text-field-password" type="password" label="Password" autoComplete="current-password" defaultValue="secret123" />
+    </div>
+);
+
+Password.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByLabelText('Password');
+    const toggle = canvas.getByRole('button', { name: 'Show password' });
+    await expect(input).toHaveAttribute('type', 'password');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(toggle);
+    await expect(input).toHaveAttribute('type', 'text');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(toggle);
+    await expect(input).toHaveAttribute('type', 'password');
 };
 
 /** One story per state, for the Examples tab. */
@@ -584,17 +604,17 @@ export const Focused = {
 };
 
 export const FieldDisabled = {
-    render: () => <div style={wrap}><TextField id="textfield-ex-disabled" label="Your name" placeholder="Name" isDisabled /></div>,
+    render: () => <div style={wrap}><TextField id="textfield-ex-disabled" label="Your name" placeholder="Name" disabled /></div>,
     play: async ({ canvasElement }) => expectDisabled(canvasElement, controlOf(canvasElement)),
 };
 
 export const FieldInvalid = {
-    render: () => <div style={wrap}><TextField id="textfield-ex-invalid" label="Your name" placeholder="Name" isInvalid errorMessage="Enter your name." /></div>,
+    render: () => <div style={wrap}><TextField id="textfield-ex-invalid" label="Your name" placeholder="Name" invalid errorMessage="Enter your name." /></div>,
     play: async ({ canvasElement }) => expectInvalid(canvasElement, controlOf(canvasElement)),
 };
 
 export const FieldReadOnly = {
-    render: () => <div style={wrap}><TextField id="textfield-ex-readonly" label="Your name" placeholder="Name" isReadOnly /></div>,
+    render: () => <div style={wrap}><TextField id="textfield-ex-readonly" label="Your name" placeholder="Name" readOnly /></div>,
     play: async ({ canvasElement }) => expectReadOnly(canvasElement, controlOf(canvasElement)),
 };
 

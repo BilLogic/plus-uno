@@ -136,7 +136,7 @@
 
 // Invalid marks the unselected box only.
 .plus-form-checkbox-invalid .plus-form-checkbox {
-    &[data-invalid]:not([data-checked]):not([data-indeterminate]):not([data-disabled]) {
+    &[aria-invalid='true']:not([data-checked]):not([data-indeterminate]):not([data-disabled]) {
         border-color: var(--ds-border-danger);
 
         @include plus-state(

@@ -46,7 +46,7 @@ Don't: Hint describes the control.
 
 ### Show an error on the field itself. {#show-an-error-on-the-field-itself}
 
-The field carries the invalid state. Use `isInvalid` only when the form cannot go on.
+The field carries the invalid state. Use `invalid` only when the form cannot go on.
 
 Do: The field shows the invalid state.
 Don't: A default field gives no sign of the problem.
@@ -74,7 +74,7 @@ Set `maxLength` when something downstream truncates; do not add a limit just to 
 
 ### Use read-only for fixed values and disabled for unavailable ones. {#use-read-only-for-fixed-values-and-disabled-for-unavailable-ones}
 
-`isReadOnly` shows a value someone could change but this person cannot right now: it stays in the tab order at full contrast, can be selected and copied, takes the neutral fill, has no hover and says `aria-readonly`. Say why in the caption. `isDisabled` is for a field that does not apply yet, and takes it out of the tab order. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+`readOnly` shows a value someone could change but this person cannot right now: it stays in the tab order at full contrast, can be selected and copied, takes the neutral fill, has no hover and says `aria-readonly`. Say why in the caption. `disabled` is for a field that does not apply yet, and takes it out of the tab order. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 Do: Read-only keeps the value readable, and the caption says why.
 Don't: Disabled dims a value people need to read.
@@ -87,8 +87,8 @@ The field keeps its width, scrolls vertically past `rows` and can be resized fro
 
 - **The label is associated whether you pass `id` or not**, and `isLabelHidden`
   clips it out of sight without removing the name.
-- **`isRequired` sets `required` and `aria-required`.** An empty required field fails the form's own check: submit is blocked and the field draws itself invalid until it is typed in.
-- **An error is announced.** `isInvalid` sets `aria-invalid` and renders the
+- **`required` sets `required` and `aria-required`.** An empty required field fails the form's own check: submit is blocked and the field draws itself invalid until it is typed in.
+- **An error is announced.** `invalid` sets `aria-invalid` and renders the
   message with `role="alert"`; a warning, a success message and standing help are
   described. A count is part of the description.
 - **Focus is a ring**, with no change of fill.
@@ -153,29 +153,34 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `name` | string | — | The form key the text submits under. |
 | `label` | node | — | The visible label above the field. Hide it with `isLabelHidden`. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `isRequired` | bool | `false` | Marks the textarea `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `isLabelHidden` | bool | `false` | Hides the label without removing it. |
+| `required` | bool | — | Marks the textarea `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `isRequired` | bool | — | Deprecated alias for `required`. |
+| `isLabelHidden` | bool | — | Hides the label without removing it. |
 | `info` | node | — | Text for an info tooltip beside the label. |
 | `caption` | node | — | Standing help under the field. A message takes its place. |
-| `value` | string | — | The text. Pass it, with `onChange`, to control the field. |
+| `value` | string | — | The text. Pass it, with `onValueChange` or `onChange`, to control the field. |
 | `defaultValue` | string | — | The text to start with when the field is uncontrolled. |
 | `placeholder` | string | — | Hint text shown while the field is empty. |
-| `rows` | number | `3` | Visible lines of text. One row is the short textarea. |
-| `spacing` | enum | `'default'` | `default` starts at 80 high with 10 corners; `compact` is the same box at the 10 radius, beside a 32 field. |
-| `appearance` | enum | `'standard'` | `subtle` is borderless until hovered or edited, with Save and Cancel while editing. |
-| `isDisabled` | bool | `false` | Dims the field and blocks focus and editing. |
-| `isReadOnly` | bool | `false` | Shows the text and keeps it focusable, but it cannot be changed. |
-| `isInvalid` | bool | `false` | Draws the error border and sets `aria-invalid`; `errorMessage` says why. |
-| `errorMessage` | node | — | The caption shown under the field while `isInvalid` is set. It replaces `caption`. |
+| `rows` | number | — | Visible lines of text. One row is the short textarea. |
+| `spacing` | enum | — | `default` starts at 80 high with 10 corners; `compact` is the same box at the 10 radius, beside a 32 field. |
+| `appearance` | enum | — | `subtle` is borderless until hovered or edited, with Save and Cancel while editing. |
+| `disabled` | bool | — | Dims the field and blocks focus and editing. |
+| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
+| `readOnly` | bool | — | Shows the text and keeps it focusable, but it cannot be changed. |
+| `isReadOnly` | bool | — | Deprecated alias for `readOnly`. |
+| `invalid` | bool | — | Draws the error border and sets `aria-invalid`; `errorMessage` says why. |
+| `isInvalid` | bool | — | Deprecated alias for `invalid`. |
+| `errorMessage` | node | — | The caption shown under the field while `invalid` is set. It replaces `caption`. |
 | `warningMessage` | node | — | Draws the warning border. Does not set `aria-invalid`: the value is accepted. |
 | `successMessage` | node | — | Draws the confirmation border. |
 | `maxLength` | number | — | Limits the length and shows a count on the right of the caption. |
 | `onSave` | func | — | Subtle only: called by Save (or Ctrl/⌘+Enter). Throw or reject to keep the field open in `invalid`. |
+| `onValueChange` | func | — | Called with `(value, details)` on each edit, reset, or clear. |
 | `onChange` | func | — | Called with the change event on each edit. |
 | `onFocus` | func | — | Called with the focus event when the field gains focus. |
 | `onBlur` | func | — | Called with the blur event when the field loses focus. |
 | `onKeyDown` | func | — | Called with the keydown event. Call `preventDefault` to stop the subtle appearance's own key handling. |
-| `className` | string | `''` | Extra class names added to the field wrapper beside the component's own. |
+| `className` | string | — | Extra class names added to the field wrapper beside the component's own. |
 | `style` | object | — | Inline styles for the field wrapper. |
 
 ## Variants

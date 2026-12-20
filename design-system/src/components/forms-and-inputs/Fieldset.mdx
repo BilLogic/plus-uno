@@ -25,12 +25,12 @@ export const figmaMeta = {
       "status": "mapped",
       "isComponentSet": true,
       "codeDefaults": {
-        "isRequired": false,
-        "isDisabled": false
+        "required": false,
+        "disabled": false
       },
       "variantProps": {
-        "required?": "isRequired",
-        "state": "isDisabled"
+        "required?": "required",
+        "state": "disabled"
       },
       "variantValueMap": {
         "state": {
@@ -72,7 +72,7 @@ A fieldset groups related controls under one legend and one validation message.
 
 ## State
 
-<ComponentExample of={FieldsetStories.Required} title="Required" description="Appends &quot;(required)&quot; in plain text when required fields are the minority; isRequired announces the group to screen readers either way." />
+<ComponentExample of={FieldsetStories.Required} title="Required" description="Appends &quot;(required)&quot; in plain text when required fields are the minority; required announces the group to screen readers either way." />
 
 <ComponentExample of={FieldsetStories.Invalid} title="Invalid" description="One error message for the whole group, announced when it appears." />
 
@@ -132,7 +132,7 @@ Use `Fieldset` when a set of mixed controls shares one legend and one validation
 <tr><th>State</th><th>What changes</th></tr>
 </thead>
 <tbody>
-<tr><td>Required</td><td><code>isRequired</code> adds a visually hidden <code>"(required)"</code> to the legend's accessible name when no visible <code>labelMarker="required"</code> is shown; pass <code>labelMarker="required"</code> only when required fields are the minority in the form.</td></tr>
+<tr><td>Required</td><td><code>required</code> adds a visually hidden <code>"(required)"</code> to the legend's accessible name when no visible <code>labelMarker="required"</code> is shown; pass <code>labelMarker="required"</code> only when required fields are the minority in the form.</td></tr>
 <tr><td>Invalid</td><td>The error shows in <code>--ds-text-danger</code>, announced with <code>role="alert"</code> and linked with <code>aria-describedby</code>.</td></tr>
 <tr><td>Disabled</td><td>The native <code>disabled</code> attribute disables every field inside.</td></tr>
 </tbody>
@@ -164,7 +164,7 @@ A fieldset has no hover, pressed or focus state of its own. The fields inside ca
 Pass `error` on the Fieldset, not on each field inside it, when the validation applies to the set as a whole: "Choose at least one", for example, rather than a field-by-field message.
 
 ```jsx
-<Fieldset legend="Notify me by" isRequired error={error}>
+<Fieldset legend="Notify me by" required error={error}>
     <Checkbox label="Email" />
     <Checkbox label="Text" />
 </Fieldset>
@@ -240,7 +240,7 @@ The legend says what the fields are. The button says what to do with them.
 
 - **A real `fieldset` and `legend` pair.** The legend is tied to the group through native HTML semantics, which every screen reader already understands.
 - **The error is announced once.** `role="alert"` on the error message means assistive technology hears it as soon as it appears, without needing focus to move there.
-- **`isRequired` is spoken even when unmarked.** When most fields in the form are required and `labelMarker` is omitted, a visually hidden `"(required)"` is added to the legend's accessible name; when `labelMarker="required"` is set, the visible `"(required)"` text already names it.
+- **`required` is spoken even when unmarked.** When most fields in the form are required and `labelMarker` is omitted, a visually hidden `"(required)"` is added to the legend's accessible name; when `labelMarker="required"` is set, the visible `"(required)"` text already names it.
 
 </div>
 

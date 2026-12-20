@@ -55,8 +55,8 @@ const InlineEditableTextfield = ({
                     maxLength={maxLength}
                     type={type}
                     spacing={spacing}
-                    isRequired={isRequired}
-                    isInvalid={validation === 'invalid'}
+                    required={isRequired}
+                    invalid={validation === 'invalid'}
                     errorMessage={validationMessage}
                 />
             )}
