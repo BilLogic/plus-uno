@@ -27,6 +27,7 @@
       "Calendar",
       "Checkbox",
       "Checkbox group",
+      "Color picker",
       "Comment",
       "Date time picker",
       "Date picker",
@@ -107,6 +108,7 @@
       "Tabs"
     ],
     "Overlays and layering": [
+      "Command menu",
       "Popup",
       "Tooltip"
     ],
@@ -282,6 +284,7 @@
           "Checkbox",
           "Checkbox group"
         ],
+        "Color picker",
         "Comment",
         "Date time picker",
         [
@@ -386,6 +389,7 @@
       ],
       "Overlays and layering",
       [
+        "Command menu",
         "Popup",
         "Tooltip"
       ],

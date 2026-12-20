@@ -53,6 +53,8 @@ const SCENE_NAMES = {
     'no-access': 'No access',
     'no-matches': 'No matches',
     'what-a-goal-is': 'What a goal is',
+    'demo-supervisor': 'Supervisor demo',
+    'demo-tutor': 'Tutor demo',
     'goal-met': 'Goal met',
     connected: 'Connected',
     'add-students': 'Add students',
@@ -96,9 +98,9 @@ export const StateScenes = {
 
 /** Spots: drawings on a transparent ground for one moment each, and approved art given a second job. */
 export const SpotScenes = {
-    render: () => <SceneGallery scenes={['first-sign-in', 'module-complete', 'certified', 'no-access', 'no-matches', 'what-a-goal-is', 'goal-met', 'connected', 'add-students']} />,
+    render: () => <SceneGallery scenes={['first-sign-in', 'module-complete', 'certified', 'no-access', 'no-matches', 'what-a-goal-is', 'demo-supervisor', 'demo-tutor', 'goal-met', 'connected', 'add-students']} />,
     play: async ({ canvas }) => {
-        await expect(canvas.getAllByRole('img')).toHaveLength(9);
+        await expect(canvas.getAllByRole('img')).toHaveLength(11);
     },
 };
 

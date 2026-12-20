@@ -191,6 +191,24 @@ describe('PanelOverlay', () => {
         expect(event.defaultPrevented).toBe(true);
     });
 
+    it('scrolls into view when a person opens it, not when the page loads with it open', async () => {
+        const original = Element.prototype.scrollIntoView;
+        const scroll = vi.fn();
+        Element.prototype.scrollIntoView = scroll;
+        try {
+            const user = userEvent.setup();
+            render(<Host initialOpen containerKind="element" />);
+            await waitFor(() => expect(screen.getByRole('complementary', { name: 'Details' })).toContainElement(document.activeElement));
+            expect(scroll).not.toHaveBeenCalled();
+            await user.keyboard('{Escape}');
+            await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Details' })).toBeNull());
+            await user.click(screen.getByRole('button', { name: 'Open details' }));
+            await waitFor(() => expect(scroll).toHaveBeenCalled());
+        } finally {
+            Element.prototype.scrollIntoView = original;
+        }
+    });
+
     it.each(['element', 'ref', 'function'])('mounts in a container given as %s', async (containerKind) => {
         const { panel } = await openIt({ containerKind });
         expect(screen.getByTestId('host')).toContainElement(panel);

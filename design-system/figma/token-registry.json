@@ -1532,7 +1532,7 @@
     }
   },
   "validation": {
-    "scssTokenCount": 1273,
+    "scssTokenCount": 1277,
     "unknownTokens": [],
     "figmaVariableCoverage": {
       "total": 1321,
