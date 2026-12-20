@@ -310,13 +310,17 @@ export const ModalLeavesThePopupOpen = {
     }),
 };
 
-/** The popup without the button takes focus in its prompt input on open, and Escape closes it. */
+/** The popup without the button takes focus in its prompt input on open and when full screen ends, and Escape closes it. */
 export const FloatingChatKeyboard = {
     args: { launcher: false, defaultOpen: true, storageKey: null },
     play: async ({ canvasElement }) => withTestViewport(1440, HEIGHT, async () => {
         const popup = await within(canvasElement).findByRole('dialog', { name: 'AI chat' });
         const input = within(popup).getByRole('textbox', { name: 'Message to AI chat' });
         await waitFor(() => expect(input).toHaveFocus());
+        await userEvent.click(within(popup).getByRole('button', { name: 'Full screen' }));
+        await waitFor(() => expect(document.querySelector('.plus-ai-chat__fullscreen textarea')).toHaveFocus());
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(canvasElement.querySelector('.plus-ai-chat__floating textarea'), 'focus is in the prompt input again').toHaveFocus());
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(within(canvasElement).queryByRole('dialog', { name: 'AI chat' })).toBeNull());
     }),

@@ -210,6 +210,8 @@ const ChatLayer = ({ open, onClose, presentation }) => {
                 className={fullscreen ? 'plus-ai-chat__fullscreen' : 'plus-ai-chat__floating'}
                 aria-label={title}
                 initialFocus="textarea"
+                // Back from full screen, the floating window's prompt input has focus, not its first button.
+                finalFocus={fullscreen ? () => document.querySelector('.plus-ai-chat__floating textarea') : undefined}
             >
                 <ChatSurface presentation={presentation} />
             </DialogContent>
