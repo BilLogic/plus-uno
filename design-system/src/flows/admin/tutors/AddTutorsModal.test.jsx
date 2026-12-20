@@ -127,7 +127,8 @@ describe('AddTutorsModal', () => {
 
             expect(screen.getByText(/Use a different email, or/)).toBeInTheDocument();
             const profileLink = screen.getByRole('link', { name: 'open Marcus Chen’s profile' });
-            expect(profileLink).toBeInTheDocument();
+            expect(profileLink).toHaveClass('plus-link');
+            expect(screen.getByText(/Use a different email, or/)).toHaveTextContent(/^Use a different email, or open Marcus Chen’s profile\.$/);
             expect(screen.queryByText("They'll get an email invite to log in with Google.")).toBeNull();
 
             fireEvent.click(profileLink);

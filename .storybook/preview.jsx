@@ -11,6 +11,8 @@ import { keepEmbeddedStoryFromScrolling } from '../design-system/src/storybook-d
 import { mountInPageAnchors } from '../design-system/src/storybook-docs/lib/in-page-anchors.js';
 import BrowserFrame from '../design-system/src/storybook-docs/chrome/BrowserFrame';
 import { browserFor, ownsBrowserWindow } from '../design-system/src/storybook-docs/chrome/browserFor';
+import { pageFor } from '../design-system/src/storybook-docs/chrome/pageFor';
+import { FullPageStory, isFullPageStory } from '../design-system/src/storybook-docs/chrome/fullPageStory';
 import { applyColorModes, COLOR_SCHEME_QUERY } from '../design-system/src/storybook-docs/lib/color-modes.js';
 import { startAgentBridge } from '../design-system/src/lib/agentBridge.js';
 
@@ -279,10 +281,20 @@ const preview = {
     // parameters.fullPage (a Frame-rooted screen) takes the toolbar's choice;
     // every other story, a block like a Section, Card or Table included, renders
     // bare. parameters.browserFrame ('chrome' | 'safari' | 'edge' | 'none') forces one.
+    // The bar names the page from the story's title; parameters.browserPage ({ title, path }) overrides it.
     (Story, context) => (
-      <BrowserFrame browser={browserFor(context.parameters, context.globals)}>
+      <BrowserFrame
+        browser={browserFor(context.parameters, context.globals)}
+        page={pageFor(context.title, context.parameters)}
+      >
         <Story />
       </BrowserFrame>
+    ),
+    // The docs' floating button steps aside while a full page is open on its own.
+    (Story, context) => (
+      <FullPageStory active={isFullPageStory(context)}>
+        <Story />
+      </FullPageStory>
     ),
     // Color and contrast modes from the toolbar, on <html> (see applyColorModes).
     (Story, context) => (
