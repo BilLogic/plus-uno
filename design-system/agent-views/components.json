@@ -10518,6 +10518,272 @@
       ]
     },
     {
+      "name": "OneTimeCode",
+      "kind": "component",
+      "import": "import { OneTimeCode } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/OneTimeCode/OneTimeCode.jsx",
+      "summary": "Separate boxes for a short code sent by email or text. One real input lies over drawn boxes; ui-sdk handles keyboard navigation, paste cleanup, numeric filtering, and form participation.",
+      "props": [
+        {
+          "name": "label",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Visible label above the boxes.",
+          "deprecated": null
+        },
+        {
+          "name": "labelMarker",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "required",
+            "optional"
+          ],
+          "description": "Marks the form's minority case in plain text after the label: `required` or `optional`.",
+          "deprecated": null
+        },
+        {
+          "name": "isLabelHidden",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Hides the label visually while keeping it in the DOM to name the input.",
+          "deprecated": null
+        },
+        {
+          "name": "info",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Text for an info tooltip beside the label.",
+          "deprecated": null
+        },
+        {
+          "name": "caption",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Standing help shown under the boxes when no error message is active.",
+          "deprecated": null
+        },
+        {
+          "name": "maxLength",
+          "type": "number",
+          "required": false,
+          "default": "6",
+          "values": null,
+          "description": "Number of digits in the code, rendered as one box each.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled code value.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Starting value of an uncontrolled code input.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` whenever the entered digits change.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueCommit",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when every box is filled.",
+          "deprecated": null
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Form key used when submitting the code.",
+          "deprecated": null
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Id of the input, which the label points at. A generated id is used when omitted.",
+          "deprecated": null
+        },
+        {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Marks the code required so an empty or half-filled submit draws invalid.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Disables the input and dims the boxes.",
+          "deprecated": null
+        },
+        {
+          "name": "invalid",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Draws the error border and focus ring and sets `aria-invalid`.",
+          "deprecated": null
+        },
+        {
+          "name": "errorMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Error message shown under the boxes when `invalid` is true.",
+          "deprecated": null
+        },
+        {
+          "name": "autoFocus",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Focuses the input on mount.",
+          "deprecated": null
+        },
+        {
+          "name": "isLoading",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Keeps the digits visible and focused while blocking edits during verification.",
+          "deprecated": null
+        },
+        {
+          "name": "loadingLabel",
+          "type": "string",
+          "required": false,
+          "default": "'Checking'",
+          "values": null,
+          "description": "Status text shown beside the spinner while `isLoading` is true.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class on the outer field wrapper, beside `plus-one-time-code`.",
+          "deprecated": null
+        },
+        {
+          "name": "style",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Inline style on the outer field wrapper.",
+          "deprecated": null
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Maps to `data-testid` on the root of the boxes.",
+          "deprecated": null
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Accessible name for the input when no visible label is provided.",
+          "deprecated": null
+        },
+        {
+          "name": "aria-describedby",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra element ids describing the input; the caption message id is appended.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Empty",
+        "Full",
+        "Checking",
+        "WrongCode",
+        "Disabled",
+        "Focused",
+        "Hovered",
+        "FourDigits",
+        "Narrow",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--border-width-default",
+        "--border-width-selected",
+        "--control-lg",
+        "--ds-background-disabled",
+        "--ds-background-input",
+        "--ds-background-neutral",
+        "--ds-border-danger",
+        "--ds-border-disabled",
+        "--ds-border-focused",
+        "--ds-border-input",
+        "--ds-icon-disabled",
+        "--ds-motion-appearance-fast",
+        "--ds-motion-appearance-fast-duration",
+        "--ds-text",
+        "--ds-text-disabled",
+        "--ds-text-subtle",
+        "--inline-md",
+        "--inline-xl",
+        "--radius-control-lg",
+        "--stack-md"
+      ]
+    },
+    {
       "name": "Page",
       "kind": "template",
       "import": "import { Page } from '@/templates';",

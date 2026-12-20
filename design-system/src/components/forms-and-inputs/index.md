@@ -2,7 +2,7 @@
 
 # Forms and inputs
 
-39 components. Each row links to the generated facts; the three columns after it are the
+40 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -92,6 +92,9 @@ authored half, counted rather than assumed.
   - For an icon that performs an action on the current page, use `IconButton`.
   - For a button-styled link with a visible text label, use `LinkButton`.
   - For an inline text link, use `Link`.
+- **[OneTimeCode](OneTimeCode/index.md)** — No PLUS screen uses `OneTimeCode` yet: people log in with Google or Clever. Use it when a screen needs to confirm an email address or phone number with a short numeric code sent to the person.
+  - `TextField`: use for an ID, phone number or any text that is not a code sent to the person.
+  - `TextField` with `type="password"`: use for a password.
 - **[PopupSelect](PopupSelect/index.md)** — Use `PopupSelect` when one pick from one list immediately changes what the page shows, with no field and no Apply button:
   - For a value that belongs to a form field, use `Select`.
   - For several filter categories staged and applied together, use `FilterMenu`.
@@ -151,6 +154,7 @@ authored half, counted rather than assumed.
   - For multi-line text that requires formatting such as lists or links, use `RichTextEditor`.
 - **[TextField](TextField/index.md)** — Use `TextField` for single-line text entry: names, emails, search boxes and numbers. It owns its label, its validation state and its message, which makes it the right home for an error rather than a `SectionMessage` at the top of the form. Use `type="number"` only for stepped quantities; IDs, phone numbers and ZIP codes use `type="text"` with `inputMode`.
   - For multi-line text, use `TextArea`.
+  - For a short code sent by email or text, use `OneTimeCode`.
   - For finding a record in a list by typing, use `SearchField`.
   - For picking a value from a list of options, use `Select`.
   - For dates or times, use `DatePicker`, `TimePicker` or `DateTimePicker`.
@@ -189,6 +193,7 @@ authored half, counted rather than assumed.
 | [InlineEditableTextfield](InlineEditableTextfield/index.md) | 21 | ✕ | ✕ | ✕ |
 | [LinkButton](LinkButton/index.md) | 13 | ✅ | ✅ | ✅ |
 | [LinkIconButton](LinkIconButton/index.md) | 11 | ✅ | ✅ | ✅ |
+| [OneTimeCode](OneTimeCode/index.md) | 24 | ✅ | ✕ | ✅ |
 | [PopupSelect](PopupSelect/index.md) | 18 | ✅ | ✕ | ✅ |
 | [Radio](Radio/index.md) | 28 | ✅ | ✅ | ✅ |
 | [RadioGroup](RadioGroup/index.md) | 25 | ✅ | ✅ | ✅ |
@@ -207,7 +212,7 @@ authored half, counted rather than assumed.
 | [Toggle](Toggle/index.md) | 23 | ✅ | ✅ | ✅ |
 | [TreeSelect](TreeSelect/index.md) | 18 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 38/39 (97%) · Correct/incorrect 36/39 (92%) · Accessibility 38/39 (97%)
+**Authored coverage:** When to use 39/40 (98%) · Correct/incorrect 36/40 (90%) · Accessibility 39/40 (98%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says
