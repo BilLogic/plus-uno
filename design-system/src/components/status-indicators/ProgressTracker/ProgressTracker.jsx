@@ -157,7 +157,6 @@ const ProgressTracker = ({
                                         if (canOpen && item.href) {
                                             const linkProps = { ...triggerProps };
                                             delete linkProps.type;
-                                            delete linkProps.role;
                                             return (
                                                 <a
                                                     {...linkProps}

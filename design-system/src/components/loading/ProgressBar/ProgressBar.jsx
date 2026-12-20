@@ -56,7 +56,7 @@ const ProgressBar = ({
         <Progress
             id={id}
             className={containerClasses}
-            value={indeterminate ? null : value}
+            value={indeterminate ? null : (value ?? 0)}
             min={min}
             max={max}
             getValueLabel={getValueLabel}

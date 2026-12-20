@@ -197,7 +197,7 @@ reflection with named sections.
 
 ### Set an item's status and its action separately.
 
-`status` alone decides how a step looks. Give any non-`disabled` item an `href` or `onClick`, or pass `onValueChange` to the tracker, to make steps reachable. When no step can open and `onValueChange` is omitted, the tracker is read-only and every step renders as plain text.
+`status` alone decides how a step looks. Give any non-`disabled` item an `href` or `onClick`, or pass `onValueChange` to the tracker, to make steps reachable. The current step is already open, so its own `href` or `onClick` does nothing. When no step can open and `onValueChange` is omitted, the tracker is read-only and every step renders as plain text.
 
 ```jsx
 <ProgressTracker
@@ -322,8 +322,8 @@ A `disabled` item cannot be opened regardless of what `href` or `onClick` is pas
   is announced as completed and current.
 - **Keyboard navigation.** An interactive tracker has one Tab stop on the
   current step (or the first reachable step when none is current). Arrow keys
-  move between steps, `Home` and `End` jump to the first and last steps, and
-  `Enter` or `Space` opens a reachable step. Steps that cannot open carry
+  move between steps, Home and End jump to the first and last steps, and
+  Enter or Space opens a reachable step. Steps that cannot open carry
   `aria-disabled="true"`, are announced as unavailable, and do nothing when
   pressed.
 - **Read-only trackers are plain text.** When no step can open and

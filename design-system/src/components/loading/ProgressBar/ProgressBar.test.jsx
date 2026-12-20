@@ -125,10 +125,10 @@ describe('ProgressBar', () => {
         const snapshot = agent.snapshot();
         const progressEntry = snapshot.find((c) => c.component === 'progress');
         expect(progressEntry).toBeDefined();
-        expect(progressEntry.label).toBe('Upload');
+        expect(progressEntry).toMatchObject({ label: 'Upload', value: 50, min: 0, max: 100 });
 
         const meterEntry = snapshot.find((c) => c.component === 'meter');
         expect(meterEntry).toBeDefined();
-        expect(meterEntry.label).toBe('Minutes tutored');
+        expect(meterEntry).toMatchObject({ label: 'Minutes tutored', value: 35, min: 0, max: 60 });
     });
 });
