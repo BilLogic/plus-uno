@@ -4,7 +4,7 @@ import * as BaseUISwitch from '@base-ui/react/switch';
 import useFieldId from '../useFieldId';
 import Spinner from '../../loading/Spinner';
 import { choiceClasses } from '../choiceItem';
-import { useLegacyFieldBridge } from '@/lib/field';
+import { useFieldsetDisabled } from '@/lib/field';
 import './Toggle.scss';
 
 // Namespace-imported so the ADS-language guard's import scan, which flags
@@ -62,9 +62,8 @@ const Toggle = ({
     // `name` is a form key, not an id: two toggles sharing one name must not
     // share an id, so the id comes from `useFieldId`.
     const fieldId = useFieldId(id);
-    // Bridge for Base UI Switch inside ui-sdk Fieldset; remove when Toggle leaves Base UI.
-    const bridge = useLegacyFieldBridge();
-    const disabled = isDisabled || bridge.disabled;
+    const fieldsetDisabled = useFieldsetDisabled();
+    const disabled = isDisabled || fieldsetDisabled;
     const isControlled = isChecked !== undefined;
     const wrapperClasses = [
         'plus-toggle-wrapper',

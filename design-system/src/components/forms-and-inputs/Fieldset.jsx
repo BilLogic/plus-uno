@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { FieldSet, FieldLegend } from '@ui-sdk/react/field';
 import useFieldId from './useFieldId';
-import { LabelMarker, LegacyFieldBridgeProvider, useLegacyFieldBridge } from '@/lib/field';
+import { LabelMarker, FieldsetDisabledProvider, useFieldsetDisabled } from '@/lib/field';
 import { resolveLegacyProps } from '@/lib/legacyProps';
 import './Fieldset.scss';
 
@@ -29,8 +29,8 @@ const Fieldset = (rawProps) => {
         ...props
     } = resolveLegacyProps('Fieldset', rawProps);
 
-    const parentBridge = useLegacyFieldBridge();
-    const isDisabled = Boolean(disabled || parentBridge.disabled);
+    const fieldsetDisabled = useFieldsetDisabled();
+    const isDisabled = disabled || fieldsetDisabled;
     const fieldId = useFieldId(id);
     const errorId = error ? `${fieldId}-error` : undefined;
 
@@ -50,7 +50,7 @@ const Fieldset = (rawProps) => {
             aria-describedby={[describedBy, errorId].filter(Boolean).join(' ') || undefined}
             {...props}
         >
-            <LegacyFieldBridgeProvider value={{ disabled: isDisabled, invalid: false }}>
+            <FieldsetDisabledProvider value={isDisabled}>
                 {legend && (
                     <FieldLegend render={<div />} id={`${fieldId}-legend`} className="plus-fieldset-legend">
                         {legend}<LabelMarker marker={labelMarker} />
@@ -65,7 +65,7 @@ const Fieldset = (rawProps) => {
                         {error}
                     </div>
                 )}
-            </LegacyFieldBridgeProvider>
+            </FieldsetDisabledProvider>
         </FieldSet>
     );
 };

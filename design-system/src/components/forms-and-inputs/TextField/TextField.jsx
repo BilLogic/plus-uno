@@ -1,12 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { Input as SdkInput } from '@ui-sdk/react/input';
-import {
-    NumberInput as SdkNumberInput,
-    NumberInputControl,
-    NumberInputDecrement,
-    NumberInputIncrement,
-} from '@ui-sdk/react/number-input';
+import * as SdkNumber from '@ui-sdk/react/number-input';
 import {
     PasswordInput as SdkPasswordInput,
     PasswordInputControl,
@@ -219,7 +214,7 @@ const TextField = (rawProps) => {
         if (isNumber) {
             const steppers = !readOnly ? (
                 <>
-                    <NumberInputDecrement
+                    <SdkNumber.NumberInputDecrement
                         render={({ disabled: stepDisabled, ...stepProps }) => (
                             <Button
                                 {...stepProps}
@@ -233,7 +228,7 @@ const TextField = (rawProps) => {
                             </Button>
                         )}
                     />
-                    <NumberInputIncrement
+                    <SdkNumber.NumberInputIncrement
                         render={({ disabled: stepDisabled, ...stepProps }) => (
                             <Button
                                 {...stepProps}
@@ -251,7 +246,7 @@ const TextField = (rawProps) => {
             ) : null;
 
             return (
-                <SdkNumberInput
+                <SdkNumber.NumberInput
                     name={name}
                     value={toNumber(value)}
                     defaultValue={toNumber(defaultValue)}
@@ -265,10 +260,10 @@ const TextField = (rawProps) => {
                     onValueChange={handleNumberValueChange}
                 >
                     {renderFieldBox(
-                        <NumberInputControl {...sharedControlProps} />,
+                        <SdkNumber.NumberInputControl {...sharedControlProps} />,
                         (after || steppers) ? <>{after}{steppers}</> : null,
                     )}
-                </SdkNumberInput>
+                </SdkNumber.NumberInput>
             );
         }
 

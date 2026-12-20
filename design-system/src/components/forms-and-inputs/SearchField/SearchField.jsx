@@ -511,7 +511,6 @@ const SearchField = (rawProps) => {
                 align="start"
                 sideOffset={POPUP_OFFSET}
                 className="plus-popup plus-search-field__popup"
-                style={{ display: 'flex' }}
                 onPointerDown={(event) => event.stopPropagation()}
                 onMouseDown={(event) => event.preventDefault()}
             >

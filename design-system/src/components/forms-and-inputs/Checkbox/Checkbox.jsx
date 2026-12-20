@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
 import useFieldId from '../useFieldId';
 import { choiceClasses, activateChoiceTile } from '../choiceItem';
-import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription, useLegacyFieldBridge } from '@/lib/field';
+import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription, useFieldsetDisabled } from '@/lib/field';
 import './Checkbox.scss';
 
 /**
@@ -13,7 +13,7 @@ import './Checkbox.scss';
  * Built on Base UI's Checkbox: a `role="checkbox"` span with a hidden native
  * input beside it for form submission, wrapped in `FieldFrame` (A7) for the
  * label and the description caption. `isInvalid` marks the unselected box
- * only, through `data-invalid` scoped off `data-checked` in the stylesheet.
+ * only, through `aria-invalid` scoped off `data-checked` in the stylesheet.
  */
 const Checkbox = ({
     id,
@@ -49,15 +49,13 @@ const Checkbox = ({
     ...props
 }) => {
     const fieldId = useFieldId(id);
-    // Bridge for Base UI Checkbox inside ui-sdk FieldFrame/Fieldset; remove when Checkbox leaves Base UI.
-    const bridge = useLegacyFieldBridge();
-    const disabled = isDisabled || bridge.disabled;
-    const invalid = isInvalid || bridge.invalid;
+    const fieldsetDisabled = useFieldsetDisabled();
+    const disabled = isDisabled || fieldsetDisabled;
     const isControlled = isChecked !== undefined;
     const isTile = appearance === 'tile';
     const isSoft = appearance === 'soft';
     const isCard = appearance === 'card';
-    const tone = invalid ? 'invalid' : undefined;
+    const tone = isInvalid ? 'invalid' : undefined;
     const { control } = toneProps(tone);
     const { 'aria-describedby': describedBy, ...inputRest } = props;
     const { messageId, describedBy: computedDescribedBy } = fieldDescription({
@@ -71,7 +69,7 @@ const Checkbox = ({
     const wrapperClasses = [
         'plus-form-checkbox-wrapper',
         isIndeterminate ? 'plus-form-checkbox-indeterminate' : '',
-        invalid ? 'plus-form-checkbox-invalid' : '',
+        isInvalid ? 'plus-form-checkbox-invalid' : '',
         choiceClasses({ appearance, readOnly: isReadOnly }),
         className,
     ].filter(Boolean).join(' ');
@@ -79,7 +77,7 @@ const Checkbox = ({
     return (
         <FieldFrame
             disabled={disabled}
-            invalid={invalid}
+            invalid={isInvalid}
             className={wrapperClasses}
             style={style}
             onClick={isTile || isSoft || isCard ? activateChoiceTile : undefined}

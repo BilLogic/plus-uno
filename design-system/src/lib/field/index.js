@@ -8,7 +8,7 @@ export {
     LabelMarker,
     toneProps,
     fieldDescription,
-    LegacyFieldBridgeProvider,
-    useLegacyFieldBridge,
+    FieldsetDisabledProvider,
+    useFieldsetDisabled,
 } from './FieldFrame';
 export { default as useInlineEdit, SAVE_FAILED } from './useInlineEdit';

@@ -4,7 +4,7 @@ import { Radio as BaseRadio } from '@base-ui/react/radio';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import useFieldId from '../useFieldId';
 import { choiceClasses, activateChoiceTile } from '../choiceItem';
-import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription, useLegacyFieldBridge } from '@/lib/field';
+import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription, useFieldsetDisabled } from '@/lib/field';
 import './Radio.scss';
 
 /**
@@ -64,14 +64,12 @@ const Radio = ({
     ...props
 }) => {
     const fieldId = useFieldId(id);
-    // Bridge for Base UI Radio inside ui-sdk FieldFrame/Fieldset; remove when Radio leaves Base UI.
-    const bridge = useLegacyFieldBridge();
-    const disabled = isDisabled || bridge.disabled;
-    const invalid = isInvalid || bridge.invalid;
+    const fieldsetDisabled = useFieldsetDisabled();
+    const disabled = isDisabled || fieldsetDisabled;
     const isControlled = isChecked !== undefined;
     const isTile = appearance === 'tile';
     const isSoft = appearance === 'soft';
-    const tone = invalid ? 'invalid' : undefined;
+    const tone = isInvalid ? 'invalid' : undefined;
     const { control } = toneProps(tone);
     const { 'aria-describedby': describedBy, ...inputRest } = props;
     const { messageId, describedBy: computedDescribedBy } = fieldDescription({
@@ -85,7 +83,7 @@ const Radio = ({
     const wrapperClasses = [
         'plus-form-radio-wrapper',
         isRequired ? 'plus-form-radio-required' : '',
-        invalid ? 'plus-form-radio-invalid' : '',
+        isInvalid ? 'plus-form-radio-invalid' : '',
         choiceClasses({ appearance, readOnly: isReadOnly }),
         className,
     ].filter(Boolean).join(' ');
@@ -117,7 +115,7 @@ const Radio = ({
     return (
         <FieldFrame
             disabled={disabled}
-            invalid={invalid}
+            invalid={isInvalid}
             className={wrapperClasses}
             style={style}
             onClick={isTile || isSoft ? activateChoiceTile : undefined}

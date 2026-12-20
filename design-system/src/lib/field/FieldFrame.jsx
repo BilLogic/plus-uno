@@ -225,11 +225,12 @@ FieldCaption.propTypes = {
     maxLength: PropTypes.number,
 };
 
-// Temporary bridge for Base UI controls (Checkbox, Radio, Range, Toggle)
-// inside ui-sdk FieldFrame/Fieldset; remove when they leave Base UI.
-const LegacyFieldBridgeContext = createContext({ disabled: false, invalid: false });
-export const LegacyFieldBridgeProvider = LegacyFieldBridgeContext.Provider;
-export const useLegacyFieldBridge = () => useContext(LegacyFieldBridgeContext);
+// Whether a Fieldset around this field is disabled. The Base UI controls
+// (Checkbox, Radio, Range, Toggle) read it because ui-sdk's FieldSet cannot
+// reach them; each stops reading it when it leaves Base UI.
+const FieldsetDisabledContext = createContext(false);
+export const FieldsetDisabledProvider = FieldsetDisabledContext.Provider;
+export const useFieldsetDisabled = () => useContext(FieldsetDisabledContext);
 
 /**
  * FieldFrame — label, field and caption stacked. Disabled is a change of
@@ -251,14 +252,13 @@ export const FieldFrame = ({
     style,
     children,
 }) => {
-    const parent = useLegacyFieldBridge();
-    const isDisabled = Boolean(disabled || parent.disabled);
-    const isInvalid = Boolean(invalid || parent.invalid);
+    const fieldsetDisabled = useFieldsetDisabled();
+    const isDisabled = disabled || fieldsetDisabled;
 
     return (
         <Field
             disabled={isDisabled}
-            invalid={isInvalid}
+            invalid={invalid}
             render={(
                 <div
                     className={`plus-field-stack${isDisabled ? ' plus-field-stack--disabled' : ''} ${className}`.trim()}
@@ -269,9 +269,7 @@ export const FieldFrame = ({
                 />
             )}
         >
-            <LegacyFieldBridgeProvider value={{ disabled: isDisabled, invalid: isInvalid }}>
-                {children}
-            </LegacyFieldBridgeProvider>
+            {children}
         </Field>
     );
 };
