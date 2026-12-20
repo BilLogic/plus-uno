@@ -52,6 +52,7 @@ const HeadCell = ({
     align = 'text',
     width,
     isIconOnlyHeader = false,
+    resizeHandle,
     className = '',
     style,
     ...props
@@ -145,6 +146,7 @@ const HeadCell = ({
             {...props}
         >
             {inner}
+            {resizeHandle}
         </th>
     );
 };
@@ -168,6 +170,8 @@ HeadCell.propTypes = {
     width: PropTypes.string,
     /** Draw the icon alone and keep the label for screen readers. */
     isIconOnlyHeader: PropTypes.bool,
+    /** A node drawn after the content, on the column's end edge: the handle that resizes the column. */
+    resizeHandle: PropTypes.node,
     className: PropTypes.string,
     style: PropTypes.object,
 };

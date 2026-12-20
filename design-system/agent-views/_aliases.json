@@ -50,6 +50,7 @@
     "Button": ["cta", "submit"],
     "IconButton": ["icon only button", "icon action"],
     "Heading": ["title", "headline"],
-    "Carousel": ["slideshow", "gallery"]
+    "Carousel": ["slideshow", "gallery"],
+    "Timeline": ["activity log", "event history", "audit trail", "changelog"]
   }
 }

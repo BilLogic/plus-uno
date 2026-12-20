@@ -14,6 +14,7 @@ import {
     Tooltip,
 } from '@/components';
 
+import { SESSION_INFORMATION_FIXTURES } from './SessionInformationStep.fixtures.js';
 import {
     CONCERN_OPTIONS,
     EFFORT_OPTIONS,
@@ -82,15 +83,18 @@ export const engagementLine = (recorded, student) => (recorded.engagement === st
 export const goalsSummary = (goals) => `Goals: ${goals.minutes} min of practice and ${goals.skills} skills a week`;
 
 /** A student's Accordion.Item header: the avatar before it, the name with the Done icon once nothing is left. */
-export const studentItemHeader = (student, index, done) => ({
-    elemBefore: <Avatar initials={student.initials} size={32} color={AVATAR_COLORS[index % AVATAR_COLORS.length]} />,
-    header: (
-        <span data-student={student.id} data-testid="student-questions-header" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
-            {student.name}
-            {done ? <Icon name="circle-check" size={12} color="success" label="Done" /> : null}
-        </span>
-    ),
-});
+export const studentItemHeader = (student, index, done) => {
+    const color = SESSION_INFORMATION_FIXTURES.avatarColors[student.id] ?? AVATAR_COLORS[index % AVATAR_COLORS.length];
+    return {
+        elemBefore: <Avatar initials={student.initials} size={32} color={color} />,
+        header: (
+            <span data-student={student.id} data-testid="student-questions-header" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
+                {student.name}
+                {done ? <Icon name="circle-check" size={12} color="success" label="Done" /> : null}
+            </span>
+        ),
+    };
+};
 
 /** A required choice question with an "Other" note revealed under Other. */
 export const ChoiceQuestion = ({ legend, options, answer, onChoose, onOther, showErrors }) => {

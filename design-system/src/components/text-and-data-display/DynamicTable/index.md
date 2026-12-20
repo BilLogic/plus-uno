@@ -14,7 +14,7 @@ Also asked as: data table, interactive table.
 
 **Source:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, SortableHeadCells, Rest, Hovered, Pressed, Focused, DisabledRow, WrappedHeaders, HiddenColumnHeader, Interactive, Overflow
+**Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, SortableHeadCells, Rest, Hovered, Pressed, Focused, DisabledRow, WrappedHeaders, HiddenColumnHeader, Interactive, Overflow, ResizableColumns, WrappedRows, ErrorView
 
 **Storybook page:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.mdx`
 
@@ -97,6 +97,9 @@ Don't: The whole list loaded to page on the screen, when it is thousands of rows
 - **The arrow is decorative.** The sort state is in `aria-sort`, so color and the arrow never carry it alone.
 - **A disabled row is announced.** It is `aria-disabled` and takes no pointer events.
 - **Row selection is named and announced.** Each checkbox is "Select row N" and the head's is "Select all rows", mixed when only some rows are selected; a status says how many are selected, from the first one. The bulk bar's count is not announced a second time.
+- **The row checkboxes are one Tab stop.** Tab reaches them once; Up and Down, Home and End move between them, Space toggles, Shift+Up and Shift+Down or a Shift press select a range, and Ctrl or Cmd+A selects every row on the page. "Select all rows" keeps its own Tab stop.
+- **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (64 and 960 px). Each change is announced, like "Student column, 240 wide."
+- **An agent reads and acts on the table.** It finds the table by its name (the `label` or the caption) and reads the selected rows, sort, page and column widths. It can set each of them too, through the same handlers as a person, so `onSelectionChange`, `onSort`, `onSetPage` and `onColumnWidthsChange` hear it.
 
 ## Related
 
@@ -104,7 +107,7 @@ Don't: The whole list loaded to page on the screen, when it is thousands of rows
 - Table: use when choosing between Static, Dynamic and Tree tables.
 - Section: use when placing search, filters and actions in the toolbar above the table; selected rows never change it.
 
-Same group: `Code` · `CodeBlock` · `Facts` · `Heading` · `InlineEdit` · `StaticTable` · `Tree` · `TreeTable` · `VisuallyHidden`
+Same group: `Code` · `CodeBlock` · `Facts` · `Heading` · `InlineEdit` · `StaticTable` · `Timeline` · `Tree` · `TreeTable` · `VisuallyHidden`
 
 ## Widths
 
@@ -120,6 +123,7 @@ When columns set a `width`, the table is never narrower than its columns add up 
 6. **Checkbox column.** With `isSelectable`: as wide as the row is tall, select-all in the head.
 7. **Bulk bar.** While rows are selected, the head row itself: select-all in its cell, then the count and `bulkActions` in one cell across the columns. The labels cross-fade in place and the row keeps its height.
 8. **Frozen column.** With `isFrozen`: an opaque first column with a stronger divider while scrolled sideways.
+9. **Resize handle.** With `isResizable` on a head cell: a separator on the column's end edge, as tall as the head cell. It shows a line on hover, drag and focus. The last column has none.
 
 ### States
 
@@ -194,6 +198,9 @@ When columns set a `width`, the table is never narrower than its columns add up 
 | `stickyHeader` | bool | `false` | Pin the head row inside the table's own scroll region; needs `maxHeight`. |
 | `maxHeight` | number or string | — | Bound the scroll region's height (px or any CSS length). |
 | `isFrozen` | bool | `false` | Pin the first column (the title column too, beside the checkboxes). |
+| `columnWidths` | objectOf | — | The widths of the resizable columns in px by column key, owned by the page. |
+| `defaultColumnWidths` | objectOf | `{}` | The widths at first when the table holds its own. |
+| `onColumnWidthsChange` | func | — | Called with a px width for every column but the last, and the change's `details` (`cancel()`, `reason`), when a column is resized. |
 | `className` | string | `''` | Extra class names added to the table's wrapper beside the component's own. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 

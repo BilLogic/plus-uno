@@ -6090,6 +6090,33 @@
           "deprecated": null
         },
         {
+          "name": "columnWidths",
+          "type": "objectOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The widths of the resizable columns in px by column key, owned by the page.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultColumnWidths",
+          "type": "objectOf",
+          "required": false,
+          "default": "{}",
+          "values": null,
+          "description": "The widths at first when the table holds its own.",
+          "deprecated": null
+        },
+        {
+          "name": "onColumnWidthsChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with a px width for every column but the last, and the change's `details` (`cancel()`, `reason`), when a column is resized.",
+          "deprecated": null
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -6135,7 +6162,10 @@
         "WrappedHeaders",
         "HiddenColumnHeader",
         "Interactive",
-        "Overflow"
+        "Overflow",
+        "ResizableColumns",
+        "WrappedRows",
+        "ErrorView"
       ]
     },
     {
@@ -10540,6 +10570,272 @@
       ]
     },
     {
+      "name": "OneTimeCode",
+      "kind": "component",
+      "import": "import { OneTimeCode } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/OneTimeCode/OneTimeCode.jsx",
+      "summary": "Separate boxes for a short code sent by email or text. One real input lies over drawn boxes; ui-sdk handles keyboard navigation, paste cleanup, numeric filtering, and form participation.",
+      "props": [
+        {
+          "name": "label",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Visible label above the boxes.",
+          "deprecated": null
+        },
+        {
+          "name": "labelMarker",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "required",
+            "optional"
+          ],
+          "description": "Marks the form's minority case in plain text after the label: `required` or `optional`.",
+          "deprecated": null
+        },
+        {
+          "name": "isLabelHidden",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Hides the label visually while keeping it in the DOM to name the input.",
+          "deprecated": null
+        },
+        {
+          "name": "info",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Text for an info tooltip beside the label.",
+          "deprecated": null
+        },
+        {
+          "name": "caption",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Standing help shown under the boxes when no error message is active.",
+          "deprecated": null
+        },
+        {
+          "name": "maxLength",
+          "type": "number",
+          "required": false,
+          "default": "6",
+          "values": null,
+          "description": "Number of digits in the code, rendered as one box each.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled code value.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Starting value of an uncontrolled code input.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` whenever the entered digits change.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueCommit",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when every box is filled.",
+          "deprecated": null
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Form key used when submitting the code.",
+          "deprecated": null
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Id of the input, which the label points at. A generated id is used when omitted.",
+          "deprecated": null
+        },
+        {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Marks the code required so an empty or half-filled submit draws invalid.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Disables the input and dims the boxes.",
+          "deprecated": null
+        },
+        {
+          "name": "invalid",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Draws the error border and focus ring and sets `aria-invalid`.",
+          "deprecated": null
+        },
+        {
+          "name": "errorMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Error message shown under the boxes when `invalid` is true.",
+          "deprecated": null
+        },
+        {
+          "name": "autoFocus",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Focuses the input on mount.",
+          "deprecated": null
+        },
+        {
+          "name": "isLoading",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Keeps the digits visible and focused while blocking edits during verification.",
+          "deprecated": null
+        },
+        {
+          "name": "loadingLabel",
+          "type": "string",
+          "required": false,
+          "default": "'Checking'",
+          "values": null,
+          "description": "Status text shown beside the spinner while `isLoading` is true.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class on the outer field wrapper, beside `plus-one-time-code`.",
+          "deprecated": null
+        },
+        {
+          "name": "style",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Inline style on the outer field wrapper.",
+          "deprecated": null
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Maps to `data-testid` on the root of the boxes.",
+          "deprecated": null
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Accessible name for the input when no visible label is provided.",
+          "deprecated": null
+        },
+        {
+          "name": "aria-describedby",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra element ids describing the input; the caption message id is appended.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Empty",
+        "Full",
+        "Checking",
+        "WrongCode",
+        "Disabled",
+        "Focused",
+        "Hovered",
+        "FourDigits",
+        "Narrow",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--border-width-default",
+        "--border-width-selected",
+        "--control-lg",
+        "--ds-background-disabled",
+        "--ds-background-input",
+        "--ds-background-neutral",
+        "--ds-border-danger",
+        "--ds-border-disabled",
+        "--ds-border-focused",
+        "--ds-border-input",
+        "--ds-icon-disabled",
+        "--ds-motion-appearance-fast",
+        "--ds-motion-appearance-fast-duration",
+        "--ds-text",
+        "--ds-text-disabled",
+        "--ds-text-subtle",
+        "--inline-md",
+        "--inline-xl",
+        "--radius-control-lg",
+        "--stack-md"
+      ]
+    },
+    {
       "name": "Page",
       "kind": "template",
       "import": "import { Page } from '@/templates';",
@@ -11552,7 +11848,7 @@
       "import": "import { ProgressBar } from '@/components';",
       "group": "loading",
       "source": "design-system/src/components/loading/ProgressBar/ProgressBar.jsx",
-      "summary": "`ProgressBar` — a determinate (or indeterminate) bar for a task whose proportion done is known. `value` is a percent (0 to 100); the drawn width and the announced `aria-valuenow` clamp together, so an out-of-range value never draws a full bar while reporting a number past its own `aria-valuemax` (#325) — a state no assistive technology can make sense of.",
+      "summary": "`ProgressBar` — a bar for progress through a task (`type=\"progress\"`) or a reading in a known range (`type=\"measurement\"`). The underlying primitive clamps `value` to `min`..`max` together with `aria-valuenow` and the fill width, so an out-of-range value never draws a full bar while reporting a number past its own `aria-valuemax` — a state no assistive technology can make sense of.",
       "props": [
         {
           "name": "value",
@@ -11560,7 +11856,37 @@
           "required": false,
           "default": "0",
           "values": null,
-          "description": "A percent, 0 to 100",
+          "description": "Value within min to max",
+          "deprecated": null
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "values": null,
+          "description": "Lower bound of the range",
+          "deprecated": null
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "100",
+          "values": null,
+          "description": "Upper bound of the range",
+          "deprecated": null
+        },
+        {
+          "name": "type",
+          "type": "enum",
+          "required": false,
+          "default": "'progress'",
+          "values": [
+            "progress",
+            "measurement"
+          ],
+          "description": "progress tracks a task toward completion; measurement shows a reading in a known range",
           "deprecated": null
         },
         {
@@ -11583,6 +11909,15 @@
           "default": "false",
           "values": null,
           "description": "The duration is unknown",
+          "deprecated": null
+        },
+        {
+          "name": "getValueLabel",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Returns the words a screen reader hears for the value, such as \"35 of 60 minutes\".",
           "deprecated": null
         },
         {
@@ -11621,6 +11956,7 @@
         "Inverse",
         "WithACaption",
         "Indeterminate",
+        "Measurement",
         "Interactive",
         "Rest",
         "Hovered",
@@ -11898,7 +12234,7 @@
       "import": "import { ProgressTracker } from '@/components';",
       "group": "status-indicators",
       "source": "design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.jsx",
-      "summary": "The steps of a journey, each done, current or upcoming. Every item renders as a link (`href`), a button (`onClick`) or plain text, in that order of precedence; `disabled` items take neither. `status` alone drives how a step looks — a `visited` item still needs `onClick`/`href` to be reachable again. Every done step's check is named \"Completed\". A `visited-current` step is done and the one in view, as when a finished task is reviewed: the check on the selected ground, announced as completed and as the current step.",
+      "summary": "The steps of a journey, each done, current or upcoming. When `onValueChange` is given or any non-`disabled`, non-current item has `href` or `onClick`, every step renders inside a roving-focus trigger so one Tab stop enters the tracker and arrow keys move between steps; steps that cannot open stay focusable with `aria-disabled=\"true\"`. Otherwise every step renders as plain text with no Tab stop. `status` alone drives how a step looks. Every done step's check is named \"Completed\". A `visited-current` step is done and the one in view, as when a finished task is reviewed: the check on the selected ground, announced as completed and as the current step.",
       "props": [
         {
           "name": "items",
@@ -11942,6 +12278,15 @@
           "values": null,
           "description": null,
           "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(id, details)` when a reachable step is opened.",
+          "deprecated": null
         }
       ],
       "stories": [
@@ -11950,6 +12295,8 @@
         "Vertical",
         "Spacing",
         "Clickable",
+        "Links",
+        "Keyboard",
         "Completed",
         "DoneAndCurrent",
         "Rest",
@@ -19452,6 +19799,103 @@
       ]
     },
     {
+      "name": "Timeline",
+      "kind": "component",
+      "import": "import { Timeline } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/Timeline/Timeline.jsx",
+      "summary": "`Timeline` -- dated events in order, such as what happened with one student.",
+      "props": [
+        {
+          "name": "items",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Events to show, in the order given.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name for the list of events.",
+          "deprecated": null
+        },
+        {
+          "name": "feed",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Renders as a feed of articles with Page Up and Page Down navigation when true.",
+          "deprecated": null
+        },
+        {
+          "name": "isLoading",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows the loading row below the list and marks a feed as busy.",
+          "deprecated": null
+        },
+        {
+          "name": "loadingLabel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Text shown beside the spinner while older events load.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Additional CSS class for the outer wrapper.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "ComingUp",
+        "Latest",
+        "Past",
+        "Focused",
+        "LoadingMore",
+        "LongText",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--body-sm",
+        "--body-sm-tracking",
+        "--border-width-default",
+        "--border-width-selected",
+        "--ds-border-accent-gray-subtle",
+        "--ds-icon-brand",
+        "--ds-icon-subtle",
+        "--ds-text",
+        "--ds-text-subtle",
+        "--focus-ring-width",
+        "--inline-md",
+        "--inline-xl",
+        "--pad-y-md",
+        "--radius-full",
+        "--stack-sm",
+        "--timeline-dot-size",
+        "--timeline-event-radius",
+        "--timeline-gap",
+        "--type-weight-medium"
+      ]
+    },
+    {
       "name": "Toggle",
       "kind": "component",
       "import": "import { Toggle } from '@/components';",
@@ -20248,7 +20692,7 @@
       "import": "import { TreeTable } from '@/components';",
       "group": "text-and-data-display",
       "source": "design-system/src/components/text-and-data-display/TreeTable/TreeTable.jsx",
-      "summary": "Tree table. Records that nest: a school, its classes, their students. Each level indents one step and keeps every column, so the nested rows can still be read across. Built on the table shell with `HeadCell`s and the shared `TableRow` and `TableCell` parts. - **Data.** `items` is one `{ id, cells, children, hasChildren, count }` per row; `cells` is one `{ content }` per column, and `children` nests the same shape. A row with `hasChildren` and no `children` gets them from `loadChildren(item)`, which returns them or a promise of them; until they arrive a loading message row sits under it, and an empty answer leaves an empty message row. - **Expand and collapse.** The chevron toggles a parent (12 tall in a 24 hit area). `shouldExpandOnClick` lets a press anywhere on the row toggle it too, but never a press on a control inside the row, so use it only on rows without controls. `defaultExpandedIds` seeds the open rows; `expandedIds` with `onExpandedChange` hands them to the page. - **Keyboard.** The WAI-ARIA treegrid pattern in row-focus mode, written here because Base UI has no treegrid part (an ADR-037 exception, like the Select keyboard):  the table is one tab stop; Down and Up move between rows, Home and End to the ends; Right opens a closed parent, then moves to its first child; Left closes an open parent, then moves to the parent row; Enter toggles. Every row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`.",
+      "summary": "Tree table. Records that nest: a school, its classes, their students. Each level indents one step and keeps every column, so the nested rows can still be read across. Built on the table shell with `HeadCell`s and the shared `TableRow` and `TableCell` parts. - **Data.** `items` is one `{ id, cells, children, hasChildren, count }` per row; `cells` is one `{ content }` per column, and `children` nests the same shape. A row with `hasChildren` and no `children` gets them from `loadChildren(item)`, which returns them or a promise of them; until they arrive a loading message row sits under it, and an empty answer leaves an empty message row. - **Expand and collapse.** The chevron toggles a parent (12 tall in a 24 hit area). `shouldExpandOnClick` lets a press anywhere on the row toggle it too, but never a press on a control inside the row, so use it only on rows without controls. `defaultExpandedIds` seeds the open rows; `expandedIds` with `onExpandedChange` hands them to the page. - **Keyboard.** The WAI-ARIA treegrid pattern in row-focus mode, built on ui-sdk's roving focus (ui-sdk has no treegrid part): the table is one tab stop; Down and Up move between rows, Home and End to the ends; Right opens a closed parent, then moves to its first child; Left closes an open parent, then moves to the parent row; Enter toggles. Every row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`.",
       "props": [
         {
           "name": "head",
