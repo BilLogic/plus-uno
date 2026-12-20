@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import RadioGroup from './RadioGroup';
@@ -362,5 +362,30 @@ describe('RadioGroup soft appearance', () => {
         expect(within(readOnlyGroup).getByRole('radio', { name: 'One-on-one' })).toHaveAttribute('aria-checked', 'true');
         expect(within(readOnlyGroup).getByRole('radio', { name: 'Small group' })).toHaveAttribute('aria-checked', 'false');
         expect(onValueChange).not.toHaveBeenCalled();
+    });
+});
+
+describe('RadioGroup reveal', () => {
+    it('follows the answer, a form reset included', async () => {
+        const user = userEvent.setup();
+        const { container } = render(
+            <form>
+                <RadioGroup
+                    name="pick"
+                    legend="Pick"
+                    defaultValue={'a'}
+                    options={[
+                        { value: 'a', label: 'Option A', reveal: <p>More on A</p> },
+                        { value: 'b', label: 'Option B', reveal: <p>More on B</p> },
+                    ]}
+                />
+            </form>,
+        );
+        await user.click(screen.getByRole('radio', { name: 'Option B' }));
+        expect(screen.getByText('More on B')).toBeInTheDocument();
+        act(() => container.querySelector('form').reset());
+        await waitFor(() => expect(screen.queryByText('More on B')).toBeNull());
+        expect(screen.getByText('More on A')).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: 'Option A' })).toHaveAttribute('aria-checked', 'true');
     });
 });

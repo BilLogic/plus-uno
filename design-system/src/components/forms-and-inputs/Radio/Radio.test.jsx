@@ -128,6 +128,25 @@ describe('Radio', () => {
     });
 });
 
+describe('Radio without a value', () => {
+    it('can be chosen, submits like a native radio, and keeps its group out of the layout', async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+        const { container } = render(
+            <form>
+                <Radio name="agree" label="I agree" onChange={onChange} />
+                <Radio name="seen" label="Seen" checked onChange={() => {}} />
+            </form>,
+        );
+        expect(screen.getByRole('radio', { name: 'Seen' })).toHaveAttribute('aria-checked', 'true');
+        await user.click(screen.getByRole('radio', { name: 'I agree' }));
+        expect(screen.getByRole('radio', { name: 'I agree' })).toHaveAttribute('aria-checked', 'true');
+        expect(onChange).toHaveBeenCalledWith({ target: { name: 'agree', value: undefined, checked: true } });
+        expect(new FormData(container.querySelector('form')).get('agree')).toBe('on');
+        for (const group of screen.getAllByRole('radiogroup')) expect(group).toHaveClass('plus-form-radio-alone');
+    });
+});
+
 describe('Radio soft appearance', () => {
     it('matches a plain Radio in role, aria-checked, row activation, and form submission', async () => {
         const user = userEvent.setup();
