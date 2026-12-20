@@ -33,7 +33,7 @@ export default {
             description: 'Label text for the date and time picker field',
             table: { category: 'Content' },
         },
-        isRequired: {
+        required: {
             control: 'boolean',
             description: 'Sets aria-required on the date and time inputs',
             table: { category: 'Content' },
@@ -60,17 +60,17 @@ export default {
             description: 'Field height: 40 default, 32 compact',
             table: { category: 'Design' },
         },
-        isDisabled: {
+        disabled: {
             control: 'boolean',
             description: 'Disable the date and time picker component',
             table: { category: 'Behavior' },
         },
-        isReadOnly: {
+        readOnly: {
             control: 'boolean',
             description: 'Make the component read-only',
             table: { category: 'Behavior' },
         },
-        isInvalid: {
+        invalid: {
             control: 'boolean',
             description: 'Draw the field invalid',
             table: { category: 'Validation' },
@@ -82,7 +82,7 @@ export default {
         },
         errorMessage: {
             control: 'text',
-            description: 'Message shown when `isInvalid`',
+            description: 'Message shown when `invalid`',
             table: { category: 'Validation' },
         },
         successMessage: {
@@ -108,7 +108,7 @@ export default {
 
 export const Overview = () => (
     <div style={{ maxWidth: '640px' /* demo frame */ }}>
-        <DateTimePicker id="datetime-overview" label="Session start" isRequired showSectionLabels={false} />
+        <DateTimePicker id="datetime-overview" label="Session start" required showSectionLabels={false} />
     </div>
 );
 Overview.parameters = {
@@ -121,11 +121,11 @@ export const Spacing = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-2xl)', maxWidth: '864px' /* demo frame */ }}>
         <div>
             <DemoLabel>DEFAULT (40)</DemoLabel>
-            <DateTimePicker id="dt-default" label="Session start" isRequired spacing="default" showSectionLabels={false} />
+            <DateTimePicker id="dt-default" label="Session start" required spacing="default" showSectionLabels={false} />
         </div>
         <div>
             <DemoLabel>COMPACT (32)</DemoLabel>
-            <DateTimePicker id="dt-compact" label="Session start" isRequired spacing="compact" showSectionLabels={false} />
+            <DateTimePicker id="dt-compact" label="Session start" required spacing="compact" showSectionLabels={false} />
         </div>
     </div>
 );
@@ -137,8 +137,8 @@ export const Validation = () => (
             <DateTimePicker
                 id="datetime-error"
                 label="Session start"
-                isRequired
-                isInvalid
+                required
+                invalid
                 errorMessage="Choose a start date and time."
                 showSectionLabels={false}
             />
@@ -148,7 +148,7 @@ export const Validation = () => (
             <DateTimePicker
                 id="datetime-success"
                 label="Session start"
-                isRequired
+                required
                 isValid
                 successMessage="Start time saved."
                 showSectionLabels={false}
@@ -161,15 +161,15 @@ export const InteractionStates = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-2xl)', maxWidth: '864px' /* demo frame */ }}>
         <div>
             <DemoLabel>DEFAULT</DemoLabel>
-            <DateTimePicker id="datetime-default" label="Session start" isRequired showSectionLabels={false} />
+            <DateTimePicker id="datetime-default" label="Session start" required showSectionLabels={false} />
         </div>
         <div>
             <DemoLabel>DISABLED</DemoLabel>
-            <DateTimePicker id="datetime-disabled" label="Session start" isRequired isDisabled showSectionLabels={false} />
+            <DateTimePicker id="datetime-disabled" label="Session start" required disabled showSectionLabels={false} />
         </div>
         <div>
             <DemoLabel>READ ONLY</DemoLabel>
-            <DateTimePicker id="datetime-readonly" label="Session start" isRequired isReadOnly showSectionLabels={false} />
+            <DateTimePicker id="datetime-readonly" label="Session start" required readOnly showSectionLabels={false} />
         </div>
     </div>
 );
@@ -210,7 +210,7 @@ export const Interactive = (args) => {
         <div style={{ maxWidth: '640px' /* demo frame */ }}>
             <DateTimePicker
                 {...args}
-                onChange={(data) => {
+                onValueChange={(data) => {
                     setValue(data);
                 }}
             />
@@ -235,13 +235,13 @@ export const Interactive = (args) => {
 Interactive.args = {
     id: 'datetime-interactive',
     label: 'Session start',
-    isRequired: true,
+    required: true,
     datePlaceholder: 'MM/DD/YY',
     timePlaceholder: '__ : __',
     spacing: 'default',
-    isDisabled: false,
-    isReadOnly: false,
-    isInvalid: false,
+    disabled: false,
+    readOnly: false,
+    invalid: false,
     isValid: false,
     showSectionLabels: false,
 };
@@ -291,7 +291,7 @@ export const Compact = {
 export const Invalid = {
     render: () => (
         <div style={wrap}>
-            <DateTimePicker id="dt-state-invalid" label="Session start" isInvalid errorMessage="Choose a start date and time." showSectionLabels={false} />
+            <DateTimePicker id="dt-state-invalid" label="Session start" invalid errorMessage="Choose a start date and time." showSectionLabels={false} />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -316,7 +316,7 @@ export const Valid = {
 export const ReadOnly = {
     render: () => (
         <div style={wrap}>
-            <DateTimePicker id="dt-state-readonly" label="Session start" isReadOnly dateValue="2026-10-21" timeValue="04:00 PM" showSectionLabels={false} />
+            <DateTimePicker id="dt-state-readonly" label="Session start" readOnly dateValue="2026-10-21" timeValue="04:00 PM" showSectionLabels={false} />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -328,7 +328,7 @@ export const ReadOnly = {
 export const Disabled = {
     render: () => (
         <div style={wrap}>
-            <DateTimePicker id="dt-state-disabled" label="Session start" isDisabled showSectionLabels={false} />
+            <DateTimePicker id="dt-state-disabled" label="Session start" disabled showSectionLabels={false} />
         </div>
     ),
     play: async ({ canvasElement }) => {

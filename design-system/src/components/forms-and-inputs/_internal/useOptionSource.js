@@ -2,8 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 /** `loadOptions` asks for this many options at a time. */
 const PAGE_SIZE = 50;
-/** How close to the bottom of the list, in px, the next page is asked for. */
-const LOAD_MORE_WITHIN = 48;
 
 /** The option's words as a string, for filtering and the input; a node label falls back to `text`. */
 export const labelOf = (option) => (typeof option.label === 'string' ? option.label : option.text ?? String(option.value));
@@ -13,8 +11,8 @@ export const labelOf = (option) => (typeof option.label === 'string' ? option.la
  * from `loadOptions`, plus any the user created.
  *
  * With a loader, the first page loads as the list opens and again whenever
- * `filter` changes; the next page loads when the list body scrolls near its
- * end. An older request that answers late never overwrites a newer one, and
+ * `filter` changes; the next page loads through `paging.loadMore`, which
+ * the list's `onLoadMore` calls. An older request that answers late never overwrites a newer one, and
  * an inline `loadOptions` does not refetch on every render.
  *
  * Every option seen stays known by value, so a picked value keeps its label
@@ -25,9 +23,8 @@ export const labelOf = (option) => (typeof option.label === 'string' ? option.la
  * @param {Function} [options.loadOptions] `(text, { offset, limit })` → `Promise<{ options, total }>`
  * @param {string} options.filter the typed text
  * @param {boolean} options.shown the list is open
- * @param {string} options.listId the Listbox's id; its body is what scrolls
  */
-export default function useOptionSource({ options, loadOptions, filter, shown, listId }) {
+export default function useOptionSource({ options, loadOptions, filter, shown }) {
     const [created, setCreated] = useState([]);
     // `failed` is `null`, or `{ offset }`: where the request that failed started (0 is the first page).
     const [loaded, setLoaded] = useState({ query: null, options: [], total: 0, busy: false, failed: null });
@@ -85,20 +82,6 @@ export default function useOptionSource({ options, loadOptions, filter, shown, l
         if (!loaded.busy && loaded.failed) load(filter, loaded.failed.offset);
     };
 
-    /* ---------- the next page on scroll ---------- */
-    const loadMoreRef = useRef(loadMore);
-    loadMoreRef.current = loadMore;
-    useEffect(() => {
-        if (!shown || !hasLoader) return undefined;
-        const body = document.getElementById(listId)?.closest('.plus-listbox-body');
-        if (!body) return undefined;
-        const onScroll = () => {
-            if (body.scrollHeight - body.scrollTop - body.clientHeight < LOAD_MORE_WITHIN) loadMoreRef.current();
-        };
-        body.addEventListener('scroll', onScroll);
-        return () => body.removeEventListener('scroll', onScroll);
-    }, [shown, hasLoader, listId]);
-
     return {
         all,
         optionFor,
@@ -114,6 +97,8 @@ export default function useOptionSource({ options, loadOptions, filter, shown, l
             failed: Boolean(loaded.failed),
             firstFailed: loaded.failed?.offset === 0,
             retry,
+            /** The next page, for the list's `onLoadMore`: ui-sdk asks when scroll or the highlight reaches the last row. */
+            loadMore,
             /** The first page is on its way and the list has nothing to show yet. */
             firstPage: hasLoader && loaded.busy && loaded.options.length === 0,
         },

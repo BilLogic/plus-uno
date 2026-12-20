@@ -9,11 +9,10 @@ import React, {
     useState,
 } from 'react';
 import PropTypes from 'prop-types';
-import Spinner from '@/components/loading/Spinner/Spinner';
 import OptionRow from './OptionRow';
 import AnchoredListboxSurface from './AnchoredListboxSurface';
 import { normalizeOption } from './optionShape';
-import Icon from '../../images-and-icons/Icon';
+import ListboxMessage from './ListboxMessage';
 import { STAGGER } from '@/lib/listMotion';
 import './Listbox.scss';
 
@@ -31,6 +30,8 @@ const isTextEntry = (target) => target instanceof HTMLElement
 /**
  * Listbox — the internal option list (Figma `_Listbox`). It is the panel under
  * a field for picking a value, and it is not exported from the barrel.
+ * It stays only for TagInput, with its API unchanged, until TagInput is
+ * rebuilt on ui-sdk; Select and PopupSelect use `OptionList` instead.
  *
  * - **Surface:** `elevation.surface.overlay` with `elevation.shadow.overlay`, as tall as its rows up to 300px, then the body scrolls.
  * - **Slots:** `header` (a hint or a search field), the body of rows, and `footer`.
@@ -39,7 +40,7 @@ const isTextEntry = (target) => target instanceof HTMLElement
  *   highlighted row.
  * - **Placement:** with `anchorRef` it renders in a portal on `document.body`
  *   (or in the modal its field sits in, so it takes the modal's layer)
- *   and follows the popup placement rule through `useAnchoredPopup`: at least
+ *   and ui-sdk places it through `AnchoredListboxSurface`: at least
  *   as wide as the anchor, flipped above it when there isn't room below, and
  *   right-aligned when it would run past the viewport. Without one it renders
  *   in place.
@@ -215,7 +216,6 @@ const Listbox = ({
 
     useImperativeHandle(ref, () => ({ handleKeyDown, highlight }));
 
-    /* ---------- placement ---------- */
     const surfaceRef = useRef(null);
     const bodyRef = useRef(null);
     /* ---------- the row's own controls ---------- */
@@ -441,32 +441,7 @@ const Listbox = ({
     );
 };
 
-/**
- * A message row in the list's body or footer: loading, no results, failed to
- * load, a count ("Showing 50 of 312") or a limit ("You can pick up to 5").
- *
- * @param {object} props
- * @param {'loading'|'empty'|'error'|'count'|'limit'} props.kind
- * @param {() => void} [props.onRetry] an error row shows a Retry button that calls it
- * @param {React.ReactNode} props.children
- * @returns {JSX.Element}
- */
-export const ListboxMessage = ({ kind, onRetry, children }) => (
-    <div className={`plus-listbox-message plus-listbox-message--${kind}`} role="presentation">
-        {kind === 'loading' && <Spinner size={16} label="" />}
-        {kind === 'error' && <Icon name="circle-exclamation" size={12} />}
-        <span>{children}</span>
-        {kind === 'error' && onRetry && (
-            <button type="button" className="plus-listbox-retry" tabIndex={-1} onClick={onRetry}>Retry</button>
-        )}
-    </div>
-);
-
-ListboxMessage.propTypes = {
-    kind: PropTypes.oneOf(['loading', 'empty', 'error', 'count', 'limit']).isRequired,
-    onRetry: PropTypes.func,
-    children: PropTypes.node,
-};
+export { ListboxMessage };
 
 Listbox.Message = ListboxMessage;
 

@@ -564,10 +564,10 @@ const SearchField = (rawProps) => {
                             className="plus-search-field__scope"
                             spacing={spacing}
                             isSearchable={false}
-                            isDisabled={disabled}
+                            disabled={disabled}
                             options={scopeOptions}
                             value={scope}
-                            onChange={(next) => {
+                            onValueChange={(next) => {
                                 if (!scopeControlled) setOwnScope(next);
                                 if (onScopeChange) onScopeChange(next);
                             }}

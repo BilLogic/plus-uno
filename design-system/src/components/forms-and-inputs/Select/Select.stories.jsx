@@ -1,7 +1,7 @@
 import { selectMotionPlay } from '@/storybook-docs/lib/overlay-motion-plays';
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React, { useEffect, useRef, useState } from 'react';
-import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { expectRest, expectHovered, expectFocused, expectDisabled, expectInvalid, expectReadOnly } from '../_internal/fieldStatePlays';
@@ -14,8 +14,9 @@ import { readPopupOffset } from '@/lib/popupPlacement';
 
 /**
  * Select — pick one value, or several, from a list. The field is `_Field`
- * and the list is the internal Listbox; typing in the field filters it, and
- * isSearchable={false} turns that off for a short list.
+ * and the list is a ui-sdk Combobox or Select drawn with the shared OptionList;
+ * typing in the field filters it, and isSearchable={false} turns that off for
+ * a short list. An agent can read the field, open it and set its value.
  */
 export default {
     title: 'Components/Forms and inputs/Select/Select',
@@ -77,19 +78,19 @@ export default {
             control: 'boolean',
             table: { category: 'Behavior' }
         },
-        isInvalid: {
+        invalid: {
             control: 'boolean',
             table: { category: 'Behavior' }
         },
-        isDisabled: {
+        disabled: {
             control: 'boolean',
             table: { category: 'Behavior' }
         },
-        isReadOnly: {
+        readOnly: {
             control: 'boolean',
             table: { category: 'Behavior' }
         },
-        isRequired: {
+        required: {
             control: 'boolean',
             table: { category: 'Behavior' }
         },
@@ -112,6 +113,7 @@ export default {
         options: { table: { disable: true, category: 'Development' } },
         value: { control: false, table: { disable: true, category: 'Development' } },
         defaultValue: { control: false, table: { disable: true, category: 'Development' } },
+        onValueChange: { control: false, table: { disable: true, category: 'Development' } },
         onChange: { control: false, table: { disable: true, category: 'Development' } },
         onCreate: { control: false, table: { disable: true, category: 'Development' } },
         onFocus: { control: false, table: { disable: true, category: 'Development' } },
@@ -125,7 +127,7 @@ export default {
         defaultSearchTerm: { table: { disable: true, category: 'Development' } },
         lineWrap: { table: { disable: true, category: 'Development' } },
         truncate: { table: { disable: true, category: 'Development' } },
-        isOpen: { table: { disable: true, category: 'Development' } },
+        open: { table: { disable: true, category: 'Development' } },
         isValid: { table: { disable: true, category: 'Development' } },
         successMessage: { table: { disable: true, category: 'Development' } },
         errorMessage: { table: { disable: true, category: 'Development' } },
@@ -383,12 +385,12 @@ export const DependentFields = {
         const [teacher, setTeacher] = useState('');
         return (
             <div className="sb-select-interactive-override" style={grid}>
-                <Select label="School" options={schools} value={school} onChange={setSchool} />
+                <Select label="School" options={schools} value={school} onValueChange={setSchool} />
                 <Select
                     label="Teacher"
                     options={teachers[school] || []}
                     value={teacher}
-                    onChange={setTeacher}
+                    onValueChange={setTeacher}
                     dependsOn={{ value: school, label: 'a school' }}
                 />
             </div>
@@ -477,9 +479,8 @@ export const Async = {
         await userEvent.click(field);
         await expect(await page().findByText('Showing 50 of 120')).toBeInTheDocument();
 
-        const body = page().getByRole('listbox').closest('.plus-listbox-body');
-        body.scrollTop = body.scrollHeight;
-        fireEvent.scroll(body);
+        // The next page loads when the highlight reaches the last row, as ui-sdk asks.
+        await userEvent.keyboard('{End}');
         await expect(await page().findByText('Showing 100 of 120')).toBeInTheDocument();
 
         await userEvent.type(field, 'Maya K.');
@@ -583,7 +584,7 @@ export const Interactive = {
                     {...args}
                     options={sampleOptions}
                     value={value}
-                    onChange={setValue}
+                    onValueChange={setValue}
                 />
             </div>
         );
@@ -597,9 +598,9 @@ export const Interactive = {
         isCreatable: false,
         displayMode: 'tags',
         spacing: 'default',
-        isInvalid: false,
-        isDisabled: false,
-        isReadOnly: false,
+        invalid: false,
+        disabled: false,
+        readOnly: false,
         commitOnClose: false,
         selectAll: false,
     }
@@ -613,7 +614,7 @@ const COLOR_OPTIONS = [
 
 /**
  * The placeholder is `text.subtlest` and the caret `icon.subtle`. In the list,
- * "Select all" draws the input's mark until every option is picked, then the
+ * "Select all" is the first row of the list; it draws the input's mark until every option is picked, then the
  * Lagoon checked mark; picked rows are neutral selection with a Lagoon mark.
  */
 export const Colors = {
@@ -676,17 +677,17 @@ export const Focused = {
 };
 
 export const FieldDisabled = {
-    render: () => <div style={wrap}><Select id="select-ex-disabled" label="Site" options={sampleOptions} placeholder="Select a site" isDisabled /></div>,
+    render: () => <div style={wrap}><Select id="select-ex-disabled" label="Site" options={sampleOptions} placeholder="Select a site" disabled /></div>,
     play: async ({ canvasElement }) => expectDisabled(canvasElement, controlOf(canvasElement)),
 };
 
 export const FieldInvalid = {
-    render: () => <div style={wrap}><Select id="select-ex-invalid" label="Site" options={sampleOptions} placeholder="Select a site" isInvalid errorMessage="Choose a site." /></div>,
+    render: () => <div style={wrap}><Select id="select-ex-invalid" label="Site" options={sampleOptions} placeholder="Select a site" invalid errorMessage="Choose a site." /></div>,
     play: async ({ canvasElement }) => expectInvalid(canvasElement, controlOf(canvasElement)),
 };
 
 export const FieldReadOnly = {
-    render: () => <div style={wrap}><Select id="select-ex-readonly" label="Site" options={sampleOptions} placeholder="Select a site" isReadOnly /></div>,
+    render: () => <div style={wrap}><Select id="select-ex-readonly" label="Site" options={sampleOptions} placeholder="Select a site" readOnly /></div>,
     play: async ({ canvasElement }) => {
         await expectReadOnly(canvasElement, controlOf(canvasElement));
         // Nothing to open: the chevron is not drawn, and a press or Enter leaves the list shut.
@@ -703,7 +704,7 @@ export const FieldReadOnlyShowsLabel = {
     parameters: { docs: { disable: true } },
     render: () => (
         <div style={wrap}>
-            <Select id="select-ex-readonly-label" label="Site" isReadOnly value="lincoln" options={[{ value: 'lincoln', label: 'Lincoln Middle' }]} />
+            <Select id="select-ex-readonly-label" label="Site" readOnly value="lincoln" options={[{ value: 'lincoln', label: 'Lincoln Middle' }]} />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -721,7 +722,7 @@ export const FieldReadOnlyLongValue = {
             <Select
                 id="select-ex-readonly-long"
                 label="Lesson topic"
-                isReadOnly
+                readOnly
                 value="long"
                 options={[{ value: 'long', label: 'Two-step linear equations with variables on both sides and word problems' }]}
             />
@@ -832,7 +833,7 @@ export const MotionKeyboardOpen = {
 export const RequiredBlocksSubmit = {
     render: () => (
         <form onSubmit={(event) => event.preventDefault()} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--stack-md)', maxInlineSize: 'var(--field-width-md)' }}>
-            <Select label="School" name="school" isRequired options={[{ value: 'north', label: 'North High' }, { value: 'south', label: 'South High' }]} />
+            <Select label="School" name="school" required options={[{ value: 'north', label: 'North High' }, { value: 'south', label: 'South High' }]} />
             <Button type="submit" appearance="primary">Send</Button>
         </form>
     ),

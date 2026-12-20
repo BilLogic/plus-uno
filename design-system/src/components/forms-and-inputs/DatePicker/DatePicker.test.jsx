@@ -396,7 +396,7 @@ describe('DatePicker, invalid icon', () => {
     const icon = (container) => container.querySelector('.plus-field__invalid-icon');
 
     it('draws the danger icon when invalid, and none when valid', () => {
-        const { container, rerender } = render(<DatePicker aria-label="Session date" isInvalid />);
+        const { container, rerender } = render(<DatePicker aria-label="Session date" invalid />);
         expect(container.querySelector('.plus-field')).not.toBeNull();
         expect(icon(container)).not.toBeNull();
         rerender(<DatePicker aria-label="Session date" />);
@@ -404,12 +404,12 @@ describe('DatePicker, invalid icon', () => {
     });
 
     it('keeps the danger border but draws no icon when read-only', () => {
-        const { container } = render(<DatePicker aria-label="Session date" isInvalid isReadOnly value="2026-10-25" />);
+        const { container } = render(<DatePicker aria-label="Session date" invalid readOnly value="2026-10-25" />);
         expect(icon(container)).toBeNull();
     });
 
     it('draws no icon when disabled', () => {
-        const { container } = render(<DatePicker aria-label="Session date" isInvalid isDisabled />);
+        const { container } = render(<DatePicker aria-label="Session date" invalid disabled />);
         expect(icon(container)).toBeNull();
     });
 });
@@ -635,5 +635,41 @@ describe('DatePicker, invalid', () => {
                     : el.classList.contains('plus-date-picker__icon') ? 'calendar' : '?'
         ));
         expect(order).toEqual(['invalid', 'clear', 'calendar']);
+    });
+});
+
+describe('DatePicker, new and old prop names', () => {
+    it('takes disabled, readOnly and invalid, and the old is-names too', () => {
+        const { rerender } = render(<DatePicker aria-label="Session date" disabled />);
+        expect(field()).toBeDisabled();
+        rerender(<DatePicker aria-label="Session date" isDisabled />);
+        expect(field()).toBeDisabled();
+        rerender(<DatePicker aria-label="Session date" readOnly />);
+        expect(field()).toHaveAttribute('aria-readonly', 'true');
+        rerender(<DatePicker aria-label="Session date" invalid />);
+        expect(field()).toHaveAttribute('aria-invalid', 'true');
+    });
+
+    it('reports through onValueChange and the deprecated onChange', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        const onChange = vi.fn();
+        render(<Dated text="Session date" onValueChange={onValueChange} onChange={onChange} />);
+        await user.type(field(), '10/21/2026{Enter}');
+        expect(onValueChange).toHaveBeenCalledWith('2026-10-21');
+        expect(onChange).toHaveBeenCalledWith('2026-10-21');
+    });
+
+    it('hands a trigger function open and isOpen, and Enter picks a preset', async () => {
+        const user = userEvent.setup();
+        const trigger = vi.fn(({ open }) => <button type="button">{open ? 'Open' : 'Shut'}</button>);
+        render(<DatePicker label="Created" trigger={trigger} today="2026-10-21" />);
+        await user.click(screen.getByRole('button', { name: 'Shut' }));
+        await screen.findByRole('button', { name: 'Open' });
+        expect(trigger).toHaveBeenLastCalledWith(expect.objectContaining({ open: true, isOpen: true }));
+        const preset = await screen.findByRole('radio', { name: 'Last 7 days' });
+        preset.focus();
+        await user.keyboard('{Enter}');
+        expect(preset).toHaveAttribute('aria-checked', 'true');
     });
 });

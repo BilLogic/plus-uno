@@ -302,7 +302,7 @@ export const ClipLibrarySection = ({
                             trigger={trigger}
                             value={competencyId}
                             options={[{ value: 'all', label: 'All' }, ...competencies.map((c) => ({ value: c.id, label: c.title }))]}
-                            onChange={setCompetency}
+                            onValueChange={setCompetency}
                             isSearchable={false}
                             marker="check"
                         />

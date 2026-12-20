@@ -119,7 +119,7 @@ export const statusFilter = (value = 'upcoming', onChange = () => {}) => ({
             label="Status"
             options={STATUS_OPTIONS}
             value={value}
-            onChange={onChange}
+            onValueChange={onChange}
             isSearchable={false}
             placement="bottom-start"
             trigger={trigger}

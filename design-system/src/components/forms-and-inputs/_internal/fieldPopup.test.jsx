@@ -93,10 +93,20 @@ describe.each(fields)('%s field popup contract', (_name, field, { hugs }) => {
         fireEvent.click(screen.getByRole('combobox', { name: 'Field' }));
         const surface = document.querySelector('.plus-listbox');
         expect(surface.parentElement).toBe(screen.getByTestId('canvas'));
-        expect(surface).toHaveAttribute('data-placement', 'bottom');
-        expect(surface).toHaveStyle({ position: 'absolute', top: '258px', left: '92px' });
-        // A list is at least its field wide; a calendar popup hugs its calendar.
-        if (hugs) expect(surface.style.minWidth).toBe('');
-        else expect(surface).toHaveStyle({ minWidth: '200px' });
+        expect(surface).toHaveAttribute('data-side', 'bottom');
+        // ui-sdk places it; jsdom has no layout, so the placement itself is not read here.
+        // A list is at least its field wide (the anchor's width, set by ui-sdk); a calendar popup hugs its calendar.
+        expect(surface.style.getPropertyValue('--anchor-width')).toBe('200px');
+        expect(surface.classList.contains('plus-listbox--hug')).toBe(hugs);
+    });
+});
+
+describe('a popup that is a list', () => {
+    it('is not a dialog without a name', () => {
+        render(<TreeSelect label="Topic" options={[{ value: 'a', label: 'A' }]} />);
+        fireEvent.click(screen.getByRole('combobox', { name: 'Topic' }));
+        const surface = document.querySelector('.plus-listbox');
+        expect(surface).not.toHaveAttribute('role');
+        expect(surface).not.toHaveAttribute('aria-labelledby');
     });
 });

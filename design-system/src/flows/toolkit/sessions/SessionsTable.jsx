@@ -616,7 +616,7 @@ const SessionsTable = ({
                     trigger={trigger}
                     value={range.key}
                     options={RANGES.map((r) => ({ value: r.key, label: r.label }))}
-                    onChange={handleRangeChange}
+                    onValueChange={handleRangeChange}
                     isSearchable={false}
                     marker="check"
                 />

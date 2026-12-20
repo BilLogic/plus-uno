@@ -64,7 +64,7 @@ const SemesterMap = ({
                         isSearchable={false}
                         clearable={false}
                         spacing="compact"
-                        onChange={handleSelectChange}
+                        onValueChange={handleSelectChange}
                     />
                 </div>
 
