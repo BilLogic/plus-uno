@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
  * mark-all-read handlers, and the bell trigger ref against the host element.
  */
 export function useInbox({
-    isOpen: controlledOpen,
+    open: controlledOpen,
     defaultOpen = false,
     onOpenChange,
     onInbox,
@@ -73,7 +73,7 @@ export function useInbox({
     };
 
     return {
-        isOpen,
+        open: isOpen,
         setIsOpen: setOpenState,
         items,
         setItems: setItemsState,

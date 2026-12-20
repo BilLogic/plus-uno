@@ -144,7 +144,7 @@ const AppFlow = ({
     const currentAccount = account ?? (currentRole === 'supervisor' ? SUPERVISOR_ACCOUNT : TUTOR);
 
     const {
-        isOpen: isInboxOpen,
+        open: isInboxOpen,
         items: inboxItemsState,
         inboxCount: effectiveInboxCount,
         host,
@@ -591,7 +591,7 @@ const AppFlow = ({
                                         lessonsLeft={lessonsLeft}
                                         account={currentAccount}
                                         inboxCount={effectiveInboxCount}
-                                        isInboxOpen={isInboxOpen}
+                                        inboxOpen={isInboxOpen}
                                         onInbox={handleInboxToggle}
                                         groups={sidebarGroups}
                                         tabs={sidebarTabs}

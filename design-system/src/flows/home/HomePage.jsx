@@ -162,7 +162,7 @@ HomeStageRow.propTypes = {
  */
 const HomeSidebar = ({
     onInbox,
-    isInboxOpen = false,
+    inboxOpen = false,
     lessonsLeft,
     modulesLeft,
     inboxCount,
@@ -184,7 +184,7 @@ const HomeSidebar = ({
             modulesLeft={modulesLeft}
             account={account}
             inboxCount={inboxCount}
-            isInboxOpen={isInboxOpen}
+            inboxOpen={inboxOpen}
             onInbox={onInbox}
             onSelect={onSelect}
             groups={resolvedGroups}
@@ -202,7 +202,7 @@ HomeSidebar.propTypes = {
     }),
     groups: PropTypes.array,
     inboxCount: PropTypes.number,
-    isInboxOpen: PropTypes.bool,
+    inboxOpen: PropTypes.bool,
     lessonsLeft: PropTypes.number,
     modulesLeft: PropTypes.number,
     onInbox: PropTypes.func,
@@ -897,7 +897,7 @@ const HomePage = ({
     });
 
     const {
-        isOpen: isInboxOpen,
+        open: isInboxOpen,
         items: currentInboxItems,
         inboxCount: effectiveInboxCount,
         host,
@@ -908,7 +908,7 @@ const HomePage = ({
         handleOpenChange: handleInboxOpenChange,
         handleMarkAllRead: handleMarkAllReadLocal,
     } = useInbox({
-        isOpen: controlledInboxOpen,
+        open: controlledInboxOpen,
         defaultOpen: defaultInboxOpen,
         onOpenChange: onInboxOpenChange,
         onInbox,
@@ -930,7 +930,7 @@ const HomePage = ({
                     sidebar={(
                         <HomeSidebar
                             onInbox={handleInboxToggle}
-                            isInboxOpen={isInboxOpen}
+                            inboxOpen={isInboxOpen}
                             account={resolved.account}
                             lessonsLeft={resolved.lessonsLeft}
                             modulesLeft={resolved.modulesLeft}
@@ -1009,7 +1009,7 @@ const HomePage = ({
             />
             {host ? (
                 <PanelOverlay
-                    isOpen={isInboxOpen}
+                    open={isInboxOpen}
                     onOpenChange={handleInboxOpenChange}
                     placement="start"
                     label="Inbox"
