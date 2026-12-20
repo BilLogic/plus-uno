@@ -1,4 +1,7 @@
 .plus-tree-message {
+    /* OptionRow sets this on its own rows; the message steps in by the same amount. */
+    --plus-option-row-indent-step: var(--option-row-indent-step);
+
     display: flex;
     align-items: center;
     gap: var(--inline-md);

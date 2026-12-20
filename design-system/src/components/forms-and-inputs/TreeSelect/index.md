@@ -158,7 +158,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `isMulti` | bool | — | Several values, shown as checkboxes beside the toggle. |
 | `placeholder` | string | — | Hint text shown in the field while nothing is selected. Defaults to `Please select`. |
 | `spacing` | enum | — | `default` draws 40 and `compact` draws 32. |
-| `disabled` | bool | — | — |
+| `disabled` | bool | — | The field cannot be opened, and its value is not submitted. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
 | `required` | bool | — | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `invalid` | bool | — | Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. |

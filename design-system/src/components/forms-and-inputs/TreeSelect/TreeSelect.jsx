@@ -96,7 +96,16 @@ const FocusOnOpen = ({ treeRef, nodes, expanded, target }) => {
     return null;
 };
 
-const FieldAgent = ({ state, actions, children }) => useAgentLayer({ name: 'tree-select', state, actions }, children);
+/** The field's input. It takes the Tooltip's props itself, so the agent layer sits inside it. */
+const FieldInput = ({ agentState, agentActions, ...props }) => useAgentLayer(
+    { name: 'tree-select', state: agentState, actions: agentActions },
+    <input {...props} />,
+);
+
+FieldInput.propTypes = {
+    agentState: PropTypes.object.isRequired,
+    agentActions: PropTypes.object.isRequired,
+};
 
 export const TREE_SELECT_SPACINGS = ['default', 'compact'];
 
@@ -329,31 +338,31 @@ const TreeSelect = (rawProps) => {
                 >
                     <ClippedTooltip text={isOpen ? '' : displayText} placement="top" deps={[displayText, isOpen]}>
                         {({ measureRef }) => (
-                            <FieldAgent state={agentState} actions={agentActions}>
-                                <input
-                                    ref={(node) => {
-                                        inputRef.current = node;
-                                        measureRef.current = node;
-                                    }}
-                                    id={fieldId}
-                                    type="text"
-                                    readOnly
-                                    value={displayText}
-                                    placeholder={placeholder}
-                                    disabled={disabled}
-                                    className="plus-field__control plus-tree-select-input"
-                                    onKeyDown={handleTriggerKeyDown}
-                                    role="combobox"
-                                    aria-haspopup="tree"
-                                    aria-expanded={isOpen}
-                                    aria-controls={isOpen ? treeId : undefined}
-                                    aria-labelledby={props['aria-labelledby'] || labelId}
-                                    aria-required={required || undefined}
-                                    aria-describedby={describedBy}
-                                    {...tones.control}
-                                    {...props}
-                                />
-                            </FieldAgent>
+                            <FieldInput
+                                agentState={agentState}
+                                agentActions={agentActions}
+                                ref={(node) => {
+                                    inputRef.current = node;
+                                    measureRef.current = node;
+                                }}
+                                id={fieldId}
+                                type="text"
+                                readOnly
+                                value={displayText}
+                                placeholder={placeholder}
+                                disabled={disabled}
+                                className="plus-field__control plus-tree-select-input"
+                                onKeyDown={handleTriggerKeyDown}
+                                role="combobox"
+                                aria-haspopup="tree"
+                                aria-expanded={isOpen}
+                                aria-controls={isOpen ? treeId : undefined}
+                                aria-labelledby={props['aria-labelledby'] || labelId}
+                                aria-required={required || undefined}
+                                aria-describedby={describedBy}
+                                {...tones.control}
+                                {...props}
+                            />
                         )}
                     </ClippedTooltip>
                 </FieldBox>
@@ -449,6 +458,7 @@ TreeSelect.propTypes = {
     placeholder: PropTypes.string,
     /** `default` draws 40 and `compact` draws 32. */
     spacing: PropTypes.oneOf(TREE_SELECT_SPACINGS),
+    /** The field cannot be opened, and its value is not submitted. */
     disabled: PropTypes.bool,
     /** Marks the form's minority case in plain text after the label: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),

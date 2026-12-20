@@ -69,7 +69,7 @@ Mark an unloaded branch with an empty `children` array, then update `items` insi
 ## Accessibility
 
 - **One Tab stop.** Tab enters the active row and leaves the tree on the next Tab.
-- **Full tree keyboard navigation.** Up and Down move through visible rows; Home and End jump to the first and last visible rows; Right opens a closed branch or moves into its first child; Left closes an open branch or moves to its parent; Enter activates or selects the row; Space checks the row when checkable or toggles selection; typing letters jumps to a matching label; asterisk opens all sibling branches at the current level.
+- **Full tree keyboard navigation.** Up and Down move through visible rows; Home and End jump to the first and last visible rows; Right opens a closed branch or moves into its first child; Left closes an open branch or moves to its parent; Enter activates or selects the row; Space checks the row when `checkable`, and otherwise selects it or clears it when it is already selected; typing letters jumps to a matching label; asterisk opens all sibling branches at the current level.
 - **Screen reader output.** Each row exposes its level, position, set size, expanded state, and described end item or message. Expanding, collapsing, loading, and load failures are announced automatically, including telling the user to press Right Arrow to retry a failed load.
 - **Agents.** The tree exposes its label, value, expanded keys, checked keys, and flat item metadata (parent, whether it has items, disabled state, loading keys, and failed keys) to agents.
 
@@ -99,7 +99,7 @@ Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `
 | Hovered | Row fill shifts to the neutral subtle hover token. |
 | Pressed | Row fill shifts to the neutral subtle pressed token. |
 | Focused | A solid ring in the focused border color wraps the active row. |
-| Selected | Row takes the selected background fill and selected text color, with a trailing check in single mode. |
+| Selected | Row takes the selected background fill and selected text color. With forced colors, its label is underlined. |
 | Disabled | Row takes disabled text color, keeps keyboard reachability, and ignores clicks and activation keys. |
 | Loading | The row sets `aria-busy` and displays a spinner with `loadingLabel` below it. |
 | Failed | Shows a failure note and a Try again button below the row. |

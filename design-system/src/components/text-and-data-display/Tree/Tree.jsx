@@ -185,7 +185,7 @@ const Tree = ({
                 expanded={currentExpanded}
                 draw={draw}
                 checkable={checkable}
-                check={!checkable}
+                check={false}
                 loadingLabel={loadingLabel}
                 onRetry={(key) => {
                     controller.focus(key);

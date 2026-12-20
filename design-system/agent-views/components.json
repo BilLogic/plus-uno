@@ -20158,7 +20158,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null
         },
         {

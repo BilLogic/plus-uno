@@ -130,7 +130,7 @@ describe('TreeSelect', () => {
         render(
             <TreeSelect
                 id="ts-num"
-                label="Grade"
+                label="Site"
                 options={[
                     { value: 6, label: 'Grade 6', children: [{ value: 7, label: 'Grade 7' }] },
                     { value: 8, label: 'Grade 8' },
@@ -238,14 +238,21 @@ describe('TreeSelect', () => {
             expect(trigger).toHaveFocus();
         });
 
-        it('Space picks the row and closes, and typing a letter jumps', async () => {
+        it('typing a letter jumps to the row that starts with it', async () => {
             const user = userEvent.setup();
             render(<Harness initial="" />);
             const trigger = screen.getByRole('combobox', { name: 'Site' });
             await user.click(trigger);
             await user.keyboard('h');
             expect(screen.getByRole('treeitem', { name: 'High schools' })).toHaveFocus();
-            await user.keyboard(' ');
+        });
+
+        it('Space picks the row and closes', async () => {
+            const user = userEvent.setup();
+            render(<Harness initial="" />);
+            const trigger = screen.getByRole('combobox', { name: 'Site' });
+            await user.click(trigger);
+            await user.keyboard('{End} ');
             expect(screen.queryByRole('tree')).toBeNull();
             expect(trigger).toHaveValue('High schools');
             expect(trigger).toHaveFocus();
@@ -271,14 +278,14 @@ describe('TreeSelect — agent layer', () => {
         ]);
 
         await act(async () => {
-            await agent.act({ ref: singleEntry.ref, action: 'setValue', args: ['lincoln-middle'] });
+            await agent.act({ steps: [{ ref: singleEntry.ref, action: 'setValue', args: ['lincoln-middle'] }] });
         });
         expect(screen.getByRole('combobox', { name: 'Site' })).toHaveValue('Lincoln Middle');
 
         rerender(<Harness initial={[]} isMulti />);
         const multiEntry = agent.snapshot().find((e) => e.component === 'tree-select');
         await act(async () => {
-            await agent.act({ ref: multiEntry.ref, action: 'setValue', args: [['middle-schools']] });
+            await agent.act({ steps: [{ ref: multiEntry.ref, action: 'setValue', args: [['middle-schools']] }] });
         });
         expect(screen.getByRole('combobox', { name: 'Site' })).toHaveValue('Middle schools');
     });

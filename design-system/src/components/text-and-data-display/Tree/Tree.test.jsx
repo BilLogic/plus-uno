@@ -233,6 +233,10 @@ describe('Tree', () => {
         await user.keyboard(' ');
         expect(understand).toHaveAttribute('aria-checked', 'true');
 
+        // Every child a person can check is checked, so the parent clears them.
+        await user.click(build);
+        expect(norms).toHaveAttribute('aria-checked', 'false');
+
         // Checking the parent checks enabled children, skips disabled child, and includes the parent.
         onCheckedChange.mockClear();
         await user.click(build);
@@ -416,9 +420,7 @@ describe('Tree — agent layer', () => {
 
         await act(async () => {
             await agent.act({
-                ref: treeEntry.ref,
-                action: 'setValue',
-                args: ['getting-to-know-students'],
+                steps: [{ ref: treeEntry.ref, action: 'setValue', args: ['getting-to-know-students'] }],
             });
         });
 

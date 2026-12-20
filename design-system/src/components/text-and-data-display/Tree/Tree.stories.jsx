@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { Card } from '@/templates';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
+import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import Tree from './Tree';
 
 /**
@@ -89,7 +90,7 @@ const frame = { maxWidth: '360px' /* demo frame */ };
 export const InUse = () => {
     const [value, setValue] = useState('generating-trust');
     return (
-        <Card>
+        <Card surface="default">
             <Tree
                 label="Lessons by skill"
                 items={lessonItems}
@@ -122,6 +123,7 @@ InUse.play = async ({ canvasElement }) => {
     const indent = childRow.querySelector('.plus-option-row-indent');
     await expect(getComputedStyle(indent).borderLeftStyle, 'no line between levels').toBe('none');
 
+    await expect(selectedRow.querySelector('.plus-option-row-selected-mark'), 'the fill alone marks the row').toBeNull();
     await inEveryColorModeOf(canvasElement, async (mode, token) => {
         await expect(
             getComputedStyle(selectedRow).backgroundColor,
@@ -135,6 +137,16 @@ export const Hovered = () => (
         <Tree label="Lessons by skill" items={lessonItems} />
     </div>
 );
+
+Hovered.play = async ({ canvasElement }) => {
+    const row = within(canvasElement).getByRole('treeitem', { name: 'Motivation to Learn' });
+    await inEveryColorModeOf(canvasElement, async (mode, token) => {
+        await expect(
+            withForcedPseudo(row, ':hover', () => getComputedStyle(row).backgroundColor),
+            `hover fill, ${mode}`,
+        ).toBe(token('--ds-background-neutral-subtle-hovered'));
+    });
+};
 
 export const Focused = () => (
     <div style={frame}>
@@ -162,6 +174,7 @@ export const Selected = () => (
 
 Selected.play = async ({ canvasElement }) => {
     const selectedRow = within(canvasElement).getByRole('treeitem', { name: 'Generating Trust' });
+    await expect(selectedRow.querySelector('.plus-option-row-selected-mark'), 'the fill alone marks the row').toBeNull();
     await inEveryColorModeOf(canvasElement, async (mode, token) => {
         await expect(
             getComputedStyle(selectedRow).backgroundColor,
@@ -195,6 +208,7 @@ export const LoadingItems = () => (
                 { value: 'build-relationships', label: 'Build Relationships', children: [] },
                 { value: 'understand-content', label: 'Understand Content' },
             ]}
+            loadingLabel="Loading lessons"
             loadChildren={() => new Promise(() => {})}
         />
     </div>
@@ -203,7 +217,12 @@ export const LoadingItems = () => (
 LoadingItems.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('treeitem', { name: 'Build Relationships' }));
-    await waitFor(() => expect(canvas.getByText('Loading items')).toBeVisible());
+    await waitFor(() => expect(canvasElement.querySelector('.plus-tree-message')).toHaveTextContent('Loading lessons'));
+    const row = canvas.getByRole('treeitem', { name: 'Build Relationships' });
+    await expect(
+        canvasElement.querySelector('.plus-spinner').getBoundingClientRect().left - row.getBoundingClientRect().left,
+        'the message steps in one level',
+    ).toBeCloseTo(40, 0);
 };
 
 export const FailedToLoad = () => (

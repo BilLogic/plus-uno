@@ -94,6 +94,7 @@ const TreeRows = ({
                             && elemAfter !== null
                             && elemAfter !== false
                             && elemAfter !== '';
+                        // The end item describes the row. It is no part of the row's name.
                         const afterId = hasAfter ? `${p.id}-after` : undefined;
                         const messageId = showMessage ? `${p.id}-message` : undefined;
                         const describedBy = [afterId, messageId].filter(Boolean).join(' ') || undefined;
@@ -137,7 +138,7 @@ const TreeRows = ({
                                     aria-disabled={p['aria-disabled']}
                                     aria-describedby={describedBy}
                                     elemBefore={elemBefore}
-                                    elemAfter={hasAfter ? <span id={afterId}>{elemAfter}</span> : undefined}
+                                    elemAfter={hasAfter ? <span id={afterId} aria-hidden="true">{elemAfter}</span> : undefined}
                                 />
                                 <AnimatePresence initial={false}>
                                     {showMessage && (
