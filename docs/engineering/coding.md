@@ -122,7 +122,7 @@ A component names a before or after slot by what the slot accepts, so the right 
 
 ## Prop names
 
-A boolean state prop is `is…` (`isDisabled`, `isReadOnly`, `isRequired`, `isLoading`, `isSelected`, `isOpen`), and a component's look or kind is `appearance` or `type`; `variant` and `tone` are retired. `npm run check:prop-names` reads the generated component facts and fails on a bare name; the rules and the names still waiting to move are in `scripts/lib/prop-names.mjs`.
+Boolean state props use ui-sdk's bare names (`disabled`, `readOnly`, `required`, `open`, `checked`, `invalid`), and a component's look or kind is `appearance` or `type`; `variant` and `tone` are retired. Old `is…` names stay only as aliases beside the bare name or on components still waiting to move; `isLoading` and `isSelected` stay for now, because ui-sdk takes no such prop. `npm run check:prop-names` reads the generated component facts and fails on an unallowed `is…` name; the rules are in `scripts/lib/prop-names.mjs` and the names still waiting to move in `scripts/exceptions.json`.
 
 ## Token usage
 

@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
+
+<Meta title="Get started/Develop/ui-sdk" />
+
+<FoundationHero
+    kind="Develop"
+    title="ui-sdk"
+    summary="Headless behavior, drag and agent layer under interactive components."
+/>
+
+<FoundationContents />
+
+<FoundationSection title="What it is for">
+
+`@ui-sdk/react` and `@ui-sdk/core` (pinned to one exact beta version in `package.json`, requiring React 19) supply open and closed state, focus management, keyboard navigation, ARIA roles, drag and an agent layer. PLUS styles ui-sdk's parts and state with `--ds-*` tokens.
+
+</FoundationSection>
+
+<FoundationSection title="What wraps it">
+
+<DocsLink id="components-forms-and-inputs-calendar">Calendar</DocsLink> wraps `@ui-sdk/react/calendar`. Components still on <DocsLink id="get-started-develop-base-ui">Base UI</DocsLink> or Pragmatic drag and drop stay there until their own migration lands.
+
+</FoundationSection>
+
+<FoundationSection title="What not to do">
+
+- Do not import `@ui-sdk/react` or `@ui-sdk/core` in product code. Use the PLUS component, or propose one.
+- Do not hand-write open state, focus trapping, arrow-key handling or drag. Build new interactive components and drag on ui-sdk.
+- Do not style a part with literal values. Use <DocsLink id="foundations-tokens-color">tokens</DocsLink>.
+
+</FoundationSection>

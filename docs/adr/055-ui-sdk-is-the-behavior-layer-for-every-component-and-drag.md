@@ -1,0 +1,22 @@
+---
+embodiment: ide
+summary: ui-sdk (@ui-sdk/core and @ui-sdk/react, pinned) is the behavior layer for every interactive PLUS component and for drag, with an agent layer in Storybook and prototypes; supersedes ADR-037 and ADR-046 (2026-12-19)
+status: active
+verified: 2026-12-19
+---
+
+# ADR-055: ui-sdk is the behavior layer for every interactive component and for drag (2026-12-19)
+
+**Decision.** Every new interactive PLUS component, every component as it migrates, and all drag interactions take their behavior from `ui-sdk` (`@ui-sdk/core` and `@ui-sdk/react`, Apache-2.0), pinned to one exact beta version in `package.json` (`0.1.0-beta.26`). PLUS keeps its own look, `--ds-*` tokens, `appearance` and `spacing` props, and component names. State and change props move to `ui-sdk`'s bare names (`disabled`, `readOnly`, `required`, `open`, `checked`, `invalid`, and `onValueChange` on fields that hold a value); each component moves in its own ticket with old `is…` names kept as aliases until the final cleanup stage. Components still on Base UI (`@base-ui/react`) or Pragmatic drag and drop (`@atlaskit/pragmatic-drag-and-drop`) stay there until their own move. The rule for remaining migrations is: **trust ui-sdk's own behavior; keep custom code only where people need something it lacks**, listing each behavior change in the PR — if `ui-sdk` lacks something people need, stop and ask rather than rebuilding quietly. This supersedes [ADR-037](037-base-ui-is-the-behavior-layer-for-every-component.md) and [ADR-046](046-drag-runs-on-pragmatic-drag-and-drop.md).
+
+**Why.** Base UI lacked parts for several components PLUS needs — the calendar grid, trees, the carousel, panel resizing, and features of the shared option list — forcing PLUS to hand-write keyboard and state logic documented as exceptions in ADR-037's amendments. Base UI also gives agents no way to read or use a component, forcing an agent to click through the page like a person. `ui-sdk` supplies primitives for those missing parts, includes drag and gesture primitives, and ships a built-in agent layer.
+
+**Calendar gate.** Calendar was the gate for the migration and passed on 2026-12-19: Bill approved Calendar on `ui-sdk`, including its look and range behavior. Custom code in the month grid (`design-system/src/components/forms-and-inputs/_internal/Calendar.jsx`) shrank from 242 to 138 lines, and Calendar and DatePicker together shrank from 969 to 930 lines with old prop names kept in place as aliases.
+
+**Trade-off.** `ui-sdk` is a beta (`0.1.0-beta.26`), so APIs and edge behaviors may shift between beta releases, and `@ui-sdk/react` requires React 19 (`design-system/package.json` raises `react` and `react-dom` peer ranges to `>=19.0.0`, a breaking change for React 18 consumers). To contain churn, one exact beta version is pinned in `package.json` and changes only between migration stages in its own PR, or sooner for a bug that blocks work.
+
+**Agent layer.** Interactive components expose their name, full current state, and possible actions through `ui-sdk`'s own method for custom components so agents see one system. Display-only components are exempt. The agent layer is on in Storybook and prototypes only; enabling it in the live product is a separate decision.
+
+**What would reopen it.** `ui-sdk` dropping a part PLUS relies on or stalling in beta on a blocking bug; a migration finding missing behavior that people need and that cannot be cleanly kept as custom code; a breaking release that costs more to follow than to replace; or needing to support React 18 consumers.
+
+— Bill, Dec 2026, approving ui-sdk after the Calendar gate.

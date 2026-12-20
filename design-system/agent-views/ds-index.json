@@ -77068,7 +77068,11 @@
 			"appearance",
 			"spacing",
 			"size",
-			"is… prop",
+			"State",
+			"Event",
+			"ui-sdk primitive",
+			"Boolean state prop",
+			"ui-sdk",
 			"Base UI",
 			"FieldBox / FieldFrame",
 			"Overlay module",
@@ -77435,7 +77439,7 @@
 				"\n",
 				"### Focus in overlays\n",
 				"\n",
-				"Opening a `Modal` or a floating `Panel` moves focus inside it and keeps Tab there; closing it returns focus to the control that opened it. Both do this themselves, and a new overlay gets the same behavior by building on Base UI.\n",
+				"Opening a `Modal` or a floating `Panel` moves focus inside it and keeps Tab there; closing it returns focus to the control that opened it. Both do this themselves, and a new overlay gets the same behavior by building on ui-sdk.\n",
 				"\n",
 				"## Keyboard\n",
 				"\n",
@@ -77443,7 +77447,7 @@
 				"\n",
 				"- Tab order follows the visual reading order: left to right, top to bottom.\n",
 				"- Widgets follow standard keyboard patterns: arrow keys move through a menu or radio group, and Escape closes an overlay.\n",
-				"- New interactive behavior is built on [Base UI](?path=/docs/get-started-develop-base-ui--docs) (`@base-ui/react`), which supplies these patterns.\n",
+				"- New interactive behavior is built on [ui-sdk](?path=/docs/get-started-develop-ui-sdk--docs) (`@ui-sdk/react`), which supplies these patterns.\n",
 				"\n",
 				"## Screen readers\n",
 				"\n",
@@ -86038,9 +86042,9 @@
 			"$lines": [
 				"## ds/no-raw-control\n",
 				"\n",
-				"**fail.** A raw `<button>`, `<input>`, `<select>` or `<textarea>`, or a click handler (`onClick`) on a raw `<div>`, outside a Base UI part (`@base-ui/react` or a `render` prop).\n",
+				"**fail.** A raw `<button>`, `<input>`, `<select>` or `<textarea>`, or a click handler (`onClick`) on a raw `<div>`, outside a file that builds on `@ui-sdk/react` or `@base-ui/react`, or a `render` prop.\n",
 				"\n",
-				"Use the PLUS component the fix names (`Button`, `IconButton`, `CloseButton`, `TextField`, `SearchField`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Select`, `PopupSelect`, `FilterButton`, `FilterMenu`, `TextArea`, `Card`), or build new interactive behavior on `@base-ui/react`."
+				"Use the PLUS component the fix names (`Button`, `IconButton`, `CloseButton`, `TextField`, `SearchField`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Select`, `PopupSelect`, `FilterButton`, `FilterMenu`, `TextArea`, `Card`), or build new interactive behavior on `@ui-sdk/react`."
 			]
 		},
 		"ds/no-raw-literal": {

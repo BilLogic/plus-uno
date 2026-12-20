@@ -28,7 +28,7 @@ Focus is shown by the focus ring, never by a fill: the control's fill and opacit
 
 ### Focus in overlays
 
-Opening a `Modal` or a floating `Panel` moves focus inside it and keeps Tab there; closing it returns focus to the control that opened it. Both do this themselves, and a new overlay gets the same behavior by building on Base UI.
+Opening a `Modal` or a floating `Panel` moves focus inside it and keeps Tab there; closing it returns focus to the control that opened it. Both do this themselves, and a new overlay gets the same behavior by building on ui-sdk.
 
 ## Keyboard
 
@@ -36,7 +36,7 @@ Every interactive element can be reached and operated from the keyboard.
 
 - Tab order follows the visual reading order: left to right, top to bottom.
 - Widgets follow standard keyboard patterns: arrow keys move through a menu or radio group, and Escape closes an overlay.
-- New interactive behavior is built on [Base UI](?path=/docs/get-started-develop-base-ui--docs) (`@base-ui/react`), which supplies these patterns.
+- New interactive behavior is built on [ui-sdk](?path=/docs/get-started-develop-ui-sdk--docs) (`@ui-sdk/react`), which supplies these patterns.
 
 ## Screen readers
 

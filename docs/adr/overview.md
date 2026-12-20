@@ -40,10 +40,10 @@ Worker source, the guard script, the OAuth handler — and carry the same
 
 ## Harness round records (2026-11-13)
 
-- [ADR-036](036-base-ui-for-ai-components.md) is active-with-correction: ADR-042 removes its historical Bootstrap fallback.
+- [ADR-036](036-base-ui-for-ai-components.md) is active-with-correction: ADR-042 removes its historical Bootstrap fallback, and ADR-055 moves new AI behavior to ui-sdk.
 - [ADR-044](044-a-panel-floats-without-a-backdrop.md): a Panel floats without a Backdrop; Drawer retires.
 - [ADR-045](045-radius-follows-role-not-size.md): Radius follows role and nesting.
-- [ADR-046](046-drag-runs-on-pragmatic-drag-and-drop.md): the drag exception to Base UI.
+- [ADR-046](046-drag-runs-on-pragmatic-drag-and-drop.md): the drag exception to Base UI (superseded 2026-12-19 by [ADR-055](055-ui-sdk-is-the-behavior-layer-for-every-component-and-drag.md)).
 - [ADR-047](047-the-design-system-ships-outside-the-repo.md): the design system ships through the `@plus-uno/cli` package; supersedes ADR-006.
 - [ADR-048](048-agents-build-in-stages-and-a-ds-fact-has-one-home.md): agents build in five stages (`templates-first`), and each DS fact has one authored home; `guidelines/composition/` retires.
 - [ADR-049](049-motion-docs-teach-with-kit-demos.md): motion docs teach with kit demos; real components are tests and examples.
@@ -52,6 +52,7 @@ Worker source, the guard script, the OAuth handler — and carry the same
 - [ADR-052](052-dimensions-is-the-one-ladder-and-layout-owns-it.md): Dimensions is the one rem ladder every gap, size, radius and stroke reads from; the Layout foundation (Dimensions, Spacing, Grid) owns it.
 - [ADR-053](053-gemini-api-key-is-the-canonical-gemini-credential.md): uno-bot's Gemini adapter authenticates with the Gemini API key whenever it is set and falls back to the Vertex service account loudly; supersedes ADR-018.
 - [ADR-054](054-flows-replace-specs-and-the-canvas-is-the-redesigns-source.md): a Flow is one user story as a series of coded screens, a top-level Storybook root, a top-level Storybook root built from Core that replaces the Specs set; for a redesign the canvas boards plus logged rulings are the source.
+- [ADR-055](055-ui-sdk-is-the-behavior-layer-for-every-component-and-drag.md): `ui-sdk` (`@ui-sdk/core` and `@ui-sdk/react`, pinned) is the behavior layer for every interactive PLUS component and for drag, with an agent layer in Storybook and prototypes; **supersedes [ADR-037](037-base-ui-is-the-behavior-layer-for-every-component.md) and [ADR-046](046-drag-runs-on-pragmatic-drag-and-drop.md)** (2026-12-19; existing Base UI and Pragmatic drag and drop code stays until each component moves).
 
 ## Writing a new one
 

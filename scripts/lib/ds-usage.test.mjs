@@ -538,12 +538,22 @@ test('patterns: importing template and pattern motion helpers from @/templates p
     assert.match(found[1].fix, /TextField/);
     assert.match(found[2].fix, /Select/);
     assert.match(found[3].fix, /TextArea/);
-    assert.match(found[4].fix, /Card|@base-ui\/react/);
+    assert.match(found[4].fix, /Card|@ui-sdk\/react/);
     assert.deepEqual(
     escapesIn(
       {
         path: 'prototypes/x/src/components/LocalMenu.jsx',
         text: "import { Popover } from '@base-ui/react/popover';\nexport default () => <Popover.Trigger render={<button type=\"button\">Open</button>} />;",
+      },
+      ctx,
+    ),
+    [],
+    );
+    assert.deepEqual(
+    escapesIn(
+      {
+        path: 'prototypes/x/src/components/LocalPopup.jsx',
+        text: "import { Popover } from '@ui-sdk/react/popover';\nexport default () => <button type=\"button\">Open</button>;",
       },
       ctx,
     ),
