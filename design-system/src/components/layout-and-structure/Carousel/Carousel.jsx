@@ -214,7 +214,14 @@ const Carousel = ({
                                         const side = Math.max(-1, Math.min(1, offset));
                                         const away = Math.abs(offset) >= 2 || (!active && changesSides);
                                         return (
-                                            <CarouselItem key={item.id ?? k} className="plus-carousel-item" aria-hidden={active ? undefined : true} style={{ '--carousel-offset': side }}>
+                                            <CarouselItem
+                                                key={item.id ?? k}
+                                                className="plus-carousel-item"
+                                                style={{ '--carousel-offset': side }}
+                                                // ui-sdk also reads out a neighbor that is half in view; only the
+                                                // active slide is for use here.
+                                                render={(itemProps) => <div {...itemProps} aria-hidden={active ? undefined : true} />}
+                                            >
                                                 <div
                                                     className={[
                                                         'plus-carousel-slide',
