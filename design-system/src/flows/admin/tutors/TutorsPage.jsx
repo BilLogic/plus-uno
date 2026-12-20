@@ -25,6 +25,7 @@ import {
     Illustration,
 } from '@/components';
 import { Frame, Modal, Page, Section, Table } from '@/templates';
+import { FrameModalLayer, FrameOverlayHost } from '../../shared/FrameOverlay.jsx';
 import AddTutorsModal from './AddTutorsModal.jsx';
 
 import {
@@ -43,6 +44,10 @@ import {
 
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Navigation', 'Indicators', 'Notifications', 'Common actions'];
+
+/** Where focus starts in each Modal: Export on its primary Button, Add tutors on Close, ahead of the form. */
+const primaryButtonOf = (layer) => layer.querySelector('.plus-dialog-button-primary');
+const closeButtonOf = (layer) => layer.querySelector('.plus-dialog-close-btn');
 
 const statusTagAppearance = (status) => {
     switch (status) {
@@ -197,7 +202,6 @@ export const TutorsPageBody = ({
     const moreButtonRef = useRef(null);
     const addTutorsButtonRef = useRef(null);
     const tableRef = useRef(null);
-    const modalWrapperRef = useRef(null);
 
     // Add tutors modal state
     const [addTutorsModal, setAddTutorsModal] = useState({
@@ -252,7 +256,7 @@ export const TutorsPageBody = ({
     const wasAddTutorsModalOpen = useRef(isAddTutorsOpen);
     useEffect(() => {
         if (wasAddTutorsModalOpen.current && !isAddTutorsOpen) {
-            addTutorsButtonRef.current?.focus();
+            requestAnimationFrame(() => addTutorsButtonRef.current?.focus());
         }
         wasAddTutorsModalOpen.current = isAddTutorsOpen;
     }, [isAddTutorsOpen]);
@@ -332,12 +336,12 @@ export const TutorsPageBody = ({
     };
 
     // Focus goes back to the opener once the page behind the Modal is reachable
-    // again, so it moves after the close has rendered, not in the handler.
+    // again, so it moves a frame after the close has rendered, not in the handler.
     const wasExportModalOpen = useRef(isExportModalOpen);
     useEffect(() => {
         if (wasExportModalOpen.current && !isExportModalOpen) {
             const opener = openerRef.current?.isConnected ? openerRef.current : getBulkExportButton() ?? moreButtonRef.current;
-            opener?.focus();
+            requestAnimationFrame(() => opener?.focus());
             openerRef.current = null;
         }
         wasExportModalOpen.current = isExportModalOpen;
@@ -352,8 +356,6 @@ export const TutorsPageBody = ({
                     openerRef.current = getBulkExportButton();
                 }
             }
-            const exportBtn = modalWrapperRef.current?.querySelector('.plus-dialog-button-primary');
-            exportBtn?.focus();
         }
     }, [isExportModalOpen, exportModalMode]);
 
@@ -561,6 +563,8 @@ export const TutorsPageBody = ({
                     },
                     {
                         key: tutor.missing === '—' ? '' : tutor.missing,
+                        // A reflection and a recording owed together take two lines, rather than cut the second.
+                        overflow: 'wrap',
                         content: tutor.missing,
                     },
                     {
@@ -917,11 +921,8 @@ export const TutorsPageBody = ({
                         </Section>
                     </Page>
             </div>
-            {covered && isExportModalOpen && (
-                <div
-                    ref={modalWrapperRef}
-                    style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}
-                >
+            {isExportModalOpen && (
+                <FrameModalLayer onClose={handleCloseExportModal} initialFocus={primaryButtonOf}>
                     <Modal
                         show
                         inline
@@ -946,12 +947,10 @@ export const TutorsPageBody = ({
                             {exportContent.secondSentence}
                         </p>
                     </Modal>
-                </div>
+                </FrameModalLayer>
             )}
-            {covered && isAddTutorsOpen && (
-                <div
-                    style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}
-                >
+            {isAddTutorsOpen && (
+                <FrameModalLayer onClose={handleCloseAddTutors} initialFocus={closeButtonOf}>
                     <AddTutorsModal
                         show
                         inline
@@ -968,7 +967,7 @@ export const TutorsPageBody = ({
                         onOpenTutor={onOpenTutor}
                         onDownloadTemplate={onDownloadTemplate}
                     />
-                </div>
+                </FrameModalLayer>
             )}
         </div>
     );
@@ -1105,20 +1104,22 @@ TutorsPageBody.propTypes = {
 };
 
 const TutorsPage = ({ onInbox = () => {}, ...props }) => (
-    <Frame
-        sidebar={(
-            <Sidebar
-                storageKey={null}
-                groups={SUPERVISOR_SIDEBAR_GROUPS}
-                activeId="tutors"
-                account={props.account ?? SUPERVISOR_ACCOUNT}
-                inboxCount={props.inboxCount ?? INBOX_COUNT}
-                onInbox={onInbox}
-            />
-        )}
-    >
-        <TutorsPageBody onInbox={onInbox} {...props} />
-    </Frame>
+    <FrameOverlayHost>
+        <Frame
+            sidebar={(
+                <Sidebar
+                    storageKey={null}
+                    groups={SUPERVISOR_SIDEBAR_GROUPS}
+                    activeId="tutors"
+                    account={props.account ?? SUPERVISOR_ACCOUNT}
+                    inboxCount={props.inboxCount ?? INBOX_COUNT}
+                    onInbox={onInbox}
+                />
+            )}
+        >
+            <TutorsPageBody onInbox={onInbox} {...props} />
+        </Frame>
+    </FrameOverlayHost>
 );
 
 TutorsPage.propTypes = TutorsPageBody.propTypes;
