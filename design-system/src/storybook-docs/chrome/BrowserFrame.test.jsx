@@ -38,6 +38,24 @@ describe('BrowserFrame', () => {
         expect(container.querySelector('.fa-ellipsis-vertical')).toBeNull();
     });
 
+    it.each(['chrome', 'safari', 'edge'])('names the page and its path in %s', (browser) => {
+        const { container } = render(
+            <BrowserFrame browser={browser} page={{ title: 'Tutors', path: '/app/admin/tutors' }}><p>page</p></BrowserFrame>,
+        );
+        const bar = container.querySelector('.plus-browser-frame__chrome');
+        expect(bar).toHaveTextContent('Tutors');
+        expect(bar).toHaveTextContent('/app/admin/tutors');
+        expect(bar).not.toHaveTextContent('Sessions');
+    });
+
+    it.each(['chrome', 'safari', 'edge'])('names the app alone in %s when no page is given', (browser) => {
+        const { container } = render(<BrowserFrame browser={browser}><p>page</p></BrowserFrame>);
+        const bar = container.querySelector('.plus-browser-frame__chrome');
+        expect(bar).toHaveTextContent('PLUS');
+        expect(bar).not.toHaveTextContent('·');
+        expect(bar).toHaveTextContent('/app');
+    });
+
     it('collapses when nested', () => {
         const { container } = render(
             <BrowserFrame browser="chrome"><BrowserFrame browser="safari"><p>page</p></BrowserFrame></BrowserFrame>,
