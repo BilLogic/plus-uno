@@ -1,23 +1,22 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, {
+    useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState,
+} from 'react';
 import PropTypes from 'prop-types';
+import { createTriggerMenuController, textFieldAdapter } from '@ui-sdk/react/trigger-menu';
 import { IconButton } from '../../forms-and-inputs/IconButton/IconButton';
 import useFieldId from '../../forms-and-inputs/useFieldId';
 import { FieldBox, FieldFrame } from '@/lib/field';
+import { useAgentLayer } from '@/lib/agentLayer';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import GenerativeBorder from '../GenerativeBorder';
-import SkillMenu, { skillOptionId } from './SkillMenu';
+import TriggerList from './TriggerList';
 import FileItem from '../../forms-and-inputs/FileItem';
 import Tag from '../../labels/Tag';
 import VisuallyHidden from '../../text-and-data-display/VisuallyHidden';
 import SkillIcon from './SkillIcon';
 import './PromptInput.scss';
 
-// A "/" that starts a word, and what has been typed after it, up to the caret.
-const SLASH = /(^|\s)\/([^\s/]*)$/;
-
-const slashAt = (text, caret) => {
-    const match = SLASH.exec(text.slice(0, caret));
-    return match ? { start: match.index + match[1].length, end: caret, query: match[2] } : null;
-};
+const NO_ITEMS = [];
 
 // `accept` as a file input reads it: extensions, MIME types and `type/*`.
 const isAccepted = (file, accept) => {
@@ -52,8 +51,9 @@ const carriesFiles = (event) => Array.from(event.dataTransfer?.types ?? []).incl
  *   A message sends on text, a picked skill or an uploaded file. Shift+Enter
  *   starts a new line. Nothing sends while a file uploads, while disabled or
  *   loading, or while an input method is mid-composition.
- * - **skills** adds the Skills button and the `/` menu. One skill at most, held
+ * - **skills** adds the Skills button and the `/` list. One skill at most, held
  *   by `skill` / `defaultSkill` / `onSkillChange`.
+ * - **mentions** adds the `@` list: a pick writes the name in the text.
  * - **onAddFiles(files, source)** adds the attach button, drop and paste. The
  *   owner uploads the files and passes them back through `attachments`.
  * - **isLoading** turns the send button into Stop (`onStop`) and rings the
@@ -62,39 +62,54 @@ const carriesFiles = (event) => Array.from(event.dataTransfer?.types ?? []).incl
  * A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton`
  * and `GenerativeBorder`.
  */
-const PromptInput = ({
-    id,
-    label,
-    value,
-    defaultValue = '',
-    onChange,
-    onSubmit,
-    isLoading = false,
-    onStop,
-    placeholder,
-    isDisabled = false,
-    startSlot,
-    attachments = [],
-    onAddFiles,
-    accept,
-    maxFiles,
-    skills = [],
-    skill: skillProp,
-    defaultSkill = null,
-    onSkillChange,
-    actions,
-    state,
-    className = '',
-    onKeyDown,
-    ...props
-}) => {
+const PromptInput = (rawProps) => {
+    const {
+        id,
+        label,
+        value,
+        defaultValue = '',
+        onChange,
+        onSubmit,
+        isLoading = false,
+        onStop,
+        placeholder,
+        disabled = false,
+        startSlot,
+        attachments = NO_ITEMS,
+        onAddFiles,
+        accept,
+        maxFiles,
+        skills = NO_ITEMS,
+        mentions = NO_ITEMS,
+        skill: skillProp,
+        defaultSkill = null,
+        onSkillChange,
+        actions,
+        state,
+        className = '',
+        onKeyDown,
+        ...props
+    } = resolveLegacyProps('PromptInput', rawProps);
     const fieldId = useFieldId(id);
     const controlRef = useRef(null);
+    const rootRef = useRef(null);
+    // The event that closed the list, and whether the press now on the Skills button did. Such a press must not open it again.
+    const closedBy = useRef(null);
+    const pressClosed = useRef(false);
+    // The text area as an element in state, so the trigger menu's editor is made once it exists.
+    const [field, setField] = useState(null);
+    const setControl = useCallback((node) => {
+        controlRef.current = node;
+        setField(node);
+    }, []);
+    const editor = useMemo(() => field && textFieldAdapter(field), [field]);
+    const [controller] = useState(() => createTriggerMenuController());
+    const [listOpen, setListOpen] = useState(false);
+    const [trigger, setTrigger] = useState(null);
     const [typed, setTyped] = useState(defaultValue);
     const isControlled = value !== undefined;
     const text = isControlled ? value : typed;
     const pickerRef = useRef(null);
-    const listId = `${fieldId}-skills`;
 
     const [pickedSkill, setPickedSkill] = useState(defaultSkill);
     const isSkillControlled = skillProp !== undefined;
@@ -104,16 +119,21 @@ const PromptInput = ({
     const [announcement, setAnnouncement] = useState('');
     const [refusal, setRefusal] = useState('');
     const [dragOver, setDragOver] = useState(false);
-    // The menu is open from a typed "/" (`slash`) or from the Skills button.
-    const [slash, setSlash] = useState(null);
-    const [fromButton, setFromButton] = useState(false);
-    const [activeSkill, setActiveSkill] = useState(null);
-    const dismissedRef = useRef(null);
-    const menuOpen = skills.length > 0 && !isDisabled && (fromButton || slash !== null);
-    const query = (slash?.query ?? '').toLowerCase();
-    const matches = query ? skills.filter((item) => item.label.toLowerCase().includes(query)) : skills;
-    // The highlighted row: the one moved to, or the first match.
-    const activeValue = matches.some((item) => item.value === activeSkill) ? activeSkill : matches[0]?.value;
+    // The lists are ui-sdk's trigger menu; open and trigger are mirrored here for the Skills button.
+    const hasLists = (skills.length > 0 || mentions.length > 0) && !disabled;
+    const menuOpen = hasLists && listOpen;
+    const skillsOpen = menuOpen && trigger === '/';
+
+    // With nothing to list, or disabled, the list is gone. It must not come back by itself.
+    useEffect(() => {
+        if (!hasLists) setListOpen(false);
+    }, [hasLists]);
+
+    const handleListOpenChange = (next, details) => {
+        closedBy.current = next ? null : (details?.event ?? null);
+        setListOpen(next);
+        setTrigger(next ? (details?.trigger ?? null) : null);
+    };
 
     const uploading = attachments.some((item) => item.status === 'uploading' || item.status === 'queued');
     const uploaded = attachments.filter((item) => item.status === 'done');
@@ -123,29 +143,12 @@ const PromptInput = ({
         if (failed) setAnnouncement(`Upload failed: ${failed}`);
     }, [failed]);
     const hasContent = text.trim() !== '' || skill !== null || uploaded.length > 0;
-    const canSend = !isDisabled && !isLoading && !uploading && hasContent;
+    const canSend = !disabled && !isLoading && !uploading && hasContent;
 
     const chooseSkill = (next) => {
         if (!isSkillControlled) setPickedSkill(next ? next.value : null);
         setAnnouncement(next ? `Skill added: ${next.label}` : `Skill removed: ${skill?.label ?? ''}`);
         onSkillChange?.(next ? next.value : null);
-    };
-
-    const closeMenu = () => {
-        setSlash(null);
-        setFromButton(false);
-        setActiveSkill(null);
-    };
-
-    const pickSkill = (value_) => {
-        const next = skills.find((item) => item.value === value_);
-        const control = controlRef.current;
-        if (slash && control) {
-            writeText(control, text.slice(0, slash.start) + text.slice(slash.end), slash.start);
-        }
-        closeMenu();
-        if (next) chooseSkill(next);
-        control?.focus();
     };
 
     const removeSkill = () => {
@@ -155,7 +158,7 @@ const PromptInput = ({
 
     const addFiles = (list, source) => {
         const files = Array.from(list ?? []);
-        if (!onAddFiles || isDisabled || files.length === 0) return;
+        if (!onAddFiles || disabled || files.length === 0) return;
         const wrong = files.find((file) => !isAccepted(file, accept));
         let reason = '';
         let allowed = files.filter((file) => isAccepted(file, accept));
@@ -180,7 +183,6 @@ const PromptInput = ({
     const submit = () => {
         if (!canSend) return;
         onSubmit?.(text, { skill: skill?.value ?? null, attachments: uploaded });
-        closeMenu();
         setRefusal('');
         if (!isControlled) setTyped('');
         if (!isSkillControlled) setPickedSkill(null);
@@ -189,44 +191,14 @@ const PromptInput = ({
     const handleChange = (event) => {
         if (!isControlled) setTyped(event.target.value);
         onChange?.(event);
-        if (!skills.length) return;
-        const next = slashAt(event.target.value, event.target.selectionStart ?? event.target.value.length);
-        // Escape keeps the text, so the same "/" does not reopen the menu.
-        if (next && dismissedRef.current === next.start) return;
-        if (!next) dismissedRef.current = null;
-        setSlash(next);
-        // Typing closes a list the button opened, so Enter sends again.
-        setFromButton(false);
     };
 
     const handleKeyDown = (event) => {
         onKeyDown?.(event);
+        // A key the open list used is already prevented: ui-sdk listens for it first.
         if (event.defaultPrevented) return;
         // 229 is the key code browsers report while an input method composes.
         const composing = event.nativeEvent.isComposing || event.keyCode === 229;
-        if (menuOpen && !composing) {
-            if (event.key === 'Escape') {
-                event.preventDefault();
-                event.stopPropagation();
-                dismissedRef.current = slash?.start ?? null;
-                closeMenu();
-                return;
-            }
-            // Enter and Tab pick the highlighted skill; with none, they do what they always do.
-            if ((event.key === 'Enter' || event.key === 'Tab') && !event.shiftKey && activeValue) {
-                event.preventDefault();
-                pickSkill(activeValue);
-                return;
-            }
-            if (event.key === 'Tab') closeMenu();
-            if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && !event.shiftKey && matches.length) {
-                event.preventDefault();
-                const at = matches.findIndex((item) => item.value === activeValue);
-                const step = event.key === 'ArrowDown' ? 1 : -1;
-                setActiveSkill(matches[Math.min(Math.max(at + step, 0), matches.length - 1)].value);
-                return;
-            }
-        }
         const atStart = event.target.selectionStart === 0 && event.target.selectionEnd === 0;
         if (event.key === 'Backspace' && skill && atStart && !composing) {
             event.preventDefault();
@@ -244,7 +216,7 @@ const PromptInput = ({
             icon="stop"
             label="Stop generating"
             className="plus-prompt-input__send plus-prompt-input__send--stop"
-            // Stop is never held back by `isDisabled`: a generation must stay cancelable.
+            // Stop is never held back by `disabled`: a generation must stay cancelable.
             disabled={!onStop}
             onClick={() => onStop?.()}
         />
@@ -256,6 +228,7 @@ const PromptInput = ({
             className="plus-prompt-input__send"
             disabled={!canSend}
             onClick={submit}
+            data-agent-confirm="Sends the message"
         />
     );
 
@@ -268,7 +241,7 @@ const PromptInput = ({
                         icon="paperclip"
                         label="Attach files"
                         appearance="subtle"
-                        disabled={isDisabled}
+                        disabled={disabled}
                         onClick={() => pickerRef.current?.click()}
                     />
                     <input
@@ -290,29 +263,59 @@ const PromptInput = ({
                     icon="wand-magic-sparkles"
                     label="Skills"
                     appearance="subtle"
-                    disabled={isDisabled}
+                    disabled={disabled}
                     aria-haspopup="listbox"
-                    aria-expanded={menuOpen}
-                    // Pressing it must not blur the text, which would close the menu first.
+                    aria-expanded={skillsOpen}
+                    // Pressing it must not blur the text, which would close the list first.
                     onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => {
-                        if (menuOpen) {
-                            closeMenu();
-                        } else {
-                            setFromButton(true);
-                            controlRef.current?.focus();
-                        }
+                    onPointerDown={(event) => { pressClosed.current = closedBy.current === event.nativeEvent; }}
+                    // Opening types a "/" in the text, where the list reads what is typed after it.
+                    onClick={(event) => {
+                        const closed = pressClosed.current || closedBy.current === event.nativeEvent;
+                        pressClosed.current = false;
+                        if (closed) return;
+                        if (skillsOpen) controller.close();
+                        else controller.open({ trigger: '/' });
                     }}
                 />
             )}
         </span>
     ) : null;
 
-    return (
+    const agentState = {
+        label,
+        value: text,
+        skill: skill?.value ?? null,
+        skills: skills.map((item) => item.value),
+        attachments: attachments.map((item) => ({ name: item.name, status: item.status })),
+        loading: isLoading,
+        canSend,
+        disabled,
+    };
+    // There is no send action: sending stays with the person.
+    const agentActions = {
+        setValue: (next) => {
+            const control = controlRef.current;
+            if (typeof next !== 'string' || !control) return;
+            writeText(control, next, next.length);
+        },
+        setSkill: (next) => {
+            if (next === null || next === undefined) {
+                if (skill) chooseSkill(null);
+                return;
+            }
+            const known = skills.find((item) => item.value === next);
+            if (known) chooseSkill(known);
+        },
+    };
+
+    return useAgentLayer(
+        { name: 'prompt-input', state: agentState, actions: agentActions },
         <div
+            ref={rootRef}
             className={['plus-prompt-input', dragOver && 'plus-prompt-input--drag-over', className].filter(Boolean).join(' ')}
             onDragOver={(event) => {
-                if (!onAddFiles || isDisabled || !carriesFiles(event)) return;
+                if (!onAddFiles || disabled || !carriesFiles(event)) return;
                 event.preventDefault();
                 setDragOver(true);
             }}
@@ -326,22 +329,24 @@ const PromptInput = ({
                 addFiles(event.dataTransfer.files, 'drop');
             }}
         >
-            {menuOpen && (
-                <div className="plus-prompt-input__menu">
-                    <SkillMenu
-                        id={listId}
-                        skills={matches}
-                        activeValue={activeValue}
-                        onActive={setActiveSkill}
-                        onPick={pickSkill}
-                    />
-                </div>
+            {hasLists && editor && (
+                <TriggerList
+                    editor={editor}
+                    controller={controller}
+                    anchor={rootRef}
+                    skills={skills}
+                    mentions={mentions}
+                    open={menuOpen}
+                    trigger={trigger}
+                    onOpenChange={handleListOpenChange}
+                    onSkill={chooseSkill}
+                />
             )}
             <GenerativeBorder isActive={isLoading} radius="radius-control-lg">
-                <FieldFrame disabled={isDisabled} className="plus-prompt-input__frame">
+                <FieldFrame disabled={disabled} className="plus-prompt-input__frame">
                     <FieldBox
                         multiline
-                        disabled={isDisabled}
+                        disabled={disabled}
                         state={state === 'focus' ? 'focus' : undefined}
                         className="plus-prompt-input__field"
                     >
@@ -357,9 +362,9 @@ const PromptInput = ({
                                 <div className="plus-prompt-input__skill">
                                     <Tag
                                         elemBefore={<SkillIcon icon={skill.icon} />}
-                                        isRemovable={!isDisabled}
+                                        isRemovable={!disabled}
                                         removeButtonLabel={`Remove skill ${skill.label}`}
-                                        onRemove={removeSkill}
+                                        onAfterRemoveAction={removeSkill}
                                         text={skill.label}
                                     />
                                 </div>
@@ -369,22 +374,13 @@ const PromptInput = ({
                                 rows={1}
                                 placeholder={placeholder}
                                 {...props}
-                                ref={controlRef}
+                                ref={setControl}
                                 value={text}
-                                disabled={isDisabled}
+                                disabled={disabled}
                                 aria-label={label}
-                                role={menuOpen ? 'combobox' : undefined}
-                                aria-haspopup={skills.length > 0 ? 'listbox' : undefined}
-                                aria-expanded={menuOpen ? true : undefined}
-                                aria-controls={menuOpen ? listId : undefined}
-                                aria-activedescendant={menuOpen && activeValue ? skillOptionId(listId, activeValue) : undefined}
                                 className="plus-field__control plus-prompt-input__control"
                                 onChange={handleChange}
                                 onKeyDown={handleKeyDown}
-                                onBlur={(event) => {
-                                    props.onBlur?.(event);
-                                    closeMenu();
-                                }}
                                 onPaste={(event) => {
                                     props.onPaste?.(event);
                                     // Pasted files attach; pasted text stays text, however long.
@@ -408,7 +404,7 @@ const PromptInput = ({
             {dragOver && <div className="plus-prompt-input__drop" aria-hidden="true">Drop files to attach</div>}
             {refusal && <p className="plus-prompt-input__refusal">{refusal}</p>}
             <div className="plus-prompt-input__live"><VisuallyHidden role="status">{announcement}</VisuallyHidden></div>
-        </div>
+        </div>,
     );
 };
 
@@ -429,6 +425,9 @@ PromptInput.propTypes = {
     /** What the Stop button does while `isLoading`. */
     onStop: PropTypes.func,
     placeholder: PropTypes.string,
+    /** Disables the field, its buttons and the lists. */
+    disabled: PropTypes.bool,
+    /** @deprecated Use `disabled`. */
     isDisabled: PropTypes.bool,
     /** An extra control at the start of the toolbar. */
     startSlot: PropTypes.node,
@@ -444,12 +443,20 @@ PromptInput.propTypes = {
     accept: PropTypes.string,
     /** The most files a message takes. */
     maxFiles: PropTypes.number,
-    /** AI skills a person can pick. With none there is no Skills button and no `/` menu. */
+    /** AI skills a person can pick. With none there is no Skills button and no `/` list. */
     skills: PropTypes.arrayOf(PropTypes.shape({
         value: PropTypes.string.isRequired,
         label: PropTypes.string.isRequired,
         description: PropTypes.string,
         /** A Font Awesome Free name, or an `AiIcon` name. */
+        icon: PropTypes.string,
+    })),
+    /** People or records a person can name. Typing `@` lists them; a pick writes the name in the text. */
+    mentions: PropTypes.arrayOf(PropTypes.shape({
+        value: PropTypes.string.isRequired,
+        label: PropTypes.string.isRequired,
+        description: PropTypes.string,
+        /** Optional: a Font Awesome Free name, or an `AiIcon` name. Nothing is drawn without it. */
         icon: PropTypes.string,
     })),
     /** The picked skill's value, for a controlled field. */

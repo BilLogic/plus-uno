@@ -68,7 +68,7 @@ Don't: Prompt for an in-place edit.
 
 ### Show an unavailable Suggestion as disabled. {#show-an-unavailable-suggestion-as-disabled}
 
-Keep unavailable suggestions visible and disabled. `isDisabled` disables one;
+Keep unavailable suggestions visible and disabled. `disabled` disables one;
 a disabled field or `TagGroup` disables all through `TagContext`, shared with Tag.
 
 Do: Disabled when unavailable.
@@ -143,13 +143,13 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `label` | string (required) | — | The proposed value's words. The accessible name is built from it. |
-| `type` | enum | `'insert'` | `insert` adds a value to the field; `prompt` sends or fills text. |
+| `type` | enum | — | `insert` adds a value to the field; `prompt` sends or fills text. |
 | `value` | any | — | `insert` only: what `onAccept` receives. Defaults to `label`. |
 | `text` | string | — | `prompt` only: the text `onAccept` receives. Defaults to `label`. |
 | `onAccept` | func | — | Called with the value (insert) or the text (prompt), then the click event. |
-| `isDisabled` | bool | — | Disables this suggestion. A disabled field or TagGroup disables all of its suggestions through `TagContext`. |
+| `disabled` | bool | — | Disables this suggestion. A disabled field or TagGroup disables all of its suggestions through `TagContext`. |
 | `onClick` | func | — | Fires on press, before `onAccept`. It never replaces `onAccept`. |
-| `className` | string | `''` | — |
+| `className` | string | — | — |
 | `id` | string | — | — |
 
 ## Variants

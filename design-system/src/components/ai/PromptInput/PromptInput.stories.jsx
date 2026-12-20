@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { expect, fireEvent, fn, userEvent, within, waitFor } from 'storybook/test';
 import PromptInput from './PromptInput';
+import { keys, type } from '@/lib/trustedInput';
 import { iconClass } from '../../../lib/icon';
 import { LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
@@ -29,7 +30,7 @@ export default {
         },
     },
     argTypes: {
-        isDisabled: { control: 'boolean' },
+        disabled: { control: 'boolean' },
         isLoading: { control: 'boolean' },
         placeholder: { control: 'text' },
         label: { control: 'text' },
@@ -314,18 +315,22 @@ export const Skills = () => (
     </div>
 );
 
-/** `/` opens and filters the menu; Enter or Tab picks; Backspace at the start removes. */
+/** `/` opens and filters the list; Enter or Tab picks; Backspace at the start removes. */
 Skills.play = async ({ canvasElement }) => {
     onSkillSend.mockClear();
     const canvas = within(canvasElement);
+    // The list is on the document body, outside the canvas.
+    const body = within(document.body);
     const field = canvas.getByRole('textbox', { name: 'Message to AI chat' });
     const live = canvasElement.querySelector('.plus-prompt-input__live');
 
-    await userEvent.type(field, '/tid');
-    const combo = canvas.getByRole('combobox', { name: 'Message to AI chat' });
-    await expect(combo).toHaveAttribute('aria-expanded', 'true');
-    await expect(canvas.getAllByRole('option')).toHaveLength(1);
-    await userEvent.keyboard('{Enter}');
+    // The list opens on typing the browser calls a person's, which `userEvent` is not.
+    field.focus();
+    await type('/tid');
+    // The text area keeps its role while the list is open.
+    await expect(canvas.getByRole('textbox', { name: 'Message to AI chat' })).toHaveAttribute('aria-controls');
+    await waitFor(() => expect(body.getAllByRole('option')).toHaveLength(1));
+    await keys('Enter');
     await waitFor(() => expect(canvas.getByText('Tidy a note')).toBeVisible());
     await expect(field).toHaveValue('');
     await expect(field).toHaveFocus();
@@ -338,21 +343,60 @@ Skills.play = async ({ canvasElement }) => {
     // user-event keeps its own copy of the value, which the pick's own write
     // does not reach; clearing brings the two back together.
     await userEvent.clear(field);
-    await userEvent.type(field, 'Help /');
-    await userEvent.keyboard('{Escape}');
-    await expect(canvas.queryByRole('listbox')).toBeNull();
+    field.focus();
+    await type('Help /');
+    await keys('Escape');
+    await waitFor(() => expect(body.queryByRole('listbox')).toBeNull());
     await expect(field).toHaveValue('Help /');
     await userEvent.clear(field);
 
-    await userEvent.type(field, '/');
-    await userEvent.keyboard('{ArrowDown}{Tab}');
+    field.focus();
+    await type('/');
+    await keys('ArrowDown', 'Tab');
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Remove skill Tidy a note' })).toBeVisible());
     await userEvent.click(canvas.getByRole('button', { name: 'Remove skill Tidy a note' }));
+    await waitFor(() => expect(canvas.queryByRole('button', { name: 'Remove skill Tidy a note' })).toBeNull());
+    await expect(field).toHaveFocus();
 
     await userEvent.click(canvas.getByRole('button', { name: 'Skills' }));
-    await userEvent.click(canvas.getByRole('option', { name: /Summarize session notes/ }));
+    await body.findByRole('option', { name: /Summarize session notes/ });
+    // Another press closes the list, and the next one opens it again.
+    await userEvent.click(canvas.getByRole('button', { name: 'Skills' }));
+    await waitFor(() => expect(body.queryByRole('listbox')).toBeNull());
+    await expect(canvas.getByRole('button', { name: 'Skills' })).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(canvas.getByRole('button', { name: 'Skills' }));
+    await userEvent.click(await body.findByRole('option', { name: /Summarize session notes/ }));
     await userEvent.click(canvas.getByRole('button', { name: 'Send' }));
     await expect(onSkillSend).toHaveBeenCalledWith('', { skill: 'summarize', attachments: [] });
+};
+
+// Made-up people, for the example only.
+const PEOPLE = [
+    { value: 'maya', label: 'Maya Chen', description: 'Example person' },
+    { value: 'sam', label: 'Sam Ortiz', description: 'Example person' },
+    { value: 'lee', label: 'Lee Park', description: 'Example person' },
+];
+
+export const Mentions = () => (
+    <div style={{ ...wrap, paddingTop: '220px' /* demo frame: room for the list */ }}>
+        <PromptInput label="Message to AI chat" mentions={PEOPLE} onSubmit={fn()} />
+    </div>
+);
+
+/** `@` lists the people; Enter picks one and writes the name in the text. */
+Mentions.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(document.body);
+    const field = canvas.getByRole('textbox', { name: 'Message to AI chat' });
+
+    field.focus();
+    await type('@ma');
+    await waitFor(() => expect(body.getAllByRole('option')).toHaveLength(1));
+    await expect(body.getByRole('listbox', { name: 'Mentions' })).toBeVisible();
+    await keys('Enter');
+    await waitFor(() => expect(body.queryByRole('listbox')).toBeNull());
+    await expect(field).toHaveValue('@Maya Chen ');
+    await expect(field).toHaveFocus();
 };
 
 export const NoSkills = () => (
@@ -396,7 +440,7 @@ export const Focused = () => (
 
 export const Disabled = () => (
     <div style={wrap}>
-        <PromptInput label="Message to AI chat" placeholder="Ask anything" isDisabled onSubmit={fn()} />
+        <PromptInput label="Message to AI chat" placeholder="Ask anything" disabled onSubmit={fn()} />
     </div>
 );
 
@@ -421,7 +465,7 @@ export const Interactive = (args) => {
         </div>
     );
 };
-Interactive.args = { label: 'Message to AI chat', placeholder: 'Ask anything', isDisabled: false, isLoading: false };
+Interactive.args = { label: 'Message to AI chat', placeholder: 'Ask anything', disabled: false, isLoading: false };
 
 /** Grow, then scroll: a prompt longer than five lines grows to its maximum height and scrolls inside itself; the send button stays at the bottom and nothing leaves the field. */
 export const Overflow = () => (

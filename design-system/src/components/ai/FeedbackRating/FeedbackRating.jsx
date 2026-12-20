@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { useAgentLayer } from '@/lib/agentLayer';
 import Button from '../../forms-and-inputs/Button';
 import TextArea from '../../forms-and-inputs/TextArea';
 import VisuallyHidden from '../../text-and-data-display/VisuallyHidden';
@@ -67,20 +68,41 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
         setSent(true);
     };
 
+    const buttons = useAgentLayer(
+        {
+            name: 'feedback-rating',
+            state: { label, rating: rating ?? null, comment, asking },
+            actions: {
+                setRating: (next) => {
+                    if (next !== null && !RATINGS[next]) return;
+                    if (next === (rating ?? null)) return;
+                    // A press on the chosen one clears it; any other press chooses it.
+                    rate(next ?? rating);
+                },
+            },
+        },
+        <div
+            role="group"
+            aria-label={label}
+            data-agent-confirm="Rates this item in the person's name"
+            className="plus-feedback-rating__buttons"
+        >
+            {FEEDBACK_RATINGS.map((key) => (
+                <Button
+                    key={key}
+                    text={RATINGS[key].label}
+                    appearance="subtle"
+                    spacing="compact"
+                    isSelected={rating === key}
+                    onClick={() => rate(key)}
+                />
+            ))}
+        </div>,
+    );
+
     return (
         <div ref={rootRef} className={['plus-feedback-rating', className].filter(Boolean).join(' ')}>
-            <div role="group" aria-label={label} className="plus-feedback-rating__buttons">
-                {FEEDBACK_RATINGS.map((key) => (
-                    <Button
-                        key={key}
-                        text={RATINGS[key].label}
-                        appearance="subtle"
-                        spacing="compact"
-                        isSelected={rating === key}
-                        onClick={() => rate(key)}
-                    />
-                ))}
-            </div>
+            {buttons}
             {asking && (
                 <div className="plus-feedback-rating__ask">
                     <TextArea
@@ -91,7 +113,7 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
                         onChange={(event) => setComment(event.target.value)}
                     />
                     <div className="plus-feedback-rating__actions">
-                        <Button text="Send" appearance="primary" spacing="compact" onClick={send} />
+                        <Button text="Send" appearance="primary" spacing="compact" onClick={send} data-agent-confirm="Sends the comment" />
                     </div>
                 </div>
             )}

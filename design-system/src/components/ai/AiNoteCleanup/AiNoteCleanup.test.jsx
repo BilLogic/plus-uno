@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import AiNoteCleanup from '.';
 
 const SEGMENTS = [{ id: 'a', from: 'hermione', to: 'Hermione' }, ' went ', { id: 'b', from: 'quit', to: 'quiet' }, '.'];
@@ -130,5 +131,31 @@ describe('AiNoteCleanup', () => {
         expect(region).toHaveTextContent('All changes decided');
         expect(screen.getByRole('status')).toBe(region);
         expect(region.closest('[aria-busy="true"]')).toBeNull();
+    });
+});
+
+describe('AiNoteCleanup for an agent', () => {
+    it('reads the note and its changes, and Keep all needs a person', async () => {
+        const agent = createAgent();
+        const onResolve = vi.fn();
+        render(<AiNoteCleanup status="review" label="Session note" value="hermione went quit." onChange={() => {}} segments={SEGMENTS} onResolve={onResolve} />);
+        const entry = agent.snapshot().find((item) => item.component === 'ai-note-cleanup');
+        expect(entry).toMatchObject({
+            label: 'Session note',
+            status: 'review',
+            value: 'hermione went quit.',
+            left: 2,
+            changes: [
+                { id: 'a', from: 'hermione', to: 'Hermione', decision: null },
+                { id: 'b', from: 'quit', to: 'quiet', decision: null },
+            ],
+        });
+
+        const keepAll = agent.snapshot().find((item) => item.label === 'Keep all');
+        expect(keepAll.confirm).toBe('Keeps every change');
+        const result = await agent.act({ steps: [{ ref: keepAll.ref, action: 'press', args: [] }] });
+        expect(result.ok).toBe(false);
+        expect(JSON.stringify(result)).toContain('Needs a person');
+        expect(onResolve).not.toHaveBeenCalled();
     });
 });
