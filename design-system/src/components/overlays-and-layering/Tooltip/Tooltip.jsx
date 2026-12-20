@@ -1,55 +1,11 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Tooltip as SdkTooltip, TooltipContent, TooltipTrigger, createTooltipController } from '@ui-sdk/react/tooltip';
-import { devWarn } from '@/lib/devWarn';
+import { warnRenamed } from '@/lib/legacyProps';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { reportTooltipEscape, useLayer } from '@/lib/overlay';
+import { renderTrigger, reportTooltipEscape, useLayer } from '@/lib/overlay';
 import './Tooltip.scss';
-
-const warned = new Set();
-const warnLegacy = devWarn('Tooltip');
-function warnOnce(oldName, newName) {
-    if (warned.has(oldName)) return;
-    warned.add(oldName);
-    warnLegacy(`\`${oldName}\` is deprecated; use \`${newName}\`.`);
-}
-
-function mergeRefs(...refs) {
-    return (node) => {
-        for (const ref of refs) {
-            if (typeof ref === 'function') ref(node);
-            else if (ref) ref.current = node;
-        }
-    };
-}
-
-function mergeTriggerProps(sdkProps, elementProps, { triggerType, describedBy, ref }) {
-    const merged = { ...sdkProps, ...elementProps, ref };
-    if (triggerType !== 'button' && elementProps.type === undefined) {
-        delete merged.type;
-    }
-    if (describedBy !== undefined) {
-        merged['aria-describedby'] = describedBy;
-    } else {
-        delete merged['aria-describedby'];
-    }
-    for (const key of Object.keys(sdkProps)) {
-        if (/^on[A-Z]/.test(key) && typeof sdkProps[key] === 'function' && typeof elementProps[key] === 'function') {
-            const ownHandler = elementProps[key];
-            const sdkHandler = sdkProps[key];
-            merged[key] = (...args) => {
-                const returned = ownHandler(...args);
-                const event = args[0];
-                if (!(event?.isDefaultPrevented?.() ?? event?.defaultPrevented)) {
-                    sdkHandler(...args);
-                }
-                return returned;
-            };
-        }
-    }
-    return merged;
-}
 
 /**
  * One line of help on hover or focus, built on `@ui-sdk/react/tooltip`.
@@ -77,17 +33,15 @@ const Tooltip = ({
     show,
     delayShow = 250,
     delayHide = 400,
-    ...restTriggerProps
 }) => {
-    if (show !== undefined) warnOnce('show', 'open');
+    if (show !== undefined) warnRenamed('Tooltip', 'show', 'open');
     const controlledOpen = openProp !== undefined ? openProp : show;
 
     const reduced = useMotionReduced();
-    const baseTriggerElement = React.isValidElement(children) ? children : <span>{children}</span>;
+    const triggerElement = React.isValidElement(children) ? children : <span>{children}</span>;
     const disabled = Array.isArray(trigger) ? trigger.length === 0 : !trigger;
 
     const [triggerNode, setTriggerNode] = useState(null);
-    const [contentNode, setContentNode] = useState(null);
     const [controller] = useState(() => createTooltipController());
     const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
     const isControlled = controlledOpen !== undefined;
@@ -99,7 +53,7 @@ const Tooltip = ({
     useEffect(() => {
         if (wasControlled.current && !isControlled) {
             setUncontrolledOpen(false);
-            if (!triggerNode || triggerNode !== document.activeElement) {
+            if (!triggerNode?.matches(':focus-visible')) {
                 controller.close();
             }
         }
@@ -124,31 +78,7 @@ const Tooltip = ({
         },
     });
 
-    const triggerRefState = useRef({ sdkRef: null, restRef: null, ownRef: null });
-    triggerRefState.current = {
-        sdkRef: null,
-        restRef: restTriggerProps.ref,
-        ownRef: baseTriggerElement.props.ref,
-    };
-    const stableTriggerRef = useCallback((node) => {
-        setTriggerNode(node);
-        const { sdkRef, restRef, ownRef } = triggerRefState.current;
-        for (const r of [sdkRef, restRef, ownRef]) {
-            if (typeof r === 'function') r(node);
-            else if (r) r.current = node;
-        }
-    }, []);
-
-    const contentRefLatest = useRef(layer.contentProps.ref);
-    contentRefLatest.current = layer.contentProps.ref;
-    const contentRef = useCallback((node) => {
-        setContentNode(node);
-        const r = contentRefLatest.current;
-        if (typeof r === 'function') r(node);
-        else if (r) r.current = node;
-    }, []);
-
-    const tipText = typeof text === 'string' ? text.trim() : (contentNode?.textContent?.trim() ?? '');
+    const tipText = typeof text === 'string' ? text.trim() : (layer.surfaceNode?.textContent?.trim() ?? '');
     const triggerName = triggerNode
         ? (triggerNode.getAttribute('aria-label')?.trim() || triggerNode.textContent?.trim() || '')
         : '';
@@ -167,23 +97,17 @@ const Tooltip = ({
             container={layer.container}
         >
             <TooltipTrigger
-                render={(sdkProps) => {
-                    triggerRefState.current.sdkRef = sdkProps.ref;
-                    const ownDescribedBy = baseTriggerElement.props['aria-describedby'];
-                    const tipDescribedBy = isOpen && !duplicatesName ? sdkProps['aria-describedby'] : undefined;
-                    const describedBy = [ownDescribedBy, tipDescribedBy].filter(Boolean).join(' ') || undefined;
-                    const merged = mergeTriggerProps(sdkProps, { ...restTriggerProps, ...baseTriggerElement.props }, {
-                        triggerType: baseTriggerElement.type,
-                        describedBy,
-                        ref: stableTriggerRef,
-                    });
-                    return React.cloneElement(baseTriggerElement, merged);
-                }}
+                render={(sdkProps) => renderTrigger(triggerElement, {
+                    ref: setTriggerNode,
+                    'aria-describedby': [
+                        triggerElement.props['aria-describedby'],
+                        isOpen && !duplicatesName ? sdkProps['aria-describedby'] : undefined,
+                    ].filter(Boolean).join(' ') || undefined,
+                })(sdkProps)}
             />
             {(mounted || isOpen) && (
                 <TooltipContent
                     {...layer.contentProps}
-                    ref={contentRef}
                     id={id}
                     role="tooltip"
                     data-reduced={reduced ? 'true' : undefined}

@@ -1,4 +1,5 @@
 import { cloneElement, createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
+import { mergeProps } from '@ui-sdk/react/primitive';
 
 /**
  * The shared overlay module: owns the portal container, the document-wide
@@ -77,7 +78,7 @@ export const reportFocusLost = () => emit('focus-lost');
 
 /**
  * A Tooltip closed on Escape that nothing had handled before it. Why this is a
- * channel and not Base UI's propagation: "An Escape that only a Tooltip
+ * channel and not event propagation: "An Escape that only a Tooltip
  * handled" in this module's header.
  *
  * @param {KeyboardEvent | null | undefined} keyEvent the Escape keydown
@@ -95,7 +96,7 @@ export const reportTooltipEscape = (keyEvent) => {
 
 /**
  * Lets a layer that takes Escape through its own keydown handler (a Section's
- * inline detail) claim an Escape that only a Tooltip inside it handled. Base UI
+ * inline detail) claim an Escape that only a Tooltip inside it handled. ui-sdk
  * stops that press at the Tooltip's trigger, so the layer's handler never
  * hears it. While `active`, a reported Escape from inside `ref`'s node goes to
  * `onEscape` and to nothing else; with layers nested, the innermost by DOM
@@ -420,9 +421,46 @@ const preventTopLayer = (event) => {
 };
 
 /**
+ * Draws a PLUS element as a ui-sdk trigger: pass the result to the trigger
+ * part's `render`. The element's own props win, handlers and refs all run, and
+ * a `type` made for a button stays off a span, div or link.
+ *
+ * @param {React.ReactElement} element
+ * @param {object} [own] props that win over both; an attribute set to undefined here is left off
+ */
+export const renderTrigger = (element, own = {}) => (sdkProps) => {
+    const theirs = { ...sdkProps };
+    if (typeof element.type === 'string' && element.type !== 'button') delete theirs.type;
+    for (const name of Object.keys(own)) if (name !== 'ref') delete theirs[name];
+    return cloneElement(element, mergeProps(theirs, element.props, own));
+};
+
+/**
+ * True when neither the asked side nor its opposite has room, so a `left` or
+ * `right` surface opens below instead, as on a phone. ui-sdk tries only the
+ * opposite side.
+ */
+function useNoRoomBeside({ open, side, anchor, surface, sideOffset }) {
+    const [noRoom, setNoRoom] = useState(false);
+    useLayoutEffect(() => {
+        // Kept while closing, so the surface leaves from where it was.
+        if (!open || !surface || !anchor?.getBoundingClientRect) return undefined;
+        const measure = () => {
+            const box = anchor.getBoundingClientRect();
+            const room = Math.max(box.left, document.documentElement.clientWidth - box.right);
+            setNoRoom(surface.offsetWidth + sideOffset + SCREEN_GAP > room);
+        };
+        measure();
+        window.addEventListener('resize', measure);
+        return () => window.removeEventListener('resize', measure);
+    }, [open, anchor, surface, sideOffset]);
+    return noRoom && (side === 'left' || side === 'right');
+}
+
+/**
  * Shared floating layer hook for ui-sdk Popup, Tooltip, Spotlight, and later
- * movers. Returns `container`, `contentProps` for the ui-sdk content part, and
- * a guarded `onOpenChange`.
+ * movers. Returns `container`, `contentProps` for the ui-sdk content part, a
+ * guarded `onOpenChange`, and `onDismissAttempt` for a root that can be pinned.
  */
 export function useLayer({
     placement,
@@ -511,8 +549,24 @@ export function useLayer({
         }
     };
 
+    const { side, align } = sideAlignOf(placement);
+    const noRoomBeside = useNoRoomBeside({
+        open: open && !bounded,
+        side,
+        anchor: anchorElement ?? triggerNode,
+        surface: surfaceNode,
+        sideOffset,
+    });
+
+    // A pinned root refuses Escape before `onOpenChange` runs, but has already
+    // prevented it, so the press is let go here for the Modal or Panel behind.
+    const onDismissAttempt = ({ reason, event }) => {
+        if (reason === 'escape-key' && event) letGoEscapes.add(event);
+    };
+
     const contentProps = {
-        ...sideAlignOf(placement),
+        side: noRoomBeside ? 'bottom' : side,
+        align,
         sideOffset,
         collisionPadding: bounded ? BOUNDED_COLLISION_PADDING : SCREEN_GAP,
         ...(anchor !== undefined ? { anchor: anchorElement ?? undefined } : {}),
@@ -524,9 +578,10 @@ export function useLayer({
 
     return {
         container: resolvedContainer,
-        anchorElement,
+        surfaceNode,
         contentProps,
         onOpenChange: handleOpenChange,
+        onDismissAttempt,
     };
 }
 

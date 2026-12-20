@@ -2,28 +2,11 @@ import React, { useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@ui-sdk/react/hover-card';
-import { devWarn } from '@/lib/devWarn';
+import { warnRenamed } from '@/lib/legacyProps';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
-import { POPUP_PLACEMENTS, POPUP_OFFSET, isButtonLike, useLayer } from '@/lib/overlay';
+import { POPUP_PLACEMENTS, POPUP_OFFSET, isButtonLike, renderTrigger, useLayer } from '@/lib/overlay';
 import './Popup.scss';
-
-const warned = new Set();
-const warnLegacy = devWarn('Popup');
-function warnOnce(oldName, newName) {
-    if (warned.has(oldName)) return;
-    warned.add(oldName);
-    warnLegacy(`\`${oldName}\` is deprecated; use \`${newName}\`.`);
-}
-
-function mergeRefs(a, b, c) {
-    return (node) => {
-        for (const ref of [a, b, c]) {
-            if (typeof ref === 'function') ref(node);
-            else if (ref) ref.current = node;
-        }
-    };
-}
 
 /**
  * The `width` options. `auto` hugs one list: at least the trigger, 160 to 320
@@ -88,9 +71,9 @@ const Popup = ({
     id,
     ...props
 }) => {
-    if (show !== undefined) warnOnce('show', 'open');
-    if (defaultShow !== undefined) warnOnce('defaultShow', 'defaultOpen');
-    if (onToggle !== undefined) warnOnce('onToggle', 'onOpenChange');
+    if (show !== undefined) warnRenamed('Popup', 'show', 'open');
+    if (defaultShow !== undefined) warnRenamed('Popup', 'defaultShow', 'defaultOpen');
+    if (onToggle !== undefined) warnRenamed('Popup', 'onToggle', 'onOpenChange');
 
     const controlledOpen = openProp !== undefined ? openProp : show;
     const resolvedDefaultOpen = defaultOpenProp !== undefined ? defaultOpenProp : (defaultShow ?? false);
@@ -108,13 +91,9 @@ const Popup = ({
     const isOpen = controlledOpen !== undefined ? Boolean(controlledOpen) : uncontrolledOpen;
     const keyboardOpen = useKeyboardOpen(isOpen);
 
-    const [instant, setInstant] = useState(false);
     const [triggerNode, setTriggerNode] = useState(null);
 
     const handleOpenChange = (next, details) => {
-        if (next) {
-            setInstant(details?.source === 'keyboard' || details?.source === 'virtual');
-        }
         if (controlledOpen === undefined) setUncontrolledOpen(next);
         resolvedOnOpenChange?.(next, details);
     };
@@ -172,36 +151,11 @@ const Popup = ({
         </>
     );
 
-    const renderTrigger = (sdkProps) => {
-        const merged = {
-            ...sdkProps,
-            ...triggerElement.props,
-            id: triggerId,
-            ref: mergeRefs(sdkProps.ref, triggerElement.props?.ref, setTriggerNode),
-        };
-        if (!isLinkPreview && !expandable) {
-            delete merged['aria-haspopup'];
-            delete merged['aria-expanded'];
-        }
-        if (typeof triggerElement.type === 'string' && triggerElement.type !== 'button' && triggerElement.props?.type === undefined) {
-            delete merged.type;
-        }
-        for (const key of Object.keys(sdkProps)) {
-            if (/^on[A-Z]/.test(key) && typeof sdkProps[key] === 'function' && typeof triggerElement.props?.[key] === 'function') {
-                const ownHandler = triggerElement.props[key];
-                const sdkHandler = sdkProps[key];
-                merged[key] = (...args) => {
-                    const returned = ownHandler(...args);
-                    const event = args[0];
-                    if (!(event?.isDefaultPrevented?.() ?? event?.defaultPrevented)) {
-                        sdkHandler(...args);
-                    }
-                    return returned;
-                };
-            }
-        }
-        return React.cloneElement(triggerElement, merged);
-    };
+    const drawTrigger = hasTrigger ? renderTrigger(triggerElement, {
+        id: triggerId,
+        ref: setTriggerNode,
+        ...(!isLinkPreview && !expandable ? { 'aria-haspopup': undefined, 'aria-expanded': undefined } : {}),
+    }) : undefined;
 
     if (isLinkPreview) {
         return (
@@ -211,7 +165,7 @@ const Popup = ({
                 delay={300}
                 container={layer.container}
             >
-                {hasTrigger && <HoverCardTrigger render={renderTrigger} />}
+                {hasTrigger && <HoverCardTrigger render={drawTrigger} />}
                 <HoverCardContent
                     {...layer.contentProps}
                     data-reduced={reduced ? 'true' : undefined}
@@ -230,12 +184,13 @@ const Popup = ({
         <Popover
             open={isOpen}
             onOpenChange={layer.onOpenChange}
+            onDismissAttempt={layer.onDismissAttempt}
             openOnHover={hasHoverOrFocus}
             delay={300}
             dismissible={dismissible}
             container={layer.container}
         >
-            {hasTrigger && <PopoverTrigger render={renderTrigger} />}
+            {hasTrigger && <PopoverTrigger render={drawTrigger} />}
             <PopoverContent
                 {...layer.contentProps}
                 data-reduced={reduced ? 'true' : undefined}
@@ -243,7 +198,7 @@ const Popup = ({
                 id={id}
                 className={contentClasses}
                 initialFocus={resolvedInitialFocus}
-                finalFocus={dismissible ? (hasTrigger ? undefined : (layer.anchorElement ?? undefined)) : 'none'}
+                finalFocus={dismissible ? undefined : 'none'}
                 aria-label={label}
                 aria-labelledby={labelledBy}
                 {...props}
