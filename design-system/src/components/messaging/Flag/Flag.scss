@@ -26,6 +26,11 @@
     to { opacity: 1; }
 }
 
+@keyframes plus-flag-countdown {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+}
+
 @keyframes plus-flag-exit {
     to { transform: translate(calc(100% + var(--popup-gap-screen)), calc(-100% - var(--popup-gap-screen))); }
 }
@@ -41,6 +46,15 @@
     background-color: var(--ds-surface-overlay);
     border-radius: var(--popup-radius);
     box-shadow: var(--ds-shadow-overlay);
+    // Where each starts; ui-sdk writes the live value on the flag: how far a swipe has carried it,
+    // and the time it stays.
+    --toast-swipe-x: 0px;
+    --toast-swipe-y: 0px;
+    --toast-duration: initial;
+    translate: var(--toast-swipe-x) var(--toast-swipe-y);
+
+    // F6 and Tab focus the flag itself.
+    @include plus-state((), $ring: true);
 
     // Enters from the top-right corner on `spatial.default` while it fades in on
     // `appearance.default`; Notify sounds as it lands. It travels its own
@@ -48,7 +62,7 @@
     @include overlay-motion(plus-flag-slide-in, plus-flag-exit, default, default, plus-flag-fade-in, plus-flag-fade);
 
     // Timed (Undo): the corners step down from 12 to 4, and the bar is the top cap, clipped by them.
-    // Flag.jsx empties the bar over `delay`, linear; hover or focus pauses it and dims it.
+    // The bar empties over the time ui-sdk gives the flag, linear; a pause holds it and dims it.
     // Reduced motion keeps the countdown: it is information, not movement.
     &.plus-flag--timer {
         position: relative;
@@ -76,10 +90,18 @@
             transition: none;
             transform-origin: left;
         }
+
+        &[data-counting] .plus-progressbar-fill {
+            animation: plus-flag-countdown var(--toast-duration) linear forwards;
+        }
     }
 
-    &[data-paused='true'] .plus-flag-timer {
+    &[data-paused] .plus-flag-timer {
         opacity: var(--ds-opacity-disabled);
+
+        .plus-progressbar-fill {
+            animation-play-state: paused;
+        }
     }
 
     // --- ICON: 16, in a box one title line tall ---
@@ -337,6 +359,8 @@
     flex-direction: column;
     gap: var(--flag-stack);
     padding: var(--popup-gap-screen);
+    // The centered positions below place it; ui-sdk's own centering would move it twice.
+    translate: none;
 
     &[data-container-position='fixed'] {
         position: fixed;
@@ -399,6 +423,12 @@
         bottom: 0;
         right: 0;
     }
+}
+
+// The list, and the region of a flag on its own, take no part in layout.
+.plus-flag-list,
+.plus-flag-lone {
+    display: contents;
 }
 
 // Storybook interactive: keep flags inside the preview (override BS position-fixed + corner utilities)

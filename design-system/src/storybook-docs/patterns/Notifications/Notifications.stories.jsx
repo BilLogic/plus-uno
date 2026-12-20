@@ -56,7 +56,7 @@ export const CarrierFlag = {
         await expectFullScale(canvasElement);
         await expect(canvas.getByText('Session logged'), 'the title names the event').toBeInTheDocument();
         await expect(canvas.getByText(/supervisor will see it Friday/), 'one line gives the next step').toBeInTheDocument();
-        await expect(canvas.getByRole('status'), 'a success Flag is a polite status').toBeInTheDocument();
+        await expect(canvas.getByRole('listitem', { name: 'Session logged' }), 'the Flag is named by its title').toBeInTheDocument();
         await userEvent.click(canvas.getByRole('button', { name: 'Dismiss flag' }));
         await waitFor(() => expect(canvas.queryByText('Session logged')).toBeNull());
         await fitsCanvas(canvasElement);
@@ -210,7 +210,7 @@ export const KeyFlagStack = {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
         await expect(canvas.getByText('Note saved')).toBeInTheDocument();
-        await expect(canvas.getAllByRole('status'), 'default Flags are polite statuses').toHaveLength(2);
+        await expect(canvas.getAllByRole('listitem'), 'each Flag is its own message').toHaveLength(2);
         const dismissButtons = canvas.getAllByRole('button', { name: 'Dismiss flag' });
         await expect(dismissButtons, 'each default Flag has its ×').toHaveLength(2);
         await userEvent.click(dismissButtons[0]);

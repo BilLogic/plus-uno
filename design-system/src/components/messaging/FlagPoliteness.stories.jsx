@@ -1,5 +1,5 @@
 import React from 'react';
-import { expect, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 
 import { Flag } from './Flag';
 
@@ -40,10 +40,10 @@ const stack = { display: 'flex', flexDirection: 'column', gap: '16px', alignItem
 
 export const PolitenessFollowsTheMessage = () => (
     <div style={stack}>
-        <Flag appearance="success" title="Saved" show autohide={false} data-testid="tp-success">
+        <Flag appearance="success" title="Saved" autohide={false} data-testid="tp-success">
             Your changes are saved.
         </Flag>
-        <Flag appearance="error" title="Upload failed" show autohide={false} data-testid="tp-danger">
+        <Flag appearance="error" title="Upload failed" autohide={false} data-testid="tp-danger">
             The file was larger than 10 MB.
         </Flag>
     </div>
@@ -52,18 +52,20 @@ export const PolitenessFollowsTheMessage = () => (
 PolitenessFollowsTheMessage.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // A confirmation waits its turn. This was `alert`/`assertive` before.
     const success = canvas.getByTestId('tp-success');
-    await expect(success.getAttribute('role')).toBe('status');
-    await expect(success.getAttribute('aria-live')).toBe('polite');
-
-    // A failure does not.
     const danger = canvas.getByTestId('tp-danger');
-    await expect(danger.getAttribute('role')).toBe('alert');
-    await expect(danger.getAttribute('aria-live')).toBe('assertive');
+    const spoken = (politeness) => [...canvasElement.ownerDocument.querySelectorAll(`[aria-live="${politeness}"]`)].map((el) => el.textContent).join(' ');
 
-    // Either way the whole flag is read as one thing, not word by word.
-    await expect(success.getAttribute('aria-atomic')).toBe('true');
+    // A failure interrupts; a confirmation waits its turn.
+    await waitFor(() => expect(spoken('assertive')).toContain('Upload failed'));
+    await waitFor(() => expect(spoken('polite')).toContain('Saved'));
+    await expect(spoken('assertive')).not.toContain('Saved');
+
+    // ui-sdk reads them out, so the flag on screen is never a second live region.
+    for (const flag of [success, danger]) {
+        await expect(flag).not.toHaveAttribute('aria-live');
+        await expect(flag.getAttribute('role')).toBeNull();
+    }
 
     // And the style icon is decoration — every other icon in these components
     // is hidden and this one was not.

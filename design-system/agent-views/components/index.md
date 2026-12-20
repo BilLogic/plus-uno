@@ -99,7 +99,7 @@ A template is a shell that owns the frame (fill, pad, radius, elevation) and lea
 |   | [`Panel`](../../src/templates/Panel/Panel.mdx) | `import { Panel } from '@/templates';` | A full-height layer with no Blanket. Details floats over the right of the Page at every width; Notifications, the Inbox, sits at the start beside the Sidebar. Two types: Details and Notifications. Only the AI panel docks, as a Frame region. |
 |   | [`Popup`](../../src/templates/Popup/Popup.mdx) | `import { Popup } from '@/components';` | A floating layer that hangs off its trigger and closes on an outside click. Six types: menu, profile menu, select list, content, filter menu and stacked filter menu. |
 
-## UI components (102)
+## UI components (103)
 
 - [Accordion](../../src/components/layout-and-structure/Accordion/index.md)
 - [AiChat](../../src/components/ai/AiChat/index.md)
@@ -180,6 +180,7 @@ A template is a shell that owns the frame (fill, pad, radius, elevation) and lea
 - [SectionMessage](../../src/components/messaging/SectionMessage/index.md)
 - [SegmentedControl](../../src/components/forms-and-inputs/SegmentedControl/index.md)
 - [Select](../../src/components/forms-and-inputs/Select/index.md)
+- [Separator](../../src/components/layout-and-structure/Separator/index.md)
 - [SettingRow](../../src/components/forms-and-inputs/SettingRow/index.md)
 - [Sidebar](../../src/components/navigation/Sidebar/index.md)
 - [Skeleton](../../src/components/loading/Skeleton/index.md)

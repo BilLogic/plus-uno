@@ -62,7 +62,7 @@ A selected option, active tab or chosen tile takes `Border/selected` (2 px) in `
 
 ## Dividers
 
-- Space comes first. Add a 1 px line (`Border/default` in `color/border/default`) only when spacing alone does not separate two groups.
+- Space comes first. Add a Separator, a 1 px line (`Border/default` in `color/border/default`), only when spacing alone does not separate two groups.
 - A horizontal rule spans the content width of its container. A vertical rule sits between controls and takes their height.
 - A heavier or colored line is a state, not a divider.
 

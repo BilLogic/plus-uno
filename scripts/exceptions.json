@@ -398,27 +398,11 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Range.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Rating.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Rating.isRequired",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "RichTextEditor.isDisabled",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
           "at": "RichTextEditor.isReadOnly",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "SegmentedControl.isDisabled",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -495,18 +479,6 @@
         },
         {
           "at": "TimePicker.isReadOnly",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Toggle.isChecked",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Toggle.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Toggle.isReadOnly",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -750,10 +722,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Flag",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "Frame",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -814,19 +782,7 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Range",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Rating",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "SectionMessage",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "SegmentedControl",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -846,10 +802,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Tag",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "TagGroup",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -858,7 +810,7 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Toggle",
+          "at": "Tag",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {

@@ -574,7 +574,7 @@ describe('Training › LessonsPage', () => {
                 />
             );
 
-            const flag = screen.getByRole('status');
+            const flag = screen.getByRole('listitem', { name: 'Lesson complete' });
             expect(flag).toBeInTheDocument();
             expect(within(flag).getByText('Lesson complete')).toBeInTheDocument();
         });

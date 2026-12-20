@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import Toggle from './Toggle';
+import Fieldset from '../Fieldset';
 
 /**
  * Toggle, driven the way a page uses it: through its label, the click, the
@@ -13,16 +15,13 @@ import Toggle from './Toggle';
 const toggle = (name = 'Session reminders') => screen.getByRole('switch', { name });
 const submitted = (form) => [...new FormData(form).entries()];
 
-const Controlled = ({ start = false, onChange, ...props }) => {
+const Controlled = ({ start = false, ...props }) => {
     const [on, setOn] = useState(start);
     return (
         <Toggle
             label="Session reminders"
-            isChecked={on}
-            onChange={(event) => {
-                setOn(event.target.checked);
-                onChange?.(event);
-            }}
+            checked={on}
+            onCheckedChange={setOn}
             {...props}
         />
     );
@@ -91,17 +90,17 @@ describe('Toggle, switching', () => {
 
     it('stays as it was when a controlled page refuses the change, though it reports it', async () => {
         const user = userEvent.setup();
-        const onChange = vi.fn();
-        render(<Toggle label="Session reminders" isChecked onChange={onChange} />);
+        const onCheckedChange = vi.fn();
+        render(<Toggle label="Session reminders" checked onCheckedChange={onCheckedChange} />);
         await user.click(toggle());
-        expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ target: expect.objectContaining({ checked: false }) }));
+        expect(onCheckedChange).toHaveBeenCalledWith(false, expect.anything());
         expect(toggle()).toHaveAttribute('aria-checked', 'true');
     });
 
-    it('follows isChecked when the page changes it from outside', () => {
-        const { rerender } = render(<Toggle label="Session reminders" isChecked={false} onChange={() => {}} />);
+    it('follows checked when the page changes it from outside', () => {
+        const { rerender } = render(<Toggle label="Session reminders" checked={false} onCheckedChange={() => {}} />);
         expect(toggle()).toHaveAttribute('aria-checked', 'false');
-        rerender(<Toggle label="Session reminders" isChecked onChange={() => {}} />);
+        rerender(<Toggle label="Session reminders" checked onCheckedChange={() => {}} />);
         expect(toggle()).toHaveAttribute('aria-checked', 'true');
     });
 });
@@ -121,18 +120,18 @@ describe('Toggle, keyboard', () => {
         expect(onBlur).toHaveBeenCalledTimes(1);
     });
 
-    it('switches with Enter as well as Space, one change per press', async () => {
+    it('leaves Enter to the form around it, as a Checkbox does', async () => {
         const user = userEvent.setup();
-        const onChange = vi.fn();
-        render(<Toggle label="Session reminders" onChange={onChange} />);
+        const onSubmit = vi.fn((event) => event.preventDefault());
+        render(
+            <form onSubmit={onSubmit}>
+                <Toggle label="Session reminders" name="reminders" />
+            </form>,
+        );
         await user.tab();
         await user.keyboard('{Enter}');
-        expect(toggle()).toHaveAttribute('aria-checked', 'true');
-        expect(onChange).toHaveBeenCalledTimes(1);
-        expect(onChange.mock.calls[0][0].target.checked).toBe(true);
-        await user.keyboard('{Enter}');
         expect(toggle()).toHaveAttribute('aria-checked', 'false');
-        expect(onChange).toHaveBeenCalledTimes(2);
+        expect(onSubmit).toHaveBeenCalledTimes(1);
     });
 
     it('is a stop in the tab order for each toggle, in page order', async () => {
@@ -164,7 +163,7 @@ describe('Toggle, disabled, read-only and loading', () => {
     it('is disabled: not focusable, not switchable, silent', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Toggle label="Session reminders" isDisabled onChange={onChange} />);
+        render(<Toggle label="Session reminders" disabled onChange={onChange} />);
         await user.tab();
         expect(toggle()).not.toHaveFocus();
         await user.click(toggle());
@@ -175,7 +174,7 @@ describe('Toggle, disabled, read-only and loading', () => {
     it('is read-only: announced read-only, focusable, and will not switch by click or key', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Toggle label="Session reminders" defaultChecked isReadOnly onChange={onChange} />);
+        render(<Toggle label="Session reminders" defaultChecked readOnly onChange={onChange} />);
         expect(toggle()).toHaveAttribute('aria-readonly', 'true');
         await user.tab();
         expect(toggle()).toHaveFocus();
@@ -237,7 +236,7 @@ describe('Toggle, in a form', () => {
     it('leaves a disabled toggle out of the form', () => {
         render(
             <form data-testid="form">
-                <Toggle label="Session reminders" name="reminders" defaultChecked isDisabled />
+                <Toggle label="Session reminders" name="reminders" defaultChecked disabled />
             </form>,
         );
         expect(submitted(screen.getByTestId('form'))).toEqual([]);
@@ -252,8 +251,24 @@ describe('Toggle, in a form', () => {
                 </fieldset>
             </form>,
         );
+        await waitFor(() => expect(toggle()).toHaveAttribute('data-disabled'));
         await user.click(toggle());
         expect(toggle()).toHaveAttribute('aria-checked', 'true');
+        expect(submitted(screen.getByTestId('form'))).toEqual([]);
+    });
+
+    it('is disabled by a disabled Fieldset around it', async () => {
+        const user = userEvent.setup();
+        render(
+            <form data-testid="form">
+                <Fieldset legend="Emails" disabled>
+                    <Toggle label="Session reminders" name="reminders" defaultChecked />
+                </Fieldset>
+            </form>,
+        );
+        await user.click(toggle());
+        expect(toggle()).toHaveAttribute('aria-checked', 'true');
+        expect(toggle()).toHaveAttribute('aria-disabled', 'true');
         expect(submitted(screen.getByTestId('form'))).toEqual([]);
     });
 
@@ -281,5 +296,62 @@ describe('Toggle, in a form', () => {
         await user.click(toggle());
         await user.click(screen.getByRole('button', { name: 'Reset' }));
         expect(submitted(screen.getByTestId('form'))).toEqual([]);
+    });
+});
+
+describe('Toggle, old prop names', () => {
+    it('reads isChecked, isDisabled and isReadOnly as the new names', () => {
+        render(
+            <>
+                <Toggle label="On" isChecked onChange={() => {}} />
+                <Toggle label="Off limits" isDisabled />
+                <Toggle label="Fixed" isReadOnly />
+            </>,
+        );
+        expect(toggle('On')).toHaveAttribute('aria-checked', 'true');
+        expect(toggle('Off limits')).toHaveAttribute('aria-disabled', 'true');
+        expect(toggle('Fixed')).toHaveAttribute('aria-readonly', 'true');
+    });
+});
+
+describe('Toggle, role', () => {
+    it('is announced as the role it is given, instead of switch', async () => {
+        const user = userEvent.setup();
+        render(<Toggle label="Session reminders" role="checkbox" />);
+        const box = screen.getByRole('checkbox', { name: 'Session reminders' });
+        await user.click(box);
+        expect(box).toHaveAttribute('aria-checked', 'true');
+    });
+});
+
+describe('Toggle, agent layer', () => {
+    it('shares its name and state, switches on request, and refuses when disabled, read-only or loading', async () => {
+        const agent = createAgent();
+        const onCheckedChange = vi.fn();
+        render(
+            <>
+                <Toggle label="Session reminders" onCheckedChange={onCheckedChange} />
+                <Toggle label="Off limits" disabled />
+                <Toggle label="Fixed" defaultChecked readOnly />
+                <Toggle label="Being saved" isLoading />
+            </>,
+        );
+        const shared = (label) => agent.snapshot().find((item) => item.label === label);
+        const set = (label, next) => agent.act({ steps: [{ ref: label, action: 'setChecked', args: [next] }] });
+
+        expect(shared('Session reminders')).toMatchObject({ component: 'switch', checked: false });
+        expect(shared('Off limits')).toMatchObject({ checked: false, disabled: true });
+        expect(shared('Fixed')).toMatchObject({ checked: true });
+
+        await set('Session reminders', true);
+        expect(onCheckedChange).toHaveBeenCalledWith(true, expect.objectContaining({ source: 'agent' }));
+        expect(shared('Session reminders')).toMatchObject({ checked: true });
+
+        await set('Off limits', true);
+        await set('Fixed', false);
+        await set('Being saved', true);
+        expect(toggle('Off limits')).toHaveAttribute('aria-checked', 'false');
+        expect(toggle('Fixed')).toHaveAttribute('aria-checked', 'true');
+        expect(toggle('Being saved')).toHaveAttribute('aria-checked', 'false');
     });
 });
