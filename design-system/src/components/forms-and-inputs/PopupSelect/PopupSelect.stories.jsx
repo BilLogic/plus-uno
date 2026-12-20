@@ -229,10 +229,14 @@ export const Searchable = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
+        const { defaultView: view } = canvasElement.ownerDocument;
+        const scrolled = view.scrollY;
         await userEvent.click(canvas.getByRole('button', { name: 'Site' }));
         const menu = await openMenu(canvasElement);
         const search = within(menu).getByRole('combobox', { name: 'Search site' });
         await expect(search).toHaveFocus();
+        // Opening never moves the page.
+        await expect(view.scrollY).toBe(scrolled);
         await userEvent.type(search, 'lin');
         await waitFor(() => expect(within(menu).getAllByRole('option')).toHaveLength(2));
         await userEvent.keyboard('{Enter}');

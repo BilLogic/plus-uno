@@ -13509,6 +13509,7 @@
   .plus-listbox--floating {
     inset: auto;
     margin: 0;
+    padding: 0;
     color: var(--ds-text);
     position: fixed;
     z-index: var(--plus-listbox-z-index);

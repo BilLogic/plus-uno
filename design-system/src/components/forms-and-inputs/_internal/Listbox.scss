@@ -44,10 +44,11 @@
 /* In a portal: ui-sdk places it against its field. At least the field's width,
    and free to grow with its content to the cap. */
 .plus-listbox--floating {
-    // Undo the browser's `[popover]` style: it centers with auto margins and pins
-    // every edge. ui-sdk places the surface with inline top and left.
+    // Undo the browser's `[popover]` style: it centers with auto margins, pins
+    // every edge and pads the surface. ui-sdk places it with inline top and left.
     inset: auto;
     margin: 0;
+    padding: 0;
     color: var(--ds-text);
     position: fixed;
     z-index: var(--plus-listbox-z-index);

@@ -21,6 +21,9 @@ export const POPUP_SELECT_PLACEMENTS = ['bottom-start', 'bottom-end'];
 
 export const POPUP_SELECT_SPACINGS = ['default', 'compact'];
 
+/** The search takes focus as it mounts. `autoFocus` would scroll the page to it before the popup is placed. */
+const focusInPlace = (node) => node?.focus({ preventScroll: true });
+
 /**
  * Popup select: one list in a Popup, applied the moment a row is picked.
  *
@@ -156,11 +159,11 @@ const PopupSelect = (rawProps) => {
                 <FieldLabel htmlFor={`${baseId}-search`} hidden>{searchLabel}</FieldLabel>
                 <FieldBox spacing="compact" elemBefore={<Icon name="magnifying-glass" />}>
                     <ComboboxInput
+                        ref={focusInPlace}
                         id={`${baseId}-search`}
                         className="plus-field__control plus-text-field__control"
                         placeholder={searchPlaceholder}
                         autoComplete="off"
-                        autoFocus
                     />
                 </FieldBox>
             </FieldFrame>
