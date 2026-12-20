@@ -205,7 +205,7 @@ authored half, counted rather than assumed.
 | [TextField](TextField/index.md) | 41 | ✅ | ✅ | ✅ |
 | [TimePicker](TimePicker/index.md) | 17 | ✅ | ✅ | ✅ |
 | [Toggle](Toggle/index.md) | 23 | ✅ | ✅ | ✅ |
-| [TreeSelect](TreeSelect/index.md) | 18 | ✅ | ✅ | ✅ |
+| [TreeSelect](TreeSelect/index.md) | 19 | ✅ | ✅ | ✅ |
 
 **Authored coverage:** When to use 38/39 (97%) · Correct/incorrect 36/39 (92%) · Accessibility 38/39 (97%)
 

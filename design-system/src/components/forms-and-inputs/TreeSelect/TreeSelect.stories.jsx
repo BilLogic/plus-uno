@@ -55,11 +55,11 @@ export default {
             options: ['default', 'compact'],
             table: { category: 'Design' },
         },
-        isDisabled: {
+        disabled: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
-        isInvalid: {
+        invalid: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
@@ -196,9 +196,9 @@ export const Interactive = (args) => {
                 onChange={setValue}
                 isMulti={args.isMulti}
                 spacing={args.spacing}
-                isDisabled={args.isDisabled}
-                isInvalid={args.isInvalid}
-                errorMessage={args.isInvalid ? 'Pick a topic.' : undefined}
+                disabled={args.disabled}
+                invalid={args.invalid}
+                errorMessage={args.invalid ? 'Pick a topic.' : undefined}
                 placeholder={args.placeholder}
             />
             {selectionSummary && (
@@ -215,8 +215,8 @@ Interactive.args = {
     label: 'Topic',
     isMulti: true,
     spacing: 'default',
-    isDisabled: false,
-    isInvalid: false,
+    disabled: false,
+    invalid: false,
     placeholder: 'Please select',
 };
 
@@ -243,12 +243,12 @@ export const Focused = {
 };
 
 export const FieldDisabled = {
-    render: () => <div style={wrap}><TreeSelect id="treeselect-ex-disabled" label="Topic" options={sampleOptions} value={[]} onChange={() => {}} placeholder="Please select" isDisabled /></div>,
+    render: () => <div style={wrap}><TreeSelect id="treeselect-ex-disabled" label="Topic" options={sampleOptions} value={[]} onChange={() => {}} placeholder="Please select" disabled /></div>,
     play: async ({ canvasElement }) => expectDisabled(canvasElement, controlOf(canvasElement)),
 };
 
 export const FieldInvalid = {
-    render: () => <div style={wrap}><TreeSelect id="treeselect-ex-invalid" label="Topic" options={sampleOptions} value={[]} onChange={() => {}} placeholder="Please select" isInvalid errorMessage="Pick a topic." /></div>,
+    render: () => <div style={wrap}><TreeSelect id="treeselect-ex-invalid" label="Topic" options={sampleOptions} value={[]} onChange={() => {}} placeholder="Please select" invalid errorMessage="Pick a topic." /></div>,
     play: async ({ canvasElement }) => expectInvalid(canvasElement, controlOf(canvasElement)),
 };
 

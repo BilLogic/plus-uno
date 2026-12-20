@@ -223,29 +223,29 @@ A filled field shows the choice; an empty one cannot confirm it.
 
 ### Mark a failed pick on the field.
 
-With `isInvalid`, the field draws the danger border and icon, and `errorMessage` replaces the caption.
+With `invalid`, the field draws the danger border and icon, and `errorMessage` replaces the caption.
 
 <DoDontPair
-    doExample={<TreeSelect label="Topic" options={topicOptions} value="" onChange={() => {}} isInvalid errorMessage="Pick a topic." />}
+    doExample={<TreeSelect label="Topic" options={topicOptions} value="" onValueChange={() => {}} invalid errorMessage="Pick a topic." />}
     doCaption="A failed pick draws the danger border, so the error is seen at the field."
-    dontExample={<TreeSelect label="Topic" options={topicOptions} value="" onChange={() => {}} caption="Pick a topic." />}
+    dontExample={<TreeSelect label="Topic" options={topicOptions} value="" onValueChange={() => {}} caption="Pick a topic." />}
     dontCaption="A failed pick still draws the normal border, so nothing marks the error."
 />
 
-### Checking a parent is shorthand for checking every descendant.
+### Checking a parent checks its enabled descendants.
 
-With `isMulti`, picking a parent node cascades the check to its whole
-subtree, and a branch with only some descendants checked shows an
-indeterminate mark rather than fully checked or unchecked. `value` always
-reflects the actual set of checked nodes, parents included once their
-subtree is complete.
+With `isMulti`, picking a parent node cascades the check to its enabled
+descendants, while a disabled child is left alone when its parent is checked.
+A branch with only some descendants checked shows an indeterminate mark rather
+than fully checked or unchecked. `value` reflects the actual set of checked
+nodes, including parents whose enabled subtree is complete.
 
 ```jsx
 <TreeSelect
     label="Topics"
     isMulti
     value={topics}
-    onChange={setTopics}
+    onValueChange={setTopics}
     options={[
         { value: 'roosevelt-k8', label: 'Roosevelt K-8', children: [
             { value: 'roosevelt-mon', label: 'Monday 3:30 PM' },
@@ -283,13 +283,10 @@ The full value opens in a Tooltip on hover and focus, only while it is clipped. 
 
 ## Accessibility
 
-- **Keyboard matches what's visible.** Up/Down move between the currently
-  expanded rows only, never into a collapsed branch's hidden children.
-- **Checked state is explicit, including partial.** A parent with some but
-  not all descendants checked is marked indeterminate, not silently rounded
-  up or down to a checked or unchecked state.
-- **Without a visible label, name the field explicitly** with `aria-label`
-  or `aria-labelledby` — `label` is optional, but an accessible name isn't.
+- **Keyboard matches what is visible.** Down, Enter, and Space on the field open the tree. Inside the tree, Up and Down move between visible rows only, Home and End jump to the first and last visible rows, Right opens a branch or steps in, Left closes an open branch or steps out, typing a letter jumps to a matching option, asterisk opens sibling branches, Enter or Space picks or checks a row, and Escape closes the popup and returns focus to the field.
+- **Checked state is explicit, including partial.** A parent with some but not all descendants checked is marked indeterminate, and a disabled child stays untouched when its parent is checked.
+- **Without a visible label, name the field explicitly** with `aria-label` or `aria-labelledby`. While `label` is optional, an accessible name is required.
+- **Agents can read and set the closed field.** Even while closed, the field exposes its value, flat options list (with parent and disabled state), open state, multiple flag, disabled, invalid, and required flags, along with actions to open, close, and set its value.
 
 </div>
 

@@ -412,18 +412,6 @@
         {
           "at": "TagInput.isRequired",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TreeSelect.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TreeSelect.isInvalid",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TreeSelect.isRequired",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         }
       ]
     },

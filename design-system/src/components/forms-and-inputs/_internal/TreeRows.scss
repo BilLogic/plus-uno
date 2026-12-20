@@ -1,0 +1,11 @@
+.plus-tree-message {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-md);
+    box-sizing: border-box;
+    min-height: var(--control-md);
+    padding-inline: var(--pad-x-md);
+    color: var(--ds-text-subtle);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+}

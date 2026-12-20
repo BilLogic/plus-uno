@@ -14057,6 +14057,17 @@
       background-color: HighlightText;
     }
   }
+  .plus-tree-message {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-md);
+    box-sizing: border-box;
+    min-height: var(--control-md);
+    padding-inline: var(--pad-x-md);
+    color: var(--ds-text-subtle);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+  }
   /*
    * Avatar and AvatarGroup: a person or an agent as a picture, initials or icon.
    *
@@ -18455,6 +18466,12 @@
     justify-content: flex-end;
     gap: var(--table-inline);
     min-height: var(--table-footer-height);
+  }
+  .plus-tree {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    min-inline-size: 0;
   }
   /**
    * Tree table: the `_Tree row` on the Dynamic table's cells. Depth is space,

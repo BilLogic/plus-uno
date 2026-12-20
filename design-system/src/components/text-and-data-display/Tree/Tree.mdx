@@ -1,0 +1,232 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as TreeStories from './Tree.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={TreeStories} tags={['dev']} />
+
+<Title />
+A list where items open to show the items inside them.
+
+<DocsTabs of={TreeStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/Tree"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={TreeStories.InUse} title="Lessons by skill" description="A skill tree inside a card, with counts at the end and one lesson selected." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Selection and checks
+
+<ComponentExample of={TreeStories.Selected} title="Selected" description="Single selection highlights the chosen row and adds a trailing check." />
+
+<ComponentExample of={TreeStories.WithCheckboxes} title="With checkboxes" description="A checkable parent cascades to enabled children and shows a mixed mark when part of the branch is checked." />
+
+<ComponentExample of={TreeStories.Nested} title="Nested" description="Each deeper level steps inward without guide lines." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
+
+<ComponentExample of={TreeStories.Hovered} title="Rest and hover" description="Rows sit flush on the surface and tint on hover." />
+
+<ComponentExample of={TreeStories.Focused} title="Focused" description="Keyboard focus draws the focus ring around the active row." />
+
+<ComponentExample of={TreeStories.Disabled} title="Disabled" description="A disabled row stays reachable by keyboard and ignores activation." />
+
+<ComponentExample of={TreeStories.LoadingItems} title="Loading items" description="A branch with unloaded children shows a spinner and loading message until its items arrive." />
+
+<ComponentExample of={TreeStories.FailedToLoad} title="Failed to load" description="A failed load shows a short message and a button to try again." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Overflow
+
+<ComponentExample of={TreeStories.LongText} title="Long text" description="Long labels stay inside the tree width and never scroll sideways." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={TreeStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+No PLUS screen uses `Tree` yet. It fits a navigation or browsing panel where items nest inside groups, such as browsing lessons by skill.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- To pick from nested options in a form, use `TreeSelect`.
+- When each item has columns of data, use `TreeTable`.
+- For expandable sections of content, use `Accordion`.
+- For one path chosen one column per level, use `Cascader`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Row.** One item in the tree, indented by its level.
+2. **Caret.** Opens or closes a branch without selecting or checking the row.
+3. **Label.** The item's accessible name.
+4. **Checkbox** (optional). Shown on every row when `checkable` is true.
+5. **End item** (optional). One short value at the row's end, such as a child count.
+6. **Message** (optional). Shown beneath a branch while children load or when loading fails.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Plain row on the background with subtle caret icon.</td></tr>
+<tr><td>Hovered</td><td>Row fill shifts to the neutral subtle hover token.</td></tr>
+<tr><td>Pressed</td><td>Row fill shifts to the neutral subtle pressed token.</td></tr>
+<tr><td>Focused</td><td>A solid ring in the focused border color wraps the active row.</td></tr>
+<tr><td>Selected</td><td>Row takes the selected background fill and selected text color, with a trailing check in single mode.</td></tr>
+<tr><td>Disabled</td><td>Row takes disabled text color, keeps keyboard reachability, and ignores clicks and activation keys.</td></tr>
+<tr><td>Loading</td><td>The row sets <code>aria-busy</code> and displays a spinner with <code>loadingLabel</code> below it.</td></tr>
+<tr><td>Failed</td><td>Shows a failure note and a Try again button below the row.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Row height</td><td><code>--control-md</code></td></tr>
+<tr><td>Row padding and radius</td><td><code>--pad-x-md</code>, <code>--radius-control-md</code></td></tr>
+<tr><td>Indent step</td><td><code>--option-row-indent-step</code></td></tr>
+<tr><td>Row hover and press</td><td><code>--ds-background-neutral-subtle-hovered</code>, <code>--ds-background-neutral-subtle-pressed</code></td></tr>
+<tr><td>Selected row</td><td><code>--ds-background-selected</code>, <code>--ds-text-selected</code></td></tr>
+<tr><td>Focus ring</td><td><code>--ds-border-focused</code></td></tr>
+<tr><td>Caret, subtle text, disabled text</td><td><code>--ds-icon-subtle</code>, <code>--ds-text-subtle</code>, <code>--ds-text-disabled</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Keep the hierarchy shallow.
+
+Limit trees to two or three levels so people do not lose track of where they are.
+
+### Use indent alone to show depth.
+
+Each level steps inward cleanly. Do not add vertical guide lines between levels.
+
+### Show a count at the end of branches.
+
+Use `elemAfter` on parent rows to show how many items sit inside the branch.
+
+### Load deep branches on demand with `children: []`.
+
+Mark an unloaded branch with an empty `children` array, then update `items` inside `loadChildren` before resolving.
+
+```jsx
+<Tree
+    label="Lessons by skill"
+    items={items}
+    loadChildren={async (value, { signal }) => {
+        const children = await fetchLessonGroup(value, { signal });
+        setItems((prev) => attachChildren(prev, value, children));
+    }}
+/>
+```
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Write short, clear item labels that stand on their own.</td><td>Repeat the parent name inside every child label.</td></tr>
+<tr><td>Put a plain count in the end slot.</td><td>Pack icons, badges, and actions into one row end.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **One Tab stop.** Tab enters the active row and leaves the tree on the next Tab.
+- **Full tree keyboard navigation.** Up and Down move through visible rows; Home and End jump to the first and last visible rows; Right opens a closed branch or moves into its first child; Left closes an open branch or moves to its parent; Enter activates or selects the row; Space checks the row when checkable or toggles selection; typing letters jumps to a matching label; asterisk opens all sibling branches at the current level.
+- **Screen reader output.** Each row exposes its level, position, set size, expanded state, and described end item or message. Expanding, collapsing, loading, and load failures are announced automatically, including telling the user to press Right Arrow to retry a failed load.
+- **Agents.** The tree exposes its label, value, expanded keys, checked keys, and flat item metadata (parent, whether it has items, disabled state, loading keys, and failed keys) to agents.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `TreeSelect`: use when picking nested options inside a form field.
+- `TreeTable`: use when nested rows carry tabular columns.
+- `Accordion`: use for stacked sections of content.
+- `Cascader`: use for choosing one hierarchical path across columns.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>
