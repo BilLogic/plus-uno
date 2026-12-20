@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
+import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { Button, Link } from '@/components';
 import { Card } from '@/templates';
@@ -116,10 +117,8 @@ export const Empty = {
     play: async ({ canvasElement }) => {
         const box = canvasElement.querySelector('.plus-one-time-code__box');
         await inEveryColorModeOf(canvasElement, async (mode, token) => {
-            await waitFor(() => {
-                expect(getComputedStyle(box).borderTopColor, mode).toBe(token('--ds-border-input'));
-                expect(getComputedStyle(box).backgroundColor, mode).toBe(token('--ds-background-input'));
-            });
+            await expect(getComputedStyle(box).borderTopColor, mode).toBe(token('--ds-border-input'));
+            await expect(getComputedStyle(box).backgroundColor, mode).toBe(token('--ds-background-input'));
         });
     },
 };
@@ -136,9 +135,7 @@ export const Checking = {
         const boxes = Array.from(canvasElement.querySelectorAll('.plus-one-time-code__box'));
 
         await inEveryColorModeOf(canvasElement, async (mode, token) => {
-            await waitFor(() => {
-                expect(getComputedStyle(boxes[0]).backgroundColor, mode).toBe(token('--ds-background-neutral'));
-            });
+            await expect(getComputedStyle(boxes[0]).backgroundColor, mode).toBe(token('--ds-background-neutral'));
         });
 
         await userEvent.type(input, '{Backspace}9');
@@ -165,11 +162,9 @@ export const WrongCode = {
         );
 
         await inEveryColorModeOf(canvasElement, async (mode, token) => {
-            await waitFor(() => {
-                for (const box of boxes) {
-                    expect(getComputedStyle(box).borderTopColor, mode).toBe(token('--ds-border-danger'));
-                }
-            });
+            for (const box of boxes) {
+                await expect(getComputedStyle(box).borderTopColor, mode).toBe(token('--ds-border-danger'));
+            }
         });
     },
 };
@@ -182,9 +177,7 @@ export const Disabled = {
         const boxes = Array.from(canvasElement.querySelectorAll('.plus-one-time-code__box'));
 
         await inEveryColorModeOf(canvasElement, async (mode, token) => {
-            await waitFor(() => {
-                expect(getComputedStyle(boxes[0]).backgroundColor, mode).toBe(token('--ds-background-disabled'));
-            });
+            await expect(getComputedStyle(boxes[0]).backgroundColor, mode).toBe(token('--ds-background-disabled'));
         });
 
         await userEvent.type(input, '{Backspace}9');
@@ -223,14 +216,9 @@ export const Hovered = {
         const row = canvasElement.querySelector('.plus-one-time-code__boxes');
         const boxes = Array.from(canvasElement.querySelectorAll('.plus-one-time-code__box'));
 
-        await userEvent.hover(row);
-
         await inEveryColorModeOf(canvasElement, async (mode, token) => {
-            await waitFor(() => {
-                for (const box of boxes) {
-                    expect(getComputedStyle(box).borderTopColor, mode).toBe(token('--ds-border-focused'));
-                }
-            });
+            const borders = withForcedPseudo(row, ':hover', () => boxes.map((box) => getComputedStyle(box).borderTopColor));
+            await expect(new Set(borders), mode).toEqual(new Set([token('--ds-border-focused')]));
         });
     },
 };

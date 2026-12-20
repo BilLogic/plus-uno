@@ -7,6 +7,9 @@ import Spinner from '../../loading/Spinner';
 import { useAgentLayer } from '../../../lib/agentLayer';
 import './OneTimeCode.scss';
 
+/** How many digits show: ui-sdk drops anything else, and what does not fit. */
+const countDigits = (code, maxLength) => Math.min(String(code ?? '').replace(/\D/g, '').length, maxLength);
+
 /**
  * Separate boxes for a short code sent by email or text.
  * One real input lies over drawn boxes; ui-sdk handles keyboard navigation,
@@ -40,8 +43,8 @@ const OneTimeCode = ({
     const fieldId = useFieldId(id);
 
     const [incomplete, setIncomplete] = useState(false);
-    const [uncontrolledLength, setUncontrolledLength] = useState(String(defaultValue ?? '').length);
-    const entered = value === undefined ? uncontrolledLength : String(value ?? '').length;
+    const [uncontrolledLength, setUncontrolledLength] = useState(countDigits(defaultValue, maxLength));
+    const entered = value === undefined ? uncontrolledLength : countDigits(value, maxLength);
 
     let tone = 'help';
     let message = caption;

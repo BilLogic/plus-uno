@@ -250,6 +250,12 @@ describe('OneTimeCode', () => {
         expect(getBoxes(container)).toEqual(['4', '8', '', '', '', '']);
     });
 
+    it('tells agents how many digits show, not how many characters were passed', () => {
+        const agent = createAgent();
+        render(<OneTimeCode label="Code" defaultValue="482-9" />);
+        expect(agent.snapshot().find((entry) => entry.component === 'one-time-code').entered).toBe(4);
+    });
+
     it('exposes agent state without leaking digits and blocks actions while loading', async () => {
         const agent = createAgent();
 
