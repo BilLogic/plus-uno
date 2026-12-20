@@ -1,6 +1,8 @@
 import React from 'react';
 import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
+
 import TutorsFlow from './TutorsFlow.jsx';
 import { openTutorsModals } from './TutorsFlow.play.js';
 import {
@@ -126,7 +128,7 @@ export const TestTutorList = {
         const statusFilterBtn = canvas.getByRole('button', { name: 'Status: All' });
         await userEvent.click(statusFilterBtn);
         const inactiveOption = await body.findByRole('option', { name: 'Inactive' });
-        await userEvent.click(inactiveOption);
+        await clickWhenPointable(inactiveOption);
         await expect(await canvas.findByRole('button', { name: 'Liam Brown' })).toBeInTheDocument();
         const resetFilterBtn = canvas.getByRole('button', { name: 'Reset filters' });
         await userEvent.click(resetFilterBtn);
@@ -138,7 +140,7 @@ export const TestTutorList = {
         const viewBtn = canvas.getByRole('button', { name: 'View: My tutors' });
         await userEvent.click(viewBtn);
         const onboardingOption = await body.findByRole('option', { name: 'Onboarding' });
-        await userEvent.click(onboardingOption);
+        await clickWhenPointable(onboardingOption);
         await waitFor(() => {
             expect(canvas.getByRole('button', { name: 'View: Onboarding' })).toBeInTheDocument();
         });
@@ -148,7 +150,7 @@ export const TestTutorList = {
         const viewBtnOnboarding = canvas.getByRole('button', { name: 'View: Onboarding' });
         await userEvent.click(viewBtnOnboarding);
         const allTutorsOption = await body.findByRole('option', { name: 'All tutors' });
-        await userEvent.click(allTutorsOption);
+        await clickWhenPointable(allTutorsOption);
         await waitFor(() => {
             expect(canvas.getByRole('button', { name: 'View: All tutors' })).toBeInTheDocument();
         });
@@ -158,7 +160,7 @@ export const TestTutorList = {
         const viewBtnAll = canvas.getByRole('button', { name: 'View: All tutors' });
         await userEvent.click(viewBtnAll);
         const myTutorsOption = await body.findByRole('option', { name: 'My tutors' });
-        await userEvent.click(myTutorsOption);
+        await clickWhenPointable(myTutorsOption);
         await waitFor(() => {
             expect(canvas.getByRole('button', { name: 'View: My tutors' })).toBeInTheDocument();
         });
@@ -248,7 +250,7 @@ export const TestTutorListStates = {
         const viewBtn = canvas.getByRole('button', { name: 'View: My tutors' });
         await userEvent.click(viewBtn);
         const onboardingOption = await body.findByRole('option', { name: 'Onboarding' });
-        await userEvent.click(onboardingOption);
+        await clickWhenPointable(onboardingOption);
         await expect(await canvas.findByText('Nobody is onboarding')).toBeInTheDocument();
     },
 };
@@ -276,7 +278,7 @@ export const TestRemindTutors = {
         const missingFilterBtn = canvas.getByRole('button', { name: 'Missing: All' });
         await userEvent.click(missingFilterBtn);
         const anyOption = await body.findByRole('option', { name: 'Any' });
-        await userEvent.click(anyOption);
+        await clickWhenPointable(anyOption);
         await waitFor(() => {
             expect(canvas.getByRole('button', { name: 'Missing: Any' })).toBeInTheDocument();
         });
