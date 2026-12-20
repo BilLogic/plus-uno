@@ -205,7 +205,7 @@ describe('SortableList', () => {
     const onValueChange = vi.fn();
     const spoken = (text) =>
       waitFor(() => {
-        const said = [...document.querySelectorAll('[aria-live]')].map((el) => el.textContent).join(' ');
+        const said = Array.from(document.querySelectorAll('[aria-live]'), (el) => el.textContent).join(' ');
         expect(said).toContain(text);
       });
     render(
