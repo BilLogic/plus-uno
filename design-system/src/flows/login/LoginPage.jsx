@@ -22,7 +22,9 @@ const LoginPage = ({
         <Page
             className={className}
             style={{
-                minBlockSize: '100vh',
+                // The window's height, shrinking to a shorter column it is placed in, never below its content.
+                blockSize: '100vh',
+                minBlockSize: 'min-content',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'center',

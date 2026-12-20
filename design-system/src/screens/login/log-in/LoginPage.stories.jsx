@@ -34,7 +34,7 @@ function renderPage() {
             defaultProps={{
                 title: 'Log in to PLUS',
                 description: 'Use the Google account your invitation went to.',
-                style: { minBlockSize: 'auto' },
+                style: { blockSize: 'auto' },
                 children: (
                     <div
                         style={{
