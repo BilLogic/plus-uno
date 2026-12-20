@@ -10092,7 +10092,7 @@
       "import": "import { Modal } from '@/templates';",
       "group": "templates",
       "source": "design-system/src/templates/Modal/Modal.jsx",
-      "summary": "`@base-ui/react` Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). One Modal is open at a time (`useOverlaySlot`). `inline` renders the Blanket + Dialog in flow for docs previews and static stages without a portal, focus trap, Escape handling or scroll lock.",
+      "summary": "ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). It stays out of the browser's top layer, on the page's `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`). `inline` renders the Blanket + Dialog in flow for docs previews and static stages without a portal, focus trap, Escape handling or scroll lock.",
       "props": [
         {
           "name": "id",
@@ -10269,12 +10269,21 @@
           "deprecated": null
         },
         {
+          "name": "open",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close.",
+          "deprecated": null
+        },
+        {
           "name": "show",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close.",
+          "description": "Deprecated alias for `open`.",
           "deprecated": null
         },
         {
@@ -10331,6 +10340,15 @@
           "default": null,
           "values": null,
           "description": "Called when the modal asks to close: Close button, Escape (unless `keyboard` is false) or a press on the Blanket (unless `blanket` blocks it).",
+          "deprecated": null
+        },
+        {
+          "name": "onOpenChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `false` and the change details (`reason`: `close-press`, `escape-key` or `outside-press`, `event`, `cancel()`) when the modal asks to close, before `onClose`. Calling `cancel()` keeps it open and skips `onClose`. A second modal that is refused reports `refused`, which cannot be canceled.",
           "deprecated": null
         },
         {
@@ -10392,6 +10410,7 @@
         "StaticBlanketRefusesToClose",
         "BlockingShadow",
         "SelectKeepsOverlayShadow",
+        "EveryPopupOpensAboveIt",
         "InlineSelectOverRaisedContent",
         "TypePassive",
         "TypeActive",

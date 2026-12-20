@@ -5,7 +5,7 @@ import { Modal } from '@/templates';
 /**
  * The Modal page's do and don't examples, as PLUS parts only. Show code prints
  * each one from this file; the stand-in screen they are drawn on lives in
- * `ModalCases.jsx`. Each Modal is the code a consumer writes: `show` is its
+ * `ModalCases.jsx`. Each Modal is the code a consumer writes: `open` is its
  * open state, and Close sets it back.
  */
 
@@ -22,7 +22,7 @@ export const ConfirmNarrow = () => {
         <>
             <Button text="Delete session" appearance="danger" onClick={() => setOpen(true)} />
             <Modal
-                show={open}
+                open={open}
                 onClose={() => setOpen(false)}
                 width="4-col"
                 title="Delete session?"
@@ -39,7 +39,7 @@ export const ConfirmWide = () => {
         <>
             <Button text="Delete session" appearance="danger" onClick={() => setOpen(true)} />
             <Modal
-                show={open}
+                open={open}
                 onClose={() => setOpen(false)}
                 width="10-col"
                 title="Delete session?"
@@ -61,7 +61,7 @@ export const ConfirmsInside = () => {
         <>
             <Button text="Session details" onClick={() => setOpen(true)} />
             <Modal
-                show={open}
+                open={open}
                 onClose={close}
                 title={isConfirming ? 'Delete session?' : 'Session details'}
                 body={isConfirming ? (
@@ -87,7 +87,7 @@ export const ModalOnModal = () => {
         <>
             <Button text="Session details" onClick={() => setDetailsOpen(true)} />
             <Modal
-                show={detailsOpen}
+                open={detailsOpen}
                 onClose={() => setDetailsOpen(false)}
                 title="Session details"
                 body="Thursday · 4:00–5:00 PM with Ana Ruiz."
@@ -99,7 +99,7 @@ export const ModalOnModal = () => {
                 )}
             />
             <Modal
-                show={confirmOpen}
+                open={confirmOpen}
                 onClose={() => setConfirmOpen(false)}
                 width="4-col"
                 title="Delete session?"
@@ -131,7 +131,7 @@ export const FooterPinned = () => {
         <>
             <Button text="Session notes" onClick={() => setOpen(true)} />
             <Modal
-                show={open}
+                open={open}
                 onClose={() => setOpen(false)}
                 height="fill"
                 title="Session notes"
@@ -153,7 +153,7 @@ export const ButtonInBody = () => {
         <>
             <Button text="Session notes" onClick={() => setOpen(true)} />
             <Modal
-                show={open}
+                open={open}
                 onClose={() => setOpen(false)}
                 height="fill"
                 showBottomButtons={false}
@@ -188,7 +188,7 @@ export const StepsWithBackAndNext = () => {
         <>
             <Button text="Schedule a session" onClick={() => setOpen(true)} />
             <Modal
-                show={open}
+                open={open}
                 onClose={() => setOpen(false)}
                 title="Schedule a session"
                 body={(
@@ -222,7 +222,7 @@ export const NumberedTabsAsSteps = () => {
         <>
             <Button text="Schedule a session" onClick={() => setOpen(true)} />
             <Modal
-                show={open}
+                open={open}
                 onClose={() => setOpen(false)}
                 title="Schedule a session"
                 tabs={[

@@ -161,6 +161,7 @@ export default defineConfig({
             '@ui-sdk/react/checkbox',
             '@ui-sdk/react/collapsible',
             '@ui-sdk/react/combobox',
+            '@ui-sdk/react/dialog',
             '@ui-sdk/react/field',
             '@ui-sdk/react/hover-card',
             '@ui-sdk/react/input',
