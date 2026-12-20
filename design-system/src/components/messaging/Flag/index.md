@@ -21,8 +21,9 @@ Also asked as: notification, snackbar, success message, undo, temporary message,
 ## Usage
 
 Use `Flag` to confirm something that has already happened and needs no reply:
-saved, sent, copied. `show` and `onDismiss` are yours; the component holds no
-state. `FlagGroup` positions a stack of them.
+saved, sent, copied. `open` and `onDismiss` are yours; the component holds no
+state, and `onDismiss` says why the flag is closing. `FlagGroup` positions a stack of them,
+and `useFlagQueue` keeps the newest on screen while older ones wait their turn.
 
 `appearance` alone decides the kind of flag and its controls. A **default flag**
 (`normal`) is for passive news a person can clear: the overlay surface, an `icon`
@@ -33,7 +34,8 @@ opens its description and actions behind a chevron; its actions are buttons.
 
 ### The dismiss rule
 
-- The × is on default flags only, never on bold.
+- The × is on default flags only, never on bold. Escape on a focused default flag, or a swipe
+  toward the screen edge, closes it too.
 - A bold flag leaves when its action resolves it, or, for information and success,
   when it times out. Warning and error never close themselves and offer a next action.
 - A `FlagGroup` never mixes dismissible and non-dismissible flags: a stack is all
@@ -126,18 +128,17 @@ The × is on default flags only, so a stack is all default flags or all bold.
 
 ## Accessibility
 
-- **Only warning and error interrupt.** Those two appearances are `role="alert"`
-  with `aria-live="assertive"`. Every other appearance is `role="status"` with
-  `aria-live="polite"`, so a success flag waits for the screen reader to finish
-  what it is saying. Every appearance is `aria-atomic`, so the flag is read as one
-  message.
+- **Only warning and error interrupt.** Those two are read out at once. Every other
+  appearance waits for the screen reader to finish what it is saying. A flag's title and
+  description are read once, as one message, and flags that arrive together are read together.
+- **The keyboard reaches a flag.** F6 moves focus to the newest flag, and F6 again goes back.
+  Escape closes a focused default flag; focus then moves to the next flag, or back.
+- **A group over the page is a landmark.** It is named "Notifications" while it holds a flag. Give
+  each group its own `aria-label` when a page has two. A `static` group is a named group instead.
 - **The timeout is a timing limit.** Content that disappears on its own has to
   be dismissible or extendable to satisfy WCAG's timing rule. The ×
   is what does that on a default flag; a bold flag that times out is information or
   success, and one that does not is warning or error, which offer an action.
-- **Announcement needs the region to already exist.** A flag mounted at the same
-  moment as its container may not be announced at all. Render `FlagGroup`
-  with the page and put flags into it.
 - **The dismiss button is the shared `CloseButton`** on a default flag's surface, with an `aria-hidden` ×. The × and its focus ring are at least 3:1 on that surface.
 - **The appearance icon is decorative.** It is `aria-hidden`, so the title beside it
   carries the meaning; the color and icon should never carry it alone.
@@ -168,10 +169,11 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `InlineMessage` · `Notifica
 | Rest | The appearance icon color on the overlay surface; a bold flag fills the surface instead. |
 | Hovered | The flag does not react; Dismiss and the toggle take the subtle hovered step. |
 | Pressed | Dismiss and the toggle take the subtle pressed step. |
-| Focused | Dismiss, the toggle and each action show the focus ring; the ring is inverse on a bold fill. |
+| Focused | The flag itself, Dismiss, the toggle and each action show the focus ring. On a bold fill the ring of the controls is inverse. |
 | Disabled | Not supported. |
 | Expanded | A bold flag shows its description and actions; collapsed, only the title. |
 | Autohide | Normal, information and success close after `delay` (default 8000 ms, `FLAG_AUTO_CLOSE_MS`; keep any `delay` at that or longer); warning and error never close themselves. |
+| Paused | The wait holds for the whole group while one flag is hovered or has keyboard focus, and while the window or tab is away; a countdown bar dims. |
 | Dismissed | The flag leaves the stack. |
 
 ### Tokens
@@ -199,20 +201,21 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `InlineMessage` · `Notifica
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `id` | string | — | Id set on the flag surface. |
-| `appearance` | enum | `'normal'` | `normal` (default), `information`, `warning`, `error` or `success`. |
+| `appearance` | enum | — | `normal` (default), `information`, `warning`, `error` or `success`. |
 | `title` | node (required) | — | What happened, in a few words. |
 | `children` | node | — | An optional description under the title. |
 | `actions` | arrayOf | — | Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. |
 | `icon` | string or node | — | The default flag's leading icon: a status icon name, or an element such as an Avatar. Unset, the information icon in the subtle icon color. Ignored on a bold flag, which shows its appearance's icon. |
-| `defaultExpanded` | bool | `false` | Whether a bold flag starts expanded. |
-| `show` | bool | `true` | Whether the flag renders. Defaults to true; false renders nothing and stops the auto-close timer. |
-| `onDismiss` | func | — | Called with no arguments when the dismiss button is pressed and when the auto-close timer ends. The caller sets `show` to false. |
-| `delay` | number | `FLAG_AUTO_CLOSE_MS` | How long it stays before closing itself, in ms. `FLAG_AUTO_CLOSE_MS` by default; keep it at that or more so a slow reader is not cut off. |
+| `defaultExpanded` | bool | — | Whether a bold flag starts expanded. |
+| `open` | bool | — | Whether the flag is open. Defaults to true; false closes it. |
+| `show` | bool | — | Deprecated alias for `open`. |
+| `onDismiss` | func | — | Called when the flag asks to close, with ui-sdk's details: `reason` is `close-press`, `escape-key`, `swipe`, `timeout` or, for an agent, `imperative`. The caller sets `open` to false. |
+| `delay` | number | — | How long it stays before closing itself, in ms. `FLAG_AUTO_CLOSE_MS` by default; keep it at that or more so a slow reader is not cut off. |
 | `autohide` | bool | — | Close itself after `delay`. Defaults to true for normal, information and success; warning and error never close themselves. |
-| `timer` | bool | `false` | Draws a 4 px countdown bar as the flag's top cap, emptying over `delay`, and steps the corners from 12 to 4. For a timed action such as Undo: the first action undoes, `onDismiss` commits. The bar and the wait pause while the flag is hovered or focused. |
-| `className` | string | `''` | Extra class on the flag surface. |
-| `headerClass` | string | `''` | Extra class on the header row that holds the title and timestamp. |
-| `bodyClass` | string | `''` | Extra class on the description container. |
+| `timer` | bool | — | Draws a 4 px countdown bar as the flag's top cap, emptying over `delay`, and steps the corners from 12 to 4. For a timed action such as Undo: the first action undoes, `onDismiss` commits. The bar and the wait pause together. |
+| `className` | string | — | Extra class on the flag surface. |
+| `headerClass` | string | — | Extra class on the header row that holds the title and timestamp. |
+| `bodyClass` | string | — | Extra class on the description container. |
 | `timestamp` | node | — | Small text beside the title, such as "11 mins ago". |
 | `sound` | string or enum | — | The sound token it plays as it lands, through the app's sound setting, or `false` for none. Unset, an `error` flag plays `error` and every other appearance plays `notify`. Pass `false` when a flag should stay quiet, such as during a session. |
 | `reducedMotion` | bool | — | Hold reduced motion on or off for this flag. Unset, it follows its FlagGroup, then the person's setting. |
@@ -228,7 +231,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-background-danger-bold` · `--ds-background-neutral-bold` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-success-bold` · `--ds-background-warning-bold` · `--ds-border` · `--ds-border-focused-inverse` · `--ds-icon-danger` · `--ds-icon-information` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-icon-success` · `--ds-icon-warning` · `--ds-icon-warning-inverse` · `--ds-interaction-inverse-hovered` · `--ds-interaction-inverse-pressed` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-opacity-disabled` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-inverse` · `--ds-text-subtle` · `--ds-text-warning-inverse` · `--flag-min-height` · `--flag-offset` · `--flag-pad` · `--flag-radius-timer` · `--flag-stack` · `--flag-timer-height` · `--flag-width` · `--heading-xs` · `--heading-xs-tracking` · `--icon-md` · `--inline-lg` · `--inline-md` · `--inline-sm` · `--label-height-md` · `--layer-flag` · `--popup-gap-screen` · `--popup-pad` · `--popup-radius` · `--radius-md` · `--stack-sm` · `--type-weight-medium`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-background-danger-bold` · `--ds-background-neutral-bold` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-success-bold` · `--ds-background-warning-bold` · `--ds-border` · `--ds-border-focused-inverse` · `--ds-icon-danger` · `--ds-icon-information` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-icon-success` · `--ds-icon-warning` · `--ds-icon-warning-inverse` · `--ds-interaction-inverse-hovered` · `--ds-interaction-inverse-pressed` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-opacity-disabled` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-inverse` · `--ds-text-subtle` · `--ds-text-warning-inverse` · `--flag-min-height` · `--flag-offset` · `--flag-pad` · `--flag-radius-timer` · `--flag-stack` · `--flag-timer-height` · `--flag-width` · `--heading-xs` · `--heading-xs-tracking` · `--icon-md` · `--inline-lg` · `--inline-md` · `--inline-sm` · `--label-height-md` · `--layer-flag` · `--popup-gap-screen` · `--popup-pad` · `--popup-radius` · `--radius-md` · `--stack-sm` · `--toast-duration` · `--toast-swipe-x` · `--toast-swipe-y` · `--type-weight-medium`
 
 From `design-system/src/components/messaging/Flag/Flag.scss`. Override these through the token layer, never with a literal.
 

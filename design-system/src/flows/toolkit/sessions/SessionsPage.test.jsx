@@ -645,7 +645,7 @@ describe('SessionsPageBody', () => {
             expect(screen.getByText('1–4 of 6')).toBeInTheDocument();
 
             const flag = flagOf(TAKEN);
-            expect(flag).toHaveAttribute('role', 'status');
+            expect(flag).toHaveRole('listitem');
             expect(flag).toHaveTextContent('Added to your schedule.');
             expect(within(flag).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
         });
@@ -826,12 +826,13 @@ describe('SessionsPageBody', () => {
             }
         });
 
-        it('holds the taken Flag while it has focus or the pointer', async () => {
+        it('holds the taken Flag while it has keyboard focus or the pointer', async () => {
             vi.useFakeTimers({ shouldAdvanceTime: true });
             try {
                 const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
                 render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
-                await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
+                act(() => screen.getByRole('button', { name: TAKE_LINCOLN }).focus());
+                await user.keyboard('{Enter}');
                 await act(async () => { vi.advanceTimersByTime(20000); });
                 expect(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' })).toHaveFocus();
 
@@ -992,7 +993,7 @@ describe('SessionsPageBody', () => {
             expect(onSignUp).toHaveBeenCalledWith(expect.objectContaining({ school: 'Westview K-8', date: 'Tue from Dec 1' }), { from: 'open' });
             await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
             const flag = flagOf(SIGNED_UP);
-            expect(flag).toHaveAttribute('role', 'status');
+            expect(flag).toHaveRole('listitem');
             expect(flag).toHaveTextContent('Westview K-8, 2:15–3:15 PM, from Dec 1. The sessions are in your schedule.');
             // Nothing to undo, so no countdown: the default Flag, its green check and Dismiss.
             expect(flag.querySelector('.plus-flag-timer')).toBeNull();

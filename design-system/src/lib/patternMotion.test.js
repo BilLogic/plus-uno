@@ -12,7 +12,6 @@ import {
 } from './listMotion';
 import { CLEAN_FADE_GAP_MS, planSwapInPlace } from './swapMotion';
 import { LOAD_QUIET_WAIT_MS, planLoadReveal } from './loadRevealMotion';
-import { MAX_VISIBLE_FLAGS, planFlagBurst, reduceFlagQueue } from './flagStackMotion';
 
 describe('stagger timing rules (listMotion)', () => {
     it('spaces small sets 20 ms apart so five items span 80 ms', () => {
@@ -152,52 +151,5 @@ describe('load then reveal timing and order (loadRevealMotion)', () => {
         expect(reduced.shimmer).toBe(false);
         expect(reduced.contentInToken).toBe('appearance.fast');
         expect(reduced.slotDelaysMs).toEqual([0, 20, 40, 60]);
-    });
-});
-
-describe('notifications stacking and Flags queue (flagStackMotion)', () => {
-    it('places newest visible flags on top, caps visible stack, and promotes queued flags on dismiss', () => {
-        expect(MAX_VISIBLE_FLAGS).toBeGreaterThanOrEqual(3);
-        let state = { visible: [], queued: [] };
-        state = reduceFlagQueue(state, { type: 'push', flag: { id: 'f1', title: 'One' } }, { maxVisible: 2 });
-        state = reduceFlagQueue(state, { type: 'push', flag: { id: 'f2', title: 'Two' } }, { maxVisible: 2 });
-        state = reduceFlagQueue(state, { type: 'push', flag: { id: 'f3', title: 'Three' } }, { maxVisible: 2 });
-
-        // Newest of the first batch sits on top; third waits in queue while stack is full.
-        expect(state.visible.map((f) => f.id)).toEqual(['f2', 'f1']);
-        expect(state.queued.map((f) => f.id)).toEqual(['f3']);
-
-        // Urgent queued flags promote ahead of routine queued flags when a visible flag leaves.
-        state = reduceFlagQueue(state, { type: 'push', flag: { id: 'f4', title: 'Error', appearance: 'error' } }, { maxVisible: 2 });
-        expect(state.queued.map((f) => f.id)).toEqual(['f4', 'f3']);
-
-        state = reduceFlagQueue(state, { type: 'dismiss', id: 'f1' }, { maxVisible: 2 });
-        expect(state.visible.map((f) => f.id)).toEqual(['f4', 'f2']);
-        expect(state.queued.map((f) => f.id)).toEqual(['f3']);
-    });
-
-    it('staggers burst arrivals and plays arrival sound once for the burst', () => {
-        const burst = planFlagBurst(3);
-        expect(burst.delaysMs).toEqual([0, 20, 40]);
-        expect(burst.playSoundFlags).toEqual([true, false, false]);
-        expect(burst.stackToken).toBe('spatial.default');
-        expect(burst.reducedStackToken).toBe('appearance.fast');
-
-        const queuedBurst = reduceFlagQueue(
-            { visible: [], queued: [] },
-            {
-                type: 'pushBurst',
-                flags: [
-                    { id: 'b1', title: 'First' },
-                    { id: 'b2', title: 'Second' },
-                ],
-            },
-            { maxVisible: 3 },
-        );
-        // b2 sits on top at delay 0 ms, b1 below at 20 ms, and neither has sound force-muted before mount.
-        expect(queuedBurst.visible.map((f) => [f.id, f.staggerDelayMs, f.sound])).toEqual([
-            ['b2', 0, undefined],
-            ['b1', 20, undefined],
-        ]);
     });
 });

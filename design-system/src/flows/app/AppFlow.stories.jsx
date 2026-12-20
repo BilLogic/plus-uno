@@ -715,7 +715,7 @@ export const TestDrillLessonResumeToFinish = {
         // Flag has title only, no body and no Undo
         const flag = canvas.getByText('Lesson complete');
         await expect(flag).toBeInTheDocument();
-        const flagAlert = canvas.getByRole('status');
+        const flagAlert = flag.closest('.plus-flag');
         await expect(within(flagAlert).queryByRole('button', { name: /Undo/i })).toBeNull();
 
         // Finished lesson shows Done in catalog
