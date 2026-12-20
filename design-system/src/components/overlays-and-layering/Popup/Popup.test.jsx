@@ -1,0 +1,288 @@
+import React, { useRef, useState } from 'react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
+import { Button, DropdownMenu, ButtonItem, Select } from '@/components';
+import { OverlayContainer } from '@/lib/overlay';
+import Modal from '@/templates/Modal';
+import Popup from './Popup';
+
+afterEach(() => {
+    cleanup();
+    document.body.innerHTML = '';
+    vi.restoreAllMocks();
+});
+
+describe('Popup', () => {
+    it('opens and closes by press, Escape, and outside press, moving focus in and back', async () => {
+        const user = userEvent.setup();
+        render(
+            <div>
+                <Popup trigger={<Button text="Details" />} title="Session 12">
+                    <button type="button">Inside</button>
+                </Popup>
+                <button type="button">Outside</button>
+            </div>,
+        );
+        const trigger = screen.getByRole('button', { name: 'Details' });
+        await user.click(trigger);
+        const dialog = await screen.findByRole('dialog', { name: 'Session 12' });
+        expect(dialog.contains(document.activeElement)).toBe(true);
+
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+        expect(trigger).toHaveFocus();
+        expect(dialog).not.toBeInTheDocument();
+
+        await user.click(trigger);
+        await screen.findByRole('dialog', { name: 'Session 12' });
+        await user.click(screen.getByRole('button', { name: 'Outside' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    });
+
+    it('opens by Enter and Space on its trigger', async () => {
+        const user = userEvent.setup();
+        render(
+            <Popup trigger={<Button text="Details" />} title="Session 12">
+                <p>Body</p>
+            </Popup>,
+        );
+        const trigger = screen.getByRole('button', { name: 'Details' });
+        trigger.focus();
+        await user.keyboard('{Enter}');
+        await screen.findByRole('dialog', { name: 'Session 12' });
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+        trigger.focus();
+        await user.keyboard(' ');
+        await screen.findByRole('dialog', { name: 'Session 12' });
+    });
+
+    it('supports controlled, defaultOpen, and legacy prop names with new winning', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const onOpenChange = vi.fn();
+        const onToggle = vi.fn();
+        const { rerender } = render(
+            <Popup
+                trigger={<Button text="Details" />}
+                title="Controlled"
+                open={false}
+                show={true}
+                onOpenChange={onOpenChange}
+                onToggle={onToggle}
+            >
+                Body
+            </Popup>,
+        );
+        expect(screen.queryByRole('dialog')).toBeNull();
+        expect(warn).toHaveBeenCalledTimes(2);
+
+        rerender(
+            <Popup
+                trigger={<Button text="Details" />}
+                title="Controlled"
+                open={true}
+                show={false}
+                onOpenChange={onOpenChange}
+                onToggle={onToggle}
+            >
+                Body
+            </Popup>,
+        );
+        await screen.findByRole('dialog', { name: 'Controlled' });
+
+        render(
+            <Popup trigger={<Button text="Default" />} title="Defaulted" defaultOpen>
+                Body
+            </Popup>,
+        );
+        await screen.findByRole('dialog', { name: 'Defaulted' });
+    });
+
+    it('manual ignores Escape and outside press, and lets a Modal behind close on Escape', async () => {
+        const user = userEvent.setup();
+        const onModalClose = vi.fn();
+        render(
+            <Modal show title="Outer modal" onClose={onModalClose}>
+                <Popup trigger={<Button text="Pinned" />} title="Pinned popup" triggerType="manual" open>
+                    <button type="button">Inside pinned</button>
+                </Popup>
+                <button type="button">Modal button</button>
+            </Modal>,
+        );
+        await waitFor(() => expect(document.querySelector('.plus-popup')).not.toBeNull());
+        await user.click(screen.getByRole('button', { name: 'Modal button' }));
+        expect(document.querySelector('.plus-popup')).toBeInTheDocument();
+
+        await user.keyboard('{Escape}');
+        expect(onModalClose).toHaveBeenCalledTimes(1);
+        expect(document.querySelector('.plus-popup')).toBeInTheDocument();
+    });
+
+    it('closes a popup inside a Modal on first Escape, then the Modal on second Escape', async () => {
+        const user = userEvent.setup();
+        function ModalWithPopup() {
+            const [modalOpen, setModalOpen] = useState(true);
+            return (
+                <Modal show={modalOpen} title="Outer modal" onClose={() => setModalOpen(false)}>
+                    <Popup trigger={<Button text="Inner" />} title="Inner popup">
+                        <button type="button">Popup action</button>
+                    </Popup>
+                    <button type="button">Elsewhere in modal</button>
+                </Modal>
+            );
+        }
+        render(<ModalWithPopup />);
+        const innerTrigger = await screen.findByRole('button', { name: 'Inner' });
+
+        // Focus inside popup
+        await user.click(innerTrigger);
+        const innerPopup = await screen.findByRole('dialog', { name: 'Inner popup' });
+        expect(innerPopup.contains(document.activeElement)).toBe(true);
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Inner popup' })).toBeNull());
+        expect(screen.getByRole('dialog', { name: 'Outer modal' })).toBeInTheDocument();
+        expect(innerTrigger).toHaveFocus();
+
+        // Focus on trigger while popup open
+        await user.click(innerTrigger);
+        await screen.findByRole('dialog', { name: 'Inner popup' });
+        innerTrigger.focus();
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Inner popup' })).toBeNull());
+        expect(screen.getByRole('dialog', { name: 'Outer modal' })).toBeInTheDocument();
+
+        // Focus elsewhere in modal closes the non-modal popup, then Escape closes the Modal
+        await user.click(innerTrigger);
+        await screen.findByRole('dialog', { name: 'Inner popup' });
+        screen.getByRole('button', { name: 'Elsewhere in modal' }).focus();
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Inner popup' })).toBeNull());
+        expect(screen.getByRole('dialog', { name: 'Outer modal' })).toBeInTheDocument();
+
+        // Next Escape closes the Modal
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Outer modal' })).toBeNull());
+    });
+
+    it('keeps a popup open when a Modal is raised from it', async () => {
+        const user = userEvent.setup();
+        function PopupWithModal() {
+            const [modalOpen, setModalOpen] = useState(false);
+            return (
+                <>
+                    <Popup trigger={<Button text="Chat" />} title="AI chat">
+                        <Button text="Clear chat" onClick={() => setModalOpen(true)} />
+                    </Popup>
+                    <Modal show={modalOpen} title="Confirm clear" onClose={() => setModalOpen(false)}>
+                        <p>Are you sure?</p>
+                    </Modal>
+                </>
+            );
+        }
+        render(<PopupWithModal />);
+        await user.click(screen.getByRole('button', { name: 'Chat' }));
+        await screen.findByRole('dialog', { name: 'AI chat' });
+        await user.click(screen.getByRole('button', { name: 'Clear chat' }));
+        await screen.findByRole('dialog', { name: 'Confirm clear' });
+        expect(document.querySelector('.plus-popup')).toBeInTheDocument();
+
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Confirm clear' })).toBeNull());
+        expect(screen.getByRole('dialog', { name: 'AI chat' })).toBeInTheDocument();
+    });
+
+    it('keeps open when a DropdownMenu or Select inside it is pressed, focused, or closed by Escape', async () => {
+        const user = userEvent.setup();
+        render(
+            <Popup trigger={<Button text="Options" />} title="Options popup">
+                <DropdownMenu trigger={<Button text="Menu" />}>
+                    <ButtonItem>Edit</ButtonItem>
+                </DropdownMenu>
+                <Select
+                    label="Role"
+                    options={[{ value: 'tutor', label: 'Tutor' }, { value: 'student', label: 'Student' }]}
+                />
+            </Popup>,
+        );
+        await user.click(screen.getByRole('button', { name: 'Options' }));
+        await screen.findByRole('dialog', { name: 'Options popup' });
+
+        await user.click(screen.getByRole('button', { name: 'Menu' }));
+        await screen.findByRole('menuitem', { name: 'Edit' });
+        expect(screen.getByRole('dialog', { name: 'Options popup' })).toBeInTheDocument();
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('menuitem', { name: 'Edit' })).toBeNull());
+        expect(screen.getByRole('dialog', { name: 'Options popup' })).toBeInTheDocument();
+
+        await user.click(screen.getByRole('combobox', { name: 'Role' }));
+        await screen.findByRole('option', { name: 'Tutor' });
+        expect(screen.getByRole('dialog', { name: 'Options popup' })).toBeInTheDocument();
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('option', { name: 'Tutor' })).toBeNull());
+        expect(screen.getByRole('dialog', { name: 'Options popup' })).toBeInTheDocument();
+    });
+
+    it('opens a link preview on hover and keyboard focus without dialog role or aria-expanded', async () => {
+        const user = userEvent.setup();
+        render(
+            <Popup trigger={<a href="#maya">Maya K.</a>} triggerType={['hover', 'focus']}>
+                <span>Grade 8 · Algebra I</span>
+            </Popup>,
+        );
+        const link = screen.getByRole('link', { name: 'Maya K.' });
+        expect(link).not.toHaveAttribute('aria-haspopup');
+        expect(link).not.toHaveAttribute('aria-expanded');
+
+        await user.hover(link);
+        await waitFor(() => expect(document.querySelector('.plus-popup')).not.toBeNull(), { timeout: 1000 });
+        const preview = document.querySelector('.plus-popup');
+        expect(preview).not.toHaveAttribute('role');
+        expect(preview).toHaveTextContent('Grade 8 · Algebra I');
+
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(document.querySelector('.plus-popup')).toBeNull());
+    });
+
+    it('handles an anchor ref that arrives after first render and bounds inside OverlayContainer', async () => {
+        function LateAnchor() {
+            const ref = useRef(null);
+            return (
+                <>
+                    <button ref={ref} type="button">Target</button>
+                    <Popup anchor={ref} open title="Anchored">Body</Popup>
+                </>
+            );
+        }
+        render(<LateAnchor />);
+        await screen.findByRole('dialog', { name: 'Anchored' });
+
+        const canvas = document.createElement('div');
+        document.body.appendChild(canvas);
+        render(
+            <OverlayContainer container={canvas}>
+                <Popup trigger={<Button text="Bounded" />} title="Inside card" open>Body</Popup>
+            </OverlayContainer>,
+        );
+        expect(canvas.querySelector('.plus-popup')).not.toBeNull();
+        canvas.remove();
+    });
+
+    it('exposes name, open, and setOpen to a ui-sdk agent', async () => {
+        const agent = createAgent();
+        render(
+            <Popup trigger={<Button text="Details" />} title="Session 12">
+                Body
+            </Popup>,
+        );
+        const entry = agent.snapshot().find((item) => item.component === 'popover');
+        expect(entry).toBeDefined();
+        expect(entry.open).toBe(false);
+        expect(entry.actions).toContain('setOpen');
+
+        await agent.act({ steps: [{ ref: entry.ref, action: 'setOpen', args: [true] }] });
+        await screen.findByRole('dialog', { name: 'Session 12' });
+        expect(agent.snapshot().find((item) => item.ref === entry.ref)?.open).toBe(true);
+    });
+});

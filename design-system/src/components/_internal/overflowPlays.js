@@ -85,8 +85,9 @@ export const expectFullTextReachable = async (canvasElement, control, text) => {
     await waitFor(() => expect(body.getByRole('tooltip')).toHaveTextContent(text));
     await userEvent.unhover(control);
     await waitFor(() => expect(body.queryByRole('tooltip')).toBeNull());
-    // A menu moves focus to the hovered row; start from none so focus is what opens the Tooltip.
+    // A menu moves focus to the hovered row; start from none so keyboard focus is what opens the Tooltip.
     control.blur();
+    control.ownerDocument.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
     control.focus();
     await waitFor(() => expect(body.getByRole('tooltip')).toHaveTextContent(text));
     control.blur();

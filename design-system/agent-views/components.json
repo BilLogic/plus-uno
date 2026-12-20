@@ -10832,7 +10832,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "A ref or element the popup points at when there is no `trigger`: a control that is not itself the popup's opener, such as a toggle whose press opens a follow-up. Drive it with `show`.",
+          "description": "A ref or element the popup points at when there is no `trigger`: a control that is not itself the popup's opener, such as a toggle whose press opens a follow-up. Drive it with `open`.",
           "deprecated": null
         },
         {
@@ -10895,12 +10895,30 @@
           "deprecated": null
         },
         {
+          "name": "defaultOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Whether the popup starts open when uncontrolled.",
+          "deprecated": null
+        },
+        {
           "name": "defaultShow",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "Deprecated alias for `defaultOpen`.",
+          "deprecated": null
+        },
+        {
+          "name": "open",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controls whether the popup is open.",
           "deprecated": null
         },
         {
@@ -10909,7 +10927,16 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Deprecated alias for `open`.",
+          "deprecated": null
+        },
+        {
+          "name": "onOpenChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the next open state and ui-sdk's change details (`reason`, `event`, `source`, `cancel()`). Calling `cancel()` keeps the popup as it is.",
           "deprecated": null
         },
         {
@@ -10918,7 +10945,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the next open state and Base UI's change details (`reason`, `event`, `cancel()`). Calling `cancel()` keeps the popup as it is.",
+          "description": "Deprecated alias for `onOpenChange`.",
           "deprecated": null
         },
         {
@@ -10946,6 +10973,15 @@
           "default": null,
           "values": null,
           "description": "Dismiss on a click outside. Defaults to true for every trigger but `manual`.",
+          "deprecated": null
+        },
+        {
+          "name": "initialFocus",
+          "type": "bool or string or func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controls initial focus when the popup opens: `false` / `'none'` leaves focus on the trigger, or a function of the open type (`'keyboard'` or `'pointer'`).",
           "deprecated": null
         },
         {
@@ -11006,7 +11042,8 @@
         "TriggerClick",
         "TriggerHover",
         "TriggerFocus",
-        "TriggerHoverAndClick"
+        "TriggerHoverAndClick",
+        "LinkPreview"
       ],
       "tokens": [
         "--anchor-width",
@@ -15722,7 +15759,7 @@
       "import": "import { Spotlight } from '@/components';",
       "group": "messaging",
       "source": "design-system/src/components/messaging/Spotlight/Spotlight.jsx",
-      "summary": "Spotlight: a one-step onboarding callout anchored to a `SpotlightTarget`, drawn on `Popover.Positioner` from `@base-ui/react`.",
+      "summary": "Spotlight: a one-step onboarding callout anchored to a `SpotlightTarget`, built on `@ui-sdk/react/popover`.",
       "props": [
         {
           "name": "target",
@@ -15737,7 +15774,7 @@
           "name": "placement",
           "type": "enum",
           "required": false,
-          "default": "'bottom'",
+          "default": null,
           "values": [
             "top",
             "top-start",
@@ -15810,7 +15847,7 @@
           "name": "dismissible",
           "type": "bool",
           "required": false,
-          "default": "true",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -15825,12 +15862,21 @@
           "deprecated": null
         },
         {
+          "name": "open",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controls whether the spotlight is open.",
+          "deprecated": null
+        },
+        {
           "name": "isOpen",
           "type": "bool",
           "required": false,
-          "default": "true",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "Deprecated alias for `open`.",
           "deprecated": null
         },
         {
@@ -19093,7 +19139,7 @@
       "import": "import { Tooltip } from '@/components';",
       "group": "overlays-and-layering",
       "source": "design-system/src/components/overlays-and-layering/Tooltip/Tooltip.jsx",
-      "summary": "One line of help on hover or focus, built on Base UI.",
+      "summary": "One line of help on hover or focus, built on `@ui-sdk/react/tooltip`.",
       "props": [
         {
           "name": "text",
@@ -19155,12 +19201,21 @@
           "deprecated": null
         },
         {
-          "name": "show",
+          "name": "open",
           "type": "bool",
           "required": false,
           "default": null,
           "values": null,
           "description": "Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger.",
+          "deprecated": null
+        },
+        {
+          "name": "show",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Deprecated alias for `open`.",
           "deprecated": null
         },
         {

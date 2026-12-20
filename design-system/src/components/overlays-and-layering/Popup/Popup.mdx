@@ -98,6 +98,8 @@ A small panel of secondary content that hangs off a control: a definition, a pre
 
 <ComponentExample of={PopupStories.TriggerHoverAndClick} title="Hover and click" description={<>An array combines types, such as <code>['hover', 'click']</code>.</>} />
 
+<ComponentExample of={PopupStories.LinkPreview} title="Link preview" description={<>A link trigger with <code>hover</code> or <code>focus</code> (and no <code>click</code>) opens a preview card on hover or keyboard focus, while pressing it still follows the link.</>} />
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -155,10 +157,11 @@ form. It holds more than a `Tooltip` and less than a `Modal`, and unlike a modal
 it does not take the page.
 
 `trigger` is the element it hangs off, `children` the body, `title` the optional
-title. `triggerType` is `click` (the default), `hover`, `focus`, an array of
-those, or `manual` for a popup you drive with `show`. `defaultShow` opens it on
-first render. With no `trigger`, `anchor` is the ref or element it points at,
-driven by `show`. `container` is the element it portals into.
+title. `triggerType` is `click` (the default), `hover`, `focus` (on a link,
+opens a preview on hover and keyboard focus; on a button, acts like `hover`),
+an array of those, or `manual` for a popup you drive with `open`. `defaultOpen`
+opens it on first render. With no `trigger`, `anchor` is the ref or element it
+points at, driven by `open`. `container` is the element it portals into.
 
 `width` is `auto` (the default), which hugs its content between `--popup-min-width`
 and `--popup-max-width` and is never narrower than the trigger, or a column step,
@@ -226,17 +229,17 @@ and opened from the keyboard it appears at once.
 
 ## Best practices
 
-### Let Popup dismissal work by default unless you drive `show` manually.
+### Let Popup dismissal work by default unless you drive `open` manually.
 
 ```jsx
 // A click away and Escape both close it — `rootClose` defaults to true for
 // every trigger but `manual`.
 <Popup trigger={<Button appearance="primary" text="Details" />} title="Session 12">…</Popup>
 
-// With `manual` the caller owns `show`, so nothing dismisses it but the caller.
-// Pass rootClose explicitly if you want the outside click to reach onToggle.
-<Popup trigger={<Button appearance="primary" text="Pinned" />} triggerType="manual" show={open}
-       onToggle={setOpen}>…</Popup>
+// With `manual` the caller owns `open`, so nothing dismisses it but the caller.
+// Pass rootClose explicitly if you want the outside click to reach onOpenChange.
+<Popup trigger={<Button appearance="primary" text="Pinned" />} triggerType="manual" open={open}
+       onOpenChange={setOpen}>…</Popup>
 ```
 
 ### Pass a Popup a control or a string as `trigger`, never a `div`.
@@ -272,9 +275,9 @@ must be read is content that has to stay put while it is read.
 ### Keep the Popup body short, and keep forms out.
 
 <DoDontPair
-    doExample={<DocsOverlayBoundary fit={false} containHeight><Popup show title="Session 12" trigger="Session details" placement="bottom">Ran 45 minutes over.</Popup></DocsOverlayBoundary>}
+    doExample={<DocsOverlayBoundary fit={false} containHeight><Popup open title="Session 12" trigger="Session details" placement="bottom">Ran 45 minutes over.</Popup></DocsOverlayBoundary>}
     doCaption="A short noun phrase for the title and one sentence for the body."
-    dontExample={<DocsOverlayBoundary fit={false} containHeight><Popup show title="Do you want to change the session length?" trigger="Session details" placement="bottom">Pick a new length for this session and for every session after it, then add a note for the tutor explaining why the change was made.</Popup></DocsOverlayBoundary>}
+    dontExample={<DocsOverlayBoundary fit={false} containHeight><Popup open title="Do you want to change the session length?" trigger="Session details" placement="bottom">Pick a new length for this session and for every session after it, then add a note for the tutor explaining why the change was made.</Popup></DocsOverlayBoundary>}
     dontCaption="A question for a title and a paragraph for a body."
 />
 
@@ -313,7 +316,7 @@ must be read is content that has to stay put while it is read.
 
 - **The trigger announces the popup.** It carries
   `aria-haspopup="dialog"` and an `aria-expanded` that tracks the open state —
-  including while the caller drives `show` themselves. Both are applied only to
+  including while the caller drives `open` themselves. Both are applied only to
   a trigger that can hold them: a `button`, an `a`, a `Button`, anything you
   have already given a `role`, and the button a string trigger becomes. A plain `div` gets neither, because a state on something with no role is invalid ARIA.
 - **`aria-controls` is not set.** It needs the rendered panel's id, and an

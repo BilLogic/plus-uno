@@ -1,9 +1,10 @@
 import React, { createContext, useContext, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
-import { Popover } from '@base-ui/react/popover';
+import { Popover, PopoverContent, PopoverDescription, PopoverTitle } from '@ui-sdk/react/popover';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { useBoundedOverlay } from '@/lib/overlay';
+import { useLayer } from '@/lib/overlay';
 import { Button } from '../../forms-and-inputs/Button/Button';
 import CloseButton from '../../forms-and-inputs/CloseButton';
 import './Spotlight.scss';
@@ -14,18 +15,6 @@ export const SPOTLIGHT_PLACEMENTS = [
     'left', 'right',
     'auto',
 ];
-
-const PLACEMENT_TO_SIDE_ALIGN = {
-    top: ['top', 'center'],
-    'top-start': ['top', 'start'],
-    'top-end': ['top', 'end'],
-    bottom: ['bottom', 'center'],
-    'bottom-start': ['bottom', 'start'],
-    'bottom-end': ['bottom', 'end'],
-    left: ['left', 'center'],
-    right: ['right', 'center'],
-    auto: ['bottom', 'center'],
-};
 
 /**
  * Shares one anchor ref between a `SpotlightTarget` and the `Spotlight`
@@ -52,7 +41,7 @@ SpotlightTarget.propTypes = { children: PropTypes.element.isRequired };
 const SpotlightHeader = ({ headline, dismissControl }) => (
     <div className="plus-spotlight-header">
         {dismissControl && <div className="plus-spotlight-dismiss">{dismissControl}</div>}
-        <Popover.Title className="plus-spotlight-headline">{headline}</Popover.Title>
+        <PopoverTitle className="plus-spotlight-headline">{headline}</PopoverTitle>
     </div>
 );
 
@@ -91,28 +80,37 @@ SpotlightAction.propTypes = {
 
 /**
  * Spotlight: a one-step onboarding callout anchored to a `SpotlightTarget`,
- * drawn on `Popover.Positioner` from `@base-ui/react`.
+ * built on `@ui-sdk/react/popover`.
  */
-export const Spotlight = ({
-    target,
-    placement = 'bottom',
-    headline,
-    children,
-    media,
-    stepCount,
-    primaryAction,
-    secondaryAction,
-    dismissible = true,
-    onDismiss,
-    isOpen = true,
-    className,
-}) => {
+export const Spotlight = (rawProps) => {
+    const {
+        target,
+        placement = 'bottom',
+        headline,
+        children,
+        media,
+        stepCount,
+        primaryAction,
+        secondaryAction,
+        dismissible = true,
+        onDismiss,
+        open = true,
+        className,
+    } = resolveLegacyProps('Spotlight', rawProps);
+
     const contextAnchor = useContext(SpotlightContext);
     const anchor = target ?? contextAnchor;
-    const anchorNode = typeof anchor === 'function' ? anchor() : (anchor?.current ?? anchor ?? null);
-    const bounded = useBoundedOverlay({ fromNode: anchorNode });
     const reduced = useMotionReduced();
-    const [side, align] = PLACEMENT_TO_SIDE_ALIGN[placement] ?? PLACEMENT_TO_SIDE_ALIGN.bottom;
+
+    const layer = useLayer({
+        placement,
+        anchor,
+        sideOffset: 8,
+        dismissible,
+        layer: '--layer-spotlight',
+        open,
+        onOpenChange: (next) => { if (!next) onDismiss?.(); },
+    });
 
     const dismissControl = dismissible && (
         <CloseButton
@@ -125,35 +123,29 @@ export const Spotlight = ({
     );
 
     return (
-        <Popover.Root open={isOpen} onOpenChange={(open) => { if (!open) onDismiss?.(); }}>
-            <Popover.Portal container={bounded ? bounded.container : undefined}>
-                <Popover.Positioner
-                    anchor={anchor}
-                    side={side}
-                    align={align}
-                    sideOffset={8}
-                    collisionBoundary={bounded?.collisionBoundary}
-                    collisionAvoidance={bounded?.collisionAvoidance}
-                    className="plus-spotlight-positioner"
-                >
-                    <Popover.Popup
-                        className={clsx('plus-spotlight', className)}
-                        data-reduced={reduced ? 'true' : undefined}
-                    >
-                        <SpotlightHeader headline={headline} dismissControl={dismissControl} />
-                        {media && <div className="plus-spotlight-media">{media}</div>}
-                        <Popover.Description className="plus-spotlight-body">{children}</Popover.Description>
-                        <div className="plus-spotlight-footer">
-                            {stepCount && <span className="plus-spotlight-step-count">{stepCount}</span>}
-                            <div className="plus-spotlight-actions">
-                                {secondaryAction}
-                                {primaryAction}
-                            </div>
-                        </div>
-                    </Popover.Popup>
-                </Popover.Positioner>
-            </Popover.Portal>
-        </Popover.Root>
+        <Popover
+            open={open}
+            onOpenChange={layer.onOpenChange}
+            dismissible={dismissible}
+            container={layer.container}
+        >
+            <PopoverContent
+                {...layer.contentProps}
+                className={clsx('plus-spotlight', className)}
+                data-reduced={reduced ? 'true' : undefined}
+            >
+                <SpotlightHeader headline={headline} dismissControl={dismissControl} />
+                {media && <div className="plus-spotlight-media">{media}</div>}
+                <PopoverDescription className="plus-spotlight-body">{children}</PopoverDescription>
+                <div className="plus-spotlight-footer">
+                    {stepCount && <span className="plus-spotlight-step-count">{stepCount}</span>}
+                    <div className="plus-spotlight-actions">
+                        {secondaryAction}
+                        {primaryAction}
+                    </div>
+                </div>
+            </PopoverContent>
+        </Popover>
     );
 };
 
@@ -170,6 +162,9 @@ Spotlight.propTypes = {
     secondaryAction: PropTypes.node,
     dismissible: PropTypes.bool,
     onDismiss: PropTypes.func,
+    /** Controls whether the spotlight is open. */
+    open: PropTypes.bool,
+    /** Deprecated alias for `open`. */
     isOpen: PropTypes.bool,
     className: PropTypes.string,
 };

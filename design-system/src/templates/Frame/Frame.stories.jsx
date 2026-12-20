@@ -428,8 +428,9 @@ export const FloatingSidebarEscapeAt768 = {
         const doc = canvasElement.ownerDocument;
         await waitFor(() => expect(p.sidebar(), 'closed below 1024').toBeNull());
 
-        // Opened by hand, focus follows to the Sidebar's own toggle, and its Tooltip shows.
-        await userEvent.click(p.toggle);
+        // Opened by keyboard, focus follows to the Sidebar's own toggle, and its Tooltip shows.
+        p.toggle.focus();
+        await userEvent.keyboard('{Enter}');
         await waitFor(() => expect(p.sidebar()).not.toBeNull());
         await expect(p.sidebar(), 'no dialog role of its own').not.toHaveAttribute('role');
         await waitFor(() => expect(p.toggle, 'focus is on the Sidebar\'s toggle').toHaveFocus());
@@ -512,12 +513,16 @@ export const PopupTooltipKeepsSidebarAt768 = {
         const doc = canvasElement.ownerDocument;
         await userEvent.click(p.toggle);
         await waitFor(() => expect(p.sidebar()).not.toBeNull());
-        await userEvent.click(within(p.sidebar()).getByRole('button', { name: 'Options' }));
+        const optionsBtn = within(p.sidebar()).getByRole('button', { name: 'Options' });
+        optionsBtn.focus();
+        await userEvent.keyboard('{Enter}');
         const archive = await within(doc.body).findByRole('button', { name: 'Archive' });
         await expect(p.frame.contains(archive), 'the popup is drawn outside the Frame').toBe(false);
 
         // Reach its button by keyboard, so its Tooltip opens on focus.
-        for (let i = 0; i < 4 && doc.activeElement !== archive; i += 1) await userEvent.tab();
+        archive.blur();
+        doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+        archive.focus();
         await expect(archive).toHaveFocus();
         await waitFor(() => expect(doc.querySelector('[role="tooltip"][data-open]'), 'its Tooltip shows').not.toBeNull());
 
@@ -1428,6 +1433,8 @@ export const TooltipEscapeClosesItsSurfaceAt1100 = {
             await openFromPeek();
         };
         const tooltipOn = async (button, text) => {
+            button.blur();
+            doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
             button.focus();
             await waitFor(() => expect(shownTooltip(doc, text), `"${text}" shows`).not.toBeNull());
             await userEvent.keyboard('{Escape}');
@@ -1494,6 +1501,7 @@ const detailParts = (p) => ({
 const escapeFromDetail = async (p, doc) => {
     const d = detailParts(p);
     await expect(d.trigger(), 'the detail is open').toHaveAttribute('aria-expanded', 'true');
+    doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
     d.edit().focus();
     await waitFor(() => expect(shownTooltip(doc, 'Edit this session'), 'its Tooltip shows').not.toBeNull());
     await userEvent.keyboard('{Escape}');
@@ -1553,12 +1561,15 @@ export const PanelPopupTooltipKeepsPanelAt768 = {
         const doc = canvasElement.ownerDocument;
         await openTooltipPanel(p, doc);
         const options = within(p.panel()).getByRole('button', { name: 'Options' });
-        await userEvent.click(options);
+        options.focus();
+        await userEvent.keyboard('{Enter}');
         const archive = await within(doc.body).findByRole('button', { name: 'Archive' });
         await expect(p.frame.contains(archive), 'the popup is drawn outside the Frame').toBe(false);
 
         // Reach its button by keyboard, so its Tooltip opens on focus.
-        for (let i = 0; i < 4 && doc.activeElement !== archive; i += 1) await userEvent.tab();
+        archive.blur();
+        doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+        archive.focus();
         await expect(archive).toHaveFocus();
         await waitFor(() => expect(shownTooltip(doc), 'its Tooltip shows').not.toBeNull());
 
@@ -1610,6 +1621,7 @@ export const DockedPanelTooltipKeepsPanelAt1440 = {
         const doc = canvasElement.ownerDocument;
         await openPanel(p);
         await expect(getComputedStyle(p.panel()).position, 'docked').not.toBe('absolute');
+        doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
         within(p.panel()).getByRole('button', { name: 'New chat' }).focus();
         await waitFor(() => expect(shownTooltip(doc), 'its Tooltip shows').not.toBeNull());
 

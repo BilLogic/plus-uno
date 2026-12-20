@@ -1,62 +1,33 @@
 import { cloneElement, createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
 
 /**
- * The shared overlay module (B4): the one place that owns the portal
- * container floating UI mounts into, the document-wide stacked-overlay count,
- * and the two product rules that hang off it.
+ * The shared overlay module: owns the portal container, the document-wide
+ * stacked-overlay count for Modals, `useLayer` for ui-sdk floating layers,
+ * Escape coordination across moved and unmigrated surfaces, and the two
+ * product rules that hang off the Modal stack.
  *
- * - **Portal container.** `getOverlayPortalRoot()` is the one place every
- *   adapter asks where to mount when it isn't nested inside an open overlay:
- *   `Popup` (`popupMountOf`), `Tooltip`, and the field-anchored popups —
- *   Dropdown, Select, the date pickers, TagInput, TreeSelect, Cascader
- *   (`popupLayerOf`) — all resolve through it instead of each picking
- *   `document.body` on its own. It answers with `document.body` itself, not a
- *   dedicated wrapper: an always-present wrapper would turn `document.body`'s
- *   children from "one per open overlay" into "one, ever," which the
- *   contract-test harness (and anything else that reads body's direct
- *   children to find a portaled node) depends on. `Flag` is the one adapter
- *   with no portal or stack entry: it draws from `--layer-flag`, the
- *   top of the scale in `design-system/src/tokens/ladder/_layers.scss`, so it layers
- *   above a modal wherever its `FlagGroup` is placed.
- * - **A Modal never opens on another Modal.** A confirm Modal may open over a
- *   Panel, a Popup or a multi-step task, a Modal brings its own Blanket, a Panel has none; a Modal that
- *   needs a confirm holds it inside itself (a warning SectionMessage and the
- *   danger button). `useOverlaySlot(active, onRefused)` refuses a Modal while
- *   one is open: it does not open, development builds warn, and the caller's
- *   `onRefused` runs so its owner's state says closed. `Modal` is the only
- *   participant: a Panel floats and takes no slot, and Base UI owns Escape
- *   and focus return for `Popup` and `Tooltip` (one Tooltip exception below).
- * - **Opening a Modal closes a floating sidebar.** `Frame` subscribes and
- *   closes a peeking sidebar when the count leaves zero. A module-level count
- *   rather than a React context, because a Modal does not have to sit under the
- *   frame in the tree, and a page should not have to thread a callback from
- *   the frame to it.
+ * - **Portal container.** `getOverlayPortalRoot()` is `document.body` itself
+ *   (no dedicated wrapper, so tests and tools reading body's direct children
+ *   see one child per open overlay). `overlayMountOf(fromNode)` mounts inside
+ *   the nearest `.plus-modal-blanket` when opened from a Modal, else body.
+ * - **Shared layer hook (`useLayer`).** `Popup`, `Tooltip`, and `Spotlight`
+ *   all use `useLayer` for layer order (`beforetoggle` prevented so surfaces
+ *   stay in the page's `--layer-*` stack until every overlay moves), placement,
+ *   bounded docs previews, Escape coordination (`escapeIsTaken`), and keeping
+ *   open while unmigrated child menus or listboxes are open.
+ * - **A Modal never opens on another Modal.** `useOverlaySlot(active, onRefused)`
+ *   refuses a second Modal while one is open, warns in dev, and calls `onRefused`.
+ * - **Opening a Modal closes a floating sidebar.** `Frame` subscribes to
+ *   `subscribeOverlays` and closes a peeking sidebar when the count leaves zero.
+ * - **A Modal never dismisses what raised it.** `isPressInRaisedOverlay` and
+ *   `isOverlayRaisedOver` keep an AI popup or Panel open under a Modal's Blanket.
+ * - **Tooltip Escape.** `Tooltip` reports an accepted Escape through
+ *   `reportTooltipEscape`; `useTooltipEscapeClaim` lets an enclosing layer
+ *   (like a Section's inline detail) claim it before `Frame` closes a raised
+ *   Sidebar or overlay Panel.
  *
- * - **A Modal never dismisses what raised it.** The Panel and the AI popup
- *   stay open under a Modal's Blanket. The Panel is excluded in `Frame` by
- *   the open count; a popup is a Base UI popover that hears a press in the
- *   Modal as "outside", so it asks `isPressInRaisedOverlay` and keeps
- *   itself open when the press landed in a Modal it sits outside.
- * - **An Escape that only a Tooltip handled still closes the raised Sidebar
- *   or the overlay Panel.** A Tooltip opens on focus or hover, not because
- *   the user asked for it, so it must not cost a floating or peeking Sidebar,
- *   or a Panel over the Page, an extra press. Base UI stops a Tooltip's
- *   Escape at its trigger, so nothing around it hears it; `Tooltip` reports
- *   it through `reportTooltipEscape`, and the press does what a plain Escape
- *   from that trigger would. In order: a layer around the trigger that takes
- *   Escape through its own keydown handler (a Section's inline detail)
- *   claims it with `useTooltipEscapeClaim`, the innermost first; unclaimed
- *   and from inside the Frame, `Frame` closes the overlay Panel for a press
- *   inside it, else a raised Sidebar, else the overlay Panel. A docked Panel
- *   stays, and a press from a popup or Modal drawn outside the Frame is that
- *   surface's to keep. Base UI's `allowPropagation()` was tried
- *   instead and does not fit: the Escape then reaches the Sidebar or Panel
- *   already marked handled, which the Frame reads as a control's (a menu, a
- *   field) and keeps it open, and every other Escape listener on the page
- *   would start hearing Tooltip presses. ADR-037 records it.
- *
- * The `--layer-*` scale itself stays in `ladder/_layers.scss` — this module
- * coordinates who uses the scale, it does not duplicate its values in JS.
+ * The `--layer-*` scale stays in `ladder/_layers.scss` — this module
+ * coordinates who uses the scale without duplicating its values in JS.
  */
 
 let count = 0;
@@ -112,7 +83,7 @@ export const reportFocusLost = () => emit('focus-lost');
  * @param {KeyboardEvent | null | undefined} keyEvent the Escape keydown
  */
 export const reportTooltipEscape = (keyEvent) => {
-    if (!keyEvent || keyEvent.defaultPrevented) return;
+    if (!keyEvent) return;
     // An open claiming layer around the trigger takes the press before anyone
     // hears the event; with layers nested, the innermost one wins.
     const target = keyEvent.target;
@@ -348,11 +319,220 @@ export function isButtonLike(element) {
 }
 
 const DISMISS_REASONS = new Set(['outside-press', 'escape-key', 'focus-out']);
+const SUPPORTS_TOP_LAYER = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype;
+const BOUNDED_COLLISION_PADDING = -10000;
+
+// Escape events that ui-sdk prevented before onOpenChange ran, but the layer
+// kept itself open and let the press go to enclosing surfaces.
+const letGoEscapes = new WeakSet();
+// Open dismissible ui-sdk layers ({ owner, surface }) so Base UI document
+// listeners that run ahead of ui-sdk know an inner layer will take Escape.
+const openDismissibleLayers = new Set();
+// Temporary registry for unmigrated DropdownMenu and AnchoredListboxSurface
+// ({ owner, surface }) so moved layers stay open while a child menu or list
+// is open in document.body. Remove when those parts move to ui-sdk.
+const openLegacySurfaces = new Set();
 
 /**
- * Adapts a PLUS trigger to Base UI floating parts. Components keep their own
- * open state, labels and trigger behavior; mounting, positioning and Modal
- * dismissal protection belong here. An anchor serves triggerless Popups.
+ * Registers an unmigrated floating surface (DropdownMenu, AnchoredListboxSurface)
+ * while open so moved ui-sdk layers do not treat presses or focus inside it as
+ * outside. Remove when those parts move to ui-sdk.
+ */
+export function useLegacySurface(active, owner, surface) {
+    const entryRef = useRef(null);
+    const activeRef = useRef(active);
+    activeRef.current = active;
+    const ownerRef = useRef(owner);
+    ownerRef.current = owner;
+
+    const sync = useCallback((node) => {
+        if (entryRef.current) {
+            openLegacySurfaces.delete(entryRef.current);
+            entryRef.current = null;
+        }
+        if (activeRef.current && node) {
+            const entry = { owner: ownerRef.current ?? null, surface: node };
+            entryRef.current = entry;
+            openLegacySurfaces.add(entry);
+        }
+    }, []);
+
+    useLayoutEffect(() => {
+        if (surface !== undefined) sync(surface);
+        return () => {
+            if (entryRef.current) {
+                openLegacySurfaces.delete(entryRef.current);
+                entryRef.current = null;
+            }
+        };
+    }, [active, owner, surface, sync]);
+
+    return sync;
+}
+
+function collectChildLegacySurfaces(root) {
+    if (!root || openLegacySurfaces.size === 0) return [];
+    const roots = [root];
+    const found = [];
+    let added = true;
+    while (added) {
+        added = false;
+        for (const entry of openLegacySurfaces) {
+            if (found.includes(entry.surface)) continue;
+            if (roots.some((node) => node?.contains?.(entry.owner))) {
+                found.push(entry.surface);
+                roots.push(entry.surface);
+                added = true;
+            }
+        }
+    }
+    return found;
+}
+
+/**
+ * True when an Escape press was already handled by a layer (prevented and not
+ * let go), or when a dismissible ui-sdk layer opened from inside `surface` is
+ * still open. Pinned (`dismissible={false}`) layers never count.
+ *
+ * @param {KeyboardEvent | null | undefined} event
+ * @param {Element | null | undefined} surface
+ * @returns {boolean}
+ */
+export function escapeIsTaken(event, surface) {
+    if (event?.defaultPrevented && !letGoEscapes.has(event)) return true;
+    if (!surface) return false;
+    for (const entry of openDismissibleLayers) {
+        if (surface.contains(entry.owner) || surface.contains(entry.surface)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function resolveAnchorValue(anchor) {
+    if (typeof anchor === 'function') return anchor();
+    if (anchor && typeof anchor === 'object' && 'current' in anchor) return anchor.current;
+    return anchor;
+}
+
+const preventTopLayer = (event) => {
+    if (event.newState === 'open') event.preventDefault();
+};
+
+/**
+ * Shared floating layer hook for ui-sdk Popup, Tooltip, Spotlight, and later
+ * movers. Returns `container`, `contentProps` for the ui-sdk content part, and
+ * a guarded `onOpenChange`.
+ */
+export function useLayer({
+    placement,
+    container,
+    anchor,
+    triggerNode,
+    sideOffset = POPUP_OFFSET,
+    dismissible = true,
+    layer,
+    open = false,
+    onOpenChange,
+} = {}) {
+    const [surfaceNode, setSurfaceNode] = useState(null);
+    const surfaceRef = useRef(null);
+    const setSurfaceRef = useCallback((node) => {
+        surfaceRef.current = node;
+        setSurfaceNode(node);
+    }, []);
+
+    const [anchorElement, setAnchorElement] = useState(() => resolveAnchorValue(anchor));
+    useLayoutEffect(() => {
+        const next = resolveAnchorValue(anchor);
+        setAnchorElement((prev) => (prev === next ? prev : next));
+    });
+
+    const fromNode = triggerNode ?? (anchorElement?.nodeType ? anchorElement : null);
+    const bounded = useBoundedOverlay({ container, fromNode });
+    const explicitContainer = container && typeof container === 'object' && 'current' in container
+        ? container.current
+        : container;
+    const resolvedContainer = bounded ? bounded.container : (explicitContainer ?? overlayMountOf(fromNode));
+
+    useEffect(() => {
+        if (!open || !dismissible) return undefined;
+        const entry = { owner: fromNode, surface: surfaceNode };
+        openDismissibleLayers.add(entry);
+        return () => { openDismissibleLayers.delete(entry); };
+    }, [open, dismissible, fromNode, surfaceNode]);
+
+    const handleOpenChange = (next, details) => {
+        const owner = fromNode;
+        if (!next) {
+            if (!dismissible && DISMISS_REASONS.has(details?.reason)) {
+                if (details?.reason === 'escape-key' && details?.event) letGoEscapes.add(details.event);
+                details?.cancel?.();
+                return;
+            }
+            if (details?.reason === 'outside-press'
+                && isPressInRaisedOverlay(details.event?.target, owner)) {
+                details?.cancel?.();
+                return;
+            }
+            if ((details?.reason === 'escape-key' || details?.reason === 'focus-out')
+                && isOverlayRaisedOver(owner)) {
+                if (details?.reason === 'escape-key' && details?.event) letGoEscapes.add(details.event);
+                details?.cancel?.();
+                return;
+            }
+            const childSurfaces = collectChildLegacySurfaces(surfaceRef.current);
+            if (childSurfaces.length > 0) {
+                if (details?.reason === 'escape-key') {
+                    if (details?.event) letGoEscapes.add(details.event);
+                    details?.cancel?.();
+                    return;
+                }
+                if (details?.reason === 'outside-press' || details?.reason === 'focus-out') {
+                    const target = details.reason === 'focus-out'
+                        ? (details.event?.type === 'focusout'
+                            ? (details.event?.relatedTarget ?? document.activeElement)
+                            : (details.event?.target ?? document.activeElement))
+                        : details.event?.target;
+                    if (target && childSurfaces.some((s) => s?.contains?.(target))) {
+                        details?.cancel?.();
+                        return;
+                    }
+                }
+            }
+        }
+        onOpenChange?.(next, details);
+        if (!next && details?.reason === 'escape-key') {
+            if (details.canceled) {
+                if (details.event) letGoEscapes.add(details.event);
+            } else {
+                details.event?.stopPropagation?.();
+            }
+        }
+    };
+
+    const contentProps = {
+        ...sideAlignOf(placement),
+        sideOffset,
+        collisionPadding: bounded ? BOUNDED_COLLISION_PADDING : SCREEN_GAP,
+        ...(anchor !== undefined ? { anchor: anchorElement ?? undefined } : {}),
+        container: resolvedContainer,
+        onBeforeToggle: preventTopLayer,
+        ref: setSurfaceRef,
+        ...(!SUPPORTS_TOP_LAYER && layer ? { style: { zIndex: `var(${layer})` } } : {}),
+    };
+
+    return {
+        container: resolvedContainer,
+        anchorElement,
+        contentProps,
+        onOpenChange: handleOpenChange,
+    };
+}
+
+/**
+ * Adapts a PLUS trigger to Base UI floating parts (used by DropdownMenu until
+ * it moves to ui-sdk).
  */
 export function useFloatingOverlay({
     trigger,
@@ -363,12 +543,15 @@ export function useFloatingOverlay({
     sideOffset = POPUP_OFFSET,
     collisionAvoidance,
     dismissible = true,
+    open = false,
+    surfaceNode,
     onOpenChange,
 }) {
     const triggerNodeRef = useRef(null);
     const [triggerNode, setTriggerNode] = useState(null);
     const fromNode = trigger ? triggerNode : (anchor?.current ?? anchor ?? null);
     const bounded = useBoundedOverlay({ container, fromNode });
+    const legacyRef = useLegacySurface(open, fromNode, surfaceNode);
     // Base UI reads ref containers after the trigger has committed, including
     // initially-open surfaces whose first render has no trigger node yet.
     const containerRef = useRef(null);
@@ -403,6 +586,7 @@ export function useFloatingOverlay({
 
     return {
         triggerProps: { render: mergedTrigger, nativeButton: trigger ? isButtonLike(trigger) : undefined },
+        surfaceRef: legacyRef,
         container: bounded ? bounded.container : containerRef,
         positionerProps: {
             ...sideAlignOf(placement),

@@ -1,9 +1,29 @@
-import { useMotionReduced } from '@/lib/motionPreference';
-import React, { useId, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Popover as BasePopover } from '@base-ui/react/popover';
-import { POPUP_PLACEMENTS, POPUP_OFFSET, isButtonLike, useFloatingOverlay } from '@/lib/overlay';
+import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover';
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '@ui-sdk/react/hover-card';
+import { devWarn } from '@/lib/devWarn';
+import { useMotionReduced } from '@/lib/motionPreference';
+import { useKeyboardOpen } from '@/lib/overlayMotion';
+import { POPUP_PLACEMENTS, POPUP_OFFSET, isButtonLike, useLayer } from '@/lib/overlay';
 import './Popup.scss';
+
+const warned = new Set();
+const warnLegacy = devWarn('Popup');
+function warnOnce(oldName, newName) {
+    if (warned.has(oldName)) return;
+    warned.add(oldName);
+    warnLegacy(`\`${oldName}\` is deprecated; use \`${newName}\`.`);
+}
+
+function mergeRefs(a, b, c) {
+    return (node) => {
+        for (const ref of [a, b, c]) {
+            if (typeof ref === 'function') ref(node);
+            else if (ref) ref.current = node;
+        }
+    };
+}
 
 /**
  * The `width` options. `auto` hugs one list: at least the trigger, 160 to 320
@@ -53,17 +73,29 @@ const Popup = ({
     label,
     placement = 'top',
     triggerType = 'click',
-    defaultShow = false,
+    defaultOpen: defaultOpenProp,
+    defaultShow,
+    open: openProp,
     show,
+    onOpenChange: onOpenChangeProp,
     onToggle,
     container,
     offset,
     rootClose,
+    initialFocus,
     width = 'auto',
     className = '',
     id,
     ...props
 }) => {
+    if (show !== undefined) warnOnce('show', 'open');
+    if (defaultShow !== undefined) warnOnce('defaultShow', 'defaultOpen');
+    if (onToggle !== undefined) warnOnce('onToggle', 'onOpenChange');
+
+    const controlledOpen = openProp !== undefined ? openProp : show;
+    const resolvedDefaultOpen = defaultOpenProp !== undefined ? defaultOpenProp : (defaultShow ?? false);
+    const resolvedOnOpenChange = onOpenChangeProp ?? onToggle;
+
     const reduced = useMotionReduced();
     const widthClass = POPUP_WIDTHS.includes(width) && width !== 'auto' ? `plus-popup--${width}` : '';
     const [along = POPUP_OFFSET, away] = offset ?? [];
@@ -72,32 +104,46 @@ const Popup = ({
     // the caller says otherwise with `rootClose={false}`.
     const dismissible = rootClose !== undefined ? rootClose : triggerType !== 'manual';
 
-    const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultShow);
-    const isOpen = show !== undefined ? Boolean(show) : uncontrolledOpen;
+    const [uncontrolledOpen, setUncontrolledOpen] = useState(resolvedDefaultOpen);
+    const isOpen = controlledOpen !== undefined ? Boolean(controlledOpen) : uncontrolledOpen;
+    const keyboardOpen = useKeyboardOpen(isOpen);
+
+    const [instant, setInstant] = useState(false);
+    const [triggerNode, setTriggerNode] = useState(null);
 
     const handleOpenChange = (next, details) => {
-        if (show === undefined) setUncontrolledOpen(next);
-        onToggle?.(next, details);
+        if (next) {
+            setInstant(details?.source === 'keyboard' || details?.source === 'virtual');
+        }
+        if (controlledOpen === undefined) setUncontrolledOpen(next);
+        resolvedOnOpenChange?.(next, details);
     };
 
     const isTextTrigger = trigger !== undefined && !React.isValidElement(trigger);
-    // With an `anchor` and no trigger the popup is driven by `show` alone and
+    // With an `anchor` and no trigger the popup is driven by `open` alone and
     // the control it points at is not its trigger, so it reports no aria-expanded.
     const hasTrigger = trigger !== undefined;
     const triggerElement = isTextTrigger
         ? <button type="button" className="plus-popup-trigger">{trigger}</button>
         : trigger;
     const expandable = hasTrigger && acceptsExpandedState(triggerElement);
-    const openOnHover = triggerType === 'hover' || triggerType === 'focus'
-        || (Array.isArray(triggerType) && (triggerType.includes('hover') || triggerType.includes('focus')));
 
-    const floating = useFloatingOverlay({
-        trigger: hasTrigger ? triggerElement : undefined,
-        anchor,
+    const triggerTypes = Array.isArray(triggerType) ? triggerType : [triggerType];
+    const hasHoverOrFocus = triggerTypes.includes('hover') || triggerTypes.includes('focus');
+    const hasClick = triggerTypes.includes('click');
+    const isLinkTrigger = React.isValidElement(triggerElement)
+        && (triggerElement.type === 'a' || triggerElement.props?.href != null);
+    const isLinkPreview = isLinkTrigger && hasHoverOrFocus && !hasClick;
+
+    const layer = useLayer({
         placement,
         container,
+        anchor,
+        triggerNode,
         sideOffset: away ?? along,
         dismissible,
+        layer: '--layer-popup',
+        open: isOpen,
         onOpenChange: handleOpenChange,
     });
 
@@ -110,37 +156,101 @@ const Popup = ({
     const triggerId = triggerElement?.props?.id ?? generatedTriggerId;
     const labelledBy = title ? titleId : (label ? undefined : triggerId);
 
-    return (
-        <BasePopover.Root open={isOpen} onOpenChange={floating.onOpenChange}>
-            {hasTrigger && (
-                <BasePopover.Trigger
-                    {...floating.triggerProps}
-                    id={triggerElement.props?.id ? undefined : triggerId}
-                    openOnHover={openOnHover}
-                    {...(expandable ? { 'aria-haspopup': 'dialog' } : {})}
-                />
-            )}
-            <BasePopover.Portal container={floating.container}>
-                <BasePopover.Positioner
-                    anchor={anchor}
-                    {...floating.positionerProps}
-                    className="plus-popup-positioner"
+    const resolvedInitialFocus = typeof initialFocus === 'function'
+        ? (initialFocus(keyboardOpen ? 'keyboard' : 'pointer') ? 'auto' : 'none')
+        : initialFocus === false
+            ? 'none'
+            : initialFocus === true
+                ? 'auto'
+                : initialFocus;
+
+    const contentClasses = ['plus-popup', widthClass, className].filter(Boolean).join(' ');
+    const contentBody = (
+        <>
+            {title && <div className="plus-popup-title" id={titleId}>{title}</div>}
+            <div className="plus-popup-body">{children}</div>
+        </>
+    );
+
+    const renderTrigger = (sdkProps) => {
+        const merged = {
+            ...sdkProps,
+            ...triggerElement.props,
+            id: triggerId,
+            ref: mergeRefs(sdkProps.ref, triggerElement.props?.ref, setTriggerNode),
+        };
+        if (!isLinkPreview && !expandable) {
+            delete merged['aria-haspopup'];
+            delete merged['aria-expanded'];
+        }
+        if (typeof triggerElement.type === 'string' && triggerElement.type !== 'button' && triggerElement.props?.type === undefined) {
+            delete merged.type;
+        }
+        for (const key of Object.keys(sdkProps)) {
+            if (/^on[A-Z]/.test(key) && typeof sdkProps[key] === 'function' && typeof triggerElement.props?.[key] === 'function') {
+                const ownHandler = triggerElement.props[key];
+                const sdkHandler = sdkProps[key];
+                merged[key] = (...args) => {
+                    const returned = ownHandler(...args);
+                    const event = args[0];
+                    if (!(event?.isDefaultPrevented?.() ?? event?.defaultPrevented)) {
+                        sdkHandler(...args);
+                    }
+                    return returned;
+                };
+            }
+        }
+        return React.cloneElement(triggerElement, merged);
+    };
+
+    if (isLinkPreview) {
+        return (
+            <HoverCard
+                open={isOpen}
+                onOpenChange={layer.onOpenChange}
+                delay={300}
+                container={layer.container}
+            >
+                {hasTrigger && <HoverCardTrigger render={renderTrigger} />}
+                <HoverCardContent
+                    {...layer.contentProps}
+                    data-reduced={reduced ? 'true' : undefined}
+                    data-instant={keyboardOpen ? 'click' : undefined}
+                    id={id}
+                    className={contentClasses}
+                    {...props}
                 >
-                    <BasePopover.Popup
-                        data-reduced={reduced ? 'true' : undefined}
-                        id={id}
-                        className={['plus-popup', widthClass, className].filter(Boolean).join(' ')}
-                        finalFocus={dismissible ? undefined : false}
-                        aria-label={label}
-                        aria-labelledby={labelledBy}
-                        {...props}
-                    >
-                        {title && <div className="plus-popup-title" id={titleId}>{title}</div>}
-                        <div className="plus-popup-body">{children}</div>
-                    </BasePopover.Popup>
-                </BasePopover.Positioner>
-            </BasePopover.Portal>
-        </BasePopover.Root>
+                    {contentBody}
+                </HoverCardContent>
+            </HoverCard>
+        );
+    }
+
+    return (
+        <Popover
+            open={isOpen}
+            onOpenChange={layer.onOpenChange}
+            openOnHover={hasHoverOrFocus}
+            delay={300}
+            dismissible={dismissible}
+            container={layer.container}
+        >
+            {hasTrigger && <PopoverTrigger render={renderTrigger} />}
+            <PopoverContent
+                {...layer.contentProps}
+                data-reduced={reduced ? 'true' : undefined}
+                data-instant={keyboardOpen ? 'click' : undefined}
+                id={id}
+                className={contentClasses}
+                initialFocus={resolvedInitialFocus}
+                finalFocus={dismissible ? (hasTrigger ? undefined : (layer.anchorElement ?? undefined)) : 'none'}
+                aria-label={label}
+                aria-labelledby={labelledBy}
+                {...props}
+            >
+                {contentBody}
+            </PopoverContent>
+        </Popover>
     );
 };
 
@@ -150,7 +260,7 @@ Popup.propTypes = {
      * @ds-context Governed by: Filtering (ds guide filtering)
      */
     trigger: PropTypes.node,
-    /** A ref or element the popup points at when there is no `trigger`: a control that is not itself the popup's opener, such as a toggle whose press opens a follow-up. Drive it with `show`. */
+    /** A ref or element the popup points at when there is no `trigger`: a control that is not itself the popup's opener, such as a toggle whose press opens a follow-up. Drive it with `open`. */
     anchor: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
     /** The popup's body content.
      * @ds-context Used in: Popup.children (ds guide popup)
@@ -165,20 +275,30 @@ Popup.propTypes = {
     label: PropTypes.string,
     /** Where the popup opens relative to its trigger: a side (`top`, `bottom`, `left` or `right`), optionally with `-start` or `-end` alignment such as `bottom-start`. `auto` starts at the bottom and moves to the side that fits. Defaults to `top`. */
     placement: PropTypes.oneOf(POPUP_PLACEMENTS),
-    /** `click` (default), `hover`, `focus`, an array of those, or `manual` for a popup you drive with `show`. */
+    /** `click` (default), `hover`, `focus` (on a link, opens a link preview; on a button, acts like `hover`), an array of those, or `manual` for a popup you drive with `open`. */
     triggerType: PropTypes.oneOfType([
         PropTypes.string,
         PropTypes.arrayOf(PropTypes.string),
     ]),
+    /** Whether the popup starts open when uncontrolled. */
+    defaultOpen: PropTypes.bool,
+    /** Deprecated alias for `defaultOpen`. */
     defaultShow: PropTypes.bool,
+    /** Controls whether the popup is open. */
+    open: PropTypes.bool,
+    /** Deprecated alias for `open`. */
     show: PropTypes.bool,
-    /** Called with the next open state and Base UI's change details (`reason`, `event`, `cancel()`). Calling `cancel()` keeps the popup as it is. */
+    /** Called with the next open state and ui-sdk's change details (`reason`, `event`, `source`, `cancel()`). Calling `cancel()` keeps the popup as it is. */
+    onOpenChange: PropTypes.func,
+    /** Deprecated alias for `onOpenChange`. */
     onToggle: PropTypes.func,
     /** Where the popup portals to. Defaults to the page, or the modal the trigger sits in. */
     container: PropTypes.object,
     offset: PropTypes.array,
     /** Dismiss on a click outside. Defaults to true for every trigger but `manual`. */
     rootClose: PropTypes.bool,
+    /** Controls initial focus when the popup opens: `false` / `'none'` leaves focus on the trigger, or a function of the open type (`'keyboard'` or `'pointer'`). */
+    initialFocus: PropTypes.oneOfType([PropTypes.bool, PropTypes.string, PropTypes.func]),
     /** `auto` (default) hugs its content, at least the trigger's width and 160 to 320. `3-col` and `4-col` span that many screen-grid columns, for a menu of several categories. */
     width: PropTypes.oneOf(POPUP_WIDTHS),
     className: PropTypes.string,

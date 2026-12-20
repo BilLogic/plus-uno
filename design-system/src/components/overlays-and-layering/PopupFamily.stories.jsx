@@ -120,7 +120,7 @@ export const PopupLayers = () => {
             <Popup
                 id="pf-popup-page"
                 triggerType="manual"
-                show={open}
+                open={open}
                 placement="bottom-start"
                 title="On the page"
                 trigger={<Button>Page popup</Button>}
@@ -153,7 +153,7 @@ PopupLayers.play = async ({ canvasElement }) => {
     const z = (token) => probe(canvasElement, 'zIndex', `var(${token})`, { position: 'relative' });
     // On the popup layer (400) from the page, not above toasts.
     // The Positioner carries the layer; a layer on the surface inside it would do nothing.
-    const positionerOf = (popup) => popup.closest('.plus-popup-positioner');
+    const positionerOf = (popup) => popup;
     await expect(getComputedStyle(positionerOf(page)).position, 'the layer sits on a positioned element').not.toBe('static');
     await expect(getComputedStyle(positionerOf(page)).zIndex, 'popup layer').toBe(z('--layer-popup'));
     // Opened from a modal it mounts in the modal's blanket and so rides its layer (510).
@@ -170,7 +170,7 @@ export const PopupKeepsOffTheScreenEdge = () => {
                 id="pf-popup-edge"
                 width="4-col"
                 triggerType="manual"
-                show={open}
+                open={open}
                 placement="bottom"
                 trigger={<Button>Edge</Button>}
             >

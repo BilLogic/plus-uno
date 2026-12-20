@@ -65,25 +65,25 @@ function TooltipVariantsDemos() {
         <div style={containerStyle}>
             <div style={blockStyle}>
                 <DemoLabel>TOP</DemoLabel>
-                <Tooltip text="Opens the session notes" placement="top" show={true}>
+                <Tooltip text="Opens the session notes" placement="top" open={true}>
                     <Button appearance="primary" text="Session notes" />
                 </Tooltip>
             </div>
             <div style={blockStyle}>
                 <DemoLabel>BOTTOM</DemoLabel>
-                <Tooltip text="Shares your availability" placement="bottom" show={true}>
+                <Tooltip text="Shares your availability" placement="bottom" open={true}>
                     <Button appearance="primary" text="Availability" />
                 </Tooltip>
             </div>
             <div style={blockStyle}>
                 <DemoLabel>LEFT</DemoLabel>
-                <Tooltip text="Copies the invite link" placement="left" show={true}>
+                <Tooltip text="Copies the invite link" placement="left" open={true}>
                     <Button appearance="primary" text="Invite link" />
                 </Tooltip>
             </div>
             <div style={blockStyle}>
                 <DemoLabel>RIGHT</DemoLabel>
-                <Tooltip text="Shows student goals" placement="right" show={true}>
+                <Tooltip text="Shows student goals" placement="right" open={true}>
                     <Button appearance="primary" text="Student goals" />
                 </Tooltip>
             </div>
@@ -111,7 +111,7 @@ export const Interactive = {
         placement: 'top',
     },
     parameters: {
-        controls: { exclude: ['show'] },
+        controls: { exclude: ['open', 'show'] },
     },
     render: (args) => (
         <div style={tooltipPlaygroundPadding}>
@@ -126,7 +126,7 @@ export const Overview = {
     args: {
         text: 'Opens the session notes',
         placement: 'top',
-        show: true,
+        open: true,
     },
     render: (args) => (
         <div style={tooltipPlaygroundPadding}>
@@ -151,7 +151,7 @@ const openTooltip = async (canvasElement) => {
 
 const StateTooltip = () => (
     <div style={tooltipPlaygroundPadding}>
-        <Tooltip text="Opens the session notes" show>
+        <Tooltip text="Opens the session notes" open>
             <Button appearance="default" text="Notes" />
         </Tooltip>
     </div>
@@ -212,12 +212,12 @@ export const Disabled = {
     },
 };
 
-/** A `show` that opens the tooltip, then goes back to undefined. */
+/** An `open` that opens the tooltip, then goes back to undefined. */
 const HandedBackTooltip = () => {
     const [shown, setShown] = useState(false);
     return (
         <div style={{ ...tooltipPlaygroundPadding, gap: 'var(--inline-lg)' }}>
-            <Tooltip text="Opens the session notes" show={shown ? true : undefined}>
+            <Tooltip text="Opens the session notes" open={shown ? true : undefined}>
                 <Button appearance="default" text="Notes" />
             </Tooltip>
             <Button appearance="subtle" text={shown ? 'Hand back' : 'Show'} onClick={() => setShown(!shown)} />
@@ -245,7 +245,7 @@ export const ShowHandedBack = {
 /** Where the tooltip opens, one story per side. It stays open so the page can show it. */
 const PlacedTooltip = ({ placement }) => (
     <div style={tooltipPlaygroundPadding}>
-        <Tooltip text="Opens the session notes" placement={placement} show>
+        <Tooltip text="Opens the session notes" placement={placement} open>
             <Button appearance="default" text="Notes" />
         </Tooltip>
     </div>
@@ -260,7 +260,7 @@ export const PlacementRight = { render: () => <PlacedTooltip placement="right" /
 export const Overflow = {
     render: () => (
         <div style={tooltipPlaygroundPadding}>
-            <Tooltip text="Opens the session notes, with the goals, the topics covered and what to practice before the next lesson" show>
+            <Tooltip text="Opens the session notes, with the goals, the topics covered and what to practice before the next lesson" open>
                 <Button appearance="default" text="Notes" />
             </Tooltip>
         </div>
@@ -276,7 +276,11 @@ export const Overflow = {
 };
 
 // Open and close at the component seam, including retained exit and OS reduction.
-const MotionTooltip = () => <Tooltip text="Session details" delayShow={0} delayHide={0}><Button text="Details" /></Tooltip>;
+const MotionTooltip = () => (
+    <div style={{ padding: 'var(--pad-x-lg)' }}>
+        <Tooltip text="Session details" delayShow={0} delayHide={0}><Button text="Details" /></Tooltip>
+    </div>
+);
 const tooltipMotionPlay = async ({ canvasElement }, reduced = false) => {
     const trigger = within(canvasElement).getByRole('button', { name: 'Details' });
     await userEvent.hover(trigger);
@@ -304,7 +308,7 @@ export const SayWhatControlDoes = {
             <Do caption="A few words on what the control does.">
                 <DocsOverlayBoundary fit={false} containHeight>
                     <FigureRow>
-                        <Tooltip text="Opens the session notes" placement="bottom" show>
+                        <Tooltip text="Opens the session notes" placement="bottom" open>
                             <Button appearance="default" text="Notes" />
                         </Tooltip>
                     </FigureRow>
@@ -313,7 +317,7 @@ export const SayWhatControlDoes = {
             <Dont caption="Repeats the label the control already shows.">
                 <DocsOverlayBoundary fit={false} containHeight>
                     <FigureRow>
-                        <Tooltip text="Notes" placement="bottom" show>
+                        <Tooltip text="Notes" placement="bottom" open>
                             <Button appearance="default" text="Notes" />
                         </Tooltip>
                     </FigureRow>
@@ -335,7 +339,7 @@ export const KeepToOneLine = {
             <Do caption="One line, sentence case, no closing period.">
                 <DocsOverlayBoundary fit={false} containHeight>
                     <FigureRow>
-                        <Tooltip text="Moves this session out of the active list" placement="bottom" show>
+                        <Tooltip text="Moves this session out of the active list" placement="bottom" open>
                             <Button appearance="default" text="Archive" />
                         </Tooltip>
                     </FigureRow>
@@ -347,7 +351,7 @@ export const KeepToOneLine = {
                         <Tooltip
                             text="Moves this session out of the active list. You can bring it back later from the archive, and its notes stay with it."
                             placement="bottom"
-                            show
+                            open
                         >
                             <Button appearance="default" text="Archive" />
                         </Tooltip>
@@ -385,7 +389,7 @@ export const InteractiveContentInPopup = {
             <Dont caption="A link in a tooltip: moving toward it leaves the trigger, and the tooltip hides.">
                 <DocsOverlayBoundary fit={false} containHeight>
                     <FigureRow>
-                        <Tooltip text={<TooltipLinkFigure />} placement="bottom" show>
+                        <Tooltip text={<TooltipLinkFigure />} placement="bottom" open>
                             <Button appearance="default" text="Scheduling" />
                         </Tooltip>
                     </FigureRow>

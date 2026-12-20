@@ -81,8 +81,8 @@ export const AiFeedback = ({ value, defaultValue = null, onFeedback, className =
                 />
                 <Popup
                     triggerType="manual"
-                    show={asking}
-                    onToggle={(open) => { if (!open) close(); }}
+                    open={asking}
+                    onOpenChange={(open) => { if (!open) close(); }}
                     placement="bottom-start"
                     title="What went wrong?"
                     anchor={downRef}

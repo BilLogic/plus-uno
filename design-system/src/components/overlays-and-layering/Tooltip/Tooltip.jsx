@@ -1,12 +1,58 @@
-import { useMotionReduced } from '@/lib/motionPreference';
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
-import { reportTooltipEscape, useFloatingOverlay } from '@/lib/overlay';
+import { clsx } from 'clsx';
+import { Tooltip as SdkTooltip, TooltipContent, TooltipTrigger, createTooltipController } from '@ui-sdk/react/tooltip';
+import { devWarn } from '@/lib/devWarn';
+import { useMotionReduced } from '@/lib/motionPreference';
+import { reportTooltipEscape, useLayer } from '@/lib/overlay';
 import './Tooltip.scss';
 
+const warned = new Set();
+const warnLegacy = devWarn('Tooltip');
+function warnOnce(oldName, newName) {
+    if (warned.has(oldName)) return;
+    warned.add(oldName);
+    warnLegacy(`\`${oldName}\` is deprecated; use \`${newName}\`.`);
+}
+
+function mergeRefs(...refs) {
+    return (node) => {
+        for (const ref of refs) {
+            if (typeof ref === 'function') ref(node);
+            else if (ref) ref.current = node;
+        }
+    };
+}
+
+function mergeTriggerProps(sdkProps, elementProps, { triggerType, describedBy, ref }) {
+    const merged = { ...sdkProps, ...elementProps, ref };
+    if (triggerType !== 'button' && elementProps.type === undefined) {
+        delete merged.type;
+    }
+    if (describedBy !== undefined) {
+        merged['aria-describedby'] = describedBy;
+    } else {
+        delete merged['aria-describedby'];
+    }
+    for (const key of Object.keys(sdkProps)) {
+        if (/^on[A-Z]/.test(key) && typeof sdkProps[key] === 'function' && typeof elementProps[key] === 'function') {
+            const ownHandler = elementProps[key];
+            const sdkHandler = sdkProps[key];
+            merged[key] = (...args) => {
+                const returned = ownHandler(...args);
+                const event = args[0];
+                if (!(event?.isDefaultPrevented?.() ?? event?.defaultPrevented)) {
+                    sdkHandler(...args);
+                }
+                return returned;
+            };
+        }
+    }
+    return merged;
+}
+
 /**
- * One line of help on hover or focus, built on Base UI.
+ * One line of help on hover or focus, built on `@ui-sdk/react/tooltip`.
  *
  * @param {object} props
  * @param {React.ReactNode} props.text - Tooltip body
@@ -15,7 +61,8 @@ import './Tooltip.scss';
  * @param {React.ReactElement} props.children - Single trigger element
  * @param {string} [props.id]
  * @param {string} [props.className]
- * @param {boolean} [props.show] - Controlled visibility (skips hover delay)
+ * @param {boolean} [props.open] - Controlled visibility (skips hover delay)
+ * @param {boolean} [props.show] - Deprecated alias for `open`
  * @param {number} [props.delayShow=250] - ms before show on hover/focus
  * @param {number} [props.delayHide=400] - ms before hide
  */
@@ -26,52 +73,126 @@ const Tooltip = ({
     children,
     id,
     className = '',
+    open: openProp,
     show,
     delayShow = 250,
     delayHide = 400,
+    ...restTriggerProps
 }) => {
+    if (show !== undefined) warnOnce('show', 'open');
+    const controlledOpen = openProp !== undefined ? openProp : show;
+
     const reduced = useMotionReduced();
     const baseTriggerElement = React.isValidElement(children) ? children : <span>{children}</span>;
     const disabled = Array.isArray(trigger) ? trigger.length === 0 : !trigger;
 
-    const floating = useFloatingOverlay({ trigger: baseTriggerElement, placement });
-    // Hover and focus are tracked here and Base UI is always given `open`, so
-    // when `show` goes back to undefined the tooltip takes that state rather
-    // than keeping the last value `show` set.
-    const [hoverOpen, setHoverOpen] = useState(false);
-    // The overlay layer may cancel a close (Escape meant for a raised Modal), so it decides first.
-    const onOpenChange = (next, details) => {
-        floating.onOpenChange(next, details);
-        if (details?.isCanceled) return;
-        // Base UI stops this Escape here, so it is reported to the overlay layer
-        // (see "An Escape that only a Tooltip handled" in lib/overlay.js). A
-        // Tooltip held open by `show` does not close on it, so it reports nothing.
-        if (!next && show === undefined && details?.reason === 'escape-key') reportTooltipEscape(details.event);
-        setHoverOpen(next);
+    const [triggerNode, setTriggerNode] = useState(null);
+    const [contentNode, setContentNode] = useState(null);
+    const [controller] = useState(() => createTooltipController());
+    const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+    const isControlled = controlledOpen !== undefined;
+    const isOpen = isControlled ? Boolean(controlledOpen) : uncontrolledOpen;
+    const [mounted, setMounted] = useState(isOpen);
+    if (isOpen && !mounted) setMounted(true);
+
+    const wasControlled = useRef(isControlled);
+    useEffect(() => {
+        if (wasControlled.current && !isControlled) {
+            setUncontrolledOpen(false);
+            if (!triggerNode || triggerNode !== document.activeElement) {
+                controller.close();
+            }
+        }
+        wasControlled.current = isControlled;
+    }, [isControlled, controller, triggerNode]);
+
+    const layer = useLayer({
+        placement,
+        triggerNode,
+        dismissible: !isControlled,
+        layer: '--layer-tooltip',
+        open: isOpen,
+        onOpenChange: (next, details) => {
+            if (details?.canceled) return;
+            // ui-sdk stops Escape here, so it is reported to the overlay layer
+            // (see "Tooltip Escape" in lib/overlay.js). A Tooltip held open by
+            // `open` does not close on it, so it reports nothing.
+            if (!next && !isControlled && details?.reason === 'escape-key') {
+                reportTooltipEscape(details.event);
+            }
+            if (!isControlled) setUncontrolledOpen(next);
+        },
+    });
+
+    const triggerRefState = useRef({ sdkRef: null, restRef: null, ownRef: null });
+    triggerRefState.current = {
+        sdkRef: null,
+        restRef: restTriggerProps.ref,
+        ownRef: baseTriggerElement.props.ref,
     };
+    const stableTriggerRef = useCallback((node) => {
+        setTriggerNode(node);
+        const { sdkRef, restRef, ownRef } = triggerRefState.current;
+        for (const r of [sdkRef, restRef, ownRef]) {
+            if (typeof r === 'function') r(node);
+            else if (r) r.current = node;
+        }
+    }, []);
+
+    const contentRefLatest = useRef(layer.contentProps.ref);
+    contentRefLatest.current = layer.contentProps.ref;
+    const contentRef = useCallback((node) => {
+        setContentNode(node);
+        const r = contentRefLatest.current;
+        if (typeof r === 'function') r(node);
+        else if (r) r.current = node;
+    }, []);
+
+    const tipText = typeof text === 'string' ? text.trim() : (contentNode?.textContent?.trim() ?? '');
+    const triggerName = triggerNode
+        ? (triggerNode.getAttribute('aria-label')?.trim() || triggerNode.textContent?.trim() || '')
+        : '';
+    const duplicatesName = Boolean(tipText && triggerName && tipText === triggerName);
 
     return (
-        <BaseTooltip.Root
-            open={show ?? hoverOpen}
-            onOpenChange={onOpenChange}
+        <SdkTooltip
+            open={isControlled ? Boolean(controlledOpen) : undefined}
+            controller={controller}
+            onOpenChange={layer.onOpenChange}
+            onOpenChangeComplete={(next) => { if (!next) setMounted(false); }}
             disabled={disabled}
             delay={delayShow}
             closeDelay={delayHide}
+            type="description"
+            container={layer.container}
         >
-            <BaseTooltip.Trigger render={floating.triggerProps.render} />
-            <BaseTooltip.Portal container={floating.container}>
-                <BaseTooltip.Positioner {...floating.positionerProps} className="plus-tooltip-positioner">
-                    <BaseTooltip.Popup
-                        data-reduced={reduced ? 'true' : undefined}
-                        id={id}
-                        role="tooltip"
-                        className={`plus-tooltip ${className}`}
-                    >
-                        {text}
-                    </BaseTooltip.Popup>
-                </BaseTooltip.Positioner>
-            </BaseTooltip.Portal>
-        </BaseTooltip.Root>
+            <TooltipTrigger
+                render={(sdkProps) => {
+                    triggerRefState.current.sdkRef = sdkProps.ref;
+                    const ownDescribedBy = baseTriggerElement.props['aria-describedby'];
+                    const tipDescribedBy = isOpen && !duplicatesName ? sdkProps['aria-describedby'] : undefined;
+                    const describedBy = [ownDescribedBy, tipDescribedBy].filter(Boolean).join(' ') || undefined;
+                    const merged = mergeTriggerProps(sdkProps, { ...restTriggerProps, ...baseTriggerElement.props }, {
+                        triggerType: baseTriggerElement.type,
+                        describedBy,
+                        ref: stableTriggerRef,
+                    });
+                    return React.cloneElement(baseTriggerElement, merged);
+                }}
+            />
+            {(mounted || isOpen) && (
+                <TooltipContent
+                    {...layer.contentProps}
+                    ref={contentRef}
+                    id={id}
+                    role="tooltip"
+                    data-reduced={reduced ? 'true' : undefined}
+                    className={clsx('plus-tooltip', className)}
+                >
+                    {text}
+                </TooltipContent>
+            )}
+        </SdkTooltip>
     );
 };
 
@@ -92,6 +213,8 @@ Tooltip.propTypes = {
     /** Extra class on the tooltip popup. */
     className: PropTypes.string,
     /** Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger. */
+    open: PropTypes.bool,
+    /** Deprecated alias for `open`. */
     show: PropTypes.bool,
     /** Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 250. */
     delayShow: PropTypes.number,

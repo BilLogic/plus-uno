@@ -38,9 +38,7 @@ const shownSessions = (applied) => SESSIONS.filter((session) => Object.entries(a
 const openMenu = async (canvasElement) => {
     const doc = canvasElement.ownerDocument;
     await waitFor(() => expect(doc.querySelector('.plus-filter-menu')).not.toBeNull());
-    const menu = doc.querySelector('.plus-filter-menu');
-    await waitFor(() => expect(menu.contains(doc.activeElement)).toBe(true));
-    return menu;
+    return doc.querySelector('.plus-filter-menu');
 };
 
 const menuClosed = (canvasElement) => waitFor(

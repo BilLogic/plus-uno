@@ -44,6 +44,7 @@
 // system's reduced-motion setting keeps the fade.
 .plus-popup {
     display: flex;
+    z-index: var(--layer-popup);
     flex-direction: column;
     gap: var(--stack-md);
     width: max-content;
@@ -78,6 +79,10 @@
     // ----- Motion -----
     // A fade in place on appearance.fast, in and out; nothing travels.
     @include menu-fade;
+
+    &[hidden] {
+        display: none;
+    }
 
     // ===== TITLE: heading.xsmall 14/20, on the popup's surface =====
     .plus-popup-title {
@@ -115,10 +120,4 @@
     cursor: pointer;
 
     @include plus-state((), $ring: true);
-}
-
-// The Positioner is the positioned element, so it carries the layer: a layer on
-// the surface inside it does nothing, and a docked Sidebar would cover it.
-.plus-popup-positioner {
-    z-index: var(--layer-popup);
 }

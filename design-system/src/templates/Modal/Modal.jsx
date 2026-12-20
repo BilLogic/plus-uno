@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Dialog, DIALOG_HEIGHTS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS, DIALOG_WIDTHS } from '@/components';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { useOverlaySlot, reportFocusLost } from '@/lib/overlay';
+import { useOverlaySlot, reportFocusLost, escapeIsTaken } from '@/lib/overlay';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
 import './Modal.scss';
@@ -81,7 +81,11 @@ const Modal = ({
     const blanketCloses = blanket !== false && blanket !== 'static';
     const handleOpenChange = (nextOpen, details) => {
         if (nextOpen) return;
-        if (details?.reason === 'escape-key' && !keyboard) return;
+        if (details?.reason === 'escape-key' && (!keyboard || escapeIsTaken(details.event, panelRef.current))) {
+            details?.cancel?.();
+            details?.allowPropagation?.();
+            return;
+        }
         if (details?.reason === 'outside-press' && !blanketCloses) return;
         onClose?.(details?.event);
     };

@@ -220,18 +220,22 @@ Popup is the component: placement, offset, outside click and Escape. Each type i
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `trigger` | node | — | The element that triggers the popup. A plain string becomes a real `button`. |
-| `anchor` | object or func | — | A ref or element the popup points at when there is no `trigger`: a control that is not itself the popup's opener, such as a toggle whose press opens a follow-up. Drive it with `show`. |
+| `anchor` | object or func | — | A ref or element the popup points at when there is no `trigger`: a control that is not itself the popup's opener, such as a toggle whose press opens a follow-up. Drive it with `open`. |
 | `children` | node (required) | — | The popup's body content. |
 | `title` | node | — | Popup title |
 | `label` | string | — | Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given. |
 | `placement` | enum | `'top'` | Popup placement |
 | `triggerType` | string or arrayOf | `'click'` | Trigger behavior |
-| `defaultShow` | bool | `false` | — |
-| `show` | bool | — | — |
-| `onToggle` | func | — | Called with the next open state and Base UI's change details (`reason`, `event`, `cancel()`). Calling `cancel()` keeps the popup as it is. |
+| `defaultOpen` | bool | — | Whether the popup starts open when uncontrolled. |
+| `defaultShow` | bool | — | Deprecated alias for `defaultOpen`. |
+| `open` | bool | — | Controls whether the popup is open. |
+| `show` | bool | — | Deprecated alias for `open`. |
+| `onOpenChange` | func | — | Called with the next open state and ui-sdk's change details (`reason`, `event`, `source`, `cancel()`). Calling `cancel()` keeps the popup as it is. |
+| `onToggle` | func | — | Deprecated alias for `onOpenChange`. |
 | `container` | object | — | Where the popup portals to. Defaults to the page, or the modal the trigger sits in. |
 | `offset` | array | — | — |
 | `rootClose` | bool | — | Dismiss on a click outside. Defaults to true for every trigger but `manual`. |
+| `initialFocus` | bool or string or func | — | Controls initial focus when the popup opens: `false` / `'none'` leaves focus on the trigger, or a function of the open type (`'keyboard'` or `'pointer'`). |
 | `width` | enum | `'auto'` | `auto` (default) hugs its content, at least the trigger's width and 160 to 320. `3-col` and `4-col` span that many screen-grid columns, for a menu of several categories. |
 | `className` | string | `''` | — |
 | `id` | string | — | — |

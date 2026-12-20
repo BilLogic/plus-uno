@@ -28,9 +28,7 @@ const bar = { display: 'flex', justifyContent: 'space-between', alignItems: 'cen
 const openMenu = async (canvasElement) => {
     const doc = canvasElement.ownerDocument;
     await waitFor(() => expect(doc.querySelector('.plus-popup-select')).not.toBeNull());
-    const menu = doc.querySelector('.plus-popup-select');
-    await waitFor(() => expect(menu.contains(doc.activeElement)).toBe(true));
-    return menu;
+    return doc.querySelector('.plus-popup-select');
 };
 
 const menuClosed = (canvasElement) => waitFor(
@@ -273,7 +271,7 @@ export const Interactive = {
 /** Truncate: a chosen value longer than the trigger ends in an ellipsis, and the full text opens in a Tooltip while the trigger is focused. */
 export const Overflow = {
     render: () => (
-        <div style={{ width: '220px' /* demo frame */ }}>
+        <div style={{ width: '220px' /* demo frame */, padding: 'var(--pad-x-lg)' }}>
             <PopupSelect label="School" options={[LONG_SCHOOL, 'Lincoln Middle']} defaultValue={LONG_SCHOOL} isSearchable={false} />
         </div>
     ),

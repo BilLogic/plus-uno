@@ -14,7 +14,7 @@ Also asked as: popover, flyout, inline dialog.
 
 **Source:** `design-system/src/components/overlays-and-layering/Popup/Popup.jsx`
 
-**Stories:** `design-system/src/components/overlays-and-layering/Popup/Popup.stories.jsx` — Layout, Content, InteractionStates, Overview, Interactive, Rest, Hovered, Pressed, Focused, Open, PlacementTop, PlacementBottom, PlacementLeft, PlacementRight, WidthAuto, WidthAutoCaps, WidthColumns, OpensWithAFade, KeyboardOpenIsInstant, OpensAndCloses, ReducedMotion, BodyOnly, TriggerClick, TriggerHover, TriggerFocus, TriggerHoverAndClick
+**Stories:** `design-system/src/components/overlays-and-layering/Popup/Popup.stories.jsx` — Layout, Content, InteractionStates, Overview, Interactive, Rest, Hovered, Pressed, Focused, Open, PlacementTop, PlacementBottom, PlacementLeft, PlacementRight, WidthAuto, WidthAutoCaps, WidthColumns, OpensWithAFade, KeyboardOpenIsInstant, OpensAndCloses, ReducedMotion, BodyOnly, TriggerClick, TriggerHover, TriggerFocus, TriggerHoverAndClick, LinkPreview
 
 **Storybook page:** `design-system/src/components/overlays-and-layering/Popup/Popup.mdx`
 
@@ -28,10 +28,11 @@ form. It holds more than a `Tooltip` and less than a `Modal`, and unlike a modal
 it does not take the page.
 
 `trigger` is the element it hangs off, `children` the body, `title` the optional
-title. `triggerType` is `click` (the default), `hover`, `focus`, an array of
-those, or `manual` for a popup you drive with `show`. `defaultShow` opens it on
-first render. With no `trigger`, `anchor` is the ref or element it points at,
-driven by `show`. `container` is the element it portals into.
+title. `triggerType` is `click` (the default), `hover`, `focus` (on a link,
+opens a preview on hover and keyboard focus; on a button, acts like `hover`),
+an array of those, or `manual` for a popup you drive with `open`. `defaultOpen`
+opens it on first render. With no `trigger`, `anchor` is the ref or element it
+points at, driven by `open`. `container` is the element it portals into.
 
 `width` is `auto` (the default), which hugs its content between `--popup-min-width`
 and `--popup-max-width` and is never narrower than the trigger, or a column step,
@@ -55,17 +56,17 @@ Popup reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
-### Let Popup dismissal work by default unless you drive `show` manually. {#let-popup-dismissal-work-by-default-unless-you-drive-show-manually}
+### Let Popup dismissal work by default unless you drive `open` manually. {#let-popup-dismissal-work-by-default-unless-you-drive-open-manually}
 
 ```jsx
 // A click away and Escape both close it — `rootClose` defaults to true for
 // every trigger but `manual`.
 <Popup trigger={<Button appearance="primary" text="Details" />} title="Session 12">…</Popup>
 
-// With `manual` the caller owns `show`, so nothing dismisses it but the caller.
-// Pass rootClose explicitly if you want the outside click to reach onToggle.
-<Popup trigger={<Button appearance="primary" text="Pinned" />} triggerType="manual" show={open}
-       onToggle={setOpen}>…</Popup>
+// With `manual` the caller owns `open`, so nothing dismisses it but the caller.
+// Pass rootClose explicitly if you want the outside click to reach onOpenChange.
+<Popup trigger={<Button appearance="primary" text="Pinned" />} triggerType="manual" open={open}
+       onOpenChange={setOpen}>…</Popup>
 ```
 
 ### Pass a Popup a control or a string as `trigger`, never a `div`. {#pass-a-popup-a-control-or-a-string-as-trigger-never-a-div}
@@ -108,7 +109,7 @@ Don't: Says nothing about what opens, and reads as nothing in a list of links.
 
 - **The trigger announces the popup.** It carries
   `aria-haspopup="dialog"` and an `aria-expanded` that tracks the open state —
-  including while the caller drives `show` themselves. Both are applied only to
+  including while the caller drives `open` themselves. Both are applied only to
   a trigger that can hold them: a `button`, an `a`, a `Button`, anything you
   have already given a `role`, and the button a string trigger becomes. A plain `div` gets neither, because a state on something with no role is invalid ARIA.
 - **`aria-controls` is not set.** It needs the rendered panel's id, and an
@@ -174,18 +175,22 @@ Same group: `Tooltip`
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `trigger` | node | — | The element that triggers the popup. A plain string becomes a real `button`. |
-| `anchor` | object or func | — | A ref or element the popup points at when there is no `trigger`: a control that is not itself the popup's opener, such as a toggle whose press opens a follow-up. Drive it with `show`. |
+| `anchor` | object or func | — | A ref or element the popup points at when there is no `trigger`: a control that is not itself the popup's opener, such as a toggle whose press opens a follow-up. Drive it with `open`. |
 | `children` | node (required) | — | The popup's body content. |
 | `title` | node | — | Popup title |
 | `label` | string | — | Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given. |
 | `placement` | enum | `'top'` | Popup placement |
 | `triggerType` | string or arrayOf | `'click'` | Trigger behavior |
-| `defaultShow` | bool | `false` | — |
-| `show` | bool | — | — |
-| `onToggle` | func | — | Called with the next open state and Base UI's change details (`reason`, `event`, `cancel()`). Calling `cancel()` keeps the popup as it is. |
+| `defaultOpen` | bool | — | Whether the popup starts open when uncontrolled. |
+| `defaultShow` | bool | — | Deprecated alias for `defaultOpen`. |
+| `open` | bool | — | Controls whether the popup is open. |
+| `show` | bool | — | Deprecated alias for `open`. |
+| `onOpenChange` | func | — | Called with the next open state and ui-sdk's change details (`reason`, `event`, `source`, `cancel()`). Calling `cancel()` keeps the popup as it is. |
+| `onToggle` | func | — | Deprecated alias for `onOpenChange`. |
 | `container` | object | — | Where the popup portals to. Defaults to the page, or the modal the trigger sits in. |
 | `offset` | array | — | — |
 | `rootClose` | bool | — | Dismiss on a click outside. Defaults to true for every trigger but `manual`. |
+| `initialFocus` | bool or string or func | — | Controls initial focus when the popup opens: `false` / `'none'` leaves focus on the trigger, or a function of the open type (`'keyboard'` or `'pointer'`). |
 | `width` | enum | `'auto'` | `auto` (default) hugs its content, at least the trigger's width and 160 to 320. `3-col` and `4-col` span that many screen-grid columns, for a menu of several categories. |
 | `className` | string | `''` | — |
 | `id` | string | — | — |
