@@ -1,8 +1,10 @@
 import { AnimatePresence, HeightRow } from '@/lib/heightMotion';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import PropTypes from 'prop-types';
+import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import Spinner from '@/components/loading/Spinner';
 import HeadCell from '../Table/HeadCell';
+import { treeTable } from './treeTableBehavior';
 import { TableCell, TableRow, TableMessageRow, TableShell } from '../Table/TableParts';
 import Icon from '../../images-and-icons/Icon';
 import '../Table/Table.scss';
@@ -13,6 +15,17 @@ const classes = (...names) => names.filter(Boolean).join(' ');
 
 /** A press on one of these inside a row is the control's own, never the row's. */
 const CONTROL = 'a, button, input, select, textarea, [role="button"], [role="checkbox"], [role="switch"], [role="menuitem"]';
+
+/**
+ * A row. It takes the `inert` and `aria-hidden` that `HeightRow` clones onto
+ * it, and passes them to the `tr`, with the tab stop and the keys.
+ */
+const TreeRow = ({ handle, id, ...props }) => usePart(handle, 'row', { id }, { render: <TableRow {...props} /> });
+
+TreeRow.propTypes = {
+    handle: PropTypes.object.isRequired,
+    id: PropTypes.string.isRequired,
+};
 
 /**
  * The rows on screen, in order: each item with its level, its parent and its
@@ -51,9 +64,8 @@ const flatten = (items, { isExpanded, childrenOf, loading }, level = 0, parentId
  *   it too, but never a press on a control inside the row, so use it only on
  *   rows without controls. `defaultExpandedIds` seeds the open rows;
  *   `expandedIds` with `onExpandedChange` hands them to the page.
- * - **Keyboard.** The WAI-ARIA treegrid pattern in row-focus mode, written
- *   here because Base UI has no treegrid part (an ADR-037 exception, like the
- *   Select keyboard):  the table
+ * - **Keyboard.** The WAI-ARIA treegrid pattern in row-focus mode, built on
+ *   ui-sdk's roving focus (ui-sdk has no treegrid part): the table
  *   is one tab stop; Down and Up move between rows, Home and End to the ends;
  *   Right opens a closed parent, then moves to its first child; Left closes an
  *   open parent, then moves to the parent row; Enter toggles. Every row
@@ -80,19 +92,11 @@ const TreeTable = ({
     const expanded = controlled ? expandedProp : ownExpanded;
     const [loaded, setLoaded] = useState({});
     const [loading, setLoading] = useState(() => new Set());
-    const [focusedId, setFocusedId] = useState(null);
-    const bodyRef = useRef(null);
-    const pendingFocus = useRef(null);
 
     const childrenOf = useCallback(
         (item) => (item.children !== undefined ? item.children : loaded[item.id]),
         [loaded]
     );
-
-    const setExpanded = (next) => {
-        if (!controlled) setOwnExpanded(next);
-        if (onExpandedChange) onExpandedChange(next);
-    };
 
     const load = (item) => {
         if (item.children !== undefined || loaded[item.id] || loading.has(item.id)) return;
@@ -121,74 +125,41 @@ const TreeTable = ({
         });
     };
 
-    const toggle = (row) => {
-        if (!row.isParent) return;
-        if (row.expanded) {
-            setExpanded(expanded.filter((id) => id !== row.item.id));
-        } else {
-            setExpanded([...expanded, row.item.id]);
-            load(row.item);
-        }
-    };
-
     const rows = flatten(items, { isExpanded: (id) => expanded.includes(id), childrenOf, loading });
     const treeRows = rows.filter((row) => row.type === 'row');
-    const tabStop = treeRows.some((row) => row.item.id === focusedId) ? focusedId : treeRows[0]?.item.id;
 
-    const rowElement = (id) => Array.from(bodyRef.current?.querySelectorAll('[data-tree-id]') || [])
-        .find((el) => el.dataset.treeId === String(id));
+    // The behavior works in string ids; the page gets its own ids back.
+    const idMap = new Map([...treeRows.map((row) => row.item.id), ...expanded].map((id) => [String(id), id]));
 
-    // Focus lands after the render that put the row on screen.
-    useEffect(() => {
-        if (pendingFocus.current === null) return;
-        const el = rowElement(pendingFocus.current);
-        pendingFocus.current = null;
-        if (el) el.focus();
+    // The page hears the request first; the table keeps its own state unless the page cancels it.
+    // A row that opens starts loading its children, whoever opened it.
+    const onExpandedRequest = (ids, details) => {
+        const next = ids.map((id) => idMap.get(id) ?? id);
+        if (onExpandedChange) onExpandedChange(next, details);
+        if (details.canceled) return;
+        if (!controlled) setOwnExpanded(next);
+        treeRows
+            .filter((row) => next.includes(row.item.id) && !expanded.includes(row.item.id))
+            .forEach((row) => load(row.item));
+    };
+
+    const handle = usePrimitive(treeTable, {
+        expanded: expanded.map(String),
+        onExpandedChange: onExpandedRequest,
+        rows: treeRows.map((row) => ({
+            id: String(row.item.id),
+            parentId: row.parentId === null ? null : String(row.parentId),
+            isParent: row.isParent,
+            expanded: Boolean(row.expanded),
+        })),
     });
-
-    const focusRow = (id) => {
-        setFocusedId(id);
-        pendingFocus.current = id;
-        const el = rowElement(id);
-        if (el) {
-            el.focus();
-            pendingFocus.current = null;
-        }
-    };
-
-    const onKeyDown = (row) => (event) => {
-        if (event.target !== event.currentTarget) return;
-        const at = treeRows.indexOf(row);
-        const move = (to) => {
-            const next = treeRows[to];
-            if (next) focusRow(next.item.id);
-        };
-        const handlers = {
-            ArrowDown: () => move(at + 1),
-            ArrowUp: () => move(at - 1),
-            Home: () => move(0),
-            End: () => move(treeRows.length - 1),
-            ArrowRight: () => {
-                if (row.isParent && !row.expanded) toggle(row);
-                else if (row.expanded && treeRows[at + 1]?.parentId === row.item.id) move(at + 1);
-            },
-            ArrowLeft: () => {
-                if (row.expanded) toggle(row);
-                else if (row.parentId !== null) focusRow(row.parentId);
-            },
-            Enter: () => toggle(row),
-        };
-        const handler = handlers[event.key];
-        if (!handler) return;
-        event.preventDefault();
-        handler();
-    };
+    const { api } = handle;
 
     const onRowClick = (row) => (event) => {
-        setFocusedId(row.item.id);
+        api.roving.remember(String(row.item.id));
         if (!shouldExpandOnClick || !row.isParent) return;
         if (event.target.closest(CONTROL)) return;
-        toggle(row);
+        api.toggle(String(row.item.id), event.nativeEvent);
     };
 
     const columnCount = head.cells.length;
@@ -197,13 +168,15 @@ const TreeTable = ({
     // and the first fills the rest from its minimum.
     const columnClass = (index) => !anyWidth && (index > 0 ? 'plus-dynamic-table-col--fit' : 'plus-dynamic-table-col--fill');
 
-    return (
-        <div className={classes('plus-tree-table', className)} data-testid={testId} {...props}>
+    const renderTable = (rootProps) => {
+        const { id: ignoredId, className: rootClass, ...tableAttrs } = rootProps;
+        return (
             <TableShell
                 tableProps={{
+                    ...tableAttrs,
                     role: 'treegrid',
                     'aria-label': label,
-                    className: classes('plus-table', `plus-table-${size}`, 'plus-dynamic-table-table', 'plus-tree-table-table'),
+                    className: classes(rootClass, 'plus-table', `plus-table-${size}`, 'plus-dynamic-table-table', 'plus-tree-table-table'),
                 }}
             >
                 <thead>
@@ -219,7 +192,7 @@ const TreeTable = ({
                         ))}
                     </tr>
                 </thead>
-                <tbody ref={bodyRef}>
+                <tbody>
                     <AnimatePresence initial={false}>
                     {rows.map((row) => {
                         if (row.type === 'message') {
@@ -245,7 +218,9 @@ const TreeTable = ({
                         const isLoading = loading.has(item.id);
                         const toggleState = !row.isParent ? 'leaf' : (isLoading ? 'loading' : (row.expanded ? 'expanded' : 'collapsed'));
                         return (
-                            <HeightRow key={item.id}><TableRow
+                            <HeightRow key={item.id}><TreeRow
+                                handle={handle}
+                                id={String(item.id)}
                                 data-tree-id={item.id}
                                 className={classes('plus-tree-table-row', level > 0 && 'plus-tree-table-row--motion', shouldExpandOnClick && row.isParent && 'plus-tree-table-row--expands')}
                                 aria-level={level + 1}
@@ -253,9 +228,6 @@ const TreeTable = ({
                                 aria-setsize={row.setsize}
                                 aria-expanded={row.isParent ? String(row.expanded) : undefined}
                                 aria-busy={isLoading ? 'true' : undefined}
-                                tabIndex={item.id === tabStop ? 0 : -1}
-                                onKeyDown={onKeyDown(row)}
-                                onFocus={() => setFocusedId(item.id)}
                                 onClick={onRowClick(row)}
                             >
                                 {item.cells.map((cell, cellIndex) => {
@@ -292,8 +264,8 @@ const TreeTable = ({
                                                         className={classes('plus-tree-table-toggle', `plus-tree-table-toggle--${toggleState}`)}
                                                         onClick={(event) => {
                                                             event.stopPropagation();
-                                                            setFocusedId(item.id);
-                                                            toggle(row);
+                                                            api.roving.remember(String(item.id));
+                                                            api.toggle(String(item.id), event.nativeEvent);
                                                         }}
                                                     >
                                                         {toggleState === 'loading' && <Spinner size={16} />}
@@ -309,12 +281,20 @@ const TreeTable = ({
                                         </TableCell>
                                     );
                                 })}
-                            </TableRow></HeightRow>
+                            </TreeRow></HeightRow>
                         );
                     })}
                     </AnimatePresence>
                 </tbody>
             </TableShell>
+        );
+    };
+
+    const table = usePart(handle, 'root', {}, { render: renderTable });
+
+    return (
+        <div className={classes('plus-tree-table', className)} data-testid={testId} {...props}>
+            {table}
         </div>
     );
 };

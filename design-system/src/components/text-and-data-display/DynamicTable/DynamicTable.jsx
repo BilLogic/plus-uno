@@ -6,8 +6,10 @@ import Select from '@/components/forms-and-inputs/Select';
 import Spinner from '@/components/loading/Spinner';
 import Checkbox from '@/components/forms-and-inputs/Checkbox';
 import VisuallyHidden from '@/components/text-and-data-display/VisuallyHidden';
+import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import HeadCell from '../Table/HeadCell';
 import TableBulkActions from '../Table/TableBulkActions';
+import { dynamicTable, MIN_COLUMN_WIDTH, MAX_COLUMN_WIDTH } from '../Table/tableBehavior';
 import { TableCell, TableRow, TableFooter, TableShell } from '../Table/TableParts';
 import '../Table/Table.scss';
 import '../Table/DynamicTreeTable.scss';
@@ -20,6 +22,49 @@ const DEFAULT_MESSAGES = {
     empty: 'Nothing here yet',
     'no results': 'No results. Try other filters.',
     error: 'Couldn’t load the rows. Try again.',
+};
+
+/** A column's key as the behavior sees it: a string, the index when the head cell has no key. */
+const columnKey = (cell, index) => String(cell.key ?? index);
+
+/** The row's checkbox: one tab stop for all of them, arrows between them. */
+const RowCheckbox = ({ handle, rowKey, onCheckedChange, ...props }) => usePart(
+    handle,
+    'row',
+    { id: rowKey },
+    { render: <Checkbox onCheckedChange={onCheckedChange} {...props} /> }
+);
+
+RowCheckbox.propTypes = {
+    handle: PropTypes.object.isRequired,
+    rowKey: PropTypes.string.isRequired,
+    onCheckedChange: PropTypes.func.isRequired,
+};
+
+/** A column's resize handle, on the end edge of its head cell. */
+const ResizeHandle = ({ handle, id, label }) => usePart(
+    handle,
+    'resize',
+    { id },
+    {
+        render: (
+            <span
+                role="separator"
+                tabIndex={0}
+                aria-orientation="vertical"
+                aria-label={`Resize ${label}`}
+                aria-valuemin={MIN_COLUMN_WIDTH}
+                aria-valuemax={MAX_COLUMN_WIDTH}
+                className="plus-table-head-cell-resize"
+            />
+        ),
+    }
+);
+
+ResizeHandle.propTypes = {
+    handle: PropTypes.object.isRequired,
+    id: PropTypes.string.isRequired,
+    label: PropTypes.string.isRequired,
 };
 
 /** A cell's sort value: its `key`, else its content when that is plain text or a number. */
@@ -160,6 +205,9 @@ const DynamicTable = ({
     stickyHeader = false,
     maxHeight,
     isFrozen = false,
+    columnWidths: widthsProp,
+    defaultColumnWidths = {},
+    onColumnWidthsChange,
     className = '',
     testId,
     ...props
@@ -196,18 +244,66 @@ const DynamicTable = ({
     const selectedOnPage = visibleKeys.filter(isSelected).length;
     const allOnPage = visibleKeys.length > 0 && selectedOnPage === visibleKeys.length;
 
-    const setSelection = (next) => {
-        if (!selectionControlled) setOwnSelection(next);
-        if (onSelectionChange) onSelectionChange(next);
+    const widthsControlled = widthsProp !== undefined;
+    const [ownWidths, setOwnWidths] = useState(defaultColumnWidths);
+    const columnWidths = widthsControlled ? widthsProp : ownWidths;
+
+    // The behavior works in string keys; the page gets its own keys back.
+    const keyMap = new Map([...visibleKeys, ...selected].map((key) => [String(key), key]));
+    const originalKey = (key) => keyMap.get(key) ?? key;
+    const columns = head.cells.map((cell, index) => ({
+        key: columnKey(cell, index),
+        label: typeof cell.content === 'string' ? cell.content : String(cell.key ?? ''),
+        resizable: Boolean(cell.isResizable),
+    }));
+    const lastColumn = columns.length - 1;
+    const headCellKey = (key) => head.cells.find((cell, index) => columnKey(cell, index) === key)?.key;
+
+    // The page hears each change first; the table keeps its own state unless the page cancels it.
+    const onSelectedChange = (keys, details) => {
+        const next = keys.map(originalKey);
+        if (onSelectionChange) onSelectionChange(next, details);
+        if (!selectionControlled && !details.canceled) setOwnSelection(next);
     };
-    const toggleRow = (key) => setSelection(
-        isSelected(key) ? selected.filter((k) => k !== key) : [...selected, key]
-    );
-    const toggleAll = () => setSelection(
-        allOnPage
-            ? selected.filter((k) => !visibleKeys.includes(k))
-            : [...selected, ...visibleKeys.filter((k) => !isSelected(k))]
-    );
+    const onSortChange = ({ key, order }, details) => {
+        const next = { key: headCellKey(key), sortOrder: order };
+        if (onSort) onSort(next, details);
+        if ((!keyControlled || !orderControlled) && !details.canceled) setOwnSort({ key: next.key, order });
+    };
+    const onPageChange = (next, details) => {
+        if (onSetPage) onSetPage(next, details);
+        if (!pageControlled && !details.canceled) setOwnPage(next);
+    };
+    const onWidthsChange = (next, details) => {
+        if (onColumnWidthsChange) onColumnWidthsChange(next, details);
+        if (!widthsControlled && !details.canceled) setOwnWidths(next);
+    };
+
+    const bodyState = deriveState(state, isLoading, rows.length);
+
+    const handle = usePrimitive(dynamicTable, {
+        selectable: isSelectable,
+        rowKeys: visibleKeys.map(String),
+        selected: selected.map(String),
+        onSelectedChange,
+        sort: { key: sortKey === undefined || sortKey === null ? null : String(sortKey), order: sortOrder },
+        onSortChange,
+        page: currentPage,
+        pages,
+        onPageChange,
+        sortableKeys: columns.filter((column, index) => head.cells[index].isSortable).map((column) => column.key),
+        columns,
+        columnWidths,
+        onColumnWidthsChange: onWidthsChange,
+        bodyState,
+    });
+    const { api } = handle;
+
+    // A resizable column shows its width from the start, so measure once it is drawn.
+    const anyResizable = columns.slice(0, -1).some((column) => column.resizable);
+    useLayoutEffect(() => {
+        if (anyResizable) api.measure();
+    }, [anyResizable, api]);
 
     // While rows are selected the head row is the bulk bar. Once it has been,
     // the column heads fade back in when it goes, as the bar faded in.
@@ -225,20 +321,9 @@ const DynamicTable = ({
 
     const highlighted = [].concat(highlightedRowIndex ?? []);
 
-    const bodyState = deriveState(state, isLoading, rows.length);
     const isEmptyState = bodyState === 'empty' || bodyState === 'no results';
     const showsBodyMessage = bodyState === 'loading' || bodyState === 'error';
     const showsMessage = isEmptyState || showsBodyMessage;
-
-    const handleSort = (key) => (order) => {
-        if (!keyControlled || !orderControlled) setOwnSort({ key, order });
-        if (onSort) onSort({ key, sortOrder: order });
-    };
-
-    const handlePage = (next) => {
-        if (!pageControlled) setOwnPage(next);
-        if (onSetPage) onSetPage(next);
-    };
 
     const toEmptyState = (view, fallback) => {
         const content = view ?? fallback;
@@ -279,7 +364,7 @@ const DynamicTable = ({
                 <Pagination
                     currentPage={currentPage}
                     totalPages={pages}
-                    onPageChange={handlePage}
+                    onPageChange={(next) => api.setPage(next)}
                     navigator={narrow ? 'text' : 'icon'}
                     // Two tables on a page need two pager landmarks with different names.
                     label={label ? `${label} pages` : undefined}
@@ -291,52 +376,70 @@ const DynamicTable = ({
     const anyWidth = head.cells.some((cell) => cell.width);
     // With no width set, every column after the first sizes to its content,
     // and the first fills the rest from its minimum.
-    const sizesToContent = !isFixedSize && !anyWidth;
-    const fits = (index) => sizesToContent && index > 0;
-    const columnClass = (index) => sizesToContent && (index > 0 ? 'plus-dynamic-table-col--fit' : 'plus-dynamic-table-col--fill');
+    const baseSizesToContent = !isFixedSize && !anyWidth;
     const columnCount = head.cells.length + (isSelectable ? 1 : 0);
 
-    const tableMinWidth = useMemo(() => {
-        if (!anyWidth) return undefined;
-        const parts = [
-            ...(isSelectable ? ['var(--plus-table-row-height)'] : []),
-            ...head.cells.map((cell) => cell.width || cell.minWidth || 'var(--table-fill-cell-min-width)'),
-        ];
-        return `max(var(--content-min-width), calc(${parts.join(' + ')}))`;
-    }, [anyWidth, head.cells, isSelectable]);
+    const captionPart = usePart(
+        handle,
+        'label',
+        {},
+        { render: <caption className="plus-dynamic-table-caption">{caption}</caption> }
+    );
 
-    const headCells = head.cells.map((cell, index) => (
-        <HeadCell
-            key={cell.key ?? index}
-            label={typeof cell.content === 'string' ? cell.content : String(cell.key ?? '')}
-            icon={cell.icon}
-            isSortable={Boolean(cell.isSortable)}
-            sort={cell.isSortable && cell.key === sortKey ? sortOrder : 'none'}
-            onSort={cell.isSortable ? handleSort(cell.key) : undefined}
-            align={cell.align}
-            width={cell.width}
-            // The column's own floor, so it holds beside other columns with no width.
-            style={!cell.width && cell.minWidth ? { minWidth: cell.minWidth } : undefined}
-            shouldTruncate={cell.shouldTruncate ?? false}
-            // A hidden label is read, not drawn; a type icon or a sort arrow still shows.
-            isIconOnlyHeader={Boolean(cell.isLabelHidden)}
-            className={classes(columnClass(index))}
-        />
-    ));
+    // The table itself is the behavior's root part; it gets the state it draws, so a drag shows as it goes.
+    const renderTable = (rootProps, rootState) => {
+        const { id: ignoredId, className: rootClass, style: rootStyle, ...tableAttrs } = rootProps;
+        const widths = columns.map((column, index) => (index < lastColumn ? api.widthOf(rootState, column.key) : undefined));
+        const resized = rootState.draft !== null || Object.keys(rootState.columnWidths ?? {}).length > 0;
+        // Resized columns hold their widths: the cells clip to them, so none sizes to its content.
+        const sizesToContent = baseSizesToContent && !resized;
+        const fits = (index) => sizesToContent && index > 0;
+        const columnClass = (index) => sizesToContent && (index > 0 ? 'plus-dynamic-table-col--fit' : 'plus-dynamic-table-col--fill');
 
-    return (
-        <div
-            className={classes(
-                'plus-dynamic-table',
-                wrap && 'plus-dynamic-table--wrap',
-                isFrozen && isSelectable && 'plus-dynamic-table--frozen-pair',
-                className
-            )}
-            data-state={bodyState}
-            aria-busy={isLoading ? 'true' : undefined}
-            data-testid={testId}
-            {...props}
-        >
+        const tableMinWidth = (() => {
+            if (resized) {
+                const parts = [
+                    ...(isSelectable ? ['var(--plus-table-row-height)'] : []),
+                    ...widths.slice(0, -1).map((width) => (width === undefined ? 'var(--table-fill-cell-min-width)' : `${width}px`)),
+                    head.cells[lastColumn]?.minWidth || 'var(--table-fill-cell-min-width)',
+                ];
+                return `calc(${parts.join(' + ')})`;
+            }
+            if (!anyWidth) return undefined;
+            const parts = [
+                ...(isSelectable ? ['var(--plus-table-row-height)'] : []),
+                ...head.cells.map((cell) => cell.width || cell.minWidth || 'var(--table-fill-cell-min-width)'),
+            ];
+            return `max(var(--content-min-width), calc(${parts.join(' + ')}))`;
+        })();
+
+        // The sizer row under the bulk bar sizes the columns but is not drawn, so it gets no handles.
+        const renderHeadCells = (withHandles) => head.cells.map((cell, index) => (
+            <HeadCell
+                key={cell.key ?? index}
+                data-column-key={columns[index].key}
+                label={columns[index].label}
+                icon={cell.icon}
+                isSortable={Boolean(cell.isSortable)}
+                sort={cell.isSortable && cell.key === sortKey ? sortOrder : 'none'}
+                onSort={cell.isSortable ? (order) => api.setSort(columns[index].key, order) : undefined}
+                align={cell.align}
+                width={resized && index < lastColumn ? undefined : cell.width}
+                // The column's own floor, so it holds beside other columns with no width.
+                style={!cell.width && cell.minWidth && !(resized && index < lastColumn) ? { minWidth: cell.minWidth } : undefined}
+                shouldTruncate={cell.shouldTruncate ?? false}
+                // A hidden label is read, not drawn; a type icon or a sort arrow still shows.
+                isIconOnlyHeader={Boolean(cell.isLabelHidden)}
+                className={classes(columnClass(index))}
+                resizeHandle={withHandles && cell.isResizable && index < lastColumn
+                    ? <ResizeHandle handle={handle} id={columns[index].key} label={columns[index].label} />
+                    : undefined}
+            />
+        ));
+        const headCells = renderHeadCells(true);
+        const sizerCells = renderHeadCells(false);
+
+        return (
             <TableShell
                 footer={footer}
                 empty={isEmptyState}
@@ -345,20 +448,23 @@ const DynamicTable = ({
                 maxHeight={maxHeight}
                 emptyState={emptyStateNode}
                 tableProps={{
+                    ...tableAttrs,
                     'aria-label': isEmptyState
                         ? (label || (typeof caption === 'string' ? caption : undefined))
                         : (caption ? undefined : label),
                     className: classes(
+                        rootClass,
                         'plus-table',
                         `plus-table-${size}`,
                         'plus-dynamic-table-table',
                         isFixedSize && 'plus-dynamic-table-table--fixed',
+                        resized && 'plus-dynamic-table-table--resized',
                         verticalLines && 'plus-table-vertical-lines'
                     ),
-                    style: tableMinWidth ? { '--plus-dynamic-table-min-width': tableMinWidth } : undefined,
+                    style: { ...rootStyle, ...(tableMinWidth ? { '--plus-dynamic-table-min-width': tableMinWidth } : {}) },
                 }}
             >
-                {caption && <caption className="plus-dynamic-table-caption">{caption}</caption>}
+                {caption && captionPart}
                 {/* A set width holds its column here; a column sized by its head is held by the sizer row under the bulk bar. */}
                 <colgroup>
                     {isSelectable && <col className="plus-dynamic-table-col--select" />}
@@ -366,7 +472,9 @@ const DynamicTable = ({
                         <col
                             key={cell.key ?? index}
                             className={fits(index) ? 'plus-dynamic-table-col--fit' : undefined}
-                            style={cell.width ? { width: cell.width } : undefined}
+                            style={resized
+                                ? (widths[index] === undefined ? undefined : { width: widths[index] })
+                                : (cell.width ? { width: cell.width } : undefined)}
                         />
                     ))}
                 </colgroup>
@@ -379,7 +487,7 @@ const DynamicTable = ({
                                     checked={allOnPage}
                                     isIndeterminate={selectedOnPage > 0 && !allOnPage}
                                     disabled={visibleKeys.length === 0}
-                                    onCheckedChange={toggleAll}
+                                    onCheckedChange={(next, details) => api.toggleAll({ event: details?.event })}
                                 />
                             </th>
                         )}
@@ -403,7 +511,7 @@ const DynamicTable = ({
                         // which also takes its sort buttons out of the tab order.
                         <tr className="plus-dynamic-table-sizer" aria-hidden="true">
                             {isSelectable && <th className="plus-dynamic-table-select" />}
-                            {headCells}
+                            {sizerCells}
                         </tr>
                     )}
                 </thead>
@@ -437,10 +545,12 @@ const DynamicTable = ({
                                         // A press on the box selects; it does not open the row.
                                         onClick={(event) => event.stopPropagation()}
                                     >
-                                        <Checkbox
+                                        <RowCheckbox
+                                            handle={handle}
+                                            rowKey={String(key)}
                                             aria-label={`Select row ${start + rowIndex + 1}`}
                                             checked={rowSelected}
-                                            onCheckedChange={() => toggleRow(key)}
+                                            onCheckedChange={(next, details) => api.toggleRow(String(key), { event: details?.event })}
                                         />
                                     </td>
                                 )}
@@ -464,6 +574,25 @@ const DynamicTable = ({
                     })}
                 </tbody>
             </TableShell>
+        );
+    };
+
+    const table = usePart(handle, 'root', {}, { render: renderTable });
+
+    return (
+        <div
+            className={classes(
+                'plus-dynamic-table',
+                wrap && 'plus-dynamic-table--wrap',
+                isFrozen && isSelectable && 'plus-dynamic-table--frozen-pair',
+                className
+            )}
+            data-state={bodyState}
+            aria-busy={isLoading ? 'true' : undefined}
+            data-testid={testId}
+            {...props}
+        >
+            {table}
             {isSelectable && (
                 // Mounted from the start, so the first selection is announced too.
                 <VisuallyHidden role="status">{selected.length > 0 ? `${selected.length} selected` : ''}</VisuallyHidden>
@@ -494,6 +623,8 @@ DynamicTable.propTypes = {
             icon: PropTypes.string,
             shouldTruncate: PropTypes.bool,
             isLabelHidden: PropTypes.bool,
+            /** Draws a handle on the column's end edge that resizes it by pointer or keys. The last column never has one: it takes the room that is left. */
+            isResizable: PropTypes.bool,
         })).isRequired,
     }).isRequired,
     /** One `{ key, cells, onClick }` per row; each cell `{ key, content }` plus any `TableCell` prop. A column sorts by its cells' `key`. */
@@ -573,6 +704,12 @@ DynamicTable.propTypes = {
     maxHeight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     /** Pin the first column (the title column too, beside the checkboxes). */
     isFrozen: PropTypes.bool,
+    /** The widths of the resizable columns in px by column key, owned by the page. */
+    columnWidths: PropTypes.objectOf(PropTypes.number),
+    /** The widths at first when the table holds its own. */
+    defaultColumnWidths: PropTypes.objectOf(PropTypes.number),
+    /** Called with a px width for every column but the last, and the change's `details` (`cancel()`, `reason`), when a column is resized. */
+    onColumnWidthsChange: PropTypes.func,
     /** Extra class names added to the table's wrapper beside the component's own. */
     className: PropTypes.string,
     /** Maps to `data-testid`, for test queries. */
