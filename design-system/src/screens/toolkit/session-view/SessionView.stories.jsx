@@ -570,6 +570,18 @@ export const StudentPopupSaveFailed = {
         await userEvent.type(noteOf(dialog), 'Quiet during word problems.');
         await expect(await within(dialog).findByText('Didn’t save. Your note is safe here.', {}, { timeout: 3000 })).toBeInTheDocument();
         await expect(noteOf(dialog)).toHaveValue('Quiet during word problems.');
+    },
+};
+
+/** Try again saves the note, kept as typed. */
+export const TestStudentPopupSaveRetry = {
+    name: 'Test: student pop-up, try again after the save failed',
+    tags: ['!dev'],
+    args: StudentPopupSaveFailed.args,
+    play: async (context) => {
+        await StudentPopupSaveFailed.play(context);
+        const { canvasElement } = context;
+        const dialog = await page(canvasElement).findByRole('dialog', { name: 'Iris Calloway' });
         const retry = within(dialog).getByRole('button', { name: 'Try again' });
         await userEvent.click(retry);
         await waitFor(() => expect(within(dialog).queryByText('Didn’t save. Your note is safe here.')).toBeNull());
@@ -724,6 +736,18 @@ export const GoalCheckinSaveFailed = {
         const checkin = within(dialog);
         await expect(checkin.getByText('Goal check-in didn’t save')).toBeInTheDocument();
         await expect(checkin.getByText('Your choices are kept. Check your connection, then Try again.')).toBeInTheDocument();
+    },
+};
+
+/** Try again saves the goal check-in and returns to Goals. */
+export const TestGoalCheckinSaveRetry = {
+    name: 'Test: goal check-in, try again after the save failed',
+    tags: ['!dev'],
+    args: GoalCheckinSaveFailed.args,
+    play: async (context) => {
+        await GoalCheckinSaveFailed.play(context);
+        const { canvasElement } = context;
+        const checkin = within((await page(canvasElement).findByText('Goal check-in didn’t save')).closest('[role="dialog"]'));
         const retry = checkin.getByRole('button', { name: 'Try again' });
         await userEvent.click(retry);
         await waitFor(() => expect(checkin.queryByText('Goal check-in didn’t save')).toBeNull());
@@ -1222,6 +1246,18 @@ export const RosterNameSaveFailed = {
         await expect(within(dialog).getByText('Preferred name didn’t save')).toBeInTheDocument();
         await expect(within(dialog).getByText('Your name is kept. Check your connection, then Try again.')).toBeInTheDocument();
         await expect(field).toHaveValue('Izzy');
+    },
+};
+
+/** Try again saves the name, and its Flag and row show it. */
+export const TestRosterNameSaveRetry = {
+    name: 'Test: preferred name, try again after the save failed',
+    tags: TEST,
+    args: RosterNameSaveFailed.args,
+    play: async (context) => {
+        await RosterNameSaveFailed.play(context);
+        const { canvasElement } = context;
+        const dialog = await page(canvasElement).findByRole('dialog', { name: 'Iris Calloway' });
         const retry = within(dialog).getByRole('button', { name: 'Try again' });
         await userEvent.click(retry);
         await waitFor(() => expect(page(canvasElement).queryByText('Preferred name didn’t save')).toBeNull());
@@ -1241,6 +1277,8 @@ export const RosterNameSaved = {
         await expect(within(flag).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
         await expect(rowOf(canvasElement, 'Izzy Calloway')).toBeInTheDocument();
         await expect(page(canvasElement).queryByRole('dialog')).toBeNull();
+        // Resting the pointer on the Flag holds its countdown, so the story stays on it.
+        await userEvent.hover(flag);
     },
 };
 
@@ -1272,6 +1310,18 @@ export const RosterReportSendFailed = {
         const group = within(report).getByRole('radiogroup', { name: 'What changed?' });
         await expect(within(group).getByRole('radio', { name: 'Moved to another class' })).toHaveAttribute('aria-checked', 'true');
         await expect(within(group).getByRole('textbox', { name: 'Which class now?' })).toHaveValue("Mr. Osei's class");
+    },
+};
+
+/** Try again sends the report, and the row shows it pending. */
+export const TestRosterReportSendRetry = {
+    name: 'Test: roster report, try again after the send failed',
+    tags: TEST,
+    args: RosterReportSendFailed.args,
+    play: async (context) => {
+        await RosterReportSendFailed.play(context);
+        const { canvasElement } = context;
+        const report = await page(canvasElement).findByRole('dialog', { name: 'Report a roster change: Lena Duarte' });
         const retry = within(report).getByRole('button', { name: 'Try again' });
         await userEvent.click(retry);
         await waitFor(() => expect(page(canvasElement).queryByText('Report wasn’t sent')).toBeNull());
@@ -1306,6 +1356,8 @@ export const RosterSent = {
         const tag = within(rowOf(canvasElement, 'Lena Duarte')).getByText('Move pending');
         await expect(tag.closest('.plus-status')).toHaveClass('plus-status--warning');
         await expect(tag.closest('[tabindex="0"]')).toHaveAccessibleDescription("Sent to Sam R. at 3:52 PM. Lena stays here until it's approved.");
+        // Resting the pointer on the Flag holds its countdown, so the story stays on it.
+        await userEvent.hover(flag);
     },
 };
 

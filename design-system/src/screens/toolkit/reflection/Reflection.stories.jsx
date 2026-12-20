@@ -220,7 +220,6 @@ const pressNextOnMissingWren = async (canvas) => {
 
 /** 2.6 — Missing values: Next marks the blank fields in place and names the student under the rows. */
 export const SessionInformationMissingValues = {
-    args: { initialScreen: "session-information" },
     name: 'Missing values',
     args: missingWren,
     play: async ({ canvasElement }) => {
@@ -292,7 +291,6 @@ export const SessionInformationNextWithoutRecordingThenDidNotRecord = {
 
 /** From 2.6: marking Wren present asks for her engagement next; marking it lets Next go on. */
 export const SessionInformationMissingValuesThenMarked = {
-    args: { initialScreen: "session-information" },
     name: 'Test: missing values, then marked',
     tags: TEST,
     args: missingWren,
@@ -602,7 +600,6 @@ const TIDY_ARGS = { initialScreen: 'students', initialAnswers: { students: { pro
  * the note cleanup counts each change on its own, 4.
  */
 export const StudentsTidy = {
-    args: { initialScreen: "students" },
     name: 'Tidy up',
     args: TIDY_ARGS,
     play: async ({ canvasElement }) => {
@@ -616,7 +613,6 @@ export const StudentsTidy = {
 
 /** Tidy up, decided: one change kept, one undone, the rest kept together; the note reads as decided. */
 export const StudentsTidyKeepAndUndo = {
-    args: { initialScreen: "students" },
     name: 'Tidy up: Keep and Undo',
     args: TIDY_ARGS,
     play: async ({ canvasElement }) => {
@@ -637,7 +633,6 @@ export const StudentsTidyKeepAndUndo = {
 
 /** Tidy up, undone: Undo all leaves the note as it was written. */
 export const StudentsTidyUndoAll = {
-    args: { initialScreen: "students" },
     name: 'Tidy up: Undo all',
     args: TIDY_ARGS,
     play: async ({ canvasElement }) => {
@@ -692,11 +687,9 @@ export const StudentsAiQuestion = {
 /**
  * The happy path: each section's Goal progress, Effort and supervisor question
  * answered in turn, each finished section opening the next with focus on its
- * header, then Next: Wrap-up. Moving through Effort with the arrow keys
- * chooses without moving on.
+ * header. Moving through Effort with the arrow keys chooses without moving on.
  */
 export const StudentsEveryStudentAnswered = {
-    args: { initialScreen: 'students' },
     args: { initialScreen: "students" },
     name: 'Every student answered',
     play: async ({ canvasElement }) => {
@@ -728,6 +721,18 @@ export const StudentsEveryStudentAnswered = {
         await answerStudents(canvas, ['Wren Haddad', 'Tobias Kerr']);
         await waitFor(() => expect(focused(), 'the last section closes with focus on its header').toBe(trigger(canvas, 'Tobias Kerr')));
         await expect(trigger(canvas, 'Tobias Kerr')).toHaveAttribute('aria-expanded', 'false');
+    },
+};
+
+/** With every student answered, Next leads to Wrap-up. */
+export const TestStudentsAnsweredLeadsToWrapUp = {
+    name: 'Test: every student answered, then Wrap-up',
+    tags: TEST,
+    args: StudentsEveryStudentAnswered.args,
+    play: async (context) => {
+        await StudentsEveryStudentAnswered.play(context);
+        const { canvasElement } = context;
+        const canvas = within(canvasElement);
         // Iris's follow-up may still be written, and none is answered: they never hold Next.
         await userEvent.click(canvas.getByRole('button', { name: 'Next: Wrap-up' }));
         await pageTitle(canvas, 'Wrap-up');
@@ -740,7 +745,6 @@ export const StudentsEveryStudentAnswered = {
  * so one example at most is open.
  */
 export const StudentsOptionTipFollowsFocus = {
-    args: { initialScreen: 'students' },
     args: { initialScreen: "students" },
     name: 'Test: an option example closes when focus moves on',
     tags: TEST,
@@ -956,7 +960,7 @@ export const WrapUpFormFeedbackUnansweredOnSubmit = {
 /**
  * The step's happy path: the earlier steps answered through their own
  * helpers, then the whole-session questions, then Submit opens the
- * confirmation. Edit reflection returns to the form with the answers kept.
+ * confirmation.
  */
 export const WrapUpSubmitReachesConfirmation = {
     name: 'Submit reaches the confirmation',
@@ -978,6 +982,19 @@ export const WrapUpSubmitReachesConfirmation = {
 
         const confirmation = await canvas.findByRole('dialog', { name: 'Reflection submitted' });
         await expect(confirmation).toHaveTextContent('You can still change any answer from Reflections.');
+    },
+};
+
+/** Edit reflection goes back to Wrap-up with the answers kept. */
+export const TestEditAfterSubmit = {
+    name: 'Test: edit the reflection after it is submitted',
+    tags: TEST,
+    args: WrapUpSubmitReachesConfirmation.args,
+    play: async (context) => {
+        await WrapUpSubmitReachesConfirmation.play(context);
+        const { canvasElement } = context;
+        const canvas = within(canvasElement);
+        const confirmation = await canvas.findByRole('dialog', { name: 'Reflection submitted' });
         await userEvent.click(within(confirmation).getByRole('button', { name: 'Edit reflection' }));
 
         await waitFor(() => expect(canvas.queryByRole('dialog', { name: 'Reflection submitted' })).toBeNull());

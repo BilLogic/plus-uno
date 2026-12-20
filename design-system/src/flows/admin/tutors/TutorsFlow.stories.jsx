@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import TutorsFlow from './TutorsFlow.jsx';
+import { openTutorsModals } from './TutorsFlow.play.js';
 import {
     MY_TUTORS,
     SUPERVISOR_ACCOUNT,
@@ -527,4 +528,11 @@ export const TestAddTutors = {
         await expect(canvas.getByRole('button', { name: 'Download skipped rows' })).toBeInTheDocument();
         await expect(args.onImportTutorsSuccess).toHaveBeenCalled();
     },
+};
+
+/** Add tutors and Remove tutor cover the whole Frame and read whole in the window. */
+export const TestModalsCoverTheFrame = {
+    name: 'Test: Add tutors and Remove tutor cover the Frame',
+    tags: TEST,
+    play: ({ canvasElement }) => openTutorsModals(canvasElement),
 };
