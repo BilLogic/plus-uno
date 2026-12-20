@@ -110,9 +110,12 @@ export const ClipCard = ({ clip, competency, hasCompetencyTag = false, onOpen })
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--stack-sm)', minInlineSize: 0 }}>
                 <span className="body-default" style={{ ...TWO_LINES, fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
                     {clip.title}
+                    {/* A zero-width space inside the run keeps the words separate for the accessible name, without a line of its own. */}
+                    {'\u200B'}
                 </span>
                 <span className="body-sm" style={{ ...ONE_LINE, color: 'var(--ds-text-subtle)' }}>
                     {`${clip.by} · ${clip.level}`}
+                    {'\u200B'}
                 </span>
                 {hasCompetencyTag ? (
                     <CompetencyTag subject={competency.subject} text={competency.title} />
