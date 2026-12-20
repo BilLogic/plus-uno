@@ -4,10 +4,6 @@
     "check:deps": {
       "allowed": [
         {
-          "at": "@ui-sdk/core",
-          "reason": "the peer dependency of @ui-sdk/react, which lists it as a peer and needs it installed beside it; nothing here imports it."
-        },
-        {
           "at": "typescript",
           "reason": "the compiler. Invoked as `tsc` by typecheck and the test build; never imported."
         },
@@ -824,6 +820,310 @@
         {
           "at": "slack/interactive.ts",
           "reason": "stopCheck charges 1 for the blueprint check runner's /cancel hop."
+        }
+      ]
+    },
+    "check:agent-layer": {
+      "allowed": [
+        {
+          "at": "Accordion",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "AiChat",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "AiMessage",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "AiNoteCleanup",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "AiQuestionBlock",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "AvatarGroup",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Breadcrumb",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Button",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Card",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Carousel",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Cascader",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "ChangeTag",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Checkbox",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "CheckboxGroup",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "ChoiceGrid",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "CloseButton",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "DateTag",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "DatePicker",
+          "reason": "its popup is still on Base UI; keep until its migration ticket"
+        },
+        {
+          "at": "DateTimePicker",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Dialog",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "DropdownMenu",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "DynamicTable",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "EvidenceBlock",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "FeedbackRating",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Fieldset",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "FileItem",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "FileUpload",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "FilterButton",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "FilterMenu",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Flag",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Frame",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "IconButton",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "InlineEdit",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "InlineEditableTextfield",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "InlineMessage",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Link",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "LinkButton",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "LinkIconButton",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Modal",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "NotificationItem",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Page",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Pagination",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Panel",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Popup",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "PopupSelect",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "ProgressIndicator",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "ProgressTracker",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "PromptInput",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "PromptStarters",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Radio",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "RadioGroup",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Range",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Rating",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "RichTextEditor",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "SearchField",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Section",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "SectionMessage",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "SegmentedControl",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Select",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Sidebar",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Spotlight",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "StatusTag",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Suggestion",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Table",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Tabs",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Tag",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TagGroup",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TagInput",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TextArea",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TextField",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TimePicker",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Toggle",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "Tooltip",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TreeSelect",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "TreeTable",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         }
       ]
     }

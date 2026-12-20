@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { findingsOf } from './check-agent-layer.mjs';
+
+const makeFixture = (files) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-layer-'));
+  for (const [rel, content] of Object.entries(files)) {
+    const full = path.join(root, rel);
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, content);
+  }
+  return root;
+};
+
+test('interactive component with no agent layer fails', () => {
+  const root = makeFixture({
+    'design-system/src/components/inputs/Widget/Widget.jsx': 'export const Widget = ({ onClick }) => <button onClick={onClick}>Go</button>;\n',
+  });
+  const facts = {
+    components: [{ name: 'Widget', kind: 'component', source: 'design-system/src/components/inputs/Widget/Widget.jsx' }],
+  };
+  const found = findingsOf(facts, [], root);
+  assert.equal(found.length, 1);
+  assert.match(found[0].message, /Widget/);
+});
+
+test('interactive component built on a ui-sdk part (direct or via _internal) passes', () => {
+  const root = makeFixture({
+    'design-system/src/components/inputs/Direct/Direct.jsx': "import { Toggle } from '@ui-sdk/react/toggle';\nexport const Direct = () => <Toggle>On</Toggle>;\n",
+    'design-system/src/components/inputs/Cal/Cal.jsx': "import Inner from '../_internal/Cal';\nexport const Cal = (p) => <Inner {...p} />;\n",
+    'design-system/src/components/inputs/_internal/Cal.jsx': "import { Calendar } from '@ui-sdk/react/calendar';\nexport default Calendar;\n",
+  });
+  const facts = {
+    components: [
+      { name: 'Direct', kind: 'component', source: 'design-system/src/components/inputs/Direct/Direct.jsx' },
+      { name: 'Cal', kind: 'component', source: 'design-system/src/components/inputs/Cal/Cal.jsx' },
+    ],
+  };
+  assert.deepEqual(findingsOf(facts, [], root), []);
+});
+
+test('interactive component using useAgentLayer passes', () => {
+  const root = makeFixture({
+    'design-system/src/lib/agentLayer.js': "import { usePart } from '@ui-sdk/react/primitive';\nexport const useAgentLayer = () => usePart();\n",
+    'design-system/src/components/inputs/Custom/Custom.jsx': "import { useAgentLayer } from '@/lib/agentLayer';\nexport const Custom = ({ onClick }) => useAgentLayer({ name: 'custom', state: {}, actions: { press: onClick } }, <button onClick={onClick}>Go</button>);\n",
+  });
+  const facts = {
+    components: [{ name: 'Custom', kind: 'component', source: 'design-system/src/components/inputs/Custom/Custom.jsx' }],
+  };
+  assert.deepEqual(findingsOf(facts, [], root), []);
+});
+
+test('display-only component passes without an exception', () => {
+  const root = makeFixture({
+    'design-system/src/components/display/Badge/Badge.jsx': 'export const Badge = ({ label }) => <span className="badge">{label}</span>;\n',
+  });
+  const facts = {
+    components: [{ name: 'Badge', kind: 'component', source: 'design-system/src/components/display/Badge/Badge.jsx' }],
+  };
+  assert.deepEqual(findingsOf(facts, [], root), []);
+});
+
+test('excepted component passes while unmigrated and fails as stale once it passes', () => {
+  const root = makeFixture({
+    'design-system/src/components/inputs/Old/Old.jsx': 'export const Old = ({ onClick }) => <button onClick={onClick}>Old</button>;\n',
+    'design-system/src/components/inputs/Migrated/Migrated.jsx': "import { Button } from '@ui-sdk/react/button';\nexport const Migrated = () => <Button>New</Button>;\n",
+  });
+  const facts = {
+    components: [
+      { name: 'Old', kind: 'component', source: 'design-system/src/components/inputs/Old/Old.jsx' },
+      { name: 'Migrated', kind: 'component', source: 'design-system/src/components/inputs/Migrated/Migrated.jsx' },
+    ],
+  };
+  const allowed = [
+    { at: 'Old', reason: 'component has not moved to ui-sdk yet; keep until its migration ticket' },
+    { at: 'Migrated', reason: 'component has not moved to ui-sdk yet; keep until its migration ticket' },
+  ];
+  const found = findingsOf(facts, allowed, root);
+  assert.equal(found.length, 1);
+  assert.match(found[0].message, /stale.*Migrated/);
+});
+
+test('a component whose own files are still on Base UI fails, even around a moved part', () => {
+  const root = makeFixture({
+    'design-system/src/components/inputs/Picker/Picker.jsx': "import { Popover } from '@base-ui/react/popover';\nimport Cal from '../_internal/Cal';\nexport const Picker = () => <Popover.Root><Cal /></Popover.Root>;\n",
+    'design-system/src/components/inputs/_internal/Cal.jsx': "import { Calendar } from '@ui-sdk/react/calendar';\nexport default Calendar;\n",
+  });
+  const facts = { components: [{ name: 'Picker', kind: 'component', source: 'design-system/src/components/inputs/Picker/Picker.jsx' }] };
+  assert.equal(findingsOf(facts, [], root).length, 1);
+});
+
+test('a comment that names ui-sdk is not an agent layer', () => {
+  const root = makeFixture({
+    'design-system/src/components/inputs/Talk/Talk.jsx': "// Moves to @ui-sdk/react/button later.\n/* useAgentLayer */\nexport const Talk = ({ onClick }) => <button onClick={onClick}>Go</button>;\n",
+  });
+  const facts = { components: [{ name: 'Talk', kind: 'component', source: 'design-system/src/components/inputs/Talk/Talk.jsx' }] };
+  assert.equal(findingsOf(facts, [], root).length, 1);
+});
+
+test('importing useAgentLayer without calling it fails', () => {
+  const root = makeFixture({
+    'design-system/src/lib/agentLayer.js': "import { usePart } from '@ui-sdk/react/primitive';\nexport const useAgentLayer = () => usePart();\n",
+    'design-system/src/components/inputs/Idle/Idle.jsx': "import { useAgentLayer } from '@/lib/agentLayer';\nexport const Idle = ({ onClick }) => <button onClick={onClick}>Go</button>;\n",
+  });
+  const facts = { components: [{ name: 'Idle', kind: 'component', source: 'design-system/src/components/inputs/Idle/Idle.jsx' }] };
+  assert.equal(findingsOf(facts, [], root).length, 1);
+});
+
+test('a link is interactive', () => {
+  const root = makeFixture({
+    'design-system/src/components/navigation/Go/Go.jsx': 'export const Go = ({ to }) => (\n  <a\n    className="go"\n    href={to}\n  >Go</a>\n);\n',
+  });
+  const facts = { components: [{ name: 'Go', kind: 'component', source: 'design-system/src/components/navigation/Go/Go.jsx' }] };
+  assert.equal(findingsOf(facts, [], root).length, 1);
+});

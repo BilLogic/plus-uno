@@ -92,6 +92,7 @@
     "check:ads-language": "node scripts/check-ads-language.mjs",
     "check:slot-names": "node scripts/check-slot-names.mjs",
     "check:prop-names": "node scripts/check-prop-names.mjs",
+    "check:agent-layer": "node scripts/check-agent-layer.mjs",
     "check:old-system": "node scripts/check-old-system.mjs",
     "check:legacy-figma-file": "node scripts/check-legacy-figma-file.mjs",
     "check:state-mixin": "node scripts/check-state-mixin.mjs",
