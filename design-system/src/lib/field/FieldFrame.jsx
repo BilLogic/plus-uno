@@ -225,9 +225,8 @@ FieldCaption.propTypes = {
     maxLength: PropTypes.number,
 };
 
-// Whether a Fieldset around this field is disabled. The Base UI controls
-// (Range, Toggle) read it because ui-sdk's FieldSet cannot
-// reach them; each stops reading it when it leaves Base UI.
+// Whether a Fieldset around this field is disabled, so the field can draw its
+// label in the disabled color. The controls themselves hear it from ui-sdk.
 const FieldsetDisabledContext = createContext(false);
 export const FieldsetDisabledProvider = FieldsetDisabledContext.Provider;
 export const useFieldsetDisabled = () => useContext(FieldsetDisabledContext);

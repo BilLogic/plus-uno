@@ -65,7 +65,7 @@ and markup come from the component's source and docs
 | `FileUpload` | `.plus-file-upload-valid` |  |  |
 | `FilterButton` | `.plus-filter-btn` |  | `__label` `__metric` `__text` `__value` |
 | `FilterMenu` | `.plus-filter-menu` | `--side-by-side` `--stacked` | `__categories` `__category` `__footer` |
-| `Flag` | `.plus-flag` | `--bold` `--error` `--information` `--success` `--timer` `--warning` | `-action` `-actions` `-body` `-container` `-content` `-controls` `-expand` `-header` `-icon` `-interactive-demo` `-interactive-demo__trigger` `-timer` `-timestamp` `-title` |
+| `Flag` | `.plus-flag` | `--bold` `--error` `--information` `--success` `--timer` `--warning` | `-action` `-actions` `-body` `-container` `-content` `-controls` `-expand` `-header` `-icon` `-interactive-demo` `-interactive-demo__trigger` `-list` `-lone` `-timer` `-timestamp` `-title` |
 | `FooterActions` | `.plus-footer-actions` |  | `__leading` `__leading--single` `__track-1` `__track-1-2` `__track-1-4` `__track-2` `__track-3` `__track-3-4` `__track-4` |
 | `Frame` | `.plus-frame` |  | `__content` `__content--full` `__content--reading` `__edge` `__head` `__head--reading` `__panel` `__panel--docked` `__panel--narrow` `__panel--overlay` `__panel--peek` `__panel-edge` `__panel-host` `__row` `__sidebar` `__sidebar--docked` `__sidebar--raised` `__sidebar-host` `__splitter` `__surface` `__toggle` |
 | `GenerativeBorder` | `.plus-generative-border` |  | `__ring` |
@@ -107,6 +107,7 @@ and markup come from the component's source and docs
 | `SectionMessage` | `.plus-section-message` | `.danger` `.info` `.primary` `.secondary` `.success` `.warning` | `-action` `-actions` `-actions-divider` `-content` `-dismiss` `-leading` `-leading-icon` `-strut` `-strut--text` `-strut--title` `-text` `-title` |
 | `SegmentedControl` | `.plus-segmented-control` | `--fit-container` `--spacing-compact` | `__icon` `__indicator` `__item` `__item--icon-only` `__text` |
 | `Select` | `.plus-select-all` | `.is-highlighted` | `-mark` |
+| `Separator` | `.plus-separator` | `--word` |  |
 | `SettingRow` | `.plus-setting-row` | `--disabled` | `__body` `__description` `__end` `__error` `__label` `__label-row` `__status` |
 | `Sidebar` | `.plus-sidebar-tab` | `--disabled` `--focus` `--hover` `--selected` `--with-description` | `-item` `__actions` `__after` `__description` `__icon` `__label` `__text` |
 | `Skeleton` | `.plus-skeleton` | `--circle` `--count` `--shimmer` `--status` `--status-spacious` `--tag` `--tag-narrow` `--tag-person` `--tag-widest` `--text` | `-group--lines` `-group--tags` |
@@ -125,7 +126,7 @@ and markup come from the component's source and docs
 | `TextField` | `.plus-field` | `--busy` `--compact` `--disabled` `--focus` `--grow` `--hover` `--invalid` `--multiline` `--readonly` `--subtle` `--valid` `--warning` | `-saving` `-stepper` `__content` `__control` `__invalid-icon` `__leading` `__trailing` |
 | `Tile` | `.plus-tile` | `--16` `--20` `--24` `--32` `--40` `--48` `--blue` `--bold` `--bordered` `--gray` `--green` `--icon` `--logo` `--magenta` `--purple` `--subtle` `--teal` `--white` `--yellow` | `__icon` `__image` `__logo` |
 | `TimePicker` | `.plus-time-picker` |  |  |
-| `Toggle` | `.plus-toggle` |  | `-20` `-disabled` `-label` `-row` `-spinner` `-thumb` `-wrapper` |
+| `Toggle` | `.plus-toggle` |  | `-20` `-label` `-row` `-spinner` `-thumb` `-wrapper` |
 | `Tooltip` | `.plus-tooltip` |  |  |
 | `TreeSelect` | `.plus-tree-select-field` |  |  |
 | `TreeTable` | `.plus-tree-table-toggle` | `--collapsed` `--expanded` |  |

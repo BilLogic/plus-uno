@@ -645,7 +645,7 @@ describe('SessionsPageBody', () => {
             expect(screen.getByText('1–4 of 6')).toBeInTheDocument();
 
             const flag = flagOf(TAKEN);
-            expect(flag).toHaveAttribute('role', 'status');
+            expect(flag).toHaveRole('listitem');
             expect(flag).toHaveTextContent('Added to your schedule.');
             expect(within(flag).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
         });
@@ -826,12 +826,13 @@ describe('SessionsPageBody', () => {
             }
         });
 
-        it('holds the taken Flag while it has focus or the pointer', async () => {
+        it('holds the taken Flag while it has keyboard focus or the pointer', async () => {
             vi.useFakeTimers({ shouldAdvanceTime: true });
             try {
                 const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
                 render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
-                await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
+                act(() => screen.getByRole('button', { name: TAKE_LINCOLN }).focus());
+                await user.keyboard('{Enter}');
                 await act(async () => { vi.advanceTimersByTime(20000); });
                 expect(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' })).toHaveFocus();
 
@@ -992,7 +993,7 @@ describe('SessionsPageBody', () => {
             expect(onSignUp).toHaveBeenCalledWith(expect.objectContaining({ school: 'Westview K-8', date: 'Tue from Dec 1' }), { from: 'open' });
             await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
             const flag = flagOf(SIGNED_UP);
-            expect(flag).toHaveAttribute('role', 'status');
+            expect(flag).toHaveRole('listitem');
             expect(flag).toHaveTextContent('Westview K-8, 2:15–3:15 PM, from Dec 1. The sessions are in your schedule.');
             // Nothing to undo, so no countdown: the default Flag, its green check and Dismiss.
             expect(flag.querySelector('.plus-flag-timer')).toBeNull();
@@ -1020,13 +1021,13 @@ describe('SessionsPageBody', () => {
 
             expect(screen.queryByText(SIGNED_UP)).toBeNull();
             expect(screen.getByRole('tab', { name: 'Mine' })).toHaveAttribute('aria-selected', 'true');
-            expect(screen.getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
+            expect(screen.getByRole('radio', { name: 'Calendar' })).toHaveAttribute('aria-checked', 'true');
             expect(screen.getByText('Nov 30 to Dec 4')).toBeInTheDocument();
             const tuesday = screen.getByRole('list', { name: 'Tue, Dec 1' });
             expect(within(tuesday).getByText('New').closest('[tabindex="0"]')).toHaveAccessibleDescription('You signed up for Tuesdays');
             await waitFor(() => expect(within(tuesday).getByRole('button', { name: 'Westview K-8, Tue, Dec 1' })).toHaveFocus());
 
-            await user.click(screen.getByRole('button', { name: 'List' }));
+            await user.click(screen.getByRole('radio', { name: 'List' }));
             expect(screen.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: Semester');
             const mine = screen.getByRole('table', { name: 'Your sessions' });
             const added = bodyRows(mine).filter((row) => within(row).queryByText('New'));
@@ -1683,12 +1684,12 @@ describe('Schedule, Calendar', () => {
     const grid = () => within(schedule()).getByRole('group', { name: /^Calendar, / });
     const day = (label) => within(grid()).getByRole('list', { name: label });
     const hours = () => [...grid().querySelectorAll('[data-hour]')].map((el) => el.textContent);
-    const toCalendar = (user) => user.click(within(schedule()).getByRole('button', { name: 'Calendar' }));
+    const toCalendar = (user) => user.click(within(schedule()).getByRole('radio', { name: 'Calendar' }));
 
     it('opens on Calendar, as the board draws it', () => {
         render(<PageBody now={SESSIONS_DEFAULT_NOW} />);
-        const format = within(schedule()).getByRole('group', { name: 'Schedule format' });
-        expect(within(format).getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
+        const format = within(schedule()).getByRole('radiogroup', { name: 'Schedule format' });
+        expect(within(format).getByRole('radio', { name: 'Calendar' })).toHaveAttribute('aria-checked', 'true');
         expect(grid()).toHaveAccessibleName('Calendar, Nov 16 to 20');
         expect(screen.queryByRole('table', { name: 'Your sessions' })).toBeNull();
     });
@@ -1696,18 +1697,18 @@ describe('Schedule, Calendar', () => {
     it('switches with a Calendar and List SegmentedControl beside Mine and All sessions; List is as built', async () => {
         const user = userEvent.setup();
         render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
-        const format = within(schedule()).getByRole('group', { name: 'Schedule format' });
-        expect(within(format).getAllByRole('button').map((b) => b.textContent)).toEqual(['Calendar', 'List']);
-        expect(within(format).getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true');
+        const format = within(schedule()).getByRole('radiogroup', { name: 'Schedule format' });
+        expect(within(format).getAllByRole('radio').map((b) => b.textContent)).toEqual(['Calendar', 'List']);
+        expect(within(format).getByRole('radio', { name: 'List' })).toHaveAttribute('aria-checked', 'true');
         expect(screen.getByRole('table', { name: 'Your sessions' })).toBeInTheDocument();
 
         await toCalendar(user);
-        expect(within(format).getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
+        expect(within(format).getByRole('radio', { name: 'Calendar' })).toHaveAttribute('aria-checked', 'true');
         expect(screen.queryByRole('table', { name: 'Your sessions' })).toBeNull();
         expect(screen.queryByRole('searchbox', { name: /Search/ })).toBeNull();
         expect(grid()).toBeInTheDocument();
 
-        await user.click(within(format).getByRole('button', { name: 'List' }));
+        await user.click(within(format).getByRole('radio', { name: 'List' }));
         expect(screen.getByRole('table', { name: 'Your sessions' })).toBeInTheDocument();
     });
 
@@ -1845,12 +1846,12 @@ describe('Schedule, Calendar', () => {
 
         // From This week in List, View in schedule turns the Schedule to Mine on the Calendar, on the slot's first week.
         await user.click(within(schedule()).getByRole('button', { name: 'Today' }));
-        await user.click(within(schedule()).getByRole('button', { name: 'List' }));
+        await user.click(within(schedule()).getByRole('radio', { name: 'List' }));
         const flag = screen.getByText('You’re signed up for Tuesdays').closest('.plus-flag');
         await user.click(within(flag).getByRole('button', { name: 'View in schedule' }));
 
         expect(screen.getByRole('tab', { name: 'Mine' })).toHaveAttribute('aria-selected', 'true');
-        expect(within(schedule()).getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
+        expect(within(schedule()).getByRole('radio', { name: 'Calendar' })).toHaveAttribute('aria-checked', 'true');
         expect(within(schedule()).getByText('Nov 30 to Dec 4')).toBeInTheDocument();
         await waitFor(() => expect(within(day('Tue, Dec 1')).getByRole('button', { name: 'Westview K-8, Tue, Dec 1' })).toHaveFocus());
     });

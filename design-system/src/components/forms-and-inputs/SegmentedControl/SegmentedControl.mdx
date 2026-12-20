@@ -22,12 +22,12 @@ export const figmaMeta = {
       "codeDefaults": {
         "spacing": "default",
         "shouldFitContainer": false,
-        "isDisabled": false
+        "disabled": false
       },
       "variantProps": {
         "spacing": "spacing",
         "shouldFitContainer": "shouldFitContainer",
-        "isDisabled": "isDisabled"
+        "isDisabled": "disabled"
       },
       "variantValueMap": {}
     }
@@ -127,7 +127,7 @@ Use `SegmentedControl` to change how the same content is shown: Table or Cards, 
 <SegmentedControl
     label="Format"
     value={format}
-    onChange={setFormat}
+    onValueChange={setFormat}
     options={[
         { value: 'table', label: 'Table', icon: 'table-list', isIconOnly: true },
         { value: 'cards', label: 'Cards', icon: 'grip', isIconOnly: true },
@@ -153,8 +153,8 @@ Use `SegmentedControl` to change how the same content is shown: Table or Cards, 
 ## Parts
 
 1. **Track.** A neutral fill that holds the segments, inset by 2. It reads on the sunken page and on white.
-2. **Segments.** Text, an icon with text, or an icon alone. Each is a toggle button.
-3. **Indicator.** One raised surface with a 1px neutral edge, under the selected segment at rest. It is measured, so it follows the segments when the container resizes, the fonts load or the options change, and it slides to the new segment when the choice changes.
+2. **Segments.** Text, an icon with text, or an icon alone. Each is one radio.
+3. **Indicator.** One raised surface with a 1px neutral edge, under the selected segment at rest. It is measured, so it follows the segments when the container resizes, the fonts load or the options change, and it slides to the new place when the choice changes.
 
 ### States
 
@@ -163,7 +163,7 @@ Use `SegmentedControl` to change how the same content is shown: Table or Cards, 
 <tr><th>State</th><th>What changes</th></tr>
 </thead>
 <tbody>
-<tr><td>Selected</td><td>The indicator sits under the segment, and the segment takes the default ink and sets <code>aria-pressed="true"</code>. The edge is 3:1 or better against the track in dark and in both increased-contrast themes, so selection never rests on the fill alone.</td></tr>
+<tr><td>Selected</td><td>The indicator sits under the segment, and the segment takes the default ink and sets <code>aria-checked="true"</code>. The edge is 3:1 or better against the track in dark and in both increased-contrast themes, so selection never rests on the fill alone.</td></tr>
 <tr><td>Hovered, pressed</td><td>An unselected segment takes the neutral hovered and pressed fills. The selected segment keeps its indicator unchanged.</td></tr>
 <tr><td>Focused</td><td>A 2px ring on the segment, inside the track, for keyboard focus only.</td></tr>
 <tr><td>Disabled</td><td>The disabled ink, and the segment leaves the tab order.</td></tr>
@@ -245,8 +245,8 @@ The segments share the width equally instead of hugging their labels. Labels tha
 
 ## Accessibility
 
-- **A group of toggle buttons.** The control is `role="group"` named by `label`, and each segment is a button with `aria-pressed`. It is not a radiogroup or a tablist, because choosing a segment changes a view in place and does not move to another page region.
-- **Keyboard.** Tab enters the control on the selected segment. Arrow keys move focus between segments and wrap at the ends. Space or Enter selects the focused segment.
+- **A radio group.** The control is a `radiogroup` named by `label`, and each segment is a `radio` with `aria-checked`. It is not a tablist, because choosing a segment changes a view in place and does not move to another page region.
+- **Keyboard.** Tab enters the control on the selected segment. An arrow key selects the next segment as it moves there, skips a disabled one and wraps at the ends.
 - **One always selected.** Pressing the selected segment keeps it selected.
 - **Icon-only.** The `label` is the accessible name, and the Tooltip shows on hover and on keyboard focus.
 - **Reduced motion.** The indicator fades in under the new segment with no slide.

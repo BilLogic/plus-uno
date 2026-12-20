@@ -42,6 +42,12 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
+/**
+ * ui-sdk's hidden announcer keeps a Flag's words for 7 seconds after it reads them out, even when
+ * the Flag has left. These options look for the Flag on screen only.
+ */
+const OUTSIDE_ANNOUNCER = { ignore: '[data-ui-sdk-announcer], script, style' };
+
 describe('Flows › App › App journey (AppFlow)', () => {
     describe('Constants and exports', () => {
         it('exports FLOW_PATTERNS containing Navigation', () => {
@@ -673,7 +679,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(screen.getByText('19 of 27 done')).toBeInTheDocument();
 
             // Flag shown
-            expect(screen.getByText('Lesson complete')).toBeInTheDocument();
+            expect(screen.getByText('Lesson complete', OUTSIDE_ANNOUNCER)).toBeInTheDocument();
 
             // Done tag in catalog
             const finishedCard = screen.getByRole('button', { name: /Using Motivational Strategies/ });
@@ -863,7 +869,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
                 await user.click(finishBtn);
 
                 await screen.findByRole('heading', { level: 1, name: 'Lessons' });
-                expect(screen.getByText('Lesson complete')).toBeInTheDocument();
+                expect(screen.getByText('Lesson complete', OUTSIDE_ANNOUNCER)).toBeInTheDocument();
 
                 // Advance timer past auto-dismiss
                 act(() => {
@@ -915,7 +921,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(finishBtn);
 
             await screen.findByRole('heading', { level: 1, name: 'Lessons' });
-            expect(screen.getByText('Lesson complete')).toBeInTheDocument();
+            expect(screen.getByText('Lesson complete', OUTSIDE_ANNOUNCER)).toBeInTheDocument();
 
             // Switch to Reflections without dismissing the flag
             const nav = screen.getByRole('navigation', { name: 'Main' });
@@ -926,7 +932,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await screen.findByRole('heading', { level: 1, name: 'Lessons' });
 
             // Flag is cleared and NOT shown again
-            expect(screen.queryByText('Lesson complete')).toBeNull();
+            expect(screen.queryByText('Lesson complete', OUTSIDE_ANNOUNCER)).toBeNull();
         });
 
         it('marks feedback failed and calls onFeedbackError when no getFeedback is passed', async () => {
@@ -1464,9 +1470,9 @@ describe('Flows › App › App journey (AppFlow)', () => {
         // The Schedule opens on Calendar; most of these tests read its list, so they turn it to List. The area
         // holds its arrival frame until its motion settles, so the switch shows the pick once it does.
         const showFormat = async (user, name) => {
-            const button = () => within(screen.getByTestId('sessions-schedule')).getByRole('button', { name });
-            if (button().getAttribute('aria-pressed') !== 'true') await user.click(button());
-            await waitFor(() => expect(button()).toHaveAttribute('aria-pressed', 'true'));
+            const button = () => within(screen.getByTestId('sessions-schedule')).getByRole('radio', { name });
+            if (button().getAttribute('aria-checked') !== 'true') await user.click(button());
+            await waitFor(() => expect(button()).toHaveAttribute('aria-checked', 'true'));
         };
         const openSessions = async (user, { format = 'List' } = {}) => {
             await user.click(sessionsRow());
@@ -1700,25 +1706,25 @@ describe('Flows › App › App journey (AppFlow)', () => {
             render(<AppFlow {...defaultProps} initialSignedIn={true} hasAccepted={true} />);
             await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
             await openSessions(user, { format: null });
-            expect(screen.getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
+            expect(screen.getByRole('radio', { name: 'Calendar' })).toHaveAttribute('aria-checked', 'true');
             await user.click(screen.getByRole('button', { name: 'Next week' }));
             expect(await screen.findByText('Nov 23 to 27')).toBeInTheDocument();
 
             await user.click(within(nav()).getByRole('button', { name: 'Home' }));
             await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
             await openSessions(user, { format: null });
-            expect(screen.getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
+            expect(screen.getByRole('radio', { name: 'Calendar' })).toHaveAttribute('aria-checked', 'true');
             expect(screen.getByText('Nov 23 to 27')).toBeInTheDocument();
 
             await showFormat(user, 'List');
             await user.click(within(nav()).getByRole('button', { name: 'Home' }));
             await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
             await openSessions(user, { format: null });
-            expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true');
+            expect(screen.getByRole('radio', { name: 'List' })).toHaveAttribute('aria-checked', 'true');
 
             await signOutAndIn(user);
             await openSessions(user, { format: null });
-            expect(screen.getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
+            expect(screen.getByRole('radio', { name: 'Calendar' })).toHaveAttribute('aria-checked', 'true');
             expect(await screen.findByText('Nov 16 to 20')).toBeInTheDocument();
         });
     });
@@ -1728,9 +1734,9 @@ describe('Flows › App › App journey (AppFlow)', () => {
         const stage = (name) => within(within(nav()).getByRole('list', { name: 'Session stages' })).getByRole('button', { name: new RegExp(`^${name}`) });
         const footer = () => screen.getByRole('group', { name: 'Session stages' });
         const openList = async (user) => {
-            const button = () => within(screen.getByTestId('sessions-schedule')).getByRole('button', { name: 'List' });
-            if (button().getAttribute('aria-pressed') !== 'true') await user.click(button());
-            await waitFor(() => expect(button()).toHaveAttribute('aria-pressed', 'true'));
+            const button = () => within(screen.getByTestId('sessions-schedule')).getByRole('radio', { name: 'List' });
+            if (button().getAttribute('aria-checked') !== 'true') await user.click(button());
+            await waitFor(() => expect(button()).toHaveAttribute('aria-checked', 'true'));
         };
         const getReady = async () => {
             const h1 = await screen.findByRole('heading', { level: 1, name: 'Get ready' });

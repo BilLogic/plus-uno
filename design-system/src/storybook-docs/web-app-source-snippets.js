@@ -286,7 +286,7 @@ export const webAppSourceSnippets = {
         '  min={0}',
         '  max={100}',
         '  value={value}',
-        '  onChange={(next) => setValue(next)}',
+        '  onValueChange={setValue}',
         '/>'
     ]),
     formRating: snippet([
@@ -295,10 +295,10 @@ export const webAppSourceSnippets = {
         '<Rating',
         '  id="rating-overview"',
         '  label="Rating"',
-        '  isRequired',
+        '  required',
         '  value={value}',
-        '  variant="comments"',
-        '  onChange={setValue}',
+        '  type="comments"',
+        '  onValueChange={setValue}',
         '/>'
     ]),
     formCascader: snippet([

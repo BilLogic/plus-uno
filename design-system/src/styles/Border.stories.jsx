@@ -4,6 +4,7 @@ import {
     Breadcrumb,
     Button,
     Radio,
+    Separator,
     TextField,
 } from '@/components';
 import { Page, Card, Section } from '@/templates';
@@ -117,14 +118,7 @@ export const Dividers = {
                             <Button appearance="default" text="Grade 7 algebra" />
                         </div>
                     </div>
-                    <hr
-                        style={{
-                            border: 0,
-                            borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
-                            margin: 0,
-                            width: '100%',
-                        }}
-                    />
+                    <Separator />
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                         <span style={{ ...typeStyle('heading-xs'), color: 'var(--ds-text)' }}>Past sessions</span>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-md)' }}>
@@ -136,10 +130,7 @@ export const Dividers = {
             </Card>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-md)', height: 'var(--control-md)' }}>
                 <Button appearance="subtle" text="Day" isSelected />
-                <span
-                    aria-hidden="true"
-                    style={{ alignSelf: 'stretch', borderInlineStart: 'var(--border-width-default) solid var(--ds-border)' }}
-                />
+                <Separator orientation="vertical" decorative />
                 <Button appearance="subtle" text="Week" />
             </div>
         </div>

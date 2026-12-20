@@ -1,70 +1,50 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import * as BaseUISwitch from '@base-ui/react/switch';
+import * as SdkSwitch from '@ui-sdk/react/switch';
 import useFieldId from '../useFieldId';
 import Spinner from '../../loading/Spinner';
 import { choiceClasses } from '../choiceItem';
-import { useFieldsetDisabled } from '@/lib/field';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import './Toggle.scss';
 
 // Namespace-imported so the ADS-language guard's import scan, which flags
 // a bare `import { Switch } from ...` as the retired component name, never
-// sees one — this is Base UI's own export, not the old PLUS Switch.
-const { Switch } = BaseUISwitch;
+// sees one: this is ui-sdk's own export, not the old PLUS Switch.
+const { Switch: SwitchRoot, SwitchThumb } = SdkSwitch;
 
 /**
  * Toggle — turns one setting on or off, and the change takes effect at once.
- * Controlled with `isChecked` or uncontrolled with `defaultChecked`.
+ * Controlled with `checked` or uncontrolled with `defaultChecked`.
  *
- * Built on Base UI's Switch: a `role="switch"` span with a hidden checkbox
- * beside it for form submission. `readOnly` blocks the change at the root,
- * so no hand-rolled click guard is needed. Extra attributes (`aria-label`,
- * `aria-describedby`) go to the switch root.
- *
- * @param {object} props
- * @param {string} [props.id]
- * @param {string} [props.name]
- * @param {React.ReactNode} [props.label] - Visible text beside the track. Where the label sits elsewhere, leave it out and pass `aria-label`.
- * @param {string|number} [props.value='on']
- * @param {boolean} [props.isChecked]
- * @param {boolean} [props.defaultChecked]
- * @param {16|20} [props.size=16] - Track height in pixels. 16 is the default for pages with many toggles; 20 calls attention to one setting.
- * @param {boolean} [props.isDisabled=false]
- * @param {boolean} [props.isLoading=false] - A change is being saved: a spinner shows beside the track, the toggle ignores changes, and `aria-busy` is set. Keeps its place in the tab order.
- * @param {boolean} [props.isReadOnly=false] - Shown, focusable and announced read-only; the state does not change
- * @param {(event: React.ChangeEvent) => void} [props.onChange]
- * @param {(event: React.FocusEvent) => void} [props.onFocus]
- * @param {(event: React.FocusEvent) => void} [props.onBlur]
- * @param {string} [props.className]
- * @param {React.CSSProperties} [props.style]
+ * Built on ui-sdk's Switch: a `role="switch"` button with a hidden checkbox
+ * beside it for form submission. Space switches it; Enter submits the form
+ * around it, as on a Checkbox. Extra attributes (`aria-label`,
+ * `aria-describedby`) go to the switch button.
  */
-const Toggle = ({
-    id,
-    name,
-    label,
-    value = 'on',
-    isChecked,
-    defaultChecked,
-    size = 16,
-    isDisabled = false,
-    isLoading = false,
-    isReadOnly = false,
-    onChange,
-    onFocus,
-    onBlur,
-    onClick,
-    onKeyDown,
-    className = '',
-    style,
-    testId,
-    ...props
-}) => {
+const Toggle = (rawProps) => {
+    const {
+        id,
+        name,
+        label,
+        value = 'on',
+        checked,
+        defaultChecked,
+        size = 16,
+        disabled = false,
+        isLoading = false,
+        readOnly = false,
+        onCheckedChange,
+        onChange,
+        role,
+        className = '',
+        style,
+        testId,
+        ...props
+    } = resolveLegacyProps('Toggle', rawProps);
+
     // `name` is a form key, not an id: two toggles sharing one name must not
     // share an id, so the id comes from `useFieldId`.
     const fieldId = useFieldId(id);
-    const fieldsetDisabled = useFieldsetDisabled();
-    const disabled = isDisabled || fieldsetDisabled;
-    const isControlled = isChecked !== undefined;
     const wrapperClasses = [
         'plus-toggle-wrapper',
         `plus-toggle-${size}`,
@@ -72,46 +52,41 @@ const Toggle = ({
         // track; a bare track (`aria-label` only) keeps its own height.
         label ? 'plus-toggle-row' : '',
         disabled ? 'plus-toggle-disabled' : '',
-        choiceClasses({ readOnly: isReadOnly }),
+        choiceClasses({ readOnly }),
         className,
     ].filter(Boolean).join(' ');
 
-    const handleCheckedChange = (checked) => {
-        onChange?.({ target: { name, value, checked } });
-    };
-
-    // Space toggles through Base UI; Enter does the same, by pressing the switch.
-    const handleKeyDown = (event) => {
-        onKeyDown?.(event);
-        if (event.defaultPrevented || event.key !== 'Enter' || disabled) return;
-        event.preventDefault();
-        event.currentTarget.click();
+    const handleCheckedChange = (next, details) => {
+        onCheckedChange?.(next, details);
+        onChange?.({ target: { name, value, checked: next } });
     };
 
     return (
         <div className={wrapperClasses} style={style}>
-            <Switch.Root
+            <SwitchRoot
                 id={fieldId}
                 name={name}
-                value={value}
-                checked={isControlled ? isChecked : undefined}
-                defaultChecked={!isControlled ? defaultChecked : undefined}
+                value={String(value)}
+                checked={checked}
+                defaultChecked={defaultChecked}
                 disabled={disabled}
-                // Loading blocks the change the way read-only does, without announcing the toggle as read-only.
-                readOnly={isReadOnly || isLoading}
-                aria-readonly={isReadOnly || undefined}
+                // Loading blocks the change the way read-only does, for a person and an agent, but is announced as busy.
+                readOnly={readOnly || isLoading}
+                render={({ 'aria-readonly': announced, ...button }) => (
+                    <button
+                        {...button}
+                        role={role ?? button.role}
+                        aria-readonly={isLoading && !readOnly ? undefined : announced}
+                    />
+                )}
                 aria-busy={isLoading || undefined}
                 onCheckedChange={handleCheckedChange}
-                onFocus={onFocus}
-                onBlur={onBlur}
-                onClick={onClick}
-                onKeyDown={handleKeyDown}
                 className="plus-toggle"
                 data-testid={testId}
                 {...props}
             >
-                <Switch.Thumb className="plus-toggle-thumb" />
-            </Switch.Root>
+                <SwitchThumb className="plus-toggle-thumb" />
+            </SwitchRoot>
             {isLoading && <Spinner size={16} label="Saving" className="plus-toggle-spinner" />}
             {label && <label htmlFor={fieldId} className="plus-toggle-label">{label}</label>}
         </div>
@@ -121,33 +96,43 @@ const Toggle = ({
 Toggle.propTypes = {
     /** Id of the switch, which the label points at. A generated id is used when omitted. */
     id: PropTypes.string,
-    /** Form key sent with the hidden checkbox and reported in `onChange`. */
+    /** Form key sent with the hidden checkbox and sent in the `onChange` payload. */
     name: PropTypes.string,
     /** Visible text beside the track. Where the label sits elsewhere, leave it out and pass `aria-label`. */
     label: PropTypes.node,
-    /** Form value sent when the toggle is on, and reported as `target.value` in `onChange`. Defaults to `on`. */
+    /** Form value sent when the toggle is on, and sent in the `onChange` payload. Defaults to `on`. */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    /** Controlled on or off state. Pair it with `onChange`; when it is set, `defaultChecked` is ignored. */
+    /** Controlled on or off state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored. */
+    checked: PropTypes.bool,
+    /** Deprecated alias for `checked`. */
     isChecked: PropTypes.bool,
     /** Starting state of an uncontrolled toggle. */
     defaultChecked: PropTypes.bool,
     /** Track height in pixels: `16` (default) or `20`. */
     size: PropTypes.oneOf([16, 20]),
     /** Prevents interaction and dims the toggle. */
+    disabled: PropTypes.bool,
+    /** Deprecated alias for `disabled`. */
     isDisabled: PropTypes.bool,
     /** Shows a spinner while a change is being saved and ignores input. */
     isLoading: PropTypes.bool,
     /** Shows the state without letting the user switch it. */
+    readOnly: PropTypes.bool,
+    /** Deprecated alias for `readOnly`. */
     isReadOnly: PropTypes.bool,
-    /** Called with `{ target: { name, value, checked } }` when the user switches it. Not called while the toggle is read-only or loading. */
+    /** Called with `(checked, details)` when the toggle is switched. Not called while it is read-only or loading. */
+    onCheckedChange: PropTypes.func,
+    /** Deprecated. Called with `{ target: { name, value, checked } }` when the toggle is switched; use `onCheckedChange`. */
     onChange: PropTypes.func,
+    /** Replaces the `switch` role, such as `checkbox` where that is how people know the setting. */
+    role: PropTypes.string,
     /** Called with the focus event when the switch gains focus. */
     onFocus: PropTypes.func,
     /** Called with the blur event when the switch loses focus. */
     onBlur: PropTypes.func,
     /** Called with the click event on the switch. */
     onClick: PropTypes.func,
-    /** Called with the key event on the switch, before Enter toggles it. Call `preventDefault()` to stop that. */
+    /** Called with the key event on the switch, before the switch handles it. */
     onKeyDown: PropTypes.func,
     /** Extra class on the wrapper around the track and label. */
     className: PropTypes.string,

@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
-import { Radio as BaseRadio } from '@base-ui/react/radio';
+import { Rating as SdkRating, RatingItem } from '@ui-sdk/react/rating';
 import { STAGGER } from '@/lib/listMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import useFieldId from '../useFieldId';
 import { LabelMarker } from '@/lib/field';
 import Icon from '../../images-and-icons/Icon';
@@ -20,39 +20,36 @@ const RATING_VALUES = [1, 2, 3, 4, 5];
 const STAGGER_WINDOW_MS = RATING_VALUES.length * STAGGER.gap + 400;
 
 /**
- * Rating Component
- * Rating component with 5 stars, supporting two types:
- * 1. With "Comments" label below
- * 2. With numeric labels (1-5) above each star
+ * Rating — one score out of five, in two types: icons with an optional
+ * comments label under them, or icons with a number above each.
  *
- * @param {object} props
- * @param {'star'|'thumbs-up'} [props.icon='star'] Icon used for each rating choice.
+ * Built on ui-sdk's Rating: a `radiogroup` of five `radio` buttons with one tab
+ * stop, arrow keys that move the value and stop at the ends, and hidden inputs
+ * that send it with its form under `name`. Each radio lies unseen over its
+ * star; the star itself is a span that draws the circle and the icon. The label
+ * is a `span` with an id, since there is no single control for a `<label for>`
+ * to point at, and `id` lands on the group.
  */
-const Rating = ({
-    id,
-    name,
-    label,
-    labelMarker,
-    isRequired = false,
-    value = 0,
-    type = 'comments', // 'comments' or 'numeric'
-    showCommentsLabel = true,
-    commentsLabel = 'Comments',
-    isDisabled = false,
-    onChange,
-    className = '',
-    style,
-    icon = 'star',
-    ...props
-}) => {
-    /**
-     * The row of five is a Base UI `RadioGroup` and each item a Base UI radio,
-     * which bring the radio-group contract: one tab stop (the checked item, or
-     * the first while unanswered), the arrow keys move the value, and a hidden
-     * input sends it with its form under `name`. The label is a `span` with an
-     * id, since there is no single control for a `<label for>` to point at,
-     * and `id` lands on the group.
-     */
+const Rating = (rawProps) => {
+    const {
+        id,
+        name,
+        label,
+        labelMarker,
+        required = false,
+        value = 0,
+        type = 'comments', // 'comments' or 'numeric'
+        showCommentsLabel = true,
+        commentsLabel = 'Comments',
+        disabled = false,
+        onValueChange,
+        onChange,
+        className = '',
+        style,
+        icon = 'star',
+        ...props
+    } = resolveLegacyProps('Rating', rawProps);
+
     const fieldId = useFieldId(id);
     const hasLabel = Boolean(label);
     const labelId = hasLabel ? `${fieldId}-label` : undefined;
@@ -74,14 +71,38 @@ const Rating = ({
         return () => clearTimeout(timer);
     }, [staggering, numericValue]);
 
-    const handleValueChange = (next) => {
-        if (next === numericValue) return;
-        onChange?.(next);
+    const handleValueChange = (next, details) => {
+        onValueChange?.(next, details);
+        onChange?.(next ?? 0);
+    };
+
+    // The icon fills every star up to the score; ARIA reports the one that is checked.
+    const renderStar = ({ className: itemClass, style: itemStyle, ...item }, { index, disabled: off }) => {
+        const selected = numericValue >= index;
+        const stagger = selected && staggering && !reduced
+            ? { '--plus-rating-stagger': `${Math.max(0, index - staggerFrom - 1) * STAGGER.gap}ms` }
+            : undefined;
+        return (
+            <div className="plus-rating-star-group">
+                <div className="plus-rating-item-wrapper">
+                    {type === 'numeric' && <div className="plus-rating-item-label">{index}</div>}
+                    <span
+                        {...item}
+                        className={[
+                            itemClass,
+                            selected ? 'plus-rating-item-selected' : 'plus-rating-item-unselected',
+                            off ? 'plus-rating-item-disabled' : '',
+                        ].filter(Boolean).join(' ')}
+                        style={{ ...itemStyle, ...stagger }}
+                    />
+                </div>
+            </div>
+        );
     };
 
     const wrapperClasses = [
         'plus-rating-wrapper',
-        isDisabled ? 'plus-rating-disabled' : '',
+        disabled ? 'plus-rating-disabled' : '',
         className
     ].filter(Boolean).join(' ');
 
@@ -89,40 +110,27 @@ const Rating = ({
         <div className={wrapperClasses} style={style} {...props}>
             {hasLabel && (
                 <span id={labelId} className="plus-rating-label">
-                    {label}<LabelMarker marker={labelMarker} isRequired={isRequired} />
+                    {label}<LabelMarker marker={labelMarker} isRequired={required} />
                 </span>
             )}
-            <BaseRadioGroup
+            <SdkRating
                 className="plus-rating-container"
                 id={fieldId}
                 name={name}
                 value={checkedValue}
                 onValueChange={handleValueChange}
-                disabled={isDisabled}
-                required={isRequired}
+                disabled={disabled}
+                required={required}
+                // A hover tints the one star under the pointer; it does not fill the stars before it.
+                previewOnHover={false}
+                getValueLabel={(score) => `Rate ${score}`}
                 aria-labelledby={labelId}
                 aria-label={hasLabel ? undefined : 'Rating'}
             >
-                {RATING_VALUES.map((starValue) => {
-                    const selected = numericValue >= starValue;
-                    const staggerStep = Math.max(0, starValue - staggerFrom - 1);
-                    const itemStyle = selected && staggering && !reduced
-                        ? { '--plus-rating-stagger': `${staggerStep * STAGGER.gap}ms` }
-                        : undefined;
-                    return (
-                        <div key={starValue} className="plus-rating-star-group">
-                            <RatingItem
-                                value={starValue}
-                                selected={selected}
-                                type={type}
-                                icon={icon}
-                                disabled={isDisabled}
-                                style={itemStyle}
-                            />
-                        </div>
-                    );
-                })}
-            </BaseRadioGroup>
+                <RatingItem className="plus-rating-item" render={renderStar}>
+                    {({ index }) => <Icon name={icon} iconStyle={numericValue >= index ? 'solid' : undefined} size={16} />}
+                </RatingItem>
+            </SdkRating>
             {type === 'comments' && showCommentsLabel && (
                 <div className="plus-rating-comments-label">
                     {commentsLabel}
@@ -142,8 +150,10 @@ Rating.propTypes = {
     /** Marks the form's minority case in plain text after the label: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Marks the radiogroup required (`aria-required`). Pair with `labelMarker="required"` only when required fields are the minority in the form. */
+    required: PropTypes.bool,
+    /** Deprecated alias for `required`. */
     isRequired: PropTypes.bool,
-    /** Current rating, 0 for none up to 5. Every star up to it is filled. Update it from `onChange`. */
+    /** Current rating, 0 for none up to 5. Every star up to it is filled. Update it from `onValueChange`. */
     value: PropTypes.number,
     /** `comments` (default) shows the icons alone, with an optional comments label under them; `numeric` prints each number above its icon. */
     type: PropTypes.oneOf(['comments', 'numeric']),
@@ -152,8 +162,12 @@ Rating.propTypes = {
     /** Text under the stars in the `comments` type. Defaults to "Comments". */
     commentsLabel: PropTypes.node,
     /** Disables every icon so no rating can be picked. */
+    disabled: PropTypes.bool,
+    /** Deprecated alias for `disabled`. */
     isDisabled: PropTypes.bool,
-    /** Called with the new rating (1 to 5) when the user picks a different star. */
+    /** Called with `(value, details)` when a different star is picked. `value` is 1 to 5, or `null` when the rating is cleared. */
+    onValueChange: PropTypes.func,
+    /** Deprecated. Called with the new rating, 1 to 5 or 0 when it is cleared; use `onValueChange`. */
     onChange: PropTypes.func,
     /** Extra class on the wrapper around the label and stars. */
     className: PropTypes.string,
@@ -163,72 +177,4 @@ Rating.propTypes = {
     icon: PropTypes.oneOf(['star', 'thumbs-up'])
 };
 
-/**
- * Sub-component: RatingItem
- * Individual rating item with circular background and an icon.
- */
-const RatingItem = ({
-    value,
-    selected = false,
-    type = 'comments',
-    icon = 'star',
-    disabled = false,
-    className = '',
-    style,
-    ...props
-}) => {
-    const itemClasses = [
-        'plus-rating-item',
-        selected ? 'plus-rating-item-selected' : 'plus-rating-item-unselected',
-        disabled ? 'plus-rating-item-disabled' : '',
-        className
-    ].filter(Boolean).join(' ');
-
-    return (
-        <div className="plus-rating-item-wrapper">
-            {type === 'numeric' && (
-                <div className="plus-rating-item-label">
-                    {value}
-                </div>
-            )}
-            {/*
-              * A Base UI radio inside the group: it reports `aria-checked` for
-              * the single chosen value and keeps its role and label when
-              * disabled, so a disabled rating reads as unavailable rather than
-              * vanishing. `selected` fills the icon cumulatively (three stars
-              * for a 3); checked is the one value ARIA reports.
-              */}
-            <BaseRadio.Root
-                value={value}
-                disabled={disabled}
-                className={itemClasses}
-                style={style}
-                aria-label={`Rate ${value}`}
-                {...props}
-            >
-                <Icon name={icon} iconStyle={selected ? 'solid' : undefined} size={16} />
-            </BaseRadio.Root>
-        </div>
-    );
-};
-
-RatingItem.propTypes = {
-    /** The rating this item stands for, 1 to 5. It is the value `onChange` reports when the item is picked. */
-    value: PropTypes.number.isRequired,
-    /** Filled — true for every item up to the rating. */
-    selected: PropTypes.bool,
-    /** `numeric` prints the value above the icon; `comments` shows the icon alone. */
-    type: PropTypes.oneOf(['comments', 'numeric']),
-    /** The glyph for the item: `star` (default) or `thumbs-up`. */
-    icon: PropTypes.oneOf(['star', 'thumbs-up']),
-    /** Disables the item. Rating passes its `isDisabled` here. */
-    disabled: PropTypes.bool,
-    /** Extra class on the item circle, beside `plus-rating-item`. */
-    className: PropTypes.string
-};
-
-// Attach subcomponent
-Rating.Item = RatingItem;
-
 export default Rating;
-

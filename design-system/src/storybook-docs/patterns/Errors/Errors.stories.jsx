@@ -120,7 +120,7 @@ export const PlaceBackgroundJob = {
         await expectFullScale(canvasElement);
         await expect(canvas.getByText("Couldn't save your session note"), 'the title names the event').toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
-        await expect(canvas.getByRole('alert'), 'a danger Flag is an alert').toBeInTheDocument();
+        await expect(canvas.getByRole('listitem', { name: "Couldn't save your session note" }), 'the Flag is named by its title').toBeInTheDocument();
         await fitsCanvas(canvasElement);
     },
 };
@@ -216,7 +216,7 @@ export const KeyFlagOnPage = {
     play: async ({ canvas, canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
-        await expect(canvas.getByRole('alert')).toBeInTheDocument();
+        await expect(canvas.getByRole('listitem', { name: "Couldn't save your session note" }), 'the Flag is named by its title').toBeInTheDocument();
         await fitsCanvas(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
         await expect(canvas.getByText('Session note saved')).toBeInTheDocument();
