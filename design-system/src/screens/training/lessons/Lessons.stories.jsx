@@ -48,6 +48,7 @@ export default {
     tags: ['!dev', '!autodocs'],
     parameters: {
         layout: 'fullscreen',
+        fullPage: true,
     },
     args: {
         groups: SKILL_GROUPS,

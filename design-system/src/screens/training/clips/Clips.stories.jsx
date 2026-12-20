@@ -19,6 +19,7 @@ export default {
     tags: ['!dev', '!autodocs'],
     parameters: {
         layout: 'fullscreen',
+        fullPage: true,
     },
     args: {
         account: MALIK_REED,

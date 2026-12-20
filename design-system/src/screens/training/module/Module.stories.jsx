@@ -245,6 +245,8 @@ export const DoneModuleReopened = {
         await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
         await expect(canvas.getByRole('button', { name: 'Back' })).toBeEnabled();
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
+        // The locked-answer click leaves focus on answer 4; clear it so only the check shows.
+        document.activeElement?.blur();
     },
 };
 

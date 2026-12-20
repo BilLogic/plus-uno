@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import ClipCard from './ClipCard.jsx';
 import ClipLibrarySection from './ClipLibrarySection.jsx';
 import ClipsPage from './ClipsPage.jsx';
 
@@ -70,6 +71,22 @@ describe('Training › ClipsPage', () => {
             const lines = [...card.querySelectorAll('span')].map((el) => el.textContent);
             expect(lines).toContain('Maya R. · Middle school');
             expect(lines.filter((text) => text.startsWith('Maya R.'))).toEqual(['Maya R. · Middle school']);
+        });
+
+        it.each([false, true])('puts no stray text between the title, byline and tag (tag: %s)', (hasTag) => {
+            const clip = { id: 'c1', title: 'Asking before showing', length: '2:26', by: 'A PLUS tutor', level: 'Middle school' };
+            const competency = { title: 'Motivation to Learn', subject: 'motivation', color: 'blue' };
+            render(<ClipCard clip={clip} competency={competency} hasCompetencyTag={hasTag} />);
+            const card = screen.getByRole('button', {
+                name: hasTag
+                    ? '2:26, Asking before showing, A PLUS tutor, Middle school, Motivation to Learn, video'
+                    : '2:26, Asking before showing, A PLUS tutor, Middle school, video',
+            });
+            const column = [...card.querySelectorAll('div')].find((el) => el.style.flexDirection === 'column');
+            expect([...column.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE)).toEqual([]);
+            expect(column.children[0]).toHaveTextContent('Asking before showing');
+            expect(column.children[1]).toHaveTextContent('A PLUS tutor · Middle school');
+            expect(column.children.length > 2).toBe(hasTag);
         });
 
         it('lays the cards in a row at the card minimum width with the grid gutter between', () => {

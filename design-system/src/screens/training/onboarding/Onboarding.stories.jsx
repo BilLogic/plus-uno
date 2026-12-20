@@ -40,6 +40,7 @@ export default {
     tags: ['!dev', '!autodocs'],
     parameters: {
         layout: 'fullscreen',
+        fullPage: true,
     },
     args: {
         onOpenModule: fn(),

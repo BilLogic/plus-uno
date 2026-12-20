@@ -111,16 +111,11 @@ export const ClipCard = ({ clip, competency, hasCompetencyTag = false, onOpen })
                 <span className="body-default" style={{ ...TWO_LINES, fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
                     {clip.title}
                 </span>
-                {/* A zero-width space keeps the title and the byline two runs of words. */}
-                {'\u200B'}
                 <span className="body-sm" style={{ ...ONE_LINE, color: 'var(--ds-text-subtle)' }}>
                     {`${clip.by} · ${clip.level}`}
                 </span>
                 {hasCompetencyTag ? (
-                    <>
-                        {'\u200B'}
-                        <CompetencyTag subject={competency.subject} text={competency.title} />
-                    </>
+                    <CompetencyTag subject={competency.subject} text={competency.title} />
                 ) : null}
             </div>
         </Card>
