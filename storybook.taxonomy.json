@@ -37,6 +37,7 @@
       "File item",
       "Filter menu",
       "Form",
+      "One-time code",
       "Popup select",
       "Radio",
       "Radio group",
@@ -297,6 +298,7 @@
         ],
         "Filter menu",
         "Form",
+        "One-time code",
         "Popup select",
         "Radio",
         [
