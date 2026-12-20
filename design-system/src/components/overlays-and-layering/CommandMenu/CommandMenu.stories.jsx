@@ -405,7 +405,8 @@ export const Narrow = {
 export const Interactive = {
     args: {
         open: false,
-        shortcut: 'mod+k',
+        // Empty: the In use example on the same docs page already takes mod+k.
+        shortcut: '',
         loading: false,
         filter: true,
         defaultQuery: '',
