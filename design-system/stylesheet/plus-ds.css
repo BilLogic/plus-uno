@@ -18238,7 +18238,7 @@
     width: 100%;
     color: var(--ds-text-danger);
   }
-  .plus-dynamic-table-message--error > .plus-section-message {
+  .plus-dynamic-table-message--error > [data-presence-slot] {
     flex: 1;
   }
   .plus-dynamic-table-select {

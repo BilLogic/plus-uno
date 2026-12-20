@@ -124,7 +124,8 @@
     width: 100%;
     color: var(--ds-text-danger);
 
-    > .plus-section-message {
+    // A section message fills it, through the slot that animates it.
+    > [data-presence-slot] {
         flex: 1;
     }
 }
