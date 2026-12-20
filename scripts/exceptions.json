@@ -434,10 +434,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Spotlight.isOpen",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "StatusTag.isDisabled",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -778,14 +774,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Popup",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "PopupSelect",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "ProgressIndicator",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -803,10 +791,6 @@
         },
         {
           "at": "RichTextEditor",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Spotlight",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -831,10 +815,6 @@
         },
         {
           "at": "Tag",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Tooltip",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {

@@ -11,7 +11,7 @@
  *   └── .plus-popup-body (body 14/20)
  */
 
-// Storybook Overview: inline panel next to trigger (not positioned by Base UI)
+// Storybook Overview: inline panel next to trigger (not positioned by ui-sdk)
 .plus-popup-overview-static {
     display: flex;
     flex-direction: row;
@@ -32,7 +32,7 @@
 // blanket and no arrow. Pad 16 (`--popup-pad`), radius 12 (`--popup-radius`).
 // The title and body stack Element/stack-md 8 apart on the popup's own fill.
 //
-// WIDTH. `auto` hugs one list: at least the trigger (Base UI's
+// WIDTH. `auto` hugs one list: at least the trigger (ui-sdk's
 // `--anchor-width`), and 160 to 320 (`--popup-min-width`, `--popup-max-width`)
 // unless the trigger is wider still. The column steps span 3 or 4 screen-grid
 // columns plus the pad, worked out by the same mixin as Modal's widths.
@@ -44,6 +44,7 @@
 // system's reduced-motion setting keeps the fade.
 .plus-popup {
     display: flex;
+    z-index: var(--layer-popup);
     flex-direction: column;
     gap: var(--stack-md);
     width: max-content;
@@ -78,6 +79,10 @@
     // ----- Motion -----
     // A fade in place on appearance.fast, in and out; nothing travels.
     @include menu-fade;
+
+    &[hidden] {
+        display: none;
+    }
 
     // ===== TITLE: heading.xsmall 14/20, on the popup's surface =====
     .plus-popup-title {
@@ -115,10 +120,4 @@
     cursor: pointer;
 
     @include plus-state((), $ring: true);
-}
-
-// The Positioner is the positioned element, so it carries the layer: a layer on
-// the surface inside it does nothing, and a docked Sidebar would cover it.
-.plus-popup-positioner {
-    z-index: var(--layer-popup);
 }

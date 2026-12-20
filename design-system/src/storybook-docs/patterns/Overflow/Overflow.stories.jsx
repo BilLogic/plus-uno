@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { focusByKeyboard } from '@/components/_internal/overflowPlays';
 import { fitsCanvas } from '@/storybook-docs/lib/anatomy-asserts.js';
 import { FitStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-example-asserts.js';
@@ -105,7 +106,7 @@ export const TruncatedCellTooltip = {
         const clipped = textOf(canvasElement, LONG_NOTE);
         await expect(clipped.textContent, 'the full text is always in the DOM').toBe(LONG_NOTE);
         const stop = clipped.getAttribute('tabindex') !== null ? clipped : clipped.closest('[tabindex="0"]');
-        stop.focus();
+        focusByKeyboard(stop);
         await waitFor(() => expect(bodyOf(canvasElement).getAllByRole('tooltip').some((tip) => tip.textContent === LONG_NOTE), 'the Tooltip opens on focus').toBe(true));
     },
 };

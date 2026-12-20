@@ -1,4 +1,4 @@
-// Shared overlay lifecycle. Base UI supplies data-ending-style; owned shells
+// Shared overlay lifecycle. ui-sdk and Base UI supply data-ending-style; owned shells
 // use the same attributes through useOverlayPresence. Shapes only supply names.
 // Pass `false` for `$enter` and `$exit` to leave out the spatial layer: the
 // surface then runs the fade alone, in and out (the menu family).

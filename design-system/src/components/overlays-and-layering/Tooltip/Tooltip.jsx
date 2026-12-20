@@ -1,12 +1,14 @@
-import { useMotionReduced } from '@/lib/motionPreference';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
-import { reportTooltipEscape, useFloatingOverlay } from '@/lib/overlay';
+import { clsx } from 'clsx';
+import { Tooltip as SdkTooltip, TooltipContent, TooltipTrigger, createTooltipController } from '@ui-sdk/react/tooltip';
+import { warnRenamed } from '@/lib/legacyProps';
+import { useMotionReduced } from '@/lib/motionPreference';
+import { renderTrigger, reportTooltipEscape, useLayer } from '@/lib/overlay';
 import './Tooltip.scss';
 
 /**
- * One line of help on hover or focus, built on Base UI.
+ * One line of help on hover or focus, built on `@ui-sdk/react/tooltip`.
  *
  * @param {object} props
  * @param {React.ReactNode} props.text - Tooltip body
@@ -15,9 +17,10 @@ import './Tooltip.scss';
  * @param {React.ReactElement} props.children - Single trigger element
  * @param {string} [props.id]
  * @param {string} [props.className]
- * @param {boolean} [props.show] - Controlled visibility (skips hover delay)
- * @param {number} [props.delayShow=250] - ms before show on hover/focus
- * @param {number} [props.delayHide=400] - ms before hide
+ * @param {boolean} [props.open] - Controlled visibility (skips hover delay)
+ * @param {boolean} [props.show] - Deprecated alias for `open`
+ * @param {number} [props.delayShow=600] - ms before show on hover/focus
+ * @param {number} [props.delayHide=0] - ms before hide
  */
 const Tooltip = ({
     text,
@@ -26,52 +29,96 @@ const Tooltip = ({
     children,
     id,
     className = '',
+    open: openProp,
     show,
-    delayShow = 250,
-    delayHide = 400,
+    delayShow = 600,
+    delayHide = 0,
+    ...outerTriggerProps
 }) => {
+    if (show !== undefined) warnRenamed('Tooltip', 'show', 'open');
+    const controlledOpen = openProp !== undefined ? openProp : show;
+
     const reduced = useMotionReduced();
-    const baseTriggerElement = React.isValidElement(children) ? children : <span>{children}</span>;
+    const triggerElement = React.isValidElement(children) ? children : <span>{children}</span>;
     const disabled = Array.isArray(trigger) ? trigger.length === 0 : !trigger;
 
-    const floating = useFloatingOverlay({ trigger: baseTriggerElement, placement });
-    // Hover and focus are tracked here and Base UI is always given `open`, so
-    // when `show` goes back to undefined the tooltip takes that state rather
-    // than keeping the last value `show` set.
-    const [hoverOpen, setHoverOpen] = useState(false);
-    // The overlay layer may cancel a close (Escape meant for a raised Modal), so it decides first.
-    const onOpenChange = (next, details) => {
-        floating.onOpenChange(next, details);
-        if (details?.isCanceled) return;
-        // Base UI stops this Escape here, so it is reported to the overlay layer
-        // (see "An Escape that only a Tooltip handled" in lib/overlay.js). A
-        // Tooltip held open by `show` does not close on it, so it reports nothing.
-        if (!next && show === undefined && details?.reason === 'escape-key') reportTooltipEscape(details.event);
-        setHoverOpen(next);
-    };
+    const [triggerNode, setTriggerNode] = useState(null);
+    const [controller] = useState(() => createTooltipController());
+    const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+    const isControlled = controlledOpen !== undefined;
+    const isOpen = isControlled ? Boolean(controlledOpen) : uncontrolledOpen;
+    const [mounted, setMounted] = useState(isOpen);
+    if (isOpen && !mounted) setMounted(true);
+
+    const wasControlled = useRef(isControlled);
+    useEffect(() => {
+        if (wasControlled.current && !isControlled) {
+            setUncontrolledOpen(false);
+            if (!triggerNode?.matches(':focus-visible')) {
+                controller.close();
+            }
+        }
+        wasControlled.current = isControlled;
+    }, [isControlled, controller, triggerNode]);
+
+    const layer = useLayer({
+        placement,
+        triggerNode,
+        dismissible: !isControlled,
+        takesFocus: false,
+        layer: '--layer-tooltip',
+        open: isOpen,
+        onOpenChange: (next, details) => {
+            if (details?.canceled) return;
+            // ui-sdk stops Escape here, so it is reported to the overlay layer
+            // (see "Tooltip Escape" in lib/overlay.js). A Tooltip held open by
+            // `open` does not close on it, so it reports nothing.
+            if (!next && !isControlled && details?.reason === 'escape-key') {
+                reportTooltipEscape(details.event);
+            }
+            if (!isControlled) setUncontrolledOpen(next);
+        },
+    });
+
+    const tipText = typeof text === 'string' ? text.trim() : (layer.surfaceNode?.textContent?.trim() ?? '');
+    const triggerName = triggerNode
+        ? (triggerNode.getAttribute('aria-label')?.trim() || triggerNode.textContent?.trim() || '')
+        : '';
+    const duplicatesName = Boolean(tipText && triggerName && tipText === triggerName);
 
     return (
-        <BaseTooltip.Root
-            open={show ?? hoverOpen}
-            onOpenChange={onOpenChange}
+        <SdkTooltip
+            open={isControlled ? Boolean(controlledOpen) : undefined}
+            controller={controller}
+            onOpenChange={layer.onOpenChange}
+            onOpenChangeComplete={(next) => { if (!next) setMounted(false); }}
             disabled={disabled}
             delay={delayShow}
             closeDelay={delayHide}
+            type="description"
+            container={layer.container}
         >
-            <BaseTooltip.Trigger render={floating.triggerProps.render} />
-            <BaseTooltip.Portal container={floating.container}>
-                <BaseTooltip.Positioner {...floating.positionerProps} className="plus-tooltip-positioner">
-                    <BaseTooltip.Popup
-                        data-reduced={reduced ? 'true' : undefined}
-                        id={id}
-                        role="tooltip"
-                        className={`plus-tooltip ${className}`}
-                    >
-                        {text}
-                    </BaseTooltip.Popup>
-                </BaseTooltip.Positioner>
-            </BaseTooltip.Portal>
-        </BaseTooltip.Root>
+            <TooltipTrigger
+                render={(sdkProps) => renderTrigger(renderTrigger(triggerElement)(outerTriggerProps), {
+                    ref: setTriggerNode,
+                    'aria-describedby': [
+                        triggerElement.props['aria-describedby'],
+                        isOpen && !duplicatesName ? sdkProps['aria-describedby'] : undefined,
+                    ].filter(Boolean).join(' ') || undefined,
+                })(sdkProps)}
+            />
+            {(mounted || isOpen) && (
+                <TooltipContent
+                    {...layer.contentProps}
+                    id={id}
+                    role="tooltip"
+                    data-reduced={reduced ? 'true' : undefined}
+                    className={clsx('plus-tooltip', className)}
+                >
+                    {text}
+                </TooltipContent>
+            )}
+        </SdkTooltip>
     );
 };
 
@@ -92,10 +139,12 @@ Tooltip.propTypes = {
     /** Extra class on the tooltip popup. */
     className: PropTypes.string,
     /** Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger. */
+    open: PropTypes.bool,
+    /** Deprecated alias for `open`. */
     show: PropTypes.bool,
-    /** Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 250. */
+    /** Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 600. */
     delayShow: PropTypes.number,
-    /** Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 400. */
+    /** Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0. */
     delayHide: PropTypes.number,
 };
 

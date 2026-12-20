@@ -135,7 +135,8 @@ export const AllAttended = {
         }
 
         // Tooltip on focus
-        group.focus();
+        await userEvent.tab();
+        await expect(group).toHaveFocus();
         await waitFor(() => {
             const body = within(canvasElement.ownerDocument.body);
             expect(body.getByText('Attendance, last 10 weeks: all 10 attended')).toBeInTheDocument();
@@ -162,7 +163,8 @@ export const MissedWeeks = {
         await expect(marks[3]).toHaveAttribute('aria-label', 'Week 4: Missed');
         await expect(marks[6]).toHaveAttribute('aria-label', 'Week 7: Missed');
 
-        group.focus();
+        await userEvent.tab();
+        await expect(group).toHaveFocus();
         await waitFor(() => {
             const body = within(canvasElement.ownerDocument.body);
             expect(body.getByText('Attendance, last 10 weeks: 2 missed')).toBeInTheDocument();
@@ -189,7 +191,8 @@ export const ExcusedWeek = {
         await expect(marks[4]).toHaveAttribute('aria-label', 'Week 5: Excused');
         await expect(marks[7]).toHaveAttribute('aria-label', 'Week 8: Missed');
 
-        group.focus();
+        await userEvent.tab();
+        await expect(group).toHaveFocus();
         await waitFor(() => {
             const body = within(canvasElement.ownerDocument.body);
             expect(body.getByText('Attendance, last 10 weeks: 1 missed, 1 excused')).toBeInTheDocument();
@@ -217,7 +220,8 @@ export const NoSessionsYet = {
             await expect(mark).toHaveAttribute('aria-label', expect.stringMatching(/No session/));
         }
 
-        group.focus();
+        await userEvent.tab();
+        await expect(group).toHaveFocus();
         await waitFor(() => {
             const body = within(canvasElement.ownerDocument.body);
             expect(body.getByText('Attendance, last 10 weeks: no sessions yet')).toBeInTheDocument();

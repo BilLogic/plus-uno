@@ -53,9 +53,9 @@ export const InlineMessage = ({
                 />
             )}
             placement={placement}
-            defaultShow={defaultOpen}
-            show={isOpen}
-            onToggle={onOpenChange ? (next, details) => onOpenChange(next, details) : undefined}
+            defaultOpen={defaultOpen}
+            open={isOpen}
+            onOpenChange={onOpenChange ? (next, details) => onOpenChange(next, details) : undefined}
             id={id}
             className={`plus-inline-message ${className}`}
         >

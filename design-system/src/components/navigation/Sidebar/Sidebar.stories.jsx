@@ -11,7 +11,7 @@ import Sidebar, {
 import { computedShadow, onTop, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
-import { expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
+import { expectNoSilentClip, expectInsideWell, focusByKeyboard } from '../../_internal/overflowPlays';
 
 /**
  * `Sidebar` — the app's navigation.
@@ -583,7 +583,7 @@ export const Overflow = {
         await waitFor(() => expect(body.queryByRole('tooltip')).toBeNull());
 
         // Keyboard: focus alone shows it.
-        clipped.focus();
+        focusByKeyboard(clipped);
         await expect(await body.findByRole('tooltip')).toHaveTextContent(fullText);
         clipped.blur();
         await waitFor(() => expect(body.queryByRole('tooltip')).toBeNull());

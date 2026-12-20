@@ -931,6 +931,8 @@ export const RangePopupClearCommits = {
         await userEvent.click(within(popup).getByRole('gridcell', { name: /October 15, 2026/ }));
         await expect(applyBtn).toBeDisabled();
 
+        // First Escape drops the lone first day; second Escape closes the popup.
+        await userEvent.keyboard('{Escape}');
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(canvasElement.ownerDocument.querySelector('.plus-date-range-popup')).toBeNull());
 
@@ -1005,6 +1007,8 @@ export const RangePopupPresetBounds = {
         await userEvent.keyboard('{ArrowDown}');
         await expect(allTime).toHaveFocus();
 
+        // First Escape drops the lone first day; second Escape closes the popup.
+        await userEvent.keyboard('{Escape}');
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(canvasElement.ownerDocument.querySelector('.plus-date-range-popup')).toBeNull());
 
