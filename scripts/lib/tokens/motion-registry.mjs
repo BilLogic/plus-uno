@@ -497,6 +497,15 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'NavigationMenu',
+    tier: 'component',
+    events: {
+      enter: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'A panel fades in place under its group, like a Popup. From the keyboard it opens with no animation.' },
+      exit: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Fades in place, the same as the enter.' },
+      change: { transition: 'Swap content in place', appearance: 'appearance.fast', note: 'Moving to another group moves the panel at once and fades its links in. In the small menu, groups open and close with no animation.' },
+    },
+  },
+  {
     name: 'Breadcrumb',
     tier: 'component',
     events: {

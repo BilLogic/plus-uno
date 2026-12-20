@@ -175,6 +175,7 @@ export default defineConfig({
             '@ui-sdk/react/menu',
             '@ui-sdk/react/menubar',
             '@ui-sdk/react/meter',
+            '@ui-sdk/react/navigation-menu',
             '@ui-sdk/react/number-input',
             '@ui-sdk/react/otp-input',
             '@ui-sdk/react/password-input',

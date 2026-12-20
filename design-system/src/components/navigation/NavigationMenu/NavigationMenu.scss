@@ -1,0 +1,255 @@
+@use '../../../styles/overlay-motion' as *;
+@use '../../../styles/state' as *;
+@use '../../../lib/menu/row-spacing';
+
+.plus-navigation-menu {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--inline-lg);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: var(--stack-lg) var(--pad-x-lg);
+    background-color: var(--ds-surface);
+    color: var(--ds-text);
+
+    ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+}
+
+.plus-navigation-menu__before,
+.plus-navigation-menu__after {
+    flex: none;
+    display: flex;
+    align-items: center;
+}
+
+.plus-navigation-menu__after {
+    margin-inline-start: auto;
+}
+
+.plus-navigation-menu__nav {
+    flex: 1 1 0%;
+    min-inline-size: 0;
+}
+
+.plus-navigation-menu__list {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--inline-md);
+    inline-size: 100%;
+}
+
+.plus-navigation-menu__item {
+    flex: none;
+
+    @media (forced-colors: active) {
+        > [aria-current='page'] {
+            text-decoration: underline;
+        }
+    }
+}
+
+.plus-navigation-menu__panel {
+    display: block;
+    box-sizing: border-box;
+    z-index: var(--layer-popup);
+    inline-size: var(--viewport-width, auto);
+    block-size: var(--viewport-height, auto);
+    overflow: hidden;
+    background-color: var(--ds-surface-overlay);
+    border: var(--border-width-default) solid transparent;
+    border-radius: var(--popup-radius);
+    @include plus-ring-reset;
+    box-shadow: var(--ds-shadow-overlay);
+    @include menu-fade;
+    --plus-navigation-panel-height: var(--available-height);
+
+    &[hidden] {
+        display: none;
+    }
+
+    @media (forced-colors: active) {
+        border-color: CanvasText;
+    }
+}
+
+.plus-navigation-menu__content {
+    box-sizing: border-box;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: max-content;
+    // The surface around it adds a border on each side, inside a Popup's widths.
+    min-inline-size: calc(var(--popup-min-width) - 2 * var(--border-width-default));
+    max-inline-size: calc(var(--popup-max-width) - 2 * var(--border-width-default));
+    max-block-size: var(--plus-navigation-panel-height);
+    overflow-y: auto;
+    padding: var(--dropdown-menu-pad);
+
+    &:has(.plus-navigation-menu__link--described) {
+        inline-size: calc(var(--popup-max-width) - 2 * var(--border-width-default));
+    }
+
+    &[data-motion^='from'] {
+        animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.plus-navigation-menu__link {
+    @include row-spacing.row;
+    @include row-spacing.size('default');
+    block-size: auto;
+    text-decoration: none;
+    cursor: pointer;
+    text-align: start;
+    background-color: transparent;
+    color: var(--ds-text);
+    @include plus-state(
+        (
+            hovered: (background-color: var(--ds-background-neutral-subtle-hovered), color: var(--ds-text)),
+            pressed: (background-color: var(--ds-background-neutral-subtle-pressed), color: var(--ds-text)),
+        ),
+        $ring-width: var(--focus-ring-width),
+        $ring-offset: calc(-1 * var(--focus-ring-width))
+    );
+
+    &:visited {
+        color: var(--ds-text);
+    }
+
+    @media (forced-colors: active) {
+        &:focus-visible {
+            @include plus-ring(
+                $ring-offset: calc(-1 * var(--focus-ring-width)),
+                $ring-token: Highlight,
+                $ring-width: var(--focus-ring-width)
+            );
+        }
+    }
+}
+
+.plus-navigation-menu__link--described {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--stack-sm);
+    padding-block: var(--pad-y-lg);
+
+    .plus-navigation-menu__link-label {
+        font-weight: var(--type-weight-medium);
+    }
+}
+
+.plus-navigation-menu__link--current {
+    background-color: var(--ds-background-selected);
+    color: var(--ds-text-selected);
+    // The edge an open group and a current link in the row have: the mark that is not color alone.
+    &,
+    &:focus {
+        box-shadow: inset 0 0 0 var(--border-width-default) var(--ds-border-selected);
+    }
+
+    @include plus-state(
+        (
+            hovered: (background-color: var(--ds-background-selected-hovered), color: var(--ds-text-selected)),
+            pressed: (background-color: var(--ds-background-selected-pressed), color: var(--ds-text-selected)),
+        ),
+        $ring-width: var(--focus-ring-width),
+        $ring-offset: calc(-1 * var(--focus-ring-width))
+    );
+
+    &:visited {
+        color: var(--ds-text-selected);
+    }
+
+    .plus-navigation-menu__link-label {
+        font-weight: var(--type-weight-medium);
+    }
+
+    @media (forced-colors: active) {
+        text-decoration: underline;
+    }
+}
+
+.plus-navigation-menu__link-label,
+.plus-navigation-menu__link-description {
+    overflow-wrap: anywhere;
+    min-inline-size: 0;
+}
+
+.plus-navigation-menu__link-description {
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    color: var(--ds-text-subtle);
+}
+
+.plus-navigation-menu__group {
+    inline-size: 100%;
+    border: 0;
+    justify-content: space-between;
+
+    > :not(.plus-navigation-menu__link-label) {
+        color: var(--ds-icon-subtle);
+        flex: none;
+    }
+
+    &:disabled,
+    &[aria-disabled='true'] {
+        color: var(--ds-text-disabled);
+        cursor: not-allowed;
+
+        > :not(.plus-navigation-menu__link-label) {
+            color: var(--ds-icon-disabled);
+        }
+    }
+}
+
+.plus-navigation-menu--collapsed {
+    flex-wrap: wrap;
+    padding: 0;
+    row-gap: 0;
+
+    .plus-navigation-menu__before {
+        margin-inline-start: var(--pad-x-lg);
+        padding-block: var(--stack-lg);
+    }
+
+    .plus-navigation-menu__after {
+        padding-block: var(--stack-lg);
+    }
+
+    .plus-navigation-menu__nav {
+        display: contents;
+    }
+
+    .plus-navigation-menu__menu-button {
+        margin-inline-end: var(--pad-x-lg);
+        margin-block: var(--stack-lg);
+    }
+
+    &:not(:has(.plus-navigation-menu__after)) .plus-navigation-menu__menu-button {
+        margin-inline-start: auto;
+    }
+}
+
+.plus-navigation-menu__small {
+    flex: 1 0 100%;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    border-block-start: var(--border-width-default) solid var(--ds-border);
+    padding: var(--dropdown-menu-pad);
+}
+
+// Two classes, to beat the list reset above.
+.plus-navigation-menu .plus-navigation-menu__sublinks {
+    padding-inline-start: var(--pad-x-lg);
+}

@@ -162,6 +162,9 @@ export const EXTERNAL = new Set([
   // Base UI's Positioner also sets the point a floating layer grows from, which
   // Modal, Spotlight and Tooltip read ahead of their own origin.
   '--transform-origin',
+  // ui-sdk sets the open panel's width and height on Navigation menu's surface.
+  '--viewport-width',
+  '--viewport-height',
 ]);
 
 /**
