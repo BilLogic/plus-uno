@@ -19456,18 +19456,18 @@
           "name": "delayShow",
           "type": "number",
           "required": false,
-          "default": "250",
+          "default": "600",
           "values": null,
-          "description": "Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 250.",
+          "description": "Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 600.",
           "deprecated": null
         },
         {
           "name": "delayHide",
           "type": "number",
           "required": false,
-          "default": "400",
+          "default": "0",
           "values": null,
-          "description": "Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 400.",
+          "description": "Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0.",
           "deprecated": null
         }
       ],

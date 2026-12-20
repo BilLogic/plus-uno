@@ -11,7 +11,7 @@ authored half, counted rather than assumed.
   - For one line of non-interactive help on a control, use `Tooltip`.
   - For a form or a decision that must be made before continuing, use `Modal`.
   - For detail that belongs inline with the content rather than over it, use `Accordion`.
-- **[Tooltip](Tooltip/index.md)** — Use `Tooltip` for a short label on a control whose purpose is not obvious from what you can see — an icon-only `IconButton`, a truncated cell, an abbreviation. It wraps a single trigger element and shows on hover and focus by default, after `250` ms, hiding `400` ms after you leave.
+- **[Tooltip](Tooltip/index.md)** — Use `Tooltip` for a short label on a control whose purpose is not obvious from what you can see — an icon-only `IconButton`, a truncated cell, an abbreviation. It wraps a single trigger element and shows on hover and focus by default, after `600` ms of hover, at once on keyboard focus, and hides when you leave.
   - For anything the user must click or focus inside the overlay, use `Popup`.
   - For a transient confirmation after an action, use `Flag`.
 

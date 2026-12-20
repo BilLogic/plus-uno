@@ -166,6 +166,24 @@ describe('Popup', () => {
         await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Outer modal' })).toBeNull());
     });
 
+    it('with two popups open, focus moving to one leaves both open, and Escape closes the one that holds focus', async () => {
+        const user = userEvent.setup();
+        render(
+            <>
+                <Popup trigger={<Button text="First" />} title="First popup" defaultOpen>Body</Popup>
+                <Popup trigger={<Button text="Second" />} title="Second popup" defaultOpen>Body</Popup>
+            </>,
+        );
+        await screen.findByRole('dialog', { name: 'Second popup' });
+        screen.getByRole('button', { name: 'First' }).focus();
+        expect(screen.getByRole('dialog', { name: 'First popup' })).toBeInTheDocument();
+        expect(screen.getByRole('dialog', { name: 'Second popup' })).toBeInTheDocument();
+
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'First popup' })).toBeNull());
+        expect(screen.getByRole('dialog', { name: 'Second popup' })).toBeInTheDocument();
+    });
+
     it('keeps a popup open when a Modal is raised from it', async () => {
         const user = userEvent.setup();
         function PopupWithModal() {

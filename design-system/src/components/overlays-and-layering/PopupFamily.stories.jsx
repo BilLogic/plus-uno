@@ -154,6 +154,8 @@ PopupLayers.play = async ({ canvasElement }) => {
     // On the popup layer (400) from the page, not above toasts.
     await expect(getComputedStyle(page).position, 'the layer sits on a positioned element').not.toBe('static');
     await expect(getComputedStyle(page).zIndex, 'popup layer').toBe(z('--layer-popup'));
+    // The browser's own top layer would put it above every modal, whatever its z-index.
+    await expect([page, inModal].some((node) => node.matches(':popover-open')), 'out of the top layer').toBe(false);
     // Opened from a modal it mounts in the modal's blanket and so rides its layer (510).
     await expect(inModal.closest('.plus-modal-blanket'), 'mounted in the modal').not.toBeNull();
     await expect(getComputedStyle(inModal.closest('.plus-modal-blanket')).zIndex, 'modal layer').toBe(z('--layer-modal'));
