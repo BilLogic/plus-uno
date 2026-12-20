@@ -40,16 +40,16 @@ ChoiceGrid reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
-### `onChange` has two shapes, and only one of them is the new state. {#onchange-has-two-shapes-and-only-one-of-them-is-the-new-state}
+### `onValueChange` returns the full next `values` object for both types. {#onvaluechange-returns-the-full-next-values-object-for-both-types}
+
+`onValueChange(nextValues, details)` passes the updated `values` object in both `radio` and `checkbox` modes. The deprecated `onChange` still keeps its two shapes (`(rowId, columnId)` for radio and `(nextValues)` for checkbox).
 
 ```jsx
-// radio: the two ids that changed. Merge them yourself.
 <ChoiceGrid type="radio" values={v} rows={rows} columns={cols}
-            onChange={(rowId, columnId) => setV({ ...v, [rowId]: columnId })} />
+            onValueChange={(next) => setV(next)} />
 
-// checkbox: the whole new values object, already merged.
 <ChoiceGrid type="checkbox" values={v} rows={rows} columns={cols}
-            onChange={(next) => setV(next)} />
+            onValueChange={(next) => setV(next)} />
 ```
 
 In checkbox mode the merge copies the top level and the row it changes, so the `values` you passed in is left as it was and can be compared against the next one.
@@ -154,15 +154,18 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 |------|------|---------|-------------|
 | `id` | string | — | — |
 | `name` | string | — | — |
-| `type` | enum | `'radio'` | Type of selection: radio (single) or checkbox (multiple) |
-| `rows` | arrayOf (required) | `[]` | — |
-| `columns` | arrayOf (required) | `[]` | — |
-| `values` | object | `{}` | Radio: `{ rowId: columnId }`. Checkbox: `{ rowId: { columnId: boolean } }`. |
-| `isDisabled` | bool | `false` | Disable the choice grid |
-| `isReadOnly` | bool | `false` | Shown and focusable, not changeable. |
+| `type` | enum | — | Type of selection: radio (single) or checkbox (multiple) |
+| `rows` | arrayOf (required) | — | — |
+| `columns` | arrayOf (required) | — | — |
+| `values` | object | — | Radio: `{ rowId: columnId }`. Checkbox: `{ rowId: { columnId: boolean } }`. |
+| `disabled` | bool | — | Disable the choice grid |
+| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
+| `readOnly` | bool | — | Shown and focusable, not changeable. |
+| `isReadOnly` | bool | — | Deprecated alias for `readOnly`. |
 | `size` | enum | — | Option-label font size in px, and the control width that goes with it. Unset keeps the default rendering. |
-| `onChange` | func | — | — |
-| `className` | string | `''` | — |
+| `onValueChange` | func | — | Called with `(nextValues, details)` when any cell changes. |
+| `onChange` | func | — | Deprecated. Radio: `(rowId, columnId)`. Checkbox: `(nextValues)`. Use `onValueChange`. |
+| `className` | string | — | — |
 | `style` | object | — | — |
 
 ## Variants

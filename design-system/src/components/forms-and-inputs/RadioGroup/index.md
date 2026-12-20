@@ -2,7 +2,7 @@
 
 # RadioGroup
 
-RadioGroup — one question and its radio answers. A `Fieldset` (legend plus grouped fields) holding one real Base UI `RadioGroup`, which carries the `role="radiogroup"`, the keyboard roving tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset stays plain grouping and the legend, which the group inherits as its own accessible name. Lays them out stacked or inline, can put scale ends either side (`leadingText`, `trailingText` — see the "Linear scale" story), and shows one error for the group. `isDisabled` on the group overrides every `Radio`'s own. The value is the chosen option's value, or `null`/`undefined` while unanswered — a radio group does not fall back to its first option, so a response of `1` can be told apart from no response.
+RadioGroup — one question and its radio answers. A `Fieldset` (legend plus grouped fields) holding one real ui-sdk `RadioGroup`, which carries the `role="radiogroup"`, the keyboard roving tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset stays plain grouping and the legend, which the group inherits as its own accessible name. Lays them out stacked or inline, can put scale ends either side (`leadingText`, `trailingText` — see the "Linear scale" story), and shows one error for the group. `disabled` on the group overrides every `Radio`'s own. The value is the chosen option's value, or `null`/`undefined` while unanswered — a radio group does not fall back to its first option, so a response of `1` can be told apart from no response.
 
 Also asked as: single choice, radio buttons, single select, multiple choice, radio list.
 
@@ -83,7 +83,7 @@ Don't: The error state with no explanation.
     trailingText="Very"
     options={['1', '2', '3', '4', '5']}
     value={rating}
-    onChange={setRating}
+    onValueChange={setRating}
 />
 ```
 
@@ -167,22 +167,27 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `id` | string | — | Base for every id in the group. Generated when omitted. |
 | `name` | string | — | The form key the choices submit under. Defaults to the group's id. |
 | `legend` | node | — | The question. Names the group. |
-| `orientation` | enum | `'stacked'` | `stacked` (default) puts one option per line; `inline` lays them in a row, for short labels or a scale. |
-| `options` | arrayOf (required) | `[]` | The answers. A string is its own value and label. An object can add a `description` under the label, a decorative `illustration` (for `tile`), `isDisabled`, an `id`, and `reveal`: content shown under the option while it is chosen. |
+| `orientation` | enum | — | `stacked` (default) puts one option per line; `inline` lays them in a row, for short labels or a scale. |
+| `options` | arrayOf (required) | — | The answers. A string is its own value and label. An object can add a `description` under the label, a decorative `illustration` (for `tile`), `disabled`, an `id`, and `reveal`: content shown under the option while it is chosen. |
 | `value` | optionValueType | — | The answer: one option value, or `null`/`undefined` while unanswered. |
 | `defaultValue` | optionValueType | — | The option value chosen at the start, when the group is uncontrolled. Leave it out for no answer. |
-| `onChange` | func | — | Receives the next answer's value. |
+| `onValueChange` | func | — | Called with `(value, details)` when the chosen option changes. |
+| `onChange` | func | — | Deprecated. Receives the next answer's value; use `onValueChange`. |
 | `leadingText` | node | — | Scale end before the options, e.g. "Not at all". Describes the group. |
 | `trailingText` | node | — | Scale end after the options, e.g. "Very". Describes the group. |
-| `appearance` | enum | `'plain'` | Passed to every Radio. `card` draws each as a bordered row; `soft` draws each as a neutral row without a radio dot; `tile` draws centered pictured tiles. |
-| `shouldFitContainer` | bool | `false` | For `tile`: the tiles share one row at equal widths and fill the group, instead of each holding the tile width. |
+| `appearance` | enum | — | Passed to every Radio. `card` draws each as a bordered row; `soft` draws each as a neutral row without a radio dot; `tile` draws centered pictured tiles. |
+| `shouldFitContainer` | bool | — | For `tile`: the tiles share one row at equal widths and fill the group, instead of each holding the tile width. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |
-| `isRequired` | bool | `false` | Sets `aria-required` on the radiogroup. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `isDisabled` | bool | `false` | Overrides every Radio's own `isDisabled`. |
-| `isReadOnly` | bool | `false` | Shown and focusable, not changeable. |
-| `isInvalid` | bool | — | Marks every Radio as failing validation. Defaults to whether `error` is set. |
+| `required` | bool | — | Sets `aria-required` on the radiogroup. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `isRequired` | bool | — | Deprecated alias for `required`. |
+| `disabled` | bool | — | Overrides every Radio's own `disabled`. |
+| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
+| `readOnly` | bool | — | Shown and focusable, not changeable. |
+| `isReadOnly` | bool | — | Deprecated alias for `readOnly`. |
+| `invalid` | bool | — | Marks every Radio as failing validation. Defaults to whether `error` is set. |
+| `isInvalid` | bool | — | Deprecated alias for `invalid`. |
 | `error` | node | — | One error for the group, announced when it appears. |
-| `className` | string | `''` | Extra class names added to the fieldset beside the component's own. |
+| `className` | string | — | Extra class names added to the fieldset beside the component's own. |
 | `style` | object | — | Inline styles for the fieldset. |
 
 ## Variants
