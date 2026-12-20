@@ -187,6 +187,7 @@ export default defineConfig({
             '@ui-sdk/react/switch',
             '@ui-sdk/react/toggle',
             '@ui-sdk/react/timeline',
+            '@ui-sdk/react/toolbar',
             '@ui-sdk/react/tooltip',
             '@ui-sdk/react/tree',
             'axe-core',

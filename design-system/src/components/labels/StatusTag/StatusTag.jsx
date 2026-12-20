@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import { nameContainingVisibleText } from '../../../lib/accessibleName';
 import { devWarn } from '../../../lib/devWarn';
 
@@ -45,28 +46,29 @@ const warn = devWarn('StatusTag');
 const hasMenu = (menu) => menu !== undefined && menu !== null && menu !== false;
 
 /** A filled label for the condition something is in, such as "Needs review" or "Overdue". It is never a button; its appearance carries the meaning. */
-export const StatusTag = ({
-    children,
-    appearance = 'neutral',
-    spacing = 'default',
-    material,
-    iconBefore,
-    trailingMetric,
-    trailingMetricAppearance,
-    maxWidth = 200,
-    menu,
-    isOpen,
-    defaultOpen,
-    onOpenChange,
-    isLoading = false,
-    isDisabled = false,
-    className = '',
-    id,
-    onClick,
-    role,
-    tabIndex,
-    ...rest
-}) => {
+export const StatusTag = (rawProps) => {
+    const {
+        children,
+        appearance = 'neutral',
+        spacing = 'default',
+        material,
+        iconBefore,
+        trailingMetric,
+        trailingMetricAppearance,
+        maxWidth = 200,
+        menu,
+        open: openProp,
+        defaultOpen,
+        onOpenChange,
+        isLoading = false,
+        disabled = false,
+        className = '',
+        id,
+        onClick,
+        role,
+        tabIndex,
+        ...rest
+    } = resolveLegacyProps('StatusTag', rawProps);
     /*
      * Anything that would make it a control is dropped, not passed through: a
      * click handler, a role, a tab stop. Whether it takes focus is decided by
@@ -75,14 +77,14 @@ export const StatusTag = ({
     const isMenu = hasMenu(menu);
     // The tag owns the open state so the chevron can follow it; the menu is
     // handed it back as a controlled `isOpen`.
-    const { isOpen: open, setOpen } = useTagOpen({ isOpen, defaultOpen, onOpenChange });
+    const { isOpen: open, setOpen } = useTagOpen({ isOpen: openProp, defaultOpen, onOpenChange });
     for (const [name, value] of [['onClick', onClick], ['role', role], ['tabIndex', tabIndex]]) {
         if (value !== undefined) {
             warn(`\`${name}\` is ignored: a Status tag is a label. Give it a \`menu\` to let a person change the status in place.`);
         }
     }
     if (!isMenu) {
-        for (const [name, value] of [['isOpen', isOpen], ['defaultOpen', defaultOpen], ['onOpenChange', onOpenChange], ['isLoading', isLoading || undefined], ['isDisabled', isDisabled || undefined]]) {
+        for (const [name, value] of [['open', openProp], ['defaultOpen', defaultOpen], ['onOpenChange', onOpenChange], ['isLoading', isLoading || undefined], ['disabled', disabled || undefined]]) {
             if (value !== undefined) warn(`\`${name}\` does nothing without a \`menu\`.`);
         }
     }
@@ -140,7 +142,7 @@ export const StatusTag = ({
                 className={classes}
                 style={{ '--plus-status-max': cap }}
                 aria-busy={isLoading || undefined}
-                disabled={isDisabled || isLoading}
+                disabled={disabled || isLoading}
                 {...rest}
                 aria-label={nameContainingVisibleText(rest['aria-label'], children)}
             >
@@ -239,6 +241,8 @@ StatusTag.propTypes = {
     /** The menu's rows, `ButtonItem`s from `@/components`, the current one `isSelected`. With it the tag is a button that opens the menu; without it the tag is a label. Name it with `aria-label`: "Attendance, Hermione Granger: Present". */
     menu: PropTypes.node,
     /** Controlled open state of the menu. Pair it with `onOpenChange`. The open tag is drawn as selected. */
+    open: PropTypes.bool,
+    /** @deprecated Use `open`. */
     isOpen: PropTypes.bool,
     /** Whether an uncontrolled menu starts open. */
     defaultOpen: PropTypes.bool,
@@ -247,6 +251,8 @@ StatusTag.propTypes = {
     /** A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed. */
     isLoading: PropTypes.bool,
     /** Prevents opening the menu. Drawn in the disabled tokens, never faded. */
+    disabled: PropTypes.bool,
+    /** @deprecated Use `disabled`. */
     isDisabled: PropTypes.bool,
     /** Extra class names added to the tag element beside the component's own. */
     className: PropTypes.string,

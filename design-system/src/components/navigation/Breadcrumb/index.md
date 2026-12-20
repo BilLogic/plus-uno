@@ -129,6 +129,7 @@ Don't: Names that mean nothing out of context.
   nesting.
 - **`id` lands on the last item.** Not on the `nav`. If you need to point an
   `aria-describedby` or a test at the trail as a whole, use `className`.
+- **Agents.** Reads `levels` and `current` on the trail and opens any level by label via `open(text)`.
 
 ## Related
 

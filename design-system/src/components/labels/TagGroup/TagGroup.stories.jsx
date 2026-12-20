@@ -798,7 +798,7 @@ AlignmentRight.play = async ({ canvasElement }) => {
 /* ---------------------------------------------------------------- disabled */
 
 /**
- * `isDisabled` disables every tag and suggestion in the group through the same
+ * `disabled` disables every tag and suggestion in the group through the same
  * context a field uses: nothing takes focus, nothing responds, and the group
  * and its controls are announced as disabled.
  */
@@ -807,7 +807,7 @@ export const Disabled = {
     render: ({ onAccept, onSelect }) => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)', width: '360px' /* token gap: 360px */ }}>
             <Button>Before</Button>
-            <TagGroup label="Focus areas" isDisabled>
+            <TagGroup label="Focus areas" disabled>
                 <Tag color="blue" data-testid="read-only">Read only</Tag>
                 <Tag isRemovable color="blue" onAfterRemoveAction={() => {}} data-testid="removable">Removable</Tag>
                 <Tag isSelected={false} color="blue" onClick={onSelect}>Selectable</Tag>
@@ -816,7 +816,7 @@ export const Disabled = {
                 <Suggestion type="prompt" label="Summarize" onAccept={onAccept} />
             </TagGroup>
             <div style={{ width: '200px' /* token gap: 200px */ }}>
-                <TagGroup label="Collapsed focus areas" overflow="collapse" isDisabled>
+                <TagGroup label="Collapsed focus areas" overflow="collapse" disabled>
                     {SUBJECTS.map((s) => <Tag key={s} color="blue" data-testid={`collapsed-${s}`}>{s}</Tag>)}
                     <Suggestion label="Latin" onAccept={onAccept} />
                 </TagGroup>
@@ -964,7 +964,7 @@ Interactive.args = {
     label: 'Subjects',
     overflow: 'wrap',
     alignment: 'start',
-    isDisabled: false,
+    disabled: false,
 };
 
 /* ------------------------------------------------------------------- states */
@@ -1019,7 +1019,7 @@ export const Focused = {
 
 /** Disabled: the set's, passed to every tag. */
 export const DisabledSet = {
-    render: () => <Group isDisabled />,
+    render: () => <Group disabled />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const tag = canvas.getByRole('button', { name: 'Selectable' });

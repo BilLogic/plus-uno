@@ -1,5 +1,6 @@
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import Tag, { TagContext, resolveTagKind, useTagContext } from '../Tag';
 import DropdownMenu from '../../forms-and-inputs/DropdownMenu';
 import { ButtonItem, CheckboxItem, CustomItem } from '@/lib/menu';
@@ -138,22 +139,23 @@ const countThatFit = (widths, available, gap, overflowWidth, cap) => {
 };
 
 /** TagGroup: the wrapper for more than one Tag together. It owns their spacing, wrapping, alignment and disabled state. */
-export const TagGroup = ({
-    children,
-    label,
-    overflow = 'wrap',
-    alignment = 'start',
-    isDisabled: isDisabledProp = false,
-    maxVisible,
-    overflowLabel,
-    onOverflowClick,
-    className = '',
-    id,
-    ...rest
-}) => {
+export const TagGroup = (rawProps) => {
+    const {
+        children,
+        label,
+        overflow = 'wrap',
+        alignment = 'start',
+        disabled: disabledProp = false,
+        maxVisible,
+        overflowLabel,
+        onOverflowClick,
+        className = '',
+        id,
+        ...rest
+    } = resolveLegacyProps('TagGroup', rawProps);
     const parent = useTagContext();
-    const isDisabled = Boolean(isDisabledProp || parent.isDisabled);
-    const context = useMemo(() => ({ ...parent, isDisabled }), [parent, isDisabled]);
+    const disabled = Boolean(disabledProp || parent.isDisabled);
+    const context = useMemo(() => ({ ...parent, isDisabled: disabled }), [parent, disabled]);
 
     // `null`/`false` children are ordinary in JSX (`{cond && <Tag/>}`), and
     // counting them would make `+n` claim tags that do not exist.
@@ -253,7 +255,7 @@ export const TagGroup = ({
         };
     }, [collapses, measure, itemKeys, widestLabel]);
 
-    const menuIsOpen = menuOpen && !isDisabled;
+    const menuIsOpen = menuOpen && !disabled;
 
     /*
      * The `+n` is the Figma set's: a gray selectable tag with no swatch
@@ -293,7 +295,7 @@ export const TagGroup = ({
             <DropdownMenu
                 trigger={tag}
                 open={menuIsOpen}
-                onOpenChange={(next) => setMenuOpen(next && !isDisabled)}
+                onOpenChange={(next) => setMenuOpen(next && !disabled)}
             >
                 {items.slice(shown).map(menuRowOf)}
             </DropdownMenu>
@@ -371,6 +373,8 @@ TagGroup.propTypes = {
     /** `end` lines the tags and the `+n` up on the end edge, for a right-aligned table column. */
     alignment: PropTypes.oneOf(TAG_GROUP_ALIGNMENTS),
     /** Disables every Tag and Suggestion in the group, as a disabled field does. */
+    disabled: PropTypes.bool,
+    /** @deprecated Use `disabled`. */
     isDisabled: PropTypes.bool,
     /** `collapse` only: the most tags to show before `+n`, even when more would fit. By default, as many as fit. */
     maxVisible: PropTypes.number,

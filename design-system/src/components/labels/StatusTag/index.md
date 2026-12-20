@@ -194,20 +194,20 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Tag` �
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `children` | node (required) | — | The status text, as people say it: "Needs review", "Due tomorrow". |
-| `appearance` | enum | `'neutral'` | The meaning. Info is Tertiary; discovery is the curriculum purple. |
-| `spacing` | enum | `'default'` | `default` (20) in rows, lists and sentences; `spacious` (32) beside a heading. |
+| `appearance` | enum | — | The meaning. Info is Tertiary; discovery is the curriculum purple. |
+| `spacing` | enum | — | `default` (20) in rows, lists and sentences; `spacious` (32) beside a heading. |
 | `material` | enum | — | Colored material for a status over media or a material surface: bold or subtle, in the appearance's color. Not for neutral. |
 | `iconBefore` | string | — | One icon before the label: a Font Awesome Free name (`circle-check`). |
 | `trailingMetric` | number or string | — | A small count at the end of the tag, a 16 Count tag nested inside it. Hidden at 0. |
 | `trailingMetricAppearance` | enum | — | The Count tag's appearance. Defaults to the Status tag's own. |
-| `maxWidth` | number or string | `200` | The widest the Status tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip. |
+| `maxWidth` | number or string | — | The widest the Status tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip. |
 | `menu` | node | — | The menu's rows, `ButtonItem`s from `@/components`, the current one `isSelected`. With it the tag is a button that opens the menu; without it the tag is a label. Name it with `aria-label`: "Attendance, Hermione Granger: Present". |
-| `isOpen` | bool | — | Controlled open state of the menu. Pair it with `onOpenChange`. The open tag is drawn as selected. |
+| `open` | bool | — | Controlled open state of the menu. Pair it with `onOpenChange`. The open tag is drawn as selected. |
 | `defaultOpen` | bool | — | Whether an uncontrolled menu starts open. |
 | `onOpenChange` | func | — | Called with the next open state when the menu opens or closes. |
-| `isLoading` | bool | `false` | A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed. |
-| `isDisabled` | bool | `false` | Prevents opening the menu. Drawn in the disabled tokens, never faded. |
-| `className` | string | `''` | Extra class names added to the tag element beside the component's own. |
+| `isLoading` | bool | — | A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed. |
+| `disabled` | bool | — | Prevents opening the menu. Drawn in the disabled tokens, never faded. |
+| `className` | string | — | Extra class names added to the tag element beside the component's own. |
 | `id` | string | — | The `id` attribute of the tag element. |
 
 ## Variants
