@@ -61,7 +61,7 @@ export const InUse = () => {
   const [order, setOrder] = useState(() => lessonItems.map((item) => item.id));
 
   return (
-    <Card>
+    <Card surface="default">
       <SortableList
         label="The order of a tutor's lessons"
         items={items}

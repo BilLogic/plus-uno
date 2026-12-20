@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Combobox, ComboboxInput, createComboboxController } from '@ui-sdk/react/combobox';
 import { Listbox as SdkListbox } from '@ui-sdk/react/listbox';
@@ -211,6 +211,28 @@ const TagInput = (rawProps) => {
             };
         });
     }, [options]);
+
+    // A renamed option keeps its highlight, and so the handle and "…" that may hold focus.
+    const [knownEntries, setKnownEntries] = useState(optionEntries);
+    const renamedTo = useRef(undefined);
+    if (knownEntries !== optionEntries) {
+        setKnownEntries(optionEntries);
+        const was = knownEntries.find((entry) => entry.text === highlightedValue);
+        if (was && !optionEntries.some((entry) => entry.text === was.text)) {
+            const inPlace = optionEntries.length === knownEntries.length ? optionEntries[was.index] : undefined;
+            const now = optionEntries.find((entry) => entry.key === was.key)
+                ?? (inPlace && !knownEntries.some((entry) => entry.text === inPlace.text) ? inPlace : undefined);
+            if (now) {
+                renamedTo.current = now.text;
+                setHighlightedValue(now.text);
+            }
+        }
+    }
+    useLayoutEffect(() => {
+        if (renamedTo.current === undefined) return;
+        controller.highlight(renamedTo.current);
+        renamedTo.current = undefined;
+    }, [knownEntries, controller]);
 
     const optionKeys = useMemo(() => optionEntries.map((entry) => entry.key), [optionEntries]);
     const sortableItems = useMemo(
@@ -504,6 +526,11 @@ const TagInput = (rawProps) => {
         closeMenu('more');
     };
 
+    /** The color already picked is no change, so ui-sdk stays quiet; the menu still closes. */
+    const keepColor = (event) => {
+        if (event.target.closest('[role="option"][aria-selected="true"]')) closeMenu('more');
+    };
+
     const menuOptions = useMemo(() => {
         const rows = [];
         if (onDelete) {
@@ -602,9 +629,15 @@ const TagInput = (rawProps) => {
         const nextList = next ?? [];
         const added = nextList.filter((v) => !comboboxValue.includes(v));
         const removed = comboboxValue.filter((v) => !nextList.includes(v));
-        if (removed.length > 0 && added.length === 0) {
+        // A press on a picked option leaves its tag; an agent may take one off here.
+        if (removed.length > 0 && added.length === 0 && (details?.source !== 'agent' || !canRemove)) {
             details.cancel?.();
             return;
+        }
+        if (details?.source === 'agent') {
+            removed.forEach((text) => {
+                removeAt(latestTags.current.findIndex((tag) => same(textOf(tag), text)), { reason: 'imperative' });
+            });
         }
         if (added.length > 0) {
             if (atLimit) {
@@ -988,6 +1021,8 @@ const TagInput = (rawProps) => {
                     <SdkListbox
                         ref={menuListRef}
                         id={menuListId}
+                        // The arrows only move: a row here acts, so it waits for Enter, Space or a press.
+                        activation="manual"
                         aria-label={`Options for ${textOf(menuOption)}`}
                         items={toListItems(menuOptions)}
                         value={onColorChange ? tagColorOf(typeof menuOption === 'object' ? menuOption.color : undefined) : null}
@@ -1001,7 +1036,9 @@ const TagInput = (rawProps) => {
                                 event.stopPropagation();
                                 closeMenu('more');
                             }
+                            if (event.key === 'Enter' || event.key === ' ') keepColor(event);
                         }}
+                        onClick={keepColor}
                         onBlur={handleBlur}
                     >
                         <OptionList

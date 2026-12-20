@@ -16,7 +16,7 @@
   position: relative;
   min-height: var(--control-lg);
   padding-inline: var(--pad-x-md);
-  padding-block: var(--space-025);
+  padding-block: var(--pad-x-xs);
   border-radius: var(--radius-control-md);
   display: flex;
   align-items: center;
@@ -25,7 +25,7 @@
   letter-spacing: var(--body-default-tracking);
   color: var(--ds-text);
 
-  &:not([data-disabled]):hover,
+  &:not([data-disabled], [data-held='pointer']):hover,
   &[data-held='keyboard'] {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
@@ -109,7 +109,7 @@
 
 .plus-sortable-list__number {
   color: var(--ds-text-subtle);
-  min-width: var(--space-075);
+  min-width: var(--icon-sm);
   font-variant-numeric: tabular-nums;
   flex: 0 0 auto;
 }
@@ -118,6 +118,10 @@
   flex: 1 1 auto;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.plus-sortable-list__remove {
+  flex: 0 0 auto;
 }
 
 @media (forced-colors: active) {

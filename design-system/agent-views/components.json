@@ -16223,12 +16223,12 @@
         "--ds-text-subtle",
         "--focus-ring-offset",
         "--focus-ring-width",
+        "--icon-sm",
         "--inline-md",
         "--pad-x-md",
+        "--pad-x-xs",
         "--radius-control-md",
-        "--radius-control-sm",
-        "--space-025",
-        "--space-075"
+        "--radius-control-sm"
       ]
     },
     {
@@ -18456,6 +18456,7 @@
         "--body-sm",
         "--body-sm-tracking",
         "--border-width-default",
+        "--dropdown-menu-pad",
         "--ds-border",
         "--ds-icon-subtle",
         "--ds-text-subtle",

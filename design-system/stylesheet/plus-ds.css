@@ -13171,6 +13171,9 @@
     --plus-listbox-max-height: none;
     width: var(--option-menu-width);
   }
+  .plus-listbox.plus-tag-input__menu .plus-listbox-options {
+    padding: var(--dropdown-menu-pad);
+  }
   /* The name field in the header, and Delete set off from the colors. */
   .plus-tag-input__rename {
     padding: var(--pad-x-xs) var(--pad-x-sm);
@@ -18175,7 +18178,7 @@
     position: relative;
     min-height: var(--control-lg);
     padding-inline: var(--pad-x-md);
-    padding-block: var(--space-025);
+    padding-block: var(--pad-x-xs);
     border-radius: var(--radius-control-md);
     display: flex;
     align-items: center;
@@ -18184,7 +18187,7 @@
     letter-spacing: var(--body-default-tracking);
     color: var(--ds-text);
   }
-  .plus-sortable-list__row:not([data-disabled]):hover, .plus-sortable-list__row[data-held=keyboard] {
+  .plus-sortable-list__row:not([data-disabled], [data-held=pointer]):hover, .plus-sortable-list__row[data-held=keyboard] {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
   .plus-sortable-list__row[data-disabled] {
@@ -18251,7 +18254,7 @@
   }
   .plus-sortable-list__number {
     color: var(--ds-text-subtle);
-    min-width: var(--space-075);
+    min-width: var(--icon-sm);
     font-variant-numeric: tabular-nums;
     flex: 0 0 auto;
   }
@@ -18259,6 +18262,9 @@
     flex: 1 1 auto;
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+  .plus-sortable-list__remove {
+    flex: 0 0 auto;
   }
   @media (forced-colors: active) {
     .plus-sortable-list__row[data-held=pointer],

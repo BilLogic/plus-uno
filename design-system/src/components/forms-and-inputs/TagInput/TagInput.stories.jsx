@@ -629,8 +629,20 @@ export const OptionMenuChangesColor = {
         await expect(within(reopened).getByRole('option', { name: 'Teal' })).toHaveAttribute('aria-selected', 'true');
         await userEvent.keyboard('{ArrowDown}');
         await expect(within(reopened).getByRole('option', { name: 'Delete' })).toHaveFocus();
-        await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+        // Moving through the rows changes nothing; Enter does.
+        await userEvent.keyboard('{ArrowDown}{ArrowUp}{ArrowDown}{ArrowDown}');
+        await expect(args.onColorChangeSpy).toHaveBeenCalledTimes(1);
+        await expect(args.onDeleteSpy).not.toHaveBeenCalled();
+        await userEvent.keyboard('{Enter}');
         await expect(args.onColorChangeSpy).toHaveBeenLastCalledWith('decision-recall', 'blue');
+        await waitFor(() => expect(more).toHaveFocus());
+
+        // Picking the color it already has closes the menu too.
+        await userEvent.keyboard('{Enter}');
+        const last = await body.findByRole('listbox', { name: 'Options for Decision recall' });
+        await userEvent.click(within(last).getByRole('option', { name: 'Blue' }));
+        await waitFor(() => expect(last).not.toBeInTheDocument());
+        await waitFor(() => expect(more).toHaveFocus());
     },
 };
 
@@ -818,6 +830,8 @@ export const DragHandleRemovedMidDrag = {
             await waitFor(() => expect(liveRegion()).toHaveTextContent(/Moved Design judgment back to position 1 of 4/));
             fire(document, 'pointerup', y + 6, 0);
             await expect(args.onReorderSpy).not.toHaveBeenCalled();
+            // The click a browser sends with that release is dropped; the next press is its own.
+            await new Promise((done) => { setTimeout(done); });
 
             canvas.getByRole('button', { name: 'Unlock order' }).click();
             const again = await startDrag(canvasElement, 'Design judgment');

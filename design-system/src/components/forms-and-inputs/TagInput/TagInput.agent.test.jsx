@@ -169,4 +169,19 @@ describe('TagInput - agent layer', () => {
     );
     expect(disabledRemove.ok).toBe(false);
   });
+
+  it('lets an agent take a tag off through the list inside it', async () => {
+    const agent = createAgent();
+    const onRemove = vi.fn();
+    render(<TagInput label="Topics" options={TOPICS} defaultTags={[TOPICS[0], TOPICS[1]]} onRemove={onRemove} />);
+    const list = agent.snapshot().find((e) => e.component === 'combobox');
+
+    await act(() =>
+      agent.act({ steps: [{ ref: list.ref, action: 'setValue', args: [['Decision recall']] }] }),
+    );
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(agent.snapshot().find((e) => e.component === 'tag-input').value.map((tag) => tag.text)).toEqual([
+      'Decision recall',
+    ]);
+  });
 });
