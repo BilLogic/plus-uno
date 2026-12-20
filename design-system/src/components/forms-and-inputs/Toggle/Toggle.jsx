@@ -12,9 +12,6 @@ import './Toggle.scss';
 // sees one: this is ui-sdk's own export, not the old PLUS Switch.
 const { Switch: SwitchRoot, SwitchThumb } = SdkSwitch;
 
-// A setting that is being saved is not a read-only one, so it does not say so.
-const renderSaving = ({ 'aria-readonly': _readOnly, ...button }) => <button {...button} />;
-
 /**
  * Toggle — turns one setting on or off, and the change takes effect at once.
  * Controlled with `checked` or uncontrolled with `defaultChecked`.
@@ -38,6 +35,7 @@ const Toggle = (rawProps) => {
         readOnly = false,
         onCheckedChange,
         onChange,
+        role,
         className = '',
         style,
         testId,
@@ -74,7 +72,13 @@ const Toggle = (rawProps) => {
                 disabled={disabled}
                 // Loading blocks the change the way read-only does, for a person and an agent, but is announced as busy.
                 readOnly={readOnly || isLoading}
-                render={isLoading && !readOnly ? renderSaving : undefined}
+                render={({ 'aria-readonly': announced, ...button }) => (
+                    <button
+                        {...button}
+                        role={role ?? button.role}
+                        aria-readonly={isLoading && !readOnly ? undefined : announced}
+                    />
+                )}
                 aria-busy={isLoading || undefined}
                 onCheckedChange={handleCheckedChange}
                 className="plus-toggle"
@@ -120,6 +124,8 @@ Toggle.propTypes = {
     onCheckedChange: PropTypes.func,
     /** Deprecated. Called with `{ target: { name, value, checked } }` when the toggle is switched; use `onCheckedChange`. */
     onChange: PropTypes.func,
+    /** Replaces the `switch` role, such as `checkbox` where that is how people know the setting. */
+    role: PropTypes.string,
     /** Called with the focus event when the switch gains focus. */
     onFocus: PropTypes.func,
     /** Called with the blur event when the switch loses focus. */

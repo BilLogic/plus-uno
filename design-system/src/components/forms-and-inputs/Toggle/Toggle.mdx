@@ -256,7 +256,7 @@ The switch keeps its size, and the label is never clipped. See [Overflow](?path=
 ## Accessibility
 
 - **Label every toggle.** Use a visible `label`, or pass `aria-label` when the layout already names the setting.
-- **A button with `role="switch"`.** It says its state with `aria-checked`, and a hidden checkbox beside it submits with the form.
+- **A button with `role="switch"`.** It says its state with `aria-checked`, and a hidden checkbox beside it submits with the form. A `role` prop on the toggle replaces the role.
 - **Space flips the toggle.** Enter submits the form around it, as on a Checkbox.
 - **Keyboard focus is a 2px ring on `--ds-border-focused`, 2px off the track.**
 - **Explain a disabled toggle** in visible text beside it rather than a tooltip.

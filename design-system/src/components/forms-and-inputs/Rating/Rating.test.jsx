@@ -118,17 +118,27 @@ describe('Rating', () => {
         expect(screen.getByText('Comments')).toBeInTheDocument();
     });
 
-    it('goes back to its first value when the form is reset', async () => {
+    it('keeps the score the page holds when the form is reset, and sends that one', async () => {
         const user = userEvent.setup();
-        const onValueChange = vi.fn();
-        render(
+        const { container } = render(
             <form>
-                <Rating name="confidence" label="Confidence" value={4} onValueChange={onValueChange} />
+                <Controlled name="confidence" value={4} />
                 <button type="reset">Reset</button>
             </form>,
         );
+        await user.click(screen.getByRole('radio', { name: 'Rate 2' }));
+        expect(score()).toBe('2');
         await user.click(screen.getByRole('button', { name: 'Reset' }));
-        expect(new FormData(document.querySelector('form')).get('confidence')).toBe('4');
+        expect(screen.getByRole('radio', { name: 'Rate 2' })).toHaveAttribute('aria-checked', 'true');
+        expect(new FormData(container.querySelector('form')).get('confidence')).toBe('2');
+    });
+
+    it('is drawn and treated as disabled inside a native disabled fieldset', async () => {
+        const user = userEvent.setup();
+        render(<fieldset disabled><Controlled value={4} /></fieldset>);
+        await waitFor(() => expect(star(1)).toHaveClass('plus-rating-item-disabled'));
+        await user.click(screen.getByRole('radio', { name: 'Rate 2' }));
+        expect(score()).toBe('4');
     });
 
     it('is required when asked, and unnamed ratings are called "Rating"', () => {

@@ -41811,6 +41811,15 @@
 					"deprecated": null
 				},
 				{
+					"name": "role",
+					"type": "string",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Replaces the `switch` role, such as `checkbox` where that is how people know the setting.",
+					"deprecated": null
+				},
+				{
 					"name": "onFocus",
 					"type": "func",
 					"required": false,
@@ -41964,7 +41973,7 @@
 					"## Accessibility\n",
 					"\n",
 					"- **Label every toggle.** Use a visible `label`, or pass `aria-label` when the layout already names the setting.\n",
-					"- **A button with `role=\"switch\"`.** It says its state with `aria-checked`, and a hidden checkbox beside it submits with the form.\n",
+					"- **A button with `role=\"switch\"`.** It says its state with `aria-checked`, and a hidden checkbox beside it submits with the form. A `role` prop on the toggle replaces the role.\n",
 					"- **Space flips the toggle.** Enter submits the form around it, as on a Checkbox.\n",
 					"- **Keyboard focus is a 2px ring on `--ds-border-focused`, 2px off the track.**\n",
 					"- **Explain a disabled toggle** in visible text beside it rather than a tooltip.\n",
@@ -42035,6 +42044,7 @@
 					"| `isReadOnly` | bool | — | Deprecated alias for `readOnly`. |\n",
 					"| `onCheckedChange` | func | — | Called with `(checked, details)` when the toggle is switched. Not called while it is read-only or loading. |\n",
 					"| `onChange` | func | — | Deprecated. Called with `{ target: { name, value, checked } }` when the toggle is switched; use `onCheckedChange`. |\n",
+					"| `role` | string | — | Replaces the `switch` role, such as `checkbox` where that is how people know the setting. |\n",
 					"| `onFocus` | func | — | Called with the focus event when the switch gains focus. |\n",
 					"| `onBlur` | func | — | Called with the blur event when the switch loses focus. |\n",
 					"| `onClick` | func | — | Called with the click event on the switch. |\n",

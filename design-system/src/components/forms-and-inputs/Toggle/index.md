@@ -82,7 +82,7 @@ The switch keeps its size, and the label is never clipped. See [Overflow](?path=
 ## Accessibility
 
 - **Label every toggle.** Use a visible `label`, or pass `aria-label` when the layout already names the setting.
-- **A button with `role="switch"`.** It says its state with `aria-checked`, and a hidden checkbox beside it submits with the form.
+- **A button with `role="switch"`.** It says its state with `aria-checked`, and a hidden checkbox beside it submits with the form. A `role` prop on the toggle replaces the role.
 - **Space flips the toggle.** Enter submits the form around it, as on a Checkbox.
 - **Keyboard focus is a 2px ring on `--ds-border-focused`, 2px off the track.**
 - **Explain a disabled toggle** in visible text beside it rather than a tooltip.
@@ -153,6 +153,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `isReadOnly` | bool | — | Deprecated alias for `readOnly`. |
 | `onCheckedChange` | func | — | Called with `(checked, details)` when the toggle is switched. Not called while it is read-only or loading. |
 | `onChange` | func | — | Deprecated. Called with `{ target: { name, value, checked } }` when the toggle is switched; use `onCheckedChange`. |
+| `role` | string | — | Replaces the `switch` role, such as `checkbox` where that is how people know the setting. |
 | `onFocus` | func | — | Called with the focus event when the switch gains focus. |
 | `onBlur` | func | — | Called with the blur event when the switch loses focus. |
 | `onClick` | func | — | Called with the click event on the switch. |

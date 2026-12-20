@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -251,6 +251,7 @@ describe('Toggle, in a form', () => {
                 </fieldset>
             </form>,
         );
+        await waitFor(() => expect(toggle()).toHaveAttribute('data-disabled'));
         await user.click(toggle());
         expect(toggle()).toHaveAttribute('aria-checked', 'true');
         expect(submitted(screen.getByTestId('form'))).toEqual([]);
@@ -310,6 +311,16 @@ describe('Toggle, old prop names', () => {
         expect(toggle('On')).toHaveAttribute('aria-checked', 'true');
         expect(toggle('Off limits')).toHaveAttribute('aria-disabled', 'true');
         expect(toggle('Fixed')).toHaveAttribute('aria-readonly', 'true');
+    });
+});
+
+describe('Toggle, role', () => {
+    it('is announced as the role it is given, instead of switch', async () => {
+        const user = userEvent.setup();
+        render(<Toggle label="Session reminders" role="checkbox" />);
+        const box = screen.getByRole('checkbox', { name: 'Session reminders' });
+        await user.click(box);
+        expect(box).toHaveAttribute('aria-checked', 'true');
     });
 });
 

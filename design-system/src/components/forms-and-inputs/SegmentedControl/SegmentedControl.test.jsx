@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -132,6 +132,14 @@ describe('SegmentedControl', () => {
     it('is disabled by a disabled Fieldset around it', async () => {
         const user = userEvent.setup();
         render(<Fieldset legend="View" disabled><SegmentedControl label="Format" options={OPTIONS} /></Fieldset>);
+        await user.click(segment('Cards'));
+        expect(selected('Table')).toBe('true');
+    });
+
+    it('is drawn and treated as disabled inside a native disabled fieldset', async () => {
+        const user = userEvent.setup();
+        render(<fieldset disabled><SegmentedControl label="Format" options={OPTIONS} /></fieldset>);
+        await waitFor(() => expect(segment('Cards')).toBeDisabled());
         await user.click(segment('Cards'));
         expect(selected('Table')).toBe('true');
     });

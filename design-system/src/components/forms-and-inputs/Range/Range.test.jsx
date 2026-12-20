@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -92,6 +92,12 @@ describe('Range', () => {
         expect(sent()).toBeNull();
         rerender(<form><Fieldset legend="Player" disabled><Range label="Zoom" name="zoom" defaultValue={40} /></Fieldset></form>);
         expect(slider()).toBeDisabled();
+        expect(sent()).toBeNull();
+    });
+
+    it('is drawn and treated as disabled inside a native disabled fieldset', async () => {
+        const { container } = render(<form><fieldset disabled><Range label="Zoom" name="zoom" defaultValue={40} /></fieldset></form>);
+        await waitFor(() => expect(container.querySelector('.plus-form-range')).toHaveAttribute('data-disabled'));
         expect(sent()).toBeNull();
     });
 

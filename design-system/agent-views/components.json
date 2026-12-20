@@ -19290,6 +19290,15 @@
           "deprecated": null
         },
         {
+          "name": "role",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Replaces the `switch` role, such as `checkbox` where that is how people know the setting.",
+          "deprecated": null
+        },
+        {
           "name": "onFocus",
           "type": "func",
           "required": false,
