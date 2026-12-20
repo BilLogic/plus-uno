@@ -192,11 +192,10 @@ describe('Flows › Admin › Tutor record', () => {
             expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
         });
 
-        it('announces saved profile with Flag role="status" and exact quotes', () => {
+        it('says the profile is saved in a Flag, with exact quotes', () => {
             render(<TutorRecordPage tutor={BEN_CARTER_SAVED_RECORD} profileStatus="saved" />);
 
-            const flag = screen.getByRole('status');
-            expect(flag).toBeInTheDocument();
+            const flag = screen.getByRole('listitem', { name: 'Profile saved' });
             expect(within(flag).getByText('Profile saved')).toBeInTheDocument();
             expect(within(flag).getByText('Preferred name is now “Ben C.”')).toBeInTheDocument();
         });

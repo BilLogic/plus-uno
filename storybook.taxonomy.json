@@ -78,7 +78,8 @@
       "Carousel",
       "Page header",
       "Panel",
-      "Scrollbar"
+      "Scrollbar",
+      "Separator"
     ],
     "Loading": [
       "Progress bar",

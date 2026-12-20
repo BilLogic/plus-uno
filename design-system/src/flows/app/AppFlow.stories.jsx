@@ -190,8 +190,8 @@ export const OpenTabs = {
         expect(within(tabs).getByRole('button', { name: 'Mon · Mr. Okafor' })).toBeInTheDocument();
 
         // The Schedule opens on Calendar; this story reads its list.
-        await userEvent.click(canvas.getByRole('button', { name: 'List' }));
-        await waitFor(() => expect(canvas.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true'));
+        await userEvent.click(canvas.getByRole('radio', { name: 'List' }));
+        await waitFor(() => expect(canvas.getByRole('radio', { name: 'List' })).toHaveAttribute('aria-checked', 'true'));
         await userEvent.click(canvas.getByRole('button', { name: /^Show: / }));
         await waitFor(() => expect(within(document.body).getAllByRole('option', { name: 'Next week' }).length).toBeGreaterThan(0));
         await userEvent.click(within(document.body).getAllByRole('option', { name: 'Next week' }).at(-1));
@@ -715,7 +715,7 @@ export const TestDrillLessonResumeToFinish = {
         // Flag has title only, no body and no Undo
         const flag = canvas.getByText('Lesson complete');
         await expect(flag).toBeInTheDocument();
-        const flagAlert = canvas.getByRole('status');
+        const flagAlert = flag.closest('.plus-flag');
         await expect(within(flagAlert).queryByRole('button', { name: /Undo/i })).toBeNull();
 
         // Finished lesson shows Done in catalog

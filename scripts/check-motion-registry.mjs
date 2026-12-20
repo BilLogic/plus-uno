@@ -55,7 +55,7 @@ export const STATIC = new Set([
   'Logo', 'Object', 'VisuallyHidden', 'Facts', 'ProvenanceIndicator', 'EvidenceBlock', 'FeedbackRating', 'AiQuestionBlock',
   // The motion docs' "No motion" list (05-components.md): they never move.
   'Avatar', 'AvatarGroup', 'ButtonGroup', 'Comment', 'CompetencyTag', 'CountTag', 'Dialog', 'EmptyState', 'FooterActions',
-  'RichTextEditor', 'ScrollBar', 'StaticTable', 'StatusTag', 'Tag', 'TagGroup', 'Tile',
+  'RichTextEditor', 'ScrollBar', 'Separator', 'StaticTable', 'StatusTag', 'Tag', 'TagGroup', 'Tile',
 ]);
 
 const TIERS = ['component', 'pattern', 'template'];

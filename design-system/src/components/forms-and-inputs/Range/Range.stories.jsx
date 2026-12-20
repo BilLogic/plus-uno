@@ -43,7 +43,7 @@ export default {
             control: 'number',
             table: { category: 'Behavior' },
         },
-        isDisabled: {
+        disabled: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
@@ -51,6 +51,7 @@ export default {
         name: { control: false, table: { disable: true, category: 'Development' } },
         defaultValue: { control: false, table: { disable: true, category: 'Development' } },
         onChange: { control: false, table: { disable: true, category: 'Development' } },
+        onValueChange: { control: false, table: { disable: true, category: 'Development' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
     },
 };
@@ -66,7 +67,7 @@ export const Overview = () => {
                 min={0}
                 max={100}
                 value={value}
-                onChange={setValue}/>
+                onValueChange={setValue}/>
         </div>
     );
 };
@@ -96,7 +97,7 @@ export const Positions = () => (
 /** Disabled takes the disabled fill on the track and the thumb. */
 export const Disabled = () => (
     <div style={{ maxWidth: 'var(--panel-max-width)' }}>
-        <Range id="range-disabled" label="Zoom" defaultValue={40} isDisabled/>
+        <Range id="range-disabled" label="Zoom" defaultValue={40} disabled/>
     </div>
 );
 Disabled.play = async ({ canvasElement }) => {
@@ -117,11 +118,11 @@ export const Interactive = (args) => {
                 id="range-interactive"
                 label="Range value"
                 value={value}
-                onChange={setValue}
+                onValueChange={setValue}
                 min={args.min}
                 max={args.max}
                 step={args.step}
-                isDisabled={args.isDisabled}/>
+                disabled={args.disabled}/>
         </div>
     );
 };
@@ -131,10 +132,10 @@ Interactive.args = {
     min: 0,
     max: 100,
     step: 1,
-    isDisabled: false,
+    disabled: false,
 };
 
-/** `onChange` receives the value as a number, then the event. */
+/** The old `onChange` still receives the value as a number, then the event. */
 export const ReportsNumber = () => {
     const [value, setValue] = useState(50);
     const [seen, setSeen] = useState('none');
@@ -156,8 +157,8 @@ export const ReportsNumber = () => {
 ReportsNumber.parameters = { docs: { disable: true } };
 ReportsNumber.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    fireEvent.change(canvas.getByRole('slider', { name: 'Reported' }), { target: { value: '72' } });
-    await waitFor(() => expect(canvas.getByTestId('range-seen').textContent).toBe('number:72:change'));
+    fireEvent.input(canvas.getByRole('slider', { name: 'Reported' }), { target: { value: '72' } });
+    await waitFor(() => expect(canvas.getByTestId('range-seen').textContent).toBe('number:72:input'));
 };
 
 /** The thumb reports its span and its value through ARIA, independent of what is on screen. */
@@ -169,12 +170,12 @@ export const Aria = () => (
 Aria.parameters = { docs: { disable: true } };
 Aria.play = async ({ canvasElement }) => {
     const slider = within(canvasElement).getByRole('slider', { name: 'Volume' });
-    // The native `min`/`max` on the real input give the browser's accessibility
-    // tree `aria-valuemin`/`aria-valuemax` on their own; `aria-valuenow` is the
-    // one value Base UI sets explicitly, since it changes as the thumb moves.
+    // The real input's own `min`, `max` and value give the browser's
+    // accessibility tree the range and where it stands in it.
     await expect(slider).toHaveAttribute('min', '10');
     await expect(slider).toHaveAttribute('max', '90');
-    await expect(slider).toHaveAttribute('aria-valuenow', '40');
+    await expect(slider.value).toBe('40');
+    await expect(slider).toHaveAttribute('aria-valuetext', '40');
 };
 
 /** Arrow keys step the value; Home and End jump to the span's ends. */
@@ -182,7 +183,7 @@ export const Keyboard = () => {
     const [value, setValue] = useState(50);
     return (
         <div style={{ maxWidth: 'var(--panel-max-width)' }}>
-            <Range id="range-keyboard" label="Keyboard" value={value} onChange={setValue} />
+            <Range id="range-keyboard" label="Keyboard" value={value} onValueChange={setValue} />
         </div>
     );
 };
@@ -193,16 +194,16 @@ Keyboard.play = async ({ canvasElement }) => {
 
     slider.focus();
     await userEvent.keyboard('{ArrowRight}');
-    await waitFor(() => expect(slider).toHaveAttribute('aria-valuenow', '51'));
+    await waitFor(() => expect(slider.value).toBe('51'));
 
     await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
-    await waitFor(() => expect(slider).toHaveAttribute('aria-valuenow', '49'));
+    await waitFor(() => expect(slider.value).toBe('49'));
 
     await userEvent.keyboard('{End}');
-    await waitFor(() => expect(slider).toHaveAttribute('aria-valuenow', '100'));
+    await waitFor(() => expect(slider.value).toBe('100'));
 
     await userEvent.keyboard('{Home}');
-    await waitFor(() => expect(slider).toHaveAttribute('aria-valuenow', '0'));
+    await waitFor(() => expect(slider.value).toBe('0'));
 };
 
 /** One story per state, for the Examples tab. */
@@ -273,7 +274,7 @@ export const Focused = {
 export const DisabledState = {
     render: () => (
         <div style={frame}>
-            <Range id="range-ex-disabled" label="Zoom" defaultValue={40} isDisabled />
+            <Range id="range-ex-disabled" label="Zoom" defaultValue={40} disabled />
         </div>
     ),
     play: async ({ canvasElement }) => {

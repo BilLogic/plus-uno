@@ -58,7 +58,7 @@ export const AnnouncesItsValue = () => {
     const [score, setScore] = useState(3);
     return (
         <div style={stack}>
-            <Rating id="rs-value" label="How was the session?" value={score} onChange={setScore} />
+            <Rating id="rs-value" label="How was the session?" value={score} onValueChange={setScore} />
         </div>
     );
 };
@@ -97,7 +97,7 @@ export const ArrowKeysMoveTheValue = () => {
     const [score, setScore] = useState(3);
     return (
         <div style={stack}>
-            <Rating id="rs-keys" label="Confidence" value={score} onChange={setScore} />
+            <Rating id="rs-keys" label="Confidence" value={score} onValueChange={setScore} />
             <p data-testid="rs-keys-value">{score}</p>
         </div>
     );
@@ -118,13 +118,11 @@ ArrowKeysMoveTheValue.play = async ({ canvasElement }) => {
     await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
     await expect(readout()).toBe('2');
 
-    // The radio-group contract from Base UI: the arrows wrap at either end.
-    await userEvent.keyboard('{ArrowLeft}');
+    // A score has ends, so the arrows stop there and do not jump from 1 to 5.
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
     await expect(readout()).toBe('1');
-    await userEvent.keyboard('{ArrowLeft}');
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}');
     await expect(readout()).toBe('5');
-    await userEvent.keyboard('{ArrowRight}');
-    await expect(readout()).toBe('1');
 
     // Focus never left the group while all that happened.
     await expect(group.contains(document.activeElement)).toBe(true);
@@ -139,7 +137,7 @@ ArrowKeysMoveTheValue.play = async ({ canvasElement }) => {
  */
 export const DisabledStaysAnnounced = () => (
     <div style={stack}>
-        <Rating id="rs-disabled" label="Session rating" value={4} isDisabled onChange={() => {}} />
+        <Rating id="rs-disabled" label="Session rating" value={4} disabled onValueChange={() => {}} />
     </div>
 );
 
@@ -156,11 +154,8 @@ DisabledStaysAnnounced.play = async ({ canvasElement }) => {
         await expect(radio.getAttribute('aria-label')).toBeTruthy();
     }
 
-    // Still the one tab stop a group has, on the checked item, so a keyboard
-    // can find it and hear it is unavailable.
-    const tabbable = radios.filter((radio) => radio.getAttribute('tabindex') !== '-1');
-    await expect(tabbable).toHaveLength(1);
-    await expect(tabbable[0].getAttribute('aria-label')).toBe('Rate 4');
+    // Tab skips it, as it skips every disabled control.
+    await expect(radios.every((radio) => radio.getAttribute('tabindex') === '-1')).toBe(true);
 
     // The value is still readable, which is the point of leaving it announced.
     const checked = radios.filter((radio) => radio.getAttribute('aria-checked') === 'true');

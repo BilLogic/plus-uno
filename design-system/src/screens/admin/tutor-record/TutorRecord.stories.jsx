@@ -106,7 +106,7 @@ export const Saved = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const flag = await canvas.findByRole('status');
+        const flag = await canvas.findByRole('listitem', { name: 'Profile saved' });
         await expect(flag).toBeInTheDocument();
         await expect(within(flag).getByText('Profile saved')).toBeInTheDocument();
         await expect(within(flag).getByText('Preferred name is now “Ben C.”')).toBeInTheDocument();

@@ -176,9 +176,9 @@ The selected fill is the bold brand step because an item is a small filled contr
 Match the icon to the question.
 
 <DoDontPair
-    doExample={<Rating label="How was the session?" icon="star" value={0} onChange={() => {}} />}
+    doExample={<Rating label="How was the session?" icon="star" value={0} onValueChange={() => {}} />}
     doCaption="Stars rate the quality of a session."
-    dontExample={<Rating label="How was the session?" icon="thumbs-up" value={0} onChange={() => {}} />}
+    dontExample={<Rating label="How was the session?" icon="thumbs-up" value={0} onValueChange={() => {}} />}
     dontCaption="Thumbs on a graded five-point scale."
 />
 
@@ -187,32 +187,32 @@ Match the icon to the question.
 A pre-filled rating biases the answer.
 
 <DoDontPair
-    doExample={<Rating label="How was the session?" value={0} onChange={() => {}} />}
+    doExample={<Rating label="How was the session?" value={0} onValueChange={() => {}} />}
     doCaption="No rating yet, so the person gives their own."
-    dontExample={<Rating label="How was the session?" value={4} onChange={() => {}} />}
+    dontExample={<Rating label="How was the session?" value={4} onValueChange={() => {}} />}
     dontCaption="Four stars filled before the person has rated."
 />
 
 ### Show a recorded rating as plain text.
 
-`Rating` has no read-only state, and `isDisabled` is for a rating that does not apply yet. A rating nobody can change is a result, so write it as text. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+`Rating` has no read-only state, and `disabled` is for a rating that does not apply yet. A rating nobody can change is a result, so write it as text. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 <DoDontPair
     doExample={<span className="body-default">Rated 4 out of 5.</span>}
     doCaption="A recorded rating, written as text."
-    dontExample={<Rating label="How was the session?" value={4} isDisabled onChange={() => {}} />}
+    dontExample={<Rating label="How was the session?" value={4} disabled onValueChange={() => {}} />}
     dontCaption="Disabled dims a result people need to read."
 />
 
 ### Always control it.
 
 ```jsx
-// Incorrect: the component holds no state. Without an onChange the items are
+// Incorrect: the component holds no state. Without an onValueChange the items are
 // clickable and nothing ever changes.
 <Rating label="How was the session?" />
 
-// Correct: onChange receives the number, not an event.
-<Rating label="How was the session?" value={score} onChange={setScore} />
+// Correct: onValueChange receives the number, not an event.
+<Rating label="How was the session?" value={score} onValueChange={setScore} />
 ```
 
 ### Set `name` to submit the value with a form.
@@ -221,16 +221,16 @@ A hidden input carries the score with its form, so `name` is how a server reads 
 
 ```jsx
 <form onSubmit={submit}>
-    <Rating name="score" label="Rating" value={score} onChange={setScore} />
+    <Rating name="score" label="Rating" value={score} onValueChange={setScore} />
 </form>
 ```
 
 ### Give it a `label`.
 
 <DoDontPair
-    doExample={<Rating label="How was the session?" value={3} onChange={() => {}} />}
+    doExample={<Rating label="How was the session?" value={3} onValueChange={() => {}} />}
     doCaption="A label names the row, so a page with two ratings tells them apart."
-    dontExample={<Rating value={3} onChange={() => {}} />}
+    dontExample={<Rating value={3} onValueChange={() => {}} />}
     dontCaption={'Without a label the row falls back to the generic name "Rating". `commentsLabel` is a caption, not a substitute.'}
 />
 
@@ -259,11 +259,11 @@ A hidden input carries the score with its form, so `name` is how a server reads 
 ## Accessibility
 
 - **It is one value out of five, and says so.** The row is a `radiogroup` and each item is a `radio` carrying `aria-checked` and an `aria-label` of "Rate 1" through "Rate 5". The chosen value is in the accessibility tree, not only in the fill color.
-- **One tab stop, arrow keys within it.** Tab reaches the group once, landing on the checked item, or the first when nothing is checked; Left/Right, Up/Down, Home and End move the value. Enter and Space still activate an item directly.
-- **Moving the selection is changing it.** An arrow key calls `onChange`, so a keyboard user cannot browse the scale without setting it. That is the usual radio-group behavior.
+- **One tab stop, arrow keys within it.** Tab reaches the group once, landing on the checked item, or the first when nothing is checked; Left/Right and Up/Down move the value and stop at 1 and 5. Space sets the focused item.
+- **Moving the selection is changing it.** An arrow key calls `onValueChange`, so a keyboard user cannot browse the scale without setting it. That is the usual radio-group behavior.
 - **Disabled stays announced.** The items keep their role, label and `aria-checked` and take `aria-disabled`, and drop out of the tab order.
 - **The label is a `span`, deliberately.** There is no form control for a `label` element to point at, so the label has an id and the row is named by `aria-labelledby`.
-- **`isRequired` sets `aria-required` on the radiogroup.** Pair it with `labelMarker="required"` only when required fields are the minority in the form.
+- **`required` sets `aria-required` on the radiogroup.** Pair it with `labelMarker="required"` only when required fields are the minority in the form.
 
 </div>
 

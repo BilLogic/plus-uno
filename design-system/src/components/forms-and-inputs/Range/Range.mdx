@@ -173,9 +173,9 @@ Keep it short and aligned left. Show it unless the layout already names the slid
     dontCaption="The label is hidden, so nothing on screen names the slider."
 />
 
-### Read the numeric value from the first argument of `onChange`.
+### Read the numeric value from the first argument of `onValueChange`.
 
-`onChange(value, event)` passes the new number first and the event second; a handler that wrote `event.target.value` reads the second argument instead.
+`onValueChange(value, details)` passes the new number first; `details.event` is the event that moved it.
 
 ### In a left-to-right layout the lowest value is on the left.
 
@@ -210,7 +210,7 @@ If the slider needs explaining, put one line of helper text under it rather than
 ## Accessibility
 
 - **Label every slider.** `label` names the input; `showLabel={false}` visually hides the text while keeping the accessible name.
-- **Keyboard.** Arrow keys step by `step`; `Home` and `End` jump to `min` and `max`. Focus is a 2px ring on `--ds-border-focused`, 2px off the handle; pointer focus draws none.
+- **Keyboard.** Arrow keys step by `step`; `Page Up` and `Page Down` move by ten steps; `Home` and `End` jump to `min` and `max`. Focus is a 2px ring on `--ds-border-focused`, 2px off the handle; pointer focus draws none.
 - **Do not use a range where precision matters.** Offer a text field beside it, or use one instead.
 
 </div>

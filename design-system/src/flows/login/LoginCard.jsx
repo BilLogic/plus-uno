@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Link, SectionMessage } from '@/components';
+import { Button, Link, SectionMessage, Separator } from '@/components';
 import { Card } from '@/templates';
 
 /**
@@ -107,32 +107,7 @@ const LoginCard = ({
                     >
                         Log in with Clever
                     </Button>
-                    <div
-                        className="body-sm"
-                        data-testid="login-or-rule"
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 'var(--inline-md)',
-                            color: 'var(--ds-text-subtle)',
-                        }}
-                    >
-                        <span
-                            aria-hidden="true"
-                            style={{
-                                flex: '1 1 0%',
-                                borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
-                            }}
-                        />
-                        <span>or</span>
-                        <span
-                            aria-hidden="true"
-                            style={{
-                                flex: '1 1 0%',
-                                borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
-                            }}
-                        />
-                    </div>
+                    <Separator data-testid="login-or-rule">or</Separator>
                     <Button
                         appearance="default"
                         shouldFitContainer
