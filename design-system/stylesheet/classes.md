@@ -125,6 +125,7 @@ and markup come from the component's source and docs
 | `TextArea` | `.plus-field` | `--busy` `--compact` `--disabled` `--focus` `--grow` `--hover` `--invalid` `--multiline` `--readonly` `--subtle` `--valid` `--warning` | `-actions` `-saving` `__content` `__control` `__invalid-icon` `__leading` `__trailing` |
 | `TextField` | `.plus-field` | `--busy` `--compact` `--disabled` `--focus` `--grow` `--hover` `--invalid` `--multiline` `--readonly` `--subtle` `--valid` `--warning` | `-saving` `-stepper` `__content` `__control` `__invalid-icon` `__leading` `__trailing` |
 | `Tile` | `.plus-tile` | `--16` `--20` `--24` `--32` `--40` `--48` `--blue` `--bold` `--bordered` `--gray` `--green` `--icon` `--logo` `--magenta` `--purple` `--subtle` `--teal` `--white` `--yellow` | `__icon` `__image` `__logo` |
+| `Timeline` | `.plus-timeline` |  | `__connector` `__content` `__description` `__item` `__list` `__loading` `__marker` `__spinner` `__time` `__title` |
 | `TimePicker` | `.plus-time-picker` |  |  |
 | `Toggle` | `.plus-toggle` |  | `-20` `-label` `-row` `-spinner` `-thumb` `-wrapper` |
 | `Tooltip` | `.plus-tooltip` |  |  |
