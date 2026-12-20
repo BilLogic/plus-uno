@@ -5,6 +5,7 @@ import DropdownMenu, { ButtonItem, LinkItem, Section } from '../../forms-and-inp
 import Icon from '../../images-and-icons/Icon';
 import IconButton from '../../forms-and-inputs/IconButton';
 import CountTag from '../../labels/CountTag';
+import { warnRenamed } from '@/lib/legacyProps';
 
 /** The roles an account can hold. */
 export const ACCOUNT_ROLES = ['Tutor', 'Lead', 'Admin'];
@@ -27,7 +28,8 @@ const ROLE_IN_FULL = { Tutor: 'Tutor', Lead: 'Lead tutor', Admin: 'Supervisor' }
  *   subtle text in sentence case, then Profile, Help Center (a new tab) and
  *   Log out. States: rest, hover, focus, and menu open (the selected fill).
  * - The bell opens the Inbox beside the Sidebar. Its unread count rides its
- *   top corner, and the bell takes the selected fill while the Inbox is open.
+ *   top right, beside the bell glyph and clear of it, on a solid ground. The
+ *   bell takes the selected fill while the Inbox is open (`inboxOpen`).
  */
 const SidebarAccount = ({
     name,
@@ -37,11 +39,14 @@ const SidebarAccount = ({
     onSignOut,
     helpHref,
     inboxCount = 0,
-    isInboxOpen = false,
+    inboxOpen: inboxOpenProp,
+    isInboxOpen,
     onInbox,
     defaultMenuOpen = false,
     className = '',
 }) => {
+    if (isInboxOpen !== undefined) warnRenamed('Sidebar', 'isInboxOpen', 'inboxOpen');
+    const inboxOpen = inboxOpenProp ?? isInboxOpen ?? false;
     const [open, setOpen] = useState(defaultMenuOpen);
     const shown = preferredName || name;
     const initials = initialsOf(name);
@@ -112,7 +117,7 @@ const SidebarAccount = ({
                     icon={bell}
                     label={`Inbox, ${unread}`}
                     tooltip="Inbox"
-                    isSelected={isInboxOpen}
+                    isSelected={inboxOpen}
                     data-redline="sidebar.bell"
                     onClick={onInbox}
                 />
@@ -137,6 +142,8 @@ SidebarAccount.propTypes = {
     /** Unread notifications, drawn on the bell; zero draws no count */
     inboxCount: PropTypes.number,
     /** The Inbox is open: the bell takes the selected fill */
+    inboxOpen: PropTypes.bool,
+    /** Deprecated alias for `inboxOpen`. */
     isInboxOpen: PropTypes.bool,
     /** The bell's press; the bell is drawn only when this is set */
     onInbox: PropTypes.func,

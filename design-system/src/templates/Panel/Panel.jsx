@@ -1,8 +1,9 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
-import { Dialog } from '@base-ui/react/dialog';
-import { openOverlayCount, escapeIsTaken } from '@/lib/overlay';
+import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
+import { useSurfaceLayer, pageLayerProps, getOverlayPortalRoot, useResolvedElement, openOverlayCount, closeDetails } from '@/lib/overlay';
+import { warnRenamed } from '@/lib/legacyProps';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { Heading, Icon, IconButton } from '@/components';
@@ -45,9 +46,6 @@ export const usePanelManager = () => {
 /** Where a PanelOverlay opens: `start` beside the Sidebar (the Inbox), `end` at the far edge. */
 export const PANEL_PLACEMENTS = ['start', 'end'];
 
-/** The dismiss attempts Base UI reports that a PanelOverlay acts on. */
-const OVERLAY_DISMISS_REASONS = new Set(['outside-press', 'escape-key']);
-
 /**
  * PanelOverlay: a Panel that floats over the Page with no Blanket, opened from
  * a trigger (the Sidebar's bell opens the Inbox).
@@ -55,9 +53,10 @@ const OVERLAY_DISMISS_REASONS = new Set(['outside-press', 'escape-key']);
  * - `placement="start"` docks it on the Sidebar's end edge, 360 wide
  *   (`--inbox-width`), over the Page and never over the Sidebar; `"end"` opens
  *   at the far edge at `--panel-width-default`.
- * - Dismissal and focus are Base UI's: Escape and a press outside close it, a
- *   press on the trigger is the trigger's own toggle, and closing returns focus
- *   to the trigger unless the press landed on something else.
+ * - It is a non-modal ui-sdk Dialog: the page stays usable and nothing is inert.
+ *   Escape closes it from inside or beside it, and a press outside closes it. A
+ *   press on the trigger is the trigger's own toggle. Closing returns focus to
+ *   the trigger, except after a press outside, which leaves it where it landed.
  * - It fades in and out on `appearance.fast`, like a menu: a keyboard open
  *   shows with no animation, and in-app Reduced mode shows it with none at all.
  *
@@ -65,6 +64,7 @@ const OVERLAY_DISMISS_REASONS = new Set(['outside-press', 'escape-key']);
  * The overlay sits in `container`, the host it is positioned against.
  */
 export const PanelOverlay = ({
+    open: openProp,
     isOpen,
     onOpenChange,
     placement = 'start',
@@ -75,65 +75,96 @@ export const PanelOverlay = ({
     className,
     children,
 }) => {
+    if (isOpen !== undefined) warnRenamed('PanelOverlay', 'isOpen', 'open');
+    const open = openProp ?? isOpen ?? false;
     const reduced = useMotionReduced();
-    const keyboard = useKeyboardOpen(isOpen);
-    const closedBy = useRef(null);
-    const popupRef = useRef(null);
-    // A new open forgets how the last one closed.
-    useEffect(() => { if (isOpen) closedBy.current = null; }, [isOpen]);
+    const keyboard = useKeyboardOpen(open);
+
+    const resolved = useResolvedElement(container);
+    const host = container == null ? getOverlayPortalRoot() : resolved;
+    const visible = open && Boolean(host);
+
+    const [panelNode, setPanelNode] = useState(null);
+    // A press outside leaves focus where it landed; every other close gives it back to the trigger.
+    const [pressedOutside, setPressedOutside] = useState(false);
+    useEffect(() => { if (visible) setPressedOutside(false); }, [visible]);
+    // ui-sdk focuses without scrolling, so a page scrolled down would leave the Panel out of view.
+    // A page that loads with the Panel open stays at its top.
+    const openFromLoad = useRef(open);
+    if (!open) openFromLoad.current = false;
+    useEffect(() => {
+        if (!visible || !panelNode || openFromLoad.current) return undefined;
+        const show = () => [panelNode, document.activeElement].forEach((node) => node.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' }));
+        if (panelNode.contains(document.activeElement)) {
+            show();
+            return undefined;
+        }
+        panelNode.addEventListener('focusin', show, { once: true });
+        return () => panelNode.removeEventListener('focusin', show);
+    }, [visible, panelNode]);
 
     const handleOpenChange = (next, details) => {
-        if (next) {
-            onOpenChange?.(true);
-            return;
+        if (next) return;
+        if (details?.reason === 'outside-press') {
+            const target = details.event?.target;
+            // The trigger toggles by itself; an open Modal owns every press.
+            if (triggerRef?.current?.contains(target) || openOverlayCount() > 0) {
+                details.cancel();
+                return;
+            }
         }
-        const reason = details?.reason;
-        const event = details?.event;
-        const keep = () => {
-            // An attempt this overlay ignores leaves the event alone for whatever else listens.
-            details?.cancel?.();
-            details?.allowPropagation?.();
-        };
-        if (OVERLAY_DISMISS_REASONS.has(reason)) {
-            // An open modal owns Escape and presses; an Escape a control inside already handled stays handled.
-            if (openOverlayCount() > 0) return keep();
-            if (reason === 'escape-key' && escapeIsTaken(event, popupRef.current)) return keep();
-            // A press on the trigger is its own toggle: closing here would let it reopen.
-            if (reason === 'outside-press' && triggerRef?.current?.contains(event?.target)) return keep();
-        }
-        closedBy.current = reason ?? null;
-        onOpenChange?.(false);
+        onOpenChange?.(false, details);
+        if (details?.reason === 'outside-press' && !details.canceled) setPressedOutside(true);
     };
 
+    useSurfaceLayer({
+        open: visible,
+        owner: triggerRef?.current,
+        surface: panelNode,
+        anywhere: true,
+        onEscape: (event) => {
+            if (openOverlayCount() > 0) return;
+            onOpenChange?.(false, closeDetails('escape-key', event));
+        },
+    });
+
+    // ui-sdk names the panel from its own title; the overlay is a landmark named by `label`.
+    const drawPanel = ({ 'aria-labelledby': _labelledBy, 'aria-describedby': _describedBy, 'aria-label': _label, style, ...theirs }) => (
+        <div
+            {...theirs}
+            role="complementary"
+            aria-label={label}
+            tabIndex={-1}
+            className={clsx('plus-panel-overlay', `plus-panel-overlay--${placement}`, className)}
+            data-reduced={reduced ? 'true' : undefined}
+            data-instant={keyboard ? 'keyboard' : undefined}
+            style={{ ...style, ...(width ? { width } : null) }}
+        >
+            <PanelHostContext.Provider value>
+                {/* The overlay never blocks the page, so its title is an h2 beside the page's h1. */}
+                <HeadingLevelContext.Provider value={2}>{children}</HeadingLevelContext.Provider>
+            </PanelHostContext.Provider>
+        </div>
+    );
+
     return (
-        <Dialog.Root open={isOpen} onOpenChange={handleOpenChange} modal={false}>
-            <Dialog.Portal container={container}>
-                <Dialog.Popup
-                    ref={popupRef}
-                    role="complementary"
-                    aria-label={label}
-                    tabIndex={-1}
-                    className={clsx('plus-panel-overlay', `plus-panel-overlay--${placement}`, className)}
-                    data-reduced={reduced ? 'true' : undefined}
-                    data-instant={keyboard ? 'keyboard' : undefined}
-                    style={width ? { width } : undefined}
-                    // Back to the trigger, unless the person pressed somewhere else on purpose.
-                    finalFocus={() => (closedBy.current === 'outside-press' ? false : (triggerRef?.current ?? true))}
-                >
-                    <PanelHostContext.Provider value>
-                        {/* The overlay never blocks the page, so its title is an h2 beside the page's h1. */}
-                        <HeadingLevelContext.Provider value={2}>{children}</HeadingLevelContext.Provider>
-                    </PanelHostContext.Provider>
-                </Dialog.Popup>
-            </Dialog.Portal>
-        </Dialog.Root>
+        <Dialog open={visible} onOpenChange={handleOpenChange} modal={false} closeOnOutsidePress container={host}>
+            <DialogContent
+                {...pageLayerProps('--layer-dialog')}
+                ref={setPanelNode}
+                finalFocus={pressedOutside ? 'none' : () => triggerRef?.current}
+                render={drawPanel}
+            />
+        </Dialog>
     );
 };
 
 PanelOverlay.propTypes = {
-    /** Whether the overlay is open */
-    isOpen: PropTypes.bool.isRequired,
-    /** Called with the next open state: false on Escape, an outside press or a close action */
+    /** Whether the overlay is open. */
+    open: PropTypes.bool,
+    /** Deprecated alias for `open`. */
+    isOpen: PropTypes.bool,
+    /** Called with `false` and the change details (`reason`, `event`, `cancel()`) on Escape or a press outside. */
     onOpenChange: PropTypes.func,
     /** `start` beside the Sidebar at `--inbox-width`; `end` at the far edge at `--panel-width-default` */
     placement: PropTypes.oneOf(PANEL_PLACEMENTS),

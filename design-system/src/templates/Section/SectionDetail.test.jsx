@@ -3,7 +3,9 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
+import { Button, ButtonItem, DropdownMenu } from '@/components';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
+import Modal from '../Modal/Modal';
 import Section from './Section';
 
 /**
@@ -112,6 +114,50 @@ describe('Section detail (inline expand)', () => {
         expect(trigger).toHaveAttribute('aria-expanded', 'false');
         expect(trigger).toHaveFocus();
         await waitFor(() => expect(screen.queryByRole('region', { name: 'Ava Thompson' })).toBeNull());
+    });
+
+    it('leaves Escape to a menu open inside the detail, even before focus has moved into the menu', async () => {
+        renderDetail({
+            defaultDetailOpen: true,
+            detailFooter: (
+                <DropdownMenu trigger={<Button text="More" />}>
+                    <ButtonItem>Edit</ButtonItem>
+                </DropdownMenu>
+            ),
+        });
+        const trigger = screen.getByRole('button', { name: /Ava Thompson/ });
+        const more = screen.getByRole('button', { name: 'More' });
+        await userEvent.click(more);
+        const menu = await screen.findByRole('menu');
+        await waitFor(() => expect(menu).toContainElement(document.activeElement));
+
+        // Back to where focus still is when Escape comes right after the press that opened the menu.
+        more.focus();
+        expect(more).toHaveFocus();
+        await userEvent.keyboard('{Escape}');
+        expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        await waitFor(() => expect(screen.queryByRole('menuitem')).toBeNull());
+
+        more.focus();
+        await userEvent.keyboard('{Escape}');
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('closes the detail before the Modal around it', async () => {
+        const onClose = vi.fn();
+        render(
+            <Modal
+                open
+                title="Students"
+                onClose={onClose}
+                body={<Section title="Ava Thompson" detail={<button type="button">Goal</button>} defaultDetailOpen>Body</Section>}
+            />,
+        );
+        const goal = await screen.findByRole('button', { name: 'Goal' });
+        goal.focus();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('button', { name: 'Goal' })).toBeNull());
+        expect(onClose).not.toHaveBeenCalled();
     });
 
     it('draws no detail wrapper on a plain Section or when detail is null', () => {

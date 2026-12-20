@@ -2,12 +2,13 @@ import { expect } from 'storybook/test';
 
 /**
  * Shared play assertions for live template examples: nothing is inert (ignoring
- * Base UI's own `data-base-ui-inert` siblings while a popup is open) and the
+ * Base UI's own `data-base-ui-inert` siblings while a popup is open, and the
+ * Page and Sidebar a Frame puts under its own open modal Panel) and the
  * stage renders at 1:1 scale with no shrinking `transform` or CSS `zoom`.
  */
-export const INERT_SELECTOR = '[inert]:not([data-base-ui-inert])';
+export const INERT_SELECTOR = '[inert]:not([data-base-ui-inert], .plus-frame__row:has(> .plus-frame__panel[aria-modal="true"]) > *)';
 
-/** Asserts neither `canvasElement` nor any non-Base-UI descendant is `inert`. */
+/** Asserts neither `canvasElement` nor any descendant outside those two cases is `inert`. */
 export const expectNotInert = async (canvasElement) => {
     await expect(canvasElement.closest('[inert]'), 'live example has no inert ancestor').toBeNull();
     await expect(canvasElement.querySelector(INERT_SELECTOR), 'live example has no inert descendant').toBeNull();

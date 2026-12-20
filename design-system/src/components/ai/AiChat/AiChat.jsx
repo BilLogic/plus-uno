@@ -2,7 +2,8 @@ import React, {
     createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState,
 } from 'react';
 import PropTypes from 'prop-types';
-import { Dialog } from '@base-ui/react/dialog';
+import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
+import { getOverlayPortalRoot, pageLayerProps, useSurfaceLayer } from '@/lib/overlay';
 import {
     AiIcon,
     AiMessage,
@@ -176,6 +177,8 @@ const ChatSurface = ({ presentation }) => {
                         onSubmit={(text, extra) => { setDraft(''); send(text, extra?.skill); }}
                         isLoading={loading}
                         onStop={stop}
+                        // In the Panel the prompt takes focus when the Panel opens.
+                        data-autofocus={inPanel ? '' : undefined}
                     />
                 </div>
                 {/* Fallibility, said once under the input, never per message. */}
@@ -190,22 +193,38 @@ const ChatSurface = ({ presentation }) => {
 
 ChatSurface.propTypes = { presentation: PropTypes.oneOf(['popup', 'panel', 'fullscreen']).isRequired };
 
-/** The popup without a button to anchor to: it takes focus on open, as a popup does, and Escape closes it. */
-const FloatingChat = () => {
-    const { title, dispatch } = useAiChat();
-    const ref = useRef(null);
-    useEffect(() => { ref.current?.querySelector('textarea')?.focus(); }, []);
+/**
+ * A ui-sdk Dialog named by the chat's title that takes focus in its textarea and
+ * hands it back on close. The floating chat sits in flow and the page stays
+ * usable; full screen is modal, in the portal root.
+ */
+const ChatLayer = ({ open, onClose, presentation }) => {
+    const { title } = useAiChat();
+    const fullscreen = presentation === 'fullscreen';
+    const [node, setNode] = useState(null);
+    // Escape inside is nobody else's; a let-go press still reaches the chat.
+    useSurfaceLayer({ open, surface: node, onEscape: onClose });
     return (
-        <div
-            ref={ref}
-            className="plus-ai-chat__floating"
-            role="dialog"
-            aria-label={title}
-            onKeyDown={(event) => { if (event.key === 'Escape' && !event.defaultPrevented) dispatch({ type: 'close' }); }}
-        >
-            <ChatSurface presentation="popup" />
-        </div>
+        <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }} modal={fullscreen} container={fullscreen ? getOverlayPortalRoot() : undefined}>
+            <DialogContent
+                {...(fullscreen ? pageLayerProps('--layer-dialog') : { inline: true })}
+                ref={setNode}
+                className={fullscreen ? 'plus-ai-chat__fullscreen' : 'plus-ai-chat__floating'}
+                aria-label={title}
+                initialFocus="textarea"
+                // Back from full screen, the floating window's prompt input has focus, not its first button.
+                finalFocus={fullscreen ? () => document.querySelector('.plus-ai-chat__floating textarea') : undefined}
+            >
+                <ChatSurface presentation={presentation} />
+            </DialogContent>
+        </Dialog>
     );
+};
+
+ChatLayer.propTypes = {
+    open: PropTypes.bool.isRequired,
+    onClose: PropTypes.func.isRequired,
+    presentation: PropTypes.oneOf(['popup', 'fullscreen']).isRequired,
 };
 
 /** The one entry point: a floating action button at the bottom right of the Page, with the popup anchored to it. */
@@ -223,7 +242,7 @@ const Launcher = () => {
 
     return (
         <>
-            {!launcher && popupShown ? <FloatingChat /> : null}
+            {!launcher ? <ChatLayer open={popupShown} onClose={() => dispatch({ type: 'close' })} presentation="popup" /> : null}
             {!launcher || fabHidden || fullscreenShown ? null : (
                 <Popup
                     triggerType="manual"
@@ -246,17 +265,7 @@ const Launcher = () => {
                     <ChatSurface presentation="popup" />
                 </Popup>
             )}
-            <Dialog.Root open={fullscreenShown} onOpenChange={handleFullscreenChange}>
-                <Dialog.Portal>
-                    <Dialog.Popup
-                        className="plus-ai-chat__fullscreen"
-                        aria-label={title}
-                        initialFocus={() => document.querySelector('.plus-ai-chat__fullscreen textarea')}
-                    >
-                        <ChatSurface presentation="fullscreen" />
-                    </Dialog.Popup>
-                </Dialog.Portal>
-            </Dialog.Root>
+            <ChatLayer open={fullscreenShown} onClose={() => handleFullscreenChange(false)} presentation="fullscreen" />
         </>
     );
 };
