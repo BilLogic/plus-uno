@@ -33357,7 +33357,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-background-input` · `--ds-background-neutral-subtle-hovered` · `--ds-background-selected-bold` · `--ds-border` · `--ds-border-input` · `--ds-border-selected` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtle` · `--ds-text-subtlest` · `--icon-sm` · `--pad-x-md` · `--pad-x-xs` · `--pad-y-md` · `--radius-md` · `--select-check-size` · `--stack-md` · `--stack-sm`\n",
+					"`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--dropdown-menu-pad` · `--ds-background-input` · `--ds-background-neutral-subtle-hovered` · `--ds-background-selected-bold` · `--ds-border` · `--ds-border-input` · `--ds-border-selected` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtle` · `--ds-text-subtlest` · `--icon-sm` · `--pad-x-md` · `--pad-x-xs` · `--pad-y-md` · `--radius-md` · `--select-check-size` · `--stack-md` · `--stack-sm`\n",
 					"\n",
 					"From `design-system/src/components/forms-and-inputs/Select/Select.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",

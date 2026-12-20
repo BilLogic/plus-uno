@@ -15253,6 +15253,7 @@
         "--body-sm",
         "--body-sm-tracking",
         "--border-width-default",
+        "--dropdown-menu-pad",
         "--ds-background-input",
         "--ds-background-neutral-subtle-hovered",
         "--ds-background-selected-bold",

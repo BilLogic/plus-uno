@@ -1,4 +1,4 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useCallback, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxTrigger } from '@ui-sdk/react/combobox';
 import { Listbox } from '@ui-sdk/react/listbox';
@@ -20,9 +20,6 @@ import './PopupSelect.scss';
 export const POPUP_SELECT_PLACEMENTS = ['bottom-start', 'bottom-end'];
 
 export const POPUP_SELECT_SPACINGS = ['default', 'compact'];
-
-/** The search takes focus as it mounts. `autoFocus` would scroll the page to it before the popup is placed. */
-const focusInPlace = (node) => node?.focus({ preventScroll: true });
 
 /**
  * Popup select: one list in a Popup, applied the moment a row is picked.
@@ -90,6 +87,14 @@ const PopupSelect = (rawProps) => {
         onClose: () => setQuery(''),
     });
     const keyboardOpen = useKeyboardOpen(isOpen);
+
+    // The search takes focus as the menu opens, but not when the page loads with it open. `autoFocus`
+    // would scroll the page to it before the popup is placed.
+    const openFromLoad = useRef(isOpen);
+    if (!isOpen) openFromLoad.current = false;
+    const focusSearch = useCallback((node) => {
+        if (!openFromLoad.current) node?.focus({ preventScroll: true });
+    }, []);
 
     const layer = useLayer({
         placement,
@@ -159,7 +164,7 @@ const PopupSelect = (rawProps) => {
                 <FieldLabel htmlFor={`${baseId}-search`} hidden>{searchLabel}</FieldLabel>
                 <FieldBox spacing="compact" elemBefore={<Icon name="magnifying-glass" />}>
                     <ComboboxInput
-                        ref={focusInPlace}
+                        ref={focusSearch}
                         id={`${baseId}-search`}
                         className="plus-field__control plus-text-field__control"
                         placeholder={searchPlaceholder}

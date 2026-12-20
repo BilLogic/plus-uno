@@ -190,6 +190,7 @@ export const Placement = {
         const canvas = within(canvasElement);
         const start = canvas.getByRole('button', { name: 'Site' });
         const menu = await openMenu(canvasElement, { takesFocus: false });
+        await expect(menu.contains(menu.ownerDocument.activeElement), 'open on load leaves focus alone').toBe(false);
         const startBox = start.getBoundingClientRect();
         const menuBox = menu.getBoundingClientRect();
         await expect(menuBox.left, 'start edge meets the trigger').toBeCloseTo(startBox.left, 0);
