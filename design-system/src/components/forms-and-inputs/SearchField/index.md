@@ -43,6 +43,7 @@ SearchField reads these motion tokens and no literal duration or curve.
 
 - For picking a value from a known option list, use `Select`.
 - For narrowing a list by a category in a Section header, use `FilterButton`, `PopupSelect` or `FilterMenu`.
+- For finding an action and running it from the keyboard, use `CommandMenu`.
 - For general single-line text entry in a form, use `TextField`.
 
 ## Best practices

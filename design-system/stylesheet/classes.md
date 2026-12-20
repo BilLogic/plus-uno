@@ -47,6 +47,7 @@ and markup come from the component's source and docs
 | `CloseButton` | `.plus-close-btn` | `--inverse` |  |
 | `Code` | `.plus-code` |  |  |
 | `CodeBlock` | `.plus-code-block` | `--wrap` | `__line` `__marker` `__number` `__text` |
+| `CommandMenu` | `.plus-command-menu` |  | `__hints` `__list` `__message` `__panel` `__search` |
 | `Comment` | `.plus-comment` | `--highlighted` | `-actions` `-author` `-avatar` `-content` `-edited` `-header` `-main` `-replies` `-restricted` `-row` `-saving` `-time` |
 | `CompetencyTag` | `.plus-competency-tag` | `--spacious` | `__icon` |
 | `CountTag` | `.plus-count` | `--bold` `--danger` `--discovery` `--dot` `--info` `--inverse` `--neutral` `--ring` `--subtle` `--success` `--warning` | `__label` `__value` |

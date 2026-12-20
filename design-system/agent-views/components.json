@@ -3996,6 +3996,161 @@
       ]
     },
     {
+      "name": "CommandMenu",
+      "kind": "component",
+      "import": "import { CommandMenu } from '@/components';",
+      "group": "overlays-and-layering",
+      "source": "design-system/src/components/overlays-and-layering/CommandMenu/CommandMenu.jsx",
+      "summary": "Search for an action and run it from the keyboard. Opens inside `Modal` with a search field, grouped actions, shortcuts, and keyboard hints.",
+      "props": [
+        {
+          "name": "open",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Whether the command menu is open. Controlled by the page.",
+          "deprecated": null
+        },
+        {
+          "name": "onOpenChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(open, details)` when the menu opens or closes from a shortcut, action press, Escape, or outside click.",
+          "deprecated": null
+        },
+        {
+          "name": "actions",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "All actions that can be found by typing.",
+          "deprecated": null
+        },
+        {
+          "name": "suggestedActions",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Actions shown before typing, in place of `actions`.",
+          "deprecated": null
+        },
+        {
+          "name": "onAction",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when an action runs. Returning a Promise keeps the menu open with a row spinner until it settles.",
+          "deprecated": null
+        },
+        {
+          "name": "shortcut",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Key combination such as `'mod+k'` that opens and closes the menu from anywhere. Without it, no global shortcut is registered.",
+          "deprecated": null
+        },
+        {
+          "name": "loading",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows a spinner in the search field and `'Searching'` when results are on their way.",
+          "deprecated": null
+        },
+        {
+          "name": "filter",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Filters `actions` as the person types. Set to `false` when the page supplies already-filtered results.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultQuery",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Initial search text when the menu opens.",
+          "deprecated": null
+        },
+        {
+          "name": "onQueryChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(query, details)` whenever the search text changes.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Accessible name for the command menu dialog.",
+          "deprecated": null
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Placeholder text and accessible name for the search field.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class name added to the modal surface.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Suggested",
+        "Typing",
+        "NoMatches",
+        "Loading",
+        "Running",
+        "Unavailable",
+        "Shortcuts",
+        "LongList",
+        "Narrow",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--border-width-default",
+        "--dropdown-menu-max-height",
+        "--dropdown-menu-pad",
+        "--ds-border",
+        "--ds-text-subtle",
+        "--inline-2xl",
+        "--inline-sm",
+        "--pad-x-lg",
+        "--pad-x-sm",
+        "--pad-y-lg",
+        "--type-weight-semibold"
+      ]
+    },
+    {
       "name": "Comment",
       "kind": "component",
       "import": "import { Comment } from '@/components';",

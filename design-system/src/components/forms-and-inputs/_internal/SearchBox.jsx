@@ -1,0 +1,58 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+import { IconButton } from '../IconButton/IconButton';
+import Spinner from '../../loading/Spinner/Spinner';
+import { FieldBox, FieldFrame, FieldLabel } from '@/lib/field';
+import { iconClass } from '../../../lib/icon';
+import '../SearchField/SearchField.scss';
+
+const SearchBox = ({
+    fieldId,
+    label,
+    spacing = 'default',
+    disabled = false,
+    loading = false,
+    hasText = false,
+    clearLabel = 'Clear search',
+    onClear,
+    children,
+}) => (
+    <FieldFrame disabled={disabled} className="plus-text-field plus-search-field__field">
+        <FieldLabel htmlFor={fieldId} hidden>
+            {label}
+        </FieldLabel>
+        <FieldBox
+            spacing={spacing}
+            disabled={disabled}
+            elemBefore={loading
+                ? <Spinner size={16} label="Searching" className="plus-search-field__spinner" />
+                : <i className={iconClass('magnifying-glass')} aria-hidden="true" />}
+            elemAfter={hasText && !disabled ? (
+                <IconButton
+                    icon="xmark"
+                    label={clearLabel}
+                    appearance="subtle"
+                    spacing={spacing}
+                    className="plus-search-field__clear"
+                    onClick={onClear}
+                />
+            ) : null}
+        >
+            {children}
+        </FieldBox>
+    </FieldFrame>
+);
+
+SearchBox.propTypes = {
+    fieldId: PropTypes.string.isRequired,
+    label: PropTypes.node.isRequired,
+    spacing: PropTypes.oneOf(['default', 'compact']),
+    disabled: PropTypes.bool,
+    loading: PropTypes.bool,
+    hasText: PropTypes.bool,
+    clearLabel: PropTypes.string,
+    onClear: PropTypes.func,
+    children: PropTypes.node.isRequired,
+};
+
+export default SearchBox;

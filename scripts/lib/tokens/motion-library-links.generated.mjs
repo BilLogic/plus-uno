@@ -15,6 +15,7 @@ export const MOTION_LIBRARY_LINKS = Object.freeze({
   "component:CheckboxGroup": "?path=/docs/components-forms-and-inputs-checkbox-checkbox-group--docs#motion",
   "component:ChoiceGrid": "?path=/docs/components-forms-and-inputs-radio-choice-grid--docs#motion",
   "component:CloseButton": "?path=/docs/components-forms-and-inputs-button-close-button--docs#motion",
+  "component:CommandMenu": "?path=/docs/components-overlays-and-layering-command-menu--docs#motion",
   "component:DatePicker": "?path=/docs/components-forms-and-inputs-date-time-picker-date-picker--docs#motion",
   "component:DateTimePicker": "?path=/docs/components-forms-and-inputs-date-time-picker-date-time-picker--docs#motion",
   "component:DropdownMenu": "?path=/docs/components-forms-and-inputs-dropdown-menu--docs#motion",
