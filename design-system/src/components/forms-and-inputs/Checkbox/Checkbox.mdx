@@ -262,15 +262,15 @@ A short label sits level with the box. A long one wraps and pushes the box away 
 ### Explain an invalid box; do not disable it.
 
 <DoDontPair
-    doExample={<Checkbox label="I accept the terms" isInvalid />}
+    doExample={<Checkbox label="I accept the terms" invalid />}
     doCaption="The invalid box keeps full contrast and stays in the tab order."
-    dontExample={<Checkbox label="I accept the terms" isInvalid isDisabled />}
+    dontExample={<Checkbox label="I accept the terms" invalid disabled />}
     dontCaption="A disabled box cannot be tabbed to."
 />
 
 ### Use read-only for fixed answers and disabled for unavailable ones.
 
-`isReadOnly` shows an answer that cannot be changed: the box stays in the tab order at full contrast with no hover (`aria-readonly`), ignores clicks and Space, and takes the neutral fill when unchecked. `isDisabled` removes it from the tab order and grays it when a prerequisite on the same screen is unmet. Put the reason in `description`, which stays at full contrast, never a tooltip. When it blocks the main action or several boxes, add a warning `SectionMessage` above that says how to turn them on. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+`readOnly` shows an answer that cannot be changed: the box stays in the tab order at full contrast with no hover (`aria-readonly`), ignores clicks and Space, and takes the neutral fill when unchecked. `disabled` removes it from the tab order and grays it when a prerequisite on the same screen is unmet. Put the reason in `description`, which stays at full contrast, never a tooltip. When it blocks the main action or several boxes, add a warning `SectionMessage` above that says how to turn them on. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 ### Keep extra detail in `description`.
 
@@ -279,12 +279,12 @@ A short label sits level with the box. A long one wraps and pushes the box away 
 ### Pick controlled or uncontrolled and stay there.
 
 ```jsx
-// Incorrect: `isChecked` being defined puts the component in controlled mode,
+// Incorrect: `checked` being defined puts the component in controlled mode,
 // which makes `defaultChecked` dead. The two never apply together.
-<Checkbox id="terms" label="I accept" isChecked={accepted} defaultChecked />
+<Checkbox id="terms" label="I accept" checked={accepted} defaultChecked />
 
 // Correct: controlled needs a handler; uncontrolled needs neither.
-<Checkbox id="terms" label="I accept" isChecked={accepted} onChange={onAccept} />
+<Checkbox id="terms" label="I accept" checked={accepted} onCheckedChange={onAccept} />
 ```
 
 ### Treat `isIndeterminate` as display only.
@@ -321,8 +321,8 @@ The box keeps its size at the top of the row, and the label is never clipped. Se
 ## Accessibility
 
 - **Label association.** The component derives an id for the input and label automatically; pass `aria-label` only when there is no visible label.
-- **Do not disable a box that must stay reachable.** Use `isInvalid` with a message linked by `aria-describedby`, so a screen reader user hears why the option cannot be chosen. Include an error message for a required or invalid box, for example "Select an option".
-- **`isRequired` sets `aria-required` on the checkbox**, whether or not `labelMarker="required"` is shown for a minority required field.
+- **Do not disable a box that must stay reachable.** Use `invalid` with a message linked by `aria-describedby`, so a screen reader user hears why the option cannot be chosen. Include an error message for a required or invalid box, for example "Select an option".
+- **`required` sets `aria-required` on the checkbox**, whether or not `labelMarker="required"` is shown for a minority required field.
 - **`isIndeterminate` is set on the DOM node** and announced as "mixed".
 - **Keyboard.** `Space` toggles the focused checkbox; `Enter` does not. Keyboard focus is a 2px ring on `--ds-border-focused`, 2px off the box; pointer focus draws none.
 

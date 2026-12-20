@@ -1,121 +1,134 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Radio as BaseRadio } from '@base-ui/react/radio';
-import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
+import { Radio as SdkRadio, RadioGroup as SdkRadioGroup, RadioIndicator } from '@ui-sdk/react/radio';
 import useFieldId from '../useFieldId';
 import { choiceClasses, activateChoiceTile } from '../choiceItem';
-import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription, useFieldsetDisabled } from '@/lib/field';
+import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription } from '@/lib/field';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import './Radio.scss';
 
 /**
  * Radio — single option within a named radio group.
- * Supports controlled (`isChecked`) and uncontrolled (`defaultChecked`) usage.
+ * Supports controlled (`checked`) and uncontrolled (`defaultChecked`) usage.
  *
- * Built on Base UI's Radio, wrapped in `FieldFrame` (A7) for the label and
- * the description caption. Base UI's Radio has no standalone `checked`
+ * Built on ui-sdk's Radio, wrapped in `FieldFrame` (A7) for the label and
+ * the description caption. ui-sdk's Radio has no standalone `checked`
  * prop — selection lives on a `RadioGroup` ancestor.
  *
- * `RadioGroup` renders one real, shared Base UI `RadioGroup` around all of
- * its options and passes each one `grouped`, so the group gets Base UI's
+ * `RadioGroup` renders one real, shared ui-sdk `RadioGroup` around all of
+ * its options and passes each one `grouped`, so the group gets ui-sdk's
  * native roving-tabindex keyboard nav across options for free, same as
  * `ChoiceGrid`'s radio-type rows. A `Radio` used on its own (no `grouped`,
- * the default) — a lone question, a `ChoiceGrid` cell, or sibling Radios
- * sharing a bare `name` the way the "Group" story composes them — owns a
- * private, single-item group instead, so it stays independently
- * controllable exactly like the native input it replaces. That private
- * group keeps its own `role="radiogroup"` (axe rejects `aria-readonly`/
- * `aria-required` on a role-less `div`) but drops the `aria-labelledby` it
- * would otherwise inherit from an ambient Fieldset legend it has no
- * business naming itself after.
+ * the default) owns a private, single-item group wrapping `FieldFrame`, so
+ * the radio button itself joins `FieldFrame` (keeping `id`, `htmlFor`, and
+ * `aria-describedby` on the button) while the private group is named by the
+ * radio's own label id (or caller `aria-label` / `aria-labelledby`).
  */
-const Radio = ({
-    id,
-    name,
-    label,
-    value,
-    isChecked,
-    defaultChecked,
-    /** Marks the unselected radio as failing validation. A selected radio does not change. */
-    isInvalid = false,
-    isDisabled = false,
-    /**
-     * Shown, focusable, not changeable. ARIA allows `aria-readonly` on a
-     * radiogroup and not on a radio, so a lone Radio carries the behavior and
-     * the group (RadioGroup) carries the announcement.
-     */
-    isReadOnly = false,
-    labelMarker,
-    isRequired = false,
-    /** Secondary text under the label. It describes the option; it does not name it. */
-    description,
-    /** Decorative picture shown above the label when `appearance` is `tile`. */
-    illustration,
-    /** `card` draws the option as a bordered row; `soft` draws a neutral row without a radio dot; `tile` draws a centered pictured tile. */
-    appearance = 'plain',
-    /** Set by `RadioGroup`: renders bare inside its ambient Base UI RadioGroup instead of a private one. Not for direct use. */
-    grouped = false,
-    onChange,
-    onFocus,
-    onBlur,
-    onClick,
-    className = '',
-    style,
-    testId,
-    ...props
-}) => {
+const Radio = (rawProps) => {
+    const {
+        id,
+        name,
+        label,
+        value,
+        checked,
+        defaultChecked,
+        /** Marks the unselected radio as failing validation. A selected radio does not change. */
+        invalid = false,
+        disabled = false,
+        /**
+         * Shown, focusable, not changeable. ARIA allows `aria-readonly` on a
+         * radiogroup and not on a radio, so a lone Radio carries the behavior and
+         * the group (RadioGroup) carries the announcement.
+         */
+        readOnly = false,
+        labelMarker,
+        required = false,
+        /** Secondary text under the label. It describes the option; it does not name it. */
+        description,
+        /** Decorative picture shown above the label when `appearance` is `tile`. */
+        illustration,
+        /** `card` draws the option as a bordered row; `soft` draws a neutral row without a radio dot; `tile` draws a centered pictured tile. */
+        appearance = 'plain',
+        /** Set by `RadioGroup`: renders bare inside its ambient ui-sdk RadioGroup instead of a private one. Not for direct use. */
+        grouped = false,
+        onCheckedChange,
+        onChange,
+        onFocus,
+        onBlur,
+        onClick,
+        className = '',
+        style,
+        testId,
+        ref,
+        ...props
+    } = resolveLegacyProps('Radio', rawProps);
+
     const fieldId = useFieldId(id);
-    const fieldsetDisabled = useFieldsetDisabled();
-    const disabled = isDisabled || fieldsetDisabled;
-    const isControlled = isChecked !== undefined;
+    const labelId = label ? `${fieldId}-label` : undefined;
+    const isControlled = checked !== undefined;
+    // `on` is what a native radio submits when it has no value.
+    const stringValue = String(value ?? 'on');
     const isTile = appearance === 'tile';
     const isSoft = appearance === 'soft';
-    const tone = isInvalid ? 'invalid' : undefined;
+    const tone = invalid ? 'invalid' : undefined;
     const { control } = toneProps(tone);
-    const { 'aria-describedby': describedBy, ...inputRest } = props;
+    const {
+        'aria-describedby': describedBy,
+        'aria-label': ariaLabel,
+        'aria-labelledby': ariaLabelledBy,
+        ...inputRest
+    } = props;
     const { messageId, describedBy: computedDescribedBy } = fieldDescription({
         fieldId, message: description, describedBy,
     });
 
-    const handleValueChange = () => {
-        onChange?.({ target: { name, value, checked: true } });
+    const handleValueChange = (nextStr, details) => {
+        const nextChecked = nextStr !== null;
+        onCheckedChange?.(nextChecked, details);
+        if (nextChecked) {
+            onChange?.({ target: { name, value, checked: true } });
+        }
     };
 
     const wrapperClasses = [
         'plus-form-radio-wrapper',
-        isRequired ? 'plus-form-radio-required' : '',
-        isInvalid ? 'plus-form-radio-invalid' : '',
-        choiceClasses({ appearance, readOnly: isReadOnly }),
+        required ? 'plus-form-radio-required' : '',
+        invalid ? 'plus-form-radio-invalid' : '',
+        choiceClasses({ appearance, readOnly }),
         className,
     ].filter(Boolean).join(' ');
 
     const groupValueProps = isControlled
-        // `null`, not `undefined`: Base UI reads `undefined` as uncontrolled
-        // and would keep the radio checked after `isChecked` turns false.
-        ? { value: isChecked ? value : null }
-        : { defaultValue: defaultChecked ? value : undefined };
+        // `null`, not `undefined`: ui-sdk reads `undefined` as uncontrolled
+        // and would keep the radio checked after `checked` turns false.
+        ? { value: checked ? stringValue : null }
+        : { defaultValue: defaultChecked ? stringValue : undefined };
 
     const radioControl = (
-        <BaseRadio.Root
+        <SdkRadio
+            ref={ref}
             id={fieldId}
-            value={value}
+            value={stringValue}
             disabled={disabled}
             onFocus={onFocus}
             onBlur={onBlur}
             onClick={onClick}
             className="plus-form-radio"
             aria-describedby={computedDescribedBy}
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
             data-testid={testId}
             {...control}
             {...inputRest}
         >
-            <BaseRadio.Indicator keepMounted className="plus-form-radio-indicator" />
-        </BaseRadio.Root>
+            <RadioIndicator keepMounted className="plus-form-radio-indicator" />
+        </SdkRadio>
     );
 
-    return (
+    const frame = (
         <FieldFrame
             disabled={disabled}
-            invalid={isInvalid}
+            invalid={invalid}
             className={wrapperClasses}
             style={style}
             onClick={isTile || isSoft ? activateChoiceTile : undefined}
@@ -126,26 +139,41 @@ const Radio = ({
                 </div>
             )}
             <div className="plus-form-radio-row">
-                {grouped ? radioControl : (
-                    <BaseRadioGroup
-                        name={name}
-                        disabled={disabled}
-                        readOnly={isReadOnly}
-                        required={isRequired}
-                        onValueChange={handleValueChange}
-                        aria-labelledby={undefined}
-                        {...groupValueProps}
-                    >
-                        {radioControl}
-                    </BaseRadioGroup>
-                )}
-                <FieldLabel htmlFor={fieldId} labelMarker={labelMarker} isRequired={isRequired} name={name} className="plus-form-radio-label">
+                {radioControl}
+                <FieldLabel
+                    id={labelId}
+                    htmlFor={fieldId}
+                    labelMarker={labelMarker}
+                    isRequired={required}
+                    name={name}
+                    className="plus-form-radio-label"
+                >
                     {label}
                 </FieldLabel>
                 {isSoft && <i className="fa-solid fa-check plus-choice-soft-check" aria-hidden="true" />}
             </div>
             <FieldCaption messageId={messageId} message={description} tone="help" />
         </FieldFrame>
+    );
+
+    if (grouped) {
+        return frame;
+    }
+
+    return (
+        <SdkRadioGroup
+            className="plus-form-radio-alone"
+            name={name}
+            disabled={disabled}
+            readOnly={readOnly}
+            required={required}
+            onValueChange={handleValueChange}
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy ?? (ariaLabel ? undefined : labelId)}
+            {...groupValueProps}
+        >
+            {frame}
+        </SdkRadioGroup>
     );
 };
 
@@ -158,19 +186,29 @@ Radio.propTypes = {
     label: PropTypes.node,
     /** Form value of this option, and the `target.value` that `onChange` reports when it is chosen. */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    /** Controlled selected state. Pair it with `onChange`; when it is set, `defaultChecked` is ignored. */
+    /** Controlled selected state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored. */
+    checked: PropTypes.bool,
+    /** Deprecated alias for `checked`. */
     isChecked: PropTypes.bool,
     /** Whether an uncontrolled radio starts selected. */
     defaultChecked: PropTypes.bool,
     /** Draws the error state, for an option that fails validation. */
+    invalid: PropTypes.bool,
+    /** Deprecated alias for `invalid`. */
     isInvalid: PropTypes.bool,
     /** Prevents interaction and dims this option. */
+    disabled: PropTypes.bool,
+    /** Deprecated alias for `disabled`. */
     isDisabled: PropTypes.bool,
     /** Shows the option without letting the user change it. */
+    readOnly: PropTypes.bool,
+    /** Deprecated alias for `readOnly`. */
     isReadOnly: PropTypes.bool,
     /** Marks the form's minority case in plain text after the label: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Sets the required constraint (`aria-required`) on a standalone radio. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
+    required: PropTypes.bool,
+    /** Deprecated alias for `required`. */
     isRequired: PropTypes.bool,
     /** Secondary text under the label. It describes the option; it does not name it. */
     description: PropTypes.node,
@@ -180,7 +218,9 @@ Radio.propTypes = {
     appearance: PropTypes.oneOf(['plain', 'card', 'soft', 'tile']),
     /** Set by `RadioGroup`. Not for direct use. */
     grouped: PropTypes.bool,
-    /** Called with `{ target: { name, value, checked: true } }` when the option is chosen. A radio never reports being unchecked. */
+    /** Called with `(checked, details)` when the option's checked state changes. */
+    onCheckedChange: PropTypes.func,
+    /** Deprecated. Called with `{ target: { name, value, checked: true } }` when the option is chosen; use `onCheckedChange`. */
     onChange: PropTypes.func,
     /** Called with the focus event when the radio gains focus. */
     onFocus: PropTypes.func,
