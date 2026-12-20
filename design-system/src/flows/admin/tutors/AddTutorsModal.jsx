@@ -8,6 +8,7 @@ import {
     FooterActions,
     Heading,
     Icon,
+    Link,
     ProgressBar,
     SectionMessage,
     Select,
@@ -292,12 +293,15 @@ export default function AddTutorsModal({
                                 isDuplicateEmail ? (
                                     <span>
                                         Use a different email, or{' '}
-                                        <Button
-                                            appearance="link"
-                                            role="link"
-                                            text="open Marcus Chen’s profile"
-                                            onClick={() => onOpenTutor?.(SAMPLE_DUPLICATE_TUTOR)}
-                                        />
+                                        {/* The span takes the link's click, by mouse or Enter: Link declares no onClick. */}
+                                        <span
+                                            onClick={(event) => {
+                                                event.preventDefault();
+                                                onOpenTutor?.(SAMPLE_DUPLICATE_TUTOR);
+                                            }}
+                                        >
+                                            <Link href="#tutor-marcus-chen">open Marcus Chen’s profile</Link>
+                                        </span>
                                         .
                                     </span>
                                 ) : isEmailEmpty ? (

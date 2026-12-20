@@ -204,6 +204,13 @@ export const TutorRecordPageBody = ({
         },
     ], [onBack]);
 
+    // Drawn on the page header's band in every load state, so it does not move when the record arrives.
+    const breadcrumb = (
+        <div style={{ display: 'flex', alignItems: 'center', inlineSize: '100%', minBlockSize: 'var(--frame-head-band)' }}>
+            <Breadcrumb items={breadcrumbItems} style={{ inlineSize: '100%' }} />
+        </div>
+    );
+
     // Sidebar configuration
     const sidebarTabs = useMemo(() => (tutor ? {
         tutors: [
@@ -223,7 +230,7 @@ export const TutorRecordPageBody = ({
                 <Page>
                     <div role="region" aria-busy="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' }}>
                         <div role="status" className="visually-hidden">Loading tutor…</div>
-                        <Breadcrumb items={breadcrumbItems} style={{ inlineSize: '100%' }} />
+                        {breadcrumb}
                         {/* Header skeleton */}
                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)' }}>
                             <Skeleton shape="circle" width={40} height={40} />
@@ -309,7 +316,7 @@ export const TutorRecordPageBody = ({
         return (
             <div style={{ position: 'relative', blockSize: '100%' }}>
                 <Page>
-                    <Breadcrumb items={breadcrumbItems} style={{ inlineSize: '100%' }} />
+                    {breadcrumb}
                     <div style={{ marginBlockStart: 'var(--stack-xl)' }}>
                         <EmptyState
                             spacing="compact"
@@ -367,7 +374,7 @@ export const TutorRecordPageBody = ({
     const pageHeader = (
         <PageHeader
             disableTitleStyles
-            breadcrumbs={<Breadcrumb items={breadcrumbItems} style={{ inlineSize: '100%' }} />}
+            breadcrumbs={breadcrumb}
             title={(
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)' }}>
                     <Avatar size={40} initials={initials} name={tutor.name} />
