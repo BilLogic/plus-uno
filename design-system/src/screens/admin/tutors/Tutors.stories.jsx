@@ -388,7 +388,7 @@ export const ReminderSent = {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
         const flagTitle = await canvas.findByText('Reminder sent');
-        const flag = flagTitle.closest('[role="status"]');
+        const flag = flagTitle.closest('.plus-flag');
         await expect(flag).toBeInTheDocument();
         await expect(within(flag).getByText('To Dev Kapoor in Slack')).toBeInTheDocument();
     },
@@ -409,7 +409,7 @@ export const ReminderDidntSend = {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
         const flagTitle = await canvas.findByText(/Reminder didn[’']t send/);
-        const flag = flagTitle.closest('[role="status"]');
+        const flag = flagTitle.closest('.plus-flag');
         await expect(flag).toBeInTheDocument();
         await expect(within(flag).getByText('Nothing was sent to Dev Kapoor. Check your connection, then choose Remind again.')).toBeInTheDocument();
     },
@@ -433,7 +433,7 @@ export const ReminderSentToSelectedRows = {
         const bulkBar = await canvas.findByRole('columnheader', { name: /3 selected/ });
         await expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
         const flagTitle = await canvas.findByText('Reminder sent');
-        const flag = flagTitle.closest('[role="status"]');
+        const flag = flagTitle.closest('.plus-flag');
         await expect(flag).toBeInTheDocument();
         await expect(within(flag).getByText('To 3 tutors in Slack')).toBeInTheDocument();
     },
@@ -457,7 +457,7 @@ export const SelectedRowsWerentReminded = {
         const bulkBar = await canvas.findByRole('columnheader', { name: /3 selected/ });
         await expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
         const flagTitle = await canvas.findByText(/Reminder didn[’']t send/);
-        const flag = flagTitle.closest('[role="status"]');
+        const flag = flagTitle.closest('.plus-flag');
         await expect(flag).toBeInTheDocument();
         await expect(within(flag).getByText('Nothing was sent to the 3 tutors. Check your connection, then choose Remind again.')).toBeInTheDocument();
     },

@@ -11,7 +11,7 @@ export const ANATOMY = [
     { label: 'Card', selector: '[data-testid="login-card"]', component: 'Card, surface raised', description: 'The one primary card of the view; holds only the ways in', side: 'top', at: 'start', holds: true },
     { label: 'Google', selector: '[data-testid="login-google"]', component: 'Button, default, shouldFitContainer', description: "The multicolor G on a neutral fill, as Google's button rules ask", side: 'start', at: 'middle' },
     { label: 'Clever', selector: '[data-testid="login-clever"]', component: 'Button, default, shouldFitContainer', description: "Clever's mark from its official button art", side: 'end', at: 'middle' },
-    { label: 'Or rule', selector: '[data-testid="login-or-rule"]', component: 'Page-specific', description: '"or" in body small, subtle; only before the demo', side: 'start', at: 'middle' },
+    { label: 'Or rule', selector: '[data-testid="login-or-rule"]', component: 'Separator', description: 'Holds the word "or"; only before the demo', side: 'start', at: 'middle' },
     { label: 'Try a demo', selector: '[data-testid="login-demo"]', component: 'Button, default, shouldFitContainer', description: 'Opens the demo picker', side: 'end', at: 'middle' },
 ];
 ANATOMY.width = 480;
