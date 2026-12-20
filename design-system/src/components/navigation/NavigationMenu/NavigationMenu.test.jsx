@@ -127,9 +127,11 @@ describe('NavigationMenu', () => {
             expect(schools).toHaveAttribute('aria-expanded', 'true');
         });
 
-        const howLink = await within(nav).findByRole('link', { name: /How PLUS works/ });
+        // jsdom has no popover support, so ui-sdk puts the panel on the body; the Keyboard story checks it stays in the nav.
+        const howLink = await screen.findByRole('link', { name: /How PLUS works/ });
         expect(howLink).toHaveAttribute('href', '/how');
-        expect(within(nav).getByRole('link', { name: /Results/ })).toHaveAttribute('href', '/results');
+        expect(screen.getByRole('link', { name: /Results/ })).toHaveAttribute('href', '/results');
+        expect(nav).toBeInTheDocument();
 
         await user.click(schools);
         await waitFor(() => {

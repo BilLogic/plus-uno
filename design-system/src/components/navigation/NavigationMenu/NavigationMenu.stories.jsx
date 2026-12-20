@@ -291,6 +291,8 @@ export const Keyboard = {
         await waitFor(() => {
             expect(howLink).toHaveFocus();
         });
+        // The panel is drawn inside the nav, so its links belong to the landmark.
+        await expect(canvas.getByRole('navigation', { name: 'Main' })).toContainElement(howLink);
 
         await userEvent.keyboard('{ArrowDown}');
         const resultsLink = canvas.getByRole('link', { name: /^Results/ });

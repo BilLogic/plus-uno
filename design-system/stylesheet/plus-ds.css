@@ -17210,8 +17210,8 @@
     display: block;
     box-sizing: border-box;
     z-index: var(--layer-popup);
-    inline-size: var(--viewport-width);
-    block-size: var(--viewport-height);
+    inline-size: var(--viewport-width, auto);
+    block-size: var(--viewport-height, auto);
     overflow: hidden;
     background-color: var(--ds-surface-overlay);
     border: var(--border-width-default) solid transparent;

@@ -115,7 +115,7 @@ Same group: `Breadcrumb` · `Link` · `Pagination` · `Sidebar` · `Tabs`
 | Focused | Draws the focus ring inside links and around top-level buttons. |
 | Current page | Marks the active link with `aria-current="page"`, the selected fill and edge, and a medium label. |
 | Disabled | Disabled group buttons dim and do not open in either the row or the small menu. |
-| Small | Collapses the row into a Menu button whose drawer expands groups in place. |
+| Small | The links move into one Menu, and each group opens in place. |
 
 ### Tokens
 

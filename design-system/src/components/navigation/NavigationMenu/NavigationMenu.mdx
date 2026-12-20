@@ -41,9 +41,9 @@ A website's main links, with groups that open as panels.
 
 <ComponentExample of={NavigationMenuStories.Open} title="Open" description="Plain links inside a panel hug their text width without extra description lines." />
 
-<ComponentExample of={NavigationMenuStories.CurrentPage} title="Current page" description="Highlights the active top-level link in the row." />
+<ComponentExample of={NavigationMenuStories.CurrentPage} title="Current page" description="The current link in the row has the selected fill and an edge." />
 
-<ComponentExample of={NavigationMenuStories.CurrentInPanel} title="Current page in panel" description="Marks the current page inside a group panel with selected fill and border." />
+<ComponentExample of={NavigationMenuStories.CurrentInPanel} title="Current page in panel" description="The current page has the selected fill, an edge and a medium label." />
 
 <ComponentExample of={NavigationMenuStories.Disabled} title="Disabled" description="Dims a disabled group button and keeps its panel from opening." />
 
@@ -57,7 +57,7 @@ A website's main links, with groups that open as panels.
 
 <ComponentExample of={NavigationMenuStories.Keyboard} title="Keyboard navigation" description="Arrow keys open a group, move through its links, and Escape closes back to the button." />
 
-<ComponentExample of={NavigationMenuStories.Hover} title="Hover" description="Hovering opens a panel, swaps cleanly to the next group, and closes when leaving." />
+<ComponentExample of={NavigationMenuStories.Hover} title="Hover" description="Resting the pointer on a group opens its panel, moving to the next group swaps it, and leaving closes it." />
 
 </div>
 
@@ -67,9 +67,9 @@ A website's main links, with groups that open as panels.
 
 <ComponentExample of={NavigationMenuStories.LongNames} title="Long names" description="Wraps long labels inside the panel's maximum width so no row overflows." />
 
-<ComponentExample of={NavigationMenuStories.ManyLinks} title="Many links" description="Scrolls long panels within the available viewport height." />
+<ComponentExample of={NavigationMenuStories.ManyLinks} title="Many links" description="A panel taller than the space under it scrolls." />
 
-<ComponentExample of={NavigationMenuStories.SmallScreen} title="Small screen" description="Moves links into one Menu button with collapsible groups when the row does not fit." />
+<ComponentExample of={NavigationMenuStories.SmallScreen} title="Small screen" description="Moves links into one Menu button with collapsible groups when the row does not fit. Descriptions are left out." />
 
 <ComponentExample of={NavigationMenuStories.SmallScreenClosed} title="Small screen closed" description="Keeps the logo, end action, and Menu button aligned when collapsed." />
 
@@ -149,7 +149,7 @@ When the row does not fit the available width, the links move into one Menu butt
 <tr><td>Focused</td><td>Draws the focus ring inside links and around top-level buttons.</td></tr>
 <tr><td>Current page</td><td>Marks the active link with <code>aria-current="page"</code>, the selected fill and edge, and a medium label.</td></tr>
 <tr><td>Disabled</td><td>Disabled group buttons dim and do not open in either the row or the small menu.</td></tr>
-<tr><td>Small</td><td>Collapses the row into a Menu button whose drawer expands groups in place.</td></tr>
+<tr><td>Small</td><td>The links move into one Menu, and each group opens in place.</td></tr>
 </tbody>
 </DocsTable>
 
