@@ -202,7 +202,7 @@ const RichTextEditor = ({
                     e.preventDefault();
                     execCommand(def.command, def.value);
                 }}
-                isDisabled={isDisabled || isReadOnly}
+                disabled={isDisabled || isReadOnly}
             />
         );
     };
@@ -252,7 +252,7 @@ const RichTextEditor = ({
                                         spacing={toolbarBtnSpacing}
                                         className="plus-rich-text-editor-block-toggle"
                                         iconAfter={<Icon name="angle-down" size={12} />}
-                                        isDisabled={isDisabled || isReadOnly}
+                                        disabled={isDisabled || isReadOnly}
                                     >
                                         {blockLabel}
                                     </Button>

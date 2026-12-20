@@ -1631,16 +1631,25 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the click event when the button is activated by mouse or keyboard. It does not fire while `isDisabled` or `isLoading` is set.",
+          "description": "Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Prevents interaction. Avoid it; see Usage.",
           "deprecated": null
         },
         {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Prevents interaction. Avoid it; see Usage.",
+          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
@@ -1712,7 +1721,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Overrides the default `\"button\"` ARIA role an anchor-rendered Button takes (e.g. `LinkButton`'s own `\"link\"`).",
+          "description": "Overrides the ARIA role of the rendered element. An anchor is a link without it.",
           "deprecated": null
         },
         {
@@ -6948,12 +6957,21 @@
           "deprecated": null
         },
         {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Prevents interaction. Leave the filter enabled where you can, and say what is missing beside it.",
+          "deprecated": null
+        },
+        {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
@@ -7252,7 +7270,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` on a bold flag draws a button that navigates.",
+          "description": "Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button.",
           "deprecated": null
         },
         {
@@ -8329,12 +8347,21 @@
           "deprecated": null
         },
         {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending.",
+          "deprecated": null
+        },
+        {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending.",
+          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
@@ -8352,7 +8379,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the click event when the button is activated. It does not fire while `isDisabled` or `isLoading` is set.",
+          "description": "Called with the click event when the button is activated. It does not fire while `disabled` or `isLoading` is set.",
           "deprecated": null
         },
         {

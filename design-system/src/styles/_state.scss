@@ -90,8 +90,11 @@
                 @include plus-state-apply($pressed);
             }
         } @else {
+            // A toggle's `data-pressed` says it is selected, not that it is being
+            // pressed now; `aria-pressed` is what tells the two apart. `:where()` keeps
+            // the rule's weight, so a part's own open or selected fill still wins.
             &:active,
-            &[data-pressed] {
+            &[data-pressed]:where(:not([aria-pressed])) {
                 @include plus-state-apply($pressed);
             }
         }

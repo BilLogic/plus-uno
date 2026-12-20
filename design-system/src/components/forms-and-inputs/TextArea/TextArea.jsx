@@ -165,14 +165,14 @@ const TextArea = (rawProps) => {
                     <Button
                         text="Cancel"
                         spacing="compact"
-                        isDisabled={edit.saving}
+                        disabled={edit.saving}
                         onClick={edit.cancel}
                     />
                     <Button
                         text="Save"
                         spacing="compact"
                         appearance="primary"
-                        isDisabled={edit.saving}
+                        disabled={edit.saving}
                         onClick={edit.save}
                     />
                 </div>

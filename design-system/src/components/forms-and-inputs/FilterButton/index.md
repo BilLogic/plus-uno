@@ -155,7 +155,8 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `appearance` | enum | `'default'` | — |
 | `spacing` | enum | — | `default` draws 32. `compact` draws 24. |
 | `isSelected` | bool | — | — |
-| `isDisabled` | bool | — | — |
+| `disabled` | bool | — | Prevents interaction. Leave the filter enabled where you can, and say what is missing beside it. |
+| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
 | `isLoading` | bool | — | — |
 | `onClick` | func | — | — |
 | `className` | string | — | — |

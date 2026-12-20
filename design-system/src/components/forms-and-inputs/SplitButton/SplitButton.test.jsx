@@ -39,8 +39,8 @@ describe('SplitButton', () => {
     it('lets each child carry its own appearance, spacing and disabled state', () => {
         render(
             <SplitButton>
-                <Button text="Save" appearance="primary" spacing="compact" isDisabled />
-                <IconButton icon={<Icon name="angle-down" size={12} />} label="More" appearance="primary" spacing="compact" isDisabled />
+                <Button text="Save" appearance="primary" spacing="compact" disabled />
+                <IconButton icon={<Icon name="angle-down" size={12} />} label="More" appearance="primary" spacing="compact" disabled />
             </SplitButton>
         );
         for (const name of ['Save', 'More']) {

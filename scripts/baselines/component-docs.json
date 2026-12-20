@@ -183,9 +183,6 @@
         "FilterButton className": {
           "count": 1
         },
-        "FilterButton isDisabled": {
-          "count": 1
-        },
         "FilterButton isLoading": {
           "count": 1
         },

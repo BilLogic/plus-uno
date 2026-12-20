@@ -223,16 +223,18 @@ $btn-link-pressed: (
 
     // A disabled button changes color rather than dimming.
     &:disabled,
+    &[data-disabled],
     &.disabled {
         opacity: 1;
     }
 
     // --- DISABLED ---
     // A color change, not an opacity change. Subtle stays transparent. A
-    // loading button is `:disabled` too but keeps its own ground, so the
+    // loading button is `aria-disabled` too but keeps its own ground, so the
     // spinner draws on the color it was designed against.
-    &:disabled:not(.plus-btn--loading),
-    &.disabled:not(.plus-btn--loading) {
+    &:disabled:not(.plus-btn--loading):not([data-pending]),
+    &[data-disabled]:not(.plus-btn--loading):not([data-pending]),
+    &.disabled:not(.plus-btn--loading):not([data-pending]) {
         --_button-fg: var(--ds-text-disabled);
         --_button-icon: var(--ds-icon-disabled);
         background-color: var(--ds-background-disabled);
@@ -257,7 +259,8 @@ $btn-link-pressed: (
     // The label and icons stay in the tree for assistive technology and are
     // hidden visually. The Spinner component draws in their place, centered,
     // at the icon size in both spacings and in the label color.
-    &--loading {
+    &--loading,
+    &[data-pending] {
         pointer-events: none;
 
         .plus-btn-text,

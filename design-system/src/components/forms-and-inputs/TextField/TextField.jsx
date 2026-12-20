@@ -222,7 +222,7 @@ const TextField = (rawProps) => {
                                 spacing={spacing}
                                 iconBefore="minus"
                                 className="plus-field-stepper"
-                                isDisabled={disabled || stepDisabled}
+                                disabled={disabled || stepDisabled}
                             >
                                 <span className="visually-hidden">{`Decrease ${fieldName}`}</span>
                             </Button>
@@ -236,7 +236,7 @@ const TextField = (rawProps) => {
                                 spacing={spacing}
                                 iconBefore="plus"
                                 className="plus-field-stepper"
-                                isDisabled={disabled || stepDisabled}
+                                disabled={disabled || stepDisabled}
                             >
                                 <span className="visually-hidden">{`Increase ${fieldName}`}</span>
                             </Button>
@@ -278,7 +278,7 @@ const TextField = (rawProps) => {
                             label="Show password"
                             appearance="subtle"
                             spacing={spacing}
-                            isDisabled={toggleDisabled}
+                            disabled={toggleDisabled}
                             isSelected={toggleState.visible}
                             isTooltipDisabled
                             className="plus-text-field__password-toggle"

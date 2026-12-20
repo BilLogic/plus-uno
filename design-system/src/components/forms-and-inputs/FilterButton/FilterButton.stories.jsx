@@ -23,7 +23,7 @@ export default {
         appearance: { control: 'select', options: FILTER_BUTTON_APPEARANCES, table: { category: 'Design' } },
         spacing: { control: 'inline-radio', options: ['default', 'compact'], table: { category: 'Design' } },
         isSelected: { control: 'boolean', table: { category: 'Behavior' } },
-        isDisabled: { control: 'boolean', table: { category: 'Behavior' } },
+        disabled: { control: 'boolean', table: { category: 'Behavior' } },
         isLoading: { control: 'boolean', table: { category: 'Behavior' } },
         onClick: { table: { disable: true } },
     },
@@ -112,7 +112,7 @@ export const States = {
     render: () => (
         <div style={row}>
             <Toggle />
-            <FilterButton text="Disabled" isDisabled />
+            <FilterButton text="Disabled" disabled />
             <FilterButton text="Loading" isLoading />
         </div>
     ),
@@ -135,7 +135,7 @@ export const Selected = {
 };
 
 export const Disabled = {
-    render: () => <FilterButton text="Status" isDisabled />,
+    render: () => <FilterButton text="Status" disabled />,
     play: async ({ canvasElement }) => {
         await expect(within(canvasElement).getByRole('button', { name: 'Status' })).toBeDisabled();
     },

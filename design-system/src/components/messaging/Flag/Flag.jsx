@@ -382,7 +382,7 @@ Flag.propTypes = {
     title: PropTypes.node.isRequired,
     /** An optional description under the title. */
     children: PropTypes.node,
-    /** Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` on a bold flag draws a button that navigates. */
+    /** Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. */
     actions: PropTypes.arrayOf(PropTypes.shape({
         text: PropTypes.string.isRequired,
         href: PropTypes.string,

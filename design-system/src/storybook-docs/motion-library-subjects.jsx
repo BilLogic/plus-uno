@@ -377,7 +377,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         <FilterButton
             text={step === 'landing' ? 'Subject: Algebra' : 'Subject'}
             isSelected={step === 'landing'}
-            trailingMetric={step === 'landing' ? 2 : undefined}
+            trailingMetric={step === 'landing' ? 2 : 0}
             spacing="compact"
             onClick={NOOP}
         />

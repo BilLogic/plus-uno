@@ -576,7 +576,7 @@ const SearchField = (rawProps) => {
                         label={name}
                         tooltip={name}
                         appearance="subtle"
-                        isDisabled={disabled}
+                        disabled={disabled}
                         onClick={openField}
                     />
                 </span>

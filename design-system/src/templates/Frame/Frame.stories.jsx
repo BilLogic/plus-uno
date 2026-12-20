@@ -2201,7 +2201,7 @@ export const LayoutMultiStepTask = {
         await expect(rect(save).left, 'Save and exit hugs the left edge').toBeCloseTo(tracks.box.left, 0);
         await expect(rect(back).left, 'Back starts on track 3').toBeCloseTo(tracks.track(3).left, 0);
         await expect(rect(next).right, 'Next ends on track 4').toBeCloseTo(tracks.track(4).right, 0);
-        await expect(back, 'Back is disabled on the first step').toHaveAttribute('aria-disabled', 'true');
+        await expect(back, 'Back is disabled on the first step').toBeDisabled();
 
         // Next answers a step: it ticks and the one after opens.
         await userEvent.click(next);

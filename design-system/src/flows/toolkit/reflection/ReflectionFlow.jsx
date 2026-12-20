@@ -212,7 +212,7 @@ export const ReflectionFlowBody = ({
                 <Button text="Edit reflection" appearance="primary" spacing="default" onClick={editSubmitted} />
             ) : [
                 at > 0 ? (
-                    <Button key="back" text="Back" spacing="default" isDisabled={submitted} onClick={() => setAt(at - 1)} />
+                    <Button key="back" text="Back" spacing="default" disabled={submitted} onClick={() => setAt(at - 1)} />
                 ) : null,
                 <Button
                     key="next"

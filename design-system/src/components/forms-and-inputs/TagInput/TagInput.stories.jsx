@@ -375,7 +375,7 @@ const Confirming = ({ onChange }) => {
                 onChange={onChange}
                 onCreate={() => new Promise((resolve) => setConfirm(() => resolve))}
             />
-            <Button isDisabled={!confirm} onClick={() => confirm('topic-42')}>Confirm</Button>
+            <Button disabled={!confirm} onClick={() => confirm('topic-42')}>Confirm</Button>
         </div>
     );
 };
