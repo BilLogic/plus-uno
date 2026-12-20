@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { useAgentLayer } from '@/lib/agentLayer';
@@ -40,6 +40,7 @@ const NotificationItem = ({
     const actionable = Boolean(unread && onMarkRead);
     const resolvedHovered = dataHovered !== undefined ? dataHovered : (hovered ? '' : undefined);
 
+    const linkRef = useRef(null);
     const rowLink = useAgentLayer(
         {
             name: 'notification-item',
@@ -48,6 +49,7 @@ const NotificationItem = ({
                 href: href ?? null,
             },
             actions: {
+                open: () => linkRef.current?.click(),
                 markRead: () => {
                     if (actionable) onMarkRead();
                 },
@@ -84,7 +86,8 @@ const NotificationItem = ({
                     </>
                 )}
             </span>
-        </a>
+        </a>,
+        { ref: linkRef }
     );
 
     return (

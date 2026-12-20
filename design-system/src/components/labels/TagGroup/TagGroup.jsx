@@ -255,7 +255,7 @@ export const TagGroup = (rawProps) => {
         };
     }, [collapses, measure, itemKeys, widestLabel]);
 
-    const menuIsOpen = menuOpen && !isDisabled;
+    const menuIsOpen = menuOpen && !disabled;
 
     /*
      * The `+n` is the Figma set's: a gray selectable tag with no swatch
@@ -295,7 +295,7 @@ export const TagGroup = (rawProps) => {
             <DropdownMenu
                 trigger={tag}
                 open={menuIsOpen}
-                onOpenChange={(next) => setMenuOpen(next && !isDisabled)}
+                onOpenChange={(next) => setMenuOpen(next && !disabled)}
             >
                 {items.slice(shown).map(menuRowOf)}
             </DropdownMenu>

@@ -195,7 +195,7 @@ const TagAvatar = ({ type, avatar, label, isLoading }) => {
 };
 
 /* A component of its own, because a read-only tag has no agent layer. The rest is what a Tooltip adds. */
-const TagAgent = ({ state, actions, children, ...props }) => useAgentLayer({ name: 'tag', state, actions }, children, props);
+const TagAgent = ({ name = 'tag', state, actions, children, ...props }) => useAgentLayer({ name, state, actions }, children, props);
 
 /** A small outlined label that names a category, person, agent or team. It can also act as a link, a toggle or a removable tag, depending on its props. */
 export const Tag = (rawProps) => {
@@ -478,10 +478,12 @@ export const Tag = (rawProps) => {
                     >
                         <span {...shared} className={`${classes} plus-tag--split`}>
                             {withTooltip(
-                                <Link className="plus-tag__link" {...linkProps}>
-                                    {lead}
-                                    {labelNode}
-                                </Link>,
+                                <TagAgent name="link" state={{ href, disabled: isLoading }}>
+                                    <Link className="plus-tag__link" {...linkProps}>
+                                        {lead}
+                                        {labelNode}
+                                    </Link>
+                                </TagAgent>,
                             )}
                             {removeButton}
                         </span>
@@ -525,7 +527,7 @@ export const Tag = (rawProps) => {
 
     return (
         <>
-            {hasRemove ? (
+            {isRemovable || isLink ? (
                 <TagAgent
                     state={{ ...agentState, label: agentState.text }}
                     actions={{ remove: () => triggerRemove() }}

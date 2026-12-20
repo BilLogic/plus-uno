@@ -162,19 +162,12 @@ const RichTextEditor = (rawProps) => {
         selection.addRange(lastRange.current);
     };
 
+    // An agent cannot select text, so its format covers the selected text, or all of it when none is.
     const selectAllIfUnselected = () => {
         const selection = document.getSelection();
-        const hasSelection = Boolean(
-            lastRange.current
-            || (selection?.rangeCount && editorRef.current?.contains(selection.anchorNode))
-        );
-        if (!hasSelection && editorRef.current && selection) {
-            const range = document.createRange();
-            range.selectNodeContents(editorRef.current);
-            selection.removeAllRanges();
-            selection.addRange(range);
-            lastRange.current = range.cloneRange();
-        }
+        if (!editorRef.current || !selection || (lastRange.current && !lastRange.current.collapsed)) return;
+        selection.selectAllChildren(editorRef.current);
+        lastRange.current = selection.getRangeAt(0).cloneRange();
     };
 
     const execCommand = (command, val) => {
@@ -300,7 +293,10 @@ const RichTextEditor = (rawProps) => {
                 setText: (text) => {
                     if (disabled || readOnly || !editorRef.current) return;
                     editorRef.current.textContent = String(text);
+                    // The old selection pointed into the text that was replaced.
+                    lastRange.current = null;
                     handleInput();
+                    updateToolbarState();
                 },
                 format: (formatName) => {
                     if (disabled || readOnly) return;
@@ -372,11 +368,8 @@ const RichTextEditor = (rawProps) => {
               * Field's is.
               */}
             <div className="plus-rich-text-editor-box">
-                <Toolbar
-                    className="plus-rich-text-editor-toolbar"
-                    aria-label="Rich text formatting"
-                    disabled={disabled || readOnly}
-                >
+                {/* Its buttons carry `disabled`: on the toolbar itself it would keep them in the tab order. */}
+                <Toolbar className="plus-rich-text-editor-toolbar" aria-label="Rich text formatting">
                     {useFullToolbar ? (
                         renderFullToolbar()
                     ) : (

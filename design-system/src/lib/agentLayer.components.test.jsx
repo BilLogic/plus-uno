@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createAgent } from '@ui-sdk/react/agent';
 import {
     Breadcrumb,
@@ -87,14 +87,19 @@ describe('agent layer across PLUS components', () => {
     it('Pagination exposes page and pageCount and navigates through goTo', async () => {
         const agent = createAgent();
         const onPageChange = vi.fn();
-        render(
-            <Pagination
-                label="Sessions pages"
-                currentPage={2}
-                totalPages={5}
-                onPageChange={onPageChange}
-            />
-        );
+        // ui-sdk reports `setPage` as done only when the page really changes.
+        const Pages = () => {
+            const [page, setPage] = React.useState(2);
+            return (
+                <Pagination
+                    label="Sessions pages"
+                    currentPage={page}
+                    totalPages={5}
+                    onPageChange={(next) => { onPageChange(next); setPage(next); }}
+                />
+            );
+        };
+        render(<Pages />);
 
         const entry = agent.snapshot().find((item) => item.component === 'pagination');
         expect(entry).toMatchObject({
@@ -110,19 +115,21 @@ describe('agent layer across PLUS components', () => {
         const r3 = await agent.act({ steps: [{ ref: entry.ref, action: 'previous', args: [] }] });
         expect(r1.ok && r2.ok && r3.ok).toBe(true);
         expect(onPageChange).toHaveBeenNthCalledWith(1, 4);
-        expect(onPageChange).toHaveBeenNthCalledWith(2, 3);
-        expect(onPageChange).toHaveBeenNthCalledWith(3, 1);
+        expect(onPageChange).toHaveBeenNthCalledWith(2, 5);
+        expect(onPageChange).toHaveBeenNthCalledWith(3, 4);
     });
 
     it('NotificationItem exposes unread and href and marks read when actionable', async () => {
         const agent = createAgent();
         const onMarkRead = vi.fn();
+        const onOpen = vi.fn((e) => e.preventDefault());
         render(
             <NotificationItem
                 title="Ana Ruiz moved Thursday's session"
                 meta="Sessions · 2m"
                 unread
                 href="/sessions/12"
+                onClick={onOpen}
                 onMarkRead={onMarkRead}
             />
         );
@@ -134,7 +141,9 @@ describe('agent layer across PLUS components', () => {
             href: '/sessions/12',
         });
         expect(entry.label).toContain("Ana Ruiz moved Thursday's session");
-        expect(entry.actions).toContain('markRead');
+        expect(entry.actions).toEqual(['open', 'markRead']);
+        await agent.act({ steps: [{ ref: entry.ref, action: 'open', args: [] }] });
+        expect(onOpen).toHaveBeenCalledTimes(1);
 
         const result = await agent.act({ steps: [{ ref: entry.ref, action: 'markRead', args: [] }] });
         expect(result.ok).toBe(true);
@@ -177,6 +186,7 @@ describe('agent layer across PLUS components', () => {
             steps: [{ ref: entry.ref, action: 'dismiss', args: [] }],
         });
         expect(dismissResult.ok).toBe(true);
+        await waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1));
     });
 
     it('Tag exposes layers for selectable, link, and removable, and none for read-only', async () => {
@@ -234,6 +244,21 @@ describe('agent layer across PLUS components', () => {
         });
         await agent.act({ steps: [{ ref: removable.ref, action: 'remove', args: [] }] });
         expect(onRemove).toHaveBeenCalledWith('History', undefined);
+
+        cleanup();
+        const onOpen = vi.fn((e) => e.preventDefault());
+        render(
+            <div>
+                <Tag href="/subjects/art" isRemovable onClick={onOpen}>Art</Tag>
+                <Tag isRemovable disabled>Music</Tag>
+            </div>
+        );
+        const both = agent.snapshot();
+        const link = both.find((item) => item.component === 'link');
+        expect(link).toMatchObject({ label: 'Art', href: '/subjects/art' });
+        await agent.act({ steps: [{ ref: link.ref, action: 'press', args: [] }] });
+        expect(onOpen).toHaveBeenCalledTimes(1);
+        expect(both.find((item) => item.text === 'Music')).toMatchObject({ disabled: true, actions: [] });
     });
 
     it('FileItem exposes state, remove/retry actions, delete confirmation, and disabled behavior', async () => {
@@ -495,7 +520,11 @@ describe('agent layer across PLUS components', () => {
     });
 
     it('RichTextEditor exposes state, escapes setText, wires toolbar a11y, and honors isDisabled', async () => {
-        document.execCommand = vi.fn(() => true);
+        let picked;
+        document.execCommand = vi.fn(() => {
+            picked = document.getSelection().toString();
+            return true;
+        });
         document.queryCommandState = vi.fn(() => false);
         document.queryCommandValue = vi.fn(() => 'p');
 
@@ -510,7 +539,14 @@ describe('agent layer across PLUS components', () => {
         const blockTrigger = document.querySelector('.plus-rich-text-editor-block-toggle');
         expect(blockTrigger).not.toBeNull();
         expect(blockTrigger.hasAttribute('aria-pressed')).toBe(false);
-        expect(toolbar.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+        const stops = () => [...toolbar.querySelectorAll('button')].filter((button) => button.tabIndex === 0);
+        expect(stops()).toEqual([blockTrigger]);
+        blockTrigger.focus();
+        fireEvent.keyDown(blockTrigger, { key: 'ArrowRight' });
+        const bold = screen.getByRole('button', { name: 'Bold' });
+        expect(document.activeElement).toBe(bold);
+        expect(stops()).toEqual([bold]);
+        expect(bold.getAttribute('aria-pressed')).toBe('false');
 
         const entry = agent.snapshot().find((item) => item.component === 'rich-text-editor');
         expect(entry).toMatchObject({
@@ -533,10 +569,12 @@ describe('agent layer across PLUS components', () => {
             steps: [{ ref: entry.ref, action: 'format', args: ['bold'] }],
         });
         expect(document.execCommand).toHaveBeenCalledWith('bold', false, undefined);
+        expect(picked).toBe('<img src=x>');
 
         rerender(<RichTextEditor label="Notes" isDisabled />);
         const disabledEntry = agent.snapshot().find((item) => item.component === 'rich-text-editor');
         expect(disabledEntry.disabled).toBe(true);
         expect(disabledEntry.actions).toEqual([]);
+        expect([...document.querySelectorAll('[role="toolbar"] button')].every((button) => button.disabled)).toBe(true);
     });
 });
