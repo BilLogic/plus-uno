@@ -51,14 +51,16 @@ const ROWS_PER_PAGE = 8;
 
 // Column widths, in steps of the smallest width token, each as narrow as its widest drawn value with the
 // cell's padding: the longest name with its avatar, a weekly change's "Every Fri 1:40 PM · weekly" with its
-// icon, the "Notice", "Unexcused this term" and "Coverage" headers on one line with their sort icons, and the
-// compact Decide button. Reason sets none, so the table gives it all the width left beside the selection
+// icon, the "Notice" and "Coverage" headers on one line with their sort icons, "Unexcused this term" narrower
+// in To decide (wrapping to two lines so Reason gets the width left) and on one line in Automated, and the
+// compact Decide button. Reason sets no width, only a floor, so the table gives it all the width left beside the selection
 // column; it wraps.
 const WIDTH = {
     tutor: 'calc(var(--width-500) * 2.05)',
     session: 'calc(var(--width-500) * 2.69)',
     notice: 'calc(var(--width-500) * 1.25)',
     unexcused: 'calc(var(--width-500) * 2.2)',
+    unexcusedQueue: 'calc(var(--width-500) * 1.5)',
     coverage: 'calc(var(--width-500) * 1.375)',
     decide: 'calc(var(--width-500) * 1.05)',
     reason: 'var(--width-500)',
@@ -721,7 +723,7 @@ const ApprovalsTable = ({
             { key: 'name', content: 'Tutor', isSortable: true, width: WIDTH.tutor },
             { key: 'session', content: 'Session', isSortable: true, width: WIDTH.session },
             { key: 'notice', content: 'Notice', isSortable: true, align: 'end', width: WIDTH.notice },
-            { key: 'unexcused', content: 'Unexcused this term', isSortable: true, width: WIDTH.unexcused },
+            { key: 'unexcused', content: 'Unexcused this term', isSortable: true, width: WIDTH.unexcusedQueue },
             { key: 'coverage', content: 'Coverage', isSortable: true, width: WIDTH.coverage },
             // Reason wraps, so it can give room back: the table fits a 1280 screen before it scrolls sideways.
             { key: 'reason', content: 'Reason', minWidth: WIDTH.reason },
