@@ -31,12 +31,13 @@ export const AiFeedback = ({ value, defaultValue = null, onFeedback, className =
     const returnFocus = useRef(false);
 
     // Every way the popup closes (Skip, Send, Escape, an outside press) hands focus back
-    // to Bad answer, unless it has already moved to another control on purpose.
+    // to Bad answer, unless it has already moved to another control on purpose. The popup
+    // itself may hold focus, so the check is on its surface, not only on what is in it.
     useEffect(() => {
         if (asking || !returnFocus.current) return;
         returnFocus.current = false;
         const active = document.activeElement;
-        const parked = !active || active === document.body || active.closest?.('.plus-ai-feedback__ask');
+        const parked = !active || active === document.body || active.closest?.('.plus-ai-feedback__popup');
         if (parked) downRef.current?.focus();
     }, [asking]);
 
@@ -86,6 +87,7 @@ export const AiFeedback = ({ value, defaultValue = null, onFeedback, className =
                     placement="bottom-start"
                     title="What went wrong?"
                     anchor={downRef}
+                    className="plus-ai-feedback__popup"
                     rootClose
                 >
                     <div className="plus-ai-feedback__ask">
