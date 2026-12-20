@@ -1,128 +1,146 @@
-import { useMotionReduced } from '@/lib/motionPreference';
-import React, { useId } from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
-import { Menu as BaseMenu } from '@base-ui/react/menu';
-import { FLOATING_PLACEMENTS, useFloatingOverlay } from '@/lib/overlay';
+import { Menu, MenuContent, MenuTrigger } from '@ui-sdk/react/menu';
+import { resolveLegacyProps } from '@/lib/legacyProps';
+import { useMotionReduced } from '@/lib/motionPreference';
+import { useKeyboardOpen } from '@/lib/overlayMotion';
+import { FLOATING_PLACEMENTS, renderTrigger, useLayer } from '@/lib/overlay';
 import Icon from '@/components/images-and-icons/Icon';
 import Spinner from '@/components/loading/Spinner/Spinner';
-import { ButtonItem, CustomItem, MenuGroup } from '@/lib/menu';
-import useOpenState from '../_internal/useOpenState';
+import { Button } from '../Button/Button';
+import { ButtonItem, CustomItem, MenuGroup, MenuRowsProvider } from '@/lib/menu';
 import './DropdownMenu.scss';
 
 /**
- * DropdownMenu: a trigger that opens a list of menu items in a
- * floating popup. Positioning and
- * dismissal (outside click, Escape) are Base UI Menu's; the rows are
- * `ButtonItem`, `LinkItem`, `CustomItem` and `Section`, which this folder's
- * `index.js` re-exports.
+ * DropdownMenu: a trigger that opens a list of menu items in a floating
+ * popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing
+ * to jump to a row, and dismissal (outside press, Escape). The rows are
+ * `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and
+ * `Section`, which this folder's `index.js` re-exports.
  */
-const DropdownMenu = ({
-    trigger,
-    children,
-    isOpen,
-    defaultOpen = false,
-    onOpenChange,
-    placement = 'bottom-start',
-    shouldFlip = true,
-    spacing = 'default',
-    isLoading = false,
-    hasError = false,
-    onRetry,
-    minWidth,
-    maxHeight,
-    container,
-    testId,
-    id,
-    className = '',
-}) => {
-    const reduced = useMotionReduced();
-    const { isOpen: open, setOpen: handleOpenChange, closeList } = useOpenState({
-        isOpen,
-        defaultOpen,
-        onOpenChange,
-    });
-
-    const floating = useFloatingOverlay({
+const DropdownMenu = (allProps) => {
+    const {
         trigger,
-        triggerProps: {
-            'aria-expanded': open,
-            // Only component triggers accept Button's selected-state prop.
-            ...(typeof trigger.type !== 'string' ? { isSelected: open } : {}),
-        },
+        children,
+        open: openProp,
+        defaultOpen = false,
+        onOpenChange,
+        placement = 'bottom-start',
+        shouldFlip = true,
+        spacing = 'default',
+        isLoading = false,
+        hasError = false,
+        onRetry,
+        minWidth,
+        maxHeight,
+        container,
+        testId,
+        id,
+        className = '',
+    } = resolveLegacyProps('DropdownMenu', allProps);
+
+    const reduced = useMotionReduced();
+    const [uncontrolledOpen, setUncontrolledOpen] = useState(Boolean(defaultOpen));
+    const open = openProp !== undefined ? Boolean(openProp) : uncontrolledOpen;
+    const keyboardOpen = useKeyboardOpen(open);
+    const [triggerNode, setTriggerNode] = useState(null);
+
+    const handleOpenChange = (next, details) => {
+        onOpenChange?.(next, details);
+        // A caller who cancels keeps the menu as it is.
+        if (details?.canceled) return;
+        if (openProp === undefined) setUncontrolledOpen(next);
+    };
+
+    const layer = useLayer({
         placement,
         container,
-        collisionAvoidance: { side: shouldFlip ? 'flip' : 'none' },
+        triggerNode,
+        flip: shouldFlip,
+        layer: '--layer-popup',
+        open,
         onOpenChange: handleOpenChange,
     });
 
-    const labelId = useId();
-
-    // A plain `ButtonItem`/`LinkItem`/`CustomItem` row knows nothing about the
-    // popup it sits in, so picking one closes the menu here, by delegation,
-    // rather than in the Menu family itself (an always-visible `MenuGroup`
-    // must not close on a click). Only an interactive row closes it — a
-    // `CustomItem` static row (Figma's "say the words, press nothing") has no
-    // button or link in it and leaves the menu open. `data-keep-open` on a
-    // row opts it out, for a toggle meant to be picked more than once.
-    const handleRowPick = (event) => {
-        const interactive = event.target.closest(
-            'button[role="menuitem"], a[role="menuitem"], [role="menuitem"] button, [role="menuitem"] a'
-        );
-        if (!interactive || interactive.closest('[data-keep-open="true"]')) return;
-        closeList();
-    };
+    // ui-sdk names the content from its own trigger id; a trigger with an id of
+    // its own has to be named by that id instead.
+    const triggerId = trigger.props?.id;
+    // Only component triggers take a selected state. A Button made selected
+    // would also report aria-pressed, which a menu trigger does not, so it gets
+    // the selected fill by class; the trigger reports aria-expanded alone.
+    const isComponent = typeof trigger.type !== 'string';
+    const fillsByClass = trigger.type === Button;
+    // ui-sdk opens on pointer down, before a disabled or loading button refuses
+    // the click, so it is told here. How the trigger looks stays its own.
+    const { disabled, isDisabled, isLoading: triggerLoading } = trigger.props;
+    const cannotOpen = Boolean(disabled ?? isDisabled) || (isComponent && Boolean(triggerLoading));
+    const drawTrigger = renderTrigger(trigger, {
+        ref: setTriggerNode,
+        disabled,
+        // An open menu keeps its trigger drawn as pressed (`plus-state`). A Button has its own open fill.
+        'data-pressed': open && !fillsByClass ? '' : undefined,
+        ...(isComponent && !fillsByClass ? { isSelected: open } : {}),
+        ...(fillsByClass ? { className: clsx(trigger.props.className, open && 'plus-btn--selected') } : {}),
+    });
 
     return (
-        <BaseMenu.Root open={open} onOpenChange={floating.onOpenChange} loopFocus modal={false}>
-            <BaseMenu.Trigger {...floating.triggerProps} />
-            <BaseMenu.Portal container={floating.container}>
-                <BaseMenu.Positioner {...floating.positionerProps} className="plus-dropdown-menu-positioner">
-                    <BaseMenu.Popup
-                        data-reduced={reduced ? 'true' : undefined}
-                        id={id}
-                        data-testid={testId}
-                        className={clsx('plus-dropdown-menu', className)}
-                        aria-labelledby={labelId}
-                        aria-busy={isLoading || undefined}
-                        onClick={handleRowPick}
-                    >
-                        {hasError && !isLoading ? (
-                            <MenuGroup spacing={spacing} minWidth={minWidth}>
-                                <CustomItem elemBefore={<Icon name="circle-exclamation" size={12} />}>Couldn't load options</CustomItem>
-                                <ButtonItem onClick={onRetry} data-keep-open="true">Retry</ButtonItem>
-                            </MenuGroup>
-                        ) : isLoading ? (
-                            // `role="menu"` only owns menuitem/group children, so the
-                            // Spinner's own `role="status"` is hidden from the tree
-                            // entirely rather than left as a disallowed child;
-                            // `aria-busy` above carries the loading announcement.
-                            <div className="plus-dropdown-menu-loading" aria-hidden="true">
-                                <Spinner size={16} label="" />
-                                <span>Loading options</span>
-                            </div>
-                        ) : (
-                            <MenuGroup spacing={spacing} maxHeight={maxHeight} minWidth={minWidth}>
-                                {children}
-                            </MenuGroup>
-                        )}
-                    </BaseMenu.Popup>
-                </BaseMenu.Positioner>
-            </BaseMenu.Portal>
-        </BaseMenu.Root>
+        <Menu
+            open={open}
+            onOpenChange={layer.onOpenChange}
+            modal={false}
+            container={layer.container}
+        >
+            <MenuTrigger disabled={cannotOpen} render={drawTrigger} />
+            <MenuContent
+                {...layer.contentProps}
+                // A menu opened by code would give focus back to whatever had it before; it goes to the trigger.
+                finalFocus={() => triggerNode}
+                data-reduced={reduced ? 'true' : undefined}
+                data-instant={keyboardOpen ? 'click' : undefined}
+                id={id}
+                data-testid={testId}
+                className={clsx('plus-dropdown-menu', className)}
+                aria-labelledby={triggerId}
+                aria-busy={isLoading || undefined}
+            >
+                <MenuRowsProvider>
+                    {hasError && !isLoading ? (
+                        <MenuGroup spacing={spacing} minWidth={minWidth}>
+                            <CustomItem elemBefore={<Icon name="circle-exclamation" size={12} />}>Couldn't load options</CustomItem>
+                            <ButtonItem onClick={onRetry} closeOnSelect={false}>Retry</ButtonItem>
+                        </MenuGroup>
+                    ) : isLoading ? (
+                        // The spinner's own `role="status"` is hidden from the tree
+                        // rather than left in a menu; `aria-busy` above carries the
+                        // loading announcement.
+                        <div className="plus-dropdown-menu-loading" aria-hidden="true">
+                            <Spinner size={16} label="" />
+                            <span>Loading options</span>
+                        </div>
+                    ) : (
+                        <MenuGroup spacing={spacing} maxHeight={maxHeight} minWidth={minWidth}>
+                            {children}
+                        </MenuGroup>
+                    )}
+                </MenuRowsProvider>
+            </MenuContent>
+        </Menu>
     );
 };
 
 DropdownMenu.propTypes = {
     /** The element that opens the menu. A `Button` with an angle is the default pattern. */
     trigger: PropTypes.element.isRequired,
-    /** The menu's rows: `Section`, `ButtonItem`, `LinkItem`, `CustomItem`. */
+    /** The menu's rows: `Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`. */
     children: PropTypes.node,
     /** Controlled open state. Pair it with `onOpenChange`; leave it out for an uncontrolled menu. */
+    open: PropTypes.bool,
+    /** Deprecated alias for `open`. */
     isOpen: PropTypes.bool,
     /** Whether an uncontrolled menu starts open. */
     defaultOpen: PropTypes.bool,
-    /** Called with the next open state (a boolean) when the menu opens or closes: trigger press, outside click, Escape or picking a row. */
+    /** Called with the next open state and ui-sdk's change details (`reason`, `event`, `source`, `cancel()`) when the menu opens or closes: trigger press, outside press, Escape or picking a row. Calling `cancel()` keeps the menu as it is. */
     onOpenChange: PropTypes.func,
     /** Side and alignment against the trigger, such as `bottom-start` (default), `top-end` or `right`. A bare side centers the menu on that side. */
     placement: PropTypes.oneOf(FLOATING_PLACEMENTS),

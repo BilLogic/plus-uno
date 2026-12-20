@@ -106,7 +106,7 @@ export const Saved = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const flag = await canvas.findByRole('status');
+        const flag = await canvas.findByRole('listitem', { name: 'Profile saved' });
         await expect(flag).toBeInTheDocument();
         await expect(within(flag).getByText('Profile saved')).toBeInTheDocument();
         await expect(within(flag).getByText('Preferred name is now “Ben C.”')).toBeInTheDocument();
@@ -501,10 +501,10 @@ export const TestDisabledMenuItems = {
         await userEvent.click(moreBtn);
 
         const leadItem = await body.findByRole('menuitem', { name: 'Make lead tutor' });
-        await expect(leadItem).toBeDisabled();
+        await expect(leadItem).toHaveAttribute('aria-disabled', 'true');
 
         const moveItem = body.getByRole('menuitem', { name: 'Move to another supervisor' });
-        await expect(moveItem).toBeDisabled();
+        await expect(moveItem).toHaveAttribute('aria-disabled', 'true');
     },
 };
 

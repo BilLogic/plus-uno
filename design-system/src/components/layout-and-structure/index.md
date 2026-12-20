@@ -2,7 +2,7 @@
 
 # Layout and structure
 
-4 components. Each row links to the generated facts; the three columns after it are the
+5 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -17,15 +17,20 @@ authored half, counted rather than assumed.
 - **[ScrollBar](ScrollBar/index.md)** — Use `ScrollBar` when a region has to scroll inside a page that does not — a long list in a fixed panel, a wide table in a narrow column. It caps the height, turns on overflow, and applies the design system's thin scrollbar so the region does not draw the platform's default one.
   - For a long list that should page rather than scroll, use `Pagination`.
   - For content the user opens rather than scrolls past, use `Accordion`.
+- **[Separator](Separator/index.md)** — Use `Separator` between two groups of content when space alone does not keep them apart. The Log in card uses it, with the word "or", between the log in buttons and Try a demo.
+  - For groups that each have a title, use `Section` or `Card`; the title and space already separate them.
+  - For lines between the rows of a list or table, use the lines `Accordion`, `SettingRow` and `Table` draw themselves.
+  - For groups of rows in a menu, use the line a `DropdownMenu` section draws itself.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [Accordion](Accordion/index.md) | 10 | ✅ | ✅ | ✅ |
+| [Accordion](Accordion/index.md) | 13 | ✅ | ✅ | ✅ |
 | [Carousel](Carousel/index.md) | 15 | ✅ | ✅ | ✅ |
 | [PageHeader](PageHeader/index.md) | 8 | ✅ | ✅ | ✅ |
 | [ScrollBar](ScrollBar/index.md) | 7 | ✅ | ✅ | ✅ |
+| [Separator](Separator/index.md) | 4 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 4/4 (100%) · Correct/incorrect 4/4 (100%) · Accessibility 4/4 (100%)
+**Authored coverage:** When to use 5/5 (100%) · Correct/incorrect 5/5 (100%) · Accessibility 5/5 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

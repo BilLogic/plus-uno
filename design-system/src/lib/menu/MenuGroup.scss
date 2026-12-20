@@ -40,6 +40,8 @@
     background: none;
     text-decoration: none;
     cursor: pointer;
+    // A press on a row never selects its words, as on a button.
+    user-select: none;
 
     @include plus-state((
         hovered: (background-color: var(--ds-background-neutral-subtle-hovered)),
@@ -48,7 +50,7 @@
         disabled: (color: var(--ds-text-disabled)),
     // Inset, as OptionRow draws it: a row runs the menu's full width and the
     // menu scrolls, so a ring outside the edge was clipped at both sides.
-    ), $ring-offset: calc(-1 * var(--focus-ring-width)));
+    ), $ring-offset: calc(-1 * var(--focus-ring-width)), $selected-selector: '&.plus-menu-item--selected');
 }
 
 .plus-menu-item-icon {

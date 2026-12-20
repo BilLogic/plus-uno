@@ -276,7 +276,7 @@ export const LessonComplete = {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Lessons' })).toBeInTheDocument();
 
-        const flag = await canvas.findByRole('status');
+        const flag = await canvas.findByRole('listitem', { name: 'Lesson complete' });
         await expect(flag).toBeInTheDocument();
 
         await expect(canvas.getByText('Start next')).toBeInTheDocument();
@@ -551,9 +551,9 @@ export const TestResumeToFinish = {
         // Flag has title only, no body and no Undo
         const flag = canvas.getByText('Lesson complete');
         await expect(flag).toBeInTheDocument();
-        const flagAlert = canvas.getByRole('status');
-        await expect(within(flagAlert).queryByRole('button', { name: /Undo/i })).toBeNull();
-        await expect(flagAlert.querySelectorAll('p').length).toBe(0);
+        const flagItem = canvas.getByRole('listitem', { name: 'Lesson complete' });
+        await expect(within(flagItem).queryByRole('button', { name: /Undo/i })).toBeNull();
+        await expect(flagItem.querySelectorAll('p').length).toBe(0);
 
         // Finished lesson shows Done in catalog
         const finishedCard = canvas.getByRole('button', { name: /Using Motivational Strategies/ });

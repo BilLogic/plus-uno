@@ -219,7 +219,7 @@ const MENU_GROUP = 'lib/menu/MenuGroup.scss';
 test('Menu item: neutral hovered and pressed, selected neutral ink, focus ring inside only', () => {
   expectRule(MENU_GROUP, '.plus-menu-item:hover', { 'background-color': layer('--ds-background-neutral-subtle-hovered') });
   expectRule(MENU_GROUP, '.plus-menu-item:active', { 'background-color': layer('--ds-background-neutral-subtle-pressed') });
-  expectRule(MENU_GROUP, '.plus-menu-item[aria-current=true]', { 'background-color': layer('--ds-background-selected') });
+  expectRule(MENU_GROUP, '.plus-menu-item.plus-menu-item--selected', { 'background-color': layer('--ds-background-selected') });
   // Inside the row: a row spans the scrolling menu's full width, so a ring outside it is clipped.
   expectRule(MENU_GROUP, '.plus-menu-item:focus-visible', DS_RING_INSIDE);
   expectNoFill(MENU_GROUP, '.plus-menu-item:focus-visible');
@@ -239,11 +239,11 @@ test('Tabs: neutral subtle hovered and pressed on every tab, focus a ring with n
   expectRule(TABS, '.plus-tab:focus-visible', { outline: DS_RING });
 
   // Selection rests on the bar and the ink, so a selected tab takes the same steps.
-  expectRule(TABS, `${DEFAULT_TAB}[data-active]:hover`, { 'background-color': hovered });
-  expectRule(TABS, `${DEFAULT_TAB}[data-active]:active`, { 'background-color': pressed });
+  expectRule(TABS, `${DEFAULT_TAB}[data-selected]:hover`, { 'background-color': hovered });
+  expectRule(TABS, `${DEFAULT_TAB}[data-selected]:active`, { 'background-color': pressed });
 
   // The docs canvas's forced states draw the same steps.
-  expectRule(TABS, '.plus-tab.pseudo-pressed:not([data-disabled]):not([data-active])', { 'background-color': pressed });
+  expectRule(TABS, '.plus-tab.pseudo-pressed:not([data-disabled]):not([data-selected])', { 'background-color': pressed });
   expectNoFill(TABS, '.plus-tab.pseudo-focus:not([data-disabled])');
 });
 

@@ -1,15 +1,16 @@
 /**
- * `Tabs`, on Base UI's `Tabs`.
+ * `Tabs`, on ui-sdk's `Tabs`.
  *
- * Base UI owns the WAI-ARIA tabs pattern itself (roving tabindex, arrow-key
+ * ui-sdk owns the WAI-ARIA tabs pattern itself (roving tabindex, arrow-key
  * navigation, the `aria-controls`/`aria-labelledby` pairing) — these tests
- * cover this wrapper's own contract: the `eventKey`/`activeKey`/`onSelect`
- * vocabulary, the appearance/alignment classes, the narrow forms, and that arbitrary props
- * still reach the underlying tab.
+ * cover this wrapper's own contract: the `value`/`defaultValue`/`onValueChange`
+ * and legacy `eventKey`/`activeKey`/`onSelect` vocabulary, the appearance/alignment
+ * classes, the narrow forms, and that arbitrary props still reach the underlying tab.
  */
 import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import Tabs from './Tabs';
 import Dialog from '@/components/messaging/Dialog';
 import Frame from '@/templates/Frame/Frame';
@@ -17,10 +18,10 @@ import { PageWidthContext } from '@/lib/pageWidth';
 
 const renderTabs = (props = {}) =>
     render(
-        <Tabs defaultActiveKey="one" {...props}>
-            <Tabs.Tab eventKey="one">One</Tabs.Tab>
-            <Tabs.Tab eventKey="two">Two</Tabs.Tab>
-            <Tabs.Tab eventKey="three">Three</Tabs.Tab>
+        <Tabs defaultValue="one" {...props}>
+            <Tabs.Tab value="one">One</Tabs.Tab>
+            <Tabs.Tab value="two">Two</Tabs.Tab>
+            <Tabs.Tab value="three">Three</Tabs.Tab>
         </Tabs>,
     );
 
@@ -47,9 +48,9 @@ describe('Tabs — roles', () => {
 
     it('marks a disabled tab disabled', () => {
         render(
-            <Tabs defaultActiveKey="one">
-                <Tabs.Tab eventKey="one">One</Tabs.Tab>
-                <Tabs.Tab eventKey="two" isDisabled>
+            <Tabs defaultValue="one">
+                <Tabs.Tab value="one">One</Tabs.Tab>
+                <Tabs.Tab value="two" disabled>
                     Two
                 </Tabs.Tab>
             </Tabs>,
@@ -61,11 +62,11 @@ describe('Tabs — roles', () => {
 describe('Tabs — panels', () => {
     const withPanels = (props = {}) =>
         render(
-            <Tabs defaultActiveKey="one" {...props}>
-                <Tabs.Tab eventKey="one">One</Tabs.Tab>
-                <Tabs.Tab eventKey="two">Two</Tabs.Tab>
-                <Tabs.Panel eventKey="one">First panel</Tabs.Panel>
-                <Tabs.Panel eventKey="two">Second panel</Tabs.Panel>
+            <Tabs defaultValue="one" {...props}>
+                <Tabs.Tab value="one">One</Tabs.Tab>
+                <Tabs.Tab value="two">Two</Tabs.Tab>
+                <Tabs.Panel value="one">First panel</Tabs.Panel>
+                <Tabs.Panel value="two">Second panel</Tabs.Panel>
             </Tabs>,
         );
 
@@ -90,9 +91,52 @@ describe('Tabs — panels', () => {
         expect(screen.queryByText('First panel')).not.toBeInTheDocument();
     });
 
-    it('puts the panel in the tab sequence, so keyboard users can reach its content', () => {
-        withPanels();
+    it('puts the panel in the tab sequence only when it holds nothing focusable', () => {
+        const { unmount } = withPanels();
         expect(screen.getByRole('tabpanel')).toHaveAttribute('tabindex', '0');
+        unmount();
+        render(
+            <Tabs defaultValue="one">
+                <Tabs.Tab value="one">First</Tabs.Tab>
+                <Tabs.Panel value="one"><button type="button">Save</button></Tabs.Panel>
+            </Tabs>,
+        );
+        expect(screen.getByRole('tabpanel')).not.toHaveAttribute('tabindex');
+    });
+
+    it('supports numeric keys, keeps last value when value becomes undefined, and supports legacy props', () => {
+        const onValueChange = vi.fn();
+        const { rerender } = render(
+            <Tabs value={1} onValueChange={onValueChange}>
+                <Tabs.Tab value={1}>First</Tabs.Tab>
+                <Tabs.Tab value={2}>Second</Tabs.Tab>
+                <Tabs.Panel value={1}>Panel 1</Tabs.Panel>
+                <Tabs.Panel value={2}>Panel 2</Tabs.Panel>
+            </Tabs>,
+        );
+        fireEvent.click(screen.getByRole('tab', { name: 'Second' }));
+        expect(onValueChange).toHaveBeenCalledWith(2, expect.anything());
+
+        rerender(
+            <Tabs value={2} onValueChange={onValueChange}>
+                <Tabs.Tab value={1}>First</Tabs.Tab>
+                <Tabs.Tab value={2}>Second</Tabs.Tab>
+                <Tabs.Panel value={1}>Panel 1</Tabs.Panel>
+                <Tabs.Panel value={2}>Panel 2</Tabs.Panel>
+            </Tabs>,
+        );
+        expect(screen.getByText('Panel 2')).toBeInTheDocument();
+
+        // Passing value={undefined} after a controlled value leaves the last one in place.
+        rerender(
+            <Tabs value={undefined} onValueChange={onValueChange}>
+                <Tabs.Tab value={1}>First</Tabs.Tab>
+                <Tabs.Tab value={2}>Second</Tabs.Tab>
+                <Tabs.Panel value={1}>Panel 1</Tabs.Panel>
+                <Tabs.Panel value={2}>Panel 2</Tabs.Panel>
+            </Tabs>,
+        );
+        expect(screen.getByText('Panel 2')).toBeInTheDocument();
     });
 });
 
@@ -251,6 +295,42 @@ describe('Tabs — overflow collapse', () => {
         expect(screen.getByText('Panel e')).toBeInTheDocument();
     });
 
+    it('lets an agent read the folded selection, choose a folded tab by key or label, and blocks disabled tabs', async () => {
+        const agent = createAgent();
+        const onValueChange = vi.fn();
+        render(
+            <Tabs defaultValue="a" aria-label="Sections" onValueChange={onValueChange}>
+                <Tabs.Tab value="a">Tab a</Tabs.Tab>
+                <Tabs.Tab value="b">Tab b</Tabs.Tab>
+                <Tabs.Tab value="c">Tab c</Tabs.Tab>
+                <Tabs.Tab value="d">Tab d</Tabs.Tab>
+                <Tabs.Tab value="e">Tab e</Tabs.Tab>
+                <Tabs.Tab value="f" disabled>Tab f</Tabs.Tab>
+                <Tabs.Panel value="d">Panel d</Tabs.Panel>
+                <Tabs.Panel value="e">Panel e</Tabs.Panel>
+            </Tabs>,
+        );
+
+        const entry = agent.snapshot().find((c) => c.component === 'tabs');
+        expect(entry).toBeDefined();
+        expect(entry.label).toBe('Sections');
+
+        await agent.act({ steps: [{ ref: entry.ref, action: 'setValue', args: ['e'] }] });
+        expect(onValueChange).toHaveBeenLastCalledWith('e', expect.anything());
+        expect(agent.snapshot().find((c) => c.ref === entry.ref).value).toBe('e');
+        expect(screen.getByRole('tab', { name: /^More/ })).toHaveAttribute('aria-selected', 'true');
+        expect(screen.getByText('Panel e')).toBeInTheDocument();
+
+        await agent.act({ steps: [{ ref: entry.ref, action: 'setValue', args: ['Tab d'] }] });
+        expect(onValueChange).toHaveBeenLastCalledWith('d', expect.anything());
+        expect(screen.getByText('Panel d')).toBeInTheDocument();
+
+        const beforeDisabled = agent.snapshot().find((c) => c.ref === entry.ref).value;
+        const blocked = await agent.act({ steps: [{ ref: entry.ref, action: 'setValue', args: ['f'] }] });
+        expect(blocked.ok).toBe(false);
+        expect(agent.snapshot().find((c) => c.ref === entry.ref).value).toBe(beforeDisabled);
+    });
+
     it('moves from the last visible tab to More and back with the arrow keys', async () => {
         const user = userEvent.setup();
         renderFolded();
@@ -260,6 +340,17 @@ describe('Tabs — overflow collapse', () => {
         expect(more).toHaveFocus();
         await user.keyboard('{ArrowLeft}');
         expect(screen.getByRole('tab', { name: 'Tab c' })).toHaveFocus();
+    });
+
+    it('keeps More out of the tab order until it holds the selection, and selects the tab an arrow key lands on from More', async () => {
+        const user = userEvent.setup();
+        renderFolded();
+        const more = screen.getByRole('tab', { name: /^More/ });
+        expect(more).toHaveAttribute('tabindex', '-1');
+        more.focus();
+        await user.keyboard('{ArrowLeft}');
+        expect(screen.getByRole('tab', { name: 'Tab c' })).toHaveFocus();
+        expect(screen.getByRole('tab', { name: 'Tab c' })).toHaveAttribute('aria-selected', 'true');
     });
 
     it('loops through More: the first tab steps back onto it, End and Home bracket the strip', async () => {
@@ -343,6 +434,22 @@ describe('Tabs — narrow', () => {
         await waitFor(() => expect(screen.queryAllByRole('menuitemradio')).toHaveLength(0));
         expect(screen.getByRole('button', { name: 'Inactive' })).toBeInTheDocument();
         expect(screen.getByText('Inactive list')).toBeInTheDocument();
+    });
+
+    it('menu: opens on the checked row when it is not the first, by keyboard and by mouse', async () => {
+        const user = userEvent.setup();
+        renderViews({ overflow: 'menu', defaultActiveKey: 'Inactive' });
+        const trigger = screen.getByRole('button', { name: 'Inactive' });
+        const checked = () => screen.getByRole('menuitemradio', { name: 'Inactive' });
+        trigger.focus();
+        await user.keyboard('{Enter}');
+        await waitFor(() => expect(checked()).toHaveFocus());
+        await user.keyboard('{ArrowDown}');
+        expect(screen.getByRole('menuitemradio', { name: 'All' })).toHaveFocus();
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+        await user.click(trigger);
+        await waitFor(() => expect(checked()).toHaveFocus());
     });
 
     it('menu: names the trigger from the strip label and labels the panel with it', () => {

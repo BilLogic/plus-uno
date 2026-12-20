@@ -401,13 +401,13 @@ export const ViewInSchedule = {
         await userEvent.click(within(flag).getByRole('button', { name: 'View in schedule' }));
         await waitFor(() => expect(canvas.queryByText(SIGNED_UP)).toBeNull());
         await expect(pill(canvas, 'Mine')).toHaveAttribute('aria-selected', 'true');
-        await expect(canvas.getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
+        await expect(canvas.getByRole('radio', { name: 'Calendar' })).toHaveAttribute('aria-checked', 'true');
         await expect(canvas.getByText('Nov 30 to Dec 4')).toBeInTheDocument();
         const first = canvas.getByRole('list', { name: 'Tue, Dec 1' });
         await expect(within(first).getByText('New').closest('[tabindex="0"]')).toHaveAccessibleDescription('You signed up for Tuesdays');
         await waitFor(() => expect(within(first).getByRole('button', { name: 'Westview K-8, Tue, Dec 1' })).toHaveFocus());
 
-        await userEvent.click(canvas.getByRole('button', { name: 'List' }));
+        await userEvent.click(canvas.getByRole('radio', { name: 'List' }));
         await expect(canvas.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: Semester');
         await userEvent.click(pill(canvas, 'All sessions'));
         const westview = rowFor(canvas, 'All sessions', 'Ms. Adeyemi, period 6');
@@ -1257,7 +1257,7 @@ export const ScheduleCalendar = calendarStory({
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const grid = await canvas.findByRole('group', { name: 'Calendar, Nov 16 to 20' });
-        await expect(canvas.getByRole('button', { name: 'Calendar' })).toHaveAttribute('aria-pressed', 'true');
+        await expect(canvas.getByRole('radio', { name: 'Calendar' })).toHaveAttribute('aria-checked', 'true');
         await expect(hoursOf(canvasElement)).toEqual(['12 PM', '1 PM', '2 PM', '3 PM', '4 PM']);
         const today = within(grid).getByRole('list', { name: 'Thu, Nov 19' });
         await expect(today).toHaveTextContent('Join opens 3:15 PM');

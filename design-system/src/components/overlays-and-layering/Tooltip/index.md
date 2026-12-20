@@ -2,7 +2,7 @@
 
 # Tooltip
 
-One line of help on hover or focus, built on Base UI.
+One line of help on hover or focus, built on `@ui-sdk/react/tooltip`.
 
 Also asked as: hover hint, hover text.
 
@@ -25,9 +25,9 @@ Also asked as: hover hint, hover text.
 Use `Tooltip` for a short label on a control whose purpose is not obvious from
 what you can see — an icon-only `IconButton`, a truncated cell, an abbreviation.
 It wraps a single trigger element and shows on hover and focus by default,
-after `250` ms, hiding `400` ms after you leave.
+after `600` ms of hover, at once on keyboard focus, and hides when you leave.
 
-`show` opens or closes it from outside. Set `show` back to undefined to hand
+`open` opens or closes it from outside. Set `open` back to undefined to hand
 the tooltip back to hover and focus: it stays open while keyboard focus is on
 its trigger and closes otherwise. A pointer resting on the trigger does not
 keep it open.
@@ -48,12 +48,12 @@ Tooltip reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
-### Let the component drive hover and focus rather than passing `show`. {#let-the-component-drive-hover-and-focus-rather-than-passing-show}
+### Let the component drive hover and focus rather than passing `open`. {#let-the-component-drive-hover-and-focus-rather-than-passing-open}
 
 ```jsx
-// Incorrect — once `show` is defined, `trigger`, `delayShow` and `delayHide`
-// are ignored, and the tooltip is only as visible as `show` says.
-<Tooltip text="Saved" show={justSaved} trigger="hover" delayHide={2000}>
+// Incorrect — once `open` is defined, `trigger`, `delayShow` and `delayHide`
+// are ignored, and the tooltip is only as visible as `open` says.
+<Tooltip text="Saved" open={justSaved} trigger="hover" delayHide={2000}>
   <Button appearance="primary" text="Save" />
 </Tooltip>
 
@@ -191,9 +191,10 @@ Same group: `Popup`
 | `children` | node (required) | — | The single element that triggers the tooltip. Anything that is not an element is wrapped in a span. |
 | `id` | string | — | Id set on the tooltip popup. |
 | `className` | string | `''` | Extra class on the tooltip popup. |
-| `show` | bool | — | Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger. |
-| `delayShow` | number | `250` | Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 250. |
-| `delayHide` | number | `400` | Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 400. |
+| `open` | bool | — | Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger. |
+| `show` | bool | — | Deprecated alias for `open`. |
+| `delayShow` | number | `600` | Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 600. |
+| `delayHide` | number | `0` | Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0. |
 
 ## Variants
 

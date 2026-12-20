@@ -51,7 +51,7 @@ authored half, counted rather than assumed.
 - **[DateTimePicker](DateTimePicker/index.md)** — Use `DateTimePicker` when a date and a time are one combined answer, such as a session's start or a deadline. The date's form value is ISO `YYYY-MM-DD`; the field shows what was typed.
   - For a date or date range with no time, use `DatePicker`.
   - For a time of day with no date, use `TimePicker`.
-- **[DropdownMenu](DropdownMenu/index.md)** — Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links (`Section`, `ButtonItem`, `LinkItem`, `CustomItem`).
+- **[DropdownMenu](DropdownMenu/index.md)** — Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links (`Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`).
   - For picking a value in a form field, use `Select`.
   - For picking a single view or filter value from a button, use `PopupSelect`.
   - For one primary action joined to an angle menu of related actions, use `SplitButton`.
@@ -178,12 +178,12 @@ authored half, counted rather than assumed.
 | [Comment](Comment/index.md) | 14 | ✅ | ✅ | ✅ |
 | [DatePicker](DatePicker/index.md) | 26 | ✅ | ✅ | ✅ |
 | [DateTimePicker](DateTimePicker/index.md) | 31 | ✅ | ✅ | ✅ |
-| [DropdownMenu](DropdownMenu/index.md) | 17 | ✅ | ✅ | ✅ |
+| [DropdownMenu](DropdownMenu/index.md) | 18 | ✅ | ✅ | ✅ |
 | [Fieldset](Fieldset.md) | 11 | ✅ | ✅ | ✅ |
 | [FileItem](FileItem/index.md) | 15 | ✅ | ✅ | ✅ |
 | [FileUpload](FileUpload/index.md) | 20 | ✅ | ✅ | ✅ |
 | [FilterButton](FilterButton/index.md) | 13 | ✅ | ✅ | ✅ |
-| [FilterMenu](FilterMenu/index.md) | 16 | ✅ | ✕ | ✅ |
+| [FilterMenu](FilterMenu/index.md) | 17 | ✅ | ✕ | ✅ |
 | [FooterActions](FooterActions/index.md) | 4 | ✅ | ✅ | ✅ |
 | [IconButton](IconButton/index.md) | 15 | ✅ | ✅ | ✅ |
 | [InlineEditableTextfield](InlineEditableTextfield/index.md) | 21 | ✕ | ✕ | ✕ |
@@ -192,11 +192,11 @@ authored half, counted rather than assumed.
 | [PopupSelect](PopupSelect/index.md) | 18 | ✅ | ✕ | ✅ |
 | [Radio](Radio/index.md) | 28 | ✅ | ✅ | ✅ |
 | [RadioGroup](RadioGroup/index.md) | 25 | ✅ | ✅ | ✅ |
-| [Range](Range/index.md) | 13 | ✅ | ✅ | ✅ |
-| [Rating](Rating/index.md) | 14 | ✅ | ✅ | ✅ |
+| [Range](Range/index.md) | 15 | ✅ | ✅ | ✅ |
+| [Rating](Rating/index.md) | 17 | ✅ | ✅ | ✅ |
 | [RichTextEditor](RichTextEditor/index.md) | 17 | ✅ | ✅ | ✅ |
 | [SearchField](SearchField/index.md) | 36 | ✅ | ✅ | ✅ |
-| [SegmentedControl](SegmentedControl/index.md) | 10 | ✅ | ✅ | ✅ |
+| [SegmentedControl](SegmentedControl/index.md) | 12 | ✅ | ✅ | ✅ |
 | [Select](Select/index.md) | 45 | ✅ | ✅ | ✅ |
 | [SettingRow](SettingRow/index.md) | 11 | ✅ | ✅ | ✅ |
 | [SplitButton](SplitButton/index.md) | 3 | ✅ | ✅ | ✅ |
@@ -204,7 +204,7 @@ authored half, counted rather than assumed.
 | [TextArea](TextArea/index.md) | 33 | ✅ | ✅ | ✅ |
 | [TextField](TextField/index.md) | 41 | ✅ | ✅ | ✅ |
 | [TimePicker](TimePicker/index.md) | 16 | ✅ | ✅ | ✅ |
-| [Toggle](Toggle/index.md) | 18 | ✅ | ✅ | ✅ |
+| [Toggle](Toggle/index.md) | 23 | ✅ | ✅ | ✅ |
 | [TreeSelect](TreeSelect/index.md) | 18 | ✅ | ✅ | ✅ |
 
 **Authored coverage:** When to use 38/39 (97%) · Correct/incorrect 36/39 (92%) · Accessibility 38/39 (97%)

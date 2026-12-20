@@ -226,7 +226,7 @@ export const Composer = {
         await userEvent.click(canvas.getByRole('switch', { name: 'Edge' }));
         await userEvent.click(canvas.getByRole('switch', { name: 'Key' }));
         await waitFor(() => expect(getComputedStyle(surface).boxShadow).toBe('none'));
-        await userEvent.click(canvas.getByRole('button', { name: 'Raised' }));
+        await userEvent.click(canvas.getByRole('radio', { name: 'Raised' }));
         await expect(within(canvasElement.querySelector('[data-slot="key"]')).getByText(/blur/)).toBeInTheDocument();
     },
 };
@@ -239,7 +239,7 @@ export const CrossSectionChart = {
         await waitFor(() => expect(canvasElement.querySelectorAll('[data-series] polyline')).toHaveLength(3));
         const title = canvasElement.querySelector('title').textContent;
         await expect(title).toMatch(/Blocking reaches \d+ px/);
-        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Dark' }));
+        await userEvent.click(within(canvasElement).getByRole('radio', { name: 'Dark' }));
         await expect(canvasElement.querySelector('[data-color-mode="dark"]')).not.toBeNull();
     },
 };

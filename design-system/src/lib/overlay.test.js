@@ -11,7 +11,9 @@ import {
     overlayMountOf,
     OverlayContainer,
     useBoundedOverlay,
-    useFloatingOverlay,
+    useLayer,
+    useLegacySurface,
+    escapeIsTaken,
     useOverlaySlot,
     useTooltipEscapeClaim,
     isPressInRaisedOverlay,
@@ -91,14 +93,12 @@ describe('subscribeOverlays', () => {
         expect(events).toEqual([{ type: 'focus-lost', count: 0 }]);
     });
 
-    it('passes on an Escape that only closed a Tooltip, and not one already handled', () => {
+    it('passes on an Escape that only closed a Tooltip', () => {
         const events = [];
         const unsubscribe = subscribeOverlays((event) => events.push(event));
         const fresh = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+        fresh.preventDefault();
         reportTooltipEscape(fresh);
-        const handled = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
-        handled.preventDefault();
-        reportTooltipEscape(handled);
         reportTooltipEscape(undefined);
         unsubscribe();
         expect(events).toEqual([{ type: 'tooltip-escape', count: 0, keyEvent: fresh }]);
@@ -274,7 +274,7 @@ describe('useBoundedOverlay', () => {
         expect(result.current).toBeNull();
     });
 
-    it('returns the container, boundary and side-pinned collision avoidance inside an OverlayContainer', () => {
+    it('returns the container and boundary inside an OverlayContainer', () => {
         const canvas = document.createElement('div');
         const card = document.createElement('div');
         const wrapper = ({ children }) => React.createElement(OverlayContainer, { container: canvas, boundary: card }, children);
@@ -282,7 +282,6 @@ describe('useBoundedOverlay', () => {
         expect(result.current).toEqual({
             container: canvas,
             collisionBoundary: card,
-            collisionAvoidance: { side: 'none', align: 'shift', fallbackAxisSide: 'none' },
         });
     });
 
@@ -301,84 +300,120 @@ describe('useBoundedOverlay', () => {
     });
 });
 
-describe('useFloatingOverlay', () => {
+describe('useLayer and escapeIsTaken', () => {
     afterEach(() => { document.body.innerHTML = ''; });
 
-    it('cancels and skips onOpenChange when not dismissible for dismiss reasons', () => {
+    it('cancels dismissible=false Escape and lets the event go so escapeIsTaken is false', () => {
+        const modalSurface = document.createElement('div');
+        document.body.appendChild(modalSurface);
         const onOpenChange = vi.fn();
-        const { result } = renderHook(() => useFloatingOverlay({
+        const { result } = renderHook(() => useLayer({
             dismissible: false,
+            open: true,
             onOpenChange,
         }));
 
-        for (const reason of ['outside-press', 'escape-key', 'focus-out']) {
-            const cancel = vi.fn();
-            result.current.onOpenChange(false, { reason, cancel });
-            expect(cancel).toHaveBeenCalledTimes(1);
-        }
-        expect(onOpenChange).not.toHaveBeenCalled();
-
-        const triggerCancel = vi.fn();
-        const details = { reason: 'trigger-press', cancel: triggerCancel };
-        result.current.onOpenChange(false, details);
-        expect(triggerCancel).not.toHaveBeenCalled();
-        expect(onOpenChange).toHaveBeenCalledWith(false, details);
-    });
-
-    it('cancels and skips onOpenChange for an outside press inside a raised overlay', () => {
-        document.body.innerHTML = `
-            <button id="owner"></button>
-            <div class="plus-modal-blanket"><button id="in-modal"></button></div>
-            <main id="page"></main>`;
-        const owner = document.getElementById('owner');
-        const inModal = document.getElementById('in-modal');
-        const page = document.getElementById('page');
-        const onOpenChange = vi.fn();
-
-        const { result } = renderHook(() => useFloatingOverlay({
-            anchor: { current: owner },
-            onOpenChange,
-        }));
-
+        const keyEvent = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+        keyEvent.preventDefault();
         const cancel = vi.fn();
-        result.current.onOpenChange(false, {
-            reason: 'outside-press',
-            event: { target: inModal },
-            cancel,
-        });
+        result.current.onOpenChange(false, { reason: 'escape-key', event: keyEvent, cancel });
+
         expect(cancel).toHaveBeenCalledTimes(1);
         expect(onOpenChange).not.toHaveBeenCalled();
-
-        const pageCancel = vi.fn();
-        const acceptedDetails = { reason: 'outside-press', event: { target: page }, cancel: pageCancel };
-        result.current.onOpenChange(false, acceptedDetails);
-        expect(pageCancel).not.toHaveBeenCalled();
-        expect(onOpenChange).toHaveBeenCalledWith(false, acceptedDetails);
+        expect(escapeIsTaken(keyEvent, modalSurface)).toBe(false);
     });
 
-    it('cancels escape-key and focus-out while an overlay is raised over the owner, and allows accepted closes', () => {
-        document.body.innerHTML = '<button id="owner"></button>';
-        const owner = document.getElementById('owner');
-        const onOpenChange = vi.fn();
-        const { result } = renderHook(() => useFloatingOverlay({
-            anchor: { current: owner },
-            onOpenChange,
-        }));
+    it('reports escapeIsTaken true when a dismissible layer opened inside surface is still open, and false when pinned', () => {
+        const surface = document.createElement('div');
+        const trigger = document.createElement('button');
+        surface.appendChild(trigger);
+        document.body.appendChild(surface);
 
-        const handle = open();
-        for (const reason of ['escape-key', 'focus-out']) {
+        const fresh = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+        const { result, rerender, unmount } = renderHook(
+            ({ open, dismissible }) => useLayer({ triggerNode: trigger, open, dismissible }),
+            { initialProps: { open: true, dismissible: true } },
+        );
+        expect(result.current.contentProps).toBeDefined();
+        expect(escapeIsTaken(fresh, surface)).toBe(true);
+
+        rerender({ open: true, dismissible: false });
+        expect(escapeIsTaken(fresh, surface)).toBe(false);
+
+        rerender({ open: false, dismissible: true });
+        expect(escapeIsTaken(fresh, surface)).toBe(false);
+        unmount();
+    });
+
+    it('reports escapeIsTaken true for any surface while the press comes from an open layer trigger', () => {
+        const elsewhere = document.createElement('div');
+        const trigger = document.createElement('button');
+        document.body.append(elsewhere, trigger);
+        const press = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+        trigger.dispatchEvent(press);
+
+        const { rerender, unmount } = renderHook(
+            ({ open }) => useLayer({ triggerNode: trigger, open }),
+            { initialProps: { open: true } },
+        );
+        expect(escapeIsTaken(press, elsewhere)).toBe(true);
+        rerender({ open: false });
+        expect(escapeIsTaken(press, elsewhere)).toBe(false);
+        unmount();
+        elsewhere.remove();
+        trigger.remove();
+    });
+
+    it('re-renders with the element when an anchor ref arrives after first render', () => {
+        const anchorRef = { current: null };
+        const { result, rerender } = renderHook(() => useLayer({ anchor: anchorRef }));
+        expect(result.current.contentProps.anchor).toBeUndefined();
+
+        const el = document.createElement('button');
+        anchorRef.current = el;
+        rerender();
+        expect(result.current.contentProps.anchor).toBe(el);
+    });
+
+    it('uses bounded container and -10000 collisionPadding inside OverlayContainer', () => {
+        const canvas = document.createElement('div');
+        const wrapper = ({ children }) => React.createElement(OverlayContainer, { container: canvas }, children);
+        const { result } = renderHook(() => useLayer({ placement: 'top' }), { wrapper });
+        expect(result.current.container).toBe(canvas);
+        expect(result.current.contentProps.collisionPadding).toBe(-10000);
+    });
+
+    it('keeps a moved layer open on press, focus-out, and Escape while a child or nested legacy surface is open', () => {
+        const popupEl = document.createElement('div');
+        const menuTrigger = document.createElement('button');
+        popupEl.appendChild(menuTrigger);
+        const menuEl = document.createElement('div');
+        const selectTrigger = document.createElement('button');
+        menuEl.appendChild(selectTrigger);
+        const selectList = document.createElement('div');
+        const option = document.createElement('div');
+        selectList.appendChild(option);
+        document.body.append(popupEl, menuEl, selectList);
+
+        const onOpenChange = vi.fn();
+        const { result } = renderHook(() => {
+            const layer = useLayer({ open: true, onOpenChange });
+            useLegacySurface(true, menuTrigger, menuEl);
+            useLegacySurface(true, selectTrigger, selectList);
+            return layer;
+        });
+
+        act(() => { result.current.contentProps.ref(popupEl); });
+
+        for (const [reason, event] of [
+            ['outside-press', { target: option }],
+            ['focus-out', { type: 'focusout', relatedTarget: option }],
+            ['escape-key', new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })],
+        ]) {
             const cancel = vi.fn();
-            result.current.onOpenChange(false, { reason, cancel });
+            result.current.onOpenChange(false, { reason, event, cancel });
             expect(cancel).toHaveBeenCalledTimes(1);
         }
         expect(onOpenChange).not.toHaveBeenCalled();
-
-        handle.release();
-        const acceptedCancel = vi.fn();
-        const details = { reason: 'escape-key', cancel: acceptedCancel };
-        result.current.onOpenChange(false, details);
-        expect(acceptedCancel).not.toHaveBeenCalled();
-        expect(onOpenChange).toHaveBeenCalledWith(false, details);
     });
 });
-

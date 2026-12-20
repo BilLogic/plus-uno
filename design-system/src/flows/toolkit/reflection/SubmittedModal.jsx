@@ -58,7 +58,7 @@ const SubmittedModal = ({ session, flowAnswers, leaveLabel, onEdit, onLeave }) =
                 inline
                 screenWidth="100%"
                 screenHeight="100%"
-                width="4-col"
+                width="6-col"
                 blanket="static"
                 keyboard={false}
                 showCloseButton={false}

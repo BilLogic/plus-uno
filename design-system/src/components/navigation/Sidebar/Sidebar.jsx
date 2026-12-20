@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { animate } from 'motion/react';
-import { Collapsible } from '@base-ui/react/collapsible';
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
+import { ControlsTrigger } from '@/lib/ControlsTrigger';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { measureRelativeBox } from '@/lib/navigationMotion';
 import Button from '../../forms-and-inputs/Button';
@@ -652,7 +653,13 @@ const Sidebar = ({
         ].filter(Boolean).join(' ');
 
         return (
-            <li key={item.id} className="plus-template-sidebar__item plus-template-sidebar__item--parent">
+            <Collapsible
+                key={item.id}
+                render={<li />}
+                className="plus-template-sidebar__item plus-template-sidebar__item--parent"
+                open={!shut}
+                onOpenChange={() => flip(setShutRows, item.id)}
+            >
                 <div className={['plus-template-sidebar__parent', shut && 'plus-template-sidebar__parent--shut'].filter(Boolean).join(' ')}>
                     {renderRow({
                         item,
@@ -661,17 +668,20 @@ const Sidebar = ({
                         onPress: select,
                         extra: shut ? <CountTag value={own.length} label={`${own.length} open tabs`} /> : undefined,
                     })}
-                    <IconButton
-                        className="plus-template-sidebar__twist"
-                        appearance="subtle"
-                        spacing="compact"
-                        icon={<Icon name="angle-down" size={12} />}
-                        label={`${shut ? 'Show' : 'Hide'} ${item.text} tabs`}
-                        tooltip={shut ? 'Show tabs' : 'Hide tabs'}
-                        aria-expanded={!shut}
-                        aria-controls={shut ? undefined : listId}
-                        data-redline="sidebar.icon-slot"
-                        onClick={() => flip(setShutRows, item.id)}
+                    <CollapsibleTrigger
+                        render={(triggerProps) => (
+                            <IconButton
+                                {...triggerProps}
+                                className="plus-template-sidebar__twist"
+                                appearance="subtle"
+                                spacing="compact"
+                                icon={<Icon name="angle-down" size={12} />}
+                                label={`${shut ? 'Show' : 'Hide'} ${item.text} tabs`}
+                                tooltip={shut ? 'Show tabs' : 'Hide tabs'}
+                                aria-controls={shut ? undefined : listId}
+                                data-redline="sidebar.icon-slot"
+                            />
+                        )}
                     />
                     <IconButton
                         className="plus-template-sidebar__close-all"
@@ -684,30 +694,30 @@ const Sidebar = ({
                         onClick={() => handleCloseAllTabs(item)}
                     />
                 </div>
-                {shut ? null : (
-                    <ul id={listId} className="plus-template-sidebar__tabs" aria-label={`Open ${item.text}`}>
-                        {shown.map((tab, index) => tabRow(item, tab, more <= 0 && index === shown.length - 1))}
-                        {more > 0 ? (
-                            <Collapsible.Root
-                                render={<li />}
-                                className="plus-template-sidebar__tab plus-template-sidebar__tab--last plus-template-sidebar__tab--more"
-                                open={all}
-                                onOpenChange={() => flip(setShowingAll, item.id)}
+                <CollapsiblePanel
+                    render={<ul id={listId} className="plus-template-sidebar__tabs" aria-label={`Open ${item.text}`} />}
+                >
+                    {shown.map((tab, index) => tabRow(item, tab, more <= 0 && index === shown.length - 1))}
+                    {more > 0 ? (
+                        <Collapsible
+                            render={<li />}
+                            className="plus-template-sidebar__tab plus-template-sidebar__tab--last plus-template-sidebar__tab--more"
+                            open={all}
+                            onOpenChange={() => flip(setShowingAll, item.id)}
+                        >
+                            <ControlsTrigger
+                                className="plus-template-sidebar__row"
+                                data-redline="sidebar.row"
+                                // The extra tabs are rows of the list this row sits in, so it points at that list, not at a panel of its own.
+                                controls={listId}
                             >
-                                <Collapsible.Trigger
-                                    className="plus-template-sidebar__row"
-                                    data-redline="sidebar.row"
-                                    // The extra tabs are rows of the list this row sits in, so it points at that list, not at a panel of its own.
-                                    render={(props) => <button {...props} aria-controls={listId} />}
-                                >
-                                    <span className="plus-template-sidebar__slot" aria-hidden="true" data-redline="sidebar.icon-slot" />
-                                    <span className="plus-template-sidebar__label" data-redline="sidebar.label">{all ? 'Show less' : `Show ${more} more`}</span>
-                                </Collapsible.Trigger>
-                            </Collapsible.Root>
-                        ) : null}
-                    </ul>
-                )}
-            </li>
+                                <span className="plus-template-sidebar__slot" aria-hidden="true" data-redline="sidebar.icon-slot" />
+                                <span className="plus-template-sidebar__label" data-redline="sidebar.label">{all ? 'Show less' : `Show ${more} more`}</span>
+                            </ControlsTrigger>
+                        </Collapsible>
+                    ) : null}
+                </CollapsiblePanel>
+            </Collapsible>
         );
     };
 
@@ -734,7 +744,7 @@ const Sidebar = ({
             );
         } else if (group.title) {
             title = (
-                <Collapsible.Trigger
+                <CollapsibleTrigger
                     className={['plus-template-sidebar__title', shut && 'plus-template-sidebar__title--shut'].filter(Boolean).join(' ')}
                     data-redline="sidebar.title"
                 >
@@ -742,7 +752,7 @@ const Sidebar = ({
                     <span className="plus-template-sidebar__caret" aria-hidden="true">
                         <Icon name="angle-down" />
                     </span>
-                </Collapsible.Trigger>
+                </CollapsibleTrigger>
             );
         }
 
@@ -750,7 +760,7 @@ const Sidebar = ({
 
         if (group.title && !locked) {
             return (
-                <Collapsible.Root
+                <Collapsible
                     key={group.id}
                     className="plus-template-sidebar__group"
                     role="group"
@@ -760,10 +770,10 @@ const Sidebar = ({
                     onOpenChange={() => toggleGroup(group.id)}
                 >
                     {title}
-                    <Collapsible.Panel render={<ul />} className="plus-template-sidebar__list">
+                    <CollapsiblePanel render={<ul />} className="plus-template-sidebar__list">
                         {list}
-                    </Collapsible.Panel>
-                </Collapsible.Root>
+                    </CollapsiblePanel>
+                </Collapsible>
             );
         }
 

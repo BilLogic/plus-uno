@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useRef, useState 
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Dialog } from '@base-ui/react/dialog';
-import { openOverlayCount } from '@/lib/overlay';
+import { openOverlayCount, escapeIsTaken } from '@/lib/overlay';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { Heading, Icon, IconButton } from '@/components';
@@ -78,6 +78,7 @@ export const PanelOverlay = ({
     const reduced = useMotionReduced();
     const keyboard = useKeyboardOpen(isOpen);
     const closedBy = useRef(null);
+    const popupRef = useRef(null);
     // A new open forgets how the last one closed.
     useEffect(() => { if (isOpen) closedBy.current = null; }, [isOpen]);
 
@@ -96,7 +97,7 @@ export const PanelOverlay = ({
         if (OVERLAY_DISMISS_REASONS.has(reason)) {
             // An open modal owns Escape and presses; an Escape a control inside already handled stays handled.
             if (openOverlayCount() > 0) return keep();
-            if (reason === 'escape-key' && event?.defaultPrevented) return keep();
+            if (reason === 'escape-key' && escapeIsTaken(event, popupRef.current)) return keep();
             // A press on the trigger is its own toggle: closing here would let it reopen.
             if (reason === 'outside-press' && triggerRef?.current?.contains(event?.target)) return keep();
         }
@@ -108,6 +109,7 @@ export const PanelOverlay = ({
         <Dialog.Root open={isOpen} onOpenChange={handleOpenChange} modal={false}>
             <Dialog.Portal container={container}>
                 <Dialog.Popup
+                    ref={popupRef}
                     role="complementary"
                     aria-label={label}
                     tabIndex={-1}

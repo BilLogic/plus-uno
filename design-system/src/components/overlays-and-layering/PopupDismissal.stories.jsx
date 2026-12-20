@@ -155,7 +155,7 @@ TriggerSemantics.play = async ({ canvasElement }) => {
  * A Modal the popup raised does not count as "away".
  *
  * The AI chat popup raises a confirm (clear chat). The Modal portals to the
- * document, outside the popup, so Base UI hears a press in it as an outside
+ * document, outside the popup, so ui-sdk hears a press in it as an outside
  * press. The popup stays open under the Modal's Blanket instead.
  */
 const RaisedModal = () => {

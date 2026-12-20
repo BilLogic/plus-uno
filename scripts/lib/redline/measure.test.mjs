@@ -103,8 +103,7 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
       table { border-collapse: collapse; width: 100%; }
       .plus-template-card { width: 200px; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1); }
       .plus-template-card-inner { display: flex; padding: 16px; }
-      .pos { position: absolute; z-index: 400; left: 300px; top: 340px; }
-      .plus-dropdown-menu { width: 180px; height: 80px; }
+      .plus-dropdown-menu { position: absolute; z-index: 400; left: 300px; top: 340px; width: 180px; height: 80px; }
       #trigger { position: absolute; left: 300px; top: 304px; width: 100px; height: 32px; }
       #plus-docs-fab-root button { position: fixed; right: 0; bottom: 0; }
     </style></head><body>
@@ -117,7 +116,7 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
       <div class="plus-template-section"><div class="plus-template-section-content"><table class="plus-table"><tr><td>Name</td><td>Grade</td></tr></table></div></div>
       <div class="plus-template-card plus-template-card--surface-raised"><div class="plus-template-card-inner">Today</div></div>
       <button id="trigger" aria-controls="m1" aria-expanded="true">Actions</button>
-      <div class="pos plus-dropdown-menu-positioner" data-side="bottom" data-align="start"><div class="plus-dropdown-menu" role="menu" id="m1">Edit</div></div>
+      <div class="plus-dropdown-menu" role="menu" id="m1" data-side="bottom" data-align="start">Edit</div>
       <div id="plus-docs-fab-root"><button class="plus-btn plus-btn--primary">Docs</button></div>
     </body></html>`);
     // The layout rules never see an element measured only for its text.
@@ -154,10 +153,9 @@ test('measure: returns the boxes, gaps, insets, rows and controls the judge need
     assert.equal(card.floats, false, 'a card in the page flow does not float');
     assert.equal(one((e) => e.parent === card.id, 'card inner').inset[3], 16);
 
-    const positioner = one((e) => e.classes.includes('plus-dropdown-menu-positioner'), 'positioner');
-    assert.equal(positioner.zIndex, 400);
-    assert.equal(positioner.floats, true);
     const menu = one((e) => e.popup, 'popup surface');
+    assert.equal(menu.zIndex, 400);
+    assert.equal(menu.floats, true);
     assert.deepEqual(menu.popup, { side: 'bottom', align: 'start', trigger: { left: 300, top: 304, width: 100, height: 32 } });
     assert.equal(menu.role, 'menu');
 
