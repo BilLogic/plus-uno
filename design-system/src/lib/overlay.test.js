@@ -429,6 +429,25 @@ describe('useLayer and escapeIsTaken', () => {
         unmount();
     });
 
+    it('reports escapeIsTaken true for any surface while the press comes from an open layer trigger', () => {
+        const elsewhere = document.createElement('div');
+        const trigger = document.createElement('button');
+        document.body.append(elsewhere, trigger);
+        const press = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+        trigger.dispatchEvent(press);
+
+        const { rerender, unmount } = renderHook(
+            ({ open }) => useLayer({ triggerNode: trigger, open }),
+            { initialProps: { open: true } },
+        );
+        expect(escapeIsTaken(press, elsewhere)).toBe(true);
+        rerender({ open: false });
+        expect(escapeIsTaken(press, elsewhere)).toBe(false);
+        unmount();
+        elsewhere.remove();
+        trigger.remove();
+    });
+
     it('re-renders with the element when an anchor ref arrives after first render', () => {
         const anchorRef = { current: null };
         const { result, rerender } = renderHook(() => useLayer({ anchor: anchorRef }));

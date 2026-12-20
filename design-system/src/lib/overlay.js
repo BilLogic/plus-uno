@@ -391,10 +391,13 @@ function collectChildSurfaces(root, registry) {
     return found;
 }
 
+const holds = (entry, target) => Boolean(entry.owner?.contains?.(target) || entry.surface?.contains(target));
+
 /**
- * True when an Escape press was already handled by a layer (prevented and not
- * let go), or when a dismissible ui-sdk layer opened from inside `surface` is
- * still open. Pinned (`dismissible={false}`) layers never count.
+ * True when an Escape press belongs to a ui-sdk layer rather than to the Modal,
+ * Panel or Sidebar asking: one already handled it (prevented and not let go),
+ * one that is open holds focus, or one opened from inside `surface` is still
+ * open. Pinned (`dismissible={false}`) layers never count.
  *
  * @param {KeyboardEvent | null | undefined} event
  * @param {Element | null | undefined} surface
@@ -402,13 +405,8 @@ function collectChildSurfaces(root, registry) {
  */
 export function escapeIsTaken(event, surface) {
     if (event?.defaultPrevented && !letGoEscapes.has(event)) return true;
-    if (!surface) return false;
-    for (const entry of openDismissibleLayers) {
-        if (surface.contains(entry.owner) || surface.contains(entry.surface)) {
-            return true;
-        }
-    }
-    return false;
+    return [...openDismissibleLayers].some((entry) => (event?.target && holds(entry, event.target))
+        || (surface && (surface.contains(entry.owner) || surface.contains(entry.surface))));
 }
 
 function resolveAnchorValue(anchor) {
@@ -507,8 +505,7 @@ function focusLeftAnotherLayer(details, surface, owner) {
 function focusedSibling(event, owner, layer) {
     const target = event?.target;
     if (!target || layer === TOOLTIP_LAYER) return undefined;
-    const holds = (entry) => entry.owner?.contains?.(target) || entry.surface?.contains(target);
-    const entries = [...openDismissibleLayers].filter((entry) => entry.layer !== TOOLTIP_LAYER && holds(entry));
+    const entries = [...openDismissibleLayers].filter((entry) => entry.layer !== TOOLTIP_LAYER && holds(entry, target));
     if (entries.some((entry) => entry.owner === owner || entry.surface?.contains(owner))) return undefined;
     return entries.at(-1);
 }
