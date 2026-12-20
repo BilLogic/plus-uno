@@ -33,9 +33,9 @@ export const expectModalInWindow = async (canvasElement, getDialog, windows = [D
                     expect(Math.floor(box.bottom), `${element.textContent.slice(0, 40)}: bottom edge ${at}`).toBeLessThanOrEqual(Math.ceil(page.bottom));
                     expect(Math.ceil(box.top), `top edge ${at}`).toBeGreaterThanOrEqual(Math.floor(page.top));
                 }
-                const scrim = dialog.closest('.plus-modal-blanket').getBoundingClientRect();
-                expect(Math.round(scrim.left), `the scrim starts at the page's left edge ${at}`).toBeLessThanOrEqual(Math.round(page.left));
-                expect(Math.round(scrim.width), `the scrim covers the page ${at}`).toBeGreaterThanOrEqual(Math.floor(page.width));
+                const blanket = dialog.closest('.plus-modal-blanket').getBoundingClientRect();
+                expect(Math.round(blanket.left), `the Blanket starts at the page's left edge ${at}`).toBeLessThanOrEqual(Math.round(page.left));
+                expect(Math.round(blanket.width), `the Blanket covers the page ${at}`).toBeGreaterThanOrEqual(Math.floor(page.width));
                 const frame = canvasElement.querySelector('.plus-frame');
                 expect(frame.closest('[inert]'), `the page and Sidebar are inert ${at}`).not.toBeNull();
                 expect(frame.closest('[aria-hidden="true"]'), `the page and Sidebar are hidden from assistive tech ${at}`).not.toBeNull();

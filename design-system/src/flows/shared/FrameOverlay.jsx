@@ -63,7 +63,7 @@ export const FrameModalLayer = ({ onClose, initialFocus, children }) => {
         if (isDrawn) focusFrom.current?.(layer.current)?.focus();
     }, [isDrawn]);
 
-    // A press on plain text or the scrim leaves focus on the page, outside the layer's own Escape.
+    // A press on plain text or the Blanket leaves focus on the page, outside the layer's own Escape.
     useEffect(() => {
         const handleKeyDown = (event) => {
             const isInside = event.target instanceof Node && layer.current?.contains(event.target);
