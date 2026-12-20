@@ -432,8 +432,9 @@ more than a low estimate: see "Promoting a rule to fail" above.
 | shadow-floats | 100% of 12 | too few | report-only: the lifts are the Range thumb, the current Carousel slide, an elevated Tag, a Flag and a Dialog |
 
 The same workflow runs the design system's unit suite, `npm run
-test:design-system` (vitest on jsdom, no browser), as its own `design-system`
-job; its row's `reason` in `scripts/checks.registry.mjs` says why it lives there.
+test:design-system` (vitest on jsdom, no browser), split over three
+`design-system-part` jobs; `design-system` is red unless every part passed. The
+row's `reason` in `scripts/checks.registry.mjs` says why it lives there.
 
 **`jsdom` is pinned to an exact version in `package.json`** (JSON holds no
 comment, so the reason is here). A later minor of it breaks Carousel drag,

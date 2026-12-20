@@ -44,10 +44,12 @@ name: check:storybook
 # start (no browser install), which is what made one job the right call before.
 # A red names the check that failed, and none hides behind another.
 #
-# A FOURTH JOB, `design-system`, runs the design system's unit suite; why it
-# lives in this workflow is its row's `reason` in `scripts/checks.registry.mjs`.
-# It is a job rather than a step of the browser job so each red reads apart in
-# the check list and each suite runs whatever the other does.
+# THE UNIT SUITE, IN PARTS. `design-system-part` runs the design system's unit
+# suite split over parallel jobs, and `design-system` is the one answer for all of
+# them; why it lives in this workflow is its row's `reason` in
+# `scripts/checks.registry.mjs`. These are jobs rather than steps of the browser
+# job so each red reads apart in the check list and each suite runs whatever the
+# other does.
 #
 # Spot-run: `gh workflow run storybook-gate.yml`.
 
@@ -176,10 +178,17 @@ jobs:
         run: npm run check:storybook-links
       # <<< END GENERATED (docs-fit-links-checks)
 
-  design-system:
+  design-system-part:
+    name: design-system-part (${{ matrix.part }})
     runs-on: ubuntu-latest
-    # A few seconds of suite after `npm ci`; 10 lets a cold npm cache through.
+    # The whole suite takes 6 to 10 minutes on one runner, some runners being 1.5
+    # times slower than others; a third of it takes 2 to 5. `AppFlow.test.jsx` alone
+    # takes 2 to 4 and a file is never split, so more parts would not end sooner.
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
 
     steps:
       - name: Checkout repository
@@ -198,6 +207,25 @@ jobs:
       # >>> GENERATED (design-system-checks) by scripts/generate-check-scripts.mjs from scripts/checks.registry.mjs — do not edit between the markers; run `npm run generate:check-registry`.
       # The design system's unit and contract tests: vitest on jsdom, over
       # design-system/src/**/*.test.* and design-system/tests/. No browser.
+      # Vitest's own sharding gives each part its share of the files; the total is
+      # the matrix's length, so adding a part cannot leave files out.
       - name: npm run test:design-system
-        run: npm run test:design-system
+        run: npm run test:design-system -- --shard=${{ matrix.part }}/${{ strategy.job-total }}
       # <<< END GENERATED (design-system-checks)
+
+  # The check to wait on: red unless every part passed. `always()` runs it when a
+  # part failed, was cancelled or was skipped; without it this job would be skipped
+  # then, and a skipped check reads as a pass.
+  design-system:
+    needs: design-system-part
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    steps:
+      - name: Every part passed
+        env:
+          RESULT: ${{ needs.design-system-part.result }}
+        run: |
+          echo "design-system-part: $RESULT"
+          test "$RESULT" = success

@@ -150,7 +150,8 @@ function renderStep(step) {
     out.push('        env:');
     for (const [key, value] of Object.entries(step.env)) out.push(`          ${key}: ${value}`);
   }
-  if (step.runs.length === 1) out.push(`        run: npm run ${step.runs[0]}`);
+  const args = step.args ? ` -- ${step.args}` : '';
+  if (step.runs.length === 1) out.push(`        run: npm run ${step.runs[0]}${args}`);
   else {
     out.push('        run: |');
     for (const name of step.runs) out.push(`          npm run ${name}`);
