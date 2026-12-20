@@ -120,7 +120,7 @@ A checkbox group asks one question and offers a set of checkbox answers, any num
 
 <ComponentExample of={CheckboxGroupStories.ReadOnly} title="Read-only" description="Focusable, full contrast, and the answers do not change." />
 
-<ComponentExample of={CheckboxGroupStories.Disabled} title="Disabled" description="`isDisabled` on the group overrides every option's own." />
+<ComponentExample of={CheckboxGroupStories.Disabled} title="Disabled" description="`disabled` on the group overrides every option's own." />
 
 </div>
 
@@ -303,9 +303,9 @@ Use `appearance="tile"` when a step asks one focal question with two to four opt
 Pass `error` on `CheckboxGroup` so one message explains what to fix, rather than repeating an error under every box.
 
 <DoDontPair
-    doExample={<CheckboxGroup name="do-cbg-error" legend="Which subjects can you tutor?" options={['Math', 'Reading']} isRequired error="Select at least one subject." />}
+    doExample={<CheckboxGroup name="do-cbg-error" legend="Which subjects can you tutor?" options={['Math', 'Reading']} required error="Select at least one subject." />}
     doCaption="One error explains what to select."
-    dontExample={<CheckboxGroup name="dont-cbg-error" legend="Which subjects can you tutor?" options={['Math', 'Reading']} isRequired isInvalid />}
+    dontExample={<CheckboxGroup name="dont-cbg-error" legend="Which subjects can you tutor?" options={['Math', 'Reading']} required invalid />}
     dontCaption="Invalid borders with no explanation."
 />
 

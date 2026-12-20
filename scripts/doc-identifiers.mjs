@@ -58,6 +58,8 @@ export const STANDARD_ATTRIBUTES = new Set([
   'href', 'target', 'rel', 'download', 'action', 'method', 'encType', 'noValidate',
   'colSpan', 'rowSpan', 'scope', 'headers', 'span', 'start', 'reversed',
   'open', 'selected', 'defaultOpen', 'content', 'property', 'charSet', 'httpEquiv',
+  // SVG
+  'focusable',
 ]);
 
 /**

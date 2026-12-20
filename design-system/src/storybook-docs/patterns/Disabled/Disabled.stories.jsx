@@ -146,10 +146,10 @@ export const KeyOptionCannotApply = {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
         const taken = canvas.getByRole('radio', { name: /4:00 PM/ });
-        await expect(taken, 'the option is disabled').toHaveAttribute('aria-disabled', 'true');
-        await expect(taken.getAttribute('tabindex'), 'and out of the tab order').toBe('-1');
+        // A disabled button, which the browser keeps out of the tab order.
+        await expect(taken, 'the option is disabled').toBeDisabled();
         const live = canvas.getByRole('radio', { name: /3:00 PM/ });
-        await expect(live, 'the rest are live').not.toHaveAttribute('aria-disabled', 'true');
+        await expect(live, 'the rest are live').toBeEnabled();
         await reasonIsVisible(canvas, 'Ms. Ortiz has a session then.');
         await noTooltipCopy(canvasElement);
         await fitsCanvas(canvasElement);

@@ -2937,7 +2937,7 @@
       "import": "import { Checkbox } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Checkbox/Checkbox.jsx",
-      "summary": "Checkbox — single boolean control with optional indeterminate state. Supports controlled (`isChecked`) and uncontrolled (`defaultChecked`) usage. Built on Base UI's Checkbox: a `role=\"checkbox\"` span with a hidden native input beside it for form submission, wrapped in `FieldFrame` (A7) for the label and the description caption. `isInvalid` marks the unselected box only, through `aria-invalid` scoped off `data-checked` in the stylesheet.",
+      "summary": "Checkbox — single boolean control with optional indeterminate state. Supports controlled (`checked`) and uncontrolled (`defaultChecked`) usage. Built on ui-sdk's Checkbox: a `role=\"checkbox\"` button with a hidden native input beside it for form submission, wrapped in `FieldFrame` (A7) for the label and the description caption. `invalid` marks the unselected box only, through `aria-invalid` scoped off `data-checked` in the stylesheet.",
       "props": [
         {
           "name": "id",
@@ -2976,12 +2976,21 @@
           "deprecated": null
         },
         {
+          "name": "checked",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Whether the box is selected. Pass it, with `onCheckedChange`, to control the checkbox.",
+          "deprecated": null
+        },
+        {
           "name": "isChecked",
           "type": "bool",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Whether the box is selected. Pass it, with `onChange`, to control the checkbox.",
+          "description": "Deprecated alias for `checked`.",
           "deprecated": null
         },
         {
@@ -2990,43 +2999,70 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Whether the box starts selected, when `isChecked` is not controlling it.",
+          "description": "Whether the box starts selected, when `checked` is not controlling it.",
           "deprecated": null
         },
         {
           "name": "isIndeterminate",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Mixed state, for a parent of partly selected children",
+          "deprecated": null
+        },
+        {
+          "name": "invalid",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Marks the unselected box as failing validation",
           "deprecated": null
         },
         {
           "name": "isInvalid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Marks the unselected box as failing validation",
+          "description": "Deprecated alias for `invalid`.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Disable the checkbox",
           "deprecated": null
         },
         {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Disable the checkbox",
+          "description": "Deprecated alias for `disabled`.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shown and announced, not changeable",
           "deprecated": null
         },
         {
           "name": "isReadOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Shown and announced, not changeable",
+          "description": "Deprecated alias for `readOnly`.",
           "deprecated": null
         },
         {
@@ -3042,12 +3078,21 @@
           "deprecated": null
         },
         {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Set aria-required on the checkbox",
+          "deprecated": null
+        },
+        {
           "name": "isRequired",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Set aria-required on the checkbox",
+          "description": "Deprecated alias for `required`.",
           "deprecated": null
         },
         {
@@ -3072,7 +3117,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": "'plain'",
+          "default": null,
           "values": [
             "plain",
             "card",
@@ -3083,12 +3128,30 @@
           "deprecated": null
         },
         {
+          "name": "grouped",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Set by `CheckboxGroup`. Not for direct use.",
+          "deprecated": null
+        },
+        {
+          "name": "onCheckedChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(checked, details)` when the box is toggled.",
+          "deprecated": null
+        },
+        {
           "name": "onChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with `{ target: { name, value, checked } }` when the box is toggled.",
+          "description": "Deprecated. Called with `{ target: { name, value, checked } }` when the box is toggled; use `onCheckedChange`.",
           "deprecated": null
         },
         {
@@ -3122,7 +3185,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class names added to the field wrapper beside the component's own.",
           "deprecated": null
@@ -3223,7 +3286,7 @@
       "import": "import { CheckboxGroup } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/CheckboxGroup/CheckboxGroup.jsx",
-      "summary": "CheckboxGroup — one question and its checkbox answers, any number of which may be chosen. Mirrors `RadioGroup` on `Fieldset`: a `<fieldset>` named by `legend`, stacked or inline (wrapping 224px tiles when `appearance` is `tile`), with an array `value`, `onChange(nextArray)`, and one group `error` announced via `Fieldset`. `isDisabled` on the group overrides every `Checkbox`'s own.",
+      "summary": "CheckboxGroup — one question and its checkbox answers, any number of which may be chosen. Built on ui-sdk's `CheckboxGroup` rendered as `Fieldset`: a `<fieldset>` named by `legend`, stacked or inline (wrapping 224px tiles when `appearance` is `tile`), with an array `value`, `onValueChange(nextArray, details)`, and one group `error` announced via `Fieldset`. `disabled` on the group overrides every `Checkbox`'s own.",
       "props": [
         {
           "name": "id",
@@ -3256,7 +3319,7 @@
           "name": "orientation",
           "type": "enum",
           "required": false,
-          "default": "'stacked'",
+          "default": null,
           "values": [
             "stacked",
             "inline"
@@ -3268,9 +3331,9 @@
           "name": "options",
           "type": "arrayOf",
           "required": true,
-          "default": "[]",
+          "default": null,
           "values": null,
-          "description": "The choices. A string is its own value and label. An object can add a `description` under the label, a decorative `illustration` (for `tile`), `isDisabled`, an `id`, and `reveal`: content shown under the option while it is selected.",
+          "description": "The choices. A string is its own value and label. An object can add a `description` under the label, a decorative `illustration` (for `tile`), `disabled`, an `id`, and `reveal`: content shown under the option while it is selected.",
           "deprecated": null
         },
         {
@@ -3279,7 +3342,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Controlled selected option values. Pair with `onChange`.",
+          "description": "Controlled selected option values. Pair with `onValueChange`.",
           "deprecated": null
         },
         {
@@ -3292,19 +3355,28 @@
           "deprecated": null
         },
         {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when a box is toggled.",
+          "deprecated": null
+        },
+        {
           "name": "onChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Receives the next array of selected option values when a box is toggled.",
+          "description": "Deprecated. Receives the next array of selected option values when a box is toggled; use `onValueChange`.",
           "deprecated": null
         },
         {
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": "'plain'",
+          "default": null,
           "values": [
             "plain",
             "card",
@@ -3327,30 +3399,66 @@
           "deprecated": null
         },
         {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Announces the group as required to assistive technology. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
+          "deprecated": null
+        },
+        {
           "name": "isRequired",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Announces the group as required to assistive technology. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
+          "description": "Deprecated alias for `required`.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Overrides every Checkbox's own `disabled`.",
           "deprecated": null
         },
         {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Overrides every Checkbox's own `isDisabled`.",
+          "description": "Deprecated alias for `disabled`.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shown and focusable, not changeable.",
           "deprecated": null
         },
         {
           "name": "isReadOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Shown and focusable, not changeable.",
+          "description": "Deprecated alias for `readOnly`.",
+          "deprecated": null
+        },
+        {
+          "name": "invalid",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Marks every unselected Checkbox as failing validation. Defaults to whether `error` is set.",
           "deprecated": null
         },
         {
@@ -3359,7 +3467,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Marks every unselected Checkbox as failing validation. Defaults to whether `error` is set.",
+          "description": "Deprecated alias for `invalid`.",
           "deprecated": null
         },
         {
@@ -3375,7 +3483,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class names added to the fieldset beside the component's own.",
           "deprecated": null
@@ -3459,7 +3567,7 @@
           "name": "type",
           "type": "enum",
           "required": false,
-          "default": "'radio'",
+          "default": null,
           "values": [
             "radio",
             "checkbox"
@@ -3471,7 +3579,7 @@
           "name": "rows",
           "type": "arrayOf",
           "required": true,
-          "default": "[]",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -3480,7 +3588,7 @@
           "name": "columns",
           "type": "arrayOf",
           "required": true,
-          "default": "[]",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -3489,27 +3597,45 @@
           "name": "values",
           "type": "object",
           "required": false,
-          "default": "{}",
+          "default": null,
           "values": null,
           "description": "Radio: `{ rowId: columnId }`. Checkbox: `{ rowId: { columnId: boolean } }`.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Disable the choice grid",
           "deprecated": null
         },
         {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Disable the choice grid",
+          "description": "Deprecated alias for `disabled`.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shown and focusable, not changeable.",
           "deprecated": null
         },
         {
           "name": "isReadOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Shown and focusable, not changeable.",
+          "description": "Deprecated alias for `readOnly`.",
           "deprecated": null
         },
         {
@@ -3526,19 +3652,28 @@
           "deprecated": null
         },
         {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(nextValues, details)` when any cell changes.",
+          "deprecated": null
+        },
+        {
           "name": "onChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Deprecated. Radio: `(rowId, columnId)`. Checkbox: `(nextValues)`. Use `onValueChange`.",
           "deprecated": null
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -12082,7 +12217,7 @@
       "import": "import { Radio } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Radio/Radio.jsx",
-      "summary": "Radio — single option within a named radio group. Supports controlled (`isChecked`) and uncontrolled (`defaultChecked`) usage. Built on Base UI's Radio, wrapped in `FieldFrame` (A7) for the label and the description caption. Base UI's Radio has no standalone `checked` prop — selection lives on a `RadioGroup` ancestor. `RadioGroup` renders one real, shared Base UI `RadioGroup` around all of its options and passes each one `grouped`, so the group gets Base UI's native roving-tabindex keyboard nav across options for free, same as `ChoiceGrid`'s radio-type rows. A `Radio` used on its own (no `grouped`, the default) — a lone question, a `ChoiceGrid` cell, or sibling Radios sharing a bare `name` the way the \"Group\" story composes them — owns a private, single-item group instead, so it stays independently controllable exactly like the native input it replaces. That private group keeps its own `role=\"radiogroup\"` (axe rejects `aria-readonly`/ `aria-required` on a role-less `div`) but drops the `aria-labelledby` it would otherwise inherit from an ambient Fieldset legend it has no business naming itself after.",
+      "summary": "Radio — single option within a named radio group. Supports controlled (`checked`) and uncontrolled (`defaultChecked`) usage. Built on ui-sdk's Radio, wrapped in `FieldFrame` (A7) for the label and the description caption. ui-sdk's Radio has no standalone `checked` prop — selection lives on a `RadioGroup` ancestor. `RadioGroup` renders one real, shared ui-sdk `RadioGroup` around all of its options and passes each one `grouped`, so the group gets ui-sdk's native roving-tabindex keyboard nav across options for free, same as `ChoiceGrid`'s radio-type rows. A `Radio` used on its own (no `grouped`, the default) owns a private, single-item group wrapping `FieldFrame`, so the radio button itself joins `FieldFrame` (keeping `id`, `htmlFor`, and `aria-describedby` on the button) while the private group is named by the radio's own label id (or caller `aria-label` / `aria-labelledby`).",
       "props": [
         {
           "name": "id",
@@ -12121,12 +12256,21 @@
           "deprecated": null
         },
         {
+          "name": "checked",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled selected state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored.",
+          "deprecated": null
+        },
+        {
           "name": "isChecked",
           "type": "bool",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Controlled selected state. Pair it with `onChange`; when it is set, `defaultChecked` is ignored.",
+          "description": "Deprecated alias for `checked`.",
           "deprecated": null
         },
         {
@@ -12139,30 +12283,57 @@
           "deprecated": null
         },
         {
+          "name": "invalid",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Draws the error state, for an option that fails validation.",
+          "deprecated": null
+        },
+        {
           "name": "isInvalid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Draws the error state, for an option that fails validation.",
+          "description": "Deprecated alias for `invalid`.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Prevents interaction and dims this option.",
           "deprecated": null
         },
         {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Prevents interaction and dims this option.",
+          "description": "Deprecated alias for `disabled`.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows the option without letting the user change it.",
           "deprecated": null
         },
         {
           "name": "isReadOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Shows the option without letting the user change it.",
+          "description": "Deprecated alias for `readOnly`.",
           "deprecated": null
         },
         {
@@ -12178,12 +12349,21 @@
           "deprecated": null
         },
         {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Sets the required constraint (`aria-required`) on a standalone radio. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
+          "deprecated": null
+        },
+        {
           "name": "isRequired",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Sets the required constraint (`aria-required`) on a standalone radio. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
+          "description": "Deprecated alias for `required`.",
           "deprecated": null
         },
         {
@@ -12208,7 +12388,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": "'plain'",
+          "default": null,
           "values": [
             "plain",
             "card",
@@ -12222,9 +12402,18 @@
           "name": "grouped",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Set by `RadioGroup`. Not for direct use.",
+          "deprecated": null
+        },
+        {
+          "name": "onCheckedChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(checked, details)` when the option's checked state changes.",
           "deprecated": null
         },
         {
@@ -12233,7 +12422,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with `{ target: { name, value, checked: true } }` when the option is chosen. A radio never reports being unchecked.",
+          "description": "Deprecated. Called with `{ target: { name, value, checked: true } }` when the option is chosen; use `onCheckedChange`.",
           "deprecated": null
         },
         {
@@ -12267,7 +12456,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class on the wrapper around the radio and its label.",
           "deprecated": null
@@ -12363,7 +12552,7 @@
       "import": "import { RadioGroup } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.jsx",
-      "summary": "RadioGroup — one question and its radio answers. A `Fieldset` (legend plus grouped fields) holding one real Base UI `RadioGroup`, which carries the `role=\"radiogroup\"`, the keyboard roving tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset stays plain grouping and the legend, which the group inherits as its own accessible name. Lays them out stacked or inline, can put scale ends either side (`leadingText`, `trailingText` — see the \"Linear scale\" story), and shows one error for the group. `isDisabled` on the group overrides every `Radio`'s own. The value is the chosen option's value, or `null`/`undefined` while unanswered — a radio group does not fall back to its first option, so a response of `1` can be told apart from no response.",
+      "summary": "RadioGroup — one question and its radio answers. A `Fieldset` (legend plus grouped fields) holding one real ui-sdk `RadioGroup`, which carries the `role=\"radiogroup\"`, the keyboard roving tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset stays plain grouping and the legend, which the group inherits as its own accessible name. Lays them out stacked or inline, can put scale ends either side (`leadingText`, `trailingText` — see the \"Linear scale\" story), and shows one error for the group. `disabled` on the group overrides every `Radio`'s own. The value is the chosen option's value, or `null`/`undefined` while unanswered — a radio group does not fall back to its first option, so a response of `1` can be told apart from no response.",
       "props": [
         {
           "name": "id",
@@ -12396,7 +12585,7 @@
           "name": "orientation",
           "type": "enum",
           "required": false,
-          "default": "'stacked'",
+          "default": null,
           "values": [
             "stacked",
             "inline"
@@ -12408,9 +12597,9 @@
           "name": "options",
           "type": "arrayOf",
           "required": true,
-          "default": "[]",
+          "default": null,
           "values": null,
-          "description": "The answers. A string is its own value and label. An object can add a `description` under the label, a decorative `illustration` (for `tile`), `isDisabled`, an `id`, and `reveal`: content shown under the option while it is chosen.",
+          "description": "The answers. A string is its own value and label. An object can add a `description` under the label, a decorative `illustration` (for `tile`), `disabled`, an `id`, and `reveal`: content shown under the option while it is chosen.",
           "deprecated": null
         },
         {
@@ -12432,12 +12621,21 @@
           "deprecated": null
         },
         {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when the chosen option changes.",
+          "deprecated": null
+        },
+        {
           "name": "onChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Receives the next answer's value.",
+          "description": "Deprecated. Receives the next answer's value; use `onValueChange`.",
           "deprecated": null
         },
         {
@@ -12462,7 +12660,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": "'plain'",
+          "default": null,
           "values": [
             "plain",
             "card",
@@ -12476,7 +12674,7 @@
           "name": "shouldFitContainer",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "For `tile`: the tiles share one row at equal widths and fill the group, instead of each holding the tile width.",
           "deprecated": null
@@ -12494,30 +12692,66 @@
           "deprecated": null
         },
         {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Sets `aria-required` on the radiogroup. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
+          "deprecated": null
+        },
+        {
           "name": "isRequired",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Sets `aria-required` on the radiogroup. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
+          "description": "Deprecated alias for `required`.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Overrides every Radio's own `disabled`.",
           "deprecated": null
         },
         {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Overrides every Radio's own `isDisabled`.",
+          "description": "Deprecated alias for `disabled`.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shown and focusable, not changeable.",
           "deprecated": null
         },
         {
           "name": "isReadOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Shown and focusable, not changeable.",
+          "description": "Deprecated alias for `readOnly`.",
+          "deprecated": null
+        },
+        {
+          "name": "invalid",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Marks every Radio as failing validation. Defaults to whether `error` is set.",
           "deprecated": null
         },
         {
@@ -12526,7 +12760,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Marks every Radio as failing validation. Defaults to whether `error` is set.",
+          "description": "Deprecated alias for `invalid`.",
           "deprecated": null
         },
         {
@@ -12542,7 +12776,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class names added to the fieldset beside the component's own.",
           "deprecated": null

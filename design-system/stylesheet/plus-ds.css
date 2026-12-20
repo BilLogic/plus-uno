@@ -10479,8 +10479,8 @@
     }
   }
   /**
-   * Checkbox — a 16px box (`.plus-form-checkbox`, Base UI's `role="checkbox"`
-   * span) and a mark span (`.plus-form-checkbox-indicator`) scaled in on
+   * Checkbox — a 16px box (`.plus-form-checkbox`, a `role="checkbox"`
+   * button) and a mark span (`.plus-form-checkbox-indicator`) scaled in on
    * `[data-checked]`/`[data-indeterminate]`, in a 24 row with the label.
    * `isInvalid` marks the unselected box only: a checked or mixed box keeps its
    * Lagoon fill, so the red edge never competes with the mark.
@@ -11731,10 +11731,13 @@
     }
   }
   /**
-   * Radio — a round control (`.plus-form-radio`, Base UI's `role="radio"` span)
+   * Radio — a round control (`.plus-form-radio`, a `role="radio"` button)
    * and a dot span (`.plus-form-radio-indicator`) scaled in on `[data-checked]`,
    * in a 24 row with the label. `isInvalid` marks the unselected radio only.
    */
+  .plus-form-radio-alone {
+    display: contents;
+  }
   .plus-form-radio-wrapper {
     --plus-choice-indent: calc(var(--radio-control-size) + var(--inline-md));
     display: flex;
@@ -11749,6 +11752,7 @@
     min-height: var(--control-sm);
   }
   .plus-form-radio {
+    appearance: none;
     display: inline-block;
     width: var(--radio-control-size);
     height: var(--radio-control-size);

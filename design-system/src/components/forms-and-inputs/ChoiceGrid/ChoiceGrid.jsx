@@ -1,69 +1,80 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
-import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
+import { RadioGroup as SdkRadioGroup } from '@ui-sdk/react/radio';
 import Checkbox from '../Checkbox';
 import Radio from '../Radio';
 import useFieldId from '../useFieldId';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import './ChoiceGrid.scss';
 
 /**
  * ChoiceGrid — the same question asked of several rows, as a table.
  * Each cell is the real Checkbox or Radio, named by its row and its column.
  */
-const ChoiceGrid = ({
-    id,
-    name,
-    type = 'radio', // 'radio' or 'checkbox'
-    rows = [],
-    columns = [],
-    values = {}, // { rowId: { columnId: boolean } } for checkbox, { rowId: columnId } for radio
-    isDisabled = false,
-    isReadOnly = false,
-    /** Option-label font size in px (`12` · `14` · `16`), and the control width that goes with it (`10` · `12` · `12`). Unset keeps the default rendering. */
-    size,
-    onChange,
-    className = '',
-    style,
-    ...props
-}) => {
-    const handleChange = (rowId, columnId, checked) => {
-        if (isDisabled || isReadOnly) return;
+const ChoiceGrid = (rawProps) => {
+    const {
+        id,
+        name,
+        type = 'radio', // 'radio' or 'checkbox'
+        rows = [],
+        columns = [],
+        values = {}, // { rowId: { columnId: boolean } } for checkbox, { rowId: columnId } for radio
+        disabled = false,
+        readOnly = false,
+        /** Option-label font size in px (`12` · `14` · `16`), and the control width that goes with it (`10` · `12` · `12`). Unset keeps the default rendering. */
+        size,
+        onValueChange,
+        onChange,
+        className = '',
+        style,
+        ...props
+    } = resolveLegacyProps('ChoiceGrid', rawProps);
 
-        if (onChange) {
-            if (type === 'radio') {
-                // For radio, only one column can be selected per row
-                onChange(rowId, columnId);
-            } else {
-                /*
-                 * #325. Copy the ROW as well as the top level. A spread of
-                 * `values` shares its row objects, so writing into
-                 * `newValues[rowId]` wrote into the object the caller passed in
-                 * — the previous state and the next one were the same object
-                 * one level down, which defeats an identity comparison and
-                 * silently rewrites history for anything holding the old value.
-                 */
-                const newValues = {
-                    ...values,
-                    [rowId]: { ...(values[rowId] || {}), [columnId]: checked },
-                };
-                onChange(newValues);
-            }
+    const colMap = useMemo(() => {
+        const map = new Map();
+        for (const col of columns) {
+            map.set(String(col.id), col.id);
+        }
+        return map;
+    }, [columns]);
+
+    const handleChange = (rowId, columnId, checked, details) => {
+        if (disabled || readOnly) return;
+
+        if (type === 'radio') {
+            const nextValues = { ...values, [rowId]: columnId };
+            onValueChange?.(nextValues, details);
+            onChange?.(rowId, columnId);
+        } else {
+            /*
+             * #325. Copy the ROW as well as the top level. A spread of
+             * `values` shares its row objects, so writing into
+             * `newValues[rowId]` wrote into the object the caller passed in
+             * — the previous state and the next one were the same object
+             * one level down, which defeats an identity comparison and
+             * silently rewrites history for anything holding the old value.
+             */
+            const nextValues = {
+                ...values,
+                [rowId]: { ...(values[rowId] || {}), [columnId]: checked },
+            };
+            onValueChange?.(nextValues, details);
+            onChange?.(nextValues);
         }
     };
 
     const isChecked = (rowId, columnId) => {
         if (type === 'radio') {
             return values[rowId] === columnId;
-        } else {
-            return values[rowId]?.[columnId] === true;
         }
+        return values[rowId]?.[columnId] === true;
     };
 
     const wrapperClasses = [
         'plus-choice-grid-wrapper',
         `plus-choice-grid-${type}`,
-        isDisabled ? 'plus-choice-grid-disabled' : '',
-        className
+        disabled ? 'plus-choice-grid-disabled' : '',
+        className,
     ].filter(Boolean).join(' ');
 
     /*
@@ -112,15 +123,16 @@ const ChoiceGrid = ({
                                         name={inputName}
                                         value={column.id}
                                         grouped={type === 'radio' ? true : undefined}
-                                        isChecked={type === 'radio' ? undefined : checked}
-                                        isDisabled={isDisabled}
-                                        isReadOnly={isReadOnly}
+                                        checked={type === 'radio' ? undefined : checked}
+                                        disabled={disabled}
+                                        readOnly={readOnly}
                                         className="plus-choice-grid-control"
                                         aria-labelledby={`${rowLabelId} ${columnHeaderId}`}
-                                        onChange={type === 'radio' ? undefined : (e) => handleChange(
+                                        onCheckedChange={type === 'radio' ? undefined : (nextChecked, details) => handleChange(
                                             row.id,
                                             column.id,
-                                            e.target.checked,
+                                            nextChecked,
+                                            details,
                                         )}
                                     />
                                 </td>
@@ -133,28 +145,33 @@ const ChoiceGrid = ({
                             </td>
                         );
 
-                        // A radio row shares one real Base UI RadioGroup, rendered
-                        // as the `<tr>` itself (`render`) — Base UI's roving
+                        // A radio row shares one real ui-sdk RadioGroup, rendered
+                        // as the `<tr>` itself (`render`) — ui-sdk's roving
                         // tabindex needs one real ancestor to coordinate across,
                         // which a `<td>`-per-cell row cannot give it any other
                         // way without breaking valid table markup. A checkbox
-                        // row has no such ancestor requirement (#325 — no
-                        // Base UI CheckboxGroup exists, and none is needed: each
-                        // box answers independently).
+                        // row keeps independent checkboxes.
                         if (type === 'radio') {
+                            const rowValue = values[row.id];
                             return (
-                                <BaseRadioGroup
+                                <SdkRadioGroup
                                     key={row.id}
                                     name={`${baseId}-${row.id}`}
-                                    value={values[row.id]}
-                                    onValueChange={(columnId) => handleChange(row.id, columnId, true)}
-                                    disabled={isDisabled}
-                                    readOnly={isReadOnly}
+                                    value={rowValue !== undefined && rowValue !== null ? String(rowValue) : null}
+                                    onValueChange={(colStr, details) => handleChange(
+                                        row.id,
+                                        colMap.get(colStr) ?? colStr,
+                                        true,
+                                        details,
+                                    )}
+                                    disabled={disabled}
+                                    readOnly={readOnly}
+                                    aria-labelledby={rowLabelId}
                                     render={<tr className="plus-choice-grid-row" />}
                                 >
                                     {rowLabelCell}
                                     {cells}
-                                </BaseRadioGroup>
+                                </SdkRadioGroup>
                             );
                         }
 
@@ -178,23 +195,30 @@ ChoiceGrid.propTypes = {
     type: PropTypes.oneOf(['radio', 'checkbox']),
     rows: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-        label: PropTypes.node.isRequired
+        label: PropTypes.node.isRequired,
     })).isRequired,
     columns: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-        label: PropTypes.node.isRequired
+        label: PropTypes.node.isRequired,
     })).isRequired,
     /** Radio: `{ rowId: columnId }`. Checkbox: `{ rowId: { columnId: boolean } }`. */
     values: PropTypes.object,
     /** Disables every control in the grid. */
+    disabled: PropTypes.bool,
+    /** Deprecated alias for `disabled`. */
     isDisabled: PropTypes.bool,
     /** Shown and focusable, not changeable. */
+    readOnly: PropTypes.bool,
+    /** Deprecated alias for `readOnly`. */
     isReadOnly: PropTypes.bool,
     /** Option-label font size in px, and the control width that goes with it. Unset keeps the default rendering. */
     size: PropTypes.oneOf([12, 14, 16]),
+    /** Called with `(nextValues, details)` when any cell changes. */
+    onValueChange: PropTypes.func,
+    /** Deprecated. Radio: `(rowId, columnId)`. Checkbox: `(nextValues)`. Use `onValueChange`. */
     onChange: PropTypes.func,
     className: PropTypes.string,
-    style: PropTypes.object
+    style: PropTypes.object,
 };
 
 export default ChoiceGrid;
