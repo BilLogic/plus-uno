@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { dampedStretch, springBack } from '@/lib/damping';
+import { useAgentLayer } from '@/lib/agentLayer';
 import { clamp } from './frameLayout';
 
 /** Keyboard steps, in pixels: an arrow moves 16, Shift with an arrow 64. */
@@ -28,6 +29,10 @@ const dampedWidth = (raw, min, max) => {
  * width is always inside the range, so a drag never collapses the Sidebar.
  * Arrows step 16 (Shift 64): the left arrow widens the Panel, the right
  * narrows it. Home goes to the minimum, End to the maximum.
+ *
+ * ui-sdk's Resizable shares one group's space between two panels, in percent,
+ * and stops dead at a limit. This handle also resizes a Panel that floats over
+ * the page, steps in pixels, and resists past its limits, so its own code stays.
  */
 const PanelSplitter = ({ width, min, max, controls, onCommit, onPreview }) => {
     const drag = useRef(null);
@@ -82,7 +87,15 @@ const PanelSplitter = ({ width, min, max, controls, onCommit, onPreview }) => {
         });
     };
 
-    return (
+    return useAgentLayer({
+        name: 'panel-splitter',
+        state: { width, min, max },
+        actions: {
+            setWidth: (next) => {
+                if (typeof next === 'number' && Number.isFinite(next)) onCommit(clamp(next, min, max));
+            },
+        },
+    }, (
         <div
             className="plus-frame__splitter"
             role="separator"
@@ -100,7 +113,7 @@ const PanelSplitter = ({ width, min, max, controls, onCommit, onPreview }) => {
             onPointerUp={onPointerEnd}
             onPointerCancel={onPointerEnd}
         />
-    );
+    ));
 };
 
 PanelSplitter.propTypes = {

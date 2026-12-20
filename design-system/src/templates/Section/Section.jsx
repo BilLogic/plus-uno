@@ -6,7 +6,7 @@ import { HeadingLevelContext, headingTag, useHeadingLevel } from '@/lib/headingL
 import { AnimatePresence, HeightSurface } from '@/lib/heightMotion';
 import { FRAME_LAYOUT } from '../Frame/frameLayout';
 import { usePageNarrow } from '@/lib/pageWidth';
-import { useTooltipEscapeClaim } from '@/lib/overlay';
+import { escapeIsTaken, useTooltipEscapeClaim } from '@/lib/overlay';
 import Card from '../Card/Card';
 import './Section.scss';
 
@@ -459,6 +459,8 @@ const Section = ({
     };
     const handleDetailPanelKeyDown = (event) => {
         if (event.key !== 'Escape' || event.defaultPrevented || !isDetailOpen) return;
+        // React hears the press before ui-sdk does, so a menu or popup open inside may not have taken it yet: ask.
+        if (escapeIsTaken(event.nativeEvent, event.currentTarget)) return;
         event.preventDefault();
         event.stopPropagation();
         closeDetail();

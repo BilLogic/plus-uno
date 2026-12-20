@@ -14,7 +14,7 @@ import {
     useLayer,
     escapeIsTaken,
     pageLayerProps,
-    useModalLayer,
+    useSurfaceLayer,
     useOverlaySlot,
     useTooltipEscapeClaim,
     isPressInRaisedOverlay,
@@ -398,7 +398,7 @@ describe('pageLayerProps', () => {
     });
 });
 
-describe('useModalLayer', () => {
+describe('useSurfaceLayer', () => {
     afterEach(() => { document.body.innerHTML = ''; });
 
     const letGoEscape = (target, layerOptions) => {
@@ -414,7 +414,7 @@ describe('useModalLayer', () => {
         const surface = document.createElement('div');
         document.body.appendChild(surface);
         const onEscape = vi.fn();
-        const { unmount } = renderHook(() => useModalLayer({ open: true, surface, onEscape }));
+        const { unmount } = renderHook(() => useSurfaceLayer({ open: true, surface, onEscape }));
         const { event, unmount: unmountLayer } = letGoEscape(surface);
         surface.dispatchEvent(event);
         expect(onEscape).toHaveBeenCalledTimes(1);
@@ -426,7 +426,7 @@ describe('useModalLayer', () => {
         const surface = document.createElement('div');
         document.body.appendChild(surface);
         const onEscape = vi.fn();
-        const { rerender } = renderHook(({ open }) => useModalLayer({ open, surface, onEscape }), { initialProps: { open: true } });
+        const { rerender } = renderHook(({ open }) => useSurfaceLayer({ open, surface, onEscape }), { initialProps: { open: true } });
         surface.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         expect(onEscape).not.toHaveBeenCalled();
         const { event, unmount } = letGoEscape(surface);
@@ -442,7 +442,7 @@ describe('useModalLayer', () => {
         surface.appendChild(trigger);
         document.body.appendChild(surface);
         const onEscape = vi.fn();
-        renderHook(() => useModalLayer({ open: true, surface, onEscape }));
+        renderHook(() => useSurfaceLayer({ open: true, surface, onEscape }));
         const inner = renderHook(() => useLayer({ triggerNode: trigger, open: true }));
         const { event, unmount } = letGoEscape(surface);
         surface.dispatchEvent(event);
@@ -458,9 +458,58 @@ describe('useModalLayer', () => {
         document.body.appendChild(surface);
         const press = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
         inside.dispatchEvent(press);
-        const { rerender } = renderHook(({ open }) => useModalLayer({ open, surface }), { initialProps: { open: true } });
+        const { rerender } = renderHook(({ open }) => useSurfaceLayer({ open, surface }), { initialProps: { open: true } });
         expect(escapeIsTaken(press, null)).toBe(true);
         rerender({ open: false });
         expect(escapeIsTaken(press, null)).toBe(false);
+    });
+});
+
+describe('useSurfaceLayer with anywhere', () => {
+    afterEach(() => { document.body.innerHTML = ''; });
+
+    const escape = () => new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+
+    it('hears a plain Escape once, and prevents it', () => {
+        const onEscape = vi.fn();
+        renderHook(() => useSurfaceLayer({ open: true, anywhere: true, onEscape }));
+        const event = escape();
+        document.body.dispatchEvent(event);
+        expect(onEscape).toHaveBeenCalledTimes(1);
+        expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('does not hear an Escape that was already prevented', () => {
+        const onEscape = vi.fn();
+        renderHook(() => useSurfaceLayer({ open: true, anywhere: true, onEscape }));
+        const event = escape();
+        document.addEventListener('keydown', (e) => e.preventDefault(), { once: true });
+        document.body.dispatchEvent(event);
+        expect(onEscape).not.toHaveBeenCalled();
+    });
+
+    it('does not hear a plain Escape without anywhere', () => {
+        const onEscape = vi.fn();
+        renderHook(() => useSurfaceLayer({ open: true, onEscape }));
+        document.body.dispatchEvent(escape());
+        expect(onEscape).not.toHaveBeenCalled();
+    });
+
+    it('does not hear it while a Modal slot is taken', () => {
+        const onEscape = vi.fn();
+        renderHook(() => useSurfaceLayer({ open: true, anywhere: true, onEscape }));
+        open();
+        document.body.dispatchEvent(escape());
+        expect(onEscape).not.toHaveBeenCalled();
+    });
+
+    it('lets only the last of two hosts hear it', () => {
+        const first = vi.fn();
+        const second = vi.fn();
+        renderHook(() => useSurfaceLayer({ open: true, anywhere: true, onEscape: first }));
+        renderHook(() => useSurfaceLayer({ open: true, anywhere: true, onEscape: second }));
+        document.body.dispatchEvent(escape());
+        expect(first).not.toHaveBeenCalled();
+        expect(second).toHaveBeenCalledTimes(1);
     });
 });

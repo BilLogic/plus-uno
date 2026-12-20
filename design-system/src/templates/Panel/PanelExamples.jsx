@@ -42,7 +42,7 @@ export const FloatsNoBlanket = () => {
     return (
         <>
             <SessionsBehind />
-            <PanelOverlay isOpen={open} onOpenChange={setOpen} placement="end" label="Session details">
+            <PanelOverlay open={open} onOpenChange={setOpen} placement="end" label="Session details">
                 <DetailsPanel onClose={() => setOpen(false)} />
             </PanelOverlay>
         </>
@@ -69,7 +69,7 @@ export const OneFloatingPanel = () => {
                 <Button text="Ana Ruiz · Thu 4:00 PM" onClick={() => setRow('Ana Ruiz · Thu 4:00 PM')} />
                 <Button text="Ben Okafor · Thu 5:00 PM" onClick={() => setRow('Ben Okafor · Thu 5:00 PM')} />
             </Section>
-            <PanelOverlay isOpen={row !== null} onOpenChange={(next) => next || setRow(null)} placement="end" label="Session details">
+            <PanelOverlay open={row !== null} onOpenChange={(next) => next || setRow(null)} placement="end" label="Session details">
                 <DetailsPanel title={row} onClose={() => setRow(null)} />
             </PanelOverlay>
         </>
@@ -82,13 +82,13 @@ export const TwoFloatingPanels = () => {
     return (
         <>
             <SessionsBehind />
-            <PanelOverlay isOpen={inboxOpen} onOpenChange={setInboxOpen} placement="start" label="Inbox">
+            <PanelOverlay open={inboxOpen} onOpenChange={setInboxOpen} placement="start" label="Inbox">
                 <PanelContainer>
                     <PanelHeader title="Inbox" actions={<PanelCloseAction onClick={() => setInboxOpen(false)} />} />
                     <PanelBody>Ana confirmed Thursday’s session.</PanelBody>
                 </PanelContainer>
             </PanelOverlay>
-            <PanelOverlay isOpen={detailsOpen} onOpenChange={setDetailsOpen} placement="end" label="Session details">
+            <PanelOverlay open={detailsOpen} onOpenChange={setDetailsOpen} placement="end" label="Session details">
                 <DetailsPanel onClose={() => setDetailsOpen(false)} />
             </PanelOverlay>
         </>

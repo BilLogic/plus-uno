@@ -72,6 +72,7 @@
     position: absolute;
     inset-block: 0;
     z-index: var(--layer-dialog);
+    // Set here because this stays out of the browser's top layer, which would otherwise own `display`.
     display: flex;
     flex-direction: column;
     max-width: 100%;

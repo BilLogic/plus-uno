@@ -5,7 +5,7 @@ import { mergeProps } from '@ui-sdk/react/primitive';
  * The shared overlay module: owns the portal container, the document-wide
  * stacked-overlay count for Modals, `useLayer` for ui-sdk floating layers,
  * Escape coordination between ui-sdk layers and the surfaces still on Base UI
- * (Panel, the Frame's Sidebar), and the two product rules that hang off the Modal stack.
+ * (the Frame's Sidebar and its own Panel area), and the two product rules that hang off the Modal stack.
  *
  * - **Portal container.** `getOverlayPortalRoot()` is `document.body` itself
  *   (no dedicated wrapper, so tests and tools reading body's direct children
@@ -18,7 +18,7 @@ import { mergeProps } from '@ui-sdk/react/primitive';
  *   listbox is open.
  * - **Nothing goes into the browser's top layer.** The browser orders its top
  *   layer by opening time, so a Modal opened after a Flag or a Spotlight would
- *   cover it, and a popup of the page could sit over a Modal. Panel, the raised
+ *   cover it, and a popup of the page could sit over a Modal. The floating Panel, the raised
  *   Sidebar, in-place Modals and bounded docs previews are ordinary page
  *   elements that the top layer would always cover. So every overlay stays on
  *   the page's `--layer-*` scale (`pageLayerProps`).
@@ -371,24 +371,46 @@ function layerTakesEscape(event, surface, skip) {
             || (surface && (surface.contains(entry.owner) || surface.contains(entry.surface)))));
 }
 
+/** Details for a close that ui-sdk did not report: a Close button, an Escape the layer heard itself. */
+export const closeDetails = (reason, event) => {
+    const details = {
+        reason,
+        event,
+        canceled: false,
+        cancel() { details.canceled = true; },
+    };
+    return details;
+};
+
 /**
- * Registers an open Modal and gives it an Escape that a pinned or page-level
- * popup let go. While `open`, a Panel, Section or Sidebar sees a press inside
- * the Modal as taken. A let-go Escape (see `letGoEscapes`) reaches `onEscape`
- * unless another open layer holds its target or was opened inside `surface`.
+ * Registers an open surface (a Modal, a floating Panel, an AI chat) and gives it
+ * an Escape that a pinned or page-level popup let go. While `open`, a Section
+ * or Sidebar sees a press inside it as taken. A let-go Escape (see `letGoEscapes`)
+ * reaches `onEscape` unless another open layer holds its target or was opened
+ * inside `surface`.
  *
- * @param {{ open: boolean, owner?: Element | null, surface?: Element | null, onEscape?: (event: KeyboardEvent) => void }} options
+ * `anywhere` is for a non-modal surface: ui-sdk hears Escape for it only while
+ * focus is inside, and people also expect it from the page beside it. Then a
+ * plain Escape that nobody prevented also reaches `onEscape`, if this is the last
+ * open surface and no Modal is open. The hook prevents it first, so one press
+ * closes one thing.
+ *
+ * @param {{ open: boolean, owner?: Element | null, surface?: Element | null, anywhere?: boolean, onEscape?: (event: KeyboardEvent) => void }} options
  */
-export function useModalLayer({ open, owner, surface, onEscape }) {
+export function useSurfaceLayer({ open, owner, surface, anywhere = false, onEscape }) {
     const latest = useRef(onEscape);
     latest.current = onEscape;
     useEffect(() => {
         if (!open) return undefined;
-        const entry = { owner, surface, takesFocus: true, isModal: true };
+        const entry = { owner, surface, takesFocus: true, isHost: true };
         openDismissibleLayers.add(entry);
+        const isLastHost = () => [...openDismissibleLayers].reverse().find((other) => other.isHost) === entry;
         const onKeyDown = (event) => {
-            if (event.key !== 'Escape' || !letGoEscapes.has(event)) return;
+            if (event.key !== 'Escape') return;
+            const letGo = letGoEscapes.has(event);
+            if (!letGo && (!anywhere || event.defaultPrevented || !isLastHost() || openOverlayCount() > 0)) return;
             if (layerTakesEscape(event, surface, entry)) return;
+            if (!letGo) event.preventDefault();
             latest.current?.(event);
         };
         window.addEventListener('keydown', onKeyDown);
@@ -396,10 +418,11 @@ export function useModalLayer({ open, owner, surface, onEscape }) {
             openDismissibleLayers.delete(entry);
             window.removeEventListener('keydown', onKeyDown);
         };
-    }, [open, owner, surface]);
+    }, [open, owner, surface, anywhere]);
 }
 
-function resolveAnchorValue(anchor) {
+/** The element a value names: an element, a ref or a function returning one. */
+export function resolveElement(anchor) {
     if (typeof anchor === 'function') return anchor();
     if (anchor && typeof anchor === 'object' && 'current' in anchor) return anchor.current;
     return anchor;
@@ -506,7 +529,7 @@ function focusedSibling(event, owner) {
     const target = event?.target;
     if (!target) return undefined;
     // A Modal's entry never takes an Escape from a popup opened inside it.
-    const entries = [...openDismissibleLayers].filter((entry) => entry.takesFocus && !entry.isModal && holds(entry, target));
+    const entries = [...openDismissibleLayers].filter((entry) => entry.takesFocus && !entry.isHost && holds(entry, target));
     if (entries.some((entry) => entry.owner === owner || entry.surface?.contains(owner))) return undefined;
     return entries.at(-1);
 }
@@ -540,9 +563,9 @@ export function useLayer({
         setSurfaceNode(node);
     }, []);
 
-    const [anchorElement, setAnchorElement] = useState(() => resolveAnchorValue(anchor));
+    const [anchorElement, setAnchorElement] = useState(() => resolveElement(anchor));
     useLayoutEffect(() => {
-        const next = resolveAnchorValue(anchor);
+        const next = resolveElement(anchor);
         setAnchorElement((prev) => (prev === next ? prev : next));
     });
 

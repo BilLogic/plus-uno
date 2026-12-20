@@ -287,7 +287,7 @@ export const InboxInSidebar = ({ defaultOpen = true, initialAllRead = false }) =
 
                 {host ? (
                     <PanelOverlay
-                        isOpen={open}
+                        open={open}
                         onOpenChange={setOpen}
                         placement="start"
                         label="Inbox"
