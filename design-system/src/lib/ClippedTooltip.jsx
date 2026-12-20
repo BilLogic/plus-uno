@@ -27,12 +27,12 @@ import { useIsTruncated } from './useIsTruncated';
  * @param {(state: { measureRef: React.RefObject<Element>, truncated: boolean }) => React.ReactElement} props.children
  * @returns {JSX.Element}
  */
-export const ClippedTooltip = ({ text, textWhenFits, placement, show, deps = [], children }) => {
+export const ClippedTooltip = ({ text, textWhenFits, placement, open, show, deps = [], children }) => {
     const measureRef = useRef(null);
     const truncated = useIsTruncated(measureRef, [text, ...deps]);
     const shown = truncated ? text : textWhenFits;
     return (
-        <Tooltip text={shown || ' '} placement={placement} show={show} trigger={shown ? ['hover', 'focus'] : []}>
+        <Tooltip text={shown || ' '} placement={placement} open={open !== undefined ? open : show} trigger={shown ? ['hover', 'focus'] : []}>
             {children({ measureRef, truncated: Boolean(truncated && text) })}
         </Tooltip>
     );
@@ -42,6 +42,7 @@ ClippedTooltip.propTypes = {
     text: PropTypes.node,
     textWhenFits: PropTypes.node,
     placement: PropTypes.oneOf(['top', 'bottom', 'left', 'right']),
+    open: PropTypes.bool,
     show: PropTypes.bool,
     deps: PropTypes.array,
     children: PropTypes.func.isRequired,

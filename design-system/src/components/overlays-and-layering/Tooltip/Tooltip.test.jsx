@@ -5,8 +5,11 @@
 import { composeStories } from '@storybook/react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import { openOverlay, subscribeOverlays } from '@/lib/overlay';
+import { IconButton } from '@/components';
+import Popup from '../Popup/Popup';
 import Tooltip from './Tooltip';
 import * as stories from './Tooltip.stories.jsx';
 
@@ -101,5 +104,99 @@ describe('Tooltip', () => {
 
     it('declares no size prop', () => {
         expect(Tooltip.propTypes.size).toBeUndefined();
+    });
+});
+
+describe('Tooltip description, trigger types, nested triggers, and agent layer', () => {
+    it('describes the trigger only while open when text differs, and skips when text matches accessible name', async () => {
+        const user = userEvent.setup();
+        render(
+            <>
+                <span id="hint">Existing hint</span>
+                <Tooltip text="Opens the session notes" delayShow={0}>
+                    <button type="button" aria-describedby="hint">Notes</button>
+                </Tooltip>
+                <Tooltip text="Save" delayShow={0}>
+                    <IconButton icon="check" label="Save" />
+                </Tooltip>
+            </>,
+        );
+        const notesBtn = screen.getByRole('button', { name: 'Notes' });
+        const saveBtn = screen.getByRole('button', { name: 'Save' });
+        expect(notesBtn).toHaveAttribute('aria-describedby', 'hint');
+
+        notesBtn.focus();
+        const tip = await screen.findByRole('tooltip');
+        expect(notesBtn.getAttribute('aria-describedby')).toContain('hint');
+        expect(notesBtn.getAttribute('aria-describedby')).toContain(tip.id);
+
+        saveBtn.focus();
+        await waitFor(() => expect(screen.getByRole('tooltip')).toHaveTextContent('Save'));
+        expect(saveBtn).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('does not put type="button" on span, div, or link triggers', () => {
+        render(
+            <>
+                <Tooltip text="Info" open><span data-testid="s">Text</span></Tooltip>
+                <Tooltip text="Info" open><div data-testid="d">Block</div></Tooltip>
+                <Tooltip text="Info" open><a data-testid="a" href="#x">Link</a></Tooltip>
+            </>,
+        );
+        expect(screen.getByTestId('s')).not.toHaveAttribute('type');
+        expect(screen.getByTestId('d')).not.toHaveAttribute('type');
+        expect(screen.getByTestId('a')).not.toHaveAttribute('type');
+    });
+
+    it('works when nested with a Popup trigger without altering aria-expanded or data-open', async () => {
+        const user = userEvent.setup();
+        render(
+            <Popup
+                title="Notes"
+                trigger={(
+                    <Tooltip text="Opens notes" delayShow={0}>
+                        <IconButton icon="note-sticky" label="Notes" />
+                    </Tooltip>
+                )}
+            >
+                Body
+            </Popup>,
+        );
+        const trigger = screen.getByRole('button', { name: 'Notes' });
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        await user.hover(trigger);
+        await screen.findByRole('tooltip');
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        expect(trigger).not.toHaveAttribute('data-open');
+
+        await user.click(trigger);
+        await screen.findByRole('dialog', { name: 'Notes' });
+        expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('supports open and deprecated show prop with open winning', () => {
+        render(
+            <Tooltip text="Hidden" open={false} show={true}>
+                <button type="button">Btn</button>
+            </Tooltip>,
+        );
+        expect(screen.queryByRole('tooltip')).toBeNull();
+    });
+
+    it('exposes name, open, and setOpen to a ui-sdk agent', async () => {
+        const agent = createAgent();
+        render(
+            <Tooltip text="Opens the session notes">
+                <button type="button">Notes</button>
+            </Tooltip>,
+        );
+        const entry = agent.snapshot().find((item) => item.component === 'tooltip');
+        expect(entry).toBeDefined();
+        expect(entry.open).toBe(false);
+        expect(entry.actions).toContain('setOpen');
+
+        await agent.act({ steps: [{ ref: entry.ref, action: 'setOpen', args: [true] }] });
+        await screen.findByRole('tooltip');
+        expect(agent.snapshot().find((item) => item.ref === entry.ref)?.open).toBe(true);
     });
 });

@@ -364,10 +364,9 @@ test('shadow-floats: a Modal in the docs stand-in Blanket is still an overlay', 
 });
 
 test('shadow-floats: edge: a box deep inside a Popup surface may cast a shadow; a clear or ring shadow in the flow is not named', () => {
-  const positioner = part('popupPositioner', { zIndex: 400, floats: true });
-  const surface = part('popup', { parent: positioner.id });
+  const surface = part('popup', { zIndex: 400, floats: true });
   const inner = el({ parent: surface.id });
-  assert.deepEqual(run([positioner, surface, inner, el({ parent: inner.id, shadow: RAISED })], 'shadow-floats'), []);
+  assert.deepEqual(run([surface, inner, el({ parent: inner.id, shadow: RAISED })], 'shadow-floats'), []);
   assert.deepEqual(run([el({ shadow: 'rgba(0, 0, 0, 0) 0px 8px 16px 0px' }), el({ shadow: 'rgb(0, 0, 0) 0px 0px 0px 2px' })], 'shadow-floats'), []);
 });
 
@@ -431,12 +430,12 @@ test('z-order: every carrier exactly on its own step passes', () => {
       [
         part('sidebarRaised', { zIndex: 200 }),
         part('panelOverlay', { zIndex: 200 }),
-        part('popupPositioner', { zIndex: 400 }),
+        part('popup', { zIndex: 400 }),
         part('listbox', { zIndex: 400 }),
         blanket,
         part('modal', { parent: blanket.id, zIndex: 510 }),
         part('flagContainer', { zIndex: 600 }),
-        part('tooltipPositioner', { zIndex: 800 }),
+        part('tooltip', { zIndex: 800 }),
       ],
       'z-order',
     ),
@@ -467,11 +466,11 @@ test('z-order: a value off the ladder is still named with its nearest step', () 
   assert.match(finding.expected, /250 is off the ladder; the nearest step is overlay at 200/);
   assert.match(run([part('panelPeek', { zIndex: 204 })], 'z-order')[0].expected, /nearest step is overlay at 200/);
   // 300 is a step, but not the popup's.
-  assert.match(run([part('popupPositioner', { zIndex: 300 })], 'z-order')[0].expected, /on the dialog step instead/);
+  assert.match(run([part('popup', { zIndex: 300 })], 'z-order')[0].expected, /on the dialog step instead/);
 });
 
 test("z-order: a carrier on another step's value is named with the step it took", () => {
-  const findings = run([part('menuPositioner', { zIndex: 500, label: 'Actions' }), part('tooltipPositioner', { zIndex: 600, label: 'Copy link' })], 'z-order');
+  const findings = run([part('menuPositioner', { zIndex: 500, label: 'Actions' }), part('tooltip', { zIndex: 600, label: 'Copy link' })], 'z-order');
   assert.equal(findings.length, 2);
   assert.match(findings[0].expected, /z-index 400 \(--layer-popup\), the menu step; on the Blanket step instead/);
   assert.equal(findings[0].offset, 100);
@@ -480,9 +479,9 @@ test("z-order: a carrier on another step's value is named with the step it took"
 });
 
 test('z-order: edge: one off its step is named; a value between two steps names the nearer; equidistant names the lower', () => {
-  assert.equal(run([part('popupPositioner', { zIndex: 401 })], 'z-order').length, 1);
-  assert.match(run([part('popupPositioner', { zIndex: 1 })], 'z-order')[0].expected, /nearest step is overlay at 200/);
-  assert.match(run([part('popupPositioner', { zIndex: 499 })], 'z-order')[0].expected, /nearest step is Blanket at 500/);
+  assert.equal(run([part('popup', { zIndex: 401 })], 'z-order').length, 1);
+  assert.match(run([part('popup', { zIndex: 1 })], 'z-order')[0].expected, /nearest step is overlay at 200/);
+  assert.match(run([part('popup', { zIndex: 499 })], 'z-order')[0].expected, /nearest step is Blanket at 500/);
   });
 
 test('z-order: a Modal is a carrier only on a real Blanket, and the stand-in Blanket is not a layer', () => {

@@ -557,8 +557,8 @@ describe('SessionsPageBody', () => {
             expect(count).toHaveClass('plus-status--warning');
             await user.hover(count);
             expect(await screen.findByRole('tooltip')).toHaveTextContent('Mon Nov 9 is owed; Thu Nov 12 needs its recording.');
-            await user.unhover(count);
-            await user.hover(within(band()).getByText('Earlier this week'));
+            // Every box here is 0 by 0 at the corner, so the pointer must move off it to leave the tag.
+            await user.pointer({ target: within(band()).getByText('Earlier this week'), coords: { clientX: 100, clientY: 100 } });
             await new Promise((resolve) => { setTimeout(resolve, 600); });
             expect(screen.queryByRole('tooltip')).toBeNull();
 

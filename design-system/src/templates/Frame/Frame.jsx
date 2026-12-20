@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Dialog } from '@base-ui/react/dialog';
-import { openOverlayCount, subscribeOverlays } from '@/lib/overlay';
+import { openOverlayCount, subscribeOverlays, escapeIsTaken } from '@/lib/overlay';
 import { useOverlayPresence } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { AreaStage } from '@/lib/navigationMotion';
@@ -395,7 +395,7 @@ const Frame = ({
     const sidebarKeepsOpen = (next, details) => {
         if (next || !DISMISS_REASONS.has(details?.reason) || openOverlayCount() > 0) return true;
         const event = details.event;
-        if (details.reason === 'escape-key') return Boolean(event?.defaultPrevented);
+        if (details.reason === 'escape-key') return escapeIsTaken(event, sidebarRef.current);
         return Boolean(toggleRef.current?.contains(event?.target));
     };
     const handleSidebarOpenChange = (next, details) => {
@@ -476,7 +476,7 @@ const Frame = ({
         if (next || !panelDismissible) return true;
         if (!DISMISS_REASONS.has(details?.reason) || openOverlayCount() > 0) return true;
         const event = details.event;
-        if (details.reason === 'escape-key') return Boolean(event?.defaultPrevented);
+        if (details.reason === 'escape-key') return escapeIsTaken(event, panelRef.current);
         const target = event?.target;
         if (!frameRef.current?.contains(target) || panelRef.current?.contains(target)) return true;
         return Boolean(target.closest?.(`[aria-controls="${panelId}"]`));

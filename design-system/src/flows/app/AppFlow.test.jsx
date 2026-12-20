@@ -42,6 +42,12 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
+/**
+ * ui-sdk's hidden announcer keeps a Flag's words for 7 seconds after it reads them out, even when
+ * the Flag has left. These options look for the Flag on screen only.
+ */
+const OUTSIDE_ANNOUNCER = { ignore: '[data-ui-sdk-announcer], script, style' };
+
 describe('Flows › App › App journey (AppFlow)', () => {
     describe('Constants and exports', () => {
         it('exports FLOW_PATTERNS containing Navigation', () => {
@@ -673,7 +679,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(screen.getByText('19 of 27 done')).toBeInTheDocument();
 
             // Flag shown
-            expect(screen.getByText('Lesson complete')).toBeInTheDocument();
+            expect(screen.getByText('Lesson complete', OUTSIDE_ANNOUNCER)).toBeInTheDocument();
 
             // Done tag in catalog
             const finishedCard = screen.getByRole('button', { name: /Using Motivational Strategies/ });
@@ -863,7 +869,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
                 await user.click(finishBtn);
 
                 await screen.findByRole('heading', { level: 1, name: 'Lessons' });
-                expect(screen.getByText('Lesson complete')).toBeInTheDocument();
+                expect(screen.getByText('Lesson complete', OUTSIDE_ANNOUNCER)).toBeInTheDocument();
 
                 // Advance timer past auto-dismiss
                 act(() => {
@@ -915,7 +921,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(finishBtn);
 
             await screen.findByRole('heading', { level: 1, name: 'Lessons' });
-            expect(screen.getByText('Lesson complete')).toBeInTheDocument();
+            expect(screen.getByText('Lesson complete', OUTSIDE_ANNOUNCER)).toBeInTheDocument();
 
             // Switch to Reflections without dismissing the flag
             const nav = screen.getByRole('navigation', { name: 'Main' });
@@ -926,7 +932,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await screen.findByRole('heading', { level: 1, name: 'Lessons' });
 
             // Flag is cleared and NOT shown again
-            expect(screen.queryByText('Lesson complete')).toBeNull();
+            expect(screen.queryByText('Lesson complete', OUTSIDE_ANNOUNCER)).toBeNull();
         });
 
         it('marks feedback failed and calls onFeedbackError when no getFeedback is passed', async () => {
