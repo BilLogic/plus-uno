@@ -88,6 +88,17 @@ export const PanelOverlay = ({
     // A press outside leaves focus where it landed; every other close gives it back to the trigger.
     const [pressedOutside, setPressedOutside] = useState(false);
     useEffect(() => { if (visible) setPressedOutside(false); }, [visible]);
+    // ui-sdk focuses without scrolling, so a page scrolled down would leave the Panel out of view.
+    useEffect(() => {
+        if (!visible || !panelNode) return undefined;
+        const show = () => [panelNode, document.activeElement].forEach((node) => node.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' }));
+        if (panelNode.contains(document.activeElement)) {
+            show();
+            return undefined;
+        }
+        panelNode.addEventListener('focusin', show, { once: true });
+        return () => panelNode.removeEventListener('focusin', show);
+    }, [visible, panelNode]);
 
     const handleOpenChange = (next, details) => {
         if (next) return;

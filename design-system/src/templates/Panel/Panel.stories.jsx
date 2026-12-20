@@ -543,14 +543,16 @@ export const FullSizeTwoFloatingPanels = fullSizeStory(FullSizeCases.TwoFloating
 export const FullSizeBesideAiPanel = fullSizeStory(FullSizeCases.BesideAiPanel, 1024, 'BesideAiPanel');
 export const FullSizeCoversAiPanel = fullSizeStory(FullSizeCases.CoversAiPanel, 1024, 'CoversAiPanel');
 
-/** A trigger that toggles a floating Panel in a positioned host, with a menu and a Select inside. */
-const OverlayToggleDemo = () => {
+/** A trigger that toggles a floating Panel in a positioned host, with a menu and a Select inside. `scrolls` puts both in a page half as tall, where the trigger stays in view. */
+const OverlayToggleDemo = ({ scrolls = false }) => {
     const [open, setOpen] = React.useState(false);
     const [host, setHost] = React.useState(null);
     const triggerRef = React.useRef(null);
     return (
-        <div style={{ display: 'grid', gap: 'var(--stack-md)', padding: 'var(--page-pad)', justifyItems: 'start' }}>
-            <Button ref={triggerRef} text="Open details" onClick={() => setOpen((value) => !value)} />
+        <div data-testid="page" style={{ display: 'grid', gap: 'var(--stack-md)', padding: 'var(--page-pad)', justifyItems: 'start', ...(scrolls ? { blockSize: FLOAT_STAGE / 2, overflow: 'auto' } : null) }}>
+            <div style={scrolls ? { position: 'sticky', insetBlockStart: 0 } : undefined}>
+                <Button ref={triggerRef} text="Open details" onClick={() => setOpen((value) => !value)} />
+            </div>
             <div ref={setHost} style={{ position: 'relative', inlineSize: '100%', blockSize: FLOAT_STAGE, border: 'var(--border-width-default) solid var(--ds-border)' }}>
                 <PanelOverlay open={open} onOpenChange={setOpen} placement="end" label="Details" container={host} triggerRef={triggerRef}>
                     <PanelContainer>
@@ -596,5 +598,21 @@ export const OverlayOpensAndCloses = {
         await canvas.findByRole('complementary', { name: 'Details' });
         await userEvent.click(canvasElement);
         await waitFor(() => expect(canvas.queryByRole('complementary', { name: 'Details' })).toBeNull());
+    },
+};
+
+/** Opened from a page that has been scrolled down, the floating Panel comes into view with its header. */
+export const OverlayOpensInView = {
+    render: () => <OverlayToggleDemo scrolls />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const page = canvas.getByTestId('page');
+        page.scrollTop = page.scrollHeight;
+        await userEvent.click(canvas.getByRole('button', { name: 'Open details' }));
+        const panel = await canvas.findByRole('complementary', { name: 'Details' });
+        await waitFor(() => expect(panel.contains(document.activeElement), 'focus is inside').toBe(true));
+        const header = within(panel).getByRole('heading', { name: 'Details' });
+        await waitFor(() => expect(rect(header).top, 'the header is in view').toBeGreaterThanOrEqual(rect(page).top));
+        await expect(rect(header).bottom, 'the header is in view').toBeLessThanOrEqual(rect(page).bottom);
     },
 };

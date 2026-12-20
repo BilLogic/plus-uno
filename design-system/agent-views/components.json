@@ -11487,7 +11487,8 @@
         "FullSizeTwoFloatingPanels",
         "FullSizeBesideAiPanel",
         "FullSizeCoversAiPanel",
-        "OverlayOpensAndCloses"
+        "OverlayOpensAndCloses",
+        "OverlayOpensInView"
       ],
       "tokens": [
         "--body-sm",
