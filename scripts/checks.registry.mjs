@@ -356,6 +356,14 @@ export const CHECKS = [
     guards: 'one naming rule for props: boolean state uses ui-sdk bare names, a look or kind is appearance or type, and old is… names, variant and tone stay out.',
   },
   {
+    name: 'check:agent-layer',
+    script: 'node scripts/check-agent-layer.mjs',
+    pkg: 'root',
+    trigger: 'pull_request',
+    module: 'scripts/check-agent-layer.mjs',
+    guards: 'every interactive component having a ui-sdk agent layer, with unmigrated components listed in scripts/exceptions.json.',
+  },
+  {
     name: 'check:old-system',
     script: 'node scripts/check-old-system.mjs',
     pkg: 'root',

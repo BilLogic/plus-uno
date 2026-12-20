@@ -9,13 +9,10 @@
  * name is a one-line change.
  */
 
+import { BARE_BOOLEANS, isName } from '../../design-system/src/lib/legacyProps.js';
 import { loadExceptions } from './exceptions.mjs';
 
-/** ui-sdk bare boolean state names; their old forms are `isDisabled`, `isReadOnly`, etc. */
-export const BARE_BOOLEANS = ['disabled', 'readOnly', 'required', 'open', 'checked', 'invalid'];
-
-/** The `is…` name a bare boolean used to carry: `readOnly` was `isReadOnly`. */
-export const isName = (bare) => `is${bare[0].toUpperCase()}${bare.slice(1)}`;
+export { BARE_BOOLEANS, isName };
 
 const OLD_TO_BARE = new Map(BARE_BOOLEANS.map((bare) => [isName(bare), bare]));
 
