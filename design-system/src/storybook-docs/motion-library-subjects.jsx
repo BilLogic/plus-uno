@@ -18,6 +18,7 @@ import {
     CheckboxGroup,
     ChoiceGrid,
     CloseButton,
+    COLOR_PRESETS,
     ColorPicker,
     DatePicker,
     DateTimePicker,
@@ -297,8 +298,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     ColorPicker: ({ step }) => (
         <ColorPicker
             label="School color"
-            // docs-literal: the picked color is saved data, not a style.
-            value="#2272ba"
+            value={COLOR_PRESETS[0].value}
             invalid={step === 'landing'}
             errorMessage="Pick a color no other school uses."
             onValueChange={NOOP}
