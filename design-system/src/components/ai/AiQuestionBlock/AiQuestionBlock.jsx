@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Collapsible } from '@base-ui/react/collapsible';
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import Button from '../../forms-and-inputs/Button';
 import TextArea from '../../forms-and-inputs/TextArea';
 import Tag from '../../labels/Tag';
@@ -215,17 +215,18 @@ const AiQuestionBlock = ({
                             ) : (
                                 <div className="plus-ai-question__ready">
                                     {sources.length > 0 && (
-                                        <Collapsible.Root className="plus-ai-question__thought">
-                                            <Collapsible.Trigger
-                                                render={(
+                                        <Collapsible className="plus-ai-question__thought">
+                                            <CollapsibleTrigger
+                                                render={(triggerProps) => (
                                                     <Button
+                                                        {...triggerProps}
                                                         appearance="subtle"
                                                         iconBefore="chevron-down"
                                                         text={`Thought through ${sources.length} ${sources.length === 1 ? 'source' : 'sources'}`}
                                                     />
                                                 )}
                                             />
-                                            <Collapsible.Panel className="plus-ai-question__panel">
+                                            <CollapsiblePanel className="plus-ai-question__panel">
                                                 <ul className="plus-ai-question__findings">
                                                     {sources.map((source) => (
                                                         <li key={source.key}>
@@ -234,8 +235,8 @@ const AiQuestionBlock = ({
                                                         </li>
                                                     ))}
                                                 </ul>
-                                            </Collapsible.Panel>
-                                        </Collapsible.Root>
+                                            </CollapsiblePanel>
+                                        </Collapsible>
                                     )}
                                     {acknowledgment && <p className="plus-ai-question__ack">{acknowledgment}</p>}
                                     <Question id={questionId} text={question} reveal={sawGenerating} />

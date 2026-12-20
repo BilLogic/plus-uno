@@ -282,7 +282,7 @@
               "defaultOpen": false
             },
             "variantProps": {
-              "isExpanded": "defaultOpen"
+              "open": "defaultOpen"
             },
             "variantValueMap": {}
           }
@@ -1275,7 +1275,7 @@
             },
             "variantProps": {
               "kind": "kind",
-              "expanded": "isExpanded"
+              "open": "open"
             },
             "variantValueMap": {}
           }

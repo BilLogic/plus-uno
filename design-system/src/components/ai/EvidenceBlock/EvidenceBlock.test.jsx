@@ -1,6 +1,7 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import EvidenceBlock, { EVIDENCE_KINDS, recordingHref } from '.';
 
 const LINES = [
@@ -54,7 +55,7 @@ describe('EvidenceBlock', () => {
     });
 
     it('puts the surrounding lines in order around the excerpt', () => {
-        const { container } = render(excerpt({ defaultExpanded: true }));
+        const { container } = render(excerpt({ defaultOpen: true }));
         const spoken = [...container.querySelectorAll('li')].map((li) => li.textContent);
         expect(spoken[0]).toContain('Welcome, everyone.');
         expect(spoken[spoken.length - 1]).toContain('No problem, let us start.');
@@ -65,15 +66,43 @@ describe('EvidenceBlock', () => {
         expect(screen.queryByRole('button', { name: /conversation around it/ })).toBeNull();
     });
 
-    it('can be controlled, and reports each toggle', () => {
+    it('can be controlled with open/onOpenChange and still supports legacy isExpanded/defaultExpanded/onToggle', () => {
+        const onOpenChange = vi.fn();
         const onToggle = vi.fn();
-        const { rerender } = render(excerpt({ isExpanded: false, onToggle }));
+        const { rerender } = render(excerpt({ open: false, onOpenChange, onToggle }));
         fireEvent.click(screen.getByRole('button', { name: 'Show conversation around it' }));
+        expect(onOpenChange).toHaveBeenLastCalledWith(true, expect.anything());
         expect(onToggle).toHaveBeenLastCalledWith(true);
         // Controlled: nothing changes until the page says so.
         expect(screen.queryByText('Welcome, everyone.')).toBeNull();
-        rerender(excerpt({ isExpanded: true, onToggle }));
+        rerender(excerpt({ open: true, onOpenChange, onToggle }));
         expect(screen.getByText('Welcome, everyone.')).toBeInTheDocument();
+
+        rerender(excerpt({ isExpanded: false, onToggle }));
+        expect(screen.queryByText('Welcome, everyone.')).toBeNull();
+    });
+
+    it('points its toggle at the lines, whether it starts open or shut', async () => {
+        for (const defaultOpen of [false, true]) {
+            const { unmount } = render(excerpt({ defaultOpen }));
+            await act(async () => {});
+            const toggle = screen.getByRole('button', { name: /conversation around it/ });
+            expect(document.getElementById(toggle.getAttribute('aria-controls'))).toBe(screen.getByRole('list'));
+            unmount();
+        }
+    });
+
+    it('exposes its open state and actions to an agent', async () => {
+        const agent = createAgent();
+        render(excerpt());
+        const entry = agent.snapshot().find((c) => c.component === 'collapsible');
+        expect(entry).toBeDefined();
+        expect(entry.label).toBe('Show conversation around it');
+        expect(entry.open).toBe(false);
+
+        await agent.act({ steps: [{ ref: entry.ref, action: 'open' }] });
+        expect(screen.getByText('Welcome, everyone.')).toBeInTheDocument();
+        expect(agent.snapshot().find((c) => c.ref === entry.ref).open).toBe(true);
     });
 
     it('links to the recording at the time, with the span in the address', () => {

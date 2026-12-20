@@ -1,6 +1,7 @@
 import React from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import AiMessage, { TypingText } from '.';
 
@@ -125,5 +126,18 @@ describe('AiMessage sources', () => {
     it('waits for the answer to finish before showing sources', () => {
         render(<AiMessage status="streaming" text="Ava" sources={sources} />);
         expect(screen.queryByRole('list', { name: 'Sources' })).toBeNull();
+    });
+
+    it('exposes AiSources to an agent', async () => {
+        const agent = createAgent();
+        render(<AiMessage text="Ava attended 12 sessions." sources={sources.slice(0, 2)} />);
+        const snap = agent.snapshot();
+        const entry = snap.find((c) => c.component === 'collapsible' && c.label === 'Sources (2)');
+        expect(entry).toBeDefined();
+        expect(entry.open).toBe(false);
+
+        await agent.act({ steps: [{ ref: entry.ref, action: 'open' }] });
+        expect(screen.getByRole('list', { name: 'Sources' })).toBeInTheDocument();
+        expect(agent.snapshot().find((c) => c.ref === entry.ref).open).toBe(true);
     });
 });

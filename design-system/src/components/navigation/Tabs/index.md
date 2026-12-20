@@ -28,8 +28,8 @@ Compose it from `Tabs.Tab` children, and declare a `Tabs.Panel` alongside each
 one when the tab's content should be owned by the component rather than rendered
 separately.
 
-It can be uncontrolled (`defaultActiveKey`) or controlled (`activeKey` plus
-`onSelect`). `alignment` covers left, center, right and `justified`, which
+It can be uncontrolled (`defaultValue`) or controlled (`value` plus
+`onValueChange`). `alignment` covers left, center, right and `justified`, which
 stretches the tabs to fill the bar. `appearance` is `default` (an underline) or
 `pill` (a filled, rounded selected tab). There is one size: a 32 tab
 (`--control-md`). `overflow` is `auto` by default: extra tabs fold into More,
@@ -57,34 +57,34 @@ Tabs reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
-### Pass `onSelect` whenever `activeKey` is controlled. {#pass-onselect-whenever-activekey-is-controlled}
+### Pass `onValueChange` whenever `value` is controlled. {#pass-onvaluechange-whenever-value-is-controlled}
 
 ```jsx
-// Incorrect — activeKey pins the bar and nothing updates it.
-<Tabs activeKey="overview">
-  <Tabs.Tab eventKey="overview">Overview</Tabs.Tab>
-  <Tabs.Tab eventKey="sessions">Sessions</Tabs.Tab>
+// Incorrect — value pins the bar and nothing updates it.
+<Tabs value="overview">
+  <Tabs.Tab value="overview">Overview</Tabs.Tab>
+  <Tabs.Tab value="sessions">Sessions</Tabs.Tab>
 </Tabs>
 
 // Correct.
-<Tabs activeKey={tab} onSelect={setTab}>
-  <Tabs.Tab eventKey="overview">Overview</Tabs.Tab>
-  <Tabs.Tab eventKey="sessions">Sessions</Tabs.Tab>
+<Tabs value={tab} onValueChange={setTab}>
+  <Tabs.Tab value="overview">Overview</Tabs.Tab>
+  <Tabs.Tab value="sessions">Sessions</Tabs.Tab>
 </Tabs>
 ```
 
-### Give every `Tabs.Tab` an `eventKey`. {#give-every-tabs-tab-an-eventkey}
+### Give every `Tabs.Tab` a `value`. {#give-every-tabs-tab-a-value}
 
 ```jsx
-// Incorrect — with no eventKey, there is no key to compare against activeKey,
-// so the tab never shows as selected and onSelect fires with nothing useful.
-<Tabs activeKey={tab} onSelect={setTab}>
+// Incorrect — with no value, there is no key to compare against value,
+// so the tab never shows as selected and onValueChange fires with nothing useful.
+<Tabs value={tab} onValueChange={setTab}>
   <Tabs.Tab>Overview</Tabs.Tab>
 </Tabs>
 
 // Correct.
-<Tabs activeKey={tab} onSelect={setTab}>
-  <Tabs.Tab eventKey="overview">Overview</Tabs.Tab>
+<Tabs value={tab} onValueChange={setTab}>
+  <Tabs.Tab value="overview">Overview</Tabs.Tab>
 </Tabs>
 ```
 
@@ -134,8 +134,8 @@ Switching tabs is a frequent action. The selected marker transitions quickly, an
   `<button>` elements, so activating one pushes no history entry and moves no
   scroll position.
 - **A disabled tab stays reachable by the arrow keys**, so its existence is
-  discoverable, but is never selected — `isDisabled` keeps it out of
-  `activeKey` contention without removing it from the strip's keyboard path.
+  discoverable, but is never selected — `disabled` keeps it out of
+  `value` contention without removing it from the strip's keyboard path.
 - **`aria-controls` is omitted rather than dangled.** A `Tabs.Tab` with no
   matching `Tabs.Panel` gets no pointer at all.
 - **Narrow pill views are a menu button.** The selected pill carries
@@ -205,9 +205,12 @@ Same group: `Breadcrumb` · `Link` · `Pagination` · `Sidebar`
 | `overflow` | enum | `'auto'` | `auto` (default) folds what does not fit into More, and under 768 takes the narrow form: underline scrolls, pill becomes a menu. `collapse`, `scroll`, `menu` and `wrap` hold one form at every width. |
 | `className` | string | `''` | Extra class on the tabs root, beside `plus-tabs`. |
 | `id` | string | — | Id set on the tabs root. |
-| `defaultActiveKey` | string or number | — | The `eventKey` of the tab selected at first, for uncontrolled use. |
-| `activeKey` | string or number | — | The `eventKey` of the selected tab, for controlled use. Pair it with `onSelect`. |
-| `onSelect` | func | — | Called with the newly selected `eventKey` whenever selection moves. |
+| `defaultValue` | string or number | — | The `value` of the tab selected at first, for uncontrolled use. |
+| `defaultActiveKey` | string or number | — | Deprecated alias for `defaultValue`. |
+| `value` | string or number | — | The `value` of the selected tab, for controlled use. Pair it with `onValueChange`. |
+| `activeKey` | string or number | — | Deprecated alias for `value`. |
+| `onValueChange` | func | — | Called with `(value, details)` whenever selection moves. |
+| `onSelect` | func | — | Deprecated alias for `onValueChange`. |
 
 ## Variants
 
@@ -227,9 +230,11 @@ Implemented as `Tab`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `eventKey` | string or number (required) | — | Identifies this tab; matched against the root's `activeKey`/`defaultActiveKey`. |
+| `value` | string or number | — | Identifies this tab; matched against the root's `value`/`defaultValue`. |
+| `eventKey` | string or number | — | Deprecated alias for `value`. |
 | `children` | node | — | The tab's label. |
-| `isDisabled` | bool | — | Disables this tab: it cannot be selected. |
+| `disabled` | bool | — | Disables this tab: it cannot be selected. |
+| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
 | `className` | string | — | Extra class on the tab, beside `plus-tab`. |
 
 ### `Tabs.Panel`
@@ -238,7 +243,8 @@ Implemented as `Panel`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `eventKey` | string or number (required) | — | Matches the `Tab` with the same `eventKey`. |
+| `value` | string or number | — | Matches the `Tab` with the same `value`. |
+| `eventKey` | string or number | — | Deprecated alias for `value`. |
 | `children` | node | — | The content shown while the matching tab is selected. |
 | `className` | string | — | Extra class on the panel, beside `plus-tabs-panel`. |
 
