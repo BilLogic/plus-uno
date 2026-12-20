@@ -302,6 +302,17 @@ const FocusedDemo = (args) => {
     );
 };
 
+/** The panel opens right under the field, at least as wide as it, and never closer than 8px to the screen's edge. */
+const expectPanelUnderField = async (input) => waitFor(() => {
+    const field = input.closest('.plus-search-field').getBoundingClientRect();
+    const panel = input.ownerDocument.querySelector('.plus-search-field__popup').getBoundingClientRect();
+    expect({
+        left: Math.round(panel.left),
+        gap: Math.round(panel.top - field.bottom),
+        isNarrower: panel.width < field.width - 1,
+    }).toEqual({ left: Math.round(Math.max(field.left, 8)), gap: 4, isNarrower: false });
+});
+
 /** Focused opens a panel under the field: recent searches, grouped matches, See all. */
 export const Focused = {
     render: (args) => <FocusedDemo {...args} />,
@@ -313,6 +324,7 @@ export const Focused = {
         // Focus with no text lists recent searches.
         await waitFor(() => expect(page.getByText('Recent searches')).toBeVisible());
         await expect(input).toHaveAttribute('aria-expanded', 'true');
+        await expectPanelUnderField(input);
         await userEvent.click(page.getByRole('option', { name: 'Ada' }));
         await expect(input).toHaveValue('Ada');
         // Typing: groups with counts, then See all, then the action row.
@@ -411,6 +423,7 @@ export const Suggestions = {
         const input = canvas.getByRole('combobox', { name: 'Search topics' });
         await userEvent.type(input, 'frac');
         await waitFor(() => expect(page.getByRole('option', { name: 'Fraction division' })).toBeVisible());
+        await expectPanelUnderField(input);
         await userEvent.click(page.getByRole('option', { name: 'Fraction division' }));
         await expect(input).toHaveValue('Fraction division');
         await expect(canvas.getByTestId('searched')).toHaveTextContent('Fraction division');
