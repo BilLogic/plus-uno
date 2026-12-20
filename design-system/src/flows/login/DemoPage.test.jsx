@@ -52,6 +52,16 @@ describe('Flows › Login › Try a demo', () => {
         });
     });
 
+    it('gives each role its own drawing, kept out of the radio names', () => {
+        render(<DemoPage />);
+
+        for (const [name, scene] of [['Supervisor', 'demo-supervisor'], ['Tutor', 'demo-tutor']]) {
+            const tile = screen.getByRole('radio', { name }).closest('.plus-form-radio-wrapper');
+            expect(tile.querySelector(`[data-scene="${scene}"]`)).not.toBeNull();
+        }
+        expect(screen.queryAllByRole('img', { name: /supervisor|tutor/i })).toHaveLength(0);
+    });
+
     describe('Selection and validation', () => {
         it('pressing Continue with nothing picked shows the error and does not call onContinue', async () => {
             const user = userEvent.setup();

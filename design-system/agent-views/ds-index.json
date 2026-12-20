@@ -19139,7 +19139,9 @@
 						"certified",
 						"no-access",
 						"no-matches",
-						"what-a-goal-is"
+						"what-a-goal-is",
+						"demo-supervisor",
+						"demo-tutor"
 					],
 					"description": "Which scene: a drawn moment of online tutoring, for a full view met once or one card or notice.",
 					"deprecated": null
@@ -19285,7 +19287,7 @@
 					"\n",
 					"## Variants\n",
 					"\n",
-					"**`scene`** — `generating-trust` · `determining-what-students-know` · `prompting-students-to-explain` · `continue-banner` · `all-caught-up` · `couldnt-load` · `no-students-yet` · `couldnt-load-object` · `no-students-yet-object` · `goal-met` · `connected` · `add-students` · `first-sign-in` · `module-complete` · `certified` · `no-access` · `no-matches` · `what-a-goal-is`\n",
+					"**`scene`** — `generating-trust` · `determining-what-students-know` · `prompting-students-to-explain` · `continue-banner` · `all-caught-up` · `couldnt-load` · `no-students-yet` · `couldnt-load-object` · `no-students-yet-object` · `goal-met` · `connected` · `add-students` · `first-sign-in` · `module-complete` · `certified` · `no-access` · `no-matches` · `what-a-goal-is` · `demo-supervisor` · `demo-tutor`\n",
 					"\n",
 					"The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.\n",
 					"\n",
@@ -55138,6 +55140,7 @@
 				"Button",
 				"Card",
 				"Heading",
+				"Illustration",
 				"Link",
 				"Login card",
 				"Login page",
@@ -67632,6 +67635,7 @@
 			"components": [
 				"Button",
 				"Heading",
+				"Illustration",
 				"Link",
 				"Logo",
 				"RadioGroup",
@@ -67686,7 +67690,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Template:** `Card`, `Page`\n",
-					"- **Components:** `Button`, `Heading`, `Link`, `Logo`, `RadioGroup`, `VisuallyHidden`\n"
+					"- **Components:** `Button`, `Heading`, `Illustration`, `Link`, `Logo`, `RadioGroup`, `VisuallyHidden`\n"
 				]
 			}
 		},
@@ -81831,6 +81835,8 @@
 				"| `no-access` | A page or account the person cannot open. | 160 | Not placed yet. A message bar stays text only. |\n",
 				"| `no-matches` | A search or filter found nothing. | 160 or 240 | Tutors, Approvals, Flags, Sessions and Students tables; Clip library. |\n",
 				"| `what-a-goal-is` | What a goal is, before a student has any. | 160 | Student modal, Goals tab. |\n",
+				"| `demo-supervisor` | The Supervisor choice: three supervisors with a roster of their tutors. Always shown beside `demo-tutor`. | 160 | Try a demo, Supervisor tile. |\n",
+				"| `demo-tutor` | The Tutor choice: three tutors with a student on a laptop. Always shown beside `demo-supervisor`. | 160 | Try a demo, Tutor tile. |\n",
 				"\n",
 				"### Covers\n",
 				"\n",
@@ -81856,7 +81862,8 @@
 				"| Empty state on a card that repeats | No | An icon, or nothing: a picture on every card turns into noise. |\n",
 				"| Lesson cover | Yes | The scene drawn for that lesson. |\n",
 				"| One card or notice that names a single moment | Yes | The scene for that moment, at 160 or 240, in that one card. |\n",
-				"| Choice tiles, the role picker and small slots | No | An icon, or nothing: below 160 a scene stops reading. |\n",
+				"| A choice met once, with two large tiles | Yes | A pair drawn as one set, at 160, such as Supervisor and Tutor on Try a demo. The label carries the meaning: on a phone the tile shrinks the picture. |\n",
+				"| Other choice tiles and small slots | No | An icon, or nothing: below 160 a scene stops reading. |\n",
 				"| Tables, forms and toolbars | No | Working surfaces. Use icons or copy instead. |\n",
 				"| Inline errors and buttons | No | These need words, not mood. Use a Banner. |\n",
 				"\n",

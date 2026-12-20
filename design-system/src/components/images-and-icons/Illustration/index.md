@@ -96,7 +96,7 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Image` · `Object` · `Tile`
 
 ## Variants
 
-**`scene`** — `generating-trust` · `determining-what-students-know` · `prompting-students-to-explain` · `continue-banner` · `all-caught-up` · `couldnt-load` · `no-students-yet` · `couldnt-load-object` · `no-students-yet-object` · `goal-met` · `connected` · `add-students` · `first-sign-in` · `module-complete` · `certified` · `no-access` · `no-matches` · `what-a-goal-is`
+**`scene`** — `generating-trust` · `determining-what-students-know` · `prompting-students-to-explain` · `continue-banner` · `all-caught-up` · `couldnt-load` · `no-students-yet` · `couldnt-load-object` · `no-students-yet-object` · `goal-met` · `connected` · `add-students` · `first-sign-in` · `module-complete` · `certified` · `no-access` · `no-matches` · `what-a-goal-is` · `demo-supervisor` · `demo-tutor`
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 

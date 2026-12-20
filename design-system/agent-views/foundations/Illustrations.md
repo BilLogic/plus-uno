@@ -36,6 +36,8 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
 | `no-access` | A page or account the person cannot open. | 160 | Not placed yet. A message bar stays text only. |
 | `no-matches` | A search or filter found nothing. | 160 or 240 | Tutors, Approvals, Flags, Sessions and Students tables; Clip library. |
 | `what-a-goal-is` | What a goal is, before a student has any. | 160 | Student modal, Goals tab. |
+| `demo-supervisor` | The Supervisor choice: three supervisors with a roster of their tutors. Always shown beside `demo-tutor`. | 160 | Try a demo, Supervisor tile. |
+| `demo-tutor` | The Tutor choice: three tutors with a student on a laptop. Always shown beside `demo-supervisor`. | 160 | Try a demo, Tutor tile. |
 
 ### Covers
 
@@ -61,7 +63,8 @@ Each onboarding module has one 16:9 cover, `design-system/src/assets/images/onbo
 | Empty state on a card that repeats | No | An icon, or nothing: a picture on every card turns into noise. |
 | Lesson cover | Yes | The scene drawn for that lesson. |
 | One card or notice that names a single moment | Yes | The scene for that moment, at 160 or 240, in that one card. |
-| Choice tiles, the role picker and small slots | No | An icon, or nothing: below 160 a scene stops reading. |
+| A choice met once, with two large tiles | Yes | A pair drawn as one set, at 160, such as Supervisor and Tutor on Try a demo. The label carries the meaning: on a phone the tile shrinks the picture. |
+| Other choice tiles and small slots | No | An icon, or nothing: below 160 a scene stops reading. |
 | Tables, forms and toolbars | No | Working surfaces. Use icons or copy instead. |
 | Inline errors and buttons | No | These need words, not mood. Use a Banner. |
 
