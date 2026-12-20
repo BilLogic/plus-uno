@@ -216,6 +216,11 @@
     --progress-tracker-connector-width: var(--space-150);
     --progress-tracker-dot-size: var(--space-050);
 
+    /* Timeline */
+    --timeline-dot-size: var(--space-0625);
+    --timeline-event-radius: var(--radius-sm);
+    --timeline-gap: var(--space-125);
+
     /* Avatar */
     --avatar-size-96: calc(var(--space-300) * 2);
     --avatar-size-128: calc(var(--space-400) * 2);
