@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import Select from '../Select/Select';
 import './TimePicker.scss';
 
@@ -59,9 +60,10 @@ const minutesOf = (value) => {
  * day's times under it (Figma `Time picker`).
  *
  * It is the PLUS Select, searchable: the field is the shared `FieldBox`, the
- * list is the shared `Listbox`, so the box, the list, the keyboard and every
- * state are Select's. There is no separate AM/PM control: each time in the
- * list carries its own period, and typing "2:30p" or "1430" finds it.
+ * list is the shared `OptionList`, so the box, the list, the keyboard and every
+ * state are Select's, and an agent can read, open and set it as it can a
+ * Select. There is no separate AM/PM control: each time in the list carries its
+ * own period, and typing "2:30p" or "1430" finds it.
  *
  * - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default,
  *   shown as "2:30 PM". Typing filters it.
@@ -79,7 +81,8 @@ const minutesOf = (value) => {
  * @param {object} props
  * @returns {JSX.Element}
  */
-const TimePicker = ({
+const TimePicker = (rawProps) => {
+    const {
     id,
     name,
     placeholder = '__ : __',
@@ -87,17 +90,18 @@ const TimePicker = ({
     times = DEFAULT_TIMES,
     timeIsEditable = true,
     spacing = 'default',
-    isDisabled = false,
-    isReadOnly = false,
-    isInvalid = false,
+    disabled = false,
+    readOnly = false,
+    invalid = false,
     isValid = false,
+    onValueChange,
     onChange,
     onFocus,
     onBlur,
     className = '',
     style,
     ...props
-}) => {
+    } = resolveLegacyProps('TimePicker', rawProps);
     const [current, setCurrent] = useState(() => parseTime(value));
     const [typedInvalid, setTypedInvalid] = useState(false);
 
@@ -119,6 +123,7 @@ const TimePicker = ({
     const commit = (next) => {
         setCurrent(next);
         setTypedInvalid(false);
+        onValueChange?.(next);
         onChange?.(next);
     };
 
@@ -145,11 +150,11 @@ const TimePicker = ({
             isCreatable={timeIsEditable}
             createOption={createOption}
             spacing={spacing}
-            isDisabled={isDisabled}
-            isReadOnly={isReadOnly}
-            isInvalid={isInvalid || typedInvalid}
+            disabled={disabled}
+            readOnly={readOnly}
+            invalid={invalid || typedInvalid}
             isValid={isValid}
-            onChange={(next) => commit(next ?? null)}
+            onValueChange={(next) => commit(next ?? null)}
             onFocus={onFocus}
             onBlur={onBlur}
         />
@@ -172,14 +177,16 @@ TimePicker.propTypes = {
     /** `default` is 40; `compact` is 32. */
     spacing: PropTypes.oneOf(['default', 'compact']),
     /** Dims the field and blocks opening and changing it. */
-    isDisabled: PropTypes.bool,
+    disabled: PropTypes.bool,
     /** Shows the time without letting the user change it. */
-    isReadOnly: PropTypes.bool,
+    readOnly: PropTypes.bool,
     /** Draws the field invalid; a typed text that is not a time does too. */
-    isInvalid: PropTypes.bool,
+    invalid: PropTypes.bool,
     /** Draws the field valid. */
     isValid: PropTypes.bool,
     /** `(value)` — a 12-hour string, "02:30 PM", or null once cleared. */
+    onValueChange: PropTypes.func,
+    /** Deprecated: use `onValueChange`. */
     onChange: PropTypes.func,
     /** Focus entering the field from outside it. */
     onFocus: PropTypes.func,

@@ -30,19 +30,7 @@
         "Cascader id": {
           "count": 1
         },
-        "Cascader isDisabled": {
-          "count": 1
-        },
-        "Cascader onChange": {
-          "count": 1
-        },
-        "Cascader options": {
-          "count": 1
-        },
         "Cascader style": {
-          "count": 1
-        },
-        "Cascader value": {
           "count": 1
         },
         "ChoiceGrid className": {
@@ -130,9 +118,6 @@
           "count": 1
         },
         "DateTimePicker onBlur": {
-          "count": 1
-        },
-        "DateTimePicker onChange": {
           "count": 1
         },
         "DateTimePicker onFocus": {
@@ -489,9 +474,6 @@
         "TagInput id": {
           "count": 1
         },
-        "TagInput isInvalid": {
-          "count": 1
-        },
         "TagInput name": {
           "count": 1
         },
@@ -508,12 +490,6 @@
           "count": 1
         },
         "TreeSelect id": {
-          "count": 1
-        },
-        "TreeSelect isDisabled": {
-          "count": 1
-        },
-        "TreeSelect onChange": {
           "count": 1
         },
         "TreeSelect options": {

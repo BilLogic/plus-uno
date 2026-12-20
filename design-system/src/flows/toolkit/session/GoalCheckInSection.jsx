@@ -342,10 +342,10 @@ const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
                 value={draft.if || null}
                 isSearchable={false}
                 clearable={false}
-                isInvalid={missing.if}
+                invalid={missing.if}
                 errorMessage={errorOf('if')}
                 defaultOpen={listOpen === 'if'}
-                onChange={(value) => onChange({ if: value ?? '' })}
+                onValueChange={(value) => onChange({ if: value ?? '' })}
             />
             {draft.if === OTHER ? (
                 <TextField
@@ -366,10 +366,10 @@ const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
                 isSearchable={false}
                 clearable={false}
                 caption={complete || lastMissing ? undefined : STRATEGY_CAPTION}
-                isInvalid={missing.then}
+                invalid={missing.then}
                 errorMessage={errorOf('then')}
                 defaultOpen={listOpen === 'then'}
-                onChange={(value) => onChange({ then: value ?? '' })}
+                onValueChange={(value) => onChange({ then: value ?? '' })}
             />
             {draft.then === OTHER ? (
                 <TextField

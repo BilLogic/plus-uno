@@ -2696,7 +2696,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Help under the field. With `isInvalid`, `errorMessage` takes its place and is announced.",
+          "description": "Help under the field. With `invalid`, `errorMessage` takes its place and is announced.",
           "deprecated": null
         },
         {
@@ -2712,18 +2712,18 @@
           "name": "value",
           "type": "arrayOf",
           "required": false,
-          "default": "NO_PATH",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "The chosen path, outermost value first.",
           "deprecated": null
         },
         {
           "name": "options",
           "type": "arrayOf",
           "required": false,
-          "default": "[]",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "The first level. An option with `children` opens the next column.",
           "deprecated": null
         },
         {
@@ -2732,14 +2732,23 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Use `onValueChange`. Still called with the whole path.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the whole path and ui-sdk's details when a person or an agent picks a last level.",
           "deprecated": null
         },
         {
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "default": "'Please select'",
+          "default": null,
           "values": null,
           "description": "Hint text shown in the field while no path is selected. Defaults to `Please select`.",
           "deprecated": null
@@ -2748,7 +2757,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -2757,12 +2766,12 @@
           "deprecated": null
         },
         {
-          "name": "isDisabled",
+          "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null
         },
         {
@@ -2778,19 +2787,19 @@
           "deprecated": null
         },
         {
-          "name": "isRequired",
+          "name": "required",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Sets `aria-required` on the combobox. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
         },
         {
-          "name": "isInvalid",
+          "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption.",
           "deprecated": null
@@ -2808,7 +2817,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -4473,7 +4482,7 @@
           "name": "range",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Pick a first and a last day",
           "deprecated": null
@@ -4482,7 +4491,7 @@
           "name": "presets",
           "type": "bool or arrayOf or shape or string or func",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Show preset ranges beside the calendar with Clear and Apply actions",
           "deprecated": null
@@ -4502,14 +4511,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Custom trigger element or `({ isOpen, value, summary }) => node` for the filter popup.",
+          "description": "Custom trigger element or `({ open, isOpen, value, summary }) => node` for the filter popup.",
           "deprecated": null
         },
         {
           "name": "placement",
           "type": "enum",
           "required": false,
-          "default": "'bottom-start'",
+          "default": null,
           "values": [
             "bottom-start",
             "bottom-end"
@@ -4539,7 +4548,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -4548,28 +4557,28 @@
           "deprecated": null
         },
         {
-          "name": "isDisabled",
+          "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disable the picker",
           "deprecated": null
         },
         {
-          "name": "isReadOnly",
+          "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Make read-only",
           "deprecated": null
         },
         {
-          "name": "isInvalid",
+          "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Draw the field invalid",
           "deprecated": null
@@ -4578,7 +4587,7 @@
           "name": "isValid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Draw the field valid",
           "deprecated": null
@@ -4605,7 +4614,7 @@
           "name": "calendarAlign",
           "type": "enum",
           "required": false,
-          "default": "'left'",
+          "default": null,
           "values": [
             "left",
             "center",
@@ -4624,13 +4633,24 @@
           "deprecated": null
         },
         {
-          "name": "onChange",
+          "name": "onValueChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
           "description": "`(iso)`, or `([start, end])` with `range`; `\\'\\'` or nulls when cleared.",
           "deprecated": null
+        },
+        {
+          "name": "onChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Deprecated: use `onValueChange`.",
+          "deprecated": {
+            "replacement": "onValueChange"
+          }
         },
         {
           "name": "onFocus",
@@ -4654,7 +4674,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class on the field frame, beside `plus-date-picker`.",
           "deprecated": null
@@ -4961,10 +4981,10 @@
           "deprecated": null
         },
         {
-          "name": "isRequired",
+          "name": "required",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Sets aria-required on the date and time inputs",
           "deprecated": null
@@ -4973,7 +4993,7 @@
           "name": "isLabelHidden",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -4982,7 +5002,7 @@
           "name": "showSectionLabels",
           "type": "bool",
           "required": false,
-          "default": "true",
+          "default": null,
           "values": null,
           "description": "Show or hide the Date/Time section labels above each input",
           "deprecated": null
@@ -4991,7 +5011,7 @@
           "name": "showDate",
           "type": "bool",
           "required": false,
-          "default": "true",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -5000,7 +5020,7 @@
           "name": "datePlaceholder",
           "type": "string",
           "required": false,
-          "default": "'MM/DD/YY'",
+          "default": null,
           "values": null,
           "description": "Placeholder text for the date input",
           "deprecated": null
@@ -5009,7 +5029,7 @@
           "name": "timePlaceholder",
           "type": "string",
           "required": false,
-          "default": "'__ : __'",
+          "default": null,
           "values": null,
           "description": "Placeholder text for the time input",
           "deprecated": null
@@ -5036,7 +5056,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -5045,28 +5065,28 @@
           "deprecated": null
         },
         {
-          "name": "isDisabled",
+          "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disable the date and time picker component",
           "deprecated": null
         },
         {
-          "name": "isReadOnly",
+          "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Make the component read-only",
           "deprecated": null
         },
         {
-          "name": "isInvalid",
+          "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Draw the field invalid",
           "deprecated": null
@@ -5075,7 +5095,7 @@
           "name": "isValid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Draw the field valid",
           "deprecated": null
@@ -5086,7 +5106,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Message shown when `isInvalid`",
+          "description": "Message shown when `invalid`",
           "deprecated": null
         },
         {
@@ -5120,7 +5140,7 @@
           "name": "calendarAlign",
           "type": "enum",
           "required": false,
-          "default": "'left'",
+          "default": null,
           "values": [
             "left",
             "center",
@@ -5142,7 +5162,7 @@
           "name": "showTimeZone",
           "type": "bool",
           "required": false,
-          "default": "true",
+          "default": null,
           "values": null,
           "description": "Name the viewer's zone under the time: \"Eastern Time (ET)\".",
           "deprecated": null
@@ -5169,7 +5189,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -5184,13 +5204,24 @@
           "deprecated": null
         },
         {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`({ date, time, utc })` when either half changes.",
+          "deprecated": null
+        },
+        {
           "name": "onChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
-          "deprecated": null
+          "description": "Deprecated: use `onValueChange`.",
+          "deprecated": {
+            "replacement": "onValueChange"
+          }
         },
         {
           "name": "onFocus",
@@ -11719,7 +11750,7 @@
       "import": "import { PopupSelect } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.jsx",
-      "summary": "Popup select: one list in a Popup, applied the moment a row is picked. - **One list, applied on pick.** Picking a row sets the value, the menu fades out, and focus goes back to the trigger. There is no Apply. - **Two triggers.** With `label` and no `trigger`, the labeled trigger reads \"Status: Upcoming\" with an angle, as the view switch under page tabs. Pass `trigger` for anything else, such as a filter button in a Section header; a function gets `{ isOpen, option }`. - **Placement follows the trigger's side.** A trigger at the start of a bar opens `bottom-start` (the default); one at the end opens `bottom-end`. - **Width** is Popup's `auto`: at least the trigger, 160 to 320. - **Marker** is a radio before the label: one choice among several. `marker=\"check\"` puts a check at the row's end. - **Search** sits above the list and filters it. Short lists turn it off with `isSearchable={false}`. The list is Select's own: the same rows, keys and messages.",
+      "summary": "Popup select: one list in a Popup, applied the moment a row is picked. - **One list, applied on pick.** Picking a row sets the value, the menu fades out, and focus goes back to the trigger. There is no Apply. - **Two triggers.** With `label` and no `trigger`, the labeled trigger reads \"Status: Upcoming\" with an angle, as the view switch under page tabs. Pass `trigger` for anything else, such as a filter button in a Section header; a function gets `{ open, isOpen, option }`. - **Placement follows the trigger's side.** A trigger at the start of a bar opens `bottom-start` (the default); one at the end opens `bottom-end`. - **Width** is Popup's `auto`: at least the trigger, 160 to 320. - **Marker** is a radio before the label: one choice among several. `marker=\"check\"` puts a check at the row's end. - **Search** sits above the list and filters it. Short lists turn it off with `isSearchable={false}`. - **Agents.** An agent can read the value, open the menu and set the value; ui-sdk provides these on the trigger and the list. The list is Select's own: the same rows and messages, drawn by `OptionList`. With search it is a ui-sdk Combobox whose input sits in the popup; without it a ui-sdk Listbox inside a Popup.",
       "props": [
         {
           "name": "container",
@@ -11734,9 +11765,9 @@
           "name": "options",
           "type": "arrayOf",
           "required": false,
-          "default": "[]",
+          "default": null,
           "values": null,
-          "description": "Strings, or objects with `value`, `label`, `description`, `isDisabled` and `group`, as Select takes.",
+          "description": "Strings, or objects with `value`, `label`, `description`, `disabled` and `group`, as Select takes.",
           "deprecated": null
         },
         {
@@ -11758,13 +11789,24 @@
           "deprecated": null
         },
         {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`(value, option, details)`, called the moment a row is picked.",
+          "deprecated": null
+        },
+        {
           "name": "onChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(value, option)`, called the moment a row is picked.",
-          "deprecated": null
+          "description": "Deprecated: use `onValueChange`. `(value, option)`, called the moment a row is picked.",
+          "deprecated": {
+            "replacement": "onValueChange"
+          }
         },
         {
           "name": "label",
@@ -11781,14 +11823,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "A trigger of your own, or `({ isOpen, option }) => node`. Without it the labeled trigger is drawn.",
+          "description": "A trigger of your own, or `({ open, isOpen, option }) => node`. Without it the labeled trigger is drawn.",
           "deprecated": null
         },
         {
           "name": "placement",
           "type": "enum",
           "required": false,
-          "default": "'bottom-start'",
+          "default": null,
           "values": [
             "bottom-start",
             "bottom-end"
@@ -11800,7 +11842,7 @@
           "name": "isSearchable",
           "type": "bool",
           "required": false,
-          "default": "true",
+          "default": null,
           "values": null,
           "description": "A search field above the list. Turn it off for a short list.",
           "deprecated": null
@@ -11809,13 +11851,13 @@
           "name": "searchPlaceholder",
           "type": "string",
           "required": false,
-          "default": "'Search'",
+          "default": null,
           "values": null,
           "description": "The search field's placeholder.",
           "deprecated": null
         },
         {
-          "name": "isOpen",
+          "name": "open",
           "type": "bool",
           "required": false,
           "default": null,
@@ -11827,9 +11869,9 @@
           "name": "defaultOpen",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Opens the menu on first render, when `isOpen` is left out.",
+          "description": "Opens the menu on first render, when `open` is left out.",
           "deprecated": null
         },
         {
@@ -11838,14 +11880,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(open)`.",
+          "description": "`(open, details)`. `details.cancel()` keeps the menu as it is.",
           "deprecated": null
         },
         {
           "name": "marker",
           "type": "enum",
           "required": false,
-          "default": "'radio'",
+          "default": null,
           "values": [
             "radio",
             "check"
@@ -11857,7 +11899,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -11869,7 +11911,7 @@
           "name": "emptyMessage",
           "type": "node",
           "required": false,
-          "default": "'No results'",
+          "default": null,
           "values": null,
           "description": "Shown when the search matches nothing.",
           "deprecated": null
@@ -11878,7 +11920,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra classes on the popup.",
           "deprecated": null
@@ -15261,7 +15303,7 @@
       "import": "import { Select } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Select/Select.jsx",
-      "summary": "Select — pick one value, or several, from a list, on `_Field` with the internal `Listbox` under it. - **The field is the combobox.** Focus stays in it, and the highlighted row is its `aria-activedescendant`. The field is a text input: typing in it filters the list. With `isSearchable={false}` it is a select-only combobox. - **Values are ids; options are objects.** `value` is an option's `value` (an array with `isMulti`), controlled or not. - **`isMulti`** shows Tags in a TagGroup (`displayMode=\"tags\"`). They wrap by default, so the field is as tall as its tag rows; `lineWrap={false}` keeps one row that scrolls sideways, and `truncate` collapses them into \"+n\" without focus. - **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does the same) and the caret; the list's footer also carries a subtle \"Clear\" action (in the tab order) while a value is set.",
+      "summary": "Select — pick one value, or several, from a list, on `_Field` with a ui-sdk Combobox (typed in) or Select (only picked from) under it, drawn with the shared `OptionList`. - **The field is the combobox.** Focus stays in it, and ui-sdk points its `aria-activedescendant` at the highlighted row. The field is a text input: typing in it filters the list. With `isSearchable={false}` it is a select-only combobox. Tab closes the list and moves on. - **Agents.** An agent can read the field and its value, open it, and set its value; ui-sdk provides these on the field itself. - **Values are ids; options are objects.** `value` is an option's `value` (an array with `isMulti`), controlled or not. - **`isMulti`** shows Tags in a TagGroup (`displayMode=\"tags\"`). They wrap by default, so the field is as tall as its tag rows; `lineWrap={false}` keeps one row that scrolls sideways, and `truncate` collapses them into \"+n\" without focus. - **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does the same) and the caret; the list's footer also carries a subtle \"Clear\" action for the pointer while a value is set (Tab closes the list, so the keyboard clears with Delete).",
       "props": [
         {
           "name": "id",
@@ -15303,7 +15345,7 @@
           "name": "isMulti",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Several values, shown as Tags in the field and checkboxes in the list.",
           "deprecated": null
@@ -15312,7 +15354,7 @@
           "name": "options",
           "type": "arrayOf",
           "required": false,
-          "default": "[]",
+          "default": null,
           "values": null,
           "description": "Objects: `value` is the id, `label` (or `text`) what is shown. `group` puts consecutive options under a heading.",
           "deprecated": null
@@ -15339,7 +15381,7 @@
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "default": "'Select...'",
+          "default": null,
           "values": null,
           "description": "The text shown when nothing is picked. It names the field when there is no label.",
           "deprecated": null
@@ -15348,7 +15390,7 @@
           "name": "isSearchable",
           "type": "bool",
           "required": false,
-          "default": "true",
+          "default": null,
           "values": null,
           "description": "Typing in the field filters the list. On by default; pass `false` for a short list, such as a filter menu's.",
           "deprecated": null
@@ -15357,7 +15399,7 @@
           "name": "isCreatable",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Offers \"Create text \" when nothing matches exactly, ignoring case. Implies typing.",
           "deprecated": null
@@ -15381,21 +15423,21 @@
           "deprecated": null
         },
         {
-          "name": "isOpen",
+          "name": "open",
           "type": "bool",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Holds the list open or shut. Controlled: Escape, a press outside and a pick ask through `onOpenChange`, and the list stays as it is until the parent changes `isOpen`.",
+          "description": "Holds the list open or shut. Controlled: Escape, a press outside and a pick ask through `onOpenChange`, and the list stays as it is until the parent changes `open`.",
           "deprecated": null
         },
         {
           "name": "defaultOpen",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Whether the list starts open, when `isOpen` is not controlling it.",
+          "description": "Whether the list starts open, when `open` is not controlling it.",
           "deprecated": null
         },
         {
@@ -15404,14 +15446,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(open)`: the list asks to open or close.",
+          "description": "`(open, details)`: the list asks to open or close. `details.reason` says why and `details.cancel()` keeps it as it is.",
           "deprecated": null
         },
         {
           "name": "defaultSearchTerm",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "The text the search input starts with, so the list opens already filtered. Used by a searchable field.",
           "deprecated": null
@@ -15420,7 +15462,7 @@
           "name": "displayMode",
           "type": "enum",
           "required": false,
-          "default": "'tags'",
+          "default": null,
           "values": [
             "tags",
             "text"
@@ -15432,7 +15474,7 @@
           "name": "lineWrap",
           "type": "bool",
           "required": false,
-          "default": "true",
+          "default": null,
           "values": null,
           "description": "With `isMulti`: wrap the picks onto more rows (the default). `false` keeps one row that scrolls sideways.",
           "deprecated": null
@@ -15441,7 +15483,7 @@
           "name": "truncate",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "With `isMulti`: the tags collapse into a \"+n\" count until the field is focused. With `displayMode=\"text\"` the row clips with a fade.",
           "deprecated": null
@@ -15450,7 +15492,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -15459,19 +15501,19 @@
           "deprecated": null
         },
         {
-          "name": "isDisabled",
+          "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Dims the field and blocks opening and changing it.",
           "deprecated": null
         },
         {
-          "name": "isReadOnly",
+          "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Shows the value, stays focusable, and cannot be changed.",
           "deprecated": null
@@ -15489,10 +15531,10 @@
           "deprecated": null
         },
         {
-          "name": "isRequired",
+          "name": "required",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Sets `aria-required` on the combobox and makes an empty field fail the form's own check: submit is blocked and the field draws itself invalid. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
@@ -15507,10 +15549,10 @@
           "deprecated": null
         },
         {
-          "name": "isInvalid",
+          "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption.",
           "deprecated": null
@@ -15521,14 +15563,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The caption shown under the field while `isInvalid` is set. It is announced.",
+          "description": "The caption shown under the field while `invalid` is set. It is announced.",
           "deprecated": null
         },
         {
           "name": "isValid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Draws the confirmation border; `successMessage` takes the caption's place.",
           "deprecated": null
@@ -15546,9 +15588,9 @@
           "name": "commitOnClose",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "With `isMulti`: `onChange` fires once when the list closes, as a filter bar wants, not on each pick.",
+          "description": "With `isMulti`: `onValueChange` fires once when the list closes, as a filter bar wants, not on each pick.",
           "deprecated": null
         },
         {
@@ -15557,16 +15599,16 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Shows the clear × (Figma `_Field Clear`), and lets Delete empty the field. Defaults to true with `isMulti` and to `!isRequired` otherwise; a sort passes `false`.",
+          "description": "Shows the clear × (Figma `_Field Clear`), and lets Delete empty the field. Defaults to true with `isMulti` and to `!required` otherwise; a sort passes `false`.",
           "deprecated": null
         },
         {
           "name": "selectAll",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "With `isMulti`: a \"Select all\" button over the list, hidden past 50 matches.",
+          "description": "With `isMulti`: a \"Select all\" row at the top of the list, hidden past 50 matches.",
           "deprecated": null
         },
         {
@@ -15591,7 +15633,7 @@
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "The options are on their way: the list shows a loading row.",
           "deprecated": null
@@ -15627,7 +15669,7 @@
           "name": "marker",
           "type": "enum",
           "required": false,
-          "default": "'check'",
+          "default": null,
           "values": [
             "check",
             "radio"
@@ -15636,13 +15678,24 @@
           "deprecated": null
         },
         {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`(next, details)`: an id, or an array of ids with `isMulti`. `details.reason` is `item-press`, `input-change`, `remove-press`, `clear-press`, `imperative` or, for a `commitOnClose` change, `close`.",
+          "deprecated": null
+        },
+        {
           "name": "onChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(next)`: an id, or an array of ids with `isMulti`.",
-          "deprecated": null
+          "description": "Deprecated: use `onValueChange`. `(next)`: an id, or an array of ids with `isMulti`.",
+          "deprecated": {
+            "replacement": "onValueChange"
+          }
         },
         {
           "name": "onFocus",
@@ -15666,7 +15719,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class names added to the field wrapper beside the component's own.",
           "deprecated": null
@@ -15728,18 +15781,19 @@
         "--body-sm",
         "--body-sm-tracking",
         "--border-width-default",
+        "--dropdown-menu-pad",
         "--ds-background-input",
         "--ds-background-neutral-subtle-hovered",
         "--ds-background-selected-bold",
-        "--ds-border-focused",
+        "--ds-border",
         "--ds-border-input",
         "--ds-border-selected",
         "--ds-icon-inverse",
         "--ds-icon-subtle",
+        "--ds-surface-overlay",
         "--ds-text",
         "--ds-text-subtle",
         "--ds-text-subtlest",
-        "--focus-ring-width",
         "--icon-sm",
         "--pad-x-md",
         "--pad-x-xs",
@@ -16542,6 +16596,138 @@
         "--skeleton-tag-width-widest",
         "--skeleton-text-height",
         "--stack-md"
+      ]
+    },
+    {
+      "name": "SortableList",
+      "kind": "component",
+      "import": "import { SortableList } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/SortableList/SortableList.jsx",
+      "summary": "`SortableList` -- a list people put in order by dragging or from the keyboard.",
+      "props": [
+        {
+          "name": "items",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Items shown in the list.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled order of item ids.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Initial order of item ids when uncontrolled.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when the order changes.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name for the list.",
+          "deprecated": null
+        },
+        {
+          "name": "numbered",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows position numbers beside each row.",
+          "deprecated": null
+        },
+        {
+          "name": "onRemove",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows a remove button on each row and calls back with the item id.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Disables reordering and removal for the whole list.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Additional CSS class for the list element.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Rest",
+        "Hovered",
+        "Focused",
+        "Disabled",
+        "Dragging",
+        "KeyboardMoving",
+        "DragDrops",
+        "RemoveMovesFocus",
+        "LongText",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--border-width-default",
+        "--border-width-selected",
+        "--control-lg",
+        "--control-sm",
+        "--drag-x",
+        "--drag-y",
+        "--ds-background-neutral-subtle-hovered",
+        "--ds-border",
+        "--ds-border-selected",
+        "--ds-icon-disabled",
+        "--ds-icon-subtle",
+        "--ds-shadow-overlay",
+        "--ds-surface-overlay",
+        "--ds-text",
+        "--ds-text-disabled",
+        "--ds-text-subtle",
+        "--focus-ring-offset",
+        "--focus-ring-width",
+        "--icon-sm",
+        "--inline-md",
+        "--pad-x-md",
+        "--pad-x-xs",
+        "--radius-control-md",
+        "--radius-control-sm"
       ]
     },
     {
@@ -18499,7 +18685,7 @@
       "import": "import { TagInput } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TagInput/TagInput.jsx",
-      "summary": "TagInput — a field of Tags with a text entry after them, modeled on Notion's multi-select. Focusing the field opens a list of the options. Typing filters it and highlights the first match; Enter or a click adds the highlighted option. A \"Create *text*\" row is offered when no option matches the text exactly, ignoring case. It previews the new tag as the Tag it will be, in the random Tag color it will get, and creating reports that color once through `onCreate`. Backspace in an empty entry removes the last tag, and Esc closes the list and clears only the typed text. People can tidy the options where they pick them, as in Notion. With `onRename`, `onDelete` or `onColorChange`, the highlighted row shows a \"…\" that opens the option's menu: its name, Delete, and Tag's ten colors. With `onReorder`, each row has a handle to drag, or to pick up with Space and move with the arrows. Without these handlers neither appears. Built on the shared parts: `_Field` is the box, `Listbox` the list and its rows, and the tags are Tags in a TagGroup. Without focus the tags collapse into \"+n\"; with focus they wrap, up to three rows, then scroll.",
+      "summary": "TagInput - a field of Tags with a text entry after them, built on ui-sdk Combobox, OptionList, and useSortable.",
       "props": [
         {
           "name": "id",
@@ -18541,10 +18727,10 @@
           "deprecated": null
         },
         {
-          "name": "isRequired",
+          "name": "required",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Sets `aria-required` on the combobox. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
@@ -18571,7 +18757,7 @@
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "default": "'Select or create a tag'",
+          "default": null,
           "values": null,
           "description": "Shown in the entry while there are no tags.",
           "deprecated": null
@@ -18580,7 +18766,7 @@
           "name": "options",
           "type": "arrayOf",
           "required": true,
-          "default": "[]",
+          "default": null,
           "values": null,
           "description": "The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. Required; the caller owns the list and adds what `onCreate` reports to it.",
           "deprecated": null
@@ -18591,14 +18777,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The picked tags, controlled. Pass `onChange` with it.",
+          "description": "The picked tags, controlled. Pass `onValueChange` or `onChange` with it.",
           "deprecated": null
         },
         {
           "name": "defaultTags",
           "type": "arrayOf",
           "required": false,
-          "default": "[]",
+          "default": null,
           "values": null,
           "description": "The picked tags at first, uncontrolled.",
           "deprecated": null
@@ -18607,7 +18793,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -18616,30 +18802,30 @@
           "deprecated": null
         },
         {
-          "name": "isDisabled",
+          "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables every tag and the entry.",
           "deprecated": null
         },
         {
-          "name": "isReadOnly",
+          "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Shows the tags with no × and no entry, on the read-only fill.",
           "deprecated": null
         },
         {
-          "name": "isInvalid",
+          "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "Draws the error state and shows `errorMessage` under the field.",
           "deprecated": null
         },
         {
@@ -18648,7 +18834,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Shown under the field, and announced, while `isInvalid` is set.",
+          "description": "Shown under the field, and announced, while `invalid` is set.",
           "deprecated": null
         },
         {
@@ -18694,6 +18880,15 @@
           "default": null,
           "values": null,
           "description": "`(index, tag)`: a tag was removed.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`(tags, details)`: the new list, after any add, remove or option change.",
           "deprecated": null
         },
         {
@@ -18745,7 +18940,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -18804,6 +18999,7 @@
         "--body-sm",
         "--body-sm-tracking",
         "--border-width-default",
+        "--dropdown-menu-pad",
         "--ds-border",
         "--ds-icon-subtle",
         "--ds-text-subtle",
@@ -19761,7 +19957,7 @@
       "import": "import { TimePicker } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TimePicker/TimePicker.jsx",
-      "summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable: the field is the shared `FieldBox`, the list is the shared `Listbox`, so the box, the list, the keyboard and every state are Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" finds it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time that is not in the list** (`timeIsEditable`, on by default): Enter on the \"Create\" row reads it — \"9:05\", \"905a\", \"21:05\" — and picks it. Text that is not a real time is refused and the field is marked invalid. - **Value:** a 12-hour string, \"02:30 PM\", or null once cleared. A 24-hour `value` (\"14:30\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
+      "summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable: the field is the shared `FieldBox`, the list is the shared `OptionList`, so the box, the list, the keyboard and every state are Select's, and an agent can read, open and set it as it can a Select. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" finds it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time that is not in the list** (`timeIsEditable`, on by default): Enter on the \"Create\" row reads it — \"9:05\", \"905a\", \"21:05\" — and picks it. Text that is not a real time is refused and the field is marked invalid. - **Value:** a 12-hour string, \"02:30 PM\", or null once cleared. A 24-hour `value` (\"14:30\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
       "props": [
         {
           "name": "id",
@@ -19785,7 +19981,7 @@
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "default": "'__ : __'",
+          "default": null,
           "values": null,
           "description": "Defaults to `__ : __`.",
           "deprecated": null
@@ -19803,7 +19999,7 @@
           "name": "times",
           "type": "arrayOf",
           "required": false,
-          "default": "DEFAULT_TIMES",
+          "default": null,
           "values": null,
           "description": "The times the list offers, as 24-hour `HH:mm`. Every half hour of the day by default.",
           "deprecated": null
@@ -19812,7 +20008,7 @@
           "name": "timeIsEditable",
           "type": "bool",
           "required": false,
-          "default": "true",
+          "default": null,
           "values": null,
           "description": "Lets a typed time that is not in the list be picked. On by default.",
           "deprecated": null
@@ -19821,7 +20017,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -19830,28 +20026,28 @@
           "deprecated": null
         },
         {
-          "name": "isDisabled",
+          "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Dims the field and blocks opening and changing it.",
           "deprecated": null
         },
         {
-          "name": "isReadOnly",
+          "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Shows the time without letting the user change it.",
           "deprecated": null
         },
         {
-          "name": "isInvalid",
+          "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Draws the field invalid; a typed text that is not a time does too.",
           "deprecated": null
@@ -19860,9 +20056,18 @@
           "name": "isValid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Draws the field valid.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`(value)` — a 12-hour string, \"02:30 PM\", or null once cleared.",
           "deprecated": null
         },
         {
@@ -19871,8 +20076,10 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(value)` — a 12-hour string, \"02:30 PM\", or null once cleared.",
-          "deprecated": null
+          "description": "Deprecated: use `onValueChange`.",
+          "deprecated": {
+            "replacement": "onValueChange"
+          }
         },
         {
           "name": "onFocus",
@@ -19896,7 +20103,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class names on the field's wrapper, beside its own.",
           "deprecated": null
@@ -20433,6 +20640,182 @@
       ]
     },
     {
+      "name": "Tree",
+      "kind": "component",
+      "import": "import { Tree } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/Tree/Tree.jsx",
+      "summary": "Tree: a list where items open to show the items inside them. Supports single selection or branch-cascading checkboxes, full keyboard navigation on one roving Tab stop, and async child loading.",
+      "props": [
+        {
+          "name": "items",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Nested items shown in the tree.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name for the tree (`aria-label`).",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled selected item value.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Initial selected item value when uncontrolled.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when the selected item changes.",
+          "deprecated": null
+        },
+        {
+          "name": "expanded",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled array of expanded item values.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultExpanded",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Initial array of expanded item values when uncontrolled.",
+          "deprecated": null
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(expanded, details)` when items expand or collapse.",
+          "deprecated": null
+        },
+        {
+          "name": "checkable",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Shows a checkbox on every row instead of selecting a single row.",
+          "deprecated": null
+        },
+        {
+          "name": "checked",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled array of checked item values when `checkable` is true.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultChecked",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Initial array of checked item values when `checkable` is true.",
+          "deprecated": null
+        },
+        {
+          "name": "onCheckedChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(checked, details)` when checked items change.",
+          "deprecated": null
+        },
+        {
+          "name": "loadChildren",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, { signal })` when an item with `children: []` expands.",
+          "deprecated": null
+        },
+        {
+          "name": "loadingLabel",
+          "type": "string",
+          "required": false,
+          "default": "'Loading items'",
+          "values": null,
+          "description": "Text shown while a branch loads its children.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Disables every item in the tree.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Additional class name on the tree element.",
+          "deprecated": null
+        },
+        {
+          "name": "ref",
+          "type": "func or object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Ref forwarded to the root tree element.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Hovered",
+        "Focused",
+        "Selected",
+        "Disabled",
+        "LoadingItems",
+        "FailedToLoad",
+        "WithCheckboxes",
+        "Nested",
+        "LongText",
+        "Interactive"
+      ]
+    },
+    {
       "name": "TreeSelect",
       "kind": "component",
       "import": "import { TreeSelect } from '@/components';",
@@ -20473,7 +20856,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Help under the field. With `isInvalid`, `errorMessage` takes its place and is announced.",
+          "description": "Help under the field. With `invalid`, `errorMessage` takes its place and is announced.",
           "deprecated": null
         },
         {
@@ -20498,7 +20881,7 @@
           "name": "options",
           "type": "arrayOf",
           "required": false,
-          "default": "[]",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -20509,14 +20892,23 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Use `onValueChange`. Still called with the new value.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the new value and ui-sdk's details when a person or an agent picks.",
           "deprecated": null
         },
         {
           "name": "isMulti",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Several values, shown as checkboxes beside the toggle.",
           "deprecated": null
@@ -20525,7 +20917,7 @@
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "default": "'Please select'",
+          "default": null,
           "values": null,
           "description": "Hint text shown in the field while nothing is selected. Defaults to `Please select`.",
           "deprecated": null
@@ -20534,7 +20926,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -20543,12 +20935,12 @@
           "deprecated": null
         },
         {
-          "name": "isDisabled",
+          "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null
         },
         {
@@ -20564,19 +20956,19 @@
           "deprecated": null
         },
         {
-          "name": "isRequired",
+          "name": "required",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Sets `aria-required` on the combobox. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
         },
         {
-          "name": "isInvalid",
+          "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption.",
           "deprecated": null
@@ -20594,7 +20986,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null

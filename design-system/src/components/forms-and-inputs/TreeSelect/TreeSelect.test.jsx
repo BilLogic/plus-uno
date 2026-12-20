@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import TreeSelect from './TreeSelect';
 
 const SUBJECTS = [
@@ -84,7 +85,11 @@ describe('TreeSelect', () => {
 
         const mathsLeading = maths.querySelector('.plus-option-row-leading').children;
         expect(mathsLeading[2]).toHaveClass('plus-option-row-check--checkbox', 'is-indeterminate');
+        expect(maths).toHaveAttribute('aria-checked', 'mixed');
+        expect(maths).not.toHaveAttribute('aria-selected');
         expect(algebra.querySelector('.plus-option-row-check')).toHaveClass('is-checked');
+        expect(algebra).toHaveAttribute('aria-checked', 'true');
+        expect(algebra).not.toHaveAttribute('aria-selected');
         // A multi-select row shows the checkbox, not the trailing check.
         expect(algebra.querySelector('.plus-option-row-selected-mark')).toBeNull();
         // No real input inside a treeitem.
@@ -118,8 +123,68 @@ describe('TreeSelect', () => {
         expect(within(tree).getAllByRole('treeitem')[0]).toHaveClass('plus-option-row--compact');
     });
 
-    // ADR-037 exception: Base UI ships no tree, so TreeSelect keeps its own
-    // keyboard handler. These tests are what holds it.
+    it('keeps numeric option values as numbers', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        const onChange = vi.fn();
+        render(
+            <TreeSelect
+                id="ts-num"
+                label="Site"
+                options={[
+                    { value: 6, label: 'Grade 6', children: [{ value: 7, label: 'Grade 7' }] },
+                    { value: 8, label: 'Grade 8' },
+                ]}
+                onValueChange={onValueChange}
+                onChange={onChange}
+            />,
+        );
+        await open(user);
+        await user.click(screen.getByRole('treeitem', { name: 'Grade 8' }));
+        expect(onChange).toHaveBeenCalledWith(8);
+        expect(onValueChange).toHaveBeenCalledWith(8, expect.objectContaining({ reason: expect.any(String) }));
+    });
+
+    it('skips disabled children when checking a parent in multi mode', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        const options = [
+            {
+                label: 'Middle schools',
+                value: 'middle-schools',
+                children: [
+                    { label: 'Lincoln Middle', value: 'lincoln-middle' },
+                    { label: 'Roosevelt K-8', value: 'roosevelt-k8', disabled: true },
+                ],
+            },
+        ];
+        render(<TreeSelect id="ts-dis-child" label="Site" options={options} value={[]} isMulti onValueChange={onValueChange} />);
+        const tree = await open(user);
+        await user.click(within(tree).getByRole('treeitem', { name: 'Middle schools' }));
+        const next = onValueChange.mock.calls[0][0];
+        // The parent is only partly checked, so it is not in the value either.
+        expect(next).toEqual(['lincoln-middle']);
+    });
+
+    it('closes when pressing the already-picked row', async () => {
+        const user = userEvent.setup();
+        render(<Harness initial="high-schools" />);
+        const trigger = screen.getByRole('combobox', { name: 'Site' });
+        await open(user);
+        await user.click(screen.getByRole('treeitem', { name: 'High schools' }));
+        expect(screen.queryByRole('tree')).toBeNull();
+        expect(trigger).toHaveValue('High schools');
+        expect(trigger).toHaveFocus();
+    });
+
+    it('still disables the field when legacy isDisabled is passed', () => {
+        render(<TreeSelect id="ts-legacy-dis" label="Site" options={SUBJECTS} isDisabled />);
+        const trigger = screen.getByRole('combobox', { name: 'Site' });
+        expect(trigger).toBeDisabled();
+        expect(trigger.closest('.plus-field')).toHaveClass('plus-field--disabled');
+    });
+
+    // Keyboard behavior comes from ui-sdk's tree (`@ui-sdk/react/tree`).
     describe('keyboard', () => {
         const active = (trigger) => document.getElementById(trigger.getAttribute('aria-activedescendant'))
             ?? document.activeElement;
@@ -172,6 +237,102 @@ describe('TreeSelect', () => {
             expect(screen.queryByRole('tree')).toBeNull();
             expect(trigger).toHaveFocus();
         });
+
+        it('typing a letter jumps to the row that starts with it', async () => {
+            const user = userEvent.setup();
+            render(<Harness initial="" />);
+            const trigger = screen.getByRole('combobox', { name: 'Site' });
+            await user.click(trigger);
+            await user.keyboard('h');
+            expect(screen.getByRole('treeitem', { name: 'High schools' })).toHaveFocus();
+        });
+
+        it('Space picks the row and closes', async () => {
+            const user = userEvent.setup();
+            render(<Harness initial="" />);
+            const trigger = screen.getByRole('combobox', { name: 'Site' });
+            await user.click(trigger);
+            await user.keyboard('{End} ');
+            expect(screen.queryByRole('tree')).toBeNull();
+            expect(trigger).toHaveValue('High schools');
+            expect(trigger).toHaveFocus();
+        });
+    });
+});
+
+describe('TreeSelect — agent layer', () => {
+    it('lets an agent read the closed field and set single and multi values', async () => {
+        const agent = createAgent();
+        const { rerender } = render(<Harness initial="" />);
+
+        const singleEntry = agent.snapshot().find((e) => e.component === 'tree-select');
+        expect(singleEntry).toBeDefined();
+        expect(singleEntry.open).toBe(false);
+        expect(singleEntry.value).toBeNull();
+        expect(singleEntry.multiple).toBe(false);
+        expect(singleEntry.options.map((o) => o.value)).toEqual([
+            'middle-schools',
+            'lincoln-middle',
+            'roosevelt-k8',
+            'high-schools',
+        ]);
+
+        await act(async () => {
+            await agent.act({ steps: [{ ref: singleEntry.ref, action: 'setValue', args: ['lincoln-middle'] }] });
+        });
+        expect(screen.getByRole('combobox', { name: 'Site' })).toHaveValue('Lincoln Middle');
+
+        rerender(<Harness initial={[]} isMulti />);
+        const multiEntry = agent.snapshot().find((e) => e.component === 'tree-select');
+        await act(async () => {
+            await agent.act({ steps: [{ ref: multiEntry.ref, action: 'setValue', args: [['middle-schools']] }] });
+        });
+        expect(screen.getByRole('combobox', { name: 'Site' })).toHaveValue('Middle schools');
+    });
+});
+
+describe('TreeSelect — agent layer, open state', () => {
+    it.each([
+        ['one value', false, 'lincoln-middle'],
+        ['several values', true, ['lincoln-middle']],
+    ])('opens and closes with setOpen when it holds %s', async (_, isMulti, initial) => {
+        const agent = createAgent();
+        render(<Harness initial={initial} isMulti={isMulti} />);
+        const entry = () => agent.snapshot().find((e) => e.component === 'tree-select');
+        const run = async (next) => {
+            let result;
+            // Not in act(), which would hold back the render the agent waits to see.
+            agent.act({ steps: [{ ref: entry().ref, action: 'setOpen', args: [next] }] }).then((done) => { result = done; });
+            await waitFor(() => expect(result).toBeDefined());
+            expect(result.error).toBeUndefined();
+        };
+
+        await run(true);
+        expect(screen.getByRole('tree')).toBeInTheDocument();
+        expect(entry().open).toBe(true);
+        await run(false);
+        expect(entry().open).toBe(false);
+    });
+});
+
+describe('TreeSelect — agent layer, disabled child', () => {
+    it('keeps the checks when an agent names a parent and its child together', async () => {
+        const agent = createAgent();
+        const onValueChange = vi.fn();
+        const options = [{
+            label: 'Middle schools',
+            value: 'middle-schools',
+            children: [
+                { label: 'Lincoln Middle', value: 'lincoln-middle' },
+                { label: 'Roosevelt K-8', value: 'roosevelt-k8', disabled: true },
+            ],
+        }];
+        render(<TreeSelect id="ts-agent-dis" label="Site" options={options} value={[]} isMulti onValueChange={onValueChange} />);
+        const entry = agent.snapshot().find((e) => e.component === 'tree-select');
+        await act(async () => {
+            await agent.act({ steps: [{ ref: entry.ref, action: 'setValue', args: [['lincoln-middle', 'middle-schools']] }] });
+        });
+        expect(onValueChange).toHaveBeenCalledWith(['lincoln-middle'], expect.any(Object));
     });
 });
 

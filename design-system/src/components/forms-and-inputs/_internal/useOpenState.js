@@ -14,12 +14,14 @@ import { useEffect, useRef, useState } from 'react';
  * @param {object} options
  * @param {boolean} [options.isOpen] the parent's state, to control it
  * @param {boolean} [options.defaultOpen]
- * @param {(open: boolean) => void} [options.onOpenChange]
+ * @param {(open: boolean, details: { reason: string, cancel: () => void }) => void} [options.onOpenChange]
+ *   `details.cancel()` keeps the popup as it is
+ * @param {boolean} [options.withDetails] pass `onOpenChange` a second argument, `{ reason, cancel }`
  * @param {boolean} [options.enabled] false: `openList` does nothing
  * @param {() => void} [options.onOpen]
  * @param {() => void} [options.onClose]
  */
-export default function useOpenState({ isOpen: controlledOpen, defaultOpen = false, onOpenChange, enabled = true, onOpen, onClose }) {
+export default function useOpenState({ isOpen: controlledOpen, defaultOpen = false, onOpenChange, withDetails = false, enabled = true, onOpen, onClose }) {
     const controlled = controlledOpen !== undefined;
     const [internalOpen, setInternalOpen] = useState(Boolean(defaultOpen));
     const isOpen = controlled ? Boolean(controlledOpen) : internalOpen;
@@ -27,25 +29,35 @@ export default function useOpenState({ isOpen: controlledOpen, defaultOpen = fal
     const work = useRef({ onOpen, onClose });
     work.current = { onOpen, onClose };
 
-    const openList = () => {
+    // What `onOpenChange` hears with the new state: why, and a way to refuse. A
+    // ui-sdk list passes its own details, so refusing here refuses it there.
+    const detailsFor = (reason, details) => {
+        if (details) return details;
+        const own = { reason, canceled: false, cancel: () => { own.canceled = true; } };
+        return own;
+    };
+
+    const openList = (details) => {
         if (!enabled || isOpen) return;
-        if (onOpenChange) onOpenChange(true);
-        if (controlled) return;
+        const asked = detailsFor('imperative', details);
+        if (onOpenChange) onOpenChange(...(withDetails ? [true, asked] : [true]));
+        if (controlled || asked.canceled) return;
         work.current.onOpen?.();
         setInternalOpen(true);
     };
 
-    const closeList = () => {
+    const closeList = (details) => {
         if (!isOpen) return;
-        if (onOpenChange) onOpenChange(false);
-        if (controlled) return;
+        const asked = detailsFor('imperative', details);
+        if (onOpenChange) onOpenChange(...(withDetails ? [false, asked] : [false]));
+        if (controlled || asked.canceled) return;
         setInternalOpen(false);
         work.current.onClose?.();
     };
 
-    const setOpen = (next) => {
-        if (next) openList();
-        else closeList();
+    const setOpen = (next, details) => {
+        if (next) openList(details);
+        else closeList(details);
     };
 
     // A controlled `isOpen` that changes runs the same opening and closing work.

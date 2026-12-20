@@ -281,7 +281,7 @@ const FlagsTable = ({
             trigger={trigger}
             value={value}
             options={options}
-            onChange={(next) => setFilters({ ...filters, [key]: next })}
+            onValueChange={(next) => setFilters({ ...filters, [key]: next })}
             isSearchable={false}
         />
     );

@@ -121,6 +121,7 @@
       "Inline edit",
       "Static table",
       "Dynamic table",
+      "Tree",
       "Tree table",
       "Timeline",
       "Visually hidden"
@@ -404,6 +405,7 @@
         "Inline edit",
         "Static table",
         "Dynamic table",
+        "Tree",
         "Tree table",
         "Visually hidden"
       ]

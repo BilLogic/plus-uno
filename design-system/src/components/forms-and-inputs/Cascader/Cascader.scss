@@ -50,9 +50,9 @@
     flex: 1 0 auto;
     min-width: 0;
     overflow-y: auto;
-    border-right: var(--border-width-default) solid var(--ds-border);
 
-    &:last-child {
-        border-right: none;
+    // Not `:last-child`: ui-sdk puts a hidden form input after each list.
+    ~ .plus-cascader-column {
+        border-left: var(--border-width-default) solid var(--ds-border);
     }
 }

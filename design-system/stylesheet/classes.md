@@ -107,11 +107,12 @@ and markup come from the component's source and docs
 | `Section` | `.plus-section-row` | `--views` | `__applied` `__count` `__end` `__filters` `__search` `__search--fill` `__views` |
 | `SectionMessage` | `.plus-section-message` | `.danger` `.info` `.primary` `.secondary` `.success` `.warning` | `-action` `-actions` `-actions-divider` `-content` `-dismiss` `-leading` `-leading-icon` `-strut` `-strut--text` `-strut--title` `-text` `-title` |
 | `SegmentedControl` | `.plus-segmented-control` | `--fit-container` `--spacing-compact` | `__icon` `__indicator` `__item` `__item--icon-only` `__text` |
-| `Select` | `.plus-select-all` |  | `-mark` |
+| `Select` | `.plus-select-all` | `.is-highlighted` | `-mark` |
 | `Separator` | `.plus-separator` | `--word` |  |
 | `SettingRow` | `.plus-setting-row` | `--disabled` | `__body` `__description` `__end` `__error` `__label` `__label-row` `__status` |
 | `Sidebar` | `.plus-sidebar-tab` | `--disabled` `--focus` `--hover` `--selected` `--with-description` | `-item` `__actions` `__after` `__description` `__icon` `__label` `__text` |
 | `Skeleton` | `.plus-skeleton` | `--circle` `--count` `--shimmer` `--status` `--status-spacious` `--tag` `--tag-narrow` `--tag-person` `--tag-widest` `--text` | `-group--lines` `-group--tags` |
+| `SortableList` | `.plus-sortable-list` |  | `__handle` `__label` `__number` `__remove` `__row` |
 | `Spinner` | `.plus-spinner` | `--invert` |  |
 | `SplitButton` | `.plus-btn` | `--ai` `--circle` `--compact` `--danger` `--danger-link` `--default` `--discovery` `--fit-container` `--icon-only` `--link` `--loading` `--primary` `--selected` `--spacious` `--subtle` `--warning` |  |
 | `Spotlight` | `.plus-spotlight` |  | `-action` `-action--primary` `-action--secondary` `-actions` `-body` `-dismiss` `-footer` `-header` `-headline` `-media` `-step-count` |
@@ -130,6 +131,7 @@ and markup come from the component's source and docs
 | `TimePicker` | `.plus-time-picker` |  |  |
 | `Toggle` | `.plus-toggle` |  | `-20` `-label` `-row` `-spinner` `-thumb` `-wrapper` |
 | `Tooltip` | `.plus-tooltip` |  |  |
+| `Tree` | `.plus-tree` |  |  |
 | `TreeSelect` | `.plus-tree-select-field` |  |  |
 | `TreeTable` | `.plus-tree-table-toggle` | `--collapsed` `--expanded` |  |
 | `VisuallyHidden` | no class of its own: built from other components | | |

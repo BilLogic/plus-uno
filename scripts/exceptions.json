@@ -166,7 +166,7 @@
           "reason": "Keep the existing 4px corner; the control roles are 6/8/10px and require a visual decision."
         },
         {
-          "at": "design-system/src/components/forms-and-inputs/_internal/OptionRow.scss",
+          "at": "design-system/src/lib/menu/OptionRow.scss",
           "token": "--radius-md",
           "reason": "Keep the existing 4px corner; the control roles are 6/8/10px and require a visual decision."
         },
@@ -306,115 +306,11 @@
     "check:prop-names": {
       "allowed": [
         {
-          "at": "Cascader.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Cascader.isInvalid",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Cascader.isRequired",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "DatePicker.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "DatePicker.isInvalid",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "DatePicker.isReadOnly",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "DateTimePicker.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "DateTimePicker.isInvalid",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "DateTimePicker.isReadOnly",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "DateTimePicker.isRequired",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "PopupSelect.isOpen",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "PromptInput.isDisabled",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Select.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Select.isInvalid",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Select.isOpen",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Select.isReadOnly",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Select.isRequired",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "Suggestion.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TagInput.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TagInput.isInvalid",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TagInput.isReadOnly",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TagInput.isRequired",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TimePicker.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TimePicker.isInvalid",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TimePicker.isReadOnly",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TreeSelect.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TreeSelect.isInvalid",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TreeSelect.isRequired",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         }
       ]
@@ -602,10 +498,6 @@
           "reason": "draws Popup, which has the agent layer; the check reads only its own files"
         },
         {
-          "at": "DatePicker",
-          "reason": "its popup is still on Base UI; keep until its migration ticket"
-        },
-        {
           "at": "Dialog",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -675,7 +567,7 @@
         },
         {
           "at": "TimePicker",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+          "reason": "draws Select, which has the agent layer; the check reads only its own files"
         }
       ]
     }

@@ -70,3 +70,24 @@ describe('TimePicker', () => {
         expect(screen.getByRole('combobox', { name: 'Time' })).toBeDisabled();
     });
 });
+
+describe('TimePicker, new and old prop names', () => {
+    it('reports through onValueChange and the deprecated onChange', () => {
+        const onValueChange = vi.fn();
+        const onChange = vi.fn();
+        render(<TimePicker aria-label="Time" onValueChange={onValueChange} onChange={onChange} />);
+        fireEvent.click(screen.getByRole('combobox', { name: 'Time' }));
+        fireEvent.click(screen.getByRole('option', { name: '2:30 PM' }));
+        expect(onValueChange).toHaveBeenLastCalledWith('02:30 PM');
+        expect(onChange).toHaveBeenLastCalledWith('02:30 PM');
+    });
+
+    it('takes disabled, readOnly and invalid, and the old is-names too', () => {
+        const { rerender } = render(<TimePicker aria-label="Time" disabled />);
+        expect(screen.getByRole('combobox', { name: 'Time' })).toBeDisabled();
+        rerender(<TimePicker aria-label="Time" isDisabled />);
+        expect(screen.getByRole('combobox', { name: 'Time' })).toBeDisabled();
+        rerender(<TimePicker aria-label="Time" invalid />);
+        expect(screen.getByRole('combobox', { name: 'Time' })).toHaveAttribute('aria-invalid', 'true');
+    });
+});

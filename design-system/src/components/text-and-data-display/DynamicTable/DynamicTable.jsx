@@ -354,7 +354,7 @@ const DynamicTable = ({
             aria-label="Rows per page"
             value={rowsPerPage}
             options={rowsPerPageOptions.map((size) => ({ value: size, label: `${size} / page` }))}
-            onChange={(next) => onRowsPerPageChange(Number(next))}
+            onValueChange={(next) => onRowsPerPageChange(Number(next))}
         />
     ) : null;
     const footer = rowsPerPage && !showsMessage ? (

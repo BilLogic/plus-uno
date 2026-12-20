@@ -1,9 +1,12 @@
 import React, { useCallback, useState, useEffect, useRef, useMemo } from 'react';
-import ClippedTooltip from '@/lib/ClippedTooltip';
-import useFieldId from '../useFieldId';
 import PropTypes from 'prop-types';
+import { Listbox, ListboxItem, createListboxController } from '@ui-sdk/react/listbox';
+import ClippedTooltip from '@/lib/ClippedTooltip';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
-import OptionRow from '../_internal/OptionRow';
+import { resolveLegacyProps } from '@/lib/legacyProps';
+import { useAgentLayer } from '@/lib/agentLayer';
+import useFieldId from '../useFieldId';
+import OptionRow from '@/lib/menu/OptionRow';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import {
     getOptionChildren,
@@ -24,58 +27,231 @@ const NO_PATH = [];
 
 export const CASCADER_SPACINGS = ['default', 'compact'];
 
-/** Cascader: a field that picks one path through nested options, one level at a time. */
-const Cascader = ({
-    id,
-    name,
+/** The columns on show: the first level, then the children of each value in `trail`. */
+const columnsOf = (options, trail) => {
+    const columns = [{ options, parentLabel: undefined }];
+    let levelOptions = options;
+    for (let i = 0; i < trail.length; i++) {
+        const found = levelOptions.find((opt) => getOptionValue(opt) === trail[i]);
+        if (!found) break;
+        const children = getOptionChildren(found);
+        if (children.length === 0) break;
+        columns.push({ options: children, parentLabel: getOptionText(found) });
+        levelOptions = children;
+    }
+    return columns;
+};
+
+const samePrefix = (a, b, count) => {
+    if (a.length < count || b.length < count) return false;
+    for (let i = 0; i < count; i++) {
+        if (a[i] !== b[i]) return false;
+    }
+    return true;
+};
+
+const flattenAgentOptions = (options, prefix = [], ancestorDisabled = false, result = []) => {
+    options.forEach((option) => {
+        const path = [...prefix, getOptionValue(option)];
+        const disabled = ancestorDisabled || isOptionDisabled(option);
+        const children = getOptionChildren(option);
+        result.push({
+            path,
+            label: getOptionText(option),
+            hasOptions: children.length > 0,
+            disabled,
+        });
+        if (children.length > 0) {
+            flattenAgentOptions(children, path, disabled, result);
+        }
+    });
+    return result;
+};
+
+const optionShape = PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.number,
+    PropTypes.shape({
+        label: PropTypes.string,
+        text: PropTypes.string,
+        value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+        children: PropTypes.array,
+        disabled: PropTypes.bool,
+        isDisabled: PropTypes.bool,
+    }),
+]);
+
+/** The field's input. It takes the Tooltip's props itself, so the agent layer sits inside it. */
+const FieldInput = ({ agentState, agentActions, ...props }) => useAgentLayer(
+    { name: 'cascader', state: agentState, actions: agentActions },
+    <input {...props} />,
+);
+
+FieldInput.propTypes = {
+    agentState: PropTypes.object.isRequired,
+    agentActions: PropTypes.object.isRequired,
+};
+
+/** One column of options in the open Cascader popup. */
+const CascaderColumn = ({
+    index,
+    options,
     label,
-    caption,
-    info,
-    value = NO_PATH,
-    options = [],
-    onChange,
-    placeholder = 'Please select',
-    spacing = 'default',
-    isDisabled = false,
-    labelMarker,
-    isRequired = false,
-    isInvalid = false,
-    errorMessage,
-    className = '',
-    style,
-    ...props
+    value,
+    spacing,
+    disabled,
+    focusRequest,
+    onPress,
+    onPreview,
+    onStepOut,
 }) => {
+    const [controller] = useState(createListboxController);
+
+    // Runs on every commit: the request is served by whichever commit first has the column.
+    useEffect(() => {
+        if (focusRequest.current?.column !== index) return;
+        const { value: target } = focusRequest.current;
+        focusRequest.current = null;
+        if (target !== undefined) controller.highlight(target);
+        controller.focus();
+    });
+
+    const handleKeyDown = (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            const highlighted = controller.getHighlighted();
+            const option = options.find((opt) => getOptionValue(opt) === highlighted);
+            if (option && getOptionChildren(option).length > 0) {
+                onPress(option, { reason: 'keyboard', event });
+            }
+        } else if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            if (index > 0) {
+                onStepOut(index);
+            }
+        }
+    };
+
+    return (
+        <Listbox
+            className="plus-listbox-options plus-cascader-column"
+            aria-label={label}
+            value={value}
+            itemToValue={String}
+            activation="manual"
+            deselectable
+            loop={false}
+            disabled={disabled}
+            controller={controller}
+            onKeyDown={handleKeyDown}
+            onValueChange={(nextValue, details) => {
+                // With deselectable, null means the already-selected row was pressed again.
+                const targetValue = nextValue === null ? value : nextValue;
+                const option = options.find((opt) => getOptionValue(opt) === targetValue);
+                if (option) onPress(option, details);
+            }}
+        >
+            {options.map((option, optionIndex) => {
+                const optionValue = getOptionValue(option);
+                const optionDisabled = isOptionDisabled(option);
+                const hasChildren = getOptionChildren(option).length > 0;
+                return (
+                    <ListboxItem
+                        key={optionIndex}
+                        value={optionValue}
+                        label={getOptionText(option)}
+                        disabled={optionDisabled}
+                        onMouseEnter={() => {
+                            if (!disabled && !optionDisabled) onPreview(option);
+                        }}
+                        render={(sdkProps, state) => (
+                            <OptionRow
+                                {...sdkProps}
+                                label={getOptionLabel(option)}
+                                selected={state.selected}
+                                disabled={state.disabled}
+                                check={false}
+                                spacing={spacing}
+                                elemAfter={hasChildren ? <OptionRow.Chevron /> : undefined}
+                            />
+                        )}
+                    />
+                );
+            })}
+        </Listbox>
+    );
+};
+
+CascaderColumn.propTypes = {
+    index: PropTypes.number.isRequired,
+    options: PropTypes.arrayOf(optionShape).isRequired,
+    label: PropTypes.string.isRequired,
+    value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    spacing: PropTypes.oneOf(CASCADER_SPACINGS).isRequired,
+    disabled: PropTypes.bool.isRequired,
+    focusRequest: PropTypes.shape({ current: PropTypes.object }).isRequired,
+    onPress: PropTypes.func.isRequired,
+    onPreview: PropTypes.func.isRequired,
+    onStepOut: PropTypes.func.isRequired,
+};
+
+/** Cascader: a field that picks one path through nested options, one level at a time. */
+const Cascader = (rawProps) => {
+    const {
+        id,
+        name,
+        label,
+        caption,
+        info,
+        value = NO_PATH,
+        options = [],
+        onChange,
+        onValueChange,
+        placeholder = 'Please select',
+        spacing = 'default',
+        disabled = false,
+        labelMarker,
+        required = false,
+        invalid = false,
+        errorMessage,
+        className = '',
+        style,
+        ...props
+    } = resolveLegacyProps('Cascader', rawProps);
+
     const [isOpen, setIsOpen] = useState(false);
-    const [selectedPath, setSelectedPath] = useState(value || []);
-    const [activeColumns, setActiveColumns] = useState([options]); // Array of option arrays for each column
+    const [path, setPath] = useState(value || []);
+    const [trail, setTrail] = useState(value || []);
     const wrapperRef = useRef(null);
     const inputRef = useRef(null);
-    const close = useCallback(() => setIsOpen(false), []);
-    /**
-     * Where the keyboard cursor is: which column, and which row of it. The
-     * options are real elements, so focus moves between them with a roving
-     * `tabIndex` rather than through `aria-activedescendant`.
-     */
-    const optionRefs = useRef(new Map());
-    const [activeCell, setActiveCell] = useState(null);
+    const focusRequest = useRef(null);
+    const isOpenRef = useRef(isOpen);
+    isOpenRef.current = isOpen;
+
     const fieldId = useFieldId(id);
     const menuId = `${fieldId}-menu`;
     const labelId = label ? `${fieldId}-label` : undefined;
 
-    // Sync with value prop
+    // Sync with value prop; when open, the visible columns follow too.
     useEffect(() => {
-        setSelectedPath(value || []);
+        const next = value || [];
+        setPath(next);
+        if (isOpenRef.current) setTrail(next);
     }, [value]);
+
+    const columns = useMemo(() => columnsOf(options, trail), [options, trail]);
+    const agentOptions = useMemo(() => flattenAgentOptions(options), [options]);
 
     // Get display text for input field
     const displayText = useMemo(() => {
-        if (selectedPath.length === 0) return '';
+        if (path.length === 0) return '';
 
         const items = [];
         let levelOptions = options;
 
-        for (let i = 0; i < selectedPath.length; i++) {
-            const pathValue = selectedPath[i];
+        for (let i = 0; i < path.length; i++) {
+            const pathValue = path[i];
             const foundOption = levelOptions.find((opt) => getOptionValue(opt) === pathValue);
 
             if (foundOption) {
@@ -89,239 +265,127 @@ const Cascader = ({
         }
 
         return items.join(' / ');
-    }, [options, selectedPath]);
+    }, [options, path]);
 
-    const handleInputClick = () => {
-        if (isDisabled) return;
-        setIsOpen(!isOpen);
-        if (!isOpen) {
-            // Reset to first level when opening
-            setActiveColumns([options]);
-        }
-    };
+    const openMenu = useCallback(() => {
+        if (disabled) return;
+        focusRequest.current = { column: 0 };
+        // A new array, so an already open menu also commits and serves the request.
+        setTrail([...path]);
+        setIsOpen(true);
+    }, [disabled, path]);
 
-    /* ---------------------------------------------------------------------
-     * The keyboard half. Everything below this comment exists because the
-     * menu was reachable only by pointer: the options were `div`s with an
-     * `onClick`, no role, no tab stop and no key handler, and the trigger said
-     * nothing about a menu existing at all.
-     * ------------------------------------------------------------------- */
-
-    /** Put the cursor on a cell and remember it; the effect below moves focus. */
-    const focusCell = (column, index) => setActiveCell({ column, index });
-
-    /** The next selectable row in `column`, walking `step` at a time. Disabled
-     *  options are skipped rather than landed on and refused. */
-    const nextEnabledIndex = (column, from, step) => {
-        const rows = activeColumns[column] || [];
-        for (let i = from; i >= 0 && i < rows.length; i += step) {
-            if (!isOptionDisabled(rows[i])) return i;
-        }
-        return null;
-    };
-
-    useEffect(() => {
-        if (!isOpen) {
-            setActiveCell(null);
-            return;
-        }
-        // Enter on the row the current path already names, or the first one.
-        const first = nextEnabledIndex(0, 0, 1);
-        if (first !== null) setActiveCell({ column: 0, index: first });
-        // Entry point only — re-running would drag the cursor back mid-walk.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen]);
-
-    useEffect(() => {
-        if (!isOpen || !activeCell) return;
-        const element = optionRefs.current.get(`${activeCell.column}:${activeCell.index}`);
-        if (element && element !== document.activeElement) element.focus();
-    }, [isOpen, activeCell, activeColumns]);
-
-    const closeAndReturnFocus = () => {
+    const closeAndReturnFocus = useCallback(() => {
         setIsOpen(false);
         if (inputRef.current) inputRef.current.focus();
-    };
+    }, []);
 
-    /**
-     * Down and Up walk a column; Right opens the child column and steps into it;
-     * Left goes back to the column that produced this one; Enter opens a branch
-     * or commits a leaf; Escape closes and hands focus back.
-     *
-     * @param {React.KeyboardEvent} event
-     */
-    const handleMenuKeyDown = (event) => {
-        if (isDisabled || !activeCell) return;
-
-        const { column, index } = activeCell;
-        const rows = activeColumns[column] || [];
-        const option = rows[index];
-        if (!option) return;
-
-        const children = getOptionChildren(option);
-
-        switch (event.key) {
-            case 'ArrowDown': {
-                event.preventDefault();
-                const next = nextEnabledIndex(column, index + 1, 1);
-                if (next !== null) focusCell(column, next);
-                return;
-            }
-            case 'ArrowUp': {
-                event.preventDefault();
-                const next = nextEnabledIndex(column, index - 1, -1);
-                if (next !== null) focusCell(column, next);
-                return;
-            }
-            case 'Home': {
-                event.preventDefault();
-                const next = nextEnabledIndex(column, 0, 1);
-                if (next !== null) focusCell(column, next);
-                return;
-            }
-            case 'End': {
-                event.preventDefault();
-                const next = nextEnabledIndex(column, rows.length - 1, -1);
-                if (next !== null) focusCell(column, next);
-                return;
-            }
-            case 'ArrowRight': {
-                event.preventDefault();
-                if (children.length === 0) return;
-                // Opening a column is the same state change a click makes, so it
-                // goes through the same path — the path also updates selectedPath,
-                // which is what keeps the highlighted trail correct.
-                handleOptionClick(option, column);
-                focusCell(column + 1, 0);
-                return;
-            }
-            case 'ArrowLeft': {
-                event.preventDefault();
-                if (column === 0) return;
-                setActiveColumns((columns) => columns.slice(0, column + 1));
-                const parentIndex = (activeColumns[column - 1] || []).findIndex(
-                    (candidate) => getOptionValue(candidate) === selectedPath[column - 1],
-                );
-                focusCell(column - 1, parentIndex >= 0 ? parentIndex : 0);
-                return;
-            }
-            case 'Enter':
-            case ' ': {
-                event.preventDefault();
-                handleOptionClick(option, column);
-                if (children.length > 0) {
-                    focusCell(column + 1, 0);
-                } else if (inputRef.current) {
-                    // A leaf commits and closes, so focus goes back to the field.
-                    inputRef.current.focus();
-                }
-                return;
-            }
-            case 'Escape':
-                event.preventDefault();
-                closeAndReturnFocus();
-                return;
-            default:
+    const handleClose = useCallback((reason) => {
+        if (reason === 'escape') {
+            closeAndReturnFocus();
+        } else {
+            setIsOpen(false);
         }
+    }, [closeAndReturnFocus]);
+
+    const handleInputClick = () => {
+        if (disabled) return;
+        if (isOpen) setIsOpen(false);
+        else openMenu();
     };
 
     /**
      * @param {React.KeyboardEvent} event
      */
     const handleTriggerKeyDown = (event) => {
-        if (isDisabled) return;
+        if (disabled) return;
         if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
-            if (!isOpen) {
-                setActiveColumns([options]);
-                setIsOpen(true);
-            }
+            openMenu();
         } else if (event.key === 'Escape' && isOpen) {
             event.preventDefault();
             setIsOpen(false);
         }
     };
 
-    const handleOptionClick = (option, columnIndex) => {
-        if (isDisabled) return;
-
-        const optionValue = getOptionValue(option);
-        const children = getOptionChildren(option);
-
-        // Build path: use selectedPath up to this column, then add new selection
-        const newPath = selectedPath.slice(0, columnIndex);
-        newPath.push(optionValue);
-
-        // Update selected path
-        setSelectedPath(newPath);
-
-        // If has children, show next column
-        if (children.length > 0) {
-            const newColumns = activeColumns.slice(0, columnIndex + 1);
-            newColumns.push(children);
-            setActiveColumns(newColumns);
+    const commit = useCallback((next, details, { returnFocus = true } = {}) => {
+        onValueChange?.(next, details);
+        if (details?.canceled) return;
+        onChange?.(next);
+        setPath(next);
+        if (returnFocus) {
+            closeAndReturnFocus();
         } else {
-            // Final selection - close and update
             setIsOpen(false);
-            if (onChange) {
-                onChange(newPath);
-            }
         }
-    };
+    }, [onValueChange, onChange, closeAndReturnFocus]);
 
-    const handleOptionHover = (option, columnIndex) => {
-        if (isDisabled || isOptionDisabled(option)) return;
-
+    const pressOption = useCallback((columnIndex, option, details) => {
+        if (disabled || isOptionDisabled(option)) return;
+        // Build from trail so a hovered branch's child joins that branch, not the old path.
+        const next = [...trail.slice(0, columnIndex), getOptionValue(option)];
         const children = getOptionChildren(option);
 
-        // On hover, preview the next column (without committing selection).
-        // If the hovered option has no children, trim any deeper columns.
         if (children.length > 0) {
-            const newColumns = activeColumns.slice(0, columnIndex + 1);
-            newColumns.push(children);
-            setActiveColumns(newColumns);
-        } else {
-            setActiveColumns((cols) => cols.slice(0, columnIndex + 1));
-        }
-    };
-
-    // Rebuild columns based on selected path when opening
-    const rebuildColumnsFromPath = useMemo(() => {
-        if (!isOpen) return [options];
-
-        if (selectedPath.length === 0) {
-            return [options];
-        }
-
-        const columns = [options];
-        let levelOptions = options;
-
-        for (let i = 0; i < selectedPath.length; i++) {
-            const pathValue = selectedPath[i];
-            const foundOption = levelOptions.find((opt) => getOptionValue(opt) === pathValue);
-            const children = foundOption ? getOptionChildren(foundOption) : [];
-
-            if (children.length > 0) {
-                columns.push(children);
-                levelOptions = children;
-            } else {
-                break;
+            if (details?.event?.type === 'keydown') {
+                focusRequest.current = { column: columnIndex + 1 };
             }
+            setPath(next);
+            setTrail(next);
+        } else {
+            commit(next, details);
         }
+    }, [disabled, trail, commit]);
 
-        return columns;
-    }, [isOpen, selectedPath, options]);
+    const handlePreview = useCallback((columnIndex, option) => {
+        if (disabled || isOptionDisabled(option)) return;
+        const children = getOptionChildren(option);
+        setTrail((prev) => (children.length > 0
+            ? [...prev.slice(0, columnIndex), getOptionValue(option)]
+            : prev.slice(0, columnIndex)));
+    }, [disabled]);
 
-    // When opening, rebuild columns from selected path
-    useEffect(() => {
-        if (isOpen) {
-            setActiveColumns(rebuildColumnsFromPath);
-        }
-    }, [isOpen, rebuildColumnsFromPath]);
+    const handleStepOut = useCallback((columnIndex) => {
+        focusRequest.current = { column: columnIndex - 1, value: trail[columnIndex - 1] };
+        setTrail((prev) => prev.slice(0, columnIndex));
+    }, [trail]);
 
-    const tone = isInvalid ? 'invalid' : 'help';
+    const agentState = useMemo(() => ({
+        value: path,
+        options: agentOptions,
+        open: isOpen,
+        disabled,
+        invalid,
+        required,
+    }), [path, agentOptions, isOpen, disabled, invalid, required]);
+
+    const agentActions = useMemo(() => ({
+        // Not `open` and `close`: with a list as the value, ui-sdk reads those as "open which item?".
+        setOpen: (next) => (next ? openMenu() : setIsOpen(false)),
+        setValue: (next) => {
+            if (disabled || !Array.isArray(next) || next.length === 0) return;
+            let levelOptions = options;
+            const resolved = [];
+            for (let i = 0; i < next.length; i++) {
+                const wanted = String(next[i]);
+                const found = levelOptions.find((opt) => String(getOptionValue(opt)) === wanted);
+                if (!found || isOptionDisabled(found)) return;
+                resolved.push(getOptionValue(found));
+                const children = getOptionChildren(found);
+                if (i < next.length - 1) {
+                    if (children.length === 0) return;
+                    levelOptions = children;
+                } else if (children.length > 0) {
+                    return;
+                }
+            }
+            commit(resolved, { reason: 'agent', event: null }, { returnFocus: false });
+        },
+    }), [disabled, options, openMenu, commit]);
+
+    const tone = invalid ? 'invalid' : 'help';
     const tones = toneProps(tone);
-    const message = (isInvalid && errorMessage) || caption;
+    const message = (invalid && errorMessage) || caption;
     const { messageId, describedBy } = fieldDescription({
         fieldId,
         message,
@@ -333,16 +397,16 @@ const Cascader = ({
      * pointing at it names the combobox.
      */
     return (
-        <FieldFrame disabled={isDisabled} invalid={tone === 'invalid'} className={className} style={style}>
+        <FieldFrame disabled={disabled} invalid={tone === 'invalid'} className={className} style={style}>
             {label && (
-                <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} isRequired={isRequired} info={info} name={typeof label === 'string' ? label : undefined}>
+                <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} isRequired={required} info={info} name={typeof label === 'string' ? label : undefined}>
                     {label}
                 </FieldLabel>
             )}
             <div ref={wrapperRef} className="plus-cascader-wrapper">
                 <FieldBox
                     spacing={spacing}
-                    disabled={isDisabled}
+                    disabled={disabled}
                     state={isOpen ? 'focus' : undefined}
                     className="plus-cascader-field"
                     {...tones.field}
@@ -354,29 +418,31 @@ const Cascader = ({
                 >
                     <ClippedTooltip text={isOpen ? '' : displayText} placement="top" deps={[displayText, isOpen]}>
                         {({ measureRef }) => (
-                        <input
-                            ref={(node) => {
-                                inputRef.current = node;
-                                measureRef.current = node;
-                            }}
-                            id={fieldId}
-                            type="text"
-                            readOnly
-                            value={displayText}
-                            placeholder={placeholder}
-                            disabled={isDisabled}
-                            className="plus-field__control plus-cascader-input"
-                            onKeyDown={handleTriggerKeyDown}
-                            role="combobox"
-                            aria-haspopup="listbox"
-                            aria-expanded={isOpen}
-                            aria-controls={isOpen ? menuId : undefined}
-                            aria-labelledby={props['aria-labelledby'] || labelId}
-                            aria-required={isRequired || undefined}
-                            aria-describedby={describedBy}
-                            {...tones.control}
-                            {...props}
-                        />
+                            <FieldInput
+                                agentState={agentState}
+                                agentActions={agentActions}
+                                ref={(node) => {
+                                    inputRef.current = node;
+                                    measureRef.current = node;
+                                }}
+                                id={fieldId}
+                                type="text"
+                                readOnly
+                                value={displayText}
+                                placeholder={placeholder}
+                                disabled={disabled}
+                                className="plus-field__control plus-cascader-input"
+                                onKeyDown={handleTriggerKeyDown}
+                                role="combobox"
+                                aria-haspopup="listbox"
+                                aria-expanded={isOpen}
+                                aria-controls={isOpen ? menuId : undefined}
+                                aria-labelledby={props['aria-labelledby'] || labelId}
+                                aria-required={required || undefined}
+                                aria-describedby={describedBy}
+                                {...tones.control}
+                                {...props}
+                            />
                         )}
                     </ClippedTooltip>
                 </FieldBox>
@@ -385,62 +451,31 @@ const Cascader = ({
                 <AnchoredListboxSurface
                     open={isOpen}
                     anchorRef={wrapperRef}
-                    onClose={close}
+                    onClose={handleClose}
                     className="plus-cascader-menu"
                     id={menuId}
                 >
                     <div className="plus-listbox-body plus-cascader-columns">
-                        {activeColumns.map((columnOptions, columnIndex) => (
-                            <div
-                                key={columnIndex}
-                                className="plus-listbox-options plus-cascader-column"
-                                role="listbox"
-                                aria-label={columnIndex === 0
-                                    ? 'Options'
-                                    : `Options under ${selectedPath[columnIndex - 1]}`}
-                            >
-                                {columnOptions.map((option, optionIndex) => {
-                                    const optionValue = getOptionValue(option);
-                                    const hasChildren = getOptionChildren(option).length > 0;
-                                    // Part of the path so far, in this column.
-                                    const isSelected = columnIndex < selectedPath.length
-                                        && optionValue === selectedPath[columnIndex];
-                                    const key = `${columnIndex}:${optionIndex}`;
-
-                                    return (
-                                        <OptionRow
-                                            key={key}
-                                            value={optionValue}
-                                            label={getOptionLabel(option)}
-                                            selected={isSelected}
-                                            disabled={isDisabled || isOptionDisabled(option)}
-                                            // The path is the value, so a row shows no check of its own.
-                                            check={false}
-                                            spacing={spacing}
-                                            elemAfter={hasChildren ? <OptionRow.Chevron /> : undefined}
-                                            /* One tab stop per open menu, on the cursor. */
-                                            tabbable={Boolean(activeCell
-                                                && activeCell.column === columnIndex
-                                                && activeCell.index === optionIndex)}
-                                            ref={(element) => {
-                                                if (element) optionRefs.current.set(key, element);
-                                                else optionRefs.current.delete(key);
-                                            }}
-                                            onFocus={() => setActiveCell({ column: columnIndex, index: optionIndex })}
-                                            // The menu's keys, handled before the row's own Enter and Space.
-                                            onKeyDown={handleMenuKeyDown}
-                                            onSelect={() => handleOptionClick(option, columnIndex)}
-                                            onMouseEnter={() => handleOptionHover(option, columnIndex)}
-                                        />
-                                    );
-                                })}
-                            </div>
+                        {columns.map((column, index) => (
+                            <CascaderColumn
+                                key={JSON.stringify(trail.slice(0, index))}
+                                index={index}
+                                options={column.options}
+                                label={index === 0 ? 'Options' : `Options under ${column.parentLabel}`}
+                                value={samePrefix(trail, path, index) ? (path[index] ?? null) : null}
+                                spacing={spacing}
+                                disabled={disabled}
+                                focusRequest={focusRequest}
+                                onPress={(option, details) => pressOption(index, option, details)}
+                                onPreview={(option) => handlePreview(index, option)}
+                                onStepOut={handleStepOut}
+                            />
                         ))}
                     </div>
                 </AnchoredListboxSurface>
             </div>
-            {name && selectedPath.map((v) => (
-                <input key={v} type="hidden" name={name} value={v} disabled={isDisabled} />
+            {name && path.map((v, level) => (
+                <input key={level} type="hidden" name={name} value={v} disabled={disabled} />
             ))}
             <FieldCaption messageId={messageId} message={message} tone={tone} />
         </FieldFrame>
@@ -453,40 +488,35 @@ Cascader.propTypes = {
     name: PropTypes.string,
     /** The visible label above the field. Without one, pass `aria-label` or `aria-labelledby`. */
     label: PropTypes.node,
-    /** Help under the field. With `isInvalid`, `errorMessage` takes its place and is announced. */
+    /** Help under the field. With `invalid`, `errorMessage` takes its place and is announced. */
     caption: PropTypes.node,
     /** Text for the info tooltip beside the label. */
     info: PropTypes.node,
+    /** The chosen path, outermost value first. */
     value: PropTypes.arrayOf(
         PropTypes.oneOfType([PropTypes.string, PropTypes.number])
     ),
-    options: PropTypes.arrayOf(
-        PropTypes.oneOfType([
-            PropTypes.string,
-            PropTypes.shape({
-                text: PropTypes.string,
-                label: PropTypes.string,
-                value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-                children: PropTypes.array,
-                isDisabled: PropTypes.bool
-            })
-        ])
-    ),
+    /** The first level. An option with `children` opens the next column. */
+    options: PropTypes.arrayOf(optionShape),
+    /** Use `onValueChange`. Still called with the whole path. */
     onChange: PropTypes.func,
+    /** Called with the whole path and ui-sdk's details when a person or an agent picks a last level. */
+    onValueChange: PropTypes.func,
     /** Hint text shown in the field while no path is selected. Defaults to `Please select`. */
     placeholder: PropTypes.string,
     /** `default` draws 40 and `compact` draws 32. */
     spacing: PropTypes.oneOf(CASCADER_SPACINGS),
-    isDisabled: PropTypes.bool,
+    /** The field cannot be opened, and its value is not submitted. */
+    disabled: PropTypes.bool,
     /** Marks the form's minority case in plain text after the label: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
-    isRequired: PropTypes.bool,
+    required: PropTypes.bool,
     /** Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. */
-    isInvalid: PropTypes.bool,
+    invalid: PropTypes.bool,
     errorMessage: PropTypes.node,
     className: PropTypes.string,
-    style: PropTypes.object
+    style: PropTypes.object,
 };
 
 export default Cascader;

@@ -644,6 +644,13 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'Tree',
+    tier: 'component',
+    events: {
+      expand: { transition: 'Expand and collapse', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Rows open and close under their parent by spring height, as do the loading and failed rows. Reduced motion holds the final size and fades.' },
+    },
+  },
+  {
     name: 'TreeTable',
     tier: 'component',
     events: {

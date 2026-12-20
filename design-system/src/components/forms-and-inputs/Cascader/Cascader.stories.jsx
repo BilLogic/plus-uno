@@ -50,15 +50,15 @@ export default {
             options: ['default', 'compact'],
             table: { category: 'Design' },
         },
-        isDisabled: {
+        disabled: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
-        isInvalid: {
+        invalid: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
-        onChange: {
+        onValueChange: {
             table: { disable: true, category: 'Development' },
         },
         placeholder: {
@@ -117,7 +117,7 @@ export const Overview = () => {
                 aria-label="Location"
                 value={value}
                 options={sampleOptions}
-                onChange={setValue}
+                onValueChange={setValue}
                 placeholder="Please select"
             />
         </div>
@@ -134,7 +134,7 @@ export const EmptyPath = () => {
     const [value, setValue] = useState([]);
     return (
         <div style={{ maxWidth: '400px' /* demo frame */ }}>
-            <Cascader id="cascader-empty" label="Location" value={value} options={sampleOptions} onChange={setValue} />
+            <Cascader id="cascader-empty" label="Location" value={value} options={sampleOptions} onValueChange={setValue} />
         </div>
     );
 };
@@ -144,20 +144,20 @@ export const PreselectedPath = () => {
     const [value, setValue] = useState(['north', 'lincoln', 'grade-6']);
     return (
         <div style={{ maxWidth: '400px' /* demo frame */ }}>
-            <Cascader id="cascader-preselected" label="Location" value={value} options={sampleOptions} onChange={setValue} />
+            <Cascader id="cascader-preselected" label="Location" value={value} options={sampleOptions} onValueChange={setValue} />
         </div>
     );
 };
 
 export const SpacingDefault = () => (
     <div style={{ maxWidth: '400px' /* demo frame */ }}>
-        <Cascader id="cascader-default" label="Location" value={[]} options={sampleOptions} onChange={() => {}} />
+        <Cascader id="cascader-default" label="Location" value={[]} options={sampleOptions} onValueChange={() => {}} />
     </div>
 );
 
 export const SpacingCompact = () => (
     <div style={{ maxWidth: '400px' /* demo frame */ }}>
-        <Cascader id="cascader-compact" label="Location" spacing="compact" value={[]} options={sampleOptions} onChange={() => {}} />
+        <Cascader id="cascader-compact" label="Location" spacing="compact" value={[]} options={sampleOptions} onValueChange={() => {}} />
     </div>
 );
 
@@ -179,13 +179,13 @@ export const Interactive = (args) => {
                 label={args.label}
                 value={value}
                 options={sampleOptions}
-                onChange={(newValue) => {
+                onValueChange={(newValue) => {
                     setValue(newValue);
                 }}
                 spacing={args.spacing}
-                isDisabled={args.isDisabled}
-                isInvalid={args.isInvalid}
-                errorMessage={args.isInvalid ? 'Pick a location.' : undefined}
+                disabled={args.disabled}
+                invalid={args.invalid}
+                errorMessage={args.invalid ? 'Pick a location.' : undefined}
                 placeholder={args.placeholder}
             />
             {value.length > 0 && (
@@ -201,8 +201,8 @@ Interactive.args = {
     contentPreset: 'empty',
     label: 'Location',
     spacing: 'default',
-    isDisabled: false,
-    isInvalid: false,
+    disabled: false,
+    invalid: false,
     placeholder: 'Please select',
 };
 
@@ -211,7 +211,7 @@ const controlOf = (canvasElement) => within(canvasElement).getByRole('combobox',
 const wrap = { maxWidth: '400px' /* demo frame */, minHeight: '40px' /* demo frame */ };
 
 export const Rest = {
-    render: () => <div style={wrap}><Cascader id="cascader-ex-rest" label="Location" options={sampleOptions} value={[]} onChange={() => {}} placeholder="Please select" /></div>,
+    render: () => <div style={wrap}><Cascader id="cascader-ex-rest" label="Location" options={sampleOptions} value={[]} onValueChange={() => {}} placeholder="Please select" /></div>,
     play: async ({ canvasElement }) => {
         await expectRest(canvasElement, controlOf(canvasElement));
         await expect(px(getComputedStyle(canvasElement.querySelector('.plus-cascader-arrow')).fontSize), 'cascader caret is --icon-sm').toBe(tokenLength(canvasElement, '--icon-sm'));
@@ -219,22 +219,22 @@ export const Rest = {
 };
 
 export const Hovered = {
-    render: () => <div style={wrap}><Cascader id="cascader-ex-hover" label="Location" options={sampleOptions} value={[]} onChange={() => {}} placeholder="Please select" /></div>,
+    render: () => <div style={wrap}><Cascader id="cascader-ex-hover" label="Location" options={sampleOptions} value={[]} onValueChange={() => {}} placeholder="Please select" /></div>,
     play: async ({ canvasElement }) => expectHovered(canvasElement, controlOf(canvasElement)),
 };
 
 export const Focused = {
-    render: () => <div style={wrap}><Cascader id="cascader-ex-focus" label="Location" options={sampleOptions} value={[]} onChange={() => {}} placeholder="Please select" /></div>,
+    render: () => <div style={wrap}><Cascader id="cascader-ex-focus" label="Location" options={sampleOptions} value={[]} onValueChange={() => {}} placeholder="Please select" /></div>,
     play: async ({ canvasElement }) => expectFocused(canvasElement, controlOf(canvasElement)),
 };
 
 export const FieldDisabled = {
-    render: () => <div style={wrap}><Cascader id="cascader-ex-disabled" label="Location" options={sampleOptions} value={[]} onChange={() => {}} placeholder="Please select" isDisabled /></div>,
+    render: () => <div style={wrap}><Cascader id="cascader-ex-disabled" label="Location" options={sampleOptions} value={[]} onValueChange={() => {}} placeholder="Please select" disabled /></div>,
     play: async ({ canvasElement }) => expectDisabled(canvasElement, controlOf(canvasElement)),
 };
 
 export const FieldInvalid = {
-    render: () => <div style={wrap}><Cascader id="cascader-ex-invalid" label="Location" options={sampleOptions} value={[]} onChange={() => {}} placeholder="Please select" isInvalid errorMessage="Pick a location." /></div>,
+    render: () => <div style={wrap}><Cascader id="cascader-ex-invalid" label="Location" options={sampleOptions} value={[]} onValueChange={() => {}} placeholder="Please select" invalid errorMessage="Pick a location." /></div>,
     play: async ({ canvasElement }) => expectInvalid(canvasElement, controlOf(canvasElement)),
 };
 
@@ -247,7 +247,7 @@ export const Overflow = {
                 label="Location"
                 value={['a', 'b']}
                 options={[{ value: 'a', label: LONG_SCHOOL, children: [{ value: 'b', label: LONG_TOPIC }] }]}
-                onChange={() => {}}
+                onValueChange={() => {}}
             />
         </div>
     ),

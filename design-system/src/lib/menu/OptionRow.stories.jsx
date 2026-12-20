@@ -4,9 +4,9 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { CountTag } from '@/components';
-import { MenuGroup, ButtonItem } from '@/lib/menu';
+import { MenuGroup, ButtonItem } from '.';
 import OptionRow from './OptionRow';
-import { iconClass } from '../../../lib/icon';
+import { iconClass } from '@/lib/icon';
 
 /**
  * The internal option row (Figma `Dropdown list Item`). Every option list

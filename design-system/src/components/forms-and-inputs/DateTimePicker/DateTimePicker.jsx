@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import DatePicker from '../DatePicker/DatePicker';
 import TimePicker from '../TimePicker/TimePicker';
 import useFieldId from '../useFieldId';
@@ -53,12 +54,13 @@ const parseTimeText = (value) => {
  * Composed from DatePicker and TimePicker, laid out as labeled sections with a
  * shared time-zone caption under the time.
  */
-const DateTimePicker = ({
+const DateTimePicker = (rawProps) => {
+    const {
     id,
     name,
     label,
     labelMarker,
-    isRequired = false,
+    required = false,
     /**
      * Hide the field label visually. It is still rendered, still carries
      * `htmlFor`, and still names the `group` — see the accessibility section in
@@ -72,9 +74,9 @@ const DateTimePicker = ({
     dateValue,
     timeValue,
     spacing = 'default',
-    isDisabled = false,
-    isReadOnly = false,
-    isInvalid = false,
+    disabled = false,
+    readOnly = false,
+    invalid = false,
     isValid = false,
     errorMessage,
     successMessage,
@@ -91,6 +93,7 @@ const DateTimePicker = ({
     otherPerson,
     className = '',
     style,
+    onValueChange,
     onChange,
     onFocus,
     onBlur,
@@ -100,7 +103,7 @@ const DateTimePicker = ({
      * field (this element), not either input.
      */
     ...props
-}) => {
+    } = resolveLegacyProps('DateTimePicker', rawProps);
     const [dateIso, setDateIso] = useState(() => {
         const date = parseLegacyDate(dateValue);
         return date ? formatIso(date) : '';
@@ -130,8 +133,8 @@ const DateTimePicker = ({
     const fieldId = useFieldId(id);
     const hasLabel = Boolean(label);
     const labelId = hasLabel ? `${fieldId}-label` : undefined;
-    const tone = isInvalid ? 'invalid' : (isValid ? 'success' : 'help');
-    const message = isInvalid ? errorMessage : (isValid ? successMessage : undefined);
+    const tone = invalid ? 'invalid' : (isValid ? 'success' : 'help');
+    const message = invalid ? errorMessage : (isValid ? successMessage : undefined);
     const validationId = tone !== 'help' && message
         ? `${fieldId}-validation`
         : undefined;
@@ -160,14 +163,16 @@ const DateTimePicker = ({
      * in UTC, which is what to store.
      */
     const report = (iso, text) => {
-        if (!onChange) return;
+        if (!onChange && !onValueChange) return;
         const date = parseDate(iso);
         const time = parseTimeText(text);
-        onChange({
+        const change = {
             date: date ? formatDateForInput(date) : null,
             time: text || null,
             utc: (iso && time) ? wallTimeToUtc({ date: iso, hours: time.hours, minutes: time.minutes, timeZone: zone }) : null,
-        });
+        };
+        onValueChange?.(change);
+        onChange?.(change);
     };
 
     const handleDateChange = (iso) => {
@@ -208,7 +213,7 @@ const DateTimePicker = ({
                     htmlFor={showDate ? dateInputId : timeInputId}
                     className={`plus-datetime-label${isLabelHidden ? ' plus-datetime-label-hidden' : ''}`}
                 >
-                    {label}<LabelMarker marker={labelMarker} isRequired={isRequired} />
+                    {label}<LabelMarker marker={labelMarker} isRequired={required} />
                 </label>
             )}
 
@@ -221,19 +226,19 @@ const DateTimePicker = ({
                     name={name ? `${name}-date` : undefined}
                     aria-labelledby={dateLabelledBy || undefined}
                     aria-label={dateLabelledBy ? undefined : 'Date'}
-                    aria-required={isRequired || undefined}
+                    aria-required={required || undefined}
                     placeholder={datePlaceholder}
                     value={dateIso}
                     spacing={spacing}
-                    isDisabled={isDisabled}
-                    isReadOnly={isReadOnly}
-                    isInvalid={isInvalid}
+                    disabled={disabled}
+                    readOnly={readOnly}
+                    invalid={invalid}
                     isValid={isValid}
                     minDate={minDate}
                     maxDate={maxDate}
                     calendarAlign={calendarAlign}
                     className="plus-datetime-date-field"
-                    onChange={handleDateChange}
+                    onValueChange={handleDateChange}
                     onFocus={onFocus}
                     onBlur={onBlur}
                 />
@@ -247,16 +252,16 @@ const DateTimePicker = ({
                     name={name ? `${name}-time` : undefined}
                     aria-labelledby={timeLabelledBy || undefined}
                     aria-label={timeLabelledBy ? undefined : 'Time'}
-                    isRequired={isRequired}
+                    required={required}
                     placeholder={timePlaceholder}
                     value={timeText}
                     spacing={spacing}
-                    isDisabled={isDisabled}
-                    isReadOnly={isReadOnly}
-                    isInvalid={isInvalid}
+                    disabled={disabled}
+                    readOnly={readOnly}
+                    invalid={invalid}
                     isValid={isValid}
                     className="plus-datetime-time-field"
-                    onChange={handleTimeChange}
+                    onValueChange={handleTimeChange}
                     onFocus={onFocus}
                     onBlur={onBlur}
                 />
@@ -281,7 +286,7 @@ DateTimePicker.propTypes = {
     /** Marks the form's minority case in plain text after the label: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Sets `aria-required` on the date and time inputs. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
-    isRequired: PropTypes.bool,
+    required: PropTypes.bool,
     isLabelHidden: PropTypes.bool,
     /** Shows the Date and Time labels above each input. Defaults to `true`. */
     showSectionLabels: PropTypes.bool,
@@ -295,16 +300,16 @@ DateTimePicker.propTypes = {
     /** `default` is 40; `compact` is 32. */
     spacing: PropTypes.oneOf(['default', 'compact']),
     /** Disables both the date and time inputs. */
-    isDisabled: PropTypes.bool,
+    disabled: PropTypes.bool,
     /** Shows both values without letting the user change them. */
-    isReadOnly: PropTypes.bool,
+    readOnly: PropTypes.bool,
     /** Draws both inputs invalid and shows `errorMessage`. */
-    isInvalid: PropTypes.bool,
+    invalid: PropTypes.bool,
     /** Draws both inputs valid and shows `successMessage`. */
     isValid: PropTypes.bool,
-    /** Message shown under the field when `isInvalid` is set. */
+    /** Message shown under the field when `invalid` is set. */
     errorMessage: PropTypes.string,
-    /** Message shown under the field when `isValid` is set. `isInvalid` takes precedence. */
+    /** Message shown under the field when `isValid` is set. `invalid` takes precedence. */
     successMessage: PropTypes.string,
     minDate: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
     maxDate: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
@@ -319,6 +324,9 @@ DateTimePicker.propTypes = {
     otherPerson: PropTypes.string,
     className: PropTypes.string,
     style: PropTypes.object,
+    /** `({ date, time, utc })` when either half changes. */
+    onValueChange: PropTypes.func,
+    /** Deprecated: use `onValueChange`. */
     onChange: PropTypes.func,
     onFocus: PropTypes.func,
     onBlur: PropTypes.func

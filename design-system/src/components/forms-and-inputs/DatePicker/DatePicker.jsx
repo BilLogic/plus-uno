@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Radio as BaseRadio } from '@base-ui/react/radio';
-import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
+import { Radio as SdkRadio, RadioGroup as SdkRadioGroup } from '@ui-sdk/react/radio';
 import Popup from '@/components/overlays-and-layering/Popup/Popup';
 import { FieldBox } from '@/lib/field';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import Calendar from '../_internal/Calendar';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
-import OptionRow from '../_internal/OptionRow';
+import OptionRow from '@/lib/menu/OptionRow';
 import clearLabel from '../_internal/clearLabel';
 import { formatDisplay, formatIso, outOfBounds, parseDate, parseTyped, sameDay } from '../_internal/dates';
 import { Button } from '../Button/Button';
@@ -14,7 +14,7 @@ import { FilterButton } from '../FilterButton/FilterButton';
 import { IconButton } from '../IconButton/IconButton';
 import Icon from '../../images-and-icons/Icon';
 import '../_internal/Listbox.scss';
-import '../_internal/OptionRow.scss';
+import '@/lib/menu/OptionRow.scss';
 import './DatePicker.scss';
 
 /** Joins a range's two ends in the field: "10/19/2026 – 10/23/2026". */
@@ -120,7 +120,8 @@ const fromValue = (value, range) => {
  * @param {object} props
  * @returns {JSX.Element}
  */
-const DatePicker = ({
+const DatePicker = (rawProps) => {
+    const {
     id,
     name,
     placeholder,
@@ -134,21 +135,22 @@ const DatePicker = ({
     today,
     lookBack,
     spacing = 'default',
-    isDisabled = false,
-    isReadOnly = false,
-    isInvalid = false,
+    disabled = false,
+    readOnly = false,
+    invalid: invalidProp = false,
     isValid = false,
     minDate,
     maxDate,
     calendarAlign = 'left',
     container,
+    onValueChange,
     onChange,
     onFocus,
     onBlur,
     className = '',
     style,
     ...props
-}) => {
+    } = resolveLegacyProps('DatePicker', rawProps);
     const autoId = useId();
     const fieldId = id || name || `plus-date-picker-${autoId.replace(/:/g, '')}`;
     const popupId = `${fieldId}-calendar`;
@@ -166,7 +168,7 @@ const DatePicker = ({
         return [];
     }, [presets, hasPresets, isFilterMode]);
 
-    const interactive = !isDisabled && !isReadOnly;
+    const interactive = !disabled && !readOnly;
 
     const isPresetDisabled = useCallback((preset) => (
         isRangeOutOfBounds(resolvePresetRange(preset, todayDate), minDate, effectiveMaxDate)
@@ -238,8 +240,9 @@ const DatePicker = ({
         setPicked(next);
         setText(display(next));
         setTypedInvalid(false);
-        if (Array.isArray(next)) onChange?.(next.map((date) => (date ? formatIso(date) : null)));
-        else onChange?.(formatIso(next));
+        const out = Array.isArray(next) ? next.map((date) => (date ? formatIso(date) : null)) : formatIso(next);
+        onValueChange?.(out);
+        onChange?.(out);
     };
 
     /** Reads the typed text: picks a valid date, marks anything else invalid. */
@@ -362,7 +365,7 @@ const DatePicker = ({
         ? (rangeStart || rangeEnd ? `${rangeStart ? formatIso(rangeStart) : ''}/${rangeEnd ? formatIso(rangeEnd) : ''}` : '')
         : (picked ? formatIso(picked) : '');
 
-    const invalid = isInvalid || typedInvalid;
+    const invalid = invalidProp || typedInvalid;
     const hasPicked = Array.isArray(picked) ? Boolean(rangeStart || rangeEnd) : Boolean(picked);
     const hasValue = hasPicked || Boolean(text);
     const clearName = clearLabel(props['aria-label'], effectiveRange ? 'dates' : 'date');
@@ -380,12 +383,12 @@ const DatePicker = ({
 
     const presetRangePopupContent = (
         <div className="plus-date-range-popup__layout">
-            <BaseRadioGroup
+            <SdkRadioGroup
                 className="plus-date-range-popup__presets"
                 aria-label="Date range presets"
                 value={draftPreset ?? null}
-                disabled={isDisabled}
-                readOnly={isReadOnly}
+                disabled={disabled}
+                readOnly={readOnly}
                 onValueChange={(nextValue) => {
                     const match = resolvedPresets.find((preset) => presetKey(preset) === nextValue);
                     if (match) selectPreset(match);
@@ -396,10 +399,10 @@ const DatePicker = ({
                     const isSelected = draftPreset === key;
                     const presetDisabled = isPresetDisabled(preset);
                     return (
-                        <BaseRadio.Root
+                        <SdkRadio
                             key={key}
                             value={key}
-                            disabled={isDisabled || presetDisabled}
+                            disabled={disabled || presetDisabled}
                             className={[
                                 'plus-option-row',
                                 'plus-date-range-popup__preset',
@@ -417,10 +420,10 @@ const DatePicker = ({
                                 <span className="plus-option-row-label">{preset.label}</span>
                             </span>
                             <OptionRow.Trailing selected={isSelected} />
-                        </BaseRadio.Root>
+                        </SdkRadio>
                     );
                 })}
-            </BaseRadioGroup>
+            </SdkRadioGroup>
             <div className="plus-date-range-popup__divider" aria-hidden="true" />
             <div className="plus-date-range-popup__calendar">
                 <Calendar
@@ -466,7 +469,7 @@ const DatePicker = ({
 
         let triggerNode;
         if (typeof trigger === 'function') {
-            triggerNode = trigger({ isOpen, value: [rangeStart, rangeEnd], summary: summaryText });
+            triggerNode = trigger({ open: isOpen, isOpen, value: [rangeStart, rangeEnd], summary: summaryText });
         } else if (trigger) {
             triggerNode = trigger;
         } else {
@@ -475,7 +478,7 @@ const DatePicker = ({
                     text={label ? `${label}: ${summaryText}` : summaryText}
                     appearance="subtle"
                     spacing={spacing}
-                    disabled={isDisabled}
+                    disabled={disabled}
                     className="plus-date-picker__filter-trigger"
                 />
             );
@@ -505,17 +508,17 @@ const DatePicker = ({
             <FieldBox
                 ref={fieldRef}
                 spacing={spacing}
-                disabled={isDisabled}
-                readOnly={isReadOnly}
+                disabled={disabled}
+                readOnly={readOnly}
                 invalid={invalid}
                 invalidIcon
                 valid={isValid}
                 className={['plus-date-picker', isOpen && 'plus-date-picker--open', className].filter(Boolean).join(' ')}
                 style={style}
                 // A read-only value cannot be changed, so the trailing controls are not drawn.
-                elemAfter={isReadOnly ? null : (
+                elemAfter={readOnly ? null : (
                     <>
-                        {hasValue && !isDisabled && (
+                        {hasValue && !disabled && (
                             <IconButton
                                 icon="xmark"
                                 label={clearName}
@@ -559,9 +562,9 @@ const DatePicker = ({
                     aria-invalid={invalid || undefined}
                     placeholder={placeholder ?? (effectiveRange ? `MM/DD/YYYY${RANGE_JOIN}MM/DD/YYYY` : 'MM/DD/YYYY')}
                     value={text}
-                    disabled={isDisabled}
-                    readOnly={isReadOnly}
-                    aria-readonly={isReadOnly || undefined}
+                    disabled={disabled}
+                    readOnly={readOnly}
+                    aria-readonly={readOnly || undefined}
                     onClick={openCalendar}
                     onChange={(event) => {
                         if (!interactive) return;
@@ -572,7 +575,7 @@ const DatePicker = ({
                     onFocus={onFocus}
                     onBlur={handleBlur}
                 />
-                {name && <input type="hidden" name={name} value={formValue} disabled={isDisabled} />}
+                {name && <input type="hidden" name={name} value={formValue} disabled={disabled} />}
             </FieldBox>
             <AnchoredListboxSurface
                 open={isOpen}
@@ -664,7 +667,7 @@ DatePicker.propTypes = {
     ]),
     /** Filter trigger label (such as `"Created"`). When set, opens the preset range popup from a `FilterButton`. It does not name a plain field: use `aria-label`, or a visible label with `htmlFor`. */
     label: PropTypes.string,
-    /** Custom trigger element or `({ isOpen, value, summary }) => node` for the filter popup. */
+    /** Custom trigger element or `({ open, isOpen, value, summary }) => node` for the filter popup. */
     trigger: PropTypes.oneOfType([PropTypes.node, PropTypes.func]),
     /** Popup placement relative to a filter trigger. */
     placement: PropTypes.oneOf(['bottom-start', 'bottom-end']),
@@ -675,11 +678,11 @@ DatePicker.propTypes = {
     /** `default` is 40 (32 on a filter trigger); `compact` is 32 (24 on a filter trigger). Only the field changes: the popup is the same at either size. */
     spacing: PropTypes.oneOf(['default', 'compact']),
     /** Disables the input and the calendar. */
-    isDisabled: PropTypes.bool,
+    disabled: PropTypes.bool,
     /** Shows the date without letting the user change it or open the calendar. */
-    isReadOnly: PropTypes.bool,
+    readOnly: PropTypes.bool,
     /** Draws the field invalid; a typed date outside the allowed span does too. */
-    isInvalid: PropTypes.bool,
+    invalid: PropTypes.bool,
     /** Draws the field valid, as a form does once a date is accepted. */
     isValid: PropTypes.bool,
     /** The earliest day that can be picked or typed. */
@@ -691,6 +694,8 @@ DatePicker.propTypes = {
     /** Where a filter popup portals to; defaults to the page overlay layer. */
     container: PropTypes.object,
     /** `(iso)`, or `([start, end])` with `range`; '' or nulls when cleared. */
+    onValueChange: PropTypes.func,
+    /** Deprecated: use `onValueChange`. */
     onChange: PropTypes.func,
     /** Called with the focus event when the input gains focus. */
     onFocus: PropTypes.func,

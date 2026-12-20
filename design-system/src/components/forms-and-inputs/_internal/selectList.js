@@ -1,4 +1,9 @@
+import { matchRanges } from '@ui-sdk/core/text-match';
 import { labelOf } from './useOptionSource';
+import { isOptionDisabled } from './optionShape';
+
+/** Whether `text` contains `typed`, ignoring case and accents: the test the list filters with. */
+export const matchesText = (text, typed) => matchRanges(text, typed, 'contains').length > 0;
 
 /** Past this many options the list is search-first, and "Select all" hides. */
 export const SEARCH_FIRST_ABOVE = 50;
@@ -37,7 +42,7 @@ export function selectList({
     const waitingForSearch = searchFirst && !filter;
 
     const atLimit = multi && maxSelections !== undefined && current.length >= maxSelections;
-    const limited = (option) => (atLimit && !current.includes(option.value) ? { ...option, isDisabled: true } : option);
+    const limited = (option) => (atLimit && !current.includes(option.value) ? { ...option, disabled: true, isDisabled: true } : option);
 
     let listOptions = all.map(limited);
     let listFilter = filter;
@@ -49,9 +54,9 @@ export function selectList({
         listFilter = '';
     }
 
-    const q = filter.trim().toLowerCase();
-    const matches = q ? all.filter((option) => labelOf(option).toLowerCase().includes(q)) : all;
-    const selectable = matches.filter((option) => !option.isDisabled);
+    const q = filter.trim();
+    const matches = q ? all.filter((option) => matchesText(labelOf(option), q)) : all;
+    const selectable = matches.filter((option) => !isOptionDisabled(option));
     const offerSelectAll = multi && selectAll && live && maxSelections === undefined
         && selectable.length > 0 && selectable.length <= SEARCH_FIRST_ABOVE
         && !waitingForSearch;

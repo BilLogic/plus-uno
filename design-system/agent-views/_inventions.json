@@ -327,14 +327,6 @@
       "why": "a Card has no size; name the minimum width (224, 304 or 480) and let the text set the height. A top image takes imageRatio."
     },
     {
-      "not": "TagInput required / disabled / readOnly",
-      "use": [
-        "TagInput.isRequired",
-        "TagInput.isDisabled",
-        "TagInput.isReadOnly"
-      ]
-    },
-    {
       "not": "RichTextEditor readOnly / disabled",
       "use": [
         "RichTextEditor.isReadOnly",
@@ -345,18 +337,6 @@
       "not": "InlineEditableTextfield required",
       "use": [
         "InlineEditableTextfield.isRequired"
-      ]
-    },
-    {
-      "not": "Select open",
-      "use": [
-        "Select.isOpen"
-      ]
-    },
-    {
-      "not": "PopupSelect open",
-      "use": [
-        "PopupSelect.isOpen"
       ]
     },
     {

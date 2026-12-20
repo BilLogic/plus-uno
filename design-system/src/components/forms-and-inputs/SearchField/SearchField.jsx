@@ -16,7 +16,7 @@ import Select from '../Select/Select';
 import { IconButton } from '../IconButton/IconButton';
 import Icon from '../../images-and-icons/Icon';
 import Spinner from '../../loading/Spinner/Spinner';
-import OptionRow from '../_internal/OptionRow';
+import OptionRow from '@/lib/menu/OptionRow';
 import useFieldId from '../useFieldId';
 import { FieldBox, FieldFrame, FieldLabel } from '@/lib/field';
 import { useAgentLayer } from '@/lib/agentLayer';
@@ -564,10 +564,10 @@ const SearchField = (rawProps) => {
                             className="plus-search-field__scope"
                             spacing={spacing}
                             isSearchable={false}
-                            isDisabled={disabled}
+                            disabled={disabled}
                             options={scopeOptions}
                             value={scope}
-                            onChange={(next) => {
+                            onValueChange={(next) => {
                                 if (!scopeControlled) setOwnScope(next);
                                 if (onScopeChange) onScopeChange(next);
                             }}

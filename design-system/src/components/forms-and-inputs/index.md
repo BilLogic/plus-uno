@@ -174,14 +174,14 @@ authored half, counted rather than assumed.
 | [Button](Button/index.md) | 22 | ✅ | ✅ | ✅ |
 | [ButtonGroup](ButtonGroup/index.md) | 5 | ✅ | ✅ | ✅ |
 | [Calendar](Calendar/index.md) | 23 | ✅ | ✅ | ✅ |
-| [Cascader](Cascader/index.md) | 17 | ✅ | ✅ | ✅ |
+| [Cascader](Cascader/index.md) | 18 | ✅ | ✅ | ✅ |
 | [Checkbox](Checkbox/index.md) | 29 | ✅ | ✅ | ✅ |
 | [CheckboxGroup](CheckboxGroup/index.md) | 22 | ✅ | ✅ | ✅ |
 | [ChoiceGrid](ChoiceGrid/index.md) | 15 | ✅ | ✅ | ✅ |
 | [CloseButton](CloseButton/index.md) | 5 | ✅ | ✅ | ✅ |
 | [Comment](Comment/index.md) | 14 | ✅ | ✅ | ✅ |
-| [DatePicker](DatePicker/index.md) | 26 | ✅ | ✅ | ✅ |
-| [DateTimePicker](DateTimePicker/index.md) | 31 | ✅ | ✅ | ✅ |
+| [DatePicker](DatePicker/index.md) | 27 | ✅ | ✅ | ✅ |
+| [DateTimePicker](DateTimePicker/index.md) | 32 | ✅ | ✅ | ✅ |
 | [DropdownMenu](DropdownMenu/index.md) | 18 | ✅ | ✅ | ✅ |
 | [Fieldset](Fieldset.md) | 11 | ✅ | ✅ | ✅ |
 | [FileItem](FileItem/index.md) | 17 | ✅ | ✅ | ✅ |
@@ -194,7 +194,7 @@ authored half, counted rather than assumed.
 | [LinkButton](LinkButton/index.md) | 13 | ✅ | ✅ | ✅ |
 | [LinkIconButton](LinkIconButton/index.md) | 11 | ✅ | ✅ | ✅ |
 | [OneTimeCode](OneTimeCode/index.md) | 24 | ✅ | ✕ | ✅ |
-| [PopupSelect](PopupSelect/index.md) | 18 | ✅ | ✕ | ✅ |
+| [PopupSelect](PopupSelect/index.md) | 19 | ✅ | ✕ | ✅ |
 | [Radio](Radio/index.md) | 28 | ✅ | ✅ | ✅ |
 | [RadioGroup](RadioGroup/index.md) | 25 | ✅ | ✅ | ✅ |
 | [Range](Range/index.md) | 15 | ✅ | ✅ | ✅ |
@@ -202,15 +202,15 @@ authored half, counted rather than assumed.
 | [RichTextEditor](RichTextEditor/index.md) | 19 | ✅ | ✅ | ✅ |
 | [SearchField](SearchField/index.md) | 36 | ✅ | ✅ | ✅ |
 | [SegmentedControl](SegmentedControl/index.md) | 12 | ✅ | ✅ | ✅ |
-| [Select](Select/index.md) | 45 | ✅ | ✅ | ✅ |
+| [Select](Select/index.md) | 46 | ✅ | ✅ | ✅ |
 | [SettingRow](SettingRow/index.md) | 13 | ✅ | ✅ | ✅ |
 | [SplitButton](SplitButton/index.md) | 3 | ✅ | ✅ | ✅ |
-| [TagInput](TagInput/index.md) | 28 | ✅ | ✅ | ✅ |
+| [TagInput](TagInput/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextArea](TextArea/index.md) | 33 | ✅ | ✅ | ✅ |
 | [TextField](TextField/index.md) | 41 | ✅ | ✅ | ✅ |
-| [TimePicker](TimePicker/index.md) | 16 | ✅ | ✅ | ✅ |
+| [TimePicker](TimePicker/index.md) | 17 | ✅ | ✅ | ✅ |
 | [Toggle](Toggle/index.md) | 23 | ✅ | ✅ | ✅ |
-| [TreeSelect](TreeSelect/index.md) | 18 | ✅ | ✅ | ✅ |
+| [TreeSelect](TreeSelect/index.md) | 19 | ✅ | ✅ | ✅ |
 
 **Authored coverage:** When to use 39/40 (98%) · Correct/incorrect 36/40 (90%) · Accessibility 39/40 (98%)
 

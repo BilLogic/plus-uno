@@ -10,7 +10,6 @@ export const TECH_STACK = [
     { name: 'Font Awesome Free', version: '7.2.0', usedFor: 'Icon glyphs', wrappedBy: 'Icon', id: 'get-started-develop-font-awesome' },
     { name: 'Highcharts', pkg: 'highcharts', usedFor: 'Chart rendering (non-commercial license)', wrappedBy: 'Data visualizations chart components, via highcharts-react-official', id: 'get-started-develop-highcharts' },
     { name: 'Motion', pkg: 'motion', usedFor: 'Interruptible spring presence and height transitions', wrappedBy: 'Flag, Accordion, TreeSelect, TreeTable', id: 'get-started-develop-motion' },
-    { name: 'Pragmatic drag and drop', pkg: '@atlaskit/pragmatic-drag-and-drop', usedFor: 'Legacy drag and drop (superseded for new work by ui-sdk)', wrappedBy: 'Tag input' },
 ];
 
 export const versionOf = (row) => row.version ?? pkg.dependencies[row.pkg];

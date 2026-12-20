@@ -2,7 +2,7 @@
 
 # TimePicker
 
-TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable: the field is the shared `FieldBox`, the list is the shared `Listbox`, so the box, the list, the keyboard and every state are Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing "2:30p" or "1430" finds it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as "2:30 PM". Typing filters it. - **Typing a time that is not in the list** (`timeIsEditable`, on by default): Enter on the "Create" row reads it — "9:05", "905a", "21:05" — and picks it. Text that is not a real time is refused and the field is marked invalid. - **Value:** a 12-hour string, "02:30 PM", or null once cleared. A 24-hour `value` ("14:30") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.
+TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable: the field is the shared `FieldBox`, the list is the shared `OptionList`, so the box, the list, the keyboard and every state are Select's, and an agent can read, open and set it as it can a Select. There is no separate AM/PM control: each time in the list carries its own period, and typing "2:30p" or "1430" finds it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as "2:30 PM". Typing filters it. - **Typing a time that is not in the list** (`timeIsEditable`, on by default): Enter on the "Create" row reads it — "9:05", "905a", "21:05" — and picks it. Text that is not a real time is refused and the field is marked invalid. - **Value:** a 12-hour string, "02:30 PM", or null once cleared. A 24-hour `value` ("14:30") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.
 
 Also asked as: time input, clock, time field, time selector.
 
@@ -39,12 +39,12 @@ TimePicker reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
-### Read the 12-hour value `onChange` reports. {#read-the-12-hour-value-onchange-reports}
+### Read the 12-hour value `onValueChange` reports. {#read-the-12-hour-value-onvaluechange-reports}
 
-`onChange` fires with a string like `"02:30 PM"` regardless of how `value` was given, or `null` once the field is cleared. A 24-hour `value` is accepted and read as the same time, but what it hands back is always 12-hour.
+`onValueChange` fires with a string like `"02:30 PM"` regardless of how `value` was given, or `null` once the field is cleared. A 24-hour `value` is accepted and read as the same time, but what it hands back is always 12-hour.
 
 ```jsx
-<TimePicker value={time} onChange={setTime} />
+<TimePicker value={time} onValueChange={setTime} />
 ```
 
 ### Show the format in the placeholder. {#show-the-format-in-the-placeholder}
@@ -67,7 +67,7 @@ Every option in the list carries `AM` or `PM` (`9:30 AM` and `9:30 PM` are separ
 
 ### Show a set time as read-only, not disabled. {#show-a-set-time-as-read-only-not-disabled}
 
-`isReadOnly` shows a time the person may read but not change; `isDisabled` dims a field that does not apply right now and removes it from the tab order. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+`readOnly` shows a time the person may read but not change; `disabled` dims a field that does not apply right now and removes it from the tab order. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 Do: A set time, read-only and easy to read.
 Don't: The same time disabled, dimmed as if it did not apply.
@@ -78,6 +78,7 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 
 ## Accessibility
 
+- **An agent can use it.** It can read the field and its value, open the list and set the time, as with Select.
 - **There is no `label` prop.** Name the field with `aria-label` or `aria-labelledby`, forwarded straight to the combobox a screen reader lands on, same as `aria-describedby` and `data-*`.
 - **It is a combobox with a listbox**, the same as Select: arrow keys move through the times, Enter picks, Escape closes the list.
 - **A refused typed time marks the field invalid** with `aria-invalid`, so the person hears that it was not taken.
@@ -129,19 +130,19 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 |------|------|---------|-------------|
 | `id` | string | — | The `id` of the combobox input. |
 | `name` | string | — | Submitted with a form, as the 12-hour value. |
-| `placeholder` | string | `'__ : __'` | Defaults to `__ : __`. |
+| `placeholder` | string | — | Defaults to `__ : __`. |
 | `value` | string | — | A 12-hour string ("02:30 PM") or a 24-hour one ("14:30"). |
-| `times` | arrayOf | `DEFAULT_TIMES` | The times the list offers, as 24-hour `HH:mm`. Every half hour of the day by default. |
-| `timeIsEditable` | bool | `true` | Lets a typed time that is not in the list be picked. On by default. |
-| `spacing` | enum | `'default'` | `default` is 40; `compact` is 32. |
-| `isDisabled` | bool | `false` | Dims the field and blocks opening and changing it. |
-| `isReadOnly` | bool | `false` | Shows the time without letting the user change it. |
-| `isInvalid` | bool | `false` | Draws the field invalid; a typed text that is not a time does too. |
-| `isValid` | bool | `false` | Draws the field valid. |
-| `onChange` | func | — | `(value)` — a 12-hour string, "02:30 PM", or null once cleared. |
+| `times` | arrayOf | — | The times the list offers, as 24-hour `HH:mm`. Every half hour of the day by default. |
+| `timeIsEditable` | bool | — | Lets a typed time that is not in the list be picked. On by default. |
+| `spacing` | enum | — | `default` is 40; `compact` is 32. |
+| `disabled` | bool | — | Dims the field and blocks opening and changing it. |
+| `readOnly` | bool | — | Shows the time without letting the user change it. |
+| `invalid` | bool | — | Draws the field invalid; a typed text that is not a time does too. |
+| `isValid` | bool | — | Draws the field valid. |
+| `onValueChange` | func | — | `(value)` — a 12-hour string, "02:30 PM", or null once cleared. |
 | `onFocus` | func | — | Focus entering the field from outside it. |
 | `onBlur` | func | — | Focus leaving the field and its list. |
-| `className` | string | `''` | Extra class names on the field's wrapper, beside its own. |
+| `className` | string | — | Extra class names on the field's wrapper, beside its own. |
 | `style` | object | — | Inline style on the field's wrapper. |
 
 ## Variants

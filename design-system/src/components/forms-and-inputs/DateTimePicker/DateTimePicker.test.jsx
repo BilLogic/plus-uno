@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import DateTimePicker from './DateTimePicker';
 
 const submitted = (form) => [...new FormData(form).entries()];
@@ -32,5 +32,27 @@ describe('DateTimePicker, in a form', () => {
         await user.type(date, '10/21/2026{Enter}');
         expect(date).toHaveValue('10/21/2026');
         expect(submitted(form).find(([key]) => key === 'starts-date')).toEqual(['starts-date', '2026-10-21']);
+    });
+});
+
+describe('DateTimePicker, new and old prop names', () => {
+    it('passes disabled and invalid to both halves, old names too', () => {
+        const { rerender } = render(<DateTimePicker label="Start" disabled />);
+        expect(screen.getByRole('combobox', { name: /Date/ })).toBeDisabled();
+        expect(screen.getByRole('combobox', { name: /Time/ })).toBeDisabled();
+        rerender(<DateTimePicker label="Start" isDisabled />);
+        expect(screen.getByRole('combobox', { name: /Time/ })).toBeDisabled();
+        rerender(<DateTimePicker label="Start" invalid />);
+        expect(screen.getByRole('combobox', { name: /Date/ })).toHaveAttribute('aria-invalid', 'true');
+    });
+
+    it('reports through onValueChange and the deprecated onChange', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        const onChange = vi.fn();
+        render(<DateTimePicker label="Start" onValueChange={onValueChange} onChange={onChange} />);
+        await user.type(screen.getByRole('combobox', { name: /Date/ }), '10/21/2026{Enter}');
+        expect(onValueChange).toHaveBeenCalled();
+        expect(onChange).toHaveBeenCalledTimes(onValueChange.mock.calls.length);
     });
 });

@@ -1,10 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { Combobox, ComboboxInput, createComboboxController } from '@ui-sdk/react/combobox';
+import { Select as SdkSelect, SelectTrigger } from '@ui-sdk/react/select';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
+import { resolveLegacyProps } from '@/lib/legacyProps';
+import { useLayer } from '@/lib/overlay';
 import clearLabel from '../_internal/clearLabel';
-import Listbox from '../_internal/Listbox';
+import ListboxMessage from '../_internal/ListboxMessage';
+import OptionList, { OptionListSurface, comboboxParts, selectParts, toListItems } from '../_internal/OptionList';
+import { normalizeOption } from '../_internal/optionShape';
 import SelectTags from '../_internal/SelectTags';
-import { SEARCH_FIRST_ABOVE, selectList } from '../_internal/selectList';
+import { SEARCH_FIRST_ABOVE, matchesText, selectList } from '../_internal/selectList';
 import useOpenState from '../_internal/useOpenState';
 import useOptionSource from '../_internal/useOptionSource';
 import useStagedValue from '../_internal/useStagedValue';
@@ -25,12 +31,16 @@ const isEmpty = (value) => value === undefined || value === null || value === ''
     || (Array.isArray(value) && value.length === 0);
 
 /**
- * Select — pick one value, or several, from a list, on `_Field` with the
- * internal `Listbox` under it.
+ * Select — pick one value, or several, from a list, on `_Field` with a ui-sdk
+ * Combobox (typed in) or Select (only picked from) under it, drawn with the
+ * shared `OptionList`.
  *
- * - **The field is the combobox.** Focus stays in it, and the highlighted row is
- *   its `aria-activedescendant`. The field is a text input: typing in it
- *   filters the list. With `isSearchable={false}` it is a select-only combobox.
+ * - **The field is the combobox.** Focus stays in it, and ui-sdk points its
+ *   `aria-activedescendant` at the highlighted row. The field is a text input:
+ *   typing in it filters the list. With `isSearchable={false}` it is a
+ *   select-only combobox. Tab closes the list and moves on.
+ * - **Agents.** An agent can read the field and its value, open it, and set
+ *   its value; ui-sdk provides these on the field itself.
  * - **Values are ids; options are objects.** `value` is an option's `value` (an
  *   array with `isMulti`), controlled or not.
  * - **`isMulti`** shows Tags in a TagGroup (`displayMode="tags"`). They wrap
@@ -39,103 +49,114 @@ const isEmpty = (value) => value === undefined || value === null || value === ''
  *   "+n" without focus.
  * - **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does
  *   the same) and the caret; the list's footer also carries a subtle "Clear"
- *   action (in the tab order) while a value is set.
+ *   action for the pointer while a value is set (Tab closes the list, so the
+ *   keyboard clears with Delete).
  */
-const Select = ({
-    id,
-    name,
-    label,
-    caption,
-    isMulti = false,
-    options = [],
-    value,
-    defaultValue,
-    placeholder = 'Select...',
-    isSearchable = true,
-    isCreatable = false,
-    onCreate,
-    createOption,
-    isOpen: isOpenProp,
-    defaultOpen = false,
-    onOpenChange,
-    defaultSearchTerm = '',
-    displayMode = 'tags',
-    lineWrap = true,
-    truncate = false,
-    marker = 'check',
-    spacing = 'default',
-    isDisabled = false,
-    isReadOnly = false,
-    labelMarker,
-    isRequired = false,
-    info,
-    isInvalid = false,
-    errorMessage,
-    isValid = false,
-    successMessage,
-    commitOnClose = false,
-    clearable,
-    selectAll = false,
-    maxSelections,
-    dependsOn,
-    isLoading = false,
-    loadOptions,
-    recent,
-    suggested,
-    onChange,
-    onFocus,
-    onBlur,
-    className = '',
-    style,
-    ...props
-}) => {
+const Select = (rawProps) => {
+    const {
+        id,
+        name,
+        label,
+        caption,
+        isMulti = false,
+        options = [],
+        value,
+        defaultValue,
+        placeholder = 'Select...',
+        isSearchable = true,
+        isCreatable = false,
+        onCreate,
+        createOption,
+        open: openProp,
+        defaultOpen = false,
+        onOpenChange,
+        defaultSearchTerm = '',
+        displayMode = 'tags',
+        lineWrap = true,
+        truncate = false,
+        marker = 'check',
+        spacing = 'default',
+        disabled: disabledProp = false,
+        readOnly = false,
+        labelMarker,
+        required = false,
+        info,
+        invalid = false,
+        errorMessage,
+        isValid = false,
+        successMessage,
+        commitOnClose = false,
+        clearable,
+        selectAll = false,
+        maxSelections,
+        dependsOn,
+        isLoading = false,
+        loadOptions,
+        recent,
+        suggested,
+        onValueChange,
+        onChange,
+        onFocus,
+        onBlur,
+        className = '',
+        style,
+        ...props
+    } = resolveLegacyProps('Select', rawProps);
     const multi = isMulti;
     // A required single pick cannot be emptied; multi and optional fields can.
-    const canClear = clearable ?? (multi || !isRequired);
+    const canClear = clearable ?? (multi || !required);
     const fieldId = useFieldId(id);
     const listId = `${fieldId}-listbox`;
     const labelId = label ? `${fieldId}-label` : undefined;
 
     /* ---------- dependent field ---------- */
     const waiting = Boolean(dependsOn) && isEmpty(dependsOn.value);
-    const disabled = isDisabled || waiting;
-    const live = !disabled && !isReadOnly;
+    const disabled = disabledProp || waiting;
+    const live = !disabled && !readOnly;
 
     /* ---------- value, staged for `commitOnClose` ---------- */
-    const picked = useStagedValue({ multi, value, defaultValue, onChange, staged: multi && commitOnClose });
+    // ui-sdk's details for the change being made now, so `onValueChange` can say why.
+    const reasonRef = useRef(null);
+    const emit = (next) => {
+        onValueChange?.(next, { reason: reasonRef.current?.reason ?? 'close', event: reasonRef.current?.event });
+        onChange?.(next);
+    };
+    const picked = useStagedValue({ multi, value, defaultValue, onChange: emit, staged: multi && commitOnClose });
     const { empty, committed, committedList, current, commit } = picked;
 
     /* ---------- open, filter ---------- */
-    const [query, setQuery] = useState(defaultSearchTerm || null);
-    const filter = query ?? '';
+    // The text typed since the list opened; null when the field shows the value.
+    const [typed, setTyped] = useState(defaultSearchTerm || null);
+    const filter = typed ?? '';
     const [focused, setFocused] = useState(false);
     // Set when the form blocked a submit because this required field was empty.
     const [missing, setMissing] = useState(false);
     const standInRef = useRef(null);
 
-    useEffect(() => { setQuery(defaultSearchTerm || null); }, [defaultSearchTerm]);
+    useEffect(() => { setTyped(defaultSearchTerm || null); }, [defaultSearchTerm]);
 
     // Closing, whoever closed it: the typed text goes, and staged picks land.
-    const { isOpen, openList, closeList } = useOpenState({
-        isOpen: isOpenProp,
+    const { isOpen, openList, closeList, setOpen } = useOpenState({
+        isOpen: openProp,
         defaultOpen,
         onOpenChange,
+        withDetails: true,
         enabled: live,
         onOpen: picked.beginStaging,
         onClose: () => {
-            setQuery(null);
+            setTyped(null);
             picked.endStaging();
         },
     });
     const shown = isOpen && live;
 
     /* ---------- options: given, created, loaded ---------- */
-    const source = useOptionSource({ options, loadOptions, filter, shown, listId });
+    const source = useOptionSource({ options, loadOptions, filter, shown });
     const { all, optionFor, textFor, paging } = source;
 
     /* ---------- what the list shows ---------- */
     const {
-        searchFirst, waitingForSearch, atLimit, listOptions, listFilter, selectable, offerSelectAll,
+        searchFirst, waitingForSearch, atLimit, listOptions, listFilter, offerSelectAll,
     } = selectList({
         all,
         filter,
@@ -150,19 +171,83 @@ const Select = ({
         live,
     });
     // A read-only value is text to read, not an input to type in: it wraps and is never clipped.
-    const typeable = !isReadOnly && (isSearchable || isCreatable || searchFirst || Boolean(loadOptions));
+    const typeable = !readOnly && (isSearchable || isCreatable || searchFirst || Boolean(loadOptions));
+
+    // We filter, not ui-sdk, so search-first, loaders and Select all stay in charge.
+    const visible = listFilter
+        ? listOptions.filter((option) => matchesText(normalizeOption(option).text, listFilter.trim()))
+        : listOptions;
 
     const controlRef = useRef(null);
-    const fieldRef = useRef(null);
-    const listRef = useRef(null);
-    const [activeId, setActiveId] = useState();
+    const optionListRef = useRef(null);
+    // Moves the highlight for Home and End, which ui-sdk leaves to the text caret.
+    const [controller] = useState(() => createComboboxController());
+    // The anchor must be the element, so it is held in state.
+    const [fieldEl, setFieldEl] = useState(null);
+    // Whether the list was open when the current press began, before ui-sdk answered it.
+    const openAtPress = useRef(false);
+    // Whether ui-sdk already asked to open or close during this press, so the click does not ask again.
+    const askedAtPress = useRef(false);
+    const isOpenRef = useRef(isOpen);
+    isOpenRef.current = isOpen;
+    useEffect(() => {
+        const note = (event) => {
+            if (!fieldEl?.contains(event.target)) return;
+            openAtPress.current = isOpenRef.current;
+            askedAtPress.current = false;
+        };
+        window.addEventListener('pointerdown', note, true);
+        return () => window.removeEventListener('pointerdown', note, true);
+    }, [fieldEl]);
+
+    const insideWidget = (node) => Boolean(node) && (
+        fieldEl?.closest('.plus-select-wrapper')?.contains(node) || layer.surfaceNode?.contains(node)
+    );
+
+    // `useLayer` guards the closes ui-sdk asks for (a Modal behind, a list opened from this one).
+    const layer = useLayer({
+        placement: 'bottom-start',
+        anchor: fieldEl,
+        layer: '--layer-popup',
+        open: shown,
+        onOpenChange: (next, details) => {
+            askedAtPress.current = true;
+            setOpen(next, details);
+        },
+    });
 
     /* ---------- choosing ---------- */
+    // ui-sdk closes a single list after a pick, so nothing here asks to close.
     const choose = (next) => {
         if (multi && commitOnClose && isOpen) picked.stage(next);
         else commit(next);
-        if (!multi) closeList();
-        else if (filter) setQuery(null);
+        // A pick starts the next search. Select all changes several at once, and keeps the rows it changed in view.
+        if (multi && filter && Math.abs(next.length - current.length) === 1) setTyped(null);
+    };
+
+    /** Runs `fn` with `reason` for `onValueChange`. */
+    const because = (reason, fn) => {
+        reasonRef.current = { reason };
+        try { fn(); } finally { reasonRef.current = null; }
+    };
+
+    // Every change ui-sdk makes comes through here: a pick, Backspace, Select all, a clear, an agent.
+    const handleValueChange = (next, details) => {
+        if (details.reason === 'input-change' && !canClear) {
+            details.cancel();
+            return;
+        }
+        reasonRef.current = details;
+        try {
+            choose(multi ? (next ?? []) : (next ?? ''));
+        } finally {
+            reasonRef.current = null;
+        }
+    };
+
+    const handleQueryChange = (text, details) => {
+        // Only typing is the user's text; every other reason is ui-sdk putting the value's text back.
+        setTyped(details.reason === 'input-change' ? text : null);
     };
 
     const create = (text) => {
@@ -172,27 +257,17 @@ const Select = ({
         const option = createOption ? createOption(text) : { value: text, label: text };
         if (!option) return;
         if (!source.optionFor(option.value)) source.addCreated(option);
-        choose(multi ? [...current, option.value] : option.value);
+        because('item-press', () => choose(multi ? [...current, option.value] : option.value));
     };
 
     const removeValue = (optionValue) => {
-        picked.change(current.filter((v) => v !== optionValue));
+        because('remove-press', () => picked.change(current.filter((v) => v !== optionValue)));
     };
 
     const clear = () => {
-        setQuery(null);
+        setTyped(null);
         // Staging for `commitOnClose`: the clear lands with the rest, on close.
-        picked.change(empty);
-    };
-
-    const toggleAll = () => {
-        const ids = selectable.map((option) => option.value);
-        const allPicked = ids.every((v) => current.includes(v));
-        const next = allPicked
-            ? current.filter((v) => !ids.includes(v))
-            : [...current, ...ids.filter((v) => !current.includes(v))];
-        if (multi && commitOnClose) picked.stage(next);
-        else commit(next);
+        because('clear-press', () => picked.change(empty));
     };
 
     /* ---------- the parent changed: the child's value no longer applies ---------- */
@@ -219,55 +294,56 @@ const Select = ({
         if (props.onKeyDown) props.onKeyDown(event);
         if (event.defaultPrevented || disabled) return;
         const typing = typeable && filter;
-        if (!isOpen) {
-            if (!live) return;
-            if (['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key) || (event.key === ' ' && !typeable)) {
-                event.preventDefault();
-                openList();
-                return;
-            }
-            if (event.key === 'Delete' && canClear && hasValue && !typing) {
-                event.preventDefault();
-                clear();
-            }
-            return;
-        }
-        if (event.key === 'Backspace' && multi && !filter && current.length) {
-            removeValue(current[current.length - 1]);
-            return;
-        }
+        if (!live) return;
         if (event.key === 'Delete' && canClear && hasValue && !typing) {
             event.preventDefault();
             clear();
             return;
         }
-        if (event.key === 'Enter' && paging.firstFailed) {
+        // In an empty input Home and End walk the list; with text they move the caret.
+        if (isOpen && typeable && (event.key === 'Home' || event.key === 'End') && !event.target.value) {
+            const enabled = visible.map((option) => normalizeOption(option)).filter((option) => !option.isDisabled);
+            const edge = event.key === 'Home' ? enabled[0] : enabled[enabled.length - 1];
+            if (edge) {
+                event.preventDefault();
+                controller.highlight(edge.value);
+            }
+            return;
+        }
+        // The list has no rows to pick when its first page failed: Enter tries again.
+        if (event.key === 'Enter' && isOpen && paging.firstFailed) {
             event.preventDefault();
             paging.retry();
             return;
         }
-        if (listRef.current) listRef.current.handleKeyDown(event);
+        // ui-sdk opens a closed list on the arrow keys, and a form must not submit on Enter.
+        if (!isOpen && event.key === 'Enter' && typeable) {
+            event.preventDefault();
+            openList();
+        }
     };
 
     const handleFieldClick = (event) => {
         if (!live) return;
         const target = event.target;
-        if (target.closest('.plus-select-caret')) {
-            if (isOpen) closeList(); else openList();
+        // A Tag's ×, the clear button and "+n" are their own buttons.
+        if (target.closest('button')) return;
+        if (askedAtPress.current) {
             controlRef.current?.focus();
             return;
         }
-        // A Tag's ×, the clear button and "+n" are their own buttons.
-        if (target.closest('button')) return;
-        if (!isOpen) openList();
-        else if (!typeable) closeList();
+        const inControl = controlRef.current?.contains(target);
+        // ui-sdk's trigger answers its own press: one press must never open and close.
+        if (inControl && !typeable) return;
+        const caret = target.closest('.plus-select-caret');
+        if (caret || !typeable) {
+            if (openAtPress.current) closeList(); else openList();
+        } else if (!openAtPress.current) {
+            openList();
+        }
+        openAtPress.current = false;
         controlRef.current?.focus();
     };
-
-    const insideWidget = (node) => Boolean(node) && (
-        fieldRef.current?.closest('.plus-select-wrapper')?.contains(node)
-        || document.getElementById(listId)?.closest('.plus-listbox')?.contains(node)
-    );
 
     const handleFocus = (event) => {
         if (insideWidget(event.relatedTarget)) return;
@@ -278,15 +354,14 @@ const Select = ({
     const handleBlur = (event) => {
         if (insideWidget(event.relatedTarget)) return;
         setFocused(false);
-        closeList();
         if (onBlur) onBlur(event);
     };
 
     /* ---------- the caption ---------- */
     const isMissing = missing && isEmpty(committedList);
-    const tone = isInvalid || isMissing ? 'invalid' : (isValid ? 'success' : 'help');
+    const tone = invalid || isMissing ? 'invalid' : (isValid ? 'success' : 'help');
     const tones = toneProps(tone);
-    let message = ((isInvalid || isMissing) && errorMessage) || (isValid && successMessage) || caption;
+    let message = ((invalid || isMissing) && errorMessage) || (isValid && successMessage) || caption;
     if (waiting) message = `Choose ${dependsOn.label || 'the field above'} first`;
     else if (atLimit && !caption) message = `You can pick up to ${maxSelections}`;
     const { messageId, describedBy } = fieldDescription({
@@ -299,20 +374,17 @@ const Select = ({
     const singleText = !multi && hasValue ? textFor(current) : '';
     const comboName = label || props['aria-label'] || props['aria-labelledby'] ? undefined : placeholder;
 
+    // ui-sdk sets the combobox role, `aria-expanded`, `aria-controls`, `aria-activedescendant` and
+    // `aria-autocomplete` on the typed input and the picked trigger; only a read-only div needs its own.
     const comboProps = {
         ...props,
         id: fieldId,
         ref: controlRef,
-        role: 'combobox',
-        'aria-expanded': shown,
-        'aria-haspopup': 'listbox',
-        'aria-controls': shown ? listId : undefined,
-        'aria-activedescendant': shown ? activeId : undefined,
         'aria-labelledby': props['aria-labelledby'] || labelId,
         'aria-label': props['aria-label'] || comboName,
-        'aria-required': isRequired || undefined,
+        'aria-required': required || undefined,
         ...tones.control,
-        'aria-readonly': isReadOnly || undefined,
+        'aria-readonly': readOnly || undefined,
         'aria-describedby': describedBy,
         onKeyDown: handleKeyDown,
     };
@@ -322,11 +394,20 @@ const Select = ({
     // from (`isSearchable={false}`) opens the full text in a Tooltip on hover and
     // focus, only while it is clipped and only while the list is closed (the open
     // list shows the same value in its row).
+    const triggerText = (measureRef) => (
+        !multi || displayMode === 'text' ? (
+            <span ref={measureRef} className={`plus-select-text${hasValue ? '' : ' plus-select-placeholder'}`}>
+                {hasValue ? (multi ? current.map(textFor).join(', ') : singleText) : placeholder}
+            </span>
+        ) : (
+            !hasValue && <span className="plus-select-text plus-select-placeholder">{placeholder}</span>
+        )
+    );
+
     const buildControl = (measureRef) => {
         if (typeable) {
-            const typed = query !== null;
             return (
-                <input
+                <ComboboxInput
                     {...comboProps}
                     ref={(node) => {
                         controlRef.current = node;
@@ -335,41 +416,42 @@ const Select = ({
                     type="text"
                     className="plus-field__control plus-select-input"
                     autoComplete="off"
-                    aria-autocomplete="list"
-                    disabled={disabled}
                     aria-disabled={disabled || undefined}
-                    readOnly={isReadOnly}
-                    value={multi ? filter : (typed ? query : singleText)}
                     placeholder={multi ? (hasValue ? '' : placeholder) : (singleText || placeholder)}
-                    onChange={(event) => {
-                        setQuery(event.target.value);
-                        openList();
-                    }}
-                    onClick={(event) => { if (!typed && !multi) event.currentTarget.select(); }}
+                    onClick={(event) => { if (typed === null && !multi) event.currentTarget.select(); }}
                 />
             );
         }
+        if (readOnly) {
+            // Nothing to open: the value is text to read, and the field stays focusable.
+            return (
+                <div
+                    {...comboProps}
+                    role="combobox"
+                    aria-expanded="false"
+                    className="plus-select-combobox"
+                    tabIndex={0}
+                >
+                    {triggerText(measureRef)}
+                </div>
+            );
+        }
         return (
-            <div
+            <SelectTrigger
                 {...comboProps}
+                render={<div />}
                 className="plus-select-combobox"
                 tabIndex={disabled ? undefined : 0}
                 aria-disabled={disabled || undefined}
             >
-                {!multi || displayMode === 'text' ? (
-                    <span ref={measureRef} className={`plus-select-text${hasValue ? '' : ' plus-select-placeholder'}`}>
-                        {hasValue ? (multi ? current.map(textFor).join(', ') : singleText) : placeholder}
-                    </span>
-                ) : (
-                    !hasValue && <span className="plus-select-text plus-select-placeholder">{placeholder}</span>
-                )}
-            </div>
+                {triggerText(measureRef)}
+            </SelectTrigger>
         );
     };
 
     // The wrapper stays for every single Select that is not typed in, so picking a value never remounts the control.
     const control = !multi && !typeable ? (
-        <ClippedTooltip text={shown || isReadOnly || disabled ? '' : singleText} placement="top" deps={[singleText, shown]}>
+        <ClippedTooltip text={shown || readOnly || disabled ? '' : singleText} placement="top" deps={[singleText, shown]}>
             {({ measureRef }) => buildControl(measureRef)}
         </ClippedTooltip>
     ) : buildControl(null);
@@ -383,7 +465,7 @@ const Select = ({
             live={live}
             disabled={disabled}
             label={typeof label === 'string' ? label : props['aria-label']}
-            collapsed={truncate && !(focused || shown || isReadOnly)}
+            collapsed={truncate && !(focused || shown || readOnly)}
             onOverflowClick={() => { openList(); controlRef.current?.focus(); }}
         />
     ) : null;
@@ -402,38 +484,28 @@ const Select = ({
                     onClick={() => { clear(); controlRef.current?.focus(); }}
                 />
             )}
-            {!isReadOnly && (
+            {!readOnly && (
                 <Icon name={shown ? 'angle-up' : 'angle-down'} className="plus-select-caret" />
             )}
         </>
     );
 
     /* ---------- the list's header and footer ---------- */
-    let header = null;
-    if (offerSelectAll) {
-        const allPicked = selectable.every((option) => current.includes(option.value));
-        header = (
-            <button type="button" className="plus-select-all" aria-pressed={allPicked} onClick={toggleAll}>
-                <span aria-hidden="true" className={`plus-select-all-mark${allPicked ? ' is-checked' : ''}`}>
-                    {allPicked && <Icon name="check" size={12} />}
-                </span>
-                Select all
-            </button>
-        );
-    } else if (waitingForSearch) {
-        header = <span className="plus-select-hint">{`Type to search ${all.length} options`}</span>;
-    }
+    // "Select all" is a row in the list, not part of the header.
+    const header = waitingForSearch
+        ? <span className="plus-select-hint">{`Type to search ${all.length} options`}</span>
+        : null;
 
     let footerMessage = null;
     if (atLimit) {
-        footerMessage = <Listbox.Message kind="limit">{`You can pick up to ${maxSelections}`}</Listbox.Message>;
+        footerMessage = <ListboxMessage kind="limit">{`You can pick up to ${maxSelections}`}</ListboxMessage>;
     } else if (paging.failed && !paging.firstFailed) {
-        footerMessage = <Listbox.Message kind="error" onRetry={paging.retry}>{LOAD_FAILED}</Listbox.Message>;
+        footerMessage = <ListboxMessage kind="error" onRetry={paging.retry}>{LOAD_FAILED}</ListboxMessage>;
     } else if (paging.more) {
         footerMessage = (
-            <Listbox.Message kind={paging.busy ? 'loading' : 'count'}>
+            <ListboxMessage kind={paging.busy ? 'loading' : 'count'}>
                 {paging.busy ? 'Loading more…' : `Showing ${paging.count} of ${paging.total}`}
-            </Listbox.Message>
+            </ListboxMessage>
         );
     }
     const footerClear = canClear && hasValue && live ? (
@@ -467,67 +539,103 @@ const Select = ({
         multi ? 'plus-select-multi' : 'plus-select-single',
         typeable ? 'plus-select-typeable' : '',
         disabled ? 'plus-select-disabled' : '',
-        isReadOnly ? 'plus-select-readonly' : '',
+        readOnly ? 'plus-select-readonly' : '',
         shown ? 'plus-select-open' : '',
         // A read-only value is shown whole: it wraps and is never clipped.
-        lineWrap || isReadOnly ? '' : 'plus-select-nowrap',
-        truncate && !isReadOnly ? 'plus-select-truncate' : '',
+        lineWrap || readOnly ? '' : 'plus-select-nowrap',
+        truncate && !readOnly ? 'plus-select-truncate' : '',
         className,
     ].filter(Boolean).join(' ');
 
+    // The ui-sdk root: a Combobox when typed in, a Select (focus stays on its trigger) when only picked from.
+    // `name` and `required` stay off it: it would submit the draft and show a second message.
+    const Root = typeable ? Combobox : SdkSelect;
+    const parts = typeable ? comboboxParts : selectParts;
+    const rootProps = {
+        value: multi ? current : (hasValue ? current : null),
+        multiple: multi,
+        itemToValue: (v) => String(v),
+        itemToLabel: textFor,
+        items: toListItems(visible),
+        open: shown,
+        onOpenChange: layer.onOpenChange,
+        onValueChange: handleValueChange,
+        onLoadMore: paging.loadMore,
+        // ui-sdk marks the list busy and waits for the rows before it says how many there are.
+        status: listLoading || paging.busy ? 'loading' : (paging.failed ? 'error' : 'idle'),
+        onHighlight: (_value, details) => optionListRef.current?.reveal(details.index),
+        modal: false,
+        loop: false,
+        disabled,
+        container: layer.container,
+        ...(typeable
+            ? {
+                filter: false,
+                autoHighlight: 'always',
+                controller,
+                query: multi ? (typed ?? '') : (typed ?? singleText),
+                onQueryChange: handleQueryChange,
+            }
+            : { virtualFocus: true }),
+    };
+
+    const surface = readOnly ? null : (
+        <OptionListSurface Content={parts.Content} layer={layer} open={shown}>
+            <OptionList
+                ref={optionListRef}
+                parts={parts}
+                id={listId}
+                aria-label={typeof label === 'string' ? label : (props['aria-label'] || placeholder)}
+                options={visible}
+                multi={multi}
+                value={multi ? current : (hasValue ? current : undefined)}
+                marker={marker}
+                spacing={spacing}
+                selectAll={multi && offerSelectAll}
+                onCreate={isCreatable ? create : undefined}
+                header={header}
+                footer={footer}
+                loading={listLoading}
+                error={listError}
+                onRetry={paging.retry}
+                reveal={Boolean(loadOptions)}
+                emptyMessage={waitingForSearch ? 'Type to search' : 'No results'}
+            />
+        </OptionListSurface>
+    );
+
+    const field = (
+        <div className="plus-select-field" onFocus={handleFocus} onBlur={handleBlur}>
+            <FieldBox
+                ref={setFieldEl}
+                spacing={spacing}
+                grow={(multi && lineWrap) || readOnly}
+                disabled={disabled}
+                readOnly={readOnly}
+                {...tones.field}
+                invalidIcon
+                elemAfter={trailing}
+                // A press on the box's own padding must not pull focus off the control.
+                onMouseDown={(event) => { if (!event.target.closest('input, button, [role="combobox"]')) event.preventDefault(); }}
+                onClick={handleFieldClick}
+            >
+                {tags}
+                {control}
+            </FieldBox>
+            {surface}
+        </div>
+    );
+
     // A field waiting on its parent fades only its box: the caption saying why stays readable.
     return (
-        <FieldFrame disabled={isDisabled} invalid={tone === 'invalid'} className={wrapperClasses} style={style}>
+        <FieldFrame disabled={disabledProp} invalid={tone === 'invalid'} className={wrapperClasses} style={style}>
             {label && (
-                <FieldLabel id={labelId} htmlFor={typeable ? fieldId : undefined} labelMarker={labelMarker} isRequired={isRequired} info={info} name={typeof label === 'string' ? label : undefined}>
+                <FieldLabel id={labelId} htmlFor={typeable ? fieldId : undefined} labelMarker={labelMarker} isRequired={required} info={info} name={typeof label === 'string' ? label : undefined}>
                     {label}
                 </FieldLabel>
             )}
-            <div className="plus-select-field" onFocus={handleFocus} onBlur={handleBlur}>
-                <FieldBox
-                    ref={fieldRef}
-                    spacing={spacing}
-                    grow={(multi && lineWrap) || isReadOnly}
-                    disabled={disabled}
-                    readOnly={isReadOnly}
-                    {...tones.field}
-                    invalidIcon
-                    elemAfter={trailing}
-                    onClick={handleFieldClick}
-                >
-                    {tags}
-                    {control}
-                </FieldBox>
-                <Listbox
-                    ref={listRef}
-                    id={listId}
-                    aria-label={typeof label === 'string' ? label : (props['aria-label'] || placeholder)}
-                    open={shown}
-                    anchorRef={fieldRef}
-                    mode={multi ? 'multi' : 'single'}
-                    marker={marker}
-                    spacing={spacing}
-                    options={listOptions}
-                    value={multi ? current : (hasValue ? current : null)}
-                    onChange={(next) => choose(next)}
-                    filter={listFilter}
-                    onFilterChange={(text) => setQuery(text || null)}
-                    onCreate={isCreatable ? create : undefined}
-                    onClose={(reason) => {
-                        closeList();
-                        if (reason === 'escape') controlRef.current?.focus();
-                    }}
-                    onActiveChange={setActiveId}
-                    header={header}
-                    footer={footer}
-                    loading={listLoading}
-                    error={listError}
-                    onRetry={paging.retry}
-                    reveal={Boolean(loadOptions)}
-                    emptyMessage={waitingForSearch ? 'Type to search' : 'No results'}
-                />
-            </div>
-            {isRequired && live && (
+            {readOnly ? field : <Root {...rootProps}>{field}</Root>}
+            {required && live && (
                 // The combobox is not a form control, so a stand-in carries the check: the form
                 // sees an empty required input until something is picked, and focus moves back here.
                 <input
@@ -597,12 +705,12 @@ Select.propTypes = {
     /**
      * Holds the list open or shut. Controlled: Escape, a press outside and a
      * pick ask through `onOpenChange`, and the list stays as it is until the
-     * parent changes `isOpen`.
+     * parent changes `open`.
      */
-    isOpen: PropTypes.bool,
-    /** Whether the list starts open, when `isOpen` is not controlling it. */
+    open: PropTypes.bool,
+    /** Whether the list starts open, when `open` is not controlling it. */
     defaultOpen: PropTypes.bool,
-    /** `(open)`: the list asks to open or close. */
+    /** `(open, details)`: the list asks to open or close. `details.reason` says why and `details.cancel()` keeps it as it is. */
     onOpenChange: PropTypes.func,
     /** The text the search input starts with, so the list opens already filtered. Used by a searchable field. */
     defaultSearchTerm: PropTypes.string,
@@ -615,32 +723,32 @@ Select.propTypes = {
     /** `default` draws 40 and `compact` draws 32. */
     spacing: PropTypes.oneOf(SELECT_SPACINGS),
     /** Dims the field and blocks opening and changing it. */
-    isDisabled: PropTypes.bool,
+    disabled: PropTypes.bool,
     /** Shows the value, stays focusable, and cannot be changed. */
-    isReadOnly: PropTypes.bool,
+    readOnly: PropTypes.bool,
     /** Marks the form's minority case in plain text after the label: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Sets `aria-required` on the combobox and makes an empty field fail the form's own check: submit is blocked and the field draws itself invalid. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
-    isRequired: PropTypes.bool,
+    required: PropTypes.bool,
     /** Text for the info tooltip beside the label. */
     info: PropTypes.node,
     /** Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. */
-    isInvalid: PropTypes.bool,
-    /** The caption shown under the field while `isInvalid` is set. It is announced. */
+    invalid: PropTypes.bool,
+    /** The caption shown under the field while `invalid` is set. It is announced. */
     errorMessage: PropTypes.node,
     /** Draws the confirmation border; `successMessage` takes the caption's place. */
     isValid: PropTypes.bool,
     /** The caption shown under the field while `isValid` is set. */
     successMessage: PropTypes.node,
-    /** With `isMulti`: `onChange` fires once when the list closes, as a filter bar wants, not on each pick. */
+    /** With `isMulti`: `onValueChange` fires once when the list closes, as a filter bar wants, not on each pick. */
     commitOnClose: PropTypes.bool,
     /**
      * Shows the clear × (Figma `_Field Clear`), and lets Delete empty the field.
-     * Defaults to true with `isMulti` and to `!isRequired` otherwise; a sort
+     * Defaults to true with `isMulti` and to `!required` otherwise; a sort
      * passes `false`.
      */
     clearable: PropTypes.bool,
-    /** With `isMulti`: a "Select all" button over the list, hidden past 50 matches. */
+    /** With `isMulti`: a "Select all" row at the top of the list, hidden past 50 matches. */
     selectAll: PropTypes.bool,
     /** With `isMulti`: the most values; past it the other rows are disabled and the list says why. */
     maxSelections: PropTypes.number,
@@ -666,7 +774,9 @@ Select.propTypes = {
     suggested: PropTypes.arrayOf(valueType),
     /** How a single pick is marked: `check` (default) or `radio`. `isMulti` always draws checkboxes. */
     marker: PropTypes.oneOf(['check', 'radio']),
-    /** `(next)`: an id, or an array of ids with `isMulti`. */
+    /** `(next, details)`: an id, or an array of ids with `isMulti`. `details.reason` is `item-press`, `input-change`, `remove-press`, `clear-press`, `imperative` or, for a `commitOnClose` change, `close`. */
+    onValueChange: PropTypes.func,
+    /** Deprecated: use `onValueChange`. `(next)`: an id, or an array of ids with `isMulti`. */
     onChange: PropTypes.func,
     /** Focus entering the field from outside it. */
     onFocus: PropTypes.func,

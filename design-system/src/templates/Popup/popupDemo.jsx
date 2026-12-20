@@ -84,7 +84,7 @@ export const Menu = ({ mount, rows, ...props }) => (
 /** Select list: one category, picked as you go. */
 export const SelectList = ({ mount, ...props }) => (
     <PopupSelect
-        isOpen
+        open
         onOpenChange={noop}
         container={mount}
         label="Status"
