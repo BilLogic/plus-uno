@@ -705,7 +705,8 @@ const playQueueStack = (reduced = false) => async ({ canvasElement }) => {
 
     // Dismiss 'Schedule updated' in the middle: it stays mounted for its exit while 'Note saved' comes back from the queue.
     const schedFlag = canvas.getByText('Schedule updated').closest('.plus-flag');
-    await userEvent.click(within(schedFlag).getByRole('button', { name: 'Dismiss flag' }));
+    // Pressed and read in the same moment: `userEvent` hands the browser time, and on a slow machine the short exit is over by then.
+    within(schedFlag).getByRole('button', { name: 'Dismiss flag' }).click();
     if (!reduced) {
         await expect(schedFlag.isConnected, 'dismissed flag stays mounted during its exit').toBe(true);
         await expect(schedFlag).toHaveAttribute('data-leaving', 'hand');

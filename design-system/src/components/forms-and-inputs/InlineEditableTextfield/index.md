@@ -30,11 +30,11 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `id` | string | — | — |
 | `label` | node | — | Shown above both views and naming the field. |
 | `value` | string | — | The saved text, when the parent holds it. |
-| `defaultValue` | string | `''` | The starting text when the field holds it itself. |
+| `defaultValue` | string | — | The starting text when the field holds it itself. |
 | `placeholder` | string | — | Shown in the read view when there is no text, and in the field. |
 | `maxLength` | number | — | — |
-| `type` | string | `'text'` | — |
-| `isRequired` | bool | `false` | Sets `aria-required` on the field. |
+| `type` | string | — | — |
+| `required` | bool | — | Sets `aria-required` on the field. |
 | `onConfirm` | func | — | Called with the new text. Throw or reject to keep the field open with the error. |
 | `validate` | func | — | Returns a message to refuse the text, or nothing to accept it. May be async. |
 | `onCancel` | func | — | — |
@@ -42,7 +42,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `keepEditViewOpenOnBlur` | bool | — | — |
 | `startWithEditViewOpen` | bool | — | — |
 | `hideActionButtons` | bool | — | — |
-| `spacing` | enum | `'default'` | Field and button height: `default` (40) or `compact` (32). |
+| `spacing` | enum | — | Field and button height: `default` (40) or `compact` (32). |
 | `readViewFitContainerWidth` | bool | — | — |
 | `editLabel` | string | — | — |
 | `confirmLabel` | string | — | — |

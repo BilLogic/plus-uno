@@ -1,6 +1,8 @@
 import React, { useContext, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
+import { useAgentLayer } from '@/lib/agentLayer';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import Button from '@/components/forms-and-inputs/Button';
 import IconButton from '@/components/forms-and-inputs/IconButton';
 import Icon from '@/components/images-and-icons/Icon';
@@ -132,27 +134,28 @@ export function splitMiddleName(rawName, kind = 'file') {
  * tooltip, one status/meta line, and at most one removal control (preceded by
  * Retry on `error`).
  */
-const FileItem = ({
-    name,
-    meta,
-    status,
-    progress,
-    error,
-    kind = 'file',
-    fileType,
-    removal,
-    onRemove,
-    onRetry,
-    href,
-    isReadOnly = false,
-    isDisabled = false,
-    id,
-    className = '',
-    ...props
-}) => {
+const FileItem = (rawProps) => {
+    const {
+        name,
+        meta,
+        status,
+        progress,
+        error,
+        kind = 'file',
+        fileType,
+        removal,
+        onRemove,
+        onRetry,
+        href,
+        readOnly: readOnlyProp = false,
+        disabled: disabledProp = false,
+        id,
+        className = '',
+        ...props
+    } = resolveLegacyProps('FileItem', rawProps);
     const fieldContext = useContext(FileUploadContext);
-    const readOnly = Boolean(isReadOnly || fieldContext?.isReadOnly);
-    const disabled = Boolean(isDisabled || fieldContext?.isDisabled);
+    const readOnly = Boolean(readOnlyProp || fieldContext?.isReadOnly);
+    const disabled = Boolean(disabledProp || fieldContext?.isDisabled);
     const [confirmOpen, setConfirmOpen] = useState(false);
 
     const resolvedStatus = FILE_ITEM_STATUSES.includes(status) ? status : 'done';
@@ -290,7 +293,34 @@ const FileItem = ({
         }
     }
 
-    return (
+    return useAgentLayer(
+        {
+            name: 'file-item',
+            state: {
+                label: name,
+                status: resolvedStatus,
+                progress: resolvedStatus === 'uploading' ? clampedProgress : null,
+                error: resolvedStatus === 'error' ? (typeof error === 'string' ? error : 'Upload failed. Try again.') : null,
+                href: canOpen ? href : null,
+                confirming: confirmOpen,
+                disabled,
+                readOnly,
+            },
+            actions: {
+                remove: () => {
+                    if (resolvedRemoval === 'delete') {
+                        setConfirmOpen(true);
+                    } else {
+                        onRemove?.();
+                    }
+                },
+                retry: () => {
+                    if (resolvedStatus === 'error') {
+                        onRetry?.();
+                    }
+                },
+            },
+        },
         <div
             id={id}
             data-file-item-status={resolvedStatus}
@@ -370,8 +400,12 @@ FileItem.propTypes = {
     /** Destination URL that opens a completed (`status="done"`) file. */
     href: PropTypes.string,
     /** Hides all end actions while keeping full contrast, for read-only views and static attachments. */
+    readOnly: PropTypes.bool,
+    /** @deprecated Use `readOnly`. */
     isReadOnly: PropTypes.bool,
     /** Hides end actions, disables opening links, and dims the row. */
+    disabled: PropTypes.bool,
+    /** @deprecated Use `disabled`. */
     isDisabled: PropTypes.bool,
     /** Element id on the row container. */
     id: PropTypes.string,

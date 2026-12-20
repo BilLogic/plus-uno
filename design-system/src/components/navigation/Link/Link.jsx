@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
+import { useAgentLayer } from '@/lib/agentLayer';
 import VisuallyHidden from '@/components/text-and-data-display/VisuallyHidden';
 import Icon from '../../images-and-icons/Icon';
 import './Link.scss';
@@ -23,7 +24,14 @@ export const Link = ({
     const resolvedTarget = target || (isOpenInNewWindow ? '_blank' : undefined);
     const resolvedRel = rel || (resolvedTarget === '_blank' ? 'noopener noreferrer' : undefined);
 
-    return (
+    return useAgentLayer(
+        {
+            name: 'link',
+            state: {
+                href: href ?? null,
+                opensInNewTab: resolvedTarget === '_blank',
+            },
+        },
         <a
             href={href}
             target={resolvedTarget}

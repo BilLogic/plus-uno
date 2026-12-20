@@ -65,7 +65,7 @@ const FieldMenu = ({ field, student, value, options, isDisabled = false, onPick,
     <StatusTag
         appearance={TONE[value] ?? 'neutral'}
         aria-label={`${field} for ${student.name}: ${value ?? NOT_SET}`}
-        isDisabled={isDisabled}
+        disabled={isDisabled}
         data-cell={cell}
         menu={options.map((option) => (
             <ButtonItem key={option} isSelected={option === value} onClick={() => onPick(option)}>
