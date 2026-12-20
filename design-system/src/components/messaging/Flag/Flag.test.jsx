@@ -445,6 +445,13 @@ describe('Flag keyboard and speech', () => {
         expect(flag).not.toHaveAttribute('aria-live');
     });
 
+    it('hands the group element to a caller ref', () => {
+        const ref = { current: null };
+        render(<FlagGroup ref={ref}><Flag title="Saved" /></FlagGroup>);
+        expect(ref.current).toHaveClass('plus-flag-container');
+        expect(ref.current).not.toHaveAttribute('popover');
+    });
+
     it('is a landmark over the page, and a plain group in its flow', () => {
         const { rerender } = render(<FlagGroup><Flag title="Saved" /></FlagGroup>);
         expect(screen.getByRole('region', { name: 'Notifications' })).toBeInTheDocument();

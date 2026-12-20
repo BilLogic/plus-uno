@@ -50,7 +50,7 @@
     // and the time it stays.
     --toast-swipe-x: 0px;
     --toast-swipe-y: 0px;
-    --toast-duration: 0ms;
+    --toast-duration: initial;
     translate: var(--toast-swipe-x) var(--toast-swipe-y);
 
     // F6 and Tab focus the flag itself.

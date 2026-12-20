@@ -7,7 +7,7 @@ import { flushSync } from 'react-dom';
 import PropTypes from 'prop-types';
 import { LayoutGroup, animate, motion } from 'motion/react';
 import { createToaster, toastRegion } from '@ui-sdk/core/toast';
-import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
+import { mergeProps, usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
 import CloseButton from '@/components/forms-and-inputs/CloseButton';
 import ProgressBar from '@/components/loading/ProgressBar';
@@ -79,14 +79,14 @@ const FlagRegion = ({ position = 'top-end', label = 'Notifications', role, child
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the handle changes with every option, its instance never does
     const context = useMemo(() => ({ region, toaster }), [region.instance, toaster]);
-    // ui-sdk lifts its region into the browser's top layer as a popover. A FlagGroup keeps the place
-    // its `containerPosition` and the layer scale give it.
+    // ui-sdk lifts its region into the browser's top layer as a popover as it mounts. A FlagGroup
+    // keeps the place its `containerPosition` and the layer scale give it. Stopping the popover from
+    // opening is not enough: the browser hides a closed one.
     const regionRef = useRef(null);
-    useLayoutEffect(() => { regionRef.current?.removeAttribute('popover'); });
+    useLayoutEffect(() => { regionRef.current?.removeAttribute('popover'); }, []);
     const list = usePart(region, 'list', {}, { className: 'plus-flag-list', children }, 'ol');
     const element = usePart(region, 'region', {}, {
-        ...props,
-        ref: regionRef,
+        ...mergeProps({ ref: regionRef }, props),
         children: list,
         render: role && ((part) => <section {...part} role={role} />),
     }, 'section');
@@ -360,6 +360,7 @@ const FlagSurface = ({
                 if (bold) return;
                 asked.current = true;
                 toaster.dismiss(toastId);
+                asked.current = false;
             },
             expand: () => { if (bold && hasDetails) setExpanded(true); },
             collapse: () => { if (bold) setExpanded(false); },
