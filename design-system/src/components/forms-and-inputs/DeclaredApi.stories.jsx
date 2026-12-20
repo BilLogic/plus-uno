@@ -227,8 +227,8 @@ export const ToggleRole = () => {
                 id="dapi-wifi"
                 name="wifi"
                 label="Wi-Fi"
-                isChecked={checked}
-                onChange={(event) => setChecked(event.target.checked)}/>
+                checked={checked}
+                onCheckedChange={setChecked}/>
             <Toggle
                 id="dapi-optout"
                 name="optout"
@@ -242,7 +242,7 @@ ToggleRole.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     const wifi = canvas.getByRole('switch', { name: 'Wi-Fi' });
-    const wifiInput = canvasElement.querySelector('#dapi-wifi');
+    const wifiInput = canvasElement.querySelector('input[name="wifi"]');
     await expect(wifiInput).toHaveAttribute('type', 'checkbox');
     await expect(wifiInput).not.toBeChecked();
 

@@ -63,7 +63,7 @@ export default {
             options: [16, 20],
             table: { category: 'Design' },
         },
-        isDisabled: {
+        disabled: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
@@ -71,16 +71,17 @@ export default {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
-        isReadOnly: {
+        readOnly: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
-        isChecked: { table: { disable: true, category: 'Development' } },
+        checked: { table: { disable: true, category: 'Development' } },
         id: { control: false, table: { disable: true, category: 'Development' } },
         name: { table: { disable: true, category: 'Development' } },
         value: { table: { disable: true, category: 'Development' } },
         defaultChecked: { table: { disable: true, category: 'Development' } },
         onChange: { table: { disable: true, category: 'Development' } },
+        onCheckedChange: { table: { disable: true, category: 'Development' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
     },
 };
@@ -120,8 +121,8 @@ export const States = () => (
     <div style={stack}>
         <Toggle id="toggle-off" label="Session alerts" />
         <Toggle id="toggle-on" label="Email reminders" defaultChecked />
-        <Toggle id="toggle-disabled" label="Auto-assign cover" isDisabled />
-        <Toggle id="toggle-disabled-on" label="Family recap" isDisabled defaultChecked />
+        <Toggle id="toggle-disabled" label="Auto-assign cover" disabled />
+        <Toggle id="toggle-disabled-on" label="Family recap" disabled defaultChecked />
     </div>
 );
 
@@ -154,11 +155,11 @@ export const Interactive = (args) => {
             id="toggle-interactive"
             name="toggle-interactive"
             label={args.label}
-            isChecked={checked}
+            checked={checked}
             size={args.size}
-            isDisabled={args.isDisabled}
-            isReadOnly={args.isReadOnly}
-            onChange={(e) => setChecked(e.target.checked)}
+            disabled={args.disabled}
+            readOnly={args.readOnly}
+            onCheckedChange={setChecked}
         />
     );
 };
@@ -166,8 +167,8 @@ export const Interactive = (args) => {
 Interactive.args = {
     label: 'Session reminders',
     size: 16,
-    isDisabled: false,
-    isReadOnly: false,
+    disabled: false,
+    readOnly: false,
 };
 
 /**
@@ -175,7 +176,7 @@ Interactive.args = {
  * and clicking does not change it.
  */
 export const ReadOnly = () => (
-    <Toggle id="toggle-readonly" label="Auto-assign substitutes" defaultChecked isReadOnly />
+    <Toggle id="toggle-readonly" label="Auto-assign substitutes" defaultChecked readOnly />
 );
 ReadOnly.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -186,12 +187,12 @@ ReadOnly.play = async ({ canvasElement }) => {
     await expectChoiceReadOnly(canvasElement, control, 'toggle');
 };
 
-/** Enter toggles, as Space does, and fires onChange once each time. */
+/** Space switches it, once per press. Enter is left to the form around it. */
 export const KeyboardToggle = () => {
     const [changes, setChanges] = useState(0);
     return (
         <>
-            <Toggle id="toggle-keys" label="Send reminders" onChange={() => setChanges((n) => n + 1)} />
+            <Toggle id="toggle-keys" label="Send reminders" onCheckedChange={() => setChanges((n) => n + 1)} />
             <output data-testid="toggle-changes">{changes}</output>
         </>
     );
@@ -203,13 +204,13 @@ KeyboardToggle.play = async ({ canvasElement }) => {
     await userEvent.tab();
     await expect(control).toHaveFocus();
     await expect(control).toHaveAttribute('aria-checked', 'false');
-    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
     await waitFor(() => expect(control).toHaveAttribute('aria-checked', 'true'));
+    await userEvent.keyboard('{Enter}');
+    await expect(control).toHaveAttribute('aria-checked', 'true');
     await userEvent.keyboard(' ');
     await waitFor(() => expect(control).toHaveAttribute('aria-checked', 'false'));
-    await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(control).toHaveAttribute('aria-checked', 'true'));
-    await expect(canvas.getByTestId('toggle-changes')).toHaveTextContent('3');
+    await expect(canvas.getByTestId('toggle-changes')).toHaveTextContent('2');
 };
 
 /** Keyboard focus: the focus-ring role, 2px wide and 2px off the track, as on Checkbox and Radio. */
@@ -239,8 +240,8 @@ export const TrackColors = () => (
     <div style={stack}>
         <Toggle id="toggle-c-off" label="Session alerts" />
         <Toggle id="toggle-c-on" label="Email reminders" defaultChecked />
-        <Toggle id="toggle-c-dis" label="Auto-assign cover" isDisabled />
-        <Toggle id="toggle-c-dis-on" label="Family recap" isDisabled defaultChecked />
+        <Toggle id="toggle-c-dis" label="Auto-assign cover" disabled />
+        <Toggle id="toggle-c-dis-on" label="Family recap" disabled defaultChecked />
     </div>
 );
 TrackColors.parameters = { docs: { disable: true } };
@@ -324,7 +325,7 @@ export const Focused = {
 };
 
 export const Disabled = {
-    render: () => <Toggle id="toggle-ex-disabled" label="Not available" isDisabled defaultChecked />,
+    render: () => <Toggle id="toggle-ex-disabled" label="Not available" disabled defaultChecked />,
     play: async ({ canvasElement }) => {
         const el = switchOf(canvasElement, 'Not available');
         await expect(el).toHaveAttribute('data-disabled');
@@ -336,7 +337,7 @@ export const Disabled = {
 export const DisabledWithReason = {
     render: () => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-            <Toggle id="toggle-ex-reason" label="Share notes" isDisabled />
+            <Toggle id="toggle-ex-reason" label="Share notes" disabled />
             <span>Add a co-tutor to share notes.</span>
         </div>
     ),

@@ -2,7 +2,7 @@
 
 # Range
 
-Range — slider over a numeric span. A range input carries its value, never its meaning: "49" says nothing about what is being set. `label` is the only thing that names it, so it takes the same pair as `Input` — `label` for the text, `showLabel={false}` to hide that text without taking the name away (#213). Built on Base UI's Slider, wrapped in `FieldFrame` (A7) for the disabled fade. Base UI's Slider has no DOM-query label lookup the way Checkbox and Radio do — `Slider.Thumb`'s accessible name only ever comes from an explicit `aria-label`/`aria-labelledby` or an ambient `Field.Label` registration — so the label here points at the thumb directly via `aria-labelledby` on `Slider.Root`, which `Slider.Root` forwards to every `Slider.Thumb` beneath it.
+Range — slider over a numeric span. A range input carries its value, never its meaning: "49" says nothing about what is being set. `label` is the only thing that names it, so it takes the same pair as `Input` — `label` for the text, `showLabel={false}` to hide that text without taking the name away. Built on ui-sdk's Slider, wrapped in `FieldFrame` (A7) for the disabled color. The focusable control is the native range input inside the thumb, so the name and the description go to `SliderThumb`, which puts them on it.
 
 Also asked as: slider, range slider.
 
@@ -47,9 +47,9 @@ Keep it short and aligned left. Show it unless the layout already names the slid
 Do: The label sits above the slider and names it.
 Don't: The label is hidden, so nothing on screen names the slider.
 
-### Read the numeric value from the first argument of `onChange`. {#read-the-numeric-value-from-the-first-argument-of-onchange}
+### Read the numeric value from the first argument of `onValueChange`. {#read-the-numeric-value-from-the-first-argument-of-onvaluechange}
 
-`onChange(value, event)` passes the new number first and the event second; a handler that wrote `event.target.value` reads the second argument instead.
+`onValueChange(value, details)` passes the new number first; `details.event` is the event that moved it.
 
 ### In a left-to-right layout the lowest value is on the left. {#in-a-left-to-right-layout-the-lowest-value-is-on-the-left}
 
@@ -62,7 +62,7 @@ If the slider needs explaining, put one line of helper text under it rather than
 ## Accessibility
 
 - **Label every slider.** `label` names the input; `showLabel={false}` visually hides the text while keeping the accessible name.
-- **Keyboard.** Arrow keys step by `step`; `Home` and `End` jump to `min` and `max`. Focus is a 2px ring on `--ds-border-focused`, 2px off the handle; pointer focus draws none.
+- **Keyboard.** Arrow keys step by `step`; `Page Up` and `Page Down` move by ten steps; `Home` and `End` jump to `min` and `max`. Focus is a 2px ring on `--ds-border-focused`, 2px off the handle; pointer focus draws none.
 - **Do not use a range where precision matters.** Offer a text field beside it, or use one instead.
 
 ## Related
@@ -116,15 +116,17 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `id` | string | — | — |
 | `name` | string | — | — |
 | `label` | node | — | Text that names the slider. Without it the slider has no accessible name. |
-| `showLabel` | bool | `true` | Render the label visually hidden rather than visible. It still names the slider. |
-| `min` | number | `0` | The smallest value. Defaults to 0. |
-| `max` | number | `100` | The largest value. Defaults to 100. |
-| `value` | number | — | The current value, for a controlled slider. Pair it with `onChange`, or use `defaultValue` to leave the slider uncontrolled. |
+| `showLabel` | bool | — | Render the label visually hidden rather than visible. It still names the slider. |
+| `min` | number | — | The smallest value. Defaults to 0. |
+| `max` | number | — | The largest value. Defaults to 100. |
+| `value` | number | — | The current value, for a controlled slider. Pair it with `onValueChange`, or use `defaultValue` to leave the slider uncontrolled. |
 | `defaultValue` | number | — | — |
-| `step` | number | `1` | How much the value moves per key press or drag step. Defaults to 1. |
-| `isDisabled` | bool | `false` | Prevents interaction and dims the slider. |
-| `onChange` | func | — | The dot and bar, in px; the track follows. Unset keeps the default rendering. |
-| `className` | string | `''` | — |
+| `step` | number | — | How much the value moves per key press or drag step. Defaults to 1. |
+| `disabled` | bool | — | Prevents interaction and dims the slider. |
+| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
+| `onValueChange` | func | — | Called with `(value, details)` as the value moves. |
+| `onChange` | func | — | Deprecated. Called with the new value as a number, then the event that moved it; use `onValueChange`. |
+| `className` | string | — | — |
 | `style` | object | — | — |
 
 ## Tokens touched
