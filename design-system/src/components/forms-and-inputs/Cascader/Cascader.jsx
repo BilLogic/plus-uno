@@ -3,7 +3,7 @@ import ClippedTooltip from '@/lib/ClippedTooltip';
 import useFieldId from '../useFieldId';
 import PropTypes from 'prop-types';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
-import OptionRow from '../_internal/OptionRow';
+import OptionRow from '@/lib/menu/OptionRow';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import {
     getOptionChildren,

@@ -20302,6 +20302,182 @@
       ]
     },
     {
+      "name": "Tree",
+      "kind": "component",
+      "import": "import { Tree } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/Tree/Tree.jsx",
+      "summary": "Tree: a list where items open to show the items inside them. Supports single selection or branch-cascading checkboxes, full keyboard navigation on one roving Tab stop, and async child loading.",
+      "props": [
+        {
+          "name": "items",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Nested items shown in the tree.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name for the tree (`aria-label`).",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled selected item value.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Initial selected item value when uncontrolled.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when the selected item changes.",
+          "deprecated": null
+        },
+        {
+          "name": "expanded",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled array of expanded item values.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultExpanded",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Initial array of expanded item values when uncontrolled.",
+          "deprecated": null
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(expanded, details)` when items expand or collapse.",
+          "deprecated": null
+        },
+        {
+          "name": "checkable",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Shows a checkbox on every row instead of selecting a single row.",
+          "deprecated": null
+        },
+        {
+          "name": "checked",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled array of checked item values when `checkable` is true.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultChecked",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Initial array of checked item values when `checkable` is true.",
+          "deprecated": null
+        },
+        {
+          "name": "onCheckedChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(checked, details)` when checked items change.",
+          "deprecated": null
+        },
+        {
+          "name": "loadChildren",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, { signal })` when an item with `children: []` expands.",
+          "deprecated": null
+        },
+        {
+          "name": "loadingLabel",
+          "type": "string",
+          "required": false,
+          "default": "'Loading items'",
+          "values": null,
+          "description": "Text shown while a branch loads its children.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Disables every item in the tree.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Additional class name on the tree element.",
+          "deprecated": null
+        },
+        {
+          "name": "ref",
+          "type": "func or object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Ref forwarded to the root tree element.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Hovered",
+        "Focused",
+        "Selected",
+        "Disabled",
+        "LoadingItems",
+        "FailedToLoad",
+        "WithCheckboxes",
+        "Nested",
+        "LongText",
+        "Interactive"
+      ]
+    },
+    {
       "name": "TreeSelect",
       "kind": "component",
       "import": "import { TreeSelect } from '@/components';",
@@ -20342,7 +20518,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Help under the field. With `isInvalid`, `errorMessage` takes its place and is announced.",
+          "description": "Help under the field. With `invalid`, `errorMessage` takes its place and is announced.",
           "deprecated": null
         },
         {
@@ -20367,7 +20543,7 @@
           "name": "options",
           "type": "arrayOf",
           "required": false,
-          "default": "[]",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -20378,14 +20554,23 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Use `onValueChange`. Still called with the new value.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the new value and ui-sdk's details when a person or an agent picks.",
           "deprecated": null
         },
         {
           "name": "isMulti",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Several values, shown as checkboxes beside the toggle.",
           "deprecated": null
@@ -20394,7 +20579,7 @@
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "default": "'Please select'",
+          "default": null,
           "values": null,
           "description": "Hint text shown in the field while nothing is selected. Defaults to `Please select`.",
           "deprecated": null
@@ -20403,7 +20588,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -20412,12 +20597,12 @@
           "deprecated": null
         },
         {
-          "name": "isDisabled",
+          "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null
         },
         {
@@ -20433,19 +20618,19 @@
           "deprecated": null
         },
         {
-          "name": "isRequired",
+          "name": "required",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Sets `aria-required` on the combobox. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
         },
         {
-          "name": "isInvalid",
+          "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption.",
           "deprecated": null
@@ -20463,7 +20648,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null

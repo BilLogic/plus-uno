@@ -57,25 +57,26 @@ Don't: An empty field after a choice cannot confirm it.
 
 ### Mark a failed pick on the field. {#mark-a-failed-pick-on-the-field}
 
-With `isInvalid`, the field draws the danger border and icon, and `errorMessage` replaces the caption.
+With `invalid`, the field draws the danger border and icon, and `errorMessage` replaces the caption.
 
 Do: A failed pick draws the danger border, so the error is seen at the field.
 Don't: A failed pick still draws the normal border, so nothing marks the error.
 
-### Checking a parent is shorthand for checking every descendant. {#checking-a-parent-is-shorthand-for-checking-every-descendant}
+### Checking a parent checks its enabled descendants. {#checking-a-parent-checks-its-enabled-descendants}
 
-With `isMulti`, picking a parent node cascades the check to its whole
-subtree, and a branch with only some descendants checked shows an
-indeterminate mark rather than fully checked or unchecked. `value` always
-reflects the actual set of checked nodes, parents included once their
-subtree is complete.
+With `isMulti`, picking a parent node cascades the check to its enabled
+descendants, while a disabled child is left alone when its parent is checked.
+A branch with only some descendants checked shows an indeterminate mark rather
+than fully checked or unchecked. `value` reflects the actual set of checked
+nodes, and a parent joins it once every child is checked. A parent with an
+unchecked disabled child stays partly checked and is left out.
 
 ```jsx
 <TreeSelect
     label="Topics"
     isMulti
     value={topics}
-    onChange={setTopics}
+    onValueChange={setTopics}
     options={[
         { value: 'roosevelt-k8', label: 'Roosevelt K-8', children: [
             { value: 'roosevelt-mon', label: 'Monday 3:30 PM' },
@@ -91,13 +92,10 @@ The full value opens in a Tooltip on hover and focus, only while it is clipped. 
 
 ## Accessibility
 
-- **Keyboard matches what's visible.** Up/Down move between the currently
-  expanded rows only, never into a collapsed branch's hidden children.
-- **Checked state is explicit, including partial.** A parent with some but
-  not all descendants checked is marked indeterminate, not silently rounded
-  up or down to a checked or unchecked state.
-- **Without a visible label, name the field explicitly** with `aria-label`
-  or `aria-labelledby` — `label` is optional, but an accessible name isn't.
+- **Keyboard matches what is visible.** Down, Enter, and Space on the field open the tree. Inside the tree, Up and Down move between visible rows only, Home and End jump to the first and last visible rows, Right opens a branch or steps in, Left closes an open branch or steps out, typing a letter jumps to a matching option, asterisk opens sibling branches, Enter or Space picks or checks a row, and Escape closes the popup and returns focus to the field.
+- **Checked state is explicit, including partial.** A parent with some but not all descendants checked is marked indeterminate, and a disabled child stays untouched when its parent is checked.
+- **Without a visible label, name the field explicitly** with `aria-label` or `aria-labelledby`. While `label` is optional, an accessible name is required.
+- **Agents can read and set the closed field.** Even while closed, the field exposes its value, flat options list (with parent and disabled state), open state, multiple flag, disabled, invalid, and required flags, along with actions to open, close, and set its value.
 
 ## Related
 
@@ -152,20 +150,21 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `id` | string | — | — |
 | `name` | string | — | Submitted with a form through hidden inputs, one per value. |
 | `label` | node | — | The visible label above the field. Without one, pass `aria-label` or `aria-labelledby`. |
-| `caption` | node | — | Help under the field. With `isInvalid`, `errorMessage` takes its place and is announced. |
+| `caption` | node | — | Help under the field. With `invalid`, `errorMessage` takes its place and is announced. |
 | `info` | node | — | Text for the info tooltip beside the label. |
 | `value` | string or number or arrayOf | — | — |
-| `options` | arrayOf | `[]` | — |
-| `onChange` | func | — | — |
-| `isMulti` | bool | `false` | Several values, shown as checkboxes beside the toggle. |
-| `placeholder` | string | `'Please select'` | Hint text shown in the field while nothing is selected. Defaults to `Please select`. |
-| `spacing` | enum | `'default'` | `default` draws 40 and `compact` draws 32. |
-| `isDisabled` | bool | `false` | — |
+| `options` | arrayOf | — | — |
+| `onChange` | func | — | Use `onValueChange`. Still called with the new value. |
+| `onValueChange` | func | — | Called with the new value and ui-sdk's details when a person or an agent picks. |
+| `isMulti` | bool | — | Several values, shown as checkboxes beside the toggle. |
+| `placeholder` | string | — | Hint text shown in the field while nothing is selected. Defaults to `Please select`. |
+| `spacing` | enum | — | `default` draws 40 and `compact` draws 32. |
+| `disabled` | bool | — | The field cannot be opened, and its value is not submitted. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `isRequired` | bool | `false` | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `isInvalid` | bool | `false` | Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. |
+| `required` | bool | — | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `invalid` | bool | — | Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. |
 | `errorMessage` | node | — | — |
-| `className` | string | `''` | — |
+| `className` | string | — | — |
 | `style` | object | — | — |
 
 ## Variants

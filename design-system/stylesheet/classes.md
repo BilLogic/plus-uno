@@ -130,6 +130,7 @@ and markup come from the component's source and docs
 | `TimePicker` | `.plus-time-picker` |  |  |
 | `Toggle` | `.plus-toggle` |  | `-20` `-label` `-row` `-spinner` `-thumb` `-wrapper` |
 | `Tooltip` | `.plus-tooltip` |  |  |
+| `Tree` | `.plus-tree` |  |  |
 | `TreeSelect` | `.plus-tree-select-field` |  |  |
 | `TreeTable` | `.plus-tree-table-toggle` | `--collapsed` `--expanded` |  |
 | `VisuallyHidden` | no class of its own: built from other components | | |

@@ -6,7 +6,7 @@ import { FieldBox } from '@/lib/field';
 import { resolveLegacyProps } from '@/lib/legacyProps';
 import Calendar from '../_internal/Calendar';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
-import OptionRow from '../_internal/OptionRow';
+import OptionRow from '@/lib/menu/OptionRow';
 import clearLabel from '../_internal/clearLabel';
 import { formatDisplay, formatIso, outOfBounds, parseDate, parseTyped, sameDay } from '../_internal/dates';
 import { Button } from '../Button/Button';
@@ -14,7 +14,7 @@ import { FilterButton } from '../FilterButton/FilterButton';
 import { IconButton } from '../IconButton/IconButton';
 import Icon from '../../images-and-icons/Icon';
 import '../_internal/Listbox.scss';
-import '../_internal/OptionRow.scss';
+import '@/lib/menu/OptionRow.scss';
 import './DatePicker.scss';
 
 /** Joins a range's two ends in the field: "10/19/2026 – 10/23/2026". */
