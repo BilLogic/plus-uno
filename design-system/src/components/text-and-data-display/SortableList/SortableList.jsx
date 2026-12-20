@@ -241,7 +241,7 @@ function SortableList(rawProps) {
       ref: setListRef,
       className: rootClassName,
       'aria-label': label,
-      tabIndex: listFocusable && currentOrder.length === 0 ? -1 : rest.tabIndex,
+      tabIndex: listFocusable ? -1 : rest.tabIndex,
       onFocusCapture: handleFocusCapture,
       onBlurCapture: handleBlurCapture,
       children: renderedOrder.map((id, index) => {
@@ -301,7 +301,8 @@ function SortableList(rawProps) {
     <>
       {list}
       <VisuallyHidden id={keysId}>
-        Press Space to pick up, the arrow keys to move, Space to drop and Escape to put back.
+        Press Space or Enter to pick up, the arrow keys, Home or End to move, Space or Enter to drop, and
+        Escape or Tab to put back.
       </VisuallyHidden>
     </>
   );

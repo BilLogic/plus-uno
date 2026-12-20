@@ -195,6 +195,54 @@ describe('SortableList', () => {
     const list = screen.getByRole('list', { name: 'Lessons' });
     expect(list).toHaveAttribute('tabindex', '-1');
     expect(list).toHaveFocus();
+
+    act(() => list.blur());
+    expect(list).not.toHaveAttribute('tabindex');
+  });
+
+  it('says each step, moves with Home and End, and puts the row back on Tab', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const spoken = (text) =>
+      waitFor(() => {
+        const said = [...document.querySelectorAll('[aria-live]')].map((el) => el.textContent).join(' ');
+        expect(said).toContain(text);
+      });
+    render(
+      <SortableList items={sampleItems} label="Lessons" onValueChange={onValueChange} onRemove={vi.fn()} />,
+    );
+    const texts = () => screen.getAllByRole('listitem').map((row) => row.textContent);
+    act(() => screen.getByRole('button', { name: 'Move Getting to Know Students' }).focus());
+
+    await user.keyboard(' ');
+    await spoken('Picked up Getting to Know Students, position 1 of 3.');
+    await user.keyboard('{End}');
+    expect(texts()[2]).toBe('Getting to Know Students');
+    await spoken('Getting to Know Students, position 3 of 3.');
+    await user.keyboard('{Home}');
+    expect(texts()[0]).toBe('Getting to Know Students');
+    await user.keyboard('{End}');
+    await user.tab();
+    expect(texts()[0]).toBe('Getting to Know Students');
+    await spoken('Moved Getting to Know Students back to position 1 of 3.');
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Remove Generating Trust' }));
+    await spoken('Generating Trust removed');
+  });
+
+  it('puts a held row back when the list is turned off', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const props = { items: sampleItems, label: 'Lessons', onValueChange };
+    const { rerender } = render(<SortableList {...props} />);
+    act(() => screen.getByRole('button', { name: 'Move Getting to Know Students' }).focus());
+    await user.keyboard(' {End}');
+    rerender(<SortableList {...props} disabled />);
+    const rows = screen.getAllByRole('listitem');
+    expect(rows[0]).toHaveTextContent('Getting to Know Students');
+    expect(rows[0]).not.toHaveAttribute('data-held');
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it('keeps focus when onRemove does not take the item out', async () => {

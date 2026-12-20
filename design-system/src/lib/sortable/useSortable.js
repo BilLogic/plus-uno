@@ -1,4 +1,4 @@
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createChange, createReorder, definePrimitive } from '@ui-sdk/core';
 import { usePrimitive } from '@ui-sdk/react/primitive';
 
@@ -109,6 +109,13 @@ export function useSortable({ name, value, items, onValueChange, disabled, expos
 
   const handleRef = useRef(handle);
   handleRef.current = handle;
+
+  // A list or row turned off while it is being moved puts the row back.
+  const heldOff = heldKey !== undefined
+    && Boolean(disabled || items.find((item) => item.value === heldKey)?.disabled);
+  useEffect(() => {
+    if (heldOff) handleRef.current.api.reorder.cancel();
+  }, [heldOff]);
   const refsMap = useRef(new Map());
 
   const itemRef = (key) => {

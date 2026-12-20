@@ -264,13 +264,6 @@ const TagInput = (rawProps) => {
         },
     });
 
-    // Cancel any active move if reordering turns off mid-drag.
-    useEffect(() => {
-        if (!canReorder && sortable.heldKey) {
-            sortable.cancel();
-        }
-    }, [canReorder, sortable]);
-
     // Return focus to the entry when a pointer drag ends even if the row stayed in place.
     const wasByPointerRef = useRef(false);
     useEffect(() => {
@@ -423,7 +416,6 @@ const TagInput = (rawProps) => {
     const menuEntry = menu ? optionEntries.find((entry) => entry.key === menu.key) : undefined;
     const menuOption = menuEntry?.option;
     const menuListId = `${fieldId}-option-menu`;
-    const menuListRef = useRef(null);
     const renameRef = useRef(null);
     const [renameDraft, setRenameDraft] = useState('');
 
@@ -1019,7 +1011,6 @@ const TagInput = (rawProps) => {
                         </div>
                     )}
                     <SdkListbox
-                        ref={menuListRef}
                         id={menuListId}
                         // The arrows only move: a row here acts, so it waits for Enter, Space or a press.
                         activation="manual"

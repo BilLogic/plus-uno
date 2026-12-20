@@ -79,7 +79,7 @@ Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `
 | Row | `--control-lg`, `--pad-x-md`, `--radius-control-md`, `--inline-md`, `--body-default`, `--body-default-tracking`, `--ds-text` |
 | Hover and keyboard move | `--ds-background-neutral-subtle-hovered` |
 | Handle | `--control-sm`, `--radius-control-sm`, `--ds-icon-subtle`, `--focus-ring-width`, `--ds-border-focused` |
-| Number | `--ds-text-subtle`, `--space-075` |
+| Number | `--ds-text-subtle`, `--icon-sm` |
 | Pointer drag lift | `--ds-surface-overlay`, `--ds-shadow-overlay`, `--border-width-default`, `--ds-border` |
 | Drop line | `--border-width-selected`, `--ds-border-selected` |
 | Disabled | `--ds-text-disabled`, `--ds-icon-disabled` |
