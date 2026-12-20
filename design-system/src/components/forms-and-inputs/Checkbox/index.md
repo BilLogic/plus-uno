@@ -2,7 +2,7 @@
 
 # Checkbox
 
-Checkbox — single boolean control with optional indeterminate state. Supports controlled (`isChecked`) and uncontrolled (`defaultChecked`) usage. Built on Base UI's Checkbox: a `role="checkbox"` span with a hidden native input beside it for form submission, wrapped in `FieldFrame` (A7) for the label and the description caption. `isInvalid` marks the unselected box only, through `aria-invalid` scoped off `data-checked` in the stylesheet.
+Checkbox — single boolean control with optional indeterminate state. Supports controlled (`checked`) and uncontrolled (`defaultChecked`) usage. Built on ui-sdk's Checkbox: a `role="checkbox"` button with a hidden native input beside it for form submission, wrapped in `FieldFrame` (A7) for the label and the description caption. `invalid` marks the unselected box only, through `aria-invalid` scoped off `data-checked` in the stylesheet.
 
 Also asked as: multi-select, checklist, tick box.
 
@@ -81,7 +81,7 @@ Don't: A disabled box cannot be tabbed to.
 
 ### Use read-only for fixed answers and disabled for unavailable ones. {#use-read-only-for-fixed-answers-and-disabled-for-unavailable-ones}
 
-`isReadOnly` shows an answer that cannot be changed: the box stays in the tab order at full contrast with no hover (`aria-readonly`), ignores clicks and Space, and takes the neutral fill when unchecked. `isDisabled` removes it from the tab order and grays it when a prerequisite on the same screen is unmet. Put the reason in `description`, which stays at full contrast, never a tooltip. When it blocks the main action or several boxes, add a warning `SectionMessage` above that says how to turn them on. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+`readOnly` shows an answer that cannot be changed: the box stays in the tab order at full contrast with no hover (`aria-readonly`), ignores clicks and Space, and takes the neutral fill when unchecked. `disabled` removes it from the tab order and grays it when a prerequisite on the same screen is unmet. Put the reason in `description`, which stays at full contrast, never a tooltip. When it blocks the main action or several boxes, add a warning `SectionMessage` above that says how to turn them on. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 ### Keep extra detail in `description`. {#keep-extra-detail-in-description}
 
@@ -90,12 +90,12 @@ Don't: A disabled box cannot be tabbed to.
 ### Pick controlled or uncontrolled and stay there. {#pick-controlled-or-uncontrolled-and-stay-there}
 
 ```jsx
-// Incorrect: `isChecked` being defined puts the component in controlled mode,
+// Incorrect: `checked` being defined puts the component in controlled mode,
 // which makes `defaultChecked` dead. The two never apply together.
-<Checkbox id="terms" label="I accept" isChecked={accepted} defaultChecked />
+<Checkbox id="terms" label="I accept" checked={accepted} defaultChecked />
 
 // Correct: controlled needs a handler; uncontrolled needs neither.
-<Checkbox id="terms" label="I accept" isChecked={accepted} onChange={onAccept} />
+<Checkbox id="terms" label="I accept" checked={accepted} onCheckedChange={onAccept} />
 ```
 
 ### Treat `isIndeterminate` as display only. {#treat-isindeterminate-as-display-only}
@@ -109,8 +109,8 @@ The box keeps its size at the top of the row, and the label is never clipped. Se
 ## Accessibility
 
 - **Label association.** The component derives an id for the input and label automatically; pass `aria-label` only when there is no visible label.
-- **Do not disable a box that must stay reachable.** Use `isInvalid` with a message linked by `aria-describedby`, so a screen reader user hears why the option cannot be chosen. Include an error message for a required or invalid box, for example "Select an option".
-- **`isRequired` sets `aria-required` on the checkbox**, whether or not `labelMarker="required"` is shown for a minority required field.
+- **Do not disable a box that must stay reachable.** Use `invalid` with a message linked by `aria-describedby`, so a screen reader user hears why the option cannot be chosen. Include an error message for a required or invalid box, for example "Select an option".
+- **`required` sets `aria-required` on the checkbox**, whether or not `labelMarker="required"` is shown for a minority required field.
 - **`isIndeterminate` is set on the DOM node** and announced as "mixed".
 - **Keyboard.** `Space` toggles the focused checkbox; `Enter` does not. Keyboard focus is a 2px ring on `--ds-border-focused`, 2px off the box; pointer focus draws none.
 
@@ -176,22 +176,29 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `CheckboxGr
 | `name` | string | — | The form key the box submits under, and sent in the `onChange` payload. |
 | `label` | node | — | Text that names the checkbox |
 | `value` | string or number | — | The value submitted with a form when the box is selected, and sent in the `onChange` payload. |
-| `isChecked` | bool | — | Whether the box is selected. Pass it, with `onChange`, to control the checkbox. |
-| `defaultChecked` | bool | — | Whether the box starts selected, when `isChecked` is not controlling it. |
-| `isIndeterminate` | bool | `false` | Mixed state, for a parent of partly selected children |
-| `isInvalid` | bool | `false` | Marks the unselected box as failing validation |
-| `isDisabled` | bool | `false` | Disable the checkbox |
-| `isReadOnly` | bool | `false` | Shown and announced, not changeable |
+| `checked` | bool | — | Whether the box is selected. Pass it, with `onCheckedChange`, to control the checkbox. |
+| `isChecked` | bool | — | Deprecated alias for `checked`. |
+| `defaultChecked` | bool | — | Whether the box starts selected, when `checked` is not controlling it. |
+| `isIndeterminate` | bool | — | Mixed state, for a parent of partly selected children |
+| `invalid` | bool | — | Marks the unselected box as failing validation |
+| `isInvalid` | bool | — | Deprecated alias for `invalid`. |
+| `disabled` | bool | — | Disable the checkbox |
+| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
+| `readOnly` | bool | — | Shown and announced, not changeable |
+| `isReadOnly` | bool | — | Deprecated alias for `readOnly`. |
 | `labelMarker` | enum | — | Minority marker after the label |
-| `isRequired` | bool | `false` | Set aria-required on the checkbox |
+| `required` | bool | — | Set aria-required on the checkbox |
+| `isRequired` | bool | — | Deprecated alias for `required`. |
 | `description` | node | — | Secondary text under the label. It describes the box and does not name it. |
 | `illustration` | node | — | Decorative picture shown above the label when `appearance` is `tile`. |
-| `appearance` | enum | `'plain'` | `plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. |
-| `onChange` | func | — | Called with `{ target: { name, value, checked } }` when the box is toggled. |
+| `appearance` | enum | — | `plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. |
+| `grouped` | bool | — | Set by `CheckboxGroup`. Not for direct use. |
+| `onCheckedChange` | func | — | Called with `(checked, details)` when the box is toggled. |
+| `onChange` | func | — | Deprecated. Called with `{ target: { name, value, checked } }` when the box is toggled; use `onCheckedChange`. |
 | `onFocus` | func | — | Called with the focus event when the checkbox gains focus. |
 | `onBlur` | func | — | Called with the blur event when the checkbox loses focus. |
 | `onClick` | func | — | Called with the click event on the checkbox. |
-| `className` | string | `''` | Extra class names added to the field wrapper beside the component's own. |
+| `className` | string | — | Extra class names added to the field wrapper beside the component's own. |
 | `style` | object | — | Inline styles for the field wrapper. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 

@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createAgent } from '@ui-sdk/react/agent';
 import CheckboxGroup from './CheckboxGroup';
 import Checkbox from '../Checkbox';
+import Fieldset from '../Fieldset';
 
 const tileOptions = [
     {
@@ -27,9 +29,9 @@ const tileOptions = [
 ];
 
 describe('CheckboxGroup', () => {
-    it('renders a fieldset named by legend and passes value array in and out', async () => {
+    it('renders a fieldset named by legend and passes value array in option order', async () => {
         const user = userEvent.setup();
-        const onChange = vi.fn();
+        const onValueChange = vi.fn();
 
         const Controlled = () => {
             const [picked, setPicked] = useState(['math']);
@@ -39,8 +41,8 @@ describe('CheckboxGroup', () => {
                     name="subjects"
                     options={tileOptions}
                     value={picked}
-                    onChange={(next) => {
-                        onChange(next);
+                    onValueChange={(next, details) => {
+                        onValueChange(next, details);
                         setPicked(next);
                     }}
                 />
@@ -58,32 +60,154 @@ describe('CheckboxGroup', () => {
         expect(reading).toHaveAttribute('aria-checked', 'false');
 
         await user.click(reading);
-        expect(onChange).toHaveBeenLastCalledWith(['math', 'reading']);
+        expect(onValueChange).toHaveBeenLastCalledWith(['math', 'reading'], expect.objectContaining({ reason: 'item-press' }));
         expect(reading).toHaveAttribute('aria-checked', 'true');
 
         await user.click(math);
-        expect(onChange).toHaveBeenLastCalledWith(['reading']);
+        expect(onValueChange).toHaveBeenLastCalledWith(['reading'], expect.objectContaining({ reason: 'item-press' }));
         expect(math).toHaveAttribute('aria-checked', 'false');
     });
 
-    it('supports uncontrolled defaultValue and string options', async () => {
+    it('supports uncontrolled defaultValue, string options, and numeric values', async () => {
         const user = userEvent.setup();
-        const onChange = vi.fn();
+        const onValueChange = vi.fn();
 
         render(
-            <CheckboxGroup
-                legend="Days available"
-                options={['Monday', 'Wednesday', 'Friday']}
-                defaultValue={['Wednesday']}
-                onChange={onChange}
-            />
+            <>
+                <CheckboxGroup
+                    legend="Days available"
+                    options={['Monday', 'Wednesday', 'Friday']}
+                    defaultValue={['Wednesday']}
+                    onValueChange={(next) => onValueChange(next)}
+                />
+                <CheckboxGroup
+                    legend="Grades"
+                    options={[{ value: 1, label: 'Grade 1' }, { value: 2, label: 'Grade 2' }, { value: 3, label: 'Grade 3' }]}
+                    defaultValue={[3]}
+                    onValueChange={(next) => onValueChange(next)}
+                />
+            </>
         );
 
         expect(screen.getByRole('checkbox', { name: 'Wednesday' })).toHaveAttribute('aria-checked', 'true');
         expect(screen.getByRole('checkbox', { name: 'Monday' })).toHaveAttribute('aria-checked', 'false');
 
         await user.click(screen.getByRole('checkbox', { name: 'Friday' }));
-        expect(onChange).toHaveBeenLastCalledWith(['Wednesday', 'Friday']);
+        expect(onValueChange).toHaveBeenLastCalledWith(['Wednesday', 'Friday']);
+
+        // Clicking Grade 1 when Grade 3 is checked returns option order [1, 3] with numbers
+        await user.click(screen.getByRole('checkbox', { name: 'Grade 1' }));
+        expect(onValueChange).toHaveBeenLastCalledWith([1, 3]);
+    });
+
+    it('supports legacy prop names (isDisabled, isReadOnly, isRequired, isInvalid, onChange, option isDisabled)', async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+
+        render(
+            <CheckboxGroup
+                legend="Legacy group"
+                options={[
+                    { value: 'a', label: 'Alpha' },
+                    { value: 'b', label: 'Beta', isDisabled: true },
+                ]}
+                isRequired
+                isInvalid
+                onChange={onChange}
+            />
+        );
+
+        expect(screen.getByRole('checkbox', { name: 'Beta' })).toHaveAttribute('data-disabled');
+        expect(screen.getByRole('checkbox', { name: 'Alpha' })).toHaveAttribute('aria-invalid', 'true');
+
+        await user.click(screen.getByRole('checkbox', { name: 'Alpha' }));
+        expect(onChange).toHaveBeenLastCalledWith(['a']);
+    });
+
+    it('supports form submit, required blocking, reset, and disabled Fieldset', async () => {
+        const user = userEvent.setup();
+
+        const { container } = render(
+            <form>
+                <CheckboxGroup
+                    name="topics"
+                    legend="Topics"
+                    options={['math', 'reading']}
+                    defaultValue={['math']}
+                    required
+                />
+                <Fieldset legend="Locked group" disabled>
+                    <CheckboxGroup
+                        name="locked"
+                        legend="Locked choices"
+                        options={['a', 'b']}
+                        defaultValue={['a']}
+                    />
+                </Fieldset>
+                <button type="reset">Reset</button>
+            </form>
+        );
+
+        const form = container.querySelector('form');
+        await waitFor(() => expect(form.checkValidity()).toBe(true));
+
+        // Unchecking math makes required group invalid
+        await user.click(screen.getByRole('checkbox', { name: 'math' }));
+        expect(form.checkValidity()).toBe(false);
+
+        await user.click(screen.getByRole('checkbox', { name: 'reading' }));
+        expect(form.checkValidity()).toBe(true);
+
+        const data = new FormData(form);
+        expect(data.getAll('topics')).toEqual(['reading']);
+        expect(data.getAll('locked')).toEqual([]);
+
+        await user.click(screen.getByRole('button', { name: 'Reset' }));
+        expect(screen.getByRole('checkbox', { name: 'math' })).toHaveAttribute('aria-checked', 'true');
+        expect(screen.getByRole('checkbox', { name: 'reading' })).toHaveAttribute('aria-checked', 'false');
+    });
+
+    it('exposes group selection and actions via createAgent, and blocks disabled/readOnly', async () => {
+        const agent = createAgent();
+        const onValueChange = vi.fn();
+
+        render(
+            <>
+                <CheckboxGroup
+                    legend="Agent subjects"
+                    options={tileOptions}
+                    defaultValue={['math']}
+                    onValueChange={onValueChange}
+                />
+                <CheckboxGroup
+                    legend="Disabled subjects"
+                    options={tileOptions}
+                    defaultValue={['math']}
+                    disabled
+                />
+                <CheckboxGroup
+                    legend="ReadOnly subjects"
+                    options={tileOptions}
+                    defaultValue={['math']}
+                    readOnly
+                />
+            </>
+        );
+
+        const snap = agent.snapshot();
+        const active = snap.find((c) => c.label === 'Agent subjects');
+        expect(active).toMatchObject({ component: 'checkbox', label: 'Agent subjects', value: ['math'] });
+
+        await agent.act({ steps: [{ ref: 'Agent subjects', action: 'setValue', args: [['reading', 'science']] }] });
+        expect(onValueChange).toHaveBeenCalledWith(['reading', 'science'], expect.objectContaining({ source: 'agent' }));
+
+        await agent.act({ steps: [{ ref: 'Disabled subjects', action: 'setValue', args: [['reading']] }] });
+        const disabledGroup = screen.getByRole('group', { name: 'Disabled subjects' });
+        expect(within(disabledGroup).getByRole('checkbox', { name: 'Math' })).toHaveAttribute('aria-checked', 'true');
+
+        await agent.act({ steps: [{ ref: 'ReadOnly subjects', action: 'setValue', args: [['reading']] }] });
+        const readOnlyGroup = screen.getByRole('group', { name: 'ReadOnly subjects' });
+        expect(within(readOnlyGroup).getByRole('checkbox', { name: 'Math' })).toHaveAttribute('aria-checked', 'true');
     });
 
     it('announces a single group error even when options have descriptions', () => {
@@ -93,7 +217,7 @@ describe('CheckboxGroup', () => {
                 appearance="tile"
                 options={tileOptions}
                 defaultValue={['math']}
-                isRequired
+                required
                 error="Select at least two subjects."
             />
         );
@@ -176,9 +300,9 @@ describe('CheckboxGroup', () => {
         expect(screen.getByTestId('solo-ill').parentElement).toHaveAttribute('aria-hidden', 'true');
     });
 
-    it('respects isReadOnly and isDisabled across options', async () => {
+    it('respects readOnly and disabled across options', async () => {
         const user = userEvent.setup();
-        const onChange = vi.fn();
+        const onValueChange = vi.fn();
 
         const { rerender } = render(
             <CheckboxGroup
@@ -186,13 +310,13 @@ describe('CheckboxGroup', () => {
                 appearance="tile"
                 options={tileOptions}
                 defaultValue={['math']}
-                isReadOnly
-                onChange={onChange}
+                readOnly
+                onValueChange={onValueChange}
             />
         );
 
         await user.click(screen.getByRole('checkbox', { name: 'Reading' }));
-        expect(onChange).not.toHaveBeenCalled();
+        expect(onValueChange).not.toHaveBeenCalled();
         expect(screen.getByRole('checkbox', { name: 'Reading' })).toHaveAttribute('aria-checked', 'false');
 
         rerender(
@@ -201,8 +325,8 @@ describe('CheckboxGroup', () => {
                 appearance="tile"
                 options={tileOptions}
                 defaultValue={['math']}
-                isDisabled
-                onChange={onChange}
+                disabled
+                onValueChange={onValueChange}
             />
         );
         expect(screen.getAllByRole('checkbox').every((cb) => cb.hasAttribute('data-disabled'))).toBe(true);
@@ -270,7 +394,7 @@ describe('CheckboxGroup', () => {
 
     it('ignores row surface clicks when disabled or read-only', async () => {
         const user = userEvent.setup();
-        const onChange = vi.fn();
+        const onValueChange = vi.fn();
 
         render(
             <>
@@ -280,8 +404,8 @@ describe('CheckboxGroup', () => {
                     appearance="soft"
                     options={tileOptions}
                     defaultValue={['math']}
-                    isDisabled
-                    onChange={onChange}
+                    disabled
+                    onValueChange={onValueChange}
                 />
                 <CheckboxGroup
                     name="readOnlySubjects"
@@ -289,8 +413,8 @@ describe('CheckboxGroup', () => {
                     appearance="soft"
                     options={tileOptions}
                     defaultValue={['math']}
-                    isReadOnly
-                    onChange={onChange}
+                    readOnly
+                    onValueChange={onValueChange}
                 />
             </>
         );
@@ -303,6 +427,6 @@ describe('CheckboxGroup', () => {
 
         expect(within(disabledGroup).getByRole('checkbox', { name: 'Reading' })).toHaveAttribute('aria-checked', 'false');
         expect(within(readOnlyGroup).getByRole('checkbox', { name: 'Reading' })).toHaveAttribute('aria-checked', 'false');
-        expect(onChange).not.toHaveBeenCalled();
+        expect(onValueChange).not.toHaveBeenCalled();
     });
 });

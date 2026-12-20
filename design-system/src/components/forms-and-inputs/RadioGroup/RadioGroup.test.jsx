@@ -2,8 +2,10 @@ import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createAgent } from '@ui-sdk/react/agent';
 import RadioGroup from './RadioGroup';
 import Radio from '../Radio';
+import Fieldset from '../Fieldset';
 
 const tileOptions = [
     {
@@ -26,10 +28,145 @@ const tileOptions = [
     },
 ];
 
+describe('RadioGroup', () => {
+    it('supports numeric values, null unanswered value, onValueChange, and legacy props', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        const onLegacyChange = vi.fn();
+
+        render(
+            <>
+                <RadioGroup
+                    legend="Scale"
+                    options={[{ value: 1, label: 'One' }, { value: 2, label: 'Two' }]}
+                    value={null}
+                    onValueChange={onValueChange}
+                />
+                <RadioGroup
+                    legend="Legacy"
+                    options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B', isDisabled: true }]}
+                    isRequired
+                    isInvalid
+                    onChange={onLegacyChange}
+                />
+            </>
+        );
+
+        expect(screen.getByRole('radio', { name: 'One' })).toHaveAttribute('aria-checked', 'false');
+        await user.click(screen.getByRole('radio', { name: 'Two' }));
+        expect(onValueChange).toHaveBeenCalledWith(2, expect.objectContaining({ reason: 'item-press' }));
+
+        expect(screen.getByRole('radio', { name: 'B' })).toHaveAttribute('data-disabled');
+        expect(screen.getByRole('radio', { name: 'A' })).toHaveAttribute('aria-invalid', 'true');
+        await user.click(screen.getByRole('radio', { name: 'A' }));
+        expect(onLegacyChange).toHaveBeenCalledWith('a');
+    });
+
+    it('supports form submit, required blocking, reset, readOnly arrow keys, and disabled Fieldset', async () => {
+        const user = userEvent.setup();
+
+        const { container } = render(
+            <form>
+                <RadioGroup
+                    name="speed"
+                    legend="Speed"
+                    options={['standard', 'express']}
+                    required
+                />
+                <RadioGroup
+                    name="locked"
+                    legend="Locked"
+                    options={['free', 'pro']}
+                    defaultValue="free"
+                    readOnly
+                />
+                <Fieldset legend="Disabled fieldset" disabled>
+                    <RadioGroup
+                        name="inFieldset"
+                        legend="In fieldset"
+                        options={['x', 'y']}
+                        defaultValue="x"
+                    />
+                </Fieldset>
+                <button type="reset">Reset</button>
+            </form>
+        );
+
+        const form = container.querySelector('form');
+        expect(form.checkValidity()).toBe(false);
+
+        await user.click(screen.getByRole('radio', { name: 'express' }));
+        expect(form.checkValidity()).toBe(true);
+
+        // readOnly: arrow key moves focus without changing checked value
+        const free = screen.getByRole('radio', { name: 'free' });
+        const pro = screen.getByRole('radio', { name: 'pro' });
+        free.focus();
+        await user.keyboard('{ArrowDown}');
+        expect(document.activeElement).toBe(pro);
+        expect(free).toHaveAttribute('aria-checked', 'true');
+        expect(pro).toHaveAttribute('aria-checked', 'false');
+
+        const data = new FormData(form);
+        expect(data.get('speed')).toBe('express');
+        expect(data.get('locked')).toBe('free');
+        expect(data.get('inFieldset')).toBeNull();
+
+        await user.click(screen.getByRole('button', { name: 'Reset' }));
+        expect(screen.getByRole('radio', { name: 'express' })).toHaveAttribute('aria-checked', 'false');
+    });
+
+    it('exposes selection and actions via createAgent, and blocks disabled/readOnly', async () => {
+        const agent = createAgent();
+        const onValueChange = vi.fn();
+
+        render(
+            <>
+                <RadioGroup
+                    legend="Agent format"
+                    options={tileOptions}
+                    defaultValue="one-on-one"
+                    onValueChange={onValueChange}
+                />
+                <RadioGroup
+                    legend="Disabled format"
+                    options={tileOptions}
+                    defaultValue="one-on-one"
+                    disabled
+                />
+                <RadioGroup
+                    legend="ReadOnly format"
+                    options={tileOptions}
+                    defaultValue="one-on-one"
+                    readOnly
+                />
+            </>
+        );
+
+        const snap = agent.snapshot();
+        expect(snap.find((c) => c.label === 'Agent format')).toMatchObject({
+            component: 'radio',
+            label: 'Agent format',
+            value: 'one-on-one',
+        });
+
+        await agent.act({ steps: [{ ref: 'Agent format', action: 'setValue', args: ['small-group'] }] });
+        expect(onValueChange).toHaveBeenCalledWith('small-group', expect.objectContaining({ source: 'agent' }));
+
+        await agent.act({ steps: [{ ref: 'Disabled format', action: 'setValue', args: ['small-group'] }] });
+        const disabledGroup = screen.getByRole('radiogroup', { name: 'Disabled format' });
+        expect(within(disabledGroup).getByRole('radio', { name: 'One-on-one' })).toHaveAttribute('aria-checked', 'true');
+
+        await agent.act({ steps: [{ ref: 'ReadOnly format', action: 'setValue', args: ['small-group'] }] });
+        const readOnlyGroup = screen.getByRole('radiogroup', { name: 'ReadOnly format' });
+        expect(within(readOnlyGroup).getByRole('radio', { name: 'One-on-one' })).toHaveAttribute('aria-checked', 'true');
+    });
+});
+
 describe('RadioGroup tiles', () => {
     it('moves focus and selects across tiles with arrow keys and announces the selected tile', async () => {
         const user = userEvent.setup();
-        const onChange = vi.fn();
+        const onValueChange = vi.fn();
 
         render(
             <RadioGroup
@@ -38,7 +175,7 @@ describe('RadioGroup tiles', () => {
                 orientation="inline"
                 options={tileOptions}
                 defaultValue="one-on-one"
-                onChange={onChange}
+                onValueChange={onValueChange}
             />
         );
 
@@ -58,12 +195,12 @@ describe('RadioGroup tiles', () => {
         expect(document.activeElement).toBe(second);
         expect(second).toHaveAttribute('aria-checked', 'true');
         expect(first).toHaveAttribute('aria-checked', 'false');
-        expect(onChange).toHaveBeenLastCalledWith('small-group');
+        expect(onValueChange).toHaveBeenLastCalledWith('small-group', expect.objectContaining({ reason: 'list-navigation' }));
 
         await user.keyboard('{ArrowDown}');
         expect(document.activeElement).toBe(third);
         expect(third).toHaveAttribute('aria-checked', 'true');
-        expect(onChange).toHaveBeenLastCalledWith('drop-in');
+        expect(onValueChange).toHaveBeenLastCalledWith('drop-in', expect.objectContaining({ reason: 'list-navigation' }));
     });
 
     it('marks the illustration decorative, orders illustration before label and description, and omits illustration off tile', async () => {
@@ -118,7 +255,7 @@ describe('RadioGroup tiles', () => {
                 legend="How would you like to tutor?"
                 appearance="tile"
                 options={tileOptions}
-                isRequired
+                required
                 error="Choose a tutoring format."
             />
         );
@@ -189,7 +326,7 @@ describe('RadioGroup soft appearance', () => {
 
     it('ignores row surface clicks when disabled or read-only', async () => {
         const user = userEvent.setup();
-        const onChange = vi.fn();
+        const onValueChange = vi.fn();
 
         render(
             <>
@@ -199,8 +336,8 @@ describe('RadioGroup soft appearance', () => {
                     appearance="soft"
                     options={tileOptions}
                     defaultValue="one-on-one"
-                    isDisabled
-                    onChange={onChange}
+                    disabled
+                    onValueChange={onValueChange}
                 />
                 <RadioGroup
                     name="readOnlyFormat"
@@ -208,8 +345,8 @@ describe('RadioGroup soft appearance', () => {
                     appearance="soft"
                     options={tileOptions}
                     defaultValue="one-on-one"
-                    isReadOnly
-                    onChange={onChange}
+                    readOnly
+                    onValueChange={onValueChange}
                 />
             </>
         );
@@ -224,6 +361,6 @@ describe('RadioGroup soft appearance', () => {
         expect(within(disabledGroup).getByRole('radio', { name: 'Small group' })).toHaveAttribute('aria-checked', 'false');
         expect(within(readOnlyGroup).getByRole('radio', { name: 'One-on-one' })).toHaveAttribute('aria-checked', 'true');
         expect(within(readOnlyGroup).getByRole('radio', { name: 'Small group' })).toHaveAttribute('aria-checked', 'false');
-        expect(onChange).not.toHaveBeenCalled();
+        expect(onValueChange).not.toHaveBeenCalled();
     });
 });

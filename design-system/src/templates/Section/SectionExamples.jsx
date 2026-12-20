@@ -797,7 +797,7 @@ const FilterSide = ({ checked, onToggle, onReset }) => (
                         {category}
                         <CountTag value={on} label={`${on} applied`} />
                     </legend>
-                    {values.map((value) => <Checkbox key={value} label={value} isChecked={checked.includes(value)} onChange={() => onToggle(value)} />)}
+                    {values.map((value) => <Checkbox key={value} label={value} checked={checked.includes(value)} onCheckedChange={() => onToggle(value)} />)}
                 </fieldset>
             );
         })}
