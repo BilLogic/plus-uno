@@ -254,31 +254,46 @@ export const CouldntLoad = {
     },
 };
 
-const LOAD_STATES = ['ready', 'loading', 'failed'];
+// Set when a retry starts, so the play measures the loading state before it ends.
+let finishLoading;
 
-/** The breadcrumb keeps its place while the record loads, once it has loaded, and after it failed to load. */
+const RetryLoadHost = (props) => {
+    const [loadStatus, setLoadStatus] = useState('failed');
+    return (
+        <TutorRecordPage
+            {...props}
+            loadStatus={loadStatus}
+            onRetry={() => {
+                finishLoading = () => setLoadStatus('ready');
+                setLoadStatus('loading');
+            }}
+        />
+    );
+};
+
+/** The breadcrumb keeps its place after the record failed to load, while it loads again, and once it has loaded. */
 export const TestBreadcrumbStaysPut = {
     name: 'Test: breadcrumb stays put across load states',
     tags: TEST,
-    render: (args) => LOAD_STATES.map((loadStatus) => (
-        <div key={loadStatus} data-load-status={loadStatus} style={{ blockSize: '100vh' }}>
-            <TutorRecordPage {...args} loadStatus={loadStatus} />
-        </div>
-    )),
+    render: (args) => <RetryLoadHost {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await canvas.findByText('Loading tutor…');
-        await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
-        await canvas.findByText('Tutor record didn’t load');
-
         // jsdom lays nothing out, so there every top is 0; the browser run measures them.
-        const [ready, loading, failed] = LOAD_STATES.map((loadStatus) => {
-            const page = canvasElement.querySelector(`[data-load-status="${loadStatus}"]`);
-            const breadcrumb = within(page).getByRole('navigation', { name: 'breadcrumb' });
-            return breadcrumb.getBoundingClientRect().top - page.getBoundingClientRect().top;
-        });
-        await expect(loading, 'loading against loaded').toBeCloseTo(ready, 0);
-        await expect(failed, 'failed against loaded').toBeCloseTo(ready, 0);
+        const breadcrumbTop = () => canvas.getByRole('navigation', { name: 'breadcrumb' }).getBoundingClientRect().top;
+
+        const retryBtn = await canvas.findByRole('button', { name: 'Try again' });
+        const failedTop = breadcrumbTop();
+
+        await userEvent.click(retryBtn);
+        await canvas.findByText('Loading tutor…');
+        const loadingTop = breadcrumbTop();
+
+        finishLoading();
+        await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
+        const loadedTop = breadcrumbTop();
+
+        await expect(loadingTop, 'loading against loaded').toBeCloseTo(loadedTop, 0);
+        await expect(failedTop, 'failed against loaded').toBeCloseTo(loadedTop, 0);
     },
 };
 
