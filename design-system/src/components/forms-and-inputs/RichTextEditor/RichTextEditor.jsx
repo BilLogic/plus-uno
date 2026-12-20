@@ -257,7 +257,8 @@ const RichTextEditor = (rawProps) => {
                 appearance="subtle"
                 icon={icon}
                 label={def.title}
-                isSelected={Boolean(toolbarState[btnKey])}
+                // A ui-sdk Toggle in a toolbar stays in the tab order while disabled. An editor that cannot be edited has no pressed state to show, so its buttons are plain ones that leave it.
+                isSelected={disabled || readOnly ? undefined : Boolean(toolbarState[btnKey])}
                 focusableWhenDisabled={false}
                 onClick={(e) => {
                     e?.preventDefault?.();
