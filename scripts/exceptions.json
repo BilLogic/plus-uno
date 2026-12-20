@@ -834,15 +834,15 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "RichTextEditor",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "SectionMessage",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
           "at": "SegmentedControl",
+          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+        },
+        {
+          "at": "RichTextEditor",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
