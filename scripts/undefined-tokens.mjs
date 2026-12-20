@@ -162,6 +162,9 @@ export const EXTERNAL = new Set([
   // Base UI's Positioner also sets the point a floating layer grows from, which
   // Modal, Spotlight and Tooltip read ahead of their own origin.
   '--transform-origin',
+  // ui-sdk's Popover sets the height left between the trigger and the window's
+  // edge, which Color picker's popup scrolls within.
+  '--available-height',
 ]);
 
 /**

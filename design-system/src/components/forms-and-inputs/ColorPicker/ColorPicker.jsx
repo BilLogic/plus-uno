@@ -18,6 +18,9 @@ import { useAgentLayer } from '../../../lib/agentLayer';
 import { COLOR_PRESETS, colorName, isSolidColor, needsDarkCheck } from './colorPresets';
 import './ColorPicker.scss';
 
+// The colors the styles paint with: the one picked, and its hue at full strength.
+const paint = (color, hue) => ({ '--picked-color': color, '--picked-hue': hue });
+
 /**
  * Form field for choosing a single color from presets or custom controls.
  * ui-sdk manages dragging, keyboard steps, color parsing, and form submission.
@@ -135,6 +138,8 @@ function ColorPicker({
                 const spokenName = colorName(state.value, presets);
                 const [h = 0, s = 0, v = 0] = state.color?.coords ?? [];
 
+                const pureHue = `hsl(${h} 100% 50%)`;
+
                 const announceInvalidText = (text) => {
                     if (!isSolidColor(text)) {
                         setNotice(`${text ? `“${text}”` : 'Empty text'} is not a color. The color is still ${spokenName}, ${state.value}.`);
@@ -160,6 +165,7 @@ function ColorPicker({
                         aria-label={label ? undefined : (ariaLabel ? `${ariaLabel}, ${spokenName} ${state.value}` : `${spokenName} ${state.value}`)}
                         aria-describedby={describedBy}
                         className={fieldClassName}
+                        style={paint(state.value)}
                     >
                         <span className="plus-field__content plus-color-picker__value" id={valueId}>
                             <Sdk.ColorPickerSwatch
@@ -167,6 +173,7 @@ function ColorPicker({
                                 className="plus-color-picker__chip"
                                 aria-label={spokenName}
                             />
+                            {' '}
                             <span className="plus-color-picker__hex">{state.value}</span>
                         </span>
                         <span className="plus-field__trailing">
@@ -187,7 +194,7 @@ function ColorPicker({
                 const panel = (
                     <div
                         className="plus-color-picker__panel"
-                        style={{ '--color-picker-color': state.value }}
+                        style={paint(state.value, pureHue)}
                     >
                         <Sdk.ColorPickerSwatches
                             aria-label="Preset colors"
@@ -198,6 +205,7 @@ function ColorPicker({
                                     key={preset.value}
                                     value={preset.value}
                                     aria-label={preset.label}
+                                    style={paint(preset.value)}
                                     className={
                                         `plus-color-picker__preset${needsDarkCheck(preset.value) ? ' plus-color-picker__preset--light' : ''}`
                                     }
@@ -242,7 +250,7 @@ function ColorPicker({
                                     <Sdk.ColorPickerSliderThumb
                                         className="plus-color-picker__thumb plus-color-picker__thumb--hue"
                                         aria-valuetext={`${spokenName}, hue ${Math.round(h)} degrees`}
-                                        style={{ '--color-picker-color': `hsl(${h} 100% 50%)` }}
+                                        style={paint(pureHue)}
                                     />
                                 </Sdk.ColorPickerSlider>
                                 <FieldFrame>

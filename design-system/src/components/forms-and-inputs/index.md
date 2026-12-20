@@ -153,7 +153,7 @@ authored half, counted rather than assumed.
   - For one value from a list, use `Select`.
   - For several values from a fixed list nobody adds to, use `Select` with `isMulti`.
   - For up to five multi-select options visible all at once, use `CheckboxGroup`.
-  - For a color that is itself the value, such as a school's color, use `ColorPicker`. A tag's own color stays in the option menu.
+  - For a color saved as its own value, use `ColorPicker`.
 - **[TextArea](TextArea/index.md)** — Use `TextArea` for free-form plain text over several lines, such as session notes, feedback or a reason.
   - For a single-line answer, use `TextField`.
   - For multi-line text that requires formatting such as lists or links, use `RichTextEditor`.

@@ -262,9 +262,9 @@ export const Narrow = {
             expect(getComputedStyle(dialog).opacity).toBe('1');
         });
 
-        const frameRect = frame.getBoundingClientRect();
         const dialogRect = dialog.getBoundingClientRect();
-        await expect(dialogRect.right).toBeLessThanOrEqual(frameRect.right + 1);
+        await expect(Math.round(dialogRect.width)).toBe(Math.round(frame.getBoundingClientRect().width));
+        await expect(dialogRect.right).toBeLessThanOrEqual(window.innerWidth);
         await expect(dialog.scrollWidth).toBeLessThanOrEqual(dialog.clientWidth + 1);
 
         const options = within(dialog).getAllByRole('option');

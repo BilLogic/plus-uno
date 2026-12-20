@@ -222,9 +222,10 @@
     --timeline-gap: var(--space-125);
 
     /* Color picker */
-    --color-picker-area-height: calc(var(--space-400) * 2);
-    --color-picker-track-height: var(--space-075);
-    --color-picker-thumb-size: var(--space-100);
+    --picker-area-height: calc(var(--space-400) * 2);
+    --picker-track-height: var(--space-075);
+    --picker-chip-radius: var(--radius-sm);
+    --picker-thumb-size: var(--space-100);
 
     /* Avatar */
     --avatar-size-96: calc(var(--space-300) * 2);

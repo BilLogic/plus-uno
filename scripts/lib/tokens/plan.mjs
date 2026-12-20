@@ -455,9 +455,10 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Timeline', new: '--timeline-dot-size', old: null, ref: 'var(--space-0625)', use: 'Diameter of the dot beside an event in a Timeline.' },
   { tier: 'components', group: 'Timeline', new: '--timeline-event-radius', old: null, ref: 'var(--radius-sm)', use: 'Rounding of the focus ring around an event in a Timeline.' },
   { tier: 'components', group: 'Timeline', new: '--timeline-gap', old: null, ref: 'var(--space-125)', use: 'Vertical gap between two events in a Timeline.' },
-  { tier: 'components', group: 'Color picker', new: '--color-picker-area-height', old: null, ref: 'calc(var(--space-400) * 2)', use: 'Height of the area people drag in to choose a color in a Color picker.' },
-  { tier: 'components', group: 'Color picker', new: '--color-picker-track-height', old: null, ref: 'var(--space-075)', use: 'Height of the hue slider in a Color picker.' },
-  { tier: 'components', group: 'Color picker', new: '--color-picker-thumb-size', old: null, ref: 'var(--space-100)', use: 'Diameter of the dot that marks the color in a Color picker\'s area and hue slider.' },
+  { tier: 'components', group: 'Color picker', new: '--picker-area-height', old: null, ref: 'calc(var(--space-400) * 2)', use: 'Height of the area people drag in to choose a color in a Color picker.' },
+  { tier: 'components', group: 'Color picker', new: '--picker-track-height', old: null, ref: 'var(--space-075)', use: 'Height of the hue slider in a Color picker.' },
+  { tier: 'components', group: 'Color picker', new: '--picker-chip-radius', old: null, ref: 'var(--radius-sm)', use: 'Corner rounding of the small square that shows the chosen color in a Color picker.' },
+  { tier: 'components', group: 'Color picker', new: '--picker-thumb-size', old: null, ref: 'var(--space-100)', use: 'Diameter of the dot that marks the color in a Color picker\'s area and hue slider.' },
   { tier: 'components', group: 'Avatar', new: '--avatar-size-96', old: null, ref: 'calc(var(--space-300) * 2)', use: 'Size of an extra-large UserAvatar, such as in a profile header.' },
   { tier: 'components', group: 'Avatar', new: '--avatar-size-128', old: null, ref: 'calc(var(--space-400) * 2)', use: 'Size of the largest UserAvatar, such as on a profile page.' },
 

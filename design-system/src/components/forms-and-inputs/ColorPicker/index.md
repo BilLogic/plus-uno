@@ -46,7 +46,7 @@ Use `onValueChange` to update preview state while dragging, and save to the serv
 
 ### Show the color's effect near the field. {#show-the-color-s-effect-near-the-field}
 
-Preview how the color looks on a badge, avatar, or card beside the field so people can judge contrast before saving.
+Preview how the color looks on a tag, avatar, or card beside the field so people can judge contrast before saving.
 
 ### Do not give meaning by color alone. {#do-not-give-meaning-by-color-alone}
 
@@ -105,15 +105,15 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | Part | Token |
 | --- | --- |
 | Field value gap | `--field-gap` |
-| Color chip | `--icon-md`, `--radius-sm`, `--border-width-default`, `--ds-border` |
+| Color chip | `--icon-md`, `--picker-chip-radius`, `--border-width-default`, `--ds-border` |
 | Disabled chip | `--ds-background-disabled`, `--ds-border-disabled` |
 | Popup width | `--field-width-md`, `--field-width-xl`, `--popup-gap-screen` |
 | Panel spacing | `--stack-lg` |
 | Preset swatch | `--control-sm`, `--radius-control-sm`, `--ds-border`, `--ds-border-input` |
 | Preset check | `--ds-icon-inverse`, `--ds-icon` |
-| Color area | `--color-picker-area-height`, `--radius-lg`, `--color-area-background` |
-| Hue slider | `--color-picker-track-height`, `--radius-full`, `--color-slider-spectrum` |
-| Slider thumbs | `--color-picker-thumb-size`, `--border-width-selected`, `--ds-shadow-raised`, `--focus-ring-width` |
+| Color area | `--picker-area-height`, `--radius-control-md` |
+| Hue slider | `--picker-track-height`, `--radius-full` |
+| Slider thumbs | `--picker-thumb-size`, `--border-width-selected`, `--ds-shadow-raised`, `--focus-ring-width` |
 
 ## Content guidelines
 
@@ -158,7 +158,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--anchor-width` · `--border-width-default` · `--border-width-selected` · `--color-area-background` · `--color-picker-area-height` · `--color-picker-color` · `--color-picker-thumb-size` · `--color-picker-track-height` · `--color-slider-spectrum` · `--control-sm` · `--ds-background-disabled` · `--ds-border` · `--ds-border-disabled` · `--ds-border-input` · `--ds-icon` · `--ds-icon-inverse` · `--ds-shadow-raised` · `--field-gap` · `--field-width-md` · `--field-width-xl` · `--focus-ring-width` · `--icon-md` · `--popup-gap-screen` · `--radius-control-sm` · `--radius-full` · `--radius-lg` · `--radius-sm` · `--stack-lg`
+`--anchor-width` · `--available-height` · `--border-width-default` · `--border-width-selected` · `--control-sm` · `--ds-background-disabled` · `--ds-border` · `--ds-border-disabled` · `--ds-border-input` · `--ds-icon` · `--ds-icon-inverse` · `--ds-shadow-raised` · `--field-gap` · `--field-width-md` · `--field-width-xl` · `--focus-ring-width` · `--icon-md` · `--picked-color` · `--picked-edge` · `--picked-hue` · `--picker-area-height` · `--picker-chip-radius` · `--picker-thumb-size` · `--picker-track-height` · `--popup-gap-screen` · `--radius-control-md` · `--radius-control-sm` · `--radius-full` · `--stack-lg`
 
 From `design-system/src/components/forms-and-inputs/ColorPicker/ColorPicker.scss`. Override these through the token layer, never with a literal.
 

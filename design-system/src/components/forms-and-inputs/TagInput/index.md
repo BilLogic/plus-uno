@@ -33,7 +33,7 @@ TagInput reads these motion tokens and no literal duration or curve.
 - For one value from a list, use `Select`.
 - For several values from a fixed list nobody adds to, use `Select` with `isMulti`.
 - For up to five multi-select options visible all at once, use `CheckboxGroup`.
-- For a color that is itself the value, such as a school's color, use `ColorPicker`. A tag's own color stays in the option menu.
+- For a color saved as its own value, use `ColorPicker`.
 
 ## Best practices
 

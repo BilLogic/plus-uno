@@ -9119,7 +9119,7 @@
 					"\n",
 					"### Show the color's effect near the field. {#show-the-color-s-effect-near-the-field}\n",
 					"\n",
-					"Preview how the color looks on a badge, avatar, or card beside the field so people can judge contrast before saving.\n",
+					"Preview how the color looks on a tag, avatar, or card beside the field so people can judge contrast before saving.\n",
 					"\n",
 					"### Do not give meaning by color alone. {#do-not-give-meaning-by-color-alone}\n",
 					"\n",
@@ -9178,15 +9178,15 @@
 					"| Part | Token |\n",
 					"| --- | --- |\n",
 					"| Field value gap | `--field-gap` |\n",
-					"| Color chip | `--icon-md`, `--radius-sm`, `--border-width-default`, `--ds-border` |\n",
+					"| Color chip | `--icon-md`, `--picker-chip-radius`, `--border-width-default`, `--ds-border` |\n",
 					"| Disabled chip | `--ds-background-disabled`, `--ds-border-disabled` |\n",
 					"| Popup width | `--field-width-md`, `--field-width-xl`, `--popup-gap-screen` |\n",
 					"| Panel spacing | `--stack-lg` |\n",
 					"| Preset swatch | `--control-sm`, `--radius-control-sm`, `--ds-border`, `--ds-border-input` |\n",
 					"| Preset check | `--ds-icon-inverse`, `--ds-icon` |\n",
-					"| Color area | `--color-picker-area-height`, `--radius-lg`, `--color-area-background` |\n",
-					"| Hue slider | `--color-picker-track-height`, `--radius-full`, `--color-slider-spectrum` |\n",
-					"| Slider thumbs | `--color-picker-thumb-size`, `--border-width-selected`, `--ds-shadow-raised`, `--focus-ring-width` |\n",
+					"| Color area | `--picker-area-height`, `--radius-control-md` |\n",
+					"| Hue slider | `--picker-track-height`, `--radius-full` |\n",
+					"| Slider thumbs | `--picker-thumb-size`, `--border-width-selected`, `--ds-shadow-raised`, `--focus-ring-width` |\n",
 					"\n",
 					"## Content guidelines\n",
 					"\n",
@@ -9231,7 +9231,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--anchor-width` · `--border-width-default` · `--border-width-selected` · `--color-area-background` · `--color-picker-area-height` · `--color-picker-color` · `--color-picker-thumb-size` · `--color-picker-track-height` · `--color-slider-spectrum` · `--control-sm` · `--ds-background-disabled` · `--ds-border` · `--ds-border-disabled` · `--ds-border-input` · `--ds-icon` · `--ds-icon-inverse` · `--ds-shadow-raised` · `--field-gap` · `--field-width-md` · `--field-width-xl` · `--focus-ring-width` · `--icon-md` · `--popup-gap-screen` · `--radius-control-sm` · `--radius-full` · `--radius-lg` · `--radius-sm` · `--stack-lg`\n",
+					"`--anchor-width` · `--available-height` · `--border-width-default` · `--border-width-selected` · `--control-sm` · `--ds-background-disabled` · `--ds-border` · `--ds-border-disabled` · `--ds-border-input` · `--ds-icon` · `--ds-icon-inverse` · `--ds-shadow-raised` · `--field-gap` · `--field-width-md` · `--field-width-xl` · `--focus-ring-width` · `--icon-md` · `--picked-color` · `--picked-edge` · `--picked-hue` · `--picker-area-height` · `--picker-chip-radius` · `--picker-thumb-size` · `--picker-track-height` · `--popup-gap-screen` · `--radius-control-md` · `--radius-control-sm` · `--radius-full` · `--stack-lg`\n",
 					"\n",
 					"From `design-system/src/components/forms-and-inputs/ColorPicker/ColorPicker.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -9261,7 +9261,7 @@
 						"\n",
 						"### Show the color's effect near the field.\n",
 						"\n",
-						"Preview how the color looks on a badge, avatar, or card beside the field so people can judge contrast before saving.\n",
+						"Preview how the color looks on a tag, avatar, or card beside the field so people can judge contrast before saving.\n",
 						"\n",
 						"### Do not give meaning by color alone.\n",
 						"\n",
@@ -40982,7 +40982,7 @@
 					"- For one value from a list, use `Select`.\n",
 					"- For several values from a fixed list nobody adds to, use `Select` with `isMulti`.\n",
 					"- For up to five multi-select options visible all at once, use `CheckboxGroup`.\n",
-					"- For a color that is itself the value, such as a school's color, use `ColorPicker`. A tag's own color stays in the option menu.\n",
+					"- For a color saved as its own value, use `ColorPicker`.\n",
 					"\n",
 					"## Best practices\n",
 					"\n",
@@ -72693,27 +72693,6 @@
 			"value": "var(--type-tracking-none)"
 		},
 		{
-			"name": "--color-picker-area-height",
-			"tier": "component",
-			"group": "Ladder Components",
-			"value": "calc(var(--space-400) * 2)",
-			"intent": "Height of the area people drag in to choose a color in a Color picker."
-		},
-		{
-			"name": "--color-picker-thumb-size",
-			"tier": "component",
-			"group": "Ladder Components",
-			"value": "var(--space-100)",
-			"intent": "Diameter of the dot that marks the color in a Color picker's area and hue slider."
-		},
-		{
-			"name": "--color-picker-track-height",
-			"tier": "component",
-			"group": "Ladder Components",
-			"value": "var(--space-075)",
-			"intent": "Height of the hue slider in a Color picker."
-		},
-		{
 			"name": "--comment-gap",
 			"tier": "component",
 			"group": "Ladder Components",
@@ -78663,6 +78642,34 @@
 			"group": "Ladder Templates",
 			"value": "var(--width-2500)",
 			"intent": "Width the Panel opens at."
+		},
+		{
+			"name": "--picker-area-height",
+			"tier": "component",
+			"group": "Ladder Components",
+			"value": "calc(var(--space-400) * 2)",
+			"intent": "Height of the area people drag in to choose a color in a Color picker."
+		},
+		{
+			"name": "--picker-chip-radius",
+			"tier": "component",
+			"group": "Ladder Components",
+			"value": "var(--radius-sm)",
+			"intent": "Corner rounding of the small square that shows the chosen color in a Color picker."
+		},
+		{
+			"name": "--picker-thumb-size",
+			"tier": "component",
+			"group": "Ladder Components",
+			"value": "var(--space-100)",
+			"intent": "Diameter of the dot that marks the color in a Color picker's area and hue slider."
+		},
+		{
+			"name": "--picker-track-height",
+			"tier": "component",
+			"group": "Ladder Components",
+			"value": "var(--space-075)",
+			"intent": "Height of the hue slider in a Color picker."
 		},
 		{
 			"name": "--popup-clip-reach",

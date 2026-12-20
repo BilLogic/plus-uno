@@ -96,8 +96,8 @@ describe('ColorPicker', () => {
         expect(hexInput.value).not.toBe(beforeAreaHex);
         expect(areaSlider.getAttribute('aria-valuetext')).toMatch(/^blue, saturation \d+%, brightness \d+%/);
 
-        await user.click(hueSlider);
-        hueSlider.focus();
+        await user.tab();
+        expect(hueSlider).toHaveFocus();
         const beforeHueHex = hexInput.value;
         await user.keyboard('{ArrowRight}');
         expect(hexInput.value).not.toBe(beforeHueHex);
