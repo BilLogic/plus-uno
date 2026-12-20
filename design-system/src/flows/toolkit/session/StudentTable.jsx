@@ -35,9 +35,10 @@ export const goalTone = (status) => (status === 'Checked' ? 'success' : 'warning
 
 const NOT_SET = 'Not set';
 
-// Every column but Student sets a width, so the name takes the room left.
+// Every column but Student sets a width, so the name takes the room left. The two tag columns fit their widest tag and its caret ("Partially engaged"; "Present", "Absent").
 const WIDTH = {
-    tag: 'var(--width-1500)',
+    attendance: 'calc(var(--width-1000) * 0.75)',
+    engagement: 'var(--width-1000)',
     goals: 'calc(var(--width-1000) * 0.9)',
     action: 'var(--control-md)',
 };
@@ -45,8 +46,8 @@ const WIDTH = {
 const HEAD = {
     cells: [
         { key: 'student', content: 'Student' },
-        { key: 'attendance', content: 'Attendance', width: WIDTH.tag },
-        { key: 'engagement', content: 'Engagement', width: WIDTH.tag },
+        { key: 'attendance', content: 'Attendance', width: WIDTH.attendance },
+        { key: 'engagement', content: 'Engagement', width: WIDTH.engagement },
         { key: 'goals', content: 'Goals', width: WIDTH.goals },
         { key: 'action', content: 'Notes and goals', isLabelHidden: true, width: WIDTH.action },
     ],
@@ -199,17 +200,13 @@ export const recordedShape = PropTypes.shape({
 
 /** The load error, drawn across the whole table under the head row. */
 const LoadError = ({ onRetry }) => (
-    // The table's message box shrinks to its content. One grid track that may grow to the screen's width, and
-    // shrink to nothing, lets the box take the whole row without widening the table.
-    <span style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 100vw)' }}>
-        <SectionMessage
-            appearance="danger"
-            dismissible={false}
-            actions={[{ text: 'Try again', onClick: () => onRetry?.() }]}
-        >
-            Could not load students for this session. Try again, or reload the page.
-        </SectionMessage>
-    </span>
+    <SectionMessage
+        appearance="danger"
+        dismissible={false}
+        actions={[{ text: 'Try again', onClick: () => onRetry?.() }]}
+    >
+        Could not load students for this session. Try again, or reload the page.
+    </SectionMessage>
 );
 
 LoadError.propTypes = { onRetry: PropTypes.func };

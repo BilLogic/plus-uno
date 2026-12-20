@@ -1,6 +1,8 @@
 import React from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
+import { isCut } from "@/storybook-docs/lib/cut-text.js";
+import { withTestViewport } from "@/storybook-docs/lib/test-viewport.js";
 import { pickOption } from "@/flows/toolkit/choices.play.js";
 import { REFLECTION_SESSION } from "@/flows/toolkit/fixtures.js";
 import ReflectionFlow from "@/flows/toolkit/reflection/ReflectionFlow.jsx";
@@ -721,6 +723,9 @@ export const StudentsEveryStudentAnswered = {
         await answerStudents(canvas, ['Wren Haddad', 'Tobias Kerr']);
         await waitFor(() => expect(focused(), 'the last section closes with focus on its header').toBe(trigger(canvas, 'Tobias Kerr')));
         await expect(trigger(canvas, 'Tobias Kerr')).toHaveAttribute('aria-expanded', 'false');
+        const stage = canvasElement.querySelector('[data-step-stage]');
+        await waitFor(() => expect(stage).toHaveAttribute('data-step-phase', 'settled'));
+        await expect(getComputedStyle(stage).overflow, 'settled step stage does not clip focus rings').not.toBe('hidden');
     },
 };
 
@@ -1085,5 +1090,39 @@ export const SubmittedWithSupportRequest = {
     play: async ({ canvasElement }) => {
         const dialog = await confirmation(canvasElement);
         await expect(dialog).toHaveTextContent(`Your support request went to Sam R. ${REMINDER}`);
+    },
+};
+
+/** At 768 the Submitted buttons read in full, not cut to "Edit refle…". */
+export const TestSubmittedButtonsWhole = {
+    name: 'Test: Submitted buttons read whole at 768',
+    tags: TEST,
+    args: Submitted.args,
+    play: async ({ canvasElement }) => {
+        if (navigator.userAgent.includes('jsdom')) return;
+        await withTestViewport(768, 1024, async () => {
+            const dialog = await confirmation(canvasElement);
+            for (const name of ['Edit reflection', 'Back to sessions']) {
+                await waitFor(() => expect(isCut(within(dialog).getByRole('button', { name })), `${name} is cut`).toBe(false));
+            }
+        });
+    },
+};
+
+/** Every Engagement select shows its value in full, "Partially engaged" included. */
+export const TestEngagementReadsWhole = {
+    name: 'Test: Engagement reads whole',
+    tags: TEST,
+    args: SessionInformation.args,
+    play: async ({ canvasElement }) => {
+        if (navigator.userAgent.includes('jsdom')) return;
+        await withTestViewport(768, 1024, async () => {
+            const canvas = within(canvasElement);
+            await pageTitle(canvas, 'Session information');
+            const selects = canvas.getAllByRole('combobox', { name: /^Engagement for / });
+            for (const select of selects) {
+                await waitFor(() => expect(isCut(select.closest('[class*="select"]') ?? select), `${select.getAttribute('aria-label')} is cut`).toBe(false));
+            }
+        });
     },
 };

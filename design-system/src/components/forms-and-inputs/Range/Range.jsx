@@ -1,8 +1,9 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Slider as BaseSlider } from '@base-ui/react/slider';
+import { Slider, SliderControl, SliderTrack, SliderIndicator, SliderThumb } from '@ui-sdk/react/slider';
 import useFieldId from '../useFieldId';
-import { FieldFrame, FieldLabel, useFieldsetDisabled } from '@/lib/field';
+import { FieldFrame, FieldLabel } from '@/lib/field';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import './Range.scss';
 
 /**
@@ -11,46 +12,41 @@ import './Range.scss';
  * A range input carries its value, never its meaning: "49" says nothing about
  * what is being set. `label` is the only thing that names it, so it takes the
  * same pair as `Input` — `label` for the text, `showLabel={false}` to hide that
- * text without taking the name away (#213).
+ * text without taking the name away.
  *
- * Built on Base UI's Slider, wrapped in `FieldFrame` (A7) for the disabled
- * fade. Base UI's Slider has no DOM-query label lookup the way Checkbox and
- * Radio do — `Slider.Thumb`'s accessible name only ever comes from an
- * explicit `aria-label`/`aria-labelledby` or an ambient `Field.Label`
- * registration — so the label here points at the thumb directly via
- * `aria-labelledby` on `Slider.Root`, which `Slider.Root` forwards to every
- * `Slider.Thumb` beneath it.
+ * Built on ui-sdk's Slider, wrapped in `FieldFrame` (A7) for the disabled
+ * color. The focusable control is the native range input inside the thumb, so
+ * the name and the description go to `SliderThumb`, which puts them on it.
  */
-const Range = ({
-    id,
-    name,
-    label,
-    showLabel = true,
-    min = 0,
-    max = 100,
-    value,
-    defaultValue,
-    step = 1,
-    isDisabled = false,
-    onChange,
-    className = '',
-    style,
-    ...props
-}) => {
+const Range = (rawProps) => {
+    const {
+        id,
+        name,
+        label,
+        showLabel = true,
+        min = 0,
+        max = 100,
+        value,
+        defaultValue,
+        step = 1,
+        disabled = false,
+        onValueChange,
+        onChange,
+        className = '',
+        style,
+        'aria-label': ariaLabel,
+        'aria-labelledby': ariaLabelledBy,
+        'aria-describedby': ariaDescribedBy,
+        ...props
+    } = resolveLegacyProps('Range', rawProps);
+
     const fieldId = useFieldId(id);
-    const fieldsetDisabled = useFieldsetDisabled();
-    const disabled = isDisabled || fieldsetDisabled;
     const labelId = label ? `${fieldId}-label` : undefined;
 
-    /** Reports the new value as a number, then the event it came from. */
-    const handleValueChange = (next, eventDetails) => {
-        onChange?.(next, eventDetails.event);
+    const handleValueChange = (next, details) => {
+        onValueChange?.(next, details);
+        onChange?.(next, details.event);
     };
-
-    const rangeClasses = [
-        'plus-form-range',
-        className
-    ].filter(Boolean).join(' ');
 
     return (
         <div className="plus-form-range-wrapper">
@@ -65,7 +61,7 @@ const Range = ({
                             {label}
                         </FieldLabel>
                     )}
-                    <BaseSlider.Root
+                    <Slider
                         id={fieldId}
                         name={name}
                         min={min}
@@ -75,19 +71,22 @@ const Range = ({
                         defaultValue={defaultValue}
                         disabled={disabled}
                         onValueChange={handleValueChange}
-                        aria-labelledby={labelId}
-                        aria-disabled={disabled || undefined}
-                        className={rangeClasses}
+                        className={['plus-form-range', className].filter(Boolean).join(' ')}
                         style={style}
                         {...props}
                     >
-                        <BaseSlider.Control className="plus-form-range-control">
-                            <BaseSlider.Track className="plus-form-range-track">
-                                <BaseSlider.Indicator className="plus-form-range-indicator" />
-                                <BaseSlider.Thumb className="plus-form-range-thumb" />
-                            </BaseSlider.Track>
-                        </BaseSlider.Control>
-                    </BaseSlider.Root>
+                        <SliderControl className="plus-form-range-control">
+                            <SliderTrack className="plus-form-range-track">
+                                <SliderIndicator className="plus-form-range-indicator" />
+                                <SliderThumb
+                                    className="plus-form-range-thumb"
+                                    aria-label={ariaLabel}
+                                    aria-labelledby={ariaLabelledBy ?? labelId}
+                                    aria-describedby={ariaDescribedBy}
+                                />
+                            </SliderTrack>
+                        </SliderControl>
+                    </Slider>
                 </div>
             </FieldFrame>
         </div>
@@ -105,15 +104,18 @@ Range.propTypes = {
     min: PropTypes.number,
     /** The largest value. Defaults to 100. */
     max: PropTypes.number,
-    /** The current value, for a controlled slider. Pair it with `onChange`, or use `defaultValue` to leave the slider uncontrolled. */
+    /** The current value, for a controlled slider. Pair it with `onValueChange`, or use `defaultValue` to leave the slider uncontrolled. */
     value: PropTypes.number,
     defaultValue: PropTypes.number,
     /** How much the value moves per key press or drag step. Defaults to 1. */
     step: PropTypes.number,
     /** Prevents interaction and dims the slider. */
+    disabled: PropTypes.bool,
+    /** Deprecated alias for `disabled`. */
     isDisabled: PropTypes.bool,
-    /** The dot and bar, in px; the track follows. Unset keeps the default rendering. */
-    /** Called with the new value as a number, then the change event. */
+    /** Called with `(value, details)` as the value moves. */
+    onValueChange: PropTypes.func,
+    /** Deprecated. Called with the new value as a number, then the event that moved it; use `onValueChange`. */
     onChange: PropTypes.func,
     className: PropTypes.string,
     style: PropTypes.object

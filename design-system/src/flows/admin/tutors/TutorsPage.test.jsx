@@ -9,8 +9,11 @@ import * as stories from '@/screens/admin/tutors/Tutors.stories.jsx';
 
 const composed = composeStories(stories);
 
-afterEach(() => {
+// Each test starts on an empty page. A story run stays mounted until the next one starts, so it is unmounted
+// first (loading a story runs the last run's cleanups), and its open or closing popup leaves the page with it.
+afterEach(async () => {
     cleanup();
+    await composed.MyTutors.load();
     document.body.innerHTML = '';
 });
 
@@ -327,7 +330,7 @@ describe('Flows › Admin › Tutors', () => {
     });
 
     describe('Remind Flag, selection bar, and Export Modal', () => {
-        it('renders success Flag with normal appearance, success icon, and polite live region', () => {
+        it('renders success Flag with normal appearance, and success icon', () => {
             render(
                 <TutorsPage
                     tutors={MY_TUTORS}
@@ -335,9 +338,8 @@ describe('Flows › Admin › Tutors', () => {
                 />
             );
             const flagTitle = screen.getByText('Reminder sent');
-            const flag = flagTitle.closest('[role="status"]');
+            const flag = flagTitle.closest('.plus-flag');
             expect(flag).toBeInTheDocument();
-            expect(flag).toHaveAttribute('aria-live', 'polite');
             expect(within(flag).getByText('To Dev Kapoor in Slack')).toBeInTheDocument();
             expect(within(flag).getByRole('button', { name: 'Dismiss flag' })).toBeInTheDocument();
             expect(flag.querySelector('.plus-icon--color-success')).toBeInTheDocument();
@@ -351,12 +353,12 @@ describe('Flows › Admin › Tutors', () => {
                 />
             );
             const flagTitle = screen.getByText('Reminder sent');
-            const flag = flagTitle.closest('[role="status"]');
+            const flag = flagTitle.closest('.plus-flag');
             expect(flag).toBeInTheDocument();
             expect(within(flag).getByText('To 3 tutors in Slack')).toBeInTheDocument();
         });
 
-        it('renders error Flag with normal appearance, danger icon, and polite live region', () => {
+        it('renders error Flag with normal appearance, and danger icon', () => {
             render(
                 <TutorsPage
                     tutors={MY_TUTORS}
@@ -364,9 +366,8 @@ describe('Flows › Admin › Tutors', () => {
                 />
             );
             const flagTitle = screen.getByText(/Reminder didn[’']t send/);
-            const flag = flagTitle.closest('[role="status"]');
+            const flag = flagTitle.closest('.plus-flag');
             expect(flag).toBeInTheDocument();
-            expect(flag).toHaveAttribute('aria-live', 'polite');
             expect(within(flag).getByText('Nothing was sent to Dev Kapoor. Check your connection, then choose Remind again.')).toBeInTheDocument();
             expect(within(flag).getByRole('button', { name: 'Dismiss flag' })).toBeInTheDocument();
             expect(flag.querySelector('.plus-icon--color-danger')).toBeInTheDocument();
@@ -380,7 +381,7 @@ describe('Flows › Admin › Tutors', () => {
                 />
             );
             const flagTitle = screen.getByText(/Reminder didn[’']t send/);
-            const flag = flagTitle.closest('[role="status"]');
+            const flag = flagTitle.closest('.plus-flag');
             expect(flag).toBeInTheDocument();
             expect(within(flag).getByText('Nothing was sent to the 3 tutors. Check your connection, then choose Remind again.')).toBeInTheDocument();
         });

@@ -2,7 +2,7 @@
 
 # ProgressTracker
 
-The steps of a journey, each done, current or upcoming. Every item renders as a link (`href`), a button (`onClick`) or plain text, in that order of precedence; `disabled` items take neither. `status` alone drives how a step looks — a `visited` item still needs `onClick`/`href` to be reachable again. Every done step's check is named "Completed". A `visited-current` step is done and the one in view, as when a finished task is reviewed: the check on the selected ground, announced as completed and as the current step.
+The steps of a journey, each done, current or upcoming. When `onValueChange` is given or any non-`disabled`, non-current item has `href` or `onClick`, every step renders inside a roving-focus trigger so one Tab stop enters the tracker and arrow keys move between steps; steps that cannot open stay focusable with `aria-disabled="true"`. Otherwise every step renders as plain text with no Tab stop. `status` alone drives how a step looks. Every done step's check is named "Completed". A `visited-current` step is done and the one in view, as when a finished task is reviewed: the check on the selected ground, announced as completed and as the current step.
 
 Also asked as: steps, stepper, wizard, multi-step, checkout steps.
 
@@ -10,7 +10,7 @@ Also asked as: steps, stepper, wizard, multi-step, checkout steps.
 
 **Source:** `design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.jsx`
 
-**Stories:** `design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.stories.jsx` — Default, Interactive, Vertical, Spacing, Clickable, Completed, DoneAndCurrent, Rest, Hovered, Pressed, Focused, Disabled
+**Stories:** `design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.stories.jsx` — Default, Interactive, Vertical, Spacing, Clickable, Links, Keyboard, Completed, DoneAndCurrent, Rest, Hovered, Pressed, Focused, Disabled
 
 **Storybook page:** `design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.mdx`
 
@@ -40,7 +40,7 @@ ProgressTracker reads these motion tokens and no literal duration or curve.
 
 ### Set an item's status and its action separately. {#set-an-item-s-status-and-its-action-separately}
 
-`status` alone decides how a step looks. Give any non-`disabled` item an `href` or `onClick` to make it reachable; without either, it renders as plain text even if its status says it can be revisited.
+`status` alone decides how a step looks. Give any non-`disabled` item an `href` or `onClick`, or pass `onValueChange` to the tracker, to make steps reachable. The current step is already open, so its own `href` or `onClick` does nothing. When no step can open and `onValueChange` is omitted, the tracker is read-only and every step renders as plain text.
 
 ```jsx
 <ProgressTracker
@@ -82,7 +82,7 @@ Don't: A row squeezed into a narrow column, so every label truncates.
 
 ### Mark unreachable steps `disabled`. {#mark-unreachable-steps-disabled}
 
-A `disabled` item renders neither a link nor a button regardless of what `href` or `onClick` is passed, keeping a step someone cannot reach yet out of the tab order.
+A `disabled` item cannot be opened regardless of what `href` or `onClick` is passed. In an interactive tracker it stays reachable by arrow keys with `aria-disabled="true"` so people hear what steps lie ahead, while Tab enters only the current step.
 
 ## Accessibility
 
@@ -93,9 +93,15 @@ A `disabled` item renders neither a link nor a button regardless of what `href` 
 - **A done step says so.** The check on every `visited` and `visited-current`
   step is named "Completed"; a `visited-current` step is current too, so it
   is announced as completed and current.
-- **Reachable steps are real links or buttons.** Tab reaches any non-`disabled`
-  step that carries `href` or `onClick`; `disabled` steps are marked
-  `aria-disabled` and are not in the tab order.
+- **Keyboard navigation.** An interactive tracker has one Tab stop on the
+  current step (or the first reachable step when none is current). Arrow keys
+  move between steps, Home and End jump to the first and last steps, and
+  Enter or Space opens a reachable step. Steps that cannot open carry
+  `aria-disabled="true"`, are announced as unavailable, and do nothing when
+  pressed.
+- **Read-only trackers are plain text.** When no step can open and
+  `onValueChange` is omitted, every step renders as plain text with no Tab
+  stop.
 
 ## Related
 
@@ -108,7 +114,7 @@ Same group: `ProgressIndicator`
 
 1. **Marker.** A circle for unvisited, current and disabled steps; a success check for a visited or visited-current step.
 2. **Label.** One line, truncating with an ellipsis.
-3. **Step.** A link, a button or plain text, with `aria-current="step"` on the current one.
+3. **Step.** A link, a button or plain text (when the tracker is read-only), with `aria-current="step"` on the current one.
 4. **Rule.** A hairline joining horizontal steps.
 
 ### States
@@ -116,10 +122,10 @@ Same group: `ProgressIndicator`
 | State | What changes |
 | --- | --- |
 | Rest | Subtle text on no ground; the current step is on the selected ground in medium weight. |
-| Hovered | A link or button step takes the subtle neutral hovered ground. |
-| Pressed | A link or button step takes the subtle neutral pressed ground. |
-| Focused | A link or button step shows the focus ring inset in the step; see Border. |
-| Disabled | Disabled ink and icon; neither a link nor a button, and `aria-disabled`. |
+| Hovered | A reachable link or button step takes the subtle neutral hovered ground. |
+| Pressed | A reachable link or button step takes the subtle neutral pressed ground. |
+| Focused | A step in an interactive tracker shows the focus ring inset in the step; see Border. |
+| Disabled | Disabled ink and icon; rendered as a focusable button with `aria-disabled="true"` in an interactive tracker (or plain text with `aria-disabled` when read-only) so screen readers announce it as unavailable. |
 
 ### Tokens
 
@@ -150,6 +156,7 @@ Same group: `ProgressIndicator`
 | `spacing` | enum | `'default'` | — |
 | `orientation` | enum | `'horizontal'` | — |
 | `label` | string | `'Progress tracker'` | — |
+| `onValueChange` | func | — | Called with `(id, details)` when a reachable step is opened. |
 
 ## Variants
 

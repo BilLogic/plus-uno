@@ -8,13 +8,13 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Session view: the tutor's view of one session, from Get ready to Reflect.
 
-**Summary:** main template `Frame`; 42 states; 5 parts.
+**Summary:** main template `Frame`; 43 states; 5 parts.
 
 **Source:** `design-system/src/flows/toolkit/session/`
 
 ## States
 
-WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssignmentsReady, SessionSwitcherTutor, WorkWithStudents, WorkBeforeAttendance, WorkAttendanceOpen, WorkEngagementOpen, WorkNoStudents, WorkLoading, WorkLoadError, WorkPeak, StudentPopupOpened, StudentPopupNoteEmpty, StudentPopupTyping, StudentPopupSaved, StudentPopupNoNotes, StudentPopupTipOpen, StudentPopupAllNotes, StudentPopupSaveFailed, StudentPopupTooLong, GoalCheckinReview, GoalCheckinUpdate, GoalCheckinSet, GoalCheckinCheck, GoalCheckinPlan, GoalCheckinSaveFailed, NeedHelpMenuOpen, NeedHelpRequest, NeedHelpRequested, RosterWalkIn, RosterPopupMore, RosterEditName, RosterNameSaveFailed, RosterNameSaved, RosterReportMoved, RosterReportSendFailed, RosterReportSame, RosterSent, RosterOutcome
+WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssignmentsReady, SessionSwitcherTutor, SessionSwitcherOtherDay, WorkWithStudents, WorkBeforeAttendance, WorkAttendanceOpen, WorkEngagementOpen, WorkNoStudents, WorkLoading, WorkLoadError, WorkPeak, StudentPopupOpened, StudentPopupNoteEmpty, StudentPopupTyping, StudentPopupSaved, StudentPopupNoNotes, StudentPopupTipOpen, StudentPopupAllNotes, StudentPopupSaveFailed, StudentPopupTooLong, GoalCheckinReview, GoalCheckinUpdate, GoalCheckinSet, GoalCheckinCheck, GoalCheckinPlan, GoalCheckinSaveFailed, NeedHelpMenuOpen, NeedHelpRequest, NeedHelpRequested, RosterWalkIn, RosterPopupMore, RosterEditName, RosterNameSaveFailed, RosterNameSaved, RosterReportMoved, RosterReportSendFailed, RosterReportSame, RosterSent, RosterOutcome
 
 ## Parts
 

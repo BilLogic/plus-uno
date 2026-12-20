@@ -204,7 +204,7 @@ describe('Flows › Admin › Sessions page', () => {
         expect(tutorNames()).toEqual(['Nina Becker', 'Diego Alvarez']);
         expect(within(sidebar).getByRole('button', { name: /^Sessions,3 sessions$/ })).toBeInTheDocument();
 
-        const flag = within(flags()).getByRole('status');
+        const flag = within(flags()).getByRole('listitem');
         expect(within(flag).getByText('Excused Amelia Blue')).toBeInTheDocument();
         expect(within(flag).getByText('Garfield 2:10 PM still needs a lead.')).toBeInTheDocument();
         expect(flag.closest('.plus-flag')).toHaveClass('plus-flag--timer');
@@ -241,8 +241,8 @@ describe('Flows › Admin › Sessions page', () => {
         await waitFor(() => expect(within(panel()).getByRole('heading', { name: 'Nina Becker · call-off' })).toBeInTheDocument());
         await user.click(within(panel()).getByRole('button', { name: 'Excuse, next' }));
 
-        await waitFor(() => expect(within(flags()).getAllByRole('status')).toHaveLength(2));
-        const [newest, oldest] = within(flags()).getAllByRole('status');
+        await waitFor(() => expect(within(flags()).getAllByRole('listitem')).toHaveLength(2));
+        const [newest, oldest] = within(flags()).getAllByRole('listitem');
         expect(newest).toHaveTextContent('Excused Nina Becker');
         expect(oldest).toHaveTextContent('Excused Amelia Blue');
         expect(tutorNames()).toEqual(['Diego Alvarez']);
@@ -250,8 +250,8 @@ describe('Flows › Admin › Sessions page', () => {
         await user.click(within(oldest).getByRole('button', { name: 'Undo' }));
         expect(onUndo).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }));
         await waitFor(() => expect(tutorNames()).toEqual(['Amelia Blue', 'Diego Alvarez']));
-        await waitFor(() => expect(within(flags()).getAllByRole('status')).toHaveLength(1));
-        expect(within(flags()).getByRole('status')).toHaveTextContent('Excused Nina Becker');
+        await waitFor(() => expect(within(flags()).getAllByRole('listitem')).toHaveLength(1));
+        expect(within(flags()).getByRole('listitem')).toHaveTextContent('Excused Nina Becker');
     });
 
     it('makes the fill-in lead from the excused Flag', async () => {
@@ -396,7 +396,7 @@ describe('Flows › Admin › Sessions page', () => {
 
             expect(screen.queryByRole('dialog')).toBeNull();
             await waitFor(() => expect(tutorNames()).toEqual(['Diego Alvarez']));
-            const statuses = within(flags()).getAllByRole('status');
+            const statuses = within(flags()).getAllByRole('listitem');
             expect(statuses).toHaveLength(2);
             expect(within(flags()).getByText('Excused Amelia Blue')).toBeInTheDocument();
             expect(within(flags()).getByText('Excused Nina Becker')).toBeInTheDocument();
@@ -535,7 +535,7 @@ describe('Flows › Admin › Sessions page', () => {
 
             // Dismiss whichever Flag shows until none is left: the queued ones come up as others leave.
             for (let i = 0; i < 5; i += 1) {
-                const [first] = await within(flags()).findAllByRole('status');
+                const [first] = await within(flags()).findAllByRole('listitem');
                 await user.click(within(first).getByRole('button', { name: /dismiss|close/i }));
             }
             await waitFor(() => expect(onDecide).toHaveBeenCalledTimes(5));
@@ -553,7 +553,7 @@ describe('Flows › Admin › Sessions page', () => {
             await waitFor(() => expect(tutorNames()).toEqual(['Diego Alvarez']));
 
             for (let i = 0; i < 5; i += 1) {
-                const [first] = await within(flags()).findAllByRole('status');
+                const [first] = await within(flags()).findAllByRole('listitem');
                 await user.click(within(first).getByRole('button', { name: 'Undo' }));
             }
             await waitFor(() => expect(onUndo).toHaveBeenCalledTimes(5));

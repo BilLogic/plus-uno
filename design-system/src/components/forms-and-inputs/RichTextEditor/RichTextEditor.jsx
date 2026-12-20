@@ -114,8 +114,30 @@ const RichTextEditor = ({
         setToolbarState(newState);
     }, [useFullToolbar, toolbarButtons]);
 
+    // The browser drops the text selection when focus moves into the block
+    // style menu, so the last one inside the editor is kept for the command.
+    const lastRange = useRef(null);
+    useEffect(() => {
+        const keep = () => {
+            const selection = document.getSelection();
+            if (selection?.rangeCount && editorRef.current?.contains(selection.anchorNode)) {
+                lastRange.current = selection.getRangeAt(0).cloneRange();
+            }
+        };
+        document.addEventListener('selectionchange', keep);
+        return () => document.removeEventListener('selectionchange', keep);
+    }, []);
+
+    const restoreSelection = () => {
+        const selection = document.getSelection();
+        if (!lastRange.current || !selection || editorRef.current?.contains(selection.anchorNode)) return;
+        selection.removeAllRanges();
+        selection.addRange(lastRange.current);
+    };
+
     const execCommand = (command, val) => {
         if (isDisabled || isReadOnly) return;
+        restoreSelection();
 
         if (command === 'createLink' && !val) {
             const url = prompt('Enter URL:');

@@ -366,6 +366,13 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'OneTimeCode',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Border and fill change color on hover, error and checking. An error message makes room, then fades in; it fades, then the room closes, once the code is fixed. The digits and the caret do not move.' },
+    },
+  },
+  {
     name: 'TextArea',
     tier: 'component',
     events: {
@@ -407,7 +414,7 @@ export const MOTION_REGISTRY = [
     name: 'SegmentedControl',
     tier: 'component',
     events: {
-      change: { transition: 'Switch views', spatial: 'spatial.fast', note: 'The raised indicator glides to the chosen segment. Under reduced motion it does not glide and the segment takes its fill at once.' },
+      change: { transition: 'Switch views', spatial: 'spatial.fast', note: 'The raised indicator glides to the chosen segment. Under reduced motion it jumps there and fades in.' },
     },
   },
   {

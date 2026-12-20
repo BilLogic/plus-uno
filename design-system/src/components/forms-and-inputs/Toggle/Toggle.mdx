@@ -209,9 +209,9 @@ A label that reads as a state, such as "Reminders on", contradicts the control w
 Disable a toggle only for something the person can fix on the same screen, and state the reason in text next to it, never in a tooltip. A setting a role can never use is hidden. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 <DoDontPair
-    doExample={<div><Toggle label="Share notes" isDisabled /><p>Add a co-tutor to share notes.</p></div>}
+    doExample={<div><Toggle label="Share notes" disabled /><p>Add a co-tutor to share notes.</p></div>}
     doCaption="Disabled, with the reason beside it."
-    dontExample={<div><Toggle label="Share notes" isDisabled /></div>}
+    dontExample={<div><Toggle label="Share notes" disabled /></div>}
     dontCaption="Disabled with no reason, so nothing says what to fix."
 />
 
@@ -221,11 +221,11 @@ A toggle changes the setting as soon as it is flipped. If the change needs confi
 
 ### Name, value and id.
 
-`name` is a form key, not an id; two toggles may share a name. `isChecked` controls the value and needs an `onChange`; `defaultChecked` sets the start.
+`name` is a form key, not an id; two toggles may share a name. `checked` controls the value and needs an `onCheckedChange`; `defaultChecked` sets the start.
 
 ### Use read-only for fixed settings and disabled for unavailable ones.
 
-`isReadOnly` shows a setting the person may read but not change: the toggle stays in the tab order at full contrast, has no hover, says `aria-readonly` and ignores clicks. Say why beside it. `isDisabled` takes it out of the tab order and grays it, for a setting that does not apply right now. See [Read-only](?path=/docs/patterns-states-read-only--docs).
+`readOnly` shows a setting the person may read but not change: the toggle stays in the tab order at full contrast, has no hover, says `aria-readonly` and ignores clicks. Say why beside it. `disabled` takes it out of the tab order and grays it, for a setting that does not apply right now. See [Read-only](?path=/docs/patterns-states-read-only--docs).
 
 ### Let a `Toggle` label longer than its line wrap.
 
@@ -256,7 +256,8 @@ The switch keeps its size, and the label is never clipped. See [Overflow](?path=
 ## Accessibility
 
 - **Label every toggle.** Use a visible `label`, or pass `aria-label` when the layout already names the setting.
-- **Native checkbox with `role="switch"`.** The platform maps the checked state, so no `aria-checked` is written; a `role` prop on the toggle replaces it. Space flips the toggle.
+- **A button with `role="switch"`.** It says its state with `aria-checked`, and a hidden checkbox beside it submits with the form. A `role` prop on the toggle replaces the role.
+- **Space flips the toggle.** Enter submits the form around it, as on a Checkbox.
 - **Keyboard focus is a 2px ring on `--ds-border-focused`, 2px off the track.**
 - **Explain a disabled toggle** in visible text beside it rather than a tooltip.
 

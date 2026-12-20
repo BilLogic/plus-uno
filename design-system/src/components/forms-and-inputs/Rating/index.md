@@ -2,7 +2,7 @@
 
 # Rating
 
-Rating component with 5 stars, supporting two types: 1. With "Comments" label below 2. With numeric labels (1-5) above each star
+Rating — one score out of five, in two types: icons with an optional comments label under them, or icons with a number above each. Built on ui-sdk's Rating: a `radiogroup` of five `radio` buttons with one tab stop, arrow keys that move the value and stop at the ends, and hidden inputs that send it with its form under `name`. Each radio lies unseen over its star; the star itself is a span that draws the circle and the icon. The label is a `span` with an id, since there is no single control for a `<label for>` to point at, and `id` lands on the group.
 
 Also asked as: stars, score.
 
@@ -52,7 +52,7 @@ Don't: Four stars filled before the person has rated.
 
 ### Show a recorded rating as plain text. {#show-a-recorded-rating-as-plain-text}
 
-`Rating` has no read-only state, and `isDisabled` is for a rating that does not apply yet. A rating nobody can change is a result, so write it as text. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+`Rating` has no read-only state, and `disabled` is for a rating that does not apply yet. A rating nobody can change is a result, so write it as text. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 Do: A recorded rating, written as text.
 Don't: Disabled dims a result people need to read.
@@ -60,12 +60,12 @@ Don't: Disabled dims a result people need to read.
 ### Always control it. {#always-control-it}
 
 ```jsx
-// Incorrect: the component holds no state. Without an onChange the items are
+// Incorrect: the component holds no state. Without an onValueChange the items are
 // clickable and nothing ever changes.
 <Rating label="How was the session?" />
 
-// Correct: onChange receives the number, not an event.
-<Rating label="How was the session?" value={score} onChange={setScore} />
+// Correct: onValueChange receives the number, not an event.
+<Rating label="How was the session?" value={score} onValueChange={setScore} />
 ```
 
 ### Set `name` to submit the value with a form. {#set-name-to-submit-the-value-with-a-form}
@@ -74,7 +74,7 @@ A hidden input carries the score with its form, so `name` is how a server reads 
 
 ```jsx
 <form onSubmit={submit}>
-    <Rating name="score" label="Rating" value={score} onChange={setScore} />
+    <Rating name="score" label="Rating" value={score} onValueChange={setScore} />
 </form>
 ```
 
@@ -86,11 +86,11 @@ Don't: Without a label the row falls back to the generic name "Rating". `comment
 ## Accessibility
 
 - **It is one value out of five, and says so.** The row is a `radiogroup` and each item is a `radio` carrying `aria-checked` and an `aria-label` of "Rate 1" through "Rate 5". The chosen value is in the accessibility tree, not only in the fill color.
-- **One tab stop, arrow keys within it.** Tab reaches the group once, landing on the checked item, or the first when nothing is checked; Left/Right, Up/Down, Home and End move the value. Enter and Space still activate an item directly.
-- **Moving the selection is changing it.** An arrow key calls `onChange`, so a keyboard user cannot browse the scale without setting it. That is the usual radio-group behavior.
+- **One tab stop, arrow keys within it.** Tab reaches the group once, landing on the checked item, or the first when nothing is checked; Left/Right and Up/Down move the value and stop at 1 and 5. Space sets the focused item.
+- **Moving the selection is changing it.** An arrow key calls `onValueChange`, so a keyboard user cannot browse the scale without setting it. That is the usual radio-group behavior.
 - **Disabled stays announced.** The items keep their role, label and `aria-checked` and take `aria-disabled`, and drop out of the tab order.
 - **The label is a `span`, deliberately.** There is no form control for a `label` element to point at, so the label has an id and the row is named by `aria-labelledby`.
-- **`isRequired` sets `aria-required` on the radiogroup.** Pair it with `labelMarker="required"` only when required fields are the minority in the form.
+- **`required` sets `aria-required` on the radiogroup.** Pair it with `labelMarker="required"` only when required fields are the minority in the form.
 
 ## Related
 
@@ -98,7 +98,7 @@ Don't: Without a label the row falls back to the generic name "Rating". `comment
 - `RadioGroup`: use when choosing among labeled options or a custom linear scale.
 - `TextArea`: use when collecting a written comment alongside the rating.
 
-Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `CloseButton` · `Comment` · `DatePicker` · `DateTimePicker` · `DropdownMenu` · `Fieldset` · `FileItem` · `FileUpload` · `FilterButton` · `FilterMenu` · `FooterActions` · `IconButton` · `InlineEditableTextfield` · `LinkButton` · `LinkIconButton` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `SplitButton` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
+Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `CloseButton` · `Comment` · `DatePicker` · `DateTimePicker` · `DropdownMenu` · `Fieldset` · `FileItem` · `FileUpload` · `FilterButton` · `FilterMenu` · `FooterActions` · `IconButton` · `InlineEditableTextfield` · `LinkButton` · `LinkIconButton` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `SplitButton` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `Toggle` · `TreeSelect`
 
 ## Parts
 
@@ -147,16 +147,19 @@ The selected fill is the bold brand step because an item is a small filled contr
 | `name` | string | — | Form key under which the chosen rating is sent with its form. |
 | `label` | node | — | Visible label above the stars. It names the group; without one the group is named "Rating". |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `isRequired` | bool | `false` | Marks the radiogroup required (`aria-required`). Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `value` | number | `0` | Current rating, 0 for none up to 5. Every star up to it is filled. Update it from `onChange`. |
-| `type` | enum | `'comments'` | `comments` (default) shows the icons alone, with an optional comments label under them; `numeric` prints each number above its icon. |
-| `showCommentsLabel` | bool | `true` | Shows `commentsLabel` under the stars. Applies to the `comments` type only. |
-| `commentsLabel` | node | `'Comments'` | Text under the stars in the `comments` type. Defaults to "Comments". |
-| `isDisabled` | bool | `false` | Disables every icon so no rating can be picked. |
-| `onChange` | func | — | Called with the new rating (1 to 5) when the user picks a different star. |
-| `className` | string | `''` | Extra class on the wrapper around the label and stars. |
+| `required` | bool | — | Marks the radiogroup required (`aria-required`). Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `isRequired` | bool | — | Deprecated alias for `required`. |
+| `value` | number | — | Current rating, 0 for none up to 5. Every star up to it is filled. Update it from `onValueChange`. |
+| `type` | enum | — | `comments` (default) shows the icons alone, with an optional comments label under them; `numeric` prints each number above its icon. |
+| `showCommentsLabel` | bool | — | Shows `commentsLabel` under the stars. Applies to the `comments` type only. |
+| `commentsLabel` | node | — | Text under the stars in the `comments` type. Defaults to "Comments". |
+| `disabled` | bool | — | Disables every icon so no rating can be picked. |
+| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
+| `onValueChange` | func | — | Called with `(value, details)` when a different star is picked. `value` is 1 to 5, or `null` when the rating is cleared. |
+| `onChange` | func | — | Deprecated. Called with the new rating, 1 to 5 or 0 when it is cleared; use `onValueChange`. |
+| `className` | string | — | Extra class on the wrapper around the label and stars. |
 | `style` | object | — | Inline style on the wrapper around the label and stars. |
-| `icon` | enum | `'star'` | The glyph used for every choice: `star` (default) or `thumbs-up`. |
+| `icon` | enum | — | The glyph used for every choice: `star` (default) or `thumbs-up`. |
 
 ## Variants
 
@@ -167,21 +170,6 @@ The selected fill is the bold brand step because an item is a small filled contr
 **`icon`** — `star` · `thumbs-up`
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
-
-## Sub-components
-
-### `Rating.Item`
-
-Implemented as `RatingItem`.
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `value` | number (required) | — | The rating this item stands for, 1 to 5. It is the value `onChange` reports when the item is picked. |
-| `selected` | bool | — | Filled — true for every item up to the rating. |
-| `type` | enum | — | `numeric` prints the value above the icon; `comments` shows the icon alone. |
-| `icon` | enum | — | The glyph for the item: `star` (default) or `thumbs-up`. |
-| `disabled` | bool | — | Disables the item. Rating passes its `isDisabled` here. |
-| `className` | string | — | Extra class on the item circle, beside `plus-rating-item`. |
 
 ## Tokens touched
 

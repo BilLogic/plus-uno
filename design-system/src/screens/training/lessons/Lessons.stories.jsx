@@ -3,6 +3,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
+import { expectFillsWindow } from '../expectFillsWindow.js';
 import LessonsPage from '@/flows/training/lessons/LessonsPage.jsx';
 import LessonsFlow from '@/flows/training/lessons/LessonsFlow.jsx';
 import {
@@ -48,6 +49,7 @@ export default {
     tags: ['!dev', '!autodocs'],
     parameters: {
         layout: 'fullscreen',
+        fullPage: true,
     },
     args: {
         groups: SKILL_GROUPS,
@@ -237,6 +239,7 @@ export const CouldntLoadLessons = {
         await expect(canvas.getByRole('heading', { level: 3, name: "Couldn't load lessons" })).toBeInTheDocument();
         await expect(canvas.getByText('Check your connection and try again.')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+        await expectFillsWindow(canvasElement);
     },
 };
 
@@ -273,7 +276,7 @@ export const LessonComplete = {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Lessons' })).toBeInTheDocument();
 
-        const flag = await canvas.findByRole('status');
+        const flag = await canvas.findByRole('listitem', { name: 'Lesson complete' });
         await expect(flag).toBeInTheDocument();
 
         await expect(canvas.getByText('Start next')).toBeInTheDocument();
@@ -548,9 +551,9 @@ export const TestResumeToFinish = {
         // Flag has title only, no body and no Undo
         const flag = canvas.getByText('Lesson complete');
         await expect(flag).toBeInTheDocument();
-        const flagAlert = canvas.getByRole('status');
-        await expect(within(flagAlert).queryByRole('button', { name: /Undo/i })).toBeNull();
-        await expect(flagAlert.querySelectorAll('p').length).toBe(0);
+        const flagItem = canvas.getByRole('listitem', { name: 'Lesson complete' });
+        await expect(within(flagItem).queryByRole('button', { name: /Undo/i })).toBeNull();
+        await expect(flagItem.querySelectorAll('p').length).toBe(0);
 
         // Finished lesson shows Done in catalog
         const finishedCard = canvas.getByRole('button', { name: /Using Motivational Strategies/ });

@@ -378,6 +378,7 @@ export const FAMILIES = [
   { family: 'motion', prefix: '--motion-', what: 'motion durations and easings' },
   { family: 'dialog', prefix: '--dialog-', what: 'Dialog pad, stack, inline, radius and body floor' },
   { family: 'modal', prefix: '--modal-', what: 'Modal pad, stack, inline, radius and body floor' },
+  { family: 'timeline', prefix: '--timeline-', what: 'the Timeline dot size, event focus ring radius and gap between events' },
   { family: 'tooltip', prefix: '--tooltip-', what: 'Tooltip maximum width and vertical padding' },
   { family: 'tile', prefix: '--tile-', what: 'Tile radius where a size has no shared radius role' },
   { family: 'col', prefix: '--col-', what: 'grid column widths' },

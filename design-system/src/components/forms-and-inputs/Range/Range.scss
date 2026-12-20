@@ -50,7 +50,7 @@
 }
 
 // The full span, dimmed. The indicator fills the answered portion over it,
-// and the thumb (`position: absolute`, from Base UI) sits relative to this.
+// and the thumb (`position: absolute`, from ui-sdk) sits relative to this.
 .plus-form-range-track {
     position: relative;
     width: 100%;
@@ -63,7 +63,7 @@
     }
 }
 
-// The filled portion, from the start to the thumb. Base UI positions and
+// The filled portion, from the start to the thumb. ui-sdk positions and
 // sizes this inline as the value changes.
 .plus-form-range-indicator {
     border-radius: var(--radius-full);
@@ -102,26 +102,18 @@
     }
 
     // The focused element is the native input inside the thumb, not the thumb,
-    // so the ring reads it through `:has()`; Base UI only sets `data-focused`
-    // on the thumb inside a Field.
+    // so the ring reads it through `:has()`.
     &:has(input[type="range"]:focus-visible) {
         @include plus-ring();
     }
 
-    // The real, focusable, `role="slider"` element — Base UI's hidden native
-    // `input[type="range"]` — is the accessible and interactive control
-    // itself (unlike Checkbox and Radio, there is no separate span). Base UI
-    // sizes it inline at 100% of this small thumb box, so `!important`
-    // overrides that inline `width`/`height` to the full 32 control height
-    // instead: a bigger hit and focus target than the visible dot, the same
-    // row the native `<input type="range">` used to be before Base UI.
+    // ui-sdk's unseen native `input[type="range"]` is the control a screen
+    // reader finds by touch. It is sized inline to this small thumb, so
+    // `!important` centers it on the thumb at the full 32 control height: a
+    // bigger target than the visible dot.
     input[type="range"] {
+        inset: calc((100% - var(--control-md)) / 2) !important;
         width: var(--control-md) !important;
         height: var(--control-md) !important;
-        top: 50%;
-        left: 50%;
-        margin: 0;
-        cursor: pointer;
-        transform: translate(-50%, -50%);
     }
 }

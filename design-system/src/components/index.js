@@ -28,7 +28,7 @@ export { default as CloseButton } from '@/components/forms-and-inputs/CloseButto
 export { default as Comment } from '@/components/forms-and-inputs/Comment';
 export { default as DatePicker } from '@/components/forms-and-inputs/DatePicker';
 export { default as DateTimePicker } from '@/components/forms-and-inputs/DateTimePicker';
-export { default as DropdownMenu, ButtonItem, CustomItem, LinkItem, Section } from '@/components/forms-and-inputs/DropdownMenu';
+export { default as DropdownMenu, ButtonItem, CheckboxItem, CustomItem, LinkItem, Menubar, RadioItem, Section } from '@/components/forms-and-inputs/DropdownMenu';
 export { default as Fieldset } from '@/components/forms-and-inputs/Fieldset';
 export { default as FileItem, FILE_ITEM_KINDS, FILE_ITEM_REMOVALS, FILE_ITEM_STATUSES } from '@/components/forms-and-inputs/FileItem';
 export { default as FileUpload } from '@/components/forms-and-inputs/FileUpload';
@@ -39,6 +39,7 @@ export { default as IconButton, ICON_BUTTON_APPEARANCES, ICON_BUTTON_SHAPES } fr
 export { default as InlineEditableTextfield } from '@/components/forms-and-inputs/InlineEditableTextfield';
 export { default as LinkButton } from '@/components/forms-and-inputs/LinkButton';
 export { default as LinkIconButton } from '@/components/forms-and-inputs/LinkIconButton';
+export { default as OneTimeCode } from '@/components/forms-and-inputs/OneTimeCode';
 export { default as PopupSelect, POPUP_SELECT_PLACEMENTS, POPUP_SELECT_SPACINGS } from '@/components/forms-and-inputs/PopupSelect';
 export { default as Radio } from '@/components/forms-and-inputs/Radio';
 export { default as RadioGroup } from '@/components/forms-and-inputs/RadioGroup';
@@ -78,8 +79,9 @@ export { default as Accordion } from '@/components/layout-and-structure/Accordio
 export { default as Carousel } from '@/components/layout-and-structure/Carousel';
 export { default as PageHeader } from '@/components/layout-and-structure/PageHeader';
 export { default as ScrollBar } from '@/components/layout-and-structure/ScrollBar';
+export { default as Separator } from '@/components/layout-and-structure/Separator';
 
-export { default as ProgressBar, PROGRESS_BAR_APPEARANCES } from '@/components/loading/ProgressBar';
+export { default as ProgressBar, PROGRESS_BAR_APPEARANCES, PROGRESS_BAR_TYPES } from '@/components/loading/ProgressBar';
 export { default as ProgressRing, PROGRESS_RING_APPEARANCES, PROGRESS_RING_SIZES } from '@/components/loading/ProgressRing';
 export { default as Skeleton } from '@/components/loading/Skeleton';
 export { default as Spinner, SPINNER_APPEARANCES, SPINNER_SIZES } from '@/components/loading/Spinner';
@@ -113,6 +115,7 @@ export { default as Heading, HEADING_COLORS, HEADING_SIZES, HeadingContextProvid
 export { default as InlineEdit, INLINE_EDIT_SPACINGS } from '@/components/text-and-data-display/InlineEdit';
 export { default as StaticTable } from '@/components/text-and-data-display/StaticTable';
 export { HeadCell, TableBulkActions, TableCell, TableEmptyBox, TableFooter, TableFooterRow, TableMessageRow, TableRow, TableSummaryRow } from '@/components/text-and-data-display/Table';
+export { default as Timeline, TIMELINE_STATUSES } from '@/components/text-and-data-display/Timeline';
 export { default as TreeTable } from '@/components/text-and-data-display/TreeTable';
 export { default as VisuallyHidden } from '@/components/text-and-data-display/VisuallyHidden';
 

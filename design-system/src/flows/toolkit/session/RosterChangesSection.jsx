@@ -102,7 +102,9 @@ export const PreferredNameEdit = ({
     const [failed, setFailed] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const input = useRef(null);
-    const helperId = `${useId()}-legal`;
+    const baseId = useId();
+    const helperId = `${baseId}-legal`;
+    const errorId = `${baseId}-error`;
 
     useEffect(() => {
         input.current?.focus();
@@ -139,18 +141,9 @@ export const PreferredNameEdit = ({
         }
     };
 
-    // The legal name sits under the whole row, so it does not push the field above Save and Cancel; the field names it as its description.
+    // The failure message and the legal name sit under the whole row, so neither pushes the field above Save and Cancel; the field names the legal name as its description, Try again names the message.
     return (
         <div style={EDITOR} data-name-edit>
-            {failed ? (
-                <SectionMessage
-                    appearance="danger"
-                    title="Preferred name didn’t save"
-                    dismissible={false}
-                >
-                    Your name is kept. Check your connection, then Try again.
-                </SectionMessage>
-            ) : null}
             <div style={EDIT_ROW}>
                 <div style={NAME_FIELD}>
                     <TextField
@@ -167,11 +160,22 @@ export const PreferredNameEdit = ({
                 <Button
                     text={failed ? 'Try again' : 'Save'}
                     appearance="primary"
+                    aria-describedby={failed ? errorId : undefined}
                     onClick={save}
                     isLoading={isSaving}
                 />
                 <Button text="Cancel" onClick={onCancel} />
             </div>
+            {failed ? (
+                <SectionMessage
+                    id={errorId}
+                    appearance="danger"
+                    title="Preferred name didn’t save"
+                    dismissible={false}
+                >
+                    Your name is kept. Check your connection, then Try again.
+                </SectionMessage>
+            ) : null}
             <p id={helperId} className="body-sm" style={HELPER}>{`Legal name stays ${legalName}.`}</p>
         </div>
     );

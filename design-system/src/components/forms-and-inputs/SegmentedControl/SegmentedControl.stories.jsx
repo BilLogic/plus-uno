@@ -20,10 +20,10 @@ const RANGES = [
 const expectIndicatorUnder = async (group) => {
     await waitFor(() => {
         const indicator = group.querySelector('.plus-segmented-control__indicator');
-        const selected = group.querySelector('[aria-pressed="true"]');
+        const selected = group.querySelector('[aria-checked="true"]');
         const a = indicator.getBoundingClientRect();
         const b = selected.getBoundingClientRect();
-        expect(indicator.dataset.ready, 'the indicator is measured').toBe('true');
+        expect(indicator.hasAttribute('data-visible'), 'the indicator is measured').toBe(true);
         for (const key of ['left', 'top', 'width', 'height']) {
             expect(Math.abs(a[key] - b[key]), `indicator ${key} matches the selected segment`).toBeLessThanOrEqual(1);
         }
@@ -45,62 +45,62 @@ export default {
     },
     argTypes: {
         label: { control: 'text', description: "The group's accessible name.", table: { category: 'Content' } },
-        options: { control: 'object', description: 'The segments: `{ value, label, icon, isIconOnly, isDisabled }`.', table: { category: 'Content' } },
+        options: { control: 'object', description: 'The segments: `{ value, label, icon, isIconOnly, disabled }`.', table: { category: 'Content' } },
         spacing: { control: 'inline-radio', options: ['default', 'compact'], description: '`default` is 32 high; `compact` is 24.', table: { category: 'Design' } },
         shouldFitContainer: { control: 'boolean', description: 'Segments share the container width equally.', table: { category: 'Layout' } },
-        isDisabled: { control: 'boolean', table: { category: 'Behavior' } },
+        disabled: { control: 'boolean', table: { category: 'Behavior' } },
         value: { table: { disable: true } },
         defaultValue: { table: { disable: true } },
         onChange: { table: { disable: true } },
+        onValueChange: { table: { disable: true } },
         className: { control: false, table: { disable: true } },
         testId: { table: { disable: true } },
     },
-    args: { label: 'Calendar range', options: RANGES, spacing: 'default', shouldFitContainer: false, isDisabled: false },
+    args: { label: 'Calendar range', options: RANGES, spacing: 'default', shouldFitContainer: false, disabled: false },
 };
 
 const Controlled = (props) => {
     const [value, setValue] = useState(props.options[0].value);
-    return <SegmentedControl {...props} value={value} onChange={setValue} />;
+    return <SegmentedControl {...props} value={value} onValueChange={setValue} />;
 };
 
 export const Overview = {
     render: (args) => <Controlled {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const group = canvas.getByRole('group', { name: 'Calendar range' });
-        await expect(within(group).getAllByRole('button')).toHaveLength(3);
-        await expect(canvas.getByRole('button', { name: 'Day' })).toHaveAttribute('aria-pressed', 'true');
-        await expect(canvas.queryByRole('radiogroup')).toBeNull();
+        const group = canvas.getByRole('radiogroup', { name: 'Calendar range' });
+        await expect(within(group).getAllByRole('radio')).toHaveLength(3);
+        await expect(canvas.getByRole('radio', { name: 'Day' })).toHaveAttribute('aria-checked', 'true');
         await expect(canvas.queryByRole('tablist')).toBeNull();
     },
 };
 
-/** Select by click: the pressed segment changes, exactly one is ever pressed, and pressing the selected one keeps it. */
+/** Select by click: the selected segment changes, exactly one is ever selected, and pressing the selected one keeps it. */
 export const SelectByClick = {
     render: () => <Controlled label="Format" options={FORMATS} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await userEvent.click(canvas.getByRole('button', { name: 'Cards' }));
-        await expect(canvas.getByRole('button', { name: 'Cards' })).toHaveAttribute('aria-pressed', 'true');
-        await expect(canvas.getByRole('button', { name: 'Table' })).toHaveAttribute('aria-pressed', 'false');
-        await userEvent.click(canvas.getByRole('button', { name: 'Cards' }));
-        await expect(canvas.getByRole('button', { name: 'Cards' })).toHaveAttribute('aria-pressed', 'true');
+        await userEvent.click(canvas.getByRole('radio', { name: 'Cards' }));
+        await expect(canvas.getByRole('radio', { name: 'Cards' })).toHaveAttribute('aria-checked', 'true');
+        await expect(canvas.getByRole('radio', { name: 'Table' })).toHaveAttribute('aria-checked', 'false');
+        await userEvent.click(canvas.getByRole('radio', { name: 'Cards' }));
+        await expect(canvas.getByRole('radio', { name: 'Cards' })).toHaveAttribute('aria-checked', 'true');
     },
 };
 
-/** Arrow keys move focus between segments and wrap; Space or Enter selects the focused one. */
+/** An arrow key selects the next segment as it moves there, and wraps at the ends. */
 export const KeyboardArrows = {
     render: () => <Controlled label="Calendar range" options={RANGES} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.tab();
-        await expect(canvas.getByRole('button', { name: 'Day' })).toHaveFocus();
+        await expect(canvas.getByRole('radio', { name: 'Day' })).toHaveFocus();
         await userEvent.keyboard('{ArrowRight}');
-        await expect(canvas.getByRole('button', { name: 'Week' })).toHaveFocus();
-        await userEvent.keyboard('{Enter}');
-        await expect(canvas.getByRole('button', { name: 'Week' })).toHaveAttribute('aria-pressed', 'true');
+        await expect(canvas.getByRole('radio', { name: 'Week' })).toHaveFocus();
+        await expect(canvas.getByRole('radio', { name: 'Week' })).toHaveAttribute('aria-checked', 'true');
         await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
-        await expect(canvas.getByRole('button', { name: 'Month' })).toHaveFocus();
+        await expect(canvas.getByRole('radio', { name: 'Month' })).toHaveFocus();
+        await expect(canvas.getByRole('radio', { name: 'Month' })).toHaveAttribute('aria-checked', 'true');
     },
 };
 
@@ -108,7 +108,7 @@ export const KeyboardArrows = {
 export const WithIcons = {
     render: () => <Controlled label="Format" options={FORMATS} />,
     play: async ({ canvasElement }) => {
-        const table = within(canvasElement).getByRole('button', { name: 'Table' });
+        const table = within(canvasElement).getByRole('radio', { name: 'Table' });
         await expect(table.querySelector('.plus-segmented-control__icon')).not.toBeNull();
         await expect(table.querySelector('.plus-segmented-control__text')).not.toBeNull();
     },
@@ -119,7 +119,7 @@ export const IconOnly = {
     render: () => <Controlled label="Format" options={ICON_FORMATS} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const cards = canvas.getByRole('button', { name: 'Cards' });
+        const cards = canvas.getByRole('radio', { name: 'Cards' });
         await expect(cards.querySelector('.plus-segmented-control__text')).toBeNull();
         await expect(cards.getBoundingClientRect().width).toBe(cards.getBoundingClientRect().height);
         await userEvent.hover(cards);
@@ -138,8 +138,8 @@ export const Spacing = {
     ),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(canvas.getByRole('group', { name: 'Default range' }).getBoundingClientRect().height).toBe(32);
-        await expect(canvas.getByRole('group', { name: 'Compact range' }).getBoundingClientRect().height).toBe(24);
+        await expect(canvas.getByRole('radiogroup', { name: 'Default range' }).getBoundingClientRect().height).toBe(32);
+        await expect(canvas.getByRole('radiogroup', { name: 'Compact range' }).getBoundingClientRect().height).toBe(24);
     },
 };
 
@@ -152,8 +152,8 @@ export const FitContainer = {
     ),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const group = canvas.getByRole('group', { name: 'Format' });
-        const [a, b] = within(group).getAllByRole('button');
+        const group = canvas.getByRole('radiogroup', { name: 'Format' });
+        const [a, b] = within(group).getAllByRole('radio');
         await expect(Math.round(group.getBoundingClientRect().width)).toBe(280);
         await expect(Math.abs(a.getBoundingClientRect().width - b.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
     },
@@ -162,16 +162,16 @@ export const FitContainer = {
 export const Disabled = {
     render: () => (
         <div style={row}>
-            <SegmentedControl label="Whole control" options={RANGES} defaultValue="week" isDisabled />
-            <SegmentedControl label="One segment" options={[...RANGES.slice(0, 2), { ...RANGES[2], isDisabled: true }]} />
+            <SegmentedControl label="Whole control" options={RANGES} defaultValue="week" disabled />
+            <SegmentedControl label="One segment" options={[...RANGES.slice(0, 2), { ...RANGES[2], disabled: true }]} />
         </div>
     ),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const whole = within(canvas.getByRole('group', { name: 'Whole control' })).getAllByRole('button');
+        const whole = within(canvas.getByRole('radiogroup', { name: 'Whole control' })).getAllByRole('radio');
         for (const button of whole) await expect(button).toBeDisabled();
         await expect(getComputedStyle(whole[0]).pointerEvents, 'a pointer never reaches a disabled segment').toBe('none');
-        await expect(whole[1]).toHaveAttribute('aria-pressed', 'true');
+        await expect(whole[1]).toHaveAttribute('aria-checked', 'true');
     },
 };
 
@@ -180,15 +180,15 @@ export const SelectedLook = {
     render: () => <Controlled label="Calendar range" options={RANGES} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const group = canvas.getByRole('group', { name: 'Calendar range' });
-        const selected = canvas.getByRole('button', { name: 'Day' });
+        const group = canvas.getByRole('radiogroup', { name: 'Calendar range' });
+        const selected = canvas.getByRole('radio', { name: 'Day' });
         const indicator = group.querySelector('.plus-segmented-control__indicator');
         await expect(getComputedStyle(group).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-neutral'));
         await expect(getComputedStyle(indicator).backgroundColor).toBe(tokenColor(canvasElement, '--ds-surface-raised'));
         await expect(getComputedStyle(indicator).borderTopWidth, 'the indicator has a 1px edge').toBe('1px');
         await expect(getComputedStyle(selected).backgroundColor, 'the segment paints no fill of its own').toBe('rgba(0, 0, 0, 0)');
         await expect(getComputedStyle(selected).color).toBe(tokenColor(canvasElement, '--ds-text'));
-        await expect(getComputedStyle(canvas.getByRole('button', { name: 'Week' })).color).toBe(tokenColor(canvasElement, '--ds-text-subtle'));
+        await expect(getComputedStyle(canvas.getByRole('radio', { name: 'Week' })).color).toBe(tokenColor(canvasElement, '--ds-text-subtle'));
         await expectIndicatorUnder(group);
     },
 };
@@ -198,9 +198,9 @@ export const Motion = {
     render: () => <Controlled label="Calendar range" options={RANGES} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const group = canvas.getByRole('group', { name: 'Calendar range' });
-        await userEvent.click(canvas.getByRole('button', { name: 'Month' }));
-        await expect(canvas.getByRole('button', { name: 'Month' })).toHaveAttribute('aria-pressed', 'true');
+        const group = canvas.getByRole('radiogroup', { name: 'Calendar range' });
+        await userEvent.click(canvas.getByRole('radio', { name: 'Month' }));
+        await expect(canvas.getByRole('radio', { name: 'Month' })).toHaveAttribute('aria-checked', 'true');
         await expectIndicatorUnder(group);
     },
 };
@@ -215,15 +215,15 @@ export const ReducedMotion = {
     beforeEach: ({ canvasElement }) => stubReducedMotionQuery(canvasElement.ownerDocument),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const group = canvas.getByRole('group', { name: 'Calendar range' });
+        const group = canvas.getByRole('radiogroup', { name: 'Calendar range' });
         const indicator = group.querySelector('.plus-segmented-control__indicator');
         // A first move, so the indicator has a place to move from.
-        await userEvent.click(canvas.getByRole('button', { name: 'Month' }));
-        await expect(canvas.getByRole('button', { name: 'Month' })).toHaveAttribute('aria-pressed', 'true');
+        await userEvent.click(canvas.getByRole('radio', { name: 'Month' }));
+        await expect(canvas.getByRole('radio', { name: 'Month' })).toHaveAttribute('aria-checked', 'true');
         await expectIndicatorUnder(group);
         const fadeBefore = indicator.dataset.fade;
-        await userEvent.click(canvas.getByRole('button', { name: 'Day' }));
-        const day = canvas.getByRole('button', { name: 'Day' });
+        await userEvent.click(canvas.getByRole('radio', { name: 'Day' }));
+        const day = canvas.getByRole('radio', { name: 'Day' });
         await expect(Math.abs(indicator.getBoundingClientRect().left - day.getBoundingClientRect().left), 'it jumps with no glide').toBeLessThanOrEqual(1);
         // The fade replaces the move: each jump flips data-fade, which restarts it.
         await expect(['on', 'off'], 'the jump starts a fade').toContain(indicator.dataset.fade);
@@ -247,11 +247,11 @@ export const IndicatorFollowsResize = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const group = canvas.getByRole('group', { name: 'Format' });
+        const group = canvas.getByRole('radiogroup', { name: 'Format' });
         await expectIndicatorUnder(group);
         await userEvent.click(canvas.getByRole('button', { name: 'Narrow' }));
         await expectIndicatorUnder(group);
-        await userEvent.click(canvas.getByRole('button', { name: 'Table' }));
+        await userEvent.click(canvas.getByRole('radio', { name: 'Table' }));
         await expectIndicatorUnder(group);
     },
 };
@@ -272,7 +272,7 @@ export const IndicatorFollowsOptions = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const group = canvas.getByRole('group', { name: 'Calendar range' });
+        const group = canvas.getByRole('radiogroup', { name: 'Calendar range' });
         await expectIndicatorUnder(group);
         await userEvent.click(canvas.getByRole('button', { name: 'Longer labels' }));
         await expectIndicatorUnder(group);
@@ -293,7 +293,7 @@ export const Overflow = {
         </div>
     ),
     play: async ({ canvasElement }) => {
-        const group = within(canvasElement).getByRole('group', { name: 'Report' });
+        const group = within(canvasElement).getByRole('radiogroup', { name: 'Report' });
         const clipped = await expectNoSilentClip(canvasElement);
         await expect(clipped.length).toBeGreaterThan(0);
         await expectInsideWell(group, canvasElement.firstElementChild);

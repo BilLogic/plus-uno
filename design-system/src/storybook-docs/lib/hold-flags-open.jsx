@@ -12,7 +12,7 @@ import { Flag } from '@/components';
  */
 export const holdFlagsOpen = (node) => React.Children.map(node, (child) => {
     if (!React.isValidElement(child)) return child;
-    if (child.type === Flag) return React.cloneElement(child, { autohide: false, show: true });
+    if (child.type === Flag) return React.cloneElement(child, { autohide: false, open: true });
     if (child.props?.children) return React.cloneElement(child, undefined, holdFlagsOpen(child.props.children));
     return child;
 });
