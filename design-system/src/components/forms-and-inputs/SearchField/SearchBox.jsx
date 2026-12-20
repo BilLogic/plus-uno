@@ -4,8 +4,9 @@ import { IconButton } from '../IconButton/IconButton';
 import Spinner from '../../loading/Spinner/Spinner';
 import { FieldBox, FieldFrame, FieldLabel } from '@/lib/field';
 import { iconClass } from '../../../lib/icon';
-import '../SearchField/SearchField.scss';
+import './SearchField.scss';
 
+/** The box SearchField and CommandMenu both draw: a search icon or spinner, the input, and a clear button. */
 const SearchBox = ({
     fieldId,
     label,

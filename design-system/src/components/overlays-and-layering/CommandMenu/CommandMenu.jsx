@@ -15,7 +15,7 @@ import { useShortcut } from '@ui-sdk/react/shortcuts';
 import Modal from '@/templates/Modal';
 import OptionRow from '@/lib/menu/OptionRow';
 import { useAgentLayer } from '@/lib/agentLayer';
-import SearchBox from '../../forms-and-inputs/_internal/SearchBox';
+import SearchBox from '../../forms-and-inputs/SearchField/SearchBox';
 import useFieldId from '../../forms-and-inputs/useFieldId';
 import Icon from '../../images-and-icons/Icon';
 import Spinner from '../../loading/Spinner/Spinner';

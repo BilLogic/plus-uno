@@ -17,7 +17,7 @@ import { IconButton } from '../IconButton/IconButton';
 import Icon from '../../images-and-icons/Icon';
 import OptionRow from '@/lib/menu/OptionRow';
 import useFieldId from '../useFieldId';
-import SearchBox from '../_internal/SearchBox';
+import SearchBox from './SearchBox';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { POPUP_OFFSET } from '@/lib/overlay';
 import { resolveLegacyProps } from '@/lib/legacyProps';
