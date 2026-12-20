@@ -114,7 +114,10 @@
     background: var(--ds-background-input);
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
+}
 
+.plus-browser-frame__omnibox,
+.plus-browser-frame__field {
     em {
         font-style: normal;
         color: var(--ds-text-subtle);
@@ -128,11 +131,20 @@
     align-items: center;
     justify-content: center;
     gap: var(--inline-md);
+    min-width: 0;
     height: var(--row-height-sm);
+    padding-inline: var(--pad-x-md);
     border-radius: var(--radius-lg);
     background: var(--ds-background-neutral);
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+}
+
+.plus-browser-frame__field-text {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .plus-browser-frame__tools {
