@@ -23,11 +23,10 @@ authored half, counted rather than assumed.
   - For several lines edited in a form, use `TextArea`.
 - **[StaticTable](StaticTable/index.md)** — Use `StaticTable` for a grid people only read: a record, a summary, a rate card.
   - For a table people sort or filter or page, use `Table`.
-- **[Tree](Tree/index.md)** — No PLUS screen uses `Tree` yet. It fits a navigation or browsing panel where items nest inside groups, such as browsing lessons by skill.
-  - To pick from nested options in a form, use `TreeSelect`.
-  - When each item has columns of data, use `TreeTable`.
-  - For expandable sections of content, use `Accordion`.
-  - For one path chosen one column per level, use `Cascader`.
+- **[Timeline](Timeline/index.md)** — No PLUS screen uses `Timeline` yet. It fits a chronological record for one person or item, such as what happened with one student across goal check-ins, reflections, and missed sessions.
+  - Use `ProgressTracker` for steps a person has to finish in sequence.
+  - Use `TimelineChart` for events plotted on a time axis.
+  - Use `DynamicTable` when people sort, filter, or compare many records.
 - **[TreeTable](TreeTable/index.md)** — Use `TreeTable` for records that nest up to three levels: a curriculum of units and lessons, a folder of sessions.
   - For a flat grid people read or sort or page, use `Table`.
 - **[VisuallyHidden](VisuallyHidden/index.md)** — Use `VisuallyHidden` when the words a screen reader needs are not words a sighted person needs: the name of an icon-only button, the title of a table column that holds only checkboxes, the count in a status message, a table caption the layout already explains.
@@ -43,11 +42,11 @@ authored half, counted rather than assumed.
 | [Heading](Heading/index.md) | 6 | ✅ | ✅ | ✅ |
 | [InlineEdit](InlineEdit/index.md) | 18 | ✅ | ✅ | ✅ |
 | [StaticTable](StaticTable/index.md) | 15 | ✅ | ✅ | ✅ |
-| [Tree](Tree/index.md) | 17 | ✅ | ✕ | ✅ |
+| [Timeline](Timeline/index.md) | 6 | ✅ | ✅ | ✅ |
 | [TreeTable](TreeTable/index.md) | 12 | ✅ | ✅ | ✅ |
 | [VisuallyHidden](VisuallyHidden/index.md) | 3 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 10/10 (100%) · Correct/incorrect 8/10 (80%) · Accessibility 10/10 (100%)
+**Authored coverage:** When to use 10/10 (100%) · Correct/incorrect 9/10 (90%) · Accessibility 10/10 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

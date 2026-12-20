@@ -25,8 +25,11 @@ const composed = composeStories(stories);
 // Each test walks the flow on jsdom; the stories ran under this limit before the test clock.
 vi.setConfig({ testTimeout: 20000 });
 
-afterEach(() => {
+// Each test starts on an empty page. A story run stays mounted until the next one starts, so it is unmounted
+// first (loading a story runs the last run's cleanups), and its open or closing popup leaves the page with it.
+afterEach(async () => {
     cleanup();
+    await composed.Students.load();
     document.body.innerHTML = '';
 });
 
@@ -272,5 +275,20 @@ describe('escalationsOf', () => {
         expect(escalationsOf(flow, { ...REFLECTION_SESSION, supervisor: undefined })).toEqual([]);
         expect(escalationsOf(flow, { ...REFLECTION_SESSION, supervisor: { name: '' } })).toEqual([]);
         expect(escalationsOf(flow, undefined)).toEqual([]);
+    });
+
+    it('gives the same student the same Avatar color in Session information and Students', async () => {
+        render(<composed.SessionInformation />);
+        await screen.findByRole('heading', { level: 1, name: 'Session information' });
+        const infoRow = (name) => screen.getAllByTestId('session-info-student').find((el) => el.textContent.includes(name));
+        expect(infoRow('Mateo Brandt').querySelector('.plus-avatar')).toHaveClass('plus-avatar--teal');
+        expect(infoRow('Tobias Kerr').querySelector('.plus-avatar')).toHaveClass('plus-avatar--green');
+
+        cleanup();
+        render(<composed.Students />);
+        await screen.findByRole('heading', { level: 1, name: 'How did each student do?' });
+        const stepHeader = (name) => screen.getByRole('button', { name: new RegExp(`^${name}`) });
+        expect(stepHeader('Mateo Brandt').querySelector('.plus-avatar')).toHaveClass('plus-avatar--teal');
+        expect(stepHeader('Tobias Kerr').querySelector('.plus-avatar')).toHaveClass('plus-avatar--green');
     });
 });

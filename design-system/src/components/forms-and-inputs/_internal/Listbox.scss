@@ -55,6 +55,9 @@
     // At least as wide as the field it opens from (ui-sdk's `--anchor-width`).
     min-width: var(--anchor-width, 0);
     width: max-content;
+    // ui-sdk snaps the left edge to a whole pixel, so a fraction in the width would
+    // push the right edge into the screen gap. A browser without `calc-size` keeps the fraction.
+    width: #{'calc-size(max-content, round(up, size, 1px))'};
     max-width: min(var(--plus-listbox-max-width), var(--plus-listbox-viewport-width));
 }
 
