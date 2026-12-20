@@ -703,6 +703,13 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'ImageCropper',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'Lines in thirds fade in while someone drags and fade out after. The picture, the box and its handles follow the pointer and the keys at once, with no easing.' },
+    },
+  },
+  {
     name: 'Carousel',
     tier: 'component',
     events: {

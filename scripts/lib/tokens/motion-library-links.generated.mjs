@@ -28,6 +28,7 @@ export const MOTION_LIBRARY_LINKS = Object.freeze({
   "component:Flag": "?path=/docs/components-messaging-flag--docs#motion",
   "component:GenerativeBorder": "?path=/docs/ai-ui-components-generative-border--docs#motion",
   "component:IconButton": "?path=/docs/components-forms-and-inputs-button-icon-button--docs#motion",
+  "component:ImageCropper": "?path=/docs/components-images-and-icons-image-cropper--docs#motion",
   "component:InlineEdit": "?path=/docs/components-text-and-data-display-inline-edit--docs#motion",
   "component:InlineMessage": "?path=/docs/components-messaging-inline-message--docs#motion",
   "component:Link": "?path=/docs/components-navigation-link--docs#motion",

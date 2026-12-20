@@ -147,6 +147,7 @@ Every template's, pattern's and component's enter, exit and change motion, one l
 | GenerativeBorder | component | change | Load content | `--ds-motion-linear` |  |
 | GenerativeBorder | component | pulse | Load content | `--ds-motion-loop` |  |
 | IconButton | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
+| ImageCropper | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | InlineEdit | component | change | Swap content in place | `--ds-motion-appearance-fast` |  |
 | InlineEdit | component | rejected | Call attention | `--ds-motion-spatial-fast` |  |
 | InlineEditableTextfield | component | change | Swap content in place | `--ds-motion-appearance-fast` |  |

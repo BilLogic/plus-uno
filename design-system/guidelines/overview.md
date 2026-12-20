@@ -21,10 +21,10 @@ Figma input or write-back: [`figma/registry-load-gate.md`](figma/registry-load-g
 | Task | Read |
 |---|---|
 | DS terms | [`design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) |
-| Components or tokens: existence, names, facts | [`components/index.md`](../agent-views/components/index.md) and [`tokens/tokens.md`](../agent-views/tokens/tokens.md), then the generated file, `design-system/src/components/<group>/<Name>/index.md` (`<Name>.md` when filed flat), as `ds_get` returns it |
+| Components or tokens: existence, names, facts | [`components/index.md`](../agent-views/components/index.md) and [`tokens/tokens.md`](../agent-views/tokens/tokens.md), then the generated file, `design-system/src/components/<group>/<Name>/index.md` (`<Name>.md` if filed flat), as `ds_get` returns it |
 | A disabled state | [`patterns/Disabled.md`](../agent-views/patterns/Disabled.md) |
 | A slot prop | [`coding.md`](../../docs/engineering/coding.md) § Slot names |
-| Animation | Foundations › Expression › Motion ([`MotionPhysics.mdx`](../src/styles/MotionPhysics.mdx), the transition's page), then [`motion/library.md`](../agent-views/motion/library.md) for component tokens, and the generated file's Motion section |
-| A sound | Foundations › Expression › Sound ([`SoundOverview.mdx`](../src/styles/SoundOverview.mdx), then `SoundWhenToPlay.mdx`), then the row's Motion section (`sound`); code: [`sound.md`](../../docs/engineering/sound.md) |
+| Animation | Motion ([`MotionPhysics.mdx`](../src/styles/MotionPhysics.mdx), the transition's page), then [`motion/library.md`](../agent-views/motion/library.md) for component tokens, and the generated file's Motion section |
+| A sound | Sound ([`SoundOverview.mdx`](../src/styles/SoundOverview.mdx), then `SoundWhenToPlay.mdx`), then the row's Motion section (`sound`); code: [`sound.md`](../../docs/engineering/sound.md) |
 | Verifying a component's API, or writing a story's code | [`ds-mcp.md`](../../docs/connectors/ds-mcp.md) (`plus-ds` / `npm run ds`) and [`storybook-mcp.md`](../../docs/connectors/storybook-mcp.md) |
-| The grid, or Figma breakpoint modes | [`Grid.mdx`](../src/styles/Grid.mdx) (`npm run ds -- guide grid`) |
+| The grid, or Figma breakpoint modes | [`Grid.mdx`](../src/styles/Grid.mdx) (`ds guide grid`) |
