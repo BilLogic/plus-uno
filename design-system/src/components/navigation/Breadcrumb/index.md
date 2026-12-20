@@ -136,7 +136,7 @@ Don't: Names that mean nothing out of context.
 - `PageHeader`: use when placing `Breadcrumb` in the page header's `breadcrumbs` slot above the page title.
 - `Link`: use when rendering a single "Back to X" link for a one-level return.
 
-Same group: `Link` · `Pagination` · `Sidebar` · `Tabs`
+Same group: `Link` · `NavigationMenu` · `Pagination` · `Sidebar` · `Tabs`
 
 ## Parts
 

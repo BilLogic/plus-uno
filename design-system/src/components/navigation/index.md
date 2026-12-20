@@ -2,7 +2,7 @@
 
 # Navigation
 
-5 components. Each row links to the generated facts; the three columns after it are the
+6 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -15,6 +15,12 @@ authored half, counted rather than assumed.
   - For a standalone navigation action styled like a button, use `LinkButton`.
   - For an action that triggers in-page behavior rather than navigating to a URL, use `Button`.
   - For a trail of links showing where a page sits in a hierarchy, use `Breadcrumb`.
+- **[NavigationMenu](NavigationMenu/index.md)** — No PLUS screen uses `NavigationMenu` yet. It fits the top header of a public PLUS site where visitors move between overview pages and topic groups.
+  - `Sidebar`: use inside the PLUS app for persistent workspace navigation.
+  - `Tabs`: use to switch views of one subject on the same page.
+  - `Menubar`: use for a row of menus containing commands and actions rather than site links.
+  - `DropdownMenu`: use for one button that opens a list of actions.
+  - `Link`: use for a single link inside text or a sentence.
 - **[Pagination](Pagination/index.md)** — Use `Pagination` when a list is split into numbered pages and the user needs to move between them or jump to a known one — admin tables of sessions, students, tutors. It is fully controlled: `currentPage` and `totalPages` are required, and every click calls `onPageChange` with the target page. It holds no state.
   - For a step-by-step workflow rather than pages of results, use `ProgressTracker`.
   - For a bounded list that scrolls inside a fixed region, use `ScrollBar`.
@@ -31,11 +37,12 @@ authored half, counted rather than assumed.
 |-----------|------:|:---:|:---:|:---:|
 | [Breadcrumb](Breadcrumb/index.md) | 6 | ✅ | ✅ | ✅ |
 | [Link](Link/index.md) | 7 | ✅ | ✅ | ✅ |
+| [NavigationMenu](NavigationMenu/index.md) | 11 | ✅ | ✕ | ✅ |
 | [Pagination](Pagination/index.md) | 11 | ✅ | ✅ | ✅ |
 | [Sidebar](Sidebar/index.md) | 35 | ✅ | ✅ | ✅ |
 | [Tabs](Tabs/index.md) | 12 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 5/5 (100%) · Correct/incorrect 5/5 (100%) · Accessibility 5/5 (100%)
+**Authored coverage:** When to use 6/6 (100%) · Correct/incorrect 5/6 (83%) · Accessibility 6/6 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

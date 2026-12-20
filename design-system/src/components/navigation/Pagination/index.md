@@ -131,7 +131,7 @@ Don't: Only a window of numbers, with no total.
 - `DynamicTable`: use when pairing `Pagination` with sorting and filtering on a multi-page table.
 - [Table](?path=/docs/templates-table--docs): use when laying out a table footer with row counts and pagination.
 
-Same group: `Breadcrumb` · `Link` · `Sidebar` · `Tabs`
+Same group: `Breadcrumb` · `Link` · `NavigationMenu` · `Sidebar` · `Tabs`
 
 ## Parts
 

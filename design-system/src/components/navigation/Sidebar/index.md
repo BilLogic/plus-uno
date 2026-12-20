@@ -106,7 +106,7 @@ Don't: Everything in the label, and the time is cut off.
 - Frame: use when docking, collapsing and floating the Sidebar beside the Page.
 - `CountTag`: use when rendering a count on the trailing edge of a row.
 
-Same group: `Breadcrumb` · `Link` · `Pagination` · `Tabs`
+Same group: `Breadcrumb` · `Link` · `NavigationMenu` · `Pagination` · `Tabs`
 
 ## Parts
 
