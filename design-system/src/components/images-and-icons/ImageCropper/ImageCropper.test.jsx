@@ -481,7 +481,8 @@ describe('ImageCropper', () => {
         expect(entry).toBeDefined();
         expect(entry.label).toBe('Profile photo');
         expect(entry.crop).toMatchObject({ x: 200, y: 0, width: 800, height: 800 });
-        expect(entry.disabled).toBe(false);
+        expect(entry.disabled).toBeUndefined(); // ui-sdk lists `disabled` only when it is true
+        expect(entry.actions).toEqual(expect.arrayContaining(['setCrop', 'rotate', 'flip', 'setZoom']));
 
         await act(async () => {
             await agent.act({
@@ -499,5 +500,15 @@ describe('ImageCropper', () => {
             'aria-valuetext',
             '300 by 300 pixels, 10 from the left, 20 from the top',
         );
+    });
+
+    it('tells agents when it is disabled, and offers them no actions', () => {
+        render(<ImageCropper label="Profile photo" src="photo.jpg" shape="circle" disabled />);
+        load(1200, 800);
+
+        const entry = createAgent().snapshot().find((item) => item.component === 'image-cropper');
+
+        expect(entry).toMatchObject({ label: 'Profile photo', disabled: true });
+        expect(entry.actions ?? []).toEqual([]);
     });
 });

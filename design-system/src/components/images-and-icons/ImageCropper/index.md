@@ -80,7 +80,7 @@ Update local preview state in `onCropChange` if needed, and wait for `onCropComm
 - **Spoken size and place.** Every step is read out as the width, height, position, and rotation in whole picture pixels.
 - **Pinch and wheel.** A pinch gesture or the mouse wheel zooms in frame mode.
 - **Canceling a drag.** Pressing Escape during a drag puts the crop back where it started.
-- **Agent readable and controllable.** Exposes the label, source, crop, status, mode, shape, limits, and disabled state to agents, and lets agents set the crop, zoom, rotate, or flip directly.
+- **Agent readable and controllable.** Agents read its label, its crop and whether it is disabled, and can set the crop, zoom, rotate or flip.
 
 ## Related
 

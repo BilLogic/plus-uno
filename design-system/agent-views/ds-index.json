@@ -20663,7 +20663,7 @@
 					"- **Spoken size and place.** Every step is read out as the width, height, position, and rotation in whole picture pixels.\n",
 					"- **Pinch and wheel.** A pinch gesture or the mouse wheel zooms in frame mode.\n",
 					"- **Canceling a drag.** Pressing Escape during a drag puts the crop back where it started.\n",
-					"- **Agent readable and controllable.** Exposes the label, source, crop, status, mode, shape, limits, and disabled state to agents, and lets agents set the crop, zoom, rotate, or flip directly.\n",
+					"- **Agent readable and controllable.** Agents read its label, its crop and whether it is disabled, and can set the crop, zoom, rotate or flip.\n",
 					"\n",
 					"## Related\n",
 					"\n",
