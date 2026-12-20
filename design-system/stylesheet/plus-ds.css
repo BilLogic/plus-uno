@@ -18176,6 +18176,9 @@
   .plus-table-shell-table.plus-dynamic-table-table tbody td {
     height: var(--plus-table-row-height);
   }
+  .plus-table-shell-table.plus-dynamic-table-table tbody td:is(.plus-table-cell--wrap, .plus-table-cell--lines-2) {
+    padding-block: var(--table-pad-y-cell);
+  }
   .plus-table-shell-table.plus-dynamic-table-table tbody tr.plus-table-row {
     background-color: transparent;
   }
@@ -18232,7 +18235,42 @@
     gap: var(--inline-md);
   }
   .plus-dynamic-table-message--error {
+    width: 100%;
+    justify-content: center;
     color: var(--ds-text-danger);
+  }
+  .plus-dynamic-table-select {
+    user-select: none;
+  }
+  .plus-table-shell-table.plus-dynamic-table-table--resized {
+    table-layout: fixed;
+  }
+  .plus-table-head-cell-resize {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    width: var(--inline-md);
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .plus-table-head-cell-resize::after {
+    content: "";
+    width: var(--border-width-default);
+    height: 100%;
+    background-color: var(--plus-table-resize-line, transparent);
+  }
+  .plus-table-head-cell-resize:hover, .plus-table-head-cell-resize[data-hovered] {
+    --plus-table-resize-line: var(--ds-border-bold);
+  }
+  .plus-table-head-cell-resize[data-dragging], .plus-table-head-cell-resize:focus-visible {
+    --plus-table-resize-line: var(--ds-border-bold);
+  }
+  .plus-table-head-cell-resize:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
   }
   .plus-dynamic-table[data-state=refreshing] .plus-dynamic-table-table tbody {
     opacity: var(--ds-opacity-loading);
