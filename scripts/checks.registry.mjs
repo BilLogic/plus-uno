@@ -1047,12 +1047,12 @@ export const EXCLUDED = [
   },
   {
     name: 'test:design-system',
-    script: 'npm --prefix design-system test',
+    script: 'npm --prefix design-system test --',
     pkg: 'root',
     trigger: 'storybook-gate',
     kind: 'spawn',
     spawnReason: '`vitest run` in design-system/, for the same reason as test:scripts.',
-    reason: 'it needs the root `npm ci`, which this gate skips, so it is the `design-system` job of storybook-gate.',
+    reason: 'it needs the root `npm ci`, which this gate skips, so it is the `design-system` job of storybook-gate, run in parts.',
   },
   {
     name: 'check:fetch',
@@ -1173,8 +1173,11 @@ export const WORKFLOW_STEPS = [
     note: [
       "The design system's unit and contract tests: vitest on jsdom, over",
       "design-system/src/**/*.test.* and design-system/tests/. No browser.",
+      "Vitest's own sharding gives each part its share of the files; the total is",
+      "the matrix's length, so adding a part cannot leave files out.",
     ],
     runs: ["test:design-system"],
+    args: "--shard=${{ matrix.part }}/${{ strategy.job-total }}",
   },
 ];
 
