@@ -17931,20 +17931,15 @@
     cursor: default;
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
-  a.plus-progress-tracker__item,
-  button.plus-progress-tracker__item {
+  .plus-progress-tracker__item--reachable {
     cursor: pointer;
   }
-  a.plus-progress-tracker__item:hover, a.plus-progress-tracker__item[data-hovered],
-  button.plus-progress-tracker__item:hover,
-  button.plus-progress-tracker__item[data-hovered] {
+  .plus-progress-tracker__item--reachable:hover, .plus-progress-tracker__item--reachable[data-hovered] {
     background-color: var(--ds-background-neutral-subtle-hovered);
     color: var(--ds-text-subtle);
     text-decoration: none;
   }
-  a.plus-progress-tracker__item:active, a.plus-progress-tracker__item[data-pressed]:where(:not([aria-pressed])),
-  button.plus-progress-tracker__item:active,
-  button.plus-progress-tracker__item[data-pressed]:where(:not([aria-pressed])) {
+  .plus-progress-tracker__item--reachable:active, .plus-progress-tracker__item--reachable[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   a.plus-progress-tracker__item:focus-visible,

@@ -46,11 +46,11 @@ OutOfRangeValuesAreClamped.play = async ({ canvasElement }) => {
 
     const over = canvas.getByRole('progressbar', { name: 'Over' });
     await expect(over.getAttribute('aria-valuenow')).toBe('100');
-    await expect(over.style.width).toBe('100%');
+    await expect(over.querySelector('.plus-progressbar-fill').style.width).toBe('100%');
 
     const under = canvas.getByRole('progressbar', { name: 'Under' });
     await expect(under.getAttribute('aria-valuenow')).toBe('0');
-    await expect(under.style.width).toBe('0%');
+    await expect(under.querySelector('.plus-progressbar-fill').style.width).toBe('0%');
 
     // And an in-range value is reported as itself, not rounded to the width.
     const within40 = canvas.getByRole('progressbar', { name: 'Within' });
