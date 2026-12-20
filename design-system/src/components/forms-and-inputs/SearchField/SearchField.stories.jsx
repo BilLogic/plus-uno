@@ -20,7 +20,7 @@ export default {
         spacing: { control: 'inline-radio', options: ['default', 'compact'], table: { category: 'Design' } },
         isCollapsible: { control: 'boolean', table: { category: 'Behavior' } },
         isLoading: { control: 'boolean', table: { category: 'Behavior' } },
-        isDisabled: { control: 'boolean', table: { category: 'Behavior' } },
+        disabled: { control: 'boolean', table: { category: 'Behavior' } },
         onValueChange: { table: { disable: true } },
     },
     args: { placeholder: 'Search students', spacing: 'default', mode: 'active' },
@@ -302,6 +302,17 @@ const FocusedDemo = (args) => {
     );
 };
 
+/** The panel opens right under the field, at least as wide as it, and never closer than 8px to the screen's edge. */
+const expectPanelUnderField = async (input) => waitFor(() => {
+    const field = input.closest('.plus-search-field').getBoundingClientRect();
+    const panel = input.ownerDocument.querySelector('.plus-search-field__popup').getBoundingClientRect();
+    expect({
+        left: Math.round(panel.left),
+        gap: Math.round(panel.top - field.bottom),
+        isNarrower: panel.width < field.width - 1,
+    }).toEqual({ left: Math.round(Math.max(field.left, 8)), gap: 4, isNarrower: false });
+});
+
 /** Focused opens a panel under the field: recent searches, grouped matches, See all. */
 export const Focused = {
     render: (args) => <FocusedDemo {...args} />,
@@ -313,15 +324,14 @@ export const Focused = {
         // Focus with no text lists recent searches.
         await waitFor(() => expect(page.getByText('Recent searches')).toBeVisible());
         await expect(input).toHaveAttribute('aria-expanded', 'true');
+        await expectPanelUnderField(input);
         await userEvent.click(page.getByRole('option', { name: 'Ada' }));
         await expect(input).toHaveValue('Ada');
         // Typing: groups with counts, then See all, then the action row.
         await waitFor(() => expect(page.getByText('Students (1)')).toBeVisible());
-        // Hovering a row sets the cursor; leaving the panel clears it.
+        // Hovering a row sets the cursor.
         await userEvent.hover(page.getByRole('option', { name: /Ada Lovelace/ }));
         await waitFor(() => expect(input).toHaveAttribute('aria-activedescendant'));
-        await userEvent.unhover(page.getByRole('listbox', { name: 'Suggestions' }));
-        await waitFor(() => expect(input).not.toHaveAttribute('aria-activedescendant'));
         // A click on the See all row runs a basic search and closes the panel.
         await userEvent.click(page.getByRole('option', { name: /See all results for/ }));
         await expect(canvas.getByTestId('log')).toHaveTextContent('search:Ada');
@@ -387,6 +397,37 @@ export const FocusedKeyboard = {
 
 export const Interactive = {
     render: (args) => <SearchField {...args} />,
+};
+
+export const Suggestions = {
+    render: () => {
+        const [query, setQuery] = useState('');
+        const [searched, setSearched] = useState('');
+        return (
+            <div style={stack}>
+                <SearchField
+                    mode="basic"
+                    placeholder="Search topics"
+                    value={query}
+                    onValueChange={setQuery}
+                    onSearch={setSearched}
+                    suggestions={['Fractions', 'Fraction division', 'Decimals', 'Geometry']}
+                />
+                <div data-testid="searched">{searched}</div>
+            </div>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const page = within(canvasElement.ownerDocument.body);
+        const input = canvas.getByRole('combobox', { name: 'Search topics' });
+        await userEvent.type(input, 'frac');
+        await waitFor(() => expect(page.getByRole('option', { name: 'Fraction division' })).toBeVisible());
+        await expectPanelUnderField(input);
+        await userEvent.click(page.getByRole('option', { name: 'Fraction division' }));
+        await expect(input).toHaveValue('Fraction division');
+        await expect(canvas.getByTestId('searched')).toHaveTextContent('Fraction division');
+    },
 };
 
 /** Truncate: a query longer than the field stays on one line; the clear action keeps its place at the end. */

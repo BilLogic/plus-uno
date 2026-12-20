@@ -3,6 +3,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import SessionsPage from '@/flows/admin/sessions/SessionsPage.jsx';
 import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
+import { expectModalInWindow } from '@/storybook-docs/lib/modal-in-window.js';
 import { EXCUSED_FLAGS } from '@/flows/admin/sessions/ApprovalsTable.jsx';
 import { AUTOMATED, CALL_OFFS, DECIDED } from '@/flows/admin/sessions/fixtures.js';
 
@@ -124,6 +125,7 @@ export const CountSeveralAsUnexcused = {
         await expect(modal.getByText('Makes 2 this term')).toBeInTheDocument();
         await expect(modal.getByRole('button', { name: 'Not now' })).toBeInTheDocument();
         await waitFor(() => expect(modal.getByRole('button', { name: 'Unexcused, 2' })).toHaveFocus());
+        await expectModalInWindow(canvasElement, () => canvas.getByRole('dialog', { name: 'Mark 2 call-offs Unexcused?' }));
     },
 };
 

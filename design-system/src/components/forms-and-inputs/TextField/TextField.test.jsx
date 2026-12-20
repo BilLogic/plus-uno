@@ -288,15 +288,35 @@ describe('TextField, number', () => {
     const input = () => screen.getByRole('textbox', { name: 'Grade' });
     const press = (name) => userEvent.click(screen.getByRole('button', { name: `${name} Grade` }));
 
-    it('steps up and down by step, and reports each as a change', async () => {
+    it('steps up and down on the step grid from 0 or min, and reports each as a change', async () => {
         const onChange = vi.fn();
-        number({ defaultValue: 5, step: 2, onChange });
+        number({ defaultValue: 4, step: 2, onChange });
         await press('Increase');
-        expect(input()).toHaveValue('7');
+        expect(input()).toHaveValue('6');
         await press('Decrease');
         await press('Decrease');
-        expect(input()).toHaveValue('3');
-        expect(onChange).toHaveBeenLastCalledWith({ target: { name: undefined, value: '3', type: 'number' } });
+        expect(input()).toHaveValue('2');
+        expect(onChange).toHaveBeenLastCalledWith({ target: { name: undefined, value: '2', type: 'number' } });
+    });
+
+    it('moves a value off the step grid to the next one on it', async () => {
+        number({ defaultValue: 5, step: 2 });
+        await press('Increase');
+        expect(input()).toHaveValue('6');
+    });
+
+    it('rounds a typed value to step on blur, and keeps decimals that step allows', async () => {
+        const user = userEvent.setup();
+        const { unmount } = number({});
+        await user.type(input(), '2.4');
+        expect(input()).toHaveValue('2.4');
+        await user.tab();
+        expect(input()).toHaveValue('2');
+        unmount();
+        number({ step: 0.1 });
+        await user.type(input(), '2.4');
+        await user.tab();
+        expect(input()).toHaveValue('2.4');
     });
 
     it('starts from 0 when empty: empty is not 0', async () => {
@@ -326,9 +346,27 @@ describe('TextField, number', () => {
     });
 
     it('adds decimals without float noise', async () => {
-        number({ defaultValue: 0.1, step: 0.2 });
+        number({ defaultValue: 0.2, step: 0.1 });
         await press('Increase');
         expect(input()).toHaveValue('0.3');
+    });
+
+    it('uses no thousands separators and preserves decimals', () => {
+        const { unmount } = number({ defaultValue: 1000 });
+        expect(input()).toHaveValue('1000');
+        unmount();
+        number({ defaultValue: 0.12345 });
+        expect(input()).toHaveValue('0.12345');
+    });
+
+    it('reports number or null through onValueChange', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        number({ defaultValue: 3, onValueChange });
+        await press('Increase');
+        expect(onValueChange).toHaveBeenLastCalledWith(4, expect.objectContaining({ reason: 'increment-press' }));
+        await user.clear(input());
+        expect(onValueChange).toHaveBeenLastCalledWith(null, expect.objectContaining({ reason: 'input-change' }));
     });
 
     it('submits the number as text under its name, after typing and after a stepper press', async () => {
@@ -451,5 +489,41 @@ describe('TextField, invalid icon', () => {
         expect(icons[0]).toHaveClass('fa-circle-exclamation');
         expect(icons[0]).toHaveAttribute('aria-hidden', 'true');
         expect(icons[0].closest('.plus-field__trailing')).not.toBeNull();
+    });
+});
+
+describe('TextField, password', () => {
+    it('toggles visibility with Show password button, keeping fixed name and aria-pressed', async () => {
+        const user = userEvent.setup();
+        render(<TextField label="Password" type="password" autoComplete="current-password" defaultValue="hunter22" />);
+        const input = screen.getByLabelText('Password');
+        const toggle = screen.getByRole('button', { name: 'Show password' });
+        expect(input).toHaveAttribute('type', 'password');
+        expect(input).toHaveAttribute('autocomplete', 'current-password');
+        expect(toggle).toHaveAttribute('aria-pressed', 'false');
+        expect(toggle.querySelector('i')).toHaveClass('fa-eye');
+        await user.click(toggle);
+        expect(input).toHaveAttribute('type', 'text');
+        expect(toggle).toHaveAttribute('aria-pressed', 'true');
+        expect(toggle).toHaveAccessibleName('Show password');
+        expect(toggle.querySelector('i')).toHaveClass('fa-eye-slash');
+    });
+});
+
+describe('TextField, bare prop names and onValueChange', () => {
+    it('supports disabled, readOnly, required, invalid and onValueChange', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        const { rerender } = render(
+            <TextField label="Name" required invalid errorMessage="Required." onValueChange={onValueChange} />,
+        );
+        expect(field('Name')).toBeRequired();
+        expect(field('Name')).toHaveAttribute('aria-invalid', 'true');
+        await user.type(field('Name'), 'Ada');
+        expect(onValueChange).toHaveBeenLastCalledWith('Ada', expect.objectContaining({ reason: 'input-change' }));
+        rerender(<TextField label="Name" readOnly />);
+        expect(field('Name')).toHaveAttribute('readonly');
+        rerender(<TextField label="Name" disabled />);
+        expect(field('Name')).toBeDisabled();
     });
 });

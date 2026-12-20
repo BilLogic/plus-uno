@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
+import { TextField } from '@/components';
+import { Modal } from '@/templates';
 import SearchField, { SearchFieldAction } from './SearchField';
 
 /**
@@ -489,5 +492,135 @@ describe('SearchField, focused panel', () => {
         render(<SearchField placeholder="Search students" mode="focused" recent={['Ada']} isDisabled />);
         await user.click(combo());
         expect(panel()).toBeNull();
+    });
+});
+
+describe('SearchField, suggestions', () => {
+    const SUGG = ['Fractions', 'Fraction division', 'Decimals'];
+
+    it('shows matching suggestions in active mode, fills on choose, and hides when empty or unmatched', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        render(<SearchField placeholder="Search topics" suggestions={SUGG} onValueChange={onValueChange} />);
+        const box = screen.getByRole('combobox', { name: 'Search topics' });
+        await user.click(box);
+        expect(screen.queryByRole('listbox')).toBeNull();
+        await user.type(box, 'frac');
+        expect(await screen.findByRole('option', { name: 'Fraction division' })).toBeInTheDocument();
+        await user.click(screen.getByRole('option', { name: 'Fraction division' }));
+        expect(box).toHaveValue('Fraction division');
+        expect(onValueChange).toHaveBeenLastCalledWith('Fraction division');
+        await user.clear(box);
+        await user.type(box, 'zzz');
+        await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+    });
+
+    it('matches a suggestion whatever its accents', async () => {
+        const user = userEvent.setup();
+        render(<SearchField placeholder="Search tutors" suggestions={['José Ruiz', 'Ada Lovelace']} />);
+        await user.type(screen.getByRole('combobox', { name: 'Search tutors' }), 'jose');
+        expect(await screen.findByRole('option', { name: 'José Ruiz' })).toBeInTheDocument();
+        expect(screen.queryByRole('option', { name: 'Ada Lovelace' })).toBeNull();
+    });
+
+    it('runs onSearch when choosing a suggestion in basic mode', async () => {
+        const user = userEvent.setup();
+        const onSearch = vi.fn();
+        render(<SearchField mode="basic" placeholder="Search topics" suggestions={SUGG} onSearch={onSearch} />);
+        const box = screen.getByRole('combobox', { name: 'Search topics' });
+        await user.type(box, 'dec');
+        await user.click(await screen.findByRole('option', { name: 'Decimals' }));
+        expect(box).toHaveValue('Decimals');
+        expect(onSearch).toHaveBeenCalledWith('Decimals');
+    });
+
+    it('ignores suggestions in focused mode', async () => {
+        const user = userEvent.setup();
+        render(<SearchField mode="focused" placeholder="Search topics" suggestions={SUGG} results={[]} />);
+        const box = screen.getByRole('combobox', { name: 'Search topics' });
+        await user.type(box, 'frac');
+        await screen.findByRole('listbox', { name: 'Suggestions' });
+        expect(screen.queryByRole('option', { name: 'Fractions' })).toBeNull();
+    });
+});
+
+describe('SearchField inside Modal', () => {
+    it('does not close the Modal on Escape or choosing a row while the panel is open', async () => {
+        const user = userEvent.setup();
+        const onClose = vi.fn();
+        const onSelect = vi.fn();
+        render(
+            <Modal show onClose={onClose} title="Find student">
+                <SearchField
+                    placeholder="Search students"
+                    mode="focused"
+                    defaultValue="a"
+                    results={[{ value: 'students', label: 'Students', items: [{ value: 's1', label: 'Ada' }] }]}
+                    onSelect={onSelect}
+                />
+            </Modal>,
+        );
+        const box = screen.getByRole('combobox', { name: 'Search students' });
+        await user.click(box);
+        await screen.findByRole('listbox', { name: 'Suggestions' });
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('listbox', { name: 'Suggestions' })).toBeNull());
+        expect(onClose).not.toHaveBeenCalled();
+
+        await user.click(box);
+        await user.click(await screen.findByRole('option', { name: 'Ada' }));
+        expect(onSelect).toHaveBeenCalledTimes(1);
+        expect(onClose).not.toHaveBeenCalled();
+    });
+});
+
+describe('ui-sdk agent layer', () => {
+    it('reads and sets a text field, steps a number, reads a disabled field with no action, and searches + chooses a row', async () => {
+        const agent = createAgent();
+        const onSelect = vi.fn();
+        render(
+            <div>
+                <TextField label="Student" defaultValue="Ada" />
+                <TextField label="Seats" type="number" defaultValue={2} />
+                <TextField label="Locked" defaultValue="Fixed" disabled />
+                <TextField label="Secret" type="password" defaultValue="hunter22" />
+                <SearchField
+                    placeholder="Search students"
+                    mode="focused"
+                    defaultValue="a"
+                    defaultPanelOpen
+                    results={[{ value: 'students', label: 'Students', items: [{ value: 's1', label: 'Ada Lovelace' }] }]}
+                    onSelect={onSelect}
+                />
+            </div>,
+        );
+
+        const snap = agent.snapshot();
+        const student = snap.find((c) => c.label === 'Student');
+        const seats = snap.find((c) => c.label === 'Seats');
+        const locked = snap.find((c) => c.label === 'Locked');
+        const secret = snap.find((c) => c.label === 'Secret');
+        const panelAgent = snap.find((c) => c.component === 'search-panel');
+
+        expect(student.value).toBe('Ada');
+        expect(student.actions).toContain('setValue');
+        expect(seats.value).toBe(2);
+        expect(seats.actions).toContain('increment');
+        expect(locked.disabled).toBe(true);
+        expect(locked.actions).toEqual([]);
+        expect(secret.value).not.toBe('hunter22');
+        expect(panelAgent.rows).toContain('Ada Lovelace');
+
+        await agent.act({
+            steps: [
+                { ref: 'Student', action: 'setValue', args: ['Grace'] },
+                { ref: 'Seats', action: 'increment' },
+                { ref: panelAgent.ref, action: 'choose', args: ['Ada Lovelace'] },
+            ],
+        });
+
+        expect(screen.getByRole('textbox', { name: 'Student' })).toHaveValue('Grace');
+        expect(screen.getByRole('textbox', { name: 'Seats' })).toHaveValue('3');
+        expect(onSelect).toHaveBeenCalledTimes(1);
     });
 });

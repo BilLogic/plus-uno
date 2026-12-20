@@ -26,13 +26,13 @@ export default {
         maxLength: { control: 'number', table: { category: 'Content' } },
         spacing: { control: 'radio', options: ['default', 'compact'], table: { category: 'Design' } },
         appearance: { control: 'radio', options: ['standard', 'subtle'], table: { category: 'Design' } },
-        isInvalid: { control: 'boolean', table: { category: 'Validation' } },
+        invalid: { control: 'boolean', table: { category: 'Validation' } },
         errorMessage: { control: 'text', table: { category: 'Validation' } },
         warningMessage: { control: 'text', table: { category: 'Validation' } },
         successMessage: { control: 'text', table: { category: 'Validation' } },
-        isDisabled: { control: 'boolean', table: { category: 'Behavior' } },
-        isReadOnly: { control: 'boolean', table: { category: 'Behavior' } },
-        isRequired: { control: 'boolean', table: { category: 'Content' } },
+        disabled: { control: 'boolean', table: { category: 'Behavior' } },
+        readOnly: { control: 'boolean', table: { category: 'Behavior' } },
+        required: { control: 'boolean', table: { category: 'Content' } },
         isLabelHidden: { control: 'boolean', table: { category: 'Content' } },
         style: { table: { disable: true } },
         value: { control: false, table: { disable: true } },
@@ -267,17 +267,17 @@ export const Focused = {
 };
 
 export const FieldDisabled = {
-    render: () => <div style={wrap}><TextArea id="textarea-ex-disabled" label="Notes" placeholder="What did you cover?" isDisabled /></div>,
+    render: () => <div style={wrap}><TextArea id="textarea-ex-disabled" label="Notes" placeholder="What did you cover?" disabled /></div>,
     play: async ({ canvasElement }) => expectDisabled(canvasElement, controlOf(canvasElement)),
 };
 
 export const FieldInvalid = {
-    render: () => <div style={wrap}><TextArea id="textarea-ex-invalid" label="Notes" placeholder="What did you cover?" isInvalid errorMessage="Add a note." /></div>,
+    render: () => <div style={wrap}><TextArea id="textarea-ex-invalid" label="Notes" placeholder="What did you cover?" invalid errorMessage="Add a note." /></div>,
     play: async ({ canvasElement }) => expectInvalid(canvasElement, controlOf(canvasElement), { withIcon: false }),
 };
 
 export const FieldReadOnly = {
-    render: () => <div style={wrap}><TextArea id="textarea-ex-readonly" label="Notes" placeholder="What did you cover?" isReadOnly /></div>,
+    render: () => <div style={wrap}><TextArea id="textarea-ex-readonly" label="Notes" placeholder="What did you cover?" readOnly /></div>,
     play: async ({ canvasElement }) => expectReadOnly(canvasElement, controlOf(canvasElement)),
 };
 

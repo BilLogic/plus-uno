@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
+import { Textarea as SdkTextarea } from '@ui-sdk/react/textarea';
 import Button from '../Button/Button';
 import useFieldId from '../useFieldId';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps, useInlineEdit } from '@/lib/field';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 
 export const TEXT_AREA_APPEARANCES = ['standard', 'subtle'];
 export const TEXT_AREA_SPACINGS = ['default', 'compact'];
@@ -15,43 +17,46 @@ export const TEXT_AREA_SPACINGS = ['default', 'compact'];
  * `appearance="subtle"`, it reads as plain text until hovered or edited, shows
  * Save and Cancel while editing, and stays open when it loses focus.
  */
-const TextArea = ({
-    id,
-    name,
-    label,
-    labelMarker,
-    isRequired = false,
-    isLabelHidden = false,
-    info,
-    caption,
-    value,
-    defaultValue,
-    placeholder,
-    rows = 3,
-    spacing = 'default',
-    appearance = 'standard',
-    isDisabled = false,
-    isReadOnly = false,
-    isInvalid = false,
-    errorMessage,
-    warningMessage,
-    successMessage,
-    maxLength,
-    onSave,
-    onChange,
-    onFocus,
-    onBlur,
-    onKeyDown,
-    className = '',
-    style,
-    ...props
-}) => {
+const TextArea = (rawProps) => {
+    const {
+        id,
+        name,
+        label,
+        labelMarker,
+        required = false,
+        isLabelHidden = false,
+        info,
+        caption,
+        value,
+        defaultValue,
+        placeholder,
+        rows = 3,
+        spacing = 'default',
+        appearance = 'standard',
+        disabled = false,
+        readOnly = false,
+        invalid = false,
+        errorMessage,
+        warningMessage,
+        successMessage,
+        maxLength,
+        onSave,
+        onValueChange,
+        onChange,
+        onFocus,
+        onBlur,
+        onKeyDown,
+        className = '',
+        style,
+        ...props
+    } = resolveLegacyProps('TextArea', rawProps);
+
     /** One id for the label and the control — see `useFieldId`. */
     const fieldId = useFieldId(id);
     const isSubtle = appearance === 'subtle';
 
     const edit = useInlineEdit({
-        enabled: isSubtle && !isDisabled && !isReadOnly,
+        enabled: isSubtle && !disabled && !readOnly,
         multiline: true,
         value,
         defaultValue,
@@ -72,7 +77,7 @@ const TextArea = ({
     if (failed) {
         tone = 'invalid';
         message = edit.error;
-    } else if (isInvalid || missing) {
+    } else if (invalid || missing) {
         tone = 'invalid';
         message = errorMessage || caption;
     } else if (warningMessage) {
@@ -89,11 +94,11 @@ const TextArea = ({
         describedBy: props['aria-describedby'],
     });
 
-    const handleChange = (event) => {
+    const handleValueChange = (next, details) => {
         setMissing(false);
-        if (edit.enabled) edit.setDraft(event.target.value);
-        else if (value === undefined) setTypedLength(event.target.value.length);
-        if (onChange) onChange(event);
+        if (edit.enabled) edit.setDraft(next);
+        else if (value === undefined) setTypedLength(next.length);
+        onValueChange?.(next, details);
     };
     const handleFocus = (event) => {
         if (edit.enabled) edit.handlers.onFocus(event);
@@ -112,43 +117,44 @@ const TextArea = ({
     const showActions = edit.enabled && edit.editing;
 
     return (
-        <FieldFrame disabled={isDisabled} invalid={tone === 'invalid'} className={`plus-text-area ${className}`.trim()} style={style}>
-            <FieldLabel htmlFor={fieldId} labelMarker={labelMarker} isRequired={isRequired} info={info} hidden={isLabelHidden}>
+        <FieldFrame disabled={disabled} invalid={tone === 'invalid'} className={`plus-text-area ${className}`.trim()} style={style}>
+            <FieldLabel htmlFor={fieldId} labelMarker={labelMarker} isRequired={required} info={info} hidden={isLabelHidden}>
                 {label}
             </FieldLabel>
             <FieldBox
                 spacing={spacing}
                 multiline
                 subtle={isSubtle}
-                disabled={isDisabled}
-                readOnly={isReadOnly}
+                disabled={disabled}
+                readOnly={readOnly}
                 {...toneProps(tone).field}
                 busy={edit.enabled && edit.saving}
                 elemAfter={edit.enabled && edit.saving
                     ? <span className="plus-field-saving" role="status">saving…</span>
                     : null}
             >
-                <textarea
+                <SdkTextarea
                     id={fieldId}
                     name={name}
                     placeholder={placeholder}
                     rows={rows}
                     {...valueProps}
                     ref={edit.enabled ? edit.controlRef : undefined}
-                    disabled={isDisabled}
-                    readOnly={isReadOnly}
+                    disabled={disabled}
+                    readOnly={readOnly}
+                    required={required}
                     maxLength={maxLength}
                     className="plus-field__control plus-text-area__control"
-                    onChange={handleChange}
+                    onValueChange={handleValueChange}
+                    onChange={onChange}
                     onFocus={handleFocus}
                     onBlur={handleBlur}
                     onKeyDown={handleKeyDown}
-                    required={isRequired || undefined}
-                    aria-required={isRequired || undefined}
+                    aria-required={required || undefined}
                     {...props}
                     aria-describedby={describedBy}
                     onInvalid={(event) => {
-                        if (isRequired) setMissing(true);
+                        if (required) setMissing(true);
                         props.onInvalid?.(event);
                     }}
                     {...toneProps(tone).control}
@@ -193,6 +199,8 @@ TextArea.propTypes = {
     /** Marks the form's minority case in plain text after the label: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Marks the textarea `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
+    required: PropTypes.bool,
+    /** Deprecated alias for `required`. */
     isRequired: PropTypes.bool,
     /** Hides the label without removing it. */
     isLabelHidden: PropTypes.bool,
@@ -200,7 +208,7 @@ TextArea.propTypes = {
     info: PropTypes.node,
     /** Standing help under the field. A message takes its place. */
     caption: PropTypes.node,
-    /** The text. Pass it, with `onChange`, to control the field. */
+    /** The text. Pass it, with `onValueChange` or `onChange`, to control the field. */
     value: PropTypes.string,
     /** The text to start with when the field is uncontrolled. */
     defaultValue: PropTypes.string,
@@ -213,12 +221,18 @@ TextArea.propTypes = {
     /** `subtle` is borderless until hovered or edited, with Save and Cancel while editing. */
     appearance: PropTypes.oneOf(TEXT_AREA_APPEARANCES),
     /** Dims the field and blocks focus and editing. */
+    disabled: PropTypes.bool,
+    /** Deprecated alias for `disabled`. */
     isDisabled: PropTypes.bool,
     /** Shows the text and keeps it focusable, but it cannot be changed. */
+    readOnly: PropTypes.bool,
+    /** Deprecated alias for `readOnly`. */
     isReadOnly: PropTypes.bool,
     /** Draws the error border and sets `aria-invalid`; `errorMessage` says why. */
+    invalid: PropTypes.bool,
+    /** Deprecated alias for `invalid`. */
     isInvalid: PropTypes.bool,
-    /** The caption shown under the field while `isInvalid` is set. It replaces `caption`. */
+    /** The caption shown under the field while `invalid` is set. It replaces `caption`. */
     errorMessage: PropTypes.node,
     /** Draws the warning border. Does not set `aria-invalid`: the value is accepted. */
     warningMessage: PropTypes.node,
@@ -228,6 +242,8 @@ TextArea.propTypes = {
     maxLength: PropTypes.number,
     /** Subtle only: called by Save (or Ctrl/⌘+Enter). Throw or reject to keep the field open in `invalid`. */
     onSave: PropTypes.func,
+    /** Called with `(value, details)` on each edit, reset, or clear. */
+    onValueChange: PropTypes.func,
     /** Called with the change event on each edit. */
     onChange: PropTypes.func,
     /** Called with the focus event when the field gains focus. */

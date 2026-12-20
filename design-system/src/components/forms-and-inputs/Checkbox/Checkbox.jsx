@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
 import useFieldId from '../useFieldId';
 import { choiceClasses, activateChoiceTile } from '../choiceItem';
-import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription } from '@/lib/field';
+import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription, useFieldsetDisabled } from '@/lib/field';
 import './Checkbox.scss';
 
 /**
@@ -13,7 +13,7 @@ import './Checkbox.scss';
  * Built on Base UI's Checkbox: a `role="checkbox"` span with a hidden native
  * input beside it for form submission, wrapped in `FieldFrame` (A7) for the
  * label and the description caption. `isInvalid` marks the unselected box
- * only, through `data-invalid` scoped off `data-checked` in the stylesheet.
+ * only, through `aria-invalid` scoped off `data-checked` in the stylesheet.
  */
 const Checkbox = ({
     id,
@@ -49,6 +49,8 @@ const Checkbox = ({
     ...props
 }) => {
     const fieldId = useFieldId(id);
+    const fieldsetDisabled = useFieldsetDisabled();
+    const disabled = isDisabled || fieldsetDisabled;
     const isControlled = isChecked !== undefined;
     const isTile = appearance === 'tile';
     const isSoft = appearance === 'soft';
@@ -74,7 +76,7 @@ const Checkbox = ({
 
     return (
         <FieldFrame
-            disabled={isDisabled}
+            disabled={disabled}
             invalid={isInvalid}
             className={wrapperClasses}
             style={style}
@@ -92,7 +94,7 @@ const Checkbox = ({
                     value={value}
                     checked={isControlled ? isChecked : undefined}
                     defaultChecked={!isControlled ? defaultChecked : undefined}
-                    disabled={isDisabled}
+                    disabled={disabled}
                     readOnly={isReadOnly}
                     required={isRequired}
                     indeterminate={isIndeterminate}

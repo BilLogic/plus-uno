@@ -1,13 +1,27 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
-import TextField from '../TextField/TextField';
+import { Input as SdkInput } from '@ui-sdk/react/input';
+import {
+    Autocomplete as SdkAutocomplete,
+    AutocompleteContent,
+    AutocompleteGroup,
+    AutocompleteGroupLabel,
+    AutocompleteInput,
+    AutocompleteItem,
+    AutocompleteList,
+} from '@ui-sdk/react/autocomplete';
+import { matchRanges } from '@ui-sdk/core/text-match';
 import Select from '../Select/Select';
 import { IconButton } from '../IconButton/IconButton';
 import Icon from '../../images-and-icons/Icon';
 import Spinner from '../../loading/Spinner/Spinner';
-import Popup from '../../overlays-and-layering/Popup/Popup';
 import OptionRow from '../_internal/OptionRow';
+import useFieldId from '../useFieldId';
+import { FieldBox, FieldFrame, FieldLabel } from '@/lib/field';
+import { useAgentLayer } from '@/lib/agentLayer';
+import { POPUP_OFFSET } from '@/lib/overlay';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import { iconClass } from '../../../lib/icon';
 import './SearchField.scss';
 
@@ -33,71 +47,67 @@ SearchFieldAction.propTypes = {
     children: PropTypes.node,
 };
 
+const PanelAgent = ({ rows, onChoose, children }) => useAgentLayer({
+    name: 'search-panel',
+    state: {
+        open: true,
+        rows: rows.map((row) => row.text),
+    },
+    actions: {
+        choose: (text) => {
+            const match = rows.find((row) => row.text === text);
+            if (match) onChoose(match);
+        },
+    },
+}, children);
+
 /**
- * Search field: find a record by typing. It is a TextField with a search icon
- * before the text and a clear button after it, and its label is hidden: the
- * placeholder names the scope ("Search students").
- *
- * `mode="active"` reports the text on every keystroke through `onValueChange`.
- * Hold the rows yourself and filter them (sync), or give `loadResults` for a
- * list on a server (async): it is asked after a short pause, and what it
- * returns goes to `onResults`. Results show in the results area, never under
- * the field. While results load, a Spinner takes the search icon's place.
- *
- * `isCollapsible` starts as an icon button that grows into the field and
- * collapses when left empty. Esc clears the text; a second Esc closes the
- * field and returns focus to the icon.
- *
- * `scopes` puts a scope filter before the field, with "All" first and selected.
- *
- * `mode="basic"` runs `onSearch(text)` on Enter and does no work per keystroke:
- * it never calls `loadResults`.
- *
- * `name` is the input's form key, so a plain form submits the text under it.
- *
- * `mode="focused"` opens a panel (a Popup) under the field. On focus with no
- * text it lists `recent` searches; while typing it lists matches grouped by
- * type, then a last "See all" row that acts as a basic search. Arrow keys move
- * through the rows, Enter chooses, Esc closes the panel. A `SearchFieldAction`
- * child is the optional last row.
+ * Search field: find a record by typing. Built on `lib/field` and ui-sdk's
+ * `Input` (or `Autocomplete` for `mode="focused"` and `suggestions`), with a
+ * search icon before the text and a clear button after it. Its label is hidden:
+ * the placeholder names the scope ("Search students").
  */
-const SearchField = ({
-    placeholder,
-    label,
-    name: fieldName,
-    mode = 'active',
-    value: valueProp,
-    defaultValue = '',
-    onValueChange,
-    loadResults,
-    onResults,
-    onSearch,
-    results,
-    recent,
-    onSelect,
-    children,
-    isLoading = false,
-    isCollapsible = false,
-    defaultOpen = false,
-    scopes,
-    scope: scopeProp,
-    defaultScope = ALL,
-    onScopeChange,
-    spacing = 'default',
-    isDisabled = false,
-    clearLabel = 'Clear search',
-    panelLabel = 'Suggestions',
-    recentLabel = 'Recent searches',
-    noMatchesLabel = 'No matches for',
-    seeAllLabel = 'See all results for',
-    defaultPanelOpen = false,
-    panelContainer,
-    scopeLabel = 'Search scope',
-    inputRef: inputRefProp,
-    className = '',
-    testId,
-    ...props
-}) => {
+const SearchField = (rawProps) => {
+    const {
+        placeholder,
+        label,
+        name: fieldName,
+        mode = 'active',
+        value: valueProp,
+        defaultValue = '',
+        onValueChange,
+        loadResults,
+        onResults,
+        onSearch,
+        results,
+        recent,
+        suggestions,
+        onSelect,
+        children,
+        isLoading = false,
+        isCollapsible = false,
+        defaultOpen = false,
+        scopes,
+        scope: scopeProp,
+        defaultScope = ALL,
+        onScopeChange,
+        spacing = 'default',
+        disabled = false,
+        clearLabel = 'Clear search',
+        panelLabel = 'Suggestions',
+        recentLabel = 'Recent searches',
+        noMatchesLabel = 'No matches for',
+        seeAllLabel = 'See all results for',
+        defaultPanelOpen = false,
+        panelContainer,
+        scopeLabel = 'Search scope',
+        inputRef: inputRefProp,
+        className = '',
+        testId,
+        ...props
+    } = resolveLegacyProps('SearchField', rawProps);
+
+    const fieldId = useFieldId();
     const controlled = valueProp !== undefined;
     const [ownValue, setOwnValue] = useState(defaultValue);
     const value = controlled ? valueProp : ownValue;
@@ -114,6 +124,12 @@ const SearchField = ({
     const [motion, setMotion] = useState(null);
 
     const rootRef = useRef(null);
+    // Held as state too: the panel is placed against the element, which ui-sdk needs itself, not a ref to it.
+    const [rootElement, setRootElement] = useState(null);
+    const setRoot = useCallback((node) => {
+        rootRef.current = node;
+        setRootElement(node);
+    }, []);
     const inputRef = useRef(null);
     const iconRef = useRef(null);
     const focusNext = useRef(null);
@@ -156,101 +172,94 @@ const SearchField = ({
         if (isCollapsible && cleared && !rootRef.current?.contains(document.activeElement)) collapse();
     }, [hasText]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    /* ---------- the focused panel ---------- */
+    /* ---------- panel state (focused mode & suggestions) ---------- */
     const focusedMode = mode === 'focused';
     const trimmed = value.trim();
     const [panelOpen, setPanelOpen] = useState(defaultPanelOpen);
-    const [cursor, setCursor] = useState(-1);
-    const listId = useId();
+    const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+
     const actions = React.Children.toArray(children).filter((child) => child?.type === SearchFieldAction);
     const groups = (results || []).filter((group) => group.items?.length > 0);
-    const rows = [];
+
+    const rowMap = new Map();
+    const agentRows = [];
     if (focusedMode) {
         if (!trimmed) {
-            (recent || []).forEach((text) => rows.push({ kind: 'recent', text }));
+            (recent || []).forEach((text, i) => {
+                const key = `recent:${i}:${text}`;
+                const row = { kind: 'recent', key, text };
+                rowMap.set(key, row);
+                agentRows.push(row);
+            });
         } else {
-            groups.forEach((group) => group.items.forEach((item) => rows.push({ kind: 'result', group, item })));
-            rows.push({ kind: 'seeAll' });
-            actions.forEach((action) => rows.push({ kind: 'action', action }));
+            groups.forEach((group) => {
+                group.items.forEach((item) => {
+                    const key = `result:${group.value}:${item.value}`;
+                    const row = { kind: 'result', key, group, item, text: item.label };
+                    rowMap.set(key, row);
+                    agentRows.push(row);
+                });
+            });
+            const seeAllText = `${seeAllLabel} \u201C${trimmed}\u201D`;
+            const seeAllRow = { kind: 'seeAll', key: 'seeAll', text: seeAllText };
+            rowMap.set('seeAll', seeAllRow);
+            agentRows.push(seeAllRow);
+            actions.forEach((action, i) => {
+                const key = `action:${i}`;
+                const text = typeof action.props.children === 'string'
+                    ? action.props.children
+                    : String(action.props.children ?? '');
+                const row = { kind: 'action', key, action, text };
+                rowMap.set(key, row);
+                agentRows.push(row);
+            });
         }
     }
-    const panelShown = focusedMode && panelOpen && !isDisabled && (trimmed ? true : rows.length > 0);
-    const rowId = (index) => `${listId}-row-${index}`;
-    const activeId = panelShown && cursor >= 0 && cursor < rows.length ? rowId(cursor) : undefined;
 
-    // The rows change under the cursor (a later answer arrives): the cursor starts over.
-    const rowKey = rows.map((row) => row.text ?? row.item?.value ?? row.kind).join('\u0000');
-    useEffect(() => { setCursor(-1); }, [rowKey]);
-    // The row under the cursor stays in view in a long panel.
-    useEffect(() => {
-        if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
-    }, [activeId]);
+    const hasSuggestions = !focusedMode && Array.isArray(suggestions) && suggestions.length > 0;
+    const matchingSuggestions = hasSuggestions && trimmed
+        ? suggestions.filter((item) => matchRanges(item, trimmed, 'contains').length > 0)
+        : [];
 
-    const closePanel = () => {
-        setPanelOpen(false);
-        setCursor(-1);
-    };
-    const runSearch = () => {
-        if (onSearch) onSearch(value);
-        closePanel();
-    };
-    const choose = (row) => {
+    const focusedPanelShown = focusedMode && panelOpen && !disabled && (trimmed ? true : agentRows.length > 0);
+    const suggestionsPanelShown = hasSuggestions && suggestionsOpen && !disabled && matchingSuggestions.length > 0;
+    const useAutocomplete = focusedMode || hasSuggestions;
+    const activePanelShown = focusedMode ? focusedPanelShown : suggestionsPanelShown;
+
+    const chooseFocusedRow = (row) => {
         if (row.kind === 'recent') {
             setValue(row.text);
-            setCursor(-1);
+            setPanelOpen(true);
             inputRef.current?.focus();
             return;
         }
-        if (row.kind === 'result' && onSelect) onSelect(row.item, row.group);
-        if (row.kind === 'seeAll') {
-            runSearch();
-            return;
-        }
-        if (row.kind === 'action' && row.action.props.onSelect) row.action.props.onSelect(value);
-        closePanel();
+        if (row.kind === 'result') onSelect?.(row.item, row.group);
+        else if (row.kind === 'seeAll') onSearch?.(value);
+        else if (row.kind === 'action') row.action.props.onSelect?.(value);
+        setPanelOpen(false);
+    };
+
+    const chooseSuggestion = (text) => {
+        setValue(text);
+        setSuggestionsOpen(false);
+        if (mode === 'basic') onSearch?.(text);
     };
 
     const handleKeyDown = (event) => {
-        if (mode === 'basic' && event.key === 'Enter') {
+        if (mode === 'basic' && event.key === 'Enter' && !suggestionsPanelShown) {
             event.preventDefault();
-            if (onSearch) onSearch(value);
+            onSearch?.(value);
             return;
         }
-        if (focusedMode) {
-            // Tab leaves the field: the panel is not a stop in the order, so it closes.
-            if (event.key === 'Tab') {
-                closePanel();
-                return;
-            }
-            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                event.preventDefault();
-                if (!panelShown) {
-                    setPanelOpen(true);
-                    return;
-                }
-                const step = event.key === 'ArrowDown' ? 1 : -1;
-                setCursor((now) => (rows.length === 0 ? -1 : (now + step + rows.length + (now < 0 && step < 0 ? 1 : 0)) % rows.length));
-                return;
-            }
-            if (event.key === 'Enter') {
-                event.preventDefault();
-                if (!panelShown) {
-                    if (trimmed) runSearch();
-                    return;
-                }
-                if (cursor >= 0 && rows[cursor]) choose(rows[cursor]);
-                else if (trimmed) runSearch();
-                return;
-            }
-            // Esc closes the open panel first; the next one clears, as in active mode.
-            if (event.key === 'Escape' && panelShown) {
-                event.preventDefault();
-                event.stopPropagation();
-                closePanel();
-                return;
-            }
-        }
         if (event.key !== 'Escape') return;
+        if (activePanelShown) {
+            // Close the panel and stop Escape from bubbling to a Modal behind it.
+            event.preventDefault();
+            event.stopPropagation();
+            setPanelOpen(false);
+            setSuggestionsOpen(false);
+            return;
+        }
         // Nothing to clear or close: the key stays with the page.
         if (!hasText && !isCollapsible) return;
         // The browser's own Esc on a search input would clear without telling us.
@@ -266,7 +275,8 @@ const SearchField = ({
 
     const handleBlur = (event) => {
         if (event.relatedTarget?.closest?.('.plus-search-field__panel')) return;
-        if (focusedMode && !rootRef.current?.contains(event.relatedTarget)) closePanel();
+        if (focusedMode && !rootRef.current?.contains(event.relatedTarget)) setPanelOpen(false);
+        if (hasSuggestions && !rootRef.current?.contains(event.relatedTarget)) setSuggestionsOpen(false);
         if (hasText || !isCollapsible) return;
         if (rootRef.current?.contains(event.relatedTarget)) return;
         // The scope list renders in a popup layer outside the root; focus inside it is not leaving.
@@ -326,107 +336,215 @@ const SearchField = ({
     // "All" leads, wherever the caller put it.
     if (scopeOptions) scopeOptions.sort((a, b) => (b.value === ALL) - (a.value === ALL));
 
-    const renderRows = () => {
-        let index = -1;
-        const rowFor = (row, props) => {
-            index += 1;
-            const at = index;
-            return (
-                <OptionRow
-                    key={at}
-                    id={rowId(at)}
-                    highlighted={cursor === at}
-                    spacing="compact"
-                    onMouseEnter={() => setCursor(at)}
-                    onSelect={() => choose(row)}
-                    {...props}
-                />
-            );
-        };
-        if (!trimmed) {
-            return [
-                <OptionRow key="head" kind="group" label={recentLabel} />,
-                ...rows.map((row) => rowFor(row, { label: row.text, elemBefore: <Icon name="clock-rotate-left" /> })),
-            ];
-        }
-        const out = [];
-        if (groups.length === 0) {
-            out.push(<div key="none" className="plus-search-field__none">{`${noMatchesLabel} \u201C${trimmed}\u201D`}</div>);
-        }
-        groups.forEach((group) => {
-            out.push(
-                <OptionRow
-                    key={`g-${group.value}`}
-                    kind="group"
-                    label={group.count === undefined ? group.label : `${group.label} (${group.count})`}
-                />,
-            );
-            group.items.forEach((item) => {
-                out.push(rowFor(
-                    { kind: 'result', group, item },
-                    { label: item.label, description: item.description, elemBefore: item.icon ? <Icon name={item.icon} /> : undefined },
-                ));
-            });
-        });
-        out.push(rowFor({ kind: 'seeAll' }, { label: `${seeAllLabel} \u201C${trimmed}\u201D`, elemBefore: <Icon name="magnifying-glass" /> }));
-        actions.forEach((action) => out.push(rowFor({ kind: 'action', action }, { label: action.props.children })));
-        return out;
+    const setInputRef = (node) => {
+        inputRef.current = node;
+        if (typeof inputRefProp === 'function') inputRefProp(node);
+        else if (inputRefProp) inputRefProp.current = node;
     };
 
-    const field = (
-        <TextField
-            label={name}
-            isLabelHidden
-            name={fieldName}
-            placeholder={placeholder}
-            type="search"
-            spacing={spacing}
-            isDisabled={isDisabled}
-            className="plus-search-field__field"
-            inputRef={(node) => {
-                inputRef.current = node;
-                if (typeof inputRefProp === 'function') inputRefProp(node);
-                else if (inputRefProp) inputRefProp.current = node;
-            }}
+    const renderPanelItem = (row, itemProps) => (
+        <AutocompleteItem
+            key={row.key}
+            value={row.key}
+            label={row.text}
+            render={(sdkProps, sdkState) => (
+                <OptionRow
+                    {...sdkProps}
+                    highlighted={sdkState.highlighted}
+                    spacing="compact"
+                    {...itemProps}
+                />
+            )}
+        />
+    );
+
+    const renderFocusedRows = () => {
+        if (!trimmed) {
+            return (
+                <AutocompleteGroup>
+                    <AutocompleteGroupLabel render={<OptionRow kind="group" label={recentLabel} />} />
+                    {agentRows.map((row) => renderPanelItem(row, {
+                        label: row.text,
+                        elemBefore: <Icon name="clock-rotate-left" />,
+                    }))}
+                </AutocompleteGroup>
+            );
+        }
+        return (
+            <>
+                {groups.length === 0 && (
+                    <div className="plus-search-field__none">{`${noMatchesLabel} \u201C${trimmed}\u201D`}</div>
+                )}
+                {groups.map((group) => (
+                    <AutocompleteGroup key={group.value}>
+                        <AutocompleteGroupLabel
+                            render={(
+                                <OptionRow
+                                    kind="group"
+                                    label={group.count === undefined ? group.label : `${group.label} (${group.count})`}
+                                />
+                            )}
+                        />
+                        {group.items.map((item) => {
+                            const row = rowMap.get(`result:${group.value}:${item.value}`);
+                            return renderPanelItem(row, {
+                                label: item.label,
+                                description: item.description,
+                                elemBefore: item.icon ? <Icon name={item.icon} /> : undefined,
+                            });
+                        })}
+                    </AutocompleteGroup>
+                ))}
+                {renderPanelItem(rowMap.get('seeAll'), {
+                    label: `${seeAllLabel} \u201C${trimmed}\u201D`,
+                    elemBefore: <Icon name="magnifying-glass" />,
+                })}
+                {actions.map((_, i) => {
+                    const row = rowMap.get(`action:${i}`);
+                    return renderPanelItem(row, { label: row.action.props.children });
+                })}
+            </>
+        );
+    };
+
+    const renderSuggestionRows = () => matchingSuggestions.map((text) => (
+        renderPanelItem({ key: text, text }, { label: text })
+    ));
+
+    const controlProps = {
+        id: fieldId,
+        name: fieldName,
+        placeholder,
+        type: 'search',
+        disabled,
+        ref: setInputRef,
+        className: 'plus-field__control plus-text-field__control',
+        onKeyDown: handleKeyDown,
+        'data-testid': testId,
+    };
+
+    const fieldBox = (inputElement) => (
+        <FieldFrame disabled={disabled} className="plus-text-field plus-search-field__field">
+            <FieldLabel htmlFor={fieldId} hidden>
+                {name}
+            </FieldLabel>
+            <FieldBox
+                spacing={spacing}
+                disabled={disabled}
+                elemBefore={loading
+                    ? <Spinner size={16} label="Searching" className="plus-search-field__spinner" />
+                    : <i className={iconClass('magnifying-glass')} aria-hidden="true" />}
+                elemAfter={hasText && !disabled ? (
+                    <IconButton
+                        icon="xmark"
+                        label={clearLabel}
+                        appearance="subtle"
+                        spacing={spacing}
+                        className="plus-search-field__clear"
+                        onClick={clear}
+                    />
+                ) : null}
+            >
+                {inputElement}
+            </FieldBox>
+        </FieldFrame>
+    );
+
+    const panelRowsForAgent = focusedMode
+        ? agentRows
+        : matchingSuggestions.map((text) => ({ text }));
+
+    const field = useAutocomplete ? (
+        <SdkAutocomplete
             value={value}
-            onChange={(event) => {
-                setValue(event.target.value);
+            open={activePanelShown}
+            filter={false}
+            openOnFocus={focusedMode}
+            modal={false}
+            disabled={disabled}
+            onOpenChange={(next, details) => {
                 if (focusedMode) {
-                    setPanelOpen(true);
-                    setCursor(-1);
+                    if (next) setPanelOpen(true);
+                    else if (details.reason !== 'input-change' && details.reason !== 'item-press') setPanelOpen(false);
+                } else if (!next) {
+                    setSuggestionsOpen(false);
                 }
             }}
-            onFocus={focusedMode ? () => setPanelOpen(true) : undefined}
-            onClick={focusedMode ? () => setPanelOpen(true) : undefined}
-            onKeyDown={handleKeyDown}
-            {...(focusedMode ? {
-                role: 'combobox',
-                'aria-expanded': panelShown,
-                'aria-controls': panelShown ? listId : undefined,
-                'aria-activedescendant': activeId,
-                'aria-autocomplete': 'list',
-                autoComplete: 'off',
-            } : {})}
-            testId={testId}
-            elemBeforeInput={loading
-                ? <Spinner size={16} label="Searching" className="plus-search-field__spinner" />
-                : <i className={iconClass('magnifying-glass')} aria-hidden="true" />}
-            elemAfterInput={hasText && !isDisabled ? (
-                <IconButton
-                    icon="xmark"
-                    label={clearLabel}
-                    appearance="subtle"
-                    spacing={spacing}
-                    className="plus-search-field__clear"
-                    onClick={clear}
-                />
-            ) : null}
-        />
+            onValueChange={(next, details) => {
+                if (details.reason === 'item-press') {
+                    details.cancel();
+                    if (focusedMode) {
+                        const key = details.item?.value ?? next;
+                        const row = rowMap.get(key);
+                        if (row) chooseFocusedRow(row);
+                    } else {
+                        chooseSuggestion(next);
+                    }
+                    return;
+                }
+                if (details.reason === 'clear-press' || details.reason === 'escape-key') {
+                    details.cancel();
+                    return;
+                }
+                setValue(next);
+                if (focusedMode) setPanelOpen(true);
+                else setSuggestionsOpen(next.trim() !== '');
+            }}
+            onSubmit={(submittedValue, details) => {
+                details.event?.preventDefault();
+                if (focusedMode) {
+                    if (submittedValue.trim()) {
+                        onSearch?.(submittedValue);
+                        setPanelOpen(false);
+                    }
+                } else if (mode === 'basic') {
+                    onSearch?.(submittedValue);
+                    setSuggestionsOpen(false);
+                }
+            }}
+        >
+            {fieldBox(
+                <AutocompleteInput
+                    {...controlProps}
+                    autoComplete="off"
+                    onClick={focusedMode ? () => setPanelOpen(true) : undefined}
+                />,
+            )}
+            <AutocompleteContent
+                anchor={rootElement}
+                container={panelContainer}
+                side="bottom"
+                align="start"
+                sideOffset={POPUP_OFFSET}
+                className="plus-popup plus-search-field__popup"
+                onPointerDown={(event) => event.stopPropagation()}
+                onMouseDown={(event) => event.preventDefault()}
+            >
+                <PanelAgent
+                    rows={panelRowsForAgent}
+                    onChoose={(row) => (focusedMode ? chooseFocusedRow(row) : chooseSuggestion(row.text))}
+                >
+                    <AutocompleteList
+                        aria-label={panelLabel}
+                        className="plus-search-field__panel"
+                        render={({ 'aria-labelledby': _ignored, ...listProps }) => <div {...listProps} />}
+                    >
+                        {focusedMode ? renderFocusedRows() : renderSuggestionRows()}
+                    </AutocompleteList>
+                </PanelAgent>
+            </AutocompleteContent>
+        </SdkAutocomplete>
+    ) : fieldBox(
+        <SdkInput
+            {...controlProps}
+            value={value}
+            onValueChange={(next) => setValue(next)}
+        />,
     );
 
     return (
         <div
-            ref={rootRef}
+            ref={setRoot}
             className={clsx(
                 'plus-search-field',
                 `plus-search-field--${spacing}`,
@@ -434,7 +552,7 @@ const SearchField = ({
                 motion && `plus-search-field--${motion}`,
                 className,
             )}
-            onBlur={open && (isCollapsible || focusedMode) ? handleBlur : undefined}
+            onBlur={open && (isCollapsible || useAutocomplete) ? handleBlur : undefined}
             data-mode={mode}
             {...props}
         >
@@ -446,7 +564,7 @@ const SearchField = ({
                             className="plus-search-field__scope"
                             spacing={spacing}
                             isSearchable={false}
-                            isDisabled={isDisabled}
+                            isDisabled={disabled}
                             options={scopeOptions}
                             value={scope}
                             onChange={(next) => {
@@ -456,29 +574,6 @@ const SearchField = ({
                         />
                     )}
                     {field}
-                    {focusedMode && (
-                        <Popup
-                            anchor={rootRef}
-                            show={panelShown}
-                            triggerType="manual"
-                            placement="bottom-start"
-                            label={panelLabel}
-                            initialFocus={false}
-                            container={panelContainer}
-                            className="plus-search-field__popup"
-                        >
-                            <div
-                                id={listId}
-                                role="listbox"
-                                aria-label={panelLabel}
-                                className="plus-search-field__panel"
-                                onMouseDown={(event) => event.preventDefault()}
-                                onMouseLeave={() => setCursor(-1)}
-                            >
-                                {renderRows()}
-                            </div>
-                        </Popup>
-                    )}
                 </>
             ) : (
                 <span ref={iconRef} className="plus-search-field__icon">
@@ -487,7 +582,7 @@ const SearchField = ({
                         label={name}
                         tooltip={name}
                         appearance="subtle"
-                        disabled={isDisabled}
+                        disabled={disabled}
                         onClick={openField}
                     />
                 </span>
@@ -526,6 +621,8 @@ SearchField.propTypes = {
     })),
     /** `focused` panel: recent searches shown when the field is focused and empty. */
     recent: PropTypes.arrayOf(PropTypes.string),
+    /** `active` and `basic` modes: suggestions shown under the field as the user types. Ignored in `focused` mode. */
+    suggestions: PropTypes.arrayOf(PropTypes.string),
     /** `focused` panel: `(item, group)` called when a match is chosen. */
     onSelect: PropTypes.func,
     /** `focused` panel: the optional last row, as `<SearchFieldAction onSelect>`. It is a slot, not a prop. */
@@ -551,6 +648,8 @@ SearchField.propTypes = {
     /** `default` draws 40; `compact` draws 32. Bars pass `compact`. */
     spacing: PropTypes.oneOf(SEARCH_FIELD_SPACINGS),
     /** Dims the field and blocks typing. */
+    disabled: PropTypes.bool,
+    /** Deprecated alias for `disabled`. */
     isDisabled: PropTypes.bool,
     /** The clear button's name. */
     clearLabel: PropTypes.string,

@@ -107,9 +107,10 @@
     }
 }
 
-// The focused mode's results panel: a Popup at the field's width, rows on the
-// shared option row. The Popup draws the surface and its own open and close.
+// The focused mode's and suggestions' results panel: a Popup surface at the field's
+// width, rows on the shared option row.
 .plus-search-field__popup.plus-popup {
+    z-index: var(--layer-popup);
     padding: var(--dropdown-menu-pad);
 }
 

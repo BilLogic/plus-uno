@@ -280,6 +280,8 @@ export const LessonComplete = {
         await expect(canvas.getAllByText('Asking Questions to Guide Thinking')[0]).toBeInTheDocument();
         await expect(canvas.getByText('Assigned by Sam R. · Nov 17')).toBeInTheDocument();
         await expect(canvas.getAllByText('12 min')[0]).toBeInTheDocument();
+        // Resting the pointer on the Flag holds its countdown, so the story stays on it.
+        await userEvent.hover(flag);
     },
 };
 

@@ -357,3 +357,21 @@ describe('TextArea, invalid', () => {
         expect(container.querySelector('.plus-field__invalid-icon')).toBeNull();
     });
 });
+
+describe('TextArea, bare prop names and onValueChange', () => {
+    it('supports disabled, readOnly, required, invalid and onValueChange', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        const { rerender } = render(
+            <TextArea label="Session notes" required invalid errorMessage="Required." onValueChange={onValueChange} />,
+        );
+        expect(field()).toBeRequired();
+        expect(field()).toHaveAttribute('aria-invalid', 'true');
+        await user.type(field(), 'Done');
+        expect(onValueChange).toHaveBeenLastCalledWith('Done', expect.objectContaining({ reason: 'input-change' }));
+        rerender(<TextArea label="Session notes" readOnly />);
+        expect(field()).toHaveAttribute('readonly');
+        rerender(<TextArea label="Session notes" disabled />);
+        expect(field()).toBeDisabled();
+    });
+});

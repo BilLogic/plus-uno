@@ -4,7 +4,7 @@ import { Radio as BaseRadio } from '@base-ui/react/radio';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import useFieldId from '../useFieldId';
 import { choiceClasses, activateChoiceTile } from '../choiceItem';
-import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription } from '@/lib/field';
+import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription, useFieldsetDisabled } from '@/lib/field';
 import './Radio.scss';
 
 /**
@@ -64,6 +64,8 @@ const Radio = ({
     ...props
 }) => {
     const fieldId = useFieldId(id);
+    const fieldsetDisabled = useFieldsetDisabled();
+    const disabled = isDisabled || fieldsetDisabled;
     const isControlled = isChecked !== undefined;
     const isTile = appearance === 'tile';
     const isSoft = appearance === 'soft';
@@ -96,6 +98,7 @@ const Radio = ({
         <BaseRadio.Root
             id={fieldId}
             value={value}
+            disabled={disabled}
             onFocus={onFocus}
             onBlur={onBlur}
             onClick={onClick}
@@ -111,7 +114,7 @@ const Radio = ({
 
     return (
         <FieldFrame
-            disabled={isDisabled}
+            disabled={disabled}
             invalid={isInvalid}
             className={wrapperClasses}
             style={style}
@@ -126,7 +129,7 @@ const Radio = ({
                 {grouped ? radioControl : (
                     <BaseRadioGroup
                         name={name}
-                        disabled={isDisabled}
+                        disabled={disabled}
                         readOnly={isReadOnly}
                         required={isRequired}
                         onValueChange={handleValueChange}

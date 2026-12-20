@@ -5,3 +5,12 @@ import '@testing-library/jest-dom';
 // imports, so every file that reaches the barrel gets it.
 globalThis.CSS = globalThis.CSS || {};
 if (typeof globalThis.CSS.supports !== 'function') globalThis.CSS.supports = () => false;
+
+// jsdom hides every `[popover]` as browsers do, but has no `showPopover` to
+// show one, so an open ui-sdk popup would read as hidden. ui-sdk unmounts a
+// closed popup, so an element that is there is open.
+if (typeof document !== 'undefined' && typeof HTMLElement.prototype.showPopover !== 'function') {
+    const shown = document.createElement('style');
+    shown.textContent = '[popover] { display: block; }';
+    document.head.append(shown);
+}

@@ -2,7 +2,7 @@
 
 # SearchField
 
-Search field: find a record by typing. It is a TextField with a search icon before the text and a clear button after it, and its label is hidden: the placeholder names the scope ("Search students"). `mode="active"` reports the text on every keystroke through `onValueChange`. Hold the rows yourself and filter them (sync), or give `loadResults` for a list on a server (async): it is asked after a short pause, and what it returns goes to `onResults`. Results show in the results area, never under the field. While results load, a Spinner takes the search icon's place. `isCollapsible` starts as an icon button that grows into the field and collapses when left empty. Esc clears the text; a second Esc closes the field and returns focus to the icon. `scopes` puts a scope filter before the field, with "All" first and selected. `mode="basic"` runs `onSearch(text)` on Enter and does no work per keystroke: it never calls `loadResults`. `name` is the input's form key, so a plain form submits the text under it. `mode="focused"` opens a panel (a Popup) under the field. On focus with no text it lists `recent` searches; while typing it lists matches grouped by type, then a last "See all" row that acts as a basic search. Arrow keys move through the rows, Enter chooses, Esc closes the panel. A `SearchFieldAction` child is the optional last row.
+Search field: find a record by typing. Built on `lib/field` and ui-sdk's `Input` (or `Autocomplete` for `mode="focused"` and `suggestions`), with a search icon before the text and a clear button after it. Its label is hidden: the placeholder names the scope ("Search students").
 
 **Import:** `import { SearchField } from '@/components';`
 
@@ -12,7 +12,7 @@ Search field: find a record by typing. It is a TextField with a search icon befo
 
 **Source:** `design-system/src/components/forms-and-inputs/SearchField/SearchField.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/SearchField/SearchField.stories.jsx` — Overview, Active, Spacing, Filled, ButtonInside, Disabled, Loading, Async, Collapsible, Scopes, CollapsibleScopes, Basic, Focused, FocusedKeyboard, Interactive, Overflow
+**Stories:** `design-system/src/components/forms-and-inputs/SearchField/SearchField.stories.jsx` — Overview, Active, Spacing, Filled, ButtonInside, Disabled, Loading, Async, Collapsible, Scopes, CollapsibleScopes, Basic, Focused, FocusedKeyboard, Interactive, Suggestions, Overflow
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/SearchField/SearchField.mdx`
 
@@ -20,7 +20,7 @@ Search field: find a record by typing. It is a TextField with a search icon befo
 
 ## Usage
 
-Use `SearchField` to find a record by typing. In `active` and `basic` modes, matches appear in the table or list being searched, never under the field: the count sits in that header, and the no-matches message in its body.
+Use `SearchField` to find a record by typing. In `active` and `basic` modes, matches appear in the table or list being searched, never under the field: the count sits in that header, and the no-matches message in its body. Pass `suggestions` (an array of strings) in `active` or `basic` mode to suggest matching queries in the panel as someone types; choosing a suggestion fills the field (and runs `onSearch` in `basic` mode).
 
 `mode` picks when the search runs. The default, `active`, filters rows as you type through `onValueChange`. `basic` runs `onSearch(text)` on Enter and nothing per keystroke, for a search too heavy to run on every keystroke; it never calls `loadResults`. `focused` opens a panel under the field, for jumping to a record from anywhere: matches are grouped by type and chosen through `onSelect`, and Enter or the See all row runs `onSearch` as a basic search.
 
@@ -108,8 +108,8 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | Key | What it does |
 | --- | --- |
 | Esc | Clears the text. When already empty and starting as an icon, closes the field and returns focus to the icon. In `focused`, an open panel closes first and keeps the text; the next Esc clears. |
-| Enter | In `basic`, runs `onSearch` with the text. In `focused`, chooses the row under the cursor; with no row under the cursor, runs `onSearch` when there is text. |
-| Arrow down and up | Inside the scope list, move and choose. In `focused`, open the closed panel, then move through its rows and wrap at either end. |
+| Enter | In `basic`, runs `onSearch` with the text (or chooses the highlighted suggestion). In `focused`, chooses the highlighted row; with no row highlighted, runs `onSearch` when there is text. |
+| Arrow down and up | Inside the scope list, move and choose. In `focused` or when `suggestions` are open, open the panel and move through its rows. |
 | Tab | In `focused`, leaves the field and closes the panel; the panel is not a tab stop. |
 
 ### Tokens
@@ -136,36 +136,38 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `placeholder` | string (required) | — | Names the scope ("Search students"). Required: the label is hidden, so this is what a sighted person reads, and it names the collapsed icon and its tooltip. |
 | `label` | string | — | The accessible name, when it should differ from the placeholder. |
 | `name` | string | — | Form key of the input: a plain form submits the search text under it. |
-| `mode` | enum | `'active'` | `active` filters on each keystroke through `onValueChange`. `basic` runs `onSearch` on Enter and nothing per keystroke. `focused` adds the results panel. |
+| `mode` | enum | — | `active` filters on each keystroke through `onValueChange`. `basic` runs `onSearch` on Enter and nothing per keystroke. `focused` adds the results panel. |
 | `value` | string | — | The search text, when the caller holds it. Pair with `onValueChange`. |
-| `defaultValue` | string | `''` | Starting text when the field holds its own. |
+| `defaultValue` | string | — | Starting text when the field holds its own. |
 | `onValueChange` | func | — | `(text)`: called on every edit, on Esc and on the clear button. |
 | `loadResults` | func | — | `(text, { offset, limit, scope })` → `Promise<{ results, total }>`. Asked on first render (so `onResults` fires without typing) and after a short pause in typing; an older answer never replaces a newer one. `scope` is sent when `scopes` is set. |
 | `onResults` | func | — | `({ results, total })`: called with each answer of `loadResults`. |
 | `onSearch` | func | — | `(text)`: the search to run. Called on Enter in `basic`, and on Enter or the "See all" row in `focused`. |
 | `results` | arrayOf | — | `focused` panel: groups of matches, `{ value, label, count?, items: [{ value, label, description?, icon? }] }`. Feed it from `onResults`, or filter your own rows. |
 | `recent` | arrayOf | — | `focused` panel: recent searches shown when the field is focused and empty. |
+| `suggestions` | arrayOf | — | `active` and `basic` modes: suggestions shown under the field as the user types. Ignored in `focused` mode. |
 | `onSelect` | func | — | `focused` panel: `(item, group)` called when a match is chosen. |
 | `children` | node | — | `focused` panel: the optional last row, as `<SearchFieldAction onSelect>`. It is a slot, not a prop. |
-| `isLoading` | bool | `false` | A search is running. A Spinner takes the search icon's place. `loadResults` sets this by itself. |
-| `isCollapsible` | bool | `false` | Starts as an icon button that grows into the field and collapses when left empty. |
-| `defaultOpen` | bool | `false` | With `isCollapsible`, starts open. |
+| `isLoading` | bool | — | A search is running. A Spinner takes the search icon's place. `loadResults` sets this by itself. |
+| `isCollapsible` | bool | — | Starts as an icon button that grows into the field and collapses when left empty. |
+| `defaultOpen` | bool | — | With `isCollapsible`, starts open. |
 | `scopes` | arrayOf | — | Scope filter before the field: `{ value, label, count? }`. "All" is added first and selected unless given. |
 | `scope` | string | — | The chosen scope value, when the caller holds it. Pair with `onScopeChange`. |
-| `defaultScope` | string | `ALL` | Starting scope when the field holds its own. `all` by default. |
+| `defaultScope` | string | — | Starting scope when the field holds its own. `all` by default. |
 | `onScopeChange` | func | — | `(value)`: called when another scope is chosen. |
-| `spacing` | enum | `'default'` | `default` draws 40; `compact` draws 32. Bars pass `compact`. |
-| `isDisabled` | bool | `false` | Dims the field and blocks typing. |
-| `clearLabel` | string | `'Clear search'` | The clear button's name. |
-| `panelLabel` | string | `'Suggestions'` | The focused panel's accessible name. |
-| `recentLabel` | string | `'Recent searches'` | The group heading over recent searches. |
-| `noMatchesLabel` | string | `'No matches for'` | Starts the empty-results line; the typed text follows in quotes. |
-| `seeAllLabel` | string | `'See all results for'` | Starts the last row's label; the typed text follows in quotes. |
-| `defaultPanelOpen` | bool | `false` | `focused` panel: starts open without focus, for a picture of the open panel. |
+| `spacing` | enum | — | `default` draws 40; `compact` draws 32. Bars pass `compact`. |
+| `disabled` | bool | — | Dims the field and blocks typing. |
+| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
+| `clearLabel` | string | — | The clear button's name. |
+| `panelLabel` | string | — | The focused panel's accessible name. |
+| `recentLabel` | string | — | The group heading over recent searches. |
+| `noMatchesLabel` | string | — | Starts the empty-results line; the typed text follows in quotes. |
+| `seeAllLabel` | string | — | Starts the last row's label; the typed text follows in quotes. |
+| `defaultPanelOpen` | bool | — | `focused` panel: starts open without focus, for a picture of the open panel. |
 | `panelContainer` | object | — | `focused` panel: the element the panel mounts in instead of the page, so a picture keeps it inside its frame. |
-| `scopeLabel` | string | `'Search scope'` | The scope filter's accessible name. |
+| `scopeLabel` | string | — | The scope filter's accessible name. |
 | `inputRef` | func or shape or any | — | Ref to the underlying `<input>`. |
-| `className` | string | `''` | Extra class on the outer wrapper. |
+| `className` | string | — | Extra class on the outer wrapper. |
 | `testId` | string | — | Maps to `data-testid` on the input. |
 
 ## Variants
@@ -178,7 +180,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--control-md` · `--dropdown-menu-max-height` · `--dropdown-menu-pad` · `--ds-background-input` · `--ds-border-input` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text-subtle` · `--field-width-md` · `--inline-sm` · `--pad-x-md` · `--pad-y-md` · `--radius-control-md`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--control-md` · `--dropdown-menu-max-height` · `--dropdown-menu-pad` · `--ds-background-input` · `--ds-border-input` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text-subtle` · `--field-width-md` · `--inline-sm` · `--layer-popup` · `--pad-x-md` · `--pad-y-md` · `--radius-control-md`
 
 From `design-system/src/components/forms-and-inputs/SearchField/SearchField.scss`. Override these through the token layer, never with a literal.
 

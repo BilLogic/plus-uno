@@ -19,8 +19,8 @@ export default {
         children: { table: { disable: true } },
         legend: { control: 'text', table: { category: 'Content' } },
         labelMarker: { control: 'radio', options: [undefined, 'optional', 'required'], table: { category: 'Content' } },
-        isDisabled: { control: 'boolean', table: { category: 'Behavior' } },
-        isRequired: { control: 'boolean', table: { category: 'Behavior' } },
+        disabled: { control: 'boolean', table: { category: 'Behavior' } },
+        required: { control: 'boolean', table: { category: 'Behavior' } },
         error: { control: 'text', table: { category: 'Behavior' } },
     },
 };
@@ -88,7 +88,7 @@ export const WithRequiredAndError = () => (
 /** One story per state, for the Examples tab. */
 export const Required = {
     render: () => (
-        <Fieldset legend="Notify me by" isRequired labelMarker="required">
+        <Fieldset legend="Notify me by" required labelMarker="required">
             <Checkbox name="fs-ex-required" label="Email" />
             <Checkbox name="fs-ex-required-2" label="Text" />
         </Fieldset>
@@ -118,7 +118,7 @@ export const Invalid = {
 
 export const Disabled = {
     render: () => (
-        <Fieldset legend="Notify me by" isDisabled>
+        <Fieldset legend="Notify me by" disabled>
             <Checkbox name="fs-ex-disabled" label="Email" />
         </Fieldset>
     ),
@@ -128,7 +128,7 @@ export const Disabled = {
 };
 
 export const Interactive = {
-    args: { legend: 'Notify me by', isRequired: false, isDisabled: false, error: '' },
+    args: { legend: 'Notify me by', required: false, disabled: false, error: '' },
     render: (args) => (
         <Fieldset {...args}>
             <Checkbox name="fs-playground" label="Email" />
