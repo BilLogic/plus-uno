@@ -78,11 +78,11 @@ A text field is an input that allows a user to write or edit text.
 
 ## Behavior
 
-<ComponentExample of={TextFieldStories.NumberSteppers} title="Number" description="With type number the steppers sit after the control, minus before plus, named for the field they change." />
+<ComponentExample of={TextFieldStories.NumberSteppers} title="Number" description="With type number the steppers sit after the control, minus before plus, named for the field they change. They move along multiples of step, counted from min or 0." />
 
 <ComponentExample of={TextFieldStories.NumberEmptyIsNotZero} title="Empty number" description="An empty field stays empty, and stepping from it starts at 0 or the nearest bound." />
 
-<ComponentExample of={TextFieldStories.NumberClampOnBlur} title="Clamp on blur" description="A typed value outside min and max is brought inside when the field loses focus." />
+<ComponentExample of={TextFieldStories.NumberClampOnBlur} title="Clamp on blur" description="A typed value outside min and max is brought inside when the field loses focus, and rounded to step. Set step to 0.1 or 0.5 to allow decimals." />
 
 <ComponentExample of={TextFieldStories.Search} title="Search" description="The magnifier goes in the before slot, with a visually hidden label." />
 

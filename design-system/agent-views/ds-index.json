@@ -14216,8 +14216,8 @@
 						"node": "20981:791",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20981-791",
 						"variantProps": {
-							"required?": "isRequired",
-							"state": "isDisabled"
+							"required?": "required",
+							"state": "disabled"
 						}
 					}
 				],
@@ -30612,7 +30612,7 @@
 							"isCollapsible": "isCollapsible",
 							"defaultOpen": "defaultOpen",
 							"isLoading": "isLoading",
-							"isDisabled": "isDisabled"
+							"disabled": "disabled"
 						}
 					}
 				],
@@ -40097,7 +40097,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "`type=\"number\"`: lower bound. A typed value below it is raised to it when committed.",
+					"description": "`type=\"number\"`: lower bound, and where the `step` grid starts (0 without it). A typed value below it is raised to it on blur or Enter.",
 					"deprecated": null
 				},
 				{
@@ -40106,7 +40106,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "`type=\"number\"`: upper bound. A typed value above it is lowered to it when committed.",
+					"description": "`type=\"number\"`: upper bound. A typed value above it is lowered to it on blur or Enter.",
 					"deprecated": null
 				},
 				{
@@ -40115,7 +40115,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "`type=\"number\"`: how much a stepper changes the value.",
+					"description": "`type=\"number\"`: the grid of allowed values, counted from `min` or 0. Steppers move to the next value on it, and a typed value is rounded to it on blur or Enter. Set `0.1` or `0.5` to allow decimals.",
 					"deprecated": null
 				},
 				{
@@ -40169,7 +40169,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Called on every edit with the change event. Number steppers and clamping call it with `{ target: { name, value, type: \"number\" } }`, the value as text.",
+					"description": "Called on every edit with the change event. `type=\"number\"` calls it when the value changes, so not for half-typed text, with `{ target: { name, value, type: \"number\" } }`, the value as text.",
 					"deprecated": null
 				},
 				{
@@ -40187,7 +40187,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Called with the blur event when the input loses focus. A number field is clamped to `min` and `max` on commit.",
+					"description": "Called with the blur event when the input loses focus. A number field is first rounded to `step` and kept within `min` and `max`.",
 					"deprecated": null
 				},
 				{
@@ -40434,17 +40434,17 @@
 					"| `elemAfterInput` | node | — | After the control. A string is a text affix; a node is rendered as given. |\n",
 					"| `type` | string | — | `number` shows steppers; `password` shows a visibility toggle. |\n",
 					"| `maxLength` | number | — | Limits the length and shows a count on the right of the caption. |\n",
-					"| `min` | number | — | `type=\"number\"`: lower bound. A typed value below it is raised to it when committed. |\n",
-					"| `max` | number | — | `type=\"number\"`: upper bound. A typed value above it is lowered to it when committed. |\n",
-					"| `step` | number | — | `type=\"number\"`: how much a stepper changes the value. |\n",
+					"| `min` | number | — | `type=\"number\"`: lower bound, and where the `step` grid starts (0 without it). A typed value below it is raised to it on blur or Enter. |\n",
+					"| `max` | number | — | `type=\"number\"`: upper bound. A typed value above it is lowered to it on blur or Enter. |\n",
+					"| `step` | number | — | `type=\"number\"`: the grid of allowed values, counted from `min` or 0. Steppers move to the next value on it, and a typed value is rounded to it on blur or Enter. Set `0.1` or `0.5` to allow decimals. |\n",
 					"| `onSave` | func | — | Subtle only: called on blur or Enter with the new value. Throw or reject to keep the field open in `invalid`. |\n",
 					"| `autoComplete` | string | — | Browser autofill token, e.g. `email`, `current-password`, `one-time-code`. |\n",
 					"| `className` | string | — | Extra class on the outer field wrapper, beside `plus-text-field`. |\n",
 					"| `style` | object | — | Inline style on the outer field wrapper. |\n",
 					"| `onValueChange` | func | — | Called with `(value, details)` when the value changes (a string, or a number or `null` for `type=\"number\"`). |\n",
-					"| `onChange` | func | — | Called on every edit with the change event. Number steppers and clamping call it with `{ target: { name, value, type: \"number\" } }`, the value as text. |\n",
+					"| `onChange` | func | — | Called on every edit with the change event. `type=\"number\"` calls it when the value changes, so not for half-typed text, with `{ target: { name, value, type: \"number\" } }`, the value as text. |\n",
 					"| `onFocus` | func | — | Called with the focus event when the input gains focus. |\n",
-					"| `onBlur` | func | — | Called with the blur event when the input loses focus. A number field is clamped to `min` and `max` on commit. |\n",
+					"| `onBlur` | func | — | Called with the blur event when the input loses focus. A number field is first rounded to `step` and kept within `min` and `max`. |\n",
 					"| `onKeyDown` | func | — | Called with the keydown event before the field handles it. Call `event.preventDefault()` to skip a subtle field's own key handling. |\n",
 					"| `testId` | string | — | Maps to `data-testid`, for test queries. |\n",
 					"\n",

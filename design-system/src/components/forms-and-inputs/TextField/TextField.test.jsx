@@ -299,6 +299,26 @@ describe('TextField, number', () => {
         expect(onChange).toHaveBeenLastCalledWith({ target: { name: undefined, value: '2', type: 'number' } });
     });
 
+    it('moves a value off the step grid to the next one on it', async () => {
+        number({ defaultValue: 5, step: 2 });
+        await press('Increase');
+        expect(input()).toHaveValue('6');
+    });
+
+    it('rounds a typed value to step on blur, and keeps decimals that step allows', async () => {
+        const user = userEvent.setup();
+        const { unmount } = number({});
+        await user.type(input(), '2.4');
+        expect(input()).toHaveValue('2.4');
+        await user.tab();
+        expect(input()).toHaveValue('2');
+        unmount();
+        number({ step: 0.1 });
+        await user.type(input(), '2.4');
+        await user.tab();
+        expect(input()).toHaveValue('2.4');
+    });
+
     it('starts from 0 when empty: empty is not 0', async () => {
         number({});
         expect(input()).toHaveValue('');

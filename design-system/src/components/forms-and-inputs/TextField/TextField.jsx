@@ -146,6 +146,7 @@ const TextField = (rawProps) => {
 
     const handleNumberValueChange = (next, details) => {
         setMissing(false);
+        if (value === undefined) setTypedLength(String(next ?? '').length);
         onValueChange?.(next, details);
         if (onChange) {
             onChange({ target: { name, value: next === null ? '' : String(next), type: 'number' } });
@@ -405,11 +406,11 @@ TextField.propTypes = {
     type: PropTypes.string,
     /** Limits the length and shows a count on the right of the caption. */
     maxLength: PropTypes.number,
-    /** `type="number"`: lower bound. A typed value below it is raised to it when committed. */
+    /** `type="number"`: lower bound, and where the `step` grid starts (0 without it). A typed value below it is raised to it on blur or Enter. */
     min: PropTypes.number,
-    /** `type="number"`: upper bound. A typed value above it is lowered to it when committed. */
+    /** `type="number"`: upper bound. A typed value above it is lowered to it on blur or Enter. */
     max: PropTypes.number,
-    /** `type="number"`: how much a stepper changes the value. */
+    /** `type="number"`: the grid of allowed values, counted from `min` or 0. Steppers move to the next value on it, and a typed value is rounded to it on blur or Enter. Set `0.1` or `0.5` to allow decimals. */
     step: PropTypes.number,
     /** Subtle only: called on blur or Enter with the new value. Throw or reject to keep the field open in `invalid`. */
     onSave: PropTypes.func,
@@ -421,11 +422,11 @@ TextField.propTypes = {
     style: PropTypes.object,
     /** Called with `(value, details)` when the value changes (a string, or a number or `null` for `type="number"`). */
     onValueChange: PropTypes.func,
-    /** Called on every edit with the change event. Number steppers and clamping call it with `{ target: { name, value, type: "number" } }`, the value as text. */
+    /** Called on every edit with the change event. `type="number"` calls it when the value changes, so not for half-typed text, with `{ target: { name, value, type: "number" } }`, the value as text. */
     onChange: PropTypes.func,
     /** Called with the focus event when the input gains focus. */
     onFocus: PropTypes.func,
-    /** Called with the blur event when the input loses focus. A number field is clamped to `min` and `max` on commit. */
+    /** Called with the blur event when the input loses focus. A number field is first rounded to `step` and kept within `min` and `max`. */
     onBlur: PropTypes.func,
     /** Called with the keydown event before the field handles it. Call `event.preventDefault()` to skip a subtle field's own key handling. */
     onKeyDown: PropTypes.func,

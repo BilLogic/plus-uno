@@ -11,6 +11,7 @@ import {
     AutocompleteItem,
     AutocompleteList,
 } from '@ui-sdk/react/autocomplete';
+import { matchRanges } from '@ui-sdk/core/text-match';
 import Select from '../Select/Select';
 import { IconButton } from '../IconButton/IconButton';
 import Icon from '../../images-and-icons/Icon';
@@ -19,6 +20,7 @@ import OptionRow from '../_internal/OptionRow';
 import useFieldId from '../useFieldId';
 import { FieldBox, FieldFrame, FieldLabel } from '@/lib/field';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { POPUP_OFFSET } from '@/lib/overlay';
 import { resolveLegacyProps } from '@/lib/legacyProps';
 import { iconClass } from '../../../lib/icon';
 import './SearchField.scss';
@@ -210,7 +212,7 @@ const SearchField = (rawProps) => {
 
     const hasSuggestions = !focusedMode && Array.isArray(suggestions) && suggestions.length > 0;
     const matchingSuggestions = hasSuggestions && trimmed
-        ? suggestions.filter((item) => item.toLowerCase().includes(trimmed.toLowerCase()))
+        ? suggestions.filter((item) => matchRanges(item, trimmed, 'contains').length > 0)
         : [];
 
     const focusedPanelShown = focusedMode && panelOpen && !disabled && (trimmed ? true : agentRows.length > 0);
@@ -334,7 +336,7 @@ const SearchField = (rawProps) => {
         else if (inputRefProp) inputRefProp.current = node;
     };
 
-    const renderFocusedItem = (row, itemProps) => (
+    const renderPanelItem = (row, itemProps) => (
         <AutocompleteItem
             key={row.key}
             value={row.key}
@@ -344,8 +346,6 @@ const SearchField = (rawProps) => {
                     {...sdkProps}
                     highlighted={sdkState.highlighted}
                     spacing="compact"
-                    role={sdkProps.role}
-                    aria-selected={sdkProps['aria-selected']}
                     {...itemProps}
                 />
             )}
@@ -357,7 +357,7 @@ const SearchField = (rawProps) => {
             return (
                 <AutocompleteGroup>
                     <AutocompleteGroupLabel render={<OptionRow kind="group" label={recentLabel} />} />
-                    {agentRows.map((row) => renderFocusedItem(row, {
+                    {agentRows.map((row) => renderPanelItem(row, {
                         label: row.text,
                         elemBefore: <Icon name="clock-rotate-left" />,
                     }))}
@@ -381,7 +381,7 @@ const SearchField = (rawProps) => {
                         />
                         {group.items.map((item) => {
                             const row = rowMap.get(`result:${group.value}:${item.value}`);
-                            return renderFocusedItem(row, {
+                            return renderPanelItem(row, {
                                 label: item.label,
                                 description: item.description,
                                 elemBefore: item.icon ? <Icon name={item.icon} /> : undefined,
@@ -389,34 +389,20 @@ const SearchField = (rawProps) => {
                         })}
                     </AutocompleteGroup>
                 ))}
-                {renderFocusedItem(rowMap.get('seeAll'), {
+                {renderPanelItem(rowMap.get('seeAll'), {
                     label: `${seeAllLabel} \u201C${trimmed}\u201D`,
                     elemBefore: <Icon name="magnifying-glass" />,
                 })}
                 {actions.map((_, i) => {
                     const row = rowMap.get(`action:${i}`);
-                    return renderFocusedItem(row, { label: row.action.props.children });
+                    return renderPanelItem(row, { label: row.action.props.children });
                 })}
             </>
         );
     };
 
     const renderSuggestionRows = () => matchingSuggestions.map((text) => (
-        <AutocompleteItem
-            key={text}
-            value={text}
-            label={text}
-            render={(sdkProps, sdkState) => (
-                <OptionRow
-                    {...sdkProps}
-                    highlighted={sdkState.highlighted}
-                    spacing="compact"
-                    role={sdkProps.role}
-                    aria-selected={sdkProps['aria-selected']}
-                    label={text}
-                />
-            )}
-        />
+        renderPanelItem({ key: text, text }, { label: text })
     ));
 
     const controlProps = {
@@ -523,7 +509,7 @@ const SearchField = (rawProps) => {
                 container={panelContainer}
                 side="bottom"
                 align="start"
-                sideOffset={4}
+                sideOffset={POPUP_OFFSET}
                 className="plus-popup plus-search-field__popup"
                 style={{ display: 'flex' }}
                 onPointerDown={(event) => event.stopPropagation()}

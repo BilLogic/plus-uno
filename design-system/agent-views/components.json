@@ -18340,7 +18340,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`type=\"number\"`: lower bound. A typed value below it is raised to it when committed.",
+          "description": "`type=\"number\"`: lower bound, and where the `step` grid starts (0 without it). A typed value below it is raised to it on blur or Enter.",
           "deprecated": null
         },
         {
@@ -18349,7 +18349,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`type=\"number\"`: upper bound. A typed value above it is lowered to it when committed.",
+          "description": "`type=\"number\"`: upper bound. A typed value above it is lowered to it on blur or Enter.",
           "deprecated": null
         },
         {
@@ -18358,7 +18358,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`type=\"number\"`: how much a stepper changes the value.",
+          "description": "`type=\"number\"`: the grid of allowed values, counted from `min` or 0. Steppers move to the next value on it, and a typed value is rounded to it on blur or Enter. Set `0.1` or `0.5` to allow decimals.",
           "deprecated": null
         },
         {
@@ -18412,7 +18412,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called on every edit with the change event. Number steppers and clamping call it with `{ target: { name, value, type: \"number\" } }`, the value as text.",
+          "description": "Called on every edit with the change event. `type=\"number\"` calls it when the value changes, so not for half-typed text, with `{ target: { name, value, type: \"number\" } }`, the value as text.",
           "deprecated": null
         },
         {
@@ -18430,7 +18430,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the blur event when the input loses focus. A number field is clamped to `min` and `max` on commit.",
+          "description": "Called with the blur event when the input loses focus. A number field is first rounded to `step` and kept within `min` and `max`.",
           "deprecated": null
         },
         {

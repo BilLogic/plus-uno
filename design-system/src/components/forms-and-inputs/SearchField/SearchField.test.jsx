@@ -515,6 +515,14 @@ describe('SearchField, suggestions', () => {
         await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
     });
 
+    it('matches a suggestion whatever its accents', async () => {
+        const user = userEvent.setup();
+        render(<SearchField placeholder="Search tutors" suggestions={['José Ruiz', 'Ada Lovelace']} />);
+        await user.type(screen.getByRole('combobox', { name: 'Search tutors' }), 'jose');
+        expect(await screen.findByRole('option', { name: 'José Ruiz' })).toBeInTheDocument();
+        expect(screen.queryByRole('option', { name: 'Ada Lovelace' })).toBeNull();
+    });
+
     it('runs onSearch when choosing a suggestion in basic mode', async () => {
         const user = userEvent.setup();
         const onSearch = vi.fn();

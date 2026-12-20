@@ -258,7 +258,7 @@ export const FieldFrame = ({
     return (
         <Field
             disabled={isDisabled}
-            invalid={invalid}
+            invalid={isInvalid}
             render={(
                 <div
                     className={`plus-field-stack${isDisabled ? ' plus-field-stack--disabled' : ''} ${className}`.trim()}
