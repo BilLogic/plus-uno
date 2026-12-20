@@ -11,8 +11,11 @@ import * as stories from '@/screens/toolkit/reflection/Reflection.stories.jsx';
  */
 const composed = composeStories(stories);
 
-afterEach(() => {
+// Each test starts on an empty page. A story run stays mounted until the next one starts, so it is unmounted
+// first (loading a story runs the last run's cleanups), and its closed Select list leaves the page with it.
+afterEach(async () => {
     cleanup();
+    await composed.SessionInformation.load();
     document.body.innerHTML = '';
 });
 

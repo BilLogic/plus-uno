@@ -25,8 +25,11 @@ const composed = composeStories(stories);
 // Each test walks the flow on jsdom; the stories ran under this limit before the test clock.
 vi.setConfig({ testTimeout: 20000 });
 
-afterEach(() => {
+// Each test starts on an empty page. A story run stays mounted until the next one starts, so it is unmounted
+// first (loading a story runs the last run's cleanups), and its open or closing popup leaves the page with it.
+afterEach(async () => {
     cleanup();
+    await composed.Students.load();
     document.body.innerHTML = '';
 });
 

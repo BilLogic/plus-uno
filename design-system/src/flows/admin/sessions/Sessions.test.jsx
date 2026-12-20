@@ -12,10 +12,13 @@ import * as stories from '@/screens/admin/sessions/Sessions.stories.jsx';
  */
 const composed = composeStories(stories);
 
-afterEach(() => {
+// Each test starts on an empty page. A story run stays mounted until the next one starts, so it is unmounted
+// first (loading a story runs the last run's cleanups), and its open or closing popup leaves the page with it.
+afterEach(async () => {
     // The stories share their meta's spies here: each story starts with them unused, as in the browser.
     clearAllMocks();
     cleanup();
+    await composed.CallOffsToDecide.load();
     document.body.innerHTML = '';
 });
 
