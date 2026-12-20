@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Heading, LinkButton, PageHeader, Select, Sidebar, TextArea } from '@/components';
+import { Button, Heading, PageHeader, Select, Sidebar, TextArea } from '@/components';
 
 import { MISSED_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
 import { formatTimeRange } from '../../shared/sessionTimes.js';
 import FlowShell from '../../shared/FlowShell.jsx';
+import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import { NO_SHOW_REASONS } from './NoShowFlow.fixtures.js';
 import SentConfirmation from './SentConfirmation.jsx';
 import NoShowModal, {
@@ -27,20 +28,6 @@ const gapsOf = ({ reason, other }) => [
     !reason ? REASON_ID : null,
     reason === OTHER && !other.trim() ? WHAT_HAPPENED_ID : null,
 ].filter(Boolean);
-
-/** Save and exit at the footer's leading edge. FooterActions styles it through `appearance` and `spacing`, which pass on here. */
-const SaveAndExit = ({ onExit, ...linkProps }) => (
-    <LinkButton
-        {...linkProps}
-        text="Save and exit"
-        href="#save-and-exit"
-        onClick={(event) => { event.preventDefault(); onExit(); }}
-    />
-);
-
-SaveAndExit.propTypes = {
-    onExit: PropTypes.func.isRequired,
-};
 
 /**
  * The body of the No-show flow (everything inside the Frame):

@@ -273,4 +273,19 @@ describe('escalationsOf', () => {
         expect(escalationsOf(flow, { ...REFLECTION_SESSION, supervisor: { name: '' } })).toEqual([]);
         expect(escalationsOf(flow, undefined)).toEqual([]);
     });
+
+    it('gives the same student the same Avatar color in Session information and Students', async () => {
+        render(<composed.SessionInformation />);
+        await screen.findByRole('heading', { level: 1, name: 'Session information' });
+        const infoRow = (name) => screen.getAllByTestId('session-info-student').find((el) => el.textContent.includes(name));
+        expect(infoRow('Mateo Brandt').querySelector('.plus-avatar')).toHaveClass('plus-avatar--teal');
+        expect(infoRow('Tobias Kerr').querySelector('.plus-avatar')).toHaveClass('plus-avatar--green');
+
+        cleanup();
+        render(<composed.Students />);
+        await screen.findByRole('heading', { level: 1, name: 'How did each student do?' });
+        const stepHeader = (name) => screen.getByRole('button', { name: new RegExp(`^${name}`) });
+        expect(stepHeader('Mateo Brandt').querySelector('.plus-avatar')).toHaveClass('plus-avatar--teal');
+        expect(stepHeader('Tobias Kerr').querySelector('.plus-avatar')).toHaveClass('plus-avatar--green');
+    });
 });

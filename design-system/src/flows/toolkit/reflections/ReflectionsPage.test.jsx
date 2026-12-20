@@ -72,4 +72,15 @@ describe('ReflectionsPage', () => {
         expect(cellTexts).toContain('2:15–3:15 PM');
         expect(cellTexts).not.toContain('3:30 to 4:30');
     });
+
+    it('splits School and Teacher into separate columns', () => {
+        render(<ReflectionsPage />);
+        const headers = screen.getAllByRole('columnheader').map((header) => header.textContent.replace(/, (not sorted|sorted .*)$/, ''));
+        expect(headers).toEqual(['Date', 'Time', 'School', 'Teacher', 'Students', 'Status', 'Action']);
+        const cellTexts = screen.getAllByRole('cell').map((cell) => cell.textContent);
+        expect(cellTexts).toContain('Lincoln Middle');
+        expect(cellTexts).toContain('Ms. Whitaker, period 8');
+        expect(cellTexts).toContain('Westview K-8');
+        expect(cellTexts).toContain('Mr. Okafor');
+    });
 });
