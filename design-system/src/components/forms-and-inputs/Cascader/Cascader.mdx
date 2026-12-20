@@ -203,31 +203,31 @@ An open cascader shows each level beside the last, so the path stays visible. Re
 A dependent field stays disabled until its earlier answer exists.
 
 <DoDontPair
-    doExample={<Cascader label="Location" value={[]} options={[]} onChange={() => {}} isDisabled />}
+    doExample={<Cascader label="Location" value={[]} options={[]} onValueChange={() => {}} disabled />}
     doCaption="Disabled until the earlier answer is set."
-    dontExample={<Cascader label="Location" value={[]} options={[]} onChange={() => {}} />}
+    dontExample={<Cascader label="Location" value={[]} options={[]} onValueChange={() => {}} />}
     dontCaption="An enabled field with no options to show."
 />
 
 ### Show the chosen path in the field.
 
-A filled field shows the choice; an empty one cannot confirm it. `value` is the whole path, outermost value first, and `onChange` fires with the path as each column is chosen. Pass and read the whole array, since the levels between are part of the answer.
+A filled field shows the choice; an empty one cannot confirm it. `value` is the whole path, outermost value first, and `onValueChange` fires with the whole path once the last level is picked. Pass and read the whole array, since the levels between are part of the answer.
 
 <DoDontPair
-    doExample={<Cascader label="Location" value={['north', 'lincoln', 'grade-6']} options={locationOptions} onChange={() => {}} />}
+    doExample={<Cascader label="Location" value={['north', 'lincoln', 'grade-6']} options={locationOptions} onValueChange={() => {}} />}
     doCaption="The field shows the whole chosen path."
-    dontExample={<Cascader label="Location" value={[]} options={locationOptions} onChange={() => {}} />}
+    dontExample={<Cascader label="Location" value={[]} options={locationOptions} onValueChange={() => {}} />}
     dontCaption="An empty field after a choice cannot confirm it."
 />
 
 ### Mark a failed pick on the field.
 
-With `isInvalid`, the field draws the danger border and icon, and `errorMessage` replaces the caption.
+With `invalid`, the field draws the danger border and icon, and `errorMessage` replaces the caption.
 
 <DoDontPair
-    doExample={<Cascader label="Location" value={[]} options={locationOptions} onChange={() => {}} isInvalid errorMessage="Pick a location." />}
+    doExample={<Cascader label="Location" value={[]} options={locationOptions} onValueChange={() => {}} invalid errorMessage="Pick a location." />}
     doCaption="A failed pick draws the danger border, so the error is seen at the field."
-    dontExample={<Cascader label="Location" value={[]} options={locationOptions} onChange={() => {}} caption="Pick a location." />}
+    dontExample={<Cascader label="Location" value={[]} options={locationOptions} onValueChange={() => {}} caption="Pick a location." />}
     dontCaption="A failed pick still draws the normal border, so nothing marks the error."
 />
 
@@ -263,8 +263,14 @@ The full path opens in a Tooltip on hover and focus, only while it is clipped. T
   accessible value matches what's visibly shown.
 - **Without a visible label, name the field explicitly** with `aria-label`
   or `aria-labelledby`.
+- **Keyboard:** Down, Enter or Space on the field opens it; Up, Down, Home, End
+  and typing a letter move in a column; Right or Enter opens the next column;
+  Left goes back; Enter or Space picks; Tab moves between columns; Escape
+  closes and returns focus to the field.
 - **Disabled nodes are skipped, not just dimmed** — they take no focus and
   can't be chosen at any column.
+- **Agents:** an agent can read the path, the options and whether it is open
+  while the field is closed, and can open, close and set it.
 
 </div>
 

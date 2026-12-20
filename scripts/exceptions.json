@@ -306,18 +306,6 @@
     "check:prop-names": {
       "allowed": [
         {
-          "at": "Cascader.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Cascader.isInvalid",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Cascader.isRequired",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "DateTag.isDisabled",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },

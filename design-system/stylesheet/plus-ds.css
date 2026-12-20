@@ -10504,10 +10504,9 @@
     flex: 1 0 auto;
     min-width: 0;
     overflow-y: auto;
-    border-right: var(--border-width-default) solid var(--ds-border);
   }
-  .plus-listbox-options.plus-cascader-column:last-child {
-    border-right: none;
+  .plus-listbox-options.plus-cascader-column ~ .plus-cascader-column {
+    border-left: var(--border-width-default) solid var(--ds-border);
   }
   @keyframes plus-reduced-fade-off {
     from {
