@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { AiChat } from '@/components';
 
@@ -25,6 +25,38 @@ describe('AiChat without its button (the floating chat)', () => {
         more.focus();
         await user.keyboard('{Escape}');
         await waitFor(() => expect(screen.queryByRole('dialog', { name: 'AI chat' })).toBeNull());
+    });
+});
+
+describe('AiChat docked in the Panel', () => {
+    const previousWidth = window.innerWidth;
+    beforeEach(() => {
+        // Wide enough for the Panel to dock beside the page.
+        window.innerWidth = 1440;
+        // jsdom lays nothing out, so ui-sdk would find no element visible enough to focus.
+        vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(() => [{}]);
+    });
+    afterEach(() => {
+        vi.restoreAllMocks();
+        window.innerWidth = previousWidth;
+    });
+
+    it('takes focus in its prompt when it opens from the button, and Escape there closes it', async () => {
+        const user = userEvent.setup();
+        render(<AiChat defaultMode="panel" storageKey={null}><p>Page</p></AiChat>);
+        await user.click(screen.getByRole('button', { name: 'AI chat' }));
+        const panel = await screen.findByRole('complementary', { name: 'AI chat' });
+        await waitFor(() => expect(within(panel).getByRole('textbox', { name: 'Message to AI chat' })).toHaveFocus());
+
+        // A menu open inside it takes the first Escape.
+        await user.click(within(panel).getByRole('button', { name: 'More actions' }));
+        await screen.findByRole('menu');
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+        expect(screen.getByRole('complementary', { name: 'AI chat' })).toBeInTheDocument();
+
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('complementary', { name: 'AI chat' })).toBeNull());
     });
 });
 
