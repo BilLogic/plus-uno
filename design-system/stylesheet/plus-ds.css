@@ -6320,8 +6320,9 @@
   }
   .plus-modal-blanket {
     transform-origin: var(--transform-origin, var(--plus-overlay-origin, center));
+    --layer-popup: var(--layer-modal);
   }
-  .plus-modal-blanket > * {
+  :where(.plus-modal-blanket) > :where(*) {
     z-index: var(--layer-modal);
   }
   .plus-modal-blanket > .plus-dialog,
@@ -17672,6 +17673,89 @@
     align-items: center;
     gap: var(--inline-sm);
     visibility: hidden;
+  }
+  .plus-modal.plus-command-menu {
+    --dialog-pad: 0px;
+    --dialog-stack-md: 0px;
+    --dialog-body-min-height: 0px;
+    max-width: 100%;
+  }
+  .plus-modal.plus-command-menu > .plus-dialog-header {
+    display: none;
+  }
+  .plus-modal.plus-command-menu .plus-dialog-content {
+    min-height: 0;
+  }
+  .plus-modal.plus-command-menu .plus-dialog-body {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .plus-modal-blanket > .plus-modal.plus-command-menu {
+    margin-block: 0 auto;
+  }
+  .plus-command-menu__panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .plus-command-menu__search {
+    flex-shrink: 0;
+    min-width: 0;
+    padding: var(--pad-x-sm);
+  }
+  .plus-command-menu__list {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    max-height: var(--dropdown-menu-max-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--dropdown-menu-pad);
+  }
+  .plus-command-menu__list:empty {
+    padding: 0;
+  }
+  .plus-command-menu__list > *,
+  .plus-command-menu__list [role=option] {
+    flex-shrink: 0;
+  }
+  .plus-command-menu__message {
+    color: var(--ds-text-subtle);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+  }
+  .plus-command-menu__message[data-empty] {
+    padding: var(--pad-y-lg) var(--pad-x-lg) var(--pad-x-lg);
+  }
+  .plus-command-menu__hints {
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--inline-2xl);
+    padding: var(--pad-y-lg) var(--pad-x-lg);
+    border-top: var(--border-width-default) solid var(--ds-border);
+    color: var(--ds-text-subtle);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+  }
+  .plus-command-menu__hints > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--inline-sm);
+  }
+  .plus-command-menu__hints i,
+  .plus-command-menu__hints svg {
+    color: inherit;
+  }
+  .plus-command-menu mark {
+    background: none;
+    color: inherit;
+    font-weight: var(--type-weight-semibold);
   }
   /**
    * ProgressIndicator styles. Every dot is a circle whose diameter is the

@@ -15,14 +15,12 @@ import { matchRanges } from '@ui-sdk/core/text-match';
 import Select from '../Select/Select';
 import { IconButton } from '../IconButton/IconButton';
 import Icon from '../../images-and-icons/Icon';
-import Spinner from '../../loading/Spinner/Spinner';
 import OptionRow from '@/lib/menu/OptionRow';
 import useFieldId from '../useFieldId';
-import { FieldBox, FieldFrame, FieldLabel } from '@/lib/field';
+import SearchBox from './SearchBox';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { POPUP_OFFSET } from '@/lib/overlay';
 import { resolveLegacyProps } from '@/lib/legacyProps';
-import { iconClass } from '../../../lib/icon';
 import './SearchField.scss';
 
 export const SEARCH_FIELD_SPACINGS = ['default', 'compact'];
@@ -424,30 +422,18 @@ const SearchField = (rawProps) => {
     };
 
     const fieldBox = (inputElement) => (
-        <FieldFrame disabled={disabled} className="plus-text-field plus-search-field__field">
-            <FieldLabel htmlFor={fieldId} hidden>
-                {name}
-            </FieldLabel>
-            <FieldBox
-                spacing={spacing}
-                disabled={disabled}
-                elemBefore={loading
-                    ? <Spinner size={16} label="Searching" className="plus-search-field__spinner" />
-                    : <i className={iconClass('magnifying-glass')} aria-hidden="true" />}
-                elemAfter={hasText && !disabled ? (
-                    <IconButton
-                        icon="xmark"
-                        label={clearLabel}
-                        appearance="subtle"
-                        spacing={spacing}
-                        className="plus-search-field__clear"
-                        onClick={clear}
-                    />
-                ) : null}
-            >
-                {inputElement}
-            </FieldBox>
-        </FieldFrame>
+        <SearchBox
+            fieldId={fieldId}
+            label={name}
+            spacing={spacing}
+            disabled={disabled}
+            loading={loading}
+            hasText={hasText}
+            clearLabel={clearLabel}
+            onClear={clear}
+        >
+            {inputElement}
+        </SearchBox>
     );
 
     const panelRowsForAgent = focusedMode

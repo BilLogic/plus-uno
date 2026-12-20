@@ -10,21 +10,21 @@ A screen starts from a template (`@/templates`) and each choice from its pattern
 |---|---|---|
 | **1. Template** | The shell and overlays (`Frame`, `Page`, `Modal`, `Panel`, `Popup`) and what fills each slot | `ds_find` kit answer and its worked example ([`flows/index.md`](../agent-views/flows/index.md)) · `ds guide templates` · [`TemplatesOverview.md`](../agent-views/templates/TemplatesOverview.md) · `components/index.md` § Templates |
 | **2. Blocks** | The `Section`, `Card` and `Table` shells on the grid, and which pattern governs each situation (Filtering, Search, Forms, Common actions, Navigation, Notifications, Indicators, Empty, Loading, Errors, Disabled, Read-only, Overflow) | `ds_find` kit answer · `ds guide <pattern>` · [`PatternsOverview.md`](../agent-views/patterns/PatternsOverview.md) |
-| **3. Pieces** | The components in each slot (`@/components`), their props and values, or a local component when none fits | `ds_find` → `ds_get` · `components/index.md` · [`local-components.md`](../../docs/engineering/local-components.md) |
+| **3. Pieces** | The components in each slot (`@/components`), their props and values, or a local component if none fits | `ds_find` → `ds_get` · `components/index.md` · [`local-components.md`](../../docs/engineering/local-components.md) |
 | **4. Polish** | Spacing, typography, color, radius and elevation tokens by role, copy, accessibility | `ds_tokens("<role>")` · `ds guide <foundation>` · [`foundations/overview.md`](foundations/overview.md) · [`tokens/tokens.md`](../agent-views/tokens/tokens.md) |
-| **5. Motion** | Which state changes animate, with `--ds-motion-*` tokens or the `@/templates` motion helpers the library lists, and any sound | `ds guide motion` · [`motion/library.md`](../agent-views/motion/library.md) · [`SoundOverview.mdx`](../src/styles/SoundOverview.mdx) |
+| **5. Motion** | Which state changes animate, with `--ds-motion-*` tokens or the library's `@/templates` motion helpers, and any sound | `ds guide motion` · [`motion/library.md`](../agent-views/motion/library.md) · [`SoundOverview.mdx`](../src/styles/SoundOverview.mdx) |
 
-For Figma input or write-back, start at [`figma/registry-load-gate.md`](figma/registry-load-gate.md), then [`figma/mcp-guide.md`](figma/mcp-guide.md) and [`figma/component-alignment.md`](figma/component-alignment.md).
+Figma input or write-back: [`figma/registry-load-gate.md`](figma/registry-load-gate.md), then [`figma/mcp-guide.md`](figma/mcp-guide.md) and [`figma/component-alignment.md`](figma/component-alignment.md).
 
 ## Reading list by task
 
 | Task | Read |
 |---|---|
 | DS terms | [`design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) |
-| Components or tokens: existence, names, facts (usage, rules, props, variants) | [`components/index.md`](../agent-views/components/index.md) and [`tokens/tokens.md`](../agent-views/tokens/tokens.md), then the component's generated file, `design-system/src/components/<group>/<Name>/index.md` (`<Name>.md` when filed flat) (the text `ds_get` returns) |
+| Components or tokens: existence, names, facts | [`components/index.md`](../agent-views/components/index.md) and [`tokens/tokens.md`](../agent-views/tokens/tokens.md), then the generated file, `design-system/src/components/<group>/<Name>/index.md` (`<Name>.md` when filed flat), as `ds_get` returns it |
 | A disabled state | [`patterns/Disabled.md`](../agent-views/patterns/Disabled.md) |
 | A slot prop | [`coding.md`](../../docs/engineering/coding.md) § Slot names |
-| Animation | Foundations › Expression › Motion ([`MotionPhysics.mdx`](../src/styles/MotionPhysics.mdx), the transition's page), then [`motion/library.md`](../agent-views/motion/library.md) for the component's tokens, and its generated file's Motion section |
+| Animation | Foundations › Expression › Motion ([`MotionPhysics.mdx`](../src/styles/MotionPhysics.mdx), the transition's page), then [`motion/library.md`](../agent-views/motion/library.md) for component tokens, and the generated file's Motion section |
 | A sound | Foundations › Expression › Sound ([`SoundOverview.mdx`](../src/styles/SoundOverview.mdx), then `SoundWhenToPlay.mdx`), then the row's Motion section (`sound`); code: [`sound.md`](../../docs/engineering/sound.md) |
 | Verifying a component's API, or writing a story's code | [`ds-mcp.md`](../../docs/connectors/ds-mcp.md) (`plus-ds` / `npm run ds`) and [`storybook-mcp.md`](../../docs/connectors/storybook-mcp.md) |
 | The grid, or Figma breakpoint modes | [`Grid.mdx`](../src/styles/Grid.mdx) (`npm run ds -- guide grid`) |

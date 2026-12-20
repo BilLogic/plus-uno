@@ -128,6 +128,7 @@ authored half, counted rather than assumed.
 - **[SearchField](SearchField/index.md)** — Use `SearchField` to find a record by typing. In `active` and `basic` modes, matches appear in the table or list being searched, never under the field: the count sits in that header, and the no-matches message in its body. Pass `suggestions` (an array of strings) in `active` or `basic` mode to suggest matching queries in the panel as someone types; choosing a suggestion fills the field (and runs `onSearch` in `basic` mode).
   - For picking a value from a known option list, use `Select`.
   - For narrowing a list by a category in a Section header, use `FilterButton`, `PopupSelect` or `FilterMenu`.
+  - For finding an action and running it from the keyboard, use `CommandMenu`.
   - For general single-line text entry in a form, use `TextField`.
 - **[SegmentedControl](SegmentedControl/index.md)** — Use `SegmentedControl` to change how the same content is shown: Table or Cards, Day, Week or Month, Form or Code. The choice applies at once and there is no apply step. Exactly one segment is selected.
   - For switching between sections of a page that each hold their own content, use `Tabs`.

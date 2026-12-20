@@ -159,7 +159,17 @@ PopupLayers.play = async ({ canvasElement }) => {
     // Opened from a modal it mounts in the modal's blanket and so rides its layer (510).
     await expect(inModal.closest('.plus-modal-blanket'), 'mounted in the modal').not.toBeNull();
     await expect(getComputedStyle(inModal.closest('.plus-modal-blanket')).zIndex, 'modal layer').toBe(z('--layer-modal'));
-    await expect(getComputedStyle(inModal).zIndex, 'popup layer inside the modal').toBe(z('--layer-popup'));
+    await expect(getComputedStyle(inModal).zIndex, 'popup layer inside the modal').toBe(z('--layer-modal'));
+    // At 400 it would sit behind the dialog, so the layer holds whichever stylesheet loads last.
+    const loadedLast = doc.createElement('style');
+    loadedLast.textContent = '.plus-popup { z-index: var(--layer-popup); }';
+    doc.head.append(loadedLast);
+    try {
+        await expect(getComputedStyle(inModal).zIndex, 'popup styles loaded after the modal’s').toBe(z('--layer-modal'));
+        await expect(getComputedStyle(page).zIndex, 'the page popup keeps its own layer').toBe(z('--layer-popup'));
+    } finally {
+        loadedLast.remove();
+    }
 };
 
 export const PopupKeepsOffTheScreenEdge = () => {

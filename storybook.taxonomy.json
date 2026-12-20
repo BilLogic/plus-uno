@@ -108,6 +108,7 @@
       "Tabs"
     ],
     "Overlays and layering": [
+      "Command menu",
       "Popup",
       "Tooltip"
     ],
@@ -388,6 +389,7 @@
       ],
       "Overlays and layering",
       [
+        "Command menu",
         "Popup",
         "Tooltip"
       ],

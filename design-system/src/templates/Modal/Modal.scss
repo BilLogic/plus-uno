@@ -23,7 +23,12 @@
     // The layer it holds sits on the modal layer (`--layer-modal`, 510),
     // above the blanket (`--layer-blanket`, 500). Keep `position: relative`
     // on the panel itself so portaled floating surfaces keep `position: fixed`.
-    > * {
+    // A popup mounted here takes the modal layer too, or it would open behind the
+    // dialog. Setting its token, with no weight on the rule below, keeps that true
+    // whichever stylesheet loads last, and leaves a Tooltip on its own layer.
+    --layer-popup: var(--layer-modal);
+
+    :where(&) > :where(*) {
         z-index: var(--layer-modal);
     }
 

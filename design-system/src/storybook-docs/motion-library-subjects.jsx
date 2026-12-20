@@ -76,6 +76,7 @@ import {
     TreeTable,
 } from '@/components';
 import { OverlayContainer } from '@/lib/overlay';
+import OptionRow from '@/lib/menu/OptionRow';
 import { BEAT, springFor } from '@/storybook-docs/illustrations/motion.jsx';
 import { typeStyle } from './lib/type-style.js';
 
@@ -552,6 +553,24 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             totalPages={4}
             onPageChange={NOOP}
         />
+    ),
+
+    CommandMenu: () => (
+        <div
+            style={{
+                width: '100%',
+                padding: 'var(--pad-x-sm)',
+                borderRadius: 'var(--modal-radius)',
+                background: 'var(--ds-surface-overlay)',
+                boxShadow: 'var(--ds-shadow-overlay)',
+            }}
+        >
+            <SearchField label="Search actions and pages" placeholder="Search actions and pages" />
+            <div role="listbox" aria-label="Actions" style={{ paddingTop: 'var(--stack-sm)' }}>
+                <OptionRow label="Start goal check-in" highlighted />
+                <OptionRow label="Sessions" />
+            </div>
+        </div>
     ),
 
     Popup: () => (
