@@ -152,6 +152,18 @@ describe('PromptInput disabled', () => {
         expect(field()).toBeDisabled();
     });
 
+    it('does not bring an open list back after being disabled', async () => {
+        const { rerender } = render(<PromptInput label="Message" skills={SKILLS} />);
+        field().focus();
+        await typeText('/');
+        await list('Skills');
+        rerender(<PromptInput label="Message" skills={SKILLS} disabled />);
+        await gone('Skills');
+        rerender(<PromptInput label="Message" skills={SKILLS} />);
+        expect(screen.getByRole('button', { name: 'Skills' })).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.queryByRole('listbox')).toBeNull();
+    });
+
     it('offers no list while disabled', () => {
         render(<PromptInput label="Message" skills={SKILLS} disabled />);
         expect(screen.getByRole('button', { name: 'Skills' })).toBeDisabled();

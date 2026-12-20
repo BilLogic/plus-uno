@@ -114,6 +114,20 @@ describe('FeedbackRating for an agent', () => {
         expect(onFeedback).not.toHaveBeenCalled();
     });
 
+    it('drafts the comment, and sending it needs a person', async () => {
+        const agent = createAgent();
+        const onFeedback = vi.fn();
+        render(<FeedbackRating onFeedback={onFeedback} />);
+        fireEvent.click(button('Not helpful'));
+        onFeedback.mockClear();
+        const find = (test) => agent.snapshot().find(test);
+        expect(find((item) => item.actions?.includes('setValue')).confirm).toBeUndefined();
+        const send = find((item) => item.label === 'Send');
+        expect(send.confirm).toBe('Sends the comment');
+        expect((await agent.act({ steps: [{ ref: send.ref, action: 'press', args: [] }] })).ok).toBe(false);
+        expect(onFeedback).not.toHaveBeenCalled();
+    });
+
     it('rates, clears and ignores a rating it already has, when the person allows it', async () => {
         const agent = createAgent({ allow: () => true });
         const onFeedback = vi.fn();
@@ -126,6 +140,7 @@ describe('FeedbackRating for an agent', () => {
         expect(button('Not helpful')).toHaveAttribute('aria-pressed', 'true');
         onFeedback.mockClear();
         await run('not-helpful');
+        await run('a typo');
         expect(onFeedback).not.toHaveBeenCalled();
         await run(null);
         expect(onFeedback).toHaveBeenLastCalledWith({ rating: null });

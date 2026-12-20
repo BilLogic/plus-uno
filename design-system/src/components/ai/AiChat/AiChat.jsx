@@ -46,6 +46,9 @@ import Tag from '../../labels/Tag';
 import SkillIcon from '../PromptInput/SkillIcon';
 import { plainText } from '../AiMessage/aiMarkdown';
 
+// How long a finished answer stays in the status region, in ms: long enough for a screen reader to pick it up.
+const SAID_FOR = 5000;
+
 const NARROW_QUERY = `(max-width: ${AI_CHAT_FULLSCREEN_BELOW - 0.02}px)`;
 
 /** Whether the window is under 768, where a popup is shown full screen. */
@@ -108,6 +111,13 @@ const ChatSurface = ({ presentation }) => {
             setSaid(last);
         }
     }, [last, scroller]);
+
+    // Emptied once it has been read out, so someone browsing the chat does not meet the answer twice.
+    useEffect(() => {
+        if (!said) return undefined;
+        const timer = setTimeout(() => setSaid(null), SAID_FOR);
+        return () => clearTimeout(timer);
+    }, [said]);
 
     const agentMessages = useMemo(
         () => messages.map((m) => ({ role: m.role, text: m.text, rating: m.feedback ?? null })),
@@ -252,8 +262,8 @@ const ChatLayer = ({ open, onClose, presentation }) => {
                 className={fullscreen ? 'plus-ai-chat__fullscreen' : 'plus-ai-chat__floating'}
                 aria-label={title}
                 initialFocus="textarea"
-                // Back from full screen, the floating window's prompt input has focus, not its first button.
-                finalFocus={fullscreen ? () => document.querySelector('.plus-ai-chat__floating textarea') : undefined}
+                // Back from full screen, the popup's prompt input has focus, not its first button.
+                finalFocus={fullscreen ? () => document.querySelector('.plus-ai-chat--popup textarea') : undefined}
             >
                 <ChatSurface presentation={presentation} />
             </DialogContent>
@@ -280,6 +290,16 @@ const Launcher = () => {
         // Under 768 the popup is full screen again, so there is no mode to go back to: leave chat.
         dispatch({ type: state.mode === 'fullscreen' && !narrow ? 'toggleFullscreen' : 'close' });
     };
+
+    // The popup on the button does not take focus by itself, so coming back from full screen it is given to the prompt input.
+    const wasFullscreen = useRef(false);
+    useEffect(() => {
+        const back = wasFullscreen.current && popupShown;
+        wasFullscreen.current = fullscreenShown;
+        if (!back) return undefined;
+        const frame = requestAnimationFrame(() => document.querySelector('.plus-ai-chat--popup textarea')?.focus({ preventScroll: true }));
+        return () => cancelAnimationFrame(frame);
+    }, [fullscreenShown, popupShown]);
 
     return (
         <>

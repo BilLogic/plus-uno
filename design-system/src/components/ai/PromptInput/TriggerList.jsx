@@ -4,6 +4,7 @@ import {
     TriggerMenu,
     TriggerMenuContent,
     TriggerMenuItem,
+    TriggerMenuItemIcon,
     TriggerMenuList,
 } from '@ui-sdk/react/trigger-menu';
 import { useLayer } from '@/lib/overlay';
@@ -52,7 +53,7 @@ const TriggerList = ({
         const showIcon = Boolean(item.icon) || state.trigger === '/';
         return (
             <TriggerMenuItem key={item.value} value={item.value} label={item.label} className="plus-prompt-skills__option">
-                {showIcon ? <span className="plus-prompt-skills__icon"><SkillIcon icon={item.icon} /></span> : null}
+                {showIcon ? <TriggerMenuItemIcon className="plus-prompt-skills__icon"><SkillIcon icon={item.icon} /></TriggerMenuItemIcon> : null}
                 <span className="plus-prompt-skills__text">
                     <span>{item.label}</span>
                     {item.description && <span className="plus-prompt-skills__description">{item.description}</span>}

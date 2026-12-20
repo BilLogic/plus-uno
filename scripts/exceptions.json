@@ -303,9 +303,6 @@
         }
       ]
     },
-    "check:prop-names": {
-      "allowed": []
-    },
     "check:docs": {
       "vendored": [
         {

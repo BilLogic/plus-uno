@@ -83,6 +83,7 @@ describe('AiChat that starts in full screen', () => {
         await user.keyboard('{Escape}');
         await waitFor(() => expect(document.querySelector('.plus-ai-chat__fullscreen')).toBeNull());
         expect(document.querySelector('.plus-ai-chat--popup')).not.toBeNull();
+        await waitFor(() => expect(screen.getByRole('textbox', { name: 'Message to AI chat' })).toHaveFocus());
     });
 
     it('leaves full screen to the popup with Exit full screen', async () => {

@@ -124,6 +124,11 @@ const PromptInput = (rawProps) => {
     const menuOpen = hasLists && listOpen;
     const skillsOpen = menuOpen && trigger === '/';
 
+    // With nothing to list, or disabled, the list is gone. It must not come back by itself.
+    useEffect(() => {
+        if (!hasLists) setListOpen(false);
+    }, [hasLists]);
+
     const handleListOpenChange = (next, details) => {
         closedBy.current = next ? null : (details?.event ?? null);
         setListOpen(next);

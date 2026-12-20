@@ -30,6 +30,9 @@ const STARTERS = [
 const BREADCRUMBS = [{ text: 'Home', href: '#' }];
 const ACCOUNT = { id: 'maya-k', name: 'Maya K.', role: 'Lead' };
 
+/** The conversation in a chat: a finished answer is also said once in a hidden status, so answers are looked up here. */
+const logIn = (node) => within(within(node).getByRole('log', { name: 'Conversation' }));
+
 const respond = async (text) => `You asked: "${text}". Maya K. has 3 Grade 7 math sessions at Lincoln Middle today.`;
 
 const ChatPage = ({ height = '100vh', withModal = false, ...args }) => {
@@ -192,7 +195,7 @@ export const ConversationFollowsTheMode = {
         await waitFor(() => expect(p.popup()).not.toBeNull());
         const input = within(p.popup()).getByRole('textbox', { name: 'Message to AI chat' });
         await userEvent.type(input, 'Hello there{Enter}');
-        await waitFor(() => expect(within(p.popup()).getByText(/You asked: "Hello there"/)).toBeInTheDocument());
+        await waitFor(() => expect(logIn(p.popup()).getByText(/You asked: "Hello there"/)).toBeInTheDocument());
 
         await press(within(p.popup()), 'Move to Panel');
         await waitFor(() => expect(p.panel()).not.toBeNull());
@@ -251,7 +254,7 @@ export const ScrollingUpStopsFollowing = {
         const say = (text) => userEvent.type(field, `${text}{Enter}`);
         const answered = async () => {
             answers += 1;
-            await waitFor(() => expect(canvas.getAllByText(/Line 1 of a long answer/)).toHaveLength(answers), { timeout: 4000 });
+            await waitFor(() => expect(within(log).getAllByText(/Line 1 of a long answer/)).toHaveLength(answers), { timeout: 4000 });
         };
         const ask = async (text) => {
             await say(text);
@@ -401,8 +404,8 @@ export const TrustMarks = {
             'the line sits under the prompt input',
         ).toBeTruthy();
         await userEvent.type(input, 'Hello there{Enter}');
-        await waitFor(() => expect(popup.getByText(/You asked: "Hello there"/)).toBeInTheDocument());
-        const reply = popup.getByText(/You asked: "Hello there"/).closest('.plus-ai-chat__message');
+        await waitFor(() => expect(logIn(p.popup()).getByText(/You asked: "Hello there"/)).toBeInTheDocument());
+        const reply = logIn(p.popup()).getByText(/You asked: "Hello there"/).closest('.plus-ai-chat__message');
         await expect(within(reply).getAllByRole('img', { name: 'AI' }), 'one AI icon per answer').toHaveLength(1);
         await expect(popup.getAllByText('AI can make mistakes. Check important info.'), 'said once').toHaveLength(1);
         const rating = within(reply).getByRole('group', { name: 'Rate this answer' });
@@ -492,7 +495,7 @@ export const DocsAgent = {
         const input = within(popup()).getByRole('textbox', { name: 'Message to AI chat' });
         await expect(input, 'focus lands in the input').toHaveFocus();
         await userEvent.type(input, 'Where is Button?{Enter}');
-        await within(popup()).findByText(/is in the context/);
+        await logIn(popup()).findByText(/is in the context/);
         const link = within(popup()).getByRole('link', { name: 'Button' });
         await expect(link, 'the answer links the page it names, inline').toHaveAttribute('href', '/?path=/docs/components-forms-and-inputs-button-button--docs');
         await expect(within(popup()).getByRole('button', { name: /^Sources \(/ }), 'its sources start folded').toHaveAttribute('aria-expanded', 'false');
@@ -535,7 +538,7 @@ export const DocsAgentFallback = {
         await userEvent.click(await body.findByRole('menuitem', { name: 'AI chat' }));
         await waitFor(() => expect(popup()).not.toBeNull());
         await userEvent.type(within(popup()).getByRole('textbox', { name: 'Message to AI chat' }), 'Where is Button?{Enter}');
-        await within(popup()).findByText(/unavailable right now, so this is a search/);
+        await logIn(popup()).findByText(/unavailable right now, so this is a search/);
         await expect(await within(popup()).findByRole('link', { name: 'Button' })).toHaveAttribute('href', '/?path=/docs/components-forms-and-inputs-button-button--docs');
     }),
 };
