@@ -2,7 +2,7 @@
 
 # PopupSelect
 
-Popup select: one list in a Popup, applied the moment a row is picked. - **One list, applied on pick.** Picking a row sets the value, the menu fades out, and focus goes back to the trigger. There is no Apply. - **Two triggers.** With `label` and no `trigger`, the labeled trigger reads "Status: Upcoming" with an angle, as the view switch under page tabs. Pass `trigger` for anything else, such as a filter button in a Section header; a function gets `{ isOpen, option }`. - **Placement follows the trigger's side.** A trigger at the start of a bar opens `bottom-start` (the default); one at the end opens `bottom-end`. - **Width** is Popup's `auto`: at least the trigger, 160 to 320. - **Marker** is a radio before the label: one choice among several. `marker="check"` puts a check at the row's end. - **Search** sits above the list and filters it. Short lists turn it off with `isSearchable={false}`. The list is Select's own: the same rows, keys and messages.
+Popup select: one list in a Popup, applied the moment a row is picked. - **One list, applied on pick.** Picking a row sets the value, the menu fades out, and focus goes back to the trigger. There is no Apply. - **Two triggers.** With `label` and no `trigger`, the labeled trigger reads "Status: Upcoming" with an angle, as the view switch under page tabs. Pass `trigger` for anything else, such as a filter button in a Section header; a function gets `{ open, isOpen, option }`. - **Placement follows the trigger's side.** A trigger at the start of a bar opens `bottom-start` (the default); one at the end opens `bottom-end`. - **Width** is Popup's `auto`: at least the trigger, 160 to 320. - **Marker** is a radio before the label: one choice among several. `marker="check"` puts a check at the row's end. - **Search** sits above the list and filters it. Short lists turn it off with `isSearchable={false}`. - **Agents.** An agent can read the value, open the menu and set the value; ui-sdk provides these on the trigger and the list. The list is Select's own: the same rows and messages, drawn by `OptionList`. With search it is a ui-sdk Combobox whose input sits in the popup; without it a ui-sdk Listbox inside a Popup.
 
 **Import:** `import { PopupSelect } from '@/components';`
 
@@ -71,6 +71,7 @@ The Tooltip is on only while the value is clipped; the angle keeps its place. Se
   arrow keys move the highlighted row (`aria-activedescendant`). Without
   search, focus goes to the list itself.
 - **Focus returns to the trigger** after a pick or Escape.
+- **An agent can use it.** It can read the value, open the menu and set the value; ui-sdk provides these on the trigger and the list.
 
 ## Related
 
@@ -125,22 +126,22 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `container` | object | — | Where the open menu mounts: an element. Leave it out for the page's overlay layer; name one to keep the menu inside a picture or a scrolling region. |
-| `options` | arrayOf | `[]` | Strings, or objects with `value`, `label`, `description`, `isDisabled` and `group`, as Select takes. |
+| `options` | arrayOf | — | Strings, or objects with `value`, `label`, `description`, `disabled` and `group`, as Select takes. |
 | `value` | string or number | — | The picked option's `value`. Leave it out to let the menu keep its own. |
 | `defaultValue` | string or number | — | The value it starts with, when `value` is left out. |
-| `onChange` | func | — | `(value, option)`, called the moment a row is picked. |
+| `onValueChange` | func | — | `(value, option, details)`, called the moment a row is picked. |
 | `label` | string | — | What is being picked, such as "Status". Names the menu, and with no `trigger` it heads the labeled trigger: "Status: Upcoming". |
-| `trigger` | node or func | — | A trigger of your own, or `({ isOpen, option }) => node`. Without it the labeled trigger is drawn. |
-| `placement` | enum | `'bottom-start'` | `bottom-start` (default) for a trigger at the start of a bar, `bottom-end` for one at its end. |
-| `isSearchable` | bool | `true` | A search field above the list. Turn it off for a short list. |
-| `searchPlaceholder` | string | `'Search'` | The search field's placeholder. |
-| `isOpen` | bool | — | Whether the menu is open. Leave it out to let the trigger open and close it. |
-| `defaultOpen` | bool | `false` | Opens the menu on first render, when `isOpen` is left out. |
-| `onOpenChange` | func | — | `(open)`. |
-| `marker` | enum | `'radio'` | `radio` (default) marks the picked row with a radio before its label; `check` puts a check at the row's end. |
-| `spacing` | enum | `'default'` | `default` draws 32 rows and a 32 trigger; `compact` draws 24 rows and a 24 trigger. |
-| `emptyMessage` | node | `'No results'` | Shown when the search matches nothing. |
-| `className` | string | `''` | Extra classes on the popup. |
+| `trigger` | node or func | — | A trigger of your own, or `({ open, isOpen, option }) => node`. Without it the labeled trigger is drawn. |
+| `placement` | enum | — | `bottom-start` (default) for a trigger at the start of a bar, `bottom-end` for one at its end. |
+| `isSearchable` | bool | — | A search field above the list. Turn it off for a short list. |
+| `searchPlaceholder` | string | — | The search field's placeholder. |
+| `open` | bool | — | Whether the menu is open. Leave it out to let the trigger open and close it. |
+| `defaultOpen` | bool | — | Opens the menu on first render, when `open` is left out. |
+| `onOpenChange` | func | — | `(open, details)`. `details.cancel()` keeps the menu as it is. |
+| `marker` | enum | — | `radio` (default) marks the picked row with a radio before its label; `check` puts a check at the row's end. |
+| `spacing` | enum | — | `default` draws 32 rows and a 32 trigger; `compact` draws 24 rows and a 24 trigger. |
+| `emptyMessage` | node | — | Shown when the search matches nothing. |
+| `className` | string | — | Extra classes on the popup. |
 | `id` | string | — | The popup's id; the list's id is this plus `-listbox`. |
 
 ## Variants

@@ -139,7 +139,7 @@ describe('optionShape', () => {
                     { value: 1, label: 'High' },
                 ]}
                 defaultValue={0}
-                onChange={onChange}
+                onValueChange={onChange}
                 onOpenChange={onOpenChange}
                 isSearchable={false}
             />
@@ -147,12 +147,12 @@ describe('optionShape', () => {
 
         const trigger = screen.getByRole('button', { name: 'Priority: None' });
         await user.click(trigger);
-        expect(onOpenChange).toHaveBeenLastCalledWith(true);
+        expect(onOpenChange).toHaveBeenLastCalledWith(true, expect.objectContaining({ reason: expect.any(String) }));
 
         const listbox = await screen.findByRole('listbox', { name: 'Priority' });
         await user.click(within(listbox).getByRole('option', { name: 'High' }));
-        expect(onChange).toHaveBeenCalledWith(1, { value: 1, label: 'High' });
-        expect(onOpenChange).toHaveBeenLastCalledWith(false);
+        expect(onChange).toHaveBeenCalledWith(1, { value: 1, label: 'High' }, expect.anything());
+        expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: expect.any(String) }));
     });
 
     it('resets FilterMenu draft to applied values when reopened via useOpenState', async () => {
@@ -190,5 +190,14 @@ describe('optionShape', () => {
         await user.click(trigger);
         expect(await screen.findByRole('checkbox', { name: 'Tier 0' })).toBeChecked();
         await user.keyboard('{Escape}');
+    });
+});
+
+describe('optionShape, disabled', () => {
+    it('reads disabled and the old isDisabled once, in one place', () => {
+        expect(isOptionDisabled({ value: 1, disabled: true })).toBe(true);
+        expect(isOptionDisabled({ value: 1, isDisabled: true })).toBe(true);
+        expect(isOptionDisabled({ value: 1, disabled: false, isDisabled: true })).toBe(false);
+        expect(isOptionDisabled({ value: 1 })).toBe(false);
     });
 });

@@ -174,12 +174,12 @@ Use `TimePicker` to enter or choose a time of day, such as a reminder time or a 
 
 ## Best practices
 
-### Read the 12-hour value `onChange` reports.
+### Read the 12-hour value `onValueChange` reports.
 
-`onChange` fires with a string like `"02:30 PM"` regardless of how `value` was given, or `null` once the field is cleared. A 24-hour `value` is accepted and read as the same time, but what it hands back is always 12-hour.
+`onValueChange` fires with a string like `"02:30 PM"` regardless of how `value` was given, or `null` once the field is cleared. A 24-hour `value` is accepted and read as the same time, but what it hands back is always 12-hour.
 
 ```jsx
-<TimePicker value={time} onChange={setTime} />
+<TimePicker value={time} onValueChange={setTime} />
 ```
 
 ### Show the format in the placeholder.
@@ -210,12 +210,12 @@ Every option in the list carries `AM` or `PM` (`9:30 AM` and `9:30 PM` are separ
 
 ### Show a set time as read-only, not disabled.
 
-`isReadOnly` shows a time the person may read but not change; `isDisabled` dims a field that does not apply right now and removes it from the tab order. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+`readOnly` shows a time the person may read but not change; `disabled` dims a field that does not apply right now and removes it from the tab order. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 <DoDontPair
-    doExample={<TimePicker aria-label="Session start" value="02:30 PM" isReadOnly />}
+    doExample={<TimePicker aria-label="Session start" value="02:30 PM" readOnly />}
     doCaption="A set time, read-only and easy to read."
-    dontExample={<TimePicker aria-label="Session start" value="02:30 PM" isDisabled />}
+    dontExample={<TimePicker aria-label="Session start" value="02:30 PM" disabled />}
     dontCaption="The same time disabled, dimmed as if it did not apply."
 />
 
@@ -247,6 +247,7 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 
 ## Accessibility
 
+- **An agent can use it.** It can read the field and its value, open the list and set the time, as with Select.
 - **There is no `label` prop.** Name the field with `aria-label` or `aria-labelledby`, forwarded straight to the combobox a screen reader lands on, same as `aria-describedby` and `data-*`.
 - **It is a combobox with a listbox**, the same as Select: arrow keys move through the times, Enter picks, Escape closes the list.
 - **A refused typed time marks the field invalid** with `aria-invalid`, so the person hears that it was not taken.

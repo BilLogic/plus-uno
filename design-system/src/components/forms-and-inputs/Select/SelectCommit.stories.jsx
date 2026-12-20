@@ -52,8 +52,8 @@ export const SingleCommitClosesTheMenu = () => {
     const [value, setValue] = useState('');
     return (
         <div style={stack}>
-            <Select id="scommit-school" label="School" options={schools} placeholder="Select a school" value={value} onChange={setValue} />
-            <Select id="scommit-locked" label="District" options={schools} placeholder="Select a district" isDisabled />
+            <Select id="scommit-school" label="School" options={schools} placeholder="Select a school" value={value} onValueChange={setValue} />
+            <Select id="scommit-locked" label="District" options={schools} placeholder="Select a district" disabled />
             <p data-testid="chosen">{value}</p>
         </div>
     );
@@ -91,7 +91,7 @@ export const KeyboardOpensAndPicks = () => {
     const [value, setValue] = useState('');
     return (
         <div style={stack}>
-            <Select id="scommit-keys" aria-label="School" options={schools} value={value} onChange={setValue} />
+            <Select id="scommit-keys" aria-label="School" options={schools} value={value} onValueChange={setValue} />
             <p data-testid="chosen">{value}</p>
         </div>
     );
@@ -121,7 +121,7 @@ export const TypingFiltersOptions = () => {
     const [value, setValue] = useState('');
     return (
         <div style={stack}>
-            <Select id="scommit-search" label="School" options={schools} placeholder="Select a school" value={value} onChange={setValue} />
+            <Select id="scommit-search" label="School" options={schools} placeholder="Select a school" value={value} onValueChange={setValue} />
             <p data-testid="chosen">{value}</p>
         </div>
     );
@@ -156,7 +156,7 @@ export const OptOutOfTyping = () => {
     const [value, setValue] = useState('');
     return (
         <div style={stack}>
-            <Select id="scommit-plain" label="School" options={schools} placeholder="Any school" isSearchable={false} value={value} onChange={setValue} />
+            <Select id="scommit-plain" label="School" options={schools} placeholder="Any school" isSearchable={false} value={value} onValueChange={setValue} />
             <p data-testid="chosen">{value}</p>
         </div>
     );
@@ -191,7 +191,7 @@ export const EnterCreatesWhenNoMatch = () => {
                 options={schools}
                 isCreatable
                 value={value}
-                onChange={setValue}
+                onValueChange={setValue}
                 onCreate={setCreated}
             />
             <p data-testid="chosen">{value}</p>
@@ -230,7 +230,7 @@ export const MultiAccumulatesAndRemoves = () => {
     const [value, setValue] = useState([]);
     return (
         <div style={stack}>
-            <Select id="scommit-multi" label="Schools" isMulti options={schools} value={value} onChange={setValue} />
+            <Select id="scommit-multi" label="Schools" isMulti options={schools} value={value} onValueChange={setValue} />
             <p data-testid="chosen">{value.join(',')}</p>
         </div>
     );
@@ -273,7 +273,7 @@ export const CommitOnClose = () => {
                 isMulti
                 options={schools}
                 commitOnClose
-                onChange={(next) => setLog((prev) => [...prev, next.join('+')])}
+                onValueChange={(next) => setLog((prev) => [...prev, next.join('+')])}
             />
             <p data-testid="log">{log.join('|')}</p>
         </div>
@@ -307,7 +307,7 @@ export const SelectAllHiddenPast50 = () => {
     const [value, setValue] = useState([]);
     return (
         <div style={stack}>
-            <Select id="scommit-all" label="Tutors" isMulti selectAll options={manyOptions} value={value} onChange={setValue} />
+            <Select id="scommit-all" label="Tutors" isMulti selectAll options={manyOptions} value={value} onValueChange={setValue} />
             <p data-testid="count">{value.length}</p>
         </div>
     );
@@ -320,10 +320,10 @@ SelectAllHiddenPast50.play = async ({ canvasElement }) => {
     await userEvent.click(field);
     await userEvent.type(field, 'Tutor');
     await page().findAllByRole('option');
-    await expect(page().queryByRole('button', { name: 'Select all' })).toBeNull();
+    await expect(page().queryByRole('option', { name: 'Select all' })).toBeNull();
 
     await userEvent.type(field, ' 1');
-    const all = await page().findByRole('button', { name: 'Select all' });
+    const all = await page().findByRole('option', { name: 'Select all' });
     await userEvent.click(all);
     // Tutor 1, 10–19 and 100–120: 1 + 10 + 21.
     await expect(canvas.getByTestId('count')).toHaveTextContent(/^32$/);
@@ -397,7 +397,7 @@ export const ClearButton = (args) => {
                 label="School"
                 options={schools}
                 value={value}
-                onChange={(next) => { setValue(next); args.onChange(next); }}
+                onValueChange={(next) => { setValue(next); args.onChange(next); }}
             />
             <Select
                 id="scommit-clear-multi"
@@ -405,7 +405,7 @@ export const ClearButton = (args) => {
                 isMulti
                 options={schools}
                 value={multiValue}
-                onChange={(next) => { setMultiValue(next); args.onMultiChange(next); }}
+                onValueChange={(next) => { setMultiValue(next); args.onMultiChange(next); }}
             />
             <p data-testid="chosen">{value}</p>
         </div>
@@ -441,7 +441,7 @@ ClearButton.play = async ({ args, canvasElement }) => {
     const emptyListbox = (await page().findByRole('listbox')).closest('.plus-listbox');
     await expect(within(emptyListbox).queryByRole('button', { name: 'Clear' })).toBeNull();
 
-    // Pick a value, reopen, and click footer Clear: a tab stop, empties the value, and keeps focus in the field.
+    // Pick a value, reopen, and click footer Clear: empties the value and keeps focus in the field.
     await userEvent.click(page().getByRole('option', { name: 'South High' }));
     await expect(chosen.textContent).toBe('south');
     await expect(field).toHaveFocus();
@@ -450,8 +450,7 @@ ClearButton.play = async ({ args, canvasElement }) => {
     await expect(filledListbox.querySelector('.fa-circle-xmark')).toBeNull();
     const footerClear = within(filledListbox.querySelector('.plus-listbox-footer')).getByRole('button', { name: 'Clear' });
     await expect(footerClear).toHaveClass('plus-btn--subtle');
-    await expect(footerClear).not.toHaveAttribute('tabindex', '-1');
-
+    
     args.onChange.mockClear();
     await userEvent.click(footerClear);
     await expect(chosen.textContent).toBe('');
@@ -466,19 +465,15 @@ ClearButton.play = async ({ args, canvasElement }) => {
     await userEvent.keyboard('{Delete}');
     await expect(chosen.textContent).toBe('');
 
-    // Multi-select: Tab into the open list reaches footer Clear, and activating it empties to [] and returns focus.
+    // Multi-select: Tab closes the list, so footer Clear is for the pointer; pressing it empties to [] and keeps focus in the field.
     const multiField = canvas.getByRole('combobox', { name: 'Districts' });
     await expect(canvas.getByRole('button', { name: 'Clear districts' })).toBeInTheDocument();
     await userEvent.click(multiField);
     await waitFor(() => expect(canvasElement.ownerDocument.querySelectorAll('.plus-listbox')).toHaveLength(1));
     const multiListbox = (await page().findByRole('listbox')).closest('.plus-listbox');
     const multiFooterClear = within(multiListbox.querySelector('.plus-listbox-footer')).getByRole('button', { name: 'Clear' });
-    await expect(multiFooterClear).not.toHaveAttribute('tabindex', '-1');
-    await userEvent.tab(); // .plus-listbox-body
-    await userEvent.tab(); // footer Clear button
-    await expect(multiFooterClear).toHaveFocus();
     args.onMultiChange.mockClear();
-    await userEvent.keyboard('{Enter}');
+    await userEvent.click(multiFooterClear);
     await expect(args.onMultiChange).toHaveBeenLastCalledWith([]);
     await expect(multiField).toHaveFocus();
     await expect(canvas.queryByRole('button', { name: 'Clear districts' })).toBeNull();
@@ -487,8 +482,8 @@ ClearButton.play = async ({ args, canvasElement }) => {
 /** Read-only shows the value and stays focusable, but never opens or clears. */
 export const ReadonlyIsNotDisabled = () => (
     <div style={stack}>
-        <Select id="scommit-ro" label="School" options={schools} defaultValue="north" isReadOnly />
-        <Select id="scommit-off" label="District" options={schools} defaultValue="north" isDisabled />
+        <Select id="scommit-ro" label="School" options={schools} defaultValue="north" readOnly />
+        <Select id="scommit-off" label="District" options={schools} defaultValue="north" disabled />
     </div>
 );
 
@@ -517,10 +512,10 @@ ReadonlyIsNotDisabled.play = async ({ canvasElement }) => {
     await expect(disabled).not.toHaveFocus();
 };
 
-/** `isInvalid` draws the error border and points the field at its message. */
+/** `invalid` draws the error border and points the field at its message. */
 export const InvalidState = () => (
     <div style={stack}>
-        <Select id="scommit-invalid" label="School" options={schools} isInvalid caption="Choose a school" />
+        <Select id="scommit-invalid" label="School" options={schools} invalid caption="Choose a school" />
     </div>
 );
 
@@ -540,13 +535,13 @@ export const DependentFieldClears = () => {
     const [teacher, setTeacher] = useState('');
     return (
         <div style={stack}>
-            <Select id="scommit-parent" label="School" options={schools} value={school} onChange={setSchool} />
+            <Select id="scommit-parent" label="School" options={schools} value={school} onValueChange={setSchool} />
             <Select
                 id="scommit-child"
                 label="Teacher"
                 options={teachersBySchool[school] || []}
                 value={teacher}
-                onChange={setTeacher}
+                onValueChange={setTeacher}
                 dependsOn={{ value: school, label: 'a school' }}
             />
             <p data-testid="teacher">{teacher}</p>
@@ -612,14 +607,14 @@ LongListSearchFirst.play = async ({ canvasElement }) => {
 
 /**
  * `clearable` decides whether the clear × shows. `isMulti` defaults to true; a
- * single field defaults to `!isRequired`, so a required pick cannot be emptied;
+ * single field defaults to `!required`, so a required pick cannot be emptied;
  * a sort passes `clearable={false}`.
  */
 export const ClearableDefaults = () => (
     <div style={stack}>
         <Select id="sclear-multi" label="Sites" isMulti options={schools} defaultValue={['north']} />
         <Select id="sclear-single" label="School" options={schools} defaultValue="north" />
-        <Select id="sclear-required" label="Home school" options={schools} defaultValue="north" isRequired />
+        <Select id="sclear-required" label="Home school" options={schools} defaultValue="north" required />
         <Select id="sclear-sort" label="Sort" options={schools} defaultValue="north" clearable={false} />
     </div>
 );
@@ -642,14 +637,14 @@ ClearableDefaults.play = async ({ canvasElement }) => {
 /* ------------------------------------------------------------- open state */
 
 /**
- * A controlled `isOpen` belongs to the parent. Escape and a press outside ask
+ * A controlled `open` belongs to the parent. Escape and a press outside ask
  * through `onOpenChange`; the list stays open until the parent says otherwise.
  */
 export const ControlledOpenAsksTheParent = {
     args: { onOpenChange: fn() },
     render: (args) => (
         <div style={stack}>
-            <Select id="sopen-controlled" label="School" options={schools} isOpen onOpenChange={args.onOpenChange} />
+            <Select id="sopen-controlled" label="School" options={schools} open onOpenChange={args.onOpenChange} />
             <p>Outside the field</p>
         </div>
     ),
@@ -661,12 +656,12 @@ export const ControlledOpenAsksTheParent = {
 
         field.focus();
         await userEvent.keyboard('{Escape}');
-        await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
+        await expect(args.onOpenChange).toHaveBeenLastCalledWith(false, expect.anything());
         await expect(page().getByRole('option', { name: 'North High' })).toBeVisible();
 
         args.onOpenChange.mockClear();
         await userEvent.click(canvas.getByText('Outside the field'));
-        await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
+        await expect(args.onOpenChange).toHaveBeenLastCalledWith(false, expect.anything());
         await expect(page().getByRole('option', { name: 'North High' })).toBeVisible();
     },
 };
@@ -709,14 +704,14 @@ ListFollowsWrappingTags.play = async ({ canvasElement }) => {
 /* ------------------------------------------------------------- validation */
 
 /**
- * Select takes the text fields' validation: `isInvalid`/`errorMessage` and
+ * Select takes the text fields' validation: `invalid`/`errorMessage` and
  * `isValid`/`successMessage` set the tone, and `info` puts the tooltip button
  * beside the label.
  */
 export const ValidationTones = () => (
     <div style={stack}>
         <Select id="stone-success" label="School" options={schools} defaultValue="north" isValid successMessage="School saved" caption="Pick the school you tutor at" />
-        <Select id="stone-invalid" label="District" options={schools} isInvalid errorMessage="Pick a district" caption="Districts near you" />
+        <Select id="stone-invalid" label="District" options={schools} invalid errorMessage="Pick a district" caption="Districts near you" />
         <Select id="stone-info" label="Teacher" options={schools} info="The teacher whose class you join" />
     </div>
 );

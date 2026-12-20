@@ -39,16 +39,16 @@ DateTimePicker reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
-### `onChange` reports the date, the time and the combined moment. {#onchange-reports-the-date-the-time-and-the-combined-moment}
+### `onValueChange` reports the date, the time and the combined moment. {#onvaluechange-reports-the-date-the-time-and-the-combined-moment}
 
-Each field's change calls `onChange` with `{ date, time, utc }`. `date` and `time` are the two fields' own display values, and `utc` is the ISO moment once both halves are set, computed from `timeZone`. Store `utc`; show `date` and `time` back to the person who typed them.
+Each field's change calls `onValueChange` with `{ date, time, utc }`. `date` and `time` are the two fields' own display values, and `utc` is the ISO moment once both halves are set, computed from `timeZone`. Store `utc`; show `date` and `time` back to the person who typed them.
 
 ```jsx
 <DateTimePicker
     label="Session start"
     dateValue={date}
     timeValue={time}
-    onChange={({ date, time, utc }) => {
+    onValueChange={({ date, time, utc }) => {
         setDate(date);
         setTime(time);
         setStartUtc(utc);
@@ -95,6 +95,7 @@ The date and the time keep one line each, the fields are typed in, so focus reac
 
 ## Accessibility
 
+- **An agent can use it.** Each half can be read and set the way a DatePicker and a TimePicker are.
 - **One group, two named inputs.** The wrapper is `role="group"` named by `label`; the date and time inputs are each named by that label plus their own section heading, so a screen reader announces "Session start, Date" and "Session start, Time".
 - **Validation and the time-zone caption are both wired through `aria-describedby`**, composed with anything already passed in rather than overwriting it.
 - **`isLabelHidden` never removes the accessible name**, only its visible text.
@@ -153,31 +154,31 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `name` | string | — | — |
 | `label` | node | — | Label text for the date and time picker field |
 | `labelMarker` | enum | — | Minority marker after the label |
-| `isRequired` | bool | `false` | Sets aria-required on the date and time inputs |
-| `isLabelHidden` | bool | `false` | — |
-| `showSectionLabels` | bool | `true` | Show or hide the Date/Time section labels above each input |
-| `showDate` | bool | `true` | — |
-| `datePlaceholder` | string | `'MM/DD/YY'` | Placeholder text for the date input |
-| `timePlaceholder` | string | `'__ : __'` | Placeholder text for the time input |
+| `required` | bool | — | Sets aria-required on the date and time inputs |
+| `isLabelHidden` | bool | — | — |
+| `showSectionLabels` | bool | — | Show or hide the Date/Time section labels above each input |
+| `showDate` | bool | — | — |
+| `datePlaceholder` | string | — | Placeholder text for the date input |
+| `timePlaceholder` | string | — | Placeholder text for the time input |
 | `dateValue` | string | — | — |
 | `timeValue` | string | — | — |
-| `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |
-| `isDisabled` | bool | `false` | Disable the date and time picker component |
-| `isReadOnly` | bool | `false` | Make the component read-only |
-| `isInvalid` | bool | `false` | Draw the field invalid |
-| `isValid` | bool | `false` | Draw the field valid |
-| `errorMessage` | string | — | Message shown when `isInvalid` |
+| `spacing` | enum | — | Field height: 40 default, 32 compact |
+| `disabled` | bool | — | Disable the date and time picker component |
+| `readOnly` | bool | — | Make the component read-only |
+| `invalid` | bool | — | Draw the field invalid |
+| `isValid` | bool | — | Draw the field valid |
+| `errorMessage` | string | — | Message shown when `invalid` |
 | `successMessage` | string | — | Message shown when `isValid` |
 | `minDate` | string or instanceOf | — | — |
 | `maxDate` | string or instanceOf | — | — |
-| `calendarAlign` | enum | `'left'` | — |
+| `calendarAlign` | enum | — | — |
 | `timeZone` | string | — | The viewer's IANA time zone, such as `America/New_York`; defaults to the browser's, as does a zone the browser does not know, which also hides the caption. |
-| `showTimeZone` | bool | `true` | Name the viewer's zone under the time: "Eastern Time (ET)". |
+| `showTimeZone` | bool | — | Name the viewer's zone under the time: "Eastern Time (ET)". |
 | `otherTimeZone` | string | — | The other person's IANA zone; when it differs, the caption adds their time. |
 | `otherPerson` | string | — | Who the other person is, as the caption says it: "the student". |
-| `className` | string | `''` | — |
+| `className` | string | — | — |
 | `style` | object | — | — |
-| `onChange` | func | — | — |
+| `onValueChange` | func | — | `({ date, time, utc })` when either half changes. |
 | `onFocus` | func | — | — |
 | `onBlur` | func | — | — |
 

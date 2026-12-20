@@ -277,10 +277,12 @@ describe('Select, multiple', () => {
         const onChange = vi.fn();
         render(<Select label="Schools" isMulti selectAll options={SCHOOLS} onChange={onChange} />);
         await user.click(field('Schools'));
-        const all = await screen.findByRole('button', { name: 'Select all' });
+        // Select all is the first row of the list, not a button above it.
+        const all = await screen.findByRole('option', { name: 'Select all' });
+        expect(screen.getAllByRole('option')[0]).toBe(all);
         await user.click(all);
         expect(onChange).toHaveBeenLastCalledWith(['north', 'south', 'riverside']);
-        await user.click(screen.getByRole('button', { name: 'Select all' }));
+        await user.click(screen.getByRole('option', { name: 'Select all' }));
         expect(onChange).toHaveBeenLastCalledWith([]);
     });
 });
@@ -415,9 +417,10 @@ describe('Select, controlled open', () => {
     it('asks the parent to open and close, and stays as the parent leaves it', async () => {
         const user = userEvent.setup();
         const onOpenChange = vi.fn();
-        render(<Select label="School" options={SCHOOLS} isOpen={false} onOpenChange={onOpenChange} />);
+        render(<Select label="School" options={SCHOOLS} open={false} onOpenChange={onOpenChange} />);
         await user.click(field());
-        expect(onOpenChange).toHaveBeenLastCalledWith(true);
+        expect(onOpenChange).toHaveBeenCalledTimes(1);
+        expect(onOpenChange).toHaveBeenLastCalledWith(true, expect.objectContaining({ reason: expect.any(String) }));
         expect(field()).toHaveAttribute('aria-expanded', 'false');
         expect(options()).toHaveLength(0);
     });

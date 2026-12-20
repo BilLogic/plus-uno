@@ -54,6 +54,7 @@ export default {
         isSearchable: { control: 'boolean', table: { category: 'Behavior' } },
         trigger: { table: { disable: true } },
         value: { table: { disable: true } },
+        onValueChange: { table: { disable: true } },
         onChange: { table: { disable: true } },
         onOpenChange: { table: { disable: true } },
     },
@@ -79,7 +80,7 @@ const ViewSwitch = () => {
                 label="Status"
                 options={STATUSES}
                 value={status}
-                onChange={setStatus}
+                onValueChange={setStatus}
                 placement="bottom-start"
                 isSearchable={false}
             />
@@ -165,7 +166,7 @@ export const Placement = {
                             label="Site"
                             options={SITES}
                             value={site}
-                            onChange={setSite}
+                            onValueChange={setSite}
                             placement="bottom-start"
                             defaultOpen
                             id="popup-select-start"
@@ -175,7 +176,7 @@ export const Placement = {
                             label="Sort"
                             options={['Newest', 'Oldest', 'Name']}
                             value={sort}
-                            onChange={setSort}
+                            onValueChange={setSort}
                             placement="bottom-end"
                             isSearchable={false}
                         />
@@ -219,7 +220,7 @@ export const Searchable = {
                         label="Site"
                         options={SITES}
                         value={site}
-                        onChange={setSite}
+                        onValueChange={setSite}
                     />
                 </div>
             );
@@ -262,7 +263,7 @@ export const Interactive = {
             const [picked, setPicked] = useState(args.options?.[0]);
             return (
                 <div style={pad}>
-                    <PopupSelect {...args} value={picked} onChange={setPicked} />
+                    <PopupSelect {...args} value={picked} onValueChange={setPicked} />
                 </div>
             );
         };

@@ -110,53 +110,7 @@
     cursor: pointer;
 }
 
-// ── The list's header: "Select all", or the search-first hint ──
-
-.plus-select-all {
-    display: flex;
-    align-items: center;
-    gap: var(--stack-md);
-    width: 100%;
-    padding: var(--pad-y-md) var(--pad-x-md);
-    border: 0;
-    background: none;
-    color: var(--ds-text);
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-    text-align: left;
-    cursor: pointer;
-
-    @include plus-state(
-        $states: (
-            hovered: (background-color: var(--ds-background-neutral-subtle-hovered)),
-        ),
-        $ring: false
-    );
-
-    &:focus-visible {
-        outline: var(--focus-ring-width) solid var(--ds-border-focused);
-        outline-offset: calc(var(--focus-ring-width) * -1);
-    }
-}
-
-// Drawn as OptionRow draws a checkbox mark.
-.plus-select-all-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--select-check-size);
-    height: var(--select-check-size);
-    border: var(--border-width-default) solid var(--ds-border-input);
-    background-color: var(--ds-background-input);
-    border-radius: var(--radius-md);
-    font-size: var(--icon-sm);
-
-    &.is-checked {
-        border-color: var(--ds-border-selected);
-        background-color: var(--ds-background-selected-bold);
-        color: var(--ds-icon-inverse);
-    }
-}
+// ── The list's header: the search-first hint ("Select all" is a row, in OptionList.scss) ──
 
 .plus-select-hint {
     display: block;
@@ -178,13 +132,5 @@
 .plus-select-truncate {
     .plus-field__content {
         overflow: hidden;
-    }
-}
-
-@media (forced-colors: active) {
-    .plus-select-all-mark.is-checked {
-        forced-color-adjust: none;
-        background-color: Highlight;
-        color: HighlightText;
     }
 }

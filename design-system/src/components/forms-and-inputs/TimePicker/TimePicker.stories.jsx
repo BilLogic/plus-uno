@@ -30,15 +30,15 @@ export default {
             control: 'text',
             table: { category: 'Content' },
         },
-        isDisabled: {
+        disabled: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
-        isReadOnly: {
+        readOnly: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
-        isInvalid: {
+        invalid: {
             control: 'boolean',
             table: { category: 'Validation' },
         },
@@ -88,15 +88,15 @@ export const InteractionStates = () => (
         </div>
         <div>
             <DemoLabel>DISABLED</DemoLabel>
-            <TimePicker aria-label="Time" isDisabled placeholder="Disabled" />
+            <TimePicker aria-label="Time" disabled placeholder="Disabled" />
         </div>
         <div>
             <DemoLabel>READ ONLY</DemoLabel>
-            <TimePicker aria-label="Time" isReadOnly value="02:30 PM" />
+            <TimePicker aria-label="Time" readOnly value="02:30 PM" />
         </div>
         <div>
             <DemoLabel>INVALID</DemoLabel>
-            <TimePicker aria-label="Time" isInvalid placeholder="Invalid" />
+            <TimePicker aria-label="Time" invalid placeholder="Invalid" />
         </div>
     </div>
 );
@@ -114,7 +114,7 @@ export const PickTime = () => {
     return (
         <div style={{ maxWidth: '224px' /* demo frame */ }}>
             <h6 style={{ marginBottom: 'var(--stack-xl)' }}>Set a reminder time</h6>
-            <TimePicker aria-label="Reminder time" value={value} onChange={setValue} />
+            <TimePicker aria-label="Reminder time" value={value} onValueChange={setValue} />
             {value && (
                 <div
                     style={{
@@ -204,21 +204,21 @@ export const Compact = {
 };
 
 export const Invalid = {
-    render: () => <div style={wrap}><TimePicker aria-label="Reminder time" isInvalid /></div>,
+    render: () => <div style={wrap}><TimePicker aria-label="Reminder time" invalid /></div>,
     play: async ({ canvasElement }) => {
         await expectFieldInvalid(canvasElement, fieldBox(canvasElement), 'time picker');
     },
 };
 
 export const ReadOnly = {
-    render: () => <div style={wrap}><TimePicker aria-label="Reminder time" isReadOnly value="02:30 PM" /></div>,
+    render: () => <div style={wrap}><TimePicker aria-label="Reminder time" readOnly value="02:30 PM" /></div>,
     play: async ({ canvasElement }) => {
         await expectFieldReadOnly(canvasElement, fieldBox(canvasElement), 'time picker');
     },
 };
 
 export const Disabled = {
-    render: () => <div style={wrap}><TimePicker aria-label="Reminder time" isDisabled /></div>,
+    render: () => <div style={wrap}><TimePicker aria-label="Reminder time" disabled /></div>,
     play: async ({ canvasElement }) => {
         await expectFieldDisabled(fieldBox(canvasElement), 'time picker');
         await expect(input(canvasElement)).toBeDisabled();
@@ -247,11 +247,11 @@ export const Interactive = (args) => {
     const [value, setValue] = useState('');
     return (
         <div style={wrap}>
-            <TimePicker {...args} value={value} onChange={setValue} />
+            <TimePicker {...args} value={value} onValueChange={setValue} />
         </div>
     );
 };
-Interactive.args = { 'aria-label': 'Reminder time', spacing: 'default', isDisabled: false, isReadOnly: false, isInvalid: false };
+Interactive.args = { 'aria-label': 'Reminder time', spacing: 'default', disabled: false, readOnly: false, invalid: false };
 
 /** Truncate: in a field narrower than its time, the value keeps one line and ends in an ellipsis. A time picker is typed in, so it has no Tooltip: focus reaches the whole value. */
 export const Overflow = {

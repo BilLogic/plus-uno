@@ -142,9 +142,8 @@ export function getOverlayPortalRoot() {
 
 /**
  * Where a trigger's floating surface mounts: the Blanket a Modal placed it in, or the shared portal root. The one rule
- * `popupMountOf` (Popup) and `popupLayerOf` (the field-anchored popups) both
- * resolve through, so there is one spelling of it rather than two copies of
- * `.closest('.plus-modal-blanket') ?? document.body`.
+ * every popup resolves through, so there is one spelling of it rather than
+ * copies of `.closest('.plus-modal-blanket') ?? document.body`.
  *
  * @param {Element | null | undefined} fromNode a node inside the trigger
  * @returns {Element | null} `null` only without a `document` (SSR)
@@ -328,7 +327,7 @@ const letGoEscapes = new WeakSet();
 // Open dismissible ui-sdk layers ({ owner, surface, takesFocus, close }) so Base UI document
 // listeners that run ahead of ui-sdk know an inner layer will take Escape.
 const openDismissibleLayers = new Set();
-// Temporary registry for unmigrated DropdownMenu and AnchoredListboxSurface
+// Temporary registry for the unmigrated DropdownMenu
 // ({ owner, surface }) so moved layers stay open while a child menu or list
 // is open in document.body. Remove when those parts move to ui-sdk.
 const openLegacySurfaces = new Set();
@@ -346,7 +345,7 @@ const noteClosedLegacyOwner = (owner) => {
 };
 
 /**
- * Registers an unmigrated floating surface (DropdownMenu, AnchoredListboxSurface)
+ * Registers an unmigrated floating surface (DropdownMenu)
  * while open so moved ui-sdk layers do not treat presses or focus inside it as
  * outside. Remove when those parts move to ui-sdk.
  */

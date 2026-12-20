@@ -41,36 +41,25 @@
     box-shadow: var(--ds-shadow-overlay);
 }
 
-/* In a portal: placed against its field by `useAnchoredPopup`, at least the
-   field's width (set inline), and free to grow with its content to the cap. */
+/* In a portal: ui-sdk places it against its field. At least the field's width,
+   and free to grow with its content to the cap. */
 .plus-listbox--floating {
+    // Undo the browser's `[popover]` style: it centers with auto margins and pins
+    // every edge. ui-sdk places the surface with inline top and left.
+    inset: auto;
+    margin: 0;
+    color: var(--ds-text);
     position: fixed;
     z-index: var(--plus-listbox-z-index);
+    // At least as wide as the field it opens from (ui-sdk's `--anchor-width`).
+    min-width: var(--anchor-width, 0);
     width: max-content;
     max-width: min(var(--plus-listbox-max-width), var(--plus-listbox-viewport-width));
 }
 
-/* In place, inside a `position: relative` wrapper that is the field: below it
-   with the gap, or above it and right-aligned as `useAnchoredPopup` decides
-   (`data-placement`, `data-side`). At least the field's width. */
-.plus-listbox--anchored {
-    position: absolute;
-    top: calc(100% + var(--popup-offset));
-    left: 0;
-    z-index: var(--plus-listbox-z-index);
-    width: max-content;
-    min-width: 100%;
-    max-width: min(var(--plus-listbox-max-width), var(--plus-listbox-viewport-width));
-
-    &[data-placement='top'] {
-        top: auto;
-        bottom: calc(100% + var(--popup-offset));
-    }
-
-    &[data-side='end'] {
-        left: auto;
-        right: 0;
-    }
+/* A popup that is not a list of options (a calendar) is as wide as its content. */
+.plus-listbox--floating.plus-listbox--hug {
+    min-width: 0;
 }
 
 /* Inside another menu, which already draws the surface. */

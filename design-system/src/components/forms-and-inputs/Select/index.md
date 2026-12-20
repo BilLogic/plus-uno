@@ -2,7 +2,7 @@
 
 # Select
 
-Select — pick one value, or several, from a list, on `_Field` with the internal `Listbox` under it. - **The field is the combobox.** Focus stays in it, and the highlighted row is its `aria-activedescendant`. The field is a text input: typing in it filters the list. With `isSearchable={false}` it is a select-only combobox. - **Values are ids; options are objects.** `value` is an option's `value` (an array with `isMulti`), controlled or not. - **`isMulti`** shows Tags in a TagGroup (`displayMode="tags"`). They wrap by default, so the field is as tall as its tag rows; `lineWrap={false}` keeps one row that scrolls sideways, and `truncate` collapses them into "+n" without focus. - **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does the same) and the caret; the list's footer also carries a subtle "Clear" action (in the tab order) while a value is set.
+Select — pick one value, or several, from a list, on `_Field` with a ui-sdk Combobox (typed in) or Select (only picked from) under it, drawn with the shared `OptionList`. - **The field is the combobox.** Focus stays in it, and ui-sdk points its `aria-activedescendant` at the highlighted row. The field is a text input: typing in it filters the list. With `isSearchable={false}` it is a select-only combobox. Tab closes the list and moves on. - **Agents.** An agent can read the field and its value, open it, and set its value; ui-sdk provides these on the field itself. - **Values are ids; options are objects.** `value` is an option's `value` (an array with `isMulti`), controlled or not. - **`isMulti`** shows Tags in a TagGroup (`displayMode="tags"`). They wrap by default, so the field is as tall as its tag rows; `lineWrap={false}` keeps one row that scrolls sideways, and `truncate` collapses them into "+n" without focus. - **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does the same) and the caret; the list's footer also carries a subtle "Clear" action for the pointer while a value is set (Tab closes the list, so the keyboard clears with Delete).
 
 Also asked as: combobox, picklist, option list, async select.
 
@@ -70,14 +70,14 @@ Don't: Answers joined into one value.
 
 ### Show an error on the field itself. {#show-an-error-on-the-field-itself}
 
-Mark the field with `isInvalid` so the message reads as an error; the same words as help text in a default field look fine.
+Mark the field with `invalid` so the message reads as an error; the same words as help text in a default field look fine.
 
 Do: The field shows the error state.
 Don't: The same words as plain help, in a default field.
 
 ### Pick the mode by the answer. {#pick-the-mode-by-the-answer}
 
-`isMulti` shows picks as `Tag`s and checkboxes in the list; `selectAll` and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `createOption` turns the typed text into the created option, or refuses it with `null` (`TimePicker` uses it to parse `"1430"` as `"02:30 PM"`). `clearable` defaults to on with `isMulti` and off for a required single select.
+`isMulti` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a "Select all" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `createOption` turns the typed text into the created option, or refuses it with `null` (`TimePicker` uses it to parse `"1430"` as `"02:30 PM"`). `clearable` defaults to on with `isMulti` and off for a required single select.
 
 ### Mark a single pick with a check or a radio. {#mark-a-single-pick-with-a-check-or-a-radio}
 
@@ -92,19 +92,19 @@ A single `Select` marks its pick with a check at the end of the row. Pass `marke
 Pass the parent's `{ value, label }` as `dependsOn` on the child. The child disables itself and explains why until the parent has a value, and clears itself the moment the parent's value changes.
 
 ```jsx
-<Select label="School" options={schools} value={school} onChange={setSchool} />
+<Select label="School" options={schools} value={school} onValueChange={setSchool} />
 <Select
     label="Teacher"
     options={teachersFor(school)}
     value={teacher}
-    onChange={setTeacher}
+    onValueChange={setTeacher}
     dependsOn={{ value: school, label: 'a school' }}
 />
 ```
 
 ### Use `commitOnClose` for a filter bar, not a form field. {#use-commitonclose-for-a-filter-bar-not-a-form-field}
 
-A form's multi-select should fire `onChange` on every pick. `commitOnClose` fires once on close to avoid re-querying on every checkbox click in a filter panel.
+A form's multi-select should fire `onValueChange` on every pick. `commitOnClose` fires once on close to avoid re-querying on every checkbox click in a filter panel.
 
 ### Reach for `loadOptions` once a list is genuinely large or server-backed. {#reach-for-loadoptions-once-a-list-is-genuinely-large-or-server-backed}
 
@@ -128,7 +128,7 @@ Typing is on because most lists are long enough to need it. A menu that holds a 
 
 ### Use read-only for fixed values and disabled for unavailable ones. {#use-read-only-for-fixed-values-and-disabled-for-unavailable-ones}
 
-`isReadOnly` keeps the value focusable, selectable and at full contrast (`aria-readonly`); `isDisabled` removes the field from the tab order when it does not apply yet. Say why in the caption. Never swap one for the other, and never clip a read-only value; content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+`readOnly` keeps the value focusable, selectable and at full contrast (`aria-readonly`); `disabled` removes the field from the tab order when it does not apply yet. Say why in the caption. Never swap one for the other, and never clip a read-only value; content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 Do: Read-only keeps the value readable, and the caption says why.
 Don't: Disabled dims a value people need to read.
@@ -139,25 +139,27 @@ A Select you type in has no Tooltip, because focus reaches the value; one with `
 
 ## Accessibility
 
+- **An agent can use it.** It can read the field and its value, open the list and set the value; ui-sdk provides these on the field itself.
 - **A real combobox.** The field is `role="combobox"` with
   `aria-expanded`/`aria-controls`/`aria-activedescendant` tracking the open
   list and its highlighted row.
 - **The label is linked, or named explicitly.** Pass `label` for a visible
   one, or `aria-label`/`aria-labelledby` when there isn't a visible label.
 - **Keyboard parity with a native select.** Arrow keys, Enter and Escape
-  open, move through and close the list; Backspace removes the last Tag in a
+  open, move through and close the list (Escape puts the picked text back, and
+  Tab closes the list and moves on); Backspace removes the last Tag in a
   multi-select with an empty filter; Delete clears the field when
   `clearable`.
-- **`isRequired` holds the form to a pick.** The combobox sets `aria-required`, and an empty required `Select` (a multi-select needs at least one pick) fails the form's own check: submit is blocked, focus returns to the field and it draws itself invalid until something is picked.
+- **`required` holds the form to a pick.** The combobox sets `aria-required`, and an empty required `Select` (a multi-select needs at least one pick) fails the form's own check: submit is blocked, focus returns to the field and it draws itself invalid until something is picked.
 - **Clearing by keyboard and screen reader.** When a live field is `clearable`
   (on by default except on a required single `Select`) and holds a value, the
   field's plain ✕ `IconButton` (`xmark` at `--icon-sm`) is named
   `"Clear <noun>"` in lowercase (such as `"Clear school"` or
   `"Clear selection"`) and sets `tabIndex={-1}` so `Tab` moves past the field
-  in one stop, while the list footer's subtle "Clear" `Button` stays in the
-  tab order. Keyboard users press `Delete` to clear in place, or `Tab` into
-  the open list to the footer "Clear" button; pointer and screen-reader users
-  can activate either button. Both empty the value, call `onChange` with `''`
+  in one stop, while the list footer's subtle "Clear" `Button` is for the
+  pointer: `Tab` closes the list and moves on. Keyboard users press `Delete`
+  to clear in place; pointer and screen-reader users can activate either
+  button. Both empty the value, call `onValueChange` with `''`
   (or `[]` with `isMulti`), and return focus to the combobox.
 - **A waiting dependent field says why.** `dependsOn`'s disabled state pairs
   with a caption ("Choose a school first"), not silence.
@@ -224,46 +226,46 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `name` | string | — | Submitted with a form through hidden inputs, one per value. |
 | `label` | node | — | The visible label above the field. Without one, pass `aria-label` or `aria-labelledby`. |
 | `caption` | node | — | Help under the field. With `isInvalid`, `errorMessage` takes its place and is announced. |
-| `isMulti` | bool | `false` | Several values, shown as Tags in the field and checkboxes in the list. |
-| `options` | arrayOf | `[]` | Objects: `value` is the id, `label` (or `text`) what is shown. `group` puts consecutive options under a heading. |
+| `isMulti` | bool | — | Several values, shown as Tags in the field and checkboxes in the list. |
+| `options` | arrayOf | — | Objects: `value` is the id, `label` (or `text`) what is shown. `group` puts consecutive options under a heading. |
 | `value` | arrayOf | — | The picked id, or ids with `isMulti`. Pass it to control the field. |
 | `defaultValue` | arrayOf | — | The picked id, or ids with `isMulti`, to start with when the field is uncontrolled. |
-| `placeholder` | string | `'Select...'` | The text shown when nothing is picked. It names the field when there is no label. |
-| `isSearchable` | bool | `true` | Typing in the field filters the list. On by default; pass `false` for a short list, such as a filter menu's. |
-| `isCreatable` | bool | `false` | Offers "Create text " when nothing matches exactly, ignoring case. Implies typing. |
+| `placeholder` | string | — | The text shown when nothing is picked. It names the field when there is no label. |
+| `isSearchable` | bool | — | Typing in the field filters the list. On by default; pass `false` for a short list, such as a filter menu's. |
+| `isCreatable` | bool | — | Offers "Create text " when nothing matches exactly, ignoring case. Implies typing. |
 | `onCreate` | func | — | Called with the text of a created option, which is then picked. |
 | `createOption` | func | — | `(text)` → the option a typed text creates, `{ value, label }`, or null to create nothing. Defaults to the text itself. |
-| `isOpen` | bool | — | Holds the list open or shut. Controlled: Escape, a press outside and a pick ask through `onOpenChange`, and the list stays as it is until the parent changes `isOpen`. |
-| `defaultOpen` | bool | `false` | Whether the list starts open, when `isOpen` is not controlling it. |
-| `onOpenChange` | func | — | `(open)`: the list asks to open or close. |
-| `defaultSearchTerm` | string | `''` | The text the search input starts with, so the list opens already filtered. Used by a searchable field. |
-| `displayMode` | enum | `'tags'` | With `isMulti`: `tags` (Tag tags) or `text` (comma-separated). |
-| `lineWrap` | bool | `true` | With `isMulti`: wrap the picks onto more rows (the default). `false` keeps one row that scrolls sideways. |
-| `truncate` | bool | `false` | With `isMulti`: the tags collapse into a "+n" count until the field is focused. With `displayMode="text"` the row clips with a fade. |
-| `spacing` | enum | `'default'` | `default` draws 40 and `compact` draws 32. |
-| `isDisabled` | bool | `false` | Dims the field and blocks opening and changing it. |
-| `isReadOnly` | bool | `false` | Shows the value, stays focusable, and cannot be changed. |
+| `open` | bool | — | Holds the list open or shut. Controlled: Escape, a press outside and a pick ask through `onOpenChange`, and the list stays as it is until the parent changes `open`. |
+| `defaultOpen` | bool | — | Whether the list starts open, when `open` is not controlling it. |
+| `onOpenChange` | func | — | `(open, details)`: the list asks to open or close. `details.reason` says why and `details.cancel()` keeps it as it is. |
+| `defaultSearchTerm` | string | — | The text the search input starts with, so the list opens already filtered. Used by a searchable field. |
+| `displayMode` | enum | — | With `isMulti`: `tags` (Tag tags) or `text` (comma-separated). |
+| `lineWrap` | bool | — | With `isMulti`: wrap the picks onto more rows (the default). `false` keeps one row that scrolls sideways. |
+| `truncate` | bool | — | With `isMulti`: the tags collapse into a "+n" count until the field is focused. With `displayMode="text"` the row clips with a fade. |
+| `spacing` | enum | — | `default` draws 40 and `compact` draws 32. |
+| `disabled` | bool | — | Dims the field and blocks opening and changing it. |
+| `readOnly` | bool | — | Shows the value, stays focusable, and cannot be changed. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `isRequired` | bool | `false` | Sets `aria-required` on the combobox and makes an empty field fail the form's own check: submit is blocked and the field draws itself invalid. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `required` | bool | — | Sets `aria-required` on the combobox and makes an empty field fail the form's own check: submit is blocked and the field draws itself invalid. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `info` | node | — | Text for the info tooltip beside the label. |
-| `isInvalid` | bool | `false` | Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. |
-| `errorMessage` | node | — | The caption shown under the field while `isInvalid` is set. It is announced. |
-| `isValid` | bool | `false` | Draws the confirmation border; `successMessage` takes the caption's place. |
+| `invalid` | bool | — | Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. |
+| `errorMessage` | node | — | The caption shown under the field while `invalid` is set. It is announced. |
+| `isValid` | bool | — | Draws the confirmation border; `successMessage` takes the caption's place. |
 | `successMessage` | node | — | The caption shown under the field while `isValid` is set. |
-| `commitOnClose` | bool | `false` | With `isMulti`: `onChange` fires once when the list closes, as a filter bar wants, not on each pick. |
-| `clearable` | bool | — | Shows the clear × (Figma `_Field Clear`), and lets Delete empty the field. Defaults to true with `isMulti` and to `!isRequired` otherwise; a sort passes `false`. |
-| `selectAll` | bool | `false` | With `isMulti`: a "Select all" button over the list, hidden past 50 matches. |
+| `commitOnClose` | bool | — | With `isMulti`: `onValueChange` fires once when the list closes, as a filter bar wants, not on each pick. |
+| `clearable` | bool | — | Shows the clear × (Figma `_Field Clear`), and lets Delete empty the field. Defaults to true with `isMulti` and to `!required` otherwise; a sort passes `false`. |
+| `selectAll` | bool | — | With `isMulti`: a "Select all" row at the top of the list, hidden past 50 matches. |
 | `maxSelections` | number | — | With `isMulti`: the most values; past it the other rows are disabled and the list says why. |
 | `dependsOn` | shape | — | The field this one depends on: `{ value, label }`. Until `value` is set the field is disabled with "Choose {label} first"; when it changes, this field clears. |
-| `isLoading` | bool | `false` | The options are on their way: the list shows a loading row. |
+| `isLoading` | bool | — | The options are on their way: the list shows a loading row. |
 | `loadOptions` | func | — | `(text, { offset, limit })` → `Promise<{ options, total }>`. Options load as the list opens, as you type and as you scroll, 50 at a time. |
 | `recent` | arrayOf | — | Ids shown under "Recent" before typing, in a list of more than 50. |
 | `suggested` | arrayOf | — | Ids shown under "Suggested" before typing, in a list of more than 50. |
-| `marker` | enum | `'check'` | How a single pick is marked: `check` (default) or `radio`. `isMulti` always draws checkboxes. |
-| `onChange` | func | — | `(next)`: an id, or an array of ids with `isMulti`. |
+| `marker` | enum | — | How a single pick is marked: `check` (default) or `radio`. `isMulti` always draws checkboxes. |
+| `onValueChange` | func | — | `(next, details)`: an id, or an array of ids with `isMulti`. `details.reason` is `item-press`, `input-change`, `remove-press`, `clear-press`, `imperative` or, for a `commitOnClose` change, `close`. |
 | `onFocus` | func | — | Focus entering the field from outside it. |
 | `onBlur` | func | — | Focus leaving the field and its list. |
-| `className` | string | `''` | Extra class names added to the field wrapper beside the component's own. |
+| `className` | string | — | Extra class names added to the field wrapper beside the component's own. |
 | `style` | object | — | Inline styles for the field wrapper. |
 
 ## Variants
@@ -280,7 +282,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-background-input` · `--ds-background-neutral-subtle-hovered` · `--ds-background-selected-bold` · `--ds-border-focused` · `--ds-border-input` · `--ds-border-selected` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-text` · `--ds-text-subtle` · `--ds-text-subtlest` · `--focus-ring-width` · `--icon-sm` · `--pad-x-md` · `--pad-x-xs` · `--pad-y-md` · `--radius-md` · `--select-check-size` · `--stack-md` · `--stack-sm`
+`--body-sm` · `--body-sm-tracking` · `--ds-icon-subtle` · `--ds-text` · `--ds-text-subtle` · `--ds-text-subtlest` · `--icon-sm` · `--pad-x-md` · `--pad-x-xs` · `--stack-sm`
 
 From `design-system/src/components/forms-and-inputs/Select/Select.scss`. Override these through the token layer, never with a literal.
 
