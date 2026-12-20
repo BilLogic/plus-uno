@@ -184,6 +184,14 @@ describe('Popup', () => {
         expect(screen.getByRole('dialog', { name: 'Second popup' })).toBeInTheDocument();
     });
 
+    it('points at no missing name when it has an anchor and neither a title nor a label', async () => {
+        const anchor = document.createElement('button');
+        document.body.append(anchor);
+        render(<Popup anchor={anchor} open>Body</Popup>);
+        expect(await screen.findByRole('dialog')).not.toHaveAttribute('aria-labelledby');
+        anchor.remove();
+    });
+
     it('keeps a popup open when a Modal is raised from it', async () => {
         const user = userEvent.setup();
         function PopupWithModal() {

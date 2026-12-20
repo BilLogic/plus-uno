@@ -24582,7 +24582,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given.",
+					"description": "Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given. A link preview is not a dialog and takes no name.",
 					"deprecated": null
 				},
 				{
@@ -24925,7 +24925,7 @@
 					"| `anchor` | object or func | — | A ref or element the popup points at when there is no `trigger`: a control that is not itself the popup's opener, such as a toggle whose press opens a follow-up. Drive it with `open`. |\n",
 					"| `children` | node (required) | — | The popup's body content. |\n",
 					"| `title` | node | — | Popup title |\n",
-					"| `label` | string | — | Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given. |\n",
+					"| `label` | string | — | Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given. A link preview is not a dialog and takes no name. |\n",
 					"| `placement` | enum | `'top'` | Popup placement |\n",
 					"| `triggerType` | string or arrayOf | `'click'` | Trigger behavior |\n",
 					"| `defaultOpen` | bool | — | Whether the popup starts open when uncontrolled. |\n",
@@ -85971,7 +85971,7 @@
 				"| `anchor` | object or func | — | A ref or element the popup points at when there is no `trigger`: a control that is not itself the popup's opener, such as a toggle whose press opens a follow-up. Drive it with `open`. |\n",
 				"| `children` | node (required) | — | The popup's body content. |\n",
 				"| `title` | node | — | Popup title |\n",
-				"| `label` | string | — | Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given. |\n",
+				"| `label` | string | — | Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given. A link preview is not a dialog and takes no name. |\n",
 				"| `placement` | enum | `'top'` | Popup placement |\n",
 				"| `triggerType` | string or arrayOf | `'click'` | Trigger behavior |\n",
 				"| `defaultOpen` | bool | — | Whether the popup starts open when uncontrolled. |\n",

@@ -5,7 +5,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from '@ui-sdk/react/hov
 import { warnRenamed } from '@/lib/legacyProps';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
-import { POPUP_PLACEMENTS, POPUP_OFFSET, isButtonLike, renderTrigger, useLayer } from '@/lib/overlay';
+import { POPUP_PLACEMENTS, isButtonLike, renderTrigger, useLayer } from '@/lib/overlay';
 import './Popup.scss';
 
 /**
@@ -81,7 +81,7 @@ const Popup = ({
 
     const reduced = useMotionReduced();
     const widthClass = POPUP_WIDTHS.includes(width) && width !== 'auto' ? `plus-popup--${width}` : '';
-    const [along = POPUP_OFFSET, away] = offset ?? [];
+    const [along, away] = offset ?? [];
 
     // Every trigger but `manual` dismisses on a click away and Escape, unless
     // the caller says otherwise with `rootClose={false}`.
@@ -133,7 +133,7 @@ const Popup = ({
     const titleId = useId();
     const generatedTriggerId = useId();
     const triggerId = triggerElement?.props?.id ?? generatedTriggerId;
-    const labelledBy = title ? titleId : (label ? undefined : triggerId);
+    const labelledBy = title ? titleId : (label || !hasTrigger ? undefined : triggerId);
 
     const resolvedInitialFocus = typeof initialFocus === 'function'
         ? (initialFocus(keyboardOpen ? 'keyboard' : 'pointer') ? 'auto' : 'none')
@@ -226,7 +226,7 @@ Popup.propTypes = {
      * @ds-context Used in: Popup.title (ds guide popup)
      */
     title: PropTypes.node,
-    /** Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given. */
+    /** Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given. A link preview is not a dialog and takes no name. */
     label: PropTypes.string,
     /** Where the popup opens relative to its trigger: a side (`top`, `bottom`, `left` or `right`), optionally with `-start` or `-end` alignment such as `bottom-start`. `auto` starts at the bottom and moves to the side that fits. Defaults to `top`. */
     placement: PropTypes.oneOf(POPUP_PLACEMENTS),

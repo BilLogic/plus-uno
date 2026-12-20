@@ -78,8 +78,7 @@ export const reportFocusLost = () => emit('focus-lost');
 
 /**
  * A Tooltip closed on Escape that nothing had handled before it. Why this is a
- * channel and not event propagation: "An Escape that only a Tooltip
- * handled" in this module's header.
+ * channel and not event propagation: "Tooltip Escape" in this module's header.
  *
  * @param {KeyboardEvent | null | undefined} keyEvent the Escape keydown
  */
@@ -326,7 +325,7 @@ const BOUNDED_COLLISION_PADDING = -10000;
 // Escape events that ui-sdk prevented before onOpenChange ran, but the layer
 // kept itself open and let the press go to enclosing surfaces.
 const letGoEscapes = new WeakSet();
-// Open dismissible ui-sdk layers ({ owner, surface, layer, close }) so Base UI document
+// Open dismissible ui-sdk layers ({ owner, surface, takesFocus, close }) so Base UI document
 // listeners that run ahead of ui-sdk know an inner layer will take Escape.
 const openDismissibleLayers = new Set();
 // Temporary registry for unmigrated DropdownMenu and AnchoredListboxSurface
@@ -346,7 +345,9 @@ export function useLegacySurface(active, owner, surface) {
     const ownerRef = useRef(owner);
     ownerRef.current = owner;
 
+    const nodeRef = useRef(null);
     const sync = useCallback((node) => {
+        nodeRef.current = node;
         if (entryRef.current) {
             openLegacySurfaces.delete(entryRef.current);
             entryRef.current = null;
@@ -359,7 +360,8 @@ export function useLegacySurface(active, owner, surface) {
     }, []);
 
     useLayoutEffect(() => {
-        if (surface !== undefined) sync(surface);
+        // The callback ref does not run again when a list reopens mid-exit, so its last node is used.
+        sync(surface !== undefined ? surface : nodeRef.current);
         return () => {
             if (entryRef.current) {
                 openLegacySurfaces.delete(entryRef.current);
@@ -418,6 +420,7 @@ function resolveAnchorValue(anchor) {
 // Keeps a surface out of the browser's top layer, which would put it above every
 // Modal. Passed as the capture handler: React hears `beforetoggle` on the element
 // itself only when React set its `popover` attribute, and ui-sdk sets it by hand.
+// Remove when Modal moves to ui-sdk.
 const preventTopLayer = (event) => {
     if (event.newState === 'open' && event.target === event.currentTarget) event.preventDefault();
 };
@@ -425,7 +428,8 @@ const preventTopLayer = (event) => {
 /**
  * Draws a PLUS element as a ui-sdk trigger: pass the result to the trigger
  * part's `render`. The element's own props win, handlers and refs all run, and
- * a `type` made for a button stays off a span, div or link.
+ * a `type` made for a button stays off a span, div or link. A handler of the
+ * element's that calls `preventDefault()` keeps ui-sdk's own from running.
  *
  * @param {React.ReactElement} element
  * @param {object} [own] props that win over both; an attribute set to undefined here is left off
@@ -446,7 +450,7 @@ const START_AT_REST = { below: false, alignOffset: 0 };
  * side and slides along it to stay within `boundary` (ui-sdk knows only the
  * screen).
  */
-function usePlacementFit({ open, side, align, anchor, surface, sideOffset, boundary }) {
+function usePlacementFit({ open, side, align, anchor, surface, sideOffset, gap, boundary }) {
     const [fit, setFit] = useState(START_AT_REST);
     const beside = side === 'left' || side === 'right';
     useLayoutEffect(() => {
@@ -461,11 +465,11 @@ function usePlacementFit({ open, side, align, anchor, surface, sideOffset, bound
                     ? [box.top, box.bottom, surface.offsetHeight, room.top, room.bottom]
                     : [box.left, box.right, surface.offsetWidth, room.left, room.right];
                 const wanted = { start, end: end - size, center: (start + end - size) / 2 }[align];
-                const kept = Math.max(from + SCREEN_GAP, Math.min(wanted, to - SCREEN_GAP - size));
+                const kept = Math.max(from + gap, Math.min(wanted, to - gap - size));
                 next.alignOffset = align === 'end' ? wanted - kept : kept - wanted;
             } else if (beside) {
                 const room = Math.max(box.left, document.documentElement.clientWidth - box.right);
-                next.below = surface.offsetWidth + sideOffset + SCREEN_GAP > room;
+                next.below = surface.offsetWidth + sideOffset + gap > room;
             }
             setFit((prev) => (prev.below === next.below && prev.alignOffset === next.alignOffset ? prev : next));
         };
@@ -478,11 +482,9 @@ function usePlacementFit({ open, side, align, anchor, surface, sideOffset, bound
             window.removeEventListener('resize', measure);
             observer?.disconnect();
         };
-    }, [open, beside, align, anchor, surface, sideOffset, boundary]);
+    }, [open, beside, align, anchor, surface, sideOffset, gap, boundary]);
     return { side: beside && fit.below ? 'bottom' : side, alignOffset: fit.alignOffset };
 }
-
-const TOOLTIP_LAYER = '--layer-tooltip';
 
 /**
  * ui-sdk closes a layer whenever focus lands outside it. Focus that was not in
@@ -502,10 +504,10 @@ function focusLeftAnotherLayer(details, surface, owner) {
  * ui-sdk gives Escape to the layer opened last. With several popups open side
  * by side it belongs to the one that holds focus, so that one is found here.
  */
-function focusedSibling(event, owner, layer) {
+function focusedSibling(event, owner) {
     const target = event?.target;
-    if (!target || layer === TOOLTIP_LAYER) return undefined;
-    const entries = [...openDismissibleLayers].filter((entry) => entry.layer !== TOOLTIP_LAYER && holds(entry, target));
+    if (!target) return undefined;
+    const entries = [...openDismissibleLayers].filter((entry) => entry.takesFocus && holds(entry, target));
     if (entries.some((entry) => entry.owner === owner || entry.surface?.contains(owner))) return undefined;
     return entries.at(-1);
 }
@@ -514,18 +516,23 @@ function focusedSibling(event, owner, layer) {
  * Shared floating layer hook for ui-sdk Popup, Tooltip, Spotlight, and later
  * movers. Returns `container`, `contentProps` for the ui-sdk content part, a
  * guarded `onOpenChange`, and `onDismissAttempt` for a root that can be pinned.
+ * `takesFocus={false}` is for a layer focus never enters, such as a Tooltip.
  */
 export function useLayer({
     placement,
     container,
     anchor,
     triggerNode,
-    sideOffset = POPUP_OFFSET,
+    sideOffset: askedOffset,
     dismissible = true,
+    takesFocus = true,
     layer,
     open = false,
     onOpenChange,
 } = {}) {
+    const gap = useMemo(() => (open ? readScreenGap() : SCREEN_GAP), [open]);
+    const ownOffset = useMemo(() => (open ? readPopupOffset() : POPUP_OFFSET), [open]);
+    const sideOffset = askedOffset ?? ownOffset;
     const [surfaceNode, setSurfaceNode] = useState(null);
     const surfaceRef = useRef(null);
     const setSurfaceRef = useCallback((node) => {
@@ -549,10 +556,10 @@ export function useLayer({
     const close = useRef(null);
     useEffect(() => {
         if (!open || !dismissible) return undefined;
-        const entry = { owner: fromNode, surface: surfaceNode, layer, close: (details) => close.current(false, details) };
+        const entry = { owner: fromNode, surface: surfaceNode, takesFocus, close: (details) => close.current(false, details) };
         openDismissibleLayers.add(entry);
         return () => { openDismissibleLayers.delete(entry); };
-    }, [open, dismissible, fromNode, surfaceNode, layer]);
+    }, [open, dismissible, fromNode, surfaceNode, takesFocus]);
 
     const handleOpenChange = (next, details) => {
         const owner = fromNode;
@@ -577,7 +584,7 @@ export function useLayer({
                 details.cancel?.();
                 return;
             }
-            const focused = details?.reason === 'escape-key' && focusedSibling(details.event, owner, layer);
+            const focused = takesFocus && details?.reason === 'escape-key' && focusedSibling(details.event, owner);
             if (focused) {
                 details.cancel?.();
                 const passed = { ...details, reason: 'escape-key', event: details.event, canceled: false };
@@ -626,6 +633,7 @@ export function useLayer({
         anchor: anchorElement ?? triggerNode,
         surface: surfaceNode,
         sideOffset,
+        gap,
     });
 
     // A pinned root refuses Escape before `onOpenChange` runs, but has already
@@ -638,11 +646,12 @@ export function useLayer({
         ...fit,
         align,
         sideOffset,
-        collisionPadding: bounded ? BOUNDED_COLLISION_PADDING : SCREEN_GAP,
+        collisionPadding: bounded ? BOUNDED_COLLISION_PADDING : gap,
         ...(anchor !== undefined ? { anchor: anchorElement ?? undefined } : {}),
         container: resolvedContainer,
         onBeforeToggleCapture: preventTopLayer,
         ref: setSurfaceRef,
+        // Where a browser has no top layer, ui-sdk sets a huge z-index inline unless one is there.
         ...(!SUPPORTS_TOP_LAYER && layer ? { style: { zIndex: `var(${layer})` } } : {}),
     };
 

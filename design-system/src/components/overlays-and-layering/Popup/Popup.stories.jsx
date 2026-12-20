@@ -16,7 +16,7 @@ export default {
     parameters: {
         docs: {
             description: {
-                component: 'A small panel of secondary content anchored to a trigger, built on Base UI.'
+                component: 'A small panel of secondary content anchored to a trigger, built on ui-sdk.'
             }
         }
     },

@@ -65,6 +65,7 @@ const Tooltip = ({
         placement,
         triggerNode,
         dismissible: !isControlled,
+        takesFocus: false,
         layer: '--layer-tooltip',
         open: isOpen,
         onOpenChange: (next, details) => {

@@ -11,7 +11,7 @@
  *   └── .plus-popup-body (body 14/20)
  */
 
-// Storybook Overview: inline panel next to trigger (not positioned by Base UI)
+// Storybook Overview: inline panel next to trigger (not positioned by ui-sdk)
 .plus-popup-overview-static {
     display: flex;
     flex-direction: row;
@@ -32,7 +32,7 @@
 // blanket and no arrow. Pad 16 (`--popup-pad`), radius 12 (`--popup-radius`).
 // The title and body stack Element/stack-md 8 apart on the popup's own fill.
 //
-// WIDTH. `auto` hugs one list: at least the trigger (Base UI's
+// WIDTH. `auto` hugs one list: at least the trigger (ui-sdk's
 // `--anchor-width`), and 160 to 320 (`--popup-min-width`, `--popup-max-width`)
 // unless the trigger is wider still. The column steps span 3 or 4 screen-grid
 // columns plus the pad, worked out by the same mixin as Modal's widths.
