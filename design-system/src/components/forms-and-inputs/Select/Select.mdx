@@ -296,10 +296,10 @@ Several answers belong in Tags, one per answer, not in one comma-joined value.
 
 ### Show an error on the field itself.
 
-Mark the field with `isInvalid` so the message reads as an error; the same words as help text in a default field look fine.
+Mark the field with `invalid` so the message reads as an error; the same words as help text in a default field look fine.
 
 <DoDontPair
-    doExample={<Select label="Subject" options={subjects} placeholder="Choose a subject" isInvalid errorMessage="Choose a subject." />}
+    doExample={<Select label="Subject" options={subjects} placeholder="Choose a subject" invalid errorMessage="Choose a subject." />}
     doCaption="The field shows the error state."
     dontExample={<Select label="Subject" options={subjects} placeholder="Choose a subject" caption="Choose a subject." />}
     dontCaption="The same words as plain help, in a default field."
@@ -307,7 +307,7 @@ Mark the field with `isInvalid` so the message reads as an error; the same words
 
 ### Pick the mode by the answer.
 
-`isMulti` shows picks as `Tag`s and checkboxes in the list; `selectAll` and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `createOption` turns the typed text into the created option, or refuses it with `null` (`TimePicker` uses it to parse `"1430"` as `"02:30 PM"`). `clearable` defaults to on with `isMulti` and off for a required single select.
+`isMulti` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a "Select all" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `createOption` turns the typed text into the created option, or refuses it with `null` (`TimePicker` uses it to parse `"1430"` as `"02:30 PM"`). `clearable` defaults to on with `isMulti` and off for a required single select.
 
 ### Mark a single pick with a check or a radio.
 
@@ -322,19 +322,19 @@ A single `Select` marks its pick with a check at the end of the row. Pass `marke
 Pass the parent's `{ value, label }` as `dependsOn` on the child. The child disables itself and explains why until the parent has a value, and clears itself the moment the parent's value changes.
 
 ```jsx
-<Select label="School" options={schools} value={school} onChange={setSchool} />
+<Select label="School" options={schools} value={school} onValueChange={setSchool} />
 <Select
     label="Teacher"
     options={teachersFor(school)}
     value={teacher}
-    onChange={setTeacher}
+    onValueChange={setTeacher}
     dependsOn={{ value: school, label: 'a school' }}
 />
 ```
 
 ### Use `commitOnClose` for a filter bar, not a form field.
 
-A form's multi-select should fire `onChange` on every pick. `commitOnClose` fires once on close to avoid re-querying on every checkbox click in a filter panel.
+A form's multi-select should fire `onValueChange` on every pick. `commitOnClose` fires once on close to avoid re-querying on every checkbox click in a filter panel.
 
 ### Reach for `loadOptions` once a list is genuinely large or server-backed.
 
@@ -358,12 +358,12 @@ Typing is on because most lists are long enough to need it. A menu that holds a 
 
 ### Use read-only for fixed values and disabled for unavailable ones.
 
-`isReadOnly` keeps the value focusable, selectable and at full contrast (`aria-readonly`); `isDisabled` removes the field from the tab order when it does not apply yet. Say why in the caption. Never swap one for the other, and never clip a read-only value; content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+`readOnly` keeps the value focusable, selectable and at full contrast (`aria-readonly`); `disabled` removes the field from the tab order when it does not apply yet. Say why in the caption. Never swap one for the other, and never clip a read-only value; content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 <DoDontPair
-    doExample={<FigureStack width="medium"><Select label="Session length" options={lengths} defaultValue="45" isReadOnly caption="Set by your supervisor." /></FigureStack>}
+    doExample={<FigureStack width="medium"><Select label="Session length" options={lengths} defaultValue="45" readOnly caption="Set by your supervisor." /></FigureStack>}
     doCaption="Read-only keeps the value readable, and the caption says why."
-    dontExample={<FigureStack width="medium"><Select label="Session length" options={lengths} defaultValue="45" isDisabled caption="Set by your supervisor." /></FigureStack>}
+    dontExample={<FigureStack width="medium"><Select label="Session length" options={lengths} defaultValue="45" disabled caption="Set by your supervisor." /></FigureStack>}
     dontCaption="Disabled dims a value people need to read."
 />
 
@@ -395,25 +395,27 @@ A Select you type in has no Tooltip, because focus reaches the value; one with `
 
 ## Accessibility
 
+- **An agent can use it.** It can read the field and its value, open the list and set the value; ui-sdk provides these on the field itself.
 - **A real combobox.** The field is `role="combobox"` with
   `aria-expanded`/`aria-controls`/`aria-activedescendant` tracking the open
   list and its highlighted row.
 - **The label is linked, or named explicitly.** Pass `label` for a visible
   one, or `aria-label`/`aria-labelledby` when there isn't a visible label.
 - **Keyboard parity with a native select.** Arrow keys, Enter and Escape
-  open, move through and close the list; Backspace removes the last Tag in a
+  open, move through and close the list (Escape puts the picked text back, and
+  Tab closes the list and moves on); Backspace removes the last Tag in a
   multi-select with an empty filter; Delete clears the field when
   `clearable`.
-- **`isRequired` holds the form to a pick.** The combobox sets `aria-required`, and an empty required `Select` (a multi-select needs at least one pick) fails the form's own check: submit is blocked, focus returns to the field and it draws itself invalid until something is picked.
+- **`required` holds the form to a pick.** The combobox sets `aria-required`, and an empty required `Select` (a multi-select needs at least one pick) fails the form's own check: submit is blocked, focus returns to the field and it draws itself invalid until something is picked.
 - **Clearing by keyboard and screen reader.** When a live field is `clearable`
   (on by default except on a required single `Select`) and holds a value, the
   field's plain ✕ `IconButton` (`xmark` at `--icon-sm`) is named
   `"Clear <noun>"` in lowercase (such as `"Clear school"` or
   `"Clear selection"`) and sets `tabIndex={-1}` so `Tab` moves past the field
-  in one stop, while the list footer's subtle "Clear" `Button` stays in the
-  tab order. Keyboard users press `Delete` to clear in place, or `Tab` into
-  the open list to the footer "Clear" button; pointer and screen-reader users
-  can activate either button. Both empty the value, call `onChange` with `''`
+  in one stop, while the list footer's subtle "Clear" `Button` is for the
+  pointer: `Tab` closes the list and moves on. Keyboard users press `Delete`
+  to clear in place; pointer and screen-reader users can activate either
+  button. Both empty the value, call `onValueChange` with `''`
   (or `[]` with `isMulti`), and return focus to the combobox.
 - **A waiting dependent field says why.** `dependsOn`'s disabled state pairs
   with a caption ("Choose a school first"), not silence.

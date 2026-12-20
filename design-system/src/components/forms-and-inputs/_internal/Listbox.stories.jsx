@@ -366,7 +366,7 @@ FlipsAboveWithoutRoom.play = async ({ canvasElement }) => {
     const listbox = await body.findByRole('listbox', { name: 'Grade options' });
     const surface = listbox.closest('.plus-listbox');
     await waitFor(() => expect(surface.getBoundingClientRect().bottom).toBeLessThanOrEqual(input.getBoundingClientRect().top));
-    await expect(surface).toHaveAttribute('data-placement', 'top');
+    await expect(surface).toHaveAttribute('data-side', 'top');
 };
 
 /**

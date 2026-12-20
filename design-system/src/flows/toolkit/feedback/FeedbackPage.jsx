@@ -80,7 +80,7 @@ const PeriodSelect = ({ value, onChange }) => {
             trigger={<FilterButton label="Period" text={period.label} />}
             value={value}
             options={FEEDBACK_PERIODS}
-            onChange={onChange}
+            onValueChange={onChange}
             isSearchable={false}
             placement="bottom-end"
             marker="check"

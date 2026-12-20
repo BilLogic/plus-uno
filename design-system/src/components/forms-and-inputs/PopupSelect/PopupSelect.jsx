@@ -1,11 +1,18 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useCallback, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { Combobox, ComboboxContent, ComboboxInput, ComboboxTrigger } from '@ui-sdk/react/combobox';
+import { Listbox } from '@ui-sdk/react/listbox';
 import Popup from '@/components/overlays-and-layering/Popup/Popup';
+import { FieldBox, FieldFrame, FieldLabel } from '@/lib/field';
+import { resolveLegacyProps } from '@/lib/legacyProps';
+import { useMotionReduced } from '@/lib/motionPreference';
+import { renderTrigger, useLayer } from '@/lib/overlay';
+import { useKeyboardOpen } from '@/lib/overlayMotion';
 import Icon from '../../images-and-icons/Icon';
 import { FilterButton } from '../FilterButton/FilterButton';
-import TextField from '../TextField/TextField';
-import Listbox from '../_internal/Listbox';
+import OptionList, { comboboxParts, listboxParts, toListItems } from '../_internal/OptionList';
 import { normalizeOption } from '../_internal/optionShape';
+import { matchesText } from '../_internal/selectList';
 import useOpenState from '../_internal/useOpenState';
 import './PopupSelect.scss';
 
@@ -22,60 +29,89 @@ export const POPUP_SELECT_SPACINGS = ['default', 'compact'];
  * - **Two triggers.** With `label` and no `trigger`, the labeled trigger
  *   reads "Status: Upcoming" with an angle, as the view switch under page
  *   tabs. Pass `trigger` for anything else, such as a filter button in a
- *   Section header; a function gets `{ isOpen, option }`.
+ *   Section header; a function gets `{ open, isOpen, option }`.
  * - **Placement follows the trigger's side.** A trigger at the start of a bar
  *   opens `bottom-start` (the default); one at the end opens `bottom-end`.
  * - **Width** is Popup's `auto`: at least the trigger, 160 to 320.
  * - **Marker** is a radio before the label: one choice among several. `marker="check"` puts a check at the row's end.
  * - **Search** sits above the list and filters it. Short lists turn it off
  *   with `isSearchable={false}`.
+ * - **Agents.** An agent can read the value, open the menu and set the value;
+ *   ui-sdk provides these on the trigger and the list.
  *
- * The list is Select's own: the same rows, keys and messages.
+ * The list is Select's own: the same rows and messages, drawn by `OptionList`.
+ * With search it is a ui-sdk Combobox whose input sits in the popup; without it
+ * a ui-sdk Listbox inside a Popup.
  */
-const PopupSelect = ({
-    options = [],
-    value,
-    defaultValue,
-    onChange,
-    label,
-    trigger,
-    placement = 'bottom-start',
-    isSearchable = true,
-    searchPlaceholder = 'Search',
-    isOpen: isOpenProp,
-    defaultOpen = false,
-    onOpenChange,
-    marker = 'radio',
-    spacing = 'default',
-    emptyMessage = 'No results',
-    container,
-    className = '',
-    id,
-    ...props
-}) => {
+const PopupSelect = (rawProps) => {
+    const {
+        options = [],
+        value,
+        defaultValue,
+        onValueChange,
+        onChange,
+        label,
+        trigger,
+        placement = 'bottom-start',
+        isSearchable = true,
+        searchPlaceholder = 'Search',
+        open: openProp,
+        defaultOpen = false,
+        onOpenChange,
+        marker = 'radio',
+        spacing = 'default',
+        emptyMessage = 'No results',
+        container,
+        className = '',
+        id,
+        ...props
+    } = resolveLegacyProps('PopupSelect', rawProps);
     const autoId = useId().replace(/:/g, '');
-    const listId = `${id || `plus-popup-select-${autoId}`}-listbox`;
+    const baseId = id || `plus-popup-select-${autoId}`;
+    const listId = `${baseId}-listbox`;
 
     const [internalValue, setInternalValue] = useState(defaultValue ?? null);
     const current = value !== undefined ? value : internalValue;
 
     const [query, setQuery] = useState('');
-    const [activeId, setActiveId] = useState(undefined);
-    const listRef = useRef(null);
+    const optionListRef = useRef(null);
+    // The anchor must be the element, so it is held in state.
+    const [triggerEl, setTriggerEl] = useState(null);
+    const reduced = useMotionReduced();
 
-    const { isOpen, setOpen, closeList } = useOpenState({
-        isOpen: isOpenProp,
+    const { isOpen, setOpen } = useOpenState({
+        isOpen: openProp,
         defaultOpen,
         onOpenChange,
+        withDetails: true,
         onClose: () => setQuery(''),
     });
+    const keyboardOpen = useKeyboardOpen(isOpen);
 
-    const pickedIndex = options.findIndex((option) => normalizeOption(option).value === current);
+    // The search takes focus as the menu opens, but not when the page loads with it open. `autoFocus`
+    // would scroll the page to it before the popup is placed.
+    const openFromLoad = useRef(isOpen);
+    if (!isOpen) openFromLoad.current = false;
+    const focusSearch = useCallback((node) => {
+        if (!openFromLoad.current) node?.focus({ preventScroll: true });
+    }, []);
+
+    const layer = useLayer({
+        placement,
+        container,
+        anchor: triggerEl,
+        layer: '--layer-popup',
+        open: isOpen,
+        onOpenChange: (next, details) => setOpen(next, details),
+    });
+
+    const normalized = options.map((option) => normalizeOption(option));
+    const pickedIndex = normalized.findIndex((option) => option.value === current);
     const picked = pickedIndex >= 0 ? options[pickedIndex] : undefined;
-    const pickedText = picked !== undefined ? normalizeOption(picked).text : undefined;
+    const pickedText = pickedIndex >= 0 ? normalized[pickedIndex].text : undefined;
 
     let triggerNode;
-    if (typeof trigger === 'function') triggerNode = trigger({ isOpen, option: picked });
+    if (typeof trigger === 'function') triggerNode = trigger({ open: isOpen, isOpen, option: picked });
     else if (trigger) triggerNode = trigger;
     else {
         triggerNode = (
@@ -88,31 +124,96 @@ const PopupSelect = ({
         );
     }
 
-    const handleChange = (next, option) => {
+    /** A row was picked: sets the value and tells the caller. */
+    const pick = (next, details) => {
+        if (next === null || next === undefined) return;
+        const option = normalized.find((candidate) => candidate.value === next);
+        if (!option) return;
         if (value === undefined) setInternalValue(next);
-        if (onChange) onChange(next, option);
+        onValueChange?.(next, option.source, details);
+        onChange?.(next, option.source);
     };
 
-    const search = isSearchable ? (
-        <TextField
-            label={label ? `Search ${label.toLowerCase()}` : 'Search'}
-            isLabelHidden
-            type="search"
-            spacing="compact"
-            placeholder={searchPlaceholder}
-            elemBeforeInput={<Icon name="magnifying-glass" />}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => { if (listRef.current) listRef.current.handleKeyDown(event); }}
-            role="combobox"
-            aria-expanded="true"
-            aria-controls={listId}
-            aria-activedescendant={activeId}
-            aria-autocomplete="list"
-            autoComplete="off"
-        />
-    ) : null;
+    /** Gives the trigger focus after a close, unless the person has already moved to another control. */
+    const returnFocus = () => {
+        const focused = document.activeElement;
+        if (!focused || focused === document.body || layer.surfaceNode?.contains(focused)) triggerEl?.focus();
+    };
 
+    /** A pick asks to close with its own details: the value's have already been used. */
+    const closeAfterPick = (event) => {
+        const details = { reason: 'item-press', event, canceled: false, cancel: () => { details.canceled = true; } };
+        setOpen(false, details);
+    };
+
+    const rowProps = {
+        id: listId,
+        options: normalized.filter((option) => !query || matchesText(option.text, query.trim())),
+        marker,
+        spacing,
+        emptyMessage,
+        embedded: true,
+        'aria-label': label,
+        ...props,
+    };
+
+    if (isSearchable) {
+        const searchLabel = label ? `Search ${label.toLowerCase()}` : 'Search';
+        const search = (
+            <FieldFrame className="plus-text-field">
+                <FieldLabel htmlFor={`${baseId}-search`} hidden>{searchLabel}</FieldLabel>
+                <FieldBox spacing="compact" elemBefore={<Icon name="magnifying-glass" />}>
+                    <ComboboxInput
+                        ref={focusSearch}
+                        id={`${baseId}-search`}
+                        className="plus-field__control plus-text-field__control"
+                        placeholder={searchPlaceholder}
+                        autoComplete="off"
+                    />
+                </FieldBox>
+            </FieldFrame>
+        );
+        // The trigger's own words are its name, as with every other trigger.
+        const drawTrigger = renderTrigger(triggerNode, {
+            ref: setTriggerEl,
+            tabIndex: 0,
+            'aria-label': undefined,
+            'aria-labelledby': undefined,
+        });
+        return (
+            <Combobox
+                value={current ?? null}
+                itemToValue={(next) => String(next)}
+                itemToLabel={(next) => normalized.find((option) => option.value === next)?.text ?? String(next)}
+                items={toListItems(rowProps.options)}
+                filter={false}
+                autoHighlight="always"
+                query={query}
+                onQueryChange={(text, details) => setQuery(details.reason === 'input-change' ? text : '')}
+                open={isOpen}
+                onOpenChange={layer.onOpenChange}
+                onOpenChangeComplete={(next) => { if (!next) returnFocus(); }}
+                onValueChange={pick}
+                onHighlight={(_item, details) => optionListRef.current?.reveal(details.index)}
+                modal={false}
+                loop={false}
+                container={layer.container}
+            >
+                <ComboboxTrigger render={drawTrigger} />
+                <ComboboxContent
+                    {...layer.contentProps}
+                    id={id}
+                    data-reduced={reduced ? 'true' : undefined}
+                    data-instant={keyboardOpen ? 'click' : undefined}
+                    className={['plus-popup', 'plus-popup-select', className].filter(Boolean).join(' ')}
+                >
+                    <OptionList ref={optionListRef} parts={comboboxParts} header={search} value={current} {...rowProps} />
+                </ComboboxContent>
+            </Combobox>
+        );
+    }
+
+    const { id: listboxId, 'aria-label': listboxLabel, options: shown, ...listProps } = rowProps;
     return (
         <Popup
             trigger={triggerNode}
@@ -122,28 +223,35 @@ const PopupSelect = ({
             onOpenChange={setOpen}
             width="auto"
             container={container}
+            // The list is the one tab stop in the popup and takes focus as it opens.
+            initialFocus={`#${listboxId}`}
             className={['plus-popup-select', className].filter(Boolean).join(' ')}
             id={id}
         >
             <Listbox
-                ref={listRef}
-                id={listId}
-                embedded
-                options={options}
-                value={current}
-                onChange={handleChange}
-                filter={query}
-                onFilterChange={setQuery}
-                open={isOpen}
-                onClose={closeList}
-                header={search}
-                spacing={spacing}
-                marker={marker}
-                emptyMessage={emptyMessage}
-                onActiveChange={setActiveId}
-                aria-label={label}
-                {...props}
-            />
+                id={listboxId}
+                aria-label={listboxLabel}
+                virtualFocus
+                activation="manual"
+                value={current ?? null}
+                itemToValue={(next) => String(next)}
+                items={toListItems(shown)}
+                onHighlight={(_item, details) => optionListRef.current?.reveal(details.index)}
+                onValueChange={(next, details) => {
+                    pick(next, details);
+                    closeAfterPick(details.event);
+                }}
+            >
+                <OptionList
+                    ref={optionListRef}
+                    parts={listboxParts}
+                    options={shown}
+                    value={current}
+                    // Pressing the row already picked changes nothing, so ui-sdk stays quiet: close here.
+                    onItemPress={(next, event) => { if (next === current) closeAfterPick(event); }}
+                    {...listProps}
+                />
+            </Listbox>
         </Popup>
     );
 };
@@ -151,7 +259,7 @@ const PopupSelect = ({
 PopupSelect.propTypes = {
     /** Where the open menu mounts: an element. Leave it out for the page's overlay layer; name one to keep the menu inside a picture or a scrolling region. */
     container: PropTypes.object,
-    /** Strings, or objects with `value`, `label`, `description`, `isDisabled` and `group`, as Select takes. */
+    /** Strings, or objects with `value`, `label`, `description`, `disabled` and `group`, as Select takes. */
     options: PropTypes.arrayOf(PropTypes.oneOfType([
         PropTypes.string,
         PropTypes.number,
@@ -160,6 +268,7 @@ PopupSelect.propTypes = {
             label: PropTypes.node,
             text: PropTypes.string,
             description: PropTypes.node,
+            disabled: PropTypes.bool,
             isDisabled: PropTypes.bool,
             group: PropTypes.string,
         }),
@@ -168,11 +277,13 @@ PopupSelect.propTypes = {
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** The value it starts with, when `value` is left out. */
     defaultValue: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    /** `(value, option)`, called the moment a row is picked. */
+    /** `(value, option, details)`, called the moment a row is picked. */
+    onValueChange: PropTypes.func,
+    /** Deprecated: use `onValueChange`. `(value, option)`, called the moment a row is picked. */
     onChange: PropTypes.func,
     /** What is being picked, such as "Status". Names the menu, and with no `trigger` it heads the labeled trigger: "Status: Upcoming". */
     label: PropTypes.string,
-    /** A trigger of your own, or `({ isOpen, option }) => node`. Without it the labeled trigger is drawn. */
+    /** A trigger of your own, or `({ open, isOpen, option }) => node`. Without it the labeled trigger is drawn. */
     trigger: PropTypes.oneOfType([PropTypes.node, PropTypes.func]),
     /** `bottom-start` (default) for a trigger at the start of a bar, `bottom-end` for one at its end. */
     placement: PropTypes.oneOf(POPUP_SELECT_PLACEMENTS),
@@ -181,10 +292,10 @@ PopupSelect.propTypes = {
     /** The search field's placeholder. */
     searchPlaceholder: PropTypes.string,
     /** Whether the menu is open. Leave it out to let the trigger open and close it. */
-    isOpen: PropTypes.bool,
-    /** Opens the menu on first render, when `isOpen` is left out. */
+    open: PropTypes.bool,
+    /** Opens the menu on first render, when `open` is left out. */
     defaultOpen: PropTypes.bool,
-    /** `(open)`. */
+    /** `(open, details)`. `details.cancel()` keeps the menu as it is. */
     onOpenChange: PropTypes.func,
     /** `radio` (default) marks the picked row with a radio before its label; `check` puts a check at the row's end. */
     marker: PropTypes.oneOf(['radio', 'check']),

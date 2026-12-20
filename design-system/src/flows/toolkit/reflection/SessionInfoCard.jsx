@@ -121,8 +121,8 @@ const SessionInfoCard = ({ session, attendance, onChange, showErrors }) => {
                                 isSearchable={false}
                                 clearable={false}
                                 spacing="compact"
-                                isInvalid={showErrors && !row.attendance}
-                                onChange={(value) => pickAttendance(student, value)}
+                                invalid={showErrors && !row.attendance}
+                                onValueChange={(value) => pickAttendance(student, value)}
                             />
                             <Select
                                 id={engagementId(student.id)}
@@ -133,9 +133,9 @@ const SessionInfoCard = ({ session, attendance, onChange, showErrors }) => {
                                 isSearchable={false}
                                 clearable={false}
                                 spacing="compact"
-                                isDisabled={engagementOff}
-                                isInvalid={showErrors && !engagementOff && !row.engagement}
-                                onChange={(value) => setRow(student.id, { ...row, engagement: value || null })}
+                                disabled={engagementOff}
+                                invalid={showErrors && !engagementOff && !row.engagement}
+                                onValueChange={(value) => setRow(student.id, { ...row, engagement: value || null })}
                             />
                         </div>
                     );

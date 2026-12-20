@@ -11851,11 +11851,11 @@
     }
   }
   /*
-   * Popup select: Select's list inside a Popup. The Popup draws the surface,
-   * the width (auto: at least the trigger, 160 to 320) and the motion: it
-   * fades in place, in and out, so a pick reads
-   * as the row's color change and then the fade. This file only sets the
-   * menu's inner spacing: rows inset Popup/pad-menu 4, as every menu, and a
+   * Popup select: Select's list inside a Popup, or inside a ui-sdk Combobox popup
+   * when it has search. The popup draws the surface, the width (auto: at least
+   * the trigger, 160 to 320) and the motion: it fades in place, in and out, so a
+   * pick reads as the row's color change and then the fade. This file only sets
+   * the menu's inner spacing: rows inset Popup/pad-menu 4, as every menu, and a
    * list that scrolls past Popup/max-height-menu 320.
    */
   .plus-popup.plus-popup-select {
@@ -12990,25 +12990,25 @@
     cursor: pointer;
   }
   .plus-select-all {
+    position: sticky;
+    top: calc(-1 * var(--dropdown-menu-pad));
+    z-index: 1;
     display: flex;
     align-items: center;
     gap: var(--stack-md);
-    width: 100%;
+    margin: calc(-1 * var(--dropdown-menu-pad));
+    margin-bottom: var(--dropdown-menu-pad);
     padding: var(--pad-y-md) var(--pad-x-md);
-    border: 0;
-    background: none;
+    border-bottom: var(--border-width-default) solid var(--ds-border);
+    background-color: var(--ds-surface-overlay);
     color: var(--ds-text);
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
     text-align: left;
     cursor: pointer;
   }
-  .plus-select-all:hover, .plus-select-all[data-hovered] {
-    background-color: var(--ds-background-neutral-subtle-hovered);
-  }
-  .plus-select-all:focus-visible {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: calc(var(--focus-ring-width) * -1);
+  .plus-select-all:hover, .plus-select-all.is-highlighted {
+    background-image: linear-gradient(var(--ds-background-neutral-subtle-hovered), var(--ds-background-neutral-subtle-hovered));
   }
   .plus-select-all-mark {
     display: inline-flex;
@@ -13706,33 +13706,23 @@
     border-radius: var(--popup-radius);
     box-shadow: var(--ds-shadow-overlay);
   }
-  /* In a portal: placed against its field by `useAnchoredPopup`, at least the
-     field's width (set inline), and free to grow with its content to the cap. */
+  /* In a portal: ui-sdk places it against its field. At least the field's width,
+     and free to grow with its content to the cap. */
   .plus-listbox--floating {
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    color: var(--ds-text);
     position: fixed;
     z-index: var(--plus-listbox-z-index);
+    min-width: var(--anchor-width, 0);
     width: max-content;
+    width: calc-size(max-content, round(up, size, 1px));
     max-width: min(var(--plus-listbox-max-width), var(--plus-listbox-viewport-width));
   }
-  /* In place, inside a `position: relative` wrapper that is the field: below it
-     with the gap, or above it and right-aligned as `useAnchoredPopup` decides
-     (`data-placement`, `data-side`). At least the field's width. */
-  .plus-listbox--anchored {
-    position: absolute;
-    top: calc(100% + var(--popup-offset));
-    left: 0;
-    z-index: var(--plus-listbox-z-index);
-    width: max-content;
-    min-width: 100%;
-    max-width: min(var(--plus-listbox-max-width), var(--plus-listbox-viewport-width));
-  }
-  .plus-listbox--anchored[data-placement=top] {
-    top: auto;
-    bottom: calc(100% + var(--popup-offset));
-  }
-  .plus-listbox--anchored[data-side=end] {
-    left: auto;
-    right: 0;
+  /* A popup that is not a list of options (a calendar) is as wide as its content. */
+  .plus-listbox--floating.plus-listbox--hug {
+    min-width: 0;
   }
   /* Inside another menu, which already draws the surface. */
   .plus-listbox--embedded {
@@ -13769,6 +13759,24 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+  /* The list scrolls inside its body, and a message above it stays in view. */
+  .plus-listbox-body--list {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .plus-listbox-body--list > .plus-listbox-message {
+    flex-shrink: 0;
+  }
+  .plus-listbox-body--list > .plus-listbox-options {
+    position: relative;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .plus-listbox-body--list > .plus-listbox-options > * {
+    flex-shrink: 0;
   }
   /*
    * A row's own controls, laid over the highlighted row at its padding: the

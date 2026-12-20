@@ -142,9 +142,8 @@ export function getOverlayPortalRoot() {
 
 /**
  * Where a trigger's floating surface mounts: the Blanket a Modal placed it in, or the shared portal root. The one rule
- * `popupMountOf` (Popup) and `popupLayerOf` (the field-anchored popups) both
- * resolve through, so there is one spelling of it rather than two copies of
- * `.closest('.plus-modal-blanket') ?? document.body`.
+ * every popup resolves through, so there is one spelling of it rather than
+ * copies of `.closest('.plus-modal-blanket') ?? document.body`.
  *
  * @param {Element | null | undefined} fromNode a node inside the trigger
  * @returns {Element | null} `null` only without a `document` (SSR)
@@ -321,50 +320,6 @@ const letGoEscapes = new WeakSet();
 // Open dismissible ui-sdk layers ({ owner, surface, takesFocus, close }) so Base UI document
 // listeners that run ahead of ui-sdk know an inner layer will take Escape.
 const openDismissibleLayers = new Set();
-// Temporary registry for the unmigrated AnchoredListboxSurface
-// ({ owner, surface }) so moved layers stay open while a child list
-// is open in document.body. Remove when that part moves to ui-sdk.
-const openLegacySurfaces = new Set();
-
-/**
- * Registers an unmigrated floating surface (AnchoredListboxSurface) while open
- * so moved ui-sdk layers do not treat presses or focus inside it as outside.
- * Remove when that part moves to ui-sdk.
- */
-export function useLegacySurface(active, owner, surface) {
-    const entryRef = useRef(null);
-    const activeRef = useRef(active);
-    activeRef.current = active;
-    const ownerRef = useRef(owner);
-    ownerRef.current = owner;
-
-    const nodeRef = useRef(null);
-    const sync = useCallback((node) => {
-        nodeRef.current = node;
-        if (entryRef.current) {
-            openLegacySurfaces.delete(entryRef.current);
-            entryRef.current = null;
-        }
-        if (activeRef.current && node) {
-            const entry = { owner: ownerRef.current ?? null, surface: node };
-            entryRef.current = entry;
-            openLegacySurfaces.add(entry);
-        }
-    }, []);
-
-    useLayoutEffect(() => {
-        // The callback ref does not run again when a list reopens mid-exit, so its last node is used.
-        sync(surface !== undefined ? surface : nodeRef.current);
-        return () => {
-            if (entryRef.current) {
-                openLegacySurfaces.delete(entryRef.current);
-                entryRef.current = null;
-            }
-        };
-    }, [active, owner, surface, sync]);
-
-    return sync;
-}
 
 /** Open surfaces in `registry` opened from inside `root`, however deep. */
 function collectChildSurfaces(root, registry) {
@@ -488,7 +443,6 @@ function focusLeftAnotherLayer(details, surface, owner) {
     if (details?.reason !== 'focus-out' || details.event?.type !== 'focusin') return false;
     const from = details.event.relatedTarget;
     return ![surface, owner,
-        ...collectChildSurfaces(surface, openLegacySurfaces),
         ...collectChildSurfaces(surface, openDismissibleLayers),
     ].some((node) => from && node?.contains?.(from));
 }
@@ -588,25 +542,6 @@ export function useLayer({
                 // ui-sdk may skip giving focus back here: it remembers a close this layer refused earlier.
                 if (heldFocus && !passed.canceled) focused.owner?.focus?.({ preventScroll: true });
                 return;
-            }
-            const childSurfaces = collectChildSurfaces(surfaceRef.current, openLegacySurfaces);
-            if (childSurfaces.length > 0) {
-                if (details?.reason === 'escape-key') {
-                    if (details?.event) letGoEscapes.add(details.event);
-                    details?.cancel?.();
-                    return;
-                }
-                if (details?.reason === 'outside-press' || details?.reason === 'focus-out') {
-                    const target = details.reason === 'focus-out'
-                        ? (details.event?.type === 'focusout'
-                            ? (details.event?.relatedTarget ?? document.activeElement)
-                            : (details.event?.target ?? document.activeElement))
-                        : details.event?.target;
-                    if (target && childSurfaces.some((s) => s?.contains?.(target))) {
-                        details?.cancel?.();
-                        return;
-                    }
-                }
             }
         }
         onOpenChange?.(next, details);

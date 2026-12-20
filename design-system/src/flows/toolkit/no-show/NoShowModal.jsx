@@ -48,14 +48,14 @@ const NoShowModal = ({
                     options={REASON_OPTIONS}
                     value={answers.reason || null}
                     placeholder="Choose a reason"
-                    isRequired
+                    required
                     isSearchable={false}
                     clearable={false}
-                    isInvalid={gaps.includes(REASON_ID)}
+                    invalid={gaps.includes(REASON_ID)}
                     errorMessage="Choose one"
-                    isOpen={reasonOpen ? true : undefined}
+                    open={reasonOpen ? true : undefined}
                     defaultOpen={reasonOpen}
-                    onChange={(reason) => set({ reason: reason ?? '' })}
+                    onValueChange={(reason) => set({ reason: reason ?? '' })}
                 />
                 {isOther ? (
                     <TextArea

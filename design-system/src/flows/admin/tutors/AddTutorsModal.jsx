@@ -275,7 +275,7 @@ export default function AddTutorsModal({
                         label="University"
                         options={UNIVERSITY_SELECT_OPTIONS}
                         value={university}
-                        onChange={(val) => setUniversity(val)}
+                        onValueChange={(val) => setUniversity(val)}
                         isSearchable={false}
                         clearable={false}
                     />

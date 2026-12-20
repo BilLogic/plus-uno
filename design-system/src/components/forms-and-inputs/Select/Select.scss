@@ -110,33 +110,37 @@
     cursor: pointer;
 }
 
-// ── The list's header: "Select all", or the search-first hint ──
+// ── "Select all" in the list, and the list's search-first hint ──
 
+// The "Select all" row: the first row of a multiple list, kept in view as the
+// list scrolls, drawn as the list's header was.
 .plus-select-all {
+    position: sticky;
+    top: calc(-1 * var(--dropdown-menu-pad));
+    z-index: 1;
     display: flex;
     align-items: center;
     gap: var(--stack-md);
-    width: 100%;
+    // Edge to edge: past the list's own inset, which it gives back below.
+    margin: calc(-1 * var(--dropdown-menu-pad));
+    margin-bottom: var(--dropdown-menu-pad);
     padding: var(--pad-y-md) var(--pad-x-md);
-    border: 0;
-    background: none;
+    border-bottom: var(--border-width-default) solid var(--ds-border);
+    background-color: var(--ds-surface-overlay);
     color: var(--ds-text);
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
     text-align: left;
     cursor: pointer;
 
+    // Laid over the opaque ground, so rows scrolling under it never show through.
     @include plus-state(
         $states: (
-            hovered: (background-color: var(--ds-background-neutral-subtle-hovered)),
+            hovered: (background-image: linear-gradient(var(--ds-background-neutral-subtle-hovered), var(--ds-background-neutral-subtle-hovered))),
         ),
-        $ring: false
+        $ring: false,
+        $hovered-selector: '&:hover, &.is-highlighted'
     );
-
-    &:focus-visible {
-        outline: var(--focus-ring-width) solid var(--ds-border-focused);
-        outline-offset: calc(var(--focus-ring-width) * -1);
-    }
 }
 
 // Drawn as OptionRow draws a checkbox mark.

@@ -54,6 +54,7 @@ export default {
         isSearchable: { control: 'boolean', table: { category: 'Behavior' } },
         trigger: { table: { disable: true } },
         value: { table: { disable: true } },
+        onValueChange: { table: { disable: true } },
         onChange: { table: { disable: true } },
         onOpenChange: { table: { disable: true } },
     },
@@ -79,7 +80,7 @@ const ViewSwitch = () => {
                 label="Status"
                 options={STATUSES}
                 value={status}
-                onChange={setStatus}
+                onValueChange={setStatus}
                 placement="bottom-start"
                 isSearchable={false}
             />
@@ -165,7 +166,7 @@ export const Placement = {
                             label="Site"
                             options={SITES}
                             value={site}
-                            onChange={setSite}
+                            onValueChange={setSite}
                             placement="bottom-start"
                             defaultOpen
                             id="popup-select-start"
@@ -175,7 +176,7 @@ export const Placement = {
                             label="Sort"
                             options={['Newest', 'Oldest', 'Name']}
                             value={sort}
-                            onChange={setSort}
+                            onValueChange={setSort}
                             placement="bottom-end"
                             isSearchable={false}
                         />
@@ -189,6 +190,7 @@ export const Placement = {
         const canvas = within(canvasElement);
         const start = canvas.getByRole('button', { name: 'Site' });
         const menu = await openMenu(canvasElement, { takesFocus: false });
+        await expect(menu.contains(menu.ownerDocument.activeElement), 'open on load leaves focus alone').toBe(false);
         const startBox = start.getBoundingClientRect();
         const menuBox = menu.getBoundingClientRect();
         await expect(menuBox.left, 'start edge meets the trigger').toBeCloseTo(startBox.left, 0);
@@ -219,7 +221,7 @@ export const Searchable = {
                         label="Site"
                         options={SITES}
                         value={site}
-                        onChange={setSite}
+                        onValueChange={setSite}
                     />
                 </div>
             );
@@ -228,10 +230,14 @@ export const Searchable = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
+        const { defaultView: view } = canvasElement.ownerDocument;
+        const scrolled = view.scrollY;
         await userEvent.click(canvas.getByRole('button', { name: 'Site' }));
         const menu = await openMenu(canvasElement);
         const search = within(menu).getByRole('combobox', { name: 'Search site' });
         await expect(search).toHaveFocus();
+        // Opening never moves the page.
+        await expect(view.scrollY).toBe(scrolled);
         await userEvent.type(search, 'lin');
         await waitFor(() => expect(within(menu).getAllByRole('option')).toHaveLength(2));
         await userEvent.keyboard('{Enter}');
@@ -262,7 +268,7 @@ export const Interactive = {
             const [picked, setPicked] = useState(args.options?.[0]);
             return (
                 <div style={pad}>
-                    <PopupSelect {...args} value={picked} onChange={setPicked} />
+                    <PopupSelect {...args} value={picked} onValueChange={setPicked} />
                 </div>
             );
         };

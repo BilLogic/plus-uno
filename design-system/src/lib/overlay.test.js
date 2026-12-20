@@ -12,7 +12,6 @@ import {
     OverlayContainer,
     useBoundedOverlay,
     useLayer,
-    useLegacySurface,
     escapeIsTaken,
     useOverlaySlot,
     useTooltipEscapeClaim,
@@ -381,39 +380,5 @@ describe('useLayer and escapeIsTaken', () => {
         const { result } = renderHook(() => useLayer({ placement: 'top' }), { wrapper });
         expect(result.current.container).toBe(canvas);
         expect(result.current.contentProps.collisionPadding).toBe(-10000);
-    });
-
-    it('keeps a moved layer open on press, focus-out, and Escape while a child or nested legacy surface is open', () => {
-        const popupEl = document.createElement('div');
-        const menuTrigger = document.createElement('button');
-        popupEl.appendChild(menuTrigger);
-        const menuEl = document.createElement('div');
-        const selectTrigger = document.createElement('button');
-        menuEl.appendChild(selectTrigger);
-        const selectList = document.createElement('div');
-        const option = document.createElement('div');
-        selectList.appendChild(option);
-        document.body.append(popupEl, menuEl, selectList);
-
-        const onOpenChange = vi.fn();
-        const { result } = renderHook(() => {
-            const layer = useLayer({ open: true, onOpenChange });
-            useLegacySurface(true, menuTrigger, menuEl);
-            useLegacySurface(true, selectTrigger, selectList);
-            return layer;
-        });
-
-        act(() => { result.current.contentProps.ref(popupEl); });
-
-        for (const [reason, event] of [
-            ['outside-press', { target: option }],
-            ['focus-out', { type: 'focusout', relatedTarget: option }],
-            ['escape-key', new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })],
-        ]) {
-            const cancel = vi.fn();
-            result.current.onOpenChange(false, { reason, event, cancel });
-            expect(cancel).toHaveBeenCalledTimes(1);
-        }
-        expect(onOpenChange).not.toHaveBeenCalled();
     });
 });

@@ -348,18 +348,6 @@
       ]
     },
     {
-      "not": "Select open",
-      "use": [
-        "Select.isOpen"
-      ]
-    },
-    {
-      "not": "PopupSelect open",
-      "use": [
-        "PopupSelect.isOpen"
-      ]
-    },
-    {
       "not": "FilterMenu open",
       "use": [
         "FilterMenu.isOpen"

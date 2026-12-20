@@ -132,9 +132,6 @@
         "DateTimePicker onBlur": {
           "count": 1
         },
-        "DateTimePicker onChange": {
-          "count": 1
-        },
         "DateTimePicker onFocus": {
           "count": 1
         },
