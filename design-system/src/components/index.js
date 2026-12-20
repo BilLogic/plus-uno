@@ -81,7 +81,7 @@ export { default as PageHeader } from '@/components/layout-and-structure/PageHea
 export { default as ScrollBar } from '@/components/layout-and-structure/ScrollBar';
 export { default as Separator } from '@/components/layout-and-structure/Separator';
 
-export { default as ProgressBar, PROGRESS_BAR_APPEARANCES } from '@/components/loading/ProgressBar';
+export { default as ProgressBar, PROGRESS_BAR_APPEARANCES, PROGRESS_BAR_TYPES } from '@/components/loading/ProgressBar';
 export { default as ProgressRing, PROGRESS_RING_APPEARANCES, PROGRESS_RING_SIZES } from '@/components/loading/ProgressRing';
 export { default as Skeleton } from '@/components/loading/Skeleton';
 export { default as Spinner, SPINNER_APPEARANCES, SPINNER_SIZES } from '@/components/loading/Spinner';
@@ -113,6 +113,7 @@ export { default as DynamicTable } from '@/components/text-and-data-display/Dyna
 export { default as Facts } from '@/components/text-and-data-display/Facts';
 export { default as Heading, HEADING_COLORS, HEADING_SIZES, HeadingContextProvider, useHeadingLevel } from '@/components/text-and-data-display/Heading';
 export { default as InlineEdit, INLINE_EDIT_SPACINGS } from '@/components/text-and-data-display/InlineEdit';
+export { default as SortableList } from '@/components/text-and-data-display/SortableList';
 export { default as StaticTable } from '@/components/text-and-data-display/StaticTable';
 export { HeadCell, TableBulkActions, TableCell, TableEmptyBox, TableFooter, TableFooterRow, TableMessageRow, TableRow, TableSummaryRow } from '@/components/text-and-data-display/Table';
 export { default as Timeline, TIMELINE_STATUSES } from '@/components/text-and-data-display/Timeline';

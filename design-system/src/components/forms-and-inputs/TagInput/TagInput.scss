@@ -94,6 +94,10 @@
     width: var(--option-menu-width);
 }
 
+.plus-listbox.plus-tag-input__menu .plus-listbox-options {
+    padding: var(--dropdown-menu-pad);
+}
+
 /* The name field in the header, and Delete set off from the colors. */
 .plus-tag-input__rename {
     padding: var(--pad-x-xs) var(--pad-x-sm);

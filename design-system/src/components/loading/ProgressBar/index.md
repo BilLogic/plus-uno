@@ -2,7 +2,7 @@
 
 # ProgressBar
 
-`ProgressBar` — a determinate (or indeterminate) bar for a task whose proportion done is known. `value` is a percent (0 to 100); the drawn width and the announced `aria-valuenow` clamp together, so an out-of-range value never draws a full bar while reporting a number past its own `aria-valuemax` (#325) — a state no assistive technology can make sense of.
+`ProgressBar` — a bar for progress through a task (`type="progress"`) or a reading in a known range (`type="measurement"`). The underlying primitive clamps `value` to `min`..`max` together with `aria-valuenow` and the fill width, so an out-of-range value never draws a full bar while reporting a number past its own `aria-valuemax` — a state no assistive technology can make sense of.
 
 Also asked as: percent complete, determinate loading.
 
@@ -12,7 +12,7 @@ Also asked as: percent complete, determinate loading.
 
 **Source:** `design-system/src/components/loading/ProgressBar/ProgressBar.jsx`
 
-**Stories:** `design-system/src/components/loading/ProgressBar/ProgressBar.stories.jsx` — Overview, Appearances, Default, Success, Inverse, WithACaption, Indeterminate, Interactive, Rest, Hovered, Pressed, Focused
+**Stories:** `design-system/src/components/loading/ProgressBar/ProgressBar.stories.jsx` — Overview, Appearances, Default, Success, Inverse, WithACaption, Indeterminate, Measurement, Interactive, Rest, Hovered, Pressed, Focused
 
 **Storybook page:** `design-system/src/components/loading/ProgressBar/ProgressBar.mdx`
 
@@ -20,8 +20,16 @@ Also asked as: percent complete, determinate loading.
 
 ## Usage
 
-Use `ProgressBar` for progress through a task: an upload, a course, a
-multi-step form. When the task's length is unknown, set `isIndeterminate`.
+Use `ProgressBar` with `type="progress"` (the default) for progress through a
+task moving toward completion: an upload, a course, a multi-step form. When the
+task's length is unknown, set `isIndeterminate`.
+
+Use `type="measurement"` when showing a current reading within a fixed range
+(`min` to `max`) that is not a task moving to completion — such as minutes
+tutored out of 60, storage used, or capacity. `isIndeterminate` has no meaning
+for a measurement and is ignored. Set `min` and `max` (defaulting to `0` and
+`100`) to match the real scale, and pass `getValueLabel(value, details)` to
+announce the value in words, such as `"35 of 60 minutes"`, instead of a percent.
 
 ### Appearance guidance
 
@@ -52,7 +60,14 @@ ProgressBar reads these motion tokens and no literal duration or curve.
 ### Use `isIndeterminate` when the length is unknown. {#use-isindeterminate-when-the-length-is-unknown}
 
 A bar that fills implies a known total; use the moving bar when the work has
-no measurable end. `isIndeterminate` drops `value` and the value attributes.
+no measurable end. `isIndeterminate` drops `aria-valuenow` on a `progress` bar
+and is ignored when `type="measurement"`.
+
+### Use `type="measurement"` for readings, `type="progress"` for tasks. {#use-type-measurement-for-readings-type-progress-for-tasks}
+
+If the number represents a bounded level or quota rather than a task moving
+toward completion, set `type="measurement"` with `min`, `max`, and
+`getValueLabel` so assistive technology announces a `meter` on the true scale.
 
 ### Use inverse on bold surfaces. {#use-inverse-on-bold-surfaces}
 
@@ -82,9 +97,14 @@ Don't: A finished task left as a brand bar.
 
 ## Accessibility
 
-- **The bar is a real progressbar.** `role="progressbar"` with
-  `aria-valuenow`, `aria-valuemin` and `aria-valuemax` when determinate, and
-  an `aria-label` that defaults to "Progress".
+- **The bar uses the right ARIA role.** `type="progress"` renders
+  `role="progressbar"` with `aria-valuemin`, `aria-valuemax`, and
+  `aria-valuenow` when determinate (omitting `aria-valuenow` when
+  `isIndeterminate`). `type="measurement"` renders `role="meter"` with
+  `aria-valuemin`, `aria-valuemax`, and `aria-valuenow`. Both default
+  `aria-label` to "Progress".
+- **Readable value text.** Pass `getValueLabel` to set `aria-valuetext` (such
+  as `"35 of 60 minutes"`) when a percent alone does not describe the scale.
 - **Reduced motion is handled.** The indeterminate sweep stops under
   `prefers-reduced-motion: reduce`.
 - **Color is not the message.** `appearance` colors the bar and says nothing
@@ -100,14 +120,14 @@ Same group: `ProgressRing` · `Skeleton` · `Spinner`
 ## Parts
 
 1. **Track.** The full-width bar the fill runs along, a pill (`--progress-bar-height` tall).
-2. **Fill.** The done part, a percent of the track. Indeterminate, it is a moving segment.
+2. **Fill.** The done or measured part, scaled between `min` and `max`. Indeterminate, it is a moving segment.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Rest | Determinate: the fill width is `value`, clamped to `0` to `100` together with `aria-valuenow`. |
-| Indeterminate | A segment slides along the track. No value is announced. Under reduced motion the segment holds still. |
+| Rest | Determinate: the fill width is scaled between `min` and `max`, clamped together with `aria-valuenow`. |
+| Indeterminate | On `type="progress"`, a segment slides along the track. `aria-valuemin` and `aria-valuemax` stay set, and `aria-valuenow` is omitted. Under reduced motion the segment holds still. |
 | Hovered | None. It is not a control. |
 | Pressed | None. |
 | Focused | None. It is not in the tab order. |
@@ -132,14 +152,20 @@ Same group: `ProgressRing` · `Skeleton` · `Spinner`
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `value` | number | `0` | A percent, 0 to 100 |
+| `value` | number | `0` | Value within min to max |
+| `min` | number | `0` | Lower bound of the range |
+| `max` | number | `100` | Upper bound of the range |
+| `type` | enum | `'progress'` | progress tracks a task toward completion; measurement shows a reading in a known range |
 | `appearance` | enum | `'default'` | success marks completion; inverse reads on a bold background |
 | `isIndeterminate` | bool | `false` | The duration is unknown |
+| `getValueLabel` | func | — | Returns the words a screen reader hears for the value, such as "35 of 60 minutes". |
 | `ariaLabel` | string | `'Progress'` | Names what the bar measures. "Progress" says nothing when a page has two bars. |
 | `className` | string | `''` | — |
 | `id` | string | — | — |
 
 ## Variants
+
+**`type`** — `progress` · `measurement`
 
 **`appearance`** — `default` · `success` · `inverse`
 

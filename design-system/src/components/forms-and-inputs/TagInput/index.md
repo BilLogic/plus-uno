@@ -2,7 +2,7 @@
 
 # TagInput
 
-TagInput — a field of Tags with a text entry after them, modeled on Notion's multi-select. Focusing the field opens a list of the options. Typing filters it and highlights the first match; Enter or a click adds the highlighted option. A "Create *text*" row is offered when no option matches the text exactly, ignoring case. It previews the new tag as the Tag it will be, in the random Tag color it will get, and creating reports that color once through `onCreate`. Backspace in an empty entry removes the last tag, and Esc closes the list and clears only the typed text. People can tidy the options where they pick them, as in Notion. With `onRename`, `onDelete` or `onColorChange`, the highlighted row shows a "…" that opens the option's menu: its name, Delete, and Tag's ten colors. With `onReorder`, each row has a handle to drag, or to pick up with Space and move with the arrows. Without these handlers neither appears. Built on the shared parts: `_Field` is the box, `Listbox` the list and its rows, and the tags are Tags in a TagGroup. Without focus the tags collapse into "+n"; with focus they wrap, up to three rows, then scroll.
+TagInput - a field of Tags with a text entry after them, built on ui-sdk Combobox, OptionList, and useSortable.
 
 **Import:** `import { TagInput } from '@/components';`
 
@@ -146,10 +146,10 @@ No blank line is drawn under the last row, and past its maximum height the field
   and a button inside one would be lost to a screen reader. They are named `Reorder <option>` and
   `Options for <option>`, and the handle is described by its keys.
 - **Reordering is announced.** Picking up, each move, the drop and a cancel
-  each say the row and its position, such as "Design judgment dropped,
-  position 3 of 4".
+  each say the row and its position through ui-sdk's live region, such as "Dropped Design judgment at position 3 of 4.".
 - **The menu takes focus and gives it back.** Opening it moves focus to the
-  name field. Closing it returns focus to the "…".
+  name field, and arrow keys move real focus into the list. Closing it returns focus to the "…".
+- **Agents.** The `tag-input` agent entry exposes `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`, and `addTag`, `removeTag`, `renameOption`, `deleteOption`, `changeOptionColor`, and `moveOption` actions.
 
 ## Related
 
@@ -200,7 +200,8 @@ On a row's handle and in its menu:
 | Space or Enter | Drops it there. |
 | Esc | Cancels, and the row goes back. |
 | Enter on the "…" | Opens the menu with focus in the name. |
-| Enter in the name | Renames the option. After ↑ ↓, picks the highlighted row instead. |
+| ↑ ↓ in the name | Moves real focus into the menu's list of actions and colors. |
+| Enter in the name | Renames the option. |
 | Esc in the menu | Closes it without renaming, and focus goes back to the "…". |
 
 ### Tokens
@@ -236,29 +237,30 @@ The tags take Tag's own tokens.
 | `name` | string | — | — |
 | `label` | node | — | Names the field. Give every TagInput one. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `isRequired` | bool | `false` | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `required` | bool | — | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `info` | node | — | Text for an info tooltip beside the label. |
 | `caption` | node | — | Standing help under the field. A validation message takes its place. |
-| `placeholder` | string | `'Select or create a tag'` | Shown in the entry while there are no tags. |
-| `options` | arrayOf (required) | `[]` | The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. Required; the caller owns the list and adds what `onCreate` reports to it. |
-| `tags` | arrayOf | — | The picked tags, controlled. Pass `onChange` with it. |
-| `defaultTags` | arrayOf | `[]` | The picked tags at first, uncontrolled. |
-| `spacing` | enum | `'default'` | `default` draws a 40 field and `compact` a 32 one. |
-| `isDisabled` | bool | `false` | Disables every tag and the entry. |
-| `isReadOnly` | bool | `false` | Shows the tags with no × and no entry, on the read-only fill. |
-| `isInvalid` | bool | `false` | — |
-| `errorMessage` | node | — | Shown under the field, and announced, while `isInvalid` is set. |
+| `placeholder` | string | — | Shown in the entry while there are no tags. |
+| `options` | arrayOf (required) | — | The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. Required; the caller owns the list and adds what `onCreate` reports to it. |
+| `tags` | arrayOf | — | The picked tags, controlled. Pass `onValueChange` or `onChange` with it. |
+| `defaultTags` | arrayOf | — | The picked tags at first, uncontrolled. |
+| `spacing` | enum | — | `default` draws a 40 field and `compact` a 32 one. |
+| `disabled` | bool | — | Disables every tag and the entry. |
+| `readOnly` | bool | — | Shows the tags with no × and no entry, on the read-only fill. |
+| `invalid` | bool | — | Draws the error state and shows `errorMessage` under the field. |
+| `errorMessage` | node | — | Shown under the field, and announced, while `invalid` is set. |
 | `maxLength` | number | — | The longest a new value can be. |
 | `maxTags` | number | — | The most tags the field holds. At the limit, Create hides and the list says so. |
 | `onAdd` | func | — | `(tag)`: a tag was added, picked or created. |
 | `onCreate` | func | — | `({ value, color })`: a new value was created, with the color it was given. Store both on the option. Return a promise of the stored id to hold the tag on a temporary id, saving, until it resolves; a rejection removes the tag and puts the text back. |
 | `onRemove` | func | — | `(index, tag)`: a tag was removed. |
+| `onValueChange` | func | — | `(tags, details)`: the new list, after any add, remove or option change. |
 | `onChange` | func | — | `(tags)`: the new list, after any add or remove. |
 | `onRename` | func | — | `(value, name)`: an option was renamed from its "…" menu. Store the new name on the option. A picked tag made from it takes the name too. |
 | `onDelete` | func | — | `(value)`: an option was deleted from its "…" menu. Remove it from `options`; a picked tag made from it is removed with it. |
 | `onColorChange` | func | — | `(value, color)`: an option was given another of Tag's ten colors from its "…" menu. Store it on the option. |
 | `onReorder` | func | — | `(fromIndex, toIndex)`: an option was moved by its handle, by drag or by the keyboard. Both are places in `options`; move the option there. |
-| `className` | string | `''` | — |
+| `className` | string | — | — |
 | `style` | object | — | — |
 
 ## Variants
@@ -271,7 +273,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-border` · `--ds-icon-subtle` · `--ds-text-subtle` · `--option-menu-width` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--plus-tag-input-max-height` · `--stack-md`
+`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--dropdown-menu-pad` · `--ds-border` · `--ds-icon-subtle` · `--ds-text-subtle` · `--option-menu-width` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--plus-tag-input-max-height` · `--stack-md`
 
 From `design-system/src/components/forms-and-inputs/TagInput/TagInput.scss`. Override these through the token layer, never with a literal.
 

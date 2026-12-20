@@ -384,22 +384,6 @@
         {
           "at": "TagGroup.isDisabled",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TagInput.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TagInput.isInvalid",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TagInput.isReadOnly",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TagInput.isRequired",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         }
       ]
     },
@@ -598,10 +582,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "DynamicTable",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "FeedbackRating",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -670,10 +650,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "ProgressTracker",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "PromptStarters",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -691,14 +667,10 @@
         },
         {
           "at": "Table",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+          "reason": "draws DynamicTable and TreeTable, which have the agent layer; the check reads only its own files"
         },
         {
           "at": "Tag",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TreeTable",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {

@@ -55,7 +55,7 @@ and markup come from the component's source and docs
 | `DateTimePicker` | `.plus-field` | `--busy` `--compact` `--disabled` `--focus` `--grow` `--hover` `--invalid` `--multiline` `--readonly` `--subtle` `--valid` `--warning` | `__content` `__control` `__invalid-icon` `__leading` `__trailing` |
 | `Dialog` | `.plus-dialog` |  | `-body` `-body-only` `-body-text` `-close-btn` `-content` `-description` `-divider` `-footer` `-header` `-header-actions` `-header-custom` `-header-group` `-heading` `-height-fill` `-skeleton` `-tabs` `-title` `-width-10-col` `-width-4-col` `-width-6-col` `-width-8-col` |
 | `DropdownMenu` | `.plus-dropdown-menu` |  | `-loading` |
-| `DynamicTable` | `.plus-dynamic-table` | `--frozen-pair` | `-bulk` `-bulk--sortable` `-caption` `-col--fill` `-col--fit` `-col--select` `-head--returned` `-message` `-overlay` `-row--highlighted` `-select` `-sizer` `-table` `-table--fixed` |
+| `DynamicTable` | `.plus-dynamic-table` | `--frozen-pair` | `-bulk` `-bulk--sortable` `-caption` `-col--fill` `-col--fit` `-col--select` `-head--returned` `-message` `-overlay` `-row--highlighted` `-select` `-sizer` `-table` `-table--fixed` `-table--resized` |
 | `EmptyState` | `.plus-empty-state` | `--compact` `--default` | `__actions` `__description` `__header` `__icon` `__image` `__text` |
 | `EvidenceBlock` | `.plus-evidence` |  | `__actions` `__body` `__claim` `__line` `__lines` `__meta` `__title` |
 | `Facts` | `.plus-facts` |  | `__label` `__row` `__value` |
@@ -93,7 +93,7 @@ and markup come from the component's source and docs
 | `ProgressBar` | `.plus-progressbar` | `--indeterminate` `--inverse` `--success` | `-fill` |
 | `ProgressIndicator` | `.plus-progress-indicator` | `--help` `--interactive` `--inverted` `--primary` `--size-12` `--spacing-compact` `--spacing-spacious` `--timed` | `__bar` `__dot` `__dot--selected` `__fill` |
 | `ProgressRing` | `.plus-progress-ring` | `--empty` `--inverse` | `__fill` `__svg` `__track` |
-| `ProgressTracker` | `.plus-progress-tracker` | `--compact` `--default` `--horizontal` `--spacious` `--vertical` | `__dot` `__icon` `__icon--visited` `__item` `__item--current` `__item--disabled` `__item--visited-current` `__item-wrap` `__label` `__list` |
+| `ProgressTracker` | `.plus-progress-tracker` | `--compact` `--default` `--horizontal` `--spacious` `--vertical` | `__dot` `__icon` `__icon--visited` `__item` `__item--current` `__item--disabled` `__item--reachable` `__item--visited-current` `__item-wrap` `__label` `__list` |
 | `PromptInput` | `.plus-prompt-input` |  | `__attachments` `__composer` `__control` `__drop` `__field` `__frame` `__menu` `__refusal` `__skill` `__toolbar` `__tools` `__trailing-group` |
 | `PromptStarters` | `.plus-prompt-starters` |  |  |
 | `ProvenanceIndicator` | `.plus-provenance` |  | `__source` |
@@ -112,6 +112,7 @@ and markup come from the component's source and docs
 | `SettingRow` | `.plus-setting-row` | `--disabled` | `__body` `__description` `__end` `__error` `__label` `__label-row` `__status` |
 | `Sidebar` | `.plus-sidebar-tab` | `--disabled` `--focus` `--hover` `--selected` `--with-description` | `-item` `__actions` `__after` `__description` `__icon` `__label` `__text` |
 | `Skeleton` | `.plus-skeleton` | `--circle` `--count` `--shimmer` `--status` `--status-spacious` `--tag` `--tag-narrow` `--tag-person` `--tag-widest` `--text` | `-group--lines` `-group--tags` |
+| `SortableList` | `.plus-sortable-list` |  | `__handle` `__label` `__number` `__remove` `__row` |
 | `Spinner` | `.plus-spinner` | `--invert` |  |
 | `SplitButton` | `.plus-btn` | `--ai` `--circle` `--compact` `--danger` `--danger-link` `--default` `--discovery` `--fit-container` `--icon-only` `--link` `--loading` `--primary` `--selected` `--spacious` `--subtle` `--warning` |  |
 | `Spotlight` | `.plus-spotlight` |  | `-action` `-action--primary` `-action--secondary` `-actions` `-body` `-dismiss` `-footer` `-header` `-headline` `-media` `-step-count` |

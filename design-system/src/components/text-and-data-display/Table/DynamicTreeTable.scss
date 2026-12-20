@@ -32,6 +32,12 @@
         height: var(--plus-table-row-height);
     }
 
+    // The zero inset above would wipe the block padding of a wrapped or
+    // two-line cell; it keeps it, so its row grows by that much.
+    tbody td:is(.plus-table-cell--wrap, .plus-table-cell--lines-2) {
+        padding-block: var(--table-pad-y-cell);
+    }
+
     // A row's fill is the pattern's layer alone, so a frozen cell keeps it.
     tbody tr.plus-table-row {
         background-color: transparent;
@@ -114,7 +120,57 @@
 }
 
 .plus-dynamic-table-message--error {
+    // As wide as the table, so an EmptyState centers in it. Plain text stays at the start.
+    width: 100%;
     color: var(--ds-text-danger);
+
+    // A section message fills it, through the slot that animates it.
+    > [data-presence-slot] {
+        flex: 1;
+    }
+}
+
+// A row checkbox is not text: a Shift press selects a range, not words.
+.plus-dynamic-table-select {
+    user-select: none;
+}
+
+// Resized columns: fixed layout, so each cell clips to its column.
+.plus-table-shell-table.plus-dynamic-table-table--resized {
+    table-layout: fixed;
+}
+
+// The handle sits on the column's end edge and is as tall as the head cell.
+.plus-table-head-cell-resize {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    width: var(--inline-md);
+
+    &::after {
+        content: '';
+        width: var(--border-width-default);
+        height: 100%;
+        background-color: var(--plus-table-resize-line, transparent);
+    }
+
+    @include plus-state(
+        (hovered: (--plus-table-resize-line: var(--ds-border-bold))),
+        $ring: false
+    );
+
+    &[data-dragging],
+    &:focus-visible {
+        --plus-table-resize-line: var(--ds-border-bold);
+    }
+
+    // Inset, like the sort button's ring.
+    &:focus-visible {
+        @include plus-ring(calc(-1 * var(--focus-ring-width)), $ring-width: var(--focus-ring-width));
+    }
 }
 
 // Refreshing: the rows stay at the loading opacity under one spinner.

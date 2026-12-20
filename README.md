@@ -8,7 +8,7 @@ summary: The front page — what plus-uno is, every surface it ships (Storybook,
 
 The agentic design-ops workspace of the [PLUS](https://tutors.plus/) design team. PLUS is a nonprofit tutoring program: 500+ college tutors working with 3,000+ K-12 students. One repo holds the design system, the prototypes built from it, and **uno**, the agent that researches, prototypes, reviews and maintains that work, in the IDE and in Slack.
 
-It is a prototype estate, not a production app. The stack is React built with Vite, documented in Storybook, styled with SCSS and design tokens; new interactive behavior and drag build on ui-sdk (`@ui-sdk/react`, `@ui-sdk/core`, ADR-055; unmigrated components stay on Base UI and Pragmatic drag and drop until their own move), with Highcharts for data visualization and Motion for animation. uno-bot is TypeScript on Cloudflare Workers. Versions live in `package.json`.
+It is a prototype estate, not a production app. The stack is React built with Vite, documented in Storybook, styled with SCSS and design tokens; new interactive behavior and drag build on ui-sdk (`@ui-sdk/react`, `@ui-sdk/core`, ADR-055; unmigrated components stay on Base UI until their own move), with Highcharts for data visualization and Motion for animation. uno-bot is TypeScript on Cloudflare Workers. Versions live in `package.json`.
 
 | | |
 |---|---|

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -288,6 +288,30 @@ describe('TreeSelect — agent layer', () => {
             await agent.act({ steps: [{ ref: multiEntry.ref, action: 'setValue', args: [['middle-schools']] }] });
         });
         expect(screen.getByRole('combobox', { name: 'Site' })).toHaveValue('Middle schools');
+    });
+});
+
+describe('TreeSelect — agent layer, open state', () => {
+    it.each([
+        ['one value', false, 'lincoln-middle'],
+        ['several values', true, ['lincoln-middle']],
+    ])('opens and closes with setOpen when it holds %s', async (_, isMulti, initial) => {
+        const agent = createAgent();
+        render(<Harness initial={initial} isMulti={isMulti} />);
+        const entry = () => agent.snapshot().find((e) => e.component === 'tree-select');
+        const run = async (next) => {
+            let result;
+            // Not in act(), which would hold back the render the agent waits to see.
+            agent.act({ steps: [{ ref: entry().ref, action: 'setOpen', args: [next] }] }).then((done) => { result = done; });
+            await waitFor(() => expect(result).toBeDefined());
+            expect(result.error).toBeUndefined();
+        };
+
+        await run(true);
+        expect(screen.getByRole('tree')).toBeInTheDocument();
+        expect(entry().open).toBe(true);
+        await run(false);
+        expect(entry().open).toBe(false);
     });
 });
 

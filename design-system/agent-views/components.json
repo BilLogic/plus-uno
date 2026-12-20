@@ -6099,6 +6099,33 @@
           "deprecated": null
         },
         {
+          "name": "columnWidths",
+          "type": "objectOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The widths of the resizable columns in px by column key, owned by the page.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultColumnWidths",
+          "type": "objectOf",
+          "required": false,
+          "default": "{}",
+          "values": null,
+          "description": "The widths at first when the table holds its own.",
+          "deprecated": null
+        },
+        {
+          "name": "onColumnWidthsChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with a px width for every column but the last, and the change's `details` (`cancel()`, `reason`), when a column is resized.",
+          "deprecated": null
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -6144,7 +6171,10 @@
         "WrappedHeaders",
         "HiddenColumnHeader",
         "Interactive",
-        "Overflow"
+        "Overflow",
+        "ResizableColumns",
+        "WrappedRows",
+        "ErrorView"
       ]
     },
     {
@@ -11827,7 +11857,7 @@
       "import": "import { ProgressBar } from '@/components';",
       "group": "loading",
       "source": "design-system/src/components/loading/ProgressBar/ProgressBar.jsx",
-      "summary": "`ProgressBar` — a determinate (or indeterminate) bar for a task whose proportion done is known. `value` is a percent (0 to 100); the drawn width and the announced `aria-valuenow` clamp together, so an out-of-range value never draws a full bar while reporting a number past its own `aria-valuemax` (#325) — a state no assistive technology can make sense of.",
+      "summary": "`ProgressBar` — a bar for progress through a task (`type=\"progress\"`) or a reading in a known range (`type=\"measurement\"`). The underlying primitive clamps `value` to `min`..`max` together with `aria-valuenow` and the fill width, so an out-of-range value never draws a full bar while reporting a number past its own `aria-valuemax` — a state no assistive technology can make sense of.",
       "props": [
         {
           "name": "value",
@@ -11835,7 +11865,37 @@
           "required": false,
           "default": "0",
           "values": null,
-          "description": "A percent, 0 to 100",
+          "description": "Value within min to max",
+          "deprecated": null
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "values": null,
+          "description": "Lower bound of the range",
+          "deprecated": null
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "100",
+          "values": null,
+          "description": "Upper bound of the range",
+          "deprecated": null
+        },
+        {
+          "name": "type",
+          "type": "enum",
+          "required": false,
+          "default": "'progress'",
+          "values": [
+            "progress",
+            "measurement"
+          ],
+          "description": "progress tracks a task toward completion; measurement shows a reading in a known range",
           "deprecated": null
         },
         {
@@ -11858,6 +11918,15 @@
           "default": "false",
           "values": null,
           "description": "The duration is unknown",
+          "deprecated": null
+        },
+        {
+          "name": "getValueLabel",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Returns the words a screen reader hears for the value, such as \"35 of 60 minutes\".",
           "deprecated": null
         },
         {
@@ -11896,6 +11965,7 @@
         "Inverse",
         "WithACaption",
         "Indeterminate",
+        "Measurement",
         "Interactive",
         "Rest",
         "Hovered",
@@ -12173,7 +12243,7 @@
       "import": "import { ProgressTracker } from '@/components';",
       "group": "status-indicators",
       "source": "design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.jsx",
-      "summary": "The steps of a journey, each done, current or upcoming. Every item renders as a link (`href`), a button (`onClick`) or plain text, in that order of precedence; `disabled` items take neither. `status` alone drives how a step looks — a `visited` item still needs `onClick`/`href` to be reachable again. Every done step's check is named \"Completed\". A `visited-current` step is done and the one in view, as when a finished task is reviewed: the check on the selected ground, announced as completed and as the current step.",
+      "summary": "The steps of a journey, each done, current or upcoming. When `onValueChange` is given or any non-`disabled`, non-current item has `href` or `onClick`, every step renders inside a roving-focus trigger so one Tab stop enters the tracker and arrow keys move between steps; steps that cannot open stay focusable with `aria-disabled=\"true\"`. Otherwise every step renders as plain text with no Tab stop. `status` alone drives how a step looks. Every done step's check is named \"Completed\". A `visited-current` step is done and the one in view, as when a finished task is reviewed: the check on the selected ground, announced as completed and as the current step.",
       "props": [
         {
           "name": "items",
@@ -12217,6 +12287,15 @@
           "values": null,
           "description": null,
           "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(id, details)` when a reachable step is opened.",
+          "deprecated": null
         }
       ],
       "stories": [
@@ -12225,6 +12304,8 @@
         "Vertical",
         "Spacing",
         "Clickable",
+        "Links",
+        "Keyboard",
         "Completed",
         "DoneAndCurrent",
         "Rest",
@@ -16375,6 +16456,138 @@
       ]
     },
     {
+      "name": "SortableList",
+      "kind": "component",
+      "import": "import { SortableList } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/SortableList/SortableList.jsx",
+      "summary": "`SortableList` -- a list people put in order by dragging or from the keyboard.",
+      "props": [
+        {
+          "name": "items",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Items shown in the list.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled order of item ids.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Initial order of item ids when uncontrolled.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when the order changes.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name for the list.",
+          "deprecated": null
+        },
+        {
+          "name": "numbered",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows position numbers beside each row.",
+          "deprecated": null
+        },
+        {
+          "name": "onRemove",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows a remove button on each row and calls back with the item id.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Disables reordering and removal for the whole list.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Additional CSS class for the list element.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Rest",
+        "Hovered",
+        "Focused",
+        "Disabled",
+        "Dragging",
+        "KeyboardMoving",
+        "DragDrops",
+        "RemoveMovesFocus",
+        "LongText",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--border-width-default",
+        "--border-width-selected",
+        "--control-lg",
+        "--control-sm",
+        "--drag-x",
+        "--drag-y",
+        "--ds-background-neutral-subtle-hovered",
+        "--ds-border",
+        "--ds-border-selected",
+        "--ds-icon-disabled",
+        "--ds-icon-subtle",
+        "--ds-shadow-overlay",
+        "--ds-surface-overlay",
+        "--ds-text",
+        "--ds-text-disabled",
+        "--ds-text-subtle",
+        "--focus-ring-offset",
+        "--focus-ring-width",
+        "--icon-sm",
+        "--inline-md",
+        "--pad-x-md",
+        "--pad-x-xs",
+        "--radius-control-md",
+        "--radius-control-sm"
+      ]
+    },
+    {
       "name": "Spinner",
       "kind": "component",
       "import": "import { Spinner } from '@/components';",
@@ -18285,7 +18498,7 @@
       "import": "import { TagInput } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TagInput/TagInput.jsx",
-      "summary": "TagInput — a field of Tags with a text entry after them, modeled on Notion's multi-select. Focusing the field opens a list of the options. Typing filters it and highlights the first match; Enter or a click adds the highlighted option. A \"Create *text*\" row is offered when no option matches the text exactly, ignoring case. It previews the new tag as the Tag it will be, in the random Tag color it will get, and creating reports that color once through `onCreate`. Backspace in an empty entry removes the last tag, and Esc closes the list and clears only the typed text. People can tidy the options where they pick them, as in Notion. With `onRename`, `onDelete` or `onColorChange`, the highlighted row shows a \"…\" that opens the option's menu: its name, Delete, and Tag's ten colors. With `onReorder`, each row has a handle to drag, or to pick up with Space and move with the arrows. Without these handlers neither appears. Built on the shared parts: `_Field` is the box, `Listbox` the list and its rows, and the tags are Tags in a TagGroup. Without focus the tags collapse into \"+n\"; with focus they wrap, up to three rows, then scroll.",
+      "summary": "TagInput - a field of Tags with a text entry after them, built on ui-sdk Combobox, OptionList, and useSortable.",
       "props": [
         {
           "name": "id",
@@ -18327,10 +18540,10 @@
           "deprecated": null
         },
         {
-          "name": "isRequired",
+          "name": "required",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Sets `aria-required` on the combobox. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
@@ -18357,7 +18570,7 @@
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "default": "'Select or create a tag'",
+          "default": null,
           "values": null,
           "description": "Shown in the entry while there are no tags.",
           "deprecated": null
@@ -18366,7 +18579,7 @@
           "name": "options",
           "type": "arrayOf",
           "required": true,
-          "default": "[]",
+          "default": null,
           "values": null,
           "description": "The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. Required; the caller owns the list and adds what `onCreate` reports to it.",
           "deprecated": null
@@ -18377,14 +18590,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The picked tags, controlled. Pass `onChange` with it.",
+          "description": "The picked tags, controlled. Pass `onValueChange` or `onChange` with it.",
           "deprecated": null
         },
         {
           "name": "defaultTags",
           "type": "arrayOf",
           "required": false,
-          "default": "[]",
+          "default": null,
           "values": null,
           "description": "The picked tags at first, uncontrolled.",
           "deprecated": null
@@ -18393,7 +18606,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -18402,30 +18615,30 @@
           "deprecated": null
         },
         {
-          "name": "isDisabled",
+          "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables every tag and the entry.",
           "deprecated": null
         },
         {
-          "name": "isReadOnly",
+          "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Shows the tags with no × and no entry, on the read-only fill.",
           "deprecated": null
         },
         {
-          "name": "isInvalid",
+          "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "Draws the error state and shows `errorMessage` under the field.",
           "deprecated": null
         },
         {
@@ -18434,7 +18647,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Shown under the field, and announced, while `isInvalid` is set.",
+          "description": "Shown under the field, and announced, while `invalid` is set.",
           "deprecated": null
         },
         {
@@ -18480,6 +18693,15 @@
           "default": null,
           "values": null,
           "description": "`(index, tag)`: a tag was removed.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`(tags, details)`: the new list, after any add, remove or option change.",
           "deprecated": null
         },
         {
@@ -18531,7 +18753,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null
@@ -18590,6 +18812,7 @@
         "--body-sm",
         "--body-sm-tracking",
         "--border-width-default",
+        "--dropdown-menu-pad",
         "--ds-border",
         "--ds-icon-subtle",
         "--ds-text-subtle",
@@ -20620,7 +20843,7 @@
       "import": "import { TreeTable } from '@/components';",
       "group": "text-and-data-display",
       "source": "design-system/src/components/text-and-data-display/TreeTable/TreeTable.jsx",
-      "summary": "Tree table. Records that nest: a school, its classes, their students. Each level indents one step and keeps every column, so the nested rows can still be read across. Built on the table shell with `HeadCell`s and the shared `TableRow` and `TableCell` parts. - **Data.** `items` is one `{ id, cells, children, hasChildren, count }` per row; `cells` is one `{ content }` per column, and `children` nests the same shape. A row with `hasChildren` and no `children` gets them from `loadChildren(item)`, which returns them or a promise of them; until they arrive a loading message row sits under it, and an empty answer leaves an empty message row. - **Expand and collapse.** The chevron toggles a parent (12 tall in a 24 hit area). `shouldExpandOnClick` lets a press anywhere on the row toggle it too, but never a press on a control inside the row, so use it only on rows without controls. `defaultExpandedIds` seeds the open rows; `expandedIds` with `onExpandedChange` hands them to the page. - **Keyboard.** The WAI-ARIA treegrid pattern in row-focus mode, written here because Base UI has no treegrid part (an ADR-037 exception, like the Select keyboard):  the table is one tab stop; Down and Up move between rows, Home and End to the ends; Right opens a closed parent, then moves to its first child; Left closes an open parent, then moves to the parent row; Enter toggles. Every row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`.",
+      "summary": "Tree table. Records that nest: a school, its classes, their students. Each level indents one step and keeps every column, so the nested rows can still be read across. Built on the table shell with `HeadCell`s and the shared `TableRow` and `TableCell` parts. - **Data.** `items` is one `{ id, cells, children, hasChildren, count }` per row; `cells` is one `{ content }` per column, and `children` nests the same shape. A row with `hasChildren` and no `children` gets them from `loadChildren(item)`, which returns them or a promise of them; until they arrive a loading message row sits under it, and an empty answer leaves an empty message row. - **Expand and collapse.** The chevron toggles a parent (12 tall in a 24 hit area). `shouldExpandOnClick` lets a press anywhere on the row toggle it too, but never a press on a control inside the row, so use it only on rows without controls. `defaultExpandedIds` seeds the open rows; `expandedIds` with `onExpandedChange` hands them to the page. - **Keyboard.** The WAI-ARIA treegrid pattern in row-focus mode, built on ui-sdk's roving focus (ui-sdk has no treegrid part): the table is one tab stop; Down and Up move between rows, Home and End to the ends; Right opens a closed parent, then moves to its first child; Left closes an open parent, then moves to the parent row; Enter toggles. Every row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`.",
       "props": [
         {
           "name": "head",
