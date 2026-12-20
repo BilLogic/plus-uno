@@ -578,7 +578,7 @@ export default function AddTutorsModal({
                         text={primaryButtonText}
                         appearance="primary"
                         onClick={handlePrimaryClick}
-                        isDisabled={isPrimaryDisabled}
+                        disabled={isPrimaryDisabled}
                         className="plus-dialog-button plus-dialog-button-primary"
                     />
                 </FooterActions>

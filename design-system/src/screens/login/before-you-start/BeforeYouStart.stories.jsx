@@ -67,7 +67,7 @@ export const Saving = {
         const canvas = within(canvasElement);
         const button = await canvas.findByRole('button', { name: 'Continue to PLUS' });
         await expect(button).toHaveAttribute('aria-busy', 'true');
-        await expect(button).toBeDisabled();
+        await expect(button).toHaveAttribute('aria-disabled', 'true');
     },
 };
 

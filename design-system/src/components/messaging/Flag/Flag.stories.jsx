@@ -418,7 +418,7 @@ const flagRoot = (canvasElement) => within(canvasElement).getByRole('status');
 const dismissOf = (canvasElement) => within(canvasElement).getByRole('button', { name: 'Dismiss flag' });
 const actionsList = [{ text: 'View plan', onClick: () => {} }];
 
-/** A normal flag's actions are links; a bold flag's are buttons, an `href` one a link-styled button that navigates. */
+/** A normal flag's actions are links; a bold flag's are drawn as buttons, and an `href` one is still a link. */
 export const ActionKinds = {
     render: () => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', alignItems: 'flex-start' }}>
@@ -431,9 +431,11 @@ export const ActionKinds = {
         const link = await waitFor(() => within(normal).getByRole('link', { name: 'View plan' }));
         await expect(link.classList.contains('plus-btn'), 'a normal action stays a plain link').toBe(false);
         await expect(link.getAttribute('href'), 'a normal link keeps its href').toBe('/plan');
-        const buttons = within(bold).getAllByRole('button').filter((el) => el.classList.contains('plus-flag-action'));
-        await expect(buttons.map((el) => el.textContent), 'bold actions are buttons, in order').toEqual(['View plan', 'Undo']);
-        await expect(buttons[0].getAttribute('href'), 'an href action navigates').toBe('/plan');
+        const actions = [...bold.querySelectorAll('.plus-flag-action')];
+        await expect(actions.map((el) => el.textContent), 'bold actions, in order').toEqual(['View plan', 'Undo']);
+        await expect(actions.every((el) => el.classList.contains('plus-btn')), 'bold actions are drawn as buttons').toBe(true);
+        await expect(within(bold).getByRole('link', { name: 'View plan' }).getAttribute('href'), 'an href action navigates').toBe('/plan');
+        await expect(within(bold).getByRole('button', { name: 'Undo' }), 'an action with no href is a button').toBe(actions[1]);
     },
 };
 

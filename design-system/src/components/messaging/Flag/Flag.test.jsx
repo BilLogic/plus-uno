@@ -126,14 +126,14 @@ describe('Flag actions and dismiss', () => {
         expect(screen.queryByRole('button', { name: 'Dismiss flag' })).not.toBeInTheDocument();
     });
 
-    it('draws actions as links on a default flag and buttons on a bold one', () => {
+    it('draws an href action as a plain link on a default flag and a link drawn as a Button on a bold one', () => {
         const actions = [{ text: 'Open', href: '/open' }];
         const { unmount } = render(<Flag title="T" autohide={false} actions={actions} />);
-        expect(screen.getByRole('link', { name: 'Open' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Open' })).not.toHaveClass('plus-btn');
         unmount();
         render(<Flag appearance="information" defaultExpanded title="T" autohide={false} actions={actions} />);
-        expect(screen.queryByRole('link', { name: 'Open' })).not.toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Open' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Open' })).not.toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Open' })).toHaveClass('plus-btn');
     });
 });
 
@@ -141,13 +141,15 @@ describe('Flag bold actions', () => {
     it('draws each bold action as a compact PLUS Button, in the order given, and an href action navigates', () => {
         const onClick = vi.fn();
         render(<Flag appearance="warning" defaultExpanded title="T" autohide={false} actions={[{ text: 'Retry', onClick }, { text: 'Details', href: '/details', target: '_blank' }]} />);
-        const [retry, details] = screen.getAllByRole('button');
+        const retry = screen.getByRole('button', { name: 'Retry' });
+        const details = screen.getByRole('link', { name: 'Details' });
+        expect(retry.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         expect(retry).toHaveTextContent('Retry');
         expect(retry).toHaveClass('plus-btn', 'plus-btn--compact');
         fireEvent.click(retry);
         expect(onClick).toHaveBeenCalledTimes(1);
         expect(details).toHaveTextContent('Details');
-        expect(details).toHaveClass('plus-btn');
+        expect(details).toHaveClass('plus-btn', 'plus-btn--compact');
         expect(details).toHaveAttribute('href', '/details');
         expect(details).toHaveAttribute('target', '_blank');
     });

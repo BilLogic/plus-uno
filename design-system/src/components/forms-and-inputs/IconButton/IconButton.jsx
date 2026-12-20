@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import { Button } from '../Button/Button';
 import Tooltip from '../../overlays-and-layering/Tooltip/Tooltip';
 import './IconButton.scss';
@@ -24,22 +25,22 @@ export const IconButton = ({
     title,
     tooltip,
     isTooltipDisabled = false,
-    isDisabled = false,
     isSelected,
-    ...props
+    ...rawProps
 }) => {
+    const { disabled = false, ...props } = resolveLegacyProps('IconButton', rawProps);
     // Zero or absent draws no count; a count above zero is itself the selected state.
     const hasMetric = Number.parseInt(trailingMetric, 10) > 0;
     const selected = Boolean(isSelected) || hasMetric;
-    // A button given no `isSelected` and no count is not a toggle, so it reports no aria-pressed.
-    const isToggle = isSelected !== undefined || hasMetric;
+    // A button given neither `isSelected` nor a count, zero included, is not a toggle, so it reports no aria-pressed.
+    const isToggle = isSelected !== undefined || trailingMetric !== undefined;
     // A menu trigger reports aria-expanded only; the selected fill stays, aria-pressed goes.
     const isMenuTrigger = props['aria-expanded'] !== undefined || props['aria-haspopup'] !== undefined;
     const button = (
         <Button
             iconBefore={icon}
             aria-label={hasMetric ? `${label}, ${trailingMetric} applied` : label}
-            title={isTooltipDisabled || isDisabled ? undefined : (title ?? (tooltip ? undefined : label))}
+            title={isTooltipDisabled || disabled ? undefined : (title ?? (tooltip ? undefined : label))}
             appearance={appearance}
             spacing={spacing}
             className={clsx({
@@ -47,7 +48,7 @@ export const IconButton = ({
                 'plus-icon-btn--metric': hasMetric,
                 'plus-btn--selected': selected && isMenuTrigger,
             }, className)}
-            isDisabled={isDisabled}
+            disabled={disabled}
             isSelected={isMenuTrigger || !isToggle ? undefined : selected}
             {...props}
         >
@@ -61,7 +62,7 @@ export const IconButton = ({
         </Button>
     );
     // A disabled control carries no tooltip; the reason is visible text beside it.
-    if (isTooltipDisabled || isDisabled || !tooltip) return button;
+    if (isTooltipDisabled || disabled || !tooltip) return button;
     return <Tooltip text={tooltip}>{button}</Tooltip>;
 };
 
@@ -81,10 +82,12 @@ IconButton.propTypes = {
     /** Marks the button selected and sets `aria-pressed` (leave it unset and the button reports none), except on a menu trigger, which reports `aria-expanded` only. Use it for a toggle such as a list or grid view switch. */
     isSelected: PropTypes.bool,
     /** Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending. */
+    disabled: PropTypes.bool,
+    /** Deprecated alias for `disabled`. */
     isDisabled: PropTypes.bool,
     /** Shows a spinner in place of the icon and blocks interaction. */
     isLoading: PropTypes.bool,
-    /** Called with the click event when the button is activated. It does not fire while `isDisabled` or `isLoading` is set. */
+    /** Called with the click event when the button is activated. It does not fire while `disabled` or `isLoading` is set. */
     onClick: PropTypes.func,
     /** Extra class names added to the button element beside the component's own. */
     className: PropTypes.string,

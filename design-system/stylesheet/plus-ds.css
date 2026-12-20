@@ -5813,7 +5813,7 @@
   .plus-btn.plus-btn--default:hover, .plus-btn.plus-btn--default[data-hovered] {
     background-color: var(--ds-background-neutral-hovered);
   }
-  .plus-btn.plus-btn--default:active, .plus-btn.plus-btn--default[data-pressed] {
+  .plus-btn.plus-btn--default:active, .plus-btn.plus-btn--default[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-pressed);
   }
   .plus-btn.plus-btn--primary {
@@ -5826,7 +5826,7 @@
   .plus-btn.plus-btn--primary:hover, .plus-btn.plus-btn--primary[data-hovered] {
     background-color: var(--ds-background-brand-bold-hovered);
   }
-  .plus-btn.plus-btn--primary:active, .plus-btn.plus-btn--primary[data-pressed] {
+  .plus-btn.plus-btn--primary:active, .plus-btn.plus-btn--primary[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-brand-bold-pressed);
   }
   .plus-btn.plus-btn--subtle {
@@ -5839,7 +5839,7 @@
   .plus-btn.plus-btn--subtle:hover, .plus-btn.plus-btn--subtle[data-hovered] {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-btn.plus-btn--subtle:active, .plus-btn.plus-btn--subtle[data-pressed] {
+  .plus-btn.plus-btn--subtle:active, .plus-btn.plus-btn--subtle[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   .plus-btn.plus-btn--warning {
@@ -5852,7 +5852,7 @@
   .plus-btn.plus-btn--warning:hover, .plus-btn.plus-btn--warning[data-hovered] {
     background-color: var(--ds-background-warning-bold-hovered);
   }
-  .plus-btn.plus-btn--warning:active, .plus-btn.plus-btn--warning[data-pressed] {
+  .plus-btn.plus-btn--warning:active, .plus-btn.plus-btn--warning[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-warning-bold-pressed);
   }
   .plus-btn.plus-btn--danger {
@@ -5865,7 +5865,7 @@
   .plus-btn.plus-btn--danger:hover, .plus-btn.plus-btn--danger[data-hovered] {
     background-color: var(--ds-background-danger-bold-hovered);
   }
-  .plus-btn.plus-btn--danger:active, .plus-btn.plus-btn--danger[data-pressed] {
+  .plus-btn.plus-btn--danger:active, .plus-btn.plus-btn--danger[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-danger-bold-pressed);
   }
   .plus-btn.plus-btn--discovery {
@@ -5878,7 +5878,7 @@
   .plus-btn.plus-btn--discovery:hover, .plus-btn.plus-btn--discovery[data-hovered] {
     background-color: var(--ds-background-discovery-bold-hovered);
   }
-  .plus-btn.plus-btn--discovery:active, .plus-btn.plus-btn--discovery[data-pressed] {
+  .plus-btn.plus-btn--discovery:active, .plus-btn.plus-btn--discovery[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-discovery-bold-pressed);
   }
   .plus-btn.plus-btn--ai {
@@ -5891,7 +5891,7 @@
   .plus-btn.plus-btn--ai:hover, .plus-btn.plus-btn--ai[data-hovered] {
     background-color: var(--ds-ai-background-bold-hovered);
   }
-  .plus-btn.plus-btn--ai:active, .plus-btn.plus-btn--ai[data-pressed] {
+  .plus-btn.plus-btn--ai:active, .plus-btn.plus-btn--ai[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-ai-background-bold-pressed);
   }
   .plus-btn.plus-btn--link {
@@ -5904,7 +5904,7 @@
   .plus-btn.plus-btn--link:hover, .plus-btn.plus-btn--link[data-hovered] {
     background-color: var(--ds-background-neutral-subtle);
   }
-  .plus-btn.plus-btn--link:active, .plus-btn.plus-btn--link[data-pressed] {
+  .plus-btn.plus-btn--link:active, .plus-btn.plus-btn--link[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle);
   }
   .plus-btn.plus-btn--danger-link {
@@ -5917,20 +5917,20 @@
   .plus-btn.plus-btn--danger-link:hover, .plus-btn.plus-btn--danger-link[data-hovered] {
     background-color: var(--ds-background-neutral-subtle);
   }
-  .plus-btn.plus-btn--danger-link:active, .plus-btn.plus-btn--danger-link[data-pressed] {
+  .plus-btn.plus-btn--danger-link:active, .plus-btn.plus-btn--danger-link[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle);
   }
   .plus-btn.plus-btn--link:hover, .plus-btn.plus-btn--link[data-hovered] {
     text-decoration: underline;
   }
-  .plus-btn.plus-btn--link:active, .plus-btn.plus-btn--link[data-pressed] {
+  .plus-btn.plus-btn--link:active, .plus-btn.plus-btn--link[data-pressed]:where(:not([aria-pressed])) {
     text-decoration: underline;
     --_button-fg: var(--ds-link-pressed);
   }
   .plus-btn.plus-btn--danger-link:hover, .plus-btn.plus-btn--danger-link[data-hovered] {
     text-decoration: underline;
   }
-  .plus-btn.plus-btn--danger-link:active, .plus-btn.plus-btn--danger-link[data-pressed] {
+  .plus-btn.plus-btn--danger-link:active, .plus-btn.plus-btn--danger-link[data-pressed]:where(:not([aria-pressed])) {
     text-decoration: underline;
     --_button-fg: var(--ds-text-danger-bolder);
   }
@@ -5944,13 +5944,13 @@
   .plus-btn.plus-btn--selected.plus-btn--default:hover, .plus-btn.plus-btn--selected.plus-btn--default[data-hovered], .plus-btn.plus-btn--selected.plus-btn--subtle:hover, .plus-btn.plus-btn--selected.plus-btn--subtle[data-hovered] {
     background-color: var(--ds-background-selected-hovered);
   }
-  .plus-btn.plus-btn--selected.plus-btn--default:active, .plus-btn.plus-btn--selected.plus-btn--default[data-pressed], .plus-btn.plus-btn--selected.plus-btn--subtle:active, .plus-btn.plus-btn--selected.plus-btn--subtle[data-pressed] {
+  .plus-btn.plus-btn--selected.plus-btn--default:active, .plus-btn.plus-btn--selected.plus-btn--default[data-pressed]:where(:not([aria-pressed])), .plus-btn.plus-btn--selected.plus-btn--subtle:active, .plus-btn.plus-btn--selected.plus-btn--subtle[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-selected-pressed);
   }
-  .plus-btn:disabled, .plus-btn.disabled {
+  .plus-btn:disabled, .plus-btn[data-disabled], .plus-btn.disabled {
     opacity: 1;
   }
-  .plus-btn:disabled:not(.plus-btn--loading), .plus-btn.disabled:not(.plus-btn--loading) {
+  .plus-btn:disabled:not(.plus-btn--loading):not([data-pending]), .plus-btn[data-disabled]:not(.plus-btn--loading):not([data-pending]), .plus-btn.disabled:not(.plus-btn--loading):not([data-pending]) {
     --_button-fg: var(--ds-text-disabled);
     --_button-icon: var(--ds-icon-disabled);
     background-color: var(--ds-background-disabled);
@@ -5959,17 +5959,18 @@
     pointer-events: none;
     cursor: not-allowed;
   }
-  .plus-btn:disabled:not(.plus-btn--loading).plus-btn--subtle, .plus-btn:disabled:not(.plus-btn--loading).plus-btn--link, .plus-btn:disabled:not(.plus-btn--loading).plus-btn--danger-link, .plus-btn.disabled:not(.plus-btn--loading).plus-btn--subtle, .plus-btn.disabled:not(.plus-btn--loading).plus-btn--link, .plus-btn.disabled:not(.plus-btn--loading).plus-btn--danger-link {
+  .plus-btn:disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--subtle, .plus-btn:disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--link, .plus-btn:disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--danger-link, .plus-btn[data-disabled]:not(.plus-btn--loading):not([data-pending]).plus-btn--subtle, .plus-btn[data-disabled]:not(.plus-btn--loading):not([data-pending]).plus-btn--link, .plus-btn[data-disabled]:not(.plus-btn--loading):not([data-pending]).plus-btn--danger-link, .plus-btn.disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--subtle, .plus-btn.disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--link, .plus-btn.disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--danger-link {
     background-color: transparent;
   }
-  .plus-btn:disabled:not(.plus-btn--loading).plus-btn--link, .plus-btn:disabled:not(.plus-btn--loading).plus-btn--danger-link, .plus-btn.disabled:not(.plus-btn--loading).plus-btn--link, .plus-btn.disabled:not(.plus-btn--loading).plus-btn--danger-link {
+  .plus-btn:disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--link, .plus-btn:disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--danger-link, .plus-btn[data-disabled]:not(.plus-btn--loading):not([data-pending]).plus-btn--link, .plus-btn[data-disabled]:not(.plus-btn--loading):not([data-pending]).plus-btn--danger-link, .plus-btn.disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--link, .plus-btn.disabled:not(.plus-btn--loading):not([data-pending]).plus-btn--danger-link {
     text-decoration: none;
   }
-  .plus-btn--loading {
+  .plus-btn--loading, .plus-btn[data-pending] {
     pointer-events: none;
   }
   .plus-btn--loading .plus-btn-text,
-  .plus-btn--loading .plus-btn-visual {
+  .plus-btn--loading .plus-btn-visual, .plus-btn[data-pending] .plus-btn-text,
+  .plus-btn[data-pending] .plus-btn-visual {
     opacity: 0;
   }
   .plus-btn .plus-btn-spinner {
@@ -7045,7 +7046,7 @@
   .plus-pagination__page:hover, .plus-pagination__page[data-hovered] {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-pagination__page:active, .plus-pagination__page[data-pressed] {
+  .plus-pagination__page:active, .plus-pagination__page[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   .plus-pagination__page[aria-current=page] {
@@ -7057,7 +7058,7 @@
   .plus-pagination__navigator:hover, .plus-pagination__navigator[data-hovered] {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-pagination__navigator:active, .plus-pagination__navigator[data-pressed] {
+  .plus-pagination__navigator:active, .plus-pagination__navigator[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   .plus-pagination__navigator:disabled, .plus-pagination__navigator[aria-disabled=true], .plus-pagination__navigator[data-disabled] {
@@ -7400,7 +7401,7 @@
   .plus-flag .plus-close-btn:not(.plus-close-btn--inverse):hover, .plus-flag .plus-close-btn:not(.plus-close-btn--inverse)[data-hovered] {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-flag .plus-close-btn:not(.plus-close-btn--inverse):active, .plus-flag .plus-close-btn:not(.plus-close-btn--inverse)[data-pressed] {
+  .plus-flag .plus-close-btn:not(.plus-close-btn--inverse):active, .plus-flag .plus-close-btn:not(.plus-close-btn--inverse)[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   .plus-flag .plus-flag-controls {
@@ -7512,7 +7513,7 @@
   .plus-flag.plus-flag--bold .plus-flag-expand:hover, .plus-flag.plus-flag--bold .plus-flag-expand[data-hovered] {
     background-color: var(--ds-interaction-inverse-hovered);
   }
-  .plus-flag.plus-flag--bold .plus-flag-expand:active, .plus-flag.plus-flag--bold .plus-flag-expand[data-pressed] {
+  .plus-flag.plus-flag--bold .plus-flag-expand:active, .plus-flag.plus-flag--bold .plus-flag-expand[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-interaction-inverse-pressed);
   }
   .plus-flag.plus-flag--bold .plus-flag-expand:focus-visible {
@@ -7531,7 +7532,7 @@
   .plus-flag.plus-flag--bold .plus-flag-action.plus-btn:hover, .plus-flag.plus-flag--bold .plus-flag-action.plus-btn[data-hovered] {
     background-color: var(--ds-interaction-inverse-hovered);
   }
-  .plus-flag.plus-flag--bold .plus-flag-action.plus-btn:active, .plus-flag.plus-flag--bold .plus-flag-action.plus-btn[data-pressed] {
+  .plus-flag.plus-flag--bold .plus-flag-action.plus-btn:active, .plus-flag.plus-flag--bold .plus-flag-action.plus-btn[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-interaction-inverse-pressed);
   }
   .plus-flag.plus-flag--bold .plus-flag-action.plus-btn:focus {
@@ -7891,7 +7892,7 @@
   .plus-table tbody tr.plus-table-row--selected:hover, .plus-table tbody tr.plus-table-row--selected[data-hovered] {
     background-color: var(--ds-background-selected-hovered);
   }
-  .plus-table tbody tr.plus-table-row--selected:active, .plus-table tbody tr.plus-table-row--selected[data-pressed] {
+  .plus-table tbody tr.plus-table-row--selected:active, .plus-table tbody tr.plus-table-row--selected[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-selected-pressed);
   }
   .plus-table tbody tr.plus-table-row--disabled {
@@ -7919,7 +7920,7 @@
   .plus-table .plus-table-message-row:hover, .plus-table .plus-table-message-row[data-hovered] {
     background-color: transparent;
   }
-  .plus-table .plus-table-message-row:active, .plus-table .plus-table-message-row[data-pressed] {
+  .plus-table .plus-table-message-row:active, .plus-table .plus-table-message-row[data-pressed]:where(:not([aria-pressed])) {
     background-color: transparent;
   }
   .plus-table .plus-table-message-row .plus-table-message {
@@ -8059,7 +8060,7 @@
   .plus-table-head-cell-button:hover, .plus-table-head-cell-button[data-hovered] {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-table-head-cell-button:active, .plus-table-head-cell-button[data-pressed] {
+  .plus-table-head-cell-button:active, .plus-table-head-cell-button[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   .plus-table-head-cell-button:focus-visible {
@@ -8300,7 +8301,7 @@
     background-color: var(--ds-background-neutral-subtle-hovered);
     border-bottom-color: var(--ds-border);
   }
-  .plus-tabs--appearance-default .plus-tab:active, .plus-tabs--appearance-default .plus-tab-ghost:active, .plus-tabs--appearance-default .plus-tab[data-pressed], .plus-tabs--appearance-default [data-pressed].plus-tab-ghost {
+  .plus-tabs--appearance-default .plus-tab:active, .plus-tabs--appearance-default .plus-tab-ghost:active, .plus-tabs--appearance-default .plus-tab[data-pressed]:where(:not([aria-pressed])), .plus-tabs--appearance-default [data-pressed].plus-tab-ghost:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
     border-bottom-color: var(--ds-border);
   }
@@ -8325,7 +8326,7 @@
   .plus-tabs--appearance-pill .plus-tab:hover, .plus-tabs--appearance-pill .plus-tab-ghost:hover, .plus-tabs--appearance-pill .plus-tab[data-hovered], .plus-tabs--appearance-pill [data-hovered].plus-tab-ghost {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-tabs--appearance-pill .plus-tab:active, .plus-tabs--appearance-pill .plus-tab-ghost:active, .plus-tabs--appearance-pill .plus-tab[data-pressed], .plus-tabs--appearance-pill [data-pressed].plus-tab-ghost {
+  .plus-tabs--appearance-pill .plus-tab:active, .plus-tabs--appearance-pill .plus-tab-ghost:active, .plus-tabs--appearance-pill .plus-tab[data-pressed]:where(:not([aria-pressed])), .plus-tabs--appearance-pill [data-pressed].plus-tab-ghost:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   .plus-tabs--appearance-pill .plus-tab.active, .plus-tabs--appearance-pill .active.plus-tab-ghost, .plus-tabs--appearance-pill .plus-tab[aria-selected=true], .plus-tabs--appearance-pill [aria-selected=true].plus-tab-ghost, .plus-tabs--appearance-pill .plus-tab[aria-current=true], .plus-tabs--appearance-pill [aria-current=true].plus-tab-ghost, .plus-tabs--appearance-pill .plus-tab[data-selected], .plus-tabs--appearance-pill [data-selected].plus-tab-ghost {
@@ -8637,7 +8638,7 @@
   .plus-accordion .plus-accordion-trigger:hover, .plus-accordion .plus-accordion-trigger[data-hovered] {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-accordion .plus-accordion-trigger:active, .plus-accordion .plus-accordion-trigger[data-pressed] {
+  .plus-accordion .plus-accordion-trigger:active, .plus-accordion .plus-accordion-trigger[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   .plus-accordion .plus-accordion-trigger:disabled, .plus-accordion .plus-accordion-trigger[aria-disabled=true], .plus-accordion .plus-accordion-trigger[data-disabled] {
@@ -8711,7 +8712,7 @@
   .plus-accordion--separated .plus-accordion-trigger[data-panel-open]:hover, .plus-accordion--separated .plus-accordion-trigger[data-panel-open][data-hovered] {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-accordion--separated .plus-accordion-trigger[data-panel-open]:active, .plus-accordion--separated .plus-accordion-trigger[data-panel-open][data-pressed] {
+  .plus-accordion--separated .plus-accordion-trigger[data-panel-open]:active, .plus-accordion--separated .plus-accordion-trigger[data-panel-open][data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   .plus-accordion--separated .plus-accordion-body {
@@ -10347,7 +10348,7 @@
   .plus-suggestion:hover, .plus-suggestion[data-hovered] {
     background-color: var(--ds-background-discovery);
   }
-  .plus-suggestion:active, .plus-suggestion[data-pressed] {
+  .plus-suggestion:active, .plus-suggestion[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-discovery-hovered);
   }
   /*
@@ -10945,7 +10946,7 @@
   .plus-close-btn.plus-close-btn--inverse:hover, .plus-close-btn.plus-close-btn--inverse[data-hovered] {
     background-color: var(--ds-interaction-inverse-hovered);
   }
-  .plus-close-btn.plus-close-btn--inverse:active, .plus-close-btn.plus-close-btn--inverse[data-pressed] {
+  .plus-close-btn.plus-close-btn--inverse:active, .plus-close-btn.plus-close-btn--inverse[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-interaction-inverse-pressed);
   }
   .plus-close-btn.plus-close-btn--inverse:focus-visible {
@@ -11509,7 +11510,7 @@
     background-color: transparent;
     color: var(--ds-text-brand);
   }
-  .plus-file-upload-inline-action.plus-btn:active, .plus-file-upload-inline-action.plus-btn[data-pressed] {
+  .plus-file-upload-inline-action.plus-btn:active, .plus-file-upload-inline-action.plus-btn[data-pressed]:where(:not([aria-pressed])) {
     background-color: transparent;
     color: var(--ds-text-brand);
   }
@@ -12642,7 +12643,7 @@
     background-color: var(--ds-background-neutral-hovered);
     color: var(--ds-text);
   }
-  .plus-segmented-control__item:active, .plus-segmented-control__item[data-pressed] {
+  .plus-segmented-control__item:active, .plus-segmented-control__item[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-pressed);
     color: var(--ds-text);
   }
@@ -12693,7 +12694,7 @@
     background-color: transparent;
     color: var(--ds-text);
   }
-  .plus-segmented-control__item[data-pressed]:active, .plus-segmented-control__item[data-pressed][data-pressed], .plus-segmented-control__item[aria-pressed=true]:active, .plus-segmented-control__item[aria-pressed=true][data-pressed] {
+  .plus-segmented-control__item[data-pressed]:active, .plus-segmented-control__item[data-pressed][data-pressed]:where(:not([aria-pressed])), .plus-segmented-control__item[aria-pressed=true]:active, .plus-segmented-control__item[aria-pressed=true][data-pressed]:where(:not([aria-pressed])) {
     background-color: transparent;
     color: var(--ds-text);
   }
@@ -13828,7 +13829,7 @@
   .plus-option-row--group:hover, .plus-option-row--group[data-hovered] {
     background-color: transparent;
   }
-  .plus-option-row--group:active, .plus-option-row--group[data-pressed] {
+  .plus-option-row--group:active, .plus-option-row--group[data-pressed]:where(:not([aria-pressed])) {
     background-color: transparent;
   }
   .plus-option-row--create .plus-option-row-leading {
@@ -14965,7 +14966,7 @@
   .plus-date-tag--menu:hover, .plus-date-tag--menu[data-hovered] {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-date-tag--menu:active, .plus-date-tag--menu[data-pressed] {
+  .plus-date-tag--menu:active, .plus-date-tag--menu[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   .plus-date-tag--menu[aria-expanded=true] {
@@ -15226,7 +15227,7 @@
   .plus-status--menu:hover, .plus-status--menu[data-hovered] {
     background-color: var(--plus-status-hovered);
   }
-  .plus-status--menu:active, .plus-status--menu[data-pressed] {
+  .plus-status--menu:active, .plus-status--menu[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--plus-status-edge);
     color: var(--plus-status-pressed-text);
   }
@@ -15709,7 +15710,7 @@
   .plus-tag__remove:hover, .plus-tag__remove[data-hovered] {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-tag__remove:active, .plus-tag__remove[data-pressed] {
+  .plus-tag__remove:active, .plus-tag__remove[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   /* Round on a person tag, as its host is. */
@@ -16732,7 +16733,7 @@
   .plus-spotlight-action--secondary.plus-btn:hover, .plus-spotlight-action--secondary.plus-btn[data-hovered] {
     background-color: var(--ds-interaction-inverse-hovered);
   }
-  .plus-spotlight-action--secondary.plus-btn:active, .plus-spotlight-action--secondary.plus-btn[data-pressed] {
+  .plus-spotlight-action--secondary.plus-btn:active, .plus-spotlight-action--secondary.plus-btn[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-interaction-inverse-pressed);
   }
   .plus-link {
@@ -16747,7 +16748,7 @@
   .plus-link--default:visited {
     color: var(--ds-link-visited);
   }
-  .plus-link--default:active, .plus-link--default[data-pressed] {
+  .plus-link--default:active, .plus-link--default[data-pressed]:where(:not([aria-pressed])) {
     color: var(--ds-link-pressed);
   }
   .plus-link--default:focus {
@@ -16765,7 +16766,7 @@
   .plus-link--subtle:hover, .plus-link--subtle[data-hovered] {
     text-decoration: underline;
   }
-  .plus-link--subtle:active, .plus-link--subtle[data-pressed] {
+  .plus-link--subtle:active, .plus-link--subtle[data-pressed]:where(:not([aria-pressed])) {
     color: var(--ds-link-pressed);
   }
   .plus-link--subtle:focus {
@@ -17009,7 +17010,7 @@
     background-color: var(--ds-background-neutral-subtle-hovered);
     color: var(--ds-text);
   }
-  button.plus-template-sidebar__title:active, button.plus-template-sidebar__title[data-pressed] {
+  button.plus-template-sidebar__title:active, button.plus-template-sidebar__title[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-selected);
     color: var(--ds-text);
   }
@@ -17160,7 +17161,7 @@
   .plus-template-sidebar__row--selected:hover, .plus-template-sidebar__row--selected[data-hovered] {
     background-color: var(--ds-background-selected-hovered);
   }
-  .plus-template-sidebar__row--selected:active, .plus-template-sidebar__row--selected[data-pressed] {
+  .plus-template-sidebar__row--selected:active, .plus-template-sidebar__row--selected[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-selected-pressed);
   }
   .plus-template-sidebar__row--selected .plus-template-sidebar__label {
@@ -17320,7 +17321,7 @@
     background-color: var(--ds-background-neutral-subtle-hovered);
     color: var(--ds-text);
   }
-  .plus-sidebar-account__trigger:active, .plus-sidebar-account__trigger[data-pressed] {
+  .plus-sidebar-account__trigger:active, .plus-sidebar-account__trigger[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   .plus-sidebar-account__trigger:focus {
@@ -17576,7 +17577,7 @@
   button.plus-progress-indicator__dot:not(.plus-progress-indicator__dot--selected):hover, button.plus-progress-indicator__dot:not(.plus-progress-indicator__dot--selected)[data-hovered] {
     background-color: var(--ds-icon-subtle);
   }
-  button.plus-progress-indicator__dot:not(.plus-progress-indicator__dot--selected):active, button.plus-progress-indicator__dot:not(.plus-progress-indicator__dot--selected)[data-pressed] {
+  button.plus-progress-indicator__dot:not(.plus-progress-indicator__dot--selected):active, button.plus-progress-indicator__dot:not(.plus-progress-indicator__dot--selected)[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-icon);
   }
   button.plus-progress-indicator__dot:focus-visible {
@@ -17603,7 +17604,7 @@
   .plus-progress-indicator--inverted button.plus-progress-indicator__dot:not(.plus-progress-indicator__dot--selected):hover, .plus-progress-indicator--inverted button.plus-progress-indicator__dot:not(.plus-progress-indicator__dot--selected)[data-hovered] {
     background-color: var(--ds-background-inverse-subtle-hovered);
   }
-  .plus-progress-indicator--inverted button.plus-progress-indicator__dot:not(.plus-progress-indicator__dot--selected):active, .plus-progress-indicator--inverted button.plus-progress-indicator__dot:not(.plus-progress-indicator__dot--selected)[data-pressed] {
+  .plus-progress-indicator--inverted button.plus-progress-indicator__dot:not(.plus-progress-indicator__dot--selected):active, .plus-progress-indicator--inverted button.plus-progress-indicator__dot:not(.plus-progress-indicator__dot--selected)[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-inverse-subtle-pressed);
   }
   .plus-progress-indicator--timed .plus-progress-indicator__dot--selected {
@@ -17718,9 +17719,9 @@
     color: var(--ds-text-subtle);
     text-decoration: none;
   }
-  a.plus-progress-tracker__item:active, a.plus-progress-tracker__item[data-pressed],
+  a.plus-progress-tracker__item:active, a.plus-progress-tracker__item[data-pressed]:where(:not([aria-pressed])),
   button.plus-progress-tracker__item:active,
-  button.plus-progress-tracker__item[data-pressed] {
+  button.plus-progress-tracker__item[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   a.plus-progress-tracker__item:focus-visible,
@@ -18863,7 +18864,7 @@
   .plus-menu-item:hover, .plus-menu-item[data-hovered] {
     background-color: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-menu-item:active, .plus-menu-item[data-pressed] {
+  .plus-menu-item:active, .plus-menu-item[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   .plus-menu-item.active, .plus-menu-item[aria-selected=true], .plus-menu-item[aria-current=true], .plus-menu-item[data-selected] {
@@ -20090,7 +20091,7 @@
   .plus-template-section-detail-trigger:hover, .plus-template-section-detail-trigger[data-hovered] {
     color: var(--ds-text-subtle);
   }
-  .plus-template-section-detail-trigger:active, .plus-template-section-detail-trigger[data-pressed] {
+  .plus-template-section-detail-trigger:active, .plus-template-section-detail-trigger[data-pressed]:where(:not([aria-pressed])) {
     color: var(--ds-text-subtle);
   }
   .plus-template-section-detail-trigger:focus {

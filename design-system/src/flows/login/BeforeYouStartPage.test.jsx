@@ -107,7 +107,7 @@ describe('Flows › Login › Before you start', () => {
             render(<BeforeYouStartPage firstName={LOGIN_USER.firstName} status="saving" defaultAccepted onSubmit={onSubmit} />);
 
             const submitBtn = screen.getByRole('button', { name: 'Continue to PLUS' });
-            expect(submitBtn).toBeDisabled();
+            expect(submitBtn).toHaveAttribute('aria-disabled', 'true');
             expect(submitBtn).toHaveAttribute('aria-busy', 'true');
             await user.click(submitBtn);
             expect(onSubmit).not.toHaveBeenCalled();

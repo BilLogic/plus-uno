@@ -588,7 +588,7 @@ export const SessionFlowBody = ({
                     key="back"
                     text={prev ? `Back: ${prev.text}` : 'Back'}
                     spacing="default"
-                    isDisabled={!prev}
+                    disabled={!prev}
                     onClick={() => go(prev.id)}
                 />,
                 <Button

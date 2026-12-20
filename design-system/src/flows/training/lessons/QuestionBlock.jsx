@@ -320,7 +320,7 @@ const QuestionBlock = ({
                         appearance="default"
                         iconBefore="wand-magic-sparkles"
                         text="Get feedback"
-                        isDisabled={feedbackLeft === 0}
+                        disabled={feedbackLeft === 0}
                         onClick={() => onGetFeedback?.(answer)}
                     />
                 )}

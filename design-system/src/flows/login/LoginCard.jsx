@@ -32,7 +32,7 @@ const LoginCard = ({
         onDismissNotice?.();
         // Focus goes to the first action that can take it, or to the group while a login is pending.
         const actions = actionsRef.current;
-        (actions?.querySelector('button:not(:disabled)') ?? actions)?.focus();
+        (actions?.querySelector('button:not(:disabled, [aria-disabled="true"])') ?? actions)?.focus();
     };
 
     const renderNotice = () => {
@@ -91,7 +91,7 @@ const LoginCard = ({
                         shouldFitContainer
                         iconBefore="fa-brands fa-google"
                         isLoading={pending === 'google'}
-                        isDisabled={isPending && pending !== 'google'}
+                        disabled={isPending && pending !== 'google'}
                         onClick={onGoogle}
                         data-testid="login-google"
                     >
@@ -101,7 +101,7 @@ const LoginCard = ({
                         appearance="default"
                         shouldFitContainer
                         isLoading={pending === 'clever'}
-                        isDisabled={isPending && pending !== 'clever'}
+                        disabled={isPending && pending !== 'clever'}
                         onClick={onClever}
                         data-testid="login-clever"
                     >
@@ -136,7 +136,7 @@ const LoginCard = ({
                     <Button
                         appearance="default"
                         shouldFitContainer
-                        isDisabled={isPending}
+                        disabled={isPending}
                         onClick={onDemo}
                         data-testid="login-demo"
                     >

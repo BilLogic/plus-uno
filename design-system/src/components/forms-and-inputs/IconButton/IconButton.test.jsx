@@ -1,4 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react';
+import { createAgent } from '@ui-sdk/react/agent';
 import { describe, it, expect, vi } from 'vitest';
 import Icon from '../../images-and-icons/Icon';
 import IconButton from './IconButton';
@@ -42,9 +43,9 @@ describe('IconButton', () => {
     });
 
     it('drops the tooltip and title while disabled', () => {
-        const { rerender } = render(<IconButton icon="trash" label="Delete session" isDisabled />);
+        const { rerender } = render(<IconButton icon="trash" label="Delete session" disabled />);
         expect(screen.getByRole('button', { name: 'Delete session' })).not.toHaveAttribute('title');
-        rerender(<IconButton icon="trash" label="Delete session" tooltip="Remove this session" isDisabled />);
+        rerender(<IconButton icon="trash" label="Delete session" tooltip="Remove this session" disabled />);
         const button = screen.getByRole('button', { name: 'Delete session' });
         expect(button).toBeDisabled();
         expect(button).not.toHaveAttribute('aria-describedby');
@@ -86,6 +87,15 @@ describe('IconButton', () => {
         expect(button.querySelector('.plus-icon-btn__metric')).toBeNull();
     });
 
+    it('stays the same element, with focus, when its count leaves zero', () => {
+        const { rerender } = render(<IconButton icon="filter" label="Filters" trailingMetric={0} />);
+        const button = screen.getByRole('button', { name: 'Filters' });
+        button.focus();
+        rerender(<IconButton icon="filter" label="Filters" trailingMetric={1} />);
+        expect(screen.getByRole('button', { name: 'Filters, 1 applied' })).toBe(button);
+        expect(button).toHaveFocus();
+    });
+
     it('draws the selected fill by itself for a count above zero', () => {
         render(<IconButton icon="filter" label="Filters" trailingMetric={3} />);
         const button = screen.getByRole('button', { name: 'Filters, 3 applied' });
@@ -114,5 +124,15 @@ describe('IconButton', () => {
         expect(container.querySelector('.plus-btn-visual i')).toHaveClass('plus-icon--size-12');
         rerender(<IconButton icon="plus" label="Add" />);
         expect(container.querySelector('.plus-btn-visual i')).not.toHaveClass('plus-icon--size-12');
+    });
+
+    it('reads and presses through the agent layer', async () => {
+        const agent = createAgent();
+        const onClick = vi.fn();
+        render(<IconButton icon="plus" label="Add item" onClick={onClick} />);
+        const entry = agent.snapshot().find((c) => c.label === 'Add item');
+        expect(entry.actions).toContain('press');
+        await agent.act({ steps: [{ ref: 'Add item', action: 'press' }] });
+        expect(onClick).toHaveBeenCalledTimes(1);
     });
 });

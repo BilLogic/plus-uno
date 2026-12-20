@@ -191,7 +191,7 @@ const TextField = ({
             spacing={spacing}
             iconBefore={icon}
             className="plus-field-stepper"
-            isDisabled={isDisabled || atBound}
+            disabled={isDisabled || atBound}
             onClick={() => stepBy(direction)}
         >
             <span className="visually-hidden">{`${words} ${fieldName}`}</span>
