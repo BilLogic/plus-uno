@@ -10234,7 +10234,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the next open state and Base UI's change details, `onOpenChange(isOpen, details)`, when a press, Escape or an outside press changes it. `details.cancel()` keeps the popup as it is.",
+          "description": "Called with the next open state and ui-sdk's change details, `onOpenChange(isOpen, details)`, when a press, Escape or an outside press changes it. `details.cancel()` keeps the popup as it is.",
           "deprecated": null
         },
         {
