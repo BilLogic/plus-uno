@@ -14448,7 +14448,7 @@
   .plus-image-cropper__selection[data-disabled] {
     cursor: not-allowed;
   }
-  .plus-image-cropper__scrim {
+  .plus-image-cropper__shade {
     position: absolute;
     inset: calc(-1 * var(--border-width-selected));
     border-radius: inherit;

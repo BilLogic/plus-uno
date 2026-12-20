@@ -97,7 +97,7 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 3. **Selection.** The kept area in the viewport, shaped as a rectangle or circle.
 4. **Grid.** Rule-of-thirds guide lines that fade in while dragging.
 5. **Handles.** Eight corner and edge sliders shown in box mode to resize the kept area.
-6. **Scrim.** Dims the parts of the picture outside the selection.
+6. **Shade.** Dims the parts of the picture outside the selection.
 7. **Status overlay.** Covers the viewport with a loading spinner or error retry prompt.
 8. **Toolbar.** Shown in frame mode or when `showReset` is true, holding the Zoom slider, Rotate button, and optional Reset button.
 
@@ -120,7 +120,7 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 | Box edge room | `--cropper-edge` |
 | Corners | `--cropper-radius`, `--radius-full` |
 | Maximum height | `--cropper-max-height` |
-| Surface and scrim | `--ds-surface-sunken`, `--ds-blanket` |
+| Surface and shade | `--ds-surface-sunken`, `--ds-blanket` |
 | Selection and handles | `--border-width-selected`, `--border-width-default`, `--ds-icon-inverse`, `--ds-border-selected`, `--ds-border-disabled`, `--focus-ring-width` |
 | Grid motion | `--ds-motion-appearance-fast-duration`, `--ds-motion-appearance-fast` |
 | Status and toolbar | `--stack-xl`, `--stack-md`, `--inline-lg`, `--pad-x-sm`, `--ds-text-subtle`, `--ds-icon-subtle`, `--body-default`, `--body-default-tracking` |

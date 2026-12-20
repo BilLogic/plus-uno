@@ -163,7 +163,7 @@ const file = await cropImage(photoUrl, crop, { width: 256, shape: 'circle' });
 3. **Selection.** The kept area in the viewport, shaped as a rectangle or circle.
 4. **Grid.** Rule-of-thirds guide lines that fade in while dragging.
 5. **Handles.** Eight corner and edge sliders shown in box mode to resize the kept area.
-6. **Scrim.** Dims the parts of the picture outside the selection.
+6. **Shade.** Dims the parts of the picture outside the selection.
 7. **Status overlay.** Covers the viewport with a loading spinner or error retry prompt.
 8. **Toolbar.** Shown in frame mode or when `showReset` is true, holding the Zoom slider, Rotate button, and optional Reset button.
 
@@ -194,7 +194,7 @@ const file = await cropImage(photoUrl, crop, { width: 256, shape: 'circle' });
 <tr><td>Box edge room</td><td><code>--cropper-edge</code></td></tr>
 <tr><td>Corners</td><td><code>--cropper-radius</code>, <code>--radius-full</code></td></tr>
 <tr><td>Maximum height</td><td><code>--cropper-max-height</code></td></tr>
-<tr><td>Surface and scrim</td><td><code>--ds-surface-sunken</code>, <code>--ds-blanket</code></td></tr>
+<tr><td>Surface and shade</td><td><code>--ds-surface-sunken</code>, <code>--ds-blanket</code></td></tr>
 <tr><td>Selection and handles</td><td><code>--border-width-selected</code>, <code>--border-width-default</code>, <code>--ds-icon-inverse</code>, <code>--ds-border-selected</code>, <code>--ds-border-disabled</code>, <code>--focus-ring-width</code></td></tr>
 <tr><td>Grid motion</td><td><code>--ds-motion-appearance-fast-duration</code>, <code>--ds-motion-appearance-fast</code></td></tr>
 <tr><td>Status and toolbar</td><td><code>--stack-xl</code>, <code>--stack-md</code>, <code>--inline-lg</code>, <code>--pad-x-sm</code>, <code>--ds-text-subtle</code>, <code>--ds-icon-subtle</code>, <code>--body-default</code>, <code>--body-default-tracking</code></td></tr>

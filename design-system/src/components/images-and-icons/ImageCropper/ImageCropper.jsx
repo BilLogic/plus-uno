@@ -19,10 +19,10 @@ const cropText = (crop) => {
 };
 
 /**
- * The scrim fills the selection and casts a huge box-shadow to dim everything outside it.
+ * The shade fills the selection and casts a huge box-shadow to dim everything outside it.
  * Box mode pads the viewport around the image for handles, so clip the shadow to the image bounds.
  */
-const scrimClip = (crop, natural) => {
+const shadeClip = (crop, natural) => {
     if (!crop || !natural || !crop.width || !crop.height) return undefined;
     const shown = crop.rotation % 180
         ? { width: natural.height, height: natural.width }
@@ -168,8 +168,8 @@ const ImageCropper = ({
                             >
                                 {resolvedMode === 'box' && natural && state.crop && (
                                     <span
-                                        className="plus-image-cropper__scrim"
-                                        style={scrimClip(state.crop, natural)}
+                                        className="plus-image-cropper__shade"
+                                        style={shadeClip(state.crop, natural)}
                                     />
                                 )}
                                 <Sdk.ImageCropperGrid className="plus-image-cropper__grid" />

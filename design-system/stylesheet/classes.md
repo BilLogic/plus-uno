@@ -76,7 +76,7 @@ and markup come from the component's source and docs
 | `IconButton` | `.plus-btn` | `--ai` `--circle` `--compact` `--danger` `--danger-link` `--default` `--discovery` `--fit-container` `--icon-only` `--link` `--loading` `--primary` `--selected` `--spacious` `--subtle` `--warning` |  |
 | `Illustration` | `.plus-illustration` |  | `__scene` |
 | `Image` | `.plus-image` | `--container` `--dark` `--light` `--natural` |  |
-| `ImageCropper` | `.plus-image-cropper` |  | `__grid` `__handle` `__image` `__scrim` `__selection` `__status` `__toolbar` `__viewport` |
+| `ImageCropper` | `.plus-image-cropper` |  | `__grid` `__handle` `__image` `__selection` `__shade` `__status` `__toolbar` `__viewport` |
 | `InlineEdit` | `.plus-inline-edit` | `--compact` | `__actions` `__anchor` `__hint` `__placeholder` `__read` `__read--fill` `__text` |
 | `InlineEditableTextfield` | `.plus-inline-edit` | `--compact` | `__actions` `__anchor` `__hint` `__placeholder` `__read` `__read--fill` `__text` |
 | `InlineMessage` | `.plus-inline-message-title` |  |  |
