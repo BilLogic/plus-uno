@@ -137,7 +137,7 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 <ComponentExample of={RadioGroupStories.ReadOnly} title="Read-only" description="Announced, focusable, and the answer does not change." />
 
-<ComponentExample of={RadioGroupStories.Disabled} title="Disabled" description="`isDisabled` on the group overrides every option's own." />
+<ComponentExample of={RadioGroupStories.Disabled} title="Disabled" description="`disabled` on the group overrides every option's own." />
 
 </div>
 
@@ -362,9 +362,9 @@ state does not. Don't disable the group to block an answer instead: that hides
 why and removes it from the tab order.
 
 <DoDontPair
-    doExample={<RadioGroup name="do-error" legend="Did the session happen?" options={['Yes', 'No']} isRequired error="Choose an answer." />}
+    doExample={<RadioGroup name="do-error" legend="Did the session happen?" options={['Yes', 'No']} required error="Choose an answer." />}
     doCaption="The error is explained in one message."
-    dontExample={<RadioGroup name="dont-error" legend="Did the session happen?" options={['Yes', 'No']} isRequired isInvalid />}
+    dontExample={<RadioGroup name="dont-error" legend="Did the session happen?" options={['Yes', 'No']} required invalid />}
     dontCaption="The error state with no explanation."
 />
 
@@ -379,7 +379,7 @@ why and removes it from the tab order.
     trailingText="Very"
     options={['1', '2', '3', '4', '5']}
     value={rating}
-    onChange={setRating}
+    onValueChange={setRating}
 />
 ```
 

@@ -49,19 +49,19 @@ export default {
             options: ['plain', 'card', 'soft', 'tile'],
             table: { category: 'Design' },
         },
-        isInvalid: {
+        invalid: {
             control: 'boolean',
             table: { category: 'State' },
         },
-        isDisabled: {
+        disabled: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
-        isRequired: {
+        required: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
-        isReadOnly: {
+        readOnly: {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
@@ -69,7 +69,7 @@ export default {
         name: { table: { disable: true, category: 'Development' } },
         value: { table: { disable: true, category: 'Development' } },
         defaultChecked: { table: { disable: true, category: 'Development' } },
-        isChecked: { table: { disable: true, category: 'Development' } },
+        checked: { table: { disable: true, category: 'Development' } },
         onChange: { table: { disable: true, category: 'Development' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
     },
@@ -89,8 +89,8 @@ const Group = ({ name, options, initial, ...radioProps }) => {
                     name={name}
                     label={label}
                     value={optionValue}
-                    isChecked={value === optionValue}
-                    onChange={(e) => setValue(e.target.value)}
+                    checked={value === optionValue}
+                    onCheckedChange={(next) => next && setValue(optionValue)}
                     {...radioProps}
                 />
             ))}
@@ -119,8 +119,8 @@ export const States = () => (
     <div style={stack}>
         <Radio id="radio-s1" name="radio-states" label="Selected" value="a" defaultChecked />
         <Radio id="radio-s2" name="radio-states" label="Unselected" value="b" />
-        <Radio id="radio-s3" name="radio-states-dis" label="Disabled" value="c" isDisabled />
-        <Radio id="radio-s4" name="radio-states-dis-on" label="Disabled and selected" value="d" isDisabled defaultChecked />
+        <Radio id="radio-s3" name="radio-states-dis" label="Disabled" value="c" disabled />
+        <Radio id="radio-s4" name="radio-states-dis-on" label="Disabled and selected" value="d" disabled defaultChecked />
     </div>
 );
 
@@ -130,8 +130,8 @@ export const States = () => (
  */
 export const Invalid = () => (
     <div style={stack}>
-        <Radio id="radio-invalid-1" name="radio-invalid" label="Weekly" value="weekly" isInvalid />
-        <Radio id="radio-invalid-2" name="radio-invalid" label="Monthly" value="monthly" isInvalid defaultChecked />
+        <Radio id="radio-invalid-1" name="radio-invalid" label="Weekly" value="weekly" invalid />
+        <Radio id="radio-invalid-2" name="radio-invalid" label="Monthly" value="monthly" invalid defaultChecked />
     </div>
 );
 Invalid.play = async ({ canvasElement }) => {
@@ -147,7 +147,7 @@ Invalid.play = async ({ canvasElement }) => {
 
 export const Interactive = (args) => {
     const [value, setValue] = useState('option1');
-    const shared = { name: 'radio-interactive', isInvalid: args.isInvalid, isDisabled: args.isDisabled, isReadOnly: args.isReadOnly, isRequired: args.isRequired };
+    const shared = { name: 'radio-interactive', invalid: args.invalid, disabled: args.disabled, readOnly: args.readOnly, required: args.required };
 
     return (
         <div style={stack}>
@@ -157,8 +157,8 @@ export const Interactive = (args) => {
                     id={`radio-int-${optionValue}`}
                     label={label}
                     value={optionValue}
-                    isChecked={value === optionValue}
-                    onChange={(e) => setValue(e.target.value)}
+                    checked={value === optionValue}
+                    onCheckedChange={(next) => next && setValue(optionValue)}
                     {...shared}
                 />
             ))}
@@ -170,10 +170,10 @@ Interactive.args = {
     label: 'In person',
     secondLabel: 'Online',
     thirdLabel: 'Hybrid',
-    isInvalid: false,
-    isDisabled: false,
-    isReadOnly: false,
-    isRequired: false,
+    invalid: false,
+    disabled: false,
+    readOnly: false,
+    required: false,
 };
 
 /**
@@ -183,8 +183,8 @@ Interactive.args = {
  */
 export const ReadOnly = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-        <Radio id="radio-readonly-1" name="radio-readonly" label="In person" value="in-person" defaultChecked isReadOnly/>
-        <Radio id="radio-readonly-2" name="radio-readonly" label="Online" value="online" isReadOnly/>
+        <Radio id="radio-readonly-1" name="radio-readonly" label="In person" value="in-person" defaultChecked readOnly/>
+        <Radio id="radio-readonly-2" name="radio-readonly" label="Online" value="online" readOnly/>
     </div>
 );
 ReadOnly.play = async ({ canvasElement }) => {
@@ -253,7 +253,7 @@ export const HoverStep = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
         <Radio id="radio-hover-1" name="radio-hover" label="Checked" value="checked" defaultChecked/>
         <Radio id="radio-hover-2" name="radio-hover" label="Unchecked" value="unchecked"/>
-        <Radio id="radio-hover-3" name="radio-hover-disabled" label="Disabled" value="disabled" defaultChecked isDisabled/>
+        <Radio id="radio-hover-3" name="radio-hover-disabled" label="Disabled" value="disabled" defaultChecked disabled/>
     </div>
 );
 HoverStep.parameters = { docs: { disable: true } };
@@ -344,7 +344,7 @@ export const Focused = {
 };
 
 export const Disabled = {
-    render: () => <Radio id="radio-ex-disabled" name="radio-ex-disabled" label="Not available" value="na" isDisabled />,
+    render: () => <Radio id="radio-ex-disabled" name="radio-ex-disabled" label="Not available" value="na" disabled />,
     play: async ({ canvasElement }) => {
         const el = radioOf(canvasElement, 'Not available');
         await expect(el).toHaveAttribute('data-disabled');
@@ -359,7 +359,7 @@ export const Disabled = {
 
 /** An option disabled for a prerequisite the person can fix here; its description says what to do. */
 export const DisabledWithReason = {
-    render: () => <Radio id="radio-ex-reason" name="radio-ex-reason" label="Text message" value="text" description="Add a phone number first." isDisabled />,
+    render: () => <Radio id="radio-ex-reason" name="radio-ex-reason" label="Text message" value="text" description="Add a phone number first." disabled />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const el = radioOf(canvasElement, 'Text message');
@@ -371,7 +371,7 @@ export const DisabledWithReason = {
 };
 
 export const Required = {
-    render: () => <Radio id="radio-ex-required" name="radio-ex-required" label="Weekly" value="weekly" isRequired labelMarker="required" />,
+    render: () => <Radio id="radio-ex-required" name="radio-ex-required" label="Weekly" value="weekly" required labelMarker="required" />,
     play: async ({ canvasElement }) => {
         await expect(within(canvasElement).getByRole('radio', { name: 'Weekly' })).toBeInTheDocument();
         await expect(canvasElement.querySelector('.plus-form-radio-wrapper')).toHaveClass('plus-form-radio-required');
@@ -390,8 +390,8 @@ export const Soft = () => {
                 label="One-on-one"
                 description="Work with one student."
                 appearance="soft"
-                isChecked={value === 'one'}
-                onChange={(e) => setValue(e.target.value)}
+                checked={value === 'one'}
+                onCheckedChange={(next) => next && setValue('one')}
             />
             <Radio
                 id="radio-soft-group"
@@ -400,8 +400,8 @@ export const Soft = () => {
                 label="Small group"
                 description="Guide two to four students."
                 appearance="soft"
-                isChecked={value === 'group'}
-                onChange={(e) => setValue(e.target.value)}
+                checked={value === 'group'}
+                onCheckedChange={(next) => next && setValue('group')}
             />
         </div>
     );
@@ -462,8 +462,8 @@ export const Tile = () => {
                 label="One-on-one"
                 description="Work with one student."
                 appearance="tile"
-                isChecked={value === 'one'}
-                onChange={(e) => setValue(e.target.value)}
+                checked={value === 'one'}
+                onCheckedChange={(next) => next && setValue('one')}
             />
             <Radio
                 id="radio-tile-group"
@@ -472,8 +472,8 @@ export const Tile = () => {
                 label="Small group"
                 description="Guide two to four students."
                 appearance="tile"
-                isChecked={value === 'group'}
-                onChange={(e) => setValue(e.target.value)}
+                checked={value === 'group'}
+                onCheckedChange={(next) => next && setValue('group')}
             />
         </div>
     );
