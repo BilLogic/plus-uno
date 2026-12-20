@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import TutorsFlow, { createRecordForTutor, FLOW_PATTERNS } from './TutorsFlow.jsx';
 import {
     ALL_TUTORS,
+    DRAWN_TUTOR_RECORDS,
     MY_TUTORS,
     SUPERVISOR_ACCOUNT,
 } from './fixtures.js';
@@ -44,6 +45,13 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             expect(record.removeImpact).toContain('Amelia Blue leaves');
             expect(record.removeImpact).toContain('Reflections and attendance stay in the record.');
             expect(record.removeImpact).not.toMatch(/\b(He|She|His|Her)\b/);
+        });
+
+        it('never signs up more tutors than a session needs', () => {
+            const rosterRecords = [...ALL_TUTORS, ...MY_TUTORS].map((t) => createRecordForTutor(t, SUPERVISOR_ACCOUNT));
+            const slots = [...Object.values(DRAWN_TUTOR_RECORDS), ...rosterRecords].flatMap((record) => record.schedule);
+            expect(slots.length).toBeGreaterThan(0);
+            slots.forEach((slot) => expect(slot.signedUp).toBeLessThanOrEqual(slot.needed));
         });
 
         it('assigns Dana Morris supervisor for CMU tutors with surnames L to Z', () => {
