@@ -66,7 +66,7 @@ const expectActionHeaderHidden = async (canvas) => {
 };
 
 /**
- * From 1280 wide (Sidebar open) the School and period header reads on one
+ * From 1280 wide (Sidebar open) the School and Teacher headers read on one
  * line: its label as tall as Date's, never wrapped a letter at a time. Rects
  * are only real in a browser, and below that width the columns are still a
  * design question, so jsdom and narrower frames skip it.
@@ -428,6 +428,24 @@ export const TestRowsFitTablet = {
             const table = await within(canvasElement).findByRole('table');
             await waitFor(() => expect(cutCells(table, [0, 1, 4])).toEqual([]));
             await expect(brokenHeaderWords(table)).toEqual([]);
+        });
+    },
+};
+
+/** At 1280 no cell in any column is cut, and the table does not scroll sideways. */
+export const TestRowsFitDesktop = {
+    name: 'Test: rows fit at 1280',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        if (navigator.userAgent.includes('jsdom')) return;
+        await withTestViewport(1280, 800, async () => {
+            const table = await within(canvasElement).findByRole('table');
+            await waitFor(() => expect(cutCells(table, [0, 1, 2, 3, 4, 5, 6])).toEqual([]));
+            for (let el = table.parentElement; el && el !== canvasElement.ownerDocument.body; el = el.parentElement) {
+                if (['auto', 'scroll'].includes(getComputedStyle(el).overflowX)) {
+                    await expect(el.scrollWidth, 'the table scrolls sideways').toBeLessThanOrEqual(el.clientWidth);
+                }
+            }
         });
     },
 };
