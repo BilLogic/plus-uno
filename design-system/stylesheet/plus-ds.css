@@ -18236,8 +18236,10 @@
   }
   .plus-dynamic-table-message--error {
     width: 100%;
-    justify-content: center;
     color: var(--ds-text-danger);
+  }
+  .plus-dynamic-table-message--error > .plus-section-message {
+    flex: 1;
   }
   .plus-dynamic-table-select {
     user-select: none;
@@ -18253,8 +18255,6 @@
     display: flex;
     justify-content: flex-end;
     width: var(--inline-md);
-    cursor: col-resize;
-    touch-action: none;
   }
   .plus-table-head-cell-resize::after {
     content: "";

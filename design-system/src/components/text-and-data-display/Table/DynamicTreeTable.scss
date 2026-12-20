@@ -120,9 +120,13 @@
 }
 
 .plus-dynamic-table-message--error {
+    // As wide as the table, so an EmptyState centers in it. Plain text stays at the start.
     width: 100%;
-    justify-content: center;
     color: var(--ds-text-danger);
+
+    > .plus-section-message {
+        flex: 1;
+    }
 }
 
 // A row checkbox is not text: a Shift press selects a range, not words.
