@@ -13,6 +13,7 @@ import {
     useBoundedOverlay,
     useLayer,
     escapeIsTaken,
+    giveEscapeToInner,
     pageLayerProps,
     useSurfaceLayer,
     useOverlaySlot,
@@ -519,5 +520,43 @@ describe('useSurfaceLayer with anywhere', () => {
         document.body.dispatchEvent(escape());
         expect(first).not.toHaveBeenCalled();
         expect(second).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('giveEscapeToInner', () => {
+    afterEach(() => { document.body.innerHTML = ''; });
+
+    const node = (parent) => {
+        const el = document.createElement('div');
+        (parent ?? document.body).appendChild(el);
+        return el;
+    };
+    const press = () => new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+
+    it('gives the Escape to the latest layer opened from inside the surface, and says so', () => {
+        const surface = node();
+        const owner = node(surface);
+        const innerSurface = node();
+        const older = vi.fn();
+        const latest = vi.fn();
+        renderHook(() => useSurfaceLayer({ open: true, owner, surface: innerSurface, onEscape: older }));
+        renderHook(() => useSurfaceLayer({ open: true, owner, surface: node(), onEscape: latest }));
+        const event = press();
+        expect(giveEscapeToInner(event, surface)).toBe(true);
+        expect(latest).toHaveBeenCalledWith(event);
+        expect(older).not.toHaveBeenCalled();
+    });
+
+    it('is false with no layer, one opened from outside, or the surface own layer', () => {
+        const surface = node();
+        const outside = node();
+        const onEscape = vi.fn();
+        expect(giveEscapeToInner(press(), surface)).toBe(false);
+        renderHook(() => useSurfaceLayer({ open: true, owner: outside, surface: node(), onEscape }));
+        expect(giveEscapeToInner(press(), surface)).toBe(false);
+        renderHook(() => useSurfaceLayer({ open: true, owner: node(surface), surface, onEscape }));
+        expect(giveEscapeToInner(press(), surface)).toBe(false);
+        expect(giveEscapeToInner(press(), null)).toBe(false);
+        expect(onEscape).not.toHaveBeenCalled();
     });
 });

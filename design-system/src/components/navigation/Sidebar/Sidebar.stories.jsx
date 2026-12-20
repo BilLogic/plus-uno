@@ -168,7 +168,7 @@ export default {
         activeTabId: { control: 'text', table: { category: 'Behavior' } },
         helpHref: { control: 'text', table: { category: 'Content' } },
         inboxCount: { control: 'number', table: { category: 'Content' } },
-        isInboxOpen: { control: 'boolean', table: { category: 'Behavior' } },
+        inboxOpen: { control: 'boolean', table: { category: 'Behavior' } },
         homeHref: { control: 'text', table: { category: 'Content' } },
         slackUrl: { control: 'text', table: { category: 'Content' } },
         storageKey: { control: 'text', table: { category: 'Behavior' } },
@@ -753,6 +753,35 @@ export const AccountRow = {
         const divider = getComputedStyle(canvasElement.querySelector('.plus-sidebar-account'));
         await expect(px(divider.borderTopWidth), 'the divider above the account row').toBeCloseTo(1, 0);
         await expect(divider.borderTopColor).toBe(tokenColor(canvasElement, '--ds-border'));
+    },
+};
+
+/**
+ * The unread count sits beside the bell, not over it: its left edge is right of the glyph's center line,
+ * its bottom edge is about 2 below the glyph's top, and it ends inside the Sidebar, whatever the count.
+ */
+export const InboxCount = {
+    render: (args) => (
+        <div style={{ display: 'flex', gap: 24 }}>
+            <Live {...args} inboxCount={4} />
+            <Live {...args} inboxCount={12} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const sidebars = canvasElement.querySelectorAll('.plus-template-sidebar');
+        await expect(sidebars).toHaveLength(2);
+        for (const sidebar of sidebars) {
+            const glyphs = sidebar.querySelector('.plus-sidebar-account__bell-glyphs');
+            const glyph = glyphs.querySelector('i');
+            const count = glyphs.querySelector('.plus-count');
+            const g = rect(glyph);
+            const c = rect(count);
+            await expect(c.left, 'the count starts right of the glyph center line').toBeGreaterThan(g.left + g.width / 2);
+            await expect(c.bottom - g.top, 'its bottom edge is about 2 below the glyph top').toBeCloseTo(2, 0);
+            await expect(c.height, 'the count is 16 high').toBeCloseTo(16, 0);
+            await expect(c.right, 'it ends inside the Sidebar').toBeLessThanOrEqual(rect(sidebar).right);
+            await expect(getComputedStyle(count).backgroundColor, 'on a solid ground').not.toBe('rgba(0, 0, 0, 0)');
+        }
     },
 };
 

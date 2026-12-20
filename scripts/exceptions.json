@@ -510,10 +510,6 @@
           "reason": "draws Popup, which has the agent layer; the check reads only its own files"
         },
         {
-          "at": "Frame",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "IconButton",
           "reason": "draws Button, which has the agent layer; the check reads only its own files"
         },

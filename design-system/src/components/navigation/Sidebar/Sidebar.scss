@@ -641,9 +641,9 @@ button.plus-template-sidebar__title {
     margin-inline-start: auto;
 }
 
-// The bell's glyph with the unread count riding its top corner, 4 inside the
-// button's edges so it never touches them; the button stays 32 wide and its
-// center stays on the trailing column.
+// The bell's glyph (14 by 16) with the unread count beside its top right, so
+// neither covers the other's lines. The button stays 32 square and its center
+// stays on the trailing column (x 208 of 240).
 .plus-sidebar-account__bell-glyphs {
     position: relative;
     display: inline-grid;
@@ -654,8 +654,16 @@ button.plus-template-sidebar__title {
     }
 }
 
-.plus-sidebar-account__bell-count {
+// The count starts 4 right of the glyph's center line and its bottom edge sits
+// 2 below the glyph's top, where the bell's shoulders fall away. It is anchored
+// by its end edge, 4 inside the Sidebar when it is the minimum 24 wide, so a
+// longer count ("99+") grows back over the bell and never past that edge.
+// Its fill is the neutral fill over the surface: a solid ground, so the
+// button's hover fill does not show through it.
+.plus-sidebar-account__bell-glyphs .plus-sidebar-account__bell-count {
     position: absolute;
-    inset-block-start: calc(-1 * var(--stack-sm));
-    inset-inline-start: calc(-1 * var(--inline-sm));
+    inset-inline-end: calc(50% - var(--inline-sm) - var(--plus-count-min));
+    inset-block-end: calc(100% - var(--space-0125));
+    background-color: var(--ds-surface);
+    background-image: linear-gradient(var(--ds-background-neutral), var(--ds-background-neutral));
 }

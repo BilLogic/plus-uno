@@ -1257,7 +1257,10 @@ export const OverlayPanelIsModalAt1100 = {
     }),
 };
 
-/** 1440: a docked Panel is not modal. Opening it leaves focus where it was, and nothing goes inert. */
+/**
+ * 1440: a docked Panel is not modal. Opening it takes focus, and nothing goes inert. A press on the
+ * Page or Escape from the Page leaves it open; Escape from inside closes it and focus goes back to the opener.
+ */
 export const DockedPanelIsNotModalAt1440 = {
     parameters: { frameWidth: 1440 },
     render: WithPanel,
@@ -1272,14 +1275,21 @@ export const DockedPanelIsNotModalAt1440 = {
         const panel = p.panel();
         await expect(p.landmark(), 'still the complementary landmark').toBe(panel);
         await expect(panel).not.toHaveAttribute('aria-modal');
-        await expect(doc.activeElement, 'focus stays on the opener').toBe(p.canvas.getByRole('button', { name: 'Close chat' }));
+        await waitFor(() => expect(panel.contains(doc.activeElement), 'focus moves into the Panel').toBe(true));
         await expect(p.surface.inert, 'the Page stays live').toBe(false);
         await expect(p.sidebar().inert, 'and the Sidebar').toBe(false);
-        // Escape and a press on the Page leave a docked Panel open.
+        // Escape from the Page and a press on the Page leave a docked Panel open.
+        const toggle = p.canvas.getByRole('button', { name: 'Close chat' });
+        toggle.focus();
         await userEvent.keyboard('{Escape}');
         await userEvent.click(p.content);
         await new Promise((resolve) => { setTimeout(resolve, 100); });
         await expect(p.panel(), 'a docked Panel stays open').toBe(panel);
+        // Escape from inside closes it, and focus goes back to the opener.
+        within(panel).getByRole('button', { name: 'Close' }).focus();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(p.panel(), 'Escape from inside closes it').toBeNull());
+        await waitFor(() => expect(doc.activeElement, 'focus is back on the opener').toBe(opener));
     }),
 };
 
@@ -1608,8 +1618,8 @@ export const PanelFieldKeepsEscapeOverHoverTooltipAt1100 = {
     }),
 };
 
-/** 1440: a docked Panel never closes on Escape, even one that closed a Tooltip inside it. */
-export const DockedPanelTooltipKeepsPanelAt1440 = {
+/** 1440: one Escape closes a Tooltip inside a docked Panel, and the Panel with it: the user never asked for that Tooltip. */
+export const DockedPanelTooltipEscapeAt1440 = {
     parameters: { frameWidth: 1440 },
     render: WithTooltipPanel,
     play: async ({ canvasElement }) => atViewport(1440, async () => {
@@ -1622,7 +1632,7 @@ export const DockedPanelTooltipKeepsPanelAt1440 = {
 
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(shownTooltip(doc), 'Escape closes the Tooltip').toBeNull());
-        await panelStaysOpen(p, 'the docked Panel stays open');
+        await waitFor(() => expect(p.panel(), 'and the docked Panel').toBeNull());
     }),
 };
 
@@ -1688,7 +1698,7 @@ export const PanelModalTooltipKeepsEscapeAt1100 = {
     }),
 };
 
-/** 1200: a docked Panel does not take Escape, so Escape still closes a Sidebar peek. */
+/** 1200: Escape from the Page does not touch a docked Panel, so it still closes a Sidebar peek. */
 export const DockedPanelLeavesEscapeAt1200 = {
     parameters: { frameWidth: 1200 },
     render: WithPanel,
@@ -1697,6 +1707,8 @@ export const DockedPanelLeavesEscapeAt1200 = {
         await openPanel(p);
         await waitFor(() => expect(p.sidebar(), 'the Sidebar collapses beside the docked Panel').toBeNull());
         await peekSidebar(p);
+        // Focus moves to the Page first: Escape from inside the Panel would close the Panel.
+        p.canvas.getByRole('button', { name: 'Close chat' }).focus();
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(p.sidebar(), 'Escape closes the peek').toBeNull());
         await expect(p.panel(), 'the docked Panel stays open').not.toBeNull();
@@ -1717,7 +1729,7 @@ export const DockedPanelTakesLostFocusAt1200 = {
         await waitFor(() => expect(p.sidebar(), 'the Sidebar collapses').toBeNull());
         await settled(p.frame);
         await expect(getComputedStyle(p.panel()).position, 'docked').not.toBe('absolute');
-        await waitFor(() => expect(doc.activeElement, 'focus moves into the Panel').toBe(p.panel()));
+        await waitFor(() => expect(p.panel().contains(doc.activeElement), 'focus moves into the Panel').toBe(true));
         await expect(p.surface.inert, 'docked, nothing goes inert').toBe(false);
         await userEvent.click(within(p.panel()).getByRole('button', { name: 'Close' }));
         await waitFor(() => expect(p.panel()).toBeNull());
@@ -3522,3 +3534,43 @@ const topBand = (crumbs) => ({
 export const TopBandWithoutBreadcrumb = topBand(null);
 
 export const TopBandWithBreadcrumb = topBand(RECORD_CRUMBS);
+
+/**
+ * 1280: a page that scrolls and holds nothing to focus is itself a tab stop, so a keyboard can scroll it.
+ * Tab reaches the page area and its outline shows. With one button in the page, the area has no `tabindex`.
+ */
+export const PageWithoutControlsScrollsByKeyboard = {
+    parameters: { frameWidth: 1280 },
+    render: (args) => (
+        <InAppFrame {...args}>
+            {Array.from({ length: 40 }, (_, i) => (
+                <p key={i}>Plain text on a page with nothing to press. Line {i + 1} keeps the page taller than the window.</p>
+            ))}
+        </InAppFrame>
+    ),
+    play: async ({ canvasElement }) => atViewport(1280, async () => {
+        const p = parts(canvasElement);
+        const doc = canvasElement.ownerDocument;
+        await waitFor(() => expect(p.sidebar(), 'the Sidebar is docked').not.toBeNull());
+        await expect(p.pageToggle(), 'no toggle in the page').toBeNull();
+        await waitFor(() => expect(p.surface.scrollHeight, 'the page scrolls').toBeGreaterThan(p.surface.clientHeight));
+        await waitFor(() => expect(p.surface, 'the area is a tab stop').toHaveAttribute('tabindex', '0'));
+
+        for (let i = 0; i < 60 && doc.activeElement !== p.surface; i += 1) await userEvent.tab();
+        await expect(p.surface, 'Tab reaches the page area').toHaveFocus();
+        await expect(p.surface.matches(':focus-visible'), 'a keyboard focus').toBe(true);
+        const style = getComputedStyle(p.surface);
+        await expect(style.outlineStyle, 'its outline shows').toBe('solid');
+        await expect(px(style.outlineWidth), 'at the ring width').toBeCloseTo(tokenLength(p.frame, '--focus-ring-width'), 0);
+        await expect(px(style.outlineOffset), 'drawn inside the area').toBeLessThan(0);
+
+        // The same page with one button in it needs no stop of its own.
+        p.surface.blur();
+        const button = doc.createElement('button');
+        button.type = 'button';
+        button.textContent = 'A control';
+        p.surface.appendChild(button);
+        await waitFor(() => expect(p.surface, 'the button is the stop now').not.toHaveAttribute('tabindex'));
+        button.remove();
+    }),
+};

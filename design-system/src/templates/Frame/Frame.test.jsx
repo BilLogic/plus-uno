@@ -1,9 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { useState } from 'react';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
-import { Breadcrumb } from '@/components';
+import { useRef, useState } from 'react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createAgent } from '@ui-sdk/react/agent';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Breadcrumb, ButtonItem, DropdownMenu } from '@/components';
+import { PanelOverlay } from '../Panel';
 import { ComponentExample, exampleSlug } from '@/storybook-docs/ds-docs-layout.jsx';
 import { TypeCard } from '@/storybook-docs/lib/template-page.jsx';
 import { BarInOrder, BarScrambled, BareColumn, BareWithSidebar, CODE, MultiStepInnerSidebar, MultiStepStepsInPage } from './FrameCases.jsx';
@@ -195,8 +198,7 @@ describe('Frame panelKind', () => {
             expect(row2).toHaveAttribute('aria-controls', panel.id);
 
             // Pressing another row trigger swaps the content in the same Panel without closing it.
-            fireEvent.pointerDown(row2);
-            fireEvent.click(row2);
+            await userEvent.click(row2);
             expect(screen.getByRole('complementary', { name: 'Session details' })).toBe(panel);
             expect(within(panel).getByRole('heading', { name: 'Marcus' })).toBeInTheDocument();
 
@@ -212,8 +214,7 @@ describe('Frame panelKind', () => {
             fireEvent.click(row2);
             await screen.findByRole('complementary', { name: 'Session details' });
             const outside = screen.getByText('Outside page area');
-            fireEvent.pointerDown(outside);
-            fireEvent.click(outside);
+            await userEvent.click(outside);
             await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Session details' })).toBeNull());
         });
     });
@@ -408,5 +409,239 @@ describe('Frame live cases', () => {
             </Frame>,
         );
         expect(withTitle.querySelector('[data-redline="sidebar.closed.breadcrumb"]')).toBeNull();
+    });
+});
+
+const setWidth = (value) => Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value });
+
+describe('Frame raised Sidebar on ui-sdk', () => {
+    let previousWidth;
+    beforeEach(() => {
+        previousWidth = window.innerWidth;
+        setWidth(800);
+    });
+    afterEach(() => setWidth(previousWidth));
+
+    const Menu = () => (
+        <DropdownMenu trigger={<button type="button">Account</button>}>
+            <ButtonItem>Profile</ButtonItem>
+        </DropdownMenu>
+    );
+    const drawRaised = (sidebar = <nav aria-label="Primary"><a href="#a">Link</a><Menu /></nav>) => render(
+        <Frame panelStorageKey={null} sidebar={sidebar}>
+            <button type="button">Page button</button>
+        </Frame>,
+    );
+    const openSidebar = async () => {
+        await userEvent.click(screen.getByRole('button', { name: 'Open sidebar' }));
+        return screen.findByRole('navigation', { name: 'Primary' });
+    };
+    const sidebarGone = () => waitFor(() => expect(screen.queryByRole('navigation', { name: 'Primary' })).toBeNull());
+
+    it('closes on a real press on the page', async () => {
+        drawRaised();
+        await openSidebar();
+        await userEvent.click(screen.getByRole('button', { name: 'Page button' }));
+        await sidebarGone();
+    });
+
+    it('toggles once when the page toggle is pressed while the Sidebar peeks', async () => {
+        const { container } = drawRaised();
+        await userEvent.hover(container.querySelector('.plus-frame__edge'));
+        await screen.findByRole('navigation', { name: 'Primary' });
+        await userEvent.click(screen.getByRole('button', { name: 'Open sidebar' }));
+        await sidebarGone();
+        expect(screen.getByRole('button', { name: 'Open sidebar' })).toBeInTheDocument();
+    });
+
+    it('closes on Escape with focus on the page, and focuses the toggle', async () => {
+        drawRaised();
+        await openSidebar();
+        screen.getByRole('button', { name: 'Page button' }).focus();
+        await userEvent.keyboard('{Escape}');
+        await sidebarGone();
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Open sidebar' })).toHaveFocus());
+    });
+
+    it('lets Escape close an open menu first, then the Sidebar', async () => {
+        drawRaised();
+        await openSidebar();
+        await userEvent.click(screen.getByRole('button', { name: 'Account' }));
+        await screen.findByRole('menu');
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+        expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
+        await userEvent.keyboard('{Escape}');
+        await sidebarGone();
+    });
+
+    it('lets Escape close an Inbox opened from the Sidebar first, then the Sidebar', async () => {
+        const Inbox = () => {
+            const [open, setOpen] = useState(false);
+            const ref = useRef(null);
+            return (
+                <nav aria-label="Primary">
+                    <button ref={ref} type="button" onClick={() => setOpen((o) => !o)}>Bell</button>
+                    <PanelOverlay open={open} onOpenChange={setOpen} label="Inbox" triggerRef={ref}>
+                        <p>Notifications</p>
+                    </PanelOverlay>
+                </nav>
+            );
+        };
+        drawRaised(<Inbox />);
+        await openSidebar();
+        const bell = screen.getByRole('button', { name: 'Bell' });
+        await userEvent.click(bell);
+        await screen.findByRole('complementary', { name: 'Inbox' });
+        bell.focus();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Inbox' })).toBeNull());
+        expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
+        await userEvent.keyboard('{Escape}');
+        await sidebarGone();
+    });
+});
+
+describe('Frame docked AI panel on ui-sdk', () => {
+    let previousWidth;
+    beforeEach(() => {
+        previousWidth = window.innerWidth;
+        setWidth(1440);
+        // jsdom lays nothing out, so ui-sdk would find no element visible enough to focus.
+        vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(() => [{}]);
+    });
+    afterEach(() => {
+        vi.restoreAllMocks();
+        setWidth(previousWidth);
+    });
+
+    const Demo = ({ initiallyOpen = false }) => {
+        const [open, setOpen] = useState(initiallyOpen);
+        return (
+            <Frame
+                panelKind="ai"
+                panelLabel="AI chat"
+                panelOpen={open}
+                onPanelOpenChange={setOpen}
+                panelStorageKey={null}
+                sidebar={<div>Nav</div>}
+                panel={(
+                    <div data-testid="panel-content">
+                        <textarea data-autofocus aria-label="Message" />
+                        <button type="button">Panel button</button>
+                    </div>
+                )}
+            >
+                <button type="button" onClick={() => setOpen(true)}>Open AI</button>
+                <button type="button">Page button</button>
+            </Frame>
+        );
+    };
+    const panelUp = () => screen.queryByRole('complementary', { name: 'AI chat' });
+
+    it('takes focus into the data-autofocus element on open, and nothing is inert', async () => {
+        render(<Demo />);
+        await userEvent.click(screen.getByRole('button', { name: 'Open AI' }));
+        await waitFor(() => expect(screen.getByRole('textbox', { name: 'Message' })).toHaveFocus());
+        expect(document.querySelector('.plus-frame__surface')).not.toHaveAttribute('inert');
+    });
+
+    it('closes on Escape from inside and gives focus back to the opener', async () => {
+        render(<Demo />);
+        const opener = screen.getByRole('button', { name: 'Open AI' });
+        await userEvent.click(opener);
+        await waitFor(() => expect(screen.getByRole('textbox', { name: 'Message' })).toHaveFocus());
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(panelUp()).toBeNull());
+        await waitFor(() => expect(opener).toHaveFocus());
+    });
+
+    it('stays open on Escape from the page and on a press on the page', async () => {
+        render(<Demo />);
+        await userEvent.click(screen.getByRole('button', { name: 'Open AI' }));
+        await waitFor(() => expect(screen.getByRole('textbox', { name: 'Message' })).toHaveFocus());
+        screen.getByRole('button', { name: 'Page button' }).focus();
+        await userEvent.keyboard('{Escape}');
+        expect(panelUp()).not.toBeNull();
+        await userEvent.click(screen.getByRole('button', { name: 'Page button' }));
+        expect(panelUp()).not.toBeNull();
+    });
+
+    it('leaves focus on the body when it is open on mount', async () => {
+        render(<Demo initiallyOpen />);
+        await screen.findByRole('complementary', { name: 'AI chat' });
+        expect(document.body).toHaveFocus();
+    });
+
+    it('keeps the same content node when the width goes from 1440 to 1100 and back', async () => {
+        render(<Demo initiallyOpen />);
+        const content = await screen.findByTestId('panel-content');
+        await act(async () => {
+            setWidth(1100);
+            window.dispatchEvent(new Event('resize'));
+        });
+        expect(screen.getByTestId('panel-content')).toBe(content);
+        await act(async () => {
+            setWidth(1440);
+            window.dispatchEvent(new Event('resize'));
+        });
+        expect(screen.getByTestId('panel-content')).toBe(content);
+    });
+});
+
+describe('Frame agent layer', () => {
+    let previousWidth;
+    beforeEach(() => {
+        previousWidth = window.innerWidth;
+        setWidth(1440);
+    });
+    afterEach(() => setWidth(previousWidth));
+
+    const find = (agent) => agent.snapshot().find((item) => item.component === 'frame');
+    const act1 = (agent, action, args) => act(async () => {
+        await agent.act({ steps: [{ ref: find(agent).ref, action, args }] });
+    });
+    const draw = (withPanel = true) => render(
+        <Frame
+            panelStorageKey={null}
+            sidebar={<div>Nav</div>}
+            panel={withPanel ? <div>Details</div> : undefined}
+            panelLabel="Details"
+        >
+            <div>Page</div>
+        </Frame>,
+    );
+
+    it('reports its state', () => {
+        draw();
+        const entry = find(createAgent());
+        expect(entry).toBeDefined();
+        expect(entry.sidebar).toBe('docked');
+        expect(entry.panel).toBe('closed');
+        expect(entry.panelWidth).toBe(FRAME_LAYOUT.panelDefault);
+    });
+
+    it('opens the Panel with setPanelOpen(true)', async () => {
+        draw();
+        const agent = createAgent();
+        await act1(agent, 'setPanelOpen', [true]);
+        await screen.findByRole('complementary', { name: 'Details' });
+        expect(find(agent).panel).toBe('overlay');
+    });
+
+    it('closes a docked Sidebar with setSidebarOpen(false), and ignores a non-boolean', async () => {
+        draw();
+        const agent = createAgent();
+        await act1(agent, 'setSidebarOpen', ['no']);
+        expect(find(agent).sidebar).toBe('docked');
+        await act1(agent, 'setSidebarOpen', [false]);
+        await waitFor(() => expect(find(agent).sidebar).toBe('collapsed'));
+    });
+
+    it('gives panel null without a Panel', () => {
+        draw(false);
+        const entry = find(createAgent());
+        expect(entry.panel).toBeNull();
+        expect(entry.panelWidth).toBeNull();
     });
 });

@@ -177,6 +177,8 @@ const ChatSurface = ({ presentation }) => {
                         onSubmit={(text, extra) => { setDraft(''); send(text, extra?.skill); }}
                         isLoading={loading}
                         onStop={stop}
+                        // In the Panel the prompt takes focus when the Panel opens.
+                        data-autofocus={inPanel ? '' : undefined}
                     />
                 </div>
                 {/* Fallibility, said once under the input, never per message. */}
