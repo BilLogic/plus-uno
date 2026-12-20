@@ -16,12 +16,12 @@
  * the underline (default) or the fill (pill); disabled is text.disabled.
  *
  * Hover, press, selection and disabled all draw through the state mixin
- * (`design-system/src/styles/_state.scss`): Base UI's Tab sets `aria-selected`
+ * (`design-system/src/styles/_state.scss`): ui-sdk's Tab sets `aria-selected`
  * and `aria-disabled` as real attributes, which the mixin's default selectors
  * already read (`[aria-selected='true']`, `[aria-disabled='true']`,
  * `[data-disabled]`), so no selector overrides are needed for those. The
  * exception is the selected tab's OWN hover/press step, a different fill per
- * appearance — that nests a second `plus-state` call under `&[data-active]`
+ * appearance — that nests a second `plus-state` call under `&[data-selected]`
  * with `$hovered-selector`/`$pressed-selector`, the mixin's own sanctioned way
  * to key a state off a compound selector.
  */
@@ -53,7 +53,7 @@
         z-index: 2;
     }
 
-    .plus-tab[data-active] {
+    .plus-tab[data-selected] {
         border-image: linear-gradient(transparent, transparent) 1;
     }
 }
@@ -74,7 +74,7 @@
         z-index: 1;
     }
 
-    .plus-tab[data-active] {
+    .plus-tab[data-selected] {
         background-color: transparent;
     }
 }
@@ -115,6 +115,7 @@
         max-width: 100%;
         overflow-x: auto;
         overflow-y: hidden;
+        scroll-padding-inline-end: var(--tabs-edge-fade);
         scrollbar-width: none;
         overscroll-behavior-x: contain;
 
@@ -148,7 +149,6 @@
     }
 
     .plus-tab,
-    .plus-tab[data-active],
     .plus-tab[aria-selected='true'],
     .plus-tab[data-selected] {
         margin-bottom: 0;
@@ -265,11 +265,11 @@
 
     // Pseudo states for Storybook documentation — forced rather than real, so
     // the states can sit side by side for inspection.
-    &.pseudo-hover:not([data-disabled]):not([data-active]) {
+    &.pseudo-hover:not([data-disabled]):not([data-selected]) {
         background-color: var(--ds-background-neutral-subtle-hovered);
     }
 
-    &.pseudo-pressed:not([data-disabled]):not([data-active]) {
+    &.pseudo-pressed:not([data-disabled]):not([data-selected]) {
         background-color: var(--ds-background-neutral-subtle-pressed);
     }
 
@@ -324,7 +324,7 @@
 
     // The selected tab's own hover/press: same neutral steps, kept off the
     // selected bar and ink.
-    &[data-active] {
+    &[data-selected] {
         @include plus-state((
             hovered: (background-color: var(--ds-background-neutral-subtle-hovered)),
             pressed: (background-color: var(--ds-background-neutral-subtle-pressed)),
@@ -352,7 +352,7 @@
     ), $ring: false);
 
     // The selected pill's own hover/press: the neutral fill's own steps.
-    &[data-active] {
+    &[data-selected] {
         @include plus-state((
             hovered: (background-color: var(--ds-background-neutral-hovered)),
             pressed: (background-color: var(--ds-background-neutral-pressed)),
@@ -363,10 +363,10 @@
 /*
  * The panel a tab controls.
  *
- * Carries `tabindex="0"` (set by Base UI) so a keyboard user can reach panel
- * content that holds nothing focusable of its own, which means it takes
- * focus and needs a visible ring. `:focus-visible` rather than `:focus`, so
- * clicking into the panel does not draw one.
+ * Carries `tabindex="0"` when the panel holds nothing focusable (set by ui-sdk)
+ * so a keyboard user can reach panel content that holds nothing focusable of
+ * its own, which means it takes focus and needs a visible ring. `:focus-visible`
+ * rather than `:focus`, so clicking into the panel does not draw one.
  */
 .plus-tabs-panel {
     padding-top: var(--section-stack-sm);

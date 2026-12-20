@@ -98,7 +98,7 @@
         transition: transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
     }
 
-    &__thought .plus-btn[data-panel-open] i {
+    &__thought .plus-btn[data-open] i {
         transform: rotate(180deg);
     }
 

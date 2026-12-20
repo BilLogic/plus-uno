@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Collapsible } from '@base-ui/react/collapsible';
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import { Button, FilterButton, Icon, IconButton, Skeleton } from '@/components';
 import { HeadingLevelContext, headingTag, useHeadingLevel } from '@/lib/headingLevel';
 import { AnimatePresence, HeightSurface } from '@/lib/heightMotion';
@@ -69,7 +69,7 @@ import './Section.scss';
  * SPACING. `spacing` sets the gap between the header, the body and the
  * footer: `compact`, `default` (the Figma value) or `spacious`.
  *
- * DETAIL. An inline expand built on Base UI's Collapsible: a disclosure row
+ * DETAIL. An inline expand built on ui-sdk's Collapsible: a disclosure row
  * opens in place inside the Section and pushes the content below it down. It
  * is a sunken Card, so it takes the Card's pad and radius.
  * Queue pages open a floating Panel over the list instead.
@@ -475,13 +475,13 @@ const Section = ({
     const withDetail = hasDetailRegion ? (
         <div className="plus-template-section-with-detail">
             {hasBody && <div className="plus-template-section-list">{body}</div>}
-            <Collapsible.Root
+            <Collapsible
                 open={isDetailOpen}
                 onOpenChange={handleDetailOpenChange}
                 className="plus-template-section-detail"
                 render={(rootProps) => <Card surface="sunken" {...rootProps} />}
             >
-                <Collapsible.Trigger
+                <CollapsibleTrigger
                     ref={detailTriggerRef}
                     className="plus-template-section-detail-trigger"
                 >
@@ -498,8 +498,8 @@ const Section = ({
                     <span className="plus-template-section-detail-chevron" aria-hidden="true">
                         <Icon name="chevron-down" size={12} />
                     </span>
-                </Collapsible.Trigger>
-                <Collapsible.Panel
+                </CollapsibleTrigger>
+                <CollapsiblePanel
                     keepMounted
                     render={(panelProps, state) => (
                         <div
@@ -528,7 +528,7 @@ const Section = ({
                         </div>
                     )}
                 />
-            </Collapsible.Root>
+            </Collapsible>
         </div>
     ) : null;
 

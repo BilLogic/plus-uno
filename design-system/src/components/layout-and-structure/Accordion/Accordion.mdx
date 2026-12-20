@@ -16,14 +16,14 @@ import MotionSection from '@/storybook-docs/motion-section.jsx';
 
 export const sessionBody = "Open a session to see the student's goals, your notes from last time and the materials you planned to use.";
 export const sessionItems = [
-    { eventKey: '0', header: 'Session notes', body: sessionBody },
-    { eventKey: '1', header: 'Goals', body: sessionBody },
-    { eventKey: '2', header: 'Materials', body: sessionBody },
+    { value: '0', header: 'Session notes', body: sessionBody },
+    { value: '1', header: 'Goals', body: sessionBody },
+    { value: '2', header: 'Materials', body: sessionBody },
 ];
 
 export const studentItems = [
-    { eventKey: 'maya', header: 'Maya K.', summary: 'Engaged · 2 tags · note added', elemBefore: <Avatar name="Maya K." size={32} />, body: sessionBody },
-    { eventKey: 'jon', header: 'Jon P.', summary: 'Quiet · 1 tag', elemBefore: <Avatar name="Jon P." size={32} />, body: sessionBody },
+    { value: 'maya', header: 'Maya K.', summary: 'Engaged · 2 tags · note added', elemBefore: <Avatar name="Maya K." size={32} />, body: sessionBody },
+    { value: 'jon', header: 'Jon P.', summary: 'Quiet · 1 tag', elemBefore: <Avatar name="Jon P." size={32} />, body: sessionBody },
 ];
 
 export const figmaMeta = {
@@ -140,8 +140,8 @@ one of them matters at a time — a settings page, a FAQ, the optional detail
 under a form. Each item is collapsed until asked for, so the page keeps its
 shape and the headers stay a readable index of what is there.
 
-It is uncontrolled by default: give it `defaultActiveKey` and it tracks the open
-item itself. Pass `activeKey` and `onSelect` together to control it. `alwaysOpen`
+It is uncontrolled by default: give it `defaultValue` and it tracks the open
+item itself. Pass `value` and `onValueChange` together to control it. `alwaysOpen`
 lets more than one item stay open at once. Each item is its own container by
 default (`appearance="separated"`); use `appearance="grouped"` for one bordered box with
 dividers, and `flush` to drop that box when the accordion sits inside a card or panel.
@@ -180,7 +180,7 @@ under the title) for a list of people or records.
 <tr><td>Pressed</td><td><code>--ds-background-neutral-subtle-pressed</code>.</td></tr>
 <tr><td>Focused</td><td>Shows the focus ring with no fill change; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
 <tr><td>Expanded</td><td>Separated: the header stays on the surface. Grouped: <code>--ds-background-selected</code>, and <code>--ds-background-selected-hovered</code> under the pointer. The chevron turns up.</td></tr>
-<tr><td>Disabled</td><td>The item is dimmed to <code>--ds-opacity-disabled</code>. The trigger is announced as disabled, leaves the tab order, and a press never opens it.</td></tr>
+<tr><td>Disabled</td><td>The item is dimmed to <code>--ds-opacity-disabled</code>. The trigger carries <code>aria-disabled="true"</code>, stays in the tab order, and a press never opens it.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -213,9 +213,9 @@ under the title) for a list of people or records.
 A stack answers one question at a time; leaving every item open turns it into a long page.
 
 <DoDontPair
-    doExample={<Accordion items={sessionItems} defaultActiveKey="0" />}
+    doExample={<Accordion items={sessionItems} defaultValue="0" />}
     doCaption="One section open, the rest closed."
-    dontExample={<Accordion items={sessionItems} defaultActiveKey={['0', '1', '2']} alwaysOpen />}
+    dontExample={<Accordion items={sessionItems} defaultValue={['0', '1', '2']} alwaysOpen />}
     dontCaption="Every section open at once."
 />
 
@@ -224,9 +224,9 @@ A stack answers one question at a time; leaving every item open turns it into a 
 The title is the only thing visible when closed, so it has to name the content at a glance.
 
 <DoDontPair
-    doExample={<Accordion items={[{ eventKey: '0', header: 'Billing', body: sessionBody }]} />}
+    doExample={<Accordion items={[{ value: '0', header: 'Billing', body: sessionBody }]} />}
     doCaption="A short noun title."
-    dontExample={<Accordion items={[{ eventKey: '0', header: 'Everything you need to know about billing, refunds and invoices', body: sessionBody }]} />}
+    dontExample={<Accordion items={[{ value: '0', header: 'Everything you need to know about billing, refunds and invoices', body: sessionBody }]} />}
     dontCaption="A title that runs on and wraps."
 />
 
@@ -253,7 +253,7 @@ Separated reads as a list of records on the bare page. Inside a card or panel a 
 ```jsx
 // Incorrect — the items array is dropped when children exist.
 <Accordion items={sections}>
-    <Accordion.Item eventKey="0" header="One">…</Accordion.Item>
+    <Accordion.Item value="0" header="One">…</Accordion.Item>
 </Accordion>
 
 // Correct — pick one:
@@ -264,10 +264,10 @@ Separated reads as a list of records on the bare page. Inside a card or panel a 
 
 ```jsx
 // Incorrect — with alwaysOpen and a string key, opening another item replaces the selection.
-<Accordion alwaysOpen defaultActiveKey="0" items={sections} />
+<Accordion alwaysOpen defaultValue="0" items={sections} />
 
 // Correct.
-<Accordion alwaysOpen defaultActiveKey={['0']} items={sections} />
+<Accordion alwaysOpen defaultValue={['0']} items={sections} />
 ```
 
 ### Use `appearance="grouped"` or `flush` inside another bordered surface.
@@ -308,10 +308,13 @@ as a card. On the bare page, keep the default separated look.
   to it, not just land there in document order.
 - **Write `header` as a heading.** It becomes the text of a heading, so it is
   read both in place and in the heading list.
-- **`disabled` is a real disabled button.** It leaves the tab order and a press
-  never opens it. Say why in text inside or beside the item, never in a tooltip
-  on the header. The body stays in the DOM, so omit the item if its content is
-  not for this reader.
+- **`disabled` keeps the header in the tab order.** It sets
+  `aria-disabled="true"` so people can discover the item, and a press never
+  opens it. Say why in text inside or beside the item, never in a tooltip on
+  the header.
+- **Name an accordion for assistive tech and agents.** Pass `aria-label` or
+  `aria-labelledby` on `Accordion` when a section heading does not already
+  name it.
 - **Focus stays on the header after a toggle.** Opening an item does not move
   focus into the body and does not scroll it into view, so the user keeps their
   place.

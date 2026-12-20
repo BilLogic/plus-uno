@@ -29,7 +29,7 @@ export const figmaMeta = {
       },
       "variantProps": {
         "kind": "kind",
-        "expanded": "isExpanded"
+        "open": "open"
       },
       "variantValueMap": {}
     }
@@ -68,7 +68,7 @@ What an AI proposal rests on: excerpt lines with the claim highlighted, the conv
 
 <ComponentExample of={EvidenceBlockStories.AroundIt} title="Around it" description={<>"Show conversation around it" opens the lines either side of the excerpt; "Hide conversation around it" closes them. <code>aria-expanded</code> follows.</>} />
 
-<ComponentExample of={EvidenceBlockStories.Controlled} title="Controlled" description={<>Pass <code>isExpanded</code> and <code>onToggle</code> and the page owns the toggle.</>} />
+<ComponentExample of={EvidenceBlockStories.Controlled} title="Controlled" description={<>Pass <code>open</code> and <code>onOpenChange</code> and the page owns the toggle.</>} />
 
 <ComponentExample of={EvidenceBlockStories.RecordingLink} title="Recording link" description={<>"Open recording at 4:09" is a link whose address carries the span as <code>#t=start,end</code>.</>} />
 
