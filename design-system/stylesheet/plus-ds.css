@@ -19252,8 +19252,10 @@
   }
   [data-step-stage] {
     position: relative;
-    overflow: hidden;
     min-width: 0;
+  }
+  [data-step-stage]:not([data-step-phase=settled]) {
+    overflow: hidden;
   }
   [data-step-role=previous] {
     position: absolute;
@@ -19649,8 +19651,10 @@
   }
   [data-step-stage] {
     position: relative;
-    overflow: hidden;
     min-width: 0;
+  }
+  [data-step-stage]:not([data-step-phase=settled]) {
+    overflow: hidden;
   }
   [data-step-role=previous] {
     position: absolute;
