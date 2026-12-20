@@ -718,10 +718,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Carousel",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "ChangeTag",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },

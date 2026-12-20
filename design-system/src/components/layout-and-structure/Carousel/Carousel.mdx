@@ -55,7 +55,7 @@ export const figmaMeta = {
 <Meta of={CarouselStories} tags={['dev']} />
 
 <Title />
-A centered stage of slides: the active one full size, and on each side a smaller, faded neighbor turned toward it in depth. A drag moves the row and it settles on the nearest slide. A <a href="?path=/docs/components-status-indicators-progress-indicator--docs">Progress indicator</a> shows where you are: the current step is a pill that fills over the slide's time, on the same clock as the ring round the play button.
+A centered stage of slides: the active one full size, and on each side a smaller, faded neighbor turned toward it in depth. A drag or a sideways scroll moves the row and it settles on the nearest slide. A <a href="?path=/docs/components-status-indicators-progress-indicator--docs">Progress indicator</a> shows where you are: the current step is a pill that fills over the slide's time, on the same clock as the ring round the play button.
 
 <DocsTabs of={CarouselStories}>
 
@@ -123,8 +123,9 @@ any moment, so nothing a person must read or act on belongs in it.
 and `description` fill the caption under the controls and name each step in the
 progress indicator. Autoplay is on by default (`interval` `5000`), and loops.
 `peek` shows the neighbors; turn it off to show the current slide alone.
-`onSlideChange` gets the new index. Give the region a name with `aria-label` or
-`aria-labelledby`.
+`page` and `defaultPage` are 1-based, and `onPageChange(page, details)` runs on
+every change (`defaultIndex` and `onSlideChange` still work; `defaultPage` wins over `defaultIndex`). Give the region a
+name with `aria-label` or `aria-labelledby`.
 
 </div>
 
@@ -144,7 +145,7 @@ progress indicator. Autoplay is on by default (`interval` `5000`), and loops.
 1. **Stage.** Full width, with the edges fading out.
 2. **Slide.** A card, centered. A neighbor on each side sits in the same row, scaled down, faded, desaturated and turned toward the center; clicking one brings it to the front.
 3. **Play button.** A subtle circle `IconButton`, Pause while playing and Play while paused, inside a ring whose arc fills over the slide's time.
-4. **Progress indicator.** A selectable `ProgressIndicator`, one step per slide. The current step stretches into a bar (`--control-md`) whose fill grows from the start edge over the slide's time. Choosing a step moves to its slide and restarts the clock.
+4. **Progress indicator.** A selectable `ProgressIndicator`, one step per slide. The current step stretches into a bar (`--control-md`) whose fill grows from the start edge over the slide's time. Choosing a step moves to its slide and stops rotation until Play.
 5. **Arrows.** Circle `IconButton`s, shown when the carousel does not autoplay, in place of the play button.
 6. **Caption.** The active slide's title as a `Heading` and one line of body text, centered under the controls.
 
@@ -156,11 +157,11 @@ progress indicator. Autoplay is on by default (`interval` `5000`), and loops.
 </thead>
 <tbody>
 <tr><td>Playing</td><td>The ring arc and the bar fill together in <code>--ds-background-brand-bold</code>.</td></tr>
-<tr><td>Paused</td><td>The play icon shows. The arc and the bar hold where they stopped.</td></tr>
-<tr><td>Held</td><td>The clock stops while the pointer rests on the stage, keyboard focus is inside, the carousel is out of view or the tab is hidden. It resumes where it held. Pressing Play starts it again even with focus inside.</td></tr>
+<tr><td>Paused</td><td>The play icon shows. The ring is empty and the bar shows full.</td></tr>
+<tr><td>Held</td><td>Hovering anywhere on the carousel, hiding the tab or scrolling the carousel out of view pauses the clock in place and resumes when you leave. Keyboard focus moving in or choosing a slide stops rotation until Play.</td></tr>
 <tr><td>Hovered, pressed, focused</td><td>The play button and the arrows keep the states of <code>IconButton</code>. The indicator steps keep the states of <code>ProgressIndicator</code>.</td></tr>
 <tr><td>Reduced motion or no autoplay</td><td>No ring; the bar shows full.</td></tr>
-<tr><td>Disabled arrow</td><td>Without <code>loop</code>, at the first or last slide.</td></tr>
+<tr><td>Disabled arrow</td><td>Without <code>loop</code>, at the first or last slide; stays focusable with <code>aria-disabled</code>.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -231,13 +232,13 @@ Autoplay moves on whether or not a person finished. Turn it off with `autoplay={
 - **Each indicator step is a button.** The `ProgressIndicator` is a group named
   "Choose a slide"; each button is named with the slide number and title, and
   the current one carries `aria-current="step"`.
-- **Only the active slide is read.** Each slide is a group; the others are
-  `aria-hidden` and inert, so focus never lands behind the front card.
-- **Keyboard focus holds the clock.** Tabbing into the carousel stops
+- **Only the active slide is read.** Each slide is a group; the content of
+  the others is `aria-hidden` and inert, so focus never lands behind the front card.
+- **Keyboard focus stops rotation.** Tabbing into the carousel stops
   autoplay so nothing moves under a keyboard user; pressing Play starts it
-  again. A mouse click on a control does not hold it.
-- **Arrow keys move the stage.** With focus on the region or a control,
-  ArrowLeft and ArrowRight move a slide either way.
+  again.
+- **Arrow keys move the stage.** With focus on the viewport, ArrowLeft and
+  ArrowRight move a slide either way, and Home and End jump to the ends.
 - **The caption speaks only when asked.** It is a polite live region while the
   carousel is paused or does not autoplay, and silent while it plays, so it
   never talks over a screen reader on its own.
