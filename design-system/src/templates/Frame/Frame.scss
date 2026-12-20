@@ -139,6 +139,12 @@
     @include surface-edge;
 }
 
+// A page that scrolls and holds nothing to Tab to is itself a tab stop (`useScrollTabStop`).
+// The row clips anything outside, so the ring is drawn inside.
+.plus-frame__surface:focus-visible {
+    @include plus-ring(calc(var(--focus-ring-width) * -1), --ds-border-focused, false, var(--focus-ring-width));
+}
+
 // The Frame owns the one page pad. A Page inside it keeps its surface and
 // stack but adds no pad of its own, so content sits 24 from the edge, not 48.
 .plus-frame__surface .plus-template-page {
@@ -328,12 +334,7 @@
     @include plus-state(());
 }
 
-// The Panel's portal node in the row: it draws no box, so the Panel is the row's flex item.
-.plus-frame__panel-host {
-    display: contents;
-}
-
-// The floating Sidebar's place and its portal node: they draw no box, so it floats over the Frame as before.
+// The floating Sidebar's place: it draws no box, so it floats over the Frame as before.
 .plus-frame__sidebar-host {
     display: contents;
 }

@@ -57,7 +57,7 @@ authored half, counted rather than assumed.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [AiChat](AiChat/index.md) | 16 | ✅ | ✅ | ✅ |
+| [AiChat](AiChat/index.md) | 17 | ✅ | ✅ | ✅ |
 | [AiIcon](AiIcon/index.md) | 5 | ✅ | ✅ | ✅ |
 | [AiMessage](AiMessage/index.md) | 11 | ✅ | ✅ | ✅ |
 | [AiNoteCleanup](AiNoteCleanup/index.md) | 13 | ✅ | ✕ | ✅ |
@@ -66,10 +66,10 @@ authored half, counted rather than assumed.
 | [EvidenceBlock](EvidenceBlock/index.md) | 14 | ✅ | ✅ | ✅ |
 | [FeedbackRating](FeedbackRating/index.md) | 5 | ✅ | ✅ | ✅ |
 | [GenerativeBorder](GenerativeBorder/index.md) | 5 | ✅ | ✅ | ✅ |
-| [PromptInput](PromptInput/index.md) | 23 | ✅ | ✅ | ✅ |
+| [PromptInput](PromptInput/index.md) | 25 | ✅ | ✅ | ✅ |
 | [PromptStarters](PromptStarters/index.md) | 4 | ✅ | ✅ | ✅ |
 | [ProvenanceIndicator](ProvenanceIndicator/index.md) | 4 | ✅ | ✅ | ✅ |
-| [Suggestion](Suggestion/index.md) | 9 | ✅ | ✅ | ✅ |
+| [Suggestion](Suggestion/index.md) | 10 | ✅ | ✅ | ✅ |
 
 **Authored coverage:** When to use 13/13 (100%) · Correct/incorrect 11/13 (85%) · Accessibility 13/13 (100%)
 

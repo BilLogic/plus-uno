@@ -61,6 +61,7 @@
     position: fixed;
     inset: 0;
     z-index: var(--layer-dialog);
+    // Set here because this stays out of the browser's top layer, which would otherwise own `display`.
     display: flex;
     background-color: var(--ds-surface);
 }
@@ -74,7 +75,7 @@
     height: 100%;
 
     // Full screen reads as one column, not a window-wide line.
-    &--fullscreen .plus-ai-chat__messages,
+    &--fullscreen .plus-ai-chat__scroll,
     &--fullscreen .plus-ai-chat__footer {
         width: 100%;
         max-width: var(--content-max-width-reading);
@@ -88,13 +89,25 @@
     min-height: 0;
 }
 
-.plus-ai-chat__messages {
+.plus-ai-chat__scroll {
     display: flex;
-    flex-direction: column;
     flex: 1 1 auto;
-    gap: var(--stack-md);
+    min-width: 0;
+    min-height: 0;
+}
+
+.plus-ai-chat__messages {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
     overflow-y: auto;
     box-sizing: border-box;
+}
+
+.plus-ai-chat__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-md);
 }
 
 // An empty conversation: the opening line, then the starters under it, at

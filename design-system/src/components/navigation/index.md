@@ -39,7 +39,7 @@ authored half, counted rather than assumed.
 | [Link](Link/index.md) | 7 | ✅ | ✅ | ✅ |
 | [NavigationMenu](NavigationMenu/index.md) | 11 | ✅ | ✕ | ✅ |
 | [Pagination](Pagination/index.md) | 11 | ✅ | ✅ | ✅ |
-| [Sidebar](Sidebar/index.md) | 34 | ✅ | ✅ | ✅ |
+| [Sidebar](Sidebar/index.md) | 35 | ✅ | ✅ | ✅ |
 | [Tabs](Tabs/index.md) | 12 | ✅ | ✅ | ✅ |
 
 **Authored coverage:** When to use 6/6 (100%) · Correct/incorrect 5/6 (83%) · Accessibility 6/6 (100%)

@@ -348,9 +348,6 @@
         "PromptInput id": {
           "count": 1
         },
-        "PromptInput isDisabled": {
-          "count": 1
-        },
         "PromptInput onKeyDown": {
           "count": 1
         },

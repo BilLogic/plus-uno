@@ -244,9 +244,9 @@ FocusRing.play = async ({ canvasElement }) => {
 };
 
 /**
- * Disabled, beside disabled Tags, from the field's `TagContext`, or alone with `isDisabled`. Its
+ * Disabled, beside disabled Tags, from the field's `TagContext`, or alone with `disabled`. Its
  * ground and words are asserted equal to the disabled Tag's, because the two
- * stylesheets each name the pair. `isDisabled` disables one on its own.
+ * stylesheets each name the pair. `disabled` disables one on its own.
  */
 const onStray = fn();
 
@@ -262,7 +262,7 @@ export const DisabledBesideTags = {
                 <Suggestion type="prompt" label="Summarize" onAccept={onAccept} />
             </TagContext.Provider>
             <Button>After</Button>
-            <Suggestion label="Fractions" isDisabled onAccept={onStray} />
+            <Suggestion label="Fractions" disabled onAccept={onStray} />
         </div>
     ),
 };
@@ -312,7 +312,7 @@ DisabledBesideTags.play = async ({ canvasElement, args }) => {
     }
     await expect(args.onAccept).not.toHaveBeenCalled();
 
-    // `isDisabled` alone disables one suggestion outside any field.
+    // `disabled` alone disables one suggestion outside any field.
     const alone = canvas.getByRole('button', { name: 'Add Fractions, suggested' });
     await expect(alone).toBeDisabled();
     await userEvent.click(alone, { pointerEventsCheck: 0 });
@@ -411,7 +411,7 @@ export const Focused = {
 /** Disabled: a native disabled button on the disabled ground, never accepted. */
 export const Disabled = {
     args: { onAccept: fn() },
-    render: ({ onAccept }) => <SuggestionExample isDisabled onAccept={onAccept} />,
+    render: ({ onAccept }) => <SuggestionExample disabled onAccept={onAccept} />,
     play: async ({ canvasElement, args }) => {
         const el = tag(canvasElement);
         await expect(el).toBeDisabled();

@@ -1,6 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import FeedbackRating, { FEEDBACK_RATINGS } from '.';
 
 const button = (name) => screen.getByRole('button', { name });
@@ -94,5 +95,55 @@ describe('FeedbackRating', () => {
 
     it('exports its ratings', () => {
         expect(FEEDBACK_RATINGS).toEqual(['helpful', 'not-helpful', 'inaccurate']);
+    });
+});
+
+describe('FeedbackRating for an agent', () => {
+    it('reads the rating, and rating it needs a person', async () => {
+        const agent = createAgent();
+        const onFeedback = vi.fn();
+        render(<FeedbackRating defaultValue="helpful" onFeedback={onFeedback} />);
+        const entry = agent.snapshot().find((item) => item.component === 'feedback-rating');
+        expect(entry).toMatchObject({ label: 'Rate this item', rating: 'helpful', asking: false });
+        expect(entry.actions).toContain('setRating');
+        expect(entry.confirm).toBe("Rates this item in the person's name");
+
+        const refused = await agent.act({ steps: [{ ref: entry.ref, action: 'setRating', args: ['inaccurate'] }] });
+        expect(refused.ok).toBe(false);
+        expect(JSON.stringify(refused)).toContain('Needs a person');
+        expect(onFeedback).not.toHaveBeenCalled();
+    });
+
+    it('drafts the comment, and sending it needs a person', async () => {
+        const agent = createAgent();
+        const onFeedback = vi.fn();
+        render(<FeedbackRating onFeedback={onFeedback} />);
+        fireEvent.click(button('Not helpful'));
+        onFeedback.mockClear();
+        const find = (test) => agent.snapshot().find(test);
+        expect(find((item) => item.actions?.includes('setValue')).confirm).toBeUndefined();
+        const send = find((item) => item.label === 'Send');
+        expect(send.confirm).toBe('Sends the comment');
+        expect((await agent.act({ steps: [{ ref: send.ref, action: 'press', args: [] }] })).ok).toBe(false);
+        expect(onFeedback).not.toHaveBeenCalled();
+    });
+
+    it('rates, clears and ignores a rating it already has, when the person allows it', async () => {
+        const agent = createAgent({ allow: () => true });
+        const onFeedback = vi.fn();
+        render(<FeedbackRating onFeedback={onFeedback} />);
+        const ref = () => agent.snapshot().find((item) => item.component === 'feedback-rating').ref;
+        const run = (value) => agent.act({ steps: [{ ref: ref(), action: 'setRating', args: [value] }] });
+
+        expect((await run('not-helpful')).ok).toBe(true);
+        expect(onFeedback).toHaveBeenLastCalledWith({ rating: 'not-helpful' });
+        expect(button('Not helpful')).toHaveAttribute('aria-pressed', 'true');
+        onFeedback.mockClear();
+        await run('not-helpful');
+        await run('a typo');
+        expect(onFeedback).not.toHaveBeenCalled();
+        await run(null);
+        expect(onFeedback).toHaveBeenLastCalledWith({ rating: null });
+        expect(button('Not helpful')).toHaveAttribute('aria-pressed', 'false');
     });
 });

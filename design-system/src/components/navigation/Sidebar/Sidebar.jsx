@@ -15,6 +15,7 @@ import IconButton from '../../forms-and-inputs/IconButton';
 import Logo from '../../images-and-icons/Logo';
 import Tooltip from '../../overlays-and-layering/Tooltip';
 import { useSidebarControl } from '@/lib/sidebarControl';
+import { warnRenamed } from '@/lib/legacyProps';
 import SidebarAccount, { ACCOUNT_ROLES } from './SidebarAccount';
 import { clearOpenTabs, SIDEBAR_RECENT_TABS, useOpenTabs } from './openTabs';
 import { sidebarGroups } from './sidebarConfig';
@@ -139,6 +140,7 @@ const Sidebar = ({
     onSignOut,
     helpHref,
     inboxCount,
+    inboxOpen,
     isInboxOpen,
     onInbox,
     homeHref = '/',
@@ -154,6 +156,7 @@ const Sidebar = ({
     className = '',
     style,
 }) => {
+    if (isInboxOpen !== undefined) warnRenamed('Sidebar', 'isInboxOpen', 'inboxOpen');
     const baseId = useId();
     const control = useSidebarControl();
     const openTabs = useOpenTabs();
@@ -895,7 +898,7 @@ const Sidebar = ({
                     onSignOut={handleSignOut}
                     helpHref={helpHref}
                     inboxCount={inboxCount}
-                    isInboxOpen={isInboxOpen}
+                    inboxOpen={inboxOpen ?? isInboxOpen}
                     onInbox={onInbox}
                 />
             ) : null}
@@ -1001,6 +1004,8 @@ Sidebar.propTypes = {
     /** Unread notifications, drawn on the account row's bell */
     inboxCount: PropTypes.number,
     /** The Inbox is open beside the Sidebar: the bell takes the selected fill */
+    inboxOpen: PropTypes.bool,
+    /** Deprecated alias for `inboxOpen`. */
     isInboxOpen: PropTypes.bool,
     /** Opens and closes the Inbox from the bell; the bell is drawn only when this is set */
     onInbox: PropTypes.func,

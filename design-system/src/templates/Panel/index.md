@@ -20,7 +20,7 @@ Also asked as: right panel, detail panel, side pane, slide-over, sheet, side she
 
 **Source:** `design-system/src/templates/Panel/Panel.jsx`
 
-**Stories:** `design-system/src/templates/Panel/Panel.stories.jsx` — TypeDetails, TypeNotifications, AnatomyDetails, AnatomyNotifications, ResponsiveWidth, Width, TitleBesidePageIsH2, TitleBlockingIsH1, KeyEditing, KeyWithForm, KeyRecordGone, KeyUnder1024, FullComposition, MinimalHeaderAndBody, WidthFromProvider, Playground, Rest, Hovered, Pressed, Focused, FullSizeFloatsNoBlanket, FullSizePanelOnBlanket, FullSizeOneFloatingPanel, FullSizeTwoFloatingPanels, FullSizeBesideAiPanel, FullSizeCoversAiPanel
+**Stories:** `design-system/src/templates/Panel/Panel.stories.jsx` — TypeDetails, TypeNotifications, AnatomyDetails, AnatomyNotifications, ResponsiveWidth, Width, TitleBesidePageIsH2, TitleBlockingIsH1, KeyEditing, KeyWithForm, KeyRecordGone, KeyUnder1024, FullComposition, MinimalHeaderAndBody, WidthFromProvider, Playground, Rest, Hovered, Pressed, Focused, FullSizeFloatsNoBlanket, FullSizePanelOnBlanket, FullSizeOneFloatingPanel, FullSizeTwoFloatingPanels, FullSizeBesideAiPanel, FullSizeCoversAiPanel, OverlayOpensAndCloses, OverlayOpensInView
 
 **Storybook page:** `design-system/src/templates/Panel/Panel.mdx`
 
@@ -161,7 +161,7 @@ For the step up when the quick look is not enough.
 ## Accessibility
 
 - Floating over the Page, Details is a dialog (`role="dialog"`) named by its title: focus moves inside it, Tab stays inside it, and Escape, a press outside or Close closes it and returns focus to what opened it.
-- The start-side Inbox (`PanelOverlay`) is a complementary landmark named by its title beside the Sidebar; Escape, a press outside or Close closes it and returns focus to the bell.
+- The start-side Inbox (`PanelOverlay`) is a complementary landmark named by its title beside the Sidebar; Escape, a press outside or Close closes it. Escape and Close return focus to the bell; a press outside leaves it where it landed. The page stays usable while it is open.
 - The Frame closes the Panel on Escape unless an inner control handles it, such as an open menu. An overlay Panel closes on one press even while a Tooltip in it shows.
 - Up and Down are named "Previous" and "Next" and announce the record that opens.
 - An unread dot is paired with the text "unread" for a screen reader.
@@ -234,7 +234,7 @@ A floating Panel and the docked AI panel sit side by side, and the AI panel is n
 3. **Subheader** (`PanelSubheader`). An optional row of secondary content under the header: tabs, a filter summary.
 4. **Body** (`PanelBody`). The main content, which scrolls.
 5. **Footer** (`PanelFooter`). Actions that commit a change, with an optional `PanelDisclaimer` for small print beside them.
-6. **Overlay** (`PanelOverlay`). A Panel that floats over the Page with no Blanket, opened from a trigger. `placement="start"` opens it on the Sidebar's end edge at `--inbox-width`; `"end"` opens at the far edge. Escape and a press outside close it, a press on the trigger is its own toggle, and focus returns to the trigger. It fades on `appearance.fast`, like a menu.
+6. **Overlay** (`PanelOverlay`). A Panel that floats over the Page with no Blanket, opened from a trigger. `placement="start"` opens it on the Sidebar's end edge at `--inbox-width`; `"end"` opens at the far edge. Pass `open` to show it; it calls `onOpenChange(false, details)` on Escape or a press outside. A press on the trigger is its own toggle. Focus returns to the trigger, except after a press outside, which leaves it where it landed. It fades on `appearance.fast`, like a menu.
 
 ### States
 

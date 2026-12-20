@@ -30,6 +30,9 @@ const STARTERS = [
 const BREADCRUMBS = [{ text: 'Home', href: '#' }];
 const ACCOUNT = { id: 'maya-k', name: 'Maya K.', role: 'Lead' };
 
+/** The conversation in a chat: a finished answer is also said once in a hidden status, so answers are looked up here. */
+const logIn = (node) => within(within(node).getByRole('log', { name: 'Conversation' }));
+
 const respond = async (text) => `You asked: "${text}". Maya K. has 3 Grade 7 math sessions at Lincoln Middle today.`;
 
 const ChatPage = ({ height = '100vh', withModal = false, ...args }) => {
@@ -192,7 +195,7 @@ export const ConversationFollowsTheMode = {
         await waitFor(() => expect(p.popup()).not.toBeNull());
         const input = within(p.popup()).getByRole('textbox', { name: 'Message to AI chat' });
         await userEvent.type(input, 'Hello there{Enter}');
-        await waitFor(() => expect(within(p.popup()).getByText(/You asked: "Hello there"/)).toBeInTheDocument());
+        await waitFor(() => expect(logIn(p.popup()).getByText(/You asked: "Hello there"/)).toBeInTheDocument());
 
         await press(within(p.popup()), 'Move to Panel');
         await waitFor(() => expect(p.panel()).not.toBeNull());
@@ -217,12 +220,69 @@ export const SentWithASkill = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Skills' }));
-        await userEvent.click(canvas.getByRole('option', { name: /Summarize session notes/ }));
+        // The list is on the document body, outside the canvas.
+        await userEvent.click(await within(document.body).findByRole('option', { name: /Summarize session notes/ }));
         await userEvent.type(canvas.getByRole('textbox', { name: 'Message to AI chat' }), 'For Maya{Enter}');
         const log = within(canvas.getByRole('log', { name: 'Conversation' }));
         await expect(log.getByText('Summarize session notes')).toBeVisible();
         await expect(log.getByText('For Maya')).toBeVisible();
         await expect(log.queryByRole('button', { name: /Remove/ })).toBeNull();
+    },
+};
+
+const LONG_ANSWER = Array.from({ length: 10 }, (_, i) => `Line ${i + 1} of a long answer about today’s sessions at Lincoln Middle.`).join('\n\n');
+const answerSlowly = async () => {
+    await new Promise((resolve) => { setTimeout(resolve, 700); });
+    return LONG_ANSWER;
+};
+
+/** The chat follows new answers while the reader is at the end, lets go when the reader scrolls up, and follows again once back at the end. */
+export const ScrollingUpStopsFollowing = {
+    args: {
+        defaultMode: 'panel',
+        defaultOpen: true,
+        storageKey: null,
+        height: DOCS_HEIGHT,
+        respond: answerSlowly,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const field = canvas.getByRole('textbox', { name: 'Message to AI chat' });
+        const log = canvas.getByRole('log', { name: 'Conversation' });
+        const atEnd = () => log.scrollHeight - log.clientHeight - log.scrollTop < 2;
+        let answers = 0;
+        const say = (text) => userEvent.type(field, `${text}{Enter}`);
+        const answered = async () => {
+            answers += 1;
+            await waitFor(() => expect(within(log).getAllByText(/Line 1 of a long answer/)).toHaveLength(answers), { timeout: 4000 });
+        };
+        const ask = async (text) => {
+            await say(text);
+            await answered();
+        };
+
+        // Send until it overflows.
+        await ask('First question');
+        while (log.scrollHeight <= log.clientHeight + 40 && answers < 6) {
+            await ask(`Question ${answers + 1}`);
+        }
+        await expect(log.scrollHeight).toBeGreaterThan(log.clientHeight);
+        await waitFor(() => expect(atEnd()).toBe(true));
+
+        // The reader's own message goes into view; then the reader scrolls up and the chat lets go.
+        await say('While I read');
+        log.scrollTop = 0;
+        await waitFor(() => expect(log).not.toHaveAttribute('data-sticking'));
+
+        // The answer arrives and the view stays where the reader left it.
+        await answered();
+        await expect(log.scrollTop).toBe(0);
+
+        // Back at the end, the next answer is followed again.
+        log.scrollTop = log.scrollHeight;
+        await waitFor(() => expect(log).toHaveAttribute('data-sticking'));
+        await ask('Back at the end');
+        await waitFor(() => expect(atEnd()).toBe(true));
     },
 };
 
@@ -310,13 +370,17 @@ export const ModalLeavesThePopupOpen = {
     }),
 };
 
-/** The popup without the button takes focus in its prompt input on open, and Escape closes it. */
+/** The popup without the button takes focus in its prompt input on open and when full screen ends, and Escape closes it. */
 export const FloatingChatKeyboard = {
     args: { launcher: false, defaultOpen: true, storageKey: null },
     play: async ({ canvasElement }) => withTestViewport(1440, HEIGHT, async () => {
         const popup = await within(canvasElement).findByRole('dialog', { name: 'AI chat' });
         const input = within(popup).getByRole('textbox', { name: 'Message to AI chat' });
         await waitFor(() => expect(input).toHaveFocus());
+        await userEvent.click(within(popup).getByRole('button', { name: 'Full screen' }));
+        await waitFor(() => expect(document.querySelector('.plus-ai-chat__fullscreen textarea')).toHaveFocus());
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(canvasElement.querySelector('.plus-ai-chat__floating textarea'), 'focus is in the prompt input again').toHaveFocus());
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(within(canvasElement).queryByRole('dialog', { name: 'AI chat' })).toBeNull());
     }),
@@ -340,8 +404,8 @@ export const TrustMarks = {
             'the line sits under the prompt input',
         ).toBeTruthy();
         await userEvent.type(input, 'Hello there{Enter}');
-        await waitFor(() => expect(popup.getByText(/You asked: "Hello there"/)).toBeInTheDocument());
-        const reply = popup.getByText(/You asked: "Hello there"/).closest('.plus-ai-chat__message');
+        await waitFor(() => expect(logIn(p.popup()).getByText(/You asked: "Hello there"/)).toBeInTheDocument());
+        const reply = logIn(p.popup()).getByText(/You asked: "Hello there"/).closest('.plus-ai-chat__message');
         await expect(within(reply).getAllByRole('img', { name: 'AI' }), 'one AI icon per answer').toHaveLength(1);
         await expect(popup.getAllByText('AI can make mistakes. Check important info.'), 'said once').toHaveLength(1);
         const rating = within(reply).getByRole('group', { name: 'Rate this answer' });
@@ -431,7 +495,7 @@ export const DocsAgent = {
         const input = within(popup()).getByRole('textbox', { name: 'Message to AI chat' });
         await expect(input, 'focus lands in the input').toHaveFocus();
         await userEvent.type(input, 'Where is Button?{Enter}');
-        await within(popup()).findByText(/is in the context/);
+        await logIn(popup()).findByText(/is in the context/);
         const link = within(popup()).getByRole('link', { name: 'Button' });
         await expect(link, 'the answer links the page it names, inline').toHaveAttribute('href', '/?path=/docs/components-forms-and-inputs-button-button--docs');
         await expect(within(popup()).getByRole('button', { name: /^Sources \(/ }), 'its sources start folded').toHaveAttribute('aria-expanded', 'false');
@@ -474,7 +538,7 @@ export const DocsAgentFallback = {
         await userEvent.click(await body.findByRole('menuitem', { name: 'AI chat' }));
         await waitFor(() => expect(popup()).not.toBeNull());
         await userEvent.type(within(popup()).getByRole('textbox', { name: 'Message to AI chat' }), 'Where is Button?{Enter}');
-        await within(popup()).findByText(/unavailable right now, so this is a search/);
+        await logIn(popup()).findByText(/unavailable right now, so this is a search/);
         await expect(await within(popup()).findByRole('link', { name: 'Button' })).toHaveAttribute('href', '/?path=/docs/components-forms-and-inputs-button-button--docs');
     }),
 };

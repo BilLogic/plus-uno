@@ -10,7 +10,6 @@
  */
 
 import { BARE_BOOLEANS, isName } from '../../design-system/src/lib/legacyProps.js';
-import { loadExceptions } from './exceptions.mjs';
 
 export { BARE_BOOLEANS, isName };
 
@@ -18,22 +17,6 @@ const OLD_TO_BARE = new Map(BARE_BOOLEANS.map((bare) => [isName(bare), bare]));
 
 /** Names that stand for a look or a kind, with the one name to use. */
 export const RENAMED = { variant: 'appearance', tone: 'appearance or type' };
-
-/**
- * Old `is…` names that stay while their components wait to move to ui-sdk: the
- * `allowed` list of `check:prop-names` in `scripts/exceptions.json`, an entry
- * per `Component.prop`. A name leaves the list in the change that moves the
- * component, so the list only ever shrinks.
- *
- * @returns {{component: string, prop: string, reason: string}[]}
- */
-export function allowedProps() {
-  return loadExceptions('check:prop-names', 'allowed').map(({ at, reason }) => {
-    const [component, prop] = at.split('.');
-    if (!component || !prop) throw new Error(`check:prop-names allowed entry "${at}" is not Component.prop`);
-    return { component, prop, reason };
-  });
-}
 
 /**
  * What the rule says about one prop, or null when it is fine.
