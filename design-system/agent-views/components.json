@@ -2696,7 +2696,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Help under the field. With `isInvalid`, `errorMessage` takes its place and is announced.",
+          "description": "Help under the field. With `invalid`, `errorMessage` takes its place and is announced.",
           "deprecated": null
         },
         {
@@ -2712,18 +2712,18 @@
           "name": "value",
           "type": "arrayOf",
           "required": false,
-          "default": "NO_PATH",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "The chosen path, outermost value first.",
           "deprecated": null
         },
         {
           "name": "options",
           "type": "arrayOf",
           "required": false,
-          "default": "[]",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "The first level. An option with `children` opens the next column.",
           "deprecated": null
         },
         {
@@ -2732,14 +2732,23 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Use `onValueChange`. Still called with the whole path.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the whole path and ui-sdk's details when a person or an agent picks a last level.",
           "deprecated": null
         },
         {
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "default": "'Please select'",
+          "default": null,
           "values": null,
           "description": "Hint text shown in the field while no path is selected. Defaults to `Please select`.",
           "deprecated": null
@@ -2748,7 +2757,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -2757,12 +2766,12 @@
           "deprecated": null
         },
         {
-          "name": "isDisabled",
+          "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": null,
+          "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null
         },
         {
@@ -2778,19 +2787,19 @@
           "deprecated": null
         },
         {
-          "name": "isRequired",
+          "name": "required",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Sets `aria-required` on the combobox. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
         },
         {
-          "name": "isInvalid",
+          "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption.",
           "deprecated": null
@@ -2808,7 +2817,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": null,
           "deprecated": null

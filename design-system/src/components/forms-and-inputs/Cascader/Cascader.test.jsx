@@ -518,17 +518,24 @@ describe('Cascader', () => {
             expect(screen.getByRole('combobox', { name: 'Location' })).toHaveValue('');
         });
 
-        it('opens the cascader with open', async () => {
+        it('opens and closes, by setOpen or by the words open and close', async () => {
             const agent = createAgent();
-            render(<Harness />);
-            const entry = agent.snapshot().find((item) => item.component === 'cascader');
+            render(<Harness initial={['scotland', 'glasgow']} invalid required />);
+            const entry = () => agent.snapshot().find((item) => item.component === 'cascader');
+            expect(entry()).toMatchObject({ label: 'Region', open: false, disabled: false, invalid: true, required: true });
+            const run = async (step) => {
+                let result;
+                await act(async () => { result = await agent.act({ steps: [{ ref: entry().ref, ...step }] }); });
+                expect(result.ok).toBe(true);
+            };
 
-            await act(async () => {
-                await agent.act({ steps: [{ ref: entry.ref, action: 'open' }] });
-            });
-
+            await run({ action: 'setOpen', args: [true] });
             expect(screen.getByRole('listbox', { name: 'Options' })).toBeInTheDocument();
-            expect(agent.snapshot().find((item) => item.component === 'cascader').open).toBe(true);
+            expect(entry().open).toBe(true);
+            await run({ action: 'close' });
+            expect(entry().open).toBe(false);
+            await run({ action: 'open' });
+            expect(entry().open).toBe(true);
         });
     });
 });

@@ -360,8 +360,8 @@ const Cascader = (rawProps) => {
     }), [path, agentOptions, isOpen, disabled, invalid, required]);
 
     const agentActions = useMemo(() => ({
-        open: openMenu,
-        close: () => setIsOpen(false),
+        // Not `open` and `close`: with a list as the value, ui-sdk reads those as "open which item?".
+        setOpen: (next) => (next ? openMenu() : setIsOpen(false)),
         setValue: (next) => {
             if (disabled || !Array.isArray(next) || next.length === 0) return;
             let levelOptions = options;

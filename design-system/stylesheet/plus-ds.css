@@ -13795,274 +13795,6 @@
     animation: none;
   }
   /*
-   * OptionRow — the one row of every option list (Figma: Dropdown list Item,
-   * drawn as Pattern/Menu's row). An Item 32 that grows with a description
-   * line, inset in its list, with every state's fill on the row's own radius.
-   */
-  .plus-option-row {
-    /* Figma Tree/indent and Tree/toggle, which alias these spacing steps. */
-    --plus-option-row-indent-step: var(--option-row-indent-step);
-    --plus-option-row-toggle-size: var(--icon-md);
-    display: flex;
-    align-items: center;
-    gap: var(--inline-md);
-    box-sizing: border-box;
-    width: 100%;
-    min-width: 0;
-    padding-inline: var(--pad-x-md);
-    margin: 0;
-    border: none;
-    border-radius: var(--radius-control-md);
-    color: var(--ds-text);
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-    height: var(--control-md);
-    min-height: var(--control-md);
-    padding-block: var(--pad-y-md);
-  }
-  .plus-option-row:has(.plus-option-row-description, .plus-menu-item-description) {
-    height: auto;
-  }
-  .plus-option-row {
-    background-color: transparent;
-    text-align: left;
-    cursor: pointer;
-    user-select: none;
-    transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-    /* Hover is the keyboard-highlighted row; Figma draws them as one state. */
-  }
-  .plus-option-row:hover:not(.is-disabled), .plus-option-row.is-highlighted:not(.is-disabled) {
-    background-color: var(--ds-background-neutral-subtle-hovered);
-  }
-  .plus-option-row:active:not(.is-disabled) {
-    background-color: var(--ds-background-neutral-subtle-pressed);
-  }
-  .plus-option-row {
-    /* Selection is neutral ink; the check in Trailing is its non-color cue. */
-  }
-  .plus-option-row.is-selected {
-    background-color: var(--ds-background-selected);
-    color: var(--ds-text-selected);
-  }
-  .plus-option-row.is-selected .plus-option-row-description {
-    color: var(--ds-text-selected);
-  }
-  .plus-option-row.is-selected:hover:not(.is-disabled), .plus-option-row.is-selected.is-highlighted:not(.is-disabled) {
-    background-color: var(--ds-background-selected-hovered);
-  }
-  .plus-option-row:focus-visible {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: calc(-1 * var(--focus-ring-width));
-  }
-  .plus-option-row.is-disabled {
-    color: var(--ds-text-disabled);
-    cursor: not-allowed;
-  }
-  .plus-option-row.is-disabled .plus-option-row-description,
-  .plus-option-row.is-disabled .plus-option-row-elem-after {
-    color: var(--ds-text-disabled);
-  }
-  .plus-option-row.is-disabled .plus-option-row-leading,
-  .plus-option-row.is-disabled .plus-option-row-selected-mark,
-  .plus-option-row.is-disabled .plus-option-row-toggle,
-  .plus-option-row.is-disabled .plus-option-row-chevron {
-    color: var(--ds-icon-disabled);
-  }
-  .plus-option-row.is-disabled .plus-option-row-check {
-    border-color: var(--ds-border-disabled);
-    background-color: var(--ds-background-disabled);
-  }
-  .plus-option-row.is-disabled .plus-option-row-check.plus-option-row-check--checkbox i {
-    color: var(--ds-icon-disabled);
-  }
-  .plus-option-row.is-disabled .plus-option-row-check.plus-option-row-check--radio.is-checked::before {
-    background-color: var(--ds-icon-disabled);
-  }
-  /* Matches a compact field (32): Menu row Item 24 rather than Item 32. */
-  .plus-option-row--compact {
-    height: var(--control-sm);
-    min-height: var(--control-sm);
-    padding-block: var(--pad-y-sm);
-  }
-  .plus-option-row--compact:has(.plus-option-row-description, .plus-menu-item-description) {
-    height: auto;
-  }
-  /*
-   * Reordering (Figma state=dragging and `drop indicator?`): the lifted row on
-   * the overlay surface and its shadow with a `color.border` edge, and a Lagoon
-   * line (`border.selected`) on the edge where the dragged row lands.
-   */
-  .plus-option-row.is-dragging {
-    position: relative;
-    z-index: 1;
-    background-color: var(--ds-surface-overlay);
-    box-shadow: var(--ds-shadow-overlay);
-    outline: var(--border-width-default) solid var(--ds-border);
-    outline-offset: calc(-1 * var(--border-width-default));
-    cursor: grabbing;
-  }
-  .plus-option-row.has-drop-indicator,
-  .plus-option-row.has-drop-indicator-after {
-    position: relative;
-  }
-  .plus-option-row.has-drop-indicator::before,
-  .plus-option-row.has-drop-indicator-after::before {
-    content: "";
-    position: absolute;
-    right: 0;
-    left: 0;
-    height: var(--border-width-selected);
-    background-color: var(--ds-border-selected);
-    pointer-events: none;
-  }
-  .plus-option-row.has-drop-indicator::before {
-    top: 0;
-  }
-  .plus-option-row.has-drop-indicator-after::before {
-    bottom: 0;
-  }
-  .plus-option-row--group {
-    height: auto;
-    min-height: 0;
-    color: var(--ds-text-subtle);
-    font: var(--label-eyebrow);
-    letter-spacing: var(--label-eyebrow-tracking);
-    text-transform: uppercase;
-    cursor: default;
-  }
-  .plus-option-row--group:hover, .plus-option-row--group[data-hovered] {
-    background-color: transparent;
-  }
-  .plus-option-row--group:active, .plus-option-row--group[data-pressed]:where(:not([aria-pressed])) {
-    background-color: transparent;
-  }
-  .plus-option-row--create .plus-option-row-leading {
-    color: var(--ds-icon-brand);
-  }
-  .plus-option-row-leading,
-  .plus-option-row-elem-after {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-  }
-  /* The tree's indent and caret sit flush, so depth is exactly level x step. */
-  .plus-option-row-leading {
-    gap: 0;
-  }
-  .plus-option-row-leading > * + * {
-    margin-left: var(--option-row-control-gap);
-  }
-  .plus-option-row-leading > .plus-option-row-indent + *,
-  .plus-option-row-leading > .plus-option-row-indent {
-    margin-left: 0;
-  }
-  .plus-option-row-elem-after {
-    gap: var(--stack-md);
-    color: var(--ds-text-subtle);
-  }
-  .plus-option-row-content {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .plus-option-row-label,
-  .plus-option-row-description {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .plus-option-row-description {
-    color: var(--ds-text-subtle);
-    font: var(--body-sm);
-    letter-spacing: var(--body-sm-tracking);
-  }
-  .plus-option-row-selected-mark {
-    color: var(--ds-icon-selected);
-  }
-  .plus-option-row-indent {
-    display: inline-block;
-    flex-shrink: 0;
-    width: calc(var(--plus-option-row-level) * var(--plus-option-row-indent-step));
-  }
-  .plus-option-row-toggle {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: var(--plus-option-row-toggle-size);
-    height: var(--plus-option-row-toggle-size);
-    color: var(--ds-icon-subtle);
-    font-size: var(--icon-sm);
-  }
-  .plus-option-row-chevron {
-    color: var(--ds-icon-subtle);
-    font-size: var(--icon-sm);
-  }
-  /* A drawn mark, not a form control; sized to match Checkbox and Radio. */
-  .plus-option-row-check {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: var(--icon-md);
-    height: var(--icon-md);
-    box-sizing: border-box;
-    border: var(--border-width-default) solid var(--ds-border-input);
-    background-color: var(--ds-background-input);
-    transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-  }
-  .plus-option-row-check--checkbox {
-    border-radius: var(--radius-md);
-  }
-  .plus-option-row-check--checkbox i {
-    color: var(--ds-icon-inverse);
-    font-size: var(--icon-sm);
-  }
-  .plus-option-row-check--radio {
-    border-radius: var(--radius-full);
-  }
-  .plus-option-row-check--radio.is-checked::before {
-    content: "";
-    width: var(--option-row-dot-size);
-    height: var(--option-row-dot-size);
-    border-radius: var(--radius-full);
-    background-color: var(--ds-icon-inverse);
-  }
-  .plus-option-row-check.is-checked, .plus-option-row-check.is-indeterminate {
-    border-color: var(--ds-border-selected);
-    background-color: var(--ds-background-selected-bold);
-  }
-  /*
-   * Forced colors repaint every fill from the system palette, so a highlighted
-   * or selected row would look like a resting one. The cursor becomes an outline
-   * and the selected mark is painted in Highlight.
-   */
-  @media (forced-colors: active) {
-    .plus-option-row.is-highlighted,
-    .plus-option-row:focus-visible {
-      outline: var(--focus-ring-width) solid Highlight;
-      outline-offset: calc(-1 * var(--focus-ring-width));
-    }
-    .plus-option-row.is-selected .plus-option-row-label {
-      text-decoration: underline;
-    }
-    .plus-option-row-check.is-checked,
-    .plus-option-row-check.is-indeterminate {
-      forced-color-adjust: none;
-      border-color: Highlight;
-      background-color: Highlight;
-    }
-    .plus-option-row-check.is-checked i,
-    .plus-option-row-check.is-indeterminate i {
-      color: HighlightText;
-    }
-    .plus-option-row-check.is-checked::before,
-    .plus-option-row-check.is-indeterminate::before {
-      background-color: HighlightText;
-    }
-  }
-  /*
    * Avatar and AvatarGroup: a person or an agent as a picture, initials or icon.
    *
    * 16 to 40 are the Media sizes (--image-*). 96 and 128 are profile sizes
@@ -18581,6 +18313,12 @@
       background-color: transparent;
     }
   }
+  .plus-tree {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
   /**
    * Tree table: the `_Tree row` on the Dynamic table's cells. Depth is space,
    * one `--table-indent` step per level (the OptionRow.Indent precedent); the
@@ -19161,6 +18899,287 @@
     font: var(--body-sm);
     letter-spacing: var(--body-sm-tracking);
     color: var(--ds-text-subtle);
+  }
+  /*
+   * OptionRow — the one row of every option list (Figma: Dropdown list Item,
+   * drawn as Pattern/Menu's row). An Item 32 that grows with a description
+   * line, inset in its list, with every state's fill on the row's own radius.
+   */
+  .plus-option-row {
+    /* Figma Tree/indent and Tree/toggle, which alias these spacing steps. */
+    --plus-option-row-indent-step: var(--option-row-indent-step);
+    --plus-option-row-toggle-size: var(--icon-md);
+    display: flex;
+    align-items: center;
+    gap: var(--inline-md);
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding-inline: var(--pad-x-md);
+    margin: 0;
+    border: none;
+    border-radius: var(--radius-control-md);
+    color: var(--ds-text);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    height: var(--control-md);
+    min-height: var(--control-md);
+    padding-block: var(--pad-y-md);
+  }
+  .plus-option-row:has(.plus-option-row-description, .plus-menu-item-description) {
+    height: auto;
+  }
+  .plus-option-row {
+    background-color: transparent;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+    /* Hover is the keyboard-highlighted row; Figma draws them as one state. */
+  }
+  .plus-option-row:hover:not(.is-disabled), .plus-option-row.is-highlighted:not(.is-disabled) {
+    background-color: var(--ds-background-neutral-subtle-hovered);
+  }
+  .plus-option-row:active:not(.is-disabled) {
+    background-color: var(--ds-background-neutral-subtle-pressed);
+  }
+  .plus-option-row {
+    /* Selection is neutral ink; the check in Trailing is its non-color cue. */
+  }
+  .plus-option-row.is-selected {
+    background-color: var(--ds-background-selected);
+    color: var(--ds-text-selected);
+  }
+  .plus-option-row.is-selected .plus-option-row-description {
+    color: var(--ds-text-selected);
+  }
+  .plus-option-row.is-selected:hover:not(.is-disabled), .plus-option-row.is-selected.is-highlighted:not(.is-disabled) {
+    background-color: var(--ds-background-selected-hovered);
+  }
+  .plus-option-row:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .plus-option-row.is-disabled {
+    color: var(--ds-text-disabled);
+    cursor: not-allowed;
+  }
+  .plus-option-row.is-disabled .plus-option-row-description,
+  .plus-option-row.is-disabled .plus-option-row-elem-after {
+    color: var(--ds-text-disabled);
+  }
+  .plus-option-row.is-disabled .plus-option-row-leading,
+  .plus-option-row.is-disabled .plus-option-row-selected-mark,
+  .plus-option-row.is-disabled .plus-option-row-toggle,
+  .plus-option-row.is-disabled .plus-option-row-chevron {
+    color: var(--ds-icon-disabled);
+  }
+  .plus-option-row.is-disabled .plus-option-row-check {
+    border-color: var(--ds-border-disabled);
+    background-color: var(--ds-background-disabled);
+  }
+  .plus-option-row.is-disabled .plus-option-row-check.plus-option-row-check--checkbox i {
+    color: var(--ds-icon-disabled);
+  }
+  .plus-option-row.is-disabled .plus-option-row-check.plus-option-row-check--radio.is-checked::before {
+    background-color: var(--ds-icon-disabled);
+  }
+  /* Matches a compact field (32): Menu row Item 24 rather than Item 32. */
+  .plus-option-row--compact {
+    height: var(--control-sm);
+    min-height: var(--control-sm);
+    padding-block: var(--pad-y-sm);
+  }
+  .plus-option-row--compact:has(.plus-option-row-description, .plus-menu-item-description) {
+    height: auto;
+  }
+  /*
+   * Reordering (Figma state=dragging and `drop indicator?`): the lifted row on
+   * the overlay surface and its shadow with a `color.border` edge, and a Lagoon
+   * line (`border.selected`) on the edge where the dragged row lands.
+   */
+  .plus-option-row.is-dragging {
+    position: relative;
+    z-index: 1;
+    background-color: var(--ds-surface-overlay);
+    box-shadow: var(--ds-shadow-overlay);
+    outline: var(--border-width-default) solid var(--ds-border);
+    outline-offset: calc(-1 * var(--border-width-default));
+    cursor: grabbing;
+  }
+  .plus-option-row.has-drop-indicator,
+  .plus-option-row.has-drop-indicator-after {
+    position: relative;
+  }
+  .plus-option-row.has-drop-indicator::before,
+  .plus-option-row.has-drop-indicator-after::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: var(--border-width-selected);
+    background-color: var(--ds-border-selected);
+    pointer-events: none;
+  }
+  .plus-option-row.has-drop-indicator::before {
+    top: 0;
+  }
+  .plus-option-row.has-drop-indicator-after::before {
+    bottom: 0;
+  }
+  .plus-option-row--group {
+    height: auto;
+    min-height: 0;
+    color: var(--ds-text-subtle);
+    font: var(--label-eyebrow);
+    letter-spacing: var(--label-eyebrow-tracking);
+    text-transform: uppercase;
+    cursor: default;
+  }
+  .plus-option-row--group:hover, .plus-option-row--group[data-hovered] {
+    background-color: transparent;
+  }
+  .plus-option-row--group:active, .plus-option-row--group[data-pressed]:where(:not([aria-pressed])) {
+    background-color: transparent;
+  }
+  .plus-option-row--create .plus-option-row-leading {
+    color: var(--ds-icon-brand);
+  }
+  .plus-option-row-leading,
+  .plus-option-row-elem-after {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+  /* The tree's indent and caret sit flush, so depth is exactly level x step. */
+  .plus-option-row-leading {
+    gap: 0;
+  }
+  .plus-option-row-leading > * + * {
+    margin-left: var(--option-row-control-gap);
+  }
+  .plus-option-row-leading > .plus-option-row-indent + *,
+  .plus-option-row-leading > .plus-option-row-indent {
+    margin-left: 0;
+  }
+  .plus-option-row-elem-after {
+    gap: var(--stack-md);
+    color: var(--ds-text-subtle);
+  }
+  .plus-option-row-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .plus-option-row-label,
+  .plus-option-row-description {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .plus-option-row-description {
+    color: var(--ds-text-subtle);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+  }
+  .plus-option-row-selected-mark {
+    color: var(--ds-icon-selected);
+  }
+  .plus-option-row-indent {
+    display: inline-block;
+    flex-shrink: 0;
+    width: calc(var(--plus-option-row-level) * var(--plus-option-row-indent-step));
+  }
+  .plus-option-row-toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--plus-option-row-toggle-size);
+    height: var(--plus-option-row-toggle-size);
+    color: var(--ds-icon-subtle);
+    font-size: var(--icon-sm);
+  }
+  .plus-option-row-chevron {
+    color: var(--ds-icon-subtle);
+    font-size: var(--icon-sm);
+  }
+  /* A drawn mark, not a form control; sized to match Checkbox and Radio. */
+  .plus-option-row-check {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--icon-md);
+    height: var(--icon-md);
+    box-sizing: border-box;
+    border: var(--border-width-default) solid var(--ds-border-input);
+    background-color: var(--ds-background-input);
+    transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  .plus-option-row-check--checkbox {
+    border-radius: var(--radius-md);
+  }
+  .plus-option-row-check--checkbox i {
+    color: var(--ds-icon-inverse);
+    font-size: var(--icon-sm);
+  }
+  .plus-option-row-check--radio {
+    border-radius: var(--radius-full);
+  }
+  .plus-option-row-check--radio.is-checked::before {
+    content: "";
+    width: var(--option-row-dot-size);
+    height: var(--option-row-dot-size);
+    border-radius: var(--radius-full);
+    background-color: var(--ds-icon-inverse);
+  }
+  .plus-option-row-check.is-checked, .plus-option-row-check.is-indeterminate {
+    border-color: var(--ds-border-selected);
+    background-color: var(--ds-background-selected-bold);
+  }
+  /*
+   * Forced colors repaint every fill from the system palette, so a highlighted
+   * or selected row would look like a resting one. The cursor becomes an outline
+   * and the selected mark is painted in Highlight.
+   */
+  @media (forced-colors: active) {
+    .plus-option-row.is-highlighted,
+    .plus-option-row:focus-visible {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
+    .plus-option-row.is-selected .plus-option-row-label {
+      text-decoration: underline;
+    }
+    .plus-option-row-check.is-checked,
+    .plus-option-row-check.is-indeterminate {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+    .plus-option-row-check.is-checked i,
+    .plus-option-row-check.is-indeterminate i {
+      color: HighlightText;
+    }
+    .plus-option-row-check.is-checked::before,
+    .plus-option-row-check.is-indeterminate::before {
+      background-color: HighlightText;
+    }
+  }
+  .plus-tree-message {
+    /* OptionRow sets this on its own rows; the message steps in by the same amount. */
+    --plus-option-row-indent-step: var(--option-row-indent-step);
+    display: flex;
+    align-items: center;
+    gap: var(--inline-md);
+    box-sizing: border-box;
+    min-height: var(--control-md);
+    padding-inline: var(--pad-x-md);
+    color: var(--ds-text-subtle);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
   }
   /* PLUS card: sunken, default, or raised surface, full-bleed image, padded content. */
   .plus-template-card {
