@@ -43,7 +43,7 @@ const QuestionBlock = ({
     feedbackUsed = 0,
     feedbackMax = 3,
     rating,
-    isReadOnly = false,
+    readOnly = false,
     onGetFeedback,
     onSubmitRating,
     onRevise,
@@ -65,7 +65,7 @@ const QuestionBlock = ({
         const correctValue = question?.correctValue;
         const isCorrect = Boolean(answer && answer === correctValue);
 
-        if (isReadOnly) {
+        if (readOnly) {
             const chosenOption = options.find((opt) => (
                 typeof opt === 'object' ? opt.value === answer : opt === answer
             ));
@@ -159,7 +159,7 @@ const QuestionBlock = ({
         );
     }
 
-    const isLocked = isReadOnly || ['reading', 'shown', 'rated'].includes(feedbackStatus);
+    const isLocked = readOnly || ['reading', 'shown', 'rated'].includes(feedbackStatus);
     const isFailed = feedbackStatus === 'failed';
     const feedbackLeft = Math.max(0, feedbackMax - feedbackUsed);
 
@@ -202,7 +202,7 @@ const QuestionBlock = ({
                             Your answer
                         </span>
 
-                        {!isReadOnly && feedbackStatus === 'rated' && feedbackLeft > 0 && (
+                        {!readOnly && feedbackStatus === 'rated' && feedbackLeft > 0 && (
                             <Button
                                 appearance="subtle"
                                 spacing="compact"
@@ -211,7 +211,7 @@ const QuestionBlock = ({
                             />
                         )}
 
-                        {!isReadOnly && feedbackStatus === 'rated' && feedbackLeft === 0 && (
+                        {!readOnly && feedbackStatus === 'rated' && feedbackLeft === 0 && (
                             <span
                                 className="body-sm"
                                 style={{
@@ -247,7 +247,7 @@ const QuestionBlock = ({
                         feedbackUsed={feedbackUsed}
                         feedbackMax={feedbackMax}
                         rating={rating}
-                        isReadOnly={isReadOnly}
+                        readOnly={readOnly}
                         onSubmitRating={onSubmitRating}
                         headingRef={headingRef}
                         readingStatusRef={readingStatusRef}
@@ -386,7 +386,7 @@ QuestionBlock.propTypes = {
     /** Selected or submitted rating value. */
     rating: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
     /** When true, hides the answering textarea, feedback actions, revision button, counter, and choice RadioGroup, presenting answers as text. */
-    isReadOnly: PropTypes.bool,
+    readOnly: PropTypes.bool,
     /** Called when Get feedback (or Try again) is clicked. */
     onGetFeedback: PropTypes.func,
     /** Called when a rating is submitted. */

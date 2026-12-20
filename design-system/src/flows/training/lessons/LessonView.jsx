@@ -64,7 +64,7 @@ export const LessonViewBody = ({
     feedbackUsed = 0,
     feedbackMax = 3,
     rating = null,
-    isReadOnly = false,
+    readOnly = false,
     minAnswerWords = 5,
     children,
     onAnswerChange,
@@ -201,11 +201,11 @@ export const LessonViewBody = ({
     const isReady = status === 'ready';
     const isLastSection = isReady && Boolean(lesson?.sections?.length) &&
         activeSectionId === lesson.sections[lesson.sections.length - 1].id;
-    const nextButtonText = !isReadOnly && isLastSection ? 'Finish' : 'Next';
+    const nextButtonText = !readOnly && isLastSection ? 'Finish' : 'Next';
 
     // Next button state & Popup
-    const isNextBlockedByFeedback = !isReadOnly && !isCheckYourself && feedbackStatus === 'shown';
-    const isNextDisabled = isReadOnly || !question
+    const isNextBlockedByFeedback = !readOnly && !isCheckYourself && feedbackStatus === 'shown';
+    const isNextDisabled = readOnly || !question
         ? false
         : isCheckYourself
             ? !currentAnswer
@@ -325,7 +325,7 @@ export const LessonViewBody = ({
             sidebar={sidebarContent}
             header={pageHeader}
             actionsLabel="Lesson steps"
-            leadingAction={isReadOnly ? null : (
+            leadingAction={readOnly ? null : (
                 <SaveAndExit
                     appearance="link"
                     spacing="default"
@@ -406,7 +406,7 @@ export const LessonViewBody = ({
                             feedbackUsed={feedbackUsed}
                             feedbackMax={feedbackMax}
                             rating={rating}
-                            isReadOnly={isReadOnly}
+                            readOnly={readOnly}
                             onGetFeedback={handleGetFeedback}
                             onSubmitRating={onSubmitRating}
                             onRevise={onRevise}
@@ -424,7 +424,7 @@ export const LessonViewBody = ({
                         ) : children
                     )}
 
-                    {saveFailed && !isReadOnly ? (
+                    {saveFailed && !readOnly ? (
                         <SectionMessage
                             appearance="warning"
                             title="Couldn't save your answer."
@@ -517,7 +517,7 @@ LessonViewBody.propTypes = {
     /** Selected or submitted rating value. */
     rating: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
     /** When true, hides Save and exit, the Saved indicator, feedback rating blockers, and interactive question controls. */
-    isReadOnly: PropTypes.bool,
+    readOnly: PropTypes.bool,
     /** Minimum words required for an answer to be valid and allow Next. */
     minAnswerWords: PropTypes.number,
     /** Extension slot for future feedback states under the question. */
@@ -534,7 +534,7 @@ LessonViewBody.propTypes = {
     onBack: PropTypes.func,
     /** Handler called when the Next button is pressed. */
     onNext: PropTypes.func,
-    /** Handler called when Save and exit is pressed. Required unless isReadOnly. */
+    /** Handler called when Save and exit is pressed. Required unless readOnly. */
     onSaveAndExit: PropTypes.func,
     /** Handler called by the inner Sidebar back button to return to Lessons. */
     onExitToLessons: PropTypes.func,
