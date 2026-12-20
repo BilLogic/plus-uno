@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Collapsible } from '@base-ui/react/collapsible';
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import Icon from '@/components/images-and-icons/Icon';
 import Link from '@/components/navigation/Link';
 import Button from '@/components/forms-and-inputs/Button';
@@ -27,11 +27,11 @@ export const AiSources = ({ sources = [], target, defaultOpen = false, className
     const list = unique(sources);
     if (list.length === 0) return null;
     return (
-        <Collapsible.Root
+        <Collapsible
             defaultOpen={defaultOpen}
             className={['plus-ai-sources', className].filter(Boolean).join(' ')}
         >
-            <Collapsible.Trigger
+            <CollapsibleTrigger
                 render={(triggerProps, state) => (
                     <Button
                         {...triggerProps}
@@ -43,7 +43,7 @@ export const AiSources = ({ sources = [], target, defaultOpen = false, className
                     />
                 )}
             />
-            <Collapsible.Panel>
+            <CollapsiblePanel>
                 <ul className="plus-ai-sources__list" aria-label="Sources">
                     {list.map((source) => (
                         <li key={source.href} className="plus-ai-sources__item">
@@ -52,8 +52,8 @@ export const AiSources = ({ sources = [], target, defaultOpen = false, className
                         </li>
                     ))}
                 </ul>
-            </Collapsible.Panel>
-        </Collapsible.Root>
+            </CollapsiblePanel>
+        </Collapsible>
     );
 };
 
