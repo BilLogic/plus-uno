@@ -252,15 +252,15 @@ const Dialog = React.forwardRef(({
                                 {headerRow}
                                 <Tabs
                                     className="plus-dialog-tabs"
-                                    activeKey={tabState.current}
-                                    onSelect={tabState.select}
+                                    value={tabState.current}
+                                    onValueChange={tabState.select}
                                     aria-labelledby={labelledBy}
                                 >
                                     {tabs.map((tab) => (
                                         <Tabs.Tab
                                             key={tab.key}
-                                            eventKey={tab.key}
-                                            isDisabled={tab.disabled}
+                                            value={tab.key}
+                                            disabled={tab.disabled}
                                             id={tabId(tab.key)}
                                             {...(tab.key === tabState.current ? { 'aria-controls': panelId } : {})}
                                         >

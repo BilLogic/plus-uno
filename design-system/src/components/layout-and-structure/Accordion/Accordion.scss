@@ -3,7 +3,7 @@
 
 /*
  * Accordion Component Styles
- * Built on Base UI's Accordion (ADR-037); styled on `--ds-*` role tokens.
+ * Built on ui-sdk's Accordion; styled on `--ds-*` role tokens.
  *
  * Appearances:
  * - separated (default): each item is its own container on the card surface, stacked with a gap
@@ -11,7 +11,7 @@
  *
  * States:
  * - Default: surface bg, border
- * - Expanded ([data-panel-open] on the trigger): selected bg in grouped; separated stays plain
+ * - Expanded ([data-open] on the trigger): selected bg in grouped; separated stays plain
  * - Focus: 2px ring via the state mixin
  * - Pressed: neutral-subtle-pressed bg
  * - Disabled: 38% opacity (78% for flush)
@@ -41,7 +41,7 @@
             border-bottom-left-radius: var(--card-radius);
             border-bottom-right-radius: var(--card-radius);
 
-            .plus-accordion-trigger:not([data-panel-open]) {
+            .plus-accordion-trigger:not([data-open]) {
                 border-bottom-left-radius: var(--card-radius);
                 border-bottom-right-radius: var(--card-radius);
             }
@@ -94,10 +94,10 @@
             flex-shrink: 0;
             transform: rotate(0deg);
             transition: transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
-            @include no-travel('.plus-accordion .plus-accordion-trigger[data-panel-open] .plus-accordion-chevron');
+            @include no-travel('.plus-accordion .plus-accordion-trigger[data-open] .plus-accordion-chevron');
         }
 
-        &[data-panel-open] .plus-accordion-chevron {
+        &[data-open] .plus-accordion-chevron {
             transform: rotate(-180deg);
         }
 
@@ -109,7 +109,7 @@
 
         // --- EXPANDED STATE ---
         // Per design: selected background when expanded, including its own hover
-        &[data-panel-open] {
+        &[data-open] {
             background-color: var(--ds-background-selected);
 
             @include plus-state((
@@ -176,7 +176,7 @@
             color: var(--ds-text);
 
             // The open header stays plain: no selected fill.
-            &[data-panel-open] {
+            &[data-open] {
                 background-color: var(--ds-surface);
                 border-bottom-left-radius: 0;
                 border-bottom-right-radius: 0;

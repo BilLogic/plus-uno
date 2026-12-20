@@ -239,11 +239,11 @@ test('Tabs: neutral subtle hovered and pressed on every tab, focus a ring with n
   expectRule(TABS, '.plus-tab:focus-visible', { outline: DS_RING });
 
   // Selection rests on the bar and the ink, so a selected tab takes the same steps.
-  expectRule(TABS, `${DEFAULT_TAB}[data-active]:hover`, { 'background-color': hovered });
-  expectRule(TABS, `${DEFAULT_TAB}[data-active]:active`, { 'background-color': pressed });
+  expectRule(TABS, `${DEFAULT_TAB}[data-selected]:hover`, { 'background-color': hovered });
+  expectRule(TABS, `${DEFAULT_TAB}[data-selected]:active`, { 'background-color': pressed });
 
   // The docs canvas's forced states draw the same steps.
-  expectRule(TABS, '.plus-tab.pseudo-pressed:not([data-disabled]):not([data-active])', { 'background-color': pressed });
+  expectRule(TABS, '.plus-tab.pseudo-pressed:not([data-disabled]):not([data-selected])', { 'background-color': pressed });
   expectNoFill(TABS, '.plus-tab.pseudo-focus:not([data-disabled])');
 });
 

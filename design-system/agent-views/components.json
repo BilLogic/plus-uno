@@ -29,8 +29,8 @@
           "deprecated": null
         },
         {
-          "name": "defaultActiveKey",
-          "type": "string or array",
+          "name": "defaultValue",
+          "type": "string or number or array",
           "required": false,
           "default": null,
           "values": null,
@@ -38,12 +38,30 @@
           "deprecated": null
         },
         {
-          "name": "activeKey",
-          "type": "string or array",
+          "name": "defaultActiveKey",
+          "type": "string or number or array",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Controlled active key(s)",
+          "description": "Deprecated alias for `defaultValue`.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "string or number or array",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled open item key(s), or `null` for none",
+          "deprecated": null
+        },
+        {
+          "name": "activeKey",
+          "type": "string or number or array",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Deprecated alias for `value`.",
           "deprecated": null
         },
         {
@@ -77,12 +95,21 @@
           "deprecated": null
         },
         {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Callback `(value, details)` when open items change",
+          "deprecated": null
+        },
+        {
           "name": "onSelect",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Callback when active item changes",
+          "description": "Deprecated alias for `onValueChange`.",
           "deprecated": null
         },
         {
@@ -158,11 +185,18 @@
           "deprecated": false,
           "props": [
             {
-              "name": "eventKey",
-              "type": "string",
-              "required": true,
+              "name": "value",
+              "type": "string or number",
+              "required": false,
               "default": null,
               "description": "Unique key for this accordion item"
+            },
+            {
+              "name": "eventKey",
+              "type": "string or number",
+              "required": false,
+              "default": null,
+              "description": "Deprecated alias for `value`."
             },
             {
               "name": "header",
@@ -6255,12 +6289,30 @@
           "deprecated": null
         },
         {
+          "name": "open",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controls whether the surrounding lines show. Pair it with `onOpenChange`.",
+          "deprecated": null
+        },
+        {
           "name": "isExpanded",
           "type": "bool",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Controls whether the surrounding lines show. Pair it with `onToggle`.",
+          "description": "Deprecated alias for `open`.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Whether the surrounding lines start shown, when the block holds its own state.",
           "deprecated": null
         },
         {
@@ -6269,7 +6321,16 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Whether the surrounding lines start shown, when the block holds its own state.",
+          "description": "Deprecated alias for `defaultOpen`.",
+          "deprecated": null
+        },
+        {
+          "name": "onOpenChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(open, details)` when \"Show\" or \"Hide conversation around it\" is pressed.",
           "deprecated": null
         },
         {
@@ -6278,7 +6339,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the next expanded state when \"Show\" or \"Hide conversation around it\" is pressed.",
+          "description": "Deprecated alias for `onOpenChange`.",
           "deprecated": null
         },
         {
@@ -17018,12 +17079,30 @@
           "deprecated": null
         },
         {
+          "name": "defaultValue",
+          "type": "string or number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The `value` of the tab selected at first, for uncontrolled use.",
+          "deprecated": null
+        },
+        {
           "name": "defaultActiveKey",
           "type": "string or number",
           "required": false,
           "default": null,
           "values": null,
-          "description": "The `eventKey` of the tab selected at first, for uncontrolled use.",
+          "description": "Deprecated alias for `defaultValue`.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "string or number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The `value` of the selected tab, for controlled use. Pair it with `onValueChange`.",
           "deprecated": null
         },
         {
@@ -17032,7 +17111,16 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The `eventKey` of the selected tab, for controlled use. Pair it with `onSelect`.",
+          "description": "Deprecated alias for `value`.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` whenever selection moves.",
           "deprecated": null
         },
         {
@@ -17041,7 +17129,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the newly selected `eventKey` whenever selection moves.",
+          "description": "Deprecated alias for `onValueChange`.",
           "deprecated": null
         }
       ],
@@ -17109,11 +17197,18 @@
           "deprecated": false,
           "props": [
             {
+              "name": "value",
+              "type": "string or number",
+              "required": false,
+              "default": null,
+              "description": "Identifies this tab; matched against the root's `value`/`defaultValue`."
+            },
+            {
               "name": "eventKey",
               "type": "string or number",
-              "required": true,
+              "required": false,
               "default": null,
-              "description": "Identifies this tab; matched against the root's `activeKey`/`defaultActiveKey`."
+              "description": "Deprecated alias for `value`."
             },
             {
               "name": "children",
@@ -17123,11 +17218,18 @@
               "description": "The tab's label."
             },
             {
-              "name": "isDisabled",
+              "name": "disabled",
               "type": "bool",
               "required": false,
               "default": null,
               "description": "Disables this tab: it cannot be selected."
+            },
+            {
+              "name": "isDisabled",
+              "type": "bool",
+              "required": false,
+              "default": null,
+              "description": "Deprecated alias for `disabled`."
             },
             {
               "name": "className",
@@ -17144,11 +17246,18 @@
           "deprecated": false,
           "props": [
             {
+              "name": "value",
+              "type": "string or number",
+              "required": false,
+              "default": null,
+              "description": "Matches the `Tab` with the same `value`."
+            },
+            {
               "name": "eventKey",
               "type": "string or number",
-              "required": true,
+              "required": false,
               "default": null,
-              "description": "Matches the `Tab` with the same `eventKey`."
+              "description": "Deprecated alias for `value`."
             },
             {
               "name": "children",
