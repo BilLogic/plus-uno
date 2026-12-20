@@ -209,7 +209,7 @@ const ChatLayer = ({ open, onClose, presentation }) => {
                 ref={setNode}
                 className={fullscreen ? 'plus-ai-chat__fullscreen' : 'plus-ai-chat__floating'}
                 aria-label={title}
-                initialFocus={() => node?.querySelector('textarea') ?? undefined}
+                initialFocus="textarea"
             >
                 <ChatSurface presentation={presentation} />
             </DialogContent>
