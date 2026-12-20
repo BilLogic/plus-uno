@@ -15,8 +15,11 @@ import * as stories from './Tooltip.stories.jsx';
 
 const { ShowHandedBack } = composeStories(stories);
 
-afterEach(() => {
+// Each test starts on an empty page. A story run stays mounted until the next one starts, so it is unmounted
+// first (loading a story runs the last run's cleanups), and its open or closing popup leaves the page with it.
+afterEach(async () => {
     cleanup();
+    await ShowHandedBack.load();
     document.body.innerHTML = '';
 });
 

@@ -895,6 +895,8 @@ export const ModalClosesOverlaySidebarAt768 = {
         await userEvent.click(p.toggle);
         await waitFor(() => expect(p.sidebar()).not.toBeNull());
         await expect(getComputedStyle(p.sidebar()).position, 'an overlay, not docked').toBe('absolute');
+        // The Sidebar takes focus a frame after it opens; moving on sooner would send Enter to its toggle.
+        await waitFor(() => expect(p.toggle, 'focus follows to the Sidebar\'s toggle').toHaveFocus());
 
         const trigger = p.canvas.getByRole('button', { name: 'Page settings' });
         trigger.focus();
