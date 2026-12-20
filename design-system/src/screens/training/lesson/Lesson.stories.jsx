@@ -548,7 +548,7 @@ export const CheckYourself = {
 export const DoneLessonReopened = {
     name: 'Done lesson reopened',
     args: {
-        isReadOnly: true,
+        readOnly: true,
         lesson: DRAWN_DONE_LESSON,
         question: DRAWN_QUESTION,
         defaultAnswer: DRAWN_ANSWER,
@@ -998,7 +998,7 @@ export const TestDoneLessonReadOnly = {
     name: 'Test: read-only mode has no edit controls, Back and Next work, and sections are reachable',
     tags: TEST,
     args: {
-        isReadOnly: true,
+        readOnly: true,
         lesson: DRAWN_DONE_LESSON,
         question: DRAWN_QUESTION,
         defaultAnswer: DRAWN_ANSWER,

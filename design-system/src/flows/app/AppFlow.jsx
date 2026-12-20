@@ -488,7 +488,7 @@ const AppFlow = ({
                 feedback={session.currentFeedback}
                 feedbackUsed={session.currentFeedbackUsed}
                 rating={session.currentRating}
-                isReadOnly={session.isReadOnly}
+                readOnly={session.isReadOnly}
                 saved={!session.saveFailed}
                 saveFailed={session.saveFailed}
                 onSidebarChange={setFormSidebar}
@@ -884,7 +884,7 @@ const AppFlow = ({
                         />
                     {host ? (
                         <PanelOverlay
-                            isOpen={isInboxOpen}
+                            open={isInboxOpen}
                             onOpenChange={handleInboxOpenChange}
                             placement="start"
                             label="Inbox"

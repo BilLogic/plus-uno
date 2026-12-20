@@ -949,7 +949,7 @@ describe('Training › LessonView', () => {
         it('renders answer as plain text under Your answer without textarea, Revise button, or feedback counter', () => {
             render(
                 <LessonView
-                    isReadOnly
+                    readOnly
                     lesson={DRAWN_DONE_LESSON}
                     question={DRAWN_QUESTION}
                     defaultAnswer={DRAWN_ANSWER}
@@ -978,7 +978,7 @@ describe('Training › LessonView', () => {
                     lesson={lastSectionLesson}
                     question={DRAWN_QUESTION}
                     defaultAnswer={DRAWN_ANSWER}
-                    isReadOnly={false}
+                    readOnly={false}
                 />,
             );
             expect(screen.getByRole('button', { name: 'Finish' })).toBeInTheDocument();
@@ -988,7 +988,7 @@ describe('Training › LessonView', () => {
                     lesson={lastSectionLesson}
                     question={DRAWN_QUESTION}
                     defaultAnswer={DRAWN_ANSWER}
-                    isReadOnly={true}
+                    readOnly={true}
                 />,
             );
             expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();
@@ -1001,7 +1001,7 @@ describe('Training › LessonView', () => {
             const user = userEvent.setup();
             render(
                 <LessonView
-                    isReadOnly
+                    readOnly
                     lesson={DRAWN_DONE_LESSON}
                     question={DRAWN_QUESTION}
                     defaultAnswer={DRAWN_ANSWER}
@@ -1034,7 +1034,7 @@ describe('Training › LessonView', () => {
             const user = userEvent.setup();
             render(
                 <LessonView
-                    isReadOnly
+                    readOnly
                     lesson={DRAWN_DONE_LESSON}
                     question={DRAWN_QUESTION}
                     defaultAnswer={DRAWN_ANSWER}
@@ -1058,7 +1058,7 @@ describe('Training › LessonView', () => {
         it('shows feedback card with submitted rating line and check icon, without FeedbackRating controls', () => {
             render(
                 <LessonView
-                    isReadOnly
+                    readOnly
                     lesson={DRAWN_DONE_LESSON}
                     question={DRAWN_QUESTION}
                     defaultAnswer={DRAWN_ANSWER}
@@ -1081,7 +1081,7 @@ describe('Training › LessonView', () => {
         it('shows submitted rating line for not-helpful without follow-up textbox or Send button', () => {
             render(
                 <LessonView
-                    isReadOnly
+                    readOnly
                     lesson={DRAWN_DONE_LESSON}
                     question={DRAWN_QUESTION}
                     defaultAnswer={DRAWN_ANSWER}
@@ -1102,7 +1102,7 @@ describe('Training › LessonView', () => {
         it('renders read-only check-yourself question as plain text with model-answer line when correct and no RadioGroup', () => {
             const { rerender } = render(
                 <LessonView
-                    isReadOnly
+                    readOnly
                     lesson={DRAWN_DONE_LESSON}
                     question={DRAWN_CHECK_YOURSELF_QUESTION}
                     answer={DRAWN_CHECK_YOURSELF_ANSWER}
@@ -1120,7 +1120,7 @@ describe('Training › LessonView', () => {
             // When choice is not the correct one, model-answer line is not shown
             rerender(
                 <LessonView
-                    isReadOnly
+                    readOnly
                     lesson={DRAWN_DONE_LESSON}
                     question={DRAWN_CHECK_YOURSELF_QUESTION}
                     answer="“This is easy, you’ll get it.”"

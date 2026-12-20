@@ -122,7 +122,7 @@ const QuizStep = ({ module, question, entry, onPick, readOnly = false, notice })
                 <Group
                     aria-labelledby={headingId}
                     appearance="soft"
-                    isReadOnly={readOnly}
+                    readOnly={readOnly}
                     options={question.options}
                     value={selected}
                     onChange={(value) => onPick(question, value)}
@@ -229,7 +229,7 @@ const ReflectStep = ({ module, value, onChange, readOnly, notice }) => {
                     isLabelHidden
                     rows={6}
                     value={value}
-                    isReadOnly={readOnly}
+                    readOnly={readOnly}
                     onChange={(event) => onChange(event.target.value)}
                 />
                 <div className="body-sm" style={meta}>Your answer finishes this module. Your supervisor can read it.</div>
