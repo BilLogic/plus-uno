@@ -160,6 +160,8 @@ export default defineConfig({
             '@ui-sdk/react/carousel',
             '@ui-sdk/react/checkbox',
             '@ui-sdk/react/collapsible',
+            '@ui-sdk/react/color',
+            '@ui-sdk/react/color-picker',
             '@ui-sdk/react/combobox',
             '@ui-sdk/react/field',
             '@ui-sdk/react/hover-card',

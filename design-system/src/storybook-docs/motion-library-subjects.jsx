@@ -18,6 +18,7 @@ import {
     CheckboxGroup,
     ChoiceGrid,
     CloseButton,
+    ColorPicker,
     DatePicker,
     DateTimePicker,
     DropdownMenu,
@@ -290,6 +291,16 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             ]}
             value={step === 'landing' ? ['fractions', 'decimals'] : ['fractions']}
             onChange={NOOP}
+        />
+    ),
+
+    ColorPicker: ({ step }) => (
+        <ColorPicker
+            label="School color"
+            value="#2272ba"
+            invalid={step === 'landing'}
+            errorMessage="Pick a color no other school uses."
+            onValueChange={NOOP}
         />
     ),
 

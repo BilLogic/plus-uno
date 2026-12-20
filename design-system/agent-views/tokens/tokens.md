@@ -168,6 +168,9 @@ Tokens one component owns, named for it.
 --choice-grid-control-size-10  /* Size of the control in a ChoiceGrid with size 12. */
 --choice-grid-control-size-12  /* Size of the control in a ChoiceGrid with size 14 or 16. */
 --choice-tile-width  /* Width of a choice tile in a Radio, RadioGroup, Checkbox or CheckboxGroup with tile appearance. */
+--color-picker-area-height  /* Height of the area people drag in to choose a color in a Color picker. */
+--color-picker-thumb-size  /* Diameter of the dot that marks the color in a Color picker's area and hue slider. */
+--color-picker-track-height  /* Height of the hue slider in a Color picker. */
 --comment-gap  /* Horizontal gap between a Comment avatar and body, and between its actions. */
 --comment-pad  /* Padding around a Comment. */
 --comment-replies-indent  /* Indentation and inner padding of nested replies in a Comment. */

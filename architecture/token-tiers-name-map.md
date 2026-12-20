@@ -328,6 +328,9 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Timeline | `--timeline-dot-size` |  |
 | Timeline | `--timeline-event-radius` |  |
 | Timeline | `--timeline-gap` |  |
+| Color picker | `--color-picker-area-height` |  |
+| Color picker | `--color-picker-track-height` |  |
+| Color picker | `--color-picker-thumb-size` |  |
 | Avatar | `--avatar-size-96` |  |
 | Avatar | `--avatar-size-128` |  |
 | Spinner | `--spinner-size-sm` |  |

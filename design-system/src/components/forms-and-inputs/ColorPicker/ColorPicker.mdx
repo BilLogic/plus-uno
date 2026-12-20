@@ -1,0 +1,236 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as ColorPickerStories from './ColorPicker.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+import MotionSection from '@/storybook-docs/motion-section.jsx';
+
+<Meta of={ColorPickerStories} tags={['dev']} />
+
+<Title />
+Choose a color by picking a preset, dragging or typing.
+
+<DocsTabs of={ColorPickerStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/ColorPicker"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={ColorPickerStories.InUse} title="School color" description="A color picker inside a card holding a partner school's color." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## States
+
+<ComponentExample of={ColorPickerStories.Closed} title="Closed" description="At rest showing the color chip, hex value, and chevron." />
+
+<ComponentExample of={ColorPickerStories.Presets} title="Presets" description="Opens to the ten PLUS preset colors in one row with the picked one checked." />
+
+<ComponentExample of={ColorPickerStories.Custom} title="Custom color" description="Expands to the saturation and brightness area, hue slider, and Hex field." />
+
+<ComponentExample of={ColorPickerStories.Invalid} title="Invalid" description="Danger border, alert icon, and error message below the field." />
+
+<ComponentExample of={ColorPickerStories.Disabled} title="Disabled" description="Dimmed field and chip that ignore clicks and do not submit." />
+
+<ComponentExample of={ColorPickerStories.Focused} title="Focused" description="Draws the focus ring around the field button." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Space and presets
+
+<ComponentExample of={ColorPickerStories.Narrow} title="Narrow space" description="Wraps the ten presets into two even rows of five inside narrow containers." />
+
+<ComponentExample of={ColorPickerStories.OwnPresets} title="Custom presets" description="Accepts a smaller or tailored list of presets, switching to a dark check on light colors." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Motion
+
+<MotionSection component="ColorPicker" />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={ColorPickerStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+No PLUS screen uses `ColorPicker` yet. Use it when a form needs to store a specific color as data, such as a partner school's color.
+
+A picked color is saved as it is and does not change in dark mode, unlike a color token. Because it stays fixed across color modes, never use a picked color for text or for status.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- `TagInput`: a tag's color is chosen in `TagInput`'s own option menu, from the ten named tag colors, so never put a `ColorPicker` there.
+- `Select` or `RadioGroup`: use when the choice is a named category that happens to have a color.
+- `ColorPicker`: use when the color itself is the data and any color may be right.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Field.** A button showing the color chip, uppercase hex text, and a chevron.
+2. **Presets** (`presets`). A row or grid of color swatches shown at the top of the popup.
+3. **Custom color.** A button below the presets that reveals the custom color controls.
+4. **Area.** A two-dimensional surface for picking saturation and brightness.
+5. **Hue.** A horizontal slider for picking the base hue.
+6. **Hex.** A text field with a live color chip for typing or copying a hex code.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Standard field border and fill with the current color in the chip.</td></tr>
+<tr><td>Open</td><td>The field shows the focus state and the popup opens below with preset swatches.</td></tr>
+<tr><td>Custom</td><td>Pressing Custom color replaces the button with the area, hue slider, and Hex input.</td></tr>
+<tr><td>Invalid</td><td>Danger border, focus ring, and alert icon on the field with the error message below.</td></tr>
+<tr><td>Disabled</td><td>Dimmed field and chip; clicks do not open the popup and forms omit the value.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Field value gap</td><td><code>--field-gap</code></td></tr>
+<tr><td>Color chip</td><td><code>--icon-md</code>, <code>--radius-sm</code>, <code>--border-width-default</code>, <code>--ds-border</code></td></tr>
+<tr><td>Disabled chip</td><td><code>--ds-background-disabled</code>, <code>--ds-border-disabled</code></td></tr>
+<tr><td>Popup width</td><td><code>--field-width-md</code>, <code>--field-width-xl</code>, <code>--popup-gap-screen</code></td></tr>
+<tr><td>Panel spacing</td><td><code>--stack-lg</code></td></tr>
+<tr><td>Preset swatch</td><td><code>--control-sm</code>, <code>--radius-control-sm</code>, <code>--ds-border</code>, <code>--ds-border-input</code></td></tr>
+<tr><td>Preset check</td><td><code>--ds-icon-inverse</code>, <code>--ds-icon</code></td></tr>
+<tr><td>Color area</td><td><code>--color-picker-area-height</code>, <code>--radius-lg</code>, <code>--color-area-background</code></td></tr>
+<tr><td>Hue slider</td><td><code>--color-picker-track-height</code>, <code>--radius-full</code>, <code>--color-slider-spectrum</code></td></tr>
+<tr><td>Slider thumbs</td><td><code>--color-picker-thumb-size</code>, <code>--border-width-selected</code>, <code>--ds-shadow-raised</code>, <code>--focus-ring-width</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Show presets first.
+
+Start on the preset swatches so most people can pick a balanced color in one click without opening sliders.
+
+### Save on commit, not on every step.
+
+Use `onValueChange` to update preview state while dragging, and save to the server in `onValueCommit` once the drag or typed entry finishes.
+
+### Show the color's effect near the field.
+
+Preview how the color looks on a badge, avatar, or card beside the field so people can judge contrast before saving.
+
+### Do not give meaning by color alone.
+
+Always pair a chosen color with a visible name or label so information stays clear without relying on color perception.
+
+```jsx
+const [color, setColor] = useState('#2a6fb0');
+
+<ColorPicker
+    label="School color"
+    value={color}
+    onValueChange={setColor}
+    onValueCommit={(nextColor) => saveSchoolColor(nextColor)}
+/>
+```
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Use a short label naming what the color is for, like "School color".</td><td>Label the field "Pick a hex color" or explain how sliders work in the caption.</td></tr>
+<tr><td>Tell people where the color appears, like "Shows beside the school's name."</td><td>Use a picked color for status badges or body text.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **Named color and hex.** The field button announces the label, a plain-language color name, and the hex code.
+- **Preset navigation.** Arrow keys move between preset swatches without changing the value, and Enter picks the focused preset.
+- **Area and hue controls.** In the area, Left and Right change saturation while Up and Down change brightness. On the hue slider, arrow keys step through the spectrum.
+- **Larger steps and jumps.** Holding Shift makes bigger steps, and Page Up, Page Down, Home, and End jump further or to the ends.
+- **Escape behavior.** Pressing Escape in Hex puts the previous valid text back; pressing Escape again closes the popup and returns focus to the field.
+- **Invalid entry announcement.** Text that is not an opaque color reverts to the last valid color and is announced in a status region.
+- **Agent readable and controllable.** Exposes the field name, hex value, color name, presets, open state, disabled state, and invalid state to agents, and lets agents set the color directly.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `TagInput`: manages tags and their built-in color choices.
+- `Select`: use when choosing from a fixed list of named categories.
+- `TextField`: use for general text or codes that are not colors.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

@@ -1580,6 +1580,27 @@
           }
         },
         {
+          "name": "Color/picker-area-height",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--color-picker-area-height)"
+          }
+        },
+        {
+          "name": "Color/picker-track-height",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--color-picker-track-height)"
+          }
+        },
+        {
+          "name": "Color/picker-thumb-size",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--color-picker-thumb-size)"
+          }
+        },
+        {
           "name": "Avatar/size-96",
           "resolvedType": "FLOAT",
           "codeSyntax": {
