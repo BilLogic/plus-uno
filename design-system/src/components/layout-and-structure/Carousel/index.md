@@ -79,8 +79,8 @@ Autoplay moves on whether or not a person finished. Turn it off with `autoplay={
 - **Each indicator step is a button.** The `ProgressIndicator` is a group named
   "Choose a slide"; each button is named with the slide number and title, and
   the current one carries `aria-current="step"`.
-- **Only the active slide is read.** Each slide is a group; the others are
-  `aria-hidden` and inert, so focus never lands behind the front card.
+- **Only the active slide is read.** Each slide is a group; the content of
+  the others is `aria-hidden` and inert, so focus never lands behind the front card.
 - **Keyboard focus stops rotation.** Tabbing into the carousel stops
   autoplay so nothing moves under a keyboard user; pressing Play starts it
   again.

@@ -370,7 +370,7 @@ export const HoverHolds = {
     },
 };
 
-/** Only the active slide is in the accessibility tree; the others are hidden and inert. */
+/** Only the active slide's content is in the accessibility tree; the others' is hidden and inert. */
 export const InactiveSlidesHidden = {
     render: () => <CarouselFrame autoplay={false} />,
     play: async ({ canvasElement }) => {
@@ -380,12 +380,13 @@ export const InactiveSlidesHidden = {
             expect(item).toHaveAttribute('role', 'group');
             expect(item).toHaveAttribute('aria-roledescription', 'slide');
             expect(item).toHaveAttribute('aria-label', `${k + 1} of 5`);
+            const slide = item.querySelector('.plus-carousel-slide');
             const card = item.querySelector('.plus-carousel-card');
             if (k === 0) {
-                expect(item).not.toHaveAttribute('aria-hidden');
+                expect(slide).not.toHaveAttribute('aria-hidden');
                 expect(card.inert).toBe(false);
             } else {
-                expect(item).toHaveAttribute('aria-hidden', 'true');
+                expect(slide).toHaveAttribute('aria-hidden', 'true');
                 expect(card.inert).toBe(true);
             }
         });

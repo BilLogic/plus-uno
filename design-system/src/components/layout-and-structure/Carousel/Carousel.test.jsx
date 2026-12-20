@@ -158,12 +158,13 @@ describe('Carousel (ui-sdk)', () => {
 
         const items = [...container.querySelectorAll('.plus-carousel-item')];
         items.forEach((item, k) => {
+            const slide = item.querySelector('.plus-carousel-slide');
             const card = item.querySelector('.plus-carousel-card');
             if (k === 0) {
-                expect(item).not.toHaveAttribute('aria-hidden');
+                expect(slide).not.toHaveAttribute('aria-hidden');
                 expect(card).not.toHaveAttribute('inert');
             } else {
-                expect(item).toHaveAttribute('aria-hidden', 'true');
+                expect(slide).toHaveAttribute('aria-hidden', 'true');
                 expect(card).toHaveAttribute('inert');
             }
         });
