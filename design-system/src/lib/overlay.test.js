@@ -503,6 +503,14 @@ describe('useSurfaceLayer with anywhere', () => {
         expect(onEscape).not.toHaveBeenCalled();
     });
 
+    it('still hears it after a surface without anywhere opens beside it', () => {
+        const onEscape = vi.fn();
+        renderHook(() => useSurfaceLayer({ open: true, anywhere: true, onEscape }));
+        renderHook(() => useSurfaceLayer({ open: true, onEscape: () => {} }));
+        document.body.dispatchEvent(escape());
+        expect(onEscape).toHaveBeenCalledTimes(1);
+    });
+
     it('lets only the last of two hosts hear it', () => {
         const first = vi.fn();
         const second = vi.fn();

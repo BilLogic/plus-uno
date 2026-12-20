@@ -94,11 +94,18 @@ describe('PanelOverlay', () => {
         expect(other).toHaveFocus();
     });
 
-    it('closes on a press on blank page and gives focus back to the trigger', async () => {
+    it('closes on a press on blank page and does not pull focus back to the trigger', async () => {
         const { user, trigger } = await openIt();
         await user.click(document.body);
         await waitFor(() => expect(screen.queryByRole('complementary')).toBeNull());
-        expect(trigger).toHaveFocus();
+        await new Promise((resolve) => { setTimeout(resolve, 50); });
+        expect(trigger).not.toHaveFocus();
+
+        // The next close gives it back again.
+        await user.click(trigger);
+        await waitFor(() => expect(screen.getByRole('complementary')).toContainElement(document.activeElement));
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(trigger).toHaveFocus());
     });
 
     it('leaves a press on the trigger to the trigger toggle', async () => {

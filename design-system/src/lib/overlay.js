@@ -323,8 +323,8 @@ const BOUNDED_COLLISION_PADDING = -10000;
 // Escape events that ui-sdk prevented before onOpenChange ran, but the layer
 // kept itself open and let the press go to enclosing surfaces.
 const letGoEscapes = new WeakSet();
-// Open dismissible ui-sdk layers ({ owner, surface, takesFocus, close }) so Panel, Section
-// and Sidebar (Base UI or their own listeners) know an inner layer will take Escape.
+// Open dismissible ui-sdk layers ({ owner, surface, takesFocus, close }) so a Section
+// and the Sidebar (Base UI or their own listeners) know an inner layer will take Escape.
 const openDismissibleLayers = new Set();
 
 /** Open surfaces in `registry` opened from inside `root`, however deep. */
@@ -353,7 +353,8 @@ const holds = (entry, target) => Boolean(entry.owner?.contains?.(target) || entr
  * True when an Escape press belongs to a ui-sdk layer rather than to the Modal,
  * Panel or Sidebar asking: one already handled it (prevented and not let go),
  * one that is open holds focus, or one opened from inside `surface` is still
- * open. Pinned (`dismissible={false}`) layers never count.
+ * open. Pinned (`dismissible={false}`) layers never count, and neither does the
+ * Modal, Panel or chat around `surface`: what is inside closes first.
  *
  * @param {KeyboardEvent | null | undefined} event
  * @param {Element | null | undefined} surface
@@ -367,6 +368,7 @@ export function escapeIsTaken(event, surface) {
 /** Whether an open layer other than `skip` holds the event's target or was opened from inside `surface`. */
 function layerTakesEscape(event, surface, skip) {
     return [...openDismissibleLayers].some((entry) => entry !== skip
+        && !(entry.isHost && surface && entry.surface?.contains(surface))
         && ((event?.target && holds(entry, event.target))
             || (surface && (surface.contains(entry.owner) || surface.contains(entry.surface)))));
 }
@@ -392,7 +394,7 @@ export const closeDetails = (reason, event) => {
  * `anywhere` is for a non-modal surface: ui-sdk hears Escape for it only while
  * focus is inside, and people also expect it from the page beside it. Then a
  * plain Escape that nobody prevented also reaches `onEscape`, if this is the last
- * open surface and no Modal is open. The hook prevents it first, so one press
+ * such surface and no Modal is open. The hook prevents it first, so one press
  * closes one thing.
  *
  * @param {{ open: boolean, owner?: Element | null, surface?: Element | null, anywhere?: boolean, onEscape?: (event: KeyboardEvent) => void }} options
@@ -402,9 +404,9 @@ export function useSurfaceLayer({ open, owner, surface, anywhere = false, onEsca
     latest.current = onEscape;
     useEffect(() => {
         if (!open) return undefined;
-        const entry = { owner, surface, takesFocus: true, isHost: true };
+        const entry = { owner, surface, takesFocus: true, isHost: true, anywhere };
         openDismissibleLayers.add(entry);
-        const isLastHost = () => [...openDismissibleLayers].reverse().find((other) => other.isHost) === entry;
+        const isLastHost = () => [...openDismissibleLayers].reverse().find((other) => other.isHost && other.anywhere) === entry;
         const onKeyDown = (event) => {
             if (event.key !== 'Escape') return;
             const letGo = letGoEscapes.has(event);
@@ -422,7 +424,7 @@ export function useSurfaceLayer({ open, owner, surface, anywhere = false, onEsca
 }
 
 /** The element a value names: an element, a ref or a function returning one. */
-export function resolveElement(anchor) {
+function resolveElement(anchor) {
     if (typeof anchor === 'function') return anchor();
     if (anchor && typeof anchor === 'object' && 'current' in anchor) return anchor.current;
     return anchor;
@@ -528,10 +530,20 @@ function focusLeftAnotherLayer(details, surface, owner) {
 function focusedSibling(event, owner) {
     const target = event?.target;
     if (!target) return undefined;
-    // A Modal's entry never takes an Escape from a popup opened inside it.
+    // A host (a Modal, a floating Panel, an AI chat) never takes an Escape from a popup opened inside it.
     const entries = [...openDismissibleLayers].filter((entry) => entry.takesFocus && !entry.isHost && holds(entry, target));
     if (entries.some((entry) => entry.owner === owner || entry.surface?.contains(owner))) return undefined;
     return entries.at(-1);
+}
+
+/** The element `value` names, read again after each layout, since a ref is empty on the first render. */
+export function useResolvedElement(value) {
+    const [element, setElement] = useState(() => resolveElement(value));
+    useLayoutEffect(() => {
+        const next = resolveElement(value);
+        setElement((prev) => (prev === next ? prev : next));
+    });
+    return element;
 }
 
 /**
@@ -563,11 +575,7 @@ export function useLayer({
         setSurfaceNode(node);
     }, []);
 
-    const [anchorElement, setAnchorElement] = useState(() => resolveElement(anchor));
-    useLayoutEffect(() => {
-        const next = resolveElement(anchor);
-        setAnchorElement((prev) => (prev === next ? prev : next));
-    });
+    const anchorElement = useResolvedElement(anchor);
 
     const fromNode = triggerNode ?? (anchorElement?.nodeType ? anchorElement : null);
     const bounded = useBoundedOverlay({ container, fromNode });

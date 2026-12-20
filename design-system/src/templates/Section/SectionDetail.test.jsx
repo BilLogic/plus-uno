@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import { Button, ButtonItem, DropdownMenu } from '@/components';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
+import Modal from '../Modal/Modal';
 import Section from './Section';
 
 /**
@@ -140,6 +141,23 @@ describe('Section detail (inline expand)', () => {
         more.focus();
         await userEvent.keyboard('{Escape}');
         expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('closes the detail before the Modal around it', async () => {
+        const onClose = vi.fn();
+        render(
+            <Modal
+                open
+                title="Students"
+                onClose={onClose}
+                body={<Section title="Ava Thompson" detail={<button type="button">Goal</button>} defaultDetailOpen>Body</Section>}
+            />,
+        );
+        const goal = await screen.findByRole('button', { name: 'Goal' });
+        goal.focus();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('button', { name: 'Goal' })).toBeNull());
+        expect(onClose).not.toHaveBeenCalled();
     });
 
     it('draws no detail wrapper on a plain Section or when detail is null', () => {

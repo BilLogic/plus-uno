@@ -1,8 +1,8 @@
-import React, { createContext, useContext, useLayoutEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
-import { useSurfaceLayer, pageLayerProps, getOverlayPortalRoot, resolveElement, isPressInRaisedOverlay, closeDetails } from '@/lib/overlay';
+import { useSurfaceLayer, pageLayerProps, getOverlayPortalRoot, useResolvedElement, openOverlayCount, closeDetails } from '@/lib/overlay';
 import { warnRenamed } from '@/lib/legacyProps';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
@@ -56,7 +56,7 @@ export const PANEL_PLACEMENTS = ['start', 'end'];
  * - It is a non-modal ui-sdk Dialog: the page stays usable and nothing is inert.
  *   Escape closes it from inside or beside it, and a press outside closes it. A
  *   press on the trigger is the trigger's own toggle. Closing returns focus to
- *   the trigger, unless the press landed on another control, which keeps focus.
+ *   the trigger, except after a press outside, which leaves it where it landed.
  * - It fades in and out on `appearance.fast`, like a menu: a keyboard open
  *   shows with no animation, and in-app Reduced mode shows it with none at all.
  *
@@ -80,28 +80,27 @@ export const PanelOverlay = ({
     const reduced = useMotionReduced();
     const keyboard = useKeyboardOpen(open);
 
-    // The element `container` names, read after layout like `useLayer` reads its anchor.
-    const [resolved, setResolved] = useState(() => (container == null ? null : resolveElement(container)));
-    useLayoutEffect(() => {
-        const next = container == null ? null : resolveElement(container);
-        setResolved((prev) => (prev === next ? prev : next));
-    });
+    const resolved = useResolvedElement(container);
     const host = container == null ? getOverlayPortalRoot() : resolved;
     const visible = open && Boolean(host);
 
     const [panelNode, setPanelNode] = useState(null);
+    // A press outside leaves focus where it landed; every other close gives it back to the trigger.
+    const [pressedOutside, setPressedOutside] = useState(false);
+    useEffect(() => { if (visible) setPressedOutside(false); }, [visible]);
 
     const handleOpenChange = (next, details) => {
         if (next) return;
         if (details?.reason === 'outside-press') {
             const target = details.event?.target;
-            // The trigger toggles by itself; a Modal raised from the panel owns presses in it.
-            if (triggerRef?.current?.contains(target) || isPressInRaisedOverlay(target, panelNode)) {
+            // The trigger toggles by itself; an open Modal owns every press.
+            if (triggerRef?.current?.contains(target) || openOverlayCount() > 0) {
                 details.cancel();
                 return;
             }
         }
         onOpenChange?.(false, details);
+        if (details?.reason === 'outside-press' && !details.canceled) setPressedOutside(true);
     };
 
     useSurfaceLayer({
@@ -110,7 +109,7 @@ export const PanelOverlay = ({
         surface: panelNode,
         anywhere: true,
         onEscape: (event) => {
-            if (isPressInRaisedOverlay(event.target, panelNode)) return;
+            if (openOverlayCount() > 0) return;
             onOpenChange?.(false, closeDetails('escape-key', event));
         },
     });
@@ -139,7 +138,7 @@ export const PanelOverlay = ({
             <DialogContent
                 {...pageLayerProps('--layer-dialog')}
                 ref={setPanelNode}
-                finalFocus={() => triggerRef?.current ?? undefined}
+                finalFocus={pressedOutside ? 'none' : () => triggerRef?.current}
                 render={drawPanel}
             />
         </Dialog>
