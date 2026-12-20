@@ -54,8 +54,9 @@ export const STATIC = new Set([
   'AiIcon', 'Code', 'CodeBlock', 'DateTag', 'Fieldset', 'Heading', 'Icon', 'Illustration', 'Image',
   'Logo', 'Object', 'VisuallyHidden', 'Facts', 'ProvenanceIndicator', 'EvidenceBlock', 'FeedbackRating', 'AiQuestionBlock',
   // The motion docs' "No motion" list (05-components.md): they never move.
+  'Timeline',
   'Avatar', 'AvatarGroup', 'ButtonGroup', 'Comment', 'CompetencyTag', 'CountTag', 'Dialog', 'EmptyState', 'FooterActions',
-  'RichTextEditor', 'ScrollBar', 'StaticTable', 'StatusTag', 'Tag', 'TagGroup', 'Tile', 'Timeline',
+  'RichTextEditor', 'ScrollBar', 'StaticTable', 'StatusTag', 'Tag', 'TagGroup', 'Tile',
 ]);
 
 const TIERS = ['component', 'pattern', 'template'];
