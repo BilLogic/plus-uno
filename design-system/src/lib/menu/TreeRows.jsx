@@ -139,7 +139,8 @@ const TreeRows = ({
                                     aria-labelledby={labelledBy}
                                     aria-describedby={messageId}
                                     elemBefore={elemBefore}
-                                    elemAfter={hasAfter ? <span id={afterId}>{elemAfter}</span> : undefined}
+                                    // The space keeps the label and the count two words when the row is read or copied.
+                                    elemAfter={hasAfter ? <span id={afterId}>{' '}{elemAfter}</span> : undefined}
                                 />
                                 <AnimatePresence initial={false}>
                                     {showMessage && (
