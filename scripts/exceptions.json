@@ -303,18 +303,6 @@
         }
       ]
     },
-    "check:prop-names": {
-      "allowed": [
-        {
-          "at": "PromptInput.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Suggestion.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        }
-      ]
-    },
     "check:docs": {
       "vendored": [
         {
@@ -478,10 +466,6 @@
     "check:agent-layer": {
       "allowed": [
         {
-          "at": "AiNoteCleanup",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "ChangeTag",
           "reason": "display only: it names onClick only to refuse it"
         },
@@ -495,10 +479,6 @@
         },
         {
           "at": "Dialog",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "FeedbackRating",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -535,15 +515,11 @@
         },
         {
           "at": "PromptStarters",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+          "reason": "draws Suggestion, which has the agent layer; the check reads only its own files"
         },
         {
           "at": "StatusTag",
           "reason": "draws Dropdown menu, which has the agent layer; the check reads only its own files"
-        },
-        {
-          "at": "Suggestion",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
           "at": "Table",

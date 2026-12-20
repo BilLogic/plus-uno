@@ -104,6 +104,6 @@ export const Asked = {
         const body = within(document.body);
         await userEvent.click(await body.findByRole('button', { name: /^Summarize this session/ }, { timeout: 5000 }));
         await userEvent.click(body.getByRole('button', { name: /^Send/ }));
-        await waitFor(() => expect(body.getByText(/inverse operations/)).toBeInTheDocument(), { timeout: 5000 });
+        await waitFor(() => expect(within(body.getByRole('log')).getByText(/inverse operations/)).toBeInTheDocument(), { timeout: 5000 });
     }),
 };

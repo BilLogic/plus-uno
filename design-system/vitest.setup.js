@@ -19,3 +19,21 @@ if (typeof document !== 'undefined' && typeof HTMLElement.prototype.showPopover 
     shown.textContent = '[popover] { display: block; }';
     document.head.append(shown);
 }
+
+// jsdom has no `ResizeObserver`; a ui-sdk scroll area watches its size with one.
+if (typeof globalThis.ResizeObserver === 'undefined') {
+    globalThis.ResizeObserver = class ResizeObserver {
+        observe() {}
+
+        unobserve() {}
+
+        disconnect() {}
+    };
+}
+
+// jsdom has no `Element.scrollTo`; a ui-sdk scroll area scrolls to the end with it.
+if (typeof Element !== 'undefined' && typeof Element.prototype.scrollTo !== 'function') {
+    Element.prototype.scrollTo = function scrollTo(options) {
+        if (options && typeof options.top === 'number') this.scrollTop = options.top;
+    };
+}

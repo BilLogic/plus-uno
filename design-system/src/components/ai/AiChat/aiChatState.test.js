@@ -106,6 +106,10 @@ describe('the tab memory', () => {
         expect(initialAiChatState(null, 'popup')).toEqual(closed('popup'));
         expect(initialAiChatState({ mode: 'panel', open: true }, 'popup')).toEqual(opened('panel'));
         expect(initialAiChatState({ mode: 'fullscreen', open: false }, 'popup')).toEqual(closed('fullscreen', 'popup'));
+        // A tab that starts in full screen leaves it to the popup, never to nothing.
+        expect(initialAiChatState(null, 'fullscreen', true)).toEqual(opened('fullscreen', 'popup'));
+        const state = initialAiChatState(null, 'fullscreen', true);
+        expect(aiChatReducer(state, { type: 'toggleFullscreen' })).toEqual(opened('popup'));
     });
 
     it('opens a tab with no memory only when asked, and lets a memory of closed win', () => {

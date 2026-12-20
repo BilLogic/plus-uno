@@ -104,6 +104,28 @@ export const renderInline = (text, options = {}, keyPrefix = 'i') => {
     return nodes;
 };
 
+/** Inline Markdown as words: a link reads as its label, code as its text. */
+const nodeText = (node) => {
+    if (node == null || typeof node === 'boolean') return '';
+    if (typeof node === 'string' || typeof node === 'number') return String(node);
+    if (Array.isArray(node)) return node.map(nodeText).join('');
+    return nodeText(node.props?.children);
+};
+
+const inlineText = (text) => nodeText(renderInline(text));
+
+/** A reply's Markdown as plain words, blocks and list items joined by a space, for a screen reader to read out. */
+export const plainText = (markdown) => parseBlocks(markdown)
+    .flatMap((block) => {
+        if (block.type === 'ul' || block.type === 'ol') return block.items.map(inlineText);
+        if (block.type === 'code') return [block.text];
+        if (block.type === 'p') return [inlineText(block.lines.join(' '))];
+        return [inlineText(block.text)];
+    })
+    .map((part) => part.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .join(' ');
+
 const withBreaks = (lines, options, key) => lines.flatMap((line, i) => (
     i === 0 ? renderInline(line, options, `${key}-${i}`) : [<br key={`${key}-br${i}`} />, ...renderInline(line, options, `${key}-${i}`)]
 ));

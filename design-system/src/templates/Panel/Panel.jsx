@@ -184,7 +184,7 @@ PanelOverlay.propTypes = {
 };
 
 /** PanelContainer: the panel's own surface, at a fixed or the provider's width. */
-export const PanelContainer = ({ width, className, children, ...props }) => {
+export const PanelContainer = ({ width, className, style, children, ...props }) => {
     const panelContext = useContext(PanelContext);
     const hosted = useContext(PanelHostContext);
     const resolvedWidth = hosted ? '100%' : (width ?? panelContext?.width ?? DEFAULT_WIDTH);
@@ -192,8 +192,8 @@ export const PanelContainer = ({ width, className, children, ...props }) => {
     return (
         <section
             className={clsx('plus-panel', hosted && 'plus-panel--hosted', className)}
-            style={{ width: resolvedWidth }}
             {...props}
+            style={{ width: resolvedWidth, ...style }}
         >
             {children}
         </section>

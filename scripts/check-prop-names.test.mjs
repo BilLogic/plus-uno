@@ -2,12 +2,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { findingsOf, run } from './check-prop-names.mjs';
-import { BARE_BOOLEANS, allowedProps, isName, ruleFor } from './lib/prop-names.mjs';
+import { BARE_BOOLEANS, isName, ruleFor } from './lib/prop-names.mjs';
 
 const facts = (...components) => ({ components });
 const comp = (name, ...props) => ({ name, source: `design-system/src/${name}.jsx`, props: props.map(([n, type]) => ({ name: n, type })) });
 
-test('an old is… state prop with no bare alias or exception is a finding that names the bare prop', () => {
+test('an old is… state prop with no bare alias is a finding that names the bare prop', () => {
   for (const bare of BARE_BOOLEANS) {
     const old = isName(bare);
     const found = findingsOf(facts(comp('Widget', [old, 'bool'])));
@@ -24,16 +24,16 @@ test('the is… name is the bare name with a capital', () => {
 
 test('an old is… prop kept beside its bare prop passes as an alias', () => {
   const aliased = comp('Widget', ['disabled', 'bool'], ['isDisabled', 'bool'], ['open', 'bool'], ['isOpen', 'bool']);
-  assert.deepEqual(findingsOf(facts(aliased), []), []);
+  assert.deepEqual(findingsOf(facts(aliased)), []);
 });
 
 test('a bare name that is not a boolean is no alias for the old is… prop', () => {
-  assert.equal(findingsOf(facts(comp('Widget', ['open', 'string'], ['isOpen', 'bool'])), []).length, 1);
+  assert.equal(findingsOf(facts(comp('Widget', ['open', 'string'], ['isOpen', 'bool']))).length, 1);
 });
 
 test('loading and selected pass in either spelling until one is picked', () => {
   const both = comp('Widget', ['loading', 'bool'], ['isLoading', 'bool'], ['selected', 'bool'], ['isSelected', 'bool']);
-  assert.deepEqual(findingsOf(facts(both), []), []);
+  assert.deepEqual(findingsOf(facts(both)), []);
 });
 
 test('variant and tone stay forbidden whatever their type and even beside appearance', () => {
@@ -60,15 +60,9 @@ test('bare props, handlers, and is… props ui-sdk lacks (isLoading, isSelected)
   assert.deepEqual(findingsOf(facts(clean)), []);
 });
 
-test('an allowed old is… name passes for its component only', () => {
-  const { component, prop } = allowedProps()[0];
-  assert.deepEqual(findingsOf(facts(comp(component, [prop, 'bool']))), []);
-  assert.equal(findingsOf(facts(comp('Elsewhere', [prop, 'bool']))).length, 1);
-});
-
 test('an old is… name of unknown or missing type is judged as a boolean', () => {
   for (const type of [null, undefined, 'unknown']) assert.equal(ruleFor({ name: 'isDisabled', type })?.use, 'disabled', String(type));
-  assert.equal(findingsOf(facts(comp('Widget', ['isOpen', null])), []).length, 1);
+  assert.equal(findingsOf(facts(comp('Widget', ['isOpen', null]))).length, 1);
 });
 
 test('ruleFor reads one rule for every caller', () => {
@@ -77,6 +71,6 @@ test('ruleFor reads one rule for every caller', () => {
   assert.equal(ruleFor({ name: 'disabled', type: 'bool' }), null);
 });
 
-test('the tree has no unallowed old is… or variant/tone prop', () => {
+test('the tree has no old is… or variant/tone prop', () => {
   assert.deepEqual(run(), []);
 });

@@ -27,7 +27,8 @@ export const initialAiChatState = (memory, defaultMode = 'popup', defaultOpen = 
     return {
         mode,
         open: memory ? Boolean(memory.open) : defaultOpen,
-        from: mode === 'fullscreen' ? defaultMode : mode,
+        // Full screen always has a mode to return to.
+        from: mode === 'fullscreen' ? (defaultMode === 'fullscreen' ? 'popup' : defaultMode) : mode,
     };
 };
 
