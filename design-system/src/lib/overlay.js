@@ -11,11 +11,11 @@ import { mergeProps } from '@ui-sdk/react/primitive';
  *   (no dedicated wrapper, so tests and tools reading body's direct children
  *   see one child per open overlay). `overlayMountOf(fromNode)` mounts inside
  *   the nearest `.plus-modal-blanket` when opened from a Modal, else body.
- * - **Shared layer hook (`useLayer`).** `Popup`, `Tooltip`, and `Spotlight`
- *   all use `useLayer` for layer order (`beforetoggle` prevented so surfaces
+ * - **Shared layer hook (`useLayer`).** `Popup`, `Tooltip`, `Spotlight` and
+ *   `DropdownMenu` use `useLayer` for layer order (`beforetoggle` prevented so surfaces
  *   stay in the page's `--layer-*` stack until every overlay moves), placement,
  *   bounded docs previews, Escape coordination (`escapeIsTaken`), and keeping
- *   open while unmigrated child menus or listboxes are open.
+ *   open while an unmigrated child listbox is open.
  * - **A Modal never opens on another Modal.** `useOverlaySlot(active, onRefused)`
  *   refuses a second Modal while one is open, warns in dev, and calls `onRefused`.
  * - **Opening a Modal closes a floating sidebar.** `Frame` subscribes to
@@ -160,12 +160,6 @@ export function popupMountOf(triggerRef) {
 
 const OverlayContainerContext = createContext(undefined);
 
-const BOUNDED_COLLISION_AVOIDANCE = {
-    side: 'none',
-    align: 'shift',
-    fallbackAxisSide: 'none',
-};
-
 /**
  * Confines floating overlays inside `children` to `container`, keeping their
  * requested side and bounding alignment shifts to `boundary` (defaults to `container`).
@@ -183,7 +177,7 @@ export function OverlayContainer({ container, boundary = container, children }) 
  * Returns `null` in normal app and story rendering so real placement and collision rules stay untouched.
  *
  * @param {{ container?: Element | object, fromNode?: Element | null }} [options]
- * @returns {{ container: Element | null, collisionBoundary: Element | undefined, collisionAvoidance: object } | null}
+ * @returns {{ container: Element | null, collisionBoundary: Element | undefined } | null}
  */
 export function useBoundedOverlay({ container, fromNode } = {}) {
     const bounded = useContext(OverlayContainerContext);
@@ -192,7 +186,6 @@ export function useBoundedOverlay({ container, fromNode } = {}) {
     return {
         container: bounded.container,
         collisionBoundary: bounded.boundary ?? undefined,
-        collisionAvoidance: BOUNDED_COLLISION_AVOIDANCE,
     };
 }
 
@@ -328,27 +321,15 @@ const letGoEscapes = new WeakSet();
 // Open dismissible ui-sdk layers ({ owner, surface, takesFocus, close }) so Base UI document
 // listeners that run ahead of ui-sdk know an inner layer will take Escape.
 const openDismissibleLayers = new Set();
-// Temporary registry for unmigrated DropdownMenu and AnchoredListboxSurface
-// ({ owner, surface }) so moved layers stay open while a child menu or list
-// is open in document.body. Remove when those parts move to ui-sdk.
+// Temporary registry for the unmigrated AnchoredListboxSurface
+// ({ owner, surface }) so moved layers stay open while a child list
+// is open in document.body. Remove when that part moves to ui-sdk.
 const openLegacySurfaces = new Set();
 
-// The trigger of the unmigrated menu or list that closed last, until the next
-// press or key. Base UI hands focus back to it after a popup opened by a menu
-// row already took focus. Remove with `useLegacySurface`.
-let closedLegacyOwner = null;
-const forgetClosedLegacyOwner = () => { closedLegacyOwner = null; };
-const noteClosedLegacyOwner = (owner) => {
-    closedLegacyOwner = owner;
-    const doc = owner?.ownerDocument;
-    doc?.addEventListener('pointerdown', forgetClosedLegacyOwner, { capture: true, once: true });
-    doc?.addEventListener('keydown', forgetClosedLegacyOwner, { capture: true, once: true });
-};
-
 /**
- * Registers an unmigrated floating surface (DropdownMenu, AnchoredListboxSurface)
- * while open so moved ui-sdk layers do not treat presses or focus inside it as
- * outside. Remove when those parts move to ui-sdk.
+ * Registers an unmigrated floating surface (AnchoredListboxSurface) while open
+ * so moved ui-sdk layers do not treat presses or focus inside it as outside.
+ * Remove when that part moves to ui-sdk.
  */
 export function useLegacySurface(active, owner, surface) {
     const entryRef = useRef(null);
@@ -376,7 +357,6 @@ export function useLegacySurface(active, owner, surface) {
         sync(surface !== undefined ? surface : nodeRef.current);
         return () => {
             if (entryRef.current) {
-                if (!activeRef.current) noteClosedLegacyOwner(entryRef.current.owner);
                 openLegacySurfaces.delete(entryRef.current);
                 entryRef.current = null;
             }
@@ -514,18 +494,6 @@ function focusLeftAnotherLayer(details, surface, owner) {
 }
 
 /**
- * A closed menu handing focus back to its trigger, when the popup one of its
- * rows opened already holds focus. Nobody left the popup, so it stays open and
- * gets its focus back: returns the node that had it.
- */
-function takenByClosedMenu(details, surface) {
-    if (details?.reason !== 'focus-out' || details.event?.type !== 'focusin') return null;
-    const from = details.event.relatedTarget;
-    if (!closedLegacyOwner?.contains(details.event.target) || !surface?.contains(from)) return null;
-    return from;
-}
-
-/**
  * ui-sdk gives Escape to the layer opened last. With several popups open side
  * by side it belongs to the one that holds focus, so that one is found here.
  */
@@ -552,6 +520,7 @@ export function useLayer({
     dismissible = true,
     takesFocus = true,
     layer,
+    flip = true,
     open = false,
     onOpenChange,
 } = {}) {
@@ -609,18 +578,15 @@ export function useLayer({
                 details.cancel?.();
                 return;
             }
-            const held = takesFocus && takenByClosedMenu(details, surfaceRef.current);
-            if (held) {
-                details.cancel?.();
-                held.focus({ preventScroll: true });
-                return;
-            }
             const focused = takesFocus && details?.reason === 'escape-key' && focusedSibling(details.event, owner);
             if (focused) {
                 details.cancel?.();
                 const passed = { ...details, reason: 'escape-key', event: details.event, canceled: false };
                 passed.cancel = () => { passed.canceled = true; };
+                const heldFocus = focused.surface?.contains(document.activeElement);
                 focused.close(passed);
+                // ui-sdk may skip giving focus back here: it remembers a close this layer refused earlier.
+                if (heldFocus && !passed.canceled) focused.owner?.focus?.({ preventScroll: true });
                 return;
             }
             const childSurfaces = collectChildSurfaces(surfaceRef.current, openLegacySurfaces);
@@ -677,7 +643,9 @@ export function useLayer({
         ...fit,
         align,
         sideOffset,
-        collisionPadding: bounded ? BOUNDED_COLLISION_PADDING : gap,
+        // Bounded surfaces and layers that never flip (`flip={false}`) get a padding no edge reaches.
+        // ui-sdk has one switch for both, so such a layer is not pushed back on screen either.
+        collisionPadding: bounded || !flip ? BOUNDED_COLLISION_PADDING : gap,
         ...(anchor !== undefined ? { anchor: anchorElement ?? undefined } : {}),
         container: resolvedContainer,
         onBeforeToggleCapture: preventTopLayer,
@@ -692,74 +660,5 @@ export function useLayer({
         contentProps,
         onOpenChange: handleOpenChange,
         onDismissAttempt,
-    };
-}
-
-/**
- * Adapts a PLUS trigger to Base UI floating parts (used by DropdownMenu until
- * it moves to ui-sdk).
- */
-export function useFloatingOverlay({
-    trigger,
-    triggerProps,
-    placement,
-    container,
-    anchor,
-    sideOffset = POPUP_OFFSET,
-    collisionAvoidance,
-    dismissible = true,
-    open = false,
-    surfaceNode,
-    onOpenChange,
-}) {
-    const triggerNodeRef = useRef(null);
-    const [triggerNode, setTriggerNode] = useState(null);
-    const fromNode = trigger ? triggerNode : (anchor?.current ?? anchor ?? null);
-    const bounded = useBoundedOverlay({ container, fromNode });
-    const legacyRef = useLegacySurface(open, fromNode, surfaceNode);
-    // Base UI reads ref containers after the trigger has committed, including
-    // initially-open surfaces whose first render has no trigger node yet.
-    const containerRef = useRef(null);
-    containerRef.current = container ?? overlayMountOf(fromNode);
-    const ownRef = trigger?.props?.ref;
-    const captureTrigger = useCallback((node) => {
-        triggerNodeRef.current = node;
-        setTriggerNode(node);
-        if (typeof ownRef === 'function') return ownRef(node);
-        if (ownRef) ownRef.current = node;
-    }, [ownRef]);
-    const mergedTrigger = trigger ? cloneElement(trigger, { ...triggerProps, ref: captureTrigger }) : undefined;
-
-    const handleOpenChange = (next, details) => {
-        const owner = triggerNodeRef.current ?? fromNode;
-        if (!next && !dismissible && DISMISS_REASONS.has(details?.reason)) {
-            details?.cancel?.();
-            return;
-        }
-        if (!next && details?.reason === 'outside-press'
-            && isPressInRaisedOverlay(details.event?.target, owner)) {
-            details?.cancel?.();
-            return;
-        }
-        if (!next && (details?.reason === 'escape-key' || details?.reason === 'focus-out')
-            && isOverlayRaisedOver(owner)) {
-            details?.cancel?.();
-            return;
-        }
-        onOpenChange?.(next, details);
-    };
-
-    return {
-        triggerProps: { render: mergedTrigger, nativeButton: trigger ? isButtonLike(trigger) : undefined },
-        surfaceRef: legacyRef,
-        container: bounded ? bounded.container : containerRef,
-        positionerProps: {
-            ...sideAlignOf(placement),
-            sideOffset,
-            collisionPadding: SCREEN_GAP,
-            collisionBoundary: bounded?.collisionBoundary,
-            collisionAvoidance: bounded?.collisionAvoidance ?? collisionAvoidance,
-        },
-        onOpenChange: handleOpenChange,
     };
 }

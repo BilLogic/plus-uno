@@ -138,9 +138,9 @@ A dropdown menu is a trigger that opens a menu of actions or navigation items.
 
 ## Usage
 
-Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links (`Section`, `ButtonItem`, `LinkItem`, `CustomItem`).
+Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links (`Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`).
 
-`trigger` opens the menu and `children` supply its rows. Pass `isOpen` and `onOpenChange` for controlled mode, `placement` and `shouldFlip` for positioning (left uncontrolled, it opens and closes on its own), `spacing` for `default` (32 rows) or `compact` (24), `maxHeight` to cap height before scrolling, and `container` for the portal target. `isLoading` shows one "Loading options" row with a spinner; `hasError` shows "Couldn't load options" with a Retry row (`onRetry`). A menu never draws skeleton rows.
+`trigger` opens the menu and `children` supply its rows. Pass `open` (the old name `isOpen` still works) and `onOpenChange` for controlled mode (`onOpenChange` gets the next state and a details object whose `cancel()` keeps the menu as it is), `placement` and `shouldFlip` for positioning (left uncontrolled, it opens and closes on its own), `spacing` for `default` (32 rows) or `compact` (24), `maxHeight` to cap height before scrolling, and `container` for the portal target. `isLoading` shows one "Loading options" row with a spinner; `hasError` shows "Couldn't load options" with a Retry row (`onRetry`). A menu never draws skeleton rows.
 
 </div>
 
@@ -165,11 +165,21 @@ Use `DropdownMenu` for a trigger that opens a menu of actions or navigation link
 
 ### Menu items
 
-Dropdown menu exports the four row parts: `Section`, `ButtonItem`, `LinkItem` and `CustomItem`. `ButtonItem` runs an action and `LinkItem` navigates with `href`. `CustomItem` renders through a `component` of the caller's choosing, such as a `label` around a checkbox. All three take `elemBefore`, `elemAfter`, `description`, `isSelected` and `isDisabled`. `Section` takes a `title` and `hasSeparator` and groups rows. Arrow keys move between enabled rows and wrap at the ends. Standalone menus wrap rows in `MenuGroup`, which takes `spacing` (`default` 32, `compact` 24, `spacious` 40).
+Dropdown menu exports six row parts: `Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem` and `RadioItem`. `ButtonItem` runs an action and `LinkItem` navigates with `href`. `CustomItem` renders through a `component` of the caller's choosing, such as a `label` around a checkbox; without one it is a row that only says its words and keeps the menu open. A row takes `elemBefore`, `elemAfter`, `description`, `isSelected`, `disabled` (the old name `isDisabled` still works) and `closeOnSelect`. A plain row closes the menu when chosen; pass `closeOnSelect={false}` (or `data-keep-open="true"`) to keep it open. `CheckboxItem` takes `checked` and `onCheckedChange` and stays open. `RadioItem` takes a `value` and sits in a `Section` that takes `value` and `onValueChange`. Neither draws a tick of its own: pass one in `elemBefore` or `elemAfter`. `Section` takes a `title` and `hasSeparator` and groups rows. Arrow keys move between enabled rows and wrap at the ends, and typing the start of a label jumps to that row. Standalone menus wrap rows in `MenuGroup`, which takes `spacing` (`default` 32, `compact` 24, `spacious` 40).
 
 <ComponentExample of={MenuItemStories.ButtonAndLinkItems} title="Sections, buttons and links" description={<>A group of button and link items, with a titled section and a separator.</>} />
 
 <ComponentExample of={MenuItemStories.CustomRowExample} title="Custom row" description={<><code>CustomItem</code>'s <code>component</code> prop renders the row as a caller-supplied element.</>} />
+
+### Menubar
+
+`Menubar` puts several dropdown menus in one row with a single tab stop. Left and Right move between the triggers, Down opens a menu, and Right while one is open opens the next. It needs a `label`, such as "Session menus".
+
+<ComponentExample of={DropdownMenuStories.Menubar} title="Menubar" description={<>Three menus in one bar.</>} />
+
+### Agents
+
+An agent can read the menu's name and whether it is open, open it, and read which rows are ticked or selected, and choose a row.
 
 ### States
 
@@ -219,16 +229,18 @@ Dropdown menu exports the four row parts: `Section`, `ButtonItem`, `LinkItem` an
     <ButtonItem onClick={onArchive}>Archive</ButtonItem>
 </DropdownMenu>
 
-// A toggle row that should stay open across repeated picks carries
-// `data-keep-open`, as a multi-select tag or filter row does.
-<ButtonItem onClick={toggleStarred} isSelected={starred} data-keep-open="true">
+// A row that should leave the menu open says so.
+<ButtonItem onClick={refresh} closeOnSelect={false}>Refresh list</ButtonItem>
+
+// A row that turns something on and off is a checkbox row. Checkbox and radio rows keep the menu open by themselves.
+<CheckboxItem checked={starred} onCheckedChange={setStarred} elemAfter={starred ? <Icon name="check" size={16} /> : undefined}>
     Starred
-</ButtonItem>
+</CheckboxItem>
 ```
 
 ### A static row never closes the menu.
 
-A Custom item with no `component` override (its default, `div`) renders a row that only says its words: nothing to press, nothing to focus, and it leaves the menu open.
+A Custom item with no `component` override (its default, `div`) renders a row that only says its words. The arrow keys stop on it, so a screen reader can read it; choosing it does nothing and leaves the menu open.
 
 ### Use a menu for actions and a select for a value.
 

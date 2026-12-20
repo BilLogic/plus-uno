@@ -360,7 +360,7 @@ export const WorkEngagementOpen = {
         a11y: {
             context: {
                 // The open trigger alone is left out: it draws on the warning tone's pressed ground, which Core's StatusTag gives too little contrast (4.11:1); a Core token fix, not this Part's.
-                exclude: ['[data-base-ui-focus-guard]', '[data-cell="engagement"][data-popup-open]'],
+                exclude: ['[data-base-ui-focus-guard]', '[data-cell="engagement"][aria-expanded="true"]'],
             },
         },
     },
