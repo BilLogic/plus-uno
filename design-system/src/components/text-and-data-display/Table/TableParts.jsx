@@ -326,6 +326,28 @@ const useOverflows = (ref, bounded, deps) => {
 };
 
 /**
+ * The browser can stop a focused control under a pinned cell, or half past the
+ * region's edge. On keyboard focus, scroll the region until the control and its
+ * ring show whole. A press never scrolls: the control would move from under the
+ * pointer.
+ */
+const revealFocused = ({ currentTarget: region, target }) => {
+    const cell = target.closest('td');
+    if (!cell || !target.matches(':focus-visible')) return;
+    const isPinned = (el) => getComputedStyle(el).position === 'sticky';
+    const pinned = (cells, side) => [...cells].filter(isPinned).map((el) => el.getBoundingClientRect()[side]);
+    const { outlineWidth, outlineOffset } = getComputedStyle(target);
+    const reach = Math.max(0, parseFloat(outlineWidth) + parseFloat(outlineOffset)) || 0;
+    const box = target.getBoundingClientRect();
+    const view = region.getBoundingClientRect();
+    // How far to scroll on one axis. The start edge wins when the control is longer than the view.
+    const gap = (start, end, from, to) => Math.min(start - reach - from, Math.max(0, end + reach - to));
+    const left = isPinned(cell) ? 0 : gap(box.left, box.right, Math.max(view.left, ...pinned(cell.parentElement.cells, 'right')), view.left + region.clientWidth);
+    const top = gap(box.top, box.bottom, Math.max(view.top, ...pinned(region.querySelectorAll('thead th'), 'bottom')), view.top + region.clientHeight);
+    if (left || top) region.scrollBy({ left, top, behavior: 'instant' });
+};
+
+/**
  * The table shell the Dynamic and Tree tables draw on: table children (consumers pass their own thead/tbody), a
  * footer slot under the rows, and an empty-state slot. The table has no
  * toolbar of its own: the Section header above it carries the title, search,
@@ -414,6 +436,7 @@ export const TableShell = ({
                     aria-label={named ? tableLabel : undefined}
                     aria-labelledby={named && !tableLabel ? tableLabelledBy : undefined}
                     onScroll={tracksScroll ? onScroll : undefined}
+                    onFocus={revealFocused}
                     data-scrolled-x={tracksScroll && scrolled.x ? '' : undefined}
                     data-scrolled-y={tracksScroll && scrolled.y ? '' : undefined}
                 >
@@ -521,7 +544,7 @@ export const TableBase = ({
             style={style}
             {...props}
         >
-            <div className="plus-table-scroll">
+            <div className="plus-table-scroll" onFocus={revealFocused}>
                 <table id={id} className={tableClasses}>
                     {headers && headers.length > 0 && (
                         <thead>

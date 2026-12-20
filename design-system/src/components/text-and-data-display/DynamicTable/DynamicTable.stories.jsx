@@ -1089,6 +1089,110 @@ export const WrappedRows = {
     }
 };
 
+/** A head label on two lines keeps its block padding and grows the head row, plain or sortable; a one-line head row stays at the row height. */
+export const WrappedHeadRow = {
+    args: {
+        label: 'Tutors',
+        isFixedSize: true,
+        isSelectable: true,
+        head: {
+            cells: [
+                { key: 'tutor', content: 'Tutor' },
+                { key: 'unexcused', content: 'Unexcused this term', align: 'number', width: '104px' /* demo frame */ },
+                { key: 'excused', content: 'Excused this school term', isSortable: true, width: '136px' /* demo frame */ }
+            ]
+        },
+        rows: ['Marcus Lee', 'Sofia Ramirez'].map((name) => ({ key: name, cells: [{ key: name, content: name }, { key: 1, content: '1' }, { key: 2, content: '2' }] }))
+    },
+    render: (args) => (
+        <div style={{ display: 'grid', gap: 'var(--stack-lg)', width: '720px' /* demo frame */ }}>
+            <DynamicTable {...args} />
+            <DynamicTable {...args} label="Tutors, 32 rows" size={32} />
+            <DynamicTable {...args} label="Tutors, one-line heads" head={{ cells: [args.head.cells[0], { key: 'calls', content: 'Call-offs' }, { key: 'last', content: 'Last', isSortable: true }] }} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const [two, dense, one] = canvasElement.querySelectorAll('thead tr:not(.plus-dynamic-table-sizer)');
+        const height = (el) => Math.round(el.getBoundingClientRect().height);
+        const room = (cell) => {
+            const c = cell.getBoundingClientRect();
+            const label = cell.querySelector('.plus-table-head-cell-label').getBoundingClientRect();
+            return [label.height, label.top - c.top, c.bottom - label.bottom].map(Math.round);
+        };
+        for (const row of [two, dense]) {
+            const [select, , plain, sortable] = row.children;
+            await expect(room(plain), 'two lines, 4 above and 4 below').toEqual([32, 4, 4]);
+            await expect(getComputedStyle(plain).paddingTop, 'the room is padding, not spare height').toBe('4px');
+            await expect(room(sortable), 'the sort button keeps the same room').toEqual([32, 4, 4]);
+            await expect(height(row), 'two lines make the head row 40 tall').toBe(40);
+            await expect(getComputedStyle(select).padding, 'the checkbox column has no inset').toBe('0px');
+        }
+        await expect(height(one), 'one line keeps the head row at 40').toBe(40);
+    }
+};
+
+/** The focus ring on a link or a button in a cell shows whole, in the first, middle and last columns and beside a frozen column. Long names still end in an ellipsis. */
+export const FocusRingInCells = {
+    args: {
+        label: 'Students',
+        isFrozen: true,
+        head: { cells: [{ key: 'student', content: 'Student' }, { key: 'tutor', content: 'Tutor' }, { key: 'lesson', content: 'Lesson' }, { key: 'action', content: 'Action' }] },
+        rows: ['Marcus Lee', LONG_TUTOR].map((name) => ({
+            key: name,
+            cells: [
+                { key: name, content: <Button appearance="link" spacing="compact">{name}</Button> },
+                { key: 'tutor', content: <Button appearance="link" spacing="compact">{`Tutor of ${name}`}</Button> },
+                { key: 'lesson', content: LONG_SENTENCE },
+                { key: 'action', content: <Button spacing="compact" aria-label={`Open ${name}`}>Open</Button> }
+            ]
+        }))
+    },
+    render: (args) => <div style={{ width: '560px' /* demo frame */ }}><DynamicTable {...args} /></div>,
+    play: async ({ canvasElement }) => {
+        const scroller = canvasElement.querySelector('.plus-table-shell-scroll');
+        await expect(scroller.scrollWidth, 'the table scrolls sideways').toBeGreaterThan(scroller.clientWidth);
+        const expectWholeRing = async (control) => {
+            const style = getComputedStyle(control);
+            await expect(style.outlineStyle, 'the ring is drawn').toBe('solid');
+            const reach = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+            const box = control.getBoundingClientRect();
+            const frozen = control.closest('tr').firstElementChild;
+            if (!frozen.contains(control)) {
+                await expect(frozen.getBoundingClientRect().right, 'the frozen column is not over the ring').toBeLessThanOrEqual(box.left - reach + 0.5);
+            }
+            for (let el = control.parentElement; el && scroller.contains(el); el = el.parentElement) {
+                if (getComputedStyle(el).overflowX === 'visible') continue;
+                const edge = el.getBoundingClientRect();
+                const where = `${control.getAttribute('aria-label') || control.textContent} inside ${el.className}`;
+                await expect(edge.left, `left of ${where}`).toBeLessThanOrEqual(box.left - reach + 0.5);
+                await expect(edge.right, `right of ${where}`).toBeGreaterThanOrEqual(box.right + reach - 0.5);
+                await expect(edge.top, `top of ${where}`).toBeLessThanOrEqual(box.top - reach + 0.5);
+                await expect(edge.bottom, `bottom of ${where}`).toBeGreaterThanOrEqual(box.bottom + reach - 0.5);
+            }
+        };
+        const buttons = [...canvasElement.querySelectorAll('tbody button')];
+        await expect(buttons).toHaveLength(6);
+        const seen = new Set();
+        for (let i = 0; i < 12 && seen.size < buttons.length; i += 1) {
+            await userEvent.tab();
+            const control = canvasElement.ownerDocument.activeElement;
+            if (!buttons.includes(control)) continue;
+            seen.add(control);
+            await expectWholeRing(control);
+        }
+        await expect(seen.size, 'Tab reached every link and button').toBe(buttons.length);
+        // Back from the end, the browser alone would stop a control under the frozen column.
+        for (let i = 0; i < 3; i += 1) {
+            await userEvent.tab({ shift: true });
+            const control = canvasElement.ownerDocument.activeElement;
+            if (buttons.includes(control)) await expectWholeRing(control);
+        }
+        const name = within(canvasElement).getByRole('button', { name: LONG_TUTOR }).querySelector('.plus-btn-text');
+        await expect(name.scrollWidth, 'the long name still truncates').toBeGreaterThan(name.clientWidth);
+        await expectNoSilentClip(canvasElement.querySelector('tbody'));
+    }
+};
+
 /** An EmptyState as the error view is centered in the table. */
 export const ErrorView = {
     args: {

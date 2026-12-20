@@ -155,6 +155,11 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+        // The box clips at its padding edge, so it reaches past the text by a
+        // focus ring's width and offset: the ring of a link or a button shows
+        // whole. The margin gives that room back, so nothing moves.
+        padding: calc(2 * var(--focus-ring-width));
+        margin: calc(-2 * var(--focus-ring-width));
 
         // A link that names the record shrinks with the cell, so its label
         // ends in an ellipsis instead of being cut off mid-letter. It stays
@@ -165,9 +170,10 @@
         }
 
         // A clipped cell is a tab stop, so the full text is reachable by
-        // keyboard. The ring sits inside the box, where the cell cannot clip it.
+        // keyboard. The ring sits just inside the text's own edge, past the
+        // room above, where the cell cannot clip it.
         &:focus-visible {
-            @include plus-ring(calc(-1 * var(--focus-ring-width)), --ds-border-focused, false, var(--focus-ring-width));
+            @include plus-ring(calc(-3 * var(--focus-ring-width)), --ds-border-focused, false, var(--focus-ring-width));
         }
     }
 }
