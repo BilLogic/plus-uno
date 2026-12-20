@@ -144,9 +144,8 @@ Use `type="measurement"` when showing a current reading within a fixed range
 (`min` to `max`) that is not a task moving to completion — such as minutes
 tutored out of 60, storage used, or capacity. `isIndeterminate` has no meaning
 for a measurement and is ignored. Set `min` and `max` (defaulting to `0` and
-`100`) to match the real scale, and pass `getValueLabel(value, details)` when a
-screen reader should hear words such as `"35 of 60 minutes"` instead of a
-percent.
+`100`) to match the real scale, and pass `getValueLabel(value, details)` to
+announce the value in words, such as `"35 of 60 minutes"`, instead of a percent.
 
 ### Appearance guidance
 
