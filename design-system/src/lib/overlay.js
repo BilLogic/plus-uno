@@ -4,7 +4,7 @@ import { mergeProps } from '@ui-sdk/react/primitive';
 /**
  * The shared overlay module: owns the portal container, the document-wide
  * stacked-overlay count for Modals, `useLayer` for ui-sdk floating layers,
- * Escape coordination across moved and unmigrated surfaces, and the two
+ * Escape coordination between ui-sdk layers and Panel or Frame (still Base UI), and the two
  * product rules that hang off the Modal stack.
  *
  * - **Portal container.** `getOverlayPortalRoot()` is `document.body` itself
@@ -13,9 +13,15 @@ import { mergeProps } from '@ui-sdk/react/primitive';
  *   the nearest `.plus-modal-blanket` when opened from a Modal, else body.
  * - **Shared layer hook (`useLayer`).** `Popup`, `Tooltip`, `Spotlight` and
  *   `DropdownMenu` use `useLayer` for layer order (`beforetoggle` prevented so surfaces
- *   stay in the page's `--layer-*` stack until every overlay moves), placement,
- *   bounded docs previews, Escape coordination (`escapeIsTaken`), and keeping
- *   open while an unmigrated child listbox is open.
+ *   stay in the page's `--layer-*` stack), placement, bounded docs previews,
+ *   Escape coordination (`escapeIsTaken`), and keeping open while a child
+ *   listbox is open.
+ * - **Nothing goes into the browser's top layer.** The browser orders its top
+ *   layer by opening time, so a Modal opened after a Flag or a Spotlight would
+ *   cover it, and a popup of the page could sit over a Modal. Panel, the raised
+ *   Sidebar, in-place Modals and bounded docs previews are ordinary page
+ *   elements that the top layer would always cover. So every overlay stays on
+ *   the page's `--layer-*` scale (`pageLayerProps`).
  * - **A Modal never opens on another Modal.** `useOverlaySlot(active, onRefused)`
  *   refuses a second Modal while one is open, warns in dev, and calls `onRefused`.
  * - **Opening a Modal closes a floating sidebar.** `Frame` subscribes to
@@ -317,8 +323,8 @@ const BOUNDED_COLLISION_PADDING = -10000;
 // Escape events that ui-sdk prevented before onOpenChange ran, but the layer
 // kept itself open and let the press go to enclosing surfaces.
 const letGoEscapes = new WeakSet();
-// Open dismissible ui-sdk layers ({ owner, surface, takesFocus, close }) so Base UI document
-// listeners that run ahead of ui-sdk know an inner layer will take Escape.
+// Open dismissible ui-sdk layers ({ owner, surface, takesFocus, close }) so Panel, Section
+// and Sidebar (Base UI or their own listeners) know an inner layer will take Escape.
 const openDismissibleLayers = new Set();
 
 /** Open surfaces in `registry` opened from inside `root`, however deep. */
@@ -355,8 +361,42 @@ const holds = (entry, target) => Boolean(entry.owner?.contains?.(target) || entr
  */
 export function escapeIsTaken(event, surface) {
     if (event?.defaultPrevented && !letGoEscapes.has(event)) return true;
-    return [...openDismissibleLayers].some((entry) => (event?.target && holds(entry, event.target))
-        || (surface && (surface.contains(entry.owner) || surface.contains(entry.surface))));
+    return layerTakesEscape(event, surface, null);
+}
+
+/** Whether an open layer other than `skip` holds the event's target or was opened from inside `surface`. */
+function layerTakesEscape(event, surface, skip) {
+    return [...openDismissibleLayers].some((entry) => entry !== skip
+        && ((event?.target && holds(entry, event.target))
+            || (surface && (surface.contains(entry.owner) || surface.contains(entry.surface)))));
+}
+
+/**
+ * Registers an open Modal and gives it an Escape that a pinned or page-level
+ * popup let go. While `open`, a Panel, Section or Sidebar sees a press inside
+ * the Modal as taken. A let-go Escape (see `letGoEscapes`) reaches `onEscape`
+ * unless another open layer holds its target or was opened inside `surface`.
+ *
+ * @param {{ open: boolean, owner?: Element | null, surface?: Element | null, onEscape?: (event: KeyboardEvent) => void }} options
+ */
+export function useModalLayer({ open, owner, surface, onEscape }) {
+    const latest = useRef(onEscape);
+    latest.current = onEscape;
+    useEffect(() => {
+        if (!open) return undefined;
+        const entry = { owner, surface, takesFocus: true, isModal: true, close: () => {} };
+        openDismissibleLayers.add(entry);
+        const onKeyDown = (event) => {
+            if (event.key !== 'Escape' || !letGoEscapes.has(event)) return;
+            if (layerTakesEscape(event, surface, entry)) return;
+            latest.current?.(event);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => {
+            openDismissibleLayers.delete(entry);
+            window.removeEventListener('keydown', onKeyDown);
+        };
+    }, [open, owner, surface]);
 }
 
 function resolveAnchorValue(anchor) {
@@ -365,13 +405,24 @@ function resolveAnchorValue(anchor) {
     return anchor;
 }
 
-// Keeps a surface out of the browser's top layer, which would put it above every
-// Modal. Passed as the capture handler: React hears `beforetoggle` on the element
+// Keeps a surface out of the browser's top layer (see this module's header).
+// Passed as the capture handler: React hears `beforetoggle` on the element
 // itself only when React set its `popover` attribute, and ui-sdk sets it by hand.
-// Remove when Modal moves to ui-sdk.
 const preventTopLayer = (event) => {
     if (event.newState === 'open' && event.target === event.currentTarget) event.preventDefault();
 };
+
+/**
+ * Props that keep a ui-sdk part on the page's `--layer-*` scale: out of the top
+ * layer, and where a browser has no top layer, at that layer's z-index (ui-sdk
+ * would set a huge one inline).
+ *
+ * @param {string} [layer] a custom property name such as `--layer-blanket`
+ */
+export const pageLayerProps = (layer) => ({
+    onBeforeToggleCapture: preventTopLayer,
+    ...(!SUPPORTS_TOP_LAYER && layer ? { style: { zIndex: `var(${layer})` } } : {}),
+});
 
 /**
  * Draws a PLUS element as a ui-sdk trigger: pass the result to the trigger
@@ -454,7 +505,8 @@ function focusLeftAnotherLayer(details, surface, owner) {
 function focusedSibling(event, owner) {
     const target = event?.target;
     if (!target) return undefined;
-    const entries = [...openDismissibleLayers].filter((entry) => entry.takesFocus && holds(entry, target));
+    // A Modal's entry never takes an Escape from a popup opened inside it.
+    const entries = [...openDismissibleLayers].filter((entry) => entry.takesFocus && !entry.isModal && holds(entry, target));
     if (entries.some((entry) => entry.owner === owner || entry.surface?.contains(owner))) return undefined;
     return entries.at(-1);
 }
@@ -583,10 +635,8 @@ export function useLayer({
         collisionPadding: bounded || !flip ? BOUNDED_COLLISION_PADDING : gap,
         ...(anchor !== undefined ? { anchor: anchorElement ?? undefined } : {}),
         container: resolvedContainer,
-        onBeforeToggleCapture: preventTopLayer,
         ref: setSurfaceRef,
-        // Where a browser has no top layer, ui-sdk sets a huge z-index inline unless one is there.
-        ...(!SUPPORTS_TOP_LAYER && layer ? { style: { zIndex: `var(${layer})` } } : {}),
+        ...pageLayerProps(layer),
     };
 
     return {

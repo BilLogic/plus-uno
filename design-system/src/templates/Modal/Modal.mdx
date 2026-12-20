@@ -346,14 +346,15 @@ import { Modal } from '@/templates';
 import { Button } from '@/components';
 ```
 
-`Modal` places `Dialog` (`@/components`) on the Blanket with Base UI portal, focus trap, Escape, scroll lock and focus return.
+`Modal` places `Dialog` (`@/components`) on the Blanket with ui-sdk portal, focus trap, Escape, scroll lock and focus return.
 
 <DocsTable>
 <thead>
 <tr><th>Slot or prop</th><th>Holds</th></tr>
 </thead>
 <tbody>
-<tr><td><code>title</code> · <code>onClose</code></td><td>The h1 and the Close icon button.</td></tr>
+<tr><td><code>open</code></td><td>Whether the Modal is open. The parent owns it and sets it to false in <code>onClose</code>. <code>show</code> still works as an old name.</td></tr>
+<tr><td><code>title</code> · <code>onClose</code> · <code>onOpenChange</code></td><td>The h1 and the Close icon button. <code>onOpenChange(false, details)</code> runs first with the <code>reason</code>, and <code>details.cancel()</code> keeps the Modal open.</td></tr>
 <tr><td><code>width</code></td><td><code>4-col</code> · <code>6-col</code> · <code>8-col</code> · <code>10-col</code>.</td></tr>
 <tr><td><code>body</code></td><td>Text, a list, fields or a table. It scrolls past the cap.</td></tr>
 <tr><td><code>footer</code> or <code>primaryButton</code> · <code>secondaryButton</code></td><td>The footer's buttons. Leave them out for Passive.</td></tr>
