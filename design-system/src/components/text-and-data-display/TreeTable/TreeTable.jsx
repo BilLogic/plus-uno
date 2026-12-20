@@ -18,12 +18,13 @@ const CONTROL = 'a, button, input, select, textarea, [role="button"], [role="che
 
 /**
  * A row. It takes the `inert` and `aria-hidden` that `HeightRow` clones onto
- * it, and passes them to the `tr`, with the tab stop and the keys.
+ * it, and passes them to the `tr`, with the tab stop and the keys. It finds
+ * its table by context: a closing row keeps its last props, and an old handle
+ * in them would mount the row again and skip its closing motion.
  */
-const TreeRow = ({ handle, id, ...props }) => usePart(handle, 'row', { id }, { render: <TableRow {...props} /> });
+const TreeRow = ({ id, ...props }) => usePart(treeTable, 'row', { id }, { render: <TableRow {...props} /> });
 
 TreeRow.propTypes = {
-    handle: PropTypes.object.isRequired,
     id: PropTypes.string.isRequired,
 };
 
@@ -219,7 +220,6 @@ const TreeTable = ({
                         const toggleState = !row.isParent ? 'leaf' : (isLoading ? 'loading' : (row.expanded ? 'expanded' : 'collapsed'));
                         return (
                             <HeightRow key={item.id}><TreeRow
-                                handle={handle}
                                 id={String(item.id)}
                                 data-tree-id={item.id}
                                 className={classes('plus-tree-table-row', level > 0 && 'plus-tree-table-row--motion', shouldExpandOnClick && row.isParent && 'plus-tree-table-row--expands')}
