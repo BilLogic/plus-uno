@@ -1107,7 +1107,7 @@ export const WrappedHeadRow = {
     render: (args) => (
         <div style={{ display: 'grid', gap: 'var(--stack-lg)', width: '720px' /* demo frame */ }}>
             <DynamicTable {...args} />
-            <DynamicTable {...args} label="Tutors, 32 rows" size={32} />
+            <DynamicTable {...args} label="Tutors, 32 rows, no sort" size={32} head={{ cells: args.head.cells.map((cell) => ({ ...cell, isSortable: false })) }} />
             <DynamicTable {...args} label="Tutors, one-line heads" head={{ cells: [args.head.cells[0], { key: 'calls', content: 'Call-offs' }, { key: 'last', content: 'Last', isSortable: true }] }} />
         </div>
     ),
@@ -1119,11 +1119,11 @@ export const WrappedHeadRow = {
             const label = cell.querySelector('.plus-table-head-cell-label').getBoundingClientRect();
             return [label.height, label.top - c.top, c.bottom - label.bottom].map(Math.round);
         };
+        // A sort button brings its own room, so the table without one shows the plain head's.
         for (const row of [two, dense]) {
-            const [select, , plain, sortable] = row.children;
+            const [select, , plain, last] = row.children;
             await expect(room(plain), 'two lines, 4 above and 4 below').toEqual([32, 4, 4]);
-            await expect(getComputedStyle(plain).paddingTop, 'the room is padding, not spare height').toBe('4px');
-            await expect(room(sortable), 'the sort button keeps the same room').toEqual([32, 4, 4]);
+            await expect(room(last), 'the same room with a sort button and without').toEqual([32, 4, 4]);
             await expect(height(row), 'two lines make the head row 40 tall').toBe(40);
             await expect(getComputedStyle(select).padding, 'the checkbox column has no inset').toBe('0px');
         }

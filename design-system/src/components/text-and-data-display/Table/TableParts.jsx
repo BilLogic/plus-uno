@@ -344,7 +344,8 @@ const revealFocused = ({ currentTarget: region, target }) => {
     const gap = (start, end, from, to) => Math.min(start - reach - from, Math.max(0, end + reach - to));
     const left = isPinned(cell) ? 0 : gap(box.left, box.right, Math.max(view.left, ...pinned(cell.parentElement.cells, 'right')), view.left + region.clientWidth);
     const top = gap(box.top, box.bottom, Math.max(view.top, ...pinned(region.querySelectorAll('thead th'), 'bottom')), view.top + region.clientHeight);
-    if (left || top) region.scrollBy({ left, top, behavior: 'instant' });
+    if (left) region.scrollLeft += left;
+    if (top) region.scrollTop += top;
 };
 
 /**

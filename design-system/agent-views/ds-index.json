@@ -12922,7 +12922,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, SortableHeadCells, Rest, Hovered, Pressed, Focused, DisabledRow, WrappedHeaders, HiddenColumnHeader, Interactive, Overflow, ResizableColumns, WrappedRows, ErrorView\n",
+					"**Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, SortableHeadCells, Rest, Hovered, Pressed, Focused, DisabledRow, WrappedHeaders, HiddenColumnHeader, Interactive, Overflow, ResizableColumns, WrappedRows, WrappedHeadRow, FocusRingInCells, ErrorView\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.mdx`\n",
 					"\n",
