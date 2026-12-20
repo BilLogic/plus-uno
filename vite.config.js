@@ -162,6 +162,7 @@ export default defineConfig({
             '@ui-sdk/react/hover-card',
             '@ui-sdk/react/input',
             '@ui-sdk/react/number-input',
+            '@ui-sdk/react/otp-input',
             '@ui-sdk/react/password-input',
             '@ui-sdk/react/popover',
             '@ui-sdk/react/primitive',

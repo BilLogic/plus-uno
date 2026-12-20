@@ -83,6 +83,7 @@ and markup come from the component's source and docs
 | `Modal` | `.plus-modal` |  | `-blanket` `-blanket-inline` |
 | `NotificationItem` | `.plus-notification-item` | `--actionable` `--unread` | `__actions` `__body` `__description` `__dot` `__end` `__label` `__link` `__link--unread` `__start` |
 | `Object` | `.plus-object` | `--12` `--16` `--blue` `--green` `--magenta` `--orange` `--teal` `--yellow` |  |
+| `OneTimeCode` | `.plus-one-time-code` |  | `__box` `__boxes` `__boxes--invalid` `__boxes--loading` `__dash` `__group` `__row` `__spinner` `__status` |
 | `Page` | `.plus-page-header-actions` |  |  |
 | `PageHeader` | `.plus-page-header` |  | `-actions` `-bottom-bar` `-breadcrumbs` `-row` `-title` |
 | `Pagination` | `.plus-pagination` | `--compact` | `__gap` `__item` `__navigator` `__navigator--icon` `__page` |
