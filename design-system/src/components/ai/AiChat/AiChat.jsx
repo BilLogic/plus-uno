@@ -230,8 +230,8 @@ const Launcher = () => {
                     placement="top-end"
                     className="plus-ai-chat__popup"
                     label={title}
-                    show={popupShown}
-                    onToggle={(next) => dispatch({ type: next ? 'open' : 'close' })}
+                    open={popupShown}
+                    onOpenChange={(next) => dispatch({ type: next ? 'open' : 'close' })}
                     offset={[12]}
                     trigger={(
                         <IconButton

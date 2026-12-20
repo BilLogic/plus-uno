@@ -309,16 +309,10 @@
         "Popup className": {
           "count": 1
         },
-        "Popup defaultShow": {
-          "count": 1
-        },
         "Popup id": {
           "count": 1
         },
         "Popup offset": {
-          "count": 1
-        },
-        "Popup show": {
           "count": 1
         },
         "ProgressBar className": {
@@ -460,9 +454,6 @@
           "count": 1
         },
         "Spotlight headline": {
-          "count": 1
-        },
-        "Spotlight isOpen": {
           "count": 1
         },
         "Spotlight media": {

@@ -2,7 +2,7 @@
 
 # Spotlight
 
-Spotlight: a one-step onboarding callout anchored to a `SpotlightTarget`, drawn on `Popover.Positioner` from `@base-ui/react`.
+Spotlight: a one-step onboarding callout anchored to a `SpotlightTarget`, built on `@ui-sdk/react/popover`.
 
 Also asked as: onboarding, feature tour, coach mark, new feature highlight, walkthrough.
 
@@ -80,7 +80,7 @@ anchor comes from outside that tree.
 
 ### Dismiss a Spotlight once, and remember that it was seen. {#dismiss-a-spotlight-once-and-remember-that-it-was-seen}
 
-`isOpen` is yours to control. Store whatever "seen" state applies, such as a
+`open` is yours to control. Store whatever "seen" state applies, such as a
 user preference or a session flag, so the same spotlight does not reopen on
 every visit.
 
@@ -150,16 +150,17 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `target` | object or func | — | The anchor element, when not read from the nearest SpotlightProvider's SpotlightTarget. |
-| `placement` | enum | `'bottom'` | — |
+| `placement` | enum | — | — |
 | `headline` | node | — | — |
 | `children` | node | — | — |
 | `media` | node | — | — |
 | `stepCount` | node | — | — |
 | `primaryAction` | node | — | A `SpotlightAction`, rendered after `secondaryAction`. |
 | `secondaryAction` | node | — | — |
-| `dismissible` | bool | `true` | — |
+| `dismissible` | bool | — | — |
 | `onDismiss` | func | — | — |
-| `isOpen` | bool | `true` | — |
+| `open` | bool | — | Controls whether the spotlight is open. |
+| `isOpen` | bool | — | Deprecated alias for `open`. |
 | `className` | string | — | — |
 
 ## Variants
