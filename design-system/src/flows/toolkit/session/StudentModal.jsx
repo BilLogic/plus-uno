@@ -73,9 +73,12 @@ const SUBLINE = { margin: 0, color: 'var(--ds-text-subtle)' };
 const HEADER_STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--dialog-stack-sm)' };
 // A step above the tag group and the actions, so the groups sit further apart than the items inside them.
 const HEADER_ROW = { display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)', minWidth: 0 };
+// Editing, the actions stay at the row's top, whatever grows under the field (a failed save's message), dropped by the label's line so they sit level with the field itself.
+const HEADER_ROW_EDITING = { ...HEADER_ROW, alignItems: 'flex-start' };
 const TAGS = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', flexWrap: 'wrap' };
 // More and Close sit together at the row's end.
 const END = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', marginInlineStart: 'auto' };
+const END_EDITING = { ...END, marginBlockStart: 'calc(var(--stack-xl) + var(--stack-sm))' };
 const PANEL = { display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' };
 const STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--modal-stack-md)' };
 const AI_LINE = { display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' };
@@ -665,7 +668,7 @@ const StudentModal = ({
     ) : null;
     // Editing, the name editor takes the title's place, so the header grows by the field alone.
     const titleRow = (
-        <div ref={headerRow} style={HEADER_ROW}>
+        <div ref={headerRow} style={nameEdit ? HEADER_ROW_EDITING : HEADER_ROW}>
             {nameEdit ?? <Heading size="md">{titleText}</Heading>}
             {nameEdit || inCheckin || view === 'report' ? null : (
                 <span style={TAGS}>
@@ -673,7 +676,7 @@ const StudentModal = ({
                     {sessionsLeft != null ? <Tag text={`${sessionsLeft} sessions left`} /> : null}
                 </span>
             )}
-            <span style={END}>
+            <span style={nameEdit ? END_EDITING : END}>
                 {view === 'main' ? (
                     <DropdownMenu
                         isOpen={moreOpen}
