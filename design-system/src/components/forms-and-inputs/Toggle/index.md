@@ -2,7 +2,7 @@
 
 # Toggle
 
-Toggle — turns one setting on or off, and the change takes effect at once. Controlled with `isChecked` or uncontrolled with `defaultChecked`. Built on Base UI's Switch: a `role="switch"` span with a hidden checkbox beside it for form submission. `readOnly` blocks the change at the root, so no hand-rolled click guard is needed. Extra attributes (`aria-label`, `aria-describedby`) go to the switch root.
+Toggle — turns one setting on or off, and the change takes effect at once. Controlled with `checked` or uncontrolled with `defaultChecked`. Built on ui-sdk's Switch: a `role="switch"` button with a hidden checkbox beside it for form submission. Space switches it; Enter submits the form around it, as on a Checkbox. Extra attributes (`aria-label`, `aria-describedby`) go to the switch button.
 
 Also asked as: enable disable, on/off setting.
 
@@ -69,11 +69,11 @@ A toggle changes the setting as soon as it is flipped. If the change needs confi
 
 ### Name, value and id. {#name-value-and-id}
 
-`name` is a form key, not an id; two toggles may share a name. `isChecked` controls the value and needs an `onChange`; `defaultChecked` sets the start.
+`name` is a form key, not an id; two toggles may share a name. `checked` controls the value and needs an `onCheckedChange`; `defaultChecked` sets the start.
 
 ### Use read-only for fixed settings and disabled for unavailable ones. {#use-read-only-for-fixed-settings-and-disabled-for-unavailable-ones}
 
-`isReadOnly` shows a setting the person may read but not change: the toggle stays in the tab order at full contrast, has no hover, says `aria-readonly` and ignores clicks. Say why beside it. `isDisabled` takes it out of the tab order and grays it, for a setting that does not apply right now. See [Read-only](?path=/docs/patterns-states-read-only--docs).
+`readOnly` shows a setting the person may read but not change: the toggle stays in the tab order at full contrast, has no hover, says `aria-readonly` and ignores clicks. Say why beside it. `disabled` takes it out of the tab order and grays it, for a setting that does not apply right now. See [Read-only](?path=/docs/patterns-states-read-only--docs).
 
 ### Let a `Toggle` label longer than its line wrap. {#let-a-toggle-label-longer-than-its-line-wrap}
 
@@ -82,7 +82,8 @@ The switch keeps its size, and the label is never clipped. See [Overflow](?path=
 ## Accessibility
 
 - **Label every toggle.** Use a visible `label`, or pass `aria-label` when the layout already names the setting.
-- **Native checkbox with `role="switch"`.** The platform maps the checked state, so no `aria-checked` is written; a `role` prop on the toggle replaces it. Space flips the toggle.
+- **A button with `role="switch"`.** It says its state with `aria-checked`, and a hidden checkbox beside it submits with the form.
+- **Space flips the toggle.** Enter submits the form around it, as on a Checkbox.
 - **Keyboard focus is a 2px ring on `--ds-border-focused`, 2px off the track.**
 - **Explain a disabled toggle** in visible text beside it rather than a tooltip.
 
@@ -138,21 +139,25 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `id` | string | — | Id of the switch, which the label points at. A generated id is used when omitted. |
-| `name` | string | — | Form key sent with the hidden checkbox and reported in `onChange`. |
+| `name` | string | — | Form key sent with the hidden checkbox and sent in the `onChange` payload. |
 | `label` | node | — | Visible text beside the track. Where the label sits elsewhere, leave it out and pass `aria-label`. |
-| `value` | string or number | `'on'` | Form value sent when the toggle is on, and reported as `target.value` in `onChange`. Defaults to `on`. |
-| `isChecked` | bool | — | Controlled on or off state. Pair it with `onChange`; when it is set, `defaultChecked` is ignored. |
+| `value` | string or number | — | Form value sent when the toggle is on, and sent in the `onChange` payload. Defaults to `on`. |
+| `checked` | bool | — | Controlled on or off state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored. |
+| `isChecked` | bool | — | Deprecated alias for `checked`. |
 | `defaultChecked` | bool | — | Starting state of an uncontrolled toggle. |
-| `size` | enum | `16` | Track height in pixels: `16` (default) or `20`. |
-| `isDisabled` | bool | `false` | Prevents interaction and dims the toggle. |
-| `isLoading` | bool | `false` | Shows a spinner while a change is being saved and ignores input. |
-| `isReadOnly` | bool | `false` | Shows the state without letting the user switch it. |
-| `onChange` | func | — | Called with `{ target: { name, value, checked } }` when the user switches it. Not called while the toggle is read-only or loading. |
+| `size` | enum | — | Track height in pixels: `16` (default) or `20`. |
+| `disabled` | bool | — | Prevents interaction and dims the toggle. |
+| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
+| `isLoading` | bool | — | Shows a spinner while a change is being saved and ignores input. |
+| `readOnly` | bool | — | Shows the state without letting the user switch it. |
+| `isReadOnly` | bool | — | Deprecated alias for `readOnly`. |
+| `onCheckedChange` | func | — | Called with `(checked, details)` when the toggle is switched. Not called while it is read-only or loading. |
+| `onChange` | func | — | Deprecated. Called with `{ target: { name, value, checked } }` when the toggle is switched; use `onCheckedChange`. |
 | `onFocus` | func | — | Called with the focus event when the switch gains focus. |
 | `onBlur` | func | — | Called with the blur event when the switch loses focus. |
 | `onClick` | func | — | Called with the click event on the switch. |
-| `onKeyDown` | func | — | Called with the key event on the switch, before Enter toggles it. Call `preventDefault()` to stop that. |
-| `className` | string | `''` | Extra class on the wrapper around the track and label. |
+| `onKeyDown` | func | — | Called with the key event on the switch, before the switch handles it. |
+| `className` | string | — | Extra class on the wrapper around the track and label. |
 | `style` | object | — | Inline style on the wrapper around the track and label. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 

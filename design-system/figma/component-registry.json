@@ -2739,12 +2739,12 @@
             "codeDefaults": {
               "spacing": "default",
               "shouldFitContainer": false,
-              "isDisabled": false
+              "disabled": false
             },
             "variantProps": {
               "spacing": "spacing",
               "shouldFitContainer": "shouldFitContainer",
-              "isDisabled": "isDisabled"
+              "isDisabled": "disabled"
             },
             "variantValueMap": {}
           }

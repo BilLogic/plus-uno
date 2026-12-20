@@ -12212,13 +12212,9 @@
     outline-offset: var(--focus-ring-width);
   }
   .plus-form-range-thumb input[type=range] {
+    inset: calc((100% - var(--control-md)) / 2) !important;
     width: var(--control-md) !important;
     height: var(--control-md) !important;
-    top: 50%;
-    left: 50%;
-    margin: 0;
-    cursor: pointer;
-    transform: translate(-50%, -50%);
   }
   /**
    * Rating Component Styles
@@ -12284,16 +12280,19 @@
   .plus-rating-item:not(.plus-rating-item-disabled):hover {
     background-color: var(--ds-background-neutral-hovered);
   }
-  .plus-rating-item:focus {
+  .plus-rating-item:not(.plus-rating-item-disabled):active {
+    background-color: var(--ds-background-neutral-pressed);
+  }
+  .plus-rating-item [role=radio] {
+    cursor: inherit;
+  }
+  .plus-rating-item [role=radio]:focus {
     outline: none;
     box-shadow: none;
   }
-  .plus-rating-item:focus-visible, .plus-rating-item[data-focus-visible] {
+  .plus-rating-item:has([role=radio]:focus-visible) {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
-  }
-  .plus-rating-item:not(.plus-rating-item-disabled):active {
-    background-color: var(--ds-background-neutral-pressed);
   }
   .plus-rating-item-unselected i {
     color: var(--ds-icon-subtle);
@@ -12588,8 +12587,8 @@
    * color and the rest are subtle. Hover and press on an unselected segment are
    * the neutral steps with the strong text color, so the label keeps 4.5:1 on the stacked fill.
    *
-   * The indicator is one persistent element, measured and placed under the
-   * selected segment at rest (see SegmentedControl.jsx); the segments draw no
+   * The indicator is one persistent element. ui-sdk measures the selected segment
+   * and writes its box to `--segmented-control-indicator-*`; the segments draw no
    * fill of their own for the selection.
    */
   .plus-segmented-control {
@@ -12624,10 +12623,17 @@
     flex: 1 1 0;
   }
   .plus-segmented-control__indicator {
+    --segmented-control-indicator-left: 0px;
+    --segmented-control-indicator-top: 0px;
+    --segmented-control-indicator-width: 0px;
+    --segmented-control-indicator-height: 0px;
     visibility: hidden;
     position: absolute;
     top: 0;
     left: 0;
+    width: var(--segmented-control-indicator-width);
+    height: var(--segmented-control-indicator-height);
+    transform: translate(var(--segmented-control-indicator-left), var(--segmented-control-indicator-top));
     box-sizing: border-box;
     pointer-events: none;
     z-index: 0;
@@ -12636,8 +12642,16 @@
     background-color: var(--ds-surface-raised);
     box-shadow: var(--ds-shadow-raised);
   }
-  .plus-segmented-control__indicator[data-ready=true] {
+  .plus-segmented-control__indicator[data-visible] {
     visibility: visible;
+  }
+  .plus-segmented-control__indicator[data-visible]:not([data-activation-direction=none], [data-reduced]) {
+    transition: transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast), width var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast), height var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plus-segmented-control__indicator[data-visible]:not([data-activation-direction=none], [data-reduced]) {
+      transition-property: none;
+    }
   }
   .plus-segmented-control__indicator[data-fade=off] {
     animation: plus-reduced-fade-off var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
@@ -12714,17 +12728,17 @@
     padding: 0;
     flex: 0 0 auto;
   }
-  .plus-segmented-control__item[data-pressed], .plus-segmented-control__item[aria-pressed=true] {
+  .plus-segmented-control__item[data-checked] {
     color: var(--ds-text);
   }
-  .plus-segmented-control__item[data-pressed] .plus-segmented-control__icon, .plus-segmented-control__item[aria-pressed=true] .plus-segmented-control__icon {
+  .plus-segmented-control__item[data-checked] .plus-segmented-control__icon {
     color: var(--ds-icon);
   }
-  .plus-segmented-control__item[data-pressed]:hover, .plus-segmented-control__item[data-pressed][data-hovered], .plus-segmented-control__item[aria-pressed=true]:hover, .plus-segmented-control__item[aria-pressed=true][data-hovered] {
+  .plus-segmented-control__item[data-checked]:hover, .plus-segmented-control__item[data-checked][data-hovered] {
     background-color: transparent;
     color: var(--ds-text);
   }
-  .plus-segmented-control__item[data-pressed]:active, .plus-segmented-control__item[data-pressed][data-pressed]:where(:not([aria-pressed])), .plus-segmented-control__item[aria-pressed=true]:active, .plus-segmented-control__item[aria-pressed=true][data-pressed]:where(:not([aria-pressed])) {
+  .plus-segmented-control__item[data-checked]:active, .plus-segmented-control__item[data-checked][data-pressed]:where(:not([aria-pressed])) {
     background-color: transparent;
     color: var(--ds-text);
   }
@@ -13142,8 +13156,8 @@
     }
   }
   /**
-   * Toggle — a track and a thumb, in a 24 row with the label. Built on Base
-   * UI's Switch: the track is the `role="switch"` span (`.plus-toggle`), and
+   * Toggle — a track and a thumb, in a 24 row with the label. Built on
+   * ui-sdk's Switch: the track is the `role="switch"` button (`.plus-toggle`), and
    * the thumb is its own span (`.plus-toggle-thumb`), not a pseudo-element.
    * 16: track 32×16, thumb 12. 20: track 40×20, thumb 16. Pad 2 on both.
    * Off: neutral bold track. On: selected bold track. The thumb is `icon.inverse`.
@@ -13248,7 +13262,7 @@
     display: flex;
     align-items: center;
   }
-  .plus-toggle-disabled .plus-toggle-label {
+  .plus-toggle[data-disabled] ~ .plus-toggle-label {
     color: var(--ds-text-disabled);
     cursor: not-allowed;
   }

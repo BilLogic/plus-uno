@@ -16,8 +16,8 @@
  * color and the rest are subtle. Hover and press on an unselected segment are
  * the neutral steps with the strong text color, so the label keeps 4.5:1 on the stacked fill.
  *
- * The indicator is one persistent element, measured and placed under the
- * selected segment at rest (see SegmentedControl.jsx); the segments draw no
+ * The indicator is one persistent element. ui-sdk measures the selected segment
+ * and writes its box to `--segmented-control-indicator-*`; the segments draw no
  * fill of their own for the selection.
  */
 
@@ -59,11 +59,20 @@
 }
 
 .plus-segmented-control__indicator {
+    // Starting values; ui-sdk writes the measured box over them on this element.
+    --segmented-control-indicator-left: 0px;
+    --segmented-control-indicator-top: 0px;
+    --segmented-control-indicator-width: 0px;
+    --segmented-control-indicator-height: 0px;
+
     // Hidden until it has been measured, so it never flashes at the track's corner.
     visibility: hidden;
     position: absolute;
     top: 0;
     left: 0;
+    width: var(--segmented-control-indicator-width);
+    height: var(--segmented-control-indicator-height);
+    transform: translate(var(--segmented-control-indicator-left), var(--segmented-control-indicator-top));
     box-sizing: border-box;
     pointer-events: none;
     z-index: 0;
@@ -72,8 +81,14 @@
     background-color: var(--ds-surface-raised);
     box-shadow: var(--ds-shadow-raised);
 
-    &[data-ready='true'] {
+    &[data-visible] {
         visibility: visible;
+    }
+
+    // Glide only once a selection has moved it: the first placement lands at once.
+    &[data-visible]:not([data-activation-direction='none'], [data-reduced]) {
+        transition: transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast), width var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast), height var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
+        @include no-travel;
     }
 
     @include fade-on-change;
@@ -139,8 +154,7 @@
     }
 
     // The selected segment: the default ink. Its chip is the indicator beneath it.
-    &[data-pressed],
-    &[aria-pressed='true'] {
+    &[data-checked] {
         color: var(--ds-text);
 
         .plus-segmented-control__icon {
