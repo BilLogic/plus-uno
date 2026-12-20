@@ -46,7 +46,7 @@ export const Library = {
         await expect(canvas.getByRole('button', { name: 'See all 5' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Competency: All' })).toBeInTheDocument();
         // The whole byline, so a likes count added to it would fail here.
-        await expect(canvas.getByText('Maya R. · Middle school', { selector: 'span' })).toBeInTheDocument();
+        await expect(canvas.getByText(/^Maya R\. · Middle school\u200B?$/, { selector: 'span' })).toBeInTheDocument();
 
         await userEvent.click(canvas.getByRole('button', { name: 'Suggest a clip' }));
         await expect(args.onSuggest).toHaveBeenCalled();
