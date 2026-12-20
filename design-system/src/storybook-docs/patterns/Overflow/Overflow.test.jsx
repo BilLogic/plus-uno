@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { focusByKeyboard } from '@/components/_internal/overflowPlays';
 import { expectTypeCardAnchors } from '@/storybook-docs/lib/type-card-anchors.jsx';
 import {
     CODE,
@@ -42,7 +43,7 @@ describe('Overflow live cases and TypeCard links', () => {
             expect(screen.queryByRole('tooltip')).toBeNull();
             const doNote = screen.getByText(LONG_NOTE);
             expect(doNote).toHaveAttribute('tabindex', '0');
-            doNote.focus();
+            focusByKeyboard(doNote);
             expect(await screen.findByRole('tooltip')).toHaveTextContent(LONG_NOTE);
             unmount();
 

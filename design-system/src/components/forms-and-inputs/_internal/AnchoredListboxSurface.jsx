@@ -1,6 +1,6 @@
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { useBoundedOverlay } from '@/lib/overlay';
+import { useBoundedOverlay, useLegacySurface } from '@/lib/overlay';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useKeyboardOpen, useOverlayPresence } from '@/lib/overlayMotion';
 import { popupLayerOf, useAnchoredPopup } from './anchorPlacement';
@@ -27,6 +27,11 @@ export default function AnchoredListboxSurface({
     const ownRef = useRef(null);
     const ref = surfaceRef ?? ownRef;
     const bounded = useBoundedOverlay({ fromNode: anchorRef?.current });
+    const legacyRef = useLegacySurface(Boolean(open && anchorRef), anchorRef?.current);
+    const setRef = useCallback((node) => {
+        ref.current = node;
+        legacyRef(node);
+    }, [ref, legacyRef]);
     const reduced = useMotionReduced();
     const keyboard = useKeyboardOpen(open);
     const present = useOverlayPresence(open, ref);
@@ -40,7 +45,7 @@ export default function AnchoredListboxSurface({
     const surface = (
         <div
             {...props}
-            ref={ref}
+            ref={setRef}
             className={['plus-listbox', anchorRef ? 'plus-listbox--floating' : '', className].filter(Boolean).join(' ')}
             data-reduced={reduced ? 'true' : undefined}
             data-instant={keyboard ? 'keyboard' : undefined}
