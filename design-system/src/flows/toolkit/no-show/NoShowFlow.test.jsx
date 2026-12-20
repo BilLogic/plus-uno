@@ -26,4 +26,12 @@ describe('NoShowFlow, the shell', () => {
             Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: wide });
         }
     });
+
+    it('gives the Save and exit link the leading footer class', async () => {
+        render(<NoShowFlow />);
+        await screen.findByRole('heading', { level: 1, name: 'Missed session' });
+        const link = screen.getByRole('link', { name: 'Save and exit' });
+        expect(link).toHaveClass('plus-footer-actions__leading');
+        expect(link).toHaveClass('plus-btn--link');
+    });
 });

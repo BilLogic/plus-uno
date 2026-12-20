@@ -19,7 +19,9 @@ afterEach(() => {
 describe('Flows › Toolkit › Reflection › Submitted', () => {
     it('opens on its own', async () => {
         render(<composed.Submitted />);
-        expect(await screen.findByRole('dialog', { name: 'Reflection submitted' })).toBeInTheDocument();
+        const dialog = await screen.findByRole('dialog', { name: 'Reflection submitted' });
+        expect(dialog).toBeInTheDocument();
+        expect(dialog).toHaveClass('plus-dialog-width-6-col');
     });
 
     for (const [key, Story] of Object.entries(composed)) {
