@@ -12511,6 +12511,7 @@
     }
   }
   .plus-search-field__popup.plus-popup {
+    z-index: var(--layer-popup);
     padding: var(--dropdown-menu-pad);
   }
   .plus-search-field__panel {

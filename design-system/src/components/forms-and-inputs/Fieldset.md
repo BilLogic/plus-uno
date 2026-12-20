@@ -2,7 +2,7 @@
 
 # Fieldset
 
-Fieldset — a legend plus the fields it groups. A thin, token-styled wrap around Base UI's Fieldset: `Root` renders the `<fieldset>`, `Legend` renders a `<div>` already wired to `aria-labelledby` the fieldset. `RadioGroup` builds on this; a "Checkbox group" is the same composition with `Checkbox` instead.
+Fieldset — a legend plus the fields it groups. A thin, token-styled wrap around ui-sdk's FieldSet: `FieldSet` renders the `<fieldset>`, `FieldLegend` (`render={<div />}`) renders a `<div>` wired to `aria-labelledby` on the fieldset. `RadioGroup` and `CheckboxGroup` build on this.
 
 Also asked as: field group.
 
@@ -33,7 +33,7 @@ Use `Fieldset` when a set of mixed controls shares one legend and one validation
 Pass `error` on the Fieldset, not on each field inside it, when the validation applies to the set as a whole: "Choose at least one", for example, rather than a field-by-field message.
 
 ```jsx
-<Fieldset legend="Notify me by" isRequired error={error}>
+<Fieldset legend="Notify me by" required error={error}>
     <Checkbox label="Email" />
     <Checkbox label="Text" />
 </Fieldset>
@@ -71,7 +71,7 @@ Don't: An instruction.
 
 - **A real `fieldset` and `legend` pair.** The legend is tied to the group through native HTML semantics, which every screen reader already understands.
 - **The error is announced once.** `role="alert"` on the error message means assistive technology hears it as soon as it appears, without needing focus to move there.
-- **`isRequired` is spoken even when unmarked.** When most fields in the form are required and `labelMarker` is omitted, a visually hidden `"(required)"` is added to the legend's accessible name; when `labelMarker="required"` is set, the visible `"(required)"` text already names it.
+- **`required` is spoken even when unmarked.** When most fields in the form are required and `labelMarker` is omitted, a visually hidden `"(required)"` is added to the legend's accessible name; when `labelMarker="required"` is set, the visible `"(required)"` text already names it.
 
 ## Related
 
@@ -91,7 +91,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 
 | State | What changes |
 | --- | --- |
-| Required | `isRequired` adds a visually hidden `"(required)"` to the legend's accessible name when no visible `labelMarker="required"` is shown; pass `labelMarker="required"` only when required fields are the minority in the form. |
+| Required | `required` adds a visually hidden `"(required)"` to the legend's accessible name when no visible `labelMarker="required"` is shown; pass `labelMarker="required"` only when required fields are the minority in the form. |
 | Invalid | The error shows in `--ds-text-danger`, announced with `role="alert"` and linked with `aria-describedby`. |
 | Disabled | The native `disabled` attribute disables every field inside. |
 
@@ -121,11 +121,13 @@ A fieldset has no hover, pressed or focus state of its own. The fields inside ca
 | `id` | string | — | Id of the fieldset. The legend and error ids derive from it. A generated id is used when omitted. |
 | `legend` | node | — | Labels the fieldset's contents. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |
-| `isDisabled` | bool | `false` | Disables the fieldset and every control inside it. |
-| `isRequired` | bool | `false` | Announces the group as required to assistive technology. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `disabled` | bool | — | Disables the fieldset and every control inside it. |
+| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
+| `required` | bool | — | Announces the group as required to assistive technology. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `isRequired` | bool | — | Deprecated alias for `required`. |
 | `error` | node | — | One error for the group, announced when it appears. |
 | `children` | node | — | The fields the legend groups. |
-| `className` | string | `''` | Extra class on the `<fieldset>`, beside `plus-fieldset`. |
+| `className` | string | — | Extra class on the `<fieldset>`, beside `plus-fieldset`. |
 | `style` | object | — | Inline style on the `<fieldset>`. |
 
 ## Variants

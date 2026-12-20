@@ -199,8 +199,8 @@ const GuardianFields = () => {
     return (
         <form noValidate onSubmit={submit}>
             <Fieldset legend="Guardian details">
-                <TextField label="Guardian name" labelMarker="required" value={name} inputRef={input} isRequired
-                    autoComplete="name" isInvalid={Boolean(error)} errorMessage={error}
+                <TextField label="Guardian name" labelMarker="required" value={name} inputRef={input} required
+                    autoComplete="name" invalid={Boolean(error)} errorMessage={error}
                     onChange={(event) => { setName(event.target.value); if (error) setError(check(event.target.value)); }}
                     onBlur={() => setError(check(name))} />
                 <TextField label="Phone" type="tel" autoComplete="tel" placeholder="(412) 555-0148" />

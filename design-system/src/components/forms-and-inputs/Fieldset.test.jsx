@@ -1,0 +1,58 @@
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import Fieldset from './Fieldset';
+import Checkbox from './Checkbox';
+import Radio from './Radio';
+import Toggle from './Toggle';
+import Range from './Range';
+
+describe('Fieldset', () => {
+    it('renders a fieldset named by its legend and described by its error', () => {
+        render(
+            <Fieldset id="prefs" legend="Preferences" error="Pick at least one.">
+                <Checkbox label="Email" />
+            </Fieldset>,
+        );
+        const group = screen.getByRole('group', { name: 'Preferences' });
+        expect(group.tagName).toBe('FIELDSET');
+        const alert = screen.getByRole('alert');
+        expect(alert).toHaveTextContent('Pick at least one.');
+        expect(group.getAttribute('aria-describedby')).toContain(alert.id);
+    });
+
+    it('disables a Checkbox, Radio, Toggle and Range inside a disabled Fieldset', async () => {
+        const user = userEvent.setup();
+        const onCheck = vi.fn();
+        const onRadio = vi.fn();
+        const onToggle = vi.fn();
+
+        render(
+            <Fieldset legend="Disabled group" disabled>
+                <Checkbox label="Accept" onChange={onCheck} />
+                <Radio name="choice" value="a" label="Option A" onChange={onRadio} />
+                <Toggle label="Alerts" onChange={onToggle} />
+                <Range label="Volume" />
+            </Fieldset>,
+        );
+
+        const checkbox = screen.getByRole('checkbox', { name: 'Accept' });
+        const radio = screen.getByRole('radio', { name: 'Option A' });
+        const toggle = screen.getByRole('switch', { name: 'Alerts' });
+        const slider = screen.getByRole('slider', { name: 'Volume' });
+
+        expect(checkbox).toHaveAttribute('aria-disabled', 'true');
+        expect(radio).toHaveAttribute('aria-disabled', 'true');
+        expect(toggle).toHaveAttribute('aria-disabled', 'true');
+        expect(slider).toBeDisabled();
+
+        await user.click(checkbox);
+        await user.click(radio);
+        await user.click(toggle);
+
+        expect(onCheck).not.toHaveBeenCalled();
+        expect(onRadio).not.toHaveBeenCalled();
+        expect(onToggle).not.toHaveBeenCalled();
+    });
+});

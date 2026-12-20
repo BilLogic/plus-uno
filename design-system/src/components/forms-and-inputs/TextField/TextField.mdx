@@ -262,7 +262,7 @@ A placeholder shows what a good answer looks like.
 The field carries the invalid state.
 
 <DoDontPair
-    doExample={<TextField label="Email address" defaultValue="name@school" isInvalid errorMessage="Enter a full email address." />}
+    doExample={<TextField label="Email address" defaultValue="name@school" invalid errorMessage="Enter a full email address." />}
     doCaption="The field shows the invalid state."
     dontExample={<TextField label="Email address" defaultValue="name@school" />}
     dontCaption="A default field gives no sign of the problem."
@@ -271,9 +271,9 @@ The field carries the invalid state.
 ### Say what to do about an error.
 
 <DoDontPair
-    doExample={<TextField label="Phone" isInvalid errorMessage="Enter a 10-digit number." />}
+    doExample={<TextField label="Phone" invalid errorMessage="Enter a 10-digit number." />}
     doCaption="Say what to do about the error, in the field's own caption."
-    dontExample={<TextField label="Phone" isInvalid errorMessage="Invalid." />}
+    dontExample={<TextField label="Phone" invalid errorMessage="Invalid." />}
     dontCaption="A fact that there is an error, with no way forward."
 />
 
@@ -283,7 +283,7 @@ A string is a text affix; an icon is hidden from assistive technology. Anything 
 
 ### Let the message follow the state.
 
-`errorMessage` shows with `isInvalid`; `warningMessage` and `successMessage` show on their own; otherwise `caption` shows. `maxLength` adds a count on the right beside any of them. A warning accepts the value: use it when the entry is allowed but worth a second look, and `isInvalid` only when the form cannot go on.
+`errorMessage` shows with `invalid`; `warningMessage` and `successMessage` show on their own; otherwise `caption` shows. `maxLength` adds a count on the right beside any of them. A warning accepts the value: use it when the entry is allowed but worth a second look, and `invalid` only when the form cannot go on.
 
 ### Set `autoComplete` on every field the browser can fill.
 
@@ -303,12 +303,12 @@ Use `type="number"` for stepped quantities such as seats; for an ID, phone numbe
 
 ### Use read-only for fixed values and disabled for unavailable ones.
 
-`isReadOnly` shows a value someone could change but this person cannot right now: it stays in the tab order at full contrast, can be selected and copied, takes the neutral fill, has no hover and says `aria-readonly`. Say why in the caption. `isDisabled` is for a field that does not apply yet, and takes it out of the tab order. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+`readOnly` shows a value someone could change but this person cannot right now: it stays in the tab order at full contrast, can be selected and copied, takes the neutral fill, has no hover and says `aria-readonly`. Say why in the caption. `disabled` is for a field that does not apply yet, and takes it out of the tab order. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 <DoDontPair
-    doExample={<TextField label="School email" defaultValue="name@school.edu" isReadOnly caption="Your school sets this address." />}
+    doExample={<TextField label="School email" defaultValue="name@school.edu" readOnly caption="Your school sets this address." />}
     doCaption="Read-only keeps the value readable, and the caption says why."
-    dontExample={<TextField label="School email" defaultValue="name@school.edu" isDisabled caption="Your school sets this address." />}
+    dontExample={<TextField label="School email" defaultValue="name@school.edu" disabled caption="Your school sets this address." />}
     dontCaption="Disabled dims a value people need to read."
 />
 
@@ -348,19 +348,20 @@ The box keeps its height and the elements in its slots keep their places. Focus 
   accessible name whether or not you show it. If the visible label is rendered
   by the caller instead, point it at the input with `htmlFor`; if there is no
   text anywhere, pass `aria-label`.
-- **`isRequired` sets `required` and `aria-required` regardless of the label marker.** An empty required field fails the form's own check: submit is blocked and the field draws itself invalid until it is typed in. Pair it
+- **`required` sets `required` and `aria-required` regardless of the label marker.** An empty required field fails the form's own check: submit is blocked and the field draws itself invalid until it is typed in. Pair it
   with `labelMarker="required"` only when required fields are the minority in
   the form; when most fields are required, mark the optional ones with
   `labelMarker="optional"` instead.
 - **An error is announced.** The message gets an id, the input points at it with
-  `aria-describedby`, and `isInvalid` sets `aria-invalid` and renders the message
+  `aria-describedby`, and `invalid` sets `aria-invalid` and renders the message
   with `role="alert"`. A warning, a success message and standing help are
   described without being announced. Your own `aria-describedby` is kept and the
   message id is appended.
 - **Focus is a ring**, with no change of fill, so it reads in Light, Dark and
   More contrast.
 - **The number field is a text input**, so the scroll wheel never changes the
-  value. The steppers are named for the field they change: "Decrease Seats" and "Increase Seats".
+  value. The steppers are named for the field they change: "Decrease Seats" and "Increase Seats", and ArrowUp/ArrowDown, PageUp/PageDown, Home/End step from the input.
+- **The password field adds a Show password toggle button** with a fixed `"Show password"` name and `aria-pressed` state (`eye` when hidden, `eye-slash` when shown). Tab moves from the input to the toggle, Space or Enter toggles visibility, and Enter in the input submits the form.
 
 </div>
 

@@ -6284,7 +6284,7 @@
       "import": "import { Fieldset } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Fieldset.jsx",
-      "summary": "Fieldset — a legend plus the fields it groups. A thin, token-styled wrap around Base UI's Fieldset: `Root` renders the `<fieldset>`, `Legend` renders a `<div>` already wired to `aria-labelledby` the fieldset. `RadioGroup` builds on this; a \"Checkbox group\" is the same composition with `Checkbox` instead.",
+      "summary": "Fieldset — a legend plus the fields it groups. A thin, token-styled wrap around ui-sdk's FieldSet: `FieldSet` renders the `<fieldset>`, `FieldLegend` (`render={<div />}`) renders a `<div>` wired to `aria-labelledby` on the fieldset. `RadioGroup` and `CheckboxGroup` build on this.",
       "props": [
         {
           "name": "id",
@@ -6317,21 +6317,39 @@
           "deprecated": null
         },
         {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Disables the fieldset and every control inside it.",
+          "deprecated": null
+        },
+        {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Disables the fieldset and every control inside it.",
+          "description": "Deprecated alias for `disabled`.",
+          "deprecated": null
+        },
+        {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Announces the group as required to assistive technology. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
         },
         {
           "name": "isRequired",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Announces the group as required to assistive technology. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
+          "description": "Deprecated alias for `required`.",
           "deprecated": null
         },
         {
@@ -6356,7 +6374,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class on the `<fieldset>`, beside `plus-fieldset`.",
           "deprecated": null
@@ -13254,7 +13272,7 @@
       "import": "import { SearchField } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/SearchField/SearchField.jsx",
-      "summary": "Search field: find a record by typing. It is a TextField with a search icon before the text and a clear button after it, and its label is hidden: the placeholder names the scope (\"Search students\"). `mode=\"active\"` reports the text on every keystroke through `onValueChange`. Hold the rows yourself and filter them (sync), or give `loadResults` for a list on a server (async): it is asked after a short pause, and what it returns goes to `onResults`. Results show in the results area, never under the field. While results load, a Spinner takes the search icon's place. `isCollapsible` starts as an icon button that grows into the field and collapses when left empty. Esc clears the text; a second Esc closes the field and returns focus to the icon. `scopes` puts a scope filter before the field, with \"All\" first and selected. `mode=\"basic\"` runs `onSearch(text)` on Enter and does no work per keystroke: it never calls `loadResults`. `name` is the input's form key, so a plain form submits the text under it. `mode=\"focused\"` opens a panel (a Popup) under the field. On focus with no text it lists `recent` searches; while typing it lists matches grouped by type, then a last \"See all\" row that acts as a basic search. Arrow keys move through the rows, Enter chooses, Esc closes the panel. A `SearchFieldAction` child is the optional last row.",
+      "summary": "Search field: find a record by typing. Built on `lib/field` and ui-sdk's `Input` (or `Autocomplete` for `mode=\"focused\"` and `suggestions`), with a search icon before the text and a clear button after it. Its label is hidden: the placeholder names the scope (\"Search students\").",
       "props": [
         {
           "name": "placeholder",
@@ -13287,7 +13305,7 @@
           "name": "mode",
           "type": "enum",
           "required": false,
-          "default": "'active'",
+          "default": null,
           "values": [
             "active",
             "basic",
@@ -13309,7 +13327,7 @@
           "name": "defaultValue",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Starting text when the field holds its own.",
           "deprecated": null
@@ -13369,6 +13387,15 @@
           "deprecated": null
         },
         {
+          "name": "suggestions",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`active` and `basic` modes: suggestions shown under the field as the user types. Ignored in `focused` mode.",
+          "deprecated": null
+        },
+        {
           "name": "onSelect",
           "type": "func",
           "required": false,
@@ -13390,7 +13417,7 @@
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "A search is running. A Spinner takes the search icon's place. `loadResults` sets this by itself.",
           "deprecated": null
@@ -13399,7 +13426,7 @@
           "name": "isCollapsible",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Starts as an icon button that grows into the field and collapses when left empty.",
           "deprecated": null
@@ -13408,7 +13435,7 @@
           "name": "defaultOpen",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "With `isCollapsible`, starts open.",
           "deprecated": null
@@ -13435,7 +13462,7 @@
           "name": "defaultScope",
           "type": "string",
           "required": false,
-          "default": "ALL",
+          "default": null,
           "values": null,
           "description": "Starting scope when the field holds its own. `all` by default.",
           "deprecated": null
@@ -13453,7 +13480,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -13462,19 +13489,28 @@
           "deprecated": null
         },
         {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Dims the field and blocks typing.",
+          "deprecated": null
+        },
+        {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Dims the field and blocks typing.",
+          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
           "name": "clearLabel",
           "type": "string",
           "required": false,
-          "default": "'Clear search'",
+          "default": null,
           "values": null,
           "description": "The clear button's name.",
           "deprecated": null
@@ -13483,7 +13519,7 @@
           "name": "panelLabel",
           "type": "string",
           "required": false,
-          "default": "'Suggestions'",
+          "default": null,
           "values": null,
           "description": "The focused panel's accessible name.",
           "deprecated": null
@@ -13492,7 +13528,7 @@
           "name": "recentLabel",
           "type": "string",
           "required": false,
-          "default": "'Recent searches'",
+          "default": null,
           "values": null,
           "description": "The group heading over recent searches.",
           "deprecated": null
@@ -13501,7 +13537,7 @@
           "name": "noMatchesLabel",
           "type": "string",
           "required": false,
-          "default": "'No matches for'",
+          "default": null,
           "values": null,
           "description": "Starts the empty-results line; the typed text follows in quotes.",
           "deprecated": null
@@ -13510,7 +13546,7 @@
           "name": "seeAllLabel",
           "type": "string",
           "required": false,
-          "default": "'See all results for'",
+          "default": null,
           "values": null,
           "description": "Starts the last row's label; the typed text follows in quotes.",
           "deprecated": null
@@ -13519,7 +13555,7 @@
           "name": "defaultPanelOpen",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "`focused` panel: starts open without focus, for a picture of the open panel.",
           "deprecated": null
@@ -13537,7 +13573,7 @@
           "name": "scopeLabel",
           "type": "string",
           "required": false,
-          "default": "'Search scope'",
+          "default": null,
           "values": null,
           "description": "The scope filter's accessible name.",
           "deprecated": null
@@ -13555,7 +13591,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class on the outer wrapper.",
           "deprecated": null
@@ -13586,6 +13622,7 @@
         "Focused",
         "FocusedKeyboard",
         "Interactive",
+        "Suggestions",
         "Overflow"
       ],
       "tokens": [
@@ -13604,6 +13641,7 @@
         "--ds-text-subtle",
         "--field-width-md",
         "--inline-sm",
+        "--layer-popup",
         "--pad-x-md",
         "--pad-y-md",
         "--radius-control-md"
@@ -17735,19 +17773,28 @@
           "deprecated": null
         },
         {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Marks the textarea `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
+          "deprecated": null
+        },
+        {
           "name": "isRequired",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Marks the textarea `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
+          "description": "Deprecated alias for `required`.",
           "deprecated": null
         },
         {
           "name": "isLabelHidden",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Hides the label without removing it.",
           "deprecated": null
@@ -17776,7 +17823,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The text. Pass it, with `onChange`, to control the field.",
+          "description": "The text. Pass it, with `onValueChange` or `onChange`, to control the field.",
           "deprecated": null
         },
         {
@@ -17801,7 +17848,7 @@
           "name": "rows",
           "type": "number",
           "required": false,
-          "default": "3",
+          "default": null,
           "values": null,
           "description": "Visible lines of text. One row is the short textarea.",
           "deprecated": null
@@ -17810,7 +17857,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -17822,7 +17869,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": "'standard'",
+          "default": null,
           "values": [
             "standard",
             "subtle"
@@ -17831,30 +17878,57 @@
           "deprecated": null
         },
         {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Dims the field and blocks focus and editing.",
+          "deprecated": null
+        },
+        {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Dims the field and blocks focus and editing.",
+          "description": "Deprecated alias for `disabled`.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows the text and keeps it focusable, but it cannot be changed.",
           "deprecated": null
         },
         {
           "name": "isReadOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Shows the text and keeps it focusable, but it cannot be changed.",
+          "description": "Deprecated alias for `readOnly`.",
+          "deprecated": null
+        },
+        {
+          "name": "invalid",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Draws the error border and sets `aria-invalid`; `errorMessage` says why.",
           "deprecated": null
         },
         {
           "name": "isInvalid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Draws the error border and sets `aria-invalid`; `errorMessage` says why.",
+          "description": "Deprecated alias for `invalid`.",
           "deprecated": null
         },
         {
@@ -17863,7 +17937,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The caption shown under the field while `isInvalid` is set. It replaces `caption`.",
+          "description": "The caption shown under the field while `invalid` is set. It replaces `caption`.",
           "deprecated": null
         },
         {
@@ -17900,6 +17974,15 @@
           "default": null,
           "values": null,
           "description": "Subtle only: called by Save (or Ctrl/⌘+Enter). Throw or reject to keep the field open in `invalid`.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` on each edit, reset, or clear.",
           "deprecated": null
         },
         {
@@ -17942,7 +18025,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class names added to the field wrapper beside the component's own.",
           "deprecated": null
@@ -17988,7 +18071,7 @@
       "import": "import { TextField } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TextField/TextField.jsx",
-      "summary": "Text field — a labeled single-line field on `_Field`, 40 high and 32 when `spacing=\"compact\"`. Label, field and caption: the caption shows a message (or standing help) on the left and, when `maxLength` is set, a count on the right. `elemBeforeInput` and `elemAfterInput` fill the slots on either side of the control; a string is a text affix. With `appearance=\"subtle\"`, the field reads as plain text until it is hovered or edited, and saves on blur or Enter through `onSave`. `type=\"number\"` adds steppers after the control. Empty is not 0: an empty field stays empty, and stepping from it starts at 0 (or the nearest bound). A typed value outside `min`/`max` is clamped when the field loses focus, not while it is typed. The field is a text input, so the scroll wheel never changes the value.",
+      "summary": "Text field — a labeled single-line field on `_Field`, 40 high and 32 when `spacing=\"compact\"`. Label, field and caption: the caption shows a message (or standing help) on the left and, when `maxLength` is set, a count on the right. `elemBeforeInput` and `elemAfterInput` fill the slots on either side of the control; a string is a text affix. With `appearance=\"subtle\"`, the field reads as plain text until it is hovered or edited, and saves on blur or Enter through `onSave`. `type=\"number\"` renders ui-sdk's NumberInput with minus/plus PLUS Button steppers (hidden when read-only). `type=\"password\"` renders ui-sdk's PasswordInput with a Show password toggle button.",
       "props": [
         {
           "name": "id",
@@ -18030,19 +18113,28 @@
           "deprecated": null
         },
         {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Marks the input `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
+          "deprecated": null
+        },
+        {
           "name": "isRequired",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Marks the input `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
+          "description": "Deprecated alias for `required`.",
           "deprecated": null
         },
         {
           "name": "isLabelHidden",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Hides the label visually. It is still rendered and still names the input.",
           "deprecated": null
@@ -18105,7 +18197,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": "'default'",
+          "default": null,
           "values": [
             "default",
             "compact"
@@ -18117,7 +18209,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": "'standard'",
+          "default": null,
           "values": [
             "standard",
             "subtle"
@@ -18126,30 +18218,57 @@
           "deprecated": null
         },
         {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Disables the input and its number steppers and dims the field.",
+          "deprecated": null
+        },
+        {
           "name": "isDisabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Disables the input and its number steppers and dims the field.",
+          "description": "Deprecated alias for `disabled`.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "With `type=\"number\"`, also hides the steppers; the value can be read and copied.",
           "deprecated": null
         },
         {
           "name": "isReadOnly",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "With `type=\"number\"`, also hides the steppers; the value can be read and copied.",
+          "description": "Deprecated alias for `readOnly`.",
+          "deprecated": null
+        },
+        {
+          "name": "invalid",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Draws the error border and sets `aria-invalid`; `errorMessage` says why.",
           "deprecated": null
         },
         {
           "name": "isInvalid",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
-          "description": "Draws the error border and sets `aria-invalid`; `errorMessage` says why.",
+          "description": "Deprecated alias for `invalid`.",
           "deprecated": null
         },
         {
@@ -18158,7 +18277,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Shown in the caption in place of `caption` when `isInvalid` is true.",
+          "description": "Shown in the caption in place of `caption` when `invalid` is true.",
           "deprecated": null
         },
         {
@@ -18201,9 +18320,9 @@
           "name": "type",
           "type": "string",
           "required": false,
-          "default": "'text'",
+          "default": null,
           "values": null,
-          "description": "`number` shows steppers and holds the value as text.",
+          "description": "`number` shows steppers; `password` shows a visibility toggle.",
           "deprecated": null
         },
         {
@@ -18221,7 +18340,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`type=\"number\"`: lower bound. A typed value below it is raised to it when the field loses focus.",
+          "description": "`type=\"number\"`: lower bound. A typed value below it is raised to it when committed.",
           "deprecated": null
         },
         {
@@ -18230,14 +18349,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`type=\"number\"`: upper bound. A typed value above it is lowered to it when the field loses focus.",
+          "description": "`type=\"number\"`: upper bound. A typed value above it is lowered to it when committed.",
           "deprecated": null
         },
         {
           "name": "step",
           "type": "number",
           "required": false,
-          "default": "1",
+          "default": null,
           "values": null,
           "description": "`type=\"number\"`: how much a stepper changes the value.",
           "deprecated": null
@@ -18264,7 +18383,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": "''",
+          "default": null,
           "values": null,
           "description": "Extra class on the outer field wrapper, beside `plus-text-field`.",
           "deprecated": null
@@ -18279,12 +18398,21 @@
           "deprecated": null
         },
         {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when the value changes (a string, or a number or `null` for `type=\"number\"`).",
+          "deprecated": null
+        },
+        {
           "name": "onChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called on every edit with the change event. Stepper presses and clamping call it with `{ target: { name, value, type: \"number\" } }`, the value as text.",
+          "description": "Called on every edit with the change event. Number steppers and clamping call it with `{ target: { name, value, type: \"number\" } }`, the value as text.",
           "deprecated": null
         },
         {
@@ -18302,7 +18430,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the blur event when the input loses focus. A number field is clamped to `min` and `max` first.",
+          "description": "Called with the blur event when the input loses focus. A number field is clamped to `min` and `max` on commit.",
           "deprecated": null
         },
         {
@@ -18349,6 +18477,7 @@
         "NumberClampOnBlur",
         "NumberWheelLeavesTheValue",
         "NumberReadOnly",
+        "Password",
         "Rest",
         "Hovered",
         "Focused",

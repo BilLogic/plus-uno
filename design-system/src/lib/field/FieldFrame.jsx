@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
-import { Field } from '@base-ui/react/field';
+import { Field } from '@ui-sdk/react/field';
 import { PresenceSlot } from '@/lib/listMotion';
 import { SwapInPlace } from '@/lib/swapMotion';
 // Folder paths, not the `@/components` barrel: the barrel loads TextField, PromptInput and the rest,
@@ -225,17 +225,21 @@ FieldCaption.propTypes = {
     maxLength: PropTypes.number,
 };
 
+// Temporary bridge for Base UI controls (Checkbox, Radio, Range, Toggle)
+// inside ui-sdk FieldFrame/Fieldset; remove when they leave Base UI.
+const LegacyFieldBridgeContext = createContext({ disabled: false, invalid: false });
+export const LegacyFieldBridgeProvider = LegacyFieldBridgeContext.Provider;
+export const useLegacyFieldBridge = () => useContext(LegacyFieldBridgeContext);
+
 /**
  * FieldFrame — label, field and caption stacked. Disabled is a change of
  * color, not a fade: the box takes its own disabled colors, and the stack turns
  * the label around it `text.disabled`; the caption keeps full contrast.
  *
- * The non-chrome half of the field split (A7): it wraps Base UI's `Field.Root`
- * for `data-invalid`/`data-dirty`/`data-touched`/`data-disabled`, controlled
- * by the host's own tone and state (a host's control is plain markup, not
- * `Field.Control`, so these three stay host-reported rather than
- * auto-tracked). Choice controls (Checkbox, Radio) use this and never
- * `FieldBox`, which is chrome a choice control has none of.
+ * The non-chrome half of the field split (A7): it wraps ui-sdk's `Field`
+ * for `data-invalid`/`data-disabled` and control wiring (`useFieldControl`).
+ * Choice controls (Checkbox, Radio) use this and never `FieldBox`, which is
+ * chrome a choice control has none of.
  */
 export const FieldFrame = ({
     disabled = false,
@@ -246,17 +250,31 @@ export const FieldFrame = ({
     className = '',
     style,
     children,
-}) => (
-    <Field.Root
-        disabled={disabled}
-        invalid={invalid}
-        dirty={dirty}
-        touched={touched}
-        render={<div className={`plus-field-stack${disabled ? ' plus-field-stack--disabled' : ''} ${className}`.trim()} style={style} onClick={onClick} />}
-    >
-        {children}
-    </Field.Root>
-);
+}) => {
+    const parent = useLegacyFieldBridge();
+    const isDisabled = Boolean(disabled || parent.disabled);
+    const isInvalid = Boolean(invalid || parent.invalid);
+
+    return (
+        <Field
+            disabled={isDisabled}
+            invalid={invalid}
+            render={(
+                <div
+                    className={`plus-field-stack${isDisabled ? ' plus-field-stack--disabled' : ''} ${className}`.trim()}
+                    style={style}
+                    onClick={onClick}
+                    data-dirty={dirty ? '' : undefined}
+                    data-touched={touched ? '' : undefined}
+                />
+            )}
+        >
+            <LegacyFieldBridgeProvider value={{ disabled: isDisabled, invalid: isInvalid }}>
+                {children}
+            </LegacyFieldBridgeProvider>
+        </Field>
+    );
+};
 
 FieldFrame.propTypes = {
     disabled: PropTypes.bool,

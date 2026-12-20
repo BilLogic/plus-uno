@@ -118,7 +118,7 @@ authored half, counted rather than assumed.
   - For plain multi-line text with no formatting toolbar, use `TextArea`.
   - For single-line text, use `TextField`.
   - For a threaded discussion entry with an author and timestamp, use `Comment`.
-- **[SearchField](SearchField/index.md)** — Use `SearchField` to find a record by typing. In `active` and `basic` modes, matches appear in the table or list being searched, never under the field: the count sits in that header, and the no-matches message in its body.
+- **[SearchField](SearchField/index.md)** — Use `SearchField` to find a record by typing. In `active` and `basic` modes, matches appear in the table or list being searched, never under the field: the count sits in that header, and the no-matches message in its body. Pass `suggestions` (an array of strings) in `active` or `basic` mode to suggest matching queries in the panel as someone types; choosing a suggestion fills the field (and runs `onSearch` in `basic` mode).
   - For picking a value from a known option list, use `Select`.
   - For narrowing a list by a category in a Section header, use `FilterButton`, `PopupSelect` or `FilterMenu`.
   - For general single-line text entry in a form, use `TextField`.
@@ -179,7 +179,7 @@ authored half, counted rather than assumed.
 | [DatePicker](DatePicker/index.md) | 26 | ✅ | ✅ | ✅ |
 | [DateTimePicker](DateTimePicker/index.md) | 31 | ✅ | ✅ | ✅ |
 | [DropdownMenu](DropdownMenu/index.md) | 17 | ✅ | ✅ | ✅ |
-| [Fieldset](Fieldset.md) | 9 | ✅ | ✅ | ✅ |
+| [Fieldset](Fieldset.md) | 11 | ✅ | ✅ | ✅ |
 | [FileItem](FileItem/index.md) | 15 | ✅ | ✅ | ✅ |
 | [FileUpload](FileUpload/index.md) | 20 | ✅ | ✅ | ✅ |
 | [FilterButton](FilterButton/index.md) | 12 | ✅ | ✅ | ✅ |
@@ -195,14 +195,14 @@ authored half, counted rather than assumed.
 | [Range](Range/index.md) | 13 | ✅ | ✅ | ✅ |
 | [Rating](Rating/index.md) | 14 | ✅ | ✅ | ✅ |
 | [RichTextEditor](RichTextEditor/index.md) | 17 | ✅ | ✅ | ✅ |
-| [SearchField](SearchField/index.md) | 34 | ✅ | ✅ | ✅ |
+| [SearchField](SearchField/index.md) | 36 | ✅ | ✅ | ✅ |
 | [SegmentedControl](SegmentedControl/index.md) | 10 | ✅ | ✅ | ✅ |
 | [Select](Select/index.md) | 45 | ✅ | ✅ | ✅ |
 | [SettingRow](SettingRow/index.md) | 11 | ✅ | ✅ | ✅ |
 | [SplitButton](SplitButton/index.md) | 3 | ✅ | ✅ | ✅ |
 | [TagInput](TagInput/index.md) | 28 | ✅ | ✅ | ✅ |
-| [TextArea](TextArea/index.md) | 28 | ✅ | ✅ | ✅ |
-| [TextField](TextField/index.md) | 36 | ✅ | ✅ | ✅ |
+| [TextArea](TextArea/index.md) | 33 | ✅ | ✅ | ✅ |
+| [TextField](TextField/index.md) | 41 | ✅ | ✅ | ✅ |
 | [TimePicker](TimePicker/index.md) | 16 | ✅ | ✅ | ✅ |
 | [Toggle](Toggle/index.md) | 18 | ✅ | ✅ | ✅ |
 | [TreeSelect](TreeSelect/index.md) | 18 | ✅ | ✅ | ✅ |

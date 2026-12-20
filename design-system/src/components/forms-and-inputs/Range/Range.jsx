@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { Slider as BaseSlider } from '@base-ui/react/slider';
 import useFieldId from '../useFieldId';
-import { FieldFrame, FieldLabel } from '@/lib/field';
+import { FieldFrame, FieldLabel, useLegacyFieldBridge } from '@/lib/field';
 import './Range.scss';
 
 /**
@@ -38,6 +38,9 @@ const Range = ({
     ...props
 }) => {
     const fieldId = useFieldId(id);
+    // Bridge for Base UI Slider inside ui-sdk FieldFrame/Fieldset; remove when Range leaves Base UI.
+    const bridge = useLegacyFieldBridge();
+    const disabled = isDisabled || bridge.disabled;
     const labelId = label ? `${fieldId}-label` : undefined;
 
     /** Reports the new value as a number, then the event it came from. */
@@ -52,7 +55,7 @@ const Range = ({
 
     return (
         <div className="plus-form-range-wrapper">
-            <FieldFrame disabled={isDisabled}>
+            <FieldFrame disabled={disabled}>
                 <div className="plus-form-range-row">
                     {label && (
                         <FieldLabel
@@ -71,10 +74,10 @@ const Range = ({
                         step={step}
                         value={value}
                         defaultValue={defaultValue}
-                        disabled={isDisabled}
+                        disabled={disabled}
                         onValueChange={handleValueChange}
                         aria-labelledby={labelId}
-                        aria-disabled={isDisabled || undefined}
+                        aria-disabled={disabled || undefined}
                         className={rangeClasses}
                         style={style}
                         {...props}

@@ -1,19 +1,34 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
+import { Input as SdkInput } from '@ui-sdk/react/input';
+import {
+    NumberInput as SdkNumberInput,
+    NumberInputControl,
+    NumberInputDecrement,
+    NumberInputIncrement,
+} from '@ui-sdk/react/number-input';
+import {
+    PasswordInput as SdkPasswordInput,
+    PasswordInputControl,
+    PasswordInputToggle,
+} from '@ui-sdk/react/password-input';
 import Button from '../Button/Button';
+import { IconButton } from '../IconButton/IconButton';
 import useFieldId from '../useFieldId';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps, useInlineEdit } from '@/lib/field';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import renderFieldElem from '../_internal/fieldSlots';
 
 export const TEXT_FIELD_APPEARANCES = ['standard', 'subtle'];
 export const TEXT_FIELD_SPACINGS = ['default', 'compact'];
 
-const toText = (value) => (value === undefined || value === null ? '' : String(value));
+const NUMBER_FORMAT = { useGrouping: false, maximumFractionDigits: 20 };
 
-/** Decimal places in a number, so 0.1 + 0.2 steps land on 0.3. */
-const decimals = (number) => {
-    const [, fraction = ''] = String(number).split('.');
-    return fraction.length;
+const toNumber = (value) => {
+    if (value === undefined) return undefined;
+    if (value === null || value === '') return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
 };
 
 /**
@@ -26,61 +41,64 @@ const decimals = (number) => {
  * text affix. With `appearance="subtle"`, the field reads as plain text until
  * it is hovered or edited, and saves on blur or Enter through `onSave`.
  *
- * `type="number"` adds steppers after the control. Empty is not 0: an empty
- * field stays empty, and stepping from it starts at 0 (or the nearest bound).
- * A typed value outside `min`/`max` is clamped when the field loses focus, not
- * while it is typed. The field is a text input, so the scroll wheel never
- * changes the value.
+ * `type="number"` renders ui-sdk's NumberInput with minus/plus PLUS Button
+ * steppers (hidden when read-only). `type="password"` renders ui-sdk's
+ * PasswordInput with a Show password toggle button.
  */
-const TextField = ({
-    id,
-    name,
-    label,
-    labelMarker,
-    isRequired = false,
-    /**
-     * Hide the label visually. It is still rendered and still names the input —
-     * see Accessibility in `TextField.mdx` for why it cannot remove it.
-     */
-    isLabelHidden = false,
-    info,
-    caption,
-    placeholder,
-    value,
-    defaultValue,
-    inputRef,
-    spacing = 'default',
-    appearance = 'standard',
-    isDisabled = false,
-    isReadOnly = false,
-    isInvalid = false,
-    errorMessage,
-    warningMessage,
-    successMessage,
-    elemBeforeInput,
-    elemAfterInput,
-    type = 'text',
-    maxLength,
-    min,
-    max,
-    step = 1,
-    onSave,
-    className = '',
-    style,
-    onChange,
-    onFocus,
-    onBlur,
-    onKeyDown,
-    testId,
-    ...props
-}) => {
+const TextField = (rawProps) => {
+    const {
+        id,
+        name,
+        label,
+        labelMarker,
+        required = false,
+        /**
+         * Hide the label visually. It is still rendered and still names the input —
+         * see Accessibility in `TextField.mdx` for why it cannot remove it.
+         */
+        isLabelHidden = false,
+        info,
+        caption,
+        placeholder,
+        value,
+        defaultValue,
+        inputRef,
+        spacing = 'default',
+        appearance = 'standard',
+        disabled = false,
+        readOnly = false,
+        invalid = false,
+        errorMessage,
+        warningMessage,
+        successMessage,
+        elemBeforeInput,
+        elemAfterInput,
+        type = 'text',
+        maxLength,
+        min,
+        max,
+        step = 1,
+        autoComplete,
+        onSave,
+        className = '',
+        style,
+        onValueChange,
+        onChange,
+        onFocus,
+        onBlur,
+        onKeyDown,
+        testId,
+        ...props
+    } = resolveLegacyProps('TextField', rawProps);
+
     /** One id for the label and the input — see `useFieldId`. */
     const fieldId = useFieldId(id);
     const isNumber = type === 'number';
+    const isPassword = type === 'password';
     const isSubtle = appearance === 'subtle';
 
     const edit = useInlineEdit({
-        enabled: isSubtle && !isNumber && !isDisabled && !isReadOnly,
+        enabled: isSubtle && !isNumber && !isPassword && !disabled && !readOnly,
         value,
         defaultValue,
         onSave,
@@ -93,12 +111,6 @@ const TextField = ({
         ? String(currentValue).length
         : typedLength;
 
-    // A number is held as text, so an empty or half-typed field is not read as 0.
-    const [text, setText] = useState(toText(value !== undefined ? value : defaultValue));
-    useEffect(() => {
-        if (isNumber && value !== undefined) setText(toText(value));
-    }, [isNumber, value]);
-
     // A required field left empty on submit: the browser blocks the form and the field draws itself invalid.
     const [missing, setMissing] = useState(false);
     const failed = edit.enabled && edit.error;
@@ -107,7 +119,7 @@ const TextField = ({
     if (failed) {
         tone = 'invalid';
         message = edit.error;
-    } else if (isInvalid || missing) {
+    } else if (invalid || missing) {
         tone = 'invalid';
         message = errorMessage || caption;
     } else if (warningMessage) {
@@ -125,47 +137,26 @@ const TextField = ({
         describedBy: props['aria-describedby'],
     });
 
-    const clamp = (number) => {
-        let next = number;
-        if (max !== undefined) next = Math.min(next, max);
-        if (min !== undefined) next = Math.max(next, min);
-        return next;
-    };
-
-    /** Tells the caller, in the shape of a change event. */
-    const emit = (nextText) => {
-        setText(nextText);
+    const handleValueChange = (next, details) => {
         setMissing(false);
-        if (onChange) onChange({ target: { name, value: nextText, type: 'number' } });
+        if (edit.enabled) edit.setDraft(next);
+        else if (value === undefined) setTypedLength(next.length);
+        onValueChange?.(next, details);
     };
 
-    const stepBy = (direction) => {
-        if (isDisabled || isReadOnly) return;
-        const current = parseFloat(text);
-        const start = Number.isFinite(current) ? current : 0;
-        const places = Math.max(decimals(step), decimals(start));
-        emit(String(clamp(Number((start + direction * step).toFixed(places)))));
-    };
-
-    const handleChange = (event) => {
+    const handleNumberValueChange = (next, details) => {
         setMissing(false);
-        if (isNumber) setText(event.target.value);
-        else if (edit.enabled) edit.setDraft(event.target.value);
-        else if (value === undefined) setTypedLength(event.target.value.length);
-        if (onChange) onChange(event);
+        onValueChange?.(next, details);
+        if (onChange) {
+            onChange({ target: { name, value: next === null ? '' : String(next), type: 'number' } });
+        }
     };
+
     const handleFocus = (event) => {
         if (edit.enabled) edit.handlers.onFocus(event);
         if (onFocus) onFocus(event);
     };
     const handleBlur = (event) => {
-        if (isNumber) {
-            const typed = parseFloat(text);
-            if (text.trim() !== '' && Number.isFinite(typed)) {
-                const clamped = clamp(typed);
-                if (clamped !== typed) emit(String(clamped));
-            }
-        }
         if (edit.enabled) edit.handlers.onBlur(event);
         if (onBlur) onBlur(event);
     };
@@ -180,85 +171,168 @@ const TextField = ({
         else if (inputRef) inputRef.current = node;
     };
 
-    const current = parseFloat(text);
-    const atMin = min !== undefined && Number.isFinite(current) && current <= min;
-    const atMax = max !== undefined && Number.isFinite(current) && current >= max;
     const fieldName = typeof label === 'string' && label ? label : 'value';
-
-    const stepper = (direction, icon, words, atBound) => (
-        <Button
-            appearance="default"
-            spacing={spacing}
-            iconBefore={icon}
-            className="plus-field-stepper"
-            isDisabled={isDisabled || atBound}
-            onClick={() => stepBy(direction)}
-        >
-            <span className="visually-hidden">{`${words} ${fieldName}`}</span>
-        </Button>
-    );
-
-    const steppers = isNumber && !isReadOnly ? (
-        <>
-            {stepper(-1, 'minus', 'Decrease', atMin)}
-            {stepper(1, 'plus', 'Increase', atMax)}
-        </>
-    ) : null;
-
     const after = edit.enabled && edit.saving
         ? <span className="plus-field-saving" role="status">saving…</span>
         : renderFieldElem(elemAfterInput);
 
-    const valueProps = isNumber
-        ? { value: text }
-        : (edit.enabled ? { value: edit.draft } : { value, defaultValue });
+    const sharedControlProps = {
+        id: fieldId,
+        placeholder,
+        ref: setRefs,
+        maxLength,
+        className: 'plus-field__control plus-text-field__control',
+        onFocus: handleFocus,
+        onBlur: handleBlur,
+        onKeyDown: handleKeyDown,
+        'aria-required': required || undefined,
+        'data-testid': testId,
+        ...props,
+        /* After the spread: this value already contains the
+         * caller's, so letting the spread win would drop ours. */
+        'aria-describedby': describedBy,
+        onInvalid: (event) => {
+            if (required) setMissing(true);
+            props.onInvalid?.(event);
+        },
+        ...toneProps(tone).control,
+    };
+
+    const renderFieldBox = (control, trailing = after) => (
+        <FieldBox
+            spacing={spacing}
+            subtle={isSubtle}
+            disabled={disabled}
+            readOnly={readOnly}
+            {...toneProps(tone).field}
+            invalidIcon
+            busy={edit.enabled && edit.saving}
+            elemBefore={renderFieldElem(elemBeforeInput)}
+            elemAfter={trailing}
+        >
+            {control}
+        </FieldBox>
+    );
+
+    const renderControl = () => {
+        if (isNumber) {
+            const steppers = !readOnly ? (
+                <>
+                    <NumberInputDecrement
+                        render={({ disabled: stepDisabled, ...stepProps }) => (
+                            <Button
+                                {...stepProps}
+                                appearance="default"
+                                spacing={spacing}
+                                iconBefore="minus"
+                                className="plus-field-stepper"
+                                isDisabled={disabled || stepDisabled}
+                            >
+                                <span className="visually-hidden">{`Decrease ${fieldName}`}</span>
+                            </Button>
+                        )}
+                    />
+                    <NumberInputIncrement
+                        render={({ disabled: stepDisabled, ...stepProps }) => (
+                            <Button
+                                {...stepProps}
+                                appearance="default"
+                                spacing={spacing}
+                                iconBefore="plus"
+                                className="plus-field-stepper"
+                                isDisabled={disabled || stepDisabled}
+                            >
+                                <span className="visually-hidden">{`Increase ${fieldName}`}</span>
+                            </Button>
+                        )}
+                    />
+                </>
+            ) : null;
+
+            return (
+                <SdkNumberInput
+                    name={name}
+                    value={toNumber(value)}
+                    defaultValue={toNumber(defaultValue)}
+                    min={min}
+                    max={max}
+                    step={step}
+                    format={NUMBER_FORMAT}
+                    disabled={disabled}
+                    readOnly={readOnly}
+                    required={required}
+                    onValueChange={handleNumberValueChange}
+                >
+                    {renderFieldBox(
+                        <NumberInputControl {...sharedControlProps} />,
+                        (after || steppers) ? <>{after}{steppers}</> : null,
+                    )}
+                </SdkNumberInput>
+            );
+        }
+
+        if (isPassword) {
+            const toggle = (
+                <PasswordInputToggle
+                    aria-label="Show password"
+                    render={({ disabled: toggleDisabled, ...toggleProps }, toggleState) => (
+                        <IconButton
+                            {...toggleProps}
+                            icon={toggleState.visible ? 'eye-slash' : 'eye'}
+                            label="Show password"
+                            appearance="subtle"
+                            spacing={spacing}
+                            isDisabled={toggleDisabled}
+                            isSelected={toggleState.visible}
+                            isTooltipDisabled
+                            className="plus-text-field__password-toggle"
+                        />
+                    )}
+                />
+            );
+
+            return (
+                <SdkPasswordInput
+                    name={name}
+                    value={value}
+                    defaultValue={defaultValue}
+                    autoComplete={autoComplete}
+                    disabled={disabled}
+                    readOnly={readOnly}
+                    required={required}
+                    onValueChange={handleValueChange}
+                >
+                    {renderFieldBox(
+                        <PasswordInputControl {...sharedControlProps} onChange={onChange} />,
+                        <>{after}{toggle}</>,
+                    )}
+                </SdkPasswordInput>
+            );
+        }
+
+        const valueProps = edit.enabled ? { value: edit.draft } : { value, defaultValue };
+        return renderFieldBox(
+            <SdkInput
+                name={name}
+                type={type}
+                autoComplete={autoComplete}
+                disabled={disabled}
+                readOnly={readOnly}
+                required={required}
+                {...valueProps}
+                onValueChange={handleValueChange}
+                onChange={onChange}
+                {...sharedControlProps}
+            />,
+        );
+    };
 
     return (
-        <FieldFrame disabled={isDisabled} invalid={tone === 'invalid'} className={`plus-text-field ${className}`.trim()} style={style}>
-            <FieldLabel htmlFor={fieldId} labelMarker={labelMarker} isRequired={isRequired} info={info} hidden={isLabelHidden}>
+        <FieldFrame disabled={disabled} invalid={tone === 'invalid'} className={`plus-text-field ${className}`.trim()} style={style}>
+            <FieldLabel htmlFor={fieldId} labelMarker={labelMarker} isRequired={required} info={info} hidden={isLabelHidden}>
                 {label}
             </FieldLabel>
-            <FieldBox
-                spacing={spacing}
-                subtle={isSubtle}
-                disabled={isDisabled}
-                readOnly={isReadOnly}
-                {...toneProps(tone).field}
-                invalidIcon
-                busy={edit.enabled && edit.saving}
-                elemBefore={renderFieldElem(elemBeforeInput)}
-                elemAfter={(after || steppers) ? <>{after}{steppers}</> : null}
-            >
-                <input
-                    id={fieldId}
-                    name={name}
-                    type={isNumber ? 'text' : type}
-                    inputMode={isNumber ? 'decimal' : undefined}
-                    placeholder={placeholder}
-                    {...valueProps}
-                    ref={setRefs}
-                    disabled={isDisabled}
-                    readOnly={isReadOnly}
-                    maxLength={maxLength}
-                    className="plus-field__control plus-text-field__control"
-                    onChange={handleChange}
-                    onFocus={handleFocus}
-                    onBlur={handleBlur}
-                    onKeyDown={handleKeyDown}
-                    required={isRequired || undefined}
-                    aria-required={isRequired || undefined}
-                    data-testid={testId}
-                    {...props}
-                    /* After the spread: this value already contains the
-                     * caller's, so letting the spread win would drop ours. */
-                    aria-describedby={describedBy}
-                    onInvalid={(event) => {
-                        if (isRequired) setMissing(true);
-                        props.onInvalid?.(event);
-                    }}
-                    {...toneProps(tone).control}
-                />
-            </FieldBox>
+            {renderControl()}
             <FieldCaption
                 messageId={messageId}
                 message={message}
@@ -281,6 +355,8 @@ TextField.propTypes = {
     /** Marks the form's minority case in plain text after the label: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Marks the input `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
+    required: PropTypes.bool,
+    /** Deprecated alias for `required`. */
     isRequired: PropTypes.bool,
     /** Hides the label visually. It is still rendered and still names the input. */
     isLabelHidden: PropTypes.bool,
@@ -304,12 +380,18 @@ TextField.propTypes = {
     /** `subtle` is borderless until hovered or edited, for editing in place. */
     appearance: PropTypes.oneOf(TEXT_FIELD_APPEARANCES),
     /** Disables the input and its number steppers and dims the field. */
+    disabled: PropTypes.bool,
+    /** Deprecated alias for `disabled`. */
     isDisabled: PropTypes.bool,
     /** With `type="number"`, also hides the steppers; the value can be read and copied. */
+    readOnly: PropTypes.bool,
+    /** Deprecated alias for `readOnly`. */
     isReadOnly: PropTypes.bool,
     /** Draws the error border and sets `aria-invalid`; `errorMessage` says why. */
+    invalid: PropTypes.bool,
+    /** Deprecated alias for `invalid`. */
     isInvalid: PropTypes.bool,
-    /** Shown in the caption in place of `caption` when `isInvalid` is true. */
+    /** Shown in the caption in place of `caption` when `invalid` is true. */
     errorMessage: PropTypes.node,
     /** Draws the warning border. Does not set `aria-invalid`: the value is accepted. */
     warningMessage: PropTypes.node,
@@ -319,13 +401,13 @@ TextField.propTypes = {
     elemBeforeInput: PropTypes.node,
     /** After the control. A string is a text affix; a node is rendered as given. */
     elemAfterInput: PropTypes.node,
-    /** `number` shows steppers and holds the value as text. */
+    /** `number` shows steppers; `password` shows a visibility toggle. */
     type: PropTypes.string,
     /** Limits the length and shows a count on the right of the caption. */
     maxLength: PropTypes.number,
-    /** `type="number"`: lower bound. A typed value below it is raised to it when the field loses focus. */
+    /** `type="number"`: lower bound. A typed value below it is raised to it when committed. */
     min: PropTypes.number,
-    /** `type="number"`: upper bound. A typed value above it is lowered to it when the field loses focus. */
+    /** `type="number"`: upper bound. A typed value above it is lowered to it when committed. */
     max: PropTypes.number,
     /** `type="number"`: how much a stepper changes the value. */
     step: PropTypes.number,
@@ -337,11 +419,13 @@ TextField.propTypes = {
     className: PropTypes.string,
     /** Inline style on the outer field wrapper. */
     style: PropTypes.object,
-    /** Called on every edit with the change event. Stepper presses and clamping call it with `{ target: { name, value, type: "number" } }`, the value as text. */
+    /** Called with `(value, details)` when the value changes (a string, or a number or `null` for `type="number"`). */
+    onValueChange: PropTypes.func,
+    /** Called on every edit with the change event. Number steppers and clamping call it with `{ target: { name, value, type: "number" } }`, the value as text. */
     onChange: PropTypes.func,
     /** Called with the focus event when the input gains focus. */
     onFocus: PropTypes.func,
-    /** Called with the blur event when the input loses focus. A number field is clamped to `min` and `max` first. */
+    /** Called with the blur event when the input loses focus. A number field is clamped to `min` and `max` on commit. */
     onBlur: PropTypes.func,
     /** Called with the keydown event before the field handles it. Call `event.preventDefault()` to skip a subtle field's own key handling. */
     onKeyDown: PropTypes.func,

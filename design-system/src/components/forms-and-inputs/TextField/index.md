@@ -2,7 +2,7 @@
 
 # TextField
 
-Text field — a labeled single-line field on `_Field`, 40 high and 32 when `spacing="compact"`. Label, field and caption: the caption shows a message (or standing help) on the left and, when `maxLength` is set, a count on the right. `elemBeforeInput` and `elemAfterInput` fill the slots on either side of the control; a string is a text affix. With `appearance="subtle"`, the field reads as plain text until it is hovered or edited, and saves on blur or Enter through `onSave`. `type="number"` adds steppers after the control. Empty is not 0: an empty field stays empty, and stepping from it starts at 0 (or the nearest bound). A typed value outside `min`/`max` is clamped when the field loses focus, not while it is typed. The field is a text input, so the scroll wheel never changes the value.
+Text field — a labeled single-line field on `_Field`, 40 high and 32 when `spacing="compact"`. Label, field and caption: the caption shows a message (or standing help) on the left and, when `maxLength` is set, a count on the right. `elemBeforeInput` and `elemAfterInput` fill the slots on either side of the control; a string is a text affix. With `appearance="subtle"`, the field reads as plain text until it is hovered or edited, and saves on blur or Enter through `onSave`. `type="number"` renders ui-sdk's NumberInput with minus/plus PLUS Button steppers (hidden when read-only). `type="password"` renders ui-sdk's PasswordInput with a Show password toggle button.
 
 Also asked as: search box, single-line, text box.
 
@@ -12,7 +12,7 @@ Also asked as: search box, single-line, text box.
 
 **Source:** `design-system/src/components/forms-and-inputs/TextField/TextField.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/TextField/TextField.stories.jsx` — Overview, ElementBefore, TextAffix, HelperText, Filled, Success, SpacingDefault, SpacingCompact, Spacing, FocusRing, Interactive, Anatomy, ErrorAndCount, Warning, Autofill, Search, ButtonsInside, Subtle, CaptionColors, NumberSteppers, NumberEmptyIsNotZero, NumberClampOnBlur, NumberWheelLeavesTheValue, NumberReadOnly, Rest, Hovered, Focused, FieldDisabled, FieldInvalid, FieldReadOnly, Overflow
+**Stories:** `design-system/src/components/forms-and-inputs/TextField/TextField.stories.jsx` — Overview, ElementBefore, TextAffix, HelperText, Filled, Success, SpacingDefault, SpacingCompact, Spacing, FocusRing, Interactive, Anatomy, ErrorAndCount, Warning, Autofill, Search, ButtonsInside, Subtle, CaptionColors, NumberSteppers, NumberEmptyIsNotZero, NumberClampOnBlur, NumberWheelLeavesTheValue, NumberReadOnly, Password, Rest, Hovered, Focused, FieldDisabled, FieldInvalid, FieldReadOnly, Overflow
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/TextField/TextField.mdx`
 
@@ -78,7 +78,7 @@ A string is a text affix; an icon is hidden from assistive technology. Anything 
 
 ### Let the message follow the state. {#let-the-message-follow-the-state}
 
-`errorMessage` shows with `isInvalid`; `warningMessage` and `successMessage` show on their own; otherwise `caption` shows. `maxLength` adds a count on the right beside any of them. A warning accepts the value: use it when the entry is allowed but worth a second look, and `isInvalid` only when the form cannot go on.
+`errorMessage` shows with `invalid`; `warningMessage` and `successMessage` show on their own; otherwise `caption` shows. `maxLength` adds a count on the right beside any of them. A warning accepts the value: use it when the entry is allowed but worth a second look, and `invalid` only when the form cannot go on.
 
 ### Set `autoComplete` on every field the browser can fill. {#set-autocomplete-on-every-field-the-browser-can-fill}
 
@@ -98,7 +98,7 @@ Use `type="number"` for stepped quantities such as seats; for an ID, phone numbe
 
 ### Use read-only for fixed values and disabled for unavailable ones. {#use-read-only-for-fixed-values-and-disabled-for-unavailable-ones}
 
-`isReadOnly` shows a value someone could change but this person cannot right now: it stays in the tab order at full contrast, can be selected and copied, takes the neutral fill, has no hover and says `aria-readonly`. Say why in the caption. `isDisabled` is for a field that does not apply yet, and takes it out of the tab order. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+`readOnly` shows a value someone could change but this person cannot right now: it stays in the tab order at full contrast, can be selected and copied, takes the neutral fill, has no hover and says `aria-readonly`. Say why in the caption. `disabled` is for a field that does not apply yet, and takes it out of the tab order. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 Do: Read-only keeps the value readable, and the caption says why.
 Don't: Disabled dims a value people need to read.
@@ -116,19 +116,20 @@ The box keeps its height and the elements in its slots keep their places. Focus 
   accessible name whether or not you show it. If the visible label is rendered
   by the caller instead, point it at the input with `htmlFor`; if there is no
   text anywhere, pass `aria-label`.
-- **`isRequired` sets `required` and `aria-required` regardless of the label marker.** An empty required field fails the form's own check: submit is blocked and the field draws itself invalid until it is typed in. Pair it
+- **`required` sets `required` and `aria-required` regardless of the label marker.** An empty required field fails the form's own check: submit is blocked and the field draws itself invalid until it is typed in. Pair it
   with `labelMarker="required"` only when required fields are the minority in
   the form; when most fields are required, mark the optional ones with
   `labelMarker="optional"` instead.
 - **An error is announced.** The message gets an id, the input points at it with
-  `aria-describedby`, and `isInvalid` sets `aria-invalid` and renders the message
+  `aria-describedby`, and `invalid` sets `aria-invalid` and renders the message
   with `role="alert"`. A warning, a success message and standing help are
   described without being announced. Your own `aria-describedby` is kept and the
   message id is appended.
 - **Focus is a ring**, with no change of fill, so it reads in Light, Dark and
   More contrast.
 - **The number field is a text input**, so the scroll wheel never changes the
-  value. The steppers are named for the field they change: "Decrease Seats" and "Increase Seats".
+  value. The steppers are named for the field they change: "Decrease Seats" and "Increase Seats", and ArrowUp/ArrowDown, PageUp/PageDown, Home/End step from the input.
+- **The password field adds a Show password toggle button** with a fixed `"Show password"` name and `aria-pressed` state (`eye` when hidden, `eye-slash` when shown). Tab moves from the input to the toggle, Space or Enter toggles visibility, and Enter in the input submits the form.
 
 ## Related
 
@@ -192,36 +193,41 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `name` | string | — | Form key of the input. Number steppers also report it in the `onChange` event. |
 | `label` | node | — | Visible label above the field. A string label also names the number steppers, as "Increase" and "Decrease" followed by the label. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `isRequired` | bool | `false` | Marks the input `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `isLabelHidden` | bool | `false` | Hides the label visually. It is still rendered and still names the input. |
+| `required` | bool | — | Marks the input `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `isRequired` | bool | — | Deprecated alias for `required`. |
+| `isLabelHidden` | bool | — | Hides the label visually. It is still rendered and still names the input. |
 | `info` | node | — | Text for an info tooltip beside the label. |
 | `caption` | node | — | Standing help under the field. A message takes its place. |
 | `placeholder` | string | — | Hint text shown while the input is empty. It does not replace a label. |
 | `value` | string or number | — | With `type="number"`, empty (`''` or `null`) stays empty; it is never read as 0. |
 | `defaultValue` | string or number | — | Starting value of an uncontrolled field. Use `value` to control it instead. |
 | `inputRef` | func or shape or any | — | Ref to the underlying `<input>`, as a callback or a ref object. |
-| `spacing` | enum | `'default'` | `default` is 40; `compact` is 32. |
-| `appearance` | enum | `'standard'` | `subtle` is borderless until hovered or edited, for editing in place. |
-| `isDisabled` | bool | `false` | Disables the input and its number steppers and dims the field. |
-| `isReadOnly` | bool | `false` | With `type="number"`, also hides the steppers; the value can be read and copied. |
-| `isInvalid` | bool | `false` | Draws the error border and sets `aria-invalid`; `errorMessage` says why. |
-| `errorMessage` | node | — | Shown in the caption in place of `caption` when `isInvalid` is true. |
+| `spacing` | enum | — | `default` is 40; `compact` is 32. |
+| `appearance` | enum | — | `subtle` is borderless until hovered or edited, for editing in place. |
+| `disabled` | bool | — | Disables the input and its number steppers and dims the field. |
+| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
+| `readOnly` | bool | — | With `type="number"`, also hides the steppers; the value can be read and copied. |
+| `isReadOnly` | bool | — | Deprecated alias for `readOnly`. |
+| `invalid` | bool | — | Draws the error border and sets `aria-invalid`; `errorMessage` says why. |
+| `isInvalid` | bool | — | Deprecated alias for `invalid`. |
+| `errorMessage` | node | — | Shown in the caption in place of `caption` when `invalid` is true. |
 | `warningMessage` | node | — | Draws the warning border. Does not set `aria-invalid`: the value is accepted. |
 | `successMessage` | node | — | Draws the confirmation border. |
 | `elemBeforeInput` | node | — | Before the control. A string is a text affix; a node is rendered as given. |
 | `elemAfterInput` | node | — | After the control. A string is a text affix; a node is rendered as given. |
-| `type` | string | `'text'` | `number` shows steppers and holds the value as text. |
+| `type` | string | — | `number` shows steppers; `password` shows a visibility toggle. |
 | `maxLength` | number | — | Limits the length and shows a count on the right of the caption. |
-| `min` | number | — | `type="number"`: lower bound. A typed value below it is raised to it when the field loses focus. |
-| `max` | number | — | `type="number"`: upper bound. A typed value above it is lowered to it when the field loses focus. |
-| `step` | number | `1` | `type="number"`: how much a stepper changes the value. |
+| `min` | number | — | `type="number"`: lower bound. A typed value below it is raised to it when committed. |
+| `max` | number | — | `type="number"`: upper bound. A typed value above it is lowered to it when committed. |
+| `step` | number | — | `type="number"`: how much a stepper changes the value. |
 | `onSave` | func | — | Subtle only: called on blur or Enter with the new value. Throw or reject to keep the field open in `invalid`. |
 | `autoComplete` | string | — | Browser autofill token, e.g. `email`, `current-password`, `one-time-code`. |
-| `className` | string | `''` | Extra class on the outer field wrapper, beside `plus-text-field`. |
+| `className` | string | — | Extra class on the outer field wrapper, beside `plus-text-field`. |
 | `style` | object | — | Inline style on the outer field wrapper. |
-| `onChange` | func | — | Called on every edit with the change event. Stepper presses and clamping call it with `{ target: { name, value, type: "number" } }`, the value as text. |
+| `onValueChange` | func | — | Called with `(value, details)` when the value changes (a string, or a number or `null` for `type="number"`). |
+| `onChange` | func | — | Called on every edit with the change event. Number steppers and clamping call it with `{ target: { name, value, type: "number" } }`, the value as text. |
 | `onFocus` | func | — | Called with the focus event when the input gains focus. |
-| `onBlur` | func | — | Called with the blur event when the input loses focus. A number field is clamped to `min` and `max` first. |
+| `onBlur` | func | — | Called with the blur event when the input loses focus. A number field is clamped to `min` and `max` on commit. |
 | `onKeyDown` | func | — | Called with the keydown event before the field handles it. Call `event.preventDefault()` to skip a subtle field's own key handling. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 

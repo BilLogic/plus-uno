@@ -4,6 +4,7 @@ import * as BaseUISwitch from '@base-ui/react/switch';
 import useFieldId from '../useFieldId';
 import Spinner from '../../loading/Spinner';
 import { choiceClasses } from '../choiceItem';
+import { useLegacyFieldBridge } from '@/lib/field';
 import './Toggle.scss';
 
 // Namespace-imported so the ADS-language guard's import scan, which flags
@@ -61,6 +62,9 @@ const Toggle = ({
     // `name` is a form key, not an id: two toggles sharing one name must not
     // share an id, so the id comes from `useFieldId`.
     const fieldId = useFieldId(id);
+    // Bridge for Base UI Switch inside ui-sdk Fieldset; remove when Toggle leaves Base UI.
+    const bridge = useLegacyFieldBridge();
+    const disabled = isDisabled || bridge.disabled;
     const isControlled = isChecked !== undefined;
     const wrapperClasses = [
         'plus-toggle-wrapper',
@@ -68,7 +72,7 @@ const Toggle = ({
         // A choice row is 24 high only when there is a label beside the
         // track; a bare track (`aria-label` only) keeps its own height.
         label ? 'plus-toggle-row' : '',
-        isDisabled ? 'plus-toggle-disabled' : '',
+        disabled ? 'plus-toggle-disabled' : '',
         choiceClasses({ readOnly: isReadOnly }),
         className,
     ].filter(Boolean).join(' ');
@@ -80,7 +84,7 @@ const Toggle = ({
     // Space toggles through Base UI; Enter does the same, by pressing the switch.
     const handleKeyDown = (event) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented || event.key !== 'Enter' || isDisabled) return;
+        if (event.defaultPrevented || event.key !== 'Enter' || disabled) return;
         event.preventDefault();
         event.currentTarget.click();
     };
@@ -93,7 +97,7 @@ const Toggle = ({
                 value={value}
                 checked={isControlled ? isChecked : undefined}
                 defaultChecked={!isControlled ? defaultChecked : undefined}
-                disabled={isDisabled}
+                disabled={disabled}
                 // Loading blocks the change the way read-only does, without announcing the toggle as read-only.
                 readOnly={isReadOnly || isLoading}
                 aria-readonly={isReadOnly || undefined}

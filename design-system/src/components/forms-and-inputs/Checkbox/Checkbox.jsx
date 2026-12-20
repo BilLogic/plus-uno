@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
 import useFieldId from '../useFieldId';
 import { choiceClasses, activateChoiceTile } from '../choiceItem';
-import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription } from '@/lib/field';
+import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription, useLegacyFieldBridge } from '@/lib/field';
 import './Checkbox.scss';
 
 /**
@@ -49,11 +49,15 @@ const Checkbox = ({
     ...props
 }) => {
     const fieldId = useFieldId(id);
+    // Bridge for Base UI Checkbox inside ui-sdk FieldFrame/Fieldset; remove when Checkbox leaves Base UI.
+    const bridge = useLegacyFieldBridge();
+    const disabled = isDisabled || bridge.disabled;
+    const invalid = isInvalid || bridge.invalid;
     const isControlled = isChecked !== undefined;
     const isTile = appearance === 'tile';
     const isSoft = appearance === 'soft';
     const isCard = appearance === 'card';
-    const tone = isInvalid ? 'invalid' : undefined;
+    const tone = invalid ? 'invalid' : undefined;
     const { control } = toneProps(tone);
     const { 'aria-describedby': describedBy, ...inputRest } = props;
     const { messageId, describedBy: computedDescribedBy } = fieldDescription({
@@ -67,15 +71,15 @@ const Checkbox = ({
     const wrapperClasses = [
         'plus-form-checkbox-wrapper',
         isIndeterminate ? 'plus-form-checkbox-indeterminate' : '',
-        isInvalid ? 'plus-form-checkbox-invalid' : '',
+        invalid ? 'plus-form-checkbox-invalid' : '',
         choiceClasses({ appearance, readOnly: isReadOnly }),
         className,
     ].filter(Boolean).join(' ');
 
     return (
         <FieldFrame
-            disabled={isDisabled}
-            invalid={isInvalid}
+            disabled={disabled}
+            invalid={invalid}
             className={wrapperClasses}
             style={style}
             onClick={isTile || isSoft || isCard ? activateChoiceTile : undefined}
@@ -92,7 +96,7 @@ const Checkbox = ({
                     value={value}
                     checked={isControlled ? isChecked : undefined}
                     defaultChecked={!isControlled ? defaultChecked : undefined}
-                    disabled={isDisabled}
+                    disabled={disabled}
                     readOnly={isReadOnly}
                     required={isRequired}
                     indeterminate={isIndeterminate}

@@ -1,31 +1,36 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Fieldset as BaseFieldset } from '@base-ui/react/fieldset';
+import { FieldSet, FieldLegend } from '@ui-sdk/react/field';
 import useFieldId from './useFieldId';
-import { LabelMarker } from '@/lib/field';
+import { LabelMarker, LegacyFieldBridgeProvider, useLegacyFieldBridge } from '@/lib/field';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import './Fieldset.scss';
 
 /**
  * Fieldset — a legend plus the fields it groups.
  *
- * A thin, token-styled wrap around Base UI's Fieldset: `Root` renders the
- * `<fieldset>`, `Legend` renders a `<div>` already wired to
- * `aria-labelledby` the fieldset. `RadioGroup` builds on this; a "Checkbox
- * group" is the same composition with `Checkbox` instead.
+ * A thin, token-styled wrap around ui-sdk's FieldSet: `FieldSet` renders the
+ * `<fieldset>`, `FieldLegend` (`render={<div />}`) renders a `<div>` wired to
+ * `aria-labelledby` on the fieldset. `RadioGroup` and `CheckboxGroup` build on
+ * this.
  */
-const Fieldset = ({
-    id,
-    legend,
-    labelMarker,
-    isDisabled = false,
-    isRequired = false,
-    error,
-    children,
-    className = '',
-    style,
-    'aria-describedby': describedBy,
-    ...props
-}) => {
+const Fieldset = (rawProps) => {
+    const {
+        id,
+        legend,
+        labelMarker,
+        disabled = false,
+        required = false,
+        error,
+        children,
+        className = '',
+        style,
+        'aria-describedby': describedBy,
+        ...props
+    } = resolveLegacyProps('Fieldset', rawProps);
+
+    const parentBridge = useLegacyFieldBridge();
+    const isDisabled = Boolean(disabled || parentBridge.disabled);
     const fieldId = useFieldId(id);
     const errorId = error ? `${fieldId}-error` : undefined;
 
@@ -36,29 +41,32 @@ const Fieldset = ({
     ].filter(Boolean).join(' ');
 
     return (
-        <BaseFieldset.Root
+        <FieldSet
             id={fieldId}
             className={classes}
             style={style}
             disabled={isDisabled}
+            aria-labelledby={props['aria-labelledby'] ?? (legend ? `${fieldId}-legend` : undefined)}
             aria-describedby={[describedBy, errorId].filter(Boolean).join(' ') || undefined}
             {...props}
         >
-            {legend && (
-                <BaseFieldset.Legend id={`${fieldId}-legend`} className="plus-fieldset-legend">
-                    {legend}<LabelMarker marker={labelMarker} />
-                    {isRequired && labelMarker !== 'required' && (
-                        <>{' '}<span className="visually-hidden">(required)</span></>
-                    )}
-                </BaseFieldset.Legend>
-            )}
-            {children}
-            {error && (
-                <div id={errorId} className="plus-fieldset-error" role="alert">
-                    {error}
-                </div>
-            )}
-        </BaseFieldset.Root>
+            <LegacyFieldBridgeProvider value={{ disabled: isDisabled, invalid: false }}>
+                {legend && (
+                    <FieldLegend render={<div />} id={`${fieldId}-legend`} className="plus-fieldset-legend">
+                        {legend}<LabelMarker marker={labelMarker} />
+                        {required && labelMarker !== 'required' && (
+                            <>{' '}<span className="visually-hidden">(required)</span></>
+                        )}
+                    </FieldLegend>
+                )}
+                {children}
+                {error && (
+                    <div id={errorId} className="plus-fieldset-error" role="alert">
+                        {error}
+                    </div>
+                )}
+            </LegacyFieldBridgeProvider>
+        </FieldSet>
     );
 };
 
@@ -70,8 +78,12 @@ Fieldset.propTypes = {
     /** Marks the form's minority case in plain text after the legend: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Disables the fieldset and every control inside it. */
+    disabled: PropTypes.bool,
+    /** Deprecated alias for `disabled`. */
     isDisabled: PropTypes.bool,
     /** Announces the group as required to assistive technology. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
+    required: PropTypes.bool,
+    /** Deprecated alias for `required`. */
     isRequired: PropTypes.bool,
     /** One error for the group, announced when it appears. */
     error: PropTypes.node,

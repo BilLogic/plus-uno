@@ -406,14 +406,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Fieldset.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Fieldset.isRequired",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "FileItem.isDisabled",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -518,10 +510,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "SearchField.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "SegmentedControl.isDisabled",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -591,38 +579,6 @@
         },
         {
           "at": "TagInput.isRequired",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TextArea.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TextArea.isInvalid",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TextArea.isReadOnly",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TextArea.isRequired",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TextField.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TextField.isInvalid",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TextField.isReadOnly",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TextField.isRequired",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -866,10 +822,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Cascader",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "ChangeTag",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -898,10 +850,6 @@
           "reason": "its popup is still on Base UI; keep until its migration ticket"
         },
         {
-          "at": "DateTimePicker",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "Dialog",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -922,15 +870,7 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Fieldset",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "FileItem",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "FileUpload",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -951,10 +891,6 @@
         },
         {
           "at": "IconButton",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "InlineEdit",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -1014,10 +950,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "PromptInput",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "PromptStarters",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -1042,10 +974,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "SearchField",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "Section",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -1055,10 +983,6 @@
         },
         {
           "at": "SegmentedControl",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Select",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -1094,18 +1018,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "TagInput",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TextArea",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TextField",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "TimePicker",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -1115,10 +1027,6 @@
         },
         {
           "at": "Tooltip",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TreeSelect",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
