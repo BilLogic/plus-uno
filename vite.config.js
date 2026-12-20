@@ -154,6 +154,7 @@ export default defineConfig({
             '@ui-sdk/react/agent',
             '@ui-sdk/react/autocomplete',
             '@ui-sdk/react/button',
+            '@ui-sdk/react/carousel',
             '@ui-sdk/react/checkbox',
             '@ui-sdk/react/collapsible',
             '@ui-sdk/react/field',

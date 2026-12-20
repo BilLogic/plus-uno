@@ -50,7 +50,7 @@ export function createRecordForTutor(tutorItem, account = SUPERVISOR_ACCOUNT) {
                 id: `sched-${tutorItem.id || '1'}`,
                 time,
                 location,
-                signedUp: 6,
+                signedUp: 5,
                 needed: 5,
             },
         ];

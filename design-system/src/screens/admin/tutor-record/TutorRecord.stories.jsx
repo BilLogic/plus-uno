@@ -169,10 +169,10 @@ export const Schedule = {
         await expectTabFillsPage(canvasElement);
         await expect(canvas.getByText('Tue 1:40 PM')).toBeInTheDocument();
         await expect(canvas.getByText('Lincoln Middle · Ms. Whitaker')).toBeInTheDocument();
-        await expect(canvas.getByText('7 of 5 tutors')).toBeInTheDocument();
+        await expect(canvas.getByText('5 of 5 tutors')).toBeInTheDocument();
         await expect(canvas.getAllByText('Fri 9:10 AM').length).toBeGreaterThanOrEqual(1);
         await expect(canvas.getAllByText('Roosevelt Middle · Ms. Park').length).toBeGreaterThanOrEqual(1);
-        await expect(canvas.getByText('6 of 5 tutors')).toBeInTheDocument();
+        await expect(canvas.getByText('4 of 5 tutors')).toBeInTheDocument();
     },
 };
 
@@ -251,6 +251,49 @@ export const CouldntLoad = {
         await expect(header).toBeInTheDocument();
         await expect(canvas.getByText('The record timed out. Nothing was changed.')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    },
+};
+
+// Set when a retry starts, so the play measures the loading state before it ends.
+let finishLoading;
+
+const RetryLoadHost = (props) => {
+    const [loadStatus, setLoadStatus] = useState('failed');
+    return (
+        <TutorRecordPage
+            {...props}
+            loadStatus={loadStatus}
+            onRetry={() => {
+                finishLoading = () => setLoadStatus('ready');
+                setLoadStatus('loading');
+            }}
+        />
+    );
+};
+
+/** The breadcrumb keeps its place after the record failed to load, while it loads again, and once it has loaded. */
+export const TestBreadcrumbStaysPut = {
+    name: 'Test: breadcrumb stays put across load states',
+    tags: TEST,
+    render: (args) => <RetryLoadHost {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        // jsdom lays nothing out, so there every top is 0; the browser run measures them.
+        const breadcrumbTop = () => canvas.getByRole('navigation', { name: 'breadcrumb' }).getBoundingClientRect().top;
+
+        const retryBtn = await canvas.findByRole('button', { name: 'Try again' });
+        const failedTop = breadcrumbTop();
+
+        await userEvent.click(retryBtn);
+        await canvas.findByText('Loading tutor…');
+        const loadingTop = breadcrumbTop();
+
+        finishLoading();
+        await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
+        const loadedTop = breadcrumbTop();
+
+        await expect(loadingTop, 'loading against loaded').toBeCloseTo(loadedTop, 0);
+        await expect(failedTop, 'failed against loaded').toBeCloseTo(loadedTop, 0);
     },
 };
 
