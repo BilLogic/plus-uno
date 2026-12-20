@@ -171,9 +171,9 @@ authored half, counted rather than assumed.
 | [ButtonGroup](ButtonGroup/index.md) | 5 | ✅ | ✅ | ✅ |
 | [Calendar](Calendar/index.md) | 23 | ✅ | ✅ | ✅ |
 | [Cascader](Cascader/index.md) | 17 | ✅ | ✅ | ✅ |
-| [Checkbox](Checkbox/index.md) | 22 | ✅ | ✅ | ✅ |
-| [CheckboxGroup](CheckboxGroup/index.md) | 17 | ✅ | ✅ | ✅ |
-| [ChoiceGrid](ChoiceGrid/index.md) | 12 | ✅ | ✅ | ✅ |
+| [Checkbox](Checkbox/index.md) | 29 | ✅ | ✅ | ✅ |
+| [CheckboxGroup](CheckboxGroup/index.md) | 22 | ✅ | ✅ | ✅ |
+| [ChoiceGrid](ChoiceGrid/index.md) | 15 | ✅ | ✅ | ✅ |
 | [CloseButton](CloseButton/index.md) | 5 | ✅ | ✅ | ✅ |
 | [Comment](Comment/index.md) | 14 | ✅ | ✅ | ✅ |
 | [DatePicker](DatePicker/index.md) | 26 | ✅ | ✅ | ✅ |
@@ -190,8 +190,8 @@ authored half, counted rather than assumed.
 | [LinkButton](LinkButton/index.md) | 13 | ✅ | ✅ | ✅ |
 | [LinkIconButton](LinkIconButton/index.md) | 11 | ✅ | ✅ | ✅ |
 | [PopupSelect](PopupSelect/index.md) | 18 | ✅ | ✕ | ✅ |
-| [Radio](Radio/index.md) | 22 | ✅ | ✅ | ✅ |
-| [RadioGroup](RadioGroup/index.md) | 20 | ✅ | ✅ | ✅ |
+| [Radio](Radio/index.md) | 28 | ✅ | ✅ | ✅ |
+| [RadioGroup](RadioGroup/index.md) | 25 | ✅ | ✅ | ✅ |
 | [Range](Range/index.md) | 13 | ✅ | ✅ | ✅ |
 | [Rating](Rating/index.md) | 14 | ✅ | ✅ | ✅ |
 | [RichTextEditor](RichTextEditor/index.md) | 17 | ✅ | ✅ | ✅ |

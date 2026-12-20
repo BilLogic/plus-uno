@@ -44,9 +44,9 @@ export default {
         leadingText: { control: 'text', table: { category: 'Content' } },
         trailingText: { control: 'text', table: { category: 'Content' } },
         error: { control: 'text', table: { category: 'Behavior' } },
-        isRequired: { control: 'boolean', table: { category: 'Behavior' } },
-        isDisabled: { control: 'boolean', table: { category: 'Behavior' } },
-        isReadOnly: { control: 'boolean', table: { category: 'Behavior' } },
+        required: { control: 'boolean', table: { category: 'Behavior' } },
+        disabled: { control: 'boolean', table: { category: 'Behavior' } },
+        readOnly: { control: 'boolean', table: { category: 'Behavior' } },
     },
 };
 
@@ -70,7 +70,7 @@ export const Overview = () => {
                 legend="Which subject did you tutor?"
                 options={subjects}
                 value={value}
-                onChange={setValue}
+                onValueChange={setValue}
             />
             <p className="body-default" style={{ margin: 0 }} data-testid="rg-overview-value">
                 Answer: {value ?? 'none'}
@@ -85,7 +85,7 @@ Overview.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     // The question names the answers: a group whose name is the legend, on
-    // the real Base UI radiogroup nested inside the Fieldset.
+    // the real radiogroup nested inside the Fieldset.
     const group = canvas.getByRole('radiogroup', { name: 'Which subject did you tutor?' });
     await expect(group.closest('fieldset')).toBeTruthy();
 
@@ -94,8 +94,8 @@ Overview.play = async ({ canvasElement }) => {
     await expect(radios).toHaveLength(3);
     await expect(radios.some((r) => r.nextElementSibling.checked)).toBe(false);
 
-    // One name for the set, one id per option. Base UI's accessible role
-    // lives on a span; the shared `name` and `checked` state live on the
+    // One name for the set, one id per option. The accessible role
+    // lives on a button; the shared `name` and `checked` state live on the
     // hidden native input rendered right beside it.
     const names = new Set(radios.map((r) => r.nextElementSibling.name));
     await expect(names.size).toBe(1);
@@ -106,7 +106,7 @@ Overview.play = async ({ canvasElement }) => {
     await expect(canvas.getByTestId('rg-overview-value').textContent).toBe('Answer: reading');
 };
 
-/** Arrow keys move the roving tab stop across options and answer as they go, the Base UI radiogroup's own keyboard contract. */
+/** Arrow keys move the roving tab stop across options and answer as they go, the radiogroup's own keyboard contract. */
 export const Keyboard = () => (
     <RadioGroup id="rg-keyboard" name="rg-keyboard" legend="Keyboard" options={subjects} defaultValue="math" />
 );
@@ -228,8 +228,8 @@ Reveal.play = async ({ canvasElement }) => {
 
 export const States = () => (
     <div style={stack}>
-        <RadioGroup name="rg-disabled" legend="Disabled" options={subjects} defaultValue="math" isDisabled />
-        <RadioGroup name="rg-readonly" legend="Read-only" options={subjects} defaultValue="math" isReadOnly />
+        <RadioGroup name="rg-disabled" legend="Disabled" options={subjects} defaultValue="math" disabled />
+        <RadioGroup name="rg-readonly" legend="Read-only" options={subjects} defaultValue="math" readOnly />
     </div>
 );
 States.play = async ({ canvasElement }) => {
@@ -255,7 +255,7 @@ export const Validation = () => (
             name="rg-required"
             legend="Did the session happen?"
             options={['Yes', 'No']}
-            isRequired
+            required
             error="Choose an answer."
         />
     </div>
@@ -305,7 +305,7 @@ export const Interactive = (args) => {
                 name="rg-interactive"
                 options={activeOptions}
                 value={value}
-                onChange={setValue}
+                onValueChange={setValue}
             />
         </div>
     );
@@ -317,9 +317,9 @@ Interactive.args = {
     leadingText: '',
     trailingText: '',
     error: '',
-    isRequired: false,
-    isDisabled: false,
-    isReadOnly: false,
+    required: false,
+    disabled: false,
+    readOnly: false,
 };
 
 const tileChoices = [
@@ -350,7 +350,7 @@ export const Soft = () => {
             appearance="soft"
             options={tileChoices}
             value={value}
-            onChange={setValue}
+            onValueChange={setValue}
         />
     );
 };
@@ -423,7 +423,7 @@ export const Tiles = () => {
             orientation="inline"
             options={tileChoices}
             value={value}
-            onChange={setValue}
+            onValueChange={setValue}
         />
     );
 };
@@ -550,7 +550,7 @@ export const TileInvalid = {
             legend="Tutoring format"
             appearance="tile"
             options={tileChoices.slice(0, 2)}
-            isRequired
+            required
             error="Choose a tutoring format."
         />
     ),
@@ -570,7 +570,7 @@ export const TileReadOnly = {
             appearance="tile"
             options={tileChoices.slice(0, 2)}
             defaultValue="one-on-one"
-            isReadOnly
+            readOnly
         />
     ),
     play: async ({ canvasElement }) => {
@@ -589,7 +589,7 @@ export const TileDisabled = {
             appearance="tile"
             options={tileChoices.slice(0, 2)}
             defaultValue="one-on-one"
-            isDisabled
+            disabled
         />
     ),
     play: async ({ canvasElement }) => {
@@ -682,7 +682,7 @@ export const SoftInvalid = {
             legend="Tutoring format"
             appearance="soft"
             options={softOptions}
-            isRequired
+            required
             error="Choose a tutoring format."
         />
     ),
@@ -714,7 +714,7 @@ export const SoftInvalidSelected = {
 };
 
 export const SoftReadOnly = {
-    render: () => <RadioGroup name="rg-soft-readonly" legend="Tutoring format" appearance="soft" options={softOptions} defaultValue="one-on-one" isReadOnly />,
+    render: () => <RadioGroup name="rg-soft-readonly" legend="Tutoring format" appearance="soft" options={softOptions} defaultValue="one-on-one" readOnly />,
     play: async ({ canvasElement }) => {
         const [selected, other] = softRows(canvasElement);
         const radio = within(selected).getByRole('radio', { name: 'One-on-one' });
@@ -736,7 +736,7 @@ export const SoftReadOnly = {
 };
 
 export const SoftDisabled = {
-    render: () => <RadioGroup name="rg-soft-disabled" legend="Tutoring format" appearance="soft" options={softOptions} defaultValue="one-on-one" isDisabled />,
+    render: () => <RadioGroup name="rg-soft-disabled" legend="Tutoring format" appearance="soft" options={softOptions} defaultValue="one-on-one" disabled />,
     play: async ({ canvasElement }) => {
         const [selected, other] = softRows(canvasElement);
         for (const row of [selected, other]) {
@@ -837,7 +837,7 @@ export const Focused = {
 };
 
 export const Required = {
-    render: () => <RadioGroup name="rg-ex-required" legend="Did the session happen?" options={['Yes', 'No']} isRequired labelMarker="required" />,
+    render: () => <RadioGroup name="rg-ex-required" legend="Did the session happen?" options={['Yes', 'No']} required labelMarker="required" />,
     play: async ({ canvasElement }) => {
         const group = within(canvasElement).getByRole('radiogroup', { name: 'Did the session happen? (required)' });
         await expect(group.getAttribute('aria-required')).toBe('true');
@@ -845,7 +845,7 @@ export const Required = {
 };
 
 export const Invalid = {
-    render: () => <RadioGroup name="rg-ex-invalid" legend="Did the session happen?" options={['Yes', 'No']} isRequired error="Choose an answer." />,
+    render: () => <RadioGroup name="rg-ex-invalid" legend="Did the session happen?" options={['Yes', 'No']} required error="Choose an answer." />,
     play: async ({ canvasElement }) => {
         const radios = within(canvasElement).getAllByRole('radio');
         await expect(radios.every((r) => r.getAttribute('aria-invalid') === 'true')).toBe(true);
@@ -854,7 +854,7 @@ export const Invalid = {
 };
 
 export const ReadOnly = {
-    render: () => <RadioGroup name="rg-ex-readonly" legend="Subject" options={subjects} defaultValue="math" isReadOnly />,
+    render: () => <RadioGroup name="rg-ex-readonly" legend="Subject" options={subjects} defaultValue="math" readOnly />,
     play: async ({ canvasElement }) => {
         const group = within(canvasElement).getByRole('radiogroup', { name: 'Subject' });
         await expect(group.getAttribute('aria-readonly')).toBe('true');
@@ -864,7 +864,7 @@ export const ReadOnly = {
 };
 
 export const Disabled = {
-    render: () => <RadioGroup name="rg-ex-disabled" legend="Subject" options={subjects} defaultValue="math" isDisabled />,
+    render: () => <RadioGroup name="rg-ex-disabled" legend="Subject" options={subjects} defaultValue="math" disabled />,
     play: async ({ canvasElement }) => {
         const radios = within(canvasElement).getAllByRole('radio');
         await expect(radios.every((r) => r.hasAttribute('data-disabled'))).toBe(true);
@@ -881,7 +881,7 @@ export const Overflow = {
                 legend={LONG_SENTENCE}
                 options={[{ value: 'long', label: LONG_TOPIC }, { value: 'short', label: 'Fractions' }]}
                 value={null}
-                onChange={() => {}}
+                onValueChange={() => {}}
             />
         </div>
     ),

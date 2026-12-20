@@ -6,7 +6,7 @@ A Screen in Login: what one page in the app shows across all its states.
 
 ## Purpose
 
-Login › Try a demo: visitors choose between Supervisor and Tutor demo views. Covers the two illustrated choice tiles, validation, and continuing with a choice.
+Login › Try a demo: visitors choose between Supervisor and Tutor demo views. Covers the two choice tiles, validation, and continuing with a choice.
 
 **Summary:** main template `Card`; 2 states; 0 parts.
 

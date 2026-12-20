@@ -54,7 +54,7 @@ export default {
             description: 'Number of columns in the demo grid',
             table: { category: 'Content' },
         },
-        isDisabled: {
+        disabled: {
             control: 'boolean',
             description: 'Disable the choice grid',
             table: { category: 'Behavior' },
@@ -98,9 +98,7 @@ export const Overview = () => {
                 rows={singleRow}
                 columns={overviewColumns}
                 values={radioValues}
-                onChange={(rowId, columnId) => {
-                    setRadioValues({ ...radioValues, [rowId]: columnId });
-                }}
+                onValueChange={setRadioValues}
             />
         </div>
     );
@@ -128,9 +126,7 @@ export const Variants = () => {
                     rows={singleRow}
                     columns={columns}
                     values={radioValues}
-                    onChange={(rowId, columnId) => {
-                        setRadioValues({ ...radioValues, [rowId]: columnId });
-                    }}
+                    onValueChange={setRadioValues}
                 />
             </div>
             <div>
@@ -142,9 +138,7 @@ export const Variants = () => {
                     rows={singleRow}
                     columns={columns}
                     values={checkboxValues}
-                    onChange={(newValues) => {
-                        setCheckboxValues(newValues);
-                    }}
+                    onValueChange={setCheckboxValues}
                 />
             </div>
         </div>
@@ -212,7 +206,7 @@ export const InteractionStates = () => (
             rows={singleRow}
             columns={columns}
             values={{ 'row-1': 'col-2' }}
-            isDisabled
+            disabled
         />
     </div>
 );
@@ -231,14 +225,14 @@ export const TwoGridsWithoutIds = () => {
                 rows={singleRow}
                 columns={overviewColumns}
                 values={first}
-                onChange={(rowId, columnId) => setFirst({ ...first, [rowId]: columnId })}
+                onValueChange={setFirst}
             />
             <ChoiceGrid
                 type="radio"
                 rows={singleRow}
                 columns={overviewColumns}
                 values={second}
-                onChange={(rowId, columnId) => setSecond({ ...second, [rowId]: columnId })}
+                onValueChange={setSecond}
             />
         </div>
     );
@@ -265,8 +259,8 @@ export const ReadOnly = () => (
             rows={singleRow}
             columns={overviewColumns}
             values={{ 'row-1': { 'col-1': true } }}
-            isReadOnly
-            onChange={() => {
+            readOnly
+            onValueChange={() => {
                 throw new Error('a read-only grid reported a change');
             }}
         />
@@ -303,11 +297,11 @@ export const Interactive = (args) => {
                 rows={rows}
                 columns={cols}
                 values={args.type === 'radio' ? radioValues : checkboxValues}
-                isDisabled={args.isDisabled}
-                onChange={
+                disabled={args.disabled}
+                onValueChange={
                     args.type === 'radio'
-                        ? (rowId, columnId) => setRadioValues({ ...radioValues, [rowId]: columnId })
-                        : (newValues) => setCheckboxValues(newValues)
+                        ? setRadioValues
+                        : setCheckboxValues
                 }
             />
         </div>
@@ -318,10 +312,10 @@ Interactive.args = {
     type: 'radio',
     rowCount: singleRow.length,
     columnCount: columns.length,
-    isDisabled: false,
+    disabled: false,
 };
 
-/** A radio row shares one real Base UI group, so the arrow keys roam the whole row, same as the native `name`-grouped inputs it replaces. */
+/** A radio row shares one real ui-sdk group, so the arrow keys roam the whole row, same as the native `name`-grouped inputs it replaces. */
 export const Keyboard = () => {
     const [radioValues, setRadioValues] = useState({ 'row-1': 'col-1' });
 
@@ -334,9 +328,7 @@ export const Keyboard = () => {
                 rows={singleRow}
                 columns={overviewColumns}
                 values={radioValues}
-                onChange={(rowId, columnId) => {
-                    setRadioValues({ ...radioValues, [rowId]: columnId });
-                }}
+                onValueChange={setRadioValues}
             />
         </div>
     );
@@ -424,7 +416,7 @@ export const Focused = {
 export const Disabled = {
     render: () => (
         <div style={frame}>
-            <ChoiceGrid id="cg-ex-disabled" type="radio" rows={singleRow} columns={overviewColumns} values={{ 'row-1': 'col-2' }} isDisabled />
+            <ChoiceGrid id="cg-ex-disabled" type="radio" rows={singleRow} columns={overviewColumns} values={{ 'row-1': 'col-2' }} disabled />
         </div>
     ),
     play: async ({ canvasElement }) => {
