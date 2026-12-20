@@ -1,7 +1,11 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
+import { useAgentLayer } from '@/lib/agentLayer';
 import { headingTag, useHeadingLevel } from '@/lib/headingLevel';
 import './Card.scss';
+
+/* A component of its own, because only a card that can be pressed has an agent layer. */
+const CardAgent = ({ state, actions, children, ...props }) => useAgentLayer({ name: 'card', state, actions }, children, props);
 
 /**
  * PLUS card: an optional image, content and footer on a `sunken`, `default`, or
@@ -74,11 +78,17 @@ const Card = ({
         minWidth: minWidth ?? style?.minWidth,
     };
 
+    const rootRef = useRef(null);
     const Title = headingTag(useHeadingLevel() + 1);
     const hasHeading = title || description || actions;
 
-    return (
-        <div id={id} className={classes} style={cardStyle} {...props}>
+    const cardEl = (
+        <div
+            id={id}
+            className={classes}
+            style={cardStyle}
+            {...props}
+        >
             {image && <div className="plus-template-card-image">{image}</div>}
             <div className="plus-template-card-inner">
                 <div className="plus-template-card-content">
@@ -97,6 +107,22 @@ const Card = ({
                 {footer && <div className="plus-template-card-footer">{footer}</div>}
             </div>
         </div>
+    );
+
+    if (!props.onClick) return cardEl;
+
+    return (
+        <CardAgent
+            ref={rootRef}
+            state={{
+                label: typeof title === 'string' ? title : null,
+            }}
+            actions={{
+                open: () => rootRef.current?.click(),
+            }}
+        >
+            {cardEl}
+        </CardAgent>
     );
 };
 

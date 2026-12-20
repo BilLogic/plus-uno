@@ -56,6 +56,7 @@ Don't: Person Avatar initials on an automated system reminder.
 - **Unread state announced in words.** The unread dot is `aria-hidden="true"` and paired with visually hidden `"Unread"` inside the link, so assistive technology announces unread status without relying on color or shape.
 - **No duplicate actor announcement.** `actor` sits in an `aria-hidden="true"` start slot because `title` names who acted.
 - **Keyboard-reachable Mark as read.** Focusing the row link triggers `:focus-within`, revealing `"Mark as read"` as the next Tab stop.
+- **Agents.** Reads `unread` and `href` on the row link, presses the link, and marks actionable notifications read via `markRead`.
 
 ## Related
 

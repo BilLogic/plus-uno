@@ -48,10 +48,10 @@ authored half, counted rather than assumed.
 | [ChangeTag](ChangeTag/index.md) | 7 | ✅ | ✅ | ✅ |
 | [CompetencyTag](CompetencyTag/index.md) | 5 | ✅ | ✅ | ✅ |
 | [CountTag](CountTag/index.md) | 11 | ✅ | ✅ | ✅ |
-| [DateTag](DateTag/index.md) | 12 | ✅ | ✅ | ✅ |
-| [StatusTag](StatusTag/index.md) | 16 | ✅ | ✅ | ✅ |
-| [Tag](Tag/index.md) | 24 | ✅ | ✅ | ✅ |
-| [TagGroup](TagGroup/index.md) | 10 | ✅ | ✅ | ✅ |
+| [DateTag](DateTag/index.md) | 14 | ✅ | ✅ | ✅ |
+| [StatusTag](StatusTag/index.md) | 18 | ✅ | ✅ | ✅ |
+| [Tag](Tag/index.md) | 25 | ✅ | ✅ | ✅ |
+| [TagGroup](TagGroup/index.md) | 11 | ✅ | ✅ | ✅ |
 
 **Authored coverage:** When to use 7/7 (100%) · Correct/incorrect 7/7 (100%) · Accessibility 7/7 (100%)
 

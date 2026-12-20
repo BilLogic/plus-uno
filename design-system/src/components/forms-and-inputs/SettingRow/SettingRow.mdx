@@ -154,7 +154,7 @@ Use `SettingRow` on settings and preference pages where each row adjusts one ind
 <tr><td>Saved</td><td>Change takes effect immediately and confirms via a <code>Flag</code> in <code>FlagGroup</code>.</td></tr>
 <tr><td>Error</td><td><code>error</code> renders under <code>description</code> with <code>role="alert"</code> in <code>--ds-text-danger</code> and sets <code>aria-invalid="true"</code> on the control.</td></tr>
 <tr><td>Disabled</td><td>Label dims to <code>--ds-text-disabled</code> and the control disables; <code>description</code> keeps <code>--ds-text-subtle</code> so the reason stays readable.</td></tr>
-<tr><td>Read-only</td><td>Full contrast and keyboard focus preserved; value controls receive <code>isReadOnly</code> and ignore changes.</td></tr>
+<tr><td>Read-only</td><td>Full contrast and keyboard focus preserved; value controls become read-only and ignore changes.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -227,7 +227,7 @@ When a setting waits on another setting on the same page, explain how to unlock 
         <SettingRow
             label="Reminder lead time"
             description="Turn on session reminders above to choose a lead time."
-            isDisabled
+            disabled
             control={<Select spacing="compact" isSearchable={false} options={[{ value: '1h', label: '1 hour before' }]} value="1h" onChange={() => {}} />}
         />
     )}
@@ -235,7 +235,7 @@ When a setting waits on another setting on the same page, explain how to unlock 
     dontExample={(
         <SettingRow
             label="Reminder lead time"
-            isDisabled
+            disabled
             control={<Select spacing="compact" isSearchable={false} options={[{ value: '1h', label: '1 hour before' }]} value="1h" onChange={() => {}} />}
         />
     )}

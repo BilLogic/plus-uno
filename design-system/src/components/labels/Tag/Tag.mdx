@@ -116,7 +116,7 @@ category.
 
 <ComponentExample of={TagStories.DisabledInField} title="Disabled by the field" description={<>Disabled comes from the field through <code>TagContext</code>: a neutral fill, no ×, and nothing to focus.</>} />
 
-<ComponentExample of={TagStories.IsDisabled} title="Disabled on its own" description={<><code>isDisabled</code> disables one tag with no field around it.</>} />
+<ComponentExample of={TagStories.IsDisabled} title="Disabled on its own" description={<><code>disabled</code> disables one tag with no field around it.</>} />
 
 </div>
 
@@ -332,11 +332,11 @@ selectable tag `isElevated` is ignored with a warning.
 
 ### Disable one tag, or the whole field.
 
-`isDisabled` disables one tag. A field or group that is disabled says so once,
+`disabled` disables one tag. A field or group that is disabled says so once,
 and every tag inside follows:
 
 ```jsx
-<Tag isDisabled>Grade 4</Tag>
+<Tag disabled>Grade 4</Tag>
 
 <TagContext.Provider value={{ isDisabled: true }}>
     <Tag isRemovable onAfterRemoveAction={drop}>Grade 4</Tag>
@@ -398,7 +398,7 @@ The Tooltip is on only while the label is clipped, and a clipped tag is the one 
   (or a link's ×) and the ring is filled in the surface color, so the ring
   reads on a dark picture.
 - **Disabled tags take no focus, and say they are disabled.** They come from
-  `isDisabled` or a disabled field. A selectable tag is a native disabled button, announced as
+  `disabled` or a disabled field. A selectable tag is a native disabled button, announced as
   disabled. Every other tag is a span, which has no disabled state a screen
   reader announces, so it ends with visually hidden text and is read as
   "Science, disabled".
@@ -409,6 +409,7 @@ The Tooltip is on only while the label is clipped, and a clipped tag is the one 
   technology; an avatar image has empty alt text. The tag's words name the
   person, agent or team, so the initials are never read out or folded into the
   ×'s name.
+- **Agents.** Selectable and link tags read `text`, `selected`, `href`, `loading`, and `disabled` and press the control, while removable tags also expose `remove` on the outer tag.
 
 </div>
 

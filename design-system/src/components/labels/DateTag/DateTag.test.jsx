@@ -61,20 +61,20 @@ describe('DateTag with a menu', () => {
         expect(trigger).toHaveFocus();
     });
 
-    it('reports open changes and honors a controlled isOpen', async () => {
+    it('reports open changes and honors a controlled open', async () => {
         const user = userEvent.setup();
         const onOpenChange = vi.fn();
-        const { rerender } = render(<Tag isOpen={false} onOpenChange={onOpenChange} />);
+        const { rerender } = render(<Tag open={false} onOpenChange={onOpenChange} />);
         await user.click(screen.getByRole('button', { name: NAME }));
         expect(onOpenChange).toHaveBeenCalledWith(true);
         expect(screen.queryByRole('dialog')).toBeNull();
-        rerender(<Tag isOpen onOpenChange={onOpenChange} />);
+        rerender(<Tag open onOpenChange={onOpenChange} />);
         expect(await screen.findByRole('dialog')).toBeInTheDocument();
     });
 
     it('cannot be opened while disabled', async () => {
         const user = userEvent.setup();
-        render(<Tag isDisabled />);
+        render(<Tag disabled />);
         const trigger = screen.getByRole('button', { name: NAME });
         expect(trigger).toBeDisabled();
         await user.click(trigger);

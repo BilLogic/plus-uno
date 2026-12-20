@@ -1,5 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { useAgentLayer } from '@/lib/agentLayer';
 import { PresenceSlot } from '@/lib/listMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import CloseButton from '@/components/forms-and-inputs/CloseButton';
@@ -57,6 +58,7 @@ const SectionMessage = ({
 }) => {
     const reduced = useMotionReduced();
     const [show, setShow] = useState(true);
+    const actionsRef = useRef(null);
     const onDismissRef = useRef(onDismiss);
     onDismissRef.current = onDismiss;
     const handleExited = useCallback(() => {
@@ -82,6 +84,76 @@ const SectionMessage = ({
     // solid name, as Button and Status take it; a node renders as given.
     const visual = icon === true ? (SECTION_MESSAGE_ICONS[sectionMessageAppearance] ?? SECTION_MESSAGE_ICONS.primary) : icon;
 
+    const alertElement = useAgentLayer(
+        {
+            name: 'section-message',
+            state: {
+                label: typeof title === 'string' ? title : null,
+                appearance: sectionMessageAppearance,
+                choices: (actions ?? []).map((a) => a.text),
+                dismissible,
+            },
+            actions: {
+                choose(text) {
+                    const index = (actions ?? []).findIndex((a) => a.text === text);
+                    if (index < 0) return;
+                    actionsRef.current?.querySelectorAll('.plus-section-message-action')[index]?.click();
+                },
+                dismiss: () => {
+                    if (dismissible) handleClose();
+                },
+            },
+        },
+        <div
+            id={id}
+            role="alert"
+            className={`plus-section-message ${sectionMessageAppearance}`}
+            {...props}
+        >
+            {visual !== false && visual != null && (
+                <div className="plus-section-message-leading" aria-hidden="true">
+                    {strut}
+                    {typeof visual === 'string'
+                        ? <Icon name={visual} className="plus-section-message-leading-icon" />
+                        : <span className="plus-section-message-leading-icon">{visual}</span>}
+                </div>
+            )}
+
+            <div className="plus-section-message-content">
+                {title && <HeadingTag className="plus-section-message-title">{title}</HeadingTag>}
+                <div className="plus-section-message-text">{children}</div>
+                {actions && actions.length > 0 && (
+                    <div className="plus-section-message-actions" ref={actionsRef}>
+                        {actions.map((action, index) => {
+                            const ActionTag = action.href ? 'a' : 'button';
+                            return (
+                                <React.Fragment key={action.text}>
+                                    {index > 0 && <span className="plus-section-message-actions-divider" aria-hidden="true" />}
+                                    <ActionTag
+                                        type={action.href ? undefined : 'button'}
+                                        className="plus-section-message-action"
+                                        href={action.href}
+                                        target={action.target}
+                                        onClick={action.onClick}
+                                    >
+                                        {action.text}
+                                    </ActionTag>
+                                </React.Fragment>
+                            );
+                        })}
+                    </div>
+                )}
+            </div>
+
+            {dismissible && (
+                <div className="plus-section-message-dismiss">
+                    {strut}
+                    <CloseButton label="Dismiss message" onClick={handleClose} />
+                </div>
+            )}
+        </div>
+    );
+
     return (
         <PresenceSlot
             show={show}
@@ -91,54 +163,7 @@ const SectionMessage = ({
             style={style}
             onExited={handleExited}
         >
-            <div
-                id={id}
-                role="alert"
-                className={`plus-section-message ${sectionMessageAppearance}`}
-                {...props}
-            >
-                {visual !== false && visual != null && (
-                    <div className="plus-section-message-leading" aria-hidden="true">
-                        {strut}
-                        {typeof visual === 'string'
-                            ? <Icon name={visual} className="plus-section-message-leading-icon" />
-                            : <span className="plus-section-message-leading-icon">{visual}</span>}
-                    </div>
-                )}
-
-                <div className="plus-section-message-content">
-                    {title && <HeadingTag className="plus-section-message-title">{title}</HeadingTag>}
-                    <div className="plus-section-message-text">{children}</div>
-                    {actions && actions.length > 0 && (
-                        <div className="plus-section-message-actions">
-                            {actions.map((action, index) => {
-                                const ActionTag = action.href ? 'a' : 'button';
-                                return (
-                                    <React.Fragment key={action.text}>
-                                        {index > 0 && <span className="plus-section-message-actions-divider" aria-hidden="true" />}
-                                        <ActionTag
-                                            type={action.href ? undefined : 'button'}
-                                            className="plus-section-message-action"
-                                            href={action.href}
-                                            target={action.target}
-                                            onClick={action.onClick}
-                                        >
-                                            {action.text}
-                                        </ActionTag>
-                                    </React.Fragment>
-                                );
-                            })}
-                        </div>
-                    )}
-                </div>
-
-                {dismissible && (
-                    <div className="plus-section-message-dismiss">
-                        {strut}
-                        <CloseButton label="Dismiss message" onClick={handleClose} />
-                    </div>
-                )}
-            </div>
+            {alertElement}
         </PresenceSlot>
     );
 };

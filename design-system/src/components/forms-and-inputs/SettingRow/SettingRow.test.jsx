@@ -183,7 +183,7 @@ describe('SettingRow', () => {
             <SettingRow
                 label="Calendar invites"
                 description="Connect Google Calendar above to send invites automatically."
-                isDisabled
+                disabled
                 control={<Toggle isChecked={false} onChange={onReadOnlyChange} />}
             />
         );
@@ -196,7 +196,7 @@ describe('SettingRow', () => {
             <SettingRow
                 label="Background check reminders"
                 description="Managed by your program supervisor; required for active tutors."
-                isReadOnly
+                readOnly
                 control={<Toggle defaultChecked onChange={onReadOnlyChange} />}
             />
         );

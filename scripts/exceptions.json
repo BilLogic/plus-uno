@@ -330,14 +330,6 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "DateTag.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "DateTag.isOpen",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "DateTimePicker.isDisabled",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
@@ -354,51 +346,11 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "FileItem.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "FileItem.isReadOnly",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "FileUpload.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "FileUpload.isReadOnly",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "FileUpload.isRequired",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "FilterMenu.isOpen",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "InlineEditableTextfield.isRequired",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "InlineMessage.isOpen",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "PopupSelect.isOpen",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
           "at": "PromptInput.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "RichTextEditor.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "RichTextEditor.isReadOnly",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -422,31 +374,7 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "SettingRow.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "SettingRow.isReadOnly",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "StatusTag.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "StatusTag.isOpen",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "Suggestion.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Tag.isDisabled",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "TagGroup.isDisabled",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -662,16 +590,8 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Breadcrumb",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Card",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "ChangeTag",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+          "reason": "display only: it names onClick only to refuse it"
         },
         {
           "at": "CloseButton",
@@ -679,7 +599,7 @@
         },
         {
           "at": "DateTag",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+          "reason": "draws Popup, which has the agent layer; the check reads only its own files"
         },
         {
           "at": "DatePicker",
@@ -698,16 +618,12 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "FileItem",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "FilterButton",
           "reason": "draws Button, which has the agent layer; the check reads only its own files"
         },
         {
           "at": "FilterMenu",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+          "reason": "draws Popup, which has the agent layer; the check reads only its own files"
         },
         {
           "at": "Frame",
@@ -719,15 +635,11 @@
         },
         {
           "at": "InlineEditableTextfield",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+          "reason": "draws Inline edit, which has the agent layer; the check reads only its own files"
         },
         {
           "at": "InlineMessage",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Link",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+          "reason": "draws Popup, which has the agent layer; the check reads only its own files"
         },
         {
           "at": "LinkButton",
@@ -742,23 +654,11 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "NotificationItem",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "Page",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "Pagination",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "Panel",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "ProgressIndicator",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
@@ -770,12 +670,8 @@
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {
-          "at": "SectionMessage",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
           "at": "StatusTag",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+          "reason": "draws Dropdown menu, which has the agent layer; the check reads only its own files"
         },
         {
           "at": "Suggestion",
@@ -787,10 +683,6 @@
         },
         {
           "at": "TimePicker",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
-        },
-        {
-          "at": "Tag",
           "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
         },
         {

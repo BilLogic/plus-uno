@@ -1,10 +1,14 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { useAgentLayer } from '@/lib/agentLayer';
 import './ProgressIndicator.scss';
 
 export const PROGRESS_INDICATOR_APPEARANCES = ['default', 'primary', 'help', 'inverted'];
 export const PROGRESS_INDICATOR_SIZES = [8, 12];
 export const PROGRESS_INDICATOR_SPACINGS = ['default', 'compact', 'spacious'];
+
+/* A component of its own, because only steps that can be pressed have an agent layer. */
+const ProgressIndicatorAgent = ({ state, actions, children, ...props }) => useAgentLayer({ name: 'progress-indicator', state, actions }, children, props);
 
 /**
  * A row of dots showing where you are along the steps of a journey. Unlike
@@ -48,7 +52,7 @@ const ProgressIndicator = ({
     const timed = typeof progress === 'number' && !Number.isNaN(progress);
     const fraction = timed ? Math.min(Math.max(progress, 0), 1) : 0;
 
-    return (
+    const group = (
         <div
             className={[
                 'plus-progress-indicator',
@@ -89,6 +93,27 @@ const ProgressIndicator = ({
                 );
             })}
         </div>
+    );
+
+    if (!interactive) return group;
+
+    return (
+        <ProgressIndicatorAgent
+            state={{
+                steps: values.map(String),
+                selectedIndex: selectedIndex ?? null,
+                progress: timed ? fraction : null,
+            }}
+            actions={{
+                select: (index) => {
+                    if (Number.isInteger(index) && index >= 0 && index < values.length) {
+                        onSelect({ index });
+                    }
+                },
+            }}
+        >
+            {group}
+        </ProgressIndicatorAgent>
     );
 };
 

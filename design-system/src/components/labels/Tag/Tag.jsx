@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { useAgentLayer } from '@/lib/agentLayer';
+import { resolveLegacyProps } from '@/lib/legacyProps';
 import { devWarn } from '../../../lib/devWarn';
 import CountTag from '../CountTag';
 import Tooltip from '../../overlays-and-layering/Tooltip';
@@ -192,36 +194,40 @@ const TagAvatar = ({ type, avatar, label, isLoading }) => {
     );
 };
 
+/* A component of its own, because a read-only tag has no agent layer. The rest is what a Tooltip adds. */
+const TagAgent = ({ state, actions, children, ...props }) => useAgentLayer({ name: 'tag', state, actions }, children, props);
+
 /** A small outlined label that names a category, person, agent or team. It can also act as a link, a toggle or a removable tag, depending on its props. */
-export const Tag = ({
-    text,
-    children,
-    color = 'gray',
-    type = 'plain',
-    avatar,
-    trailingMetric,
-    elemBefore,
-    swatchBefore,
-    maxWidth = 180,
-    href,
-    linkComponent,
-    isSelected,
-    isRemovable = false,
-    isDisabled: isDisabledProp = false,
-    isLoading = false,
-    isElevated = false,
-    material,
-    materialColor = 'brand',
-    onClick,
-    onAfterRemoveAction,
-    removeButtonLabel,
-    className = '',
-    id,
-    style: styleProp,
-    ...rest
-}) => {
+export const Tag = (rawProps) => {
+    const {
+        text,
+        children,
+        color = 'gray',
+        type = 'plain',
+        avatar,
+        trailingMetric,
+        elemBefore,
+        swatchBefore,
+        maxWidth = 180,
+        href,
+        linkComponent,
+        isSelected,
+        isRemovable = false,
+        disabled: disabledProp = false,
+        isLoading = false,
+        isElevated = false,
+        material,
+        materialColor = 'brand',
+        onClick,
+        onAfterRemoveAction,
+        removeButtonLabel,
+        className = '',
+        id,
+        style: styleProp,
+        ...rest
+    } = resolveLegacyProps('Tag', rawProps);
     const { isDisabled: fieldDisabled = false } = useTagContext() || {};
-    const isDisabled = Boolean(isDisabledProp || fieldDisabled);
+    const disabled = Boolean(disabledProp || fieldDisabled);
     const label = children ?? text;
     const labelRef = useRef(null);
     // Only a clipped label gets a tooltip: with a 180 cap on every tag, a
@@ -274,8 +280,8 @@ export const Tag = ({
     if (material !== undefined) {
         if (!TAG_MATERIALS.includes(material)) {
             warn(`material="${material}" is not one of ${TAG_MATERIALS.join(', ')}; it is ignored.`);
-        } else if (resolved !== 'read-only' || isDisabled) {
-            warn(`\`material\` is only for a read-only tag; it is ignored on "${isDisabled ? 'disabled' : resolved}".`);
+        } else if (resolved !== 'read-only' || disabled) {
+            warn(`\`material\` is only for a read-only tag; it is ignored on "${disabled ? 'disabled' : resolved}".`);
         } else if (!TAG_MATERIAL_COLORS.includes(materialColor)) {
             warn(`materialColor="${materialColor}" is not one of ${TAG_MATERIAL_COLORS.join(', ')}; it is ignored.`);
         } else if (isElevated) {
@@ -287,7 +293,7 @@ export const Tag = ({
 
     // The × renders for removable, and for a link with `isRemovable`. Never in a
     // disabled field: a value you cannot change has nothing to remove.
-    const hasRemove = isRemovable && !isDisabled;
+    const hasRemove = isRemovable && !disabled;
 
     // A × named only "Remove" is one of a row of identical controls.
     if (hasRemove && !removeButtonLabel && typeof label !== 'string') {
@@ -300,7 +306,7 @@ export const Tag = ({
         'plus-tag',
         `plus-tag--${resolvedColor}`,
         hasAvatar ? `plus-tag--${type}` : '',
-        isDisabled ? 'plus-tag--disabled' : `plus-tag--${resolved}`,
+        disabled ? 'plus-tag--disabled' : `plus-tag--${resolved}`,
         isSelectable && isSelected ? 'plus-tag--selected' : '',
         isLoading ? 'plus-tag--loading' : '',
         isElevated && canElevate ? 'plus-tag--elevated' : '',
@@ -352,12 +358,12 @@ export const Tag = ({
         </Tooltip>
     );
 
-    const isControl = isSelectable || (isLink && !isDisabled);
+    const isControl = isSelectable || (isLink && !disabled);
     const labelSpan = (
         <span
             ref={labelRef}
             className="plus-tag__label"
-            tabIndex={!isControl && !isDisabled && truncated ? 0 : undefined}
+            tabIndex={!isControl && !disabled && truncated ? 0 : undefined}
         >
             {label}
         </span>
@@ -373,6 +379,11 @@ export const Tag = ({
         <span className="plus-tag__status" role="status">{isLoading ? 'Saving' : ''}</span>
     );
 
+    const triggerRemove = (e) => {
+        if (isLoading) return;
+        onAfterRemoveAction?.(typeof label === 'string' ? label : undefined, e);
+    };
+
     const removeButton = hasRemove ? (
         <button
             type="button"
@@ -385,8 +396,7 @@ export const Tag = ({
             aria-disabled={isLoading ? 'true' : undefined}
             onClick={(e) => {
                 e.stopPropagation();
-                if (isLoading) return;
-                onAfterRemoveAction?.(typeof label === 'string' ? label : undefined, e);
+                triggerRemove(e);
             }}
         >
             <Icon name="xmark" />
@@ -394,6 +404,14 @@ export const Tag = ({
     ) : null;
 
     const shared = { id, className: classes, style, ...rest };
+
+    const agentState = {
+        text: typeof label === 'string' ? label : null,
+        selected: isSelectable ? Boolean(isSelected) : null,
+        href: href ?? null,
+        loading: isLoading,
+        disabled,
+    };
 
     /*
      * A selectable tag is a toggle, so it publishes `aria-pressed`, unless the
@@ -403,33 +421,39 @@ export const Tag = ({
     const pressed = isSelectable && rest['aria-expanded'] === undefined ? isSelected : undefined;
 
     if (isSelectable) {
+        const isMenuTrigger = rest['aria-expanded'] !== undefined || rest['aria-haspopup'] !== undefined;
+        const buttonEl = (
+            <button
+                type="button"
+                {...shared}
+                disabled={disabled || undefined}
+                aria-disabled={isLoading ? 'true' : undefined}
+                // `aria-pressed` makes a selectable tag a toggle rather
+                // than a button that looks different afterwards.
+                aria-pressed={pressed}
+                onClick={(e) => {
+                    if (isLoading) return;
+                    onClick?.(e);
+                }}
+            >
+                {lead}
+                {labelNode}
+                {showCount && <CountTag value={trailingMetric} />}
+            </button>
+        );
         return (
             <>
                 {withTooltip(
-                    <button
-                        type="button"
-                        {...shared}
-                        disabled={isDisabled || undefined}
-                        aria-disabled={isLoading ? 'true' : undefined}
-                        // `aria-pressed` makes a selectable tag a toggle rather
-                        // than a button that looks different afterwards.
-                        aria-pressed={pressed}
-                        onClick={(e) => {
-                            if (isLoading) return;
-                            onClick?.(e);
-                        }}
-                    >
-                        {lead}
-                        {labelNode}
-                        {showCount && <CountTag value={trailingMetric} />}
-                    </button>,
+                    isMenuTrigger
+                        ? buttonEl
+                        : <TagAgent state={agentState}>{buttonEl}</TagAgent>,
                 )}
                 {status}
             </>
         );
     }
 
-    if (isLink && !isDisabled) {
+    if (isLink && !disabled) {
         const Link = linkComponent || 'a';
         const linkProps = {
             href,
@@ -448,15 +472,20 @@ export const Tag = ({
             // order is the DOM order, link then ×.
             return (
                 <>
-                    <span {...shared} className={`${classes} plus-tag--split`}>
-                        {withTooltip(
-                            <Link className="plus-tag__link" {...linkProps}>
-                                {lead}
-                                {labelNode}
-                            </Link>,
-                        )}
-                        {removeButton}
-                    </span>
+                    <TagAgent
+                        state={{ ...agentState, label: agentState.text }}
+                        actions={{ remove: () => triggerRemove() }}
+                    >
+                        <span {...shared} className={`${classes} plus-tag--split`}>
+                            {withTooltip(
+                                <Link className="plus-tag__link" {...linkProps}>
+                                    {lead}
+                                    {labelNode}
+                                </Link>,
+                            )}
+                            {removeButton}
+                        </span>
+                    </TagAgent>
                     {status}
                 </>
             );
@@ -464,33 +493,46 @@ export const Tag = ({
         return (
             <>
                 {withTooltip(
-                    <Link {...shared} {...linkProps}>
-                        {lead}
-                        {labelNode}
-                    </Link>,
+                    <TagAgent state={agentState}>
+                        <Link {...shared} {...linkProps}>
+                            {lead}
+                            {labelNode}
+                        </Link>
+                    </TagAgent>,
                 )}
                 {status}
             </>
         );
     }
 
+    const plainSpan = (
+        <span {...shared} aria-disabled={disabled ? 'true' : undefined}>
+            {lead}
+            {labelNode}
+            {removeButton}
+            {/*
+              * A span has no disabled state a screen reader reliably
+              * announces (ARIA 1.2 does not support aria-disabled on a
+              * generic element), so a disabled tag that is not a button
+              * says it in words: its text is read as "Science, disabled".
+              * `aria-disabled` is set as well, as Tabs sets it on a
+              * disabled tab, so the tag reads as inactive to tools: its
+              * words are text.disabled, which an inactive component may be.
+              */}
+            {disabled && <span className="visually-hidden">, disabled</span>}
+        </span>
+    );
+
     return (
         <>
-            <span {...shared} aria-disabled={isDisabled ? 'true' : undefined}>
-                {lead}
-                {labelNode}
-                {removeButton}
-                {/*
-                  * A span has no disabled state a screen reader reliably
-                  * announces (ARIA 1.2 does not support aria-disabled on a
-                  * generic element), so a disabled tag that is not a button
-                  * says it in words: its text is read as "Science, disabled".
-                  * `aria-disabled` is set as well, as Tabs sets it on a
-                  * disabled tab, so the tag reads as inactive to tools: its
-                  * words are text.disabled, which an inactive component may be.
-                  */}
-                {isDisabled && <span className="visually-hidden">, disabled</span>}
-            </span>
+            {hasRemove ? (
+                <TagAgent
+                    state={{ ...agentState, label: agentState.text }}
+                    actions={{ remove: () => triggerRemove() }}
+                >
+                    {plainSpan}
+                </TagAgent>
+            ) : plainSpan}
             {status}
         </>
     );
@@ -524,6 +566,8 @@ Tag.propTypes = {
     /** Adds a Remove button, with the 2px focus ring on the button itself. Not shown while the tag is disabled. */
     isRemovable: PropTypes.bool,
     /** Disables this tag. A field disables all of its tags through `TagContext`. */
+    disabled: PropTypes.bool,
+    /** @deprecated Use `disabled`. */
     isDisabled: PropTypes.bool,
     /** Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done. */
     isLoading: PropTypes.bool,

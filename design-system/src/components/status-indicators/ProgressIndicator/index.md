@@ -84,6 +84,7 @@ The array's content never renders visually. Its length becomes the number of ste
 - **The bar is hidden from assistive technology.** Its fill is a picture of
   time; `aria-current` still names the current step.
 - **Reduced motion shows the bar full**, so nothing grows on screen.
+- **Agents.** When interactive, reads `steps`, `selectedIndex`, and `progress` and selects a step via `select`.
 
 ## Related
 

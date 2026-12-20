@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
+import { useAgentLayer } from '@/lib/agentLayer';
 import IconButton from '@/components/forms-and-inputs/IconButton';
 import VisuallyHidden from '@/components/text-and-data-display/VisuallyHidden';
 import './NotificationItem.scss';
@@ -39,6 +40,53 @@ const NotificationItem = ({
     const actionable = Boolean(unread && onMarkRead);
     const resolvedHovered = dataHovered !== undefined ? dataHovered : (hovered ? '' : undefined);
 
+    const rowLink = useAgentLayer(
+        {
+            name: 'notification-item',
+            state: {
+                unread,
+                href: href ?? null,
+            },
+            actions: {
+                markRead: () => {
+                    if (actionable) onMarkRead();
+                },
+            },
+        },
+        <a
+            href={href}
+            className={clsx(
+                'plus-notification-item__link',
+                unread && 'plus-notification-item__link--unread'
+            )}
+            onClick={onClick}
+        >
+            {actor != null && (
+                <span className="plus-notification-item__start" aria-hidden="true">
+                    {actor}
+                </span>
+            )}
+            <span className="plus-notification-item__body">
+                <span className="plus-notification-item__label">{title}</span>
+                {meta != null && (
+                    <>
+                        {' '}
+                        <span className="plus-notification-item__description">{meta}</span>
+                    </>
+                )}
+            </span>
+            <span className="plus-notification-item__end">
+                {unread && (
+                    <>
+                        <span className="plus-notification-item__dot" aria-hidden="true" />
+                        {' '}
+                        <VisuallyHidden>Unread</VisuallyHidden>
+                    </>
+                )}
+            </span>
+        </a>
+    );
+
     return (
         <div
             id={id}
@@ -61,38 +109,7 @@ const NotificationItem = ({
             style={style}
             {...rest}
         >
-            <a
-                href={href}
-                className={clsx(
-                    'plus-notification-item__link',
-                    unread && 'plus-notification-item__link--unread'
-                )}
-                onClick={onClick}
-            >
-                {actor != null && (
-                    <span className="plus-notification-item__start" aria-hidden="true">
-                        {actor}
-                    </span>
-                )}
-                <span className="plus-notification-item__body">
-                    <span className="plus-notification-item__label">{title}</span>
-                    {meta != null && (
-                        <>
-                            {' '}
-                            <span className="plus-notification-item__description">{meta}</span>
-                        </>
-                    )}
-                </span>
-                <span className="plus-notification-item__end">
-                    {unread && (
-                        <>
-                            <span className="plus-notification-item__dot" aria-hidden="true" />
-                            {' '}
-                            <VisuallyHidden>Unread</VisuallyHidden>
-                        </>
-                    )}
-                </span>
-            </a>
+            {rowLink}
 
             {actionable && (
                 <div className="plus-notification-item__actions">

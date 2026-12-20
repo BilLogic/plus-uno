@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { useAgentLayer } from '@/lib/agentLayer';
 import IconButton from '@/components/forms-and-inputs/IconButton/IconButton';
 import { FieldLabel, SAVE_FAILED } from '@/lib/field';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
@@ -59,6 +60,7 @@ const InlineEdit = ({
     const rootRef = useRef(null);
     const readRef = useRef(null);
     const draftRef = useRef(draft);
+    const editingRef = useRef(startWithEditViewOpen);
     const working = useRef(false);
     const closing = useRef(false);
     const returnFocus = useRef(false);
@@ -74,6 +76,7 @@ const InlineEdit = ({
         draftRef.current = defaultValue;
         setDraft(defaultValue);
         setError(null);
+        editingRef.current = true;
         setEditing(true);
         if (onEdit) onEdit();
     };
@@ -95,6 +98,7 @@ const InlineEdit = ({
         closing.current = true;
         returnFocus.current = restoreFocus;
         setError(null);
+        editingRef.current = false;
         setEditing(false);
     };
 
@@ -162,7 +166,33 @@ const InlineEdit = ({
     const buttonSpacing = spacing === 'compact' ? 'compact' : 'default';
     const readContent = editing ? null : readView();
 
-    return (
+    return useAgentLayer(
+        {
+            name: 'inline-edit',
+            state: {
+                label: typeof label === 'string' ? label : null,
+                value: defaultValue ?? null,
+                draft: editing ? draft ?? null : null,
+                editing,
+                saving: busy,
+                error,
+            },
+            actions: {
+                edit: () => {
+                    if (!editingRef.current) open();
+                },
+                change: (value) => {
+                    if (!editingRef.current) open();
+                    updateDraft(value);
+                },
+                confirm: () => {
+                    if (editingRef.current) confirm(true);
+                },
+                cancel: () => {
+                    if (editingRef.current) cancel();
+                },
+            },
+        },
         <div
             className={classes}
             ref={rootRef}

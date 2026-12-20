@@ -482,7 +482,7 @@ CalendarLoading.play = async ({ canvasElement }) => {
 };
 
 /** Disabled: the disabled text and edge, no fill, never an opacity fade, and it does not open. */
-export const CalendarDisabled = () => <MenuMatrix tagProps={{ isDisabled: true }} />;
+export const CalendarDisabled = () => <MenuMatrix tagProps={{ disabled: true }} />;
 CalendarDisabled.play = async ({ canvasElement }) => {
     const doc = inDocument(canvasElement);
     await eachMenuTag(canvasElement, async (el, appearance, size, name) => {
