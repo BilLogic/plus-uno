@@ -66,7 +66,7 @@ const expectActionHeaderHidden = async (canvas) => {
 };
 
 /**
- * From 1280 wide (Sidebar open) the School and period header reads on one
+ * From 1280 wide (Sidebar open) the School and Teacher headers read on one
  * line: its label as tall as Date's, never wrapped a letter at a time. Rects
  * are only real in a browser, and below that width the columns are still a
  * design question, so jsdom and narrower frames skip it.
@@ -75,7 +75,8 @@ const expectSchoolHeaderOneLine = async (canvas) => {
     if (window.innerWidth < 1280) return;
     const label = (name) => within(within(table(canvas)).getByRole('columnheader', { name: new RegExp(`^${name}`) }))
         .getByText(name).getBoundingClientRect();
-    await expect(label('School and period').height, 'the School and period header is one line').toBe(label('Date').height);
+    await expect(label('School').height, 'the School header is one line').toBe(label('Date').height);
+    await expect(label('Teacher').height, 'the Teacher header is one line').toBe(label('Date').height);
 };
 
 const pill = (canvas, name) => canvas.getByRole('tab', { name });
@@ -299,7 +300,8 @@ export const Owed = {
         const escalation = within(escalated).getByText('Escalation · Closed').closest('[tabindex="0"]');
         await expect(escalation).toHaveAccessibleDescription("Sam R.: Called the school counselor; she checked in with Iris's family that week.");
         await expect(within(escalated).getByRole('button', { name: 'View the reflection for Thu, Nov 12' })).toBeInTheDocument();
-        await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Westview K-8 · Mr. Okafor');
+        await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Westview K-8');
+        await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Mr. Okafor');
         await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Omar');
         await expect(canvas.getByText('1–9 of 9')).toBeInTheDocument();
         await expectActionHeaderHidden(canvas);
@@ -424,8 +426,26 @@ export const TestRowsFitTablet = {
         if (navigator.userAgent.includes('jsdom')) return;
         await withTestViewport(768, 1024, async () => {
             const table = await within(canvasElement).findByRole('table');
-            await waitFor(() => expect(cutCells(table, [0, 1, 3])).toEqual([]));
+            await waitFor(() => expect(cutCells(table, [0, 1, 4])).toEqual([]));
             await expect(brokenHeaderWords(table)).toEqual([]);
+        });
+    },
+};
+
+/** At 1280 no cell in any column is cut, and the table does not scroll sideways. */
+export const TestRowsFitDesktop = {
+    name: 'Test: rows fit at 1280',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        if (navigator.userAgent.includes('jsdom')) return;
+        await withTestViewport(1280, 800, async () => {
+            const table = await within(canvasElement).findByRole('table');
+            await waitFor(() => expect(cutCells(table, [0, 1, 2, 3, 4, 5, 6])).toEqual([]));
+            for (let el = table.parentElement; el && el !== canvasElement.ownerDocument.body; el = el.parentElement) {
+                if (['auto', 'scroll'].includes(getComputedStyle(el).overflowX)) {
+                    await expect(el.scrollWidth, 'the table scrolls sideways').toBeLessThanOrEqual(el.clientWidth);
+                }
+            }
         });
     },
 };

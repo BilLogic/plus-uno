@@ -2,7 +2,7 @@
 
 # Text and data display
 
-11 components. Each row links to the generated facts; the three columns after it are the
+12 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -30,6 +30,11 @@ authored half, counted rather than assumed.
   - Use `ProgressTracker` for steps a person has to finish in sequence.
   - Use `TimelineChart` for events plotted on a time axis.
   - Use `DynamicTable` when people sort, filter, or compare many records.
+- **[Tree](Tree/index.md)** — No PLUS screen uses `Tree` yet. It fits a navigation or browsing panel where items nest inside groups, such as browsing lessons by skill.
+  - To pick from nested options in a form, use `TreeSelect`.
+  - When each item has columns of data, use `TreeTable`.
+  - For expandable sections of content, use `Accordion`.
+  - For one path chosen one column per level, use `Cascader`.
 - **[TreeTable](TreeTable/index.md)** — Use `TreeTable` for records that nest up to three levels: a curriculum of units and lessons, a folder of sessions.
   - For a flat grid people read or sort or page, use `Table`.
 - **[VisuallyHidden](VisuallyHidden/index.md)** — Use `VisuallyHidden` when the words a screen reader needs are not words a sighted person needs: the name of an icon-only button, the title of a table column that holds only checkboxes, the count in a status message, a table caption the layout already explains.
@@ -40,17 +45,18 @@ authored half, counted rather than assumed.
 |-----------|------:|:---:|:---:|:---:|
 | [Code](Code/index.md) | 2 | ✅ | ✅ | ✅ |
 | [CodeBlock](CodeBlock/index.md) | 7 | ✅ | ✅ | ✅ |
-| [DynamicTable](DynamicTable/index.md) | 37 | ✅ | ✅ | ✅ |
+| [DynamicTable](DynamicTable/index.md) | 40 | ✅ | ✅ | ✅ |
 | [Facts](Facts/index.md) | 2 | ✅ | ✕ | ✅ |
 | [Heading](Heading/index.md) | 6 | ✅ | ✅ | ✅ |
 | [InlineEdit](InlineEdit/index.md) | 18 | ✅ | ✅ | ✅ |
 | [SortableList](SortableList/index.md) | 9 | ✅ | ✕ | ✅ |
 | [StaticTable](StaticTable/index.md) | 15 | ✅ | ✅ | ✅ |
 | [Timeline](Timeline/index.md) | 6 | ✅ | ✅ | ✅ |
+| [Tree](Tree/index.md) | 17 | ✅ | ✕ | ✅ |
 | [TreeTable](TreeTable/index.md) | 12 | ✅ | ✅ | ✅ |
 | [VisuallyHidden](VisuallyHidden/index.md) | 3 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 11/11 (100%) · Correct/incorrect 9/11 (82%) · Accessibility 11/11 (100%)
+**Authored coverage:** When to use 12/12 (100%) · Correct/incorrect 9/12 (75%) · Accessibility 12/12 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

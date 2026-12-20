@@ -366,6 +366,13 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'OneTimeCode',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Border and fill change color on hover, error and checking. An error message makes room, then fades in; it fades, then the room closes, once the code is fixed. The digits and the caret do not move.' },
+    },
+  },
+  {
     name: 'TextArea',
     tier: 'component',
     events: {
@@ -634,6 +641,13 @@ export const MOTION_REGISTRY = [
     events: {
       change: { transition: 'Add or remove an item', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Rows are added, removed and reordered; sort is Reorder, a filter is Swap content. Ticking rows cross-fades the head row into the bulk bar, same height, nothing slides.' },
       roster: { transition: 'Add or remove an item', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'A student joins or leaves the session roster: the row is added or removed.', sound: { token: 'roster', when: 'in a session; changes within 2 s play once' } },
+    },
+  },
+  {
+    name: 'Tree',
+    tier: 'component',
+    events: {
+      expand: { transition: 'Expand and collapse', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Rows open and close under their parent by spring height, as do the loading and failed rows. Reduced motion holds the final size and fades.' },
     },
   },
   {

@@ -1,14 +1,16 @@
-import { AnimatePresence, HeightSurface } from '@/lib/heightMotion';
-import ClippedTooltip from '@/lib/ClippedTooltip';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import useFieldId from '../useFieldId';
 import PropTypes from 'prop-types';
+import { Tree as SdkTree, toggleTreeChecked, visibleTreeRows } from '@ui-sdk/react/tree';
+import ClippedTooltip from '@/lib/ClippedTooltip';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
-import OptionRow from '../_internal/OptionRow';
+import { resolveLegacyProps } from '@/lib/legacyProps';
+import { useAgentLayer } from '@/lib/agentLayer';
+import useFieldId from '../useFieldId';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
+import TreeRows, { useTreeChecks } from '@/lib/menu/TreeRows';
 import {
     getOptionChildren,
-    getOptionLabel,
+    getOptionText,
     getOptionValue,
     isOptionDisabled,
 } from '../_internal/optionShape';
@@ -16,171 +18,150 @@ import Icon from '../../images-and-icons/Icon';
 import '../_internal/Listbox.scss';
 import './TreeSelect.scss';
 
-/** Collect the value of a node plus every descendant value (pre-order). */
-const collectSubtreeValues = (option) => {
-    const values = [getOptionValue(option)];
-    getOptionChildren(option).forEach((child) => {
-        values.push(...collectSubtreeValues(child));
+const buildTreeData = (options) => {
+    const byKey = new Map();
+    const walk = (list) => list.map((option) => {
+        const key = String(getOptionValue(option));
+        byKey.set(key, option);
+        const children = getOptionChildren(option);
+        const node = {
+            value: key,
+            label: getOptionText(option),
+            disabled: isOptionDisabled(option),
+        };
+        if (children.length > 0) {
+            node.children = walk(children);
+        }
+        return node;
     });
-    return values;
+    const nodes = walk(options);
+    return { nodes, byKey };
 };
 
-/** Depth-first search for the option carrying `value`. */
-const findOptionByValue = (options, value) => {
-    for (const option of options) {
-        if (getOptionValue(option) === value) return option;
-        const found = findOptionByValue(getOptionChildren(option), value);
-        if (found) return found;
-    }
-    return null;
-};
-
-/**
- * The nodes a user can currently see, in the order they appear.
- *
- * Up and Down move through THIS list and not through `options`: a collapsed
- * branch's children are in the tree and not on the screen, and a key that moves
- * focus somewhere invisible is worse than one that does nothing. Each entry
- * carries what the key handler needs to decide — its depth, its parent, and
- * whether it has children that are currently shown.
- *
- * @param {Array} options
- * @param {Set<string|number>} expandedValues
- * @returns {{value: any, option: any, depth: number, parentValue: any, hasChildren: boolean, isExpanded: boolean}[]}
- */
-const visibleNodeList = (options, expandedValues) => {
-    const rows = [];
-    const walk = (nodes, parentValue, depth) => {
-        nodes.forEach((node) => {
-            const nodeValue = getOptionValue(node);
-            const children = getOptionChildren(node);
-            const isExpanded = expandedValues.has(nodeValue);
-            rows.push({
-                value: nodeValue,
-                option: node,
-                depth,
-                parentValue,
-                hasChildren: children.length > 0,
-                isExpanded: children.length > 0 && isExpanded,
-            });
-            if (children.length > 0 && isExpanded) walk(children, nodeValue, depth + 1);
+const flattenAgentOptions = (options, parent = null, result = []) => {
+    options.forEach((option) => {
+        const value = getOptionValue(option);
+        result.push({
+            value,
+            label: getOptionText(option),
+            parent,
+            disabled: isOptionDisabled(option),
         });
-    };
-    walk(options, null, 0);
-    return rows;
-};
-
-/** Values of every ancestor of `value` (outermost first). */
-const findAncestorValues = (options, value, trail = []) => {
-    for (const option of options) {
-        if (getOptionValue(option) === value) return trail;
         const children = getOptionChildren(option);
         if (children.length > 0) {
-            const found = findAncestorValues(children, value, [...trail, getOptionValue(option)]);
-            if (found) return found;
+            flattenAgentOptions(children, value, result);
         }
-    }
+    });
+    return result;
+};
+
+const FocusOnOpen = ({ treeRef, nodes, expanded, target }) => {
+    useEffect(() => {
+        const tree = treeRef.current;
+        if (!tree) return;
+        const rows = visibleTreeRows(nodes, expanded);
+        const foundIndex = target !== undefined
+            ? rows.findIndex(({ item }) => item.value === target)
+            : -1;
+        const index = foundIndex >= 0 ? foundIndex : 0;
+        const row = tree.querySelectorAll('[role="treeitem"]')[index];
+        if (!row) return;
+        // preventScroll: the popup is not placed yet and the page would jump.
+        row.focus({ preventScroll: true });
+        const body = row.closest('.plus-listbox-body');
+        if (body) {
+            const rowRect = row.getBoundingClientRect();
+            const bodyRect = body.getBoundingClientRect();
+            if (rowRect.top < bodyRect.top) {
+                body.scrollTop -= bodyRect.top - rowRect.top;
+            } else if (rowRect.bottom > bodyRect.bottom) {
+                body.scrollTop += rowRect.bottom - bodyRect.bottom;
+            }
+        }
+        // Only run on mount when the popup opens.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     return null;
 };
 
-/**
- * After a toggle, reconcile ancestors bottom-up: a parent is checked when all
- * of its children are checked, otherwise it is removed from the set.
- */
-const syncAncestorStates = (options, valueSet) => {
-    options.forEach((option) => {
-        const children = getOptionChildren(option);
-        if (children.length === 0) return;
-        syncAncestorStates(children, valueSet);
-        const allChecked = children.every((child) => valueSet.has(getOptionValue(child)));
-        if (allChecked) {
-            valueSet.add(getOptionValue(option));
-        } else {
-            valueSet.delete(getOptionValue(option));
-        }
-    });
-};
+/** The field's input. It takes the Tooltip's props itself, so the agent layer sits inside it. */
+const FieldInput = ({ agentState, agentActions, ...props }) => useAgentLayer(
+    { name: 'tree-select', state: agentState, actions: agentActions },
+    <input {...props} />,
+);
 
-/** Walk the tree in order and keep only values present in the set. */
-const orderValues = (options, valueSet) => {
-    const ordered = [];
-    const walk = (nodes) => {
-        nodes.forEach((node) => {
-            if (valueSet.has(getOptionValue(node))) ordered.push(getOptionValue(node));
-            walk(getOptionChildren(node));
-        });
-    };
-    walk(options);
-    return ordered;
+FieldInput.propTypes = {
+    agentState: PropTypes.object.isRequired,
+    agentActions: PropTypes.object.isRequired,
 };
 
 export const TREE_SELECT_SPACINGS = ['default', 'compact'];
 
 /** TreeSelect: a field that picks from options that nest, at any level of the tree. */
-const TreeSelect = ({
-    id,
-    name,
-    label,
-    caption,
-    info,
-    value,
-    options = [],
-    onChange,
-    isMulti = false,
-    placeholder = 'Please select',
-    spacing = 'default',
-    isDisabled = false,
-    labelMarker,
-    isRequired = false,
-    isInvalid = false,
-    errorMessage,
-    className = '',
-    style,
-    ...props
-}) => {
+const TreeSelect = (rawProps) => {
+    const {
+        id,
+        name,
+        label,
+        caption,
+        info,
+        value,
+        options = [],
+        onChange,
+        onValueChange,
+        isMulti = false,
+        placeholder = 'Please select',
+        spacing = 'default',
+        disabled = false,
+        labelMarker,
+        required = false,
+        invalid = false,
+        errorMessage,
+        className = '',
+        style,
+        ...props
+    } = resolveLegacyProps('TreeSelect', rawProps);
+
     const [isOpen, setIsOpen] = useState(false);
-    const [expandedValues, setExpandedValues] = useState(() => new Set());
+    const [expanded, setExpanded] = useState([]);
     const wrapperRef = useRef(null);
     const inputRef = useRef(null);
-    const close = useCallback(() => setIsOpen(false), []);
-    /**
-     * Focus moves between real elements rather than through
-     * `aria-activedescendant`: every treeitem is in the DOM already, so a
-     * roving `tabIndex` costs nothing and gives the browser's own focus ring,
-     * scroll-into-view and screen-reader cursor for free.
-     */
-    const nodeRefs = useRef(new Map());
-    const [activeValue, setActiveValue] = useState(null);
+    const treeRef = useRef(null);
+
     const fieldId = useFieldId(id);
     const treeId = `${fieldId}-tree`;
     const labelId = label ? `${fieldId}-label` : undefined;
+
+    const { nodes, byKey } = useMemo(() => buildTreeData(options), [options]);
+    const agentOptions = useMemo(() => flattenAgentOptions(options), [options]);
+
+    const { controller, checkProps, collection, enabled } = useTreeChecks({
+        nodes,
+        checkable: isMulti,
+    });
 
     const selectedValues = useMemo(() => {
         if (isMulti) return Array.isArray(value) ? value : [];
         return value === undefined || value === null || value === '' ? [] : [value];
     }, [value, isMulti]);
 
-    const selectedSet = useMemo(() => new Set(selectedValues), [selectedValues]);
+    const selectedKeys = useMemo(() => selectedValues.map(String), [selectedValues]);
+    const selectedKeySet = useMemo(() => new Set(selectedKeys), [selectedKeys]);
 
-    const visibleNodes = useMemo(
-        () => visibleNodeList(options, expandedValues),
-        [options, expandedValues],
-    );
+    const toOriginal = useCallback((key) => {
+        const option = byKey.get(key);
+        return option !== undefined ? getOptionValue(option) : key;
+    }, [byKey]);
 
-    // When opening, reveal the branches that contain the current selection.
-    useEffect(() => {
-        if (!isOpen) return;
-        setExpandedValues((previous) => {
-            const next = new Set(previous);
-            selectedValues.forEach((selectedValue) => {
-                const ancestors = findAncestorValues(options, selectedValue);
-                if (ancestors) ancestors.forEach((ancestor) => next.add(ancestor));
-            });
-            return next;
-        });
-        // Only re-run when the panel opens, not on every selection change.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen]);
+    const draw = useCallback((key) => {
+        const option = byKey.get(key);
+        return { label: option !== undefined ? getOptionText(option) : key };
+    }, [byKey]);
+
+    const emitChange = useCallback((nextValue, details) => {
+        onValueChange?.(nextValue, details);
+        onChange?.(nextValue);
+    }, [onValueChange, onChange]);
 
     // Trigger text: single shows the node label; isMulti shows the top-most
     // checked nodes (a fully-checked parent stands in for its children).
@@ -188,267 +169,129 @@ const TreeSelect = ({
         if (selectedValues.length === 0) return '';
 
         if (!isMulti) {
-            const option = findOptionByValue(options, selectedValues[0]);
-            return option ? getOptionLabel(option) : String(selectedValues[0]);
+            const option = byKey.get(selectedKeys[0]);
+            return option !== undefined ? getOptionText(option) : String(selectedValues[0]);
         }
 
         const labels = [];
-        const walk = (nodes) => {
-            nodes.forEach((node) => {
-                if (selectedSet.has(getOptionValue(node))) {
-                    labels.push(getOptionLabel(node));
+        const walk = (list) => {
+            list.forEach((option) => {
+                const key = String(getOptionValue(option));
+                if (selectedKeySet.has(key)) {
+                    labels.push(getOptionText(option));
                 } else {
-                    walk(getOptionChildren(node));
+                    walk(getOptionChildren(option));
                 }
             });
         };
         walk(options);
         return labels.join(', ');
-    }, [options, selectedValues, selectedSet, isMulti]);
+    }, [options, byKey, selectedValues, selectedKeys, selectedKeySet, isMulti]);
 
-    const handleInputClick = () => {
-        if (isDisabled) return;
-        setIsOpen((open) => !open);
-    };
+    const openTree = useCallback(() => {
+        if (disabled) return;
+        setExpanded((previous) => {
+            const next = new Set(previous);
+            selectedKeys.forEach((selectedKey) => {
+                if (collection.has(selectedKey)) collection.ancestors(selectedKey).forEach((ancestor) => next.add(ancestor));
+            });
+            return next.size === previous.length ? previous : Array.from(next);
+        });
+        setIsOpen(true);
+    }, [disabled, collection, selectedKeys]);
 
-    /**
-     * On open, put the cursor somewhere sensible and move focus into the tree.
-     * The selected node if there is one — the reason the open effect above
-     * expands its ancestors — otherwise the first row. Without this the panel
-     * opened with focus still on the trigger, and Down went nowhere.
-     */
-    useEffect(() => {
-        if (!isOpen) {
-            setActiveValue(null);
-            return;
-        }
-        /*
-         * The selected value directly, NOT the first visible row that happens to
-         * carry it. The effect above expands the selection's ancestors in the
-         * same commit, so at this moment the selected node is still collapsed
-         * out of `visibleNodes` — reading from that list put the cursor on the
-         * first root instead.
-         */
-        const selected = selectedValues.find((candidate) => findOptionByValue(options, candidate));
-        const preferred = selected !== undefined ? selected : visibleNodes[0]?.value;
-        if (preferred !== undefined) setActiveValue(preferred);
-        // Deliberately not re-run as the tree expands: this is the ENTRY point,
-        // and re-running would drag focus back to the selection mid-navigation.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen]);
-
-    /*
-     * `visibleNodes` is in the deps because the node the cursor is on may not be
-     * mounted yet — on open it appears only once its ancestors expand, one
-     * commit later. Without it the first focus attempt found nothing and never
-     * ran again.
-     */
-    useEffect(() => {
-        if (!isOpen || activeValue === null) return;
-        const element = nodeRefs.current.get(activeValue);
-        if (element && element !== document.activeElement) element.focus();
-    }, [isOpen, activeValue, visibleNodes]);
-
-    /** Close, and give focus back to the thing that opened it. */
     const closeAndReturnFocus = useCallback(() => {
         setIsOpen(false);
         if (inputRef.current) inputRef.current.focus();
     }, []);
 
-    /**
-     * The tree keyboard contract. Up and Down walk the visible rows; Right
-     * opens a branch and then steps into it; Left closes one and then steps
-     * out of it; Enter and Space choose. Escape closes and hands focus back,
-     * which is what stops the panel being a trap.
-     *
-     * @param {React.KeyboardEvent} event
-     */
-    const handleTreeKeyDown = (event) => {
-        if (isDisabled || visibleNodes.length === 0) return;
-
-        const index = visibleNodes.findIndex((node) => node.value === activeValue);
-        const current = index >= 0 ? visibleNodes[index] : visibleNodes[0];
-        const move = (nextIndex) => {
-            const next = visibleNodes[nextIndex];
-            if (next) setActiveValue(next.value);
-        };
-
-        switch (event.key) {
-            case 'ArrowDown':
-                event.preventDefault();
-                move(Math.min(index + 1, visibleNodes.length - 1));
-                return;
-            case 'ArrowUp':
-                event.preventDefault();
-                move(Math.max(index - 1, 0));
-                return;
-            case 'Home':
-                event.preventDefault();
-                move(0);
-                return;
-            case 'End':
-                event.preventDefault();
-                move(visibleNodes.length - 1);
-                return;
-            case 'ArrowRight':
-                event.preventDefault();
-                if (current.hasChildren && !current.isExpanded) {
-                    toggleExpanded(current.value);
-                } else if (current.isExpanded) {
-                    move(index + 1);
-                }
-                return;
-            case 'ArrowLeft':
-                event.preventDefault();
-                if (current.isExpanded) {
-                    toggleExpanded(current.value);
-                } else if (current.parentValue !== null) {
-                    setActiveValue(current.parentValue);
-                }
-                return;
-            case 'Enter':
-            case ' ':
-                event.preventDefault();
-                if (isMulti) {
-                    handleMultipleToggle(current.option);
-                } else {
-                    handleSingleSelect(current.option);
-                    if (inputRef.current) inputRef.current.focus();
-                }
-                return;
-            case 'Escape':
-                event.preventDefault();
-                closeAndReturnFocus();
-                return;
-            default:
+    const handleClose = useCallback((reason) => {
+        if (reason === 'escape') {
+            closeAndReturnFocus();
+        } else {
+            setIsOpen(false);
         }
+    }, [closeAndReturnFocus]);
+
+    const handleInputClick = () => {
+        if (disabled) return;
+        if (isOpen) setIsOpen(false);
+        else openTree();
     };
 
-    /**
-     * And the way in. A combobox opens on Down, Enter or Space; Escape closes it
-     * from the trigger as well, for a user who opened it and changed their mind
-     * without moving.
-     *
-     * @param {React.KeyboardEvent} event
-     */
     const handleTriggerKeyDown = (event) => {
-        if (isDisabled) return;
+        if (disabled) return;
         if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
-            setIsOpen(true);
+            openTree();
         } else if (event.key === 'Escape' && isOpen) {
             event.preventDefault();
             setIsOpen(false);
         }
     };
 
-    const toggleExpanded = (optionValue) => {
-        setExpandedValues((previous) => {
-            const next = new Set(previous);
-            if (next.has(optionValue)) {
-                next.delete(optionValue);
-            } else {
-                next.add(optionValue);
-            }
-            return next;
-        });
-    };
-
-    const handleSingleSelect = (option) => {
-        if (isDisabled || isOptionDisabled(option)) return;
-        setIsOpen(false);
-        if (onChange) onChange(getOptionValue(option));
-    };
-
-    const handleMultipleToggle = useCallback((option) => {
-        if (isDisabled || isOptionDisabled(option)) return;
-        const subtreeValues = collectSubtreeValues(option);
-        const next = new Set(selectedSet);
-        const isChecked = next.has(getOptionValue(option));
-        subtreeValues.forEach((subtreeValue) => {
-            if (isChecked) {
-                next.delete(subtreeValue);
-            } else {
-                next.add(subtreeValue);
-            }
-        });
-        syncAncestorStates(options, next);
-        if (onChange) onChange(orderValues(options, next));
-    }, [isDisabled, selectedSet, options, onChange]);
-
-    /** Checked / indeterminate visual state for a branch node. */
-    const getNodeCheckState = (option) => {
-        const optionValue = getOptionValue(option);
-        if (selectedSet.has(optionValue)) return { checked: true, indeterminate: false };
-        const children = getOptionChildren(option);
-        if (children.length === 0) return { checked: false, indeterminate: false };
-        const someChecked = collectSubtreeValues(option)
-            .some((subtreeValue) => selectedSet.has(subtreeValue));
-        return { checked: false, indeterminate: someChecked };
-    };
-
-    /**
-     * One tree row: an OptionRow in the `treeitem` role. Its Leading slot holds
-     * the indent (depth × the `Tree/indent` step), then the toggle, then, with
-     * `isMulti`, a checkbox that is partly checked on a parent with some of its
-     * subtree picked. The rows are a flat run, as Figma draws them;
-     * `aria-level` carries the depth for assistive technology.
-     *
-     * @param {{value: any, option: any, depth: number, hasChildren: boolean, isExpanded: boolean}} node
-     * @returns {JSX.Element}
-     */
-    const renderRow = ({ value: optionValue, option, depth, hasChildren, isExpanded }) => {
-        const nodeDisabled = isDisabled || isOptionDisabled(option);
-        const { checked, indeterminate } = getNodeCheckState(option);
-        const elemBefore = [
-            <OptionRow.Indent key="indent" level={depth} />,
-            <OptionRow.Toggle
-                key="toggle"
-                state={hasChildren ? (isExpanded ? 'expanded' : 'collapsed') : 'leaf'}
-                onToggle={isDisabled ? undefined : () => toggleExpanded(optionValue)}
-            />,
-        ];
-        if (isMulti) {
-            elemBefore.push(<OptionRow.Checkbox key="check" checked={checked} indeterminate={indeterminate} />);
+    const modeProps = isMulti
+        ? {
+            ...checkProps,
+            checked: selectedKeys,
+            onCheckedChange: (next, details) => emitChange(next.map(toOriginal), details),
         }
+        : {
+            value: selectedKeys[0] ?? null,
+            onValueChange: (next, details) => {
+                if (next !== null) emitChange(toOriginal(next), details);
+                closeAndReturnFocus();
+            },
+            onAction: () => closeAndReturnFocus(),
+        };
 
-        return (
-            <OptionRow
-                key={String(optionValue)}
-                id={`${treeId}-${optionValue}`}
-                role="treeitem"
-                value={optionValue}
-                label={getOptionLabel(option)}
-                selected={isMulti ? checked : selectedSet.has(optionValue)}
-                disabled={nodeDisabled}
-                check={!isMulti}
-                elemBefore={elemBefore}
-                spacing={spacing}
-                aria-expanded={hasChildren ? isExpanded : undefined}
-                aria-level={depth + 1}
-                /*
-                 * One tab stop for the whole tree, on the active node. Focus
-                 * moves between the rows themselves (a roving tab stop).
-                 */
-                tabbable={optionValue === activeValue}
-                ref={(element) => {
-                    if (element) nodeRefs.current.set(optionValue, element);
-                    else nodeRefs.current.delete(optionValue);
-                }}
-                onFocus={() => setActiveValue(optionValue)}
-                // The tree's keys, handled before the row's own Enter and Space.
-                onKeyDown={handleTreeKeyDown}
-                onSelect={() => {
-                    if (isMulti) handleMultipleToggle(option);
-                    else handleSingleSelect(option);
-                }}
-            />
-        );
-    };
+    const focusTarget = selectedKeys.find((key) => byKey.has(key));
 
-    const tone = isInvalid ? 'invalid' : 'help';
+    const agentState = useMemo(() => ({
+        value: selectedValues.length === 0 ? null : (isMulti ? selectedValues : selectedValues[0]),
+        options: agentOptions,
+        open: isOpen,
+        multiple: isMulti,
+        disabled,
+        invalid,
+        required,
+    }), [selectedValues, isMulti, agentOptions, isOpen, disabled, invalid, required]);
+
+    const agentActions = useMemo(() => ({
+        // Not `open` and `close`: with a list as the value, ui-sdk reads those as "open which item?".
+        setOpen: (next) => (next ? openTree() : setIsOpen(false)),
+        setValue: (next) => {
+            if (disabled) return;
+            if (!isMulti) {
+                if (next === null || next === undefined || next === '') return;
+                const option = byKey.get(String(next));
+                if (!option || isOptionDisabled(option)) return;
+                emitChange(getOptionValue(option), { reason: 'agent', event: null });
+                return;
+            }
+            if (!Array.isArray(next)) return;
+            const wantedKeys = next
+                .map(String)
+                .filter((key) => {
+                    const option = byKey.get(key);
+                    return option !== undefined && !isOptionDisabled(option);
+                });
+            if (next.length > 0 && wantedKeys.length === 0) return;
+            // A parent brings its own children, so a child named beside it is not toggled again.
+            const wanted = new Set(wantedKeys);
+            const checkedKeys = [...wanted]
+                .filter((key) => !collection.ancestors(key).some((ancestor) => wanted.has(ancestor)))
+                .reduce((checked, key) => toggleTreeChecked(collection, checked, key, {
+                    strategy: 'branch',
+                    checkable: enabled,
+                }), []);
+            emitChange(checkedKeys.map(toOriginal), { reason: 'agent', event: null });
+        },
+    }), [disabled, isMulti, openTree, byKey, emitChange, collection, enabled, toOriginal]);
+
+    const tone = invalid ? 'invalid' : 'help';
     const tones = toneProps(tone);
-    const message = (isInvalid && errorMessage) || caption;
+    const message = (invalid && errorMessage) || caption;
     const { messageId, describedBy } = fieldDescription({
         fieldId,
         message,
@@ -460,16 +303,16 @@ const TreeSelect = ({
      * `label` pointing at it names the combobox.
      */
     return (
-        <FieldFrame disabled={isDisabled} invalid={tone === 'invalid'} className={className} style={style}>
+        <FieldFrame disabled={disabled} invalid={tone === 'invalid'} className={className} style={style}>
             {label && (
-                <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} isRequired={isRequired} info={info} name={typeof label === 'string' ? label : undefined}>
+                <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} isRequired={required} info={info} name={typeof label === 'string' ? label : undefined}>
                     {label}
                 </FieldLabel>
             )}
             <div ref={wrapperRef} className="plus-tree-select-wrapper">
                 <FieldBox
                     spacing={spacing}
-                    disabled={isDisabled}
+                    disabled={disabled}
                     state={isOpen ? 'focus' : undefined}
                     className="plus-tree-select-field"
                     {...tones.field}
@@ -481,29 +324,31 @@ const TreeSelect = ({
                 >
                     <ClippedTooltip text={isOpen ? '' : displayText} placement="top" deps={[displayText, isOpen]}>
                         {({ measureRef }) => (
-                        <input
-                            ref={(node) => {
-                                inputRef.current = node;
-                                measureRef.current = node;
-                            }}
-                            id={fieldId}
-                            type="text"
-                            readOnly
-                            value={displayText}
-                            placeholder={placeholder}
-                            disabled={isDisabled}
-                            className="plus-field__control plus-tree-select-input"
-                            onKeyDown={handleTriggerKeyDown}
-                            role="combobox"
-                            aria-haspopup="tree"
-                            aria-expanded={isOpen}
-                            aria-controls={isOpen ? treeId : undefined}
-                            aria-labelledby={props['aria-labelledby'] || labelId}
-                            aria-required={isRequired || undefined}
-                            aria-describedby={describedBy}
-                            {...tones.control}
-                            {...props}
-                        />
+                            <FieldInput
+                                agentState={agentState}
+                                agentActions={agentActions}
+                                ref={(node) => {
+                                    inputRef.current = node;
+                                    measureRef.current = node;
+                                }}
+                                id={fieldId}
+                                type="text"
+                                readOnly
+                                value={displayText}
+                                placeholder={placeholder}
+                                disabled={disabled}
+                                className="plus-field__control plus-tree-select-input"
+                                onKeyDown={handleTriggerKeyDown}
+                                role="combobox"
+                                aria-haspopup="tree"
+                                aria-expanded={isOpen}
+                                aria-controls={isOpen ? treeId : undefined}
+                                aria-labelledby={props['aria-labelledby'] || labelId}
+                                aria-required={required || undefined}
+                                aria-describedby={describedBy}
+                                {...tones.control}
+                                {...props}
+                            />
                         )}
                     </ClippedTooltip>
                 </FieldBox>
@@ -511,27 +356,49 @@ const TreeSelect = ({
                 <AnchoredListboxSurface
                     open={isOpen}
                     anchorRef={wrapperRef}
-                    onClose={close}
+                    onClose={handleClose}
                     className="plus-tree-select-menu"
                 >
                     <div className="plus-listbox-body">
-                        <div
+                        <SdkTree
+                            ref={treeRef}
                             className="plus-listbox-options"
-                            role="tree"
                             id={treeId}
-                            aria-multiselectable={isMulti || undefined}
+                            aria-label={label ? undefined : props['aria-label']}
+                            aria-labelledby={props['aria-labelledby'] || labelId}
+                            items={nodes}
+                            expanded={expanded}
+                            onExpandedChange={(next, details) => {
+                                if (!details.canceled) setExpanded(next);
+                            }}
+                            expandOnPress={false}
+                            disabled={disabled}
+                            controller={controller}
+                            {...modeProps}
                         >
-                            <AnimatePresence initial={false}>
-                                {visibleNodes.map((node) => (
-                                    <HeightSurface key={node.value} role="presentation">{renderRow(node)}</HeightSurface>
-                                ))}
-                            </AnimatePresence>
-                        </div>
+                            <TreeRows
+                                nodes={nodes}
+                                expanded={expanded}
+                                draw={draw}
+                                check={!isMulti}
+                                fillChecked
+                                checkable={isMulti}
+                                spacing={spacing}
+                            />
+                        </SdkTree>
+                        {isOpen && (
+                            <FocusOnOpen
+                                treeRef={treeRef}
+                                nodes={nodes}
+                                expanded={expanded}
+                                target={focusTarget}
+                            />
+                        )}
                     </div>
                 </AnchoredListboxSurface>
             </div>
             {name && selectedValues.map((v) => (
-                <input key={v} type="hidden" name={name} value={v} disabled={isDisabled} />
+                <input key={v} type="hidden" name={name} value={v} disabled={disabled} />
             ))}
             <FieldCaption messageId={messageId} message={message} tone={tone} />
         </FieldFrame>
@@ -540,13 +407,15 @@ const TreeSelect = ({
 
 const optionShape = PropTypes.oneOfType([
     PropTypes.string,
+    PropTypes.number,
     PropTypes.shape({
         label: PropTypes.string,
         text: PropTypes.string,
         value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
         children: PropTypes.array,
-        isDisabled: PropTypes.bool
-    })
+        disabled: PropTypes.bool,
+        isDisabled: PropTypes.bool,
+    }),
 ]);
 
 TreeSelect.propTypes = {
@@ -555,33 +424,37 @@ TreeSelect.propTypes = {
     name: PropTypes.string,
     /** The visible label above the field. Without one, pass `aria-label` or `aria-labelledby`. */
     label: PropTypes.node,
-    /** Help under the field. With `isInvalid`, `errorMessage` takes its place and is announced. */
+    /** Help under the field. With `invalid`, `errorMessage` takes its place and is announced. */
     caption: PropTypes.node,
     /** Text for the info tooltip beside the label. */
     info: PropTypes.node,
     value: PropTypes.oneOfType([
         PropTypes.string,
         PropTypes.number,
-        PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.number]))
+        PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.number])),
     ]),
     options: PropTypes.arrayOf(optionShape),
+    /** Use `onValueChange`. Still called with the new value. */
     onChange: PropTypes.func,
+    /** Called with the new value and ui-sdk's details when a person or an agent picks. */
+    onValueChange: PropTypes.func,
     /** Several values, shown as checkboxes beside the toggle. */
     isMulti: PropTypes.bool,
     /** Hint text shown in the field while nothing is selected. Defaults to `Please select`. */
     placeholder: PropTypes.string,
     /** `default` draws 40 and `compact` draws 32. */
     spacing: PropTypes.oneOf(TREE_SELECT_SPACINGS),
-    isDisabled: PropTypes.bool,
+    /** The field cannot be opened, and its value is not submitted. */
+    disabled: PropTypes.bool,
     /** Marks the form's minority case in plain text after the label: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
-    isRequired: PropTypes.bool,
+    required: PropTypes.bool,
     /** Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. */
-    isInvalid: PropTypes.bool,
+    invalid: PropTypes.bool,
     errorMessage: PropTypes.node,
     className: PropTypes.string,
-    style: PropTypes.object
+    style: PropTypes.object,
 };
 
 export default TreeSelect;

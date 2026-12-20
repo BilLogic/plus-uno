@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import Tooltip from '@/components/overlays-and-layering/Tooltip/Tooltip';
 import { useIsTruncated } from '@/lib/useIsTruncated';
-import Icon from '../../images-and-icons/Icon';
+import Icon from '@/components/images-and-icons/Icon';
 import './OptionRow.scss';
 
 /** The Figma row's Leading slot holds at most this many items. */
@@ -104,14 +104,17 @@ RowIndent.propTypes = { level: PropTypes.number.isRequired };
  * @param {() => void} [props.onToggle]
  * @returns {JSX.Element}
  */
-const RowToggle = ({ state, onToggle }) => (
+const RowToggle = ({ state, onToggle, onClick, className = '', ref, ...props }) => (
     <span
+        ref={ref}
+        {...props}
         aria-hidden="true"
-        className={`plus-option-row-toggle plus-option-row-toggle--${state}`}
+        className={['plus-option-row-toggle', `plus-option-row-toggle--${state}`, className].filter(Boolean).join(' ')}
         onClick={(event) => {
-            if (state === 'leaf') return;
+            onClick?.(event);
+            if (state === 'leaf' || !onToggle) return;
             event.stopPropagation();
-            if (onToggle) onToggle();
+            onToggle();
         }}
     >
         {state !== 'leaf' && (
@@ -122,6 +125,9 @@ const RowToggle = ({ state, onToggle }) => (
 RowToggle.propTypes = {
     state: PropTypes.oneOf(['collapsed', 'expanded', 'leaf']).isRequired,
     onToggle: PropTypes.func,
+    onClick: PropTypes.func,
+    className: PropTypes.string,
+    ref: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
 };
 
 /**
@@ -158,6 +164,7 @@ const RowChevron = () => <Icon name="caret-right" size={12} className="plus-opti
 const OptionRow = ({
     kind = 'option',
     label,
+    labelId,
     children,
     value,
     description,
@@ -227,7 +234,7 @@ const OptionRow = ({
     if (tabbable !== undefined) tabIndex = tabbable && !disabled ? 0 : -1;
 
     const labelNode = (
-        <span ref={labelRef} className="plus-option-row-label">
+        <span ref={labelRef} id={labelId} className="plus-option-row-label">
             {kind === 'create' && <><span className="plus-option-row-create-verb">Create</span>{' '}</>}
             {text}
         </span>
@@ -299,6 +306,8 @@ OptionRow.propTypes = {
     kind: PropTypes.oneOf(['option', 'create', 'group']),
     /** The row's text. `children` is read when `label` is missing. */
     label: PropTypes.node,
+    /** The id of the label, when another element names the row by it. */
+    labelId: PropTypes.string,
     children: PropTypes.node,
     /** Passed to `onSelect`. */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),

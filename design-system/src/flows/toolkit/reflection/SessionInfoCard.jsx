@@ -56,7 +56,7 @@ export const toOptions = (values) => [{ value: '', label: 'Select' }, ...values.
 
 export const gridColumns = {
     display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1fr) var(--width-1000) var(--width-1000)',
+    gridTemplateColumns: 'minmax(0, 1fr) var(--width-1000) calc(var(--width-1000) * 1.1)',
     gap: 'var(--inline-lg)',
     alignItems: 'center',
 };

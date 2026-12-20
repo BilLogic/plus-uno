@@ -11,7 +11,7 @@ import { useMotionReduced } from '@/lib/motionPreference';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { STAGGER } from '@/lib/listMotion';
 import Icon from '../../images-and-icons/Icon';
-import OptionRow from './OptionRow';
+import OptionRow from '@/lib/menu/OptionRow';
 import ListboxMessage from './ListboxMessage';
 import { normalizeOption } from './optionShape';
 import './Listbox.scss';

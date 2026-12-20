@@ -37,6 +37,7 @@
       "File item",
       "Filter menu",
       "Form",
+      "One-time code",
       "Popup select",
       "Radio",
       "Radio group",
@@ -120,6 +121,7 @@
       "Inline edit",
       "Static table",
       "Dynamic table",
+      "Tree",
       "Tree table",
       "Timeline",
       "Visually hidden"
@@ -296,6 +298,7 @@
         ],
         "Filter menu",
         "Form",
+        "One-time code",
         "Popup select",
         "Radio",
         [
@@ -402,6 +405,7 @@
         "Inline edit",
         "Static table",
         "Dynamic table",
+        "Tree",
         "Tree table",
         "Visually hidden"
       ]

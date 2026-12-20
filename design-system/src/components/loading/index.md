@@ -7,7 +7,7 @@ authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[ProgressBar](ProgressBar/index.md)** — Use `ProgressBar` for progress through a task: an upload, a course, a multi-step form. When the task's length is unknown, set `isIndeterminate`.
+- **[ProgressBar](ProgressBar/index.md)** — Use `ProgressBar` with `type="progress"` (the default) for progress through a task moving toward completion: an upload, a course, a multi-step form. When the task's length is unknown, set `isIndeterminate`.
   - For an indeterminate wait with no track at all, use `Spinner`.
   - For a compact determinate ring beside a title or a file row, use `ProgressRing`.
   - For the outcome when a task finishes, use `Flag` or `SectionMessage`.
@@ -26,7 +26,7 @@ authored half, counted rather than assumed.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [ProgressBar](ProgressBar/index.md) | 6 | ✅ | ✅ | ✅ |
+| [ProgressBar](ProgressBar/index.md) | 10 | ✅ | ✅ | ✅ |
 | [ProgressRing](ProgressRing/index.md) | 6 | ✅ | ✅ | ✅ |
 | [Skeleton](Skeleton/index.md) | 9 | ✅ | ✅ | ✅ |
 | [Spinner](Spinner/index.md) | 4 | ✅ | ✅ | ✅ |

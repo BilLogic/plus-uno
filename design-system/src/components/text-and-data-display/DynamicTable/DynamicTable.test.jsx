@@ -1,6 +1,8 @@
 import React from 'react';
 import { render, screen, within, fireEvent } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { createAgent } from '@ui-sdk/react/agent';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DynamicTable, EmptyState } from '@/components';
 
 const head = {
@@ -82,7 +84,7 @@ describe('DynamicTable', () => {
         expect(bodyNames()[0]).toBe('Priya Nair');
         const student = screen.getByRole('columnheader', { name: /Student/ });
         fireEvent.click(within(student).getByRole('button'));
-        expect(onSort).toHaveBeenCalledWith({ key: 'student', sortOrder: 'none' });
+        expect(onSort).toHaveBeenCalledWith({ key: 'student', sortOrder: 'none' }, expect.objectContaining({ canceled: false }));
         // Nothing moves until the page passes the new sort.
         expect(student).toHaveAttribute('aria-sort', 'descending');
         rerender(<DynamicTable head={head} rows={rows} sortKey="student" sortOrder="ascending" onSort={onSort} />);
@@ -95,7 +97,7 @@ describe('DynamicTable', () => {
         expect(bodyNames()).toEqual(['Marcus Lee', 'Ava Thompson']);
         expect(screen.getByText('1–2 of 5')).toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-        expect(onSetPage).toHaveBeenCalledWith(2);
+        expect(onSetPage).toHaveBeenCalledWith(2, expect.objectContaining({ canceled: false }));
         expect(bodyNames()).toEqual(['Priya Nair', 'Diego Ruiz']);
         expect(screen.getByText('3–4 of 5')).toBeInTheDocument();
     });
@@ -295,7 +297,7 @@ describe('DynamicTable selection', () => {
         const onSelectionChange = vi.fn();
         render(<DynamicTable head={head} rows={rows} isSelectable onSelectionChange={onSelectionChange} />);
         fireEvent.click(screen.getByRole('checkbox', { name: 'Select row 2' }));
-        expect(onSelectionChange).toHaveBeenLastCalledWith(['Ava Thompson']);
+        expect(onSelectionChange).toHaveBeenLastCalledWith(['Ava Thompson'], expect.objectContaining({ canceled: false }));
         expect(screen.getByText('Ava Thompson').closest('tr')).toHaveAttribute('aria-selected', 'true');
         expect(selectAll()).toHaveAttribute('aria-checked', 'mixed');
     });
@@ -304,14 +306,14 @@ describe('DynamicTable selection', () => {
         const onSelectionChange = vi.fn();
         render(<DynamicTable head={head} rows={rows} isSelectable onSelectionChange={onSelectionChange} />);
         fireEvent.click(selectAll());
-        expect(onSelectionChange).toHaveBeenLastCalledWith(people.map(([name]) => name));
+        expect(onSelectionChange).toHaveBeenLastCalledWith(people.map(([name]) => name), expect.objectContaining({ canceled: false }));
         expect(selectAll()).toBeChecked();
         fireEvent.click(screen.getByRole('checkbox', { name: 'Select row 1' }));
         expect(selectAll()).toHaveAttribute('aria-checked', 'mixed');
         fireEvent.click(selectAll());
         expect(selectAll()).toBeChecked();
         fireEvent.click(selectAll());
-        expect(onSelectionChange).toHaveBeenLastCalledWith([]);
+        expect(onSelectionChange).toHaveBeenLastCalledWith([], expect.objectContaining({ canceled: false }));
         expect(selectAll()).not.toBeChecked();
     });
 
@@ -535,5 +537,235 @@ describe('DynamicTable minimum width', () => {
         const { container } = render(<DynamicTable head={head} rows={rows} />);
         const table = container.querySelector('table');
         expect(table.style.getPropertyValue('--plus-dynamic-table-min-width')).toBe('');
+    });
+});
+
+const selectAll = () => screen.getByRole('checkbox', { name: 'Select all rows' });
+const rowBox = (n) => screen.getByRole('checkbox', { name: `Select row ${n}` });
+
+describe('DynamicTable keyboard and selection', () => {
+    it('has one tab stop among the row checkboxes, and arrows, Home and End move between them', async () => {
+        const user = userEvent.setup();
+        render(<DynamicTable head={head} rows={rows} isSelectable label="Students" />);
+        const stops = screen.getAllByRole('checkbox').filter((box) => box.getAttribute('tabindex') === '0' && box !== selectAll());
+        expect(stops).toHaveLength(1);
+        rowBox(1).focus();
+        await user.keyboard('{ArrowDown}');
+        expect(rowBox(2)).toHaveFocus();
+        await user.keyboard('{End}');
+        expect(rowBox(5)).toHaveFocus();
+        await user.keyboard('{ArrowDown}');
+        expect(rowBox(5)).toHaveFocus();
+        await user.keyboard('{Home}');
+        expect(rowBox(1)).toHaveFocus();
+        await user.keyboard('{ArrowUp}');
+        expect(rowBox(1)).toHaveFocus();
+        await user.keyboard(' ');
+        expect(rowBox(1)).toBeChecked();
+    });
+
+    it('selects a range with Shift+Down and with Shift+press', async () => {
+        const user = userEvent.setup();
+        const onSelectionChange = vi.fn();
+        render(<DynamicTable head={head} rows={rows} isSelectable onSelectionChange={onSelectionChange} />);
+        rowBox(1).focus();
+        await user.keyboard('{Shift>}{ArrowDown}{ArrowDown}{/Shift}');
+        expect(rowBox(1)).toBeChecked();
+        expect(rowBox(2)).toBeChecked();
+        expect(rowBox(3)).toBeChecked();
+        expect(rowBox(4)).not.toBeChecked();
+
+        await user.click(rowBox(5));
+        await user.keyboard('{Shift>}');
+        await user.click(rowBox(4));
+        await user.keyboard('{/Shift}');
+        expect(rowBox(4)).toBeChecked();
+        expect(rowBox(5)).toBeChecked();
+    });
+
+    it('runs each Shift press from the same row, so a range can shrink', async () => {
+        const user = userEvent.setup();
+        render(<DynamicTable head={head} rows={rows} isSelectable />);
+        await user.click(rowBox(1));
+        await user.keyboard('{Shift>}');
+        await user.click(rowBox(4));
+        expect(screen.getByRole('status')).toHaveTextContent('4 selected');
+        await user.click(rowBox(2));
+        await user.keyboard('{/Shift}');
+        expect(screen.getByRole('status')).toHaveTextContent('2 selected');
+        expect(rowBox(1)).toBeChecked();
+        expect(rowBox(2)).toBeChecked();
+    });
+
+    it('selects every row on the page with Ctrl+A', async () => {
+        const user = userEvent.setup();
+        render(<DynamicTable head={head} rows={rows} isSelectable rowsPerPage={3} />);
+        rowBox(1).focus();
+        await user.keyboard('{Control>}a{/Control}');
+        expect(selectAll()).toBeChecked();
+        expect(screen.getByRole('status')).toHaveTextContent('3 selected');
+        await user.keyboard('{Control>}a{/Control}');
+        expect(screen.getByRole('status')).toHaveTextContent('3 selected');
+    });
+
+    it('tells the page a press from an agent', async () => {
+        const user = userEvent.setup();
+        const onSetPage = vi.fn();
+        render(<DynamicTable head={head} rows={rows} rowsPerPage={3} onSetPage={onSetPage} />);
+        await user.click(screen.getByRole('button', { name: /next/i }));
+        expect(onSetPage).toHaveBeenCalledWith(2, expect.objectContaining({ reason: 'item-press' }));
+    });
+
+    it('keeps number keys numbers', async () => {
+        const user = userEvent.setup();
+        const onSelectionChange = vi.fn();
+        const numbered = rows.map((row, index) => ({ ...row, key: index + 1 }));
+        render(<DynamicTable head={head} rows={numbered} isSelectable onSelectionChange={onSelectionChange} />);
+        await user.click(rowBox(2));
+        expect(onSelectionChange).toHaveBeenLastCalledWith([2], expect.anything());
+    });
+
+    it('keeps another page\'s selection', async () => {
+        const user = userEvent.setup();
+        const onSelectionChange = vi.fn();
+        render(<DynamicTable head={head} rows={rows} isSelectable rowsPerPage={2} defaultSelectedRowKeys={['Lena Park']} onSelectionChange={onSelectionChange} />);
+        await user.click(selectAll());
+        expect(onSelectionChange).toHaveBeenLastCalledWith(expect.arrayContaining(['Lena Park', 'Marcus Lee', 'Ava Thompson']), expect.anything());
+    });
+
+    it('stops a change when the page cancels it', async () => {
+        const user = userEvent.setup();
+        render(<DynamicTable head={head} rows={rows} isSelectable onSelectionChange={(keys, details) => details.cancel()} />);
+        await user.click(rowBox(1));
+        expect(rowBox(1)).not.toBeChecked();
+    });
+
+    it('only asks when the selection is controlled', async () => {
+        const user = userEvent.setup();
+        const onSelectionChange = vi.fn();
+        render(<DynamicTable head={head} rows={rows} isSelectable selectedRowKeys={[]} onSelectionChange={onSelectionChange} />);
+        await user.click(rowBox(1));
+        expect(onSelectionChange).toHaveBeenCalledTimes(1);
+        expect(rowBox(1)).not.toBeChecked();
+    });
+});
+
+describe('DynamicTable and an agent', () => {
+    const entryOf = (agent) => agent.snapshot().filter((item) => item.component === 'dynamictable' || item.name === 'Students');
+
+    it('lists the table once by its name, also when a caption names it', () => {
+        const agent = createAgent();
+        const { unmount } = render(<DynamicTable head={head} rows={rows} isSelectable label="Students" />);
+        const entries = agent.snapshot().filter((item) => /dynamic ?table/i.test(String(item.component)));
+        expect(entries).toHaveLength(1);
+        expect(entries[0].actions).toEqual(expect.arrayContaining(['setSelected', 'setSort', 'setPage', 'setColumnWidth']));
+        unmount();
+
+        render(<DynamicTable head={head} rows={rows} caption="Students this term" />);
+        const captioned = createAgent().snapshot().filter((item) => /dynamic ?table/i.test(String(item.component)));
+        expect(captioned).toHaveLength(1);
+        expect(JSON.stringify(captioned[0])).toContain('Students this term');
+    });
+
+    it('reads and sets selection, sort and page', async () => {
+        const agent = createAgent();
+        const onSelectionChange = vi.fn();
+        render(
+            <DynamicTable
+                head={head}
+                rows={rows}
+                isSelectable
+                rowsPerPage={2}
+                label="Students"
+                onSelectionChange={onSelectionChange}
+            />
+        );
+        const find = () => agent.snapshot().find((item) => /dynamic ?table/i.test(String(item.component)));
+        expect(find().page).toBe(1);
+        expect(find().selected).toEqual([]);
+
+        await agent.act({ steps: [{ ref: find().ref, action: 'setSelected', args: [['Marcus Lee', 'Nobody']] }] });
+        expect(find().selected).toEqual(['Marcus Lee']);
+        expect(onSelectionChange).toHaveBeenLastCalledWith(['Marcus Lee'], expect.objectContaining({ source: 'agent' }));
+
+        await agent.act({ steps: [{ ref: find().ref, action: 'setSort', args: ['sessions', 'descending'] }] });
+        expect(find().sort).toEqual({ key: 'sessions', order: 'descending' });
+        expect(screen.getByText('Ava Thompson')).toBeInTheDocument();
+        expect(screen.queryByText('Priya Nair')).toBeNull();
+
+        await agent.act({ steps: [{ ref: find().ref, action: 'setPage', args: [2] }] });
+        expect(find().page).toBe(2);
+        expect(screen.getByText('3–4 of 5')).toBeInTheDocument();
+    });
+});
+
+describe('DynamicTable column resizing', () => {
+    const resizable = {
+        cells: [
+            { key: 'student', content: 'Student', isResizable: true },
+            { key: 'sessions', content: 'Sessions', isResizable: true },
+            { key: 'grade', content: 'Grade', isResizable: true },
+        ],
+    };
+
+    const mockWidths = () => vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function rect() {
+        const width = { student: 200, sessions: 120, grade: 100 }[this.dataset?.columnKey] ?? 0;
+        return { width, height: 40, x: 0, y: 0, top: 0, left: 0, right: width, bottom: 40, toJSON: () => ({}) };
+    });
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it('draws no handle when no column is resizable', () => {
+        render(<DynamicTable head={head} rows={rows} />);
+        expect(screen.queryByRole('separator')).toBeNull();
+    });
+
+    it('draws a handle on every resizable column but the last', () => {
+        render(<DynamicTable head={resizable} rows={rows} />);
+        expect(screen.getAllByRole('separator').map((el) => el.getAttribute('aria-label'))).toEqual([
+            'Resize Student',
+            'Resize Sessions',
+        ]);
+    });
+
+    it('resizes by keyboard, reports every width but the last and fixes the layout', async () => {
+        mockWidths();
+        const user = userEvent.setup();
+        const onColumnWidthsChange = vi.fn();
+        const { container } = render(<DynamicTable head={resizable} rows={rows} onColumnWidthsChange={onColumnWidthsChange} />);
+        const handle = screen.getByRole('separator', { name: 'Resize Student' });
+        expect(handle).toHaveAttribute('aria-valuenow', '200');
+        handle.focus();
+        await user.keyboard('{ArrowRight}');
+        expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ student: 208, sessions: 120 }, expect.anything());
+        const table = container.querySelector('table');
+        expect(table).toHaveClass('plus-dynamic-table-table--resized');
+        const cols = table.querySelectorAll('col');
+        expect(cols[0].style.width).toBe('208px');
+        expect(cols[1].style.width).toBe('120px');
+        expect(cols[2].style.width).toBe('');
+        expect(screen.getAllByRole('columnheader')[0]).not.toHaveClass('plus-dynamic-table-col--fit');
+        expect(table.style.getPropertyValue('--plus-dynamic-table-min-width')).toBe(
+            'calc(208px + 120px + var(--table-fill-cell-min-width))'
+        );
+    });
+
+    it('shows widths the page passes', () => {
+        const { container } = render(<DynamicTable head={resizable} rows={rows} columnWidths={{ student: 300, sessions: 150 }} />);
+        const cols = container.querySelectorAll('col');
+        expect(cols[0].style.width).toBe('300px');
+        expect(cols[1].style.width).toBe('150px');
+    });
+
+    it('lets an agent read and set a width, but not the last column', async () => {
+        mockWidths();
+        const agent = createAgent();
+        render(<DynamicTable head={resizable} rows={rows} label="Students" />);
+        const find = () => agent.snapshot().find((item) => /dynamic ?table/i.test(String(item.component)));
+        await agent.act({ steps: [{ ref: find().ref, action: 'setColumnWidth', args: ['student', 260] }] });
+        expect(find().columnWidths).toEqual({ student: 260, sessions: 120 });
+        const before = find().columnWidths;
+        await agent.act({ steps: [{ ref: find().ref, action: 'setColumnWidth', args: ['grade', 260] }] });
+        expect(find().columnWidths).toEqual(before);
     });
 });

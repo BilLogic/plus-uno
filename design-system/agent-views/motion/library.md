@@ -154,6 +154,7 @@ Every template's, pattern's and component's enter, exit and change motion, one l
 | LinkButton | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | LinkIconButton | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | NotificationItem | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
+| OneTimeCode | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | PageHeader | component | change | Scroll to a spot on the page | `--ds-motion-linear` |  |
 | Pagination | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Popup | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
@@ -205,6 +206,7 @@ Every template's, pattern's and component's enter, exit and change motion, one l
 | Toggle | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | Tooltip | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Tooltip | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
+| Tree | component | expand | Expand and collapse | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | TreeSelect | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | TreeSelect | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | TreeSelect | component | change | Expand and collapse | `--ds-motion-spatial-fast` |  |

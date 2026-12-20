@@ -55,7 +55,7 @@ and markup come from the component's source and docs
 | `DateTimePicker` | `.plus-field` | `--busy` `--compact` `--disabled` `--focus` `--grow` `--hover` `--invalid` `--multiline` `--readonly` `--subtle` `--valid` `--warning` | `__content` `__control` `__invalid-icon` `__leading` `__trailing` |
 | `Dialog` | `.plus-dialog` |  | `-body` `-body-only` `-body-text` `-close-btn` `-content` `-description` `-divider` `-footer` `-header` `-header-actions` `-header-custom` `-header-group` `-heading` `-height-fill` `-skeleton` `-tabs` `-title` `-width-10-col` `-width-4-col` `-width-6-col` `-width-8-col` |
 | `DropdownMenu` | `.plus-dropdown-menu` |  | `-loading` |
-| `DynamicTable` | `.plus-dynamic-table` | `--frozen-pair` | `-bulk` `-bulk--sortable` `-caption` `-col--fill` `-col--fit` `-col--select` `-head--returned` `-message` `-overlay` `-row--highlighted` `-select` `-sizer` `-table` `-table--fixed` |
+| `DynamicTable` | `.plus-dynamic-table` | `--frozen-pair` | `-bulk` `-bulk--sortable` `-caption` `-col--fill` `-col--fit` `-col--select` `-head--returned` `-message` `-overlay` `-row--highlighted` `-select` `-sizer` `-table` `-table--fixed` `-table--resized` |
 | `EmptyState` | `.plus-empty-state` | `--compact` `--default` | `__actions` `__description` `__header` `__icon` `__image` `__text` |
 | `EvidenceBlock` | `.plus-evidence` |  | `__actions` `__body` `__claim` `__line` `__lines` `__meta` `__title` |
 | `Facts` | `.plus-facts` |  | `__label` `__row` `__value` |
@@ -83,6 +83,7 @@ and markup come from the component's source and docs
 | `Modal` | `.plus-modal` |  | `-blanket` `-blanket-inline` |
 | `NotificationItem` | `.plus-notification-item` | `--actionable` `--unread` | `__actions` `__body` `__description` `__dot` `__end` `__label` `__link` `__link--unread` `__start` |
 | `Object` | `.plus-object` | `--12` `--16` `--blue` `--green` `--magenta` `--orange` `--teal` `--yellow` |  |
+| `OneTimeCode` | `.plus-one-time-code` |  | `__box` `__boxes` `__boxes--invalid` `__boxes--loading` `__dash` `__group` `__row` `__spinner` `__status` |
 | `Page` | `.plus-page-header-actions` |  |  |
 | `PageHeader` | `.plus-page-header` |  | `-actions` `-bottom-bar` `-breadcrumbs` `-row` `-title` |
 | `Pagination` | `.plus-pagination` | `--compact` | `__gap` `__item` `__navigator` `__navigator--icon` `__page` |
@@ -92,7 +93,7 @@ and markup come from the component's source and docs
 | `ProgressBar` | `.plus-progressbar` | `--indeterminate` `--inverse` `--success` | `-fill` |
 | `ProgressIndicator` | `.plus-progress-indicator` | `--help` `--interactive` `--inverted` `--primary` `--size-12` `--spacing-compact` `--spacing-spacious` `--timed` | `__bar` `__dot` `__dot--selected` `__fill` |
 | `ProgressRing` | `.plus-progress-ring` | `--empty` `--inverse` | `__fill` `__svg` `__track` |
-| `ProgressTracker` | `.plus-progress-tracker` | `--compact` `--default` `--horizontal` `--spacious` `--vertical` | `__dot` `__icon` `__icon--visited` `__item` `__item--current` `__item--disabled` `__item--visited-current` `__item-wrap` `__label` `__list` |
+| `ProgressTracker` | `.plus-progress-tracker` | `--compact` `--default` `--horizontal` `--spacious` `--vertical` | `__dot` `__icon` `__icon--visited` `__item` `__item--current` `__item--disabled` `__item--reachable` `__item--visited-current` `__item-wrap` `__label` `__list` |
 | `PromptInput` | `.plus-prompt-input` |  | `__attachments` `__composer` `__control` `__drop` `__field` `__frame` `__menu` `__refusal` `__skill` `__toolbar` `__tools` `__trailing-group` |
 | `PromptStarters` | `.plus-prompt-starters` |  |  |
 | `ProvenanceIndicator` | `.plus-provenance` |  | `__source` |
@@ -130,6 +131,7 @@ and markup come from the component's source and docs
 | `TimePicker` | `.plus-time-picker` |  |  |
 | `Toggle` | `.plus-toggle` |  | `-20` `-label` `-row` `-spinner` `-thumb` `-wrapper` |
 | `Tooltip` | `.plus-tooltip` |  |  |
+| `Tree` | `.plus-tree` |  |  |
 | `TreeSelect` | `.plus-tree-select-field` |  |  |
 | `TreeTable` | `.plus-tree-table-toggle` | `--collapsed` `--expanded` |  |
 | `VisuallyHidden` | no class of its own: built from other components | | |

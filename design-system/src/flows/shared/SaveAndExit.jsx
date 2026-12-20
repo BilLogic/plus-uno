@@ -21,13 +21,17 @@ SavedStatus.propTypes = {
  * Save and exit at the footer's leading edge, with the Saved status beside it
  * once the tutor has answered something. FooterActions styles its leading
  * action through `appearance`, `spacing` and `className`, which pass on here.
- * The Reflection flow (`reflection/`), Report what happened (`report/`), and
- * Lesson view (`training/lessons/`) all draw it.
+ * The Reflection flow (`reflection/`), Report what happened (`report/`), the
+ * session view, No-show, Lesson view (`training/lessons/`) and the onboarding
+ * module all draw it. `className` goes on the wrapper, which FooterActions
+ * places, and on the link, whose side padding FooterActions removes only when
+ * the class sits on the link itself.
  */
 const SaveAndExit = ({ saved, onExit, className, ...linkProps }) => (
     <span className={className} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
         <LinkButton
             {...linkProps}
+            className={className}
             text="Save and exit"
             href="#save-and-exit"
             onClick={(event) => { event.preventDefault(); onExit(); }}
