@@ -20351,6 +20351,9 @@
   .plus-panel-overlay[data-open][data-instant=click], .plus-panel-overlay[data-instant=keyboard] {
     animation: none;
   }
+  .plus-panel-overlay :focus {
+    scroll-margin: var(--panel-pad);
+  }
   .plus-panel-overlay--start {
     inset-inline-start: var(--frame-sidebar-width);
     width: var(--inbox-width);
