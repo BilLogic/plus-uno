@@ -138,8 +138,7 @@ const FilterMenu = (allProps) => {
                 {categories.map((category) => (
                     <Fieldset key={category.id} legend={category.label} className="plus-filter-menu__category">
                         {(category.options ?? []).map((option) => {
-                            const { value: optionValue, label: optionLabel, isDisabled: legacyDisabled } = normalizeOption(option);
-                            const isDisabled = legacyDisabled || option?.disabled === true;
+                            const { value: optionValue, label: optionLabel, isDisabled } = normalizeOption(option);
                             return (
                                 <Checkbox
                                     key={optionValue}
@@ -166,7 +165,7 @@ const FilterMenu = (allProps) => {
 FilterMenu.propTypes = {
     /** Where the open menu mounts: an element. Leave it out for the page's overlay layer; name one to keep the menu inside a picture or a scrolling region. */
     container: PropTypes.object,
-    /** The filter categories, in order: `{ id, label, options }`. Options are strings, or `{ value, label, isDisabled }`. Each category is a list of checkboxes; pick as many as apply. */
+    /** The filter categories, in order: `{ id, label, options }`. Options are strings, or `{ value, label, disabled }`. Each category is a list of checkboxes; pick as many as apply. */
     categories: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,
         label: PropTypes.node.isRequired,

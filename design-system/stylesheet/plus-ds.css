@@ -11208,6 +11208,7 @@
    * animation, and the system's reduced-motion setting keeps the fade.
    */
   .plus-dropdown-menu {
+    display: block;
     z-index: var(--layer-popup);
     padding: 0;
     box-sizing: border-box;
@@ -18904,6 +18905,7 @@
     background: none;
     text-decoration: none;
     cursor: pointer;
+    user-select: none;
   }
   .plus-menu-item:hover, .plus-menu-item[data-hovered] {
     background-color: var(--ds-background-neutral-subtle-hovered);
@@ -18911,7 +18913,7 @@
   .plus-menu-item:active, .plus-menu-item[data-pressed]:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
-  .plus-menu-item.active, .plus-menu-item[aria-selected=true], .plus-menu-item[aria-current=true], .plus-menu-item[data-selected] {
+  .plus-menu-item.plus-menu-item--selected {
     background-color: var(--ds-background-selected);
   }
   .plus-menu-item:disabled, .plus-menu-item[aria-disabled=true], .plus-menu-item[data-disabled] {

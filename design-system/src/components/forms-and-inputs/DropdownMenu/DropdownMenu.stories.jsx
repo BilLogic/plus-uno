@@ -468,6 +468,9 @@ export const BestPracticesLive = {
             await waitFor(() => expect(within(dontCard).getByRole('menuitem', { name: dontFirst })).toBeVisible());
 
             await userEvent.click(doTrigger);
+            // A mouse press puts focus on the menu; the first arrow key takes it to the first row.
+            await waitFor(() => expect(within(doCard).getByRole('menu')).toHaveFocus());
+            await userEvent.keyboard('{ArrowDown}');
             await waitFor(() => expect(within(doCard).getByRole('menuitem', { name: doItems[0] })).toHaveFocus());
             await userEvent.keyboard('{ArrowDown}');
             await waitFor(() => expect(within(doCard).getByRole('menuitem', { name: doItems[1] })).toHaveFocus());
@@ -477,7 +480,7 @@ export const BestPracticesLive = {
             await waitFor(() => expect(within(dontCard).queryByRole('menuitem', { name: dontFirst })).toBeNull());
             await waitFor(() => expect(within(doCard).getByRole('menuitem', { name: doItems[0] })).toBeVisible());
             await userEvent.click(within(dontCard).getByRole('button', { name: 'Session actions' }));
-            await waitFor(() => expect(within(dontCard).getByRole('menuitem', { name: dontFirst })).toHaveFocus());
+            await waitFor(() => expect(within(dontCard).getByRole('menu')).toHaveFocus());
         }
     },
 };
@@ -512,7 +515,7 @@ export const Overflow = {
     },
 };
 
-/** Checkbox rows stay open and tick; radio rows sit in a Section that holds the chosen value. Callers pass the tick in elemAfter. */
+/** Checkbox and radio rows keep the menu open when chosen; radio rows sit in a Section that holds the chosen value. Callers pass the tick in elemAfter. */
 export const CheckboxAndRadioRows = {
     render: () => {
         const Example = () => {
@@ -544,6 +547,9 @@ export const CheckboxAndRadioRows = {
         await userEvent.click(check);
         await expect(page.getByRole('menuitemcheckbox', { name: 'Hidden files' })).toHaveAttribute('aria-checked', 'true');
         await userEvent.click(page.getByRole('menuitemradio', { name: 'Date' }));
+        await expect(page.getByRole('menuitemradio', { name: 'Date' })).toHaveAttribute('aria-checked', 'true');
+        await expect(page.getByRole('menuitemradio', { name: 'Name' })).toHaveAttribute('aria-checked', 'false');
+        await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(page.queryByRole('menu')).toBeNull());
     },
 };
@@ -580,7 +586,7 @@ export const Menubar = {
         await page.findByRole('menuitem', { name: 'Rename' });
         await userEvent.keyboard('{ArrowRight}');
         await page.findByRole('menuitem', { name: 'Zoom in' });
-        await expect(page.queryByRole('menuitem', { name: 'Rename' })).toBeNull();
+        await waitFor(() => expect(page.queryByRole('menuitem', { name: 'Rename' })).toBeNull());
         await userEvent.keyboard('{Escape}');
     },
 };

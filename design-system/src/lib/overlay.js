@@ -11,11 +11,11 @@ import { mergeProps } from '@ui-sdk/react/primitive';
  *   (no dedicated wrapper, so tests and tools reading body's direct children
  *   see one child per open overlay). `overlayMountOf(fromNode)` mounts inside
  *   the nearest `.plus-modal-blanket` when opened from a Modal, else body.
- * - **Shared layer hook (`useLayer`).** `Popup`, `Tooltip`, and `Spotlight`
- *   all use `useLayer` for layer order (`beforetoggle` prevented so surfaces
+ * - **Shared layer hook (`useLayer`).** `Popup`, `Tooltip`, `Spotlight` and
+ *   `DropdownMenu` use `useLayer` for layer order (`beforetoggle` prevented so surfaces
  *   stay in the page's `--layer-*` stack until every overlay moves), placement,
  *   bounded docs previews, Escape coordination (`escapeIsTaken`), and keeping
- *   open while unmigrated child menus or listboxes are open.
+ *   open while an unmigrated child listbox is open.
  * - **A Modal never opens on another Modal.** `useOverlaySlot(active, onRefused)`
  *   refuses a second Modal while one is open, warns in dev, and calls `onRefused`.
  * - **Opening a Modal closes a floating sidebar.** `Frame` subscribes to
@@ -641,6 +641,7 @@ export function useLayer({
         align,
         sideOffset,
         // Bounded surfaces and layers that never flip (`flip={false}`) get a padding no edge reaches.
+        // ui-sdk has one switch for both, so such a layer is not pushed back on screen either.
         collisionPadding: bounded || !flip ? BOUNDED_COLLISION_PADDING : gap,
         ...(anchor !== undefined ? { anchor: anchorElement ?? undefined } : {}),
         container: resolvedContainer,

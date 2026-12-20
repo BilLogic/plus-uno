@@ -7281,7 +7281,7 @@
           "required": true,
           "default": null,
           "values": null,
-          "description": "The filter categories, in order: `{ id, label, options }`. Options are strings, or `{ value, label, isDisabled }`. Each category is a list of checkboxes; pick as many as apply.",
+          "description": "The filter categories, in order: `{ id, label, options }`. Options are strings, or `{ value, label, disabled }`. Each category is a list of checkboxes; pick as many as apply.",
           "deprecated": null
         },
         {

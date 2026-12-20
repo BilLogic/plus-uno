@@ -55,7 +55,7 @@ DropdownMenu reads these motion tokens and no literal duration or curve.
 // A row that should leave the menu open says so.
 <ButtonItem onClick={refresh} closeOnSelect={false}>Refresh list</ButtonItem>
 
-// A row that turns something on and off is a checkbox row. It stays open by itself.
+// A row that turns something on and off is a checkbox row. Checkbox and radio rows keep the menu open by themselves.
 <CheckboxItem checked={starred} onCheckedChange={setStarred} elemAfter={starred ? <Icon name="check" size={16} /> : undefined}>
     Starred
 </CheckboxItem>
@@ -63,7 +63,7 @@ DropdownMenu reads these motion tokens and no literal duration or curve.
 
 ### A static row never closes the menu. {#a-static-row-never-closes-the-menu}
 
-A Custom item with no `component` override (its default, `div`) renders a row that only says its words: nothing to press, nothing to focus, and it leaves the menu open.
+A Custom item with no `component` override (its default, `div`) renders a row that only says its words. The arrow keys stop on it, so a screen reader can read it; choosing it does nothing and leaves the menu open.
 
 ### Use a menu for actions and a select for a value. {#use-a-menu-for-actions-and-a-select-for-a-value}
 

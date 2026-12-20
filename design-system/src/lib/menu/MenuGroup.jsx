@@ -112,7 +112,7 @@ export const Section = ({ title, hasSeparator = false, className, children, valu
         if (value !== undefined || onValueChange) {
             return (
                 <RadioValueContext.Provider value={value}>
-                    <MenuRadioGroup value={value} onValueChange={onValueChange} className={classes} {...props}>
+                    <MenuRadioGroup value={value ?? ''} onValueChange={onValueChange} className={classes} {...props}>
                         {label}
                         {children}
                     </MenuRadioGroup>
@@ -139,7 +139,7 @@ Section.propTypes = {
     title: PropTypes.node,
     /** Draws a divider above the section. */
     hasSeparator: PropTypes.bool,
-    /** Makes the section a radio group: the value of the chosen `RadioItem`. Only inside a DropdownMenu. */
+    /** Makes the section a radio group: the value of the chosen `RadioItem`, kept by the caller. Only inside a DropdownMenu. */
     value: PropTypes.string,
     /** Called with the next value, and ui-sdk's change details, when a `RadioItem` is chosen. */
     onValueChange: PropTypes.func,
@@ -533,7 +533,7 @@ function useMenuOnly(name) {
 export const CheckboxItem = (props) => {
     useMenuOnly('CheckboxItem');
     const {
-        checked, onCheckedChange, elemBefore, elemAfter, description, isSelected, testId, className, children, ...others
+        checked = false, onCheckedChange, elemBefore, elemAfter, description, isSelected, testId, className, children, ...others
     } = props;
     const row = resolveRow('CheckboxItem', others);
     return (
@@ -543,7 +543,7 @@ export const CheckboxItem = (props) => {
             elemBefore={elemBefore}
             elemAfter={elemAfter}
             description={description}
-            agentState={{ checked: Boolean(checked), disabled: row.disabled }}
+            agentState={{ checked, disabled: row.disabled }}
             partProps={partPropsOf(row, {
                 checked,
                 onCheckedChange,
@@ -558,7 +558,7 @@ export const CheckboxItem = (props) => {
 
 CheckboxItem.propTypes = {
     ...rowPropTypes,
-    /** Whether the option is ticked. */
+    /** Whether the option is ticked, kept by the caller. */
     checked: PropTypes.bool,
     /** Called with the next checked state and ui-sdk's change details. */
     onCheckedChange: PropTypes.func,

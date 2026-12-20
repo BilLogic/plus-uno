@@ -68,8 +68,8 @@ const isSuggestion = (child) => {
  * tag is a checkbox row that stays open on a pick, so the change is seen
  * where it was made. A link tag is a link item to the same address, with a
  * trailing arrow for "goes somewhere". A tag still saving, whatever its
- * behavior, is a disabled, busy row that cannot be pressed. Anything else is a static row that only says the words: nothing to
- * press, nothing to focus, and remove is not offered here, only on the row.
+ * behavior, is a disabled, busy row that cannot be pressed. Anything else is a static row that only says the words: nothing
+ * happens on a pick, and remove is not offered here, only on the row.
  */
 const menuRowOf = (child) => {
     const props = child.props || {};

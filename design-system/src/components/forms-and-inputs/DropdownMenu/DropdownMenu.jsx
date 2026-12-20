@@ -71,8 +71,13 @@ const DropdownMenu = (allProps) => {
     // the selected fill by class; the trigger reports aria-expanded alone.
     const isComponent = typeof trigger.type !== 'string';
     const fillsByClass = trigger.type === Button;
+    // ui-sdk opens on pointer down, before a disabled or loading button refuses
+    // the click, so it is told here. How the trigger looks stays its own.
+    const { disabled, isDisabled, isLoading: triggerLoading } = trigger.props;
+    const cannotOpen = Boolean(disabled ?? isDisabled) || (isComponent && Boolean(triggerLoading));
     const drawTrigger = renderTrigger(trigger, {
         ref: setTriggerNode,
+        disabled,
         ...(isComponent && !fillsByClass ? { isSelected: open } : {}),
         ...(fillsByClass ? { className: clsx(trigger.props.className, open && 'plus-btn--selected') } : {}),
     });
@@ -84,9 +89,11 @@ const DropdownMenu = (allProps) => {
             modal={false}
             container={layer.container}
         >
-            <MenuTrigger render={drawTrigger} />
+            <MenuTrigger disabled={cannotOpen} render={drawTrigger} />
             <MenuContent
                 {...layer.contentProps}
+                // A menu opened by code would give focus back to whatever had it before; it goes to the trigger.
+                finalFocus={() => triggerNode}
                 data-reduced={reduced ? 'true' : undefined}
                 data-instant={keyboardOpen ? 'click' : undefined}
                 id={id}

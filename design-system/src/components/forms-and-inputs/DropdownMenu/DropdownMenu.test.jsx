@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -137,6 +137,35 @@ describe('DropdownMenu rows', () => {
         await user.keyboard('{Enter}');
         expect(second).toHaveBeenCalledTimes(1);
         expect(screen.getByRole('menu')).toBeInTheDocument();
+    });
+
+    it('returns focus to the trigger on Escape, also when it was opened by code', async () => {
+        const user = userEvent.setup();
+        render(
+            <>
+                <button type="button" autoFocus>Elsewhere</button>
+                <DropdownMenu defaultOpen trigger={<Button text="Actions" />}><ButtonItem>Row</ButtonItem></DropdownMenu>
+            </>,
+        );
+        const row = await screen.findByRole('menuitem', { name: 'Row' });
+        row.focus();
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+        expect(screen.getByRole('button', { name: 'Actions' })).toHaveFocus();
+    });
+
+    it.each([
+        ['a disabled Button', <Button key="a" text="Actions" disabled />],
+        ['a Button with the old name', <Button key="b" text="Actions" isDisabled />],
+        ['a loading Button', <Button key="c" text="Actions" isLoading />],
+        ['a disabled native button', <button key="d" type="button" disabled>Actions</button>],
+    ])('does not open from %s', (_, trigger) => {
+        render(<DropdownMenu trigger={trigger}><ButtonItem>Row</ButtonItem></DropdownMenu>);
+        const button = screen.getByRole('button');
+        fireEvent.pointerDown(button, { button: 0, pointerType: 'mouse' });
+        fireEvent.mouseDown(button, { button: 0 });
+        fireEvent.keyDown(button, { key: 'ArrowDown' });
+        expect(screen.queryByRole('menu')).toBeNull();
     });
 
     it('does nothing for a disabled row, under both prop names', async () => {

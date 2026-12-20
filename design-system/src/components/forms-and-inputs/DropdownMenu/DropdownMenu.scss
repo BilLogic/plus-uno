@@ -13,8 +13,10 @@
 
 // The layer sits on the surface itself; ui-sdk positions it. The panel is a
 // focus stop for the menu but draws no outline of its own, since the rows
-// show focus.
+// show focus. `display` is set because the browser hides a popover that is not
+// in its top layer, where this one stays out on purpose.
 .plus-dropdown-menu {
+    display: block;
     z-index: var(--layer-popup);
     padding: 0;
     box-sizing: border-box;
