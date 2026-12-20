@@ -4,6 +4,8 @@ import PropTypes from 'prop-types';
 import { Avatar, EmptyState, Heading, Illustration, LinkButton, ProgressBar, Skeleton, useHeadingLevel } from '@/components';
 import { Card } from '@/templates';
 
+import { LINK_OUTDENT } from '../shared/linkOutdent.js';
+
 export const PART_PATTERNS = ['Empty', 'Overflow'];
 
 const STUDENT_COLORS = ['blue', 'green', 'purple', 'yellow'];
