@@ -8,7 +8,7 @@ const noop = () => {};
  * Shared live DropdownMenu demo for the Best practices DoDontPair blocks on
  * `DropdownMenu.mdx` and the `BestPracticesLive` story in `DropdownMenu.stories.jsx`.
  *
- * Uses DropdownMenu's public controlled `isOpen` and `onOpenChange` API so each
+ * Uses DropdownMenu's public controlled `open` and `onOpenChange` API so each
  * demo starts open at rest inside `DocsOverlayBoundary` (`containHeight`) and
  * only closes when interacted with inside its own card (trigger click, row pick,
  * or Escape), never when another card is clicked.
@@ -43,7 +43,7 @@ export const LiveMenu = ({
                 onKeyDownCapture={markInsideGesture}
             >
                 <DropdownMenu
-                    isOpen={isOpen}
+                    open={isOpen}
                     onOpenChange={(next) => {
                         if (next || insideGestureRef.current) {
                             insideGestureRef.current = false;

@@ -351,9 +351,8 @@ test('shadow-floats: what counts as a shadow: a blurred layer, not a ring, an ed
 });
 
 test('shadow-floats: a floating layer, an overlay surface and the raised Card may cast a shadow', () => {
-  const positioner = part('menuPositioner', { zIndex: 400, floats: true });
   assert.deepEqual(
-    run([el({ shadow: RAISED, floats: true }), positioner, part('menu', { parent: positioner.id, shadow: RAISED }), part('card', { classes: [PART_CLASSES.cardRaised], shadow: RAISED })], 'shadow-floats'),
+    run([el({ shadow: RAISED, floats: true }), part('menu', { zIndex: 400, floats: true, shadow: RAISED }), part('card', { classes: [PART_CLASSES.cardRaised], shadow: RAISED })], 'shadow-floats'),
     [],
   );
 });
@@ -470,7 +469,7 @@ test('z-order: a value off the ladder is still named with its nearest step', () 
 });
 
 test("z-order: a carrier on another step's value is named with the step it took", () => {
-  const findings = run([part('menuPositioner', { zIndex: 500, label: 'Actions' }), part('tooltip', { zIndex: 600, label: 'Copy link' })], 'z-order');
+  const findings = run([part('menu', { zIndex: 500, label: 'Actions' }), part('tooltip', { zIndex: 600, label: 'Copy link' })], 'z-order');
   assert.equal(findings.length, 2);
   assert.match(findings[0].expected, /z-index 400 \(--layer-popup\), the menu step; on the Blanket step instead/);
   assert.equal(findings[0].offset, 100);

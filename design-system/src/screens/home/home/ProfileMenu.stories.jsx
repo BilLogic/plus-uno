@@ -15,7 +15,7 @@ export const ANATOMY = [
     { label: 'Menu', selector: '.plus-dropdown-menu', component: 'DropdownMenu', description: 'Opens from the account row in the Sidebar inside a profile menu Popup', side: 'top', at: 'start', holds: true },
     { label: 'Header', selector: '.plus-menu-section-title', component: 'Page-specific', description: 'Name and role in small subtle text', side: 'start', at: 'middle' },
     { label: 'Icon', selector: '.plus-dropdown-menu .plus-icon', component: 'Icon', description: 'Leads each item', side: 'start', at: 'middle' },
-    { label: 'Profile', selector: '.plus-dropdown-menu [role="menuitem"]:first-of-type', component: 'DropdownMenu', description: 'Profile menu item in Popup that opens the profile', side: 'end', at: 'middle', holds: true },
+    { label: 'Profile', selector: '.plus-dropdown-menu .plus-menu-section-title + [role="menuitem"]', component: 'DropdownMenu', description: 'Profile menu item in Popup that opens the profile', side: 'end', at: 'middle', holds: true },
     { label: 'Log out', selector: '.plus-dropdown-menu [role="menuitem"]:last-of-type', component: 'DropdownMenu', description: 'Profile menu item in Popup that ends the session', side: 'end', at: 'end', holds: true },
 ];
 

@@ -24,8 +24,7 @@ export const PART_CLASSES = {
   modal: 'plus-modal',
   dialog: 'plus-dialog',
   dialogBody: 'plus-dialog-body',
-  // The Popup family: menu still uses a Base UI positioner; popup and listbox carry their own layers.
-  menuPositioner: 'plus-dropdown-menu-positioner',
+  // The Popup family: each surface carries its own layer.
   popup: 'plus-popup',
   tooltip: 'plus-tooltip',
   menu: 'plus-dropdown-menu',
@@ -104,7 +103,7 @@ export const LAYER_LADDER = [
   { step: 'overlay', token: '--layer-navigation', carriers: ['sidebarRaised', 'panelOverlay', 'panelPeek', 'panelLayer'], offsets: ['--layer-frame-edge', '--layer-frame-panel-peek'] },
   // A floating Panel and the full-screen AI chat: right on this step on their own, or on the Frame offset inside the Frame.
   { step: 'dialog', token: '--layer-dialog', carriers: ['panelOverlay', 'panelPeek', 'panelLayer'], offsets: [] },
-  { step: 'menu', token: '--layer-popup', carriers: ['popup', 'menuPositioner', 'listbox'] },
+  { step: 'menu', token: '--layer-popup', carriers: ['popup', 'menu', 'listbox'] },
   { step: 'Blanket', token: '--layer-blanket', carriers: ['blanket'] },
   { step: 'Modal', token: '--layer-modal', carriers: ['modal'] },
   { step: 'Flag', token: '--layer-flag', carriers: ['flagContainer'] },

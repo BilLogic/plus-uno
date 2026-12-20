@@ -234,7 +234,7 @@ CollapseMenu.play = async ({ canvasElement }) => {
 
     await expect(more).toHaveAttribute('aria-expanded', 'false');
     for (const s of hidden) {
-        await expect(body.queryByRole('link', { name: s }), `${s} is not reachable while closed`).toBeNull();
+        await expect(body.queryByRole('menuitem', { name: s }), `${s} is not reachable while closed`).toBeNull();
     }
 
     more.focus();
@@ -243,25 +243,26 @@ CollapseMenu.play = async ({ canvasElement }) => {
 
     // The menu lists exactly the hidden tags, in order.
     for (const s of hidden) {
-        await expect(body.getByRole('link', { name: s })).toBeVisible();
+        await expect(body.getByRole('menuitem', { name: s })).toBeVisible();
     }
     for (const s of shown) {
         await expect(body.getAllByRole('link', { name: s }), `${s} is on the row, not also in the menu`).toHaveLength(1);
+        await expect(body.queryByRole('menuitem', { name: s })).toBeNull();
     }
 
     // Opening by keyboard moves focus straight to the first row, the
     // standard WAI-ARIA menu pattern.
-    await waitFor(() => expect(body.getByRole('link', { name: hidden[0] }), 'opening focuses the first hidden tag').toHaveFocus());
+    await waitFor(() => expect(body.getByRole('menuitem', { name: hidden[0] }), 'opening focuses the first hidden tag').toHaveFocus());
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(more).toHaveAttribute('aria-expanded', 'false'));
     await waitFor(() => expect(more, 'Escape returns focus to +n').toHaveFocus());
-    await expect(body.queryByRole('link', { name: hidden[0] })).toBeNull();
+    await waitFor(() => expect(body.queryByRole('menuitem', { name: hidden[0] })).toBeNull());
 
     // Space opens it too, and choosing an item closes it.
     await userEvent.keyboard(' ');
     await waitFor(() => expect(more).toHaveAttribute('aria-expanded', 'true'));
-    await userEvent.tab();
+    await waitFor(() => expect(body.getByRole('menuitem', { name: hidden[0] })).toHaveFocus());
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(more).toHaveAttribute('aria-expanded', 'false'));
 };
@@ -408,12 +409,12 @@ export const MenuKeepsActions = {
 
         // Link: a real link to the tag's href, named by its words, with an
         // arrow that is not read out. The tag's own onClick still fires.
-        const link = body.getByRole('link', { name: 'History' });
+        const link = body.getByRole('menuitem', { name: 'History' });
+        await expect(link.tagName).toBe('A');
         await expect(link).toHaveAttribute('href', '#history');
         const arrow = link.querySelector('[aria-hidden="true"]:last-child');
         await expect(arrow, 'a trailing arrow').not.toBeNull();
         await expect(box(arrow).left).toBeGreaterThan(box(within(link).getByText('History')).right);
-        await expect(link.tabIndex).toBe(0);
         await userEvent.click(link);
         await expect(args.onFollow).toHaveBeenCalledTimes(1);
 
@@ -436,11 +437,11 @@ export const MenuKeepsActions = {
         await expect(body.queryByRole('button', { name: /^Remove/ }), 'remove stays on the row').toBeNull();
         await expect(args.onRemove).not.toHaveBeenCalled();
 
-        // Still saving, whatever the behavior: disabled and busy, not
-        // pressable, and out of the tab order.
+        // Still saving, whatever the behavior: disabled and busy, and
+        // pressing it does nothing.
         for (const s of ['Art', 'Latin']) {
             const saving = body.getByRole('menuitem', { name: s });
-            await expect(saving, `${s} is disabled`).toBeDisabled();
+            await expect(saving, `${s} is disabled`).toHaveAttribute('aria-disabled', 'true');
             await expect(saving, `${s} is busy`).toHaveAttribute('aria-busy', 'true');
             await userEvent.click(saving, { pointerEventsCheck: 0 });
         }
