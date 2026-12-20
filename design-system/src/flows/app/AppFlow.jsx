@@ -9,8 +9,9 @@ import LoginFlow from '../login/LoginFlow.jsx';
 import { reflectionSessionOf, sessionViewOf, SESSIONS_PAGE } from '../toolkit/fixtures.js';
 import { BANNER, ReflectionsPageBody, REFLECTIONS_SIDEBAR_GROUPS } from '../toolkit/reflections/ReflectionsPage.jsx';
 import {
-    owedReflectionsLabel, owedReflectionsOf, RANGES, SessionsOverlay, SessionsPageBody, todaysSessionTabs, useSessionsSession, VIEWS,
+    owedReflectionsLabel, owedReflectionsOf, RANGES, SessionsPageBody, todaysSessionTabs, useSessionsSession, VIEWS,
 } from '../toolkit/sessions/SessionsPage.jsx';
+import { FrameOverlay } from '../shared/FrameOverlay.jsx';
 import { ReflectionFlowBody } from '../toolkit/reflection/ReflectionFlow.jsx';
 import { SessionFlowBody } from '../toolkit/session/SessionFlow.jsx';
 import useSessionView from '../toolkit/session/useSessionView.js';
@@ -134,8 +135,9 @@ const AppFlow = ({
     const [sessionsFormat, setSessionsFormat] = useState('calendar');
     const [sessionsWeek, setSessionsWeek] = useState(undefined);
     const [closedSessionTabs, setClosedSessionTabs] = useState([]);
-    const [sessionsHost, setSessionsHost] = useState(null);
-    const [sessionsCovered, setSessionsCovered] = useState(false);
+    const [modalHost, setModalHost] = useState(null);
+    const [isCoveredByModal, setIsCoveredByModal] = useState(false);
+    const frameOverlay = useMemo(() => ({ host: modalHost, setCovered: setIsCoveredByModal }), [modalHost]);
 
     const rootRef = useRef(null);
 
@@ -570,10 +572,10 @@ const AppFlow = ({
                 {signedIn ? (
                     <>
                         {/* The certificate modal covers the whole Frame: the Sidebar and page behind it are inert and hidden from assistive tech. */}
-                        {/* So does a Sessions Modal (sign up, call off), drawn in the host after it. */}
+                        {/* So does an area's own Modal (sign up, call off, add tutors, remove a tutor), drawn in the host after it. */}
                         <div
-                            inert={certificateModal.isOpen || sessionsCovered ? true : undefined}
-                            aria-hidden={certificateModal.isOpen || sessionsCovered ? true : undefined}
+                            inert={certificateModal.isOpen || isCoveredByModal ? true : undefined}
+                            aria-hidden={certificateModal.isOpen || isCoveredByModal ? true : undefined}
                             style={{ blockSize: '100%' }}
                         >
                             <Frame
@@ -643,20 +645,22 @@ const AppFlow = ({
                                     }}
                                 />
                             ) : area === 'tutors' ? (
-                                <TutorsViews
-                                    session={tutorsSession}
-                                    account={currentAccount}
-                                    inboxCount={effectiveInboxCount}
-                                    onExport={onExport}
-                                    onImportTutorsSuccess={onImportTutorsSuccess}
-                                    onInbox={onInbox}
-                                    onBackToList={onBackToList}
-                                    recordWrapper={(children) => (
-                                        <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
-                                            {children}
-                                        </div>
-                                    )}
-                                />
+                                <FrameOverlay.Provider value={frameOverlay}>
+                                    <TutorsViews
+                                        session={tutorsSession}
+                                        account={currentAccount}
+                                        inboxCount={effectiveInboxCount}
+                                        onExport={onExport}
+                                        onImportTutorsSuccess={onImportTutorsSuccess}
+                                        onInbox={onInbox}
+                                        onBackToList={onBackToList}
+                                        recordWrapper={(children) => (
+                                            <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
+                                                {children}
+                                            </div>
+                                        )}
+                                    />
+                                </FrameOverlay.Provider>
                             ) : area === 'home' ? (
                                 currentRole === 'supervisor' ? (
                                     <SupervisorHomePageBody
@@ -723,7 +727,7 @@ const AppFlow = ({
                                     />
                                 )
                             ) : area === 'sessions' ? (
-                                <SessionsOverlay.Provider value={{ host: sessionsHost, setCovered: setSessionsCovered }}>
+                                <FrameOverlay.Provider value={frameOverlay}>
                                     <DrillStack
                                         controller={sessionsDrillController}
                                         renderView={(entry, controller) => {
@@ -802,7 +806,7 @@ const AppFlow = ({
                                             );
                                         }}
                                     />
-                                </SessionsOverlay.Provider>
+                                </FrameOverlay.Provider>
                             ) : (
                                 <DrillStack
                                     controller={reflectionsDrillController}
@@ -872,7 +876,7 @@ const AppFlow = ({
                             )}
                             </Frame>
                         </div>
-                        <div ref={setSessionsHost} />
+                        <div ref={setModalHost} />
                         <CertificateModal
                             show={certificateModal.isOpen}
                             name={currentAccount?.name}

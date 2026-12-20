@@ -128,7 +128,7 @@
 
 // Invalid marks the unselected radio only; a selected radio keeps its fill.
 .plus-form-radio-invalid .plus-form-radio {
-    &[data-invalid]:not([data-checked]):not([data-disabled]) {
+    &[aria-invalid='true']:not([data-checked]):not([data-disabled]) {
         border-color: var(--ds-border-danger);
     }
 }

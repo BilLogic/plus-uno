@@ -31,7 +31,7 @@ export const figmaMeta = {
         "isCollapsible": false,
         "defaultOpen": false,
         "isLoading": false,
-        "isDisabled": false
+        "disabled": false
       },
       "variantProps": {
         "mode": "mode",
@@ -39,7 +39,7 @@ export const figmaMeta = {
         "isCollapsible": "isCollapsible",
         "defaultOpen": "defaultOpen",
         "isLoading": "isLoading",
-        "isDisabled": "isDisabled"
+        "disabled": "disabled"
       },
       "variantValueMap": {}
     }
@@ -149,7 +149,7 @@ what is searched.
 
 ## Usage
 
-Use `SearchField` to find a record by typing. In `active` and `basic` modes, matches appear in the table or list being searched, never under the field: the count sits in that header, and the no-matches message in its body.
+Use `SearchField` to find a record by typing. In `active` and `basic` modes, matches appear in the table or list being searched, never under the field: the count sits in that header, and the no-matches message in its body. Pass `suggestions` (an array of strings) in `active` or `basic` mode to suggest matching queries in the panel as someone types; choosing a suggestion fills the field (and runs `onSearch` in `basic` mode).
 
 `mode` picks when the search runs. The default, `active`, filters rows as you type through `onValueChange`. `basic` runs `onSearch(text)` on Enter and nothing per keystroke, for a search too heavy to run on every keystroke; it never calls `loadResults`. `focused` opens a panel under the field, for jumping to a record from anywhere: matches are grouped by type and chosen through `onSelect`, and Enter or the See all row runs `onSearch` as a basic search.
 
@@ -206,8 +206,8 @@ In `focused`, pass `recent` (a list of strings) for the searches shown on focus 
 </thead>
 <tbody>
 <tr><td>Esc</td><td>Clears the text. When already empty and starting as an icon, closes the field and returns focus to the icon. In <code>focused</code>, an open panel closes first and keeps the text; the next Esc clears.</td></tr>
-<tr><td>Enter</td><td>In <code>basic</code>, runs <code>onSearch</code> with the text. In <code>focused</code>, chooses the row under the cursor; with no row under the cursor, runs <code>onSearch</code> when there is text.</td></tr>
-<tr><td>Arrow down and up</td><td>Inside the scope list, move and choose. In <code>focused</code>, open the closed panel, then move through its rows and wrap at either end.</td></tr>
+<tr><td>Enter</td><td>In <code>basic</code>, runs <code>onSearch</code> with the text (or chooses the highlighted suggestion). In <code>focused</code>, chooses the highlighted row; with no row highlighted, runs <code>onSearch</code> when there is text.</td></tr>
+<tr><td>Arrow down and up</td><td>Inside the scope list, move and choose. In <code>focused</code> or when <code>suggestions</code> are open, open the panel and move through its rows.</td></tr>
 <tr><td>Tab</td><td>In <code>focused</code>, leaves the field and closes the panel; the panel is not a tab stop.</td></tr>
 </tbody>
 </DocsTable>

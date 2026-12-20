@@ -1368,12 +1368,12 @@
             "status": "mapped",
             "isComponentSet": true,
             "codeDefaults": {
-              "isRequired": false,
-              "isDisabled": false
+              "required": false,
+              "disabled": false
             },
             "variantProps": {
-              "required?": "isRequired",
-              "state": "isDisabled"
+              "required?": "required",
+              "state": "disabled"
             },
             "variantValueMap": {
               "state": {
@@ -2671,7 +2671,7 @@
               "isCollapsible": false,
               "defaultOpen": false,
               "isLoading": false,
-              "isDisabled": false
+              "disabled": false
             },
             "variantProps": {
               "mode": "mode",
@@ -2679,7 +2679,7 @@
               "isCollapsible": "isCollapsible",
               "defaultOpen": "defaultOpen",
               "isLoading": "isLoading",
-              "isDisabled": "isDisabled"
+              "disabled": "disabled"
             },
             "variantValueMap": {}
           }

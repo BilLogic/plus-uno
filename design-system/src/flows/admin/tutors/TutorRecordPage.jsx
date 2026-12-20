@@ -27,6 +27,7 @@ import {
 } from '@/components';
 import { Card, Frame, Modal, Page, Section, SlideViews } from '@/templates';
 
+import { FrameModalLayer, FrameOverlayHost } from '../../shared/FrameOverlay.jsx';
 import AttendanceStrip from './AttendanceStrip.jsx';
 import {
     SUPERVISOR_ACCOUNT,
@@ -134,29 +135,6 @@ export const TutorRecordPageBody = ({
     const isRemoving = removeState === 'removing';
     const isRemoveFailed = removeState === 'failed';
 
-    const onKeepTutorRef = useRef(onKeepTutor);
-    onKeepTutorRef.current = onKeepTutor;
-
-    // Focus primary action when modal opens
-    useEffect(() => {
-        if (isModalOpen) {
-            confirmButtonRef.current?.focus();
-        }
-    }, [isModalOpen]);
-
-    // Handle Escape key to dismiss modal and return focus to More button
-    useEffect(() => {
-        if (!isModalOpen) return;
-        const handleKeyDown = (event) => {
-            if (event.key === 'Escape') {
-                event.preventDefault();
-                handleKeepTutor();
-            }
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isModalOpen]);
-
     // Form handlers
     const handleFieldChange = (name, value) => {
         setFormValues((prev) => ({ ...prev, [name]: value }));
@@ -191,8 +169,9 @@ export const TutorRecordPageBody = ({
 
     const handleKeepTutor = () => {
         if (!isRemoveControlled) setOwnRemoveStatus('idle');
-        onKeepTutorRef.current?.();
-        moreButtonRef.current?.focus();
+        onKeepTutor?.();
+        // Once the page behind the Modal is reachable again.
+        requestAnimationFrame(() => moreButtonRef.current?.focus());
     };
 
     const handleConfirmRemove = () => {
@@ -709,7 +688,7 @@ export const TutorRecordPageBody = ({
 
             {/* Remove Tutor Confirmation Modal */}
             {isModalOpen && (
-                <div style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}>
+                <FrameModalLayer onClose={handleKeepTutor} initialFocus={() => confirmButtonRef.current}>
                     <Modal
                         show
                         inline
@@ -751,7 +730,7 @@ export const TutorRecordPageBody = ({
                             </p>
                         </div>
                     </Modal>
-                </div>
+                </FrameModalLayer>
             )}
         </div>
     );
@@ -866,22 +845,24 @@ const TutorRecordPage = ({ onClose = () => {}, onInbox = () => {}, ...props }) =
     } : {}), [tutor?.id, tutor?.name]);
 
     return (
-        <Frame
-            sidebar={(
-                <Sidebar
-                    storageKey={null}
-                    groups={SUPERVISOR_SIDEBAR_GROUPS}
-                    tabs={sidebarTabs}
-                    activeId={tutor?.id}
-                    account={props.account ?? SUPERVISOR_ACCOUNT}
-                    inboxCount={props.inboxCount ?? 4}
-                    onInbox={onInbox}
-                    onCloseTab={onClose}
-                />
-            )}
-        >
-            <TutorRecordPageBody onClose={onClose} onInbox={onInbox} {...props} />
-        </Frame>
+        <FrameOverlayHost>
+            <Frame
+                sidebar={(
+                    <Sidebar
+                        storageKey={null}
+                        groups={SUPERVISOR_SIDEBAR_GROUPS}
+                        tabs={sidebarTabs}
+                        activeId={tutor?.id}
+                        account={props.account ?? SUPERVISOR_ACCOUNT}
+                        inboxCount={props.inboxCount ?? 4}
+                        onInbox={onInbox}
+                        onCloseTab={onClose}
+                    />
+                )}
+            >
+                <TutorRecordPageBody onClose={onClose} onInbox={onInbox} {...props} />
+            </Frame>
+        </FrameOverlayHost>
     );
 };
 

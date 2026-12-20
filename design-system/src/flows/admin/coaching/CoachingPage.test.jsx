@@ -218,7 +218,7 @@ describe('Flows › Admin › Coaching', () => {
     it('searches by tutor, and Reset filters returns to all tutors', () => {
         const onSearchChange = vi.fn();
         render(<CoachingPage {...PROPS} onSearchChange={onSearchChange} />);
-        fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'grace' } });
+        fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'grace' } });
         expect(onSearchChange).toHaveBeenLastCalledWith('grace');
         expect(tutors()).toEqual(['Grace Kim']);
         expect(count()).toHaveTextContent('1 of 70 recordings');
@@ -231,7 +231,7 @@ describe('Flows › Admin › Coaching', () => {
 
     it('says when nothing matches, with one Reset filters', () => {
         render(<CoachingPage {...PROPS} />);
-        fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'nobody' } });
+        fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'nobody' } });
         expect(screen.getByText('No results. Try other filters.')).toBeInTheDocument();
         expect(count()).toHaveTextContent('0 of 70 recordings');
         const resets = screen.getAllByRole('button', { name: 'Reset filters' });

@@ -477,9 +477,9 @@ export default function AddTutorsModal({
                         {attentionRows.length > 0 && (
                             <StaticTable
                                 headers={[
-                                    { text: 'Tutor', width: '160px' },
+                                    { text: 'Tutor', width: 'calc(var(--width-500) * 1.5)' },
                                     'Issue',
-                                    { text: <VisuallyHidden>Fix</VisuallyHidden>, align: 'right', width: '240px' },
+                                    { text: <VisuallyHidden>Fix</VisuallyHidden>, align: 'right', width: 'calc(var(--width-500) * 2.5)' },
                                 ]}
                                 rows={attentionRows.map((row) => {
                                     let fixControl = null;
@@ -527,6 +527,7 @@ export default function AddTutorsModal({
                                         },
                                         {
                                             content: row.issue,
+                                            overflow: 'wrap',
                                             state: row.issueTone === 'danger' ? 'error' : 'rest',
                                             style: row.issueTone === 'subtle' ? { color: 'var(--ds-text-subtle)' } : undefined,
                                         },

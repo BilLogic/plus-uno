@@ -9,7 +9,7 @@ import { TOKENS } from './docs-tokens.js';
  * collection, tier and scope filters combine and update the count.
  */
 const count = () => Number(screen.getByTestId('token-count').textContent.match(/^[\d,]+/)[0].replace(/,/g, ''));
-const search = (text) => fireEvent.change(screen.getByRole('searchbox'), { target: { value: text } });
+const search = (text) => fireEvent.input(screen.getByRole('searchbox'), { target: { value: text } });
 const pick = async (label, option) => {
     fireEvent.click(screen.getByRole('combobox', { name: label }));
     fireEvent.click(await screen.findByRole('option', { name: option }));

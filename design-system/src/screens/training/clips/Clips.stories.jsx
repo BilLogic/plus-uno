@@ -3,6 +3,8 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import ClipsPage from '@/flows/training/clips/ClipsPage.jsx';
 import { MALIK_REED } from '@/flows/training/clips/fixtures.js';
 
+const TEST = ['!dev'];
+
 /**
  * Training › Clips: the view-only library of session clips, grouped by the
  * eight tutoring competencies. A tutor browses by competency, opens one
@@ -63,7 +65,7 @@ export const SeeAll = {
     },
 };
 
-/** A search and a competency with no match: the empty state says why, and Reset filters brings the groups back. */
+/** A search and a competency with no match: the empty state says why and offers Reset filters. */
 export const Filtered = {
     name: 'Filtered, no matches',
     args: { state: 'filtered' },
@@ -71,6 +73,18 @@ export const Filtered = {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { name: 'No clips match' })).toBeInTheDocument();
         await expect(canvas.getByText('Nothing for “fractions” in Understand Content. Try another word or reset the filters.')).toBeInTheDocument();
+    },
+};
+
+/** Reset filters brings the whole library back. */
+export const TestResetFilters = {
+    name: 'Test: reset filters',
+    tags: TEST,
+    args: Filtered.args,
+    play: async (context) => {
+        await Filtered.play(context);
+        const { canvasElement } = context;
+        const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Reset filters' }));
         await waitFor(() => expect(canvas.getAllByRole('heading', { level: 3 })).toHaveLength(4));
     },
@@ -88,13 +102,25 @@ export const Saved = {
     },
 };
 
-/** Saved clips, empty: Nothing saved yet, and Browse all clips goes back to All. */
+/** Saved clips, empty: Nothing saved yet, with Browse all clips. */
 export const SavedEmpty = {
     name: 'Saved clips, empty',
     args: { state: 'savedEmpty' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { name: 'Nothing saved yet' })).toBeInTheDocument();
+    },
+};
+
+/** Browse all clips goes back to All. */
+export const TestBrowseAllClips = {
+    name: 'Test: browse all clips from an empty Saved',
+    tags: TEST,
+    args: SavedEmpty.args,
+    play: async (context) => {
+        await SavedEmpty.play(context);
+        const { canvasElement } = context;
+        const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Browse all clips' }));
         await expect(canvas.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
     },
@@ -107,6 +133,18 @@ export const FirstVisit = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { name: 'Welcome to Clips' })).toBeInTheDocument();
+    },
+};
+
+/** The welcome leaves when the tutor dismisses it. */
+export const TestDismissWelcome = {
+    name: 'Test: dismiss the welcome',
+    tags: TEST,
+    args: FirstVisit.args,
+    play: async (context) => {
+        await FirstVisit.play(context);
+        const { canvasElement } = context;
+        const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Dismiss message' }));
         await waitFor(() => expect(canvas.queryByRole('heading', { name: 'Welcome to Clips' })).toBeNull());
     },
