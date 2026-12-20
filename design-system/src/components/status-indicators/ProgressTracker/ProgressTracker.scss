@@ -73,8 +73,7 @@
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
 }
 
-a.plus-progress-tracker__item,
-button.plus-progress-tracker__item {
+.plus-progress-tracker__item--reachable {
     cursor: pointer;
 
     @include plus-state((

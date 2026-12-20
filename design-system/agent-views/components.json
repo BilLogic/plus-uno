@@ -11848,7 +11848,7 @@
       "import": "import { ProgressBar } from '@/components';",
       "group": "loading",
       "source": "design-system/src/components/loading/ProgressBar/ProgressBar.jsx",
-      "summary": "`ProgressBar` — a determinate (or indeterminate) bar for a task whose proportion done is known. `value` is a percent (0 to 100); the drawn width and the announced `aria-valuenow` clamp together, so an out-of-range value never draws a full bar while reporting a number past its own `aria-valuemax` (#325) — a state no assistive technology can make sense of.",
+      "summary": "`ProgressBar` — a bar for progress through a task (`type=\"progress\"`) or a reading in a known range (`type=\"measurement\"`). The underlying primitive clamps `value` to `min`..`max` together with `aria-valuenow` and the fill width, so an out-of-range value never draws a full bar while reporting a number past its own `aria-valuemax` — a state no assistive technology can make sense of.",
       "props": [
         {
           "name": "value",
@@ -11856,7 +11856,37 @@
           "required": false,
           "default": "0",
           "values": null,
-          "description": "A percent, 0 to 100",
+          "description": "Value within min to max",
+          "deprecated": null
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "values": null,
+          "description": "Lower bound of the range",
+          "deprecated": null
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "100",
+          "values": null,
+          "description": "Upper bound of the range",
+          "deprecated": null
+        },
+        {
+          "name": "type",
+          "type": "enum",
+          "required": false,
+          "default": "'progress'",
+          "values": [
+            "progress",
+            "measurement"
+          ],
+          "description": "progress tracks a task toward completion; measurement shows a reading in a known range",
           "deprecated": null
         },
         {
@@ -11879,6 +11909,15 @@
           "default": "false",
           "values": null,
           "description": "The duration is unknown",
+          "deprecated": null
+        },
+        {
+          "name": "getValueLabel",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Returns the words a screen reader hears for the value, such as \"35 of 60 minutes\".",
           "deprecated": null
         },
         {
@@ -11917,6 +11956,7 @@
         "Inverse",
         "WithACaption",
         "Indeterminate",
+        "Measurement",
         "Interactive",
         "Rest",
         "Hovered",
@@ -12194,7 +12234,7 @@
       "import": "import { ProgressTracker } from '@/components';",
       "group": "status-indicators",
       "source": "design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.jsx",
-      "summary": "The steps of a journey, each done, current or upcoming. Every item renders as a link (`href`), a button (`onClick`) or plain text, in that order of precedence; `disabled` items take neither. `status` alone drives how a step looks — a `visited` item still needs `onClick`/`href` to be reachable again. Every done step's check is named \"Completed\". A `visited-current` step is done and the one in view, as when a finished task is reviewed: the check on the selected ground, announced as completed and as the current step.",
+      "summary": "The steps of a journey, each done, current or upcoming. When `onValueChange` is given or any non-`disabled`, non-current item has `href` or `onClick`, every step renders inside a roving-focus trigger so one Tab stop enters the tracker and arrow keys move between steps; steps that cannot open stay focusable with `aria-disabled=\"true\"`. Otherwise every step renders as plain text with no Tab stop. `status` alone drives how a step looks. Every done step's check is named \"Completed\". A `visited-current` step is done and the one in view, as when a finished task is reviewed: the check on the selected ground, announced as completed and as the current step.",
       "props": [
         {
           "name": "items",
@@ -12238,6 +12278,15 @@
           "values": null,
           "description": null,
           "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(id, details)` when a reachable step is opened.",
+          "deprecated": null
         }
       ],
       "stories": [
@@ -12246,6 +12295,8 @@
         "Vertical",
         "Spacing",
         "Clickable",
+        "Links",
+        "Keyboard",
         "Completed",
         "DoneAndCurrent",
         "Rest",
