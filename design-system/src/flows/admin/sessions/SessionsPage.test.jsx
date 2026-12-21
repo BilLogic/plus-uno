@@ -77,7 +77,7 @@ describe('Flows › Admin › Sessions page', () => {
         expect(within(queueTable()).queryByText(/^Every/)).toBeNull();
         const sixHours = within(queueTable()).getAllByText('6 h before');
         expect(sixHours).toHaveLength(2);
-        sixHours.forEach((tag) => expect(tag.closest('.plus-date-tag')).toHaveClass('plus-date-tag--warning'));
+        sixHours.forEach((tag) => expect(tag.closest('.plus-date-tag')).toHaveClass('plus-date-tag--neutral'));
         expect(within(queueTable()).getByText('From Nov 27').closest('.plus-date-tag')).toHaveClass('plus-date-tag--neutral');
         expect(screen.getByText('1–3 of 3')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'View: To decide' })).toBeInTheDocument();
@@ -239,6 +239,45 @@ describe('Flows › Admin › Sessions page', () => {
         expect(onMakeLead).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }));
         expect(p.getByText('Kofi Mensah leads this session. Now decide the call-off.')).toBeInTheDocument();
         expect(p.queryByRole('button', { name: 'Make Kofi lead' })).toBeNull();
+    });
+
+    it('updates the row’s Coverage and the Panel’s Staffing once the fill-in leads, and keeps both after Undo', async () => {
+        const user = userEvent.setup();
+        render(<SessionsPage />);
+        const row = () => within(screen.getByRole('button', { name: 'Decide Amelia Blue' }).closest('tr'));
+        const p = await openRequest(user, 'Amelia Blue');
+        expect(row().getByText('No lead')).toBeInTheDocument();
+        await user.click(p.getByRole('button', { name: 'Make Kofi lead' }));
+        expect(row().getByText('Covered')).toBeInTheDocument();
+        expect(row().queryByText('No lead')).toBeNull();
+        expect(p.getByText('5 of 5 without her · Kofi Mensah leads')).toBeInTheDocument();
+        expect(p.queryByText(/still needs a lead/)).toBeNull();
+
+        // Undo takes back the excuse, not the new lead: the row comes back covered.
+        await user.click(p.getByRole('button', { name: 'Excuse, next' }));
+        await user.click(within(flags()).getByRole('button', { name: 'Undo' }));
+        await waitFor(() => expect(row().getByText('Covered')).toBeInTheDocument());
+    });
+
+    it('still says a session is short once it has a lead, and sorts it so', async () => {
+        const user = userEvent.setup();
+        render(<SessionsPage defaultScope="all" callOffs={CALL_OFFS.map((c) => (c.id === 'amelia-blue' ? { ...c, filled: 4, staffing: '4 of 5 without her' } : c))} />);
+        await user.click(within(queueTable()).getByRole('button', { name: /^Coverage/ }));
+        expect(tutorNames()[0]).toBe('Amelia Blue');
+        const p = await openRequest(user, 'Amelia Blue');
+        await user.click(p.getByRole('button', { name: 'Make Kofi lead' }));
+        const row = within(screen.getByRole('button', { name: 'Decide Amelia Blue' }).closest('tr'));
+        expect(row.getByText('1 short').closest('.plus-status')).toHaveClass('plus-status--warning');
+        expect(p.getByText('4 of 5 without her · Kofi Mensah leads')).toBeInTheDocument();
+    });
+
+    it('sorts a session with a new lead among the covered ones', async () => {
+        const user = userEvent.setup();
+        render(<SessionsPage defaultScope="all" />);
+        await user.click(within(queueTable()).getByRole('button', { name: /^Coverage/ }));
+        const p = await openRequest(user, 'Amelia Blue');
+        await user.click(p.getByRole('button', { name: 'Make Kofi lead' }));
+        expect(tutorNames()).toEqual(['Diego Alvarez', 'Rhea Patel', 'Amelia Blue', 'Nina Becker', 'Sara Novak', 'Lila Richardson']);
     });
 
     it('says a filled call-off is still the supervisor’s to decide', async () => {

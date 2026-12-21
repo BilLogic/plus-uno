@@ -108,24 +108,24 @@ const weekdaysOf = (request) => `${startOf(request).toLocaleDateString('en-US', 
 /**
  * How a request's session is staffed without this tutor, worked out from its `seats` and `filled`:
  * the `label` to show, whether it `warns`, and a finite `rank` that sorts problems first
- * (No lead, then the most seats short, then Covered).
+ * (No lead, then the most seats short, then Covered). `leadMade`: its fill-in was made lead here.
  */
-export const coverageOf = (request) => {
+export const coverageOf = (request, leadMade = false) => {
     const short = request.seats - request.filled;
-    if (request.noLead) return { label: 'No lead', warns: true, rank: Number.MIN_SAFE_INTEGER };
+    if (request.noLead && !leadMade) return { label: 'No lead', warns: true, rank: Number.MIN_SAFE_INTEGER };
     if (short > 0) return { label: `${short} short`, warns: true, rank: -short };
     return { label: 'Covered', warns: false, rank: 0 };
 };
 
 /**
  * Everything the decision Panel and its buttons say about one request,
- * worded from the request's own fields.
+ * worded from the request's own fields and whether its fill-in was made lead.
  */
-export const describeRequest = (request) => {
+export const describeRequest = (request, leadMade = false) => {
     const weekly = request.type === 'weekly';
     const first = firstNameOf(request.name);
     let staffTip = 'Staffing is the same either way';
-    if (request.noLead) staffTip = 'Excused or Unexcused, the session still needs a lead';
+    if (request.noLead && !leadMade) staffTip = 'Excused or Unexcused, the session still needs a lead';
     else if (weekly) staffTip = 'The open seat goes to fill-ins';
     let noTip = `Marked unexcused. Makes ${request.unexcused + 1} this term.`;
     if (weekly) noTip = `${first} stays on ${request.schoolShort} ${weekdaysOf(request)} and gets your note.`;
@@ -137,6 +137,9 @@ export const describeRequest = (request) => {
             ? `Asked ${request.asked} · from ${request.startsFrom}`
             : `One-time · asked ${request.asked}, ${request.noticeHours} hours before`,
         session: `${request.when} · ${request.school}`,
+        staffing: request.noLead
+            ? `${request.staffing} · ${leadMade ? `${request.fillIn} leads` : 'no lead'}`
+            : request.staffing,
         staffTip,
         unexcusedLabel: `${request.unexcused} unexcused this term`,
         history: request.history ?? NO_HISTORY,
@@ -169,7 +172,7 @@ const SORT_VALUES = {
     session: (r) => startOf(r).getTime(),
     notice: (r) => r.noticeHours,
     unexcused: (r) => r.unexcused,
-    coverage: (r) => coverageOf(r).rank,
+    coverage: (r, leadsMade) => coverageOf(r, leadsMade[r.id]).rank,
 };
 
 const includes = (term, ...fields) => {
@@ -210,7 +213,7 @@ Fact.propTypes = {
  * with what it does written beside it.
  */
 export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNext, onClose, onNo, onYes, onOpenTutor }) => {
-    const d = describeRequest(request);
+    const d = describeRequest(request, leadMade);
     const noId = `approvals-no-${request.id}`;
     const yesId = `approvals-yes-${request.id}`;
     return (
@@ -236,7 +239,7 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
                             <Fact label="Session">{d.session}</Fact>
                             <Fact label="Staffing">
                                 <span style={{ display: 'flex', flexDirection: 'column' }}>
-                                    <span>{request.staffing}</span>
+                                    <span>{d.staffing}</span>
                                     <span style={subtle}>{d.staffTip}</span>
                                 </span>
                             </Fact>
@@ -346,8 +349,8 @@ TutorCell.propTypes = {
 };
 
 /** A coverage cell: a problem in a warning tag, "Covered" as quiet text. */
-const CoverageCell = ({ request }) => {
-    const { label, warns } = coverageOf(request);
+const CoverageCell = ({ request, leadMade }) => {
+    const { label, warns } = coverageOf(request, leadMade);
     return warns
         ? <StatusTag appearance="warning">{label}</StatusTag>
         : <span style={subtle}>{label}</span>;
@@ -355,6 +358,7 @@ const CoverageCell = ({ request }) => {
 
 CoverageCell.propTypes = {
     request: PropTypes.object.isRequired,
+    leadMade: PropTypes.bool,
 };
 
 /**
@@ -502,9 +506,9 @@ const ApprovalsTable = ({
         const direction = sort.order === 'descending' ? -1 : 1;
         return list
             .map((r, i) => ({ r, i }))
-            .sort((x, y) => compare(value(x.r), value(y.r)) * direction || x.i - y.i)
+            .sort((x, y) => compare(value(x.r, leadsMade), value(y.r, leadsMade)) * direction || x.i - y.i)
             .map(({ r }) => r);
-    }, [inScope, search, filters, sort]);
+    }, [inScope, search, filters, sort, leadsMade]);
 
     const decidedInScope = decidedRows.filter((d) => scope === ALL || d.isMine);
     const decidedShown = decidedInScope.filter((d) => matchesDecided(d, search));
@@ -776,12 +780,11 @@ const ApprovalsTable = ({
             },
             {
                 key: r.noticeHours,
-                content: r.type === 'weekly'
-                    ? <DateTag appearance="neutral">{`From ${r.startsFrom}`}</DateTag>
-                    : <DateTag appearance="warning">{`${r.noticeHours} h before`}</DateTag>,
+                // Always neutral: yellow in this table marks only a session that still needs someone.
+                content: <DateTag>{r.type === 'weekly' ? `From ${r.startsFrom}` : `${r.noticeHours} h before`}</DateTag>,
             },
             { key: r.unexcused, content: String(r.unexcused) },
-            { key: coverageOf(r).rank, content: <CoverageCell request={r} /> },
+            { key: coverageOf(r, leadsMade[r.id]).rank, content: <CoverageCell request={r} leadMade={leadsMade[r.id]} /> },
             // The reason is the one free-text cell: it wraps rather than clips.
             { key: r.reason, content: <span style={subtle}>{r.reason}</span>, overflow: 'wrap' },
             {
