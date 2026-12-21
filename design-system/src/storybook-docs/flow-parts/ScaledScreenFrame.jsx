@@ -23,9 +23,10 @@ const storyChannel = (iframe) => iframe?.contentWindow?.__STORYBOOK_ADDONS_CHANN
  * then go into the picture. Returns focus to the page once that story has
  * finished playing: sooner would cut off a play function that types.
  */
-const returnFocus = (previous, finished = false) => {
+const returnFocus = (picture, previous, finished) => {
     const frame = document.activeElement;
-    if (frame?.tagName !== 'IFRAME' || !frame.closest(PICTURE_FRAME)) return;
+    /* Only its own story: another frame's may still be playing. */
+    if (frame?.tagName !== 'IFRAME' || !picture?.contains(frame)) return;
     const channel = storyChannel(frame);
     if (channel && !finished && !channel.last(STORY_FINISHED)) return;
     frame.blur();
@@ -47,7 +48,6 @@ const returnFocus = (previous, finished = false) => {
 export const ScaledScreenFrame = ({ storyId, label, href, linkText }) => {
     const containerRef = useRef(null);
     const previousFocusRef = useRef(null);
-    const returnFocusSoonRef = useRef(() => {});
     const hrefRef = useRef(href);
     hrefRef.current = href;
     const finishedRef = useRef(false);
@@ -64,17 +64,15 @@ export const ScaledScreenFrame = ({ storyId, label, href, linkText }) => {
         /* Inside the blur event the browser is still moving focus, so wait for it to land. */
         const returnFocusSoon = () => {
             clearTimeout(timer);
-            timer = setTimeout(() => returnFocus(previousFocusRef.current, finishedRef.current), 0);
+            timer = setTimeout(() => returnFocus(containerRef.current, previousFocusRef.current, finishedRef.current), 0);
         };
         const remember = ({ target }) => {
             if (!target.closest?.(PICTURE_FRAME)) previousFocusRef.current = target;
         };
-        returnFocusSoonRef.current = returnFocusSoon;
         document.addEventListener('focusin', remember);
         window.addEventListener('blur', returnFocusSoon);
         return () => {
             clearTimeout(timer);
-            returnFocusSoonRef.current = () => {};
             document.removeEventListener('focusin', remember);
             window.removeEventListener('blur', returnFocusSoon);
         };
@@ -112,7 +110,7 @@ export const ScaledScreenFrame = ({ storyId, label, href, linkText }) => {
             /* Hand back picture focus before releasing so the next frame does not steal it. */
             if (handBackFocus && hrefRef.current) {
                 finishedRef.current = true;
-                returnFocus(previousFocusRef.current, true);
+                returnFocus(containerRef.current, previousFocusRef.current, true);
             }
             release();
         };

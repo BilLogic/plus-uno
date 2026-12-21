@@ -184,6 +184,30 @@ describe('ScaledScreenFrame', () => {
         expect(second.querySelector('iframe')?.getAttribute('src')).toContain(SECOND_STORY_ID);
     });
 
+    it('leaves focus with a picture that is still playing after an earlier one finished', () => {
+        vi.useFakeTimers();
+        vi.spyOn(window, 'focus').mockImplementation(() => {});
+        const { container, getByRole } = render(
+            <div>
+                <button type="button">Before frames</button>
+                <ScaledScreenFrame storyId={STORY_ID} label="First screen" href={SCREEN_HREF} />
+                <ScaledScreenFrame storyId={SECOND_STORY_ID} label="Second screen" href={SCREEN_HREF} />
+            </div>,
+        );
+        getByRole('button', { name: 'Before frames' }).focus();
+        const [first, second] = container.querySelectorAll('[data-scaled-screen-frame]');
+        fireEvent.load(first.querySelector('iframe'));
+
+        const playing = second.querySelector('iframe');
+        playing.contentWindow.__STORYBOOK_ADDONS_CHANNEL__ = { last: () => undefined, on: () => {} };
+        fireEvent.load(playing);
+        playing.focus();
+        fireEvent.blur(window);
+        act(() => { vi.advanceTimersByTime(100); });
+
+        expect(document.activeElement).toBe(playing);
+    });
+
     it('starts the next frame when the active frame unmounts', async () => {
         const { container, rerender } = render(
             <div>
