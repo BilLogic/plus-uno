@@ -156,10 +156,10 @@ export const isInterpolated = (name) => name.endsWith('-');
  * check goes to stop being true.
  */
 export const EXTERNAL = new Set([
-  // Base UI's Positioner sets it on every floating layer it places: the
-  // trigger's width, which an auto-width Popup is never narrower than.
+  // ui-sdk's positioning (`@ui-sdk/core`) sets it on every floating layer it
+  // places: the anchor's width, which an auto-width Popup is never narrower than.
   '--anchor-width',
-  // Base UI's Positioner also sets the point a floating layer grows from, which
+  // ui-sdk's positioning also sets the point a floating layer grows from, which
   // Modal, Spotlight and Tooltip read ahead of their own origin.
   '--transform-origin',
   // ui-sdk sets the open panel's width and height on Navigation menu's surface.

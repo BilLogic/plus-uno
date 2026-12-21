@@ -4,7 +4,7 @@ import { FieldBox, FieldFrame, FieldCaption, FieldLabel } from './index';
 
 /**
  * _FieldFrame — the part that stacks a label, a field and a caption, and
- * marks `data-invalid`/`data-dirty`/`data-touched` on Base UI's `Field.Root`.
+ * marks `data-invalid`/`data-dirty`/`data-touched` on a ui-sdk `Field`.
  *
  * Unpublished in Figma and absent from the barrel: it is never placed on a
  * screen by itself, so it has stories and no docs page.

@@ -543,7 +543,7 @@ export const Spacing = {
 
 /* ------------------------------------------------- detail region */
 /*
- * A Section with a `detail` region: an inline expand built on Base UI's
+ * A Section with a `detail` region: an inline expand built on ui-sdk's
  * Collapsible. The disclosure row opens in place inside the Section and pushes
  * the content below it down; Escape inside the open detail closes it and
  * returns focus to the disclosure trigger.
