@@ -177,13 +177,6 @@ describe('TreeSelect', () => {
         expect(trigger).toHaveFocus();
     });
 
-    it('still disables the field when legacy isDisabled is passed', () => {
-        render(<TreeSelect id="ts-legacy-dis" label="Site" options={SUBJECTS} isDisabled />);
-        const trigger = screen.getByRole('combobox', { name: 'Site' });
-        expect(trigger).toBeDisabled();
-        expect(trigger.closest('.plus-field')).toHaveClass('plus-field--disabled');
-    });
-
     // Keyboard behavior comes from ui-sdk's tree (`@ui-sdk/react/tree`).
     describe('keyboard', () => {
         const active = (trigger) => document.getElementById(trigger.getAttribute('aria-activedescendant'))

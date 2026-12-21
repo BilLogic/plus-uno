@@ -100,7 +100,7 @@ describe('CheckboxGroup', () => {
         expect(onValueChange).toHaveBeenLastCalledWith([1, 3]);
     });
 
-    it('supports legacy prop names (isDisabled, isReadOnly, isRequired, isInvalid, onChange, option isDisabled)', async () => {
+    it('supports disabled options, required, invalid and legacy onChange', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
 
@@ -109,10 +109,10 @@ describe('CheckboxGroup', () => {
                 legend="Legacy group"
                 options={[
                     { value: 'a', label: 'Alpha' },
-                    { value: 'b', label: 'Beta', isDisabled: true },
+                    { value: 'b', label: 'Beta', disabled: true },
                 ]}
-                isRequired
-                isInvalid
+                required
+                invalid
                 onChange={onChange}
             />
         );

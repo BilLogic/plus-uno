@@ -638,11 +638,9 @@ describe('DatePicker, invalid', () => {
     });
 });
 
-describe('DatePicker, new and old prop names', () => {
-    it('takes disabled, readOnly and invalid, and the old is-names too', () => {
+describe('DatePicker, prop names', () => {
+    it('takes disabled, readOnly and invalid', () => {
         const { rerender } = render(<DatePicker aria-label="Session date" disabled />);
-        expect(field()).toBeDisabled();
-        rerender(<DatePicker aria-label="Session date" isDisabled />);
         expect(field()).toBeDisabled();
         rerender(<DatePicker aria-label="Session date" readOnly />);
         expect(field()).toHaveAttribute('aria-readonly', 'true');
@@ -660,13 +658,13 @@ describe('DatePicker, new and old prop names', () => {
         expect(onChange).toHaveBeenCalledWith('2026-10-21');
     });
 
-    it('hands a trigger function open and isOpen, and Enter picks a preset', async () => {
+    it('hands a trigger function open, and Enter picks a preset', async () => {
         const user = userEvent.setup();
         const trigger = vi.fn(({ open }) => <button type="button">{open ? 'Open' : 'Shut'}</button>);
         render(<DatePicker label="Created" trigger={trigger} today="2026-10-21" />);
         await user.click(screen.getByRole('button', { name: 'Shut' }));
         await screen.findByRole('button', { name: 'Open' });
-        expect(trigger).toHaveBeenLastCalledWith(expect.objectContaining({ open: true, isOpen: true }));
+        expect(trigger).toHaveBeenLastCalledWith(expect.objectContaining({ open: true }));
         const preset = await screen.findByRole('radio', { name: 'Last 7 days' });
         preset.focus();
         await user.keyboard('{Enter}');

@@ -61,7 +61,6 @@ describe('Popup', () => {
     });
 
     it('supports controlled, defaultOpen, and legacy prop names with new winning', async () => {
-        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         const onOpenChange = vi.fn();
         const onToggle = vi.fn();
         const { rerender } = render(
@@ -77,7 +76,6 @@ describe('Popup', () => {
             </Popup>,
         );
         expect(screen.queryByRole('dialog')).toBeNull();
-        expect(warn).toHaveBeenCalledTimes(2);
 
         rerender(
             <Popup

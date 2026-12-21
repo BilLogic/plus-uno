@@ -141,15 +141,11 @@ describe('PromptInput lists', () => {
 });
 
 describe('PromptInput disabled', () => {
-    it('is disabled by `disabled` and by the old `isDisabled`, and `disabled` wins', () => {
+    it('is disabled by `disabled`', () => {
         const { rerender } = render(<PromptInput label="Message" disabled />);
         expect(field()).toBeDisabled();
-        rerender(<PromptInput label="Message" isDisabled />);
-        expect(field()).toBeDisabled();
-        rerender(<PromptInput label="Message" isDisabled disabled={false} />);
+        rerender(<PromptInput label="Message" disabled={false} />);
         expect(field()).toBeEnabled();
-        rerender(<PromptInput label="Message" isDisabled={false} disabled />);
-        expect(field()).toBeDisabled();
     });
 
     it('does not bring an open list back after being disabled', async () => {

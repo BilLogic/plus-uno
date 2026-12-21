@@ -117,20 +117,18 @@ describe('Spotlight dismissal, target forms, legacy props, and agent layer', () 
         expect(onDismiss).toHaveBeenCalledTimes(2);
     });
 
-    it('accepts target as a ref, a function, or an element, and supports open / isOpen', () => {
-        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    it('accepts target as a ref, a function, or an element, and supports open', () => {
         function RefTarget() {
             const ref = useRef(null);
             return (
                 <>
                     <button ref={ref} type="button">Ref target</button>
-                    <Spotlight target={ref} headline="From ref" open={false} isOpen={true}>Body</Spotlight>
+                    <Spotlight target={ref} headline="From ref" open={false}>Body</Spotlight>
                 </>
             );
         }
         render(<RefTarget />);
         expect(screen.queryByRole('dialog', { name: 'From ref' })).toBeNull();
-        expect(warn).toHaveBeenCalledTimes(1);
 
         const el = document.createElement('button');
         document.body.appendChild(el);

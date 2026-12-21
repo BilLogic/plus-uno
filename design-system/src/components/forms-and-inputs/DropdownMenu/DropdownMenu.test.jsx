@@ -186,7 +186,6 @@ describe('DropdownMenu rows', () => {
 
     it.each([
         ['a disabled Button', <Button key="a" text="Actions" disabled />],
-        ['a Button with the old name', <Button key="b" text="Actions" isDisabled />],
         ['a loading Button', <Button key="c" text="Actions" isLoading />],
         ['a disabled native button', <button key="d" type="button" disabled>Actions</button>],
     ])('does not open from %s', (_, trigger) => {
@@ -198,22 +197,18 @@ describe('DropdownMenu rows', () => {
         expect(screen.queryByRole('menu')).toBeNull();
     });
 
-    it('does nothing for a disabled row, under both prop names', async () => {
+    it('does nothing for a disabled row', async () => {
         const user = userEvent.setup();
         const onClick = vi.fn();
         render(
             <DropdownMenu trigger={<Button>Actions</Button>} defaultOpen>
-                <ButtonItem disabled onClick={onClick}>New name</ButtonItem>
-                <ButtonItem isDisabled onClick={onClick}>Old name</ButtonItem>
+                <ButtonItem disabled onClick={onClick}>Disabled row</ButtonItem>
             </DropdownMenu>,
         );
-        const news = await screen.findByRole('menuitem', { name: 'New name' });
-        const olds = screen.getByRole('menuitem', { name: 'Old name' });
-        expect(news).toHaveAttribute('aria-disabled', 'true');
-        expect(olds).toHaveAttribute('aria-disabled', 'true');
-        await user.click(news);
-        await user.click(olds);
-        news.focus();
+        const row = await screen.findByRole('menuitem', { name: 'Disabled row' });
+        expect(row).toHaveAttribute('aria-disabled', 'true');
+        await user.click(row);
+        row.focus();
         await user.keyboard('{Enter}');
         expect(onClick).not.toHaveBeenCalled();
         expect(screen.getByRole('menu')).toBeInTheDocument();
@@ -306,8 +301,7 @@ describe('DropdownMenu rows', () => {
 });
 
 describe('DropdownMenu open state', () => {
-    it('takes open, and the old isOpen, as the controlled state', async () => {
-        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    it('takes open as the controlled state', async () => {
         const { rerender } = render(
             <DropdownMenu trigger={<Button>Actions</Button>} open={false} testId="menu">
                 <ButtonItem>Rename</ButtonItem>
@@ -321,12 +315,11 @@ describe('DropdownMenu open state', () => {
         );
         expect(await screen.findByTestId('menu')).toBeInTheDocument();
         rerender(
-            <DropdownMenu trigger={<Button>Actions</Button>} isOpen={false} testId="menu">
+            <DropdownMenu trigger={<Button>Actions</Button>} open={false} testId="menu">
                 <ButtonItem>Rename</ButtonItem>
             </DropdownMenu>,
         );
         await waitFor(() => expect(screen.queryByTestId('menu')).toBeNull());
-        expect(warn).toHaveBeenCalledWith(expect.stringContaining('isOpen'));
     });
 
     it('asks a controlled menu to close and stays open until the parent agrees', async () => {

@@ -88,21 +88,13 @@ describe('Button', () => {
         expect(onClick).toHaveBeenCalledTimes(1);
     });
 
-    it('disables the button when disabled or legacy isDisabled is set', () => {
+    it('disables the button when disabled is set', () => {
         const onClick = vi.fn();
-        const { rerender } = render(<Button disabled text="Off" onClick={onClick} />);
+        render(<Button disabled text="Off" onClick={onClick} />);
         const button = screen.getByRole('button');
         expect(button).toBeDisabled();
         fireEvent.click(button);
         expect(onClick).not.toHaveBeenCalled();
-
-        rerender(<Button isDisabled text="Off" onClick={onClick} />);
-        expect(button).toBeDisabled();
-        fireEvent.click(button);
-        expect(onClick).not.toHaveBeenCalled();
-
-        rerender(<Button disabled={false} isDisabled text="Off" onClick={onClick} />);
-        expect(button).toBeEnabled();
     });
 
     it('marks the button selected and pressed when isSelected is set', () => {

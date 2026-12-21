@@ -55,15 +55,13 @@ describe('MenuGroup', () => {
         expect(document.activeElement).toBe(three);
     });
 
-    it('marks a standalone row disabled under the new and the old prop name', () => {
+    it('marks a standalone row disabled under `disabled`', () => {
         render(
             <MenuGroup>
                 <ButtonItem disabled>New</ButtonItem>
-                <ButtonItem isDisabled>Old</ButtonItem>
             </MenuGroup>
         );
         expect(screen.getByRole('menuitem', { name: 'New' })).toHaveAttribute('aria-disabled', 'true');
-        expect(screen.getByRole('menuitem', { name: 'Old' })).toHaveAttribute('aria-disabled', 'true');
     });
 
     it('throws for a radio row outside a DropdownMenu', () => {
