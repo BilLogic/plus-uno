@@ -82,7 +82,7 @@ const patternCtx = contextFrom({
       {
         name: 'Card',
         kind: 'pattern',
-        import: "import { Card } from '@/templates';",
+        import: "import { Card } from '@/components';",
         props: [
           { name: 'title', values: null, deprecated: null },
           { name: 'padding', values: ['sm', 'md', 'lg'], deprecated: null },
@@ -91,17 +91,17 @@ const patternCtx = contextFrom({
       {
         name: 'Frame',
         kind: 'pattern',
-        import: "import { Frame } from '@/templates';",
+        import: "import { Frame } from '@/components';",
         props: [{ name: 'width', values: ['content', 'reading'], deprecated: null }, { name: 'sidebar', values: null, deprecated: null }],
       },
     ],
   },
   tokens: { tokens: [] },
-  exported: new Set(['Button']),
-  barrels: { '@/templates': new Set(['Card', 'useOpenTabs', 'Frame']) },
+  exported: new Set(['Button', 'Card', 'useOpenTabs', 'Frame']),
 });
 const patternRules = (text) => escapesIn({ path: 'p/App.jsx', text }, patternCtx).map((f) => f.rule);
-const PATTERNS = "import { Card, useOpenTabs } from '@/templates';\nimport { Frame } from '@/templates';\n";
+const PATTERNS = "import { Card, useOpenTabs, Frame } from '@/components';\n";
+const RETIRED_TPL = `@/${'templates'}`;
 
 test('patterns: a valid Frame and pattern use passes', () => {
   assert.deepEqual(patternRules(PATTERNS + '<Frame sidebar={nav} width="reading"><Card title="x" padding="md" /></Frame>'), []);
@@ -109,17 +109,17 @@ test('patterns: a valid Frame and pattern use passes', () => {
 });
 
 test('patterns: an invented template name fails, with the nearest real one', () => {
-  const [f, ...rest] = escapesIn({ path: 'p/App.jsx', text: "import { Crad } from '@/templates';" }, patternCtx);
+  const [f, ...rest] = escapesIn({ path: 'p/App.jsx', text: "import { Crad } from '@/components';" }, patternCtx);
   assert.equal(rest.length, 0);
   assert.equal(f.rule, 'ds/no-unknown-component');
   assert.match(f.fix, /Card/);
-  assert.deepEqual(patternRules("import { PageShell } from '@/templates';"), ['ds/no-unknown-component']);
+  assert.deepEqual(patternRules("import { PageShell } from '@/components';"), ['ds/no-unknown-component']);
 });
 
-test('patterns: a template imported from a barrel that does not export it fails, naming its barrel', () => {
-  const [f] = escapesIn({ path: 'p/App.jsx', text: "import { Card } from '@/components';" }, patternCtx);
-  assert.equal(f.rule, 'ds/no-unknown-component');
-  assert.match(f.fix, /@\/templates/);
+test('patterns: importing from the retired templates barrel fails with ds/no-deep-import', () => {
+  const [f] = escapesIn({ path: 'p/App.jsx', text: `import { Card } from '${RETIRED_TPL}';` }, patternCtx);
+  assert.equal(f.rule, 'ds/no-deep-import');
+  assert.match(f.fix, /from '@\/components'/);
 });
 
 test('patterns: a wrong prop or a wrong value on Card or Frame fails', () => {
@@ -129,14 +129,14 @@ test('patterns: a wrong prop or a wrong value on Card or Frame fails', () => {
   assert.deepEqual(patternRules(PATTERNS + '<Frame sidebar={nav} layout="focused" />'), ['ds/no-unknown-prop']);
 });
 
-test('patterns: a namespace import of @/templates holds its members too', () => {
-  assert.deepEqual(patternRules("import * as P from '@/templates';\n<P.Card padding=\"sm\" /><P.Crad />"), ['ds/no-unknown-component']);
+test('patterns: a namespace import of @/components holds its members too', () => {
+  assert.deepEqual(patternRules("import * as P from '@/components';\n<P.Card padding=\"sm\" /><P.Crad />"), ['ds/no-unknown-component']);
 });
 
-test('patterns: a deep template import keeps its rule, and its fix names the templates barrel', () => {
-  const [f] = escapesIn({ path: 'p/App.jsx', text: "import Card from '@/templates/Card';" }, patternCtx);
+test('patterns: a deep template import keeps its rule, and its fix names the components barrel', () => {
+  const [f] = escapesIn({ path: 'p/App.jsx', text: `import Card from '${RETIRED_TPL}/Card';` }, patternCtx);
   assert.equal(f.rule, 'ds/no-deep-import');
-  assert.match(f.fix, /from '@\/templates'/);
+  assert.match(f.fix, /from '@\/components'/);
 });
 
 test('ds/no-unknown-prop: an unknown prop and an enum value outside the list', () => {
@@ -315,15 +315,14 @@ test('ds/placement: a slot row rejects its components and takes the replacement 
         { name: 'PopupSelect', kind: 'component', import: "import { PopupSelect } from '@/components';", props: [{ name: 'options', values: null }, { name: 'label', values: null }, { name: 'trigger', values: null }] },
         { name: 'FilterButton', kind: 'component', import: "import { FilterButton } from '@/components';", props: [{ name: 'text', values: null }] },
         { name: 'FilterMenu', kind: 'component', import: "import { FilterMenu } from '@/components';", props: [{ name: 'categories', values: null }] },
-        { name: 'FilterBar', kind: 'pattern', import: "import { FilterBar } from '@/templates';", props: [{ name: 'filters', values: null }] },
+        { name: 'FilterBar', kind: 'pattern', import: "import { FilterBar } from '@/components';", props: [{ name: 'filters', values: null }] },
       ],
     },
     tokens: { tokens: [] },
-    exported: new Set(['Select', 'PopupSelect', 'FilterButton', 'FilterMenu']),
-    barrels: { '@/templates': new Set(['FilterBar']) },
+    exported: new Set(['Select', 'PopupSelect', 'FilterButton', 'FilterMenu', 'FilterBar']),
     placements: placementsFromSlots(fixtureSlots),
   });
-  const head = "import { Select, PopupSelect, FilterButton, FilterMenu } from '@/components';\nimport { FilterBar } from '@/templates';\n";
+  const head = "import { FilterBar, FilterButton, FilterMenu, PopupSelect, Select } from '@/components';\n";
   const warn = (code) => escapesIn({ path: 'p/src/Queue.jsx', text: head + code, page: false }, placementCtx);
 
   const f1 = warn('<FilterBar filters={<Select options={[]} />} />');
@@ -351,7 +350,7 @@ test('ds/placement: a bare Select or PopupSelect in Section filters fails, a Fil
     barrels: facts.barrels,
     placements: facts.placements,
   });
-  const head = "import { Select, PopupSelect, FilterButton } from '@/components';\nimport { Section } from '@/templates';\n";
+  const head = "import { FilterButton, PopupSelect, Section, Select } from '@/components';\n";
   const found = (code) => escapesIn({ path: 'p/src/Queue.jsx', text: head + code, page: false }, placementCtx).filter((f) => f.rule === 'ds/placement');
   const bare = found("<Section title=\"Q\" filters={[{ text: 'All', menu: () => <Select options={[]} /> }]} />");
   assert.deepEqual(bare.map((f) => f.level), ['fail']);
@@ -370,7 +369,7 @@ test('ds/placement: the Table template forwards filters to its Section, so its f
     barrels: facts.barrels,
     placements: facts.placements,
   });
-  const head = "import { Select, PopupSelect, FilterButton } from '@/components';\nimport { Table as Sessions } from '@/templates';\n";
+  const head = "import { FilterButton, PopupSelect, Select, Table as Sessions } from '@/components';\n";
   const found = (code) => escapesIn({ path: 'p/src/Queue.jsx', text: head + code, page: false }, placementCtx).filter((f) => f.rule === 'ds/placement');
   const bare = found("<Sessions title=\"Q\" filters={[{ text: 'All', menu: () => <Select options={[]} /> }]} />");
   assert.deepEqual(bare.map((f) => f.level), ['fail']);
@@ -445,7 +444,7 @@ test('ds/placement: a table kind inside a Card warns and names the Section, a ta
     barrels: facts.barrels,
     placements: facts.placements,
   });
-  const head = "import { StaticTable, DynamicTable, TreeTable } from '@/components';\nimport { Card, Section, Table } from '@/templates';\n";
+  const head = "import { Card, DynamicTable, Section, StaticTable, Table, TreeTable } from '@/components';\n";
   const found = (code) => escapesIn({ path: 'p/src/Queue.jsx', text: head + code, page: false }, placementCtx).filter((f) => f.rule === 'ds/placement');
   for (const table of ['Table', 'StaticTable', 'DynamicTable', 'TreeTable']) {
     const nested = found(`<Card><${table} /></Card>`);
@@ -468,7 +467,7 @@ test('ds/placement: a Banner before a sibling PageHeader warns; the Page slots p
     barrels: facts.barrels,
     placements: facts.placements,
   });
-  const head = "import { Banner as Notice, PageHeader as Header } from '@/components';\nimport { Page } from '@/templates';\n";
+  const head = "import { Banner as Notice, Page, PageHeader as Header } from '@/components';\n";
   const findings = (code) => escapesIn({ path: 'p/src/Queue.jsx', text: head + code, page: false }, placementCtx);
   const wrong = findings('<Page><Notice>Message</Notice><Header title="Queue" /></Page>');
   assert.deepEqual(wrong.map((f) => [f.rule, f.level]), [['ds/placement', 'warn']]);
@@ -480,7 +479,7 @@ test('ds/placement: a Banner before a sibling PageHeader warns; the Page slots p
   assert.deepEqual(findings('<><Page><Notice>Other page</Notice></Page><Page><Header title="Queue" /></Page></>'), []);
 });
 
-test('patterns: importing template and pattern motion helpers from @/templates passes with 0 findings', () => {
+test('patterns: importing template and pattern motion helpers from @/components passes with 0 findings', () => {
   const facts = loadFacts(REPO_ROOT);
   const realCtx = contextFrom({
     components: facts.manifests.components,
@@ -489,7 +488,7 @@ test('patterns: importing template and pattern motion helpers from @/templates p
     barrels: facts.barrels,
   });
   const code = [
-    "import { Frame, AreaStage, DrillStack, useDrillStack, SlideViews, StepStage, scrollToSpot, callAttention, SwapInPlace, LoadThenReveal, LoadRevealSlot, PresenceSlot, useMotionReduced, SPRINGS } from '@/templates';",
+    "import { Frame, AreaStage, DrillStack, useDrillStack, SlideViews, StepStage, scrollToSpot, callAttention, SwapInPlace, LoadThenReveal, LoadRevealSlot, PresenceSlot, useMotionReduced, SPRINGS } from '@/components';",
     'export default function App() {',
     '  const reduced = useMotionReduced();',
     '  const drill = useDrillStack();',
@@ -568,12 +567,11 @@ const bareCtx = contextFrom({
   components: {
     components: [
       { name: 'Button', import: "import { Button } from '@/components';", props: [{ name: 'appearance', values: ['primary', 'subtle'], deprecated: null }] },
-      { name: 'Frame', kind: 'template', import: "import { Frame } from '@/templates';", props: [] },
+      { name: 'Frame', kind: 'template', import: "import { Frame } from '@/components';", props: [] },
     ],
   },
   tokens: { tokens: [] },
-  exported: new Set(['Button', 'TableRow']),
-  barrels: { '@/templates': new Set(['Frame']) },
+  exported: new Set(['Button', 'TableRow', 'Frame']),
   inventions: [{ not: 'Wizard', use: ['StepStage'], why: 'not here' }],
 });
 const bare = (text) => escapesIn({ path: 'p/App.jsx', text }, bareCtx);
@@ -583,7 +581,7 @@ test('ds/no-unknown-component: a barrel component used without its import is a m
   assert.deepEqual(found.map((f) => f.rule), ['ds/no-unknown-component', 'ds/no-unknown-prop']);
   assert.match(found[0].message, /not imported/);
   assert.match(found[0].fix, /import \{ Button \} from '@\/components'/);
-  assert.equal(bare('<Frame />')[0].fix, "import { Frame } from '@/templates';");
+  assert.equal(bare('<Frame />')[0].fix, "import { Frame } from '@/components';");
 });
 
 test('ds/no-unknown-component: an invented name used without an import carries its replacement', () => {
@@ -628,17 +626,17 @@ test('ds/table-head-shape: a list of columns as a table head fails; `{ cells }` 
     exported: facts.importable,
     barrels: facts.barrels,
   });
-  const imports = "import { DynamicTable, TreeTable as Tree } from '@/components';\nimport { Table } from '@/templates';\n";
+  const imports = "import { DynamicTable, Table, TreeTable as Tree } from '@/components';\n";
   const shape = (code) => escapesIn({ path: 'p/src/Queue.jsx', text: imports + code, page: false }, realCtx)
     .filter((f) => f.rule === 'ds/table-head-shape');
 
   const literal = shape("<DynamicTable label=\"Queue\" head={[{ key: 'name', content: 'Name' }]} rows={[]} />");
-  assert.deepEqual(literal.map((f) => [f.rule, f.level, f.line]), [['ds/table-head-shape', 'fail', 3]]);
+  assert.deepEqual(literal.map((f) => [f.rule, f.level, f.line]), [['ds/table-head-shape', 'fail', 2]]);
   assert.match(literal[0].message, /DynamicTable/);
   assert.match(literal[0].fix, /head=\{\{ cells: \[\.\.\.\] \}\}/);
 
   const bound = shape("const HEAD = [\n  { key: 'name', content: 'Name' },\n];\n<DynamicTable label=\"Queue\" head={HEAD} rows={[]} />");
-  assert.deepEqual(bound.map((f) => [f.rule, f.line]), [['ds/table-head-shape', 6]]);
+  assert.deepEqual(bound.map((f) => [f.rule, f.line]), [['ds/table-head-shape', 5]]);
   assert.match(bound[0].fix, /head=\{\{ cells: \[\.\.\.\] \}\}/);
   assert.match(bound[0].fix, /cells: HEAD/);
 
@@ -688,12 +686,12 @@ test('ds/frame-sidebar: a default Frame with no sidebar is flagged; a sidebar, a
     exported: facts.importable,
     barrels: facts.barrels,
   });
-  const imports = "import { PageHeader, Sidebar } from '@/components';\nimport { Frame as AppFrame, Frame } from '@/templates';\n";
+  const imports = "import { Frame as AppFrame, Frame, PageHeader, Sidebar } from '@/components';\n";
   const frame = (code) => escapesIn({ path: 'p/src/Queue.jsx', text: imports + code, page: false }, realCtx)
     .filter((f) => f.rule === 'ds/frame-sidebar');
 
   const missing = frame('<Frame>\n  <PageHeader title="Sessions" />\n</Frame>');
-  assert.deepEqual(missing.map((f) => [f.rule, f.level, f.line]), [['ds/frame-sidebar', RULES['ds/frame-sidebar'].level, 3]]);
+  assert.deepEqual(missing.map((f) => [f.rule, f.level, f.line]), [['ds/frame-sidebar', RULES['ds/frame-sidebar'].level, 2]]);
   assert.match(missing[0].message, /Frame/);
   assert.match(missing[0].fix, /sidebar=\{<Sidebar user="tutor" activeId="home" \/>\}/);
   // Through an alias, and with other props set.

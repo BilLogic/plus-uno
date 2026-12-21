@@ -16,7 +16,7 @@ import './DropdownMenu.scss';
  * popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing
  * to jump to a row, and dismissal (outside press, Escape). The rows are
  * `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and
- * `Section`, which this folder's `index.js` re-exports.
+ * `Section`, which this folder's `index.js` re-exports as `DropdownMenuSection`.
  */
 const DropdownMenu = ({
     trigger,

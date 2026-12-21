@@ -1,8 +1,15 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import { AiChat, AI_CHAT_STORAGE_KEY, Breadcrumb, Button, Sidebar } from '@/components';
-import { Modal, PANEL_STORAGE_KEY } from '@/templates';
+import {
+    AiChat,
+    AI_CHAT_STORAGE_KEY,
+    Breadcrumb,
+    Button,
+    Sidebar,
+    Modal,
+    PANEL_STORAGE_KEY,
+} from '@/components';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { slotContent } from '@/storybook-docs/lib/template-demo.jsx';
 import DocsAiAgent from '@/storybook-docs/chrome/DocsAiAgent';

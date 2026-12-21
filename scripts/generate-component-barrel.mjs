@@ -155,6 +155,20 @@ export function artifacts(repoRoot = REPO_ROOT) {
   content += `// Siblings of components/, not groups inside it.\n`;
   content += `export * from '@/dataviz';\n`;
   content += `export * from '@/sound';\n`;
+  content += `export {\n`;
+  content += `    AreaStage,\n`;
+  content += `    DrillStack,\n`;
+  content += `    useDrillStack,\n`;
+  content += `    SlideViews,\n`;
+  content += `    StepStage,\n`;
+  content += `    scrollToSpot,\n`;
+  content += `    callAttention,\n`;
+  content += `} from '@/lib/navigationMotion';\n`;
+  content += `export { SwapInPlace } from '@/lib/swapMotion';\n`;
+  content += `export { LoadThenReveal, LoadRevealSlot } from '@/lib/loadRevealMotion';\n`;
+  content += `export { PresenceSlot } from '@/lib/listMotion';\n`;
+  content += `export { useMotionReduced } from '@/lib/motionPreference';\n`;
+  content += `export { SPRINGS } from '@/tokens/ladder/springs.generated';\n`;
 
   return [{ file: OUT, content, counts: { groups: groups.length } }];
 }

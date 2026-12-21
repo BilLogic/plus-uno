@@ -2396,9 +2396,9 @@
     {
       "name": "Card",
       "kind": "template",
-      "import": "import { Card } from '@/templates';",
-      "group": "templates",
-      "source": "design-system/src/templates/Card/Card.jsx",
+      "import": "import { Card } from '@/components';",
+      "group": "containers",
+      "source": "design-system/src/components/containers/Card/Card.jsx",
       "summary": "PLUS card: an optional image, content and footer on a `sunken`, `default`, or `raised` surface. - **Surface**: `sunken` (default, flat), `default` (page surface with a 1px border, flat), or `raised` (raised surface and shadow). Every card carries a 1px border (transparent on sunken and raised) so forced colors draw its edge. - **Image placement**: `top` (default), `start` or `end`. Side images apply at the 480 minimum width and fill the height. `imageSplit` chooses one third (default) or one half; half uses Heading md on a side card. Below the 480 minimum width, the image returns to the top with its own ratio. - **Image ratio**: `imageRatio` is `16:9` (default), `4:3` or `1:1`. A top image's height is the card width times the ratio, rounded to a multiple of 4 so the card stays on the 4 px grid; the picture crops to cover and the text sets the rest of the height. - **Header** (`_Card header`): `title` (the card title type, shared with Card in `styles/_card-title.scss`, one heading level below its section) over an optional `description` (Body/default 14), with `actions` at the end of the row. `header` replaces that block with custom content, like the header's `custom` type, for tabs or a toolbar. - **Spacing** comes from the Card tokens: padding uses `--card-pad` and radius uses `--card-radius` at every size, the header sits Card/stack-md above the body (`gap` picks the stack step), and the footer sits Card/stack-lg below. The footer hugs the start: one action that goes somewhere is a link (`appearance=\"link\"`), two are a compact pair with no Primary, and a card that is all one action is clickable with no buttons. - The card hugs its content; in a row it stretches to the tallest card. - **Elevation**: a clickable `sunken` or `default` card lifts to Raised on hover in place and settles to the raised shadow while pressed; a clickable `raised` card lifts to the raised hovered step under the overlay shadow and settles back onto the raised shadow while pressed; `dragging` puts any card on the overlay pair while it moves. The card also sets the current surface, so a sticky table cell inside it matches the card.",
       "props": [
         {
@@ -2407,7 +2407,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Id set on the card element.",
           "deprecated": null
         },
         {
@@ -2570,7 +2570,7 @@
           "required": false,
           "default": "''",
           "values": null,
-          "description": null,
+          "description": "Extra class names added to the card element beside the component's own.",
           "deprecated": null
         },
         {
@@ -2579,7 +2579,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Inline styles on the card element.",
           "deprecated": null
         },
         {
@@ -6121,7 +6121,7 @@
       "import": "import { Dialog } from '@/components';",
       "group": "messaging",
       "source": "design-system/src/components/messaging/Dialog/Dialog.jsx",
-      "summary": "The dialog panel itself: header (title, optional description, header actions, close button, or custom header / tabs), scrolling body, and optional footer slots. Sizes from the screen grid (`4-col · 6-col · 8-col · 10-col`) and renders inline with no Blanket and no modal behavior. For a blocking overlay dialog with Blanket, portal, focus trap, Escape and scroll lock, use the `Modal` container from `@/templates`.",
+      "summary": "The dialog panel itself: header (title, optional description, header actions, close button, or custom header / tabs), scrolling body, and optional footer slots. Sizes from the screen grid (`4-col · 6-col · 8-col · 10-col`) and renders inline with no Blanket and no modal behavior. For a blocking overlay dialog with Blanket, portal, focus trap, Escape and scroll lock, use the `Modal` container from `@/components`.",
       "props": [
         {
           "name": "id",
@@ -6417,7 +6417,7 @@
       "import": "import { DropdownMenu } from '@/components';",
       "group": "buttons",
       "source": "design-system/src/components/buttons/DropdownMenu/DropdownMenu.jsx",
-      "summary": "DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports.",
+      "summary": "DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports as `DropdownMenuSection`.",
       "props": [
         {
           "name": "trigger",
@@ -8994,9 +8994,9 @@
     {
       "name": "Frame",
       "kind": "template",
-      "import": "import { Frame } from '@/templates';",
-      "group": "templates",
-      "source": "design-system/src/templates/Frame/Frame.jsx",
+      "import": "import { Frame } from '@/components';",
+      "group": "containers",
+      "source": "design-system/src/components/containers/Frame/Frame.jsx",
       "summary": "The Page runs the full height, and meets a docked Sidebar at its 1px edge. - The Frame owns the Sidebar state and hands it to the Sidebar through `SidebarControlContext`. Open, the toggle (`angles-left`) ends the Sidebar's logo row; closed, the Frame draws it (`bars`) at the Page's top left, centered on x 32, and the Page's header row (`header`, the breadcrumb) follows it on the same center line from x 56. A full-bleed page with a top band of its own takes the toggle into that band instead (`toggleInPage`, then `FrameToggle` in the band), so it is never alone on a row. - What docks is decided by the layout resolver (`./frameLayout`) from the Frame's own width: from 1024 the Sidebar docks (240, in flow); under 1024 it never docks. - Docked, the Sidebar sits on the sunken fill with a 1px `--ds-border` on its Page-facing edge. Floating (a peek, or opened by hand under 1024) it lies over the Page on `--ds-surface-material-overlay` with `--ds-shadow-overlay` and no Blanket. - Hovering the left edge peeks a closed Sidebar. An outside press, Escape, or the pointer leaving closes the peek. Floating, the Sidebar is a non-modal ui-sdk `Dialog`: its dismissal runs there, and the Frame hands focus to the toggle that is left. - Either toggle, or Ctrl+[ (Cmd+[ on a Mac), closes a showing Sidebar and opens a closed one; focus follows to the toggle that is left. - Opening a modal closes a floating Sidebar and leaves a docked one alone, and while one is open the Sidebar does not peek. The frame hears it from the shared overlay module (`@/lib/overlay`), so a page does not wire its modals to the frame. A modal opened from inside the floating Sidebar hands focus to the toggle when it closes, since its trigger left with the Sidebar. - The Panel area (`panel`) is the Frame's right-hand area. A Details Panel (`panelKind=\"details\"`, the default) always floats as an overlay at every width with no Blanket, so the Page and Sidebar keep their full width. Only the AI chat panel (`panelKind=\"ai\"`) docks beside the Page at a hairline when the content keeps 720, collapsing a default Sidebar first (and restoring it when the Panel closes). As an overlay, either Panel floats over the Page on the overlay material and shadow, with no Blanket, and a press outside or Escape closes it (a press on a trigger with `aria-controls` leaves it open to swap or toggle). Under 1024 it is capped at 320, and only one overlay is open at a time; under 768 it is full width. From 768 up a floating Details Panel is not modal so the Page and Sidebar stay usable; focus moves into an overlay Panel when it opens and returns to the opener when it closes. An overlay AI panel (and a full-width Details Panel under 768) is modal with the Page and Sidebar inert. Docked or peeking it is not modal. Docked, a Panel takes focus when it opens and closes on Escape from inside it (the Page's own Escape leaves it alone); a peek, or a Panel open when the Frame mounts, leaves focus where it is. Its open state, dismissal and focus run on a ui-sdk `Dialog` written inline in the Frame's row, so a dock or overlay switch never remounts the Panel's content. Its splitter resizes it from 320 to 640 (when docked, never past what keeps 720 beside a docked Sidebar) by drag or keys. Width and open state are kept in sessionStorage. A modal leaves it open. Anything inside the Frame opens it through `usePanelControl`. - A multi-step task runs in the Sidebar's inner mode: its steps are the rows, and the Page's footer holds the task's actions. - Landmarks: the Page is `main`; the Sidebar's `nav` is the navigation; the Panel is a complementary landmark named by `panelLabel`. - The Page pads `--page-pad` (24 at every width) and caps its content at `--content-max-width` (1232), centered (`width=\"full\"` lifts the cap, `width=\"reading\"` caps it at 864), on a 12-column grid with a 16 gutter. Children span all 12 columns unless they set `grid-column`.",
       "props": [
         {
@@ -9005,7 +9005,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Id set on the frame element.",
           "deprecated": null
         },
         {
@@ -9156,7 +9156,7 @@
           "required": false,
           "default": "''",
           "values": null,
-          "description": null,
+          "description": "Extra class names added to the content box beside the component's own.",
           "deprecated": null
         },
         {
@@ -9183,7 +9183,7 @@
           "required": false,
           "default": "''",
           "values": null,
-          "description": null,
+          "description": "Extra class names added to the frame element beside the component's own.",
           "deprecated": null
         },
         {
@@ -9192,7 +9192,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Inline styles on the frame element.",
           "deprecated": null
         },
         {
@@ -11563,9 +11563,9 @@
     {
       "name": "Modal",
       "kind": "template",
-      "import": "import { Modal } from '@/templates';",
-      "group": "templates",
-      "source": "design-system/src/templates/Modal/Modal.jsx",
+      "import": "import { Modal } from '@/components';",
+      "group": "containers",
+      "source": "design-system/src/components/containers/Modal/Modal.jsx",
       "summary": "ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). It stays out of the browser's top layer, on the page's `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`). `inline` renders the Blanket + Dialog in flow for docs previews and static stages without a portal, focus trap, Escape handling or scroll lock.",
       "props": [
         {
@@ -12709,9 +12709,9 @@
     {
       "name": "Page",
       "kind": "template",
-      "import": "import { Page } from '@/templates';",
-      "group": "templates",
-      "source": "design-system/src/templates/Page/Page.jsx",
+      "import": "import { Page } from '@/components';",
+      "group": "containers",
+      "source": "design-system/src/components/containers/Page/Page.jsx",
       "summary": "The Page surface: paints `--ds-surface` edge to edge with `--page-pad` (24) on every side and no radius, border, or shadow; children fill the content slot. Inside a Frame the Frame owns the pad and the Page adds none. A Page can carry its `title`: the page's one h1, at Heading/xxlarge 32, above the content. Sections inside it open at h2.",
       "props": [
         {
@@ -12720,7 +12720,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Id set on the page element.",
           "deprecated": null
         },
         {
@@ -12765,7 +12765,7 @@
           "required": false,
           "default": "''",
           "values": null,
-          "description": null,
+          "description": "Extra class names added to the page element beside the component's own.",
           "deprecated": null
         },
         {
@@ -12774,7 +12774,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Inline styles on the page element.",
           "deprecated": null
         },
         {
@@ -13210,9 +13210,9 @@
     {
       "name": "Panel",
       "kind": "template",
-      "import": "import { Panel } from '@/templates';",
-      "group": "templates",
-      "source": "design-system/src/templates/Panel/Panel.jsx",
+      "import": "import { Panel } from '@/components';",
+      "group": "containers",
+      "source": "design-system/src/components/containers/Panel/Panel.jsx",
       "summary": "PanelContainer: the panel's own surface, at a fixed or the provider's width.",
       "props": [
         {
@@ -13230,7 +13230,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Extra class names added to the panel element beside the component's own.",
           "deprecated": null
         },
         {
@@ -13239,7 +13239,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Panel parts: header, body and footer.",
           "deprecated": null
         }
       ],
@@ -16540,9 +16540,9 @@
     {
       "name": "Section",
       "kind": "template",
-      "import": "import { Section } from '@/templates';",
-      "group": "templates",
-      "source": "design-system/src/templates/Section/Section.jsx",
+      "import": "import { Section } from '@/components';",
+      "group": "containers",
+      "source": "design-system/src/components/containers/Section/Section.jsx",
       "summary": "Section: a span of the page grid under one heading, with its title row, views, search and filters.",
       "props": [
         {
@@ -16551,7 +16551,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Id set on the section element.",
           "deprecated": null
         },
         {
@@ -16834,7 +16834,7 @@
           "required": false,
           "default": "''",
           "values": null,
-          "description": null,
+          "description": "Extra class names added to the section element beside the component's own.",
           "deprecated": null
         },
         {
@@ -16843,7 +16843,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "Inline styles on the section element.",
           "deprecated": null
         },
         {
@@ -19799,10 +19799,10 @@
     },
     {
       "name": "Table",
-      "kind": "template",
-      "import": "import { Table } from '@/templates';",
-      "group": "templates",
-      "source": "design-system/src/templates/Table/Table.jsx",
+      "kind": "component",
+      "import": "import { Table } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/Table/Table.jsx",
       "summary": "Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The template draws no default footer: the slot is the contract. Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table. A Dynamic or Tree table already draws its own footer and empty state, so the template's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two. Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`).",
       "props": [
         {
@@ -19878,7 +19878,7 @@
           "required": false,
           "default": "''",
           "values": null,
-          "description": null,
+          "description": "Extra class names added to the table wrapper beside the component's own.",
           "deprecated": null
         },
         {
@@ -20012,7 +20012,45 @@
         "Interactive"
       ],
       "tokens": [
-        "--table-inline"
+        "--body-default",
+        "--body-default-tracking",
+        "--body-sm",
+        "--body-sm-tracking",
+        "--border-width-default",
+        "--control-sm",
+        "--ds-background-neutral-subtle-hovered",
+        "--ds-background-neutral-subtle-pressed",
+        "--ds-background-selected",
+        "--ds-background-selected-hovered",
+        "--ds-background-selected-pressed",
+        "--ds-background-warning-bold",
+        "--ds-border",
+        "--ds-border-bold",
+        "--ds-border-focused",
+        "--ds-text",
+        "--ds-text-danger",
+        "--ds-text-disabled",
+        "--ds-text-subtle",
+        "--focus-ring-width",
+        "--heading-xxs",
+        "--heading-xxs-tracking",
+        "--icon-md",
+        "--icon-sm",
+        "--inline-md",
+        "--plus-table-cell-max-width",
+        "--plus-table-row-height",
+        "--plus-table-rule",
+        "--radius-md",
+        "--row-height-lg",
+        "--row-height-md",
+        "--row-height-sm",
+        "--table-cell-max-width",
+        "--table-footer-height",
+        "--table-inline",
+        "--table-pad-x-cell",
+        "--table-pad-y-cell",
+        "--table-radius",
+        "--type-weight-medium"
       ],
       "behavior": {
         "parts": [],

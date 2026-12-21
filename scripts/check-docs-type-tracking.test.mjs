@@ -21,10 +21,10 @@ describe('check-docs-type-tracking', () => {
     });
     it('scopes docs and demo/cases files, not printed examples', () => {
         assert.equal(inScope('design-system/src/storybook-docs/foundation-page.jsx'), true);
-        assert.equal(inScope('design-system/src/templates/Page/pageDemo.jsx'), true);
+        assert.equal(inScope('design-system/src/components/containers/Page/pageDemo.jsx'), true);
         assert.equal(inScope('design-system/src/storybook-docs/patterns/Empty/EmptyExamples.jsx'), false);
         assert.equal(inScope('design-system/src/styles/Typography.stories.jsx'), true);
-        assert.equal(inScope('design-system/src/templates/Page/Page.mdx'), true);
-        assert.equal(inScope('design-system/src/templates/Page/Page.test.jsx'), false);
+        assert.equal(inScope('design-system/src/components/containers/Page/Page.mdx'), true);
+        assert.equal(inScope('design-system/src/components/containers/Page/Page.test.jsx'), false);
     });
 });

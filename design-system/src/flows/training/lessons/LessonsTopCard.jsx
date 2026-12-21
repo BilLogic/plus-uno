@@ -1,8 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, ProgressBar, Tile } from '@/components';
-import { Card } from '@/templates';
+import { Button, ProgressBar, Tile, Card } from '@/components';
 
 /** The top card drill row identifier. */
 export const TOP_CARD = 'top-card';

@@ -27,12 +27,18 @@ import {
 } from './flows.mjs';
 
 const posix = path.posix;
-const TEMPLATES = '@/templates';
 const COMPONENTS = '@/components';
+const CONTAINER_EXPORTS = new Set([
+  'Frame', 'FrameToggle', 'Page', 'Section', 'Card', 'Modal',
+  'Panel', 'PanelActionGroup', 'PanelBackAction', 'PanelBody', 'PanelCloseAction',
+  'PanelContainer', 'PanelDetail', 'PanelDisclaimer', 'PanelDownAction', 'PanelFooter',
+  'PanelHeader', 'PanelMoreAction', 'PanelNewTabAction', 'PanelOverlay', 'PanelProvider',
+  'PanelSubheader', 'PanelUpAction', 'PanelViewSwitcher', 'Popup',
+]);
 
 /**
  * Computes components and templates drawn as JSX in `src` that are imported
- * from `@/components` or `@/templates`.
+ * from `@/components`.
  */
 export function partBuiltFrom(src) {
   const clean = blankComments(src);
@@ -41,18 +47,16 @@ export function partBuiltFrom(src) {
   const templates = new Set();
 
   for (const imp of importsOf(clean)) {
-    const into = imp.source === TEMPLATES ? templates : imp.source === COMPONENTS ? components : null;
-    if (into) {
-      for (const { imported, local } of imp.named) {
-        if (tags.some(([head]) => head === local)) {
-          into.add(imported);
-        }
+    if (imp.source !== COMPONENTS) continue;
+    for (const { imported, local } of imp.named) {
+      if (tags.some(([head]) => head === local)) {
+        (CONTAINER_EXPORTS.has(imported) ? templates : components).add(imported);
       }
-      if (imp.namespace) {
-        for (const [head, member] of tags) {
-          if (head === imp.namespace && member) {
-            into.add(member);
-          }
+    }
+    if (imp.namespace) {
+      for (const [head, member] of tags) {
+        if (head === imp.namespace && member) {
+          (CONTAINER_EXPORTS.has(member) ? templates : components).add(member);
         }
       }
     }

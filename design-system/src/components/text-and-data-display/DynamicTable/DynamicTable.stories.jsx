@@ -2,9 +2,17 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
-import { Avatar, Button, DynamicTable, EmptyState, HeadCell, StaticTable, StatusTag } from '@/components';
+import {
+    Avatar,
+    Button,
+    DynamicTable,
+    EmptyState,
+    HeadCell,
+    StaticTable,
+    StatusTag,
+    Section,
+} from '@/components';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
-import { Section } from '@/templates';
 import { HeadingLevelContext } from '@/lib/headingLevel';
 import { LONG_TUTOR, LONG_SENTENCE, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
 

@@ -24,8 +24,13 @@ import {
     StatusTag,
     Tabs,
     TextField,
+    Card,
+    Frame,
+    Modal,
+    Page,
+    Section,
+    SlideViews,
 } from '@/components';
-import { Card, Frame, Modal, Page, Section, SlideViews } from '@/templates';
 
 import { FrameModalLayer, FrameOverlayHost } from '../../shared/FrameOverlay.jsx';
 import AttendanceStrip from './AttendanceStrip.jsx';

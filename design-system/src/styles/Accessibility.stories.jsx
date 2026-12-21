@@ -1,8 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { animate } from 'motion/react';
 import { expect, userEvent } from 'storybook/test';
-import { Button, StatusTag } from '@/components';
-import { Card } from '@/templates';
+import { Button, StatusTag, Card } from '@/components';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
 import { RefTable, C, Do, Dont, DoDont, ModeCompare, RingDemo } from '@/storybook-docs/foundation-blocks.jsx';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';

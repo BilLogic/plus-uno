@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Button, DynamicTable } from '@/components';
-import { Section } from '@/templates';
+import { Button, DynamicTable, Section } from '@/components';
 
 /**
  * The Overflow page's do and don't examples, as PLUS parts only. Show code

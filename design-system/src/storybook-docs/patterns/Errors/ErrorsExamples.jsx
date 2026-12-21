@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
-import { Button, EmptyState, FooterActions, SearchField, Tabs, TextField, Tooltip } from '@/components';
-import { Modal, Section } from '@/templates';
+import {
+    Button,
+    EmptyState,
+    FooterActions,
+    SearchField,
+    Tabs,
+    TextField,
+    Tooltip,
+    Modal,
+    Section,
+} from '@/components';
 
 /**
  * The Errors page's do and don't examples, as PLUS parts only. Show code prints

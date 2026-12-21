@@ -7,7 +7,7 @@ import { expectSectionHeader } from '@/storybook-docs/lib/section-header-asserts
 import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-example-asserts.js';
 import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { Flag, FlagGroup } from '@/components';
-import { Acknowledge } from '../../../templates/Modal/modalDemo.jsx';
+import { Acknowledge } from '../../../components/containers/Modal/modalDemo.jsx';
 import {
     FlagOnPageCase,
     FlagStackCase,

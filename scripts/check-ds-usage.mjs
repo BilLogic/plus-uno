@@ -61,7 +61,7 @@ import { importsOf, jsxElementsOf } from './lib/jsx-scan.mjs';
 export { REPO_ROOT };
 
 export const BASELINE = 'scripts/baselines/ds-usage.json';
-export const SCOPE = [...CONSUMER_ROOTS, FLOWS_ROOT, SCREENS_ROOT, 'design-system/src/components', 'design-system/src/templates', ...SHARED_UI_ROOTS, 'design-system/src/storybook-docs', 'design-system/src/styles'];
+export const SCOPE = [...CONSUMER_ROOTS, FLOWS_ROOT, SCREENS_ROOT, 'design-system/src/components', 'design-system/src/pages', ...SHARED_UI_ROOTS, 'design-system/src/storybook-docs', 'design-system/src/styles'];
 export const SEARCHED = /\.(jsx|js|mjs|tsx|ts|scss|css|html|mdx)$/;
 const SKIPPED = /(?:^|\/)(?:node_modules|dist|build)\/|\.(?:test|spec|stories)\.[cm]?[jt]sx?$|\.d\.ts$/;
 const DEFINITION_ROOTS = SOURCE_ROOTS;

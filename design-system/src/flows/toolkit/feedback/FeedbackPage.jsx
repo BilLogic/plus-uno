@@ -11,8 +11,10 @@ import {
     Sidebar,
     Skeleton,
     VisuallyHidden,
+    Frame,
+    Page,
+    Section,
 } from '@/components';
-import { Frame, Page, Section } from '@/templates';
 
 import { TUTOR } from '../fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS, REFLECTIONS_SIDEBAR_TABS } from '../reflections/ReflectionsPage.jsx';

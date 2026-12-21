@@ -26,8 +26,9 @@
  * attribute (assigned to a variable, then passed as `style={cfg}`) is invisible
  * — the attribute must itself open an object literal.
  *
- * WHERE. `.jsx` files under `design-system/src/components`, stories and tests
- * excluded: a story's demo frame is not a component.
+ * WHERE. `.jsx` files under `design-system/src/components`, stories, tests and the
+ * demo files that feed them (`*Examples.jsx`, `*Cases.jsx`, `*Demo.jsx`) excluded: a
+ * demo frame is not a component.
  *
  * THE RATCHET. The count of literals per file may fall and never rise, and a
  * file not yet in the baseline starts at zero. The record is `scripts/baselines/inline-jsx-tokens.json`,
@@ -54,7 +55,7 @@ export const BASELINE = 'scripts/baselines/inline-jsx-tokens.json';
 
 export const SEARCH_ROOTS = ['design-system/src/components', ...SHARED_UI_ROOTS];
 export const SEARCHED = /\.jsx$/;
-const EXCLUDED = /\.(stories|test)\.jsx$/;
+const EXCLUDED = /\.(stories|test)\.jsx$|(?:Examples|Cases|Demo)\.jsx$/;
 
 /** True once every `var(--name` read is stripped out and nothing but punctuation/space is left. */
 function isPureVarExpression(raw) {

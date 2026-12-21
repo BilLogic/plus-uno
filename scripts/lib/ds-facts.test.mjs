@@ -67,7 +67,7 @@ test('real repo: a template answers with its kind and barrel', () => {
   const card = loadFacts(REPO_ROOT).lookup('Card');
   assert.equal(card.status, 'exists');
   assert.equal(card.kind, 'template');
-  assert.equal(card.import, "import { Card } from '@/templates';");
+  assert.equal(card.import, "import { Card } from '@/components';");
   assert.equal(card.group, 'Blocks');
   const gap = card.props.find((p) => p.name === 'gap');
   assert.deepEqual(gap.values, ['sm', 'md', 'lg']);
@@ -79,7 +79,7 @@ test('real repo: Frame and Sidebar answer with their props, from source', () => 
   const facts = loadFacts(REPO_ROOT);
   const frame = facts.lookup('Frame');
   assert.equal(frame.kind, 'template');
-  assert.equal(frame.import, "import { Frame } from '@/templates';");
+  assert.equal(frame.import, "import { Frame } from '@/components';");
   assert.deepEqual(frame.props.find((p) => p.name === 'width').values, ['default', 'full', 'reading']);
   const sidebar = facts.lookup('Sidebar');
   assert.equal(sidebar.kind, 'component');
@@ -144,7 +144,7 @@ test('every check that scopes consumer code composes its roots from the facts mo
   assert.deepEqual(SHARED_UI_ROOTS, ['design-system/src/lib/field', 'design-system/src/lib/menu']);
   assert.deepEqual(await roots('check-ds-usage.mjs', 'SCOPE'), [
     // The coded Flows are product UI inside the library folder: the usage gate reads them as consumer code.
-    ...consumer, FLOWS_ROOT, screens, 'design-system/src/components', 'design-system/src/templates', ...SHARED_UI_ROOTS,
+    ...consumer, FLOWS_ROOT, screens, 'design-system/src/components', 'design-system/src/pages', ...SHARED_UI_ROOTS,
     'design-system/src/storybook-docs', 'design-system/src/styles',
   ]);
   assert.equal(await roots('check-ads-language.mjs', 'SEARCH_ROOTS'), SOURCE_ROOTS);

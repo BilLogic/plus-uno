@@ -25,8 +25,8 @@ const SCSS_USE = /(@(?:use|forward|import)\s+|meta\.load-css\(\s*)(['"])([^'"\n]
 const NOT_SOURCE = /(\.stories\.|\.examples\.|-node\.mjs$|\.test\.|\.mdx$|\.md$|(^|\/)\.storybook\/|(^|\/)storybook-docs\/|(^|\/)prototypes\/|(^|\/)(retired|deprecated|_retired|_deprecated|specs)\/)/;
 const DEPRECATED_TAG = /^\s*\*?\s*@deprecated\b/m;
 
-const BARRELS = { '@/components': `${LIBRARY}/components/index.js`, '@/templates': `${LIBRARY}/templates/index.js` };
-const BARREL_IMPORT = /import\s*\{([^}]*)\}\s*from\s*(['"])(@\/components|@\/templates)\2;?/g;
+const BARRELS = { '@/components': `${LIBRARY}/components/index.js` };
+const BARREL_IMPORT = /import\s*\{([^}]*)\}\s*from\s*(['"])(@\/components)\2;?/g;
 
 /** name -> { spec, imported } for each named export a barrel re-exports from one part (`default as X` maps X to the default). */
 export function barrelMap(root, barrel) {
@@ -121,6 +121,13 @@ export function componentList(root) {
     const flat = !doc.endsWith('/index.md');
     out.push({ name: m[1], dir: flat ? null : path.posix.dirname(doc), main: flat ? doc.replace(/\.md$/, '.jsx') : null });
   }
+  // The containers and Table are listed in the index's Containers section, by their page (`<Name>.mdx` in the part's folder).
+  const listed = new Set(out.map((c) => c.name));
+  for (const m of read(root, COMPONENT_INDEX).matchAll(/^(?:\|[^|\n]*\|\s*)?\[`(\w+)`\]\(\.\.\/\.\.\/(src\/[^)]+\.mdx)\)/gm)) {
+    if (listed.has(m[1])) continue;
+    listed.add(m[1]);
+    out.push({ name: m[1], dir: path.posix.dirname(path.posix.join('design-system', m[2])), main: null });
+  }
   return out;
 }
 
@@ -154,7 +161,7 @@ export function closure(root, entries) {
       if (!target) { refusals.push(`${file}: imports ${spec}, which does not resolve`); continue; }
       if (!target.startsWith(`${LIBRARY}/`)) { refusals.push(`${file}: imports ${spec}, outside the design system`); continue; }
       if (NOT_SOURCE.test(target)) { refusals.push(`${file}: imports ${spec}, an internal or retired part the registry will not ship`); continue; }
-      if (target === `${LIBRARY}/components/index.js` || target === `${LIBRARY}/templates/index.js`) { refusals.push(`${file}: imports the ${spec} barrel; import the part directly`); continue; }
+      if (target === `${LIBRARY}/components/index.js`) { refusals.push(`${file}: imports the ${spec} barrel; import the part directly`); continue; }
       deps.push(target);
       queue.push(target);
     }
@@ -190,7 +197,7 @@ export function lockVersions(root, names) {
 const PEERS = new Set(['react', 'react-dom']);
 const target = (file) => `${TARGET}/${file.slice(LIBRARY.length + 1)}`;
 
-const FILE_TYPES = [['components/', 'registry:ui'], ['templates/', 'registry:component'], ['dataviz/', 'registry:component']];
+const FILE_TYPES = [['components/', 'registry:ui'], ['pages/', 'registry:page'], ['dataviz/', 'registry:component']];
 
 function fileEntry(root, file) {
   const content = rewriteImports(file, stripComponentStyles(file, expandBarrelImports(root, read(root, file))));
@@ -204,26 +211,17 @@ export function ownerOf(file, units, foundation) {
   return units.find((c) => c.dir && file.startsWith(`${c.dir}/`))?.name ?? units.find((c) => c.main === file || c.files?.includes(file))?.name ?? null;
 }
 
-/** Templates, as the hand-kept index names them, each at the folder its barrel export comes from. */
-export function templateList(root) {
-  if (!isFile(root, TEMPLATE_INDEX) || !isFile(root, `${LIBRARY}/templates/index.js`)) return [];
-  const map = barrelMap(root, `${LIBRARY}/templates/index.js`);
-  const items = new Map();
-  for (const { name } of JSON.parse(read(root, TEMPLATE_INDEX)).templates) {
-    // A name the templates barrel does not export from its own folder is a component the index points at (Popup), already an item.
-    const home = map.get(name);
-    if (home?.spec.startsWith('@/templates/') && !items.has(name)) items.set(name, { name, dir: `${LIBRARY}/${home.spec.slice(2)}`, type: 'registry:component', title: name });
-  }
-  return [...items.values()];
+/** Containers live in components/containers/ now and are returned by componentList(root), from the index's Containers section. */
+export function templateList() {
+  return [];
 }
 
-/** Page templates: a folder under `templates/` with its own source file that the templates barrel does not export, one item each. */
+/** Page starters: a folder under `pages/` with its own `<Name>.jsx` file, one item each. */
 export function pageTemplateList(root) {
-  const dir = `${LIBRARY}/templates`;
+  const dir = `${LIBRARY}/pages`;
   if (!fs.existsSync(path.join(root, dir))) return [];
-  const exported = isFile(root, `${dir}/index.js`) ? new Set(barrelMap(root, `${dir}/index.js`).keys()) : new Set();
   return fs.readdirSync(path.join(root, dir), { withFileTypes: true })
-    .filter((e) => e.isDirectory() && !exported.has(e.name) && isFile(root, `${dir}/${e.name}/${e.name}.jsx`))
+    .filter((e) => e.isDirectory() && isFile(root, `${dir}/${e.name}/${e.name}.jsx`))
     .map((e) => ({ name: e.name, dir: `${dir}/${e.name}`, type: 'registry:page', title: e.name }));
 }
 
@@ -287,7 +285,8 @@ export function buildRegistry(root, release) {
     seen.add(u.name);
   }
   for (const c of units) {
-    const entries = c.files ?? (c.dir ? walkSource(root, c.dir, c.type !== 'registry:ui') : [c.main, c.main.replace(/\.jsx$/, '.scss')].filter((f) => isFile(root, f)));
+    const bare = c.type !== 'registry:ui' || c.dir?.startsWith(`${LIBRARY}/components/containers/`) || c.dir === `${LIBRARY}/components/text-and-data-display/Table`;
+    const entries = c.files ?? (c.dir ? walkSource(root, c.dir, bare) : [c.main, c.main.replace(/\.jsx$/, '.scss')].filter((f) => isFile(root, f)));
     const own = closure(root, entries);
     refusals.push(...own.refusals.map((r) => `${c.name}: ${r}`));
     // Walk from the item's own files, stopping at another item's: a shared helper no item owns travels with whoever imports it.

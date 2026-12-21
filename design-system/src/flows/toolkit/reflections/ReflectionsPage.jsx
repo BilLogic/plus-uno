@@ -1,8 +1,7 @@
 import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
 
-import { PageHeader, Sidebar } from '@/components';
-import { Frame, Page } from '@/templates';
+import { PageHeader, Sidebar, Frame, Page } from '@/components';
 
 import { REFLECTIONS_PAGE, TODAY_SESSION_TAB, TUTOR } from '../fixtures.js';
 import ReflectionDueCard, { BANNER } from './ReflectionDueCard.jsx';

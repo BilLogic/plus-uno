@@ -1,8 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Fieldset, Heading, Icon, Tile, Toggle } from '@/components';
-import { Card } from '@/templates';
+import { Fieldset, Heading, Icon, Tile, Toggle, Card } from '@/components';
 
 import RecordingUploadSection from './RecordingUploadSection.jsx';
 import SessionInfoCard, {

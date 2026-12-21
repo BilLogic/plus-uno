@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import Avatar, { initialsOf } from '../../images-and-icons/Avatar';
-import DropdownMenu, { ButtonItem, LinkItem, Section } from '../../buttons/DropdownMenu';
+import DropdownMenu, { ButtonItem, DropdownMenuSection as Section, LinkItem } from '../../buttons/DropdownMenu';
 import Icon from '../../images-and-icons/Icon';
 import IconButton from '../../buttons/IconButton';
 import CountTag from '../../tags/CountTag';

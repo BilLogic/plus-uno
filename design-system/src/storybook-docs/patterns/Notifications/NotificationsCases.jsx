@@ -1,15 +1,14 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Banner, Flag, FlagGroup } from '@/components';
-import { Page, Section } from '@/templates';
+import { Banner, Flag, FlagGroup, Page, Section } from '@/components';
 import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
 import { STUDENTS, StudentsTable, ViewPills } from '@/storybook-docs/lib/view-bar.jsx';
 import { holdFlagsOpen } from '@/storybook-docs/lib/hold-flags-open.jsx';
 import { showCode } from '@/storybook-docs/lib/show-code.js';
 import * as Example from './NotificationsExamples.jsx';
 import examplesSource from './NotificationsExamples.jsx?raw';
-import { DemoPageHeader } from '../../../templates/Page/pageDemo.jsx';
+import { DemoPageHeader } from '../../../components/containers/Page/pageDemo.jsx';
 
 /**
  * Interactive key cases for the Notifications pattern page, kept beside the

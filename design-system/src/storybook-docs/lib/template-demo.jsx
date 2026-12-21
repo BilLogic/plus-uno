@@ -1,6 +1,5 @@
 import React from 'react';
-import { Breadcrumb, Sidebar } from '@/components';
-import { Frame } from '@/templates';
+import { Breadcrumb, Sidebar, Frame } from '@/components';
 import { typeStyle } from './type-style.js';
 
 /**

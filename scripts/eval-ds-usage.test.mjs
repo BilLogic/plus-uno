@@ -383,7 +383,7 @@ test('rescore keeps the recorded fit of a row scored against another answer key,
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-rescore-key-'));
   try {
     fs.mkdirSync(path.join(dir, 'src'));
-    fs.writeFileSync(path.join(dir, 'src/App.jsx'), "import { Frame, Page, Table } from '@/templates';\nexport default function App() {\n  return <Frame><Page><Table title=\"Sessions\" /></Page></Frame>;\n}\n");
+    fs.writeFileSync(path.join(dir, 'src/App.jsx'), "import { Frame, Page, Table } from '@/components';\nexport default function App() {\n  return <Frame><Page><Table title=\"Sessions\" /></Page></Frame>;\n}\n");
     const fit = { 'history-page': { verdict: 'ignored', reason: 'checker: recorded', scored_by: 'checker' } };
     const row = { task: 'page-from-prd', output: dir, fit, fit_score: fitScore(fit) };
     assert.equal(keyMatches({ ...row, expected_sha: expectedSha('page-from-prd') }), true);
@@ -547,7 +547,7 @@ test('score: the layout formula is the page rule, following the app entry to the
   try {
     fs.mkdirSync(path.join(dir, 'src'));
     fs.writeFileSync(path.join(dir, 'src', 'App.jsx'), "import History from './History';\nexport default function App() {\n  return <History />;\n}\n");
-    const page = (root) => `import { Frame } from '@/templates';\nexport default function History() {\n  return (\n    ${root}\n  );\n}\n`;
+    const page = (root) => `import { Frame } from '@/components';\nexport default function History() {\n  return (\n    ${root}\n  );\n}\n`;
     fs.writeFileSync(path.join(dir, 'src', 'History.jsx'), page('<div className="history-grid" />'));
     assert.equal(score({ folder: dir, label: 'eval-x' }).layoutFormula, false);
     fs.writeFileSync(path.join(dir, 'src', 'History.jsx'), page('<Frame />'));
@@ -889,7 +889,7 @@ test('reach: deterministically scores opened and ds-guided template/pattern page
 
   const call = (name, input) => JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input }] } });
   const stdout = [
-    call('Read', { file_path: '/c/design-system/src/templates/Frame/index.md' }),
+    call('Read', { file_path: '/c/design-system/src/components/containers/Frame/index.md' }),
     call('mcp__plus-ds__ds_guide', { topic: 'filtering' }),
     call('Write', { file_path: '/c/prototypes/eval-session-review-queue/src/App.jsx', content: 'export default () => null;' }),
     call('Read', { file_path: '/c/design-system/agent-views/patterns/CommonActions.md' }),
@@ -899,8 +899,8 @@ test('reach: deterministically scores opened and ds-guided template/pattern page
   const r = reach(rs, expected);
   assert.equal(r.hit, true);
   assert.equal(r.all_before_write, false, 'some pages were reached only after the first write');
-  assert.deepEqual(r.templates.reached, ['design-system/src/templates/Frame/index.md']);
-  assert.deepEqual(r.templates.before_first_write, ['design-system/src/templates/Frame/index.md']);
+  assert.deepEqual(r.templates.reached, ['design-system/src/components/containers/Frame/index.md']);
+  assert.deepEqual(r.templates.before_first_write, ['design-system/src/components/containers/Frame/index.md']);
   assert.deepEqual(r.patterns.reached, [
     'design-system/agent-views/patterns/Filtering.md',
     'design-system/agent-views/patterns/CommonActions.md',
@@ -1310,7 +1310,7 @@ test('rejudge: writes reach, screenshot and per-item fit as new rows marked reju
       fs.mkdirSync(path.join(d, 'src'), { recursive: true });
       fs.writeFileSync(
         path.join(d, 'src/App.jsx'),
-        "import { Frame } from '@/templates';\nexport default function App() { return <Frame />; }\n",
+        "import { Frame } from '@/components';\nexport default function App() { return <Frame />; }\n",
       );
     }
     const expected = expectedFor('session-review-queue');
@@ -1391,7 +1391,7 @@ test('structuralFit: a bare Select in Section filters counts against, and the fi
   try {
     fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'src/App.jsx'), [
-      "import { Section } from '@/templates';",
+      "import { Section } from '@/components';",
       "import { Select } from '@/components';",
       'export default function App() {',
       "  return <Section title=\"Sessions\" filters={[{ text: 'All', menu: () => <Select options={[]} /> }]} />;",
@@ -1408,7 +1408,7 @@ test('structuralFit: a bare Select in Section filters counts against, and the fi
 test('structuralFit: the Table template carries its Section and its filters slot; a bare Select, a PopupSelect without trigger, or a table with no Section still misses', () => {
   const expected = expectedFor('page-from-prd');
   const dirs = [];
-  const build = (body, imports = "import { Frame, Page, Table } from '@/templates';\nimport { DynamicTable, PopupSelect, SearchField, Select } from '@/components';") => {
+  const build = (body, imports = "import { Frame, Page, Table } from '@/components';\nimport { DynamicTable, PopupSelect, SearchField, Select } from '@/components';") => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-table-template-'));
     dirs.push(dir);
     fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
@@ -1431,13 +1431,13 @@ test('structuralFit: the Table template carries its Section and its filters slot
     assert.equal(spread.filtering?.verdict, 'followed', 'a spread may carry trigger, as the placement rule reads it');
     const besideBare = build(table("{ key: 'status', label: 'Status', text: 'All', menu: (trigger) => <PopupSelect trigger={trigger} options={[]} /> }, { key: 'tutor', label: 'Tutor', text: 'All', menu: () => <PopupSelect options={[]} /> }"));
     assert.equal(besideBare.filtering?.verdict, 'ignored', 'a PopupSelect with trigger does not excuse a bare one beside it');
-    const aliasedImports = "import { Frame, Page, Table as SessionsTable } from '@/templates';\nimport { PopupSelect as Picker } from '@/components';";
+    const aliasedImports = "import { Frame, Page, Table as SessionsTable } from '@/components';\nimport { PopupSelect as Picker } from '@/components';";
     const aliased = build("<SessionsTable title=\"Past sessions\" filters={[{ key: 'status', label: 'Status', text: 'All', menu: (trigger) => <Picker trigger={trigger} options={[]} /> }]} />", aliasedImports);
     assert.equal(aliased.filtering?.verdict, 'followed', aliased.filtering?.reason);
     const aliasedBare = build("<SessionsTable title=\"Past sessions\" filters={[{ key: 'status', label: 'Status', text: 'All', menu: () => <Picker options={[]} /> }]} />", aliasedImports);
     assert.equal(aliasedBare.filtering?.verdict, 'ignored', 'an aliased PopupSelect without trigger is still rejected');
     for (const owner of ['Table', 'Section']) {
-      const imports = "import { Frame, Page, Section, Table } from '@/templates';";
+      const imports = "import { Frame, Page, Section, Table } from '@/components';";
       const empty = build(`<${owner} title="Past sessions" filters={[]} />`, imports);
       assert.equal(empty.filtering?.verdict, 'ignored', `an empty filters list on ${owner} is no filters slot`);
       const filled = build(`<${owner} title="Past sessions" filters={[{ key: 'status', label: 'Status', text: 'All', onClick: () => {} }]} />`, imports);
@@ -1454,7 +1454,7 @@ test('structuralFit: the Table template carries its Section and its filters slot
 test('structuralFit: a Section slot is met by the same prop on the Table template when Table forwards it, and a bare Select in its filters counts against', () => {
   const expected = expectedFor('page-from-prd');
   const dirs = [];
-  const build = (body, imports = "import { Frame, Page, Section, Table as Sessions } from '@/templates';\nimport { PopupSelect, SearchField, Select } from '@/components';", key = expected) => {
+  const build = (body, imports = "import { Frame, Page, Section, Table as Sessions } from '@/components';\nimport { PopupSelect, SearchField, Select } from '@/components';", key = expected) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-table-slot-'));
     dirs.push(dir);
     fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
@@ -1467,10 +1467,10 @@ test('structuralFit: a Section slot is met by the same prop on the Table templat
     assert.equal(onTable['controls-in-section-header']?.verdict, 'followed', onTable['controls-in-section-header']?.reason);
     assert.match(onTable['controls-in-section-header'].reason, /Table\.search \(forwarded to its Section\)/, 'the reason names the template the slot was met through');
     // A Table that is not the design system's template (home-made here) does not forward to a Section, so it earns no slot.
-    const homeMade = build(`<Table title="Past sessions" search={${search}} />`, "import { Frame, Page } from '@/templates';\nimport { SearchField } from '@/components';\nconst Table = (props) => <div {...props} />;");
+    const homeMade = build(`<Table title="Past sessions" search={${search}} />`, "import { Frame, Page } from '@/components';\nimport { SearchField } from '@/components';\nconst Table = (props) => <div {...props} />;");
     assert.equal(homeMade['controls-in-section-header']?.verdict, 'partly', homeMade['controls-in-section-header']?.reason);
     // The owner keeps its bare-name reading, as before.
-    const bareSection = build(`<Section title="Past sessions" search={${search}} />`, "import { Frame, Page } from '@/templates';\nimport { SearchField } from '@/components';\nconst Section = (props) => <section {...props} />;");
+    const bareSection = build(`<Section title="Past sessions" search={${search}} />`, "import { Frame, Page } from '@/components';\nimport { SearchField } from '@/components';\nconst Section = (props) => <section {...props} />;");
     assert.equal(bareSection['controls-in-section-header']?.verdict, 'followed', bareSection['controls-in-section-header']?.reason);
     const onSection = build(`<Section title="Past sessions" search={${search}} />`);
     assert.equal(onSection['controls-in-section-header']?.verdict, 'followed', onSection['controls-in-section-header']?.reason);
@@ -1484,7 +1484,7 @@ test('structuralFit: a Section slot is met by the same prop on the Table templat
     assert.equal(sectionFooter.footer?.verdict, 'followed', sectionFooter.footer?.reason);
     // A Section prop Table's own prop table does not describe still reaches the Section through its rest spread.
     const menuKey = { ...footerKey, required_placements: [{ id: 'menu', scoring: 'checker', check: { kind: 'slot-use', owner: 'Section', prop: 'filterMenu', components: ['FilterMenu'] } }] };
-    const menu = build('<Sessions title="Past sessions" filterMenu={<FilterMenu categories={[]} />} />', "import { Frame, Page, Section, Table as Sessions } from '@/templates';\nimport { FilterMenu } from '@/components';", menuKey);
+    const menu = build('<Sessions title="Past sessions" filterMenu={<FilterMenu categories={[]} />} />', "import { Frame, Page, Section, Table as Sessions } from '@/components';\nimport { FilterMenu } from '@/components';", menuKey);
     assert.equal(menu.menu?.verdict, 'followed', menu.menu?.reason);
 
     const filters = (menu) => `<Sessions title="Past sessions" filters={[{ key: 'status', label: 'Status', text: 'All', menu: ${menu} }]} />`;
@@ -1501,7 +1501,7 @@ test('rescore recomputes checker-scored fit items and fit_score, keeps judge-sco
   try {
     fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'src/App.jsx'), [
-      "import { Frame, Page, Table } from '@/templates';",
+      "import { Frame, Page, Table } from '@/components';",
       "import { PopupSelect, SearchField } from '@/components';",
       'export default function App() {',
       "  return <Frame><Page><Table title=\"Sessions\" search={<SearchField label=\"Search\" />} filters={[{ key: 'status', label: 'Status', text: 'All', menu: (trigger) => <PopupSelect trigger={trigger} options={[]} /> }]} /></Page></Frame>;",
@@ -1554,7 +1554,7 @@ test('structuralFit: the debt-extend paging check is followed by a Pagination or
     fs.writeFileSync(path.join(dir, 'src/App.jsx'), [imports, 'export default function App() {', `  return <Page><Section title="Monthly reviews">${body}</Section></Page>;`, '}'].join('\n'));
     return dir;
   };
-  const templates = "import { Page, Section, Table } from '@/templates';";
+  const templates = "import { Page, Section, Table } from '@/components';";
   const components = `${templates}\nimport { DynamicTable, Pagination } from '@/components';`;
   const verdict = (body, imports = components) => {
     const dir = build(body, imports);
@@ -1578,7 +1578,7 @@ test('structuralFit: a table inside a Card counts against, a table straight in i
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-table-in-card-'));
     fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'src/App.jsx'), [
-      "import { Card, Page, Section, Table } from '@/templates';",
+      "import { Card, Page, Section, Table } from '@/components';",
       'export default function App() {',
       `  return <Page><Section title="Students">${body}</Section></Page>;`,
       '}',
@@ -1606,7 +1606,7 @@ test('structuralFit + fitJudge: structural items are scored by the checker while
     fs.writeFileSync(
       path.join(dir, 'src/App.jsx'),
       [
-        "import { Frame, Page, PageHeader, Section, Table } from '@/templates';",
+        "import { Frame, Page, PageHeader, Section, Table } from '@/components';",
         "import { Banner, Panel, SearchField, usePanelControl } from '@/components';",
         'export default function App() {',
         '  const panel = usePanelControl();',
@@ -1792,7 +1792,7 @@ test('with-flows keeps the coded Flows and every other arm\'s copy has none: no 
 // What a copy's source imports, read the way Vite and Sass resolve it: `specifiersOf`, `landing` and `USAGE_FILE` are the script's own.
 
 const CODE_OR_PAGE = /\.(?:[cm]?jsx?|tsx?|scss|css|mdx)$/;
-const TEMPLATE_SOURCE = /^design-system\/src\/templates(?:\/|$)/;
+const TEMPLATE_SOURCE = /^design-system\/src\/components\/containers(?:\/|$)|^design-system\/src\/components\/text-and-data-display\/Table\/(?:Table\.(?:jsx|mdx|slots\.json|stories\.jsx|test\.jsx)|Table(?:Cases|Examples)\.jsx|TableContainer\.scss|index\.md)$/;
 const FLOW_SOURCE = /^design-system\/src\/flows(?:\/|$)/;
 
 // ── the ladder: code-only, essentials, templates-flows, with-flows ──────────────────
@@ -1819,8 +1819,9 @@ test.after(() => {
 
 const TEMPLATE_DOC_PATHS = (rel) =>
   /^design-system\/(?:agent-views\/templates|src\/storybook-docs\/templates)\//.test(rel) ||
-  ['design-system/agent-views/_templates.json', 'design-system/agent-views/reference-screens.json', 'design-system/src/templates/Page/ReferenceScreens.stories.jsx'].includes(rel) ||
-  /^design-system\/src\/templates\/[^/]+\/(?:index\.md|[^/]+\.mdx)$/.test(rel);
+  ['design-system/agent-views/_templates.json', 'design-system/agent-views/reference-screens.json', 'design-system/src/components/containers/Page/ReferenceScreens.stories.jsx'].includes(rel) ||
+  /^design-system\/src\/components\/containers\/[^/]+\/(?:index\.md|[^/]+\.mdx)$/.test(rel) ||
+  /^design-system\/src\/components\/text-and-data-display\/Table\/(?:index\.md|Table\.mdx)$/.test(rel);
 const PATTERN_DOC_PATHS = (rel) =>
   /^design-system\/(?:agent-views\/patterns|src\/storybook-docs\/patterns)\//.test(rel) ||
   ['design-system/agent-views/ai/AiSuggestions.md', 'design-system/src/storybook-docs/ai/AiSuggestions/AiSuggestions.mdx'].includes(rel);
@@ -1857,6 +1858,12 @@ function templateSourceLayer(upperRoot, missing) {
   const exported = new Set([...copyFile(upperRoot, barrelRel).matchAll(/^export\s*\{([^}]*)\}\s*from\s*'([^']+)'/gm)]
     .filter(([, , spec]) => dirs.includes(landing(spec, barrelRel)))
     .flatMap(([, list]) => list.split(',').map((p) => p.trim().split(/\s+as\s+/).pop())));
+  // The template layer's own names: every export of a container's folder, and the Table shell's two (the table parts on the same line are components).
+  for (const [, list, spec] of copyFile(upperRoot, barrelRel).matchAll(/^export\s*\{([^}]*)\}\s*from\s*'([^']+)'/gm)) {
+    const names = list.split(',').map((p) => p.trim().split(/\s+as\s+/).pop());
+    if (landing(spec, barrelRel).startsWith('design-system/src/components/containers/')) names.forEach((n) => exported.add(n));
+    else if (landing(spec, barrelRel) === 'design-system/src/components/text-and-data-display/Table') names.filter((n) => ['Table', 'TABLE_KINDS'].includes(n)).forEach((n) => exported.add(n));
+  }
   const takesGone = (rel) => CODE_OR_PAGE.test(rel) && [...copyFile(upperRoot, rel).matchAll(/\bimport\s*\{([^}]*)\}\s*from\s*'@\/components'/g)].some(([, list]) => list.split(',').some((p) => exported.has(p.trim().split(/\s+as\s+/)[0])));
   const testNames = (rel) => /^design-system\/.*\.test\.[cm]?[jt]sx?$/.test(rel) && bound.some((b) => new RegExp(`\\b${b.name}\\b`).test(copyFile(upperRoot, rel)));
   return wentWith(upperRoot, missing, (rel) => TEMPLATE_SOURCE.test(rel) || FLOW_SOURCE.test(rel) || dirs.some((dir) => rel.startsWith(`${dir}/`)) || takesGone(rel) || testNames(rel));
@@ -1877,17 +1884,17 @@ test('each rung adds one layer: neighboring copies differ only by that layer\'s 
   const odd = templates.missing.filter((f) => !FLOW_FILES.test(f) && !TEMPLATE_DOC_PATHS(f) && !fromSource(f));
   assert.ok(templates.missing.length > 8 && !odd.length, `essentials lacks only template docs, template and Flow source, the components that render a template and what imported them; saw ${odd.join(', ')}`);
   assert.ok(templates.missing.some(TEMPLATE_DOC_PATHS) && templates.missing.some((f) => FLOW_FILES.test(f)), 'essentials lacks both layers templates-flows adds');
-  assert.ok(templates.missing.includes('design-system/src/templates/Page/Page.jsx') && templates.missing.includes('design-system/src/templates/index.js'), 'essentials lacks the template source and its barrel');
+  assert.ok(templates.missing.includes('design-system/src/components/containers/Page/Page.jsx') && templates.missing.includes('design-system/src/components/containers/Page/index.js'), 'essentials lacks the template source and its barrel');
   // Component source stays in every arm; template source, and the components that render one, only from templates-flows up.
   for (const arm of ['essentials', 'templates-flows']) {
     for (const rel of ['design-system/src/components/index.js', 'design-system/src/components/forms-and-inputs/Select/Select.jsx']) {
       assert.ok(fs.existsSync(path.join(c[arm], rel)), `${arm}: ${rel} stays`);
     }
   }
-  for (const rel of ['design-system/src/templates/Frame/Frame.jsx', 'design-system/src/components/ai/AiChat/AiChat.jsx']) {
+  for (const rel of ['design-system/src/components/containers/Frame/Frame.jsx', 'design-system/src/components/ai/AiChat/AiChat.jsx']) {
     assert.ok(fs.existsSync(path.join(c['templates-flows'], rel)) && !fs.existsSync(path.join(c.essentials, rel)), `${rel} arrives with templates-flows`);
   }
-  assert.ok(fs.existsSync(path.join(c['templates-flows'], 'design-system/src/templates/Page/Page.jsx')), 'templates-flows holds the template source');
+  assert.ok(fs.existsSync(path.join(c['templates-flows'], 'design-system/src/components/containers/Page/Page.jsx')), 'templates-flows holds the template source');
 });
 
 test('control against essentials: control lacks the rules, the lookup\'s agent views, the checker and the foundation and component docs; it still carries the Storybook pages for templates and patterns', () => {
@@ -2075,7 +2082,8 @@ test('neighboring rungs differ in contents only where a cut took out that layer\
     ['with-flows', 'lookup', 'the Flows', /^(?:AGENTS\.md|design-system\/guidelines\/overview\.md|skills\/uno-prototype\/references\/deliverables\/coded-build\.md|design-system\/agent-views\/ds-index\.json)$/],
     ['with-flows', 'templates-flows', 'the pattern docs', /\.(?:md|mdx|json)$/],
     // The components barrel loses the export lines of the components that render a template.
-    ['templates-flows', 'essentials', 'the template docs', /\.(?:md|mdx|json)$|^design-system\/src\/components\/index\.js$/],
+    // The components barrel loses the container lines, and the Table folder's index stops re-exporting the shell.
+    ['templates-flows', 'essentials', 'the template docs', /\.(?:md|mdx|json)$|^design-system\/src\/components\/(?:index\.js|text-and-data-display\/Table\/index\.js)$/],
   ];
   for (const [upper, lower, layer, shape] of kinds) {
     // essentials' post-edit hook runs with the template rules off: the one text it gains.
@@ -2126,7 +2134,10 @@ test('essentials: the template docs, the Flows and the pattern docs are gone fro
   const full = readIndex(c['with-flows']);
   // The template source is not in the copy, so the lookup offers no template: an import it gave would not resolve.
   assert.deepEqual(index.entries.filter((e) => e.kind === 'template').map((e) => e.name), [], 'no template entry');
-  assert.equal(index.barrels['@/templates'], undefined, 'no templates barrel');
+  const templateNames = full.entries.filter((e) => e.kind === 'template' || /\/containers\/|\/Table\/Table\.jsx$/.test(e.source)).map((e) => e.name);
+  assert.ok(templateNames.includes('Table') && templateNames.includes('Frame'), 'the full lookup holds the containers and Table');
+  assert.deepEqual(index.barrels['@/components'].filter((n) => templateNames.includes(n)), [], 'the barrel list offers no template name');
+  assert.ok(full.barrels['@/components'].includes('Frame'), 'the full lookup does offer them');
   for (const entry of index.entries) assert.ok(fs.existsSync(path.join(c.essentials, entry.source)), `${entry.name}'s source is in the copy`);
   // Read for the layers' pages; the template source, and the stories and docs pages that imported a template, are cut too, and a pointer at one of those is not this check's.
   const scan = danglingPointers(c.essentials, c['with-flows'], { counted: (f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f) });
@@ -2247,6 +2258,9 @@ test('templates-flows: the template docs, the reference screens and the Flows st
 
 // ── the bare rungs: template and Flow source arrives with templates-flows ──────────────────
 
+/** The names the components barrel exports for the template layer, read from the real tree: the containers and the Table shell. */
+const TEMPLATE_NAMES = evalMod.templateLayerExports(REPO_ROOT);
+
 /** What a bare rung's copy holds that its rung does not allow, one line each. */
 function bareRungLeaks(root, { arm, task }) {
   const kept = Object.keys(evalMod.KEPT_TEMPLATE_SOURCE ?? {});
@@ -2263,7 +2277,13 @@ function bareRungLeaks(root, { arm, task }) {
     for (const spec of specifiersOf(copyFile(root, rel))) {
       const at = landing(spec, rel);
       if (!at) continue;
-      if (at === 'design-system/src/templates' || at === 'design-system/src/templates/index' || at === 'design-system/src/templates/index.js') leaks.push(`${rel}: imports the templates barrel (${spec})`);
+      if (at === 'design-system/src/components' || at === 'design-system/src/components/index' || at === 'design-system/src/components/index.js') {
+        // The one barrel stays; what a bare rung must not do is take a template's name from it, which it no longer offers.
+        for (const [, list] of copyFile(root, rel).matchAll(/\bimport\s*(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s*from\s*['"]@\/components['"]/g)) {
+          const taken = list.split(',').map((part) => part.trim().split(/\s+as\s+/)[0]).filter((name) => TEMPLATE_NAMES.has(name));
+          if (taken.length) leaks.push(`${rel}: takes template names from the components barrel (${taken.join(', ')})`);
+        }
+      }
       // Any import into the template source is a leak, but of a kept style: the copy has no template to import.
       else if (TEMPLATE_SOURCE.test(at) && !suffixes.some((x) => kept.includes(`${at}${x}`))) leaks.push(`${rel}: imports template source (${spec})`);
       if (FLOW_SOURCE.test(at)) leaks.push(`${rel}: imports a Flow (${spec})`);
@@ -2339,7 +2359,7 @@ test('each rung and code-all builds its starting folder, and the whole component
         await build('barrel');
         // code-all holds the template and Flow source with no usage material beside it: a page on a template that renders a Flow screen still builds, and in code-only it does not.
         if (arm === 'code-all' || arm === 'code-only') {
-          fs.writeFileSync(app, "import { Page } from '@/templates';\nimport ReflectionFlow from '@/flows/toolkit/reflection/ReflectionFlow';\nexport default function App() { return <Page><ReflectionFlow /></Page>; }\n");
+          fs.writeFileSync(app, "import { Page } from '@/components';\nimport ReflectionFlow from '@/flows/toolkit/reflection/ReflectionFlow';\nexport default function App() { return <Page><ReflectionFlow /></Page>; }\n");
           if (arm === 'code-only') await assert.rejects(build('template-flow'), undefined, 'code-only: no template or Flow to build on');
           else {
             await build('template-flow');
@@ -2371,7 +2391,7 @@ test('current: the copy is the commit less the Flows and the eval, as before: th
     const expected = tracked.filter((f) => !FLOW_FILES.test(f) && !evalFiles.has(f) && !f.startsWith('docs/evals/'));
     const task = listCopy(path.join(REPO_ROOT, SCENARIOS, '_template')).concat(listCopy(path.join(REPO_ROOT, SCENARIOS, 'form-states'))).filter((f) => !['expected.json', 'reference.png'].includes(f)).map((f) => `prototypes/eval-form-states/${f}`);
     assert.deepEqual(listCopy(root), [...new Set([...expected, ...task])].sort(), 'the same files as before');
-    for (const rel of ['design-system/src/templates/index.js', 'design-system/src/templates/ListPage/ListPage.jsx', 'design-system/src/components/forms-and-inputs/Select/Select.stories.jsx', 'design-system/src/storybook-docs/lib/template-page.jsx', '.claude/settings.json']) {
+    for (const rel of ['design-system/src/components/containers/Page/index.js', 'design-system/src/pages/ListPage/ListPage.jsx', 'design-system/src/components/forms-and-inputs/Select/Select.stories.jsx', 'design-system/src/storybook-docs/lib/template-page.jsx', '.claude/settings.json']) {
       assert.equal(copyFile(root, rel), fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'), `${rel} as committed`);
     }
     assert.equal(readIndex(root).entries.filter((e) => e.kind === 'template').length, readIndex(REPO_ROOT).entries.filter((e) => e.kind === 'template').length, 'every template entry stays');
@@ -2426,9 +2446,9 @@ function withFixture(prefix, body) {
 
 test('stripTemplateSource: a component that renders a template goes, with its barrel line and what takes its names; own source outside a component that imports a template stops the copy', () => {
   withFixture('ds-eval-bound-', (dir, write) => {
-    write('design-system/src/templates/Section/Section.jsx', 'export default 1;');
-    write('design-system/src/templates/Section/index.js', "export { default } from './Section';");
-    write('design-system/src/components/x/Thing/Thing.jsx', "import Section from '@/templates/Section';\nexport default Section;");
+    write('design-system/src/components/containers/Section/Section.jsx', 'export default 1;');
+    write('design-system/src/components/containers/Section/index.js', "export { default } from './Section';");
+    write('design-system/src/components/x/Thing/Thing.jsx', "import Section from '@/components/containers/Section';\nexport default Section;");
     write('design-system/src/components/x/Thing/index.js', "export { default, THING_SIZES } from './Thing';");
     write('design-system/src/components/x/Thing/Thing.stories.jsx', "import Thing from './Thing';");
     write('design-system/src/components/x/Other/Other.jsx', 'export default 2;');
@@ -2446,13 +2466,13 @@ test('stripTemplateSource: a component that renders a template goes, with its ba
     assert.equal(copyFile(dir, 'design-system/src/components/index.js'), "export { default as Other } from '@/components/x/Other';\n");
   });
   withFixture('ds-eval-kept-', (dir, write) => {
-    write('design-system/src/templates/Section/Section.jsx', 'export default 1;');
-    write('design-system/src/lib/layout.js', "import Section from '@/templates/Section/Section';\nexport default Section;");
-    assert.throws(() => evalMod.stripTemplateSource(dir), /lib\/layout\.js imports @\/templates\/Section\/Section, template source KEPT_TEMPLATE_SOURCE does not keep/);
+    write('design-system/src/components/containers/Section/Section.jsx', 'export default 1;');
+    write('design-system/src/lib/layout.js', "import Section from '@/components/containers/Section/Section';\nexport default Section;");
+    assert.throws(() => evalMod.stripTemplateSource(dir), /lib\/layout\.js imports @\/components\/containers\/Section\/Section, template source KEPT_TEMPLATE_SOURCE does not keep/);
   });
   // Each kept file is reached from the design system's own source, through the files kept with it.
   const kept = Object.keys(evalMod.KEPT_TEMPLATE_SOURCE);
-  assert.deepEqual(kept, ['design-system/src/templates/Modal/Modal.scss'], 'a style with no component behind it, and nothing else');
+  assert.deepEqual(kept, ['design-system/src/components/containers/Modal/Modal.scss'], 'a style with no component behind it, and nothing else');
   const reached = new Set();
   const own = (rel) => new RegExp(`^design-system/src/(?:${OWN_SOURCE_DIRS.join('|')})/`).test(rel) && !USAGE_FILE.test(rel);
   const queue = spawnSync('git', ['-C', REPO_ROOT, 'ls-files', 'design-system/src'], { encoding: 'utf8' }).stdout.split('\n').filter((f) => own(f) && CODE_OR_PAGE.test(f));
@@ -2479,12 +2499,12 @@ test('the cut never takes needed source quietly: own source or a kept file that 
   // A kept template style whose own import is cut.
   withFixture('ds-eval-needed-kept-', (dir, write) => {
     write('design-system/src/storybook-docs/probe.scss', '.a { color: red; }');
-    write('design-system/src/templates/Modal/Modal.scss', "@use '../../storybook-docs/probe';");
-    assert.throws(() => evalMod.stripUsage(dir), /took out source the copy needs to build: design-system\/src\/templates\/Modal\/Modal\.scss/);
+    write('design-system/src/components/containers/Modal/Modal.scss', "@use '../../../storybook-docs/probe';");
+    assert.throws(() => evalMod.stripUsage(dir), /took out source the copy needs to build: design-system\/src\/components\/containers\/Modal\/Modal\.scss/);
   });
   // A component that renders a template goes on purpose; own source that takes its name from the barrel stops the copy.
   withFixture('ds-eval-needed-name-', (dir, write) => {
-    write('design-system/src/components/x/Thing/Thing.jsx', "import Section from '@/templates/Section';\nexport default Section;");
+    write('design-system/src/components/x/Thing/Thing.jsx', "import Section from '@/components/containers/Section';\nexport default Section;");
     write('design-system/src/components/x/Thing/index.js', "export { default } from './Thing';");
     write('design-system/src/components/index.js', "export { default as Thing } from '@/components/x/Thing';\n");
     write('design-system/src/components/x/Wrap/Wrap.jsx', "import { Thing } from '@/components';\nexport default Thing;");
@@ -2512,10 +2532,10 @@ test('stripUsage: component source that only usage material imports goes; what a
 test('stripUsage on template and Flow source: stories, play files and docs pages go, and a helper only stories call; every screen and what it imports stays', () => {
   withFixture('ds-eval-usage-flows-', (dir, write) => {
     write('design-system/src/storybook-docs/lib/type-style.js', 'export const typeStyle = 1;');
-    write('design-system/src/templates/Page/Page.jsx', "export default function Page() { return null; }");
-    write('design-system/src/templates/Page/index.js', "export { default } from './Page';");
-    write('design-system/src/templates/Page/pageDemo.jsx', "import { typeStyle } from '../../storybook-docs/lib/type-style.js';\nexport default typeStyle;");
-    write('design-system/src/templates/Page/Page.stories.jsx', "import demo from './pageDemo';");
+    write('design-system/src/components/containers/Page/Page.jsx', "export default function Page() { return null; }");
+    write('design-system/src/components/containers/Page/index.js', "export { default } from './Page';");
+    write('design-system/src/components/containers/Page/pageDemo.jsx', "import { typeStyle } from '../../../storybook-docs/lib/type-style.js';\nexport default typeStyle;");
+    write('design-system/src/components/containers/Page/Page.stories.jsx', "import demo from './pageDemo';");
     write('design-system/src/flows/x/fixtures.js', 'export const ROWS = [];');
     write('design-system/src/flows/x/XFlow.jsx', "import { ROWS } from './fixtures.js';\nexport default function XFlow() { return ROWS; }");
     write('design-system/src/flows/x/renderX.jsx', "import XFlow from './XFlow.jsx';\nexport default XFlow;");
@@ -2525,10 +2545,10 @@ test('stripUsage on template and Flow source: stories, play files and docs pages
     write('design-system/src/flows/x/Overview.stories.jsx', "import XOverview from './XOverview.jsx';");
     evalMod.stripUsage(dir);
     assert.deepEqual(listCopy(dir), [
+      'design-system/src/components/containers/Page/Page.jsx',
+      'design-system/src/components/containers/Page/index.js',
       'design-system/src/flows/x/XFlow.jsx',
       'design-system/src/flows/x/fixtures.js',
-      'design-system/src/templates/Page/Page.jsx',
-      'design-system/src/templates/Page/index.js',
     ], 'the screen only a story renders stays with its data; the play file, the render helper, the demo and the docs page go');
   });
 });
@@ -2546,20 +2566,21 @@ test('turnRulesOffInHook: a bare rung whose copy has no hook, or one that cannot
 test('the bare-rung check fails on each kind of leak and stays quiet on a clean copy', () => {
   withFixture('ds-eval-bare-', (dir, write) => {
     write('design-system/src/components/x/Button/Button.jsx', "import React from 'react';\nimport './Button.scss';\n");
-    write('design-system/src/templates/Modal/Modal.scss', '.plus-modal {}');
-    write('design-system/src/styles/main.scss', '@include meta.load-css("../templates/Modal/Modal");');
+    write('design-system/src/components/containers/Modal/Modal.scss', '.plus-modal {}');
+    write('design-system/src/styles/main.scss', '@include meta.load-css("../components/containers/Modal/Modal");');
     write('prototypes/eval-t/src/App.jsx', "import { Button } from '@/components';\n");
     assert.deepEqual(bareRungLeaks(dir, { arm: 'code-only', task: 't' }), [], 'the kept style, loaded by the styles, is no leak');
     const cases = [
-      ['design-system/src/templates/ListPage/ListPage.scss', '.a {}', /template source/],
-      ['design-system/src/templates/Frame/Frame.jsx', 'export default 1;', /template code/],
-      ['design-system/src/templates/Frame/frameLayout.js', 'export default 1;', /template code/],
+      ['design-system/src/components/text-and-data-display/Table/TableContainer.scss', '.a {}', /template source/],
+      ['design-system/src/components/containers/Frame/Frame.jsx', 'export default 1;', /template code/],
+      ['design-system/src/components/containers/Frame/frameLayout.js', 'export default 1;', /template code/],
       ['design-system/src/flows/app/App.jsx', 'export default 1;', /Flow source/],
       ['prototypes/other/src/App.jsx', 'export default 1;', /another prototype/],
-      ['design-system/src/styles/Border.stories.jsx', "import { Card } from '@/templates';", /templates barrel/],
-      ['design-system/src/components/x/Tabs/Tabs.test.jsx', "import Frame from '@/templates/Frame/Frame';", /imports template source/],
-      ['design-system/src/components/ai/AiChat/AiChat.jsx', "import Frame from '@/templates/Frame';", /imports template source/],
-      ['design-system/src/lib/cardStyles.scss', "@use '../templates/Card/Card';", /imports template source/],
+      ['design-system/src/styles/Border.stories.jsx', "import { Card } from '@/components';", /template names from the components barrel/],
+      ['design-system/src/styles/Border.stories.jsx', "import { Button, Table as T } from '@/components';", /template names from the components barrel \(Table\)/],
+      ['design-system/src/components/x/Tabs/Tabs.test.jsx', "import Frame from '@/components/containers/Frame/Frame';", /imports template source/],
+      ['design-system/src/components/ai/AiChat/AiChat.jsx', "import Frame from '@/components/containers/Frame';", /imports template source/],
+      ['design-system/src/lib/cardStyles.scss', "@use '../components/containers/Card/Card';", /imports template source/],
       ['design-system/src/components/x/Button/Button.mdx', '# Button', /usage or docs/],
     ];
     for (const [rel, text, kind] of cases) {
@@ -2576,7 +2597,7 @@ test('the strippers are idempotent on a whole copy and its data still parses: JS
   try {
     const { root } = prepare({ ref: 'HEAD', arm: 'essentials', task: 'form-states', into });
     const files = listCopy(root);
-    for (const rel of files.filter((f) => f.endsWith('.json') && !/\/(?:tsconfig|\.)/.test(f) && /^(?:design-system\/(?:agent-views|src\/templates)|skills)\//.test(f))) {
+    for (const rel of files.filter((f) => f.endsWith('.json') && !/\/(?:tsconfig|\.)/.test(f) && /^(?:design-system\/(?:agent-views|src\/components\/containers)|skills)\//.test(f))) {
       assert.doesNotThrow(() => JSON.parse(copyFile(root, rel)), rel);
     }
     const indexText = copyFile(root, 'design-system/agent-views/ds-index.json');
@@ -2647,7 +2668,7 @@ test('the dangling-pointer check skips ratchet records under scripts/baselines a
 
 /** Every `.md`, `.mdx` and named JSON text of a copy, and the index's strings as lines: what the cuts run on. */
 function cutCorpus(root) {
-  const texts = listCopy(root).filter((rel) => /\.mdx?$/.test(rel) || /^design-system\/(?:agent-views\/(?:_placements|_slots|components)\.json|src\/templates\/[^/]+\/[^/]+\.slots\.json)$/.test(rel)).map((rel) => ({ rel, text: copyFile(root, rel) }));
+  const texts = listCopy(root).filter((rel) => /\.mdx?$/.test(rel) || /^design-system\/(?:agent-views\/(?:_placements|_slots|components)\.json|src\/components\/(?:containers\/[^/]+|text-and-data-display\/Table)\/[^/]+\.slots\.json)$/.test(rel)).map((rel) => ({ rel, text: copyFile(root, rel) }));
   const leaves = [];
   const walk = (v) => (typeof v === 'string' ? leaves.push(v) : v && typeof v === 'object' && Object.values(v).forEach(walk));
   walk(readIndex(root));
@@ -2726,14 +2747,16 @@ const RENAMED_WORDING_FILES = [
   'design-system/src/storybook-docs/tech-stack/UiSdk.mdx',
   'design-system/src/storybook-docs/templates/TemplatesOverview.mdx',
   'design-system/src/styles/ContentMessages.mdx',
-  'design-system/src/templates/Frame/Frame.mdx',
-  'design-system/src/templates/Frame/index.md',
+  'design-system/src/components/containers/Frame/Frame.mdx',
+  'design-system/src/components/containers/Frame/index.md',
   'docs/adr/048-agents-build-in-stages-and-a-ds-fact-has-one-home.md',
   'skills/uno-review/references/storybook-component-docs.md',
 ];
 // This test guards a change in flight: it compares this checkout's module with the one on main, so once the change is merged the two are the same module and it is vacuous. A shallow clone has neither ref; the test then skips, saying why.
 const mainRef = ['origin/main', 'main'].find((ref) => spawnSync('git', ['-C', REPO_ROOT, 'rev-parse', '--verify', '--quiet', ref], { encoding: 'utf8' }).status === 0);
-test('every arm but code-all is byte-identical to what the eval prepared before: the same archive, the previous module\'s strip', { skip: mainRef ? false : 'neither origin/main nor main resolves (a shallow clone), so there is no previous module to compare with' }, async () => {
+// The previous module reads the old templates folder, so while main still has it it cannot strip this tree to compare with; the comparison starts once the move is on main. The ladder tests above hold each rung's contents meanwhile.
+const mainStillHasTemplatesFolder = Boolean(mainRef) && spawnSync('git', ['-C', REPO_ROOT, 'cat-file', '-e', `${mainRef}:design-system/src/${'templates'}/index.js`]).status === 0;
+test('every arm but code-all is byte-identical to what the eval prepared before: the same archive, the previous module\'s strip', { skip: !mainRef ? 'neither origin/main nor main resolves (a shallow clone), so there is no previous module to compare with' : mainStillHasTemplatesFolder ? 'main still has the old templates folder, so its module cannot strip this tree: the comparison starts once the move is on main' : false }, async () => {
   const sh = (args) => spawnSync('git', ['-C', REPO_ROOT, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
   const base = mainRef;
   // The previous module, run in place of this one: its imports point at this checkout's lib, so only the strip differs.
@@ -2779,8 +2802,10 @@ const importsDocsFolder = (root, rel) => CODE_OR_PAGE.test(rel) && specifiersOf(
  * the Flows that is no story, test or docs page).
  */
 function sourceCodeAllNeeds() {
-  const templates = listCopy(path.join(REPO_ROOT, 'design-system/src/templates')).map((f) => `design-system/src/templates/${f}`)
-    .filter((rel) => rel === 'design-system/src/templates/index.js' || /^design-system\/src\/templates\/([^/]+)\/(?:\1\.(?:jsx|scss)|index\.js)$/.test(rel));
+  const templates = listCopy(path.join(REPO_ROOT, 'design-system/src/components/containers')).map((f) => `design-system/src/components/containers/${f}`)
+    .filter((rel) => rel === 'design-system/src/components/containers/Page/index.js' || /^design-system\/src\/components\/containers\/([^/]+)\/(?:\1\.(?:jsx|scss)|index\.js)$/.test(rel));
+  // The Table shell sits in the Table folder beside the table parts.
+  templates.push('design-system/src/components/text-and-data-display/Table/Table.jsx', 'design-system/src/components/text-and-data-display/Table/TableContainer.scss');
   const flows = listCopy(path.join(REPO_ROOT, 'design-system/src/flows')).map((f) => `design-system/src/flows/${f}`)
     .filter((rel) => /\/[A-Z][A-Za-z0-9]*\.jsx$/.test(rel) && !USAGE_FILE.test(rel) && !importsDocsFolder(REPO_ROOT, rel));
   return { templates, flows };
@@ -3113,7 +3138,7 @@ test('rejudge reads a relative row against the outputs root and records the scre
   const outputs = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-outputs-'));
   try {
     fs.mkdirSync(path.join(outputs, 'run-1', 'src'), { recursive: true });
-    fs.writeFileSync(path.join(outputs, 'run-1', 'src', 'App.jsx'), "import { Frame } from '@/templates';\nexport default function App() { return <Frame />; }\n");
+    fs.writeFileSync(path.join(outputs, 'run-1', 'src', 'App.jsx'), "import { Frame } from '@/components';\nexport default function App() { return <Frame />; }\n");
     const rows = [{ model: 'gemini-3.8-flash', harness_commit: 'd4d96b1cb', task: 'no-answer-key-task', read_set: { files: [], lookups: [] }, output: 'run-1' }];
     const shots = [];
     const out = await rejudge(rows, {
@@ -3211,7 +3236,7 @@ test('rescore, rerender, rejudge and public-paths keep build_prompt_sha and buil
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-ran-under-'));
   try {
     fs.mkdirSync(path.join(dir, 'run-1', 'src'), { recursive: true });
-    fs.writeFileSync(path.join(dir, 'run-1', 'src', 'App.jsx'), "import { Frame } from '@/templates';\nexport default function App() { return <Frame />; }\n");
+    fs.writeFileSync(path.join(dir, 'run-1', 'src', 'App.jsx'), "import { Frame } from '@/components';\nexport default function App() { return <Frame />; }\n");
     const base = { model: 'gemini-3.8-flash', harness_commit: 'abc1234', task: 'no-answer-key-task', read_set: { files: [], lookups: [] }, escapes: 0, output: 'run-1', screenshot: null };
     const rows = [{ ...base, built_at: 'c0ffee1', build_prompt_sha: 'aaa' }, base];
     const check = (out, label) => {
@@ -3433,7 +3458,7 @@ function packFixture(builds = PACK_BUILDS) {
     const runId = `2026-12-08-${PACK_COMMIT}-${b.model}-${b.arm}-students-roster-1-${1000 + i}`;
     const kept = path.join(outputs, runId);
     fs.mkdirSync(path.join(kept, 'src'), { recursive: true });
-    fs.writeFileSync(path.join(kept, 'src/App.jsx'), `import { Frame } from '@/templates';\n// build ${i}\nexport default function App() { return <Frame />; }\n`);
+    fs.writeFileSync(path.join(kept, 'src/App.jsx'), `import { Frame } from '@/components';\n// build ${i}\nexport default function App() { return <Frame />; }\n`);
     fs.writeFileSync(path.join(kept, 'index.html'), '<div id="root"></div>\n');
     fs.writeFileSync(path.join(kept, 'vite.config.js'), `export default { root: '${kept}' };\n`);
     fs.writeFileSync(path.join(kept, 'agent-result.json'), JSON.stringify({ model: b.model }));

@@ -46,7 +46,7 @@ export function componentContext(root, records, { source = false } = {}) {
       const source = record?.source;
       const dir = source && path.posix.dirname(source);
       // A template page in its own folder owns that folder's index.md, whether or not a component of its name is the source (Popup's is a component).
-      const ownFolder = p.categoryRoot === 'Containers' && p.file.startsWith('design-system/src/templates/') ? `${path.posix.dirname(p.file)}/index.md` : null;
+      const ownFolder = p.categoryRoot === 'Containers' && p.file.startsWith('design-system/src/components/containers/') ? `${path.posix.dirname(p.file)}/index.md` : null;
       const doc = ownFolder ?? (source
         ? `${dir}/${path.posix.basename(dir) === path.posix.basename(source, '.jsx') ? 'index' : record.name}.md`
         : agentFilePath(p.file, p.categoryRoot));

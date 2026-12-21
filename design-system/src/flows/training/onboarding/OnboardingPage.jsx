@@ -1,8 +1,18 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Icon, Link, ProgressBar, Sidebar, Skeleton, VisuallyHidden } from '@/components';
-import { Frame, Page, Section } from '@/templates';
+import {
+    Button,
+    Icon,
+    Link,
+    ProgressBar,
+    Sidebar,
+    Skeleton,
+    VisuallyHidden,
+    Frame,
+    Page,
+    Section,
+} from '@/components';
 
 import { LINK_OUTDENT } from '../../shared/linkOutdent.js';
 import { INBOX_COUNT, ONBOARDING_PAGE, modulesPageOf } from './fixtures.js';

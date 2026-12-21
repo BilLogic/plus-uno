@@ -1,8 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { Button, DropdownMenu, ButtonItem, Flag, FlagGroup, IconButton, ProgressBar, Range, Skeleton, StatusTag } from '@/components';
+import {
+    Button,
+    DropdownMenu,
+    ButtonItem,
+    Flag,
+    FlagGroup,
+    IconButton,
+    ProgressBar,
+    Range,
+    Skeleton,
+    StatusTag,
+    Section,
+} from '@/components';
 import { LoadRevealSlot, LoadThenReveal } from '@/lib/loadRevealMotion';
-import { Section } from '@/templates';
 import { HeaderSearch } from '@/storybook-docs/lib/section-header.jsx';
 import { StudentsTable, useLayerMount } from '@/storybook-docs/lib/view-bar.jsx';
 import { typeStyle } from '../../lib/type-style.js';

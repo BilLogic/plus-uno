@@ -115,16 +115,23 @@ test('check:registry fails on an injected unshippable import', () => {
 });
 
 const withPatternsAndCharts = (extra = {}) => fixture({
-  [`${L}/templates/index.js`]: "export { default as Frame } from './Frame';\nexport { default as Section } from './Section';\n",
-  'design-system/agent-views/_templates.json': JSON.stringify({ templates: [{ group: 'Templates', name: 'Frame', use: 'x' }, { group: 'Section', name: 'Section', use: 'x' }] }),
-  [`${L}/templates/Frame/index.js`]: "export { default } from './Frame';\n",
-  [`${L}/templates/Frame/Frame.jsx`]: "import { Button } from '@/components';\nimport Section from '../Section';\nimport './Frame.scss';\nexport default () => [Button, Section];\n",
-  [`${L}/templates/Frame/Frame.scss`]: '.f { color: red; }\n',
-  [`${L}/templates/Frame/Frame.examples.jsx`]: "import x from '@/storybook-docs/x';\nexport default x;\n",
+  [`${L}/components/index.js`]: "export { default as Button } from '@/components/g/Button';\nexport { default as Frame } from '@/components/containers/Frame';\nexport { default as Section } from '@/components/containers/Section';\n",
+  'design-system/agent-views/components/index.md': [
+    '- [Button](../../src/components/g/Button/index.md)',
+    '- [Frame](../../src/components/containers/Frame/index.md)',
+    '- [Section](../../src/components/containers/Section/index.md)',
+    '',
+  ].join('\n'),
+  [`${L}/components/g/Button/index.js`]: "export { default } from './Button';\n",
+  [`${L}/components/g/Button/Button.jsx`]: 'export default 1;\n',
+  [`${L}/components/containers/Frame/index.js`]: "export { default } from './Frame';\n",
+  [`${L}/components/containers/Frame/Frame.jsx`]: "import Button from '../../g/Button';\nimport Section from '../Section';\nimport './Frame.scss';\nexport default () => [Button, Section];\n",
+  [`${L}/components/containers/Frame/Frame.scss`]: '.f { color: red; }\n',
+  [`${L}/components/containers/Frame/Frame.examples.jsx`]: "import x from '@/storybook-docs/x';\nexport default x;\n",
   [`${L}/storybook-docs/x.js`]: 'export {};\n',
-  [`${L}/templates/Section/index.js`]: "export { default } from './Section';\n",
-  [`${L}/templates/Section/Section.jsx`]: 'export default 1;\n',
-  [`${L}/templates/ListPage/ListPage.jsx`]: "import { Frame, Section } from '@/templates';\nexport default () => [Frame, Section];\n",
+  [`${L}/components/containers/Section/index.js`]: "export { default } from './Section';\n",
+  [`${L}/components/containers/Section/Section.jsx`]: 'export default 1;\n',
+  [`${L}/pages/ListPage/ListPage.jsx`]: "import { Frame, Section } from '@/components';\nexport default () => [Frame, Section];\n",
   [`${L}/dataviz/index.js`]: "export { default as BarChart } from './comparison/BarChart/BarChart';\n",
   [`${L}/dataviz/chartTheme.js`]: "import { seriesColor } from './palette';\nexport default seriesColor;\n",
   [`${L}/dataviz/palette.js`]: 'export const seriesColor = 1;\n',
@@ -137,8 +144,8 @@ test('a pattern item carries its folder, not its examples, and depends on the co
   const { items, problems } = generate(withPatternsAndCharts(), 'v1');
   assert.deepEqual(problems, []);
   const frame = item(items, 'Frame');
-  assert.equal(frame.type, 'registry:component');
-  assert.deepEqual(frame.files.map((f) => f.target), ['plus-ds/templates/Frame/Frame.jsx', 'plus-ds/templates/Frame/Frame.scss', 'plus-ds/templates/Frame/index.js']);
+  assert.equal(frame.type, 'registry:ui');
+  assert.deepEqual(frame.files.map((f) => f.target), ['plus-ds/components/containers/Frame/Frame.jsx', 'plus-ds/components/containers/Frame/Frame.scss', 'plus-ds/components/containers/Frame/index.js']);
   assert.deepEqual(frame.registryDependencies, ['Button', 'Section']);
   assert.deepEqual(item(items, 'Section').registryDependencies, ['foundation'], 'a leaf item takes the foundation itself');
 });
@@ -148,7 +155,7 @@ test('a page template item brings its pattern items', () => {
   const tpl = item(items, 'ListPage');
   assert.equal(tpl.type, 'registry:page');
   assert.deepEqual(tpl.registryDependencies, ['Frame', 'Section']);
-  assert.deepEqual(tpl.files.map((f) => f.target), ['plus-ds/templates/ListPage/ListPage.jsx']);
+  assert.deepEqual(tpl.files.map((f) => f.target), ['plus-ds/pages/ListPage/ListPage.jsx']);
 });
 
 test('a chart item depends on the shared chart theme, which carries the helpers and the npm versions', () => {
@@ -163,12 +170,12 @@ test('a chart item depends on the shared chart theme, which carries the helpers 
 });
 
 test('a template that imports a retired part is refused', () => {
-  const root = withPatternsAndCharts({ [`${L}/templates/retired/Old.jsx`]: 'export const Old = 1;\n', [`${L}/templates/ListPage/ListPage.jsx`]: "import { Old } from '../../patterns/retired/Old';\nexport default Old;\n" });
+  const root = withPatternsAndCharts({ [`${L}/pages/retired/Old.jsx`]: 'export const Old = 1;\n', [`${L}/pages/ListPage/ListPage.jsx`]: "import { Old } from '../retired/Old';\nexport default Old;\n" });
   assert.ok(generate(root, 'v1').problems.some((p) => /ListPage\.jsx: imports .*retired\/Old/.test(p)));
 });
 
 test('a template that imports a reserved spec is refused', () => {
-  const root = withPatternsAndCharts({ [`${L}/specs/Old.jsx`]: 'export const Old = 1;\n', [`${L}/templates/ListPage/ListPage.jsx`]: "import { Old } from '../../specs/Old';\nexport default Old;\n" });
+  const root = withPatternsAndCharts({ [`${L}/specs/Old.jsx`]: 'export const Old = 1;\n', [`${L}/pages/ListPage/ListPage.jsx`]: "import { Old } from '../../specs/Old';\nexport default Old;\n" });
   assert.ok(generate(root, 'v1').problems.some((p) => /ListPage\.jsx: imports .*specs\/Old/.test(p)));
 });
 

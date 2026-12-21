@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, PageHeader, SectionMessage, Sidebar } from '@/components';
-import { Frame, Page } from '@/templates';
+import { Button, PageHeader, SectionMessage, Sidebar, Frame, Page } from '@/components';
 
 import ClipLibrarySection from './ClipLibrarySection.jsx';
 import { CLIPS, CLIPS_PAGE, MALIK_REED } from './fixtures.js';

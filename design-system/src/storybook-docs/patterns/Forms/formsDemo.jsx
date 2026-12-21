@@ -12,8 +12,10 @@ import {
     StatusTag,
     TextField,
     Toggle,
+    Frame,
+    Page,
+    Section,
 } from '@/components';
-import { Frame, Page, Section } from '@/templates';
 import { stepItems } from '@/storybook-docs/lib/multi-step-task.jsx';
 
 /** A form in steps: four or fewer run across the top; five or more go down a rail 256 wide. */

@@ -30,6 +30,7 @@ test('the components index lists every component the barrel exports', () => {
   const index = fs.readFileSync(INDEX, 'utf8');
   const components = barrelComponents();
   assert.ok(components.length > 40, `barrel read found only ${components.length} components`);
-  const missing = components.filter((name) => !new RegExp(`^- (\\[${name}\\]\\(|${name} — )`, 'm').test(index));
+  // A container or Table is listed in the Containers section, in a row or a line that links its page.
+  const missing = components.filter((name) => !new RegExp(`^- (\\[${name}\\]\\(|${name} — )|^(?:\\|[^|\\n]*\\|\\s*)?\\[\\x60${name}\\x60\\]\\(`, 'm').test(index));
   assert.deepEqual(missing, [], `absent from agent-views/components/index.md: ${missing.join(', ')}`);
 });

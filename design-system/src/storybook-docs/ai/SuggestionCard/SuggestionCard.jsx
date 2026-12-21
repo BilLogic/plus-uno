@@ -1,7 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Button, ButtonGroup, PROVENANCE_SOURCES, ProvenanceIndicator, StatusTag, TextField, VisuallyHidden } from '@/components';
-import { Card } from '@/templates';
+import {
+    Button,
+    ButtonGroup,
+    PROVENANCE_SOURCES,
+    ProvenanceIndicator,
+    StatusTag,
+    TextField,
+    VisuallyHidden,
+    Card,
+} from '@/components';
 import './SuggestionCard.scss';
 
 /**

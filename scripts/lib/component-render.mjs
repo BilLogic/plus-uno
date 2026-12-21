@@ -172,7 +172,7 @@ export function renderComponent(facts, docs, edges) {
   let d = `${GENERATED_HEADER}\n\n# ${facts.name}\n\n`;
   if (facts.summary) d += `${facts.summary}\n\n`;
   // A template page leads with what the template is and its types: the page's own lede, after the source's one-liner.
-  if (page?.intro && docs.path?.startsWith('design-system/src/templates/')) d += `${page.intro}\n\n`;
+  if (page?.intro && (docs.path?.startsWith('design-system/src/components/containers/') || docs.path?.endsWith('/Table/Table.mdx'))) d += `${page.intro}\n\n`;
   if (facts.aliases?.length) d += `Also asked as: ${facts.aliases.join(', ')}.\n\n`;
   if (facts.implementedAs) {
     d += `> Implemented as ${code(facts.implementedAs)} in the source and exported as ${code(facts.name)}. `;

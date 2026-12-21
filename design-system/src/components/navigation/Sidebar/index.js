@@ -10,3 +10,4 @@ export {
     OPEN_TABS_STORAGE_KEY,
     SIDEBAR_RECENT_TABS,
 } from './openTabs';
+export { useSidebarControl } from '@/lib/sidebarControl';

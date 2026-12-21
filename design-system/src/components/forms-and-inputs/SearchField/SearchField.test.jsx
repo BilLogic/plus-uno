@@ -3,8 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
-import { TextField } from '@/components';
-import { Modal } from '@/templates';
+import { TextField, Modal } from '@/components';
 import SearchField, { SearchFieldAction } from './SearchField';
 
 /**

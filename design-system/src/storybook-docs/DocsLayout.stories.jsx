@@ -9,10 +9,9 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Markdown } from "@storybook/addon-docs/blocks";
 import { ThemeProvider, ensure, themes } from "storybook/theming/emotion";
 
-import { Button, Dialog, DynamicTable, ProgressTracker, PromptStarters } from "@/components";
-import { Section } from "@/templates";
+import { Button, Dialog, DynamicTable, ProgressTracker, PromptStarters, Section } from "@/components";
 // A deep import on purpose: the Popup cases are docs staging, not part of a public barrel.
-import { FormInPopupCase } from "@/templates/Popup/PopupCases.jsx";
+import { FormInPopupCase } from "@/components/containers/Popup/PopupCases.jsx";
 import { AGENT_VIEW_MARKDOWN } from "./docs-tabs.jsx";
 import { DoDontPair, FigureScreen } from "./ds-docs-layout.jsx";
 

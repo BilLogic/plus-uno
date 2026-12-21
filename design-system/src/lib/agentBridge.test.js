@@ -40,7 +40,6 @@ describe('agentBridge', () => {
     it('is never imported or called by product components or templates', () => {
         const files = [
             ...listSourceFiles(path.join(DS_SRC, 'components')),
-            ...listSourceFiles(path.join(DS_SRC, 'templates')),
         ];
         const offenders = files.filter((file) => {
             const text = fs.readFileSync(file, 'utf8');

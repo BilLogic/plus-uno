@@ -20,7 +20,7 @@ export default { title: 'Flows/Area/Demo', component: DemoFlow };
 export const WholeFlow = {};
 `,
   [`${DIR}/DemoFlow.jsx`]: `import { Button } from '@/components';
-import { Frame } from '@/templates';
+import { Frame } from '@/components';
 export default () => <Frame><Button text="Go" /></Frame>;
 `,
   [`${DIR}/One.stories.jsx`]: `import DemoFlow from './DemoFlow.jsx';

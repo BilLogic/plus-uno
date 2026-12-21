@@ -1,6 +1,13 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Button, DynamicTable, Popup, SegmentedControl, Toggle } from '@/components';
-import { Page, Card } from '@/templates';
+import {
+    Button,
+    DynamicTable,
+    Popup,
+    SegmentedControl,
+    Toggle,
+    Page,
+    Card,
+} from '@/components';
 import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
 import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
 import { C, RefTable } from '@/storybook-docs/foundation-blocks.jsx';

@@ -532,10 +532,6 @@
           "reason": "draws Dropdown menu, which has the agent layer; the check reads only its own files"
         },
         {
-          "at": "Table",
-          "reason": "draws DynamicTable and TreeTable, which have the agent layer; the check reads only its own files"
-        },
-        {
           "at": "TimePicker",
           "reason": "draws Select, which has the agent layer; the check reads only its own files"
         }

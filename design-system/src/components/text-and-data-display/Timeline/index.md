@@ -68,7 +68,7 @@ Pass events newest first (`Timeline` renders items in the order given and never 
 - `TimelineChart`: for events plotted on a time axis.
 - `DynamicTable`: when people sort or compare many records.
 
-Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Tree` · `TreeTable` · `Waterfall`
+Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Table` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 

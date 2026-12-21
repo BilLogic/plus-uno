@@ -1,0 +1,966 @@
+import { DocsLink } from '@/storybook-docs/foundation-page.jsx';
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta } from '@storybook/addon-docs/blocks';
+import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
+
+import * as TableStories from './Table.stories.jsx';
+import * as StaticTableStories from '../StaticTable/StaticTable.stories.jsx';
+import * as DynamicTableStories from '../DynamicTable/DynamicTable.stories.jsx';
+import * as TreeTableStories from '../TreeTable/TreeTable.stories.jsx';
+import MotionSection from '@/storybook-docs/motion-section.jsx';
+import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    DoDontPair,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+import {
+    ClientPagedLongList,
+    ConsistentTreeColumns,
+    DroppedTreeColumns,
+    DynamicRoster,
+    EveryCellEmphasized,
+    ExpandOnPlainRowPress,
+    ExpandOnRowWithLink,
+    PlainTable,
+    FramedTable,
+    HelpfulEmptyTable,
+    LazyLoadedTree,
+    LeftAlignedNumbers,
+    MissingLoadChildren,
+    MissingSortKeyColumn,
+    RightAlignedNumbers,
+    RosterAsStatic,
+    ServerPagedTable,
+    SingleLineTruncatedCell,
+    SingleTitleColumn,
+    SortableKeyColumn,
+    TreeHierarchy,
+    TreeAsExpandable,
+    VagueEmptyTable,
+    WrappedTableCell,
+    CODE,
+} from './TableCases.jsx';
+
+export const rosterHeaders = [{ text: 'Session date', width: '30%' }, { text: 'Student', width: '40%' }, { text: 'Amount', align: 'number', width: '30%' }];
+export const sortHead = { cells: [{ key: 'student', content: 'Student', isSortable: true }, { key: 'date', content: 'Date', isSortable: true }] };
+export const keyedRows = [['Ava Thompson', 'Nov 2', 20261102], ['Marcus Lee', 'Oct 24', 20261024], ['Sofia Ramirez', 'Oct 9', 20261009]].map(([s, d, k]) => ({ key: s, cells: [{ key: s, content: s }, { key: k, content: d }] }));
+export const plainRows = [['Ava Thompson', 'Nov 2'], ['Marcus Lee', 'Oct 24'], ['Sofia Ramirez', 'Oct 9']].map(([s, d]) => ({ key: s, cells: [{ content: s }, { content: d }] }));
+export const treeHead = { cells: [{ key: 'name', content: 'Name' }, { key: 'type', content: 'Type' }] };
+export const treeItems = [{ id: 'a', cells: [{ content: 'Lincoln Middle' }, { content: 'School' }], children: [{ id: 'a1', cells: [{ content: 'Grade 7 · Math' }, { content: 'Class' }] }, { id: 'a2', cells: [{ content: 'Grade 8 · Math' }, { content: 'Class' }] }] }];
+export const lazyItems = [{ id: 'b', cells: [{ content: 'Roosevelt K-8' }, { content: 'School' }], hasChildren: true }];
+
+export const foldedFigmaMeta = {
+  "StaticTable": {
+    "source": "design-system/src/components/text-and-data-display/StaticTable/StaticTable.jsx",
+    "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/StaticTable",
+    "props": {
+      "size": {
+        "type": "enum",
+        "values": [
+          32,
+          40,
+          48
+        ]
+      },
+      "frame": {
+        "type": "enum",
+        "values": [
+          "plain",
+          "framed"
+        ]
+      },
+      "verticalLines": {
+        "type": "boolean"
+      },
+      "striped": {
+        "type": "boolean"
+      },
+      "hover": {
+        "type": "boolean"
+      },
+      "bordered": {
+        "type": "boolean"
+      }
+    },
+    "figma": {
+      "fileKey": "PHmUnivNcuL93FFbW41iQO",
+      "sets": [
+        {
+          "id": "static-table",
+          "name": "Static table",
+          "componentSetNodeId": "20095:12263",
+          "key": "62f0db56b0e7968554981844231f42a6400e628c",
+          "keyType": "COMPONENT_SET",
+          "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-12263",
+          "source": "manual",
+          "status": "verified",
+          "isComponentSet": true
+        }
+      ],
+      "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17156-122"
+    },
+    "view": {
+      "prefix": "Static table",
+      "rules": [
+        "Right-align numbers.",
+        "Name the record in one column.",
+        "Let a cell longer than its column end in an ellipsis with a Tooltip.",
+        "Keep a cell to one line."
+      ]
+    }
+  },
+  "DynamicTable": {
+    "source": "design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx",
+    "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/DynamicTable",
+    "figma": {
+      "fileKey": "PHmUnivNcuL93FFbW41iQO",
+      "sets": [
+        {
+          "id": "dynamic-table",
+          "name": "Dynamic table",
+          "componentSetNodeId": "20095:14282",
+          "key": "bbbd1962e4a903461eb31cd21b2fedf2b2f59d21",
+          "keyType": "COMPONENT_SET",
+          "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-14282",
+          "source": "manual",
+          "status": "verified",
+          "isComponentSet": true
+        }
+      ],
+      "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19685-27042"
+    },
+    "view": {
+      "prefix": "Dynamic table",
+      "rules": [
+        "Give a column a sortable key.",
+        "Say what an empty table is for.",
+        "Page a long list, and truncate each cell.",
+        "Page on the server when the list is long."
+      ]
+    }
+  },
+  "TreeTable": {
+    "source": "design-system/src/components/text-and-data-display/TreeTable/TreeTable.jsx",
+    "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/TreeTable",
+    "figma": {
+      "fileKey": "PHmUnivNcuL93FFbW41iQO",
+      "sets": [
+        {
+          "id": "tree-table",
+          "name": "Tree table",
+          "componentSetNodeId": "20095:15470",
+          "key": "43820d1554c12709e1e1f741025a716e392cedb3",
+          "keyType": "COMPONENT_SET",
+          "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-15470",
+          "source": "manual",
+          "status": "verified",
+          "isComponentSet": true
+        }
+      ],
+      "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19685-27043"
+    },
+    "view": {
+      "prefix": "Tree table",
+      "rules": [
+        "Keep every column at every level.",
+        "Load children late for a long tree.",
+        "Leave the row press for rows without controls."
+      ]
+    }
+  }
+};
+
+<Meta of={TableStories} tags={['dev']} />
+
+<DocsLanding
+    page="components-text-and-data-display-table"
+    eyebrow="Component"
+    title="Table"
+    purpose="How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state."
+    links={{
+        label: 'Uses',
+        items: [
+            { title: 'Section', href: './?path=/docs/components-containers-section--docs' },
+            { title: 'Pagination', href: './?path=/docs/components-navigation-pagination--docs' },
+        ],
+    }}
+/>
+
+`StaticTable`, `DynamicTable` and `TreeTable` are the components for the three table kinds; the template takes any of them.
+
+The examples on this page follow the toolbar's Color mode switch.
+
+<DocsTabs of={TableStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    figmaLink="https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21086"
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/Table"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Appearance
+
+<ComponentExample of={TableStories.StaticKind} title="Static table" description="People only read it. The Section header carries the title and the action, and the footer sits under the rows." />
+
+<ComponentExample of={TableStories.DynamicKind} title="Dynamic table" description="People sort, page or act on the rows. The Section header ends the Search row with the count, and the table draws its own footer." />
+
+<ComponentExample of={TableStories.TreeKind} title="Tree table" description="Rows nest under a parent, each level indented, with the columns kept." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
+
+<ComponentExample of={TableStories.EmptyState} title="Empty: nothing yet" description={<>With <code>empty</code>, <code>emptyState</code> sits in a sunken, card-rounded box in place of the table and footer, with a default action matching the title row.</>} />
+
+<ComponentExample of={TableStories.EmptyHiddenByFilter} title="Empty: hidden by filter" description="The Section title and filter bar stay above the box; clearing the filter reveals the rows." />
+
+<ComponentExample of={TableStories.EmptyNothingToCreate} title="Empty: nothing to create" description="When there is no create action, the empty state box shows the title and line alone." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Motion
+
+<MotionSection component="Table" tier="template" />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={TableStories.Interactive}
+    description={
+        <>
+            Use the table below to change props. The preview is rendered{' '}
+            <strong>inline</strong> while you scroll the docs page.
+        </>
+    }
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Static table
+
+Use a Static table when people only read it.
+
+### Static table overview
+
+<ComponentExample of={StaticTableStories.Overview} description={<>The default: 40 row size and the title column set.</>} />
+
+### Static table appearance
+
+<ComponentExample of={StaticTableStories.Striped} title="Striped" description={<>Alternate rows take a subtle ground. Striped and bordered are independent switches.</>} />
+
+<ComponentExample of={StaticTableStories.Bordered} title="Bordered" description="A line between every cell, at the 32 row size." />
+
+<ComponentExample of={StaticTableStories.FramedAndLines} title="Framed and lines" description="Plain is the default. Framed draws its own edge, for a table beside other content or in a modal body; vertical lines add a divider between columns." />
+
+### Static table row size
+
+<ComponentExample of={StaticTableStories.Sizes} title="Sizes" description={<>Rows are 32, 40 or 48 tall at minimum: pick by how much each row holds, not by screen width.</>} />
+
+### Static table cells
+
+<ComponentExample of={StaticTableStories.Cells} description={<>Text, a muted second line, wrapping, the title emphasis, text, number and icon alignment, an <code>elemBefore</code> slot, an error and a loading cell.</>} />
+
+### Static table head cells
+
+<ComponentExample of={StaticTableStories.HeadCells} description={<>The head cell holds a label and an optional type icon. It aligns as text, number or icon, and a label too long for its width ends in an ellipsis.</>} />
+
+<ComponentExample of={StaticTableStories.Overflow} title="Overflow: cells truncate" description="A cell longer than its column keeps one line and ends in an ellipsis; its full text opens in a Tooltip on hover and focus, only while it is clipped." />
+
+<ComponentExample of={StaticTableStories.OverflowWrappedHeader} title="Overflow: header wraps" description={<>A header takes more lines by default and is read whole. One that must stay on one line sets <code>shouldTruncate</code>.</>} />
+
+### Static table row states
+
+<ComponentExample of={StaticTableStories.RowStates} description={<>A row rests, is highlighted, selected or disabled.</>} />
+
+### Static table summary
+
+<ComponentExample of={StaticTableStories.Summary} description={<>The summary row closes the table with one calculation per column.</>} />
+
+### Static table default
+
+<ComponentExample of={StaticTableStories.Static} title="Static" description={<>A fixed grid people read: rows rest or are highlighted, and nothing hovers.</>} />
+
+### Static table state
+
+<ComponentExample of={StaticTableStories.Rest} title="Rest" description={<>A rest row is clear; a selected row is on the selected ground.</>} />
+
+<ComponentExample of={StaticTableStories.Hovered} title="Hovered" description={<>A Static table never hovers: a row under the pointer keeps its ground.</>} />
+
+<ComponentExample of={StaticTableStories.Pressed} title="Pressed" description={<>A Static table never presses: a row held down keeps its ground.</>} />
+
+<ComponentExample of={StaticTableStories.Focused} title="Focused" description={<>A row has no focus stop; Tab skips it.</>} />
+
+<ComponentExample of={StaticTableStories.Disabled} title="Disabled" description={<>The row takes the disabled ink, ignores the pointer and is <code>aria-disabled</code>.</>} />
+
+<ComponentExample of={StaticTableStories.Invalid} title="Invalid" description={<>A cell in the error state takes the danger ink.</>} />
+
+### Static table interactive playground
+
+<DocsInteractivePlayground of={StaticTableStories.Interactive} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Dynamic table
+
+Use a Dynamic table when people act on the rows.
+
+### Dynamic table overview
+
+<ComponentExample of={DynamicTableStories.Default} title="Default" description={<>Left alone the table holds its own sort and page. A head press sorts by the column's cell keys, and the footer states the range under a pager.</>} />
+
+### Dynamic table stateless
+
+<ComponentExample of={DynamicTableStories.Stateless} description={<>The page owns the sort and the page through <code>sortKey</code>, <code>sortOrder</code> and <code>page</code>. With <code>totalRows</code>, the rows are already one page from a server and the footer counts against the total.</>} />
+
+### Dynamic table body states
+
+<ComponentExample of={DynamicTableStories.States} description={<><code>empty</code> and <code>no results</code> replace the whole table (no head row, footer or pagination) with <code>EmptyState</code>; <code>loading</code> and <code>error</code> keep the head row and swap the body for one message row; <code>refreshing</code> keeps the rows at the loading opacity under a spinner.</>} />
+
+### Dynamic table empty state
+
+<ComponentExample of={DynamicTableStories.Empty} title="Empty" description={<>With no rows, a cleared filter or a new account, <code>emptyView</code> replaces the whole table with <code>EmptyState</code> inside the sunken empty box.</>} />
+
+<ComponentExample of={DynamicTableStories.NoResults} title="No results" description={<>With <code>state="no results"</code>, <code>noResultsView</code> replaces the whole table with <code>EmptyState</code> inside the sunken empty box.</>} />
+
+<ComponentExample of={DynamicTableStories.EmptyNothingYet} title="Empty box: nothing yet" description={<>Title, one line and a default button repeating the Section title row's primary action.</>} />
+
+<ComponentExample of={DynamicTableStories.EmptyHiddenByFilter} title="Empty box: hidden by filter" description={<>The Section title and filter row stay above the box; clearing the filter reveals the rows.</>} />
+
+<ComponentExample of={DynamicTableStories.EmptyNothingToCreate} title="Empty box: nothing to create" description={<>Title and one line only when there is nothing to create.</>} />
+
+### Dynamic table selection and the bulk bar
+
+<ComponentExample of={DynamicTableStories.Selection} title="Selection" description={<>A checkbox column as wide as the row is tall, with select-all in the head. While rows are selected, the head row becomes the bulk bar: select-all, mixed while only some rows are selected, then the count and up to three <code>bulkActions</code> at the start, with an overflow menu for the rest. There is no Clear; the checkboxes clear the selection and the head row comes back. The Section header stays put.</>} />
+
+### Dynamic table sticky header and frozen column
+
+<ComponentExample of={DynamicTableStories.StickyHeaderAndFrozenColumn} description={<>The head row stays pinned inside the table's own scroll region. The frozen column sits on an opaque surface and draws a stronger divider while the table scrolls sideways.</>} />
+
+### Dynamic table widths
+
+When columns set a `width`, the table is never narrower than its columns add up to: with less room it scrolls sideways inside its region and every column keeps its width. A column without one keeps a minimum, its own `minWidth` when it sets one. Freeze the first column with `isFrozen` to keep it in view while the table scrolls.
+
+<ComponentExample of={DynamicTableStories.Widths} description={<>Under 720 the table scrolls sideways instead of squeezing. Wider, the first column fills the room and the rest size to their content.</>} />
+
+<ComponentExample of={DynamicTableStories.ResizableColumns} title="Resizable columns" description={<>Set <code>isResizable</code> on a head cell to draw a handle on its end edge. Drag it, or focus it and use the arrow keys. The other columns hold still, the last column takes the room that is left, and <code>onColumnWidthsChange</code> gets a px width for every column but the last. Pass <code>columnWidths</code> to own them.</>} />
+
+<ComponentExample of={DynamicTableStories.Overflow} title="Overflow" description={<>A table pages instead of growing: the footer states the range under a pager. A cell too long for its column ends in an ellipsis with a Tooltip while it is clipped, and a link that names the record starts on the cell's text edge; a header wraps onto more lines, and one set to <code>shouldTruncate: true</code> stays on one line.</>} />
+
+### Dynamic table sortable head cells
+
+<ComponentExample of={DynamicTableStories.SortableHeadCells} description={<>A press asks for ascending, then descending, then no sort. The arrow shows on hover and focus, and a sorted column keeps it.</>} />
+
+### Dynamic table hidden column header
+
+<ComponentExample of={DynamicTableStories.HiddenColumnHeader} description={<>A column of row buttons can leave its heading undrawn: <code>isLabelHidden: true</code> on the head cell keeps <code>content</code> as the column's header for assistive technology, so the column is still announced as "Action". The cell keeps its <code>width</code>. Hide a header only where the cells say what the column holds; a sortable column stays operable, with its arrow showing and the button named by the hidden text.</>} />
+
+### Dynamic table state
+
+<ComponentExample of={DynamicTableStories.Rest} title="Rest" description={<>A sortable head cell is clear; its arrow shows on hover or focus.</>} />
+
+<ComponentExample of={DynamicTableStories.Hovered} title="Hovered" description={<>The head cell takes the subtle hovered step.</>} />
+
+<ComponentExample of={DynamicTableStories.Pressed} title="Pressed" description={<>The head cell takes the subtle pressed step.</>} />
+
+<ComponentExample of={DynamicTableStories.Focused} title="Focused" description="The sort button shows the focus ring inset in the cell, and the arrow appears." />
+
+<ComponentExample of={DynamicTableStories.DisabledRow} title="Disabled row" description={<>A row can be disabled and takes the disabled ink.</>} />
+
+### Dynamic table motion
+
+<MotionSection component="DynamicTable" />
+
+### Dynamic table interactive playground
+
+<DocsInteractivePlayground of={DynamicTableStories.Interactive} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Tree table
+
+Use a Tree table when rows nest under a parent.
+
+### Tree table overview
+
+<ComponentExample of={TreeTableStories.Overview} description={<>Each level indents one step and keeps the columns. A parent shows its count, and an open parent with nothing in it shows a message row.</>} />
+
+### Tree table loading children
+
+<ComponentExample of={TreeTableStories.LoadingChildren} description={<>A parent with <code>hasChildren</code> and no <code>children</code> loads them through <code>loadChildren</code> the first time it opens, with a spinner and a loading message row until they arrive.</>} />
+
+### Tree table keyboard
+
+<ComponentExample of={TreeTableStories.Keyboard} description={<>One tab stop. The arrow keys move between rows and open or close them; Home and End jump to the ends; Enter toggles.</>} />
+
+### Tree table expand on a row press
+
+<ComponentExample of={TreeTableStories.ExpandOnRowPress} description={<>With <code>shouldExpandOnClick</code> a press anywhere on a parent row opens it. Use it only on rows without controls.</>} />
+
+### Tree table state
+
+<ComponentExample of={TreeTableStories.Rest} title="Rest" description={<>A row is clear; a parent's title cell carries the chevron, a leaf keeps the empty box.</>} />
+
+<ComponentExample of={TreeTableStories.Focused} title="Focused" description="The focused row draws the focus ring inset on the row, never a fill." />
+
+### Tree table motion
+
+<MotionSection component="TreeTable" />
+
+### Tree table interactive playground
+
+<DocsInteractivePlayground of={TreeTableStories.Interactive} />
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+A table sits in a Section and spans it: how the two fit together is on the Section page, under <DocsLink id="components-containers-section">Section with a table</DocsLink>. This page covers the table itself.
+
+### Type guidance
+
+Choose by what people do with the rows. Read the questions in order and stop at the first yes.
+
+<DocsTable>
+<thead>
+<tr><th>Question</th><th>Type</th></tr>
+</thead>
+<tbody>
+<tr><td>Does any row nest under another? Nesting wins, even when the table is interactive.</td><td>Tree table</td></tr>
+<tr><td>Can people act on the table: sort, filter, select, page, expand rows or use row actions?</td><td>Dynamic table</td></tr>
+<tr><td>Otherwise, people only read it.</td><td>Static table</td></tr>
+</tbody>
+</DocsTable>
+
+Search, filters and actions sit in the Section header: `<Table title="Students" views={...} search={...} filters={[...]} count="340 students" kind="dynamic" tableProps={{ label: 'Students', head: { cells: [...] }, rows }} />`. A Dynamic or Tree table's `head` is one object with `cells`, never a list of columns, and its main text column goes first (Dynamic table, Width). When columns do not fit, the table scrolls sideways, each column keeps its width, and the first column can be frozen to keep it in view. Pass the table as `children` instead of `kind` when you build it yourself.
+
+### Static table usage
+
+Use `StaticTable` for a grid people only read: a record, a summary, a rate
+card.
+
+### Dynamic table usage
+
+Use `DynamicTable` for a table of sessions or records where people act on the
+data: sort a column, filter or search the rows, select some for a bulk action,
+or split a long result across numbered pages. It holds its own sort and page until the page passes `sortKey` or `page`.
+
+`head` is one object with `cells`, never a list of columns:
+
+```jsx
+<DynamicTable
+    label="Sessions"
+    head={{
+        cells: [
+            { key: 'student', content: 'Student', isSortable: true },
+            { key: 'date', content: 'Date', isSortable: true },
+        ],
+    }}
+    rows={[
+        {
+            key: 'ava',
+            cells: [
+                { key: 'Ava Thompson', content: 'Ava Thompson' },
+                { key: 20261102, content: 'Nov 2' },
+            ],
+        },
+    ]}
+/>
+```
+
+### Tree table usage
+
+Use `TreeTable` for records that nest up to three levels: a curriculum of units
+and lessons, a folder of sessions.
+
+`head` is one object with `cells`, never a list of columns:
+
+```jsx
+<TreeTable
+    label="Schools"
+    head={{
+        cells: [
+            { key: 'name', content: 'Name' },
+            { key: 'students', content: 'Students', align: 'number' },
+        ],
+    }}
+    items={[
+        {
+            id: 'lincoln',
+            cells: [{ content: 'Lincoln Middle' }, { content: '412' }],
+        },
+    ]}
+/>
+```
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For a few objects people scan one by one, use `Card`.
+- For a table people sort or filter or page, use `Table`.
+- For a fixed grid people only read or a nested hierarchy, use `Table`.
+- For a flat grid people read or sort or page, use `Table`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Head row.** Names the columns. Its rule is the bold border.
+2. **Rows.** The data you pass as `tbody`. Each draws a thin rule, and there is no zebra striping.
+3. **Footer** (optional). The `footer` slot under the rows, aligned to the end: the range, the page-size Select and Pagination. The template draws no default footer: the slot is the contract. On a narrow screen its parts wrap onto lines of their own, and the pager stays at the end. It hides while the empty state shows. A Dynamic or Tree table draws its own footer and empty state, so the template's `footer`, `emptyState` and `empty` are for a Static table.
+4. **Empty state.** The `emptyState` slot, which replaces the whole table (head row, caption and footer included) when `empty` is true; with `empty` and no `emptyState`, the table renders normally.
+
+### States
+
+Row states are layered over each cell's fill, never swapped for it.
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>No fill of its own: the table shows what it sits on.</td></tr>
+<tr><td>Hovered</td><td>The row takes <code>--ds-background-neutral-subtle-hovered</code>.</td></tr>
+<tr><td>Pressed</td><td>The row takes <code>--ds-background-neutral-subtle-pressed</code>.</td></tr>
+<tr><td>Focused</td><td>A scroll region takes keyboard focus and draws the <code>--ds-border-focused</code> ring.</td></tr>
+<tr><td>Disabled</td><td>A table has no disabled state. Disable the controls in a row.</td></tr>
+<tr><td>Selected</td><td>A row with <code>aria-selected="true"</code> takes <code>--ds-background-selected</code> across the whole row, with <code>-hovered</code> and <code>-pressed</code> steps and no stripe on its leading edge.</td></tr>
+<tr><td>Empty</td><td>The empty state replaces the whole table; no head row or footer stays.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Token</th><th>Value</th><th>Used for</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--ds-border</code>, <code>--border-width-default</code></td><td>color, 1</td><td>The rule under each row.</td></tr>
+<tr><td><code>--ds-border-bold</code></td><td>color</td><td>The rule under the head row.</td></tr>
+<tr><td><code>--ds-text</code>, <code>--body-default</code></td><td>14/20</td><td>Body cells.</td></tr>
+<tr><td><code>--ds-text-subtle</code>, <code>--heading-xxs</code></td><td>color, type</td><td>Head cells, message rows, and empty-state wrapper text.</td></tr>
+<tr><td><code>--table-pad-x-cell</code>, <code>--table-pad-y-cell</code></td><td>length</td><td>Cell padding, message row padding, and plain empty-state wrapper padding.</td></tr>
+<tr><td>Footer slot (Table): <code>--table-inline</code>, <code>--table-footer-height</code></td><td>8, 48</td><td>The gap between the table and the footer slot, the gap between controls in the footer, and the footer row height.</td></tr>
+<tr><td><code>--table-empty-surface</code>, <code>--table-empty-radius</code></td><td>color, 16</td><td>The sunken background and card-rounded corners of the empty state box.</td></tr>
+<tr><td><code>--ds-background-neutral-subtle-hovered</code>, <code>-pressed</code></td><td>color</td><td>A hovered and a pressed row.</td></tr>
+<tr><td><code>--ds-background-selected</code>, <code>-hovered</code>, <code>-pressed</code></td><td>color</td><td>A selected row.</td></tr>
+<tr><td><code>--ds-shadow-overflow</code></td><td>shadow</td><td>A sticky edge, only while content is scrolled under it.</td></tr>
+<tr><td><code>--ds-utility-elevation-surface-current</code></td><td>color</td><td>The fill of sticky cells, so they match what the table sits on.</td></tr>
+<tr><td><code>--ds-border-focused</code>, <code>--focus-ring-width</code></td><td>focus ring</td><td>The ring of a scroll region.</td></tr>
+<tr><td><code>--row-height-md</code></td><td>40</td><td>The least height of the message row.</td></tr>
+<tr><td>Footer the shell draws (Dynamic/Tree): <code>--stack-md</code>, <code>--stack-sm</code></td><td>8, 4</td><td>Gap between a Dynamic or Tree table and the footer it draws itself, and inside message and empty-state wrappers.</td></tr>
+</tbody>
+</DocsTable>
+
+### Static table parts
+
+1. **Head cell.** A label with an optional type icon.
+2. **Row.** Cells in a band; rest, highlighted, selected or disabled.
+3. **Cell.** Text, a number, an icon or any node, with optional secondary text and an `elemBefore` slot.
+4. **Summary row.** One calculation per column, muted, with no rule under it.
+
+#### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Clear row; a striped table shades alternate rows.</td></tr>
+<tr><td>Hovered</td><td>Not applicable; a Static table never hovers.</td></tr>
+<tr><td>Pressed</td><td>Not applicable; a Static table never presses.</td></tr>
+<tr><td>Focused</td><td>Not applicable; a row is not a control.</td></tr>
+<tr><td>Disabled</td><td>Disabled ink, no pointer events, <code>aria-disabled</code>.</td></tr>
+<tr><td>Invalid</td><td>A cell with <code>state: 'error'</code> takes the danger ink.</td></tr>
+</tbody>
+</DocsTable>
+
+#### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Selected row</td><td><code>--ds-background-selected</code></td></tr>
+<tr><td>Highlighted row</td><td><code>--ds-background-warning-bold</code> washed</td></tr>
+<tr><td>Disabled ink</td><td><code>--ds-text-disabled</code></td></tr>
+<tr><td>Error ink</td><td><code>--ds-text-danger</code></td></tr>
+<tr><td>Hairlines</td><td><code>--ds-border</code></td></tr>
+<tr><td>Row height</td><td><code>--row-height-sm</code>, <code>--row-height-md</code>, <code>--row-height-lg</code></td></tr>
+<tr><td>Cell padding</td><td><code>--table-pad-x-cell</code>, <code>--table-pad-y-cell</code></td></tr>
+</tbody>
+</DocsTable>
+
+### Dynamic table parts
+
+1. **Head cell.** A label with an optional type icon; a sortable one holds a button across the whole cell.
+2. **Sort arrow.** `12` tall; hidden until hover or focus, kept once sorted.
+3. **Row.** Cells in a band, with hover and selected grounds.
+4. **Footer.** States the range on a table that pages.
+5. **Message row.** The `loading` and `error` states, spanning every column under the head row. `empty` and `no results` replace the whole table with `EmptyState`.
+6. **Checkbox column.** With `isSelectable`: as wide as the row is tall, select-all in the head.
+7. **Bulk bar.** While rows are selected, the head row itself: select-all in its cell, then the count and `bulkActions` in one cell across the columns. The labels cross-fade in place and the row keeps its height.
+8. **Frozen column.** With `isFrozen`: an opaque first column with a stronger divider while scrolled sideways.
+9. **Resize handle.** With `isResizable` on a head cell: a separator on the column's end edge, as tall as the head cell. It shows a line on hover, drag and focus. The last column has none.
+
+#### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Head cells clear; sorted columns keep their arrow.</td></tr>
+<tr><td>Hovered</td><td>A sortable head cell takes the subtle hovered ground and shows its arrow.</td></tr>
+<tr><td>Pressed</td><td>A sortable head cell takes the subtle pressed ground.</td></tr>
+<tr><td>Focused</td><td>The sort button shows the focus ring inset; focus is never a fill.</td></tr>
+<tr><td>Disabled</td><td>A row takes the disabled ink and ignores the pointer; there is no disabled sort.</td></tr>
+<tr><td>Rows selected</td><td>The head row becomes the bulk bar, at the same height; selected rows keep the selected ground.</td></tr>
+</tbody>
+</DocsTable>
+
+#### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Head cell hovered, pressed</td><td><code>--ds-background-neutral-subtle-hovered</code>, <code>--ds-background-neutral-subtle-pressed</code></td></tr>
+<tr><td>Row hovered, pressed</td><td><code>--ds-background-neutral-subtle-hovered</code>, <code>--ds-background-neutral-subtle-pressed</code></td></tr>
+<tr><td>Selected row</td><td><code>--ds-background-selected</code> and its states</td></tr>
+<tr><td>Disabled row</td><td><code>--ds-text-disabled</code></td></tr>
+<tr><td>Row height</td><td><code>--row-height-sm</code>, <code>--row-height-md</code>, <code>--row-height-lg</code></td></tr>
+<tr><td>Cell padding</td><td><code>--table-pad-x-cell</code>, <code>--table-pad-y-cell</code></td></tr>
+<tr><td>Footer slot (Table)</td><td><code>--table-inline</code>, <code>--table-footer-height</code></td></tr>
+<tr><td>Footer the shell draws (Dynamic/Tree)</td><td><code>--stack-md</code></td></tr>
+<tr><td>Empty state box</td><td><code>--table-empty-surface</code>, <code>--table-empty-radius</code></td></tr>
+<tr><td>Ring</td><td><code>--ds-border-focused</code>, <code>--focus-ring-width</code></td></tr>
+</tbody>
+</DocsTable>
+
+### Tree table parts
+
+1. **Head cell.** A label, as in the other tables.
+2. **Chevron.** `12` tall in a `24` hit area, leading a parent's title cell; a spinner while children load.
+3. **Indent.** One `--table-indent` step per level, up to three levels.
+4. **Count.** An optional count beside a parent's name.
+5. **Message row.** Under an open parent that is loading or has nothing in it.
+
+#### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Clear rows; depth shows as indentation.</td></tr>
+<tr><td>Hovered, pressed</td><td>The row takes the subtle hovered and pressed steps.</td></tr>
+<tr><td>Focused</td><td>Shows the focus ring inset on the row; focus is never a fill.</td></tr>
+<tr><td>Expanded, collapsed, loading</td><td>The chevron points down or right, or turns into a spinner.</td></tr>
+<tr><td>Disabled</td><td>Not applicable.</td></tr>
+</tbody>
+</DocsTable>
+
+#### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Indent per level</td><td><code>--table-indent</code></td></tr>
+<tr><td>Chevron, hit area</td><td><code>--icon-sm</code>, <code>--control-sm</code></td></tr>
+<tr><td>Ring</td><td><code>--ds-border-focused</code>, <code>--focus-ring-width</code></td></tr>
+<tr><td>Row height</td><td><code>--row-height-md</code></td></tr>
+<tr><td>Hairlines</td><td><code>--ds-border</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Put a plain table in a Section.
+
+<RuleTag kind="review" />
+
+<DoDontPair
+    doExample={<PlainTable />}
+    doCode={CODE.PlainTable}
+    doCaption="The table spans the Section under its header: no frame, no card, no padding of its own."
+    dontExample={<FramedTable />}
+    dontCode={CODE.FramedTable}
+    dontCaption="The table sits inside its own frame with padding; it stops lining up with the Section and the Section header."
+/>
+
+### Use a Dynamic table for rows people act on.
+
+<RuleTag kind="review" />
+
+<DoDontPair
+    doExample={<DynamicRoster />}
+    doCode={CODE.DynamicRoster}
+    doCaption="A roster people act on as a Dynamic table: sortable heads, checkboxes, a pager, and bulk actions in the head row while rows are selected."
+    dontExample={<RosterAsStatic />}
+    dontCode={CODE.RosterAsStatic}
+    dontCaption="A roster people act on as a Static table; with no sort, selection or paging, a roster of hundreds becomes one long scroll."
+/>
+
+### Use a Tree table for a hierarchy.
+
+<RuleTag kind="review" />
+
+<DoDontPair
+    doExample={<TreeHierarchy />}
+    doCode={CODE.TreeHierarchy}
+    doCaption="Classes nest under their school and students under their class; each level indents and keeps the columns."
+    dontExample={<TreeAsExpandable />}
+    dontCode={CODE.TreeAsExpandable}
+    dontCaption="A hierarchy faked with expandable rows: the classes and students lose their columns and can't be sorted or selected."
+/>
+
+### Right-align numbers.
+
+<DoDontPair
+    doExample={<RightAlignedNumbers />}
+    doCode={CODE.RightAlignedNumbers}
+    doCaption="Numbers align by their digits, so the amounts line up."
+    dontExample={<LeftAlignedNumbers />}
+    dontCode={CODE.LeftAlignedNumbers}
+    dontCaption="Left-aligned numbers do not line up."
+/>
+
+### Name the record in one column.
+
+<DoDontPair
+    doExample={<SingleTitleColumn />}
+    doCode={CODE.SingleTitleColumn}
+    doCaption={<><code>titleColumn</code> marks the one column that names the row.</>}
+    dontExample={<EveryCellEmphasized />}
+    dontCode={CODE.EveryCellEmphasized}
+    dontCaption="Emphasis on every cell, so nothing stands out."
+/>
+
+### Let a cell longer than its column end in an ellipsis with a Tooltip.
+
+The Tooltip is on only while the cell is clipped, and the row keeps its height. A header wraps by default; one that must stay on one line sets `shouldTruncate`. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+
+### Keep a cell to one line.
+
+<DoDontPair
+    doExample={<SingleLineTruncatedCell />}
+    doCode={CODE.SingleLineTruncatedCell}
+    doCaption="Long text truncates with an ellipsis and shows in full in a tooltip."
+    dontExample={<WrappedTableCell />}
+    dontCode={CODE.WrappedTableCell}
+    dontCaption="Every cell wrapped, so rows grow uneven."
+/>
+
+### Give a column a sortable key.
+
+A date needs a key that sorts, such as `20261024`, and its readable text as `content`.
+
+<DoDontPair
+    doExample={<SortableKeyColumn />}
+    doCode={CODE.SortableKeyColumn}
+    doCaption="A key per cell sorts chronologically rather than alphabetically."
+    dontExample={<MissingSortKeyColumn />}
+    dontCode={CODE.MissingSortKeyColumn}
+    dontCaption="No key, so the formatted strings sort alphabetically instead."
+/>
+
+### Say what an empty table is for.
+
+`empty` and `no results` replace the whole table (header row, footer and pagination included) with `EmptyState`. Word the message with `emptyView`.
+
+<DoDontPair
+    doExample={<HelpfulEmptyTable />}
+    doCode={CODE.HelpfulEmptyTable}
+    doCaption="A message that says what is missing and what happens next."
+    dontExample={<VagueEmptyTable />}
+    dontCode={CODE.VagueEmptyTable}
+    dontCaption="No data, with no hint of why."
+/>
+
+### Page a long list, and truncate each cell.
+
+The table shows one page and never grows with the list. A cell longer than its column ends in an ellipsis with a Tooltip while it is clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+
+### Page on the server when the list is long.
+
+With `totalRows`, `rows` is the current page only (`rowsPerPage`), and the footer counts against the total.
+
+<DoDontPair
+    doExample={<ServerPagedTable />}
+    doCode={CODE.ServerPagedTable}
+    doCaption="One page of rows, counted against the total."
+    dontExample={<ClientPagedLongList />}
+    dontCode={CODE.ClientPagedLongList}
+    dontCaption="The whole list loaded to page on the screen, when it is thousands of rows."
+/>
+
+### Keep every column at every level.
+
+<DoDontPair
+    doExample={<ConsistentTreeColumns />}
+    doCode={CODE.ConsistentTreeColumns}
+    doCaption="Each level indents one step and keeps both columns."
+    dontExample={<DroppedTreeColumns />}
+    dontCode={CODE.DroppedTreeColumns}
+    dontCaption="Levels that drop a column, so the type column goes ragged."
+/>
+
+### Load children late for a long tree.
+
+<DoDontPair
+    doExample={<LazyLoadedTree />}
+    doCode={CODE.LazyLoadedTree}
+    doCaption={<><code>hasChildren</code> with <code>loadChildren</code> fetches a branch the first time it opens.</>}
+    dontExample={<MissingLoadChildren />}
+    dontCode={CODE.MissingLoadChildren}
+    dontCaption={<><code>hasChildren</code> with nothing to load them, so the branch opens onto the empty message.</>}
+/>
+
+### Leave the row press for rows without controls.
+
+`shouldExpandOnClick` never fires from a button or link in the row. A row that carries controls reads better with the chevron alone.
+
+<DoDontPair
+    doExample={<ExpandOnPlainRowPress />}
+    doCode={CODE.ExpandOnPlainRowPress}
+    doCaption="A row of plain text opens on a press anywhere."
+    dontExample={<ExpandOnRowWithLink />}
+    dontCode={CODE.ExpandOnRowWithLink}
+    dontCaption="A link in the row, where a press means two things."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Name every column with a short head, in sentence case: "Last session".</td><td>A blank head, or one in all caps.</td></tr>
+<tr><td>Give the count in words at the end of the Search row: "340 students".</td><td>A count in the head row or under the table.</td></tr>
+<tr><td>An empty message that says what will appear and the first action: "No members yet", "Invite a member".</td><td>An empty table body with no message.</td></tr>
+<tr><td>Title the one column that names the record.</td><td>Bold several columns.</td></tr>
+<tr><td>Right-align numbers and keep units in the header.</td><td>Left-align numbers or repeat units in every cell.</td></tr>
+<tr><td>Keep a cell to one line; let long text truncate with its tooltip.</td><td>Wrap every cell.</td></tr>
+<tr><td>Use a dash for an empty cell.</td><td>Leave a cell blank or write "N/A".</td></tr>
+<tr><td>Label a column with the noun it holds: "Session date".</td><td>Label a column with a sentence or an instruction.</td></tr>
+<tr><td>Say what is missing when a table is empty: "No sessions yet".</td><td>Leave an empty table blank.</td></tr>
+<tr><td>Write the footer as a range: "1–3 of 3".</td><td>Write "Showing results".</td></tr>
+<tr><td>Name each node for what it contains: "Linear equations".</td><td>Repeat the parent's name in every child.</td></tr>
+<tr><td>Keep nesting to three levels.</td><td>Nest deeper than three levels.</td></tr>
+<tr><td>Put a total in its own column; use <code>count</code> for how many children a row holds.</td><td>Put counts in the node name.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- Name every column with a head cell. Head cells are labels for a column, so they use Heading/xxsmall rather than a heading level.
+- Mark the sorted column with `aria-sort`, and give every icon-only control a name, such as "Actions for Ava Thompson".
+- Mark a selected row with `aria-selected="true"`. That attribute belongs to a row of a table with `role="grid"`.
+- Selection is never color alone. The row's checkbox is checked, and the head row says "2 selected".
+- A scroll region takes keyboard focus, and a name from the table's label, only while its rows overflow it: sideways, or past `maxHeight`. A table that fits takes no tab stop.
+- When empty, the empty state replaces the table with no table roles left behind, and keeps the table's accessible name when one was provided.
+- Name the table with its `label`, or `label` on the template for the empty state box, when no caption names it.
+
+### Static table accessibility
+
+- **It is a real table.** Headers are `th` in a `thead`, so a screen reader announces the column for each cell.
+- **Rows are not controls.** Nothing in a Static table takes focus; a table people interact with is a Dynamic table.
+- **State is not color alone.** A selected row sets `aria-selected`, a disabled row `aria-disabled`.
+- **Truncated text keeps its full value.** A cell that ends in an ellipsis shows the whole text in a tooltip.
+
+### Dynamic table accessibility
+
+- **Sorting is announced.** A sortable header carries `aria-sort` (`none`, `ascending` or `descending`) and holds a real button, so a keyboard reaches it with Tab and a press asks for the next sort.
+- **Focus is a ring.** The ring is inset in the cell and focus never changes the fill.
+- **A scroll region is reachable.** While the rows overflow it, sideways or past `maxHeight`, the region takes a tab stop and is a region named by the table's label, so the arrow keys scroll it; a table that fits takes neither.
+- **The arrow is decorative.** The sort state is in `aria-sort`, so color and the arrow never carry it alone.
+- **A disabled row is announced.** It is `aria-disabled` and takes no pointer events.
+- **Row selection is named and announced.** Each checkbox is "Select row N" and the head's is "Select all rows", mixed when only some rows are selected; a status says how many are selected, from the first one. The bulk bar's count is not announced a second time.
+- **The row checkboxes are one Tab stop.** Tab reaches them once; Up and Down, Home and End move between them, Space toggles, Shift+Up and Shift+Down or a Shift press select a range, and Ctrl or Cmd+A selects every row on the page. "Select all rows" keeps its own Tab stop.
+- **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (64 and 960 px). Each change is announced, like "Student column, 240 wide."
+- **An agent reads and acts on the table.** It finds the table by its name (the `label` or the caption) and reads the selected rows, sort, page and column widths. It can set each of them too, through the same handlers as a person, so `onSelectionChange`, `onSort`, `onSetPage` and `onColumnWidthsChange` hear it.
+
+### Tree table accessibility
+
+- **A treegrid.** Each row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`, so depth and state are announced.
+- **One tab stop.** Arrow keys move, open and close rows; Home and End jump to the ends; Enter toggles. While the rows overflow the scroll area, the area itself takes one more tab stop and a region name, so a keyboard can scroll it.
+- **An agent can open and close rows.** It finds the table by its name, reads which rows show and which are open, and runs `expand` and `collapse` with a row's id.
+- **The chevron is a pointer target only.** It is `aria-hidden`; the keyboard route is the arrow keys on the row.
+- **Loading is busy.** A parent whose children are loading is `aria-busy`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- <DocsLink id="components-containers-section">Section</DocsLink>: use when the table needs the header rows that sit above it.
+- <DocsLink id="components-navigation-pagination">Pagination</DocsLink>: use when the rows span pages and the footer slot needs a pager.
+- <DocsLink id="components-containers-card">Card</DocsLink>: use when showing a few objects people scan; a table never sits inside a card.
+- `StatusTag`: use when showing a record's condition inside a cell.
+- `CountTag`: use when showing a numeric count inside a cell.
+- <a href="?path=/docs/components-text-and-data-display-table--docs">Table</a>: use when choosing between Static, Dynamic and Tree tables.
+- `DynamicTable`: use when sorting, selecting or paging flat rows on the same table shell.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

@@ -20,7 +20,7 @@ const REGISTRY = [
 test('derives Storybook docs links and section anchors from MDX pages and MotionSection tags', () => {
   const pages = [
     {
-      file: 'design-system/src/templates/Panel/Panel.mdx',
+      file: 'design-system/src/components/containers/Panel/Panel.mdx',
       docsId: 'components-containers-panel--docs',
       source: ['<Meta title="Components/Containers/Panel" />', '', '## Motion', '', '<MotionSection component="Panel" tier="template" />', ''].join('\n'),
     },
@@ -41,7 +41,7 @@ test('derives Storybook docs links and section anchors from MDX pages and Motion
       ].join('\n'),
     },
     {
-      file: 'design-system/src/templates/Modal/Modal.mdx',
+      file: 'design-system/src/components/containers/Modal/Modal.mdx',
       docsId: 'components-containers-modal--docs',
       source: [
         '<Meta title="Components/Containers/Modal" />',

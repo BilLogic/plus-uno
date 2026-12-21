@@ -1,8 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { PageHeader, Sidebar } from '@/components';
-import { Frame, Page } from '@/templates';
+import { PageHeader, Sidebar, Frame, Page } from '@/components';
 
 import { TUTOR } from '../fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS, REFLECTIONS_SIDEBAR_TABS } from '../reflections/ReflectionsPage.jsx';

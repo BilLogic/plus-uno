@@ -1,8 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, DynamicTable, Tile } from '@/components';
-import { Table } from '@/templates';
+import { Button, DynamicTable, Tile, Table } from '@/components';
 
 // Details, Length and Start hold the width their text needs; the lesson takes the rest.
 const HEAD = {

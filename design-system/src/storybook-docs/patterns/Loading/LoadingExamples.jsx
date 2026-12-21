@@ -1,6 +1,13 @@
 import React from 'react';
-import { CustomItem, DropdownMenu, IconButton, SearchField, Skeleton, Spinner } from '@/components';
-import { Section } from '@/templates';
+import {
+    CustomItem,
+    DropdownMenu,
+    IconButton,
+    SearchField,
+    Skeleton,
+    Spinner,
+    Section,
+} from '@/components';
 
 /**
  * The Loading page's do and don't examples, as PLUS parts only. Show code

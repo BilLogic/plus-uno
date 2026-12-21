@@ -1,8 +1,7 @@
 import React from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
-import { Button, IconButton } from '@/components';
-import { Card } from '@/templates';
+import { Button, IconButton, Card } from '@/components';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import Separator from './Separator';

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { Page, Section } from '@/templates';
+import { Page, Section } from '@/components';
 import {
     CardsSection,
     DemoPageHeader,
@@ -9,7 +9,7 @@ import {
     RecordTabSection,
     SessionsTable,
     STUDENT_SESSION_CARDS,
-} from '../../../templates/Page/pageDemo.jsx';
+} from '../../../components/containers/Page/pageDemo.jsx';
 import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
 import { RECORD_CRUMBS } from '@/storybook-docs/lib/template-demo.jsx';
 import { SectionActions } from '@/storybook-docs/lib/section-header.jsx';

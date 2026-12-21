@@ -1,8 +1,7 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { Button, Popup } from '@/components';
-import { Modal } from '@/templates';
+import { Button, Popup, Modal } from '@/components';
 /**
  * Getting a `Popup` shut again.
  *

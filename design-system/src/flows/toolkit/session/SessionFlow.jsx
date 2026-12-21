@@ -2,8 +2,7 @@ import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } 
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
-import { Button, FlagGroup, Icon, Sidebar } from '@/components';
-import { Frame } from '@/templates';
+import { Button, FlagGroup, Icon, Sidebar, Frame } from '@/components';
 
 import {
     GET_READY_TIPS,

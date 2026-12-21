@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
-import { DynamicTable, FilterButton, FilterMenu, PopupSelect, SearchField, Tabs, Tag, TagGroup } from '@/components';
-import { Section } from '@/templates';
+import {
+    DynamicTable,
+    FilterButton,
+    FilterMenu,
+    PopupSelect,
+    SearchField,
+    Tabs,
+    Tag,
+    TagGroup,
+    Section,
+} from '@/components';
 
 /**
  * The Filtering page's do and don't examples, as PLUS parts only. Show code

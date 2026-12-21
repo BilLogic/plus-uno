@@ -10,8 +10,9 @@ import {
     Skeleton,
     Tabs,
     VisuallyHidden,
+    Card,
+    Section,
 } from '@/components';
-import { Card, Section } from '@/templates';
 
 import ClipCard from './ClipCard.jsx';
 import { CLIPS, COMPETENCIES } from './fixtures.js';

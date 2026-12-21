@@ -11,7 +11,7 @@ export default {
   id: 'table-flush',
   description: "A table's first and last cells sit flush with the Section edge.",
   severity: 'report',
-  source: 'design-system/src/templates/Table/Table.mdx § Usage',
+  source: 'design-system/src/components/text-and-data-display/Table/Table.mdx § Usage',
   judge({ elements }) {
     const findings = [];
     for (const t of elements) {

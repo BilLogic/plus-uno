@@ -9,7 +9,7 @@ export default {
   id: 'table-in-card',
   description: 'No Table inside a Card.',
   severity: 'report',
-  source: 'design-system/src/templates/Table/Table.mdx § Related',
+  source: 'design-system/src/components/text-and-data-display/Table/Table.mdx § Related',
   judge({ elements }) {
     const index = indexById(elements);
     const findings = [];

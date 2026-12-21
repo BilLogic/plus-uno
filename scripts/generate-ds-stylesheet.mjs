@@ -107,7 +107,7 @@ function buildCss(repoRoot, owned) {
 }
 
 /** Folders under design-system/src whose styles reach product UI (docs chrome is left out). */
-const STYLED_ROOTS = ['assets', 'lib', 'components', 'templates'];
+const STYLED_ROOTS = ['assets', 'lib', 'components'];
 
 /** Every non-partial `.scss` under the styled roots, repo-relative, sorted. */
 function sourceStylesheets(repoRoot) {

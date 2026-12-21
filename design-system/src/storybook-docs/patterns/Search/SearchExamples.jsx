@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { DynamicTable, SearchField } from '@/components';
-import { Section } from '@/templates';
+import { DynamicTable, SearchField, Section } from '@/components';
 
 /**
  * The Search page's do and don't examples, as PLUS parts only. Show code

@@ -27,7 +27,7 @@ export default {
   id: 'center-line',
   description: 'Items on one row, and a Card header\'s action and title line, share a vertical center; each off it is named.',
   severity: 'report',
-  source: 'design-system/src/templates/Frame/Frame.mdx § Default',
+  source: 'design-system/src/components/containers/Frame/Frame.mdx § Default',
   judge({ elements }) {
     const findings = [];
     const passes = [];

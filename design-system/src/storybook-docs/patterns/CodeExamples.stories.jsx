@@ -1,10 +1,25 @@
 import React, { useRef, useState } from 'react';
 import {
-    Breadcrumb, Button, EmptyState, Fieldset, Flag, FlagGroup,
-    SearchField, Select, Sidebar, Skeleton, StaticTable, StatusTag, TextField,
+    Breadcrumb,
+    Button,
+    EmptyState,
+    Fieldset,
+    Flag,
+    FlagGroup,
+    SearchField,
+    Select,
+    Sidebar,
+    Skeleton,
+    StaticTable,
+    StatusTag,
+    TextField,
+    Card,
+    Frame,
+    Page,
+    Section,
+    Table,
 } from '@/components';
 import { expect } from 'storybook/test';
-import { Card, Frame, Page, Section, Table } from '@/templates';
 import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
 
 export default {

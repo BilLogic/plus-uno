@@ -35,7 +35,7 @@ test('a clean file and a test are absent', () => {
 });
 
 test('the roots cover components, templates, storybook-docs and styles', () => {
-  for (const root of ['design-system/src/components', 'design-system/src/templates', 'design-system/src/storybook-docs', 'design-system/src/styles']) {
+  for (const root of ['design-system/src/components', 'design-system/src/storybook-docs', 'design-system/src/styles']) {
     assert.ok(SEARCH_ROOTS.includes(root), root);
   }
 });

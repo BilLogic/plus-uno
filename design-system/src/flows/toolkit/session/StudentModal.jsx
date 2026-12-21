@@ -23,8 +23,9 @@ import {
     TextArea,
     VisuallyHidden,
     Illustration,
+    Modal,
+    Section,
 } from '@/components';
-import { Modal, Section } from '@/templates';
 
 import { GOAL_STATUSES, GOAL_WEEKS, REFLECTION_SESSION, SUPERVISOR, TIPS_UPDATED } from '../fixtures.js';
 import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';

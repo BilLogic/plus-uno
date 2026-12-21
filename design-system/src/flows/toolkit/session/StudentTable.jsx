@@ -11,8 +11,8 @@ import {
     Skeleton,
     StatusTag,
     VisuallyHidden,
+    Table,
 } from '@/components';
-import { Table } from '@/templates';
 
 import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS, GOAL_STATUSES } from '../fixtures.js';
 import { TipTag } from '../sessions/describedControls.jsx';

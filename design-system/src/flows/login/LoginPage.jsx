@@ -1,8 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Heading, Link, Logo } from '@/components';
-import { Page } from '@/templates';
+import { Heading, Link, Logo, Page } from '@/components';
 
 /**
  * The shell login screens share: a centered column capped at --field-width-xl,

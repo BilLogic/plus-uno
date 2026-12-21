@@ -23,7 +23,7 @@ test('the ds command answers find with Card and its import', () => {
   assert.match(out, /^template\s+Card\s+→ ds_guide\("card"\)/m);
   const json = JSON.parse(execFileSync(process.execPath, [path.join(REPO_ROOT, 'scripts/ds.mjs'), 'find', 'card', '--json'], { encoding: 'utf8' }));
   assert.equal(json.results[0].name, 'Card');
-  assert.equal(json.results[0].import, "import { Card } from '@/templates';");
+  assert.equal(json.results[0].import, "import { Card } from '@/components';");
 });
 
 test('the MCP server lists exactly the five tools, in order, and answers ds_find', async () => {

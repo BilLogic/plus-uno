@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
-import { Card } from '@/templates';
+import { Card } from '@/components';
 import ColorPicker from './ColorPicker';
 
 const OWN_PRESETS = [

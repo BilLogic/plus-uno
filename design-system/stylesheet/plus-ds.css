@@ -6289,7 +6289,7 @@
     }
   }
   /**
-   * Modal container styles (`templates/Modal/Modal.scss`).
+   * Modal container styles (`components/containers/Modal/Modal.scss`).
    * Combines the Blanket layer (`--layer-blanket`, `--ds-blanket`, `--blanket-pad-*`)
    * with `--modal-*` template tokens on the Dialog panel.
    */
@@ -10699,6 +10699,1287 @@
   .plus-split-btn > .plus-btn--primary:last-child {
     border-inline-start: var(--border-width-default) solid var(--ds-border-inverse);
     margin-inline-start: 0;
+  }
+  /* PLUS card: sunken, default, or raised surface, full-bleed image, padded content. */
+  .plus-template-card {
+    --ds-utility-elevation-surface-current: var(--card-surface-sunken);
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    container: template-card/inline-size;
+    box-sizing: border-box;
+    min-width: 0;
+    background-color: var(--ds-utility-elevation-surface-current);
+    color: var(--card-text);
+    border: var(--card-border-width) solid transparent;
+    border-radius: var(--card-radius);
+    box-shadow: none;
+    overflow: hidden;
+    transition: box-shadow var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  .plus-template-card--surface-sunken {
+    --ds-utility-elevation-surface-current: var(--card-surface-sunken);
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .plus-template-card--surface-default {
+    --ds-utility-elevation-surface-current: var(--card-surface-default);
+    border-color: var(--card-border-default);
+    box-shadow: none;
+  }
+  .plus-template-card--surface-raised {
+    --ds-utility-elevation-surface-current: var(--card-surface-raised);
+    border-color: transparent;
+    box-shadow: var(--card-shadow-raised);
+  }
+  .plus-template-card--clickable {
+    cursor: pointer;
+  }
+  .plus-template-card--clickable:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  @media (forced-colors: active) {
+    .plus-template-card--clickable:focus-visible {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: var(--focus-ring-width);
+    }
+  }
+  .plus-template-card--clickable:not(.plus-template-card--dragging):hover, .plus-template-card--clickable:not(.plus-template-card--dragging)[data-hovered] {
+    --ds-utility-elevation-surface-current: var(--card-surface-raised);
+    border-color: transparent;
+    box-shadow: var(--card-shadow-raised);
+  }
+  .plus-template-card--clickable:not(.plus-template-card--dragging):active, .plus-template-card--clickable:not(.plus-template-card--dragging)[data-pressed] {
+    --ds-utility-elevation-surface-current: var(--card-surface-raised-pressed);
+    border-color: transparent;
+    box-shadow: var(--card-shadow-raised);
+  }
+  .plus-template-card--surface-raised.plus-template-card--clickable:not(.plus-template-card--dragging):hover, .plus-template-card--surface-raised.plus-template-card--clickable:not(.plus-template-card--dragging)[data-hovered] {
+    --ds-utility-elevation-surface-current: var(--card-surface-raised-hovered);
+    border-color: transparent;
+    box-shadow: var(--card-shadow-overlay);
+  }
+  .plus-template-card--surface-raised.plus-template-card--clickable:not(.plus-template-card--dragging):active, .plus-template-card--surface-raised.plus-template-card--clickable:not(.plus-template-card--dragging)[data-pressed] {
+    --ds-utility-elevation-surface-current: var(--card-surface-raised-pressed);
+    border-color: transparent;
+    box-shadow: var(--card-shadow-raised);
+  }
+  .plus-template-card--dragging {
+    --ds-utility-elevation-surface-current: var(--card-surface-overlay);
+    border-color: transparent;
+    box-shadow: var(--card-shadow-overlay);
+  }
+  .plus-template-card--dragging:hover, .plus-template-card--dragging[data-hovered] {
+    --ds-utility-elevation-surface-current: var(--card-surface-overlay);
+    border-color: transparent;
+    box-shadow: var(--card-shadow-overlay);
+  }
+  .plus-template-card--dragging:active, .plus-template-card--dragging[data-pressed] {
+    --ds-utility-elevation-surface-current: var(--card-surface-overlay);
+    border-color: transparent;
+    box-shadow: var(--card-shadow-overlay);
+  }
+  @media (forced-colors: active) {
+    .plus-template-card {
+      border-color: CanvasText;
+    }
+  }
+  .plus-template-card-inner {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 100%;
+    gap: var(--card-stack-lg); /* body → footer */
+    min-width: 0;
+    padding: var(--card-pad);
+  }
+  .plus-template-card-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  /* Header → body stack */
+  .plus-template-card-gap-sm .plus-template-card-content {
+    gap: var(--card-stack-sm);
+  }
+  .plus-template-card-gap-md .plus-template-card-content {
+    gap: var(--card-stack-md);
+  }
+  .plus-template-card-gap-lg .plus-template-card-content {
+    gap: var(--card-stack-lg);
+  }
+  .plus-template-card-image {
+    flex: 0 0 100%;
+    min-width: 0;
+    overflow: hidden;
+    --_image-w: 16;
+    --_image-h: 9;
+    aspect-ratio: var(--_image-w)/var(--_image-h);
+  }
+  @supports (height: round(nearest, 10px, 4px)) {
+    .plus-template-card-image {
+      aspect-ratio: auto;
+      height: round(nearest, 100cqw * var(--_image-h) / var(--_image-w), 4px);
+    }
+  }
+  .plus-template-card-image > * {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    aspect-ratio: auto;
+  }
+  .plus-template-card-image > .plus-image--container {
+    height: 100%;
+  }
+  .plus-template-card--ratio-16-9 > .plus-template-card-image {
+    --_image-w: 16;
+    --_image-h: 9;
+  }
+  .plus-template-card--ratio-4-3 > .plus-template-card-image {
+    --_image-w: 4;
+    --_image-h: 3;
+  }
+  .plus-template-card--ratio-1-1 > .plus-template-card-image {
+    --_image-w: 1;
+    --_image-h: 1;
+  }
+  @container template-card (min-width: 478px) {
+    .plus-template-card--image-start > .plus-template-card-image,
+    .plus-template-card--image-end > .plus-template-card-image {
+      flex: 0 0 33.3333333333%;
+      height: auto;
+      aspect-ratio: auto;
+      position: relative;
+    }
+    .plus-template-card--image-start > .plus-template-card-inner,
+    .plus-template-card--image-end > .plus-template-card-inner {
+      flex: 1 1 0;
+    }
+    .plus-template-card--image-start > .plus-template-card-image > *,
+    .plus-template-card--image-end > .plus-template-card-image > * {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .plus-template-card--image-start.plus-template-card--image-half > .plus-template-card-image,
+    .plus-template-card--image-end.plus-template-card--image-half > .plus-template-card-image {
+      flex-basis: 50%;
+    }
+    .plus-template-card--image-start.plus-template-card--image-half .plus-template-card-title,
+    .plus-template-card--image-end.plus-template-card--image-half .plus-template-card-title {
+      font: var(--card-title-font-lg);
+      letter-spacing: var(--heading-md-tracking);
+    }
+    .plus-template-card--image-end > .plus-template-card-image {
+      order: 1;
+    }
+  }
+  /* `_Card header`: the title block and the actions on one center line */
+  .plus-template-card-header {
+    min-width: 0;
+  }
+  .plus-template-card-header--default {
+    display: flex;
+    align-items: center;
+    gap: var(--card-inline-md);
+  }
+  .plus-template-card-heading {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: var(--card-stack-sm);
+    min-width: 0;
+  }
+  .plus-template-card-title {
+    margin: 0;
+    font: var(--heading-xs);
+    letter-spacing: var(--heading-xs-tracking);
+    color: var(--card-text);
+  }
+  .plus-template-card-description {
+    margin: 0;
+    font: var(--card-description-font);
+    letter-spacing: var(--body-default-tracking);
+    color: var(--card-text-subtle);
+  }
+  .plus-template-card-actions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: var(--card-inline-md);
+  }
+  .plus-template-card-body {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  /* Footer: the card's actions, start-aligned */
+  .plus-template-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: var(--card-inline-md);
+  }
+  /**
+   * Frame container (Components/Containers/Frame): the app frame, holding the Sidebar, the
+   * Page and the Panel. Every length is a Layout, Frame or Page token; the
+   * per-breakpoint values come from the tokens' own media queries.
+   */
+  /**
+   * The default surface's edge, defined once: a ring in `--ds-border-surface`,
+   * transparent except where increased contrast turns the frame white and the
+   * surface needs a line to stand on. A ring, so it takes no room from the pad.
+   *
+   *     .plus-x__surface {
+   *         @include surface-edge;
+   *     }
+   */
+  @keyframes plus-overlay-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes plus-overlay-fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes plus-overlay-scale-in {
+    from {
+      transform: scale(0.96);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  @keyframes plus-overlay-scale-out {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(0.98);
+    }
+  }
+  [data-area-stage] {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    min-width: 0;
+  }
+  [data-area-view] {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    min-width: 0;
+  }
+  [data-drill-stage] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    min-width: 0;
+  }
+  [data-drill-list-exiting] {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  [data-drill-shell] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    background-color: var(--ds-surface);
+    border: var(--border-width-default) solid var(--ds-border-surface);
+    pointer-events: none;
+    z-index: 1;
+  }
+  [data-drill-content] {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+  }
+  [data-focused-switch] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    block-size: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+  [data-focused-layer] {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    inline-size: 100%;
+    block-size: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+  [data-slide-views] {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+  }
+  [data-view-role=previous] {
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    pointer-events: none;
+  }
+  [data-step-stage] {
+    position: relative;
+    min-width: 0;
+  }
+  [data-step-stage]:not([data-step-phase=settled]) {
+    overflow: hidden;
+  }
+  [data-step-role=previous] {
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    pointer-events: none;
+  }
+  [data-call-attention] {
+    position: relative;
+    border-radius: var(--radius-md);
+  }
+  [data-call-attention][tabindex="-1"]:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  [data-call-attention-overlay] {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--ds-background-selected);
+    pointer-events: none;
+  }
+  .plus-frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    background-color: var(--ds-surface-sunken);
+    color: var(--ds-text);
+  }
+  /* ------------------------------------------------------------- row */
+  .plus-frame__row {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: clip;
+  }
+  /* ------------------------------------------------------------- sidebar */
+  .plus-frame__sidebar {
+    display: flex;
+    flex-direction: column;
+    width: var(--frame-sidebar-width);
+    box-sizing: border-box;
+    overflow: hidden;
+    background-color: var(--ds-surface-sunken);
+  }
+  .plus-frame__sidebar--docked {
+    position: relative;
+    z-index: var(--layer-frame-docked-edge);
+    flex-shrink: 0;
+    box-shadow: var(--border-width-default) 0 0 0 var(--ds-border);
+  }
+  .plus-frame__sidebar--raised {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: var(--layer-frame-sidebar);
+    background-color: var(--ds-surface-material-overlay);
+    outline: var(--border-width-default) solid var(--ds-border-material);
+    outline-offset: calc(-1 * var(--border-width-default));
+    box-shadow: var(--ds-shadow-overlay);
+  }
+  @keyframes plus-frame-sidebar-dock-in {
+    from {
+      margin-inline-start: calc(-1 * var(--frame-sidebar-width));
+    }
+  }
+  @keyframes plus-frame-sidebar-dock-out {
+    to {
+      margin-inline-start: calc(-1 * var(--frame-sidebar-width));
+    }
+  }
+  @keyframes plus-frame-sidebar-float-in {
+    from {
+      translate: -100% 0;
+    }
+  }
+  @keyframes plus-frame-sidebar-float-out {
+    to {
+      translate: -100% 0;
+    }
+  }
+  .plus-frame__sidebar--docked[data-entering=true] {
+    animation: plus-frame-sidebar-dock-in var(--ds-motion-spatial-default-duration) var(--ds-motion-spatial-default);
+  }
+  .plus-frame__sidebar--docked[data-leaving=true], .plus-frame__sidebar--docked[data-ending-style] {
+    pointer-events: none;
+    animation: plus-frame-sidebar-dock-out var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast) forwards;
+  }
+  .plus-frame__sidebar--docked[data-reduced=true][data-entering=true] {
+    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  .plus-frame__sidebar--docked[data-reduced=true][data-leaving=true], .plus-frame__sidebar--docked[data-reduced=true][data-ending-style] {
+    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
+  }
+  .plus-frame__sidebar--raised[data-entering=true] {
+    animation: plus-frame-sidebar-float-in var(--ds-motion-spatial-default-duration) var(--ds-motion-spatial-default);
+  }
+  .plus-frame__sidebar--raised[data-leaving=true], .plus-frame__sidebar--raised[data-ending-style] {
+    pointer-events: none;
+    animation: plus-frame-sidebar-float-out var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast) forwards;
+  }
+  .plus-frame__sidebar--raised[data-reduced=true][data-entering=true] {
+    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  .plus-frame__sidebar--raised[data-reduced=true][data-leaving=true], .plus-frame__sidebar--raised[data-reduced=true][data-ending-style] {
+    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
+  }
+  .plus-frame__edge {
+    position: absolute;
+    top: calc(var(--page-pad) + var(--frame-head-band));
+    bottom: 0;
+    left: 0;
+    z-index: var(--layer-frame-edge);
+    width: var(--pad-x-sm);
+  }
+  /* ------------------------------------------------------------- page */
+  .plus-frame__surface {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+    padding: var(--page-pad);
+    overflow: auto;
+    background-color: var(--ds-surface);
+    box-shadow: 0 0 0 var(--page-border-width) var(--ds-border-surface);
+  }
+  .plus-frame__surface:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+  .plus-frame__surface .plus-template-page {
+    padding: 0;
+    background-color: transparent;
+  }
+  .plus-frame__head {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: var(--inline-md);
+    min-width: 0;
+    height: var(--frame-head-band);
+    margin-bottom: var(--page-stack-sm);
+  }
+  .plus-frame__head--reading {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: var(--content-min-width);
+    max-width: var(--content-max-width-reading);
+    margin-inline: auto;
+  }
+  .plus-frame__toggle {
+    flex-shrink: 0;
+    margin-inline-start: calc(var(--frame-sidebar-pad) + var(--pad-x-xs) - var(--page-pad));
+  }
+  .plus-frame__content {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    row-gap: var(--page-stack-md);
+    align-content: start;
+    flex: 1 0 auto;
+    width: 100%;
+    min-width: var(--content-min-width);
+    max-width: var(--content-max-width);
+    margin-inline: auto;
+    box-sizing: border-box;
+  }
+  .plus-frame__content > * {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  .plus-frame__content--reading {
+    max-width: var(--content-max-width-reading);
+  }
+  .plus-frame__content--full {
+    max-width: none;
+  }
+  /* ------------------------------------------------------------- panel */
+  .plus-frame__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: var(--frame-panel-width, var(--panel-width-default));
+    min-height: 0;
+    box-sizing: border-box;
+    border-inline-start: var(--border-width-default) solid var(--ds-border);
+  }
+  .plus-frame__panel:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-frame__panel > .plus-panel {
+    flex: 1 1 auto;
+    width: calc(var(--frame-panel-width, var(--panel-width-default)) - var(--border-width-default));
+    height: auto;
+    min-height: 0;
+  }
+  @keyframes plus-frame-panel-dock-in {
+    from {
+      width: 0;
+    }
+  }
+  @keyframes plus-frame-panel-dock-out {
+    to {
+      width: 0;
+    }
+  }
+  @keyframes plus-frame-panel-float-in {
+    from {
+      translate: 100% 0;
+    }
+  }
+  @keyframes plus-frame-panel-float-out {
+    to {
+      translate: 100% 0;
+    }
+  }
+  .plus-frame__panel--docked[data-entering=true] {
+    animation: plus-frame-panel-dock-in var(--ds-motion-spatial-slow-duration) var(--ds-motion-spatial-slow);
+  }
+  .plus-frame__panel--docked[data-leaving=true], .plus-frame__panel--docked[data-ending-style] {
+    pointer-events: none;
+    animation: plus-frame-panel-dock-out var(--ds-motion-spatial-default-duration) var(--ds-motion-spatial-default) forwards;
+  }
+  .plus-frame__panel--docked[data-reduced=true][data-entering=true] {
+    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  .plus-frame__panel--docked[data-reduced=true][data-leaving=true], .plus-frame__panel--docked[data-reduced=true][data-ending-style] {
+    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
+  }
+  .plus-frame__panel--docked[data-entering=true] > .plus-panel {
+    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) calc(var(--ds-motion-spatial-slow-duration) * 0.6) backwards;
+  }
+  .plus-frame__panel--docked[data-ending-style] > .plus-panel, .plus-frame__panel--docked[data-reduced=true] > .plus-panel {
+    animation: none;
+  }
+  .plus-frame__panel--overlay[data-entering=true],
+  .plus-frame__panel--peek[data-entering=true] {
+    animation: plus-frame-panel-float-in var(--ds-motion-spatial-default-duration) var(--ds-motion-spatial-default);
+  }
+  .plus-frame__panel--overlay[data-leaving=true], .plus-frame__panel--overlay[data-ending-style],
+  .plus-frame__panel--peek[data-leaving=true],
+  .plus-frame__panel--peek[data-ending-style] {
+    pointer-events: none;
+    animation: plus-frame-panel-float-out var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast) forwards;
+  }
+  .plus-frame__panel--overlay[data-reduced=true][data-entering=true],
+  .plus-frame__panel--peek[data-reduced=true][data-entering=true] {
+    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  .plus-frame__panel--overlay[data-reduced=true][data-leaving=true], .plus-frame__panel--overlay[data-reduced=true][data-ending-style],
+  .plus-frame__panel--peek[data-reduced=true][data-leaving=true],
+  .plus-frame__panel--peek[data-reduced=true][data-ending-style] {
+    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
+  }
+  .plus-frame__panel--narrow[data-entering=true] {
+    animation: plus-frame-panel-float-in var(--ds-motion-spatial-slow-duration) var(--ds-motion-spatial-slow);
+  }
+  .plus-frame__panel--narrow[data-leaving=true], .plus-frame__panel--narrow[data-ending-style] {
+    pointer-events: none;
+    animation: plus-frame-panel-float-out var(--ds-motion-spatial-default-duration) var(--ds-motion-spatial-default) forwards;
+  }
+  .plus-frame__panel--narrow[data-reduced=true][data-entering=true] {
+    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  .plus-frame__panel--narrow[data-reduced=true][data-leaving=true], .plus-frame__panel--narrow[data-reduced=true][data-ending-style] {
+    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
+  }
+  .plus-frame__panel--docked {
+    background-color: var(--ds-surface);
+  }
+  .plus-frame__panel--overlay,
+  .plus-frame__panel--peek {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--layer-frame-panel-peek);
+    background-color: var(--ds-surface-material-overlay);
+    border-inline-start-color: var(--ds-border-material);
+    box-shadow: var(--ds-shadow-overlay);
+  }
+  .plus-frame__panel--overlay:focus,
+  .plus-frame__panel--peek:focus {
+    box-shadow: var(--ds-shadow-overlay);
+  }
+  .plus-frame__panel-edge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--layer-frame-edge);
+    width: var(--pad-x-sm);
+  }
+  .plus-frame__splitter {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    inset-inline-start: 0;
+    z-index: var(--layer-frame-splitter);
+    width: var(--pad-x-sm);
+    transform: translateX(-50%);
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .plus-frame__splitter:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-frame__splitter:focus-visible, .plus-frame__splitter[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  .plus-frame__sidebar-host {
+    display: contents;
+  }
+  [data-area-stage] {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    min-width: 0;
+  }
+  [data-area-view] {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    min-width: 0;
+  }
+  [data-drill-stage] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    min-width: 0;
+  }
+  [data-drill-list-exiting] {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  [data-drill-shell] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    background-color: var(--ds-surface);
+    border: var(--border-width-default) solid var(--ds-border-surface);
+    pointer-events: none;
+    z-index: 1;
+  }
+  [data-drill-content] {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+  }
+  [data-focused-switch] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    block-size: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+  [data-focused-layer] {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    inline-size: 100%;
+    block-size: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+  [data-slide-views] {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+  }
+  [data-view-role=previous] {
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    pointer-events: none;
+  }
+  [data-step-stage] {
+    position: relative;
+    min-width: 0;
+  }
+  [data-step-stage]:not([data-step-phase=settled]) {
+    overflow: hidden;
+  }
+  [data-step-role=previous] {
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    pointer-events: none;
+  }
+  [data-call-attention] {
+    position: relative;
+    border-radius: var(--radius-md);
+  }
+  [data-call-attention][tabindex="-1"]:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  [data-call-attention-overlay] {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--ds-background-selected);
+    pointer-events: none;
+  }
+  /**
+   * Page container (Components/Containers/Page)
+   * One Page surface: `--ds-surface` edge to edge, `--page-pad` on every side (none inside a Frame,
+   * which owns the pad); no radius, border or shadow; stack stays `--page-stack-sm · md · lg`.
+   */
+  .plus-template-page {
+    display: block;
+    padding: var(--page-pad);
+    background-color: var(--ds-surface);
+    color: var(--ds-text);
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+  .plus-template-page > .plus-template-page-header + .plus-template-page-banner,
+  .plus-template-page > .plus-template-page-title + .plus-template-page-banner,
+  .plus-template-page > .plus-template-page-header + .plus-template-page-content,
+  .plus-template-page > .plus-template-page-title + .plus-template-page-content,
+  .plus-template-page > .plus-template-page-banner + .plus-template-page-content {
+    margin-block-start: var(--page-stack-md);
+  }
+  .plus-template-page-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--page-stack-md);
+  }
+  .plus-template-page > .plus-template-page-title:has(+ .plus-template-page-banner) {
+    margin-block: 0;
+  }
+  /* The page's h1: Heading/xxlarge 32/36, the top of the page outline. */
+  .plus-template-page-title {
+    display: flex;
+    align-items: center;
+    min-height: var(--frame-head-band);
+    margin: 0 0 var(--page-stack-md);
+    font: var(--heading-xxl);
+    letter-spacing: var(--heading-xxl-tracking);
+    color: var(--ds-text);
+  }
+  @keyframes plus-overlay-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes plus-overlay-fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes plus-overlay-scale-in {
+    from {
+      transform: scale(0.96);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  @keyframes plus-overlay-scale-out {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(0.98);
+    }
+  }
+  .plus-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--ds-surface);
+    border-inline-start: var(--border-width-default) solid var(--ds-border);
+  }
+  .plus-panel--hosted {
+    background: none;
+    border-inline-start: 0;
+  }
+  .plus-panel-header {
+    display: flex;
+    align-items: center;
+    gap: var(--panel-inline-md);
+    padding: var(--panel-pad-y) var(--panel-pad);
+    border-bottom: var(--border-width-default) solid var(--ds-border);
+    flex: none;
+  }
+  .plus-panel-header-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+  .plus-panel-subheader {
+    padding: var(--panel-subheader-pad-y) var(--panel-pad);
+    border-bottom: var(--border-width-default) solid var(--ds-border);
+    flex: none;
+  }
+  .plus-panel-action-group {
+    display: flex;
+    align-items: center;
+    gap: var(--panel-inline-sm);
+  }
+  .plus-panel-body {
+    flex: 1;
+    overflow: auto;
+    padding: var(--panel-pad);
+  }
+  .plus-panel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--panel-inline-lg);
+    padding: var(--panel-pad-y) var(--panel-pad);
+    border-top: var(--border-width-default) solid var(--ds-border);
+    flex: none;
+  }
+  .plus-panel-disclaimer {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--ds-text-subtle);
+    margin: 0;
+  }
+  .plus-panel-overlay {
+    position: absolute;
+    inset-block: 0;
+    z-index: var(--layer-dialog);
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    background-color: var(--ds-surface);
+    box-shadow: var(--ds-shadow-overlay);
+    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  .plus-panel-overlay[data-ending-style], .plus-panel-overlay[data-leaving] {
+    pointer-events: none;
+    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
+  }
+  .plus-panel-overlay[data-leaving=hand] {
+    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
+  }
+  .plus-panel-overlay[data-reduced=true] {
+    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  .plus-panel-overlay[data-reduced=true][data-ending-style], .plus-panel-overlay[data-reduced=true][data-leaving] {
+    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plus-panel-overlay {
+      animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+    }
+    .plus-panel-overlay[data-ending-style], .plus-panel-overlay[data-leaving] {
+      animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
+    }
+  }
+  .plus-panel-overlay[data-open][data-instant=click], .plus-panel-overlay[data-instant=keyboard] {
+    animation: none;
+  }
+  .plus-panel-overlay :focus {
+    scroll-margin: var(--panel-pad);
+  }
+  .plus-panel-overlay--start {
+    inset-inline-start: var(--frame-sidebar-width);
+    width: var(--inbox-width);
+    border-inline-end: var(--border-width-default) solid var(--ds-border);
+  }
+  .plus-panel-overlay--end {
+    inset-inline-end: 0;
+    width: var(--panel-width-default);
+    border-inline-start: var(--border-width-default) solid var(--ds-border);
+  }
+  @keyframes plus-reduced-fade-off {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes plus-reduced-fade-on {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  /**
+   * Section container (Components/Containers/Section)
+   * A span of the page grid: no fill, no pad, never elevated. Parts stack
+   * Section/stack-md; the header's rows stack Section/stack-sm.
+   */
+  .plus-template-section {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    color: var(--ds-text);
+  }
+  /* Space between the header, the body and the footer: Section/stack-md is the Figma value. */
+  .plus-template-section-spacing-compact {
+    gap: var(--section-stack-sm);
+  }
+  .plus-template-section-spacing-default {
+    gap: var(--section-stack-md);
+  }
+  .plus-template-section-spacing-spacious {
+    gap: var(--section-stack-lg);
+  }
+  /* `_Section header`: the title row, then the views and the search and filters rows when there are any */
+  .plus-template-section-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-stack-sm);
+    min-width: 0;
+  }
+  /* Title row: heading block (or the custom header) + actions slot */
+  .plus-template-section-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--inline-md);
+  }
+  .plus-template-section-heading,
+  .plus-template-section-custom {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--stack-sm);
+    min-width: 0;
+  }
+  .plus-template-section-title {
+    margin: 0;
+    color: var(--ds-text);
+  }
+  /* The page header: Heading/xxlarge 32/36. */
+  .plus-template-section-title--page {
+    font: var(--heading-xxl);
+    letter-spacing: var(--heading-xxl-tracking);
+  }
+  /* A section on a page: Heading/medium 20/24. */
+  .plus-template-section-title--section {
+    font: var(--heading-md);
+    letter-spacing: var(--heading-md-tracking);
+  }
+  /* A section inside a section: Heading/small 16/20. */
+  .plus-template-section-title--subsection {
+    font: var(--heading-sm);
+    letter-spacing: var(--heading-sm-tracking);
+  }
+  /* Inside a Dialog or Modal (whose h1 is already Heading/medium 20), a section steps down to Heading/small 16 and its header-to-body gap to Section/stack-sm 8. */
+  :is(.plus-dialog, .plus-modal) .plus-template-section-title--section {
+    font: var(--heading-sm);
+    letter-spacing: var(--heading-sm-tracking);
+  }
+  :is(.plus-dialog, .plus-modal) .plus-template-section-title--subsection {
+    font: var(--heading-xs);
+    letter-spacing: var(--heading-xs-tracking);
+  }
+  :is(.plus-dialog, .plus-modal) .plus-template-section-spacing-default {
+    gap: var(--section-stack-sm);
+  }
+  .plus-template-section-description {
+    margin: 0;
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    color: var(--ds-text-subtle);
+  }
+  .plus-template-section-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-md);
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    max-inline-size: 100%;
+  }
+  /*
+   * Rows 2 and 3 of the header: views and the format switch, then Search and the
+   * filter triggers. They stack Section/stack-sm under the title row, and every
+   * control in them sits on the one 32 line.
+   */
+  .plus-section-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-stack-sm);
+    min-width: 0;
+  }
+  .plus-section-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--inline-md);
+    row-gap: var(--section-stack-sm);
+    min-width: 0;
+    min-height: var(--control-md);
+  }
+  /* Row 2: the views scroll sideways; the format switch stays. */
+  .plus-section-row--views {
+    flex-wrap: nowrap;
+  }
+  .plus-section-row__views {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    /* Room for a tab's focus ring, which sits outside the tab. The equal
+       negative margin keeps the tabs on the same box they had without it. */
+    padding: calc(var(--focus-ring-width) + var(--focus-ring-offset));
+    margin: calc(-1 * (var(--focus-ring-width) + var(--focus-ring-offset)));
+  }
+  .plus-section-row__end {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+  }
+  /* Row 3: Search, then the triggers; the applied count and Reset filters end the row. */
+  .plus-section-row__search {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .plus-section-row__search--fill {
+    flex: 1 1 0;
+  }
+  .plus-section-row__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--inline-md);
+    min-width: 0;
+  }
+  /* Triggers that no longer fit beside Search take their own row, at its end. */
+  .plus-section-row__filters[data-wrapped] {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+  .plus-section-row__applied {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-md);
+    margin-inline-start: auto;
+  }
+  .plus-section-row__count {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--ds-text-subtle);
+    white-space: nowrap;
+  }
+  /* Loading: the real header renders unseen to hold the layout; a skeleton shape covers each part at its measured size. */
+  .plus-template-section-loading {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-stack-sm);
+    min-width: 0;
+  }
+  .plus-template-section-loading__shell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-stack-sm);
+    min-width: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .plus-template-section-loading__layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .plus-template-section-loading__shape {
+    position: absolute;
+    display: block;
+  }
+  /* Body */
+  .plus-template-section-content {
+    min-width: 0;
+  }
+  /* Inside a Dialog or Modal, body text sets in Body/default and the last paragraph keeps no trailing margin. */
+  :is(.plus-dialog, .plus-modal) .plus-template-section-content {
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+  }
+  :is(.plus-dialog, .plus-modal) .plus-template-section-content > p:last-child {
+    margin-bottom: 0;
+  }
+  /* Subsections: nested sections, Section/stack-lg apart. */
+  .plus-template-section-content--subsections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-stack-lg);
+  }
+  /*
+   * Detail: an inline expand inside the Section. The disclosure row opens the
+   * detail region in place and pushes the content below it down.
+   */
+  .plus-template-section-with-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-stack-md);
+    min-width: 0;
+  }
+  .plus-template-section-list {
+    min-width: 0;
+  }
+  /* The detail is a sunken Card: the Card supplies the surface, the pad and the radius. */
+  .plus-template-section-detail {
+    min-width: 0;
+  }
+  .plus-template-section-detail-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--inline-md);
+    width: 100%;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    color: var(--ds-text);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    text-align: left;
+    cursor: pointer;
+    transition: color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  .plus-template-section-detail-trigger:hover, .plus-template-section-detail-trigger[data-hovered] {
+    color: var(--ds-text-subtle);
+  }
+  .plus-template-section-detail-trigger:active, .plus-template-section-detail-trigger[data-pressed]:where(:not([aria-pressed])) {
+    color: var(--ds-text-subtle);
+  }
+  .plus-template-section-detail-trigger:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-template-section-detail-trigger:focus-visible, .plus-template-section-detail-trigger[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  .plus-template-section-detail-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-sm);
+    min-width: 0;
+  }
+  .plus-template-section-detail-title {
+    font: var(--heading-sm);
+    letter-spacing: var(--heading-sm-tracking);
+    color: var(--ds-text);
+  }
+  .plus-template-section-detail-description {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--ds-text-subtle);
+  }
+  .plus-template-section-detail-chevron {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--ds-icon-subtle);
+    transform: rotate(0deg);
+    transition: transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plus-template-section-detail-chevron {
+      transition-property: none;
+      animation: plus-reduced-fade-off var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+    }
+    .plus-template-section-detail-trigger[data-open] .plus-template-section-detail-chevron {
+      animation-name: plus-reduced-fade-on;
+    }
+  }
+  .plus-template-section-detail-trigger[data-open] .plus-template-section-detail-chevron {
+    transform: rotate(-180deg);
+  }
+  .plus-template-section-detail-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-stack-md);
+    padding-top: var(--card-stack-md);
+  }
+  .plus-template-section-detail-content {
+    min-width: 0;
+  }
+  .plus-template-section-detail-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--inline-md);
+  }
+  /*
+   * Split: a main column (span 8) beside a side column (span 4), a gutter
+   * apart. Growing 2:1 from these bases gives the 8/4 spans of the 12-column
+   * grid exactly; each column wraps under the other once it would drop below
+   * its minimum.
+   */
+  .plus-template-section-content--split {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--grid-gutter);
+  }
+  .plus-template-section-main {
+    flex: 2 1 var(--grid-gutter);
+    min-width: min(100%, var(--section-min-width-main));
+  }
+  .plus-template-section-side {
+    flex: 1 1 0;
+    min-width: min(100%, var(--section-min-width-side));
+  }
+  /* Footer: "View all" or paging, at the end. */
+  .plus-template-section-footer {
+    display: flex;
+    justify-content: flex-end;
+    min-width: 0;
   }
   @keyframes plus-reduced-fade-off {
     from {
@@ -19011,6 +20292,18 @@
     clip-path: inset(0 calc(-1 * var(--table-shell-overflow-reach)) 0 0);
   }
   /**
+   * Table container (Components/Text and data display/Table)
+   * The arrangement under a Section header: the table, then its footer, with the
+   * empty state box in their place when there are no rows. The table kinds own
+   * their cells, rows and sticky edges; the template reads only its own tokens.
+   */
+  .plus-table-template {
+    display: flex;
+    flex-direction: column;
+    gap: var(--table-inline);
+    min-width: 0;
+  }
+  /**
    * Table shell (the scroll region the Dynamic and Tree tables draw on): no-fill table, tokenized cell spacing, row states layered over
    * whatever fill a cell already has. Never set a solid background on the table
    * itself; the surrounding surface or card owns it.
@@ -20422,1298 +21715,5 @@
     color: var(--ds-text-subtle);
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
-  }
-  /* PLUS card: sunken, default, or raised surface, full-bleed image, padded content. */
-  .plus-template-card {
-    --ds-utility-elevation-surface-current: var(--card-surface-sunken);
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    container: template-card/inline-size;
-    box-sizing: border-box;
-    min-width: 0;
-    background-color: var(--ds-utility-elevation-surface-current);
-    color: var(--card-text);
-    border: var(--card-border-width) solid transparent;
-    border-radius: var(--card-radius);
-    box-shadow: none;
-    overflow: hidden;
-    transition: box-shadow var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-  }
-  .plus-template-card--surface-sunken {
-    --ds-utility-elevation-surface-current: var(--card-surface-sunken);
-    border-color: transparent;
-    box-shadow: none;
-  }
-  .plus-template-card--surface-default {
-    --ds-utility-elevation-surface-current: var(--card-surface-default);
-    border-color: var(--card-border-default);
-    box-shadow: none;
-  }
-  .plus-template-card--surface-raised {
-    --ds-utility-elevation-surface-current: var(--card-surface-raised);
-    border-color: transparent;
-    box-shadow: var(--card-shadow-raised);
-  }
-  .plus-template-card--clickable {
-    cursor: pointer;
-  }
-  .plus-template-card--clickable:focus-visible {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-  }
-  @media (forced-colors: active) {
-    .plus-template-card--clickable:focus-visible {
-      outline: var(--focus-ring-width) solid Highlight;
-      outline-offset: var(--focus-ring-width);
-    }
-  }
-  .plus-template-card--clickable:not(.plus-template-card--dragging):hover, .plus-template-card--clickable:not(.plus-template-card--dragging)[data-hovered] {
-    --ds-utility-elevation-surface-current: var(--card-surface-raised);
-    border-color: transparent;
-    box-shadow: var(--card-shadow-raised);
-  }
-  .plus-template-card--clickable:not(.plus-template-card--dragging):active, .plus-template-card--clickable:not(.plus-template-card--dragging)[data-pressed] {
-    --ds-utility-elevation-surface-current: var(--card-surface-raised-pressed);
-    border-color: transparent;
-    box-shadow: var(--card-shadow-raised);
-  }
-  .plus-template-card--surface-raised.plus-template-card--clickable:not(.plus-template-card--dragging):hover, .plus-template-card--surface-raised.plus-template-card--clickable:not(.plus-template-card--dragging)[data-hovered] {
-    --ds-utility-elevation-surface-current: var(--card-surface-raised-hovered);
-    border-color: transparent;
-    box-shadow: var(--card-shadow-overlay);
-  }
-  .plus-template-card--surface-raised.plus-template-card--clickable:not(.plus-template-card--dragging):active, .plus-template-card--surface-raised.plus-template-card--clickable:not(.plus-template-card--dragging)[data-pressed] {
-    --ds-utility-elevation-surface-current: var(--card-surface-raised-pressed);
-    border-color: transparent;
-    box-shadow: var(--card-shadow-raised);
-  }
-  .plus-template-card--dragging {
-    --ds-utility-elevation-surface-current: var(--card-surface-overlay);
-    border-color: transparent;
-    box-shadow: var(--card-shadow-overlay);
-  }
-  .plus-template-card--dragging:hover, .plus-template-card--dragging[data-hovered] {
-    --ds-utility-elevation-surface-current: var(--card-surface-overlay);
-    border-color: transparent;
-    box-shadow: var(--card-shadow-overlay);
-  }
-  .plus-template-card--dragging:active, .plus-template-card--dragging[data-pressed] {
-    --ds-utility-elevation-surface-current: var(--card-surface-overlay);
-    border-color: transparent;
-    box-shadow: var(--card-shadow-overlay);
-  }
-  @media (forced-colors: active) {
-    .plus-template-card {
-      border-color: CanvasText;
-    }
-  }
-  .plus-template-card-inner {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 100%;
-    gap: var(--card-stack-lg); /* body → footer */
-    min-width: 0;
-    padding: var(--card-pad);
-  }
-  .plus-template-card-content {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-  /* Header → body stack */
-  .plus-template-card-gap-sm .plus-template-card-content {
-    gap: var(--card-stack-sm);
-  }
-  .plus-template-card-gap-md .plus-template-card-content {
-    gap: var(--card-stack-md);
-  }
-  .plus-template-card-gap-lg .plus-template-card-content {
-    gap: var(--card-stack-lg);
-  }
-  .plus-template-card-image {
-    flex: 0 0 100%;
-    min-width: 0;
-    overflow: hidden;
-    --_image-w: 16;
-    --_image-h: 9;
-    aspect-ratio: var(--_image-w)/var(--_image-h);
-  }
-  @supports (height: round(nearest, 10px, 4px)) {
-    .plus-template-card-image {
-      aspect-ratio: auto;
-      height: round(nearest, 100cqw * var(--_image-h) / var(--_image-w), 4px);
-    }
-  }
-  .plus-template-card-image > * {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    aspect-ratio: auto;
-  }
-  .plus-template-card-image > .plus-image--container {
-    height: 100%;
-  }
-  .plus-template-card--ratio-16-9 > .plus-template-card-image {
-    --_image-w: 16;
-    --_image-h: 9;
-  }
-  .plus-template-card--ratio-4-3 > .plus-template-card-image {
-    --_image-w: 4;
-    --_image-h: 3;
-  }
-  .plus-template-card--ratio-1-1 > .plus-template-card-image {
-    --_image-w: 1;
-    --_image-h: 1;
-  }
-  @container template-card (min-width: 478px) {
-    .plus-template-card--image-start > .plus-template-card-image,
-    .plus-template-card--image-end > .plus-template-card-image {
-      flex: 0 0 33.3333333333%;
-      height: auto;
-      aspect-ratio: auto;
-      position: relative;
-    }
-    .plus-template-card--image-start > .plus-template-card-inner,
-    .plus-template-card--image-end > .plus-template-card-inner {
-      flex: 1 1 0;
-    }
-    .plus-template-card--image-start > .plus-template-card-image > *,
-    .plus-template-card--image-end > .plus-template-card-image > * {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .plus-template-card--image-start.plus-template-card--image-half > .plus-template-card-image,
-    .plus-template-card--image-end.plus-template-card--image-half > .plus-template-card-image {
-      flex-basis: 50%;
-    }
-    .plus-template-card--image-start.plus-template-card--image-half .plus-template-card-title,
-    .plus-template-card--image-end.plus-template-card--image-half .plus-template-card-title {
-      font: var(--card-title-font-lg);
-      letter-spacing: var(--heading-md-tracking);
-    }
-    .plus-template-card--image-end > .plus-template-card-image {
-      order: 1;
-    }
-  }
-  /* `_Card header`: the title block and the actions on one center line */
-  .plus-template-card-header {
-    min-width: 0;
-  }
-  .plus-template-card-header--default {
-    display: flex;
-    align-items: center;
-    gap: var(--card-inline-md);
-  }
-  .plus-template-card-heading {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
-    gap: var(--card-stack-sm);
-    min-width: 0;
-  }
-  .plus-template-card-title {
-    margin: 0;
-    font: var(--heading-xs);
-    letter-spacing: var(--heading-xs-tracking);
-    color: var(--card-text);
-  }
-  .plus-template-card-description {
-    margin: 0;
-    font: var(--card-description-font);
-    letter-spacing: var(--body-default-tracking);
-    color: var(--card-text-subtle);
-  }
-  .plus-template-card-actions {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    gap: var(--card-inline-md);
-  }
-  .plus-template-card-body {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-  /* Footer: the card's actions, start-aligned */
-  .plus-template-card-footer {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-    gap: var(--card-inline-md);
-  }
-  /**
-   * Frame container (Components/Containers/Frame): the app frame, holding the Sidebar, the
-   * Page and the Panel. Every length is a Layout, Frame or Page token; the
-   * per-breakpoint values come from the tokens' own media queries.
-   */
-  /**
-   * The default surface's edge, defined once: a ring in `--ds-border-surface`,
-   * transparent except where increased contrast turns the frame white and the
-   * surface needs a line to stand on. A ring, so it takes no room from the pad.
-   *
-   *     .plus-x__surface {
-   *         @include surface-edge;
-   *     }
-   */
-  @keyframes plus-overlay-fade {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes plus-overlay-fade-out {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
-    }
-  }
-  @keyframes plus-overlay-scale-in {
-    from {
-      transform: scale(0.96);
-    }
-    to {
-      transform: scale(1);
-    }
-  }
-  @keyframes plus-overlay-scale-out {
-    from {
-      transform: scale(1);
-    }
-    to {
-      transform: scale(0.98);
-    }
-  }
-  [data-area-stage] {
-    display: flex;
-    flex-direction: column;
-    flex: 1 0 auto;
-    min-width: 0;
-  }
-  [data-area-view] {
-    display: flex;
-    flex-direction: column;
-    flex: 1 0 auto;
-    min-width: 0;
-  }
-  [data-drill-stage] {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    flex: 1 0 auto;
-    min-width: 0;
-  }
-  [data-drill-list-exiting] {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-  }
-  [data-drill-shell] {
-    position: absolute;
-    top: 0;
-    left: 0;
-    box-sizing: border-box;
-    background-color: var(--ds-surface);
-    border: var(--border-width-default) solid var(--ds-border-surface);
-    pointer-events: none;
-    z-index: 1;
-  }
-  [data-drill-content] {
-    position: relative;
-    z-index: 2;
-    min-width: 0;
-  }
-  [data-focused-switch] {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    inline-size: 100%;
-    block-size: 100%;
-    min-width: 0;
-    min-height: 0;
-  }
-  [data-focused-layer] {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
-    inline-size: 100%;
-    block-size: 100%;
-    min-width: 0;
-    min-height: 0;
-  }
-  [data-slide-views] {
-    position: relative;
-    overflow: hidden;
-    min-width: 0;
-  }
-  [data-view-role=previous] {
-    position: absolute;
-    top: 0;
-    inset-inline: 0;
-    pointer-events: none;
-  }
-  [data-step-stage] {
-    position: relative;
-    min-width: 0;
-  }
-  [data-step-stage]:not([data-step-phase=settled]) {
-    overflow: hidden;
-  }
-  [data-step-role=previous] {
-    position: absolute;
-    top: 0;
-    inset-inline: 0;
-    pointer-events: none;
-  }
-  [data-call-attention] {
-    position: relative;
-    border-radius: var(--radius-md);
-  }
-  [data-call-attention][tabindex="-1"]:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  [data-call-attention-overlay] {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background-color: var(--ds-background-selected);
-    pointer-events: none;
-  }
-  .plus-frame {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    box-sizing: border-box;
-    background-color: var(--ds-surface-sunken);
-    color: var(--ds-text);
-  }
-  /* ------------------------------------------------------------- row */
-  .plus-frame__row {
-    display: flex;
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: clip;
-  }
-  /* ------------------------------------------------------------- sidebar */
-  .plus-frame__sidebar {
-    display: flex;
-    flex-direction: column;
-    width: var(--frame-sidebar-width);
-    box-sizing: border-box;
-    overflow: hidden;
-    background-color: var(--ds-surface-sunken);
-  }
-  .plus-frame__sidebar--docked {
-    position: relative;
-    z-index: var(--layer-frame-docked-edge);
-    flex-shrink: 0;
-    box-shadow: var(--border-width-default) 0 0 0 var(--ds-border);
-  }
-  .plus-frame__sidebar--raised {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    z-index: var(--layer-frame-sidebar);
-    background-color: var(--ds-surface-material-overlay);
-    outline: var(--border-width-default) solid var(--ds-border-material);
-    outline-offset: calc(-1 * var(--border-width-default));
-    box-shadow: var(--ds-shadow-overlay);
-  }
-  @keyframes plus-frame-sidebar-dock-in {
-    from {
-      margin-inline-start: calc(-1 * var(--frame-sidebar-width));
-    }
-  }
-  @keyframes plus-frame-sidebar-dock-out {
-    to {
-      margin-inline-start: calc(-1 * var(--frame-sidebar-width));
-    }
-  }
-  @keyframes plus-frame-sidebar-float-in {
-    from {
-      translate: -100% 0;
-    }
-  }
-  @keyframes plus-frame-sidebar-float-out {
-    to {
-      translate: -100% 0;
-    }
-  }
-  .plus-frame__sidebar--docked[data-entering=true] {
-    animation: plus-frame-sidebar-dock-in var(--ds-motion-spatial-default-duration) var(--ds-motion-spatial-default);
-  }
-  .plus-frame__sidebar--docked[data-leaving=true], .plus-frame__sidebar--docked[data-ending-style] {
-    pointer-events: none;
-    animation: plus-frame-sidebar-dock-out var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast) forwards;
-  }
-  .plus-frame__sidebar--docked[data-reduced=true][data-entering=true] {
-    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-  }
-  .plus-frame__sidebar--docked[data-reduced=true][data-leaving=true], .plus-frame__sidebar--docked[data-reduced=true][data-ending-style] {
-    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
-  }
-  .plus-frame__sidebar--raised[data-entering=true] {
-    animation: plus-frame-sidebar-float-in var(--ds-motion-spatial-default-duration) var(--ds-motion-spatial-default);
-  }
-  .plus-frame__sidebar--raised[data-leaving=true], .plus-frame__sidebar--raised[data-ending-style] {
-    pointer-events: none;
-    animation: plus-frame-sidebar-float-out var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast) forwards;
-  }
-  .plus-frame__sidebar--raised[data-reduced=true][data-entering=true] {
-    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-  }
-  .plus-frame__sidebar--raised[data-reduced=true][data-leaving=true], .plus-frame__sidebar--raised[data-reduced=true][data-ending-style] {
-    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
-  }
-  .plus-frame__edge {
-    position: absolute;
-    top: calc(var(--page-pad) + var(--frame-head-band));
-    bottom: 0;
-    left: 0;
-    z-index: var(--layer-frame-edge);
-    width: var(--pad-x-sm);
-  }
-  /* ------------------------------------------------------------- page */
-  .plus-frame__surface {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
-    min-width: 0;
-    min-height: 0;
-    box-sizing: border-box;
-    padding: var(--page-pad);
-    overflow: auto;
-    background-color: var(--ds-surface);
-    box-shadow: 0 0 0 var(--page-border-width) var(--ds-border-surface);
-  }
-  .plus-frame__surface:focus-visible {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: calc(var(--focus-ring-width) * -1);
-  }
-  .plus-frame__surface .plus-template-page {
-    padding: 0;
-    background-color: transparent;
-  }
-  .plus-frame__head {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    gap: var(--inline-md);
-    min-width: 0;
-    height: var(--frame-head-band);
-    margin-bottom: var(--page-stack-sm);
-  }
-  .plus-frame__head--reading {
-    box-sizing: border-box;
-    width: 100%;
-    min-width: var(--content-min-width);
-    max-width: var(--content-max-width-reading);
-    margin-inline: auto;
-  }
-  .plus-frame__toggle {
-    flex-shrink: 0;
-    margin-inline-start: calc(var(--frame-sidebar-pad) + var(--pad-x-xs) - var(--page-pad));
-  }
-  .plus-frame__content {
-    display: grid;
-    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
-    column-gap: var(--grid-gutter);
-    row-gap: var(--page-stack-md);
-    align-content: start;
-    flex: 1 0 auto;
-    width: 100%;
-    min-width: var(--content-min-width);
-    max-width: var(--content-max-width);
-    margin-inline: auto;
-    box-sizing: border-box;
-  }
-  .plus-frame__content > * {
-    grid-column: 1/-1;
-    min-width: 0;
-  }
-  .plus-frame__content--reading {
-    max-width: var(--content-max-width-reading);
-  }
-  .plus-frame__content--full {
-    max-width: none;
-  }
-  /* ------------------------------------------------------------- panel */
-  .plus-frame__panel {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    width: var(--frame-panel-width, var(--panel-width-default));
-    min-height: 0;
-    box-sizing: border-box;
-    border-inline-start: var(--border-width-default) solid var(--ds-border);
-  }
-  .plus-frame__panel:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  .plus-frame__panel > .plus-panel {
-    flex: 1 1 auto;
-    width: calc(var(--frame-panel-width, var(--panel-width-default)) - var(--border-width-default));
-    height: auto;
-    min-height: 0;
-  }
-  @keyframes plus-frame-panel-dock-in {
-    from {
-      width: 0;
-    }
-  }
-  @keyframes plus-frame-panel-dock-out {
-    to {
-      width: 0;
-    }
-  }
-  @keyframes plus-frame-panel-float-in {
-    from {
-      translate: 100% 0;
-    }
-  }
-  @keyframes plus-frame-panel-float-out {
-    to {
-      translate: 100% 0;
-    }
-  }
-  .plus-frame__panel--docked[data-entering=true] {
-    animation: plus-frame-panel-dock-in var(--ds-motion-spatial-slow-duration) var(--ds-motion-spatial-slow);
-  }
-  .plus-frame__panel--docked[data-leaving=true], .plus-frame__panel--docked[data-ending-style] {
-    pointer-events: none;
-    animation: plus-frame-panel-dock-out var(--ds-motion-spatial-default-duration) var(--ds-motion-spatial-default) forwards;
-  }
-  .plus-frame__panel--docked[data-reduced=true][data-entering=true] {
-    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-  }
-  .plus-frame__panel--docked[data-reduced=true][data-leaving=true], .plus-frame__panel--docked[data-reduced=true][data-ending-style] {
-    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
-  }
-  .plus-frame__panel--docked[data-entering=true] > .plus-panel {
-    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) calc(var(--ds-motion-spatial-slow-duration) * 0.6) backwards;
-  }
-  .plus-frame__panel--docked[data-ending-style] > .plus-panel, .plus-frame__panel--docked[data-reduced=true] > .plus-panel {
-    animation: none;
-  }
-  .plus-frame__panel--overlay[data-entering=true],
-  .plus-frame__panel--peek[data-entering=true] {
-    animation: plus-frame-panel-float-in var(--ds-motion-spatial-default-duration) var(--ds-motion-spatial-default);
-  }
-  .plus-frame__panel--overlay[data-leaving=true], .plus-frame__panel--overlay[data-ending-style],
-  .plus-frame__panel--peek[data-leaving=true],
-  .plus-frame__panel--peek[data-ending-style] {
-    pointer-events: none;
-    animation: plus-frame-panel-float-out var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast) forwards;
-  }
-  .plus-frame__panel--overlay[data-reduced=true][data-entering=true],
-  .plus-frame__panel--peek[data-reduced=true][data-entering=true] {
-    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-  }
-  .plus-frame__panel--overlay[data-reduced=true][data-leaving=true], .plus-frame__panel--overlay[data-reduced=true][data-ending-style],
-  .plus-frame__panel--peek[data-reduced=true][data-leaving=true],
-  .plus-frame__panel--peek[data-reduced=true][data-ending-style] {
-    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
-  }
-  .plus-frame__panel--narrow[data-entering=true] {
-    animation: plus-frame-panel-float-in var(--ds-motion-spatial-slow-duration) var(--ds-motion-spatial-slow);
-  }
-  .plus-frame__panel--narrow[data-leaving=true], .plus-frame__panel--narrow[data-ending-style] {
-    pointer-events: none;
-    animation: plus-frame-panel-float-out var(--ds-motion-spatial-default-duration) var(--ds-motion-spatial-default) forwards;
-  }
-  .plus-frame__panel--narrow[data-reduced=true][data-entering=true] {
-    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-  }
-  .plus-frame__panel--narrow[data-reduced=true][data-leaving=true], .plus-frame__panel--narrow[data-reduced=true][data-ending-style] {
-    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
-  }
-  .plus-frame__panel--docked {
-    background-color: var(--ds-surface);
-  }
-  .plus-frame__panel--overlay,
-  .plus-frame__panel--peek {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    z-index: var(--layer-frame-panel-peek);
-    background-color: var(--ds-surface-material-overlay);
-    border-inline-start-color: var(--ds-border-material);
-    box-shadow: var(--ds-shadow-overlay);
-  }
-  .plus-frame__panel--overlay:focus,
-  .plus-frame__panel--peek:focus {
-    box-shadow: var(--ds-shadow-overlay);
-  }
-  .plus-frame__panel-edge {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    z-index: var(--layer-frame-edge);
-    width: var(--pad-x-sm);
-  }
-  .plus-frame__splitter {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    inset-inline-start: 0;
-    z-index: var(--layer-frame-splitter);
-    width: var(--pad-x-sm);
-    transform: translateX(-50%);
-    cursor: col-resize;
-    touch-action: none;
-  }
-  .plus-frame__splitter:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  .plus-frame__splitter:focus-visible, .plus-frame__splitter[data-focus-visible] {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-  }
-  .plus-frame__sidebar-host {
-    display: contents;
-  }
-  [data-area-stage] {
-    display: flex;
-    flex-direction: column;
-    flex: 1 0 auto;
-    min-width: 0;
-  }
-  [data-area-view] {
-    display: flex;
-    flex-direction: column;
-    flex: 1 0 auto;
-    min-width: 0;
-  }
-  [data-drill-stage] {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    flex: 1 0 auto;
-    min-width: 0;
-  }
-  [data-drill-list-exiting] {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-  }
-  [data-drill-shell] {
-    position: absolute;
-    top: 0;
-    left: 0;
-    box-sizing: border-box;
-    background-color: var(--ds-surface);
-    border: var(--border-width-default) solid var(--ds-border-surface);
-    pointer-events: none;
-    z-index: 1;
-  }
-  [data-drill-content] {
-    position: relative;
-    z-index: 2;
-    min-width: 0;
-  }
-  [data-focused-switch] {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    inline-size: 100%;
-    block-size: 100%;
-    min-width: 0;
-    min-height: 0;
-  }
-  [data-focused-layer] {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
-    inline-size: 100%;
-    block-size: 100%;
-    min-width: 0;
-    min-height: 0;
-  }
-  [data-slide-views] {
-    position: relative;
-    overflow: hidden;
-    min-width: 0;
-  }
-  [data-view-role=previous] {
-    position: absolute;
-    top: 0;
-    inset-inline: 0;
-    pointer-events: none;
-  }
-  [data-step-stage] {
-    position: relative;
-    min-width: 0;
-  }
-  [data-step-stage]:not([data-step-phase=settled]) {
-    overflow: hidden;
-  }
-  [data-step-role=previous] {
-    position: absolute;
-    top: 0;
-    inset-inline: 0;
-    pointer-events: none;
-  }
-  [data-call-attention] {
-    position: relative;
-    border-radius: var(--radius-md);
-  }
-  [data-call-attention][tabindex="-1"]:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  [data-call-attention-overlay] {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background-color: var(--ds-background-selected);
-    pointer-events: none;
-  }
-  /**
-   * Page container (Components/Containers/Page)
-   * One Page surface: `--ds-surface` edge to edge, `--page-pad` on every side (none inside a Frame,
-   * which owns the pad); no radius, border or shadow; stack stays `--page-stack-sm · md · lg`.
-   */
-  .plus-template-page {
-    display: block;
-    padding: var(--page-pad);
-    background-color: var(--ds-surface);
-    color: var(--ds-text);
-    border-radius: 0;
-    border: none;
-    box-shadow: none;
-  }
-  .plus-template-page > .plus-template-page-header + .plus-template-page-banner,
-  .plus-template-page > .plus-template-page-title + .plus-template-page-banner,
-  .plus-template-page > .plus-template-page-header + .plus-template-page-content,
-  .plus-template-page > .plus-template-page-title + .plus-template-page-content,
-  .plus-template-page > .plus-template-page-banner + .plus-template-page-content {
-    margin-block-start: var(--page-stack-md);
-  }
-  .plus-template-page-content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--page-stack-md);
-  }
-  .plus-template-page > .plus-template-page-title:has(+ .plus-template-page-banner) {
-    margin-block: 0;
-  }
-  /* The page's h1: Heading/xxlarge 32/36, the top of the page outline. */
-  .plus-template-page-title {
-    display: flex;
-    align-items: center;
-    min-height: var(--frame-head-band);
-    margin: 0 0 var(--page-stack-md);
-    font: var(--heading-xxl);
-    letter-spacing: var(--heading-xxl-tracking);
-    color: var(--ds-text);
-  }
-  @keyframes plus-overlay-fade {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes plus-overlay-fade-out {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
-    }
-  }
-  @keyframes plus-overlay-scale-in {
-    from {
-      transform: scale(0.96);
-    }
-    to {
-      transform: scale(1);
-    }
-  }
-  @keyframes plus-overlay-scale-out {
-    from {
-      transform: scale(1);
-    }
-    to {
-      transform: scale(0.98);
-    }
-  }
-  .plus-panel {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    background: var(--ds-surface);
-    border-inline-start: var(--border-width-default) solid var(--ds-border);
-  }
-  .plus-panel--hosted {
-    background: none;
-    border-inline-start: 0;
-  }
-  .plus-panel-header {
-    display: flex;
-    align-items: center;
-    gap: var(--panel-inline-md);
-    padding: var(--panel-pad-y) var(--panel-pad);
-    border-bottom: var(--border-width-default) solid var(--ds-border);
-    flex: none;
-  }
-  .plus-panel-header-title {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-  }
-  .plus-panel-subheader {
-    padding: var(--panel-subheader-pad-y) var(--panel-pad);
-    border-bottom: var(--border-width-default) solid var(--ds-border);
-    flex: none;
-  }
-  .plus-panel-action-group {
-    display: flex;
-    align-items: center;
-    gap: var(--panel-inline-sm);
-  }
-  .plus-panel-body {
-    flex: 1;
-    overflow: auto;
-    padding: var(--panel-pad);
-  }
-  .plus-panel-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--panel-inline-lg);
-    padding: var(--panel-pad-y) var(--panel-pad);
-    border-top: var(--border-width-default) solid var(--ds-border);
-    flex: none;
-  }
-  .plus-panel-disclaimer {
-    font: var(--body-sm);
-    letter-spacing: var(--body-sm-tracking);
-    color: var(--ds-text-subtle);
-    margin: 0;
-  }
-  .plus-panel-overlay {
-    position: absolute;
-    inset-block: 0;
-    z-index: var(--layer-dialog);
-    display: flex;
-    flex-direction: column;
-    max-width: 100%;
-    background-color: var(--ds-surface);
-    box-shadow: var(--ds-shadow-overlay);
-    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-  }
-  .plus-panel-overlay[data-ending-style], .plus-panel-overlay[data-leaving] {
-    pointer-events: none;
-    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
-  }
-  .plus-panel-overlay[data-leaving=hand] {
-    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
-  }
-  .plus-panel-overlay[data-reduced=true] {
-    animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-  }
-  .plus-panel-overlay[data-reduced=true][data-ending-style], .plus-panel-overlay[data-reduced=true][data-leaving] {
-    animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .plus-panel-overlay {
-      animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-    }
-    .plus-panel-overlay[data-ending-style], .plus-panel-overlay[data-leaving] {
-      animation: plus-overlay-fade-out var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast) forwards;
-    }
-  }
-  .plus-panel-overlay[data-open][data-instant=click], .plus-panel-overlay[data-instant=keyboard] {
-    animation: none;
-  }
-  .plus-panel-overlay :focus {
-    scroll-margin: var(--panel-pad);
-  }
-  .plus-panel-overlay--start {
-    inset-inline-start: var(--frame-sidebar-width);
-    width: var(--inbox-width);
-    border-inline-end: var(--border-width-default) solid var(--ds-border);
-  }
-  .plus-panel-overlay--end {
-    inset-inline-end: 0;
-    width: var(--panel-width-default);
-    border-inline-start: var(--border-width-default) solid var(--ds-border);
-  }
-  @keyframes plus-reduced-fade-off {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes plus-reduced-fade-on {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  /**
-   * Section container (Components/Containers/Section)
-   * A span of the page grid: no fill, no pad, never elevated. Parts stack
-   * Section/stack-md; the header's rows stack Section/stack-sm.
-   */
-  .plus-template-section {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    color: var(--ds-text);
-  }
-  /* Space between the header, the body and the footer: Section/stack-md is the Figma value. */
-  .plus-template-section-spacing-compact {
-    gap: var(--section-stack-sm);
-  }
-  .plus-template-section-spacing-default {
-    gap: var(--section-stack-md);
-  }
-  .plus-template-section-spacing-spacious {
-    gap: var(--section-stack-lg);
-  }
-  /* `_Section header`: the title row, then the views and the search and filters rows when there are any */
-  .plus-template-section-header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--section-stack-sm);
-    min-width: 0;
-  }
-  /* Title row: heading block (or the custom header) + actions slot */
-  .plus-template-section-title-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--inline-md);
-  }
-  .plus-template-section-heading,
-  .plus-template-section-custom {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    gap: var(--stack-sm);
-    min-width: 0;
-  }
-  .plus-template-section-title {
-    margin: 0;
-    color: var(--ds-text);
-  }
-  /* The page header: Heading/xxlarge 32/36. */
-  .plus-template-section-title--page {
-    font: var(--heading-xxl);
-    letter-spacing: var(--heading-xxl-tracking);
-  }
-  /* A section on a page: Heading/medium 20/24. */
-  .plus-template-section-title--section {
-    font: var(--heading-md);
-    letter-spacing: var(--heading-md-tracking);
-  }
-  /* A section inside a section: Heading/small 16/20. */
-  .plus-template-section-title--subsection {
-    font: var(--heading-sm);
-    letter-spacing: var(--heading-sm-tracking);
-  }
-  /* Inside a Dialog or Modal (whose h1 is already Heading/medium 20), a section steps down to Heading/small 16 and its header-to-body gap to Section/stack-sm 8. */
-  :is(.plus-dialog, .plus-modal) .plus-template-section-title--section {
-    font: var(--heading-sm);
-    letter-spacing: var(--heading-sm-tracking);
-  }
-  :is(.plus-dialog, .plus-modal) .plus-template-section-title--subsection {
-    font: var(--heading-xs);
-    letter-spacing: var(--heading-xs-tracking);
-  }
-  :is(.plus-dialog, .plus-modal) .plus-template-section-spacing-default {
-    gap: var(--section-stack-sm);
-  }
-  .plus-template-section-description {
-    margin: 0;
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-    color: var(--ds-text-subtle);
-  }
-  .plus-template-section-actions {
-    display: flex;
-    align-items: center;
-    gap: var(--inline-md);
-    flex-shrink: 0;
-    margin-inline-start: auto;
-    max-inline-size: 100%;
-  }
-  /*
-   * Rows 2 and 3 of the header: views and the format switch, then Search and the
-   * filter triggers. They stack Section/stack-sm under the title row, and every
-   * control in them sits on the one 32 line.
-   */
-  .plus-section-rows {
-    display: flex;
-    flex-direction: column;
-    gap: var(--section-stack-sm);
-    min-width: 0;
-  }
-  .plus-section-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: var(--inline-md);
-    row-gap: var(--section-stack-sm);
-    min-width: 0;
-    min-height: var(--control-md);
-  }
-  /* Row 2: the views scroll sideways; the format switch stays. */
-  .plus-section-row--views {
-    flex-wrap: nowrap;
-  }
-  .plus-section-row__views {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow-x: auto;
-    /* Room for a tab's focus ring, which sits outside the tab. The equal
-       negative margin keeps the tabs on the same box they had without it. */
-    padding: calc(var(--focus-ring-width) + var(--focus-ring-offset));
-    margin: calc(-1 * (var(--focus-ring-width) + var(--focus-ring-offset)));
-  }
-  .plus-section-row__end {
-    flex-shrink: 0;
-    margin-inline-start: auto;
-  }
-  /* Row 3: Search, then the triggers; the applied count and Reset filters end the row. */
-  .plus-section-row__search {
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-  .plus-section-row__search--fill {
-    flex: 1 1 0;
-  }
-  .plus-section-row__filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--inline-md);
-    min-width: 0;
-  }
-  /* Triggers that no longer fit beside Search take their own row, at its end. */
-  .plus-section-row__filters[data-wrapped] {
-    flex: 1 1 100%;
-    justify-content: flex-end;
-  }
-  .plus-section-row__applied {
-    display: flex;
-    align-items: center;
-    gap: var(--inline-md);
-    margin-inline-start: auto;
-  }
-  .plus-section-row__count {
-    font: var(--body-sm);
-    letter-spacing: var(--body-sm-tracking);
-    color: var(--ds-text-subtle);
-    white-space: nowrap;
-  }
-  /* Loading: the real header renders unseen to hold the layout; a skeleton shape covers each part at its measured size. */
-  .plus-template-section-loading {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--section-stack-sm);
-    min-width: 0;
-  }
-  .plus-template-section-loading__shell {
-    display: flex;
-    flex-direction: column;
-    gap: var(--section-stack-sm);
-    min-width: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  .plus-template-section-loading__layer {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  .plus-template-section-loading__shape {
-    position: absolute;
-    display: block;
-  }
-  /* Body */
-  .plus-template-section-content {
-    min-width: 0;
-  }
-  /* Inside a Dialog or Modal, body text sets in Body/default and the last paragraph keeps no trailing margin. */
-  :is(.plus-dialog, .plus-modal) .plus-template-section-content {
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-  }
-  :is(.plus-dialog, .plus-modal) .plus-template-section-content > p:last-child {
-    margin-bottom: 0;
-  }
-  /* Subsections: nested sections, Section/stack-lg apart. */
-  .plus-template-section-content--subsections {
-    display: flex;
-    flex-direction: column;
-    gap: var(--section-stack-lg);
-  }
-  /*
-   * Detail: an inline expand inside the Section. The disclosure row opens the
-   * detail region in place and pushes the content below it down.
-   */
-  .plus-template-section-with-detail {
-    display: flex;
-    flex-direction: column;
-    gap: var(--section-stack-md);
-    min-width: 0;
-  }
-  .plus-template-section-list {
-    min-width: 0;
-  }
-  /* The detail is a sunken Card: the Card supplies the surface, the pad and the radius. */
-  .plus-template-section-detail {
-    min-width: 0;
-  }
-  .plus-template-section-detail-trigger {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--inline-md);
-    width: 100%;
-    padding: 0;
-    border: none;
-    background-color: transparent;
-    color: var(--ds-text);
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-    text-align: left;
-    cursor: pointer;
-    transition: color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-  }
-  .plus-template-section-detail-trigger:hover, .plus-template-section-detail-trigger[data-hovered] {
-    color: var(--ds-text-subtle);
-  }
-  .plus-template-section-detail-trigger:active, .plus-template-section-detail-trigger[data-pressed]:where(:not([aria-pressed])) {
-    color: var(--ds-text-subtle);
-  }
-  .plus-template-section-detail-trigger:focus {
-    outline: none;
-    box-shadow: none;
-  }
-  .plus-template-section-detail-trigger:focus-visible, .plus-template-section-detail-trigger[data-focus-visible] {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-  }
-  .plus-template-section-detail-heading {
-    display: flex;
-    flex-direction: column;
-    gap: var(--stack-sm);
-    min-width: 0;
-  }
-  .plus-template-section-detail-title {
-    font: var(--heading-sm);
-    letter-spacing: var(--heading-sm-tracking);
-    color: var(--ds-text);
-  }
-  .plus-template-section-detail-description {
-    font: var(--body-sm);
-    letter-spacing: var(--body-sm-tracking);
-    color: var(--ds-text-subtle);
-  }
-  .plus-template-section-detail-chevron {
-    display: inline-flex;
-    flex-shrink: 0;
-    color: var(--ds-icon-subtle);
-    transform: rotate(0deg);
-    transition: transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .plus-template-section-detail-chevron {
-      transition-property: none;
-      animation: plus-reduced-fade-off var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-    }
-    .plus-template-section-detail-trigger[data-open] .plus-template-section-detail-chevron {
-      animation-name: plus-reduced-fade-on;
-    }
-  }
-  .plus-template-section-detail-trigger[data-open] .plus-template-section-detail-chevron {
-    transform: rotate(-180deg);
-  }
-  .plus-template-section-detail-body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--card-stack-md);
-    padding-top: var(--card-stack-md);
-  }
-  .plus-template-section-detail-content {
-    min-width: 0;
-  }
-  .plus-template-section-detail-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--inline-md);
-  }
-  /*
-   * Split: a main column (span 8) beside a side column (span 4), a gutter
-   * apart. Growing 2:1 from these bases gives the 8/4 spans of the 12-column
-   * grid exactly; each column wraps under the other once it would drop below
-   * its minimum.
-   */
-  .plus-template-section-content--split {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--grid-gutter);
-  }
-  .plus-template-section-main {
-    flex: 2 1 var(--grid-gutter);
-    min-width: min(100%, var(--section-min-width-main));
-  }
-  .plus-template-section-side {
-    flex: 1 1 0;
-    min-width: min(100%, var(--section-min-width-side));
-  }
-  /* Footer: "View all" or paging, at the end. */
-  .plus-template-section-footer {
-    display: flex;
-    justify-content: flex-end;
-    min-width: 0;
-  }
-  /**
-   * Table container (Components/Text and data display/Table)
-   * The arrangement under a Section header: the table, then its footer, with the
-   * empty state box in their place when there are no rows. The table kinds own
-   * their cells, rows and sticky edges; the template reads only its own tokens.
-   */
-  .plus-table-template {
-    display: flex;
-    flex-direction: column;
-    gap: var(--table-inline);
-    min-width: 0;
   }
 }

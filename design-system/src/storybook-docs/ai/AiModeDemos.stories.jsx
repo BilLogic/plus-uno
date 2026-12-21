@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { AiChat, Button, FeedbackRating, ProvenanceIndicator } from '@/components';
-import { Card, Section } from '@/templates';
+import { AiChat, Button, FeedbackRating, ProvenanceIndicator, Card, Section } from '@/components';
 import { slotContent } from '@/storybook-docs/lib/template-demo.jsx';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { AcceptEditDismiss } from './AiSuggestions/aiSuggestionsDemo.jsx';

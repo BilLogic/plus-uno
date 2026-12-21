@@ -186,7 +186,7 @@
       "use": [
         "Panel"
       ],
-      "why": "a floating Panel, from `@/templates`",
+      "why": "a floating Panel, from `@/components`",
       "retired": false
     },
     {
@@ -610,7 +610,7 @@
     {
       "not": "@/patterns",
       "use": [
-        "@/templates"
+        "@/components"
       ],
       "why": "the patterns barrel is gone; templates import from the templates barrel",
       "caseSensitive": true,
@@ -1217,7 +1217,7 @@
     "a direct fix leaves its commit",
     "the Foundations groups",
     "Foundations › Brand › Content",
-    "@/templates",
+    "@/components",
     "a --ds-* color token",
     "a --ds-* shadow or surface token",
     "a space, size, radius or template token",

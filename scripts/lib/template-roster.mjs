@@ -1,8 +1,8 @@
 /**
  * The template roster, held by every layer that names it.
  *
- * The templates are the names the `@/templates` barrel exports that have a
- * folder under `design-system/src/templates/`. Everything else that lists them
+ * The templates are the names the `@/components` barrel exports that have a
+ * folder under `design-system/src/components/containers/` (Table's is its own). Everything else that lists them
  * is a copy: the glossary's Container entry, the Templates overview, the
  * hand-kept agent-view list, the Templates table of the components index and
  * the `Components/Containers/*` Storybook titles. A copy that adds, drops or renames one
@@ -12,7 +12,7 @@
  * Each row of the agent-view list, and any hand-typed overview tile, reads as
  * its template page's `purpose`.
  *
- * A template has exactly one generated agent file, `src/templates/<T>/index.md`,
+ * A template has exactly one generated agent file, `src/components/containers/<T>/index.md`,
  * with its props and its docs page; a second copy under `agent-views/templates/`
  * is a page the generator did not attach to its stories.
  *
@@ -24,18 +24,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const TEMPLATES_DIR = 'design-system/src/templates';
+const TEMPLATES_DIR = 'design-system/src/components/containers';
 const AGENT_VIEWS = 'design-system/agent-views';
-const BARREL = `${TEMPLATES_DIR}/index.js`;
+const BARREL = 'design-system/src/components/index.js';
 const GLOSSARY = 'docs/conventions/design-system-glossary.md';
 const OVERVIEW = 'design-system/src/storybook-docs/templates/TemplatesOverview.mdx';
 const AGENT_LIST = 'design-system/agent-views/_templates.json';
 const INDEX = 'design-system/agent-views/components/index.md';
 
 const GUIDELINES = 'design-system/guidelines/overview.md';
-
-/** Names the `@/templates` barrel exports that are not containers. */
-export const NOT_CONTAINERS_NAMES = ['Table'];
 
 const sorted = (names) => [...new Set(names)].sort();
 
@@ -101,7 +98,7 @@ export function checkRoster({ roster, layers, children, purposes = {}, uses = {}
   }
   for (const [layer, names] of Object.entries(layers)) {
     for (const name of roster) if (!names.includes(name)) problems.push(`${layer} is missing the ${name} template`);
-    for (const name of sorted(names)) if (!roster.includes(name)) problems.push(`${layer} names ${name}, which the @/templates barrel does not export`);
+    for (const name of sorted(names)) if (!roster.includes(name)) problems.push(`${layer} names ${name}, which the @/components barrel does not export`);
   }
   for (const [name, use] of Object.entries(uses)) if (purposes[name] !== undefined && use !== purposes[name]) problems.push(`the agent-view list row for ${name} differs from its page purpose`);
   for (const [name, text] of Object.entries(tiles)) if (purposes[name] !== undefined && text !== purposes[name]) problems.push(`the overview tile for ${name} differs from its page purpose`);
@@ -116,8 +113,7 @@ const walk = (dir) =>
 export function readRoster(root) {
   const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
   const folders = fs.readdirSync(path.join(root, TEMPLATES_DIR), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
-  // Table is in the barrel until the code move, but it is a Text and data display component, not a container.
-  const roster = barrelTemplates(read(BARREL), folders).filter((n) => !NOT_CONTAINERS_NAMES.includes(n));
+  const roster = barrelTemplates(read(BARREL), folders);
   const files = folders
     .flatMap((f) => walk(path.join(root, TEMPLATES_DIR, f)))
     .filter((f) => /\.(stories\.jsx|mdx)$/.test(f))
@@ -133,10 +129,10 @@ export function readRoster(root) {
     layers: {
       glossary: glossaryTemplates(read(GLOSSARY)),
       overview: [...overview.matchAll(/components-containers-(\w+)--docs/g)].map((m) => byLower[m[1]] ?? m[1]),
-      'agent-view list': rows.filter((r) => !NOT_CONTAINERS_NAMES.includes(r.name)).map((r) => r.name),
+      'agent-view list': rows.filter((r) => r.group !== 'Data display').map((r) => r.name),
       'components index': [...section.matchAll(/^\|[^|]*\| \[`(\w+)`\]/gm)].map((m) => m[1]),
       'Storybook titles': titleNames(files),
-      'guidelines stages': stageTemplates(read(GUIDELINES)).filter((n) => !NOT_CONTAINERS_NAMES.includes(n)),
+      'guidelines stages': stageTemplates(read(GUIDELINES)).filter((n) => n !== 'Table'),
     },
     purposes: Object.fromEntries(roster.map((n) => [n, purpose(n)])),
     uses: Object.fromEntries(rows.map((r) => [r.name, r.use])),

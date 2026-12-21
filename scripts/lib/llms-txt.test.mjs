@@ -7,11 +7,11 @@ import { CEILINGS, buildSite, tokenRoles, verifySite } from './llms-txt.mjs';
 
 const answers = {
   Button: { name: 'Button', status: 'exists', kind: 'component', import: "import { Button } from '@/components';", group: 'actions', source: 'design-system/src/components/Button.jsx', summary: 'A click target.', props: [{ name: 'appearance', type: 'enum', required: false, default: "'default'", values: ['default', 'primary'], description: 'Visual weight' }], aliases: ['CTA'], aliasOf: null },
-  Frame: { name: 'Frame', status: 'exists', kind: 'template', import: "import { Frame } from '@/templates';", group: 'page', source: 'design-system/src/templates/Frame.jsx', summary: 'The page shell.', props: [], aliases: [], aliasOf: null },
+  Frame: { name: 'Frame', status: 'exists', kind: 'template', import: "import { Frame } from '@/components';", group: 'page', source: 'design-system/src/components/containers/Frame.jsx', summary: 'The page shell.', props: [], aliases: [], aliasOf: null },
   BUTTONS: { name: 'BUTTONS', status: 'exists', kind: 'export', import: "import { BUTTONS } from '@/components';", group: null, source: null, summary: null, props: null, aliases: [], aliasOf: null },
 };
 const facts = {
-  barrels: { '@/components': new Set(['Button', 'BUTTONS']), '@/templates': new Set(['Frame']) },
+  barrels: { '@/components': new Set(['Button', 'BUTTONS', 'Frame']) },
   lookup: (n) => answers[n],
   manifests: { tokens: { tokens: [
     { name: '--stack-md', tier: 'semantic', group: 'Ladder Semantics', value: 'var(--space-100)', intent: 'Gap between blocks.' },

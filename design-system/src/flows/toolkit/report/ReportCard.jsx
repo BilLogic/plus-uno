@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { CheckboxGroup, Heading, RadioGroup, TextArea, Tile, Tooltip } from '@/components';
-import { Card } from '@/templates';
+import {
+    CheckboxGroup,
+    Heading,
+    RadioGroup,
+    TextArea,
+    Tile,
+    Tooltip,
+    Card,
+} from '@/components';
 
 import RecordingUploadSection, { RECORDING_ADDED } from '../reflection/RecordingUploadSection.jsx';
 import { REPORT_FIXTURES } from './ReportFlow.fixtures.js';

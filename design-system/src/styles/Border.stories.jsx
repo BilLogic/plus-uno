@@ -6,8 +6,10 @@ import {
     Radio,
     Separator,
     TextField,
+    Page,
+    Card,
+    Section,
 } from '@/components';
-import { Page, Card, Section } from '@/templates';
 import { Do, Dont, DoDont, RingDemo } from '@/storybook-docs/foundation-blocks.jsx';
 import { InAppFrame } from '@/storybook-docs/lib/template-demo';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';

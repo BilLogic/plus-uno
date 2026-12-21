@@ -13,8 +13,8 @@ import {
     Tabs,
     VisuallyHidden,
     Illustration,
+    Table,
 } from '@/components';
-import { Table } from '@/templates';
 
 import { STUDENTS_PAGE_SIZE } from './fixtures.js';
 

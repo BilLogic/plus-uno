@@ -1,8 +1,17 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Heading, Icon, LinkButton, ProgressRing, Skeleton, Tabs, Tile } from '@/components';
-import { Section } from '@/templates';
+import {
+    Button,
+    Heading,
+    Icon,
+    LinkButton,
+    ProgressRing,
+    Skeleton,
+    Tabs,
+    Tile,
+    Section,
+} from '@/components';
 import { DEFAULT_TODO_ITEMS } from './fixtures.js';
 
 export const PART_PATTERNS = ['Navigation'];

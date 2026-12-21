@@ -1,8 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, FooterActions } from '@/components';
-import { Modal } from '@/templates';
+import { Button, FooterActions, Modal } from '@/components';
 
 import { escalationsOf } from './escalations.js';
 
