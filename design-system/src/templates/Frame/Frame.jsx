@@ -60,7 +60,7 @@ const withoutDialogNaming = ({
 const canFocus = (el) => Boolean(el?.isConnected && !el.closest('[inert]'));
 
 /**
- * Frame template: the app frame, the Sidebar beside the Page (and the Panel).
+ * Frame container: the app frame, the Sidebar beside the Page (and the Panel).
  * The Page runs the full height, and meets a docked Sidebar at its 1px edge.
  *
  * - The Frame owns the Sidebar state and hands it to the Sidebar through

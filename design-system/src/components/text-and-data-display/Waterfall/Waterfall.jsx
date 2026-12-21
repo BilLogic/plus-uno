@@ -18,9 +18,9 @@ import { AnimatePresence, HeightSurface } from '@/lib/heightMotion';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import OptionRow from '@/lib/menu/OptionRow';
 import Icon from '../../images-and-icons/Icon';
-import Spinner from '../../loading/Spinner';
+import Spinner from '../../progress-and-loading/Spinner';
 import EmptyState from '../../messaging/EmptyState';
-import VisuallyHidden from '../VisuallyHidden';
+import VisuallyHidden from '../../utilities/VisuallyHidden';
 import './Waterfall.scss';
 
 export const WATERFALL_STATUSES = ['complete', 'running', 'failed'];

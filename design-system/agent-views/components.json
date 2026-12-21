@@ -6,8 +6,8 @@
       "name": "Accordion",
       "kind": "component",
       "import": "import { Accordion } from '@/components';",
-      "group": "layout-and-structure",
-      "source": "design-system/src/components/layout-and-structure/Accordion/Accordion.jsx",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/Accordion/Accordion.jsx",
       "summary": "Accordion: stacked headings that each open to show their content.",
       "props": [
         {
@@ -1588,8 +1588,8 @@
       "name": "Button",
       "kind": "component",
       "import": "import { Button } from '@/components';",
-      "group": "forms-and-inputs",
-      "source": "design-system/src/components/forms-and-inputs/Button/Button.jsx",
+      "group": "buttons",
+      "source": "design-system/src/components/buttons/Button/Button.jsx",
       "summary": "Button: triggers an action.",
       "props": [
         {
@@ -1867,8 +1867,8 @@
       "name": "ButtonGroup",
       "kind": "component",
       "import": "import { ButtonGroup } from '@/components';",
-      "group": "forms-and-inputs",
-      "source": "design-system/src/components/forms-and-inputs/ButtonGroup/ButtonGroup.jsx",
+      "group": "buttons",
+      "source": "design-system/src/components/buttons/ButtonGroup/ButtonGroup.jsx",
       "summary": "Button group: a plain row of spaced buttons for related actions. A container for `Button` children, each keeping its own `appearance` and `spacing`. `label` names the group for assistive technology. To switch between views of the same content, use `SegmentedControl`.",
       "props": [
         {
@@ -2455,8 +2455,8 @@
       "name": "Carousel",
       "kind": "component",
       "import": "import { Carousel } from '@/components';",
-      "group": "layout-and-structure",
-      "source": "design-system/src/components/layout-and-structure/Carousel/Carousel.jsx",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/Carousel/Carousel.jsx",
       "summary": "A centered stage of slides: the active one full size and, with `peek`, one neighbor on each side, smaller, faded, drained of color and turned toward it. Built on ui-sdk's Carousel for native scrolling, drag, keyboard, loop, autoplay holding and agent access. Under it, a play button whose ring fills over the slide's time, a progress indicator whose current dot stretches into a bar that fills on the same CSS clock, and a caption that changes with the slide. Under reduced motion it never moves on its own: arrows replace the play button, the current bar shows full and every move fades in place. - **Old props:** `defaultIndex` (0-based) and `onSlideChange` still work; `defaultPage` (1-based) wins when both are given, and both callbacks run.",
       "props": [
         {
@@ -2868,8 +2868,8 @@
       "name": "ChangeTag",
       "kind": "component",
       "import": "import { ChangeTag } from '@/components';",
-      "group": "labels",
-      "source": "design-system/src/components/labels/ChangeTag/ChangeTag.jsx",
+      "group": "tags",
+      "source": "design-system/src/components/tags/ChangeTag/ChangeTag.jsx",
       "summary": "A small label for change over time, such as \"+3 vs last week\". The sign sets the arrow, `goodDirection` sets the tone, and the change is spoken in words. It is never a button.",
       "props": [
         {
@@ -3781,8 +3781,8 @@
       "name": "CloseButton",
       "kind": "component",
       "import": "import { CloseButton } from '@/components';",
-      "group": "forms-and-inputs",
-      "source": "design-system/src/components/forms-and-inputs/CloseButton/CloseButton.jsx",
+      "group": "buttons",
+      "source": "design-system/src/components/buttons/CloseButton/CloseButton.jsx",
       "summary": "The one dismiss control for a surface that closes as a whole — Modal, Section message, Flag. An Icon button, subtle, fixed to the × glyph. `label` is required: \"Close\" for a surface that blocks (Modal), \"Dismiss {what}\" for a message. `appearance=\"inverse\"` is for colored or dark grounds, where the subtle appearance's own hover and pressed read as nearly invisible. There is no disabled state: a close control is always available.",
       "props": [
         {
@@ -4273,8 +4273,8 @@
       "name": "CommandMenu",
       "kind": "component",
       "import": "import { CommandMenu } from '@/components';",
-      "group": "overlays-and-layering",
-      "source": "design-system/src/components/overlays-and-layering/CommandMenu/CommandMenu.jsx",
+      "group": "navigation",
+      "source": "design-system/src/components/navigation/CommandMenu/CommandMenu.jsx",
       "summary": "Search for an action and run it from the keyboard. Opens inside `Modal` with a search field, grouped actions, shortcuts, and keyboard hints.",
       "props": [
         {
@@ -4600,8 +4600,8 @@
       "name": "CompetencyTag",
       "kind": "component",
       "import": "import { CompetencyTag } from '@/components';",
-      "group": "labels",
-      "source": "design-system/src/components/labels/CompetencyTag/CompetencyTag.jsx",
+      "group": "tags",
+      "source": "design-system/src/components/tags/CompetencyTag/CompetencyTag.jsx",
       "summary": "A tag for one of the five competency areas. The `subject` fixes its color and leading icon, and the rest is passed to Tag.",
       "props": [
         {
@@ -4687,8 +4687,8 @@
       "name": "CountTag",
       "kind": "component",
       "import": "import { CountTag } from '@/components';",
-      "group": "labels",
-      "source": "design-system/src/components/labels/CountTag/CountTag.jsx",
+      "group": "tags",
+      "source": "design-system/src/components/tags/CountTag/CountTag.jsx",
       "summary": "CountTag: a number on its own, as a near-square countTag.",
       "props": [
         {
@@ -5165,8 +5165,8 @@
       "name": "DateTag",
       "kind": "component",
       "import": "import { DateTag } from '@/components';",
-      "group": "labels",
-      "source": "design-system/src/components/labels/DateTag/DateTag.jsx",
+      "group": "tags",
+      "source": "design-system/src/components/tags/DateTag/DateTag.jsx",
       "summary": "An outlined label for a due or event date, such as \"Due tomorrow\". The app picks the appearance from how close the date is; it is never a button.",
       "props": [
         {
@@ -5708,7 +5708,7 @@
       "import": "import { Dialog } from '@/components';",
       "group": "messaging",
       "source": "design-system/src/components/messaging/Dialog/Dialog.jsx",
-      "summary": "The dialog panel itself: header (title, optional description, header actions, close button, or custom header / tabs), scrolling body, and optional footer slots. Sizes from the screen grid (`4-col · 6-col · 8-col · 10-col`) and renders inline with no Blanket and no modal behavior. For a blocking overlay dialog with Blanket, portal, focus trap, Escape and scroll lock, use the `Modal` template from `@/templates`.",
+      "summary": "The dialog panel itself: header (title, optional description, header actions, close button, or custom header / tabs), scrolling body, and optional footer slots. Sizes from the screen grid (`4-col · 6-col · 8-col · 10-col`) and renders inline with no Blanket and no modal behavior. For a blocking overlay dialog with Blanket, portal, focus trap, Escape and scroll lock, use the `Modal` container from `@/templates`.",
       "props": [
         {
           "name": "id",
@@ -5984,8 +5984,8 @@
       "name": "DropdownMenu",
       "kind": "component",
       "import": "import { DropdownMenu } from '@/components';",
-      "group": "forms-and-inputs",
-      "source": "design-system/src/components/forms-and-inputs/DropdownMenu/DropdownMenu.jsx",
+      "group": "buttons",
+      "source": "design-system/src/components/buttons/DropdownMenu/DropdownMenu.jsx",
       "summary": "DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports.",
       "props": [
         {
@@ -7676,8 +7676,8 @@
       "name": "FilterButton",
       "kind": "component",
       "import": "import { FilterButton } from '@/components';",
-      "group": "forms-and-inputs",
-      "source": "design-system/src/components/forms-and-inputs/FilterButton/FilterButton.jsx",
+      "group": "buttons",
+      "source": "design-system/src/components/buttons/FilterButton/FilterButton.jsx",
       "summary": "Filter button: opens or toggles a filter. It shows the filter's name, an optional count of what is applied, and an angle when it opens a menu.",
       "props": [
         {
@@ -8330,8 +8330,8 @@
       "name": "FooterActions",
       "kind": "component",
       "import": "import { FooterActions } from '@/components';",
-      "group": "forms-and-inputs",
-      "source": "design-system/src/components/forms-and-inputs/FooterActions/FooterActions.jsx",
+      "group": "buttons",
+      "source": "design-system/src/components/buttons/FooterActions/FooterActions.jsx",
       "summary": "FooterActions — 4-track footer layout for Modal, Panel and a multi-step task's footer. Divides the footer into 4 equal tracks separated by `--inline-md`. Every filled action button is cloned at `spacing=\"spacious\"` (48) with `shouldFitContainer`, unless it sets its own spacing: the Frame footer of a multi-step task passes `spacing=\"default\"` (32). A leading action hugs the left edge without taking a filled track and is always drawn as a link (`link`, or `danger-link` for a destructive one), and containers up to 400 wide split a single action across the full width via `@container (max-width: 400px)`.",
       "props": [
         {
@@ -9093,8 +9093,8 @@
       "name": "IconButton",
       "kind": "component",
       "import": "import { IconButton } from '@/components';",
-      "group": "forms-and-inputs",
-      "source": "design-system/src/components/forms-and-inputs/IconButton/IconButton.jsx",
+      "group": "buttons",
+      "source": "design-system/src/components/buttons/IconButton/IconButton.jsx",
       "summary": "Icon button: a button that is an icon and nothing else. `label` is required because it is the button's accessible name and its tooltip. A filter trigger can add `trailingMetric`, the count of filters applied, drawn after the icon.",
       "props": [
         {
@@ -9707,8 +9707,8 @@
       "name": "InlineEdit",
       "kind": "component",
       "import": "import { InlineEdit } from '@/components';",
-      "group": "text-and-data-display",
-      "source": "design-system/src/components/text-and-data-display/InlineEdit/InlineEdit.jsx",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.jsx",
       "summary": "InlineEdit — text that reads as text and becomes a field when it is pressed. The read view and the edit view are drawn at the same size, so opening the editor does not move anything around it. Enter or leaving the editor confirms; Escape cancels. Confirm and cancel buttons sit under the edit view and can be left off. `validate` can refuse a value with a message, and the editor stays open. The parent holds the value. `defaultValue` is what the edit view starts with each time it opens, and `onConfirm` is where the new value goes. Not for use inside a form: it saves on its own and has no say in the form's submit. Use `Input` there.",
       "props": [
         {
@@ -10382,7 +10382,8 @@
         "Rest",
         "Hovered",
         "Pressed",
-        "Focused"
+        "Focused",
+        "LinkPreview"
       ],
       "tokens": [
         "--ds-link",
@@ -10399,8 +10400,8 @@
       "name": "LinkButton",
       "kind": "component",
       "import": "import { LinkButton } from '@/components';",
-      "group": "forms-and-inputs",
-      "source": "design-system/src/components/forms-and-inputs/LinkButton/LinkButton.jsx",
+      "group": "buttons",
+      "source": "design-system/src/components/buttons/LinkButton/LinkButton.jsx",
       "summary": "Link button: navigates, and looks like a button. It renders an anchor, so it has no disabled or loading state.",
       "props": [
         {
@@ -10551,8 +10552,8 @@
       "name": "LinkIconButton",
       "kind": "component",
       "import": "import { LinkIconButton } from '@/components';",
-      "group": "forms-and-inputs",
-      "source": "design-system/src/components/forms-and-inputs/LinkIconButton/LinkIconButton.jsx",
+      "group": "buttons",
+      "source": "design-system/src/components/buttons/LinkIconButton/LinkIconButton.jsx",
       "summary": "Link icon button: an icon that navigates. It renders an anchor with an accessible `label`, and has no disabled or loading state.",
       "props": [
         {
@@ -12597,8 +12598,7 @@
         "TriggerClick",
         "TriggerHover",
         "TriggerFocus",
-        "TriggerHoverAndClick",
-        "LinkPreview"
+        "TriggerHoverAndClick"
       ],
       "tokens": [
         "--anchor-width",
@@ -12829,8 +12829,8 @@
       "name": "ProgressBar",
       "kind": "component",
       "import": "import { ProgressBar } from '@/components';",
-      "group": "loading",
-      "source": "design-system/src/components/loading/ProgressBar/ProgressBar.jsx",
+      "group": "progress-and-loading",
+      "source": "design-system/src/components/progress-and-loading/ProgressBar/ProgressBar.jsx",
       "summary": "`ProgressBar` — a bar for progress through a task (`type=\"progress\"`) or a reading in a known range (`type=\"measurement\"`). The underlying primitive clamps `value` to `min`..`max` together with `aria-valuenow` and the fill width, so an out-of-range value never draws a full bar while reporting a number past its own `aria-valuemax` — a state no assistive technology can make sense of.",
       "props": [
         {
@@ -12965,8 +12965,8 @@
       "name": "ProgressIndicator",
       "kind": "component",
       "import": "import { ProgressIndicator } from '@/components';",
-      "group": "status-indicators",
-      "source": "design-system/src/components/status-indicators/ProgressIndicator/ProgressIndicator.jsx",
+      "group": "progress-and-loading",
+      "source": "design-system/src/components/progress-and-loading/ProgressIndicator/ProgressIndicator.jsx",
       "summary": "A row of dots showing where you are along the steps of a journey. Unlike `ProgressTracker`, the steps carry no label of their own — only a position. The current step is a pill, so it reads by shape as well as color. `onSelect` makes every dot a button and lets a person jump to any step; without it the dots are decorative and `aria-current` on the active one is the only state a screen reader gets. A dot that is a button keeps a 24px target, so the gap between buttons widens to fit it. `progress` times the current step: its pill draws a bar whose fill tracks `progress`, from 0 to 1, as in a carousel that moves on its own. A step with no clock passes `1`, and the bar shows full; under reduced motion the bar always shows full.",
       "props": [
         {
@@ -13114,8 +13114,8 @@
       "name": "ProgressRing",
       "kind": "component",
       "import": "import { ProgressRing } from '@/components';",
-      "group": "loading",
-      "source": "design-system/src/components/loading/ProgressRing/ProgressRing.jsx",
+      "group": "progress-and-loading",
+      "source": "design-system/src/components/progress-and-loading/ProgressRing/ProgressRing.jsx",
       "summary": "`ProgressRing` — a determinate ring for a known amount of progress in a small slot. `value` is a percent (0 to 100); the drawn arc and the announced `aria-valuenow` clamp together to 0 to 100. A ring is never indeterminate; unknown time is `Spinner`'s job.",
       "props": [
         {
@@ -13215,8 +13215,8 @@
       "name": "ProgressTracker",
       "kind": "component",
       "import": "import { ProgressTracker } from '@/components';",
-      "group": "status-indicators",
-      "source": "design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.jsx",
+      "group": "progress-and-loading",
+      "source": "design-system/src/components/progress-and-loading/ProgressTracker/ProgressTracker.jsx",
       "summary": "The steps of a journey, each done, current or upcoming. When `onValueChange` is given or any non-`disabled`, non-current item has `href` or `onClick`, every step renders inside a roving-focus trigger so one Tab stop enters the tracker and arrow keys move between steps; steps that cannot open stay focusable with `aria-disabled=\"true\"`. Otherwise every step renders as plain text with no Tab stop. `status` alone drives how a step looks. Every done step's check is named \"Completed\". A `visited-current` step is done and the one in view, as when a finished task is reviewed: the check on the selected ground, announced as completed and as the current step.",
       "props": [
         {
@@ -14998,8 +14998,8 @@
       "name": "ScrollBar",
       "kind": "component",
       "import": "import { ScrollBar } from '@/components';",
-      "group": "layout-and-structure",
-      "source": "design-system/src/components/layout-and-structure/ScrollBar/ScrollBar.jsx",
+      "group": "utilities",
+      "source": "design-system/src/components/utilities/ScrollBar/ScrollBar.jsx",
       "summary": "ScrollBar — a wrapper that applies the Design System's tokenized custom scrollbar styling (thin width, border-colored thumb, transparent track) to its scrollable content.",
       "props": [
         {
@@ -16704,8 +16704,8 @@
       "name": "Separator",
       "kind": "component",
       "import": "import { Separator } from '@/components';",
-      "group": "layout-and-structure",
-      "source": "design-system/src/components/layout-and-structure/Separator/Separator.jsx",
+      "group": "utilities",
+      "source": "design-system/src/components/utilities/Separator/Separator.jsx",
       "summary": "A thin line between groups of content, horizontal or vertical. A horizontal line can hold one short word, such as \"or\". It only divides: it takes no focus and has no hover or disabled state. With a word, the word is plain text between two drawn lines. The `separator` role hides its children from screen readers, so that line does not take it.",
       "props": [
         {
@@ -17351,8 +17351,8 @@
       "name": "Skeleton",
       "kind": "component",
       "import": "import { Skeleton } from '@/components';",
-      "group": "loading",
-      "source": "design-system/src/components/loading/Skeleton/Skeleton.jsx",
+      "group": "progress-and-loading",
+      "source": "design-system/src/components/progress-and-loading/Skeleton/Skeleton.jsx",
       "summary": "Skeleton: a placeholder shaped like the content that is loading, so the layout does not jump when it arrives.",
       "props": [
         {
@@ -17643,8 +17643,8 @@
       "name": "Spinner",
       "kind": "component",
       "import": "import { Spinner } from '@/components';",
-      "group": "loading",
-      "source": "design-system/src/components/loading/Spinner/Spinner.jsx",
+      "group": "progress-and-loading",
+      "source": "design-system/src/components/progress-and-loading/Spinner/Spinner.jsx",
       "summary": "`Spinner` — an animated ring that says a wait is in progress, with no duration to report. `size` is a pixel diameter; `appearance=\"inherit\"` takes the surrounding text color, `\"invert\"` is for a bold or colored background.",
       "props": [
         {
@@ -17723,8 +17723,8 @@
       "name": "SplitButton",
       "kind": "component",
       "import": "import { SplitButton } from '@/components';",
-      "group": "forms-and-inputs",
-      "source": "design-system/src/components/forms-and-inputs/SplitButton/SplitButton.jsx",
+      "group": "buttons",
+      "source": "design-system/src/components/buttons/SplitButton/SplitButton.jsx",
       "summary": "Split button: a primary action joined to an angle that opens a menu of related actions. Composed from two children — a `Button` for the action and an `IconButton` (angle) for the menu trigger — each carrying its own appearance, spacing and state; `SplitButton` only draws the seam between them and groups them for assistive tech.",
       "props": [
         {
@@ -18129,8 +18129,8 @@
       "name": "StatusTag",
       "kind": "component",
       "import": "import { StatusTag } from '@/components';",
-      "group": "labels",
-      "source": "design-system/src/components/labels/StatusTag/StatusTag.jsx",
+      "group": "tags",
+      "source": "design-system/src/components/tags/StatusTag/StatusTag.jsx",
       "summary": "A filled label for the condition something is in, such as \"Needs review\" or \"Overdue\". It is never a button; its appearance carries the meaning.",
       "props": [
         {
@@ -19042,8 +19042,8 @@
       "name": "Tag",
       "kind": "component",
       "import": "import { Tag } from '@/components';",
-      "group": "labels",
-      "source": "design-system/src/components/labels/Tag/Tag.jsx",
+      "group": "tags",
+      "source": "design-system/src/components/tags/Tag/Tag.jsx",
       "summary": "A small outlined label that names a category, person, agent or team. It can also act as a link, a toggle or a removable tag, depending on its props.",
       "props": [
         {
@@ -19456,8 +19456,8 @@
       "name": "TagGroup",
       "kind": "component",
       "import": "import { TagGroup } from '@/components';",
-      "group": "labels",
-      "source": "design-system/src/components/labels/TagGroup/TagGroup.jsx",
+      "group": "tags",
+      "source": "design-system/src/components/tags/TagGroup/TagGroup.jsx",
       "summary": "TagGroup: the wrapper for more than one Tag together. It owns their spacing, wrapping, alignment and disabled state.",
       "props": [
         {
@@ -21423,8 +21423,8 @@
       "name": "Tooltip",
       "kind": "component",
       "import": "import { Tooltip } from '@/components';",
-      "group": "overlays-and-layering",
-      "source": "design-system/src/components/overlays-and-layering/Tooltip/Tooltip.jsx",
+      "group": "messaging",
+      "source": "design-system/src/components/messaging/Tooltip/Tooltip.jsx",
       "summary": "One line of help on hover or focus, built on `@ui-sdk/react/tooltip`.",
       "props": [
         {
@@ -22092,8 +22092,8 @@
       "name": "VisuallyHidden",
       "kind": "component",
       "import": "import { VisuallyHidden } from '@/components';",
-      "group": "text-and-data-display",
-      "source": "design-system/src/components/text-and-data-display/VisuallyHidden/VisuallyHidden.jsx",
+      "group": "utilities",
+      "source": "design-system/src/components/utilities/VisuallyHidden/VisuallyHidden.jsx",
       "summary": "Text that assistive technology reads and nobody sees: a one-pixel, clipped span taken out of the flow. It is the `.visually-hidden` class `main.scss` defines, which the rest of the system already uses by class name, given a component so the caller never types the class. It paints nothing, so it takes no tokens.",
       "props": [
         {

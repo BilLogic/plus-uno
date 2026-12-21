@@ -19,7 +19,7 @@ Nine rules decide a corner. Take the first one that matches. A radius comes only
 5. **Nested:** inner radius = outer radius − padding. Fix an uneven corner with padding, not a new radius.
 6. **Button in a field:** the field's radius − 4, so 6 default and 4 compact.
 7. **Other controls:** the control's height ÷ 4 (`Radius / Control`).
-8. **Templates:** Modal and Card 16; Popup, Table and boxes inside a page 12; the smallest nested visual 8.
+8. **Containers:** Modal and Card 16; Popup, Table and boxes inside a page 12; the smallest nested visual 8.
 9. **Focus ring:** the nested rule read outward. The ring is the outer shape and the element the inner one, so the ring takes the element's radius + the 2 px offset.
 
 ## Scale
@@ -46,11 +46,11 @@ A button sits 4 inside a field, so it rounds at the field's radius minus 4: 6 at
 
 A split button rounds its outer corners and keeps the seam between its two buttons square. A button group joins nothing: each button keeps its own radius.
 
-## Templates
+## Containers
 
-Each template owns a token. A Page sits square in the Frame; a Card rounds at 16.
+Each container owns a token. A Page sits square in the Frame; a Card rounds at 16.
 
-| Template | Radius (px) | Token |
+| Container | Radius (px) | Token |
 | --- | --- | --- |
 | Page in the Frame | 0 | — |
 | Modal | 16 | `--modal-radius` |
@@ -100,13 +100,13 @@ One exception: a row inside a scrolling Popup or list (a menu row, an option row
 
 ## Tokens
 
-The `Radius` group names a step by size; `Radius / Control` names it by control height. `--frame-sidebar-row-radius` (8) rounds a Sidebar row. Template and component radius tokens sit in the tables above, and [Tokens: Spacing and size](?path=/docs/foundations-tokens-spacing-and-size--docs) lists the full ladder.
+The `Radius` group names a step by size; `Radius / Control` names it by control height. `--frame-sidebar-row-radius` (8) rounds a Sidebar row. Container and component radius tokens sit in the tables above, and [Tokens: Spacing and size](?path=/docs/foundations-tokens-spacing-and-size--docs) lists the full ladder.
 
 - `--radius-sm` (Radius/sm): Small details.
 - `--radius-md` (Radius/md): Tight grids and small tags.
 - `--radius-lg` (Radius/lg): The smallest nested visual.
 - `--radius-xl` (Radius/xl): Popup, menu, Flag and Table.
-- `--radius-xxl` (Radius/xxl): The largest templates.
+- `--radius-xxl` (Radius/xxl): The largest containers.
 - `--radius-full` (Radius/full): Pills.
 - `--radius-control-sm` (Radius/Control/sm): 24 high controls.
 - `--radius-control-md` (Radius/Control/md): 32 high controls.

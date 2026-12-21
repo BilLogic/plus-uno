@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { Textarea as SdkTextarea } from '@ui-sdk/react/textarea';
-import Button from '../Button/Button';
+import Button from '../../buttons/Button/Button';
 import useFieldId from '../useFieldId';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps, useInlineEdit } from '@/lib/field';
 import { resolveLegacyProps } from '@/lib/legacyProps';

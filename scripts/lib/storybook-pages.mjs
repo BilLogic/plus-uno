@@ -67,6 +67,17 @@ export function storybookTitle(source) {
 }
 
 /** Read literal Meta props without evaluating the page. Unresolved metadata is null. */
+/**
+ * A page's layer: the title's first segment, except that the Containers
+ * category under Components is its own layer (a container page is not a
+ * component page).
+ *
+ * @param {string | null} title
+ * @returns {string | null}
+ */
+export const layerOf = (title) =>
+  title?.startsWith('Components/Containers/') ? 'Containers' : (title?.split('/')[0] ?? null);
+
 export function readStorybookPage(repoRoot, file) {
   file = toPosix(path.relative(repoRoot, path.resolve(repoRoot, file)));
   const source = fs.readFileSync(path.join(repoRoot, file), 'utf8');
@@ -84,7 +95,7 @@ export function readStorybookPage(repoRoot, file) {
     ...strings(meta.match(/\btags\s*=\s*\{\s*\[([^\]]*)\]/)?.[1] ?? ''),
   ])];
   return {
-    file, title, categoryRoot: title?.split('/')[0] ?? null,
+    file, title, categoryRoot: layerOf(title),
     docsId: title ? storybookId(title, docsName) : null, docsName, tags,
     storiesFile, componentSource: component?.source ?? null, componentName: component?.name ?? null,
   };

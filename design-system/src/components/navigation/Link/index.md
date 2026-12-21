@@ -12,7 +12,7 @@ Link: an inline navigation anchor.
 
 **Source:** `design-system/src/components/navigation/Link/Link.jsx`
 
-**Stories:** `design-system/src/components/navigation/Link/Link.stories.jsx` — Appearances, OpenInNewWindow, Interactive, Rest, Hovered, Pressed, Focused
+**Stories:** `design-system/src/components/navigation/Link/Link.stories.jsx` — Appearances, OpenInNewWindow, Interactive, Rest, Hovered, Pressed, Focused, LinkPreview
 
 **Storybook page:** `design-system/src/components/navigation/Link/Link.mdx`
 
@@ -81,7 +81,7 @@ Don't: A standalone action dressed as a link; use a button.
 - `LinkButton`: use when rendering a standalone navigation control with button sizing and padding.
 - `Breadcrumb`: use when rendering a hierarchy trail of ancestor links above a page title.
 
-Same group: `Breadcrumb` · `NavigationMenu` · `Pagination` · `Sidebar` · `Tabs`
+Same group: `Breadcrumb` · `CommandMenu` · `NavigationMenu` · `Pagination` · `Sidebar` · `Tabs`
 
 ## Parts
 

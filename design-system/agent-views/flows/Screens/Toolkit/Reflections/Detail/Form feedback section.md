@@ -10,7 +10,7 @@ Periodic section on the Wrap-up step asking how intuitive the reflection form wa
 
 ## Built from
 
-- **Templates:** `Card`
+- **Containers:** `Card`
 - **Components:** `Accordion`, `AiQuestionBlock`, `CheckboxGroup`, `Fieldset`, `Icon`, `RadioGroup`, `Rating`, `TextArea`, `Tile`, `Tooltip`
 - **Patterns:** none
 

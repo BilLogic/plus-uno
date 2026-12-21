@@ -5,8 +5,8 @@ import { usePart } from '@ui-sdk/react/primitive';
 import { resolveLegacyProps } from '@/lib/legacyProps';
 import { dropLine, useSortable } from '@/lib/sortable';
 import Icon from '../../images-and-icons/Icon';
-import IconButton from '@/components/forms-and-inputs/IconButton';
-import VisuallyHidden from '../VisuallyHidden';
+import IconButton from '@/components/buttons/IconButton';
+import VisuallyHidden from '../../utilities/VisuallyHidden';
 import './SortableList.scss';
 
 function normalizeOrder(ids, items) {

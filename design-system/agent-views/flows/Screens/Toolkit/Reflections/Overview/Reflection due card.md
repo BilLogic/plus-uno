@@ -10,7 +10,7 @@ The card at the top of Reflections: how many reflections are owed, the oldest da
 
 ## Built from
 
-- **Templates:** `Card`
+- **Containers:** `Card`
 - **Components:** `Button`
 - **Patterns:** none
 

@@ -83,14 +83,54 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "ai-ui-components-suggestion--docs"
   ],
   [
-    "design-system/src/components/forms-and-inputs/Button/",
+    "design-system/src/components/buttons/Button/",
     "Button",
-    "components-forms-and-inputs-button-button--docs"
+    "components-buttons-button--docs"
   ],
   [
-    "design-system/src/components/forms-and-inputs/ButtonGroup/",
+    "design-system/src/components/buttons/ButtonGroup/",
     "ButtonGroup",
-    "components-forms-and-inputs-button-button-group--docs"
+    "components-buttons-button-group--docs"
+  ],
+  [
+    "design-system/src/components/buttons/CloseButton/",
+    "CloseButton",
+    "components-buttons-close-button--docs"
+  ],
+  [
+    "design-system/src/components/buttons/DropdownMenu/",
+    "DropdownMenu",
+    "components-buttons-dropdown-menu--docs"
+  ],
+  [
+    "design-system/src/components/buttons/FilterButton/",
+    "FilterButton",
+    "components-buttons-filter-button--docs"
+  ],
+  [
+    "design-system/src/components/buttons/FooterActions/",
+    "FooterActions",
+    "components-buttons-footer-actions--docs"
+  ],
+  [
+    "design-system/src/components/buttons/IconButton/",
+    "IconButton",
+    "components-buttons-icon-button--docs"
+  ],
+  [
+    "design-system/src/components/buttons/LinkButton/",
+    "LinkButton",
+    "components-buttons-link-button--docs"
+  ],
+  [
+    "design-system/src/components/buttons/LinkIconButton/",
+    "LinkIconButton",
+    "components-buttons-link-icon-button--docs"
+  ],
+  [
+    "design-system/src/components/buttons/SplitButton/",
+    "SplitButton",
+    "components-buttons-split-button--docs"
   ],
   [
     "design-system/src/components/forms-and-inputs/Calendar/",
@@ -118,11 +158,6 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-forms-and-inputs-radio-choice-grid--docs"
   ],
   [
-    "design-system/src/components/forms-and-inputs/CloseButton/",
-    "CloseButton",
-    "components-forms-and-inputs-button-close-button--docs"
-  ],
-  [
     "design-system/src/components/forms-and-inputs/Comment/",
     "Comment",
     "components-forms-and-inputs-comment--docs"
@@ -136,11 +171,6 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "design-system/src/components/forms-and-inputs/DateTimePicker/",
     "DateTimePicker",
     "components-forms-and-inputs-date-time-picker-date-time-picker--docs"
-  ],
-  [
-    "design-system/src/components/forms-and-inputs/DropdownMenu/",
-    "DropdownMenu",
-    "components-forms-and-inputs-dropdown-menu--docs"
   ],
   [
     "design-system/src/components/forms-and-inputs/Fieldset.",
@@ -158,39 +188,19 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-forms-and-inputs-file-upload-file-upload--docs"
   ],
   [
-    "design-system/src/components/forms-and-inputs/FilterButton/",
-    "FilterButton",
-    "components-forms-and-inputs-button-filter-button--docs"
-  ],
-  [
     "design-system/src/components/forms-and-inputs/FilterMenu/",
     "FilterMenu",
     "components-forms-and-inputs-filter-menu--docs"
   ],
   [
-    "design-system/src/components/forms-and-inputs/FooterActions/",
-    "FooterActions",
-    "components-forms-and-inputs-button-footer-actions--docs"
-  ],
-  [
-    "design-system/src/components/forms-and-inputs/IconButton/",
-    "IconButton",
-    "components-forms-and-inputs-button-icon-button--docs"
+    "design-system/src/components/forms-and-inputs/InlineEdit/",
+    "InlineEdit",
+    "components-forms-and-inputs-inline-edit--docs"
   ],
   [
     "design-system/src/components/forms-and-inputs/LabelAndCaption.stories.",
     "LabelAndCaption",
-    "components-forms-and-inputs-form--docs"
-  ],
-  [
-    "design-system/src/components/forms-and-inputs/LinkButton/",
-    "LinkButton",
-    "components-forms-and-inputs-button-link-button--docs"
-  ],
-  [
-    "design-system/src/components/forms-and-inputs/LinkIconButton/",
-    "LinkIconButton",
-    "components-forms-and-inputs-button-link-icon-button--docs"
+    "components-forms-and-inputs-label-and-caption--docs"
   ],
   [
     "design-system/src/components/forms-and-inputs/PopupSelect/",
@@ -241,11 +251,6 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "design-system/src/components/forms-and-inputs/SettingRow/",
     "SettingRow",
     "components-forms-and-inputs-setting-row--docs"
-  ],
-  [
-    "design-system/src/components/forms-and-inputs/SplitButton/",
-    "SplitButton",
-    "components-forms-and-inputs-button-split-button--docs"
   ],
   [
     "design-system/src/components/forms-and-inputs/TagInput/",
@@ -308,79 +313,9 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-images-and-icons-tile--docs"
   ],
   [
-    "design-system/src/components/labels/ChangeTag/",
-    "ChangeTag",
-    "components-labels-change-tag--docs"
-  ],
-  [
-    "design-system/src/components/labels/CompetencyTag/",
-    "CompetencyTag",
-    "components-labels-tag-competency-tag--docs"
-  ],
-  [
-    "design-system/src/components/labels/CountTag/",
-    "CountTag",
-    "components-labels-count-tag--docs"
-  ],
-  [
-    "design-system/src/components/labels/DateTag/",
-    "DateTag",
-    "components-labels-date-tag--docs"
-  ],
-  [
-    "design-system/src/components/labels/StatusTag/",
-    "StatusTag",
-    "components-labels-status-tag--docs"
-  ],
-  [
-    "design-system/src/components/labels/Tag/",
-    "Tag",
-    "components-labels-tag-tag--docs"
-  ],
-  [
-    "design-system/src/components/labels/TagGroup/",
-    "TagGroup",
-    "components-labels-tag-group--docs"
-  ],
-  [
-    "design-system/src/components/layout-and-structure/Accordion/",
-    "Accordion",
-    "components-layout-and-structure-accordion--docs"
-  ],
-  [
-    "design-system/src/components/layout-and-structure/Carousel/",
-    "Carousel",
-    "components-layout-and-structure-carousel--docs"
-  ],
-  [
     "design-system/src/components/layout-and-structure/PageHeader/",
     "PageHeader",
     "components-layout-and-structure-page-header--docs"
-  ],
-  [
-    "design-system/src/components/layout-and-structure/ScrollBar/",
-    "ScrollBar",
-    "components-layout-and-structure-scrollbar--docs"
-  ],
-  [
-    "design-system/src/components/loading/ProgressBar/",
-    "ProgressBar",
-    "components-loading-progress-bar--docs"
-  ],
-  [
-    "design-system/src/components/loading/ProgressRing/",
-    "ProgressRing",
-    "components-loading-progress-ring--docs"
-  ],
-  [
-    "design-system/src/components/loading/Skeleton/",
-    "Skeleton",
-    "components-loading-skeleton--docs"
-  ],
-  [
-    "design-system/src/components/loading/Spinner/",
-    "Spinner",
-    "components-loading-spinner--docs"
   ],
   [
     "design-system/src/components/messaging/Banner/",
@@ -423,9 +358,14 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-messaging-spotlight--docs"
   ],
   [
+    "design-system/src/components/messaging/Tooltip/",
+    "Tooltip",
+    "components-messaging-tooltip--docs"
+  ],
+  [
     "design-system/src/components/navigation/Breadcrumb/",
     "Breadcrumb",
-    "components-navigation-breadcrumbs--docs"
+    "components-navigation-breadcrumb--docs"
   ],
   [
     "design-system/src/components/navigation/Link/",
@@ -440,12 +380,12 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
   [
     "design-system/src/components/navigation/Sidebar/",
     "Sidebar",
-    "components-navigation-navigation-system-navigation-system--docs"
+    "components-navigation-sidebar-sidebar--docs"
   ],
   [
     "design-system/src/components/navigation/Sidebar/SidebarTab.",
     "SidebarTab",
-    "components-navigation-navigation-system-sidebar-tab--docs"
+    "components-navigation-sidebar-sidebar-tab--docs"
   ],
   [
     "design-system/src/components/navigation/Tabs/",
@@ -458,19 +398,79 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-overlays-and-layering-popup--docs"
   ],
   [
-    "design-system/src/components/overlays-and-layering/Tooltip/",
-    "Tooltip",
-    "components-overlays-and-layering-tooltip--docs"
+    "design-system/src/components/progress-and-loading/ProgressBar/",
+    "ProgressBar",
+    "components-progress-and-loading-progress-bar--docs"
   ],
   [
-    "design-system/src/components/status-indicators/ProgressIndicator/",
+    "design-system/src/components/progress-and-loading/ProgressIndicator/",
     "ProgressIndicator",
-    "components-status-indicators-progress-indicator--docs"
+    "components-progress-and-loading-progress-indicator--docs"
   ],
   [
-    "design-system/src/components/status-indicators/ProgressTracker/",
+    "design-system/src/components/progress-and-loading/ProgressRing/",
+    "ProgressRing",
+    "components-progress-and-loading-progress-ring--docs"
+  ],
+  [
+    "design-system/src/components/progress-and-loading/ProgressTracker/",
     "ProgressTracker",
-    "components-status-indicators-progress-tracker--docs"
+    "components-progress-and-loading-progress-tracker--docs"
+  ],
+  [
+    "design-system/src/components/progress-and-loading/Skeleton/",
+    "Skeleton",
+    "components-progress-and-loading-skeleton--docs"
+  ],
+  [
+    "design-system/src/components/progress-and-loading/Spinner/",
+    "Spinner",
+    "components-progress-and-loading-spinner--docs"
+  ],
+  [
+    "design-system/src/components/tags/ChangeTag/",
+    "ChangeTag",
+    "components-tags-change-tag--docs"
+  ],
+  [
+    "design-system/src/components/tags/CompetencyTag/",
+    "CompetencyTag",
+    "components-tags-tag-competency-tag--docs"
+  ],
+  [
+    "design-system/src/components/tags/CountTag/",
+    "CountTag",
+    "components-tags-count-tag--docs"
+  ],
+  [
+    "design-system/src/components/tags/DateTag/",
+    "DateTag",
+    "components-tags-date-tag--docs"
+  ],
+  [
+    "design-system/src/components/tags/StatusTag/",
+    "StatusTag",
+    "components-tags-status-tag--docs"
+  ],
+  [
+    "design-system/src/components/tags/Tag/",
+    "Tag",
+    "components-tags-tag-tag--docs"
+  ],
+  [
+    "design-system/src/components/tags/TagGroup/",
+    "TagGroup",
+    "components-tags-tag-group--docs"
+  ],
+  [
+    "design-system/src/components/text-and-data-display/Accordion/",
+    "Accordion",
+    "components-text-and-data-display-accordion--docs"
+  ],
+  [
+    "design-system/src/components/text-and-data-display/Carousel/",
+    "Carousel",
+    "components-text-and-data-display-carousel--docs"
   ],
   [
     "design-system/src/components/text-and-data-display/Code/",
@@ -498,11 +498,6 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-text-and-data-display-heading--docs"
   ],
   [
-    "design-system/src/components/text-and-data-display/InlineEdit/",
-    "InlineEdit",
-    "components-text-and-data-display-inline-edit--docs"
-  ],
-  [
     "design-system/src/components/text-and-data-display/StaticTable/",
     "StaticTable",
     "components-text-and-data-display-static-table--docs"
@@ -513,8 +508,13 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-text-and-data-display-tree-table--docs"
   ],
   [
-    "design-system/src/components/text-and-data-display/VisuallyHidden/",
+    "design-system/src/components/utilities/ScrollBar/",
+    "ScrollBar",
+    "components-utilities-scrollbar--docs"
+  ],
+  [
+    "design-system/src/components/utilities/VisuallyHidden/",
     "VisuallyHidden",
-    "components-text-and-data-display-visually-hidden--docs"
+    "components-utilities-visually-hidden--docs"
   ]
 ];

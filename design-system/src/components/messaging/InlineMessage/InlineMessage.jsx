@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { resolveLegacyProps } from '@/lib/legacyProps';
 import Popup from '../../overlays-and-layering/Popup/Popup';
-import { IconButton } from '../../forms-and-inputs/IconButton/IconButton';
+import { IconButton } from '../../buttons/IconButton/IconButton';
 import { messageIcon } from '../messageAppearance';
 import Icon from '../../images-and-icons/Icon';
 import './InlineMessage.scss';

@@ -3,7 +3,7 @@ import { Breadcrumb, Button, DynamicTable, Heading, PageHeader, PopupSelect, Sea
 import { Card, Page, Section } from '@/templates';
 
 /**
- * The Page template page's do and don't examples, as PLUS parts only. Show
+ * The Page container page's do and don't examples, as PLUS parts only. Show
  * code prints each one from this file; the docs surface around it lives in
  * `PageCases.jsx`.
  */

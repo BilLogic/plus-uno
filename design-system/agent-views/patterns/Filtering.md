@@ -30,7 +30,7 @@ The side hides and the Filter button returns with its count. Pressing it gives t
 
 ### Widths
 
-A one-list menu is auto: at least the trigger, 160 to 320, truncating with a tooltip. Side by side takes 3-col; stacked takes 3-col and never goes past 4-col. The widths are the Popup template's.
+A one-list menu is auto: at least the trigger, 160 to 320, truncating with a tooltip. Side by side takes 3-col; stacked takes 3-col and never goes past 4-col. The widths are the Popup container's.
 
 ## Usage
 

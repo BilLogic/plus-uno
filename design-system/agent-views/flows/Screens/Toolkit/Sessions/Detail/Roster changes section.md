@@ -10,7 +10,7 @@ Roster changes in the session view. Report a roster change is the form the stude
 
 ## Built from
 
-- **Templates:** none
+- **Containers:** none
 - **Components:** `Avatar`, `Button`, `ButtonGroup`, `RadioGroup`, `SectionMessage`, `StatusTag`, `TextArea`, `TextField`
 - **Patterns:** `Errors`, `Forms`, `Notifications`
 

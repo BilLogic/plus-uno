@@ -10,7 +10,7 @@ Also asked as: page template, page shell, page layout, full page, new page, surf
 
 **Import:** `import { Frame } from '@/templates';`
 
-**Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Page (`ds guide page`); Panel (`ds guide panel`); Table (`ds guide table`)
+**Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Page (`ds guide page`); Panel (`ds guide panel`)
 
 **Governed by:** Common actions (`ds guide common-actions`); Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`)
 
@@ -131,7 +131,7 @@ Same group: `Card` · `Modal` · `Page` · `Panel` · `Section` · `Table`
 
 ## Types
 
-Choose one of two Frame types for every app page, shown here in browser windows. Browser chrome frames full pages only: a Frame-rooted screen draws in a browser window, and a Section, Card, Table or any other block draws bare. See Templates and patterns for how filled Frames become Screens and Flows, documented with the flows.
+Choose one of two Frame types for every app page, shown here in browser windows. Browser chrome frames full pages only: a Frame-rooted screen draws in a browser window, and a Section, Card, Table or any other block draws bare. See Containers and patterns for how filled Frames become Screens and Flows, documented with the flows.
 
 - **Default.** Pages people move among: the Sidebar, the Page, and the AI panel as its own region on the right.
 - **Bare.** Sign-in, errors and welcome: one centered column, with no Sidebar and no header row.

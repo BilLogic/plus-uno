@@ -10,7 +10,7 @@ Calendar sync: subscribe a calendar to all of the tutor's sessions. Two choices 
 
 ## Built from
 
-- **Templates:** `Card`, `Modal`
+- **Containers:** `Card`, `Modal`
 - **Components:** `CloseButton`, `Icon`, `Image`, `Link`, `SectionMessage`, `TextField`, `Tooltip`, `VisuallyHidden`
 - **Patterns:** `Common actions`, `Notifications`
 

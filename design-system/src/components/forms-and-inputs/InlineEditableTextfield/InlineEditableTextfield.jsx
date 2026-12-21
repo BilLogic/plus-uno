@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { resolveLegacyProps } from '@/lib/legacyProps';
 import TextField from '../TextField/TextField';
-import InlineEdit, { INLINE_EDIT_SPACINGS } from '@/components/text-and-data-display/InlineEdit';
+import InlineEdit, { INLINE_EDIT_SPACINGS } from '@/components/forms-and-inputs/InlineEdit';
 
 /**
  * InlineEditableTextfield — `InlineEdit` with a Text field for its edit view.

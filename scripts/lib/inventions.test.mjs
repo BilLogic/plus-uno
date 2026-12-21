@@ -62,7 +62,7 @@ test('the header renders a table per kind with the right-hand names, and the sel
 test('renderSelfCheck keeps one fit re-read and drops items that restate the checker', () => {
   const selfCheck = renderSelfCheck();
   assert.match(selfCheck, /## Before you finish/);
-  assert.match(selfCheck, /template/i);
+  assert.match(selfCheck, /container/i);
   assert.match(selfCheck, /pattern/i);
   assert.doesNotMatch(selfCheck, /1\. Every component/);
   assert.doesNotMatch(selfCheck, /2\. Every prop/);
@@ -70,14 +70,14 @@ test('renderSelfCheck keeps one fit re-read and drops items that restate the che
   assert.doesNotMatch(selfCheck, /4\. Every name/);
 });
 
-test('coded-build.md and method.md use the staged build, ds lookup, one Template check-in, reuse ladder, and one exit ds check', () => {
+test('coded-build.md and method.md use the staged build, ds lookup, one Container check-in, reuse ladder, and one exit ds check', () => {
   const repoRoot = path.resolve(AGENT_ROOT, '../..');
   const codedBuild = fs.readFileSync(path.join(repoRoot, 'skills/uno-prototype/references/deliverables/coded-build.md'), 'utf8');
   const method = fs.readFileSync(path.join(repoRoot, 'skills/uno-prototype/references/method.md'), 'utf8');
 
   assert.match(codedBuild, /design-system\/guidelines\/overview\.md/);
   assert.match(codedBuild, /ds find.*ds get.*ds tokens/);
-  assert.match(codedBuild, /One human check-in after the Template stage/i);
+  assert.match(codedBuild, /One human check-in after the Container stage/i);
   assert.match(codedBuild, /post-edit hook/i);
   assert.match(codedBuild, /ds -- check|ds check/);
   assert.doesNotMatch(codedBuild, /components\.json/);

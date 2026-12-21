@@ -10,7 +10,7 @@ Certificate and completed steps: what a tutor sees once all 15 onboarding steps 
 
 ## Built from
 
-- **Templates:** `Card`, `Table`
+- **Containers:** `Card`, `Table`
 - **Components:** `Accordion`, `Button`, `DynamicTable`, `Heading`, `HeadingContextProvider`, `Icon`, `Image`, `Skeleton`, `StatusTag`, `Tile`, `Tooltip`, `VisuallyHidden`
 - **Patterns:** none
 

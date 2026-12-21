@@ -32,7 +32,7 @@ Steps:
 
 ## Stage 2 — Accepted → Storybook
 
-1. Lift what it proves into the design system (a component, pattern or template) with its Storybook docs.
+1. Lift what it proves into the design system (a component, pattern or container) with its Storybook docs.
 2. Update Notion **Deployment URL** to the Storybook deep link.
 3. Remove the branch-only experiment folder from the PR when merging.
 

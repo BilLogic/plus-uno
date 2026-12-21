@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { PresenceSlot } from '@/lib/listMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
-import CloseButton from '@/components/forms-and-inputs/CloseButton';
+import CloseButton from '@/components/buttons/CloseButton';
 import { headingTag } from '@/lib/headingLevel';
 import { messageIcon } from '../messageAppearance';
 import Icon from '../../images-and-icons/Icon';

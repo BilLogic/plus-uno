@@ -54,7 +54,7 @@ function renderComponentIndex(components, aliases) {
   doc += `# PLUS DS — Components\n\n`;
   doc += `> **CRITICAL**: Only use components and templates listed here. If it's not listed, it DOES NOT EXIST.\n\n`;
   doc += `Mirrors \`design-system/src/components/\`. Import from the barrel: \`import { Button } from '@/components';\`. `;
-  doc += `Templates import from \`@/templates\` (§ Templates).\n\n`;
+  doc += `Containers import from \`@/templates\` (§ Containers).\n\n`;
   doc += `This index is the existence list. Each entry links to its generated doc — `;
   doc += `props, variants, tokens touched — derived from source.\n\n`;
   doc += loadRetirement(REPO_ROOT).notHereTable();

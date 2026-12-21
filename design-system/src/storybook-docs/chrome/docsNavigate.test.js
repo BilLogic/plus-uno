@@ -6,7 +6,7 @@ const BASE = 'http://localhost:6006/iframe.html?id=foundations-visual-color--doc
 describe('storybookTarget', () => {
     it('reads a docs or story address, relative or absolute', () => {
         expect(storybookTarget('?path=/docs/foundations-visual-color--docs', BASE)).toEqual({ storyId: 'foundations-visual-color--docs', viewMode: 'docs' });
-        expect(storybookTarget('http://localhost:6006/?path=/story/components-forms-and-inputs-button-button--overview', BASE)).toEqual({ storyId: 'components-forms-and-inputs-button-button--overview', viewMode: 'story' });
+        expect(storybookTarget('http://localhost:6006/?path=/story/components-buttons-button--overview', BASE)).toEqual({ storyId: 'components-buttons-button--overview', viewMode: 'story' });
     });
 
     it('is null for anything else', () => {

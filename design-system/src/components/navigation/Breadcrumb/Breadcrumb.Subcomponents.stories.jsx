@@ -8,7 +8,7 @@ import './Breadcrumb.scss';
  * Demonstrates the internal building blocks of the Breadcrumb component as per Figma specifications.
  */
 export default {
-    title: 'Components/Navigation/Breadcrumbs',
+    title: 'Components/Navigation/Breadcrumb',
     tags: ['!dev'],
     parameters: {
         docs: {

@@ -186,7 +186,7 @@ what you propose. Filling a gap with invented behavior is a defect, not a draft.
 
 **Reuse ladder — take the lowest rung that does the job.** Each rung is allowed:
 
-1. **Use.** A template slot or a component as it is, through its props.
+1. **Use.** A container slot or a component as it is, through its props.
 2. **Arrange.** Existing components placed in a slot — JSX in the screen.
 3. **Local component.** A named component in the build's own `components/`
    folder (`prototypes/<slug>/src/components/`), when an arrangement is used

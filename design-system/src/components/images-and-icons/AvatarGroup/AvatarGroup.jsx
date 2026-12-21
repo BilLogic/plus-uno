@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { AVATAR_SIZES, AVATAR_SHAPES } from '../Avatar';
-import DropdownMenu from '../../forms-and-inputs/DropdownMenu';
+import DropdownMenu from '../../buttons/DropdownMenu';
 import { CustomItem } from '@/lib/menu';
 import '../Avatar/Avatar.scss';
 

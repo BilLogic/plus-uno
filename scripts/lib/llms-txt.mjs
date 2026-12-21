@@ -67,7 +67,7 @@ function indexFile(sections) {
   const lines = [
     '# PLUS design system',
     '',
-    '> The React components, templates, patterns and tokens every PLUS prototype is built from. A name not listed here does not exist in the system: propose it rather than write it.',
+    '> The React components, containers, patterns and tokens every PLUS prototype is built from. A name not listed here does not exist in the system: propose it rather than write it.',
     '',
     '## Reaching the lookup',
     '',
@@ -105,7 +105,7 @@ export function buildSite(facts, patterns) {
     files.set(path, tokenTwin(role, tokens));
     sections.tokens.push([`--${role}`, path]);
   }
-  files.set('llms.txt', indexFile([['Components', sections.components], ['Templates', sections.templates], ['Patterns', sections.patterns], ['Token roles', sections.tokens], ['Other exports', sections.exports]]));
+  files.set('llms.txt', indexFile([['Components', sections.components], ['Containers', sections.templates], ['Patterns', sections.patterns], ['Token roles', sections.tokens], ['Other exports', sections.exports]]));
   return files;
 }
 

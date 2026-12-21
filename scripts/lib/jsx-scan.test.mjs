@@ -9,10 +9,10 @@ test('imports: default, named, renamed, namespace and side-effect, with position
     "import { Button, Card as Box } from '@/components';",
     "import * as DS from '@/components';",
     "import '@/styles/main.scss';",
-    "import Tag, { TAG_SIZES } from \"@/components/labels/Tag\";",
+    "import Tag, { TAG_SIZES } from \"@/components/tags/Tag\";",
   ].join('\n');
   const all = importsOf(src);
-  assert.deepEqual(all.map((i) => i.source), ['react', '@/components', '@/components', '@/styles/main.scss', '@/components/labels/Tag']);
+  assert.deepEqual(all.map((i) => i.source), ['react', '@/components', '@/components', '@/styles/main.scss', '@/components/tags/Tag']);
   assert.deepEqual(all[1].named, [{ imported: 'Button', local: 'Button' }, { imported: 'Card', local: 'Box' }]);
   assert.equal(all[2].namespace, 'DS');
   assert.equal(all[4].default, 'Tag');

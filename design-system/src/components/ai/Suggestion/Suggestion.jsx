@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
-import { useTagContext } from '../../labels/Tag';
+import { useTagContext } from '../../tags/Tag';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { resolveLegacyProps } from '@/lib/legacyProps';
 import Icon from '../../images-and-icons/Icon';

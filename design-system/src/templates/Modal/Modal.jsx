@@ -16,7 +16,7 @@ export const MODAL_HEIGHTS = DIALOG_HEIGHTS;
 export const MODAL_WIDTH_PX = DIALOG_WIDTH_PX;
 
 /**
- * Modal template (`@/templates`): a Dialog on a Blanket with modal behavior on
+ * Modal container (`@/templates`): a Dialog on a Blanket with modal behavior on
  * ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the
  * blanket-press rule). It stays out of the browser's top layer, on the page's
  * `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`).

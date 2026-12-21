@@ -1,0 +1,268 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as VisuallyHiddenStories from './VisuallyHidden.stories.jsx';
+import { Button, Link, VisuallyHidden } from '@/components';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    DoDontPair,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+export const Heard = ({ children }) => (
+    <p className="sb-ds-heard">
+        Screen reader: “{children}”
+    </p>
+);
+
+export const figmaMeta = {
+  "fileKey": "PHmUnivNcuL93FFbW41iQO",
+  "sets": [
+    {
+      "id": "visually-hidden",
+      "name": "Visually hidden",
+      "componentSetNodeId": "20685:98",
+      "key": "bbd03ca433091eef2a6828810f35027cd8ab3156",
+      "keyType": "COMPONENT",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20685-98",
+      "source": "manual",
+      "status": "mapped",
+      "isComponentSet": false,
+      "codeDefaults": {},
+      "variantProps": {},
+      "variantValueMap": {}
+    }
+  ]
+};
+
+<Meta of={VisuallyHiddenStories} tags={['dev']} />
+
+<Title />
+Text that screen readers announce and nobody sees. It is a one-pixel clipped
+span, so it takes no space, paints nothing and needs no tokens.
+
+<DocsTabs of={VisuallyHiddenStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    figmaLink="https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-8107"
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/utilities/VisuallyHidden"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Behavior
+
+<ComponentExample of={VisuallyHiddenStories.Overview} title="Added words" description={<>The sentence reads "Sessions completed: 12" on screen; a screen reader also says ", this term", the hidden span.</>} />
+
+<ComponentExample of={VisuallyHiddenStories.NamesAControl} title="Icon-only control" description={<>The trash icon is decorative and the hidden text is the button's name: "Delete session, button".</>} />
+
+<ComponentExample of={VisuallyHiddenStories.HiddenColumnHeaders} title="Hidden column headers" description="Selection and actions columns have no visible title, but each has a header a screen reader announces with its cells." />
+
+<ComponentExample of={VisuallyHiddenStories.RoleAndId} title="Role and id" description={<><code>role</code> makes the span a live region; <code>id</code> lets a control point at it with <code>aria-describedby</code>.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={VisuallyHiddenStories.Interactive}
+    description={
+        <>
+            Change the hidden text or role in the table below. Nothing changes on screen, which is the point; the
+            text is in the page for assistive technology.
+        </>
+    }
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `VisuallyHidden` when the words a screen reader needs are not words a
+sighted person needs: the name of an icon-only button, the title of a table
+column that holds only checkboxes, the count in a status message, a table
+caption the layout already explains.
+
+It renders the `.visually-hidden` class on a `span`, which is one pixel
+square, clipped, out of the flow and kept in the accessibility tree. Existing markup that writes `className="visually-hidden"` is the same thing and can move to the component as it is touched.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For an icon-only button that already takes a required `label` prop, use `IconButton`.
+- For a short visible label on hover and focus over a control, use `Tooltip`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Span.** The only part: a clipped `span` of text, out of the flow, that stays in the accessibility tree and paints nothing.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>The only state. Nothing is drawn; the text is read as part of whatever contains it.</td></tr>
+<tr><td>Hovered</td><td>None. There is nothing on screen to point at.</td></tr>
+<tr><td>Pressed</td><td>None. There is nothing on screen to press.</td></tr>
+<tr><td>Focused</td><td>None. It is not in the tab order; keep controls out of it.</td></tr>
+<tr><td>Disabled</td><td>None. It has no disabled state.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Span</td><td>None. It paints nothing, so it takes no color, type or spacing tokens.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Name icon-only controls with VisuallyHidden.
+
+A control with no visible words still needs a name a screen reader can say.
+
+<DoDontPair
+    doExample={<div><Button iconBefore="xmark"><VisuallyHidden>Close dialog</VisuallyHidden></Button><Heard>Close dialog, button</Heard></div>}
+    doCaption="Hidden text names the icon."
+    dontExample={<div><Button iconBefore="xmark" /><Heard>button</Heard></div>}
+    dontCaption="An icon-only control left unnamed."
+/>
+
+### Add the context the layout implies with VisuallyHidden.
+
+Sighted readers see the heading above a link; others need the words.
+
+<DoDontPair
+    doExample={<div><Link href="#">Read more<VisuallyHidden> about the spring schedule</VisuallyHidden></Link><Heard>Read more about the spring schedule, link</Heard></div>}
+    doCaption="Hidden words complete the link."
+    dontExample={<div><Link href="#">Read more</Link><Heard>Read more, link</Heard></div>}
+    dontCaption="“Read more” repeated with no object."
+/>
+
+### Do not repeat what is visible in VisuallyHidden text.
+
+Hidden text that duplicates visible text is read twice.
+
+<DoDontPair
+    doExample={<div><Button appearance="primary" text="Search" /><Heard>Search, button</Heard></div>}
+    doCaption="The visible label speaks for itself."
+    dontExample={<div><Button appearance="primary">Search<VisuallyHidden> Search</VisuallyHidden></Button><Heard>Search Search, button</Heard></div>}
+    dontCaption="The label echoed in hidden text."
+/>
+
+### Hide with `VisuallyHidden`, not with `display: none`.
+
+`display: none` and the `hidden` attribute remove the text from the
+accessibility tree too, so nothing is announced.
+
+```jsx
+// Incorrect: nothing is announced.
+<span style={{ display: 'none' }}>Delete session</span>
+
+// Correct: drawn nowhere, still read.
+<VisuallyHidden>Delete session</VisuallyHidden>
+```
+
+### Do not put in VisuallyHidden what a sighted person also needs.
+
+An instruction that is invisible to people who can see is one they cannot
+find. Say it to everyone, and let the field point at it.
+
+```jsx
+<TextField label="Password" caption="Passwords must be at least 12 characters." />
+```
+
+### Keep VisuallyHidden out of the focus order.
+
+A hidden link or button can still be focused, and a keyboard user lands on
+something they cannot see. Hide text, not controls; a skip link needs to
+appear on focus.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Name what the control does: "Delete session".</td><td>Leave an icon-only control with no name.</td></tr>
+<tr><td>Add only the words the layout implies: "Read more about the spring schedule".</td><td>Repeat words that are already visible.</td></tr>
+<tr><td>Write for the ear: complete words, in the page's language.</td><td>Hide instructions a sighted person also needs.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **Announced, not drawn.** The text stays in the accessibility tree, so it is
+  part of the name, description or content of whatever contains it. This is the
+  difference from `display: none`, `visibility: hidden` and `aria-hidden`, which
+  remove it.
+- **Pair with `aria-hidden` on the visual.** An icon beside hidden text should be
+  `aria-hidden="true"`, so the control is announced once, by its text.
+- **Live regions.** `role="status"` makes a polite announcement when its text
+  changes. Render the region before the text changes, since a region that
+  appears already filled is often not announced.
+- **No contrast or size to meet.** Nothing is painted, so there is no color
+  requirement. The text should still be written for the ear: complete words, in
+  the page's language.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `Tooltip`: use when pairing an icon-only control with a visible label on hover and focus.
+- `Spinner`: use when rendering a loading indicator, which already includes its own visually hidden label.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

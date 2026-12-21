@@ -24,7 +24,7 @@ test('brief-shaped list, queue, review and detail queries return reference stori
     assert.ok(reference, query);
     assert.equal(reference.name, query.includes('detail') ? 'Detail with panel' : 'List with filters');
     assert.match(reference.file, /ReferenceScreens\.stories\.jsx$/);
-    assert.match(reference.url, /\/storybook\/\?path=\/story\/templates-page-reference-screens--/);
+    assert.match(reference.url, /\/storybook\/\?path=\/story\/components-containers-page-reference-screens--/);
     assert.match(render('find', result), /reference.*ReferenceScreens\.stories\.jsx#/);
     assert.match(render('find', result), /https:\/\/plus-uno.netlify.app\/storybook/);
   }
@@ -283,7 +283,7 @@ test('guide answers pattern, template and foundation topics and situation aliase
     const g = lookup.guide(alias);
     assert.equal(g.path, 'design-system/agent-views/templates/TemplatesOverview.md', alias);
     assert.equal(g.brief, true, `${alias} is brief by default`);
-    assert.match(g.text, /^## Which template for which job$/m, alias);
+    assert.match(g.text, /^## Which container for which job$/m, alias);
     assert.match(g.text, /^## Sections$/m, alias);
   }
 
@@ -600,8 +600,8 @@ test('editing a docs page, component, guideline or rule doc without regenerating
     }
   };
   for (const [rel, edit] of [
-    ['design-system/src/components/forms-and-inputs/Button/Button.mdx', (t) => `${t}\n\nUnregenerated docs edit for drift test.\n`],
-    ['design-system/src/components/forms-and-inputs/Button/Button.jsx', (t) => t.replace('Button: triggers an action.', 'Button: triggers an unregenerated action.')],
+    ['design-system/src/components/buttons/Button/Button.mdx', (t) => `${t}\n\nUnregenerated docs edit for drift test.\n`],
+    ['design-system/src/components/buttons/Button/Button.jsx', (t) => t.replace('Button: triggers an action.', 'Button: triggers an unregenerated action.')],
     ['design-system/guidelines/foundations/data-visualization.md', (t) => `${t}\n\nUnregenerated guideline edit for drift test.\n`],
     ['docs/engineering/ds-usage-rules.md', (t) => `${t}\n\nUnregenerated rule edit for drift test.\n`],
   ]) {

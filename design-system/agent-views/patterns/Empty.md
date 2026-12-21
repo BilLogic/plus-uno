@@ -91,7 +91,7 @@ Use Empty when a list, table, card, Panel or page has no records to show, a sear
 | --- | --- | --- |
 | The block | Empty state | Picture or icon, header, one line and the action; `spacing` is `default` for a view and `compact` for a table body or card. |
 | The action | Button | `primaryAction` takes one Button; a No matches action is Default. |
-| Table slot | Table | `emptyState` (the Table template) and `emptyView` / `noResultsView` (`DynamicTable`) take the block and replace the whole table, header and footer included. |
+| Table slot | Table | `emptyState` (the Table container) and `emptyView` / `noResultsView` (`DynamicTable`) take the block and replace the whole table, header and footer included. |
 | In a Panel | Panel | The record-gone state at the top of the body. |
 
 ## Related

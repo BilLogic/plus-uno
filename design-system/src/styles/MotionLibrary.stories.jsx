@@ -152,10 +152,10 @@ export const EveryRegistryRowRendersACard = {
         const sections = canvasElement.querySelectorAll('[data-motion-tier-group]');
         await expect(sections.length).toBe(3);
 
-        // TOC hygiene: only the three tier headings (Templates, Patterns, Components) are h2/h3;
+        // TOC hygiene: only the three tier headings (Containers, Patterns, Components) are h2/h3;
         // card titles are non-heading text while keeping each card's name as its accessible label.
         const tocHeadings = [...canvasElement.querySelectorAll('h2, h3')].map((h) => h.textContent.trim());
-        await expect(tocHeadings).toEqual(['Templates', 'Patterns', 'Components']);
+        await expect(tocHeadings).toEqual(['Containers', 'Patterns', 'Components']);
         const sampleCard = canvasElement.querySelector('[data-motion-card="component:Popup"]');
         await expect(sampleCard).toHaveAttribute('role', 'group');
         await expect(sampleCard).toHaveAccessibleName('Popup');

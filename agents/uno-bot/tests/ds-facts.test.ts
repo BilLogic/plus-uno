@@ -82,7 +82,7 @@ test("tokens by name and by role, and the not-here list, answer as the root modu
   assert.deepEqual(facts.notHere(), root.notHere());
 });
 
-test("'does PLUS have a card?' resolves to the Card template and its import, from the bundled facts", () => {
+test("'does PLUS have a card?' resolves to the Card container and its import, from the bundled facts", () => {
   const facts = dsFacts();
   const { answer } = facts.find("card");
   assert.equal(answer.name, "Card");

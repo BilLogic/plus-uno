@@ -5,10 +5,10 @@ import { Toolbar, ToolbarButton } from '@ui-sdk/react/toolbar';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { resolveLegacyProps } from '@/lib/legacyProps';
 import useFieldId from '@/components/forms-and-inputs/useFieldId';
-import DropdownMenu from '@/components/forms-and-inputs/DropdownMenu/DropdownMenu';
+import DropdownMenu from '@/components/buttons/DropdownMenu/DropdownMenu';
 import { ButtonItem } from '@/lib/menu';
-import IconButton from '@/components/forms-and-inputs/IconButton/IconButton';
-import Button from '@/components/forms-and-inputs/Button/Button';
+import IconButton from '@/components/buttons/IconButton/IconButton';
+import Button from '@/components/buttons/Button/Button';
 import Icon from '@/components/images-and-icons/Icon';
 import './RichTextEditor.scss';
 
