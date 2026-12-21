@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import { FieldSet, FieldLegend } from '@ui-sdk/react/field';
 import useFieldId from './useFieldId';
 import { LabelMarker, FieldsetDisabledProvider, useFieldsetDisabled } from '@/lib/field';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import './Fieldset.scss';
 
 /**
@@ -14,20 +13,19 @@ import './Fieldset.scss';
  * `aria-labelledby` on the fieldset. `RadioGroup` and `CheckboxGroup` build on
  * this.
  */
-const Fieldset = (rawProps) => {
-    const {
-        id,
-        legend,
-        labelMarker,
-        disabled = false,
-        required = false,
-        error,
-        children,
-        className = '',
-        style,
-        'aria-describedby': describedBy,
-        ...props
-    } = resolveLegacyProps('Fieldset', rawProps);
+const Fieldset = ({
+    id,
+    legend,
+    labelMarker,
+    disabled = false,
+    required = false,
+    error,
+    children,
+    className = '',
+    style,
+    'aria-describedby': describedBy,
+    ...props
+}) => {
 
     const fieldsetDisabled = useFieldsetDisabled();
     const isDisabled = disabled || fieldsetDisabled;
@@ -79,12 +77,8 @@ Fieldset.propTypes = {
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Disables the fieldset and every control inside it. */
     disabled: PropTypes.bool,
-    /** Deprecated alias for `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Announces the group as required to assistive technology. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
     required: PropTypes.bool,
-    /** Deprecated alias for `required`. */
-    isRequired: PropTypes.bool,
     /** One error for the group, announced when it appears. */
     error: PropTypes.node,
     /** The fields the legend groups. */

@@ -1,7 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useAgentLayer } from '@/lib/agentLayer';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import Button from '@/components/forms-and-inputs/Button';
 import useFieldId from '../useFieldId';
 import { LabelMarker } from '@/lib/field';
@@ -25,30 +24,29 @@ function collectFileItemStatuses(children, out = []) {
 }
 
 /** FileUpload: a form field that opens the platform file or folder picker, accepts drops, and displays chosen FileItem rows below the drop zone. */
-const FileUpload = (rawProps) => {
-    const {
-        id,
-        name,
-        label,
-        labelMarker,
-        required = false,
-        description,
-        acceptedFormats,
-        allowFolders = false,
-        disabled = false,
-        readOnly = false,
-        validation = 'none',
-        validationMessage,
-        buttonText = 'Choose a file',
-        className = '',
-        style,
-        onChange,
-        onDrop,
-        onFocus,
-        onBlur,
-        children,
-        ...props
-    } = resolveLegacyProps('FileUpload', rawProps);
+const FileUpload = ({
+    id,
+    name,
+    label,
+    labelMarker,
+    required = false,
+    description,
+    acceptedFormats,
+    allowFolders = false,
+    disabled = false,
+    readOnly = false,
+    validation = 'none',
+    validationMessage,
+    buttonText = 'Choose a file',
+    className = '',
+    style,
+    onChange,
+    onDrop,
+    onFocus,
+    onBlur,
+    children,
+    ...props
+}) => {
     const [isFocused, setIsFocused] = useState(false);
     const [isDragOver, setIsDragOver] = useState(false);
     const dragDepthRef = useRef(0);
@@ -365,8 +363,6 @@ FileUpload.propTypes = {
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Sets `aria-required` on the file input. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
     required: PropTypes.bool,
-    /** @deprecated Use `required`. */
-    isRequired: PropTypes.bool,
     /** Help text inside the field, such as size limits. When omitted, it is built from `acceptedFormats`. */
     description: PropTypes.string,
     acceptedFormats: PropTypes.arrayOf(PropTypes.string),
@@ -374,12 +370,8 @@ FileUpload.propTypes = {
     allowFolders: PropTypes.bool,
     /** Disables the picker controls and file input and dims the field and its FileItem rows. */
     disabled: PropTypes.bool,
-    /** @deprecated Use `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Shows the field and its files without a way to choose or remove files. */
     readOnly: PropTypes.bool,
-    /** @deprecated Use `readOnly`. */
-    isReadOnly: PropTypes.bool,
     /** `none` (default) shows no state, `invalid` draws the error state and `valid` the success state. Pair `invalid` or `valid` with `validationMessage`. */
     validation: PropTypes.oneOf(['none', 'invalid', 'valid']),
     /** Message shown under the field for the `invalid` or `valid` state. Not shown when `validation` is `none`. */

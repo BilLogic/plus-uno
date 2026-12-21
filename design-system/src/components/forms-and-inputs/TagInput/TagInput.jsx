@@ -8,7 +8,6 @@ import IconButton from '@/components/forms-and-inputs/IconButton';
 import TextField from '../TextField/TextField';
 import useFieldId from '../useFieldId';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import { useLayer } from '@/lib/overlay';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { dropLine, useSortable } from '@/lib/sortable';
@@ -109,39 +108,38 @@ let temporaryIds = 0;
  * TagInput - a field of Tags with a text entry after them, built on ui-sdk
  * Combobox, OptionList, and useSortable.
  */
-const TagInput = (rawProps) => {
-    const {
-        id,
-        name,
-        label,
-        labelMarker,
-        required = false,
-        info,
-        caption,
-        placeholder = 'Select or create a tag',
-        options = [],
-        tags,
-        defaultTags = [],
-        spacing = 'default',
-        disabled = false,
-        readOnly = false,
-        invalid = false,
-        errorMessage,
-        maxLength,
-        maxTags,
-        onAdd,
-        onCreate,
-        onRemove,
-        onValueChange,
-        onChange,
-        onRename,
-        onDelete,
-        onColorChange,
-        onReorder,
-        className = '',
-        style,
-        ...props
-    } = resolveLegacyProps('TagInput', rawProps);
+const TagInput = ({
+    id,
+    name,
+    label,
+    labelMarker,
+    required = false,
+    info,
+    caption,
+    placeholder = 'Select or create a tag',
+    options = [],
+    tags,
+    defaultTags = [],
+    spacing = 'default',
+    disabled = false,
+    readOnly = false,
+    invalid = false,
+    errorMessage,
+    maxLength,
+    maxTags,
+    onAdd,
+    onCreate,
+    onRemove,
+    onValueChange,
+    onChange,
+    onRename,
+    onDelete,
+    onColorChange,
+    onReorder,
+    className = '',
+    style,
+    ...props
+}) => {
 
     const [internalTags, setInternalTags] = useState(defaultTags);
     const isControlled = Array.isArray(tags);

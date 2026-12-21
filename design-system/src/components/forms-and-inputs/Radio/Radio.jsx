@@ -4,7 +4,6 @@ import { Radio as SdkRadio, RadioGroup as SdkRadioGroup, RadioIndicator } from '
 import useFieldId from '../useFieldId';
 import { choiceClasses, activateChoiceTile } from '../choiceItem';
 import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription } from '@/lib/field';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import './Radio.scss';
 
 /**
@@ -24,44 +23,43 @@ import './Radio.scss';
  * `aria-describedby` on the button) while the private group is named by the
  * radio's own label id (or caller `aria-label` / `aria-labelledby`).
  */
-const Radio = (rawProps) => {
-    const {
-        id,
-        name,
-        label,
-        value,
-        checked,
-        defaultChecked,
-        /** Marks the unselected radio as failing validation. A selected radio does not change. */
-        invalid = false,
-        disabled = false,
-        /**
-         * Shown, focusable, not changeable. ARIA allows `aria-readonly` on a
-         * radiogroup and not on a radio, so a lone Radio carries the behavior and
-         * the group (RadioGroup) carries the announcement.
-         */
-        readOnly = false,
-        labelMarker,
-        required = false,
-        /** Secondary text under the label. It describes the option; it does not name it. */
-        description,
-        /** Decorative picture shown above the label when `appearance` is `tile`. */
-        illustration,
-        /** `card` draws the option as a bordered row; `soft` draws a neutral row without a radio dot; `tile` draws a centered pictured tile. */
-        appearance = 'plain',
-        /** Set by `RadioGroup`: renders bare inside its ambient ui-sdk RadioGroup instead of a private one. Not for direct use. */
-        grouped = false,
-        onCheckedChange,
-        onChange,
-        onFocus,
-        onBlur,
-        onClick,
-        className = '',
-        style,
-        testId,
-        ref,
-        ...props
-    } = resolveLegacyProps('Radio', rawProps);
+const Radio = ({
+    id,
+    name,
+    label,
+    value,
+    checked,
+    defaultChecked,
+    /** Marks the unselected radio as failing validation. A selected radio does not change. */
+    invalid = false,
+    disabled = false,
+    /**
+     * Shown, focusable, not changeable. ARIA allows `aria-readonly` on a
+     * radiogroup and not on a radio, so a lone Radio carries the behavior and
+     * the group (RadioGroup) carries the announcement.
+     */
+    readOnly = false,
+    labelMarker,
+    required = false,
+    /** Secondary text under the label. It describes the option; it does not name it. */
+    description,
+    /** Decorative picture shown above the label when `appearance` is `tile`. */
+    illustration,
+    /** `card` draws the option as a bordered row; `soft` draws a neutral row without a radio dot; `tile` draws a centered pictured tile. */
+    appearance = 'plain',
+    /** Set by `RadioGroup`: renders bare inside its ambient ui-sdk RadioGroup instead of a private one. Not for direct use. */
+    grouped = false,
+    onCheckedChange,
+    onChange,
+    onFocus,
+    onBlur,
+    onClick,
+    className = '',
+    style,
+    testId,
+    ref,
+    ...props
+}) => {
 
     const fieldId = useFieldId(id);
     const labelId = label ? `${fieldId}-label` : undefined;
@@ -188,28 +186,18 @@ Radio.propTypes = {
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** Controlled selected state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored. */
     checked: PropTypes.bool,
-    /** Deprecated alias for `checked`. */
-    isChecked: PropTypes.bool,
     /** Whether an uncontrolled radio starts selected. */
     defaultChecked: PropTypes.bool,
     /** Draws the error state, for an option that fails validation. */
     invalid: PropTypes.bool,
-    /** Deprecated alias for `invalid`. */
-    isInvalid: PropTypes.bool,
     /** Prevents interaction and dims this option. */
     disabled: PropTypes.bool,
-    /** Deprecated alias for `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Shows the option without letting the user change it. */
     readOnly: PropTypes.bool,
-    /** Deprecated alias for `readOnly`. */
-    isReadOnly: PropTypes.bool,
     /** Marks the form's minority case in plain text after the label: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Sets the required constraint (`aria-required`) on a standalone radio. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
     required: PropTypes.bool,
-    /** Deprecated alias for `required`. */
-    isRequired: PropTypes.bool,
     /** Secondary text under the label. It describes the option; it does not name it. */
     description: PropTypes.node,
     /** Decorative picture shown above the label when `appearance` is `tile`. */

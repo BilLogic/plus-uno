@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import { Tree as SdkTree, toggleTreeChecked, visibleTreeRows } from '@ui-sdk/react/tree';
 import ClippedTooltip from '@/lib/ClippedTooltip';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import { useAgentLayer } from '@/lib/agentLayer';
 import useFieldId from '../useFieldId';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
@@ -98,29 +97,28 @@ FieldInput.propTypes = {
 export const TREE_SELECT_SPACINGS = ['default', 'compact'];
 
 /** TreeSelect: a field that picks from options that nest, at any level of the tree. */
-const TreeSelect = (rawProps) => {
-    const {
-        id,
-        name,
-        label,
-        caption,
-        info,
-        value,
-        options = [],
-        onChange,
-        onValueChange,
-        isMulti = false,
-        placeholder = 'Please select',
-        spacing = 'default',
-        disabled = false,
-        labelMarker,
-        required = false,
-        invalid = false,
-        errorMessage,
-        className = '',
-        style,
-        ...props
-    } = resolveLegacyProps('TreeSelect', rawProps);
+const TreeSelect = ({
+    id,
+    name,
+    label,
+    caption,
+    info,
+    value,
+    options = [],
+    onChange,
+    onValueChange,
+    isMulti = false,
+    placeholder = 'Please select',
+    spacing = 'default',
+    disabled = false,
+    labelMarker,
+    required = false,
+    invalid = false,
+    errorMessage,
+    className = '',
+    style,
+    ...props
+}) => {
 
     const [isOpen, setIsOpen] = useState(false);
     const [expanded, setExpanded] = useState([]);
@@ -414,7 +412,6 @@ const optionShape = PropTypes.oneOfType([
         value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
         children: PropTypes.array,
         disabled: PropTypes.bool,
-        isDisabled: PropTypes.bool,
     }),
 ]);
 

@@ -1,7 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import useFieldId from '../useFieldId';
 import Icon from '../../images-and-icons/Icon';
 import './SettingRow.scss';
@@ -17,20 +16,19 @@ import './SettingRow.scss';
  * `Button`) combine their own id with the row label id so both the action and
  * the setting name are announced.
  */
-const SettingRow = (rawProps) => {
-    const {
-        label,
-        description,
-        control,
-        status,
-        error,
-        disabled: disabledProp = false,
-        readOnly: readOnlyProp = false,
-        id,
-        className = '',
-        style,
-        testId,
-    } = resolveLegacyProps('SettingRow', rawProps);
+const SettingRow = ({
+    label,
+    description,
+    control,
+    status,
+    error,
+    disabled: disabledProp = false,
+    readOnly: readOnlyProp = false,
+    id,
+    className = '',
+    style,
+    testId,
+}) => {
     const rowId = useFieldId(id);
     const labelId = `${rowId}-label`;
     const descriptionId = description ? `${rowId}-description` : undefined;
@@ -40,18 +38,16 @@ const SettingRow = (rawProps) => {
         ? control
         : null;
     const disabled = Boolean(
-        disabledProp || controlElement?.props?.isDisabled || controlElement?.props?.disabled
+        disabledProp || controlElement?.props?.disabled
     );
     const readOnly = Boolean(
         readOnlyProp
-        || controlElement?.props?.isReadOnly
         || controlElement?.props?.readonly
         || controlElement?.props?.readOnly
     );
 
     let renderedControl = control;
     if (controlElement) {
-        const isDomElement = typeof controlElement.type === 'string';
         const hasOwnActionText = controlElement.props.text != null
             || (
                 controlElement.props.children != null
@@ -80,7 +76,6 @@ const SettingRow = (rawProps) => {
         if (
             disabledProp
             && controlElement.props.disabled === undefined
-            && (isDomElement || controlElement.props.isDisabled === undefined)
         ) {
             extraProps.disabled = true;
         }
@@ -89,7 +84,6 @@ const SettingRow = (rawProps) => {
             readOnlyProp
             && !hasOwnActionText
             && controlElement.props.readOnly === undefined
-            && (isDomElement || controlElement.props.isReadOnly === undefined)
         ) {
             extraProps.readOnly = true;
         }
@@ -157,14 +151,10 @@ SettingRow.propTypes = {
     status: PropTypes.node,
     /** Inline error message shown under `description` when saving or changing the setting fails. */
     error: PropTypes.node,
-    /** Dims the setting label and forwards `isDisabled` to `control` while keeping `description` readable as the reason. */
+    /** Dims the setting label and forwards `disabled` to `control` while keeping `description` readable as the reason. */
     disabled: PropTypes.bool,
-    /** @deprecated Use `disabled`. */
-    isDisabled: PropTypes.bool,
-    /** Marks the setting read-only and forwards `isReadOnly` to value controls. */
+    /** Marks the setting read-only and forwards `readOnly` to value controls. */
     readOnly: PropTypes.bool,
-    /** @deprecated Use `readOnly`. */
-    isReadOnly: PropTypes.bool,
     /** Optional id on the row container; also prefixes the generated label and description ids. */
     id: PropTypes.string,
     /** Extra class names added to the row container. */

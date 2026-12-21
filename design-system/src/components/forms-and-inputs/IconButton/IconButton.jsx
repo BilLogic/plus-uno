@@ -1,7 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import { Button } from '../Button/Button';
 import Tooltip from '../../overlays-and-layering/Tooltip/Tooltip';
 import './IconButton.scss';
@@ -26,9 +25,9 @@ export const IconButton = ({
     tooltip,
     isTooltipDisabled = false,
     isSelected,
-    ...rawProps
+    disabled = false,
+    ...props
 }) => {
-    const { disabled = false, ...props } = resolveLegacyProps('IconButton', rawProps);
     // Zero or absent draws no count; a count above zero is itself the selected state.
     const hasMetric = Number.parseInt(trailingMetric, 10) > 0;
     const selected = Boolean(isSelected) || hasMetric;
@@ -83,8 +82,6 @@ IconButton.propTypes = {
     isSelected: PropTypes.bool,
     /** Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending. */
     disabled: PropTypes.bool,
-    /** Deprecated alias for `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Shows a spinner in place of the icon and blocks interaction. */
     isLoading: PropTypes.bool,
     /** Called with the click event when the button is activated. It does not fire while `disabled` or `isLoading` is set. */

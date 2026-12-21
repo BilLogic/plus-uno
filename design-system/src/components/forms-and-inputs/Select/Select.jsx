@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import { Combobox, ComboboxInput, createComboboxController } from '@ui-sdk/react/combobox';
 import { Select as SdkSelect, SelectTrigger } from '@ui-sdk/react/select';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import { useLayer } from '@/lib/overlay';
 import clearLabel from '../_internal/clearLabel';
 import ListboxMessage from '../_internal/ListboxMessage';
@@ -52,56 +51,55 @@ const isEmpty = (value) => value === undefined || value === null || value === ''
  *   action for the pointer while a value is set (Tab closes the list, so the
  *   keyboard clears with Delete).
  */
-const Select = (rawProps) => {
-    const {
-        id,
-        name,
-        label,
-        caption,
-        isMulti = false,
-        options = [],
-        value,
-        defaultValue,
-        placeholder = 'Select...',
-        isSearchable = true,
-        isCreatable = false,
-        onCreate,
-        createOption,
-        open: openProp,
-        defaultOpen = false,
-        onOpenChange,
-        defaultSearchTerm = '',
-        displayMode = 'tags',
-        lineWrap = true,
-        truncate = false,
-        marker = 'check',
-        spacing = 'default',
-        disabled: disabledProp = false,
-        readOnly = false,
-        labelMarker,
-        required = false,
-        info,
-        invalid = false,
-        errorMessage,
-        isValid = false,
-        successMessage,
-        commitOnClose = false,
-        clearable,
-        selectAll = false,
-        maxSelections,
-        dependsOn,
-        isLoading = false,
-        loadOptions,
-        recent,
-        suggested,
-        onValueChange,
-        onChange,
-        onFocus,
-        onBlur,
-        className = '',
-        style,
-        ...props
-    } = resolveLegacyProps('Select', rawProps);
+const Select = ({
+    id,
+    name,
+    label,
+    caption,
+    isMulti = false,
+    options = [],
+    value,
+    defaultValue,
+    placeholder = 'Select...',
+    isSearchable = true,
+    isCreatable = false,
+    onCreate,
+    createOption,
+    open: openProp,
+    defaultOpen = false,
+    onOpenChange,
+    defaultSearchTerm = '',
+    displayMode = 'tags',
+    lineWrap = true,
+    truncate = false,
+    marker = 'check',
+    spacing = 'default',
+    disabled: disabledProp = false,
+    readOnly = false,
+    labelMarker,
+    required = false,
+    info,
+    invalid = false,
+    errorMessage,
+    isValid = false,
+    successMessage,
+    commitOnClose = false,
+    clearable,
+    selectAll = false,
+    maxSelections,
+    dependsOn,
+    isLoading = false,
+    loadOptions,
+    recent,
+    suggested,
+    onValueChange,
+    onChange,
+    onFocus,
+    onBlur,
+    className = '',
+    style,
+    ...props
+}) => {
     const multi = isMulti;
     // A required single pick cannot be emptied; multi and optional fields can.
     const canClear = clearable ?? (multi || !required);
@@ -136,8 +134,8 @@ const Select = (rawProps) => {
     useEffect(() => { setTyped(defaultSearchTerm || null); }, [defaultSearchTerm]);
 
     // Closing, whoever closed it: the typed text goes, and staged picks land.
-    const { isOpen, openList, closeList, setOpen } = useOpenState({
-        isOpen: openProp,
+    const { open: isOpen, openList, closeList, setOpen } = useOpenState({
+        open: openProp,
         defaultOpen,
         onOpenChange,
         withDetails: true,
@@ -685,7 +683,6 @@ Select.propTypes = {
         label: PropTypes.node,
         text: PropTypes.string,
         description: PropTypes.node,
-        isDisabled: PropTypes.bool,
         group: PropTypes.string,
     })),
     /** The picked id, or ids with `isMulti`. Pass it to control the field. */

@@ -4,7 +4,6 @@ import * as SdkSwitch from '@ui-sdk/react/switch';
 import useFieldId from '../useFieldId';
 import Spinner from '../../loading/Spinner';
 import { choiceClasses } from '../choiceItem';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import './Toggle.scss';
 
 // Namespace-imported so the ADS-language guard's import scan, which flags
@@ -21,26 +20,25 @@ const { Switch: SwitchRoot, SwitchThumb } = SdkSwitch;
  * around it, as on a Checkbox. Extra attributes (`aria-label`,
  * `aria-describedby`) go to the switch button.
  */
-const Toggle = (rawProps) => {
-    const {
-        id,
-        name,
-        label,
-        value = 'on',
-        checked,
-        defaultChecked,
-        size = 16,
-        disabled = false,
-        isLoading = false,
-        readOnly = false,
-        onCheckedChange,
-        onChange,
-        role,
-        className = '',
-        style,
-        testId,
-        ...props
-    } = resolveLegacyProps('Toggle', rawProps);
+const Toggle = ({
+    id,
+    name,
+    label,
+    value = 'on',
+    checked,
+    defaultChecked,
+    size = 16,
+    disabled = false,
+    isLoading = false,
+    readOnly = false,
+    onCheckedChange,
+    onChange,
+    role,
+    className = '',
+    style,
+    testId,
+    ...props
+}) => {
 
     // `name` is a form key, not an id: two toggles sharing one name must not
     // share an id, so the id comes from `useFieldId`.
@@ -104,22 +102,16 @@ Toggle.propTypes = {
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** Controlled on or off state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored. */
     checked: PropTypes.bool,
-    /** Deprecated alias for `checked`. */
-    isChecked: PropTypes.bool,
     /** Starting state of an uncontrolled toggle. */
     defaultChecked: PropTypes.bool,
     /** Track height in pixels: `16` (default) or `20`. */
     size: PropTypes.oneOf([16, 20]),
     /** Prevents interaction and dims the toggle. */
     disabled: PropTypes.bool,
-    /** Deprecated alias for `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Shows a spinner while a change is being saved and ignores input. */
     isLoading: PropTypes.bool,
     /** Shows the state without letting the user switch it. */
     readOnly: PropTypes.bool,
-    /** Deprecated alias for `readOnly`. */
-    isReadOnly: PropTypes.bool,
     /** Called with `(checked, details)` when the toggle is switched. Not called while it is read-only or loading. */
     onCheckedChange: PropTypes.func,
     /** Deprecated. Called with `{ target: { name, value, checked } }` when the toggle is switched; use `onCheckedChange`. */

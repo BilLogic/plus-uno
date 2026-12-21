@@ -42,7 +42,7 @@ export function selectList({
     const waitingForSearch = searchFirst && !filter;
 
     const atLimit = multi && maxSelections !== undefined && current.length >= maxSelections;
-    const limited = (option) => (atLimit && !current.includes(option.value) ? { ...option, disabled: true, isDisabled: true } : option);
+    const limited = (option) => (atLimit && !current.includes(option.value) ? { ...option, disabled: true } : option);
 
     let listOptions = all.map(limited);
     let listFilter = filter;

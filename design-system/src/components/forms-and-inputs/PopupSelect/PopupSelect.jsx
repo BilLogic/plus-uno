@@ -4,7 +4,6 @@ import { Combobox, ComboboxContent, ComboboxInput, ComboboxTrigger } from '@ui-s
 import { Listbox } from '@ui-sdk/react/listbox';
 import Popup from '@/components/overlays-and-layering/Popup/Popup';
 import { FieldBox, FieldFrame, FieldLabel } from '@/lib/field';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { renderTrigger, useLayer } from '@/lib/overlay';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
@@ -29,7 +28,7 @@ export const POPUP_SELECT_SPACINGS = ['default', 'compact'];
  * - **Two triggers.** With `label` and no `trigger`, the labeled trigger
  *   reads "Status: Upcoming" with an angle, as the view switch under page
  *   tabs. Pass `trigger` for anything else, such as a filter button in a
- *   Section header; a function gets `{ open, isOpen, option }`.
+ *   Section header; a function gets `{ open, option }`.
  * - **Placement follows the trigger's side.** A trigger at the start of a bar
  *   opens `bottom-start` (the default); one at the end opens `bottom-end`.
  * - **Width** is Popup's `auto`: at least the trigger, 160 to 320.
@@ -43,29 +42,28 @@ export const POPUP_SELECT_SPACINGS = ['default', 'compact'];
  * With search it is a ui-sdk Combobox whose input sits in the popup; without it
  * a ui-sdk Listbox inside a Popup.
  */
-const PopupSelect = (rawProps) => {
-    const {
-        options = [],
-        value,
-        defaultValue,
-        onValueChange,
-        onChange,
-        label,
-        trigger,
-        placement = 'bottom-start',
-        isSearchable = true,
-        searchPlaceholder = 'Search',
-        open: openProp,
-        defaultOpen = false,
-        onOpenChange,
-        marker = 'radio',
-        spacing = 'default',
-        emptyMessage = 'No results',
-        container,
-        className = '',
-        id,
-        ...props
-    } = resolveLegacyProps('PopupSelect', rawProps);
+const PopupSelect = ({
+    options = [],
+    value,
+    defaultValue,
+    onValueChange,
+    onChange,
+    label,
+    trigger,
+    placement = 'bottom-start',
+    isSearchable = true,
+    searchPlaceholder = 'Search',
+    open: openProp,
+    defaultOpen = false,
+    onOpenChange,
+    marker = 'radio',
+    spacing = 'default',
+    emptyMessage = 'No results',
+    container,
+    className = '',
+    id,
+    ...props
+}) => {
     const autoId = useId().replace(/:/g, '');
     const baseId = id || `plus-popup-select-${autoId}`;
     const listId = `${baseId}-listbox`;
@@ -79,8 +77,8 @@ const PopupSelect = (rawProps) => {
     const [triggerEl, setTriggerEl] = useState(null);
     const reduced = useMotionReduced();
 
-    const { isOpen, setOpen } = useOpenState({
-        isOpen: openProp,
+    const { open: isOpen, setOpen } = useOpenState({
+        open: openProp,
         defaultOpen,
         onOpenChange,
         withDetails: true,
@@ -111,7 +109,7 @@ const PopupSelect = (rawProps) => {
     const pickedText = pickedIndex >= 0 ? normalized[pickedIndex].text : undefined;
 
     let triggerNode;
-    if (typeof trigger === 'function') triggerNode = trigger({ open: isOpen, isOpen, option: picked });
+    if (typeof trigger === 'function') triggerNode = trigger({ open: isOpen, option: picked });
     else if (trigger) triggerNode = trigger;
     else {
         triggerNode = (
@@ -269,7 +267,6 @@ PopupSelect.propTypes = {
             text: PropTypes.string,
             description: PropTypes.node,
             disabled: PropTypes.bool,
-            isDisabled: PropTypes.bool,
             group: PropTypes.string,
         }),
     ])),
@@ -283,7 +280,7 @@ PopupSelect.propTypes = {
     onChange: PropTypes.func,
     /** What is being picked, such as "Status". Names the menu, and with no `trigger` it heads the labeled trigger: "Status: Upcoming". */
     label: PropTypes.string,
-    /** A trigger of your own, or `({ open, isOpen, option }) => node`. Without it the labeled trigger is drawn. */
+    /** A trigger of your own, or `({ open, option }) => node`. Without it the labeled trigger is drawn. */
     trigger: PropTypes.oneOfType([PropTypes.node, PropTypes.func]),
     /** `bottom-start` (default) for a trigger at the start of a bar, `bottom-end` for one at its end. */
     placement: PropTypes.oneOf(POPUP_SELECT_PLACEMENTS),

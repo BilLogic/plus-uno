@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import { Listbox, ListboxItem, createListboxController } from '@ui-sdk/react/listbox';
 import ClippedTooltip from '@/lib/ClippedTooltip';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import { useAgentLayer } from '@/lib/agentLayer';
 import useFieldId from '../useFieldId';
 import OptionRow from '@/lib/menu/OptionRow';
@@ -77,7 +76,6 @@ const optionShape = PropTypes.oneOfType([
         value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
         children: PropTypes.array,
         disabled: PropTypes.bool,
-        isDisabled: PropTypes.bool,
     }),
 ]);
 
@@ -197,28 +195,27 @@ CascaderColumn.propTypes = {
 };
 
 /** Cascader: a field that picks one path through nested options, one level at a time. */
-const Cascader = (rawProps) => {
-    const {
-        id,
-        name,
-        label,
-        caption,
-        info,
-        value = NO_PATH,
-        options = [],
-        onChange,
-        onValueChange,
-        placeholder = 'Please select',
-        spacing = 'default',
-        disabled = false,
-        labelMarker,
-        required = false,
-        invalid = false,
-        errorMessage,
-        className = '',
-        style,
-        ...props
-    } = resolveLegacyProps('Cascader', rawProps);
+const Cascader = ({
+    id,
+    name,
+    label,
+    caption,
+    info,
+    value = NO_PATH,
+    options = [],
+    onChange,
+    onValueChange,
+    placeholder = 'Please select',
+    spacing = 'default',
+    disabled = false,
+    labelMarker,
+    required = false,
+    invalid = false,
+    errorMessage,
+    className = '',
+    style,
+    ...props
+}) => {
 
     const [isOpen, setIsOpen] = useState(false);
     const [path, setPath] = useState(value || []);

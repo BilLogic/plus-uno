@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import Select from '../Select/Select';
 import './TimePicker.scss';
 
@@ -81,27 +80,26 @@ const minutesOf = (value) => {
  * @param {object} props
  * @returns {JSX.Element}
  */
-const TimePicker = (rawProps) => {
-    const {
-    id,
-    name,
-    placeholder = '__ : __',
-    value,
-    times = DEFAULT_TIMES,
-    timeIsEditable = true,
-    spacing = 'default',
-    disabled = false,
-    readOnly = false,
-    invalid = false,
-    isValid = false,
-    onValueChange,
-    onChange,
-    onFocus,
-    onBlur,
-    className = '',
-    style,
-    ...props
-    } = resolveLegacyProps('TimePicker', rawProps);
+const TimePicker = ({
+id,
+name,
+placeholder = '__ : __',
+value,
+times = DEFAULT_TIMES,
+timeIsEditable = true,
+spacing = 'default',
+disabled = false,
+readOnly = false,
+invalid = false,
+isValid = false,
+onValueChange,
+onChange,
+onFocus,
+onBlur,
+className = '',
+style,
+...props
+}) => {
     const [current, setCurrent] = useState(() => parseTime(value));
     const [typedInvalid, setTypedInvalid] = useState(false);
 

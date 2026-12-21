@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Menu, MenuContent, MenuTrigger } from '@ui-sdk/react/menu';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { FLOATING_PLACEMENTS, renderTrigger, useLayer } from '@/lib/overlay';
@@ -19,26 +18,25 @@ import './DropdownMenu.scss';
  * `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and
  * `Section`, which this folder's `index.js` re-exports.
  */
-const DropdownMenu = (allProps) => {
-    const {
-        trigger,
-        children,
-        open: openProp,
-        defaultOpen = false,
-        onOpenChange,
-        placement = 'bottom-start',
-        shouldFlip = true,
-        spacing = 'default',
-        isLoading = false,
-        hasError = false,
-        onRetry,
-        minWidth,
-        maxHeight,
-        container,
-        testId,
-        id,
-        className = '',
-    } = resolveLegacyProps('DropdownMenu', allProps);
+const DropdownMenu = ({
+    trigger,
+    children,
+    open: openProp,
+    defaultOpen = false,
+    onOpenChange,
+    placement = 'bottom-start',
+    shouldFlip = true,
+    spacing = 'default',
+    isLoading = false,
+    hasError = false,
+    onRetry,
+    minWidth,
+    maxHeight,
+    container,
+    testId,
+    id,
+    className = '',
+}) => {
 
     const reduced = useMotionReduced();
     const [uncontrolledOpen, setUncontrolledOpen] = useState(Boolean(defaultOpen));
@@ -136,8 +134,6 @@ DropdownMenu.propTypes = {
     children: PropTypes.node,
     /** Controlled open state. Pair it with `onOpenChange`; leave it out for an uncontrolled menu. */
     open: PropTypes.bool,
-    /** Deprecated alias for `open`. */
-    isOpen: PropTypes.bool,
     /** Whether an uncontrolled menu starts open. */
     defaultOpen: PropTypes.bool,
     /** Called with the next open state and ui-sdk's change details (`reason`, `event`, `source`, `cancel()`) when the menu opens or closes: trigger press, outside press, Escape or picking a row. Calling `cancel()` keeps the menu as it is. */

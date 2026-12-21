@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import { Radio as SdkRadio, RadioGroup as SdkRadioGroup } from '@ui-sdk/react/radio';
 import Popup from '@/components/overlays-and-layering/Popup/Popup';
 import { FieldBox } from '@/lib/field';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import Calendar from '../_internal/Calendar';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import OptionRow from '@/lib/menu/OptionRow';
@@ -120,37 +119,36 @@ const fromValue = (value, range) => {
  * @param {object} props
  * @returns {JSX.Element}
  */
-const DatePicker = (rawProps) => {
-    const {
-    id,
-    name,
-    placeholder,
-    value,
-    defaultValue,
-    range = false,
-    presets = false,
-    label,
-    trigger,
-    placement = 'bottom-start',
-    today,
-    lookBack,
-    spacing = 'default',
-    disabled = false,
-    readOnly = false,
-    invalid: invalidProp = false,
-    isValid = false,
-    minDate,
-    maxDate,
-    calendarAlign = 'left',
-    container,
-    onValueChange,
-    onChange,
-    onFocus,
-    onBlur,
-    className = '',
-    style,
-    ...props
-    } = resolveLegacyProps('DatePicker', rawProps);
+const DatePicker = ({
+id,
+name,
+placeholder,
+value,
+defaultValue,
+range = false,
+presets = false,
+label,
+trigger,
+placement = 'bottom-start',
+today,
+lookBack,
+spacing = 'default',
+disabled = false,
+readOnly = false,
+invalid: invalidProp = false,
+isValid = false,
+minDate,
+maxDate,
+calendarAlign = 'left',
+container,
+onValueChange,
+onChange,
+onFocus,
+onBlur,
+className = '',
+style,
+...props
+}) => {
     const autoId = useId();
     const fieldId = id || name || `plus-date-picker-${autoId.replace(/:/g, '')}`;
     const popupId = `${fieldId}-calendar`;
@@ -469,7 +467,7 @@ const DatePicker = (rawProps) => {
 
         let triggerNode;
         if (typeof trigger === 'function') {
-            triggerNode = trigger({ open: isOpen, isOpen, value: [rangeStart, rangeEnd], summary: summaryText });
+            triggerNode = trigger({ open: isOpen, value: [rangeStart, rangeEnd], summary: summaryText });
         } else if (trigger) {
             triggerNode = trigger;
         } else {
@@ -667,7 +665,7 @@ DatePicker.propTypes = {
     ]),
     /** Filter trigger label (such as `"Created"`). When set, opens the preset range popup from a `FilterButton`. It does not name a plain field: use `aria-label`, or a visible label with `htmlFor`. */
     label: PropTypes.string,
-    /** Custom trigger element or `({ open, isOpen, value, summary }) => node` for the filter popup. */
+    /** Custom trigger element or `({ open, value, summary }) => node` for the filter popup. */
     trigger: PropTypes.oneOfType([PropTypes.node, PropTypes.func]),
     /** Popup placement relative to a filter trigger. */
     placement: PropTypes.oneOf(['bottom-start', 'bottom-end']),

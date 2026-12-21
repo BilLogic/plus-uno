@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import { Rating as SdkRating, RatingItem } from '@ui-sdk/react/rating';
 import { STAGGER } from '@/lib/listMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import useFieldId from '../useFieldId';
 import { LabelMarker } from '@/lib/field';
 import Icon from '../../images-and-icons/Icon';
@@ -30,25 +29,24 @@ const STAGGER_WINDOW_MS = RATING_VALUES.length * STAGGER.gap + 400;
  * is a `span` with an id, since there is no single control for a `<label for>`
  * to point at, and `id` lands on the group.
  */
-const Rating = (rawProps) => {
-    const {
-        id,
-        name,
-        label,
-        labelMarker,
-        required = false,
-        value = 0,
-        type = 'comments', // 'comments' or 'numeric'
-        showCommentsLabel = true,
-        commentsLabel = 'Comments',
-        disabled = false,
-        onValueChange,
-        onChange,
-        className = '',
-        style,
-        icon = 'star',
-        ...props
-    } = resolveLegacyProps('Rating', rawProps);
+const Rating = ({
+    id,
+    name,
+    label,
+    labelMarker,
+    required = false,
+    value = 0,
+    type = 'comments', // 'comments' or 'numeric'
+    showCommentsLabel = true,
+    commentsLabel = 'Comments',
+    disabled = false,
+    onValueChange,
+    onChange,
+    className = '',
+    style,
+    icon = 'star',
+    ...props
+}) => {
 
     const fieldId = useFieldId(id);
     const hasLabel = Boolean(label);
@@ -151,8 +149,6 @@ Rating.propTypes = {
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Marks the radiogroup required (`aria-required`). Pair with `labelMarker="required"` only when required fields are the minority in the form. */
     required: PropTypes.bool,
-    /** Deprecated alias for `required`. */
-    isRequired: PropTypes.bool,
     /** Current rating, 0 for none up to 5. Every star up to it is filled. Update it from `onValueChange`. */
     value: PropTypes.number,
     /** `comments` (default) shows the icons alone, with an optional comments label under them; `numeric` prints each number above its icon. */
@@ -163,8 +159,6 @@ Rating.propTypes = {
     commentsLabel: PropTypes.node,
     /** Disables every icon so no rating can be picked. */
     disabled: PropTypes.bool,
-    /** Deprecated alias for `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Called with `(value, details)` when a different star is picked. `value` is 1 to 5, or `null` when the rating is cleared. */
     onValueChange: PropTypes.func,
     /** Deprecated. Called with the new rating, 1 to 5 or 0 when it is cleared; use `onValueChange`. */

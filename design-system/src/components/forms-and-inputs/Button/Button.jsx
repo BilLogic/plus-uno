@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Button as SdkButton } from '@ui-sdk/react/button';
 import { Toggle as SdkToggle } from '@ui-sdk/react/toggle';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import AiIcon from '../../ai/AiIcon';
 import Icon from '../../images-and-icons/Icon';
 import Spinner from '../../loading/Spinner/Spinner';
@@ -72,9 +71,9 @@ export const Button = ({
     target,
     rel,
     role,
-    ...rawProps
+    disabled = false,
+    ...props
 }) => {
-    const { disabled = false, ...props } = resolveLegacyProps('Button', rawProps);
     const unavailable = Boolean(disabled || isLoading);
     const iconOnly = !text && !children;
     // The AI appearance always carries the sparkle and takes no other leading icon, so it reads as AI before its label does.
@@ -195,8 +194,6 @@ Button.propTypes = {
     onClick: PropTypes.func,
     /** Prevents interaction. Leave an action enabled and explain what is missing when it is pressed; disable only while the action is sending (`isLoading` blocks the press for you). A disabled button leaves the tab order and carries no tooltip. */
     disabled: PropTypes.bool,
-    /** Deprecated alias for `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Marks the button selected and sets `aria-pressed`. For a link role it sets `aria-current` instead. Keep it a boolean while the button is on screen; leave it out on a button that is never selected. */
     isSelected: PropTypes.bool,
     /** Shows a spinner in place of the label, blocks interaction and sets `aria-busy`. The button keeps keyboard focus. */
