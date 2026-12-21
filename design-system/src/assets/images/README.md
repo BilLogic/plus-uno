@@ -20,7 +20,7 @@ This directory contains all static image assets for the PLUS Design System, orga
 
 ## Usage
 
-All images should be referenced using relative paths from the component or template location:
+All images should be referenced using relative paths from the component or container location:
 
 ```javascript
 // From prototypes/<slug>/src/

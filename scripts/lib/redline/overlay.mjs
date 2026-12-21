@@ -149,7 +149,7 @@ function copyGuide(guide) {
 /**
  * @param {object[]} findings typed findings from judge()
  * @param {{ width: number, height?: number, elements?: object[] }} measurement
- * @param {{ passes?: object[] }} [options] optional pass marks from template specs
+ * @param {{ passes?: object[] }} [options] optional pass marks from container specs
  * @returns {Array<{ kind: 'fail' | 'report' | 'pass', rule: string, box: { left: number, top: number, width: number, height: number } | null, text: string, band?: object, tag?: object, guide?: { axis: 'x' | 'y', at: number, start?: number, end?: number } }>}
  */
 export function overlayOf(findings, measurement, { passes = [] } = {}) {

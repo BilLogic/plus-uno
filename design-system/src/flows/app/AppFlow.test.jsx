@@ -397,7 +397,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const user = userEvent.setup();
             render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="reflections" />);
             const page = await screen.findByRole('heading', { level: 1, name: 'Reflections' });
-            const pageRoot = page.closest('.plus-template-page');
+            const pageRoot = page.closest('.plus-container-page');
             expect(pageRoot).not.toBeNull();
 
             const content = document.querySelector('.plus-frame__content');

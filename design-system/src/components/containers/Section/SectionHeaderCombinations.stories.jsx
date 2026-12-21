@@ -140,12 +140,12 @@ export const Catalog = {
     play: async ({ canvasElement }) => {
         for (const item of HEADER_CASES.filter((entry) => entry.id)) {
             const box = canvasElement.querySelector(`[data-case="${item.id}"]`);
-            const section = box.querySelector('.plus-template-section');
+            const section = box.querySelector('.plus-container-section');
             const has = (selector) => Boolean(section.querySelector(selector));
             if (item.id !== 'M3') {
                 await expect(section.offsetWidth, `${item.id}: keeps its wide layout at any viewport`).toBeGreaterThanOrEqual(768);
             }
-            await expect(has('.plus-template-section-title-row'), `${item.id}: title row`).toBe(Boolean(item.rows.title));
+            await expect(has('.plus-container-section-title-row'), `${item.id}: title row`).toBe(Boolean(item.rows.title));
             await expect(has('.plus-section-row--views'), `${item.id}: views row`).toBe(Boolean(item.rows.views));
             await expect(has('.plus-section-row--filters'), `${item.id}: search and filters row`).toBe(Boolean(item.rows.filters));
             if (item.rows.title) {
@@ -156,7 +156,7 @@ export const Catalog = {
         const tabsCases = ['S6', 'O5', 'O9'].map((id) => canvasElement.querySelector(`[data-case="${id}"]`));
         tabsCases.forEach((box) => expect(within(box).getByRole('button', { name: 'Status: Active' }).closest('.plus-section-row__filters'), 'under page tabs Status is a filter after Search').not.toBeNull());
 
-        const m1 = within(canvasElement.querySelector('[data-case="M1"] .plus-template-section'));
+        const m1 = within(canvasElement.querySelector('[data-case="M1"] .plus-container-section'));
         await expect(m1.getByText('12 of 340 students')).toBeInTheDocument();
         await expect(m1.getByRole('button', { name: 'Reset filters' })).toBeInTheDocument();
 
@@ -164,7 +164,7 @@ export const Catalog = {
         await expect(within(m2).getAllByRole('button'), 'one Filter menu trigger after Search').toHaveLength(1);
         await expect(within(m2).queryByRole('button', { name: /More filters/ })).toBeNull();
 
-        const m3 = within(canvasElement.querySelector('[data-case="M3"] .plus-template-section'));
+        const m3 = within(canvasElement.querySelector('[data-case="M3"] .plus-container-section'));
         const primary = m3.getByRole('button', { name: 'Add students' });
         await expect(primary.textContent.trim(), 'under 768 the Primary is icon-only').toBe('');
         await expect(primary).toHaveClass('plus-btn--primary');

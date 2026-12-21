@@ -1,9 +1,9 @@
 /**
- * Sidebar template redline spec.
+ * Sidebar redline spec.
  *
- * Anchor file beside the Sidebar template declaring its alignment columns,
+ * Anchor file beside the Sidebar declaring its alignment columns,
  * row rhythm, fixed indents, and required row box geometry (all values in px,
- * measured from the template root's own bounding box with a 0.5 px tolerance).
+ * measured from the Sidebar root's own bounding box with a 0.5 px tolerance).
  *
  * Stable data-hook attribute: `data-redline="<part>"`.
  * Never match parts by class names; every part listed below corresponds to a
@@ -11,7 +11,7 @@
  */
 
 /**
- * Open Sidebar template spec (outer/main mode, docked or floating).
+ * Open Sidebar spec (outer/main mode, docked or floating).
  *
  * Root hook: `data-redline="sidebar"` (when `sidebar.inner` is absent).
  */
@@ -102,7 +102,7 @@ export const SIDEBAR_SPEC = {
 };
 
 /**
- * Inner Sidebar template spec (Back button, step rows, and optional child rows).
+ * Inner Sidebar spec (Back button, step rows, and optional child rows).
  *
  * Root hook: `data-redline="sidebar"` (when `sidebar.inner` is present).
  */
@@ -187,7 +187,7 @@ export const SIDEBAR_INNER_SPEC = {
 };
 
 /**
- * Closed Sidebar template spec (Frame header and content edge while the
+ * Closed Sidebar spec (Frame header and content edge while the
  * Sidebar is collapsed).
  *
  * Root hook: `data-redline="sidebar.closed"`.

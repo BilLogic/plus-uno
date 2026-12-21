@@ -3,7 +3,7 @@ import React from 'react';
 import { Button, IconButton, PopupSelect, SearchField } from '@/components';
 
 /**
- * The parts a template example hands to Section's header slots: the
+ * The parts a container example hands to Section's header slots: the
  * title row's actions, the compact Search of row 3, and the "Field: value"
  * triggers for a category, each opening its list. Each part is the real PLUS
  * component; the Section draws the rows, so no example builds header markup

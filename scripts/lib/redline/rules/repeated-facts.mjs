@@ -15,7 +15,7 @@
  * Card, form or select), a Section title that matches one of its own view tabs
  * (wayfinding), a view tab, filter button or segmented option against a heading,
  * row or description (wayfinding), a Button label (an action) against a title,
- * a text against the phrase it sits in, a template slot label or a clock time, a Section description against the rows it names, a status, avatar or
+ * a text against the phrase it sits in, a container slot label or a clock time, a Section description against the rows it names, a status, avatar or
  * flag label in a gallery, a shared denominator ("of 60 min" twice), and a generic word ("All", "Cancel") that names no fact. Telling
  * a summary from a repeat takes judgement, so the rule only reports: it is not
  * a candidate for the gate.
@@ -34,7 +34,7 @@ const STOP = new Set(['the', 'and', 'for', 'with', 'from', 'your', 'you', 'all',
 const GENERIC = new Set(['all', 'any', 'none', 'other', 'others', 'more', 'less', 'yes', 'no', 'ok', 'back', 'next', 'previous', 'close', 'cancel', 'done', 'view', 'show', 'hide', 'open', 'clear', 'reset', 'apply', 'edit', 'add', 'delete', 'remove', 'save', 'search', 'filter', 'sort', 'select', 'selected', 'today']);
 const MONTHS = new Set(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'sept', 'oct', 'nov', 'dec']);
 
-/** A template slot label ("Content slot") names a region of the template, and a clock time stamps whatever it sits beside: neither is a fact said twice. */
+/** A container slot label ("Content slot") names a region of the container, and a clock time stamps whatever it sits beside: neither is a fact said twice. */
 const isPlaceholder = (key) => /\bslot$/.test(key) || /^\d{1,2}:\d{2}(\s?[ap]m)?$/.test(key);
 
 const norm = (text) => text.toLowerCase().replace(/\s+/g, ' ').replace(/[:.]+$/, '').trim();

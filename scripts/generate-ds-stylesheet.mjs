@@ -10,7 +10,7 @@
  * built from the same source Storybook loads, ends the pasting.
  *
  * SOURCE OF TRUTH. `design-system/src/styles/main.scss` (the token ladder, the
- * base layer and every component it loads), plus the component and template
+ * base layer and every component it loads), plus the component and container
  * stylesheets that only load when their component is imported
  * (`Tag.scss`, `StatusTag.scss`, `Card.scss`, ...), compiled by Sass into the
  * same `components` layer. `design-system/agent-views/components.json` names
@@ -51,7 +51,7 @@ const compileOptions = (repoRoot) => ({
 
 const read = (repoRoot, file) => fs.readFileSync(path.join(repoRoot, file), 'utf8');
 
-/** Every component and template name in the agent-views index, sorted. */
+/** Every component and container name in the agent-views index, sorted. */
 export function indexedComponents(repoRoot = REPO_ROOT) {
   const md = read(repoRoot, INDEX_FILE);
   const names = new Set();

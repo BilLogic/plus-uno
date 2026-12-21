@@ -22,7 +22,7 @@ import { AppWindow } from './HeroWindow.jsx';
 import { TURN, turnTransform } from '../lib/iso-turn.js';
 
 /**
- * The Templates heroes: each template's anatomy blocked out, with the template
+ * The Containers heroes: each container's anatomy blocked out, with the container
  * itself ringed by the one accent. Drawn from the illustration kit and painted
  * by its roles; text is soft skeleton bars. Coordinates are kit units (1 = 2px)
  * from the stage's corner. Every surface on the hero ground carries a hairline

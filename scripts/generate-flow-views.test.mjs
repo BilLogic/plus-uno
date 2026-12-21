@@ -123,8 +123,8 @@ test('the lookup index lists the flows, each pointing at a view that exists', as
   assert.ok(flows.length > 0 && flows.length < records.length, 'the list holds Flows and Screens');
   for (const flow of flows) {
     assert.ok(fs.existsSync(path.join(REPO_ROOT, flow.view)), `${flow.view} exists`);
-    // A one-page flow has no Screens; its templates are the flow's own.
-    assert.ok(flow.templates.length > 0, `${flow.name} lists the templates it starts from`);
-    assert.ok(flow.screens.every((s) => Array.isArray(s.templates)), `${flow.name} lists each Screen's templates`);
+    // A one-page flow has no Screens; its containers are the flow's own.
+    assert.ok(flow.templates.length > 0, `${flow.name} lists the containers it starts from`);
+    assert.ok(flow.screens.every((s) => Array.isArray(s.templates)), `${flow.name} lists each Screen's containers`);
   }
 });

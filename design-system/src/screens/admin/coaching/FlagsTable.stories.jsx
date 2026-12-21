@@ -20,7 +20,7 @@ const ROWS = `${PART} tbody`; // every body row: a part takes the first row whos
 
 
 export const ANATOMY = [
-    { label: 'Title', selector: `${PART} .plus-template-section-title`, component: 'Heading', description: '"Flagged recordings": shown because the Section has actions', side: 'top', at: 'start' },
+    { label: 'Title', selector: `${PART} .plus-container-section-title`, component: 'Heading', description: '"Flagged recordings": shown because the Section has actions', side: 'top', at: 'start' },
     { label: 'More', selector: `${PART} button[aria-label="More actions"]`, component: 'IconButton, DropdownMenu', description: 'A menu: Export as CSV', side: 'top', at: 'middle' },
     { label: 'Start reviewing', selector: `${PART} .plus-btn--primary`, component: 'Button, primary', description: 'Opens the oldest High first', side: 'top', at: 'end' },
     { label: 'View', selector: `${PART} .plus-section-row__search .plus-filter-btn`, component: 'FilterButton, PopupSelect', description: 'The one view switch: To review or Decided', side: 'start', at: 'start' },

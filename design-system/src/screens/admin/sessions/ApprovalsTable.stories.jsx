@@ -14,8 +14,8 @@ const ROWS = `${Q} tbody`; // every body row: a part takes the first row whose m
 
 // Notes in the Part board's anatomy words, kept to the pieces this slice builds.
 export const ANATOMY = [
-    { label: 'Section', selector: `${Q} .plus-template-section`, component: 'Section, Table', description: 'Search and filters over a table; a visually hidden heading names it for screen readers', side: 'top', at: 'start' },
-    { label: 'Rule note', selector: `${Q} .plus-template-section-description`, component: 'Page-specific', description: '"Under 12 h you decide. 12 h or more is approved automatically."', side: 'top', at: 'middle' },
+    { label: 'Section', selector: `${Q} .plus-container-section`, component: 'Section, Table', description: 'Search and filters over a table; a visually hidden heading names it for screen readers', side: 'top', at: 'start' },
+    { label: 'Rule note', selector: `${Q} .plus-container-section-description`, component: 'Page-specific', description: '"Under 12 h you decide. 12 h or more is approved automatically."', side: 'top', at: 'middle' },
     { label: 'Search', selector: `${Q} .plus-search-field`, component: 'SearchField, compact', description: 'Searches requests by tutor, school, or reason', side: 'start', at: 'middle' },
     { label: 'Filters', selector: `${Q} button:has(.plus-filter-btn__label)`, component: 'FilterButton, PopupSelect', description: 'View (To decide, Decided, Automated), Scope, School, Type, right after Search', side: 'top', at: 'end' },
     { label: 'Header row', selector: `${Q} thead tr`, component: 'DynamicTable, Checkbox', description: 'Select-all checkbox and sortable columns: Tutor, Session, Notice, Unexcused, Coverage, Reason', side: 'end', at: 'start' },

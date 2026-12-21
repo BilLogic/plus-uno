@@ -502,7 +502,7 @@ function rawControlEscapes(imports, elements, add) {
   }
 }
 
-/** The tables whose `head` is one `{ cells }` object, and the Table template kinds that draw them. */
+/** The tables whose `head` is one `{ cells }` object, and the Table container kinds that draw them. */
 const CELLS_HEAD_TABLES = new Set(['DynamicTable', 'TreeTable']);
 const CELLS_HEAD_KINDS = new Set(['dynamic', 'tree']);
 const HEAD_FIX = 'write `head={{ cells: [...] }}`: one object whose `cells` hold one cell per column';
@@ -989,8 +989,8 @@ function pageEscapes(text, add, story = false) {
     add(
       'ds/page-starts-from-pattern',
       root.index,
-      `the page's outer element is a hand-styled \`<${root.name}>\`, not a template`,
-      "start the page from a template: `Frame` with the PLUS `Sidebar` (import { Frame } from '@/components'), or `Page` or `Card` (@/components)",
+      `the page's outer element is a hand-styled \`<${root.name}>\`, not a container`,
+      "start the page from a container: `Frame` with the PLUS `Sidebar` (import { Frame } from '@/components'), or `Page` or `Card` (@/components)",
     );
   }
 }

@@ -7,7 +7,7 @@ import TreeTable from '../TreeTable';
 import { TableEmptyBox, TableFooterRow } from './TableParts';
 import './TableContainer.scss';
 
-/** The three kinds of table the template arranges, by the name `kind` takes. */
+/** The three kinds of table the Table arranges, by the name `kind` takes. */
 export const TABLE_KINDS = ['static', 'dynamic', 'tree'];
 
 const KIND_COMPONENTS = {
@@ -20,7 +20,7 @@ const KIND_COMPONENTS = {
  * Table container: how a table sits on a page. A Section holds it, and the
  * Section header carries the title and the toolbar. Under the header come the
  * table, then the `footer` slot (range, page size, Pagination), and the empty
- * state box in place of both when there are no rows. The template draws no
+ * state box in place of both when there are no rows. The Table draws no
  * default footer: the slot is the contract.
  *
  * Pass the table as `children` (a `StaticTable`, `DynamicTable` or
@@ -30,7 +30,7 @@ const KIND_COMPONENTS = {
  * it is a Static table.
  *
  * A Dynamic or Tree table already draws its own footer and empty state, so
- * the template's `footer`, `emptyState` and `empty` serve a Static table and
+ * the Table's `footer`, `emptyState` and `empty` serve a Static table and
  * are not drawn around the other two.
  *
  * Every other prop goes to the Section (`title`, `description`, `actions`,
@@ -54,7 +54,7 @@ const Table = ({
 
     return (
         <Section {...sectionProps}>
-            <div className={['plus-table-template', className].filter(Boolean).join(' ')} data-kind={kind}>
+            <div className={['plus-container-table', className].filter(Boolean).join(' ')} data-kind={kind}>
                 {showEmptyState ? (
                     <TableEmptyBox label={label}>{emptyState}</TableEmptyBox>
                 ) : (
@@ -79,7 +79,7 @@ Table.propTypes = {
      * @ds-context Used in: Table.children (ds guide table)
      */
     children: PropTypes.node,
-    /** Footer slot under a Static table (range, page-size Select, Pagination); the template draws no default. Not drawn around a Dynamic or Tree table, which has its own; hidden while the empty state shows
+    /** Footer slot under a Static table (range, page-size Select, Pagination); the Table draws no default. Not drawn around a Dynamic or Tree table, which has its own; hidden while the empty state shows
      * @ds-context Used in: Table.footer (ds guide table)
      * @ds-context Governed by: Empty (ds guide empty)
      */

@@ -22,7 +22,7 @@ import { fullSizeStory } from '@/storybook-docs/lib/full-size.jsx';
 import * as FullSizeCases from './PanelCases.jsx';
 
 /**
- * Panel: the template page's examples, run in the Storybook tests. They compose
+ * Panel: the Panel page's examples, run in the Storybook tests. They compose
  * the real Frame, Panel parts, Table and EmptyState. Each type asserts the
  * ruling that defines it: a floating Panel sits on the overlay material and shadow,
  * draws no Blanket, and leaves the page reachable.

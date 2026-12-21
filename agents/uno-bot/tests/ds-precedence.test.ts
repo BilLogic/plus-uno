@@ -65,7 +65,7 @@ const MEMBERS = ["U0MEMBER1", "U0MEMBER2"];
 
 // ── Fixtures (#339) ──────────────────────────────────────────────────────────
 
-/** The design-system facts, as baked: three components, an alias and a template. */
+/** The design-system facts, as baked: three components, an alias and a container. */
 const FACTS: BakedDsFacts = {
   components: [
     { name: "Button", kind: "component", doc: "design-system/src/components/buttons/Button/index.md" },

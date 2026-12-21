@@ -12,7 +12,7 @@ const SCHEDULE = '[data-testid="sessions-schedule"]';
 const ROWS = `${OPEN} tbody`;
 
 export const ANATOMY = [
-    { label: 'Section heading', selector: `${OPEN} .plus-template-section-title`, component: 'Heading', description: '"Open to you"', side: 'top', at: 'start', holds: true },
+    { label: 'Section heading', selector: `${OPEN} .plus-container-section-title`, component: 'Heading', description: '"Open to you"', side: 'top', at: 'start', holds: true },
     { label: 'Count', selector: `${OPEN} .plus-count`, component: 'CountTag', description: 'How many sessions are open', side: 'top', at: 'middle' },
     { label: 'Column heads', selector: `${OPEN} thead tr`, component: 'DynamicTable', description: 'Sortable Date, Time, School, Teacher, Tutors and Type, then Action', side: 'top', at: 'end' },
     { label: 'Date', selector: `${ROWS} td:nth-child(1)`, component: 'DynamicTable, tabular', description: 'Medium weight; weekly slots read "Tue from Dec 1"', side: 'start', at: 'middle' },

@@ -1,9 +1,9 @@
 /**
- * Template spec judge rule.
+ * Container spec judge rule.
  *
- * Compares hooked template parts (`data-redline="<part>"`) against declared
- * template anchor files (`*.redline.mjs`): alignment columns (left, center, or
- * right, measured from the template root's own box), part geometry (left, right,
+ * Compares hooked parts (`data-redline="<part>"`) against declared
+ * anchor files (`*.redline.mjs`): alignment columns (left, center, or
+ * right, measured from the root's own box), part geometry (left, right,
  * centerX, height, radius, padding inset), and row rhythm (sibling gaps and
  * first-row offsets). Tolerance is `TOLERANCE` (0.5 px).
  *
@@ -11,7 +11,7 @@
  * overlay draws column lines and row rhythm guides from the same data.
  */
 
-import { TEMPLATE_SPECS, redlineHookOf } from '../template-specs.mjs';
+import { CONTAINER_SPECS, redlineHookOf } from '../container-specs.mjs';
 import { TOLERANCE, findAncestor, groupBy, indexById, round } from './shared.mjs';
 
 const INSET_SIDES = ['top', 'right', 'bottom', 'left'];
@@ -33,11 +33,11 @@ const partNameOf = (entry) => (typeof entry === 'string' ? entry : entry.part);
 const isOptionalEntry = (entry) => typeof entry === 'object' && entry !== null && entry.required === false;
 
 /**
- * Collects every declared part in a template spec that is required by default
+ * Collects every declared part in a container spec that is required by default
  * (every part in `columns`, `parts`, and `gaps`, excluding `spec.root` and any
  * part explicitly marked `required: false`).
  *
- * @param {object} spec Template spec object.
+ * @param {object} spec Container spec object.
  * @returns {string[]} Required part names in declaration order.
  */
 const requiredPartsOf = (spec) => {
@@ -74,8 +74,8 @@ const requiredPartsOf = (spec) => {
 /**
  * Reports any required part declared by `spec` that is missing from `scoped`.
  *
- * @param {object} spec Template spec object.
- * @param {object} root Template root element.
+ * @param {object} spec Container spec object.
+ * @param {object} root Container root element.
  * @param {object[]} scoped Elements belonging to `root`.
  * @returns {{ findings: object[], passes: object[] }} Missing-part findings.
  */
@@ -101,7 +101,7 @@ const judgeRequired = (spec, root, scoped) => {
  * Computes the horizontal coordinate of a box relative to a root's left edge.
  *
  * @param {{ left: number, width: number }} box Element box in page coordinates.
- * @param {{ left: number }} rootBox Template root box in page coordinates.
+ * @param {{ left: number }} rootBox Container root box in page coordinates.
  * @param {'left' | 'center' | 'right'} align Alignment mode.
  * @returns {number} Coordinate in px relative to `rootBox.left`.
  */
@@ -112,14 +112,14 @@ const measureColumnX = (box, rootBox, align) => {
 };
 
 /**
- * Collects all elements scoped to a specific template root instance (the root
+ * Collects all elements scoped to a specific container root instance (the root
  * itself plus every descendant whose nearest `spec.root` ancestor is `root`).
  *
- * @param {object} root The template root element.
+ * @param {object} root The container root element.
  * @param {object[]} elements All layout elements in the measurement.
  * @param {Map<string, object>} index Element lookup by id.
  * @param {string} rootHook The spec's root hook value.
- * @returns {object[]} Elements belonging to this template instance.
+ * @returns {object[]} Elements belonging to this container instance.
  */
 const scopeElements = (root, elements, index, rootHook) =>
   elements.filter((el) => {
@@ -129,14 +129,14 @@ const scopeElements = (root, elements, index, rootHook) =>
   });
 
 /**
- * Where a spec's columns start: the template root's left, or when the spec
+ * Where a spec's columns start: the container root's left, or when the spec
  * names an `origin` part (the content column) and the root is wider than that
  * column plus its own x, the column's live left edge less its own x. The head
  * and content center in their max width, and a docked Panel or a narrow page
  * moves the column, so its drawn edge is the one to read, not a fixed origin.
  *
- * @param {object} spec Template spec object.
- * @param {object} root Template root element.
+ * @param {object} spec Container spec object.
+ * @param {object} root Container root element.
  * @param {object[]} scoped Elements belonging to `root`.
  * @returns {number} The left edge the columns are measured from.
  */
@@ -149,10 +149,10 @@ const originLeftOf = (spec, root, scoped) => {
 };
 
 /**
- * Judges declared columns for one template root instance.
+ * Judges declared columns for one container root instance.
  *
- * @param {object} spec Template spec object.
- * @param {object} root Template root element.
+ * @param {object} spec Container spec object.
+ * @param {object} root Container root element.
  * @param {object[]} scoped Elements belonging to `root`.
  * @returns {{ findings: object[], passes: object[] }} Column findings and passes.
  */
@@ -205,8 +205,8 @@ const judgeColumns = (spec, root, scoped) => {
 /**
  * Judges per-part geometry constraints (pad, left, right, centerX, height, radius).
  *
- * @param {object} spec Template spec object.
- * @param {object} root Template root element.
+ * @param {object} spec Container spec object.
+ * @param {object} root Container root element.
  * @param {object[]} scoped Elements belonging to `root`.
  * @returns {{ findings: object[], passes: object[] }} Part geometry findings and passes.
  */
@@ -310,10 +310,10 @@ const inlineGuide = (prevBox, nextBox, atX) => ({
 });
 
 /**
- * Judges vertical and horizontal rhythm rules (`siblings` and `after`) for one template root.
+ * Judges vertical and horizontal rhythm rules (`siblings` and `after`) for one container root.
  *
- * @param {object} spec Template spec object.
- * @param {object} root Template root element.
+ * @param {object} spec Container spec object.
+ * @param {object} root Container root element.
  * @param {object[]} scoped Elements belonging to `root`.
  * @param {Map<string, object>} index Element lookup by id.
  * @returns {{ findings: object[], passes: object[] }} Gap findings and passes.
@@ -421,19 +421,19 @@ const judgeGaps = (spec, root, scoped, index) => {
 };
 
 export default {
-  id: 'template-spec',
-  description: 'Hooked template parts sit on their anchor file columns, row rhythm, indents, heights and radii within 0.5 px.',
+  id: 'container-spec',
+  description: 'Hooked parts sit on their anchor file columns, row rhythm, indents, heights and radii within 0.5 px.',
   severity: 'report',
-  source: 'scripts/lib/redline/template-specs.mjs',
+  source: 'scripts/lib/redline/container-specs.mjs',
   /**
-   * Judges all matching template specs present on the page.
+   * Judges all matching container specs present on the page.
    *
    * @param {{ elements: object[] }} measurement Layout measurement.
-   * @param {{ templateSpecs?: object[] }} [values] Optional spec list; defaults to `TEMPLATE_SPECS`.
-   * @returns {{ findings: object[], passes: object[] }} Findings and passes across matching templates.
+   * @param {{ containerSpecs?: object[] }} [values] Optional spec list; defaults to `CONTAINER_SPECS`.
+   * @returns {{ findings: object[], passes: object[] }} Findings and passes across matching specs.
    */
   judge({ elements }, values = {}) {
-    const specs = values.templateSpecs ?? TEMPLATE_SPECS;
+    const specs = values.containerSpecs ?? CONTAINER_SPECS;
     if (!specs.length) return { findings: [], passes: [] };
 
     const index = indexById(elements);

@@ -7,8 +7,8 @@ import { ONBOARDING_PAGE } from '@/flows/training/onboarding/fixtures.js';
 import * as stories from './OnboardingModuleCard.stories.jsx';
 
 const PART = '[data-testid="lead-tutor-module"]';
-const MODULE = `${PART} > .plus-template-card:first-child`;
-const RECORD = `${PART} > .plus-template-card:last-child`;
+const MODULE = `${PART} > .plus-container-card:first-child`;
+const RECORD = `${PART} > .plus-container-card:last-child`;
 
 export const ANATOMY = [
     { label: 'Module card', selector: MODULE, component: 'Card, raised', description: 'A raised card with the module and its one action', side: 'top', at: 'start', holds: true },

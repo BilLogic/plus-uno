@@ -20,7 +20,7 @@ import { fullSizeStory } from '@/storybook-docs/lib/full-size.jsx';
 import * as FullSizeCases from './ModalCases.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
-/** The stand-in screen the docs draw the overlay at: the Large mode, and a short template. */
+/** The stand-in screen the docs draw the overlay at: the Large mode, and a short page. */
 const SCREEN = { width: 1024, height: 520 };
 
 /** Modal widths at 1024: 4 · 6 · 8 · 10 screen columns plus 2 × 20. */
@@ -742,7 +742,7 @@ InlineSelectOverRaisedContent.play = async ({ canvasElement }) => {
 };
 
 /* ---------------------------------------------------------------------------
- * Template page examples (Components/Containers/Modal): Types, Anatomy, Widths, Tiers,
+ * Container page examples (Components/Containers/Modal): Types, Anatomy, Widths, Tiers,
  * Footers, Key states, Stacking, Blanket, Motion.
  * ------------------------------------------------------------------------- */
 

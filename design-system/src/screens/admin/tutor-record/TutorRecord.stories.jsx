@@ -65,11 +65,11 @@ export const Record = {
  * @param {HTMLElement} canvasElement
  */
 const expectTabFillsPage = async (canvasElement) => {
-    const page = canvasElement.querySelector('.plus-template-page-content').getBoundingClientRect();
-    const section = canvasElement.querySelector('.plus-tabs .plus-template-section').getBoundingClientRect();
+    const page = canvasElement.querySelector('.plus-container-page-content').getBoundingClientRect();
+    const section = canvasElement.querySelector('.plus-tabs .plus-container-section').getBoundingClientRect();
     if (!page.width) return;
     await expect(Math.abs(section.width - page.width), 'the tab content is as wide as the page').toBeLessThan(1);
-    const summary = canvasElement.querySelector('.plus-tabs .plus-template-card');
+    const summary = canvasElement.querySelector('.plus-tabs .plus-container-card');
     await expect(summary.scrollWidth, 'the summary card shows its numbers whole').toBeLessThanOrEqual(summary.clientWidth + 1);
 };
 
@@ -229,7 +229,7 @@ export const Loading = {
         await expect(statusMsg).toBeInTheDocument();
         const busyRegion = canvasElement.querySelector('[aria-busy="true"]');
         await expect(busyRegion).toBeInTheDocument();
-        const summary = canvasElement.querySelector('.plus-template-card');
+        const summary = canvasElement.querySelector('.plus-container-card');
         await expect(summary).toBeTruthy();
         const grid = summary.querySelector('[style*="grid-template-columns"]');
         await expect(grid.style.gridTemplateColumns).toContain('minmax(0');

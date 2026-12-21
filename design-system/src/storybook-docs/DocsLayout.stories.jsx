@@ -326,8 +326,8 @@ export const SectionActionsWrap = {
   ),
   play: async ({ canvasElement }) => {
     const column = canvasElement.querySelector('[data-testid="column"]');
-    const title = canvasElement.querySelector(".plus-template-section-title");
-    const actions = canvasElement.querySelector(".plus-template-section-actions");
+    const title = canvasElement.querySelector(".plus-container-section-title");
+    const actions = canvasElement.querySelector(".plus-container-section-actions");
     await expect(
       actions.getBoundingClientRect().top,
       "the actions drop under the heading",

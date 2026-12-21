@@ -30,7 +30,7 @@ describe('Table container', () => {
         const { container } = render(<Table title="Team" kind="static" tableProps={staticProps} />);
         expect(screen.getByRole('heading', { name: 'Team' })).toBeInTheDocument();
         expect(screen.getByRole('table')).toBeInTheDocument();
-        expect(container.querySelector('.plus-table-template')).toHaveAttribute('data-kind', 'static');
+        expect(container.querySelector('.plus-container-table')).toHaveAttribute('data-kind', 'static');
         expect(container.querySelector('.plus-static-table')).not.toBeNull();
     });
 
@@ -94,13 +94,13 @@ describe('Table container', () => {
                 title="Team"
                 kind="dynamic"
                 tableProps={dynamicProps}
-                footer={<span>template footer</span>}
+                footer={<span>container footer</span>}
                 empty
-                emptyState={<span>template empty</span>}
+                emptyState={<span>container empty</span>}
             />
         );
         expect(screen.getByRole('table', { name: 'Members' })).toBeInTheDocument();
-        expect(screen.queryByText('template footer')).toBeNull();
-        expect(screen.queryByText('template empty')).toBeNull();
+        expect(screen.queryByText('container footer')).toBeNull();
+        expect(screen.queryByText('container empty')).toBeNull();
     });
 });

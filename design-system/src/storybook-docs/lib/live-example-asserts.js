@@ -1,7 +1,7 @@
 import { expect } from 'storybook/test';
 
 /**
- * Shared play assertions for live template examples: nothing is inert (ignoring
+ * Shared play assertions for live container examples: nothing is inert (ignoring
  * the Page and Sidebar a Frame puts under its own open modal Panel) and the
  * stage renders at 1:1 scale with no shrinking `transform` or CSS `zoom`.
  */
@@ -20,7 +20,7 @@ export const expectNotInert = async (canvasElement) => {
  */
 export const expectFullScale = async (
     canvasElement,
-    target = canvasElement.querySelector('.plus-frame, .plus-template-page') ?? canvasElement.firstElementChild,
+    target = canvasElement.querySelector('.plus-frame, .plus-container-page') ?? canvasElement.firstElementChild,
 ) => {
     await expect(target, 'live example renders a target element').not.toBeNull();
     for (let el = target; el && el !== canvasElement.parentElement; el = el.parentElement) {

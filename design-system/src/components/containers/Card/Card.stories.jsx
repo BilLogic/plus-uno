@@ -238,7 +238,7 @@ export const Elevation = {
     ),
     play: async ({ canvas, canvasElement }) => {
         const card = (name) => {
-            const el = canvas.getByText(name).closest('.plus-template-card');
+            const el = canvas.getByText(name).closest('.plus-container-card');
             el.style.transition = 'none';
             return el;
         };
@@ -333,8 +333,8 @@ const sizedCard = (width) => (
 );
 
 const assertCardPadAndRadius = async ({ canvasElement }) => {
-    const card = canvasElement.querySelector('.plus-template-card');
-    const inner = canvasElement.querySelector('.plus-template-card-inner');
+    const card = canvasElement.querySelector('.plus-container-card');
+    const inner = canvasElement.querySelector('.plus-container-card-inner');
     const cardStyle = getComputedStyle(card);
     const innerStyle = getComputedStyle(inner);
     for (const corner of ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft']) {
@@ -536,7 +536,7 @@ export const SurfaceSunken = {
         </Card>
     ),
     play: async ({ canvas, canvasElement }) => {
-        const card = canvas.getByText('Sunken').closest('.plus-template-card');
+        const card = canvas.getByText('Sunken').closest('.plus-container-card');
         card.style.transition = 'none';
         await expect(getComputedStyle(card).backgroundColor).toBe(tokenColor(canvasElement, '--ds-surface-sunken'));
         await expect(getComputedStyle(card).boxShadow).toBe('none');
@@ -551,7 +551,7 @@ export const SurfaceDefault = {
         </Card>
     ),
     play: async ({ canvas, canvasElement }) => {
-        const card = canvas.getByText('Default').closest('.plus-template-card');
+        const card = canvas.getByText('Default').closest('.plus-container-card');
         card.style.transition = 'none';
         await expect(getComputedStyle(card).backgroundColor).toBe(tokenColor(canvasElement, '--ds-surface'));
         await expect(getComputedStyle(card).borderTopWidth).toBe('1px');
@@ -568,7 +568,7 @@ export const SurfaceRaised = {
         </Card>
     ),
     play: async ({ canvas, canvasElement }) => {
-        const card = canvas.getByText('Raised').closest('.plus-template-card');
+        const card = canvas.getByText('Raised').closest('.plus-container-card');
         card.style.transition = 'none';
         await expect(getComputedStyle(card).backgroundColor).toBe(tokenColor(canvasElement, '--ds-surface-raised'));
         await expect(getComputedStyle(card).boxShadow).toBe(computedShadow(canvasElement, 'var(--ds-shadow-raised)'));
@@ -586,7 +586,7 @@ export const Clickable = {
         <Card title="Clickable" minWidth="var(--card-min-width-sm)" style={{ maxWidth: 'var(--card-min-width-md)' }} role="button" tabIndex={0} onClick={() => {}}>{bodyCopy}</Card>
     ),
     play: async ({ canvas, canvasElement }) => {
-        const card = canvas.getByText('Clickable').closest('.plus-template-card');
+        const card = canvas.getByText('Clickable').closest('.plus-container-card');
         card.style.transition = 'none';
         await expect(getComputedStyle(card).boxShadow).toBe('none');
         const hoveredShadow = withForcedPseudo(card, ':hover', () => getComputedStyle(card).boxShadow);
@@ -601,7 +601,7 @@ export const ClickableFocus = {
         <Card title="Focusable" minWidth="var(--card-min-width-sm)" style={{ maxWidth: 'var(--card-min-width-md)' }} role="button" tabIndex={0} onClick={() => {}}>{bodyCopy}</Card>
     ),
     play: async ({ canvas, canvasElement }) => {
-        const card = canvas.getByText('Focusable').closest('.plus-template-card');
+        const card = canvas.getByText('Focusable').closest('.plus-container-card');
         card.style.transition = 'none';
         await expect(getComputedStyle(card).outlineStyle).toBe('none');
         await userEvent.tab();
@@ -619,7 +619,7 @@ export const Dragging = {
         <Card title="Dragging" minWidth="var(--card-min-width-sm)" style={{ maxWidth: 'var(--card-min-width-md)' }} dragging>{bodyCopy}</Card>
     ),
     play: async ({ canvas, canvasElement }) => {
-        const card = canvas.getByText('Dragging').closest('.plus-template-card');
+        const card = canvas.getByText('Dragging').closest('.plus-container-card');
         card.style.transition = 'none';
         await expect(getComputedStyle(card).backgroundColor).toBe(tokenColor(canvasElement, '--ds-surface-overlay'));
         await expect(getComputedStyle(card).boxShadow).toBe(computedShadow(canvasElement, 'var(--ds-shadow-overlay)'));
@@ -637,7 +637,7 @@ export const ForcedColors = {
     ),
     play: async ({ canvas }) => {
         for (const label of ['Sunken', 'Default', 'Raised']) {
-            const card = canvas.getByText(label).closest('.plus-template-card');
+            const card = canvas.getByText(label).closest('.plus-container-card');
             await expect(getComputedStyle(card).borderTopWidth, `${label} keeps a 1px border width`).toBe('1px');
             await expect(getComputedStyle(card).borderTopStyle, `${label} border is solid`).toBe('solid');
         }
@@ -729,7 +729,7 @@ export const Overflow = {
         </div>
     ),
     play: async ({ canvasElement }) => {
-        const card = canvasElement.querySelector('.plus-template-card');
+        const card = canvasElement.querySelector('.plus-container-card');
         const heading = within(card).getByRole('heading');
         const one = parseFloat(getComputedStyle(heading).lineHeight);
         await expect(getComputedStyle(heading).textOverflow, 'a title never ends in an ellipsis').not.toBe('ellipsis');

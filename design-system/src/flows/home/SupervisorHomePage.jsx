@@ -318,7 +318,7 @@ export const SupervisorHomePageBody = ({
                     <VisuallyHidden role="status" aria-live="polite">
                         {isLoading ? 'Loading Home…' : ''}
                     </VisuallyHidden>
-                    <h1 className="plus-template-page-title">{greeting}</h1>
+                    <h1 className="plus-container-page-title">{greeting}</h1>
                     <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text-subtle)' }}>
                         {dateLine}
                     </p>

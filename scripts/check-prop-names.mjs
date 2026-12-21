@@ -9,7 +9,7 @@
  * entry). Any old `is…` name fails; the rules live in `scripts/lib/prop-names.mjs`.
  *
  * WHAT IT READS. `design-system/agent-views/components.json`, the generated
- * component facts: every component's and template's props with their types. A
+ * component facts: every component's and container's props with their types. A
  * non-boolean prop or a `is…` prop that ui-sdk takes no prop for (`isLoading`,
  * `isSelected`) is left alone; one with no type is judged as a boolean.
  *

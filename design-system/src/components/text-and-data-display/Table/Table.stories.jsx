@@ -115,9 +115,9 @@ export const StaticKind = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvasElement.querySelector('.plus-browser-frame'), 'a Table renders without browser chrome').toBeNull();
-        const template = canvasElement.querySelector('.plus-table-template');
-        await expect(template, 'the template wraps the table').not.toBeNull();
-        await expect(template).toHaveAttribute('data-kind', 'static');
+        const container = canvasElement.querySelector('.plus-container-table');
+        await expect(container, 'the container wraps the table').not.toBeNull();
+        await expect(container).toHaveAttribute('data-kind', 'static');
         await expect(canvas.getByRole('heading', { name: 'Team members' }), 'the Section header carries the title').toBeVisible();
         await expect(canvas.getByRole('button', { name: 'Add member' }), 'and the action').toBeVisible();
         await expect(canvas.getAllByRole('columnheader')).toHaveLength(3);
@@ -128,7 +128,7 @@ export const StaticKind = {
             table.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING,
             'the footer follows the table',
         ).toBeTruthy();
-        await expect(template.querySelector('.plus-static-table'), 'a Static table rests with no hover').not.toBeNull();
+        await expect(container.querySelector('.plus-static-table'), 'a Static table rests with no hover').not.toBeNull();
     },
 };
 
@@ -146,12 +146,12 @@ export const DynamicKind = {
     ),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const template = canvasElement.querySelector('.plus-table-template');
-        await expect(template).toHaveAttribute('data-kind', 'dynamic');
+        const container = canvasElement.querySelector('.plus-container-table');
+        await expect(container).toHaveAttribute('data-kind', 'dynamic');
         await expect(canvas.getByText('340 members'), 'the count sits in the Section header').toBeVisible();
         await expect(canvas.getByRole('table', { name: 'Team members' })).toBeVisible();
         await expect(canvas.getByText(/of 340 members/), 'the table draws its range footer').toBeVisible();
-        await expect(template.querySelector('.plus-dynamic-table')).not.toBeNull();
+        await expect(container.querySelector('.plus-dynamic-table')).not.toBeNull();
         const sortable = canvas.getAllByRole('columnheader')[0].querySelector('button');
         await expect(sortable, 'sortable heads are controls').not.toBeNull();
         await userEvent.click(sortable);
@@ -167,8 +167,8 @@ export const TreeKind = {
     ),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const template = canvasElement.querySelector('.plus-table-template');
-        await expect(template).toHaveAttribute('data-kind', 'tree');
+        const container = canvasElement.querySelector('.plus-container-table');
+        await expect(container).toHaveAttribute('data-kind', 'tree');
         await expect(canvas.getByRole('treegrid', { name: 'Schools' })).toBeVisible();
         await expect(canvas.getByText('Lincoln Middle')).toBeVisible();
         await expect(canvas.getByText('Grade 7 · Math'), 'an open parent shows its children').toBeVisible();
@@ -176,7 +176,7 @@ export const TreeKind = {
     },
 };
 
-/** Pass the table itself instead of a kind; the template arranges it the same way. */
+/** Pass the table itself instead of a kind; the Table arranges it the same way. */
 export const TableAsChild = {
     parameters: { docs: { disable: true } },
     render: () => (
@@ -325,6 +325,6 @@ export const Interactive = {
         />
     ),
     play: async ({ canvasElement }) => {
-        await expect(canvasElement.querySelector('.plus-table-template')).not.toBeNull();
+        await expect(canvasElement.querySelector('.plus-container-table')).not.toBeNull();
     },
 };

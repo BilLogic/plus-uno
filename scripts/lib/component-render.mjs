@@ -21,7 +21,7 @@
  * WHAT IT CARRIES. The header facts (summary, import, source, stories), then
  * the page's Usage tab as designers read it, less its pictures: the Usage spine
  * (Usage, Alternatives, Best practices as one `###` rule each with its id,
- * Accessibility, Related with the same-group siblings), then a template page's
+ * Accessibility, Related with the same-group siblings), then a container page's
  * type grids and Anatomy, Parts, its Slots and Sizes, and Content guidelines; a
  * component with a row in the motion registry adds a Motion line to the header
  * facts and a Motion section after Usage. Then the facts derived from source:
@@ -55,7 +55,7 @@ export const SECTION_ALIASES = { examples: 'practices' };
 
 /** The authored sections a page's Usage tab holds beside the spine, rendered after it in this order. */
 const BESIDE_SPINE = ['Anatomy', 'Width behavior', 'Widths', 'Placement', 'Composition', 'Key states', 'Parts', 'Slots', 'Sizes', 'Content guidelines'];
-/** A template page's type grid sections: `Types`, or a named kind such as `Header types`. */
+/** A container page's type grid sections: `Types`, or a named kind such as `Header types`. */
 const TYPE_SECTION = /^(?:[A-Z][a-z]+ )?types$/i;
 
 /**
@@ -147,7 +147,7 @@ function usageTab(page, relatedFacts, motion) {
     if (related.length) d += `${related.map((r) => `- ${r}`).join('\n')}\n\n`;
     if (relatedFacts?.length) d += `Same group: ${relatedFacts.map(code).join(' · ')}\n\n`;
   }
-  // A template page's type grids (`## Types`, `## Header types`) lead the beside-spine sections: the family before its parts.
+  // A container page's type grids (`## Types`, `## Header types`) lead the beside-spine sections: the family before its parts.
   for (const s of page?.sections ?? []) if (TYPE_SECTION.test(s.title)) section(s.title);
   for (const title of BESIDE_SPINE) section(title);
   return d;
@@ -171,7 +171,7 @@ export function renderComponent(facts, docs, edges) {
   const page = docs?.page ?? null;
   let d = `${GENERATED_HEADER}\n\n# ${facts.name}\n\n`;
   if (facts.summary) d += `${facts.summary}\n\n`;
-  // A template page leads with what the template is and its types: the page's own lede, after the source's one-liner.
+  // A container page leads with what the container is and its types: the page's own lede, after the source's one-liner.
   if (page?.intro && (docs.path?.startsWith('design-system/src/components/containers/') || docs.path?.endsWith('/Table/Table.mdx'))) d += `${page.intro}\n\n`;
   if (facts.aliases?.length) d += `Also asked as: ${facts.aliases.join(', ')}.\n\n`;
   if (facts.implementedAs) {

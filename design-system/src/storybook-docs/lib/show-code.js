@@ -3,7 +3,7 @@
  * code a reader copies is the code that rendered and there is no second copy
  * to keep in step.
  *
- * A template's examples live in one module that imports only PLUS parts. The
+ * A container's examples live in one module that imports only PLUS parts. The
  * docs page imports that module as text (`import raw from './Examples.jsx?raw'`)
  * and asks for an example by name. The staging the docs add around it (a
  * stage, a window, a Blanket behind a Modal) lives in the story's own module,

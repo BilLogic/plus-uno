@@ -189,7 +189,7 @@ export const PlacementCard = {
         await expectFullScale(canvasElement);
         const open = canvas.getByRole('link', { name: 'Open session' });
         await expect(open.className, 'an action that leaves is a link').toContain('link');
-        const [alone, pair] = Array.from(canvasElement.querySelectorAll('.plus-template-card-footer'));
+        const [alone, pair] = Array.from(canvasElement.querySelectorAll('.plus-container-card-footer'));
         await expect(alone.contains(open), 'in the card\'s footer').toBe(true);
         const reschedule = within(pair).getByRole('button', { name: 'Reschedule' });
         const note = within(pair).getByRole('button', { name: 'Add note' });

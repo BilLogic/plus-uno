@@ -133,7 +133,7 @@ const say = (words, { phrase = words, place = {}, ...props } = {}) => {
 };
 const repeats = (elements, extra = {}) => judge({ width: 1440, height: 900, elements }, { ...VALUES, ...extra, rules: RULES.filter((r) => r.id === 'repeated-facts') });
 
-test('repeated-facts: a template slot label and a lone clock time are not facts said twice; a real name still is', () => {
+test('repeated-facts: a container slot label and a lone clock time are not facts said twice; a real name still is', () => {
   assert.deepEqual(repeats([say('Content slot'), say('Content slot')]), []);
   assert.deepEqual(repeats([say('3:30 PM'), say('3:30 PM')]), []);
   assert.equal(repeats([say('Lincoln Middle'), say('Lincoln Middle')]).length, 1);

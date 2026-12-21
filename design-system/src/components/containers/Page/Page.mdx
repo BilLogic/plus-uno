@@ -179,7 +179,7 @@ Drag the width control. It sets the Frame's width, and the docked Sidebar takes 
 
 ## Reference screens
 
-Two whole screens built from the templates: a list that keeps search and quick filters in the Section header, and a detail page with its editing Details Panel floating over it.
+Two whole screens built from the containers: a list that keeps search and quick filters in the Section header, and a detail page with its editing Details Panel floating over it.
 
 <ComponentExample of={ReferenceScreenStories.ListWithFilters} title="List with filters" description="Search and quick filters sit in the Section header rows, and the empty result keeps them in place." />
 
@@ -222,7 +222,7 @@ The outline keeps a page's headings in one order, so a reader and assistive tech
     <DsCanvasQuiet of={HeadingOutlineStories.PageSectionSubsection} />
 </DocsCanvasShell>
 
-Use one h1 per page. Each Section opens with an h2, and a subsection inside it with an h3. Do not skip a level to get a different size: the size follows from the level. Container titles keep their own sizes on their templates: <DocsLink id="components-containers-card">Card</DocsLink>, <DocsLink id="components-containers-modal">Modal</DocsLink> and <DocsLink id="components-containers-popup">Popup</DocsLink>.
+Use one h1 per page. Each Section opens with an h2, and a subsection inside it with an h3. Do not skip a level to get a different size: the size follows from the level. Container titles keep their own sizes on their pages: <DocsLink id="components-containers-card">Card</DocsLink>, <DocsLink id="components-containers-modal">Modal</DocsLink> and <DocsLink id="components-containers-popup">Popup</DocsLink>.
 
 ### Group labels
 
@@ -242,7 +242,7 @@ A menu's label names a group, and a table's labels are column headers. Neither j
 
 ## Motion
 
-<MotionSection component="Page" tier="template" />
+<MotionSection component="Page" tier="container" />
 
 </div>
 

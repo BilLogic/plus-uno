@@ -37,7 +37,7 @@ export const ChecklistCardOnHome = {
     name: 'Checklist: card on Home',
     render: () => staged(<ChecklistOnHome />),
     play: async ({ canvas, canvasElement }) => {
-        const card = canvasElement.querySelector('.plus-template-card');
+        const card = canvasElement.querySelector('.plus-container-card');
         await expect(canvas.getAllByRole('heading', { level: 1 }).map((h) => h.textContent), 'titled by the Page, one h1').toEqual(['Home']);
 
         const title = within(card).getByRole('heading', { name: 'Get ready for your first session' });
@@ -107,7 +107,7 @@ export const ChecklistCardInPage = {
     name: 'Checklist: card in a page',
     render: () => staged(<ChecklistInPage />),
     play: async ({ canvasElement }) => {
-        const card = canvasElement.querySelector('.plus-template-card');
+        const card = canvasElement.querySelector('.plus-container-card');
         const barWrap = card.querySelector('[data-checklist-bar]');
         const actionCols = [...card.querySelectorAll('[data-checklist-action]')];
 

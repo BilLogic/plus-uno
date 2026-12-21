@@ -291,8 +291,8 @@ const Sidebar = ({
         // The old content unmounted with the focus inside it: put focus where the new content begins.
         if (!document.activeElement || document.activeElement === document.body) {
             const target = mode === 'inner'
-                ? el.querySelector('.plus-template-sidebar__back')
-                : (el.querySelector('[aria-current="page"]') ?? el.querySelector('.plus-template-sidebar__row'));
+                ? el.querySelector('.plus-container-sidebar__back')
+                : (el.querySelector('[aria-current="page"]') ?? el.querySelector('.plus-container-sidebar__row'));
             target?.focus({ preventScroll: true });
         }
         const fade = animate(0, 1, {
@@ -399,7 +399,7 @@ const Sidebar = ({
 
     const toggleButton = control ? (
         <IconButton
-            className="plus-template-sidebar__toggle"
+            className="plus-container-sidebar__toggle"
             appearance="subtle"
             icon="angles-left"
             label="Close sidebar"
@@ -410,7 +410,7 @@ const Sidebar = ({
         />
     ) : onToggle ? (
         <IconButton
-            className="plus-template-sidebar__toggle"
+            className="plus-container-sidebar__toggle"
             appearance="subtle"
             icon="angles-left"
             label="Close sidebar"
@@ -434,7 +434,7 @@ const Sidebar = ({
             // A number count is spoken after the label. A dot already names itself.
             const speaksCount = !extra.props?.isDot && extra.props?.value;
             return (
-                <span className="plus-template-sidebar__end" data-redline="sidebar.trailing">
+                <span className="plus-container-sidebar__end" data-redline="sidebar.trailing">
                     {speaksCount ? afterLabel() : null}
                     {extra}
                 </span>
@@ -442,7 +442,7 @@ const Sidebar = ({
         }
         if (item.done) {
             return (
-                <span className="plus-template-sidebar__end plus-template-sidebar__end--icon" data-redline="sidebar.trailing">
+                <span className="plus-container-sidebar__end plus-container-sidebar__end--icon" data-redline="sidebar.trailing">
                     <Icon name="check" aria-hidden="true" />
                     <span className="visually-hidden">{item.doneLabel ?? 'Done'}</span>
                 </span>
@@ -450,7 +450,7 @@ const Sidebar = ({
         }
         if (training) {
             return (
-                <span className="plus-template-sidebar__end" data-redline="sidebar.trailing">
+                <span className="plus-container-sidebar__end" data-redline="sidebar.trailing">
                     {afterLabel()}
                     <CountTag value={training.count} label={training.label} />
                 </span>
@@ -458,7 +458,7 @@ const Sidebar = ({
         }
         if (item.count) {
             return (
-                <span className="plus-template-sidebar__end" data-redline="sidebar.trailing">
+                <span className="plus-container-sidebar__end" data-redline="sidebar.trailing">
                     {afterLabel()}
                     <CountTag value={item.count} label={item.countLabel} />
                 </span>
@@ -466,14 +466,14 @@ const Sidebar = ({
         }
         if (item.dot) {
             return (
-                <span className="plus-template-sidebar__end" data-redline="sidebar.trailing">
+                <span className="plus-container-sidebar__end" data-redline="sidebar.trailing">
                     <CountTag isDot appearance="info" label={item.dotLabel ?? 'New'} />
                 </span>
             );
         }
         if (item.external) {
             return (
-                <span className="plus-template-sidebar__end plus-template-sidebar__end--icon" aria-hidden="true" data-redline="sidebar.trailing">
+                <span className="plus-container-sidebar__end plus-container-sidebar__end--icon" aria-hidden="true" data-redline="sidebar.trailing">
                     <Icon name="arrow-up-right-from-square" />
                 </span>
             );
@@ -486,13 +486,13 @@ const Sidebar = ({
         return (
             <>
                 {item.textOnly ? null : (
-                    <span className="plus-template-sidebar__slot" aria-hidden="true" data-redline="sidebar.icon-slot">
+                    <span className="plus-container-sidebar__slot" aria-hidden="true" data-redline="sidebar.icon-slot">
                         {item.icon ? <Icon name={item.icon} /> : null}
                     </span>
                 )}
                 <span
                     ref={labelRef}
-                    className="plus-template-sidebar__label"
+                    className="plus-container-sidebar__label"
                     data-redline={item.textOnly ? 'sidebar.inner.step-label' : 'sidebar.label'}
                 >
                     {item.text}
@@ -544,15 +544,15 @@ const Sidebar = ({
         // tab, else the one before it, else the tab's row.
         const onKeyDown = (event) => {
             if (event.key !== 'Delete' && event.key !== 'Backspace') return;
-            if (event.target.closest('.plus-template-sidebar__tab-close')) return;
+            if (event.target.closest('.plus-container-sidebar__tab-close')) return;
             event.preventDefault();
             const li = event.currentTarget;
-            const rowIn = (el) => (el?.matches('.plus-template-sidebar__tab') ? el.querySelector('.plus-template-sidebar__row') : null);
+            const rowIn = (el) => (el?.matches('.plus-container-sidebar__tab') ? el.querySelector('.plus-container-sidebar__row') : null);
             const sibling = rowIn(li.nextElementSibling) ?? rowIn(li.previousElementSibling);
-            const parent = li.closest('.plus-template-sidebar__item');
+            const parent = li.closest('.plus-container-sidebar__item');
             close();
             requestAnimationFrame(() => {
-                const target = sibling?.isConnected ? sibling : parent?.querySelector('.plus-template-sidebar__row');
+                const target = sibling?.isConnected ? sibling : parent?.querySelector('.plus-container-sidebar__row');
                 target?.focus();
             });
         };
@@ -570,11 +570,11 @@ const Sidebar = ({
                         id: tab.id,
                         // A task's progress rides on its label, so Close never hides it.
                         text: tab.progress
-                            ? <>{tab.label}<span className="plus-template-sidebar__progress">{tab.progress}</span></>
+                            ? <>{tab.label}<span className="plus-container-sidebar__progress">{tab.progress}</span></>
                             : tab.label,
                         href: tab.href,
                     },
-                    rowClass: ['plus-template-sidebar__row', selected && 'plus-template-sidebar__row--selected'].filter(Boolean).join(' '),
+                    rowClass: ['plus-container-sidebar__row', selected && 'plus-container-sidebar__row--selected'].filter(Boolean).join(' '),
                     current: selected,
                     onPress: () => handleSelectTab(tab, item),
                     extra: tab.live ? <CountTag isDot appearance="success" label="Live" /> : undefined,
@@ -585,12 +585,12 @@ const Sidebar = ({
         return (
             <li
                 key={tab.id}
-                className={['plus-template-sidebar__tab', last && 'plus-template-sidebar__tab--last', selected && 'plus-template-sidebar__tab--selected'].filter(Boolean).join(' ')}
+                className={['plus-container-sidebar__tab', last && 'plus-container-sidebar__tab--last', selected && 'plus-container-sidebar__tab--selected'].filter(Boolean).join(' ')}
                 onKeyDown={onKeyDown}
             >
                 {row}
                 <IconButton
-                    className="plus-template-sidebar__tab-close"
+                    className="plus-container-sidebar__tab-close"
                     appearance="subtle"
                     spacing="compact"
                     icon="xmark"
@@ -610,11 +610,11 @@ const Sidebar = ({
 
         if (locked) {
             return (
-                <li key={item.id} className="plus-template-sidebar__item">
+                <li key={item.id} className="plus-container-sidebar__item">
                     <Tooltip text={message} placement="right">
                         {renderRow({
                             item,
-                            rowClass: 'plus-template-sidebar__row plus-template-sidebar__row--locked',
+                            rowClass: 'plus-container-sidebar__row plus-container-sidebar__row--locked',
                             'aria-disabled': 'true',
                         })}
                     </Tooltip>
@@ -624,10 +624,10 @@ const Sidebar = ({
 
         if (!own.length) {
             return (
-                <li key={item.id} className="plus-template-sidebar__item">
+                <li key={item.id} className="plus-container-sidebar__item">
                     {renderRow({
                         item,
-                        rowClass: ['plus-template-sidebar__row', rowSelected && 'plus-template-sidebar__row--selected'].filter(Boolean).join(' '),
+                        rowClass: ['plus-container-sidebar__row', rowSelected && 'plus-container-sidebar__row--selected'].filter(Boolean).join(' '),
                         current: rowSelected,
                         onPress: select,
                     })}
@@ -647,20 +647,20 @@ const Sidebar = ({
         const selectedTab = own.find((tab) => tab.id === resolvedActiveId);
         const shown = selectedTab && !recent.includes(selectedTab) ? [...recent, selectedTab] : recent;
         const rowClass = [
-            'plus-template-sidebar__row',
-            (rowSelected || standsIn) && 'plus-template-sidebar__row--selected',
-            !shut && tabSelected && 'plus-template-sidebar__row--ancestor',
+            'plus-container-sidebar__row',
+            (rowSelected || standsIn) && 'plus-container-sidebar__row--selected',
+            !shut && tabSelected && 'plus-container-sidebar__row--ancestor',
         ].filter(Boolean).join(' ');
 
         return (
             <Collapsible
                 key={item.id}
                 render={<li />}
-                className="plus-template-sidebar__item plus-template-sidebar__item--parent"
+                className="plus-container-sidebar__item plus-container-sidebar__item--parent"
                 open={!shut}
                 onOpenChange={() => flip(setShutRows, item.id)}
             >
-                <div className={['plus-template-sidebar__parent', shut && 'plus-template-sidebar__parent--shut'].filter(Boolean).join(' ')}>
+                <div className={['plus-container-sidebar__parent', shut && 'plus-container-sidebar__parent--shut'].filter(Boolean).join(' ')}>
                     {renderRow({
                         item,
                         rowClass,
@@ -672,7 +672,7 @@ const Sidebar = ({
                         render={(triggerProps) => (
                             <IconButton
                                 {...triggerProps}
-                                className="plus-template-sidebar__twist"
+                                className="plus-container-sidebar__twist"
                                 appearance="subtle"
                                 spacing="compact"
                                 icon={<Icon name="angle-down" size={12} />}
@@ -684,7 +684,7 @@ const Sidebar = ({
                         )}
                     />
                     <IconButton
-                        className="plus-template-sidebar__close-all"
+                        className="plus-container-sidebar__close-all"
                         appearance="subtle"
                         spacing="compact"
                         icon="xmark"
@@ -695,24 +695,24 @@ const Sidebar = ({
                     />
                 </div>
                 <CollapsiblePanel
-                    render={<ul id={listId} className="plus-template-sidebar__tabs" aria-label={`Open ${item.text}`} />}
+                    render={<ul id={listId} className="plus-container-sidebar__tabs" aria-label={`Open ${item.text}`} />}
                 >
                     {shown.map((tab, index) => tabRow(item, tab, more <= 0 && index === shown.length - 1))}
                     {more > 0 ? (
                         <Collapsible
                             render={<li />}
-                            className="plus-template-sidebar__tab plus-template-sidebar__tab--last plus-template-sidebar__tab--more"
+                            className="plus-container-sidebar__tab plus-container-sidebar__tab--last plus-container-sidebar__tab--more"
                             open={all}
                             onOpenChange={() => flip(setShowingAll, item.id)}
                         >
                             <ControlsTrigger
-                                className="plus-template-sidebar__row"
+                                className="plus-container-sidebar__row"
                                 data-redline="sidebar.row"
                                 // The extra tabs are rows of the list this row sits in, so it points at that list, not at a panel of its own.
                                 controls={listId}
                             >
-                                <span className="plus-template-sidebar__slot" aria-hidden="true" data-redline="sidebar.icon-slot" />
-                                <span className="plus-template-sidebar__label" data-redline="sidebar.label">{all ? 'Show less' : `Show ${more} more`}</span>
+                                <span className="plus-container-sidebar__slot" aria-hidden="true" data-redline="sidebar.icon-slot" />
+                                <span className="plus-container-sidebar__label" data-redline="sidebar.label">{all ? 'Show less' : `Show ${more} more`}</span>
                             </ControlsTrigger>
                         </Collapsible>
                     ) : null}
@@ -731,12 +731,12 @@ const Sidebar = ({
         let title = null;
         if (group.title && locked) {
             title = (
-                <div className="plus-template-sidebar__title plus-template-sidebar__title--locked" data-redline="sidebar.title">
-                    <span id={titleId} className="plus-template-sidebar__title-text" data-redline="sidebar.title-text">{group.title}</span>
+                <div className="plus-container-sidebar__title plus-container-sidebar__title--locked" data-redline="sidebar.title">
+                    <span id={titleId} className="plus-container-sidebar__title-text" data-redline="sidebar.title-text">{group.title}</span>
                     <Tooltip text={message} placement="right">
                         {/* The lock is focusable so a keyboard reaches its message. */}
                         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-                        <span className="plus-template-sidebar__caret plus-template-sidebar__caret--lock" tabIndex={0} role="img" aria-label={`Locked. ${message}`}>
+                        <span className="plus-container-sidebar__caret plus-container-sidebar__caret--lock" tabIndex={0} role="img" aria-label={`Locked. ${message}`}>
                             <Icon name="lock" />
                         </span>
                     </Tooltip>
@@ -745,11 +745,11 @@ const Sidebar = ({
         } else if (group.title) {
             title = (
                 <CollapsibleTrigger
-                    className={['plus-template-sidebar__title', shut && 'plus-template-sidebar__title--shut'].filter(Boolean).join(' ')}
+                    className={['plus-container-sidebar__title', shut && 'plus-container-sidebar__title--shut'].filter(Boolean).join(' ')}
                     data-redline="sidebar.title"
                 >
-                    <span id={titleId} className="plus-template-sidebar__title-text" data-redline="sidebar.title-text">{group.title}</span>
-                    <span className="plus-template-sidebar__caret" aria-hidden="true">
+                    <span id={titleId} className="plus-container-sidebar__title-text" data-redline="sidebar.title-text">{group.title}</span>
+                    <span className="plus-container-sidebar__caret" aria-hidden="true">
                         <Icon name="angle-down" />
                     </span>
                 </CollapsibleTrigger>
@@ -762,7 +762,7 @@ const Sidebar = ({
             return (
                 <Collapsible
                     key={group.id}
-                    className="plus-template-sidebar__group"
+                    className="plus-container-sidebar__group"
                     role="group"
                     aria-labelledby={titleId}
                     data-redline="sidebar.group"
@@ -770,7 +770,7 @@ const Sidebar = ({
                     onOpenChange={() => toggleGroup(group.id)}
                 >
                     {title}
-                    <CollapsiblePanel render={<ul />} className="plus-template-sidebar__list">
+                    <CollapsiblePanel render={<ul />} className="plus-container-sidebar__list">
                         {list}
                     </CollapsiblePanel>
                 </Collapsible>
@@ -780,13 +780,13 @@ const Sidebar = ({
         return (
             <div
                 key={group.id}
-                className="plus-template-sidebar__group"
+                className="plus-container-sidebar__group"
                 role={group.title ? 'group' : undefined}
                 aria-labelledby={group.title ? titleId : undefined}
                 data-redline="sidebar.group"
             >
                 {title}
-                <ul id={listId} className="plus-template-sidebar__list">{list}</ul>
+                <ul id={listId} className="plus-container-sidebar__list">{list}</ul>
             </div>
         );
     };
@@ -795,9 +795,9 @@ const Sidebar = ({
         const switcher = inner.switcher;
         const chosen = switcher?.options.find((option) => option.id === switcher.value);
         return (
-            <div className="plus-template-sidebar__inner" data-redline="sidebar.inner">
+            <div className="plus-container-sidebar__inner" data-redline="sidebar.inner">
                 <Button
-                    className="plus-template-sidebar__back"
+                    className="plus-container-sidebar__back"
                     appearance="subtle"
                     shouldFitContainer
                     iconBefore={<Icon name="arrow-left" data-redline="sidebar.inner.back-icon" />}
@@ -806,12 +806,12 @@ const Sidebar = ({
                     onClick={onBack}
                 />
                 {switcher ? (
-                    <div className="plus-template-sidebar__switcher">
+                    <div className="plus-container-sidebar__switcher">
                         <DropdownMenu
                             placement="bottom-start"
                             trigger={(
                                 <Button
-                                    className="plus-template-sidebar__switcher-trigger"
+                                    className="plus-container-sidebar__switcher-trigger"
                                     appearance="default"
                                     shouldFitContainer
                                     iconAfter={<Icon name="angle-down" size={12} />}
@@ -832,20 +832,20 @@ const Sidebar = ({
                         </DropdownMenu>
                     </div>
                 ) : null}
-                <ul className="plus-template-sidebar__list" aria-label={inner.label ?? `${inner.areaLabel} steps`}>
+                <ul className="plus-container-sidebar__list" aria-label={inner.label ?? `${inner.areaLabel} steps`}>
                     {inner.rows.map((row) => {
                         const selected = resolvedActiveId === row.id;
                         const off = Boolean(row.disabled);
                         const line = renderRow({
                             item: { ...row, textOnly: true },
-                            rowClass: ['plus-template-sidebar__row', 'plus-template-sidebar__row--text', selected && 'plus-template-sidebar__row--selected', off && 'plus-template-sidebar__row--locked'].filter(Boolean).join(' '),
+                            rowClass: ['plus-container-sidebar__row', 'plus-container-sidebar__row--text', selected && 'plus-container-sidebar__row--selected', off && 'plus-container-sidebar__row--locked'].filter(Boolean).join(' '),
                             current: selected,
                             onPress: () => onSelect?.(row.id, row),
                             'data-redline': 'sidebar.inner.step-row',
                             ...(off ? { 'aria-disabled': 'true' } : {}),
                         });
                         return (
-                            <li key={row.id} className="plus-template-sidebar__item">
+                            <li key={row.id} className="plus-container-sidebar__item">
                                 {off && row.disabledText ? <Tooltip text={row.disabledText} placement="right">{line}</Tooltip> : line}
                             </li>
                         );
@@ -857,7 +857,7 @@ const Sidebar = ({
 
     const brand = handleHome ? (
         <a
-            className="plus-template-sidebar__brand"
+            className="plus-container-sidebar__brand"
             href={homeHref}
             aria-label="PLUS, go to Home"
             onClick={(event) => {
@@ -869,20 +869,20 @@ const Sidebar = ({
             <Logo appearance="colored" size={24} wordmark data-redline="sidebar.mark" />
         </a>
     ) : (
-        <a className="plus-template-sidebar__brand" href={homeHref} aria-label="PLUS, go to Home">
+        <a className="plus-container-sidebar__brand" href={homeHref} aria-label="PLUS, go to Home">
             <Logo appearance="colored" size={24} wordmark data-redline="sidebar.mark" />
         </a>
     );
 
     return (
-        <div id={id} className={['plus-template-sidebar', 'plus-sidebar', className].filter(Boolean).join(' ')} style={style} data-redline="sidebar">
-            <div className="plus-template-sidebar__logo-row" data-redline="sidebar.logo-row">
+        <div id={id} className={['plus-container-sidebar', 'plus-sidebar', className].filter(Boolean).join(' ')} style={style} data-redline="sidebar">
+            <div className="plus-container-sidebar__logo-row" data-redline="sidebar.logo-row">
                 {brand}
                 {toggleButton}
             </div>
-            <nav ref={navRef} aria-label={label} className="plus-template-sidebar__nav">
-                <span ref={glideRef} className="plus-template-sidebar__glide" aria-hidden="true" />
-                <div key={mode} ref={swapRef} className="plus-template-sidebar__swap" data-mode={mode}>
+            <nav ref={navRef} aria-label={label} className="plus-container-sidebar__nav">
+                <span ref={glideRef} className="plus-container-sidebar__glide" aria-hidden="true" />
+                <div key={mode} ref={swapRef} className="plus-container-sidebar__swap" data-mode={mode}>
                     {inner ? renderInner() : resolvedGroups.map(renderGroup)}
                 </div>
             </nav>

@@ -19,8 +19,8 @@ Also asked as: collapsible, expand collapse, disclosure, expandable sections, fa
 ## Usage
 
 Use `Accordion` when a page carries several long, independent sections and only
-one of them matters at a time — a settings page, a FAQ; optional fields allowed,
-required never. Each item is collapsed until asked for, so the page keeps its
+one of them matters at a time — a settings page or an FAQ. Fields inside can be optional, never required.
+Each item is collapsed until asked for, so the page keeps its
 shape and the headers stay a readable index of what is there.
 
 It is uncontrolled by default: give it `defaultValue` and it tracks the open

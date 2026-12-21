@@ -1,7 +1,7 @@
 /**
- * Registry of template redline specs.
+ * Registry of container redline specs.
  *
- * Each template keeps its anchor file beside its component (`*.redline.mjs`)
+ * Each part keeps its anchor file beside its component (`*.redline.mjs`)
  * and registers it here so `npm run redline -- --url <story>` and the judge
  * automatically apply every matching spec when a page renders its root hook
  * (`data-redline="<spec.root>"`).
@@ -10,9 +10,9 @@
 import sidebarSpecs from '../../../design-system/src/components/navigation/Sidebar/Sidebar.redline.mjs';
 
 /**
- * All registered template specs.
+ * All registered container specs.
  */
-export const TEMPLATE_SPECS = [
+export const CONTAINER_SPECS = [
   ...sidebarSpecs,
 ];
 
@@ -31,10 +31,10 @@ export const redlineHookOf = (element) => {
  * Returns the subset of specs whose `root` hook appears on the page.
  *
  * @param {object[]} elements Measured elements from the page.
- * @param {object[]} [specs] Candidate template specs.
+ * @param {object[]} [specs] Candidate container specs.
  * @returns {object[]} Matching specs in registry order.
  */
-export const matchingTemplateSpecs = (elements, specs = TEMPLATE_SPECS) => {
+export const matchingContainerSpecs = (elements, specs = CONTAINER_SPECS) => {
   const present = new Set(elements.map(redlineHookOf).filter(Boolean));
   return specs.filter((spec) => present.has(spec.root) && (!spec.when || present.has(spec.when)));
 };

@@ -9,7 +9,7 @@
     "patterns": "skills/uno-research/references/patterns-index.json"
   },
   "agent_views": {
-    "templates": "design-system/agent-views/templates",
+    "containers": "design-system/agent-views/containers",
     "patterns": "design-system/agent-views/patterns",
     "foundations": "design-system/agent-views/foundations"
   },

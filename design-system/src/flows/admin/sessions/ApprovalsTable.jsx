@@ -536,7 +536,7 @@ const ApprovalsTable = ({
 
     const decideButton = (id) => host?.querySelector(`[data-decide-id="${id}"]`) ?? null;
     const sectionTitle = () => {
-        const title = host?.querySelector('.plus-template-section-title') ?? null;
+        const title = host?.querySelector('.plus-container-section-title') ?? null;
         if (title && !title.hasAttribute('tabindex')) title.setAttribute('tabindex', '-1');
         return title;
     };

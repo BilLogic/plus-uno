@@ -108,7 +108,7 @@ test('patterns: a valid Frame and pattern use passes', () => {
   assert.deepEqual(patternRules("import { Card } from '@plus-ds/patterns';\n<Card padding=\"lg\" />"), []);
 });
 
-test('patterns: an invented template name fails, with the nearest real one', () => {
+test('patterns: an invented container name fails, with the nearest real one', () => {
   const [f, ...rest] = escapesIn({ path: 'p/App.jsx', text: "import { Crad } from '@/components';" }, patternCtx);
   assert.equal(rest.length, 0);
   assert.equal(f.rule, 'ds/no-unknown-component');
@@ -133,7 +133,7 @@ test('patterns: a namespace import of @/components holds its members too', () =>
   assert.deepEqual(patternRules("import * as P from '@/components';\n<P.Card padding=\"sm\" /><P.Crad />"), ['ds/no-unknown-component']);
 });
 
-test('patterns: a deep template import keeps its rule, and its fix names the components barrel', () => {
+test('patterns: a deep container import keeps its rule, and its fix names the components barrel', () => {
   const [f] = escapesIn({ path: 'p/App.jsx', text: `import Card from '${RETIRED_TPL}/Card';` }, patternCtx);
   assert.equal(f.rule, 'ds/no-deep-import');
   assert.match(f.fix, /from '@\/components'/);
@@ -234,7 +234,7 @@ test('closest: the nearest name within a small edit distance, else null', () => 
   assert.equal(closest('Zebra', ['Button', 'Modal']), null);
 });
 
-// A page starts from a template (Frame) or a pattern, not from a hand-made shell.
+// A page starts from a container (Frame) or a pattern, not from a hand-made shell.
 const pageRules = (path, text, page) => escapesIn({ path, text, page }, patternCtx).map((f) => [f.rule, f.level]);
 const SHELL = "export default function App() {\n  return (\n    <div style={{ display: 'grid', gap: 0 }}>\n      <h1>Sessions</h1>\n    </div>\n  );\n}\n";
 
@@ -242,7 +242,7 @@ test('ds/page-starts-from-pattern: a page whose outer element is a hand-styled c
   const [f, ...rest] = escapesIn({ path: 'p/src/App.jsx', text: SHELL }, patternCtx);
   assert.equal(rest.length, 0);
   assert.deepEqual([f.rule, f.level, f.line, f.col], ['ds/page-starts-from-pattern', 'fail', 3, 5]);
-  assert.equal(f.message, "the page's outer element is a hand-styled `<div>`, not a template");
+  assert.equal(f.message, "the page's outer element is a hand-styled `<div>`, not a container");
   assert.match(f.fix, /Frame/);
   assert.deepEqual(pageRules('p/pages/Home.jsx', 'const Home = () => (\n  <main className="home-grid"><p>x</p></main>\n);\nexport default Home;\n'), [
     ['ds/page-starts-from-pattern', 'fail'],
@@ -360,7 +360,7 @@ test('ds/placement: a bare Select or PopupSelect in Section filters fails, a Fil
   assert.equal(found('<Section title="Q"><Select options={[]} /></Section>').length, 0);
 });
 
-test('ds/placement: the Table template forwards filters to its Section, so its filters fail and pass as a Section\'s do', () => {
+test('ds/placement: the Table container forwards filters to its Section, so its filters fail and pass as a Section\'s do', () => {
   const facts = loadFacts(REPO_ROOT);
   const placementCtx = contextFrom({
     components: facts.manifests.components,
@@ -381,7 +381,7 @@ test('ds/placement: the Table template forwards filters to its Section, so its f
   assert.equal(found('<Sessions title="Q" footer={<Select options={[]} />} />').length, 0, 'a Select in the footer slot is not in the filters');
 });
 
-test('placementsFromSlots: a prop slot also watches that prop on each template that forwards it', () => {
+test('placementsFromSlots: a prop slot also watches that prop on each container that forwards it', () => {
   const [row] = placementsFromSlots({ slots: [{ owner: 'Section', prop: 'filters', forwardedBy: ['Table'], containers: ['FilterBar'], accepts: ['FilterButton'], rejects: ['Select'], id: 'x' }] });
   assert.deepEqual(row.in, ['Section.filters', 'Table.filters', 'FilterBar']);
   assert.equal('forwardedBy' in row, false);
@@ -389,19 +389,19 @@ test('placementsFromSlots: a prop slot also watches that prop on each template t
   assert.deepEqual(plain.in, ['Section.filters']);
 });
 
-test('slot sources: every template a slot names as forwarding its prop does forward it, by its source', () => {
+test('slot sources: every container a slot names as forwarding its prop does forward it, by its source', () => {
   const facts = loadFacts(REPO_ROOT);
   const slots = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'design-system/agent-views/_slots.json'), 'utf8')).slots;
   const forwarding = slots.filter((s) => s.forwardedBy?.length);
-  assert.ok(forwarding.some((s) => s.owner === 'Section' && s.prop === 'filters' && s.forwardedBy.includes('Table')), "the Section's filters slot names the Table template");
+  assert.ok(forwarding.some((s) => s.owner === 'Section' && s.prop === 'filters' && s.forwardedBy.includes('Table')), "the Section's filters slot names the Table container");
   for (const slot of forwarding) {
-    for (const template of slot.forwardedBy) {
-      assert.ok(forwardedProps(facts.lookup(template), facts.lookup(slot.owner), REPO_ROOT).includes(slot.prop), `${template} forwards ${slot.prop} to ${slot.owner}`);
+    for (const container of slot.forwardedBy) {
+      assert.ok(forwardedProps(facts.lookup(container), facts.lookup(slot.owner), REPO_ROOT).includes(slot.prop), `${container} forwards ${slot.prop} to ${slot.owner}`);
     }
   }
 });
 
-test('forwardedProps: the Table template forwards every Section prop it does not take for itself', () => {
+test('forwardedProps: the Table container forwards every Section prop it does not take for itself', () => {
   const facts = loadFacts(REPO_ROOT);
   const forwarded = forwardedProps(facts.lookup('Table'), facts.lookup('Section'), REPO_ROOT);
   // Table spreads the rest of its props onto its Section: header props its own prop table names, and ones it does not.
@@ -413,21 +413,21 @@ test('forwardedProps: the Table template forwards every Section prop it does not
   assert.deepEqual(forwardedProps(facts.lookup('Section'), facts.lookup('Table'), REPO_ROOT), [], 'Section forwards nothing to Table');
 });
 
-test('forwardedProps: reads the template source, so a prop it destructures, or a rest it stops spreading onto the owner, is not forwarded', () => {
+test('forwardedProps: reads the container source, so a prop it destructures, or a rest it stops spreading onto the owner, is not forwarded', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-forwarded-'));
   const owner = { name: 'Section', props: ['title', 'search', 'filters', 'children'].map((name) => ({ name })) };
-  const template = (body) => {
+  const container = (body) => {
     fs.writeFileSync(path.join(dir, 'T.jsx'), body);
-    return { name: 'T', kind: 'template', source: 'T.jsx' };
+    return { name: 'T', kind: 'container', source: 'T.jsx' };
   };
   try {
-    const spreads = template("const T = ({ kind, style = { gap: 1 }, children, ...rest }) => (\n  <Section {...rest}><div>{children}</div></Section>\n);\n");
+    const spreads = container("const T = ({ kind, style = { gap: 1 }, children, ...rest }) => (\n  <Section {...rest}><div>{children}</div></Section>\n);\n");
     assert.deepEqual(forwardedProps(spreads, owner, dir), ['title', 'search', 'filters']);
-    const keepsSearch = template("const T = ({ kind, search, children, ...rest }) => <Section {...rest}>{children}{search}</Section>;\n");
+    const keepsSearch = container("const T = ({ kind, search, children, ...rest }) => <Section {...rest}>{children}{search}</Section>;\n");
     assert.deepEqual(forwardedProps(keepsSearch, owner, dir), ['title', 'filters']);
-    const noSpread = template("const T = ({ kind, children, ...rest }) => <Section title={rest.title}>{children}</Section>;\n");
+    const noSpread = container("const T = ({ kind, children, ...rest }) => <Section title={rest.title}>{children}</Section>;\n");
     assert.deepEqual(forwardedProps(noSpread, owner, dir), []);
-    const elsewhere = template("const T = ({ kind, children, ...rest }) => <Section><div {...rest}>{children}</div></Section>;\n");
+    const elsewhere = container("const T = ({ kind, children, ...rest }) => <Section><div {...rest}>{children}</div></Section>;\n");
     assert.deepEqual(forwardedProps(elsewhere, owner, dir), []);
     assert.deepEqual(forwardedProps({ name: 'T', source: 'missing.jsx' }, owner, dir), []);
   } finally {
@@ -479,7 +479,7 @@ test('ds/placement: a Banner before a sibling PageHeader warns; the Page slots p
   assert.deepEqual(findings('<><Page><Notice>Other page</Notice></Page><Page><Header title="Queue" /></Page></>'), []);
 });
 
-test('patterns: importing template and pattern motion helpers from @/components passes with 0 findings', () => {
+test('patterns: importing container and pattern motion helpers from @/components passes with 0 findings', () => {
   const facts = loadFacts(REPO_ROOT);
   const realCtx = contextFrom({
     components: facts.manifests.components,
@@ -567,7 +567,7 @@ const bareCtx = contextFrom({
   components: {
     components: [
       { name: 'Button', import: "import { Button } from '@/components';", props: [{ name: 'appearance', values: ['primary', 'subtle'], deprecated: null }] },
-      { name: 'Frame', kind: 'template', import: "import { Frame } from '@/components';", props: [] },
+      { name: 'Frame', kind: 'container', import: "import { Frame } from '@/components';", props: [] },
     ],
   },
   tokens: { tokens: [] },
@@ -642,7 +642,7 @@ test('ds/table-head-shape: a list of columns as a table head fails; `{ cells }` 
 
   // A Tree table takes the same head, through an alias too.
   assert.equal(shape("const head = [{ content: 'School' }];\n<Tree label=\"Schools\" head={head} items={[]} />").length, 1);
-  // The Table template hands `tableProps` to the Dynamic or Tree table it draws.
+  // The Table container hands `tableProps` to the Dynamic or Tree table it draws.
   assert.equal(shape("const HEAD = [{ key: 'name', content: 'Name' }];\n<Table title=\"Queue\" kind=\"dynamic\" tableProps={{ head: HEAD, rows: [] }} />").length, 1);
   assert.equal(shape("const head = [{ key: 'name', content: 'Name' }];\n<Table title=\"Queue\" kind=\"tree\" tableProps={{\n  head,\n  items: [],\n}} />").length, 1);
   assert.equal(shape("<Table title=\"Queue\" kind=\"dynamic\" tableProps={{ head: [{ key: 'name', content: 'Name' }] }} />").length, 1);

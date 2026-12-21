@@ -101,30 +101,30 @@ export const TOOL_ORDER = ['ds_find', 'ds_get', 'ds_tokens', 'ds_guide', 'ds_che
  * topic or a flow it lacks is left out of that text, so a tree whose docs were
  * cut is not pointed at a page that is not there.
  */
-export const ALL_FEATURES = Object.freeze({ templates: true, frame: true, patterns: true, motion: true, flows: true });
+export const ALL_FEATURES = Object.freeze({ containers: true, frame: true, patterns: true, motion: true, flows: true });
 
 /** The features an index has, read from its guide topics and its flows. */
 export function featuresOf(index) {
   const topics = index.topics ?? {};
-  return { templates: !!topics.templates, frame: !!topics.frame, patterns: !!topics.patterns, motion: !!topics.motion, flows: (index.flows ?? []).some((record) => record.type !== 'screen') };
+  return { containers: !!(topics.containers || topics.templates), frame: !!topics.frame, patterns: !!topics.patterns, motion: !!topics.motion, flows: (index.flows ?? []).some((record) => record.type !== 'screen') };
 }
 
 export const joinAnd = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0]);
 
 /** The orientation: what the system is, the barrels, the stages, the hard rules. A stage whose topic the index lacks is left out. */
 export function orientationFor(has = ALL_FEATURES) {
-  const kinds = ['components', ...(has.templates ? ['templates'] : []), ...(has.patterns ? ['patterns'] : []), 'tokens'];
+  const kinds = ['components', ...(has.containers ? ['containers'] : []), ...(has.patterns ? ['patterns'] : []), 'tokens'];
   const stages = [
-    has.templates && {
-      label: 'Template',
-      text: `Template — which template each screen sits in and what fills its slots: ds_find (a brief or component list returns the kit${has.flows ? ', and the nearest phase Flow as a worked example when one fits: ds_guide("flow <name>"), with Screen details at ds_guide("screen <area>[/<tab>]/<page>")' : ''}), ds_guide("templates")`,
+    has.containers && {
+      label: 'Container',
+      text: `Container — which container each screen sits in and what fills its slots: ds_find (a brief or component list returns the kit${has.flows ? ', and the nearest phase Flow as a worked example when one fits: ds_guide("flow <name>"), with Screen details at ds_guide("screen <area>[/<tab>]/<page>")' : ''}), ds_guide("containers")`,
     },
     has.patterns && { label: 'Blocks', text: 'Blocks — the Sections and Cards on the grid, and which pattern governs each situation: ds_guide("patterns"), then ds_guide("<pattern>")' },
     { label: 'Pieces', text: 'Pieces — the components in each slot and their props: ds_find → ds_get' },
     { label: 'Polish', text: 'Polish — spacing, type, color, radius and elevation tokens by role: ds_tokens("<role>")' },
     has.motion && { label: 'Motion', text: 'Motion — which state changes animate and with which transition: ds_guide("motion")' },
   ].filter(Boolean);
-  const order = stages.filter((s) => ['Template', 'Blocks', 'Pieces'].includes(s.label)).map((s) => s.label.toLowerCase());
+  const order = stages.filter((s) => ['Container', 'Blocks', 'Pieces'].includes(s.label)).map((s) => s.label.toLowerCase());
   const number = ['one', 'two', 'three', 'four', 'five'][stages.length - 1];
   return `PLUS design system: the React ${joinAnd(kinds)} every PLUS prototype is built from. A name the lookup does not know does not exist here: propose it rather than write it.
 
@@ -139,7 +139,7 @@ Hard rules:
 - Props and values come from ds_get, never from memory.
 - Style with semantic, template or component tokens (ds_tokens); never a literal, never a primitive (--palette-*, --space-<n>).
 - Icons are Font Awesome Free: fa-solid, fa-regular, fa-brands.
-${has.frame ? '- A full page starts from a template: Frame with the PLUS Sidebar, sidebar={<Sidebar user activeId />}, even when the brief names no navigation (ds_guide("frame")).\n' : ''}- Run ds_check once at the end.`;
+${has.frame ? '- A full page starts from a container: Frame with the PLUS Sidebar, sidebar={<Sidebar user activeId />}, even when the brief names no navigation (ds_guide("frame")).\n' : ''}- Run ds_check once at the end.`;
 }
 
 export const ORIENTATION = orientationFor(ALL_FEATURES);
@@ -254,8 +254,10 @@ const TOPIC_ALIASES = {
   badge: 'indicators',
   tag: 'indicators',
   status: 'indicators',
-  templates: 'templates',
-  template: 'templates',
+  containers: 'containers',
+  container: 'containers',
+  templates: 'containers',
+  template: 'containers',
   patterns: 'patterns',
   pattern: 'patterns',
   foundations: 'foundations',
@@ -285,18 +287,18 @@ const headed = (page, title) => {
 const PRO_FAMILY = /\bfa-(?:sharp-duotone|sharp|duotone|light|thin)\b/;
 const GUIDELINES = 'design-system/guidelines';
 const AGENT_VIEWS = 'design-system/agent-views';
-const TEMPLATES_SRC = 'design-system/src/components/containers';
+const CONTAINERS_SRC = 'design-system/src/components/containers';
 const TABLE_DOC = 'design-system/src/components/text-and-data-display/Table/index.md';
 /**
- * Templates a plain word of a query names, which lead the results. Kept for `Card`: "a grid of cards" or "a kanban
- * with draggable cards" names the template in one word, but BM25 over its name and summary ranks Table and Section above it
+ * Containers a plain word of a query names, which lead the results. Kept for `Card`: "a grid of cards" or "a kanban
+ * with draggable cards" names the container in one word, but BM25 over its name and summary ranks Table and Section above it
  * (the ds-find bench falls from 41 to 40 hit@1 without it).
  */
 const NAMED_BY_WORD = ['Card'];
-const TEMPLATE_COMPONENTS = ['Frame', 'Page', 'Section', 'Card', 'Table', 'Modal', 'Panel', 'Popup'];
-/** The name whose record owns a name's page and rendered text: a template its own, an alias what it aliases. */
+const CONTAINER_COMPONENTS = ['Frame', 'Page', 'Section', 'Card', 'Table', 'Modal', 'Panel', 'Popup'];
+/** The name whose record owns a name's page and rendered text: a container its own, an alias what it aliases. */
 function homeNameOf(a) {
-  return a.kind === 'template' ? a.name : a.aliasOf ?? a.name;
+  return (a.kind === 'container' || a.kind === 'template') ? a.name : a.aliasOf ?? a.name;
 }
 
 const readIf = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null);
@@ -384,14 +386,14 @@ const mdIn = (root, dir) =>
     : [];
 
 /**
- * Topic → the file that answers it: generated template, pattern and
+ * Topic → the file that answers it: generated container, pattern and
  * foundation agent views (`agent-views/<root>/<Name>.md` and component-backed
  * containers under `src/components/containers/<Name>/index.md`), plus any surviving
  * `guidelines/` pages.
  */
 function scanTopics(root) {
   const map = {};
-  for (const dir of ['patterns', 'templates', 'foundations', 'ai']) {
+  for (const dir of ['patterns', 'containers', 'templates', 'foundations', 'ai']) {
     for (const f of mdIn(root, `${AGENT_VIEWS}/${dir}`)) {
       const rel = `${AGENT_VIEWS}/${dir}/${f}`;
       const stem = f.replace(/(?:Overview)?\.md$/, '');
@@ -407,12 +409,13 @@ function scanTopics(root) {
       }
     }
   }
-  for (const sub of TEMPLATE_COMPONENTS) {
-    const rel = sub === 'Table' ? TABLE_DOC : `${TEMPLATES_SRC}/${sub}/index.md`;
+  for (const sub of CONTAINER_COMPONENTS) {
+    const rel = sub === 'Table' ? TABLE_DOC : `${CONTAINERS_SRC}/${sub}/index.md`;
     if (!fs.existsSync(path.join(root, rel))) continue;
     const kebab = sub.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
     const short = kebab;
     if (short === 'page') {
+      map['page-container'] ??= rel;
       map['page-template'] ??= rel;
     } else {
       map[kebab] ??= rel;
@@ -420,7 +423,10 @@ function scanTopics(root) {
       map[short] ??= rel;
     }
   }
-  if (map.templates) map.layout = map.templates;
+  if (map.containers || map.templates) {
+    map.containers ??= map.templates;
+    map.layout = map.containers;
+  }
   for (const f of mdIn(root, `${GUIDELINES}/foundations`)) {
     const key = f.replace(/\.md$/, '');
     map[key] ??= `${GUIDELINES}/foundations/${f}`;
@@ -466,7 +472,7 @@ export function buildDsIndex(root) {
   const patternFigma = new Map();
   for (const [key, entry] of Object.entries(registry.patterns ?? {})) {
     const bare = key.replace(/^(?:Template|Pattern)\//, '').replace(/\s+(\w)/g, (_, c) => c.toUpperCase());
-    // A set is named for its template; the pattern name it shipped under still answers until the old name is retired.
+    // A set is named for its container; the pattern name it shipped under still answers until the old name is retired.
     for (const name of [bare, `Pattern${bare}`].filter((n) => facts.lookup(n).status === 'exists')) {
       figmaAliases.push({ alias: key, name });
       patternFigma.set(name, { ...entry, patternName: key });
@@ -500,7 +506,7 @@ export function buildDsIndex(root) {
     const home = homeName === a.name ? a : facts.lookup(homeName);
     const srcFile = home.source ?? a.source;
     const src = srcFile ? readIf(path.join(root, srcFile)) : null;
-    const liveSummary = src && a.kind !== 'template' ? (jsdocFor(src, implSymbol(src, homeName)) || null) : a.summary;
+    const liveSummary = src && a.kind !== 'container' && a.kind !== 'template' ? (jsdocFor(src, implSymbol(src, homeName)) || null) : a.summary;
     const rankPage = withoutFolded(pageOf(r.name, a.source)?.page ?? null);
     const docs = pageOf(homeName, srcFile);
     const edges = context.edges[homeName];
@@ -636,13 +642,13 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
   const tokenRecords = new Map((index.tokens ?? []).map((t) => [t.name, t]));
   const figmaAliases = index.figmaAliases ?? [];
   const contextPages = index.contextPages ?? [];
-  const templatePageByName = new Map(contextPages.filter((p) => p.kind === 'template').map((p) => [p.name, p]));
+  const containerPageByName = new Map(contextPages.filter((p) => p.kind === 'container' || p.kind === 'template').map((p) => [p.name, p]));
   const patternPageByName = new Map(contextPages.filter((p) => p.kind === 'pattern').map((p) => [p.name, p]));
   const contextEdges = Object.fromEntries(
     Object.entries(index.backEdges ?? {}).map(([name, edge]) => [
       name,
       {
-        usedIn: (edge.usedIn ?? []).map((n) => templatePageByName.get(n) ?? { name: n, kind: 'template' }),
+        usedIn: (edge.usedIn ?? []).map((n) => containerPageByName.get(n) ?? { name: n, kind: 'container' }),
         governedBy: (edge.governedBy ?? []).map((n) => patternPageByName.get(n) ?? { name: n, kind: 'pattern' }),
       },
     ]),
@@ -770,12 +776,12 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
   };
 
   /**
-   * The names one misspelled word most likely meant, each as the call that reads it: a component, template or
+   * The names one misspelled word most likely meant, each as the call that reads it: a component, container or
    * pattern, or a token role. A word under four letters is near too many names to say.
    */
   function nearNames(word) {
     if (word.length < 4 || /\s/.test(word)) return [];
-    // One call per spelling, whatever its case: a component or template first, then a pattern, then a token role.
+    // One call per spelling, whatever its case: a component or container first, then a pattern, then a token role.
     const call = new Map();
     const offer = (name, next) => { if (!call.has(name.toLowerCase())) call.set(name.toLowerCase(), { name, next }); };
     for (const r of records) offer(r.name, `ds_get("${r.name}")`);
@@ -875,7 +881,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const rows = [];
     for (const { row, bl } of notHere) if (row.kind === 'component' && words.includes(bl)) rows.push(notHereRow(row));
     if (singleWord && ql.length > 2) for (const { row, bl } of notHere) if (row.kind === 'component' && bl.includes(ql)) rows.push(notHereRow(row));
-    // A template a plain word names leads, as a not-here redirect would.
+    // A container a plain word names leads, as a not-here redirect would.
     for (const name of NAMED_BY_WORD) if (words.includes(name.toLowerCase()) && entriesByName.has(name)) rows.push(item(name));
     return rows;
   }
@@ -889,7 +895,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
         const a = facts.lookup(r.id);
         const phrases = aliases ? a.aliases.filter((al) => al.length > 3 && hasPhrase(ql, al)) : [];
         const bonus = phrases.reduce((sum, al) => sum + aliasPhrase + al.split(' ').length, 0);
-        return { ...r, score: r.score + bonus + (a.kind === 'template' ? patternLift : 0) };
+        return { ...r, score: r.score + bonus + ((a.kind === 'container' || a.kind === 'template') ? patternLift : 0) };
       })
       .sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1));
     const top = ranked[0]?.score ?? 0;
@@ -969,7 +975,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
   function topicsOf({ raw }) {
     const named = [...new Set(raw.filter((w) => TOPIC_ALIASES[w]))];
     const seconded = raw.length === 1 || named.length > 1 || raw.some((w) => GUIDE_CUES.has(w));
-    // A topic the index has no page for (a tree whose pattern or template docs are cut) is not offered.
+    // A topic the index has no page for (a tree whose pattern or container docs are cut) is not offered.
     return [...new Set(named.filter((w) => seconded || !GUIDE_WEAK.has(w)).map((w) => TOPIC_ALIASES[w]))].filter((t) => index.topics[t]);
   }
 
@@ -980,7 +986,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
         kind,
         createRanker(
           contextPages
-            .filter((p) => p.kind === kind && p.name !== 'Overview')
+            .filter((p) => (kind === 'container' ? (p.kind === 'container' || p.kind === 'template') : p.kind === kind) && p.name !== 'Overview')
             .map((p) => ({ id: p.name, fields: { name: p.name, summary: p.intro, usage: p.text } })),
           { name: 5, summary: 8, usage: 0.2 },
         ),
@@ -1009,7 +1015,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const kitQuery = named.length >= 3 || (c.raw.length >= 6 && /\b(build|create|design|screen|dashboard|page|with)\b/.test(c.ql)) || (c.raw.length >= 3 && /\bforms?\b/.test(c.ql));
     const situation = /\b(narrow|nothing|confirm|delet\w*|filter\w*|search|empty|loading|error\w*|disabled|overflow|navigation|notification\w*|ai (?:suggest\w*|propos\w*)|(?:accept\w*|dismiss\w*) (?:\w+ ){0,3}(?:suggest\w*|proposal\w*))\b/.test(c.ql) && !exact.length && !speaksTokens(q) && !c.raw.some((w) => ICON_WORDS.has(w)) && c.raw.length >= 2;
     const pages = contexts().pages;
-    const pageRank = (kind) => pageRankerOf(kind).score(q.replace(/\byet\b/gi, '')).filter((r) => r.score > 0).map((r) => pages.find((p) => p.name === r.id && p.kind === kind));
+    const pageRank = (kind) => pageRankerOf(kind).score(q.replace(/\byet\b/gi, '')).filter((r) => r.score > 0).map((r) => pages.find((p) => p.name === r.id && (kind === 'container' ? (p.kind === 'container' || p.kind === 'template') : p.kind === kind)));
     const pageRow = (p) => ({
       kind: p.kind,
       name: p.name,
@@ -1027,8 +1033,8 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     }
     const exactPattern = pages.find((p) => p.kind === 'pattern' && guideSlug(p.name) === guideSlug(c.ql));
     if (exactPattern && !exact.length) push(pageRow(exactPattern));
-    const exactTemplate = pages.find((p) => p.kind === 'template' && p.name.toLowerCase() === c.ql);
-    if (exactTemplate && !exact.some((r) => r.kind === 'not-here')) push({ ...(exactTemplate.component ? item(exactTemplate.component) : {}), ...pageRow(exactTemplate) });
+    const exactContainer = pages.find((p) => (p.kind === 'container' || p.kind === 'template') && p.name.toLowerCase() === c.ql);
+    if (exactContainer && !exact.some((r) => r.kind === 'not-here')) push({ ...(exactContainer.component ? item(exactContainer.component) : {}), ...pageRow(exactContainer) });
     if (situation && patternPages.length) {
       push(pageRow(patternPages[0]));
     }
@@ -1045,8 +1051,8 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     for (const row of iconLane(c)) push(row);
     for (const row of meaningLane(c, band)) push(row);
     if (c.raw.length >= 2 && !exact.length && !speaksTokens(q) && !c.raw.some((w) => ICON_WORDS.has(w))) {
-      const template = pageRank('template')[0];
-      if (template) push(pageRow(template));
+      const containerPage = pageRank('container')[0];
+      if (containerPage) push(pageRow(containerPage));
     }
     for (const row of exportLane(c)) push(row);
 
@@ -1059,13 +1065,13 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     let hostUnnamed = false;
     if (kitQuery) {
       const frame = pages.find((p) => p.component === 'Frame');
-      // A form's host is its template: the one the brief names (the Forms page's hosts), else the page, never the overlay text rank lands on.
+      // A form's host is its container: the one the brief names (the Forms page's hosts), else the page, never the overlay text rank lands on.
       const formBrief = hasPhrase(c.ql, 'form') || hasPhrase(c.ql, 'forms');
-      const formHost = formBrief ? [['Modal', 'modal', 'dialog'], ['Panel', 'panel', 'drawer']].filter(([, ...words]) => words.some((w) => hasPhrase(c.ql, w))).map(([name]) => pages.find((p) => p.kind === 'template' && p.name === name)).find(Boolean) : undefined;
+      const formHost = formBrief ? [['Modal', 'modal', 'dialog'], ['Panel', 'panel', 'drawer']].filter(([, ...words]) => words.some((w) => hasPhrase(c.ql, w))).map(([name]) => pages.find((p) => (p.kind === 'container' || p.kind === 'template') && p.name === name)).find(Boolean) : undefined;
       const namesPage = /\b(frame|screen|page|dashboard)\b/.test(c.ql);
       hostUnnamed = formBrief && !formHost && !namesPage;
-      const template = formHost ?? (namesPage || formBrief ? frame : pageRank('template')[0] ?? frame);
-      const components = [...new Set([...named.map((r) => r.name), ...out.filter((r) => ['component', 'template'].includes(r.kind) && r.import).map((r) => r.name), ...(patternPages[0]?.components ?? [])])].slice(0, 16);
+      const containerPage = formHost ?? (namesPage || formBrief ? frame : pageRank('container')[0] ?? frame);
+      const components = [...new Set([...named.map((r) => r.name), ...out.filter((r) => ['component', 'container', 'template'].includes(r.kind) && r.import).map((r) => r.name), ...(patternPages[0]?.components ?? [])])].slice(0, 16);
       const governing = components.flatMap((name) => contexts().edges[name]?.governedBy ?? []);
       const frequency = (page) => governing.filter((p) => p.name === page.name).length;
       // A pattern the brief names leads, in any form of the word: its rules print, where a pattern that only shares body words gets a pointer.
@@ -1073,19 +1079,19 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       const namedPatterns = patternPages.filter((p) => tokenize(p.name).every((w) => briefRoots.has(rootOf(w))));
       const patterns = [...new Map([...new Set([...namedPatterns, ...patternPages])].slice(0, 3).concat(governing.sort((a, b) => frequency(b) - frequency(a))).map((p) => [p.name, pageRow(p)])).values()].slice(0, 6);
       kit = {
-        // A tree without template pages (a copy whose template docs are cut) has no template to name.
-        ...(template ? { template: { ...pageRow(template), ...(template === frame ? { sidebar: FRAME_SIDEBAR } : {}) } } : {}),
+        // A tree without container pages (a copy whose container docs are cut) has no container to name.
+        ...(containerPage ? { container: { ...pageRow(containerPage), ...(containerPage === frame ? { sidebar: FRAME_SIDEBAR } : {}) } } : {}),
         patterns,
         components: components.map(brief),
         tokenRoles: ['stack', 'inline', 'pad', 'ds-text', 'ds-background', 'radius'].map((role) => ({ role, next: `ds_tokens("${role}")`, steps: tokens(role).steps.slice(0, 3) })),
       };
       // The nearest coded Flow, as a worked example of the kit put together; none when no flow answers both the brief's words and the kit's parts.
-      const near = nearestFlow({ brief: q, parts: [...(template ? [template.component ?? template.name] : []), ...components], patterns: patterns.slice(0, 3).map((p) => p.name) }, flows);
+      const near = nearestFlow({ brief: q, parts: [...(containerPage ? [containerPage.component ?? containerPage.name] : []), ...components], patterns: patterns.slice(0, 3).map((p) => p.name) }, flows);
       if (near) kit.flow = { name: near.flow.name, phase: near.flow.phase, title: near.flow.title, view: near.flow.view, shares: near.shares, next: flowGuideCall(near.flow) };
     }
     // A miss on one word that is a slip from a name: the names it was most likely meant to be.
     const near = kit || out.length ? [] : nearNames(q);
-    const next = kit ? (kit.template ? `These fill ${kit.template.name}. Start from that template: ${kit.template.next}; ${hostUnnamed && patternPageByName.has('Forms') ? 'ds_guide("forms") picks the form\'s host by its task; ' : ''}ds_get for the components.` : 'ds_get for the components.') : out.length
+    const next = kit ? (kit.container ? `These fill ${kit.container.name}. Start from that container: ${kit.container.next}; ${hostUnnamed && patternPageByName.has('Forms') ? 'ds_guide("forms") picks the form\'s host by its task; ' : ''}ds_get for the components.` : 'ds_get for the components.') : out.length
       ? 'Next: ds_get with the names you will use (section "props" first); ds_tokens for a styling role.'
       : near.length ? `Nothing matches "${q}". ${nearLine(near.map((n) => n.next))}`
       : `Nothing matches "${q}". Try one plain word (card, table, date); ds_tokens for a token role; ${topics.length ? `ds_guide(${topics.map((t) => `"${t}"`).join(', ')})` : 'ds_guide for a guideline topic'}.`;
@@ -1203,11 +1209,12 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
 
   const topics = () => index.topics;
   const topicText = (rel) => index.guides[rel];
-  const CHOOSER_HEADING = /^(?:Usage|Alternatives|Types|Header types|Slots|The eight templates|Which .*|Frame, Modal, Panel or Popup\?)$/;
+  const CHOOSER_HEADING = /^(?:Usage|Alternatives|Types|Header types|Slots|The eight (?:containers|templates)|Which .*|Frame, Modal, Panel or Popup\?)$/;
   const isBriefGuide = (rel) =>
     rel.startsWith(`${AGENT_VIEWS}/patterns/`) ||
+    rel.startsWith(`${AGENT_VIEWS}/containers/`) ||
     rel.startsWith(`${AGENT_VIEWS}/templates/`) ||
-    rel.startsWith(`${TEMPLATES_SRC}/`) ||
+    rel.startsWith(`${CONTAINERS_SRC}/`) ||
     rel === TABLE_DOC;
   const summarizeGuide = (rel, fullText) => {
     const parts = fullText.split(/\n(?=## )/);
@@ -1240,7 +1247,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
       ?? (readPaths && flow.view && fs.existsSync(path.join(root, flow.view))
         ? fs.readFileSync(path.join(root, flow.view), 'utf8')
         : renderPhaseFlowView(flow));
-    return { topic: `flow ${flowSlug(flow)}`, path: flow.view, brief: false, text, next: 'A worked example, not a template: start from the template it names, and ds_get the components you take from it.' };
+    return { topic: `flow ${flowSlug(flow)}`, path: flow.view, brief: false, text, next: 'A worked example, not a container: start from the container it names, and ds_get the components you take from it.' };
   }
 
   /** A Screen view by `Area/Tab/Page` or `Area/Page` (or unique bare name), plus the list route. */
@@ -1380,7 +1387,7 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
         ? 'Fix each finding as its fix says; ds_guide(<rule>) explains a rule. Then ds_check again.'
         : findings.length
           ? 'No escapes; the warnings are worth a look.'
-          : 'Clean: no escapes. Template and pattern fit is not checked here.',
+          : 'Clean: no escapes. Container and pattern fit is not checked here.',
     };
   }
 
@@ -1402,7 +1409,7 @@ function renderFind(r) {
     }
     if (x.kind === 'token') return `${pad('token', 10)}${x.name}  ${shortSummary(x.intent) ?? ''}`.trimEnd();
     if (x.kind === 'reference') return `${pad('reference', 10)}${x.name}  → ${x.file}#${x.export}\n          ${x.url}`;
-    if (['template', 'pattern'].includes(x.kind) && x.doc) return `${pad(x.kind, 10)}${x.name}  → ${x.next}`;
+    if (['container', 'template', 'pattern'].includes(x.kind) && x.doc) return `${pad(x.kind, 10)}${x.name}  → ${x.next}`;
     if (x.kind === 'guide') return `${pad('guide', 10)}${x.name}  → ${x.next}`;
     if (x.kind === 'icon') return `${pad('icon', 10)}${x.name}${x.status === 'pro' ? `  PRO: ${x.why}` : ''}`;
     const { usedIn, governedBy } = r.backEdges?.[x.name] ?? {};
@@ -1411,11 +1418,11 @@ function renderFind(r) {
   });
   // One line names what to install, so no result row grows past the width a find line holds.
   const add = [...new Set(r.results.map((x) => x.registryItem).filter(Boolean))];
-  const templateLines = r.kit?.template
+  const containerLines = r.kit?.container
     ? [
-        `Template: ${r.kit.template.name} → ${r.kit.template.next}`,
-        ...(r.kit.template.slots?.length ? [`  Slots: ${r.kit.template.slots.join(', ')}`] : []),
-        ...(r.kit.template.sidebar ? [`  Sidebar: ${r.kit.template.sidebar}`] : []),
+        `Container: ${r.kit.container.name} → ${r.kit.container.next}`,
+        ...(r.kit.container.slots?.length ? [`  Slots: ${r.kit.container.slots.join(', ')}`] : []),
+        ...(r.kit.container.sidebar ? [`  Sidebar: ${r.kit.container.sidebar}`] : []),
       ]
     : [];
   const patternLines = [];
@@ -1433,7 +1440,7 @@ function renderFind(r) {
     }
   }
   const kit = r.kit ? [
-    ...templateLines,
+    ...containerLines,
     ...patternLines,
     `Components: ${r.kit.components.map((c) => c.import?.replace(/;$/, '') ?? c.name).join('; ')}`,
     ...(r.kit.flow ? [`Worked example: the ${r.kit.flow.name} flow (${r.kit.flow.phase ?? r.kit.flow.area}) is built from ${r.kit.flow.shares.slice(0, 6).join(', ')} → ${r.kit.flow.next}`] : []),

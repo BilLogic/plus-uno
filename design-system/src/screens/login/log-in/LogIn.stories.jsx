@@ -226,7 +226,7 @@ const hasNoLayout = () => navigator.userAgent.includes('jsdom');
 const findLoginLayout = async (canvasElement) => {
     await within(canvasElement).findByRole('heading', { level: 1, name: 'Log in to PLUS' });
     const area = canvasElement.querySelector('.plus-page-view__well');
-    const page = canvasElement.querySelector('.plus-template-page');
+    const page = canvasElement.querySelector('.plus-container-page');
     return { area, page, column: page.firstElementChild };
 };
 

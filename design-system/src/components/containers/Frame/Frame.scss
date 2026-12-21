@@ -147,7 +147,7 @@
 
 // The Frame owns the one page pad. A Page inside it keeps its surface and
 // stack but adds no pad of its own, so content sits 24 from the edge, not 48.
-.plus-frame__surface .plus-template-page {
+.plus-frame__surface .plus-container-page {
     padding: 0;
     background-color: transparent;
 }

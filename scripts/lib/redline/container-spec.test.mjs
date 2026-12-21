@@ -8,13 +8,13 @@ import {
 } from '../../../design-system/src/components/navigation/Sidebar/Sidebar.redline.mjs';
 import { judge, judgeWithPasses } from './judge.mjs';
 import { overlayOf } from './overlay.mjs';
-import templateSpecRule from './rules/template-spec.mjs';
-import { TEMPLATE_SPECS } from './template-specs.mjs';
+import containerSpecRule from './rules/container-spec.mjs';
+import { CONTAINER_SPECS } from './container-specs.mjs';
 
 const SPECS = [SIDEBAR_SPEC, SIDEBAR_INNER_SPEC, SIDEBAR_CLOSED_SPEC];
 
 /**
- * Creates a measured element fixture with defaults for template-spec tests.
+ * Creates a measured element fixture with defaults for container-spec tests.
  *
  * @param {object} props Partial measured element fields.
  * @returns {object} Normalized measured element.
@@ -42,26 +42,26 @@ const makeEl = (props) => ({
 });
 
 /**
- * Runs only the template-spec rule against a synthetic measurement.
+ * Runs only the container-spec rule against a synthetic measurement.
  *
  * @param {object[]} elements Measured elements.
- * @param {object[]} [templateSpecs] Specs to apply.
+ * @param {object[]} [containerSpecs] Specs to apply.
  * @param {number} [width] Viewport width.
- * @returns {object[]} Findings from the template-spec rule.
+ * @returns {object[]} Findings from the container-spec rule.
  */
-const runSpec = (elements, templateSpecs = SPECS, width = 1440) =>
-  judge({ width, height: 900, elements }, { rules: [templateSpecRule], templateSpecs });
+const runSpec = (elements, containerSpecs = SPECS, width = 1440) =>
+  judge({ width, height: 900, elements }, { rules: [containerSpecRule], containerSpecs });
 
 /**
- * Runs judgeWithPasses for only the template-spec rule.
+ * Runs judgeWithPasses for only the container-spec rule.
  *
  * @param {object[]} elements Measured elements.
- * @param {object[]} [templateSpecs] Specs to apply.
+ * @param {object[]} [containerSpecs] Specs to apply.
  * @param {number} [width] Viewport width.
  * @returns {{ findings: object[], passes: object[] }} Findings and passes.
  */
-const runSpecWithPasses = (elements, templateSpecs = SPECS, width = 1440) =>
-  judgeWithPasses({ width, height: 900, elements }, { rules: [templateSpecRule], templateSpecs });
+const runSpecWithPasses = (elements, containerSpecs = SPECS, width = 1440) =>
+  judgeWithPasses({ width, height: 900, elements }, { rules: [containerSpecRule], containerSpecs });
 
 /**
  * Builds a clean outer Sidebar fixture positioned at `(originX, originY)` that
@@ -82,7 +82,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
 
   // Logo row: y 24..60 (height 36). First row starts at y 72 (12 below logo row).
   const root = apply('sb', {
-    selector: 'div.plus-template-sidebar',
+    selector: 'div.plus-container-sidebar',
     label: 'Sidebar',
     hook: 'data-redline=sidebar',
     box: { left: originX, top: originY, width: 240, height: 760 },
@@ -90,7 +90,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
   });
   const logoRow = apply('logo-row', {
     parent: 'sb',
-    selector: 'div.plus-template-sidebar__logo-row',
+    selector: 'div.plus-container-sidebar__logo-row',
     label: 'Logo row',
     hook: 'data-redline=sidebar.logo-row',
     box: { left: originX + 12, top: originY + 24, width: 216, height: 36 },
@@ -104,7 +104,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
   });
   const toggle = apply('toggle', {
     parent: 'logo-row',
-    selector: 'button.plus-template-sidebar__toggle',
+    selector: 'button.plus-container-sidebar__toggle',
     label: 'Close sidebar',
     hook: 'data-redline=sidebar.toggle',
     control: 'button', classes: ['plus-btn'],
@@ -114,14 +114,14 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
   // Group 1 (untitled): Home (y 72..104) + 2 + Slack (y 106..138) -> height 66
   const group1 = apply('group-1', {
     parent: 'sb',
-    selector: 'div.plus-template-sidebar__group',
+    selector: 'div.plus-container-sidebar__group',
     label: 'Home group',
     hook: 'data-redline=sidebar.group',
     box: { left: originX + 12, top: originY + 72, width: 216, height: 66 },
   });
   const rowHome = apply('row-home', {
     parent: 'group-1',
-    selector: 'button.plus-template-sidebar__row',
+    selector: 'button.plus-container-sidebar__row',
     label: 'Home',
     hook: 'data-redline=sidebar.row',
     control: 'button', classes: ['plus-btn'],
@@ -130,14 +130,14 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
   });
   const slotHome = apply('slot-home', {
     parent: 'row-home',
-    selector: 'span.plus-template-sidebar__slot',
+    selector: 'span.plus-container-sidebar__slot',
     label: 'Home icon',
     hook: 'data-redline=sidebar.icon-slot',
     box: { left: originX + 20, top: originY + 76, width: 24, height: 24 },
   });
   const labelHome = apply('label-home', {
     parent: 'row-home',
-    selector: 'span.plus-template-sidebar__label',
+    selector: 'span.plus-container-sidebar__label',
     label: 'Home',
     hook: 'data-redline=sidebar.label',
     box: { left: originX + 48, top: originY + 78, width: 120, height: 20 },
@@ -145,7 +145,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
 
   const rowSlack = apply('row-slack', {
     parent: 'group-1',
-    selector: 'a.plus-template-sidebar__row',
+    selector: 'a.plus-container-sidebar__row',
     label: 'Slack',
     hook: 'data-redline=sidebar.row',
     radius: 8,
@@ -153,21 +153,21 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
   });
   const slotSlack = apply('slot-slack', {
     parent: 'row-slack',
-    selector: 'span.plus-template-sidebar__slot',
+    selector: 'span.plus-container-sidebar__slot',
     label: 'Slack icon',
     hook: 'data-redline=sidebar.icon-slot',
     box: { left: originX + 20, top: originY + 110, width: 24, height: 24 },
   });
   const labelSlack = apply('label-slack', {
     parent: 'row-slack',
-    selector: 'span.plus-template-sidebar__label',
+    selector: 'span.plus-container-sidebar__label',
     label: 'Slack',
     hook: 'data-redline=sidebar.label',
     box: { left: originX + 48, top: originY + 112, width: 120, height: 20 },
   });
   const endSlack = apply('end-slack', {
     parent: 'row-slack',
-    selector: 'span.plus-template-sidebar__end',
+    selector: 'span.plus-container-sidebar__end',
     label: 'Slack external',
     hook: 'data-redline=sidebar.trailing',
     box: { left: originX + 196, top: originY + 110, width: 24, height: 24 },
@@ -176,14 +176,14 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
   // Group 2 (Training): 20 below group 1 -> y 158..224 (title y 158..190, Lessons y 192..224)
   const group2 = apply('group-2', {
     parent: 'sb',
-    selector: 'div.plus-template-sidebar__group',
+    selector: 'div.plus-container-sidebar__group',
     label: 'Training group',
     hook: 'data-redline=sidebar.group',
     box: { left: originX + 12, top: originY + 158, width: 216, height: 66 },
   });
   const titleTraining = apply('title-training', {
     parent: 'group-2',
-    selector: 'button.plus-template-sidebar__title',
+    selector: 'button.plus-container-sidebar__title',
     label: 'Training',
     hook: 'data-redline=sidebar.title',
     control: 'button', classes: ['plus-btn'],
@@ -192,14 +192,14 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
   });
   const titleTextTraining = apply('title-text-training', {
     parent: 'title-training',
-    selector: 'span.plus-template-sidebar__title-text',
+    selector: 'span.plus-container-sidebar__title-text',
     label: 'Training',
     hook: 'data-redline=sidebar.title-text',
     box: { left: originX + 20, top: originY + 166, width: 68, height: 16 },
   });
   const rowLessons = apply('row-lessons', {
     parent: 'group-2',
-    selector: 'button.plus-template-sidebar__row',
+    selector: 'button.plus-container-sidebar__row',
     label: 'Lessons',
     hook: 'data-redline=sidebar.row',
     control: 'button', classes: ['plus-btn'],
@@ -208,21 +208,21 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
   });
   const slotLessons = apply('slot-lessons', {
     parent: 'row-lessons',
-    selector: 'span.plus-template-sidebar__slot',
+    selector: 'span.plus-container-sidebar__slot',
     label: 'Lessons icon',
     hook: 'data-redline=sidebar.icon-slot',
     box: { left: originX + 20, top: originY + 196, width: 24, height: 24 },
   });
   const labelLessons = apply('label-lessons', {
     parent: 'row-lessons',
-    selector: 'span.plus-template-sidebar__label',
+    selector: 'span.plus-container-sidebar__label',
     label: 'Lessons',
     hook: 'data-redline=sidebar.label',
     box: { left: originX + 48, top: originY + 198, width: 120, height: 20 },
   });
   const endLessons = apply('end-lessons', {
     parent: 'row-lessons',
-    selector: 'span.plus-template-sidebar__end',
+    selector: 'span.plus-container-sidebar__end',
     label: '2 assigned lessons left',
     hook: 'data-redline=sidebar.trailing',
     box: { left: originX + 196, top: originY + 196, width: 24, height: 24 },
@@ -297,7 +297,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
 
   return [
     apply('sb', {
-      selector: 'div.plus-template-sidebar',
+      selector: 'div.plus-container-sidebar',
       label: 'Sidebar',
       hook: 'data-redline=sidebar',
       box: { left: originX, top: 0, width: 240, height: 520 },
@@ -305,7 +305,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
     }),
     apply('logo-row', {
       parent: 'sb',
-      selector: 'div.plus-template-sidebar__logo-row',
+      selector: 'div.plus-container-sidebar__logo-row',
       label: 'Logo row',
       hook: 'data-redline=sidebar.logo-row',
       box: { left: originX + 12, top: 24, width: 216, height: 36 },
@@ -319,7 +319,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
     }),
     apply('toggle', {
       parent: 'logo-row',
-      selector: 'button.plus-template-sidebar__toggle',
+      selector: 'button.plus-container-sidebar__toggle',
       label: 'Close sidebar',
       hook: 'data-redline=sidebar.toggle',
       control: 'button', classes: ['plus-btn'],
@@ -327,14 +327,14 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
     }),
     apply('inner', {
       parent: 'sb',
-      selector: 'div.plus-template-sidebar__inner',
+      selector: 'div.plus-container-sidebar__inner',
       label: 'Inner',
       hook: 'data-redline=sidebar.inner',
       box: { left: originX + 12, top: 72, width: 216, height: 200 },
     }),
     apply('back', {
       parent: 'inner',
-      selector: 'button.plus-template-sidebar__back',
+      selector: 'button.plus-container-sidebar__back',
       label: 'Sessions',
       hook: 'data-redline=sidebar.inner.back',
       control: 'button', classes: ['plus-btn'],
@@ -350,7 +350,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
     }),
     apply('step-1', {
       parent: 'inner',
-      selector: 'button.plus-template-sidebar__row',
+      selector: 'button.plus-container-sidebar__row',
       label: 'Prep',
       hook: 'data-redline=sidebar.inner.step-row',
       control: 'button', classes: ['plus-btn'],
@@ -359,14 +359,14 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
     }),
     apply('step-1-label', {
       parent: 'step-1',
-      selector: 'span.plus-template-sidebar__label',
+      selector: 'span.plus-container-sidebar__label',
       label: 'Prep',
       hook: 'data-redline=sidebar.inner.step-label',
       box: { left: originX + 20, top: 112, width: 140, height: 20 },
     }),
     apply('child-1', {
       parent: 'inner',
-      selector: 'button.plus-template-sidebar__row',
+      selector: 'button.plus-container-sidebar__row',
       label: 'Notes',
       hook: 'data-redline=sidebar.inner.child-row',
       control: 'button', classes: ['plus-btn'],
@@ -375,14 +375,14 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
     }),
     apply('child-1-label', {
       parent: 'child-1',
-      selector: 'span.plus-template-sidebar__label',
+      selector: 'span.plus-container-sidebar__label',
       label: 'Notes',
       hook: 'data-redline=sidebar.inner.child-label',
       box: { left: originX + 36, top: 144, width: 140, height: 20 },
     }),
     apply('step-2', {
       parent: 'inner',
-      selector: 'button.plus-template-sidebar__row',
+      selector: 'button.plus-container-sidebar__row',
       label: 'Session',
       hook: 'data-redline=sidebar.inner.step-row',
       control: 'button', classes: ['plus-btn'],
@@ -391,7 +391,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
     }),
     apply('step-2-label', {
       parent: 'step-2',
-      selector: 'span.plus-template-sidebar__label',
+      selector: 'span.plus-container-sidebar__label',
       label: 'Session',
       hook: 'data-redline=sidebar.inner.step-label',
       box: { left: originX + 20, top: 176, width: 140, height: 20 },
@@ -446,19 +446,19 @@ const buildClosedSidebar = ({ originX = 0, overrides = {} } = {}) => {
   ];
 };
 
-test('TEMPLATE_SPECS registers the Sidebar outer, inner, and closed specs', () => {
-  assert.ok(TEMPLATE_SPECS.some((s) => s.id === 'sidebar'));
-  assert.ok(TEMPLATE_SPECS.some((s) => s.id === 'sidebar-inner'));
-  assert.ok(TEMPLATE_SPECS.some((s) => s.id === 'sidebar-closed'));
-  assert.equal(templateSpecRule.source, 'scripts/lib/redline/template-specs.mjs');
+test('CONTAINER_SPECS registers the Sidebar outer, inner, and closed specs', () => {
+  assert.ok(CONTAINER_SPECS.some((s) => s.id === 'sidebar'));
+  assert.ok(CONTAINER_SPECS.some((s) => s.id === 'sidebar-inner'));
+  assert.ok(CONTAINER_SPECS.some((s) => s.id === 'sidebar-closed'));
+  assert.equal(containerSpecRule.source, 'scripts/lib/redline/container-specs.mjs');
 });
 
-test('template-spec: clean outer Sidebar fixture reports zero findings', () => {
+test('container-spec: clean outer Sidebar fixture reports zero findings', () => {
   const findings = runSpec(buildOuterSidebar());
   assert.deepEqual(findings, []);
 });
 
-test('template-spec: one part nudged 1.5 px reports exactly that part with offset 1.5', () => {
+test('container-spec: one part nudged 1.5 px reports exactly that part with offset 1.5', () => {
   const elements = buildOuterSidebar({
     originX: 40,
     overrides: {
@@ -468,9 +468,9 @@ test('template-spec: one part nudged 1.5 px reports exactly that part with offse
   const findings = runSpec(elements);
   assert.equal(findings.length, 1);
   const [finding] = findings;
-  assert.equal(finding.rule, 'template-spec');
+  assert.equal(finding.rule, 'container-spec');
   assert.equal(finding.severity, 'report');
-  assert.equal(finding.selector, 'span.plus-template-sidebar__label');
+  assert.equal(finding.selector, 'span.plus-container-sidebar__label');
   assert.equal(finding.label, 'Slack');
   assert.equal(finding.measured, 49.5);
   assert.equal(finding.offset, 1.5);
@@ -480,7 +480,7 @@ test('template-spec: one part nudged 1.5 px reports exactly that part with offse
   assert.equal(finding.at, 'label-slack');
 });
 
-test('template-spec: trailing part nudged 1.5 px reports offset 1.5 on trailing center x 208', () => {
+test('container-spec: trailing part nudged 1.5 px reports offset 1.5 on trailing center x 208', () => {
   const elements = buildOuterSidebar({
     originX: 0,
     overrides: {
@@ -494,7 +494,7 @@ test('template-spec: trailing part nudged 1.5 px reports offset 1.5 on trailing 
   assert.equal(findings[0].offset, 1.5);
 });
 
-test('template-spec: tolerance is 0.5 px (0.5 passes, 0.6 reports)', () => {
+test('container-spec: tolerance is 0.5 px (0.5 passes, 0.6 reports)', () => {
   const atLimit = buildOuterSidebar({
     originX: 0,
     overrides: {
@@ -515,7 +515,7 @@ test('template-spec: tolerance is 0.5 px (0.5 passes, 0.6 reports)', () => {
   assert.equal(findings[0].offset, 0.6);
 });
 
-test('template-spec: pad 12, row bounds x 12..228, height 32, and radius 8 are checked', () => {
+test('container-spec: pad 12, row bounds x 12..228, height 32, and radius 8 are checked', () => {
   const elements = buildOuterSidebar({
     originX: 0,
     overrides: {
@@ -532,7 +532,7 @@ test('template-spec: pad 12, row bounds x 12..228, height 32, and radius 8 are c
   assert.equal(byExpected(/sidebar\.row radius 8/i)?.offset, -2);
 });
 
-test('template-spec: row gap 2, group gap 20, and first row 12 below logo row are checked', () => {
+test('container-spec: row gap 2, group gap 20, and first row 12 below logo row are checked', () => {
   // Shift first row to y 76 (+4 below logo row -> 16 instead of 12),
   // second row to y 112 (gap 4 instead of 2), group 2 to y 156 (group gap 12 instead of 20).
   const elements = buildOuterSidebar({
@@ -559,7 +559,7 @@ test('template-spec: row gap 2, group gap 20, and first row 12 below logo row ar
   assert.equal(groupGap?.offset, -8);
 });
 
-test('template-spec: titles and mark are checked on x 20; nudged icon slot reports once on center x 32', () => {
+test('container-spec: titles and mark are checked on x 20; nudged icon slot reports once on center x 32', () => {
   const elements = buildOuterSidebar({
     originX: 0,
     overrides: {
@@ -577,7 +577,7 @@ test('template-spec: titles and mark are checked on x 20; nudged icon slot repor
   assert.equal(slotFindings[0].offset, 1.5);
 });
 
-test('template-spec: account avatar to account name fixed gap is 8 px (8 passes; 4 and 12 report)', () => {
+test('container-spec: account avatar to account name fixed gap is 8 px (8 passes; 4 and 12 report)', () => {
   // Clean fixture places avatar at 20..44 and account name at 52 (gap = 8).
   assert.deepEqual(runSpec(buildOuterSidebar({ originX: 0 })), []);
 
@@ -607,12 +607,12 @@ test('template-spec: account avatar to account name fixed gap is 8 px (8 passes;
   assert.equal(farFindings[0].offset, 4);
 });
 
-test('template-spec: missing required part is reported; optional child rows may be omitted', () => {
-  // Removing a required hook from the outer Sidebar reports a template-spec finding.
+test('container-spec: missing required part is reported; optional child rows may be omitted', () => {
+  // Removing a required hook from the outer Sidebar reports a container-spec finding.
   const withoutMark = buildOuterSidebar().filter((el) => el.id !== 'mark');
   const markFindings = runSpec(withoutMark);
   assert.equal(markFindings.length, 1);
-  assert.equal(markFindings[0].rule, 'template-spec');
+  assert.equal(markFindings[0].rule, 'container-spec');
   assert.equal(markFindings[0].measured, 'missing');
   assert.equal(markFindings[0].offset, null);
   assert.match(markFindings[0].expected, /sidebar\.mark/);
@@ -621,7 +621,7 @@ test('template-spec: missing required part is reported; optional child rows may 
   const withoutToggle = buildClosedSidebar().filter((el) => el.id !== 'closed-toggle');
   const toggleFindings = runSpec(withoutToggle);
   assert.equal(toggleFindings.length, 1);
-  assert.equal(toggleFindings[0].rule, 'template-spec');
+  assert.equal(toggleFindings[0].rule, 'container-spec');
   assert.equal(toggleFindings[0].measured, 'missing');
   assert.match(toggleFindings[0].expected, /sidebar\.closed\.toggle/);
   assert.deepEqual(runSpec(buildClosedSidebar().filter((el) => el.id !== 'closed-breadcrumb')), []);
@@ -640,18 +640,18 @@ test('template-spec: missing required part is reported; optional child rows may 
   // Removing a required inner hook (back button) reports a missing-part finding.
   const withoutBack = adjustedInner.filter((el) => el.id !== 'back');
   const backFindings = runSpec(withoutBack);
-  assert.ok(backFindings.some((f) => f.rule === 'template-spec' && f.measured === 'missing' && /sidebar\.inner\.back\b/.test(f.expected)));
+  assert.ok(backFindings.some((f) => f.rule === 'container-spec' && f.measured === 'missing' && /sidebar\.inner\.back\b/.test(f.expected)));
 });
 
-test('template-spec: element with matching class name but no data-redline hook is ignored', () => {
+test('container-spec: element with matching class name but no data-redline hook is ignored', () => {
   // Off-grid element carrying the Sidebar label class name without a data-redline hook.
   const elements = [
     ...buildOuterSidebar({ originX: 40 }),
     makeEl({
       id: 'stray-class-only',
       parent: 'row-home',
-      selector: 'span.plus-template-sidebar__label',
-      classes: ['plus-template-sidebar__label'],
+      selector: 'span.plus-container-sidebar__label',
+      classes: ['plus-container-sidebar__label'],
       label: 'Unhooked label',
       hook: null,
       box: { left: 40 + 120, top: 78, width: 80, height: 20 },
@@ -663,8 +663,8 @@ test('template-spec: element with matching class name but no data-redline hook i
   const classOnlyPage = [
     makeEl({
       id: 'sb-class',
-      selector: 'div.plus-template-sidebar',
-      classes: ['plus-template-sidebar'],
+      selector: 'div.plus-container-sidebar',
+      classes: ['plus-container-sidebar'],
       label: 'Sidebar',
       hook: null,
       inset: [20, 20, 20, 20],
@@ -673,8 +673,8 @@ test('template-spec: element with matching class name but no data-redline hook i
     makeEl({
       id: 'row-class',
       parent: 'sb-class',
-      selector: 'button.plus-template-sidebar__row',
-      classes: ['plus-template-sidebar__row'],
+      selector: 'button.plus-container-sidebar__row',
+      classes: ['plus-container-sidebar__row'],
       label: 'Home',
       hook: null,
       radius: 2,
@@ -684,7 +684,7 @@ test('template-spec: element with matching class name but no data-redline hook i
   assert.deepEqual(runSpec(classOnlyPage), []);
 });
 
-test('template-spec: clean inner Sidebar fixture passes; Back, step rows, and child rows report drift', () => {
+test('container-spec: clean inner Sidebar fixture passes; Back, step rows, and child rows report drift', () => {
   assert.deepEqual(runSpec(buildInnerSidebar()), []);
 
   const badInner = buildInnerSidebar({
@@ -703,7 +703,7 @@ test('template-spec: clean inner Sidebar fixture passes; Back, step rows, and ch
   assert.ok(findings.some((f) => f.at === 'child-1-label' && f.offset === 4));
 });
 
-test('template-spec: clean Closed Sidebar fixture passes; toggle, breadcrumb, and content edge report drift', () => {
+test('container-spec: clean Closed Sidebar fixture passes; toggle, breadcrumb, and content edge report drift', () => {
   assert.deepEqual(runSpec(buildClosedSidebar()), []);
 
   const badClosed = buildClosedSidebar({
@@ -721,7 +721,7 @@ test('template-spec: clean Closed Sidebar fixture passes; toggle, breadcrumb, an
   assert.equal(findings.find((f) => f.at === 'closed-content')?.offset, 4);
 });
 
-test('template-spec: a closed Sidebar frame wider than its content column is measured from that column', () => {
+test('container-spec: a closed Sidebar frame wider than its content column is measured from that column', () => {
   // A 1440 frame centers a 720 content column: the column starts at 360 - 24 = 336 with its pad.
   const centered = (offsets = {}) => [
     makeEl({ id: 'frame', selector: 'div.plus-frame', hook: 'data-redline=sidebar.closed', box: { left: 0, top: 0, width: 1440, height: 760 } }),
@@ -737,7 +737,7 @@ test('template-spec: a closed Sidebar frame wider than its content column is mea
   assert.equal(bad[0].offset, 4);
 });
 
-test('template-spec: a closed Sidebar frame with a docked Panel is measured from its content column\'s live left edge', () => {
+test('container-spec: a closed Sidebar frame with a docked Panel is measured from its content column\'s live left edge', () => {
   // A 400 Panel docks at the right: the 720 column centers in the 1040 left of it, so it starts at 160 and its origin is 136.
   const docked = (toggleLeft) => [
     makeEl({ id: 'frame', selector: 'div.plus-frame', hook: 'data-redline=sidebar.closed', box: { left: 0, top: 0, width: 1440, height: 760 } }),
@@ -750,7 +750,7 @@ test('template-spec: a closed Sidebar frame with a docked Panel is measured from
   assert.equal(bad[0].offset, 4);
 });
 
-test('template-spec overlay: draws the three column guides (32, 48, 208) and row rhythm guides on the Sidebar', () => {
+test('container-spec overlay: draws the three column guides (32, 48, 208) and row rhythm guides on the Sidebar', () => {
   const elements = buildOuterSidebar({ originX: 40 });
   const { findings, passes } = runSpecWithPasses(elements);
   assert.equal(findings.length, 0);
@@ -766,7 +766,7 @@ test('template-spec overlay: draws the three column guides (32, 48, 208) and row
   assert.ok(yGuides.every((m) => typeof m.guide.start === 'number' && typeof m.guide.end === 'number'), 'row rhythm guides stay bounded to the Sidebar');
 });
 
-test('template-spec: stays quiet on pages with no hooked template root', () => {
+test('container-spec: stays quiet on pages with no hooked container root', () => {
   const { findings, passes } = runSpecWithPasses([
     makeEl({ id: 'plain', selector: 'div.page', label: 'Page', box: { left: 0, top: 0, width: 800, height: 600 } }),
   ]);
@@ -774,7 +774,7 @@ test('template-spec: stays quiet on pages with no hooked template root', () => {
   assert.deepEqual(passes, []);
 });
 
-test('template-spec: two Sidebars on one page are each measured from their own root box', () => {
+test('container-spec: two Sidebars on one page are each measured from their own root box', () => {
   const first = buildOuterSidebar({ originX: 0 });
   const second = buildOuterSidebar({ originX: 300 }).map((e) => ({
     ...e,

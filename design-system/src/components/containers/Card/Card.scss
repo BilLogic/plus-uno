@@ -3,7 +3,7 @@
 @use '../../../styles/card-title' as *;
 @use '../../../styles/state' as *;
 
-.plus-template-card {
+.plus-container-card {
     // A surface tells what sits on it which surface it is: a sticky table
     // cell inside the card paints this, so it matches the card, not the page.
     --ds-utility-elevation-surface-current: var(--card-surface-sunken);
@@ -25,19 +25,19 @@
     transition: box-shadow var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
 }
 
-.plus-template-card--surface-sunken {
+.plus-container-card--surface-sunken {
     --ds-utility-elevation-surface-current: var(--card-surface-sunken);
     border-color: transparent;
     box-shadow: none;
 }
 
-.plus-template-card--surface-default {
+.plus-container-card--surface-default {
     --ds-utility-elevation-surface-current: var(--card-surface-default);
     border-color: var(--card-border-default);
     box-shadow: none;
 }
 
-.plus-template-card--surface-raised {
+.plus-container-card--surface-raised {
     // The raised pair travels together: the surface and its shadow, never one
     // without the other, or the card loses its edge in dark.
     --ds-utility-elevation-surface-current: var(--card-surface-raised);
@@ -45,18 +45,18 @@
     box-shadow: var(--card-shadow-raised);
 }
 
-.plus-template-card--clickable {
+.plus-container-card--clickable {
     cursor: pointer;
 }
 
 // Keyboard focus draws the one focus ring, outside the card edge. Only
 // :focus-visible, so a pointer click leaves the card as it was.
-.plus-template-card--clickable:focus-visible {
+.plus-container-card--clickable:focus-visible {
     @include plus-ring;
 }
 
 @media (forced-colors: active) {
-    .plus-template-card--clickable:focus-visible {
+    .plus-container-card--clickable:focus-visible {
         @include plus-ring(var(--focus-ring-width), Highlight);
     }
 }
@@ -77,8 +77,8 @@
         ),
     ),
     $ring: false,
-    $hovered-selector: '.plus-template-card--clickable:not(.plus-template-card--dragging):hover, .plus-template-card--clickable:not(.plus-template-card--dragging)[data-hovered]',
-    $pressed-selector: '.plus-template-card--clickable:not(.plus-template-card--dragging):active, .plus-template-card--clickable:not(.plus-template-card--dragging)[data-pressed]'
+    $hovered-selector: '.plus-container-card--clickable:not(.plus-container-card--dragging):hover, .plus-container-card--clickable:not(.plus-container-card--dragging)[data-hovered]',
+    $pressed-selector: '.plus-container-card--clickable:not(.plus-container-card--dragging):active, .plus-container-card--clickable:not(.plus-container-card--dragging)[data-pressed]'
 );
 
 // A clickable raised card lifts while hovered (raised hovered step under the
@@ -97,8 +97,8 @@
         ),
     ),
     $ring: false,
-    $hovered-selector: '.plus-template-card--surface-raised.plus-template-card--clickable:not(.plus-template-card--dragging):hover, .plus-template-card--surface-raised.plus-template-card--clickable:not(.plus-template-card--dragging)[data-hovered]',
-    $pressed-selector: '.plus-template-card--surface-raised.plus-template-card--clickable:not(.plus-template-card--dragging):active, .plus-template-card--surface-raised.plus-template-card--clickable:not(.plus-template-card--dragging)[data-pressed]'
+    $hovered-selector: '.plus-container-card--surface-raised.plus-container-card--clickable:not(.plus-container-card--dragging):hover, .plus-container-card--surface-raised.plus-container-card--clickable:not(.plus-container-card--dragging)[data-hovered]',
+    $pressed-selector: '.plus-container-card--surface-raised.plus-container-card--clickable:not(.plus-container-card--dragging):active, .plus-container-card--surface-raised.plus-container-card--clickable:not(.plus-container-card--dragging)[data-pressed]'
 );
 
 // A dragged card is over the UI: the overlay pair, held under hover and press.
@@ -108,7 +108,7 @@ $-dragging: (
     box-shadow: var(--card-shadow-overlay),
 );
 
-.plus-template-card--dragging {
+.plus-container-card--dragging {
     --ds-utility-elevation-surface-current: var(--card-surface-overlay);
     border-color: transparent;
     box-shadow: var(--card-shadow-overlay);
@@ -117,17 +117,17 @@ $-dragging: (
 @include plus-state(
     (hovered: $-dragging, pressed: $-dragging),
     $ring: false,
-    $hovered-selector: '.plus-template-card--dragging:hover, .plus-template-card--dragging[data-hovered]',
-    $pressed-selector: '.plus-template-card--dragging:active, .plus-template-card--dragging[data-pressed]'
+    $hovered-selector: '.plus-container-card--dragging:hover, .plus-container-card--dragging[data-hovered]',
+    $pressed-selector: '.plus-container-card--dragging:active, .plus-container-card--dragging[data-pressed]'
 );
 
 @media (forced-colors: active) {
-    .plus-template-card {
+    .plus-container-card {
         border-color: CanvasText;
     }
 }
 
-.plus-template-card-inner {
+.plus-container-card-inner {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -137,7 +137,7 @@ $-dragging: (
     padding: var(--card-pad);
 }
 
-.plus-template-card-content {
+.plus-container-card-content {
     display: flex;
     flex-direction: column;
     flex: 1 1 auto;
@@ -145,19 +145,19 @@ $-dragging: (
 }
 
 /* Header → body stack */
-.plus-template-card-gap-sm .plus-template-card-content {
+.plus-container-card-gap-sm .plus-container-card-content {
     gap: var(--card-stack-sm);
 }
 
-.plus-template-card-gap-md .plus-template-card-content {
+.plus-container-card-gap-md .plus-container-card-content {
     gap: var(--card-stack-md);
 }
 
-.plus-template-card-gap-lg .plus-template-card-content {
+.plus-container-card-gap-lg .plus-container-card-content {
     gap: var(--card-stack-lg);
 }
 
-.plus-template-card-image {
+.plus-container-card-image {
     flex: 0 0 100%;
     min-width: 0;
     overflow: hidden;
@@ -187,49 +187,49 @@ $-dragging: (
     }
 }
 
-.plus-template-card--ratio-16-9 > .plus-template-card-image { --_image-w: 16; --_image-h: 9; }
-.plus-template-card--ratio-4-3 > .plus-template-card-image { --_image-w: 4; --_image-h: 3; }
-.plus-template-card--ratio-1-1 > .plus-template-card-image { --_image-w: 1; --_image-h: 1; }
+.plus-container-card--ratio-16-9 > .plus-container-card-image { --_image-w: 16; --_image-h: 9; }
+.plus-container-card--ratio-4-3 > .plus-container-card-image { --_image-w: 4; --_image-h: 3; }
+.plus-container-card--ratio-1-1 > .plus-container-card-image { --_image-w: 1; --_image-h: 1; }
 
 // The 480 minimum width (--card-min-width-lg) minus the 1px border on each side.
 // Container queries use the card's content width, independently of the page breakpoint.
 @container template-card (min-width: 478px) {
-    .plus-template-card--image-start,
-    .plus-template-card--image-end {
-        > .plus-template-card-image {
+    .plus-container-card--image-start,
+    .plus-container-card--image-end {
+        > .plus-container-card-image {
             flex: 0 0 calc(100% / 3);
             height: auto;
             aspect-ratio: auto;
             position: relative;
         }
-        > .plus-template-card-inner { flex: 1 1 0; }
-        > .plus-template-card-image > * {
+        > .plus-container-card-inner { flex: 1 1 0; }
+        > .plus-container-card-image > * {
             position: absolute;
             inset: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
         }
-        &.plus-template-card--image-half {
-            > .plus-template-card-image { flex-basis: 50%; }
-            .plus-template-card-title { font: var(--card-title-font-lg); letter-spacing: var(--heading-md-tracking); }
+        &.plus-container-card--image-half {
+            > .plus-container-card-image { flex-basis: 50%; }
+            .plus-container-card-title { font: var(--card-title-font-lg); letter-spacing: var(--heading-md-tracking); }
         }
     }
-    .plus-template-card--image-end > .plus-template-card-image { order: 1; }
+    .plus-container-card--image-end > .plus-container-card-image { order: 1; }
 }
 
 /* `_Card header`: the title block and the actions on one center line */
-.plus-template-card-header {
+.plus-container-card-header {
     min-width: 0;
 }
 
-.plus-template-card-header--default {
+.plus-container-card-header--default {
     display: flex;
     align-items: center;
     gap: var(--card-inline-md);
 }
 
-.plus-template-card-heading {
+.plus-container-card-heading {
     display: flex;
     flex-direction: column;
     flex: 1 1 auto;
@@ -238,32 +238,32 @@ $-dragging: (
 }
 
 // The card title type, shared with Card (`styles/_card-title.scss`).
-.plus-template-card-title {
+.plus-container-card-title {
     @include card-title-type;
     color: var(--card-text);
 }
 
-.plus-template-card-description {
+.plus-container-card-description {
     margin: 0;
     font: var(--card-description-font);
     letter-spacing: var(--body-default-tracking);
     color: var(--card-text-subtle);
 }
 
-.plus-template-card-actions {
+.plus-container-card-actions {
     display: flex;
     align-items: center;
     flex-shrink: 0;
     gap: var(--card-inline-md);
 }
 
-.plus-template-card-body {
+.plus-container-card-body {
     flex: 1 1 auto;
     min-width: 0;
 }
 
 /* Footer: the card's actions, start-aligned */
-.plus-template-card-footer {
+.plus-container-card-footer {
     display: flex;
     align-items: center;
     justify-content: flex-start;

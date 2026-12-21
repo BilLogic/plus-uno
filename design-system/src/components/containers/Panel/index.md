@@ -6,7 +6,7 @@ PanelContainer: the panel's own surface, at a fixed or the provider's width.
 
 A full-height layer with no Blanket. Details floats over the right of the Page at every width; Notifications, the Inbox, sits at the start beside the Sidebar. Two types: Details and Notifications. Only the AI panel docks, as a Frame region.
 
-Import the Panel and its parts from `@/components`. This template documents the parts and its layout within the Frame.
+Import the Panel and its parts from `@/components`. This page documents the parts and its layout within the Frame.
 
 Also asked as: right panel, detail panel, side pane, slide-over, sheet, side sheet, off-canvas, right sidebar, side panel, inspector.
 
@@ -263,7 +263,7 @@ A floating Panel and the docked AI panel sit side by side, and the AI panel is n
 import { Frame, PanelContainer, PanelHeader, PanelBody, PanelFooter, PanelOverlay } from '@/components';
 ```
 
-The Panel components are the parts: header with its fixed actions, subheader, body, footer and disclaimer. The Frame hosts one (`panelKind="details"`, the default, for Details; `'ai'` for the dockable AI panel), and closes it on Escape. The template is its filled layout, one per type. The AI panel is the Frame's `panel` region.
+The Panel components are the parts: header with its fixed actions, subheader, body, footer and disclaimer. The Frame hosts one (`panelKind="details"`, the default, for Details; `'ai'` for the dockable AI panel), and closes it on Escape. The Panel is its filled layout, one per type. The AI panel is the Frame's `panel` region.
 
 | Slot | Details | Notifications |
 | --- | --- | --- |

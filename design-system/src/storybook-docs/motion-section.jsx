@@ -16,8 +16,8 @@ SoundCell.propTypes = {
 /**
  * The Motion section of a component's Usage, rendered from its row in the
  * motion registry (`scripts/lib/tokens/motion-registry.mjs`). It renders
- * nothing for a component with no row. A template page passes `tier="template"`,
- * since a template and a component can share a name (Panel, Popup). A row with
+ * nothing for a component with no row. A container page passes `tier="container"`,
+ * since a container and a component can share a name (Panel, Popup). A row with
  * a sound cell gains a Sound column.
  */
 const MotionSection = ({ component, tier }) => {
@@ -48,8 +48,8 @@ const MotionSection = ({ component, tier }) => {
 MotionSection.propTypes = {
     /** The component's name, as its registry row names it. */
     component: PropTypes.string.isRequired,
-    /** The row's tier, when a template or pattern shares its name with a component. */
-    tier: PropTypes.oneOf(['template', 'pattern', 'component']),
+    /** The row's tier, when a container or pattern shares its name with a component. */
+    tier: PropTypes.oneOf(['container', 'pattern', 'component']),
 };
 
 export default MotionSection;

@@ -167,7 +167,7 @@ function generateScalesSCSS() {
 const FRAME_LAYER_MODES = ['Medium (768px)', 'Large (1024px)', 'X-Large (1440px)'];
 
 /**
- * Figma variables with no CSS: the template switch that shows the docked
+ * Figma variables with no CSS: the container switch that shows the docked
  * sidebar layer. Code docks the sidebar with a media query instead.
  */
 const FIGMA_ONLY_FRAME_LAYERS = new Set(['sidebar-docked']);

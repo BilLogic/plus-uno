@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * `npm run check:show-code` — a template docs example's Show code is its own
+ * `npm run check:show-code` — a container docs example's Show code is its own
  * source, never a string typed beside it.
  *
- * WHY IT EXISTS. Every template example used to be written twice: live JSX,
+ * WHY IT EXISTS. Every container example used to be written twice: live JSX,
  * and a hand-typed string for Show code. Nothing tied the two, so they drifted
  * (a bar example whose snippet lost Back, a Page snippet that passed
  * `description` through a docs-only header, Panel snippets naming helpers no
- * reader could import). A template's examples now live in one `*Examples.jsx`
+ * reader could import). A container's examples now live in one `*Examples.jsx`
  * module of PLUS parts, the docs page prints each example from that module with
  * `showCode` (`storybook-docs/lib/show-code.js`), and the staging the docs add
  * (stage, window, Blanket) stays in `*Cases.jsx`, which Show code never reads.
@@ -31,7 +31,7 @@
  *   6. under the patterns folder or an AI UI page's own folder, a `DoDontPair`
  *      without both `doCode` and `dontCode`, unless its page is on `DEFERRED_PAGES`
  *      with the reason it waits. The flat AI UI pages carry live pairs that do not
- *      print; they are not read by this rule. (Template pages still hold pairs that do not print; they are a
+ *      print; they are not read by this rule. (Container pages still hold pairs that do not print; they are a
  *      separate follow-up and not read by this rule yet.)
  *
  * WHAT IT CANNOT SEE. Whether an example reads well or is the right one; that
@@ -144,7 +144,7 @@ export function summary({ repoRoot = REPO_ROOT } = {}) {
 }
 
 export const REMEDY =
-  '  -> Write the example once in the template\'s *Examples.jsx (PLUS parts only), stage it in *Cases.jsx,\n'
+  '  -> Write the example once in the container\'s *Examples.jsx (PLUS parts only), stage it in *Cases.jsx,\n'
   + '     and build CODE with showCode(examplesSource, [...names]) (storybook-docs/lib/show-code.js).';
 
 main(import.meta.url, 'check:show-code', { run, summary, remedy: REMEDY });
