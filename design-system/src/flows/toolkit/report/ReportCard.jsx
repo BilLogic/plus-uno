@@ -147,7 +147,7 @@ const ReportCard = ({ session, answers, onAnswersChange, showErrors, showRecordi
                     placeholder="Say what happened"
                     value={a.whatHappened}
                     onChange={(event) => change({ whatHappened: event.target.value })}
-                    isInvalid={showErrors && blank(a.whatHappened)}
+                    invalid={showErrors && blank(a.whatHappened)}
                     errorMessage="Say what happened"
                 />
                 <TextArea

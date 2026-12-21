@@ -61,10 +61,10 @@ const NoShowModal = ({
                     <TextArea
                         id={WHAT_HAPPENED_ID}
                         label="What happened?"
-                        isRequired
+                        required
                         rows={2}
                         value={answers.other}
-                        isInvalid={gaps.includes(WHAT_HAPPENED_ID)}
+                        invalid={gaps.includes(WHAT_HAPPENED_ID)}
                         errorMessage="Say what happened"
                         onChange={(event) => set({ other: event.target.value })}
                     />

@@ -218,7 +218,7 @@ const CalendarSyncModal = ({
                                 ) : null}
                             </SectionMessage>
                             {shown.field ? (
-                                <TextField label="Calendar link" value={feedHref} isReadOnly onFocus={(event) => event.target.select?.()} />
+                                <TextField label="Calendar link" value={feedHref} readOnly onFocus={(event) => event.target.select?.()} />
                             ) : null}
                         </div>
                     ) : null}

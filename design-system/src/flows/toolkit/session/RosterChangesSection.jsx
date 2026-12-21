@@ -264,7 +264,7 @@ const RosterChangesSection = ({ report = EMPTY_REPORT, records = [], errors = {}
             <TextField
                 label="Which class now?"
                 value={report.detail}
-                isInvalid={Boolean(errors.detail)}
+                invalid={Boolean(errors.detail)}
                 errorMessage={errors.detail}
                 autoComplete="off"
                 data-report-detail

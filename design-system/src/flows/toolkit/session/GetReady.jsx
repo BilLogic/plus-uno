@@ -73,7 +73,7 @@ const GetReady = ({ tip, checked = {}, onCheck, onLearnMore }) => {
                             id={`${ids}-${step.id}`}
                             text={step.text}
                             sub={step.sub}
-                            isChecked={Boolean(checked[step.id])}
+                            checked={Boolean(checked[step.id])}
                             onChange={(next) => onCheck?.(step.id, next)}
                         />
                     ))}

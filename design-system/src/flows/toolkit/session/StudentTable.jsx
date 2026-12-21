@@ -61,11 +61,11 @@ const nameAndTag = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', co
  * A field's StatusTag menu: the value in its tone, or "Not set", opening the
  * field's choices, each drawn as the tag it stands for.
  */
-const FieldMenu = ({ field, student, value, options, isDisabled = false, onPick, cell }) => (
+const FieldMenu = ({ field, student, value, options, disabled = false, onPick, cell }) => (
     <StatusTag
         appearance={TONE[value] ?? 'neutral'}
         aria-label={`${field} for ${student.name}: ${value ?? NOT_SET}`}
-        disabled={isDisabled}
+        disabled={disabled}
         data-cell={cell}
         menu={options.map((option) => (
             <ButtonItem key={option} isSelected={option === value} onClick={() => onPick(option)}>
@@ -82,7 +82,7 @@ FieldMenu.propTypes = {
     student: PropTypes.shape({ name: PropTypes.string.isRequired }).isRequired,
     value: PropTypes.string,
     options: PropTypes.arrayOf(PropTypes.string).isRequired,
-    isDisabled: PropTypes.bool,
+    disabled: PropTypes.bool,
     onPick: PropTypes.func.isRequired,
     cell: PropTypes.string.isRequired,
 };
@@ -143,7 +143,7 @@ const studentRow = (student, row, { onRecord, onOpenStudent }) => {
                         student={student}
                         value={engagement}
                         options={ENGAGEMENT_OPTIONS}
-                        isDisabled={!attendance}
+                        disabled={!attendance}
                         onPick={(value) => onRecord?.(student.id, { attendance, engagement: value })}
                     />
                 ),
