@@ -847,7 +847,7 @@
   status = 301
   force = true
 
-# On 2026-12-21 five parts that had a docs page each folded into the page they belong
+# On 2026-12-21 six parts that had a docs page each folded into the page they belong
 # to (Page header into Page, Dialog into Modal, the Popup component into Popup, and
 # the three table types into Table): each old docs id lands on its section.
 [[redirects]]
