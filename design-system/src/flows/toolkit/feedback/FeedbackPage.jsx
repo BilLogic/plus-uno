@@ -141,7 +141,7 @@ const ItemList = ({ title, items, openId, onOpen, itemProps }) => (
                 <FeedbackItem
                     key={item.id}
                     item={item}
-                    isOpen={openId === item.id}
+                    open={openId === item.id}
                     onOpenChange={(open) => onOpen(open ? item.id : null)}
                     {...itemProps}
                 />

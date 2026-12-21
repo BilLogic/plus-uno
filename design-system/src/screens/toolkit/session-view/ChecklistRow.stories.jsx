@@ -27,7 +27,7 @@ export const RULES = [
 const DEFAULT_PROPS = {
     text: RECORD.text,
     sub: RECORD.sub,
-    isChecked: false,
+    checked: false,
     onChange: fn(),
 };
 
@@ -92,7 +92,7 @@ export const Unchecked = {
 export const Checked = {
     tags: ['!dev'],
     name: 'Checked',
-    args: { text: JOIN.text, sub: undefined, isChecked: true },
+    args: { text: JOIN.text, sub: undefined, checked: true },
     play: async ({ canvasElement }) => {
         await expect(within(canvasElement).getByRole('checkbox', { name: JOIN.text })).toBeChecked();
     },
@@ -120,7 +120,7 @@ export const TrackedStepWaiting = {
 export const TrackedStepChecked = {
     tags: ['!dev'],
     name: 'Tracked step: checked itself',
-    args: { text: ROOM_RANGE.text, sub: ROOM_RANGE.sub, isChecked: true },
+    args: { text: ROOM_RANGE.text, sub: ROOM_RANGE.sub, checked: true },
     play: async ({ canvasElement }) => {
         await expect(within(canvasElement).getByRole('checkbox', { name: ROOM_RANGE.text })).toBeChecked();
     },
