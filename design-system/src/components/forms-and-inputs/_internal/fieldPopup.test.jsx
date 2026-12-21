@@ -25,17 +25,15 @@ const fields = [
 afterEach(async () => {
     if (document.querySelector('.plus-listbox')) {
         fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+        await waitFor(() => expect(document.querySelector('.plus-listbox')).toBeNull());
     }
-    await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-    });
     cleanup();
     vi.restoreAllMocks();
 });
 
 describe.each(fields)('%s field popup contract', (_name, field, { hugs }) => {
     it('portals above its Modal and latches a keyboard open', async () => {
-        render(<Bounded><Modal show title="Edit" onClose={() => {}}>{field()}</Modal></Bounded>);
+        render(<Bounded><Modal open title="Edit" onClose={() => {}}>{field()}</Modal></Bounded>);
         const trigger = await screen.findByRole('combobox', { name: 'Field' });
         fireEvent.keyDown(trigger, { key: 'ArrowDown' });
         const surface = document.querySelector('.plus-listbox');
