@@ -45,6 +45,11 @@ updates:
       # accepts sass 2.
       - dependency-name: sass
         update-types: [version-update:semver-major]
+      # On jsdom 31.1 to 31.3, once a test in AppFlow.test.jsx has used fake
+      # timers, every later test there stalls on its first page change. 31.0.1
+      # passes; the cause is not known. Lift this when a release passes that file.
+      - dependency-name: jsdom
+        versions: [">= 31.1.0, < 32"]
 
   # ── The Cloudflare Worker, which has its own manifest and its own runtime ──
   - package-ecosystem: npm
