@@ -10382,7 +10382,8 @@
         "Rest",
         "Hovered",
         "Pressed",
-        "Focused"
+        "Focused",
+        "LinkPreview"
       ],
       "tokens": [
         "--ds-link",
@@ -12597,8 +12598,7 @@
         "TriggerClick",
         "TriggerHover",
         "TriggerFocus",
-        "TriggerHoverAndClick",
-        "LinkPreview"
+        "TriggerHoverAndClick"
       ],
       "tokens": [
         "--anchor-width",

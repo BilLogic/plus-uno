@@ -12,7 +12,7 @@ Link: an inline navigation anchor.
 
 **Source:** `design-system/src/components/navigation/Link/Link.jsx`
 
-**Stories:** `design-system/src/components/navigation/Link/Link.stories.jsx` — Appearances, OpenInNewWindow, Interactive, Rest, Hovered, Pressed, Focused
+**Stories:** `design-system/src/components/navigation/Link/Link.stories.jsx` — Appearances, OpenInNewWindow, Interactive, Rest, Hovered, Pressed, Focused, LinkPreview
 
 **Storybook page:** `design-system/src/components/navigation/Link/Link.mdx`
 

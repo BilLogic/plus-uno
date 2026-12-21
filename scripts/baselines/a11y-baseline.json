@@ -2,20 +2,16 @@
   "why": "Accessibility rules each story violated when the record was measured. A story may stop violating a rule and never start: a new violation is fixed, or argued in that story's own parameters.a11y. The `suite` set is the size of the run the record was measured on, a floor: a shorter run has less to find.",
   "sets": {
     "stories": {
-      "entries": {
-        "design-system/src/flows/app/AppFlow.stories.jsx::Test: step forward and back inside Reflection form|color-contrast": {
-          "count": 1
-        }
-      }
+      "entries": {}
     },
     "suite": {
       "direction": "grow-only",
       "entries": {
         "storyFiles": {
-          "count": 408
+          "count": 417
         },
         "tests": {
-          "count": 3609
+          "count": 3763
         }
       }
     }
