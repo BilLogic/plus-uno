@@ -32,26 +32,3 @@ export const keepEmbeddedStoryFromScrolling = (win = window) => {
         }
     };
 };
-
-const CHANNEL_KEY = 'storybook-channel';
-
-const isChannelMessage = (data) =>
-    typeof data === 'string' ? data.includes(CHANNEL_KEY) : data?.key === CHANNEL_KEY;
-
-/**
- * A docs page takes Storybook channel messages from the manager above it only.
- * An embedded story is a whole preview of its own, and its channel posts to its
- * parent, which here is the docs page rather than the manager: its first
- * globals, light by default, would land on the docs page and switch it back
- * from dark. The capture listener runs before Storybook's own, so the message
- * never reaches it. Returns the function that removes the listener.
- */
-export const listenToTheManagerOnly = (win = window) => {
-    const dropFromEmbeddedStories = (event) => {
-        if (!event.source || event.source === win || event.source === win.parent) return;
-        if (!isChannelMessage(event.data)) return;
-        event.stopImmediatePropagation();
-    };
-    win.addEventListener('message', dropFromEmbeddedStories, true);
-    return () => win.removeEventListener('message', dropFromEmbeddedStories, true);
-};

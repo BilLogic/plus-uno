@@ -124,3 +124,24 @@ export const followHostColorModes = (win = window) => {
     win.addEventListener('pagehide', stop);
     return stop;
 };
+
+/**
+ * The channel listener that puts the toolbar's modes on <html> from the
+ * globals events, taking only the events this preview's own channel sent.
+ * A docs page that embeds a story frame (a Screen's or Flow step's live
+ * screen) also hears that frame's globals events: the frame is a preview of
+ * its own, never hears the toolbar, and announces light. Applying those would
+ * switch the docs page back from dark. Storybook calls a listener with the
+ * event as `this`, and `from` names the channel that sent it.
+ *
+ * @param {{ sender: string }} channel  this preview's channel
+ * @param {(colorMode: string, contrastMode: string) => void} [apply]
+ * @returns {(payload: object) => void}
+ */
+export const ownGlobalsHandler = (channel, apply = applyColorModes) =>
+    function fromOwnChannel(payload) {
+        if (this?.from !== undefined && this.from !== channel.sender) return;
+        const globals = payload?.globals ?? payload?.userGlobals;
+        if (!globals) return;
+        apply(globals.plusColorMode || 'light', globals.plusContrastMode || 'no-preference');
+    };

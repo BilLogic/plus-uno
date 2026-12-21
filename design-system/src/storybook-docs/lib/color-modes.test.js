@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { followHostColorModes } from './color-modes.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { followHostColorModes, ownGlobalsHandler } from './color-modes.js';
 
 /** A story frame embedded in this page, as a docs page embeds a Screen. */
 const embedFrame = () => {
@@ -38,5 +38,29 @@ describe('followHostColorModes', () => {
 
     it('leaves a frame with no docs page above it to its own toolbar', () => {
         expect(followHostColorModes(window)).toBeNull();
+    });
+});
+
+describe('ownGlobalsHandler', () => {
+    // Storybook calls a channel listener with the event as `this`; `from` names the channel that sent it.
+    const channel = { sender: 'docs-page' };
+    const deliver = (handler, from, payload) => handler.call({ from, args: [payload] }, payload);
+
+    it('applies the globals this preview set after a toolbar switch', () => {
+        const apply = vi.fn();
+        deliver(ownGlobalsHandler(channel, apply), 'docs-page', { globals: { plusColorMode: 'dark', plusContrastMode: 'more' } });
+        expect(apply).toHaveBeenCalledWith('dark', 'more');
+    });
+
+    it('ignores the light globals an embedded story frame announces', () => {
+        const apply = vi.fn();
+        deliver(ownGlobalsHandler(channel, apply), 'screen-frame', { globals: { plusColorMode: 'light' } });
+        expect(apply).not.toHaveBeenCalled();
+    });
+
+    it('reads userGlobals and defaults a missing mode to light at standard contrast', () => {
+        const apply = vi.fn();
+        deliver(ownGlobalsHandler(channel, apply), 'docs-page', { userGlobals: {} });
+        expect(apply).toHaveBeenCalledWith('light', 'no-preference');
     });
 });
