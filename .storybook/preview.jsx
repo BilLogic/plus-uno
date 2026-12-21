@@ -7,13 +7,13 @@ import { TocDocsContainer } from './docs-toc.jsx';
 import { mountDocsFab } from '../design-system/src/storybook-docs/chrome/mount-docs-fab.js';
 import { keepDocsAtTop } from '../design-system/src/storybook-docs/lib/docs-open-at-top.js';
 import { DocsOverlayBoundary } from '../design-system/src/storybook-docs/lib/docs-overlay-boundary.jsx';
-import { keepEmbeddedStoryFromScrolling } from '../design-system/src/storybook-docs/lib/embedded-story.js';
+import { EMBEDDED_PARAM, keepEmbeddedStoryFromScrolling } from '../design-system/src/storybook-docs/lib/embedded-story.js';
 import { mountInPageAnchors } from '../design-system/src/storybook-docs/lib/in-page-anchors.js';
 import BrowserFrame from '../design-system/src/storybook-docs/chrome/BrowserFrame';
 import { browserFor, ownsBrowserWindow } from '../design-system/src/storybook-docs/chrome/browserFor';
 import { pageFor } from '../design-system/src/storybook-docs/chrome/pageFor';
 import { FullPageStory, isFullPageStory } from '../design-system/src/storybook-docs/chrome/fullPageStory';
-import { applyColorModes, COLOR_SCHEME_QUERY } from '../design-system/src/storybook-docs/lib/color-modes.js';
+import { applyColorModes, COLOR_SCHEME_QUERY, followHostColorModes, ownGlobalsHandler } from '../design-system/src/storybook-docs/lib/color-modes.js';
 import { startAgentBridge } from '../design-system/src/lib/agentBridge.js';
 
 // Storybook and prototypes only: an agent can read and set ui-sdk components in the stories.
@@ -82,11 +82,20 @@ if (typeof window !== 'undefined' && addons.hasChannel?.()) {
 // The toolbar's Color mode and Contrast globals become attributes on <html>;
 // see design-system/src/storybook-docs/lib/color-modes.js.
 
+// A story embedded in a docs page (a Screen's or Flow step's live frame) is a
+// preview of its own: it never hears the toolbar, and its globals stay light.
+// It takes the docs page's modes instead of its own globals, and the docs page
+// ignores the globals events the frame sends it (see ownGlobalsHandler).
+const followsDocsPage =
+  typeof window !== 'undefined' &&
+  new URLSearchParams(window.location.search).has(EMBEDDED_PARAM) &&
+  followHostColorModes(window) !== null;
+
 /** Applies the modes before the story renders, and tracks the OS while on auto. */
 const ColorModes = ({ colorMode, contrastMode, children }) => {
-  applyColorModes(colorMode, contrastMode);
+  if (!followsDocsPage) applyColorModes(colorMode, contrastMode);
   useEffect(() => {
-    if (colorMode !== 'auto' || !window.matchMedia) return undefined;
+    if (followsDocsPage || colorMode !== 'auto' || !window.matchMedia) return undefined;
     const query = window.matchMedia(COLOR_SCHEME_QUERY);
     const onChange = () => applyColorModes(colorMode, contrastMode);
     query.addEventListener('change', onChange);
@@ -107,14 +116,10 @@ const ColorModes = ({ colorMode, contrastMode, children }) => {
 //
 // Kept on globalThis and re-attached on every module run, so an HMR edit to this
 // handler replaces the old one instead of leaving it listening.
-const fromChannel = (payload) => {
-  const globals = payload?.globals ?? payload?.userGlobals;
-  if (!globals) return;
-  applyColorModes(globals.plusColorMode || 'light', globals.plusContrastMode || 'no-preference');
-};
 if (addons.hasChannel?.()) {
   const channel = addons.getChannel();
   const previous = globalThis.__PLUS_COLOR_MODE_HANDLER__;
+  const fromChannel = followsDocsPage ? () => {} : ownGlobalsHandler(channel);
   for (const event of [SET_GLOBALS, GLOBALS_UPDATED]) {
     if (previous) channel.off(event, previous);
     channel.on(event, fromChannel);
