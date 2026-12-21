@@ -66682,6 +66682,7 @@
 				"Avatar",
 				"Button",
 				"ButtonItem",
+				"DateTag",
 				"DropdownMenu",
 				"DynamicTable",
 				"EmptyState",
@@ -66892,6 +66893,7 @@
 				"Avatar",
 				"Button",
 				"ButtonItem",
+				"DateTag",
 				"DropdownMenu",
 				"DynamicTable",
 				"EmptyState",
@@ -67065,6 +67067,7 @@
 				"Avatar",
 				"Button",
 				"ButtonItem",
+				"DateTag",
 				"DropdownMenu",
 				"DynamicTable",
 				"EmptyState",
@@ -69392,6 +69395,7 @@
 				"Avatar",
 				"Button",
 				"ButtonItem",
+				"DateTag",
 				"DropdownMenu",
 				"DynamicTable",
 				"EmptyState",
@@ -69483,7 +69487,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Template:** `Frame`, `Modal`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Table`\n",
-					"- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `Illustration`, `LinkButton`, `PageHeader`, `PopupSelect`, `SearchField`, `SectionMessage`, `Sidebar`, `StatusTag`, `Tooltip`, `VisuallyHidden`\n"
+					"- **Components:** `Avatar`, `Button`, `ButtonItem`, `DateTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `Illustration`, `LinkButton`, `PageHeader`, `PopupSelect`, `SearchField`, `SectionMessage`, `Sidebar`, `StatusTag`, `Tooltip`, `VisuallyHidden`\n"
 				]
 			}
 		},

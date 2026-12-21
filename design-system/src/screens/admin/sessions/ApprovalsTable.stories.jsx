@@ -20,7 +20,8 @@ export const ANATOMY = [
     { label: 'Filters', selector: `${Q} button:has(.plus-filter-btn__label)`, component: 'FilterButton, PopupSelect', description: 'View (To decide, Decided, Automated), Scope, School, Type, right after Search', side: 'top', at: 'end' },
     { label: 'Header row', selector: `${Q} thead tr`, component: 'DynamicTable, Checkbox', description: 'Select-all checkbox and sortable columns: Tutor, Session, Notice, Unexcused this term, Coverage, Reason', side: 'end', at: 'start' },
     { label: 'Row', selector: FIRST_ROW, component: 'DynamicTable, Checkbox, Avatar', description: 'One request: select box, tutor, session, notice, unexcused this term, coverage, reason', side: 'start', at: 'middle' },
-    { label: 'Coverage', selector: `${ROWS} .plus-status`, component: 'StatusTag or Page-specific', description: '"No lead" in a tag, or who covers it as "4 of 4"', side: 'end', at: 'middle' },
+    { label: 'Notice', selector: `${ROWS} .plus-date-tag`, component: 'DateTag', description: 'How long before the session the tutor asked, or the date a weekly change starts', side: 'top', at: 'middle' },
+    { label: 'Coverage', selector: `${ROWS} .plus-status`, component: 'StatusTag or Page-specific', description: '"No lead" or "1 short" in a tag, or a quiet "Covered"', side: 'end', at: 'middle' },
     { label: 'Decide', selector: `${ROWS} td:last-child button`, component: 'Button, default, compact', description: 'Opens the decision Panel for that row', side: 'end', at: 'middle' },
     { label: 'Footer pager', selector: `${Q} .plus-table-footer`, component: 'DynamicTable, Pagination', description: 'Row range under the table, with page controls once the queue runs past one page', side: 'end', at: 'end' },
 ];

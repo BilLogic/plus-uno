@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { FLAG_AUTO_CLOSE_MS } from '@/components';
 import SessionsPage from './SessionsPage.jsx';
-import { EXCUSED_FLAGS } from './ApprovalsTable.jsx';
+import { EXCUSED_FLAGS, coverageOf } from './ApprovalsTable.jsx';
 import { CALL_OFFS } from './fixtures.js';
 
 afterEach(() => {
@@ -57,7 +57,7 @@ describe('Flows › Admin › Sessions page', () => {
         expect(screen.queryByRole('menuitem', { name: 'Extend schedule' })).toBeNull();
     });
 
-    it('lists Sam’s three call-offs, least notice first, with the rule note', () => {
+    it('lists Sam’s three call-offs, soonest session first, with the rule note', () => {
         render(<SessionsPage />);
         expect(screen.getByRole('heading', { level: 2, name: 'Approvals' })).toBeInTheDocument();
         expect(screen.getByText('Under 12 h and recurring call-offs you decide. One-time 12 h or more is approved automatically.')).toBeInTheDocument();
@@ -70,9 +70,15 @@ describe('Flows › Admin › Sessions page', () => {
         for (const name of ['Tutor', 'Session', 'Notice', 'Unexcused this term', 'Coverage', 'Reason']) {
             expect(within(queueTable()).getByRole('columnheader', { name: new RegExp(`^${name}`) })).toBeInTheDocument();
         }
-        expect(within(queueTable()).getByRole('columnheader', { name: /^Notice/ })).toHaveAttribute('aria-sort', 'ascending');
+        expect(within(queueTable()).getByRole('columnheader', { name: /^Session/ })).toHaveAttribute('aria-sort', 'ascending');
         expect(within(queueTable()).getByText('No lead')).toBeInTheDocument();
-        expect(within(queueTable()).getByText('Every Fri 1:40 PM · weekly')).toBeInTheDocument();
+        expect(within(queueTable()).getByText('Fridays 1:40 PM')).toBeInTheDocument();
+        expect(within(queueTable()).queryByText(/weekly$/)).toBeNull();
+        expect(within(queueTable()).queryByText(/^Every/)).toBeNull();
+        const sixHours = within(queueTable()).getAllByText('6 h before');
+        expect(sixHours).toHaveLength(2);
+        sixHours.forEach((tag) => expect(tag.closest('.plus-date-tag')).toHaveClass('plus-date-tag--warning'));
+        expect(within(queueTable()).getByText('From Nov 27').closest('.plus-date-tag')).toHaveClass('plus-date-tag--neutral');
         expect(screen.getByText('1–3 of 3')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'View: To decide' })).toBeInTheDocument();
         expect(within(queueTable()).getByRole('checkbox', { name: 'Select all rows' })).toBeInTheDocument();
@@ -140,11 +146,65 @@ describe('Flows › Admin › Sessions page', () => {
         expect(tutorNames()).toEqual(['Amelia Blue', 'Nina Becker', 'Diego Alvarez']);
     });
 
-    it('sorts Session by when it starts', async () => {
+    it('sorts Session by when it starts, soonest first, and back the other way', async () => {
         const user = userEvent.setup();
         render(<SessionsPage defaultScope="all" />);
-        await user.click(within(queueTable()).getByRole('button', { name: /^Session/ }));
         expect(tutorNames()).toEqual(['Amelia Blue', 'Lila Richardson', 'Nina Becker', 'Sara Novak', 'Rhea Patel', 'Diego Alvarez']);
+        await user.click(within(queueTable()).getByRole('button', { name: /^Session/ }));
+        expect(tutorNames()).toEqual(['Diego Alvarez', 'Rhea Patel', 'Nina Becker', 'Sara Novak', 'Lila Richardson', 'Amelia Blue']);
+    });
+
+    it('sorts Notice with the least notice first', async () => {
+        const user = userEvent.setup();
+        render(<SessionsPage defaultScope="all" />);
+        await user.click(within(queueTable()).getByRole('button', { name: /^Notice/ }));
+        expect(within(queueTable()).getByRole('columnheader', { name: /^Notice/ })).toHaveAttribute('aria-sort', 'ascending');
+        expect(tutorNames()).toEqual(['Lila Richardson', 'Sara Novak', 'Amelia Blue', 'Nina Becker', 'Diego Alvarez', 'Rhea Patel']);
+    });
+
+    it('works Coverage out from the seats, and sorts problems first', async () => {
+        const user = userEvent.setup();
+        render(<SessionsPage defaultScope="all" />);
+        const table = within(queueTable());
+        const coverageOfRow = (name) => {
+            const row = screen.getByRole('button', { name: `Decide ${name}` }).closest('tr');
+            return within(row).getByText(/^(No lead|\d+ short|Covered)$/);
+        };
+        expect(coverageOfRow('Amelia Blue')).toHaveTextContent('No lead');
+        expect(coverageOfRow('Amelia Blue').closest('.plus-status')).toHaveClass('plus-status--warning');
+        for (const name of ['Diego Alvarez', 'Rhea Patel']) {
+            expect(coverageOfRow(name)).toHaveTextContent('1 short');
+            expect(coverageOfRow(name).closest('.plus-status')).toHaveClass('plus-status--warning');
+        }
+        for (const name of ['Nina Becker', 'Sara Novak', 'Lila Richardson']) {
+            expect(coverageOfRow(name)).toHaveTextContent('Covered');
+            expect(coverageOfRow(name).closest('.plus-status')).toBeNull();
+        }
+        await user.click(table.getByRole('button', { name: /^Coverage/ }));
+        expect(tutorNames()).toEqual(['Amelia Blue', 'Diego Alvarez', 'Rhea Patel', 'Nina Becker', 'Sara Novak', 'Lila Richardson']);
+    });
+
+    it('reads coverage with no lead first, then the most seats short', () => {
+        const noLeadAndShort = coverageOf({ noLead: true, seats: 6, filled: 4 });
+        expect(noLeadAndShort.label).toBe('No lead');
+        const twoShort = coverageOf({ seats: 6, filled: 4 });
+        const oneShort = coverageOf({ seats: 6, filled: 5 });
+        const covered = coverageOf({ seats: 4, filled: 4 });
+        expect(twoShort.label).toBe('2 short');
+        expect(twoShort.rank).toBeLessThan(oneShort.rank);
+        expect(noLeadAndShort.rank).toBeLessThan(twoShort.rank);
+        expect(oneShort.rank).toBeLessThan(covered.rank);
+        expect(covered).toEqual(expect.objectContaining({ label: 'Covered', warns: false }));
+        expect(Number.isFinite(noLeadAndShort.rank)).toBe(true);
+    });
+
+    it('shows a weekly tutor’s real unexcused count in the Panel and the row', async () => {
+        const user = userEvent.setup();
+        render(<SessionsPage callOffs={CALL_OFFS.map((c) => (c.id === 'diego-alvarez' ? { ...c, unexcused: 2 } : c))} />);
+        const row = screen.getByRole('button', { name: 'Decide Diego Alvarez' }).closest('tr');
+        expect(within(row).getByText('2')).toBeInTheDocument();
+        const p = await openRequest(user, 'Diego Alvarez');
+        expect(p.getByText('2 unexcused this term')).toBeInTheDocument();
     });
 
     it('opens a call-off in the Panel with its staffing, reason and this term', async () => {

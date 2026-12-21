@@ -33,8 +33,9 @@ export const NO_HISTORY = [{ date: 'Sep 14', what: 'No call-offs before this one
  * - `when` reads in the table; `startsAt` is the session's start (for a weekly
  *   change, its first session from `startsFrom`), local time, and sorts it.
  * - `schoolShort` is the school as Flags and decisions name it.
- * - `notice` reads in the table; `noticeHours` sorts it (a weekly change sorts last).
- * - `coverage` reads in the table, in a warning tag when `coverageWarns`.
+ * - `noticeHours` reads in the table and sorts it (a weekly change sorts last).
+ * - `seats`: the tutors the session needs; `filled`: the tutors it has without this one.
+ *   The table works Coverage out from them and `noLead`.
  * - `noLead`: the session has no lead without this tutor; `fillIn` is the tutor
  *   signed up who has led before, and `startsIn` how soon the session starts.
  * - `filledBy`: a fill-in already took the seat.
@@ -49,11 +50,10 @@ export const CALL_OFFS = [
         school: 'Garfield Middle',
         schoolShort: 'Garfield',
         startsAt: '2026-11-19T14:10',
-        notice: '6 h',
         noticeHours: 6,
         unexcused: 0,
-        coverage: 'No lead',
-        coverageWarns: true,
+        seats: 5,
+        filled: 5,
         noLead: true,
         reason: 'Exam moved to this afternoon.',
         asked: '7:40 AM',
@@ -71,10 +71,10 @@ export const CALL_OFFS = [
         school: 'Lincoln Middle',
         schoolShort: 'Lincoln',
         startsAt: '2026-11-19T15:30',
-        notice: '6 h',
         noticeHours: 6,
         unexcused: 1,
-        coverage: '4 of 4',
+        seats: 4,
+        filled: 4,
         reason: 'Family emergency.',
         asked: '9:05 AM',
         staffing: '4 of 4 · Leah Park fills in',
@@ -90,10 +90,10 @@ export const CALL_OFFS = [
         school: 'Carver Middle',
         schoolShort: 'Carver',
         startsAt: '2026-11-19T15:30',
-        notice: '5 h',
         noticeHours: 5,
         unexcused: 0,
-        coverage: '5 of 5',
+        seats: 5,
+        filled: 5,
         reason: 'Exam review moved to today.',
         asked: '10:30 AM',
         staffing: '5 of 5 without her · 1 lead',
@@ -107,10 +107,10 @@ export const CALL_OFFS = [
         school: 'Adams Middle',
         schoolShort: 'Adams',
         startsAt: '2026-11-19T14:30',
-        notice: '4 h',
         noticeHours: 4,
         unexcused: 3,
-        coverage: '4 of 4',
+        seats: 4,
+        filled: 4,
         reason: 'Club event.',
         asked: '10:25 AM',
         staffing: '4 of 4 without her',
@@ -124,11 +124,10 @@ export const CALL_OFFS = [
         school: 'Carver Middle',
         schoolShort: 'Carver',
         startsAt: '2026-11-27T13:40',
-        notice: 'From Nov 27',
         noticeHours: Number.MAX_SAFE_INTEGER,
         unexcused: 0,
-        coverage: '5 of 6',
-        coverageWarns: true,
+        seats: 6,
+        filled: 5,
         reason: 'New lab section on Fridays.',
         asked: 'Nov 17',
         startsFrom: 'Nov 27',
@@ -144,10 +143,10 @@ export const CALL_OFFS = [
         school: 'Garfield Middle',
         schoolShort: 'Garfield',
         startsAt: '2026-11-27T08:10',
-        notice: 'From Nov 27',
         noticeHours: Number.MAX_SAFE_INTEGER,
         unexcused: 0,
-        coverage: '5 of 6',
+        seats: 6,
+        filled: 5,
         reason: 'Internship hours.',
         asked: 'Nov 18',
         startsFrom: 'Nov 27',
