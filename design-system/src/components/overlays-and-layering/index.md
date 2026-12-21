@@ -7,13 +7,13 @@ authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[Popup](Popup/index.md)** — Popup: a small panel of secondary content anchored to a control, text or a short list and never a form.
+- **[Popup](Popup/index.md)** — Use `Popup` for a small panel of secondary content anchored to a control: a definition, a preview or a short list. Its body is text or a short list, never a form. It holds more than a `Tooltip` and less than a `Modal`, and unlike a modal it does not take the page.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [Popup](Popup/index.md) | 20 | ✕ | ✕ | ✕ |
+| [Popup](Popup/index.md) | 20 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 0/1 (0%) · Correct/incorrect 0/1 (0%) · Accessibility 0/1 (0%)
+**Authored coverage:** When to use 1/1 (100%) · Correct/incorrect 1/1 (100%) · Accessibility 1/1 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

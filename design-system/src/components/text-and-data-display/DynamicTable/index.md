@@ -4,6 +4,12 @@
 
 Dynamic table. A table people sort, page or act on, built on the table shell: its `footer` and `emptyState` slots, sortable `HeadCell`s in the head row and the shared `TableRow` and `TableCell` parts in the body. - **Data.** `head` is one object, `{ cells }`, never a list: `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }` cell per column. `rows` is `{ key, cells, onClick }` with one `{ key, content }` per column. A column sorts by its cells' `key`. - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as the column's header for assistive technology and draws nothing, for a column of row buttons. The cell keeps its width. A sortable column stays operable: its sort arrow shows and the button is named by the hidden text. - **Stateful or stateless.** Left alone it holds its own sort and page, seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass `sortKey` and `sortOrder`, or `page`, and the page owns that state: the table reports a press through `onSort` or `onSetPage` and draws only what it is given. With `totalRows`, `rows` is already the current page (paged on a server) and the footer counts against `totalRows`. - **States.** `default`, `empty`, `no results`, `loading`, `refreshing` and `error`. `empty` and `no results` replace the whole table (no head row, footer or pagination) with `EmptyState`; `loading` and `error` keep the head row and swap the body for one message row; `refreshing` keeps the rows at the loading opacity under a spinner. `isLoading` and an empty `rows` choose the state on their own; `state` names one outright (`no results` and `error` are only ever named). - **Selection.** `isSelectable` adds a checkbox column as wide as the row is tall: "Select row N" on each row, "Select all rows" in the head, which is checked when every row on the page is selected and mixed when only some are. A selected row carries `aria-selected` and the selected fill. The keys come back through `onSelectionChange`; pass `selectedRowKeys` to own them. - **Bulk bar.** While rows are selected, the head row becomes the bulk bar: select-all stays in its cell, and one cell across the columns says "N selected" and holds `bulkActions` at the start. The labels cross-fade in place and the row keeps its height. There is no Clear: the checkboxes clear the selection, and the head row comes back when none are left. - **Sticky header and frozen column.** `stickyHeader` pins the head row inside the table's own scroll region, bounded by `maxHeight`. `isFrozen` pins the first column (with the checkboxes, the title column beside them) on an opaque surface, with a stronger divider and the overflow shadow only while the table is scrolled sideways. - **Width.** Under the content minimum the table scrolls sideways instead of squeezing. The first column fills the room from a minimum width and the rest size to their content: text that truncates stops at a cap and ends in an ellipsis; wrapping cells, head labels, tags and buttons are not capped. A head cell's `width` turns this off; `isFixedSize` holds every column to its set width. Put the main text column first: it takes the room. With set widths the table is never narrower than its columns add up to (a column with no `width` counts its `minWidth`, or the shared minimum): under that it scrolls sideways.
 
+How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
+
+`StaticTable`, `DynamicTable` and `TreeTable` are the components for the three table kinds; the template takes any of them.
+
+The examples on this page follow the toolbar's Color mode switch.
+
 Also asked as: data table, interactive table.
 
 **Import:** `import { DynamicTable } from '@/components';`
@@ -16,7 +22,38 @@ Also asked as: data table, interactive table.
 
 **Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, SortableHeadCells, Rest, Hovered, Pressed, Focused, DisabledRow, WrappedHeaders, HiddenColumnHeader, Interactive, Overflow, ResizableColumns, WrappedRows, WrappedHeadRow, FocusRingInCells, ErrorView
 
+**Storybook page:** `design-system/src/templates/Table/Table.mdx`
+
 **Motion:** change `spatial.fast` + `appearance.fast` · roster `spatial.fast` + `appearance.fast`, sound `sound.roster`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
+
+## Usage
+
+Use `DynamicTable` for a table of sessions or records where people act on the
+data: sort a column, filter or search the rows, select some for a bulk action,
+or split a long result across numbered pages. It holds its own sort and page until the page passes `sortKey` or `page`.
+
+`head` is one object with `cells`, never a list of columns:
+
+```jsx
+<DynamicTable
+    label="Sessions"
+    head={{
+        cells: [
+            { key: 'student', content: 'Student', isSortable: true },
+            { key: 'date', content: 'Date', isSortable: true },
+        ],
+    }}
+    rows={[
+        {
+            key: 'ava',
+            cells: [
+                { key: 'Ava Thompson', content: 'Ava Thompson' },
+                { key: 20261102, content: 'Nov 2' },
+            ],
+        },
+    ]}
+/>
+```
 
 ## Motion
 
@@ -27,9 +64,86 @@ DynamicTable reads these motion tokens and no literal duration or curve.
 | change | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | Rows are added, removed and reordered; sort is Reorder, a filter is Swap content. Ticking rows cross-fades the head row into the bulk bar, same height, nothing slides. |  |
 | roster | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | A student joins or leaves the session roster: the row is added or removed. | `sound.roster` on land: in a session; changes within 2 s play once |
 
+## Best practices
+
+### Give a column a sortable key. {#give-a-column-a-sortable-key}
+
+A date needs a key that sorts, such as `20261024`, and its readable text as `content`.
+
+Do: A key per cell sorts chronologically rather than alphabetically.
+Don't: No key, so the formatted strings sort alphabetically instead.
+
+### Say what an empty table is for. {#say-what-an-empty-table-is-for}
+
+`empty` and `no results` replace the whole table (header row, footer and pagination included) with `EmptyState`. Word the message with `emptyView`.
+
+Do: A message that says what is missing and what happens next.
+Don't: No data, with no hint of why.
+
+### Page a long list, and truncate each cell. {#page-a-long-list-and-truncate-each-cell}
+
+The table shows one page and never grows with the list. A cell longer than its column ends in an ellipsis with a Tooltip while it is clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+
+### Page on the server when the list is long. {#page-on-the-server-when-the-list-is-long}
+
+With `totalRows`, `rows` is the current page only (`rowsPerPage`), and the footer counts against the total.
+
+Do: One page of rows, counted against the total.
+Don't: The whole list loaded to page on the screen, when it is thousands of rows.
+
+## Accessibility
+
+- **Sorting is announced.** A sortable header carries `aria-sort` (`none`, `ascending` or `descending`) and holds a real button, so a keyboard reaches it with Tab and a press asks for the next sort.
+- **Focus is a ring.** The ring is inset in the cell and focus never changes the fill.
+- **A scroll region is reachable.** While the rows overflow it, sideways or past `maxHeight`, the region takes a tab stop and is a region named by the table's label, so the arrow keys scroll it; a table that fits takes neither.
+- **The arrow is decorative.** The sort state is in `aria-sort`, so color and the arrow never carry it alone.
+- **A disabled row is announced.** It is `aria-disabled` and takes no pointer events.
+- **Row selection is named and announced.** Each checkbox is "Select row N" and the head's is "Select all rows", mixed when only some rows are selected; a status says how many are selected, from the first one. The bulk bar's count is not announced a second time.
+- **The row checkboxes are one Tab stop.** Tab reaches them once; Up and Down, Home and End move between them, Space toggles, Shift+Up and Shift+Down or a Shift press select a range, and Ctrl or Cmd+A selects every row on the page. "Select all rows" keeps its own Tab stop.
+- **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (64 and 960 px). Each change is announced, like "Student column, 240 wide."
+- **An agent reads and acts on the table.** It finds the table by its name (the `label` or the caption) and reads the selected rows, sort, page and column widths. It can set each of them too, through the same handlers as a person, so `onSelectionChange`, `onSort`, `onSetPage` and `onColumnWidthsChange` hear it.
+
 ## Related
 
 Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
+
+## Parts
+
+1. **Head cell.** A label with an optional type icon; a sortable one holds a button across the whole cell.
+2. **Sort arrow.** `12` tall; hidden until hover or focus, kept once sorted.
+3. **Row.** Cells in a band, with hover and selected grounds.
+4. **Footer.** States the range on a table that pages.
+5. **Message row.** The `loading` and `error` states, spanning every column under the head row. `empty` and `no results` replace the whole table with `EmptyState`.
+6. **Checkbox column.** With `isSelectable`: as wide as the row is tall, select-all in the head.
+7. **Bulk bar.** While rows are selected, the head row itself: select-all in its cell, then the count and `bulkActions` in one cell across the columns. The labels cross-fade in place and the row keeps its height.
+8. **Frozen column.** With `isFrozen`: an opaque first column with a stronger divider while scrolled sideways.
+9. **Resize handle.** With `isResizable` on a head cell: a separator on the column's end edge, as tall as the head cell. It shows a line on hover, drag and focus. The last column has none.
+
+#### States
+
+| State | What changes |
+| --- | --- |
+| Rest | Head cells clear; sorted columns keep their arrow. |
+| Hovered | A sortable head cell takes the subtle hovered ground and shows its arrow. |
+| Pressed | A sortable head cell takes the subtle pressed ground. |
+| Focused | The sort button shows the focus ring inset; focus is never a fill. |
+| Disabled | A row takes the disabled ink and ignores the pointer; there is no disabled sort. |
+| Rows selected | The head row becomes the bulk bar, at the same height; selected rows keep the selected ground. |
+
+#### Tokens
+
+| Part | Token |
+| --- | --- |
+| Head cell hovered, pressed | `--ds-background-neutral-subtle-hovered`, `--ds-background-neutral-subtle-pressed` |
+| Row hovered, pressed | `--ds-background-neutral-subtle-hovered`, `--ds-background-neutral-subtle-pressed` |
+| Selected row | `--ds-background-selected` and its states |
+| Disabled row | `--ds-text-disabled` |
+| Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
+| Cell padding | `--table-pad-x-cell`, `--table-pad-y-cell` |
+| Footer slot (Table) | `--table-inline`, `--table-footer-height` |
+| Footer the shell draws (Dynamic/Tree) | `--stack-md` |
+| Empty state box | `--table-empty-surface`, `--table-empty-radius` |
+| Ring | `--ds-border-focused`, `--focus-ring-width` |
 
 ## Props
 
@@ -88,8 +202,4 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `Facts` · `He
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
-<!-- authored coverage: whenToUse=no correctIncorrect=no accessibility=no -->
-
-> No authored guidance yet: when to use, correct/incorrect, and accessibility
-> are unwritten for this component. Nothing above tells you whether
-> reaching for `DynamicTable` is the right call, only what it accepts.
+<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

@@ -13,7 +13,7 @@ authored half, counted rather than assumed.
   - For a message scoped to one region of the page that stays until resolved or dismissed, use `SectionMessage`.
   - For a timed confirmation that something already happened, use `Flag`.
   - For a short note tied to one control or field, use `Popup` or `Tooltip`.
-- **[Dialog](Dialog/index.md)** — The dialog panel itself: header (title, optional description, header actions, close button, or custom header / tabs), scrolling body, and optional footer slots. Sizes from the screen grid (`4-col · 6-col · 8-col · 10-col`) and renders inline with no Blanket and no modal behavior. For a blocking overlay dialog with Blanket, portal, focus trap, Escape and scroll lock, use the `Modal` container from `@/templates`.
+- **[Dialog](Dialog/index.md)** — Use `Dialog` as the panel inside the Modal container, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` container from `@/templates`.
 - **[EmptyState](EmptyState/index.md)** — Use `EmptyState` when a view, panel, card or table has no content yet, in place of a blank area or a bare "No results". It carries a picture, a header, one line and one primary action.
   - For a rejected form submit at the top of a form, use `SectionMessage`.
   - For a background failure such as a sync or autosave that failed out of sight, use `Flag`.
@@ -45,7 +45,7 @@ authored half, counted rather than assumed.
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
 | [Banner](Banner/index.md) | 5 | ✅ | ✅ | ✅ |
-| [Dialog](Dialog/index.md) | 24 | ✕ | ✕ | ✕ |
+| [Dialog](Dialog/index.md) | 24 | ✅ | ✅ | ✅ |
 | [EmptyState](EmptyState/index.md) | 8 | ✅ | ✅ | ✅ |
 | [Flag](Flag/index.md) | 22 | ✅ | ✅ | ✅ |
 | [InlineMessage](InlineMessage/index.md) | 11 | ✅ | ✅ | ✅ |
@@ -54,7 +54,7 @@ authored half, counted rather than assumed.
 | [Spotlight](Spotlight/index.md) | 12 | ✅ | ✅ | ✅ |
 | [Tooltip](Tooltip/index.md) | 10 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 8/9 (89%) · Correct/incorrect 8/9 (89%) · Accessibility 8/9 (89%)
+**Authored coverage:** When to use 9/9 (100%) · Correct/incorrect 9/9 (100%) · Accessibility 9/9 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

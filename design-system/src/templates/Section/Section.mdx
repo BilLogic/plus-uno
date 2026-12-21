@@ -27,9 +27,7 @@ import {
     TitleInViewsRow,
     TitleRowAboveHeaderRows,
     FiltersInHeader,
-    FramedTable,
     OneTablePerSection,
-    PlainTable,
     SecondToolbar,
     TwoTables,
     CODE,
@@ -192,7 +190,7 @@ Drag the width through 960 and 768. <PlannedTag /> From 960 the filter side sits
 
 ## Section with a table
 
-<ComponentExample of={SectionStories.WithTable} title="Section with a table" description="The Section header carries the title, the action, Search, the filters and the count; the table spans the Section under it and keeps no toolbar of its own." />
+<ComponentExample of={SectionStories.WithTable} title="Header and table" description="The Section header carries the title, the action, Search, the filters and the count; the table spans the Section under it and keeps no toolbar of its own." />
 
 A table spans its Section, and its first and last cells sit flush with the Section edge. The header carries the views, then Search and the "Field: value" filters, with the record count at the end of that row. The bulk bar never sits in the header: while rows are selected, a Dynamic table's head row becomes it, so the header rows stay put. Empty and no results replace the whole table so the header stays usable; loading and error states happen inside the table, under its head row. Paging stays under the rows, inside the same Section. Which table to use is on <DocsLink id="components-text-and-data-display-table">Table</DocsLink>.
 
@@ -423,19 +421,6 @@ A padded box with a fill is a Card. A Section takes no fill and no pad, so a par
 A subsection is an h3. A Section that already has views holds subsections without them.
 
 The table's empty state replaces the whole table, by the Empty pattern; elevation and fills follow <DocsLink id="foundations-visual-elevation-overview">Elevation</DocsLink>.
-
-### Put a plain table in a Section.
-
-<RuleTag kind="review" />
-
-<DoDontPair
-    doExample={<PlainTable />}
-    doCode={CODE.PlainTable}
-    doCaption="The table spans the Section under its header: no frame, no card, no padding of its own."
-    dontExample={<FramedTable />}
-    dontCode={CODE.FramedTable}
-    dontCaption="The table sits inside its own frame with padding; it stops lining up with the Section and the Section header."
-/>
 
 ### Put nothing between the Section header and a table's head row.
 

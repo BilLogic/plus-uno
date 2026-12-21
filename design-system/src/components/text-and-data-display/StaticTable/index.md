@@ -4,6 +4,12 @@
 
 The Static table: a fixed grid people read. Rows rest or are highlighted (`rowStates`); there is nothing to sort, select, page or expand, so it takes no hover and no row click. Reach for the Dynamic table when rows act or people work the data. Takes `headers` and `rows`, plus `size`, `frame`, `titleColumn`, `summary`, `verticalLines` and `striped`.
 
+How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
+
+`StaticTable`, `DynamicTable` and `TreeTable` are the components for the three table kinds; the template takes any of them.
+
+The examples on this page follow the toolbar's Color mode switch.
+
 Also asked as: basic table.
 
 **Import:** `import { StaticTable } from '@/components';`
@@ -14,9 +20,74 @@ Also asked as: basic table.
 
 **Stories:** `design-system/src/components/text-and-data-display/StaticTable/StaticTable.stories.jsx` — Overview, Striped, Bordered, Sizes, FramedAndLines, Cells, RowStates, Summary, Static, HeadCells, Rest, Hovered, Pressed, Focused, Disabled, Invalid, Interactive, Overflow, OverflowWrappedHeader
 
+**Storybook page:** `design-system/src/templates/Table/Table.mdx`
+
+## Usage
+
+Use `StaticTable` for a grid people only read: a record, a summary, a rate
+card.
+
+## Best practices
+
+### Right-align numbers. {#right-align-numbers}
+
+Do: Numbers align by their digits, so the amounts line up.
+Don't: Left-aligned numbers do not line up.
+
+### Name the record in one column. {#name-the-record-in-one-column}
+
+Do: `titleColumn` marks the one column that names the row.
+Don't: Emphasis on every cell, so nothing stands out.
+
+### Let a cell longer than its column end in an ellipsis with a Tooltip. {#let-a-cell-longer-than-its-column-end-in-an-ellipsis-with-a-tooltip}
+
+The Tooltip is on only while the cell is clipped, and the row keeps its height. A header wraps by default; one that must stay on one line sets `shouldTruncate`. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+
+### Keep a cell to one line. {#keep-a-cell-to-one-line}
+
+Do: Long text truncates with an ellipsis and shows in full in a tooltip.
+Don't: Every cell wrapped, so rows grow uneven.
+
+## Accessibility
+
+- **It is a real table.** Headers are `th` in a `thead`, so a screen reader announces the column for each cell.
+- **Rows are not controls.** Nothing in a Static table takes focus; a table people interact with is a Dynamic table.
+- **State is not color alone.** A selected row sets `aria-selected`, a disabled row `aria-disabled`.
+- **Truncated text keeps its full value.** A cell that ends in an ellipsis shows the whole text in a tooltip.
+
 ## Related
 
 Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
+
+## Parts
+
+1. **Head cell.** A label with an optional type icon.
+2. **Row.** Cells in a band; rest, highlighted, selected or disabled.
+3. **Cell.** Text, a number, an icon or any node, with optional secondary text and an `elemBefore` slot.
+4. **Summary row.** One calculation per column, muted, with no rule under it.
+
+#### States
+
+| State | What changes |
+| --- | --- |
+| Rest | Clear row; a striped table shades alternate rows. |
+| Hovered | Not applicable; a Static table never hovers. |
+| Pressed | Not applicable; a Static table never presses. |
+| Focused | Not applicable; a row is not a control. |
+| Disabled | Disabled ink, no pointer events, `aria-disabled`. |
+| Invalid | A cell with `state: 'error'` takes the danger ink. |
+
+#### Tokens
+
+| Part | Token |
+| --- | --- |
+| Selected row | `--ds-background-selected` |
+| Highlighted row | `--ds-background-warning-bold` washed |
+| Disabled ink | `--ds-text-disabled` |
+| Error ink | `--ds-text-danger` |
+| Hairlines | `--ds-border` |
+| Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
+| Cell padding | `--table-pad-x-cell`, `--table-pad-y-cell` |
 
 ## Props
 
@@ -46,8 +117,4 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
-<!-- authored coverage: whenToUse=no correctIncorrect=no accessibility=no -->
-
-> No authored guidance yet: when to use, correct/incorrect, and accessibility
-> are unwritten for this component. Nothing above tells you whether
-> reaching for `StaticTable` is the right call, only what it accepts.
+<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

@@ -36,6 +36,42 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
 export const trail = [{ text: 'Students', href: '#' }];
 
+export const foldedFigmaMeta = {
+  "PageHeader": {
+    "source": "design-system/src/components/layout-and-structure/PageHeader/PageHeader.jsx",
+    "mdxPath": "design-system/src/templates/Page/Page.mdx",
+    "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/layout-and-structure/PageHeader",
+    "figma": {
+      "fileKey": "PHmUnivNcuL93FFbW41iQO",
+      "sets": [
+        {
+          "id": "page-header",
+          "name": "Page header",
+          "componentSetNodeId": "20622:81",
+          "key": "a0255b031873a2d36246e0018222e1c46c3fc917",
+          "keyType": "COMPONENT",
+          "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20622-81",
+          "source": "node-chart",
+          "status": "verified",
+          "isComponentSet": false
+        }
+      ],
+      "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-2827"
+    },
+    "view": {
+      "prefix": "Page header",
+      "rules": [
+        "Show the trail on nested pages.",
+        "Name the page in a word or two.",
+        "Use only the parts the page needs.",
+        "Pass the title through `title` or `children`, not both.",
+        "Pass `titleAs=\"h2\"` when the header sits below another page title.",
+        "Reach for `disableTitleStyles` only when the title is not plain text."
+      ]
+    }
+  }
+};
+
 <Meta of={PageStories} tags={['dev']} />
 
 <DocsLanding

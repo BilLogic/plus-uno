@@ -4,6 +4,8 @@
 
 The dialog panel itself: header (title, optional description, header actions, close button, or custom header / tabs), scrolling body, and optional footer slots. Sizes from the screen grid (`4-col · 6-col · 8-col · 10-col`) and renders inline with no Blanket and no modal behavior. For a blocking overlay dialog with Blanket, portal, focus trap, Escape and scroll lock, use the `Modal` container from `@/templates`.
 
+A dialog for one task before anything else can happen, centered over a Blanket. Four types: Passive, Active, Acknowledge and Steps. The inline type, Dialog, sits in the page flow with no Blanket.
+
 Also asked as: dialog panel, dialog layout.
 
 **Import:** `import { Dialog } from '@/components';`
@@ -16,9 +18,124 @@ Also asked as: dialog panel, dialog layout.
 
 **Stories:** `design-system/src/components/messaging/Dialog/Dialog.stories.jsx` — Width4Col, Width6Col, Width8Col, Width10Col, HeightHug, HeightFill, HeaderOptions, WithoutCloseButton, Tabs, Loading, Content, Layout, Interactive, Overview, FooterLayouts, SizeToContent, Rest, Hovered, Pressed, Focused, Overflow, TestBodyFieldFocusRing, TestBodyScrollbar
 
+**Storybook page:** `design-system/src/templates/Modal/Modal.mdx`
+
+## Usage
+
+Use `Dialog` as the panel inside the Modal container, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` container from `@/templates`.
+
+The footer runs on `FooterActions`: pass `primaryButton` and `secondaryButton`
+as objects for a `50/50` pair (or `primaryButton` alone for the right half), or
+pass `footer` with `<FooterActions>` for three actions or a leading action
+(a `danger` side action or a link).
+
+#### Width guidance
+
+`width` takes a step of `DIALOG_WIDTHS` (4-col · 6-col · 8-col · 10-col): that
+many columns of the screen grid plus the dialog pad.
+
+| Width | When to use | `DIALOG_WIDTH_PX` at 768 · 1024 · 1280 |
+| --- | --- | --- |
+| 4-col | A compact confirmation. | 269 · 355 · 440 |
+| 6-col | A confirmation or a short question. | 392 · 520 · 648 |
+| 8-col | A short form. | 515 · 685 · 856 |
+| 10-col | A table or an editor. | 637 · 851 · 1064 |
+
+`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--dialog-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.
+
+The width grows with the screen, never shrinks, and ignores the Sidebar. The
+height hugs its content up to the screen's height;
+`height="fill"` sits at that height.
+
+## Best practices
+
+### Size the Dialog to its content with a step of `DIALOG_WIDTHS`. {#size-the-dialog-to-its-content-with-a-step-of-dialogwidths}
+
+A short confirmation takes `6-col`, a short form `8-col`, a table or an editor
+`10-col`. A step grows with the screen; a fixed number keeps one size on every
+screen.
+
+Do: The narrowest step for a short question.
+Don't: The widest step around one sentence.
+
+### Keep Close on a Dialog unless the person has to answer it. {#keep-close-on-a-dialog-unless-the-person-has-to-answer-it}
+
+An informational `Dialog` keeps its close button; `showCloseButton={false}` is
+for a decision that has to be answered from the footer.
+
+Do: Close stays on an informational dialog.
+Don't: No way out of an informational dialog.
+
+### Add `dividers` when the Dialog body scrolls. {#add-dividers-when-the-dialog-body-scrolls}
+
+The rules mark where the header and footer stay put while the body scrolls; a
+short body reads cleaner without them.
+
+Do: Dividers around a scrolling body.
+Don't: Dividers around a short body.
+
+### Give the Dialog footer a button. {#give-the-dialog-footer-a-button}
+
+`showBottomButtons` defaults to true, and the footer renders only when
+`primaryButton`, `secondaryButton` or `footer` is given; describe the actions as
+objects and the component renders the `FooterActions` pair.
+
+Do: A confirm dialog passes primaryButton for its decision.
+Don't: A confirm dialog with no footer action.
+
+### Let a title longer than the Dialog wrap. {#let-a-title-longer-than-the-dialog-wrap}
+
+A title takes more lines and never ends in an ellipsis; the close button keeps its place. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+
+### Use `Modal` from `@/templates` when a task needs a Blanket and focus trap. {#use-modal-from-templates-when-a-task-needs-a-blanket-and-focus-trap}
+
+`Dialog` draws the panel inline; `Modal` places it on a Blanket with ui-sdk
+focus management, Escape dismissal and scroll lock.
+
+Do: Use `Modal` for live overlay confirmations and short forms.
+
+Don't: Render a bare `Dialog` over page content on your own.
+
+## Accessibility
+
+- **The close button is labeled `Close`**, hard-coded. Its icon is
+  `aria-hidden`. `showCloseButton={false}` removes it.
+- **The title is the dialog's h1 and its accessible name**, through
+  `aria-labelledby`: the panel reads as its own page. The `description`
+  describes it, through `aria-describedby`. A `Dialog` with no title takes
+  `ariaLabel`.
+- **A body that scrolls is focusable.** Once the content runs past the cap, the
+  body gets `tabIndex={0}` so a keyboard user can scroll it.
+- **Loading is announced as busy.** `loading` sets `aria-busy` on the body while
+  the skeleton bars stand in for it.
+- **`Dialog` has no Blanket, focus trap or Escape handling.** Use
+  Modal for live blocking dialogs over
+  the page.
+
 ## Related
 
 Same group: `Banner` · `EmptyState` · `Flag` · `InlineMessage` · `NotificationItem` · `SectionMessage` · `Spotlight` · `Tooltip`
+
+## Parts
+
+1. **Header.** Title, optional description, header actions and the close button, or a custom `header` and optional `tabs`.
+2. **Body.** Text, tabs panel, or any content; scrolls when it overflows.
+3. **Footer.** Appears only when a button or `footer` is given: `FooterActions` divides the width inside container padding into four equal tracks.
+4. **Dividers.** Optional rules under the header and over the footer.
+
+The tokens each part draws are read from `Dialog.scss` and listed under Tokens
+touched in the Harness tab.
+
+#### States
+
+| State | What changes |
+| --- | --- |
+| Rest | Drawn inline with the title naming the dialog. |
+| Hovered | The close button takes the subtle hovered step. |
+| Pressed | The close button takes the subtle pressed step. |
+| Focused | The close button shows the focus ring. |
+| Disabled | The dialog has no disabled state; disable a footer button instead. |
+| Loading | The body shows a skeleton and sets `aria-busy`. |
 
 ## Props
 
@@ -61,8 +178,4 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 From `design-system/src/components/messaging/Dialog/Dialog.scss`. Override these through the token layer, never with a literal.
 
-<!-- authored coverage: whenToUse=no correctIncorrect=no accessibility=no -->
-
-> No authored guidance yet: when to use, correct/incorrect, and accessibility
-> are unwritten for this component. Nothing above tells you whether
-> reaching for `Dialog` is the right call, only what it accepts.
+<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

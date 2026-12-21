@@ -130,13 +130,6 @@ A subsection is an h3. A Section that already has views holds subsections withou
 
 The table's empty state replaces the whole table, by the Empty pattern; elevation and fills follow Elevation.
 
-### Put a plain table in a Section. {#put-a-plain-table-in-a-section}
-
-**Checked:** Review
-
-Do: The table spans the Section under its header: no frame, no card, no padding of its own.
-Don't: The table sits inside its own frame with padding; it stops lining up with the Section and the Section header.
-
 ### Put nothing between the Section header and a table's head row. {#put-nothing-between-the-section-header-and-a-table-s-head-row}
 
 **Checked:** Review

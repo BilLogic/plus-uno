@@ -11676,7 +11676,7 @@
       "import": "import { PageHeader } from '@/components';",
       "group": "layout-and-structure",
       "source": "design-system/src/components/layout-and-structure/PageHeader/PageHeader.jsx",
-      "summary": "PageHeader: a page's title row, with an optional breadcrumb trail above it, actions to its side, and a bottom bar below.",
+      "summary": "PageHeader: the page header, a page's title row with the page's primary action and other actions to its side, an optional breadcrumb trail above it, and a bottom bar below. One per page layout.",
       "props": [
         {
           "name": "title",

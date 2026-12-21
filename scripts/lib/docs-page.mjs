@@ -13,8 +13,12 @@
  *       related       the lines under Related
  *       aliases       the page's `export const aliases = [...]`, or []
  *       figmaMeta     the page's `export const figmaMeta = {...}`, parsed, or null
+ *       foldedFigmaMeta  the page's `export const foldedFigmaMeta = {...}`, parsed, or null: the Figma record of each component
+ *                     whose docs page folded into this page, keyed by component name (see the registry generator)
  *   sectionText(page, title)        one section's text, or null
  *   pageText(page)                  the whole page as markdown: `#` title, intro, `##` sections
+ *   withoutFolded(page)             the page without the sections its folded components read as their own, for ranking its subject
+ *   foldedViewOf(page, name)        the page as one folded component reads it: its own sections, or the page itself
  *   createPageFinder(root, registry?)  ({name, source}) → the page's repo path, or null
  *   pagesUnder(root, dir?)          every authored `.mdx` under the design-system source, or under `dir`
  *   topLevelEntries(text, open)     the entries of the literal group opening at `open`, as written
@@ -673,9 +677,9 @@ export function ruleTags(source) {
 /** The first component name a line names in backticks (`Flag`, not `width`). */
 const routeOf = (line) => line.match(/`([A-Z][A-Za-z0-9]*)`/)?.[1] ?? null;
 
-/** The `export const figmaMeta = {...}` literal, JSON-parsed; null when the page has none. */
-function figmaMetaOf(source) {
-  const m = source.search(/export\s+const\s+figmaMeta\s*=/);
+/** The `export const <name> = {...}` literal, JSON-parsed; null when the page has none. */
+function literalOf(source, name, label = name) {
+  const m = source.search(new RegExp(`export\\s+const\\s+${name}\\s*=`));
   if (m === -1) return null;
   const braceStart = source.indexOf('{', m);
   if (braceStart === -1) return null;
@@ -684,9 +688,15 @@ function figmaMetaOf(source) {
   try {
     return JSON.parse(source.slice(braceStart, end));
   } catch (err) {
-    throw new Error(`Failed to parse figmaMeta object: ${err.message}`);
+    throw new Error(`Failed to parse ${label} object: ${err.message}`);
   }
 }
+
+/** The `export const figmaMeta = {...}` literal, JSON-parsed; null when the page has none. */
+const figmaMetaOf = (source) => literalOf(source, 'figmaMeta');
+
+/** The `export const foldedFigmaMeta = {...}` literal, JSON-parsed; null when the page has none. */
+const foldedFigmaMetaOf = (source) => literalOf(source, 'foldedFigmaMeta');
 
 function aliasesOf(source) {
   const m = source.match(/export\s+const\s+aliases\s*=\s*(\[[\s\S]*?\])/);
@@ -726,6 +736,7 @@ export function readDocsPage(source, { kind, root, file } = {}) {
     related: linesOf(sectionNamed(sections, 'Related')?.text),
     aliases: aliasesOf(src),
     figmaMeta: figmaMetaOf(src),
+    foldedFigmaMeta: foldedFigmaMetaOf(src),
   };
 }
 
@@ -738,6 +749,56 @@ export function pageText(page) {
 /** A section's text by title (any case), or null. */
 export function sectionText(page, title) {
   return sectionNamed(page.sections, title)?.text ?? null;
+}
+
+/**
+ * A component whose docs page folded into another page reads that page through
+ * its own `view`, so its doc and its rank are its own sections and not the
+ * whole page's: `foldedFigmaMeta[name].view = { prefix, rules }`. Its Usage,
+ * Parts and Accessibility are the subsections the fold added, titled
+ * `<prefix> usage`, `<prefix> parts` and `<prefix> accessibility`, and its Best
+ * practices are the rules `rules` names, by sentence. A page with no such view
+ * is returned as it is.
+ */
+export function foldedViewOf(page, name) {
+  const view = page.foldedFigmaMeta?.[name]?.view;
+  if (!view) return page;
+  const own = (title, suffix) => {
+    const sub = sectionNamed(page.sections, title)?.subsections.find((x) => x.title.toLowerCase() === `${view.prefix} ${suffix}`.toLowerCase());
+    return sub ? { title, level: sub.level - 1, text: sub.text, subsections: [] } : null;
+  };
+  const rules = page.rules.filter((r) => view.rules.includes(r.sentence));
+  const best = rules.length
+    ? { title: 'Best practices', level: 2, text: rules.map((r) => `### ${r.sentence}\n\n${r.text}`).join('\n\n'), subsections: rules.map((r) => ({ title: r.sentence, level: 3, text: r.text })) }
+    : null;
+  return {
+    ...page,
+    title: view.prefix,
+    sections: [own('Usage', 'usage'), own('Parts', 'parts'), best, own('Accessibility', 'accessibility')].filter(Boolean),
+    alternatives: [],
+    rules,
+    related: [],
+    foldedFigmaMeta: null,
+  };
+}
+
+/**
+ * The page without the sections its folded components read as their own: what the
+ * page's subject is ranked on, so a component folded into it is not outranked by
+ * the page that holds its text. The page itself, when nothing is folded into it.
+ */
+export function withoutFolded(page) {
+  const folded = Object.values(page?.foldedFigmaMeta ?? {}).map((entry) => entry.view).filter(Boolean);
+  if (!folded.length) return page;
+  const ownTitles = new Set(folded.flatMap((v) => ['usage', 'parts', 'accessibility'].map((x) => `${v.prefix} ${x}`.toLowerCase())));
+  const foldedRules = new Set(folded.flatMap((v) => v.rules));
+  const sections = page.sections.map((section) => {
+    const subsections = section.subsections.filter((sub) => !ownTitles.has(sub.title.toLowerCase()) && !(section.title === 'Best practices' && foldedRules.has(sub.title)));
+    if (subsections.length === section.subsections.length) return section;
+    const lead = section.text.split(/(?:^|\n)#{3,} /)[0];
+    return { ...section, subsections, text: [lead, ...subsections.map((sub) => `${'#'.repeat(sub.level)} ${sub.title}\n\n${sub.text}`)].join('\n\n').trim() };
+  });
+  return { ...page, sections, rules: page.rules.filter((r) => !foldedRules.has(r.sentence)) };
 }
 
 // ── finding a component's page ──────────────────────────────────────────────

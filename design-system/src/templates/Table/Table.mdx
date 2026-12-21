@@ -20,6 +20,8 @@ import {
 } from '@/storybook-docs/ds-docs-layout.jsx';
 import {
     DynamicRoster,
+    PlainTable,
+    FramedTable,
     RosterAsStatic,
     TreeHierarchy,
     TreeAsExpandable,
@@ -33,6 +35,130 @@ export const plainRows = [['Ava Thompson', 'Nov 2'], ['Marcus Lee', 'Oct 24'], [
 export const treeHead = { cells: [{ key: 'name', content: 'Name' }, { key: 'type', content: 'Type' }] };
 export const treeItems = [{ id: 'a', cells: [{ content: 'Lincoln Middle' }, { content: 'School' }], children: [{ id: 'a1', cells: [{ content: 'Grade 7 · Math' }, { content: 'Class' }] }, { id: 'a2', cells: [{ content: 'Grade 8 · Math' }, { content: 'Class' }] }] }];
 export const lazyItems = [{ id: 'b', cells: [{ content: 'Roosevelt K-8' }, { content: 'School' }], hasChildren: true }];
+
+export const foldedFigmaMeta = {
+  "StaticTable": {
+    "source": "design-system/src/components/text-and-data-display/StaticTable/StaticTable.jsx",
+    "mdxPath": "design-system/src/templates/Table/Table.mdx",
+    "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/StaticTable",
+    "props": {
+      "size": {
+        "type": "enum",
+        "values": [
+          32,
+          40,
+          48
+        ]
+      },
+      "frame": {
+        "type": "enum",
+        "values": [
+          "plain",
+          "framed"
+        ]
+      },
+      "verticalLines": {
+        "type": "boolean"
+      },
+      "striped": {
+        "type": "boolean"
+      },
+      "hover": {
+        "type": "boolean"
+      },
+      "bordered": {
+        "type": "boolean"
+      }
+    },
+    "figma": {
+      "fileKey": "PHmUnivNcuL93FFbW41iQO",
+      "sets": [
+        {
+          "id": "static-table",
+          "name": "Static table",
+          "componentSetNodeId": "20095:12263",
+          "key": "62f0db56b0e7968554981844231f42a6400e628c",
+          "keyType": "COMPONENT_SET",
+          "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-12263",
+          "source": "manual",
+          "status": "verified",
+          "isComponentSet": true
+        }
+      ],
+      "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17156-122"
+    },
+    "view": {
+      "prefix": "Static table",
+      "rules": [
+        "Right-align numbers.",
+        "Name the record in one column.",
+        "Let a cell longer than its column end in an ellipsis with a Tooltip.",
+        "Keep a cell to one line."
+      ]
+    }
+  },
+  "DynamicTable": {
+    "source": "design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx",
+    "mdxPath": "design-system/src/templates/Table/Table.mdx",
+    "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/DynamicTable",
+    "figma": {
+      "fileKey": "PHmUnivNcuL93FFbW41iQO",
+      "sets": [
+        {
+          "id": "dynamic-table",
+          "name": "Dynamic table",
+          "componentSetNodeId": "20095:14282",
+          "key": "bbbd1962e4a903461eb31cd21b2fedf2b2f59d21",
+          "keyType": "COMPONENT_SET",
+          "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-14282",
+          "source": "manual",
+          "status": "verified",
+          "isComponentSet": true
+        }
+      ],
+      "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19685-27042"
+    },
+    "view": {
+      "prefix": "Dynamic table",
+      "rules": [
+        "Give a column a sortable key.",
+        "Say what an empty table is for.",
+        "Page a long list, and truncate each cell.",
+        "Page on the server when the list is long."
+      ]
+    }
+  },
+  "TreeTable": {
+    "source": "design-system/src/components/text-and-data-display/TreeTable/TreeTable.jsx",
+    "mdxPath": "design-system/src/templates/Table/Table.mdx",
+    "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/TreeTable",
+    "figma": {
+      "fileKey": "PHmUnivNcuL93FFbW41iQO",
+      "sets": [
+        {
+          "id": "tree-table",
+          "name": "Tree table",
+          "componentSetNodeId": "20095:15470",
+          "key": "43820d1554c12709e1e1f741025a716e392cedb3",
+          "keyType": "COMPONENT_SET",
+          "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-15470",
+          "source": "manual",
+          "status": "verified",
+          "isComponentSet": true
+        }
+      ],
+      "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19685-27043"
+    },
+    "view": {
+      "prefix": "Tree table",
+      "rules": [
+        "Keep every column at every level.",
+        "Load children late for a long tree.",
+        "Leave the row press for rows without controls."
+      ]
+    }
+  }
+};
 
 <Meta of={TableStories} tags={['dev']} />
 
@@ -582,6 +708,19 @@ Row states are layered over each cell's fill, never swapped for it.
 
 ## Best practices
 
+### Put a plain table in a Section.
+
+<RuleTag kind="review" />
+
+<DoDontPair
+    doExample={<PlainTable />}
+    doCode={CODE.PlainTable}
+    doCaption="The table spans the Section under its header: no frame, no card, no padding of its own."
+    dontExample={<FramedTable />}
+    dontCode={CODE.FramedTable}
+    dontCaption="The table sits inside its own frame with padding; it stops lining up with the Section and the Section header."
+/>
+
 ### Use a Dynamic table for rows people act on.
 
 <RuleTag kind="review" />
@@ -780,7 +919,6 @@ With `totalRows`, `rows` is the current page only (`rowsPerPage`), and the foote
 ## Related
 
 - <DocsLink id="components-containers-section">Section</DocsLink>: use when the table needs the header rows that sit above it.
-- Static table, Dynamic table and Tree table: the three types, on this page.
 - <DocsLink id="components-navigation-pagination">Pagination</DocsLink>: use when the rows span pages and the footer slot needs a pager.
 - <DocsLink id="components-containers-card">Card</DocsLink>: use when showing a few objects people scan; a table never sits inside a card.
 - `StatusTag`: use when showing a record's condition inside a cell.

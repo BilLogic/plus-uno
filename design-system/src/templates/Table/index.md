@@ -118,6 +118,13 @@ Table reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
+### Put a plain table in a Section. {#put-a-plain-table-in-a-section}
+
+**Checked:** Review
+
+Do: The table spans the Section under its header: no frame, no card, no padding of its own.
+Don't: The table sits inside its own frame with padding; it stops lining up with the Section and the Section header.
+
 ### Use a Dynamic table for rows people act on. {#use-a-dynamic-table-for-rows-people-act-on}
 
 **Checked:** Review
@@ -255,7 +262,6 @@ Don't: A link in the row, where a press means two things.
 ## Related
 
 - Section: use when the table needs the header rows that sit above it.
-- Static table, Dynamic table and Tree table: the three types, on this page.
 - Pagination: use when the rows span pages and the footer slot needs a pager.
 - Card: use when showing a few objects people scan; a table never sits inside a card.
 - `StatusTag`: use when showing a record's condition inside a cell.

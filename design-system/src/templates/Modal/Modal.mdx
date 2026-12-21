@@ -36,6 +36,42 @@ export const longBody =
     'Make sure the attendance record, warm-up check, and exit ticket results match what you covered during the call before confirming. ' +
     'The body scrolls once the content runs past the cap.';
 
+export const foldedFigmaMeta = {
+  "Dialog": {
+    "source": "design-system/src/components/messaging/Dialog/Dialog.jsx",
+    "mdxPath": "design-system/src/templates/Modal/Modal.mdx",
+    "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/messaging/Dialog",
+    "figma": {
+      "fileKey": "PHmUnivNcuL93FFbW41iQO",
+      "sets": [
+        {
+          "id": "dialog",
+          "name": "Dialog",
+          "componentSetNodeId": "20701:48348",
+          "key": "0fa102efbaa92b6e6d0c711c35c7a12d995e56b5",
+          "keyType": "COMPONENT_SET",
+          "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20701-48348",
+          "source": "manual",
+          "status": "verified",
+          "isComponentSet": true
+        }
+      ],
+      "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19502"
+    },
+    "view": {
+      "prefix": "Dialog",
+      "rules": [
+        "Size the Dialog to its content with a step of `DIALOG_WIDTHS`.",
+        "Keep Close on a Dialog unless the person has to answer it.",
+        "Add `dividers` when the Dialog body scrolls.",
+        "Give the Dialog footer a button.",
+        "Let a title longer than the Dialog wrap.",
+        "Use `Modal` from `@/templates` when a task needs a Blanket and focus trap."
+      ]
+    }
+  }
+};
+
 <Meta of={ModalStories} tags={['dev']} />
 
 <DocsLanding

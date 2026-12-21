@@ -7,13 +7,13 @@ authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[PageHeader](PageHeader/index.md)** — PageHeader: a page's title row, with an optional breadcrumb trail above it, actions to its side, and a bottom bar below.
+- **[PageHeader](PageHeader/index.md)** — A Page header names the page and carries the page's own actions and tabs; a Section header names one Section and carries that Section's views, search and filters.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [PageHeader](PageHeader/index.md) | 8 | ✕ | ✕ | ✕ |
+| [PageHeader](PageHeader/index.md) | 8 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 0/1 (0%) · Correct/incorrect 0/1 (0%) · Accessibility 0/1 (0%)
+**Authored coverage:** When to use 1/1 (100%) · Correct/incorrect 1/1 (100%) · Accessibility 1/1 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

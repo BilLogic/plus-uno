@@ -36,6 +36,41 @@ import {
     StartAlignedAtEnd,
 } from './PopupCases.jsx';
 
+export const foldedFigmaMeta = {
+  "Popup": {
+    "source": "design-system/src/components/overlays-and-layering/Popup/Popup.jsx",
+    "mdxPath": "design-system/src/templates/Popup/Popup.mdx",
+    "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/overlays-and-layering/Popup",
+    "figma": {
+      "fileKey": "PHmUnivNcuL93FFbW41iQO",
+      "sets": [
+        {
+          "id": "popup",
+          "name": "Popup",
+          "componentSetNodeId": "20871:3153",
+          "key": "1c0499584ef7db2a2136d82a3c9ce4c7e11e6199",
+          "keyType": "COMPONENT_SET",
+          "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20871-3153",
+          "source": "manual",
+          "status": "verified",
+          "isComponentSet": true
+        }
+      ],
+      "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19506"
+    },
+    "view": {
+      "prefix": "Popup component",
+      "rules": [
+        "Let Popup dismissal work by default unless you drive `open` manually.",
+        "Pass a Popup a control or a string as `trigger`, never a `div`.",
+        "Pair Popup hover triggers with focus or click.",
+        "Keep the Popup body short, and keep forms out.",
+        "Name the Popup trigger for what it opens."
+      ]
+    }
+  }
+};
+
 <Meta of={PopupStories} tags={['dev']} />
 
 <DocsLanding

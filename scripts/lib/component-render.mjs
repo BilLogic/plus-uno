@@ -211,12 +211,14 @@ export function renderComponent(facts, docs, edges) {
     d += `## Tokens touched\n\n${facts.tokens.map(code).join(' · ')}\n\n`;
     d += `From ${code(sibling(facts.source, '.scss'))}. Override these through the token layer, never with a literal.\n\n`;
   }
-  const sets = page?.figmaMeta?.sets ?? [];
+  // A component whose docs page folded into another carries its record there, under its own name.
+  const figmaMeta = page?.foldedFigmaMeta?.[facts.name]?.figma ?? page?.figmaMeta;
+  const sets = figmaMeta?.sets ?? [];
   if (sets.length) {
     d += `## Figma\n\n`;
     for (const s of sets) {
       const node = s.componentSetNodeId ?? s.nodeId;
-      d += `- "${s.name}"${node ? ` node ${node}` : ''}${page.figmaMeta.fileKey ? ` in file ${page.figmaMeta.fileKey}` : ''}\n`;
+      d += `- "${s.name}"${node ? ` node ${node}` : ''}${figmaMeta.fileKey ? ` in file ${figmaMeta.fileKey}` : ''}\n`;
     }
     d += `\n`;
   }

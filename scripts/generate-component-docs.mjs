@@ -29,7 +29,7 @@ import { fileURLToPath } from 'url';
 import { documents } from './lib/corpus.mjs';
 import { AUTHORED_SECTIONS, coverageOf } from './lib/authored-coverage.mjs';
 import { GENERATED_HEADER, componentFacts, docPathOf, prettyType, renderComponent } from './lib/component-render.mjs';
-import { createPageFinder, readDocsPage, sectionText } from './lib/docs-page.mjs';
+import { createPageFinder, foldedViewOf, readDocsPage, sectionText } from './lib/docs-page.mjs';
 import { resolveNamedOneOf } from './doc-identifiers.mjs';
 import { varReferencePattern } from '../design-system/src/lib/tokens.mjs';
 import { readBarrel } from './lib/ds-facts.mjs';
@@ -573,7 +573,7 @@ const { rows: aliasRows } = searchAliases(
 );
 const docsOf = (record) => {
   const page = findPage({ name: record.name, source: record.source });
-  return page ? { path: page, page: readDocsPage(fs.readFileSync(path.join(REPO_ROOT, page), 'utf8'), { root: REPO_ROOT, file: page }) } : null;
+  return page ? { path: page, page: foldedViewOf(readDocsPage(fs.readFileSync(path.join(REPO_ROOT, page), 'utf8'), { root: REPO_ROOT, file: page }), record.name) } : null;
 };
 const context = componentContext(REPO_ROOT, manifest.components, { source: true });
 written.push([path.join(REPO_ROOT, CONTEXT_PAGES), JSON.stringify(context.inventory, null, 2) + '\n']);

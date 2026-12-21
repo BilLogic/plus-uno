@@ -313,9 +313,19 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-images-and-icons-tile--docs"
   ],
   [
+    "design-system/src/components/layout-and-structure/PageHeader/",
+    "PageHeader",
+    "components-containers-page--docs"
+  ],
+  [
     "design-system/src/components/messaging/Banner/",
     "Banner",
     "components-messaging-banner--docs"
+  ],
+  [
+    "design-system/src/components/messaging/Dialog/",
+    "Dialog",
+    "components-containers-modal--docs"
   ],
   [
     "design-system/src/components/messaging/EmptyState/",
@@ -381,6 +391,11 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "design-system/src/components/navigation/Tabs/",
     "Tabs",
     "components-navigation-tabs--docs"
+  ],
+  [
+    "design-system/src/components/overlays-and-layering/Popup/",
+    "Popup",
+    "components-containers-popup--docs"
   ],
   [
     "design-system/src/components/progress-and-loading/ProgressBar/",
@@ -468,6 +483,11 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-text-and-data-display-code-code-block--docs"
   ],
   [
+    "design-system/src/components/text-and-data-display/DynamicTable/",
+    "DynamicTable",
+    "components-text-and-data-display-table--docs"
+  ],
+  [
     "design-system/src/components/text-and-data-display/Facts/",
     "Facts",
     "components-text-and-data-display-facts--docs"
@@ -476,6 +496,16 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "design-system/src/components/text-and-data-display/Heading/",
     "Heading",
     "components-text-and-data-display-heading--docs"
+  ],
+  [
+    "design-system/src/components/text-and-data-display/StaticTable/",
+    "StaticTable",
+    "components-text-and-data-display-table--docs"
+  ],
+  [
+    "design-system/src/components/text-and-data-display/TreeTable/",
+    "TreeTable",
+    "components-text-and-data-display-table--docs"
   ],
   [
     "design-system/src/components/utilities/ScrollBar/",

@@ -5,7 +5,7 @@ import * as Example from './SectionExamples.jsx';
 import examplesSource from './SectionExamples.jsx?raw';
 import { CODE as TABLE_CODE } from '../Table/TableCases.jsx';
 
-export { FiltersInHeader, FramedTable, OneTablePerSection, PlainTable, SecondToolbar, TwoTables } from '../Table/TableCases.jsx';
+export { FiltersInHeader, OneTablePerSection, SecondToolbar, TwoTables } from '../Table/TableCases.jsx';
 
 /**
  * The do and don't examples of the Section container page: each one is an
@@ -14,10 +14,10 @@ export { FiltersInHeader, FramedTable, OneTablePerSection, PlainTable, SecondToo
  */
 
 /** The table pairs belong to the Table page's examples; the Section page's rules about a table in a Section print their source from there. */
-const { PlainTable, FramedTable, FiltersInHeader, SecondToolbar, OneTablePerSection, TwoTables } = TABLE_CODE;
+const { FiltersInHeader, SecondToolbar, OneTablePerSection, TwoTables } = TABLE_CODE;
 
 export const CODE = {
-    PlainTable, FramedTable, FiltersInHeader, SecondToolbar, OneTablePerSection, TwoTables,
+    FiltersInHeader, SecondToolbar, OneTablePerSection, TwoTables,
     ...showCode(examplesSource, [
     'CardStandsAlone',
     'SectionRepeatsCard',
