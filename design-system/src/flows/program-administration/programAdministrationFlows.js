@@ -281,7 +281,7 @@ export const PROGRAM_ADMIN_STATES_PREFIXES = {
     Reflection: 'screens-toolkit-reflections-detail',
     Lessons: 'screens-training-lessons-overview',
     Lesson: 'screens-training-lessons-detail',
-    AppJourney: 'flows-app-app-journey',
+    AppJourney: 'flows-program-administration-no-blueprint-scenario-app-journey',
 };
 
 export const READ_MY_UPDATES_IN_THE_INBOX = {

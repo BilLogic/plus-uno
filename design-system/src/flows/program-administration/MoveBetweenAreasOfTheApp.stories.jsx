@@ -61,7 +61,7 @@ export const MoveBetweenAreasOfTheApp = {
 
         const walkFrame = canvasElement.querySelectorAll('[data-scaled-screen-frame]');
         const lastFrame = walkFrame[walkFrame.length - 1];
-        await expect(lastFrame?.getAttribute('data-story-id')).toBe('flows-app-app-journey--test-tutor-walks-the-whole-app');
+        await expect(lastFrame?.getAttribute('data-story-id')).toBe('flows-program-administration-no-blueprint-scenario-app-journey--test-tutor-walks-the-whole-app');
 
         await expect(canvas.getByText(MOVE_BETWEEN_AREAS_OF_THE_APP.doneWhen)).toBeInTheDocument();
     },
