@@ -39,6 +39,12 @@ updates:
       # graph broke before (#157). Keep them in one PR so they land together.
       storybook:
         patterns: ["storybook", "@storybook/*"]
+    ignore:
+      # Vite, even at its latest release, peers sass ^1.70.0, so a second major
+      # of sass fails npm ci with a peer conflict. Lift this when a Vite release
+      # accepts sass 2.
+      - dependency-name: sass
+        update-types: [version-update:semver-major]
 
   # ── The Cloudflare Worker, which has its own manifest and its own runtime ──
   - package-ecosystem: npm
