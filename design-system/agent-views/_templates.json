@@ -1,5 +1,5 @@
 {
-  "_comment": "Hand-kept, reviewed in PRs. The eight templates, in three groups (shell, blocks, overlays): the shells a page, a block or an overlay is built from. Each row keeps only its group and its page's first line (the `purpose` of its DocsLanding); the import line and the Storybook page come from the barrels and source, through the DS facts (scripts/lib/ds-facts.mjs). Rendered into components/index.md by npm run generate:agent; scripts/lib/templates-index.mjs holds every name to the facts and every template to a row, and npm run check:template-roster holds every layer to the same eight.",
+  "_comment": "Hand-kept, reviewed in PRs. The seven containers, in three groups (shell, blocks, overlays), plus Table, which the @/templates barrel still exports but is a Text and data display component (group \"Data display\"). Each row keeps only its group and its page's first line (the `purpose` of its DocsLanding); the import line and the Storybook page come from the barrels and source, through the DS facts (scripts/lib/ds-facts.mjs). Rendered into components/index.md by npm run generate:agent; scripts/lib/templates-index.mjs holds every name to the facts and every template to a row, and npm run check:template-roster holds every layer to the same eight.",
   "templates": [
     {
       "group": "Shell",
@@ -22,7 +22,7 @@
       "use": "A container for one student, session, metric or other object, with slots for an image, header, body and footer."
     },
     {
-      "group": "Blocks",
+      "group": "Data display",
       "name": "Table",
       "use": "How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state."
     },

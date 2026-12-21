@@ -9,7 +9,7 @@ import {
 import { useMotionReduced } from '@/lib/motionPreference';
 import { devWarn } from '@/lib/devWarn';
 import Icon from '../../images-and-icons/Icon';
-import Tooltip from '../../overlays-and-layering/Tooltip/Tooltip';
+import Tooltip from '../../messaging/Tooltip/Tooltip';
 import './SegmentedControl.scss';
 
 const warn = devWarn('SegmentedControl');

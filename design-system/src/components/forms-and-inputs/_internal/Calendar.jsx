@@ -7,7 +7,7 @@ import {
 import { SlideViews } from '@/lib/navigationMotion';
 import Icon from '../../images-and-icons/Icon';
 import { formatIso, parseDate } from './dates';
-import { IconButton } from '../IconButton/IconButton';
+import { IconButton } from '../../buttons/IconButton/IconButton';
 import './Calendar.scss';
 
 const toIso = (date) => formatIso(parseDate(date)) || null;

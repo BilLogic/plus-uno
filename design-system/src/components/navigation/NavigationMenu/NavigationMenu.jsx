@@ -7,9 +7,9 @@ import { useAgentLayer } from '@/lib/agentLayer';
 import { escapeIsTaken, renderTrigger, useLayer } from '@/lib/overlay';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
-import Button from '../../forms-and-inputs/Button';
-import IconButton from '../../forms-and-inputs/IconButton';
-import LinkButton from '../../forms-and-inputs/LinkButton';
+import Button from '../../buttons/Button';
+import IconButton from '../../buttons/IconButton';
+import LinkButton from '../../buttons/LinkButton';
 import Icon from '../../images-and-icons/Icon';
 import './NavigationMenu.scss';
 

@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import * as Sdk from '@ui-sdk/react/image-cropper';
-import Button from '../../forms-and-inputs/Button';
-import IconButton from '../../forms-and-inputs/IconButton';
+import Button from '../../buttons/Button';
+import IconButton from '../../buttons/IconButton';
 import Range from '../../forms-and-inputs/Range';
-import Spinner from '../../loading/Spinner';
+import Spinner from '../../progress-and-loading/Spinner';
 import Icon from '../Icon';
 import './ImageCropper.scss';
 

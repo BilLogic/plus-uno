@@ -487,33 +487,5 @@ export const TriggerHover = { render: () => <TriggerStory triggerType="hover" te
 export const TriggerFocus = { render: () => <TriggerStory triggerType="focus" text="Tab to me" /> };
 export const TriggerHoverAndClick = { render: () => <TriggerStory triggerType={['hover', 'click']} text="Hover or click me" /> };
 
-/** Link preview: hovering or focusing a link trigger opens a preview card while keeping normal link navigation. */
-export const LinkPreview = {
-    render: () => (
-        <div style={{ padding: 'calc(var(--pad-x-lg) * 4)', display: 'flex', justifyContent: 'center' }}>
-            <Popup
-                trigger={<a href="#student-maya">Maya K.</a>}
-                triggerType={['hover', 'focus']}
-                placement="bottom-start"
-            >
-                <div>Grade 8 · Algebra I · Next session Thursday 4:00 PM</div>
-            </Popup>
-        </div>
-    ),
-    play: async ({ canvasElement }) => {
-        const doc = canvasElement.ownerDocument;
-        const link = within(canvasElement).getByRole('link', { name: 'Maya K.' });
-        await expect(link).not.toHaveAttribute('aria-haspopup');
-        await expect(link).not.toHaveAttribute('aria-expanded');
-        await userEvent.hover(link);
-        await waitFor(() => expect(doc.querySelector('.plus-popup')).not.toBeNull(), { timeout: 2000 });
-        const preview = doc.querySelector('.plus-popup');
-        await expect(preview).not.toHaveAttribute('role');
-        await expect(preview).toHaveTextContent('Grade 8 · Algebra I');
-        await userEvent.keyboard('{Escape}');
-        await waitFor(() => expect(doc.querySelector('.plus-popup')).toBeNull());
-    },
-};
-
 // Side-by-side examples, not one view: the one-per-view redline rules skip them.
 InteractionStates.parameters = { redline: { gallery: true } };

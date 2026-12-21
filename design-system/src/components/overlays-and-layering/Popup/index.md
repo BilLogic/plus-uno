@@ -14,7 +14,7 @@ Also asked as: popover, flyout, inline dialog.
 
 **Source:** `design-system/src/components/overlays-and-layering/Popup/Popup.jsx`
 
-**Stories:** `design-system/src/components/overlays-and-layering/Popup/Popup.stories.jsx` — Layout, Content, InteractionStates, Overview, Interactive, Rest, Hovered, Pressed, Focused, Open, PlacementTop, PlacementBottom, PlacementLeft, PlacementRight, WidthAuto, WidthAutoCaps, WidthColumns, OpensWithAFade, KeyboardOpenIsInstant, OpensAndCloses, ReducedMotion, BodyOnly, TriggerClick, TriggerHover, TriggerFocus, TriggerHoverAndClick, LinkPreview
+**Stories:** `design-system/src/components/overlays-and-layering/Popup/Popup.stories.jsx` — Layout, Content, InteractionStates, Overview, Interactive, Rest, Hovered, Pressed, Focused, Open, PlacementTop, PlacementBottom, PlacementLeft, PlacementRight, WidthAuto, WidthAutoCaps, WidthColumns, OpensWithAFade, KeyboardOpenIsInstant, OpensAndCloses, ReducedMotion, BodyOnly, TriggerClick, TriggerHover, TriggerFocus, TriggerHoverAndClick
 
 **Storybook page:** `design-system/src/components/overlays-and-layering/Popup/Popup.mdx`
 
@@ -125,10 +125,8 @@ Don't: Says nothing about what opens, and reads as nothing in a list of links.
 
 ## Related
 
-- Popup template: use when choosing between a general Popup, a Menu, a FilterMenu or a Spotlight.
+- Popup container: use when choosing between a general Popup, a Menu, a FilterMenu or a Spotlight.
 - `DropdownMenu`: use when the anchored overlay is a menu of commands rather than prose.
-
-Same group: `CommandMenu` · `Tooltip`
 
 ## Parts
 

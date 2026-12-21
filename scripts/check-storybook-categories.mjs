@@ -25,19 +25,18 @@
  *   4. Every segment after `Components/` is in sentence case: "Text field",
  *      not "Text Field". An all-caps acronym (AI, API) is allowed.
  *   5. No tracked file names a retired folder path.
- *   6. The sidebar's roots lead with the benchmark site's sections plus our
- *      Patterns and Templates, in order: Get started, Foundations, Components,
- *      Patterns, Templates, AI UI. Our own extras (Flows, Screens, Data
- *      visualizations) follow.
+ *   6. The sidebar's roots lead in this order: Get started, Foundations,
+ *      Components, Patterns, AI UI, Data visualizations, Screens, Flows.
+ *      Containers is the first Components category.
  *   7. Every docs page and story file under `design-system/src/` is titled
  *      under a root the sidebar sort lists, so a page left under a retired
  *      root (`Getting started/…`, `Foundations/Patterns/…`) cannot open a
  *      stray top-level entry of its own.
  *   8. A page lives under the root its source folder belongs to. The taxonomy's
  *      `rootSources` lists the source folders (or file prefixes) of each of
- *      Templates, Patterns, Flows and Screens: a page titled under one of those
- *      roots sits in one of that root's sources, and a page in one of a root's
- *      sources is titled under that root.
+ *      Components/Containers, Patterns, Flows and Screens (a key is a title
+ *      prefix): a page titled under one of those keys sits in one of that key's
+ *      sources, and a page in one of a key's sources is titled under that key.
  *   9. Flows are titled under one of the six blueprint phases and one blueprint scenario
  *      (`Flows/<Phase>/<Scenario>/<Flow>`, plus `Flows/Overview`); a Flow page directly in
  *      a phase folder is red. Screens sit under one of the five app areas:
@@ -80,27 +79,47 @@ export { storyMetaTitle as metaTitle, storybookTitle as docsTitle } from './lib/
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-/** atlassian.design/components, in the order the site lists them. */
+/**
+ * The Components categories, in sidebar order, each named for its parts' main
+ * job (ADR-056): Containers first, then Buttons, then the rest alphabetically,
+ * Utilities last. Layout and structure and Overlays and layering hold only the
+ * pages still to fold into a container page.
+ */
 export const ATLASSIAN_CATEGORIES = [
+  'Containers',
+  'Buttons',
   'Forms and inputs',
   'Images and icons',
-  'Labels',
   'Layout and structure',
-  'Loading',
+  'Progress and loading',
   'Messaging',
   'Navigation',
   'Overlays and layering',
   'Primitives',
-  'Status indicators',
+  'Tags',
   'Text and data display',
+  'Utilities',
 ];
 
 /** Where an AI component is titled: `AI UI/Components/<name>`. */
 export const AI_ROOT = 'AI UI';
 export const AI_COMPONENTS = 'Components';
 
-/** The sidebar's leading sections, in order: the benchmark site's, with our Patterns and Templates after Components. */
-export const SITE_SECTIONS = ['Get started', 'Foundations', 'Components', 'Patterns', 'Templates', 'AI UI'];
+/**
+ * The sidebar's roots, in order. Containers are a Components category, not a
+ * root; AI UI and Data visualizations stay whole as their own roots; Screens
+ * come before Flows because a Flow is made of Screens.
+ */
+export const SITE_SECTIONS = [
+  'Get started',
+  'Foundations',
+  'Components',
+  'Patterns',
+  'AI UI',
+  'Data visualizations',
+  'Screens',
+  'Flows',
+];
 /**
  * Folders that held components before the move, as the repo path or the `@/`
  * alias, with or without a path after them: the retirement list's
@@ -154,7 +173,8 @@ function sortFoundation(taxonomy, name) {
 function sortGroups(taxonomy) {
   const order = taxonomy.storySortOrder ?? [];
   const nested = order[order.indexOf('Components') + 1];
-  return Array.isArray(nested) ? nested.filter((e) => typeof e === 'string') : [];
+  // The Components overview page leads the list; it is a page, not a group.
+  return Array.isArray(nested) ? nested.filter((e) => typeof e === 'string' && e !== 'Overview') : [];
 }
 
 /**
@@ -551,20 +571,24 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
     }
   }
 
-  // (8) Templates, Patterns, Flows and Screens pages live in their own root's sources.
+  // (8) Components/Containers, Patterns, Flows and Screens pages live in their own root's sources.
   const sources = taxonomy.rootSources ?? {};
   const rootOf = (rel) =>
     Object.keys(sources).find((r) => (sources[r] ?? []).some((prefix) => rel.startsWith(prefix)));
+  const keyOf = (title) =>
+    Object.keys(sources)
+      .filter((k) => title === k || title.startsWith(`${k}/`))
+      .sort((a, b) => b.length - a.length)[0];
   for (const { rel, title } of pages) {
     if (title === null) continue;
-    const root = title.split('/')[0];
+    const root = keyOf(title);
     const home = rootOf(rel);
     if (home && root !== home) {
       found.push(
         `${rel}  is titled "${title}" but sits in the ${home} sources.\n` +
           `      -> It belongs under "${home}": retitle it ${home}/…, or move the file out of ${home}'s source folder.`,
       );
-    } else if (!home && root in sources) {
+    } else if (!home && root) {
       found.push(
         `${rel}  is titled "${title}" but is not under a source folder listed for "${root}".\n` +
           `      -> Move it into one of ${(sources[root] ?? []).join(', ')}, or list its folder in rootSources.`,

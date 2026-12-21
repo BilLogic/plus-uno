@@ -74,7 +74,7 @@ test('every rule is a hard ban: one hit is one finding, with no baseline to excu
 
 test('a renamed-with-no-alias component surviving in doc prose fails with zero allowed', () => {
   const mdx = '- For something the user only needs to know, use `Toast`.\n';
-  const findings = run({ sources: [src('design-system/src/components/loading/Spinner/Spinner.mdx', mdx)] });
+  const findings = run({ sources: [src('design-system/src/components/progress-and-loading/Spinner/Spinner.mdx', mdx)] });
   assert.ok(findings.some((f) => /stale-name:Toast/.test(f.message) && /renamed with no alias/.test(f.message) && f.line === 1));
 });
 

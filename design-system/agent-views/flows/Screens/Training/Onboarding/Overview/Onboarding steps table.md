@@ -10,7 +10,7 @@ Onboarding steps: the ten modules in strict order, then the five lessons open al
 
 ## Built from
 
-- **Templates:** `Table`
+- **Containers:** `Table`
 - **Components:** `Button`, `DynamicTable`, `Image`, `Skeleton`, `StatusTag`, `Tooltip`, `VisuallyHidden`
 - **Patterns:** `Disabled`, `Indicators`, `Loading`
 

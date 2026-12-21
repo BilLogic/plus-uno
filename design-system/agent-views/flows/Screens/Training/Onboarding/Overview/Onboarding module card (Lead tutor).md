@@ -10,7 +10,7 @@ Lead tutor onboarding: Module 11, for leads only, as a raised card with its one 
 
 ## Built from
 
-- **Templates:** `Card`
+- **Containers:** `Card`
 - **Components:** `Button`, `Heading`, `HeadingContextProvider`, `Icon`
 - **Patterns:** none
 

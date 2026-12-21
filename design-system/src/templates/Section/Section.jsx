@@ -11,7 +11,7 @@ import Card from '../Card/Card';
 import './Section.scss';
 
 /**
- * Section template for PLUS design system: a span of the page grid that
+ * Section container for PLUS design system: a span of the page grid that
  * groups content under one heading. It has no fill and no pad: a padded box
  * with a fill is a Card, and the Page around the Section supplies the pad. It mirrors
  * `Templates/Section` in the Figma design system file.

@@ -10,7 +10,7 @@ Flags table: the recordings in a supervisor's scope that the AI flagged, one row
 
 ## Built from
 
-- **Templates:** `Section`, `Table`
+- **Containers:** `Section`, `Table`
 - **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `IconButton`, `Illustration`, `PopupSelect`, `SearchField`, `Skeleton`, `StatusTag`, `Tooltip`
 - **Patterns:** `Common actions`, `Empty`, `Errors`, `Filtering`, `Loading`, `Search`
 

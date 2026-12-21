@@ -16,7 +16,7 @@ const Link = ({ x1, x2, y }) => <Rule x1={x1} x2={x2} y1={y} y2={y} stroke={PAIN
  * through all three layers.
  */
 export const ThreeLayers = ({
-  title = 'The same primary button as a component, inside a Section template, and placed on a Frame by a pattern',
+  title = 'The same primary button as a component, inside a Section container, and placed on a Frame by a pattern',
 }) => (
   <Illustration width={312} height={132} viewBox="12 14 312 132" title={title}>
     {/* About which element travels, so the button is drawn real and its context blocked out. */}

@@ -10,7 +10,7 @@ The Past week section of Reflections: three charts drawn from the tutor's own su
 
 ## Built from
 
-- **Templates:** `Card`, `Section`
+- **Containers:** `Card`, `Section`
 - **Components:** `BarChart`, `LineChart`, `StackedBarChart`
 - **Patterns:** none
 

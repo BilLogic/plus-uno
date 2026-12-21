@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 // Module paths rather than the barrels, so the rest stays light.
 import Card from './Card';
-import DropdownMenu from '@/components/forms-and-inputs/DropdownMenu';
+import DropdownMenu from '@/components/buttons/DropdownMenu';
 import { ButtonItem, Section as MenuSection } from '@/lib/menu';
 import PageHeader from '@/components/layout-and-structure/PageHeader';
 import Sidebar from '@/components/navigation/Sidebar';
@@ -18,7 +18,7 @@ import Page from './Page';
  * its own page: its title is an h1 and names it. Group labels are not headings.
  *
  * The sizes each level draws are asserted in the browser, in the
- * `Templates/Heading outline` stories; this file holds the tags.
+ * `Components/Containers/Heading outline` stories; this file holds the tags.
  */
 const outline = () => screen.queryAllByRole('heading').map((h) => [h.tagName.toLowerCase(), h.textContent]);
 

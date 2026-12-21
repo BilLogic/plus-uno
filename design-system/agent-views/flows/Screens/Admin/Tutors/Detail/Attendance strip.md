@@ -10,7 +10,7 @@ AttendanceStrip: A flow-local component rendering a 10-week attendance strip. On
 
 ## Built from
 
-- **Templates:** none
+- **Containers:** none
 - **Components:** `Tooltip`
 - **Patterns:** none
 

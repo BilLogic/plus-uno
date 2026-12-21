@@ -1,6 +1,6 @@
 ---
 embodiment: ide
-summary: Hi-fi build on the design system — staged build, Template check-in, ds check as the exit gate
+summary: Hi-fi build on the design system — staged build, Container check-in, ds check as the exit gate
 ---
 
 <!-- ~900 tokens | Load when: the confirmed route is a hi-fi build on the design system -->
@@ -16,7 +16,7 @@ Generate the prototype plan — **open by restating the confirmed brief card**
 (goal · artifact · fidelity dials · won't include) and the snapshot's Figma result
 (method §1), then map the screen across
 the five stages in `design-system/guidelines/overview.md`
-(**Template → Blocks → Pieces → Polish → Motion**): the template shell and slots ·
+(**Container → Blocks → Pieces → Polish → Motion**): the container shell and slots ·
 blocks and governing patterns · components and any local components (method §4) ·
 token roles · motion and prototype outputs.
 
@@ -32,10 +32,10 @@ b. Scaffold: `bash skills/uno-prototype/scripts/scaffold-prototype.sh <slug>`
    — writes the Vite app with a first page in the default template, names it, picks the next free port
    (`docs/engineering/setup.md`; config: `skills/uno-prototype/examples/vite-config-example.js`).
 c. **Follow the staged build** (`design-system/guidelines/overview.md`):
-   **1. Template → 2. Blocks → 3. Pieces → 4. Polish → 5. Motion**.
+   **1. Container → 2. Blocks → 3. Pieces → 4. Polish → 5. Motion**.
    Look names up with `ds find` / `ds get` / `ds tokens` (or MCP tools),
    the kit's worked example (`ds guide flow <name>`) first.
-d. **One human check-in after the Template stage.** Once Stage 1 (Template) is
+d. **One human check-in after the Container stage.** Once Stage 1 is
    in place — the outer shell (`Frame` with `Sidebar`, `Page`, `Modal`,
    `Panel`, `Popup`) and what fills each slot — pause for one check-in with the
    designer before building Blocks, Pieces, Polish and Motion. Headless runs
@@ -53,7 +53,7 @@ gate in code. Build only what the plan names.
 Without `design-system/` here (not plus-uno) there is no `prototypes/`, barrel or `agent-views/`: build with the registry and the package (ADR-047).
 
 - Lookup: the MCP `plus-ds` (`npx -y @plus-uno/cli mcp`) or `npx @plus-uno/cli find | get | tokens | guide`.
-- Install: `npx @plus-uno/cli add <item>` for each component, pattern, template or chart the plan names (`find` names the item). Load `plus-ds/styles/main.scss` once at the entry and paste `plus-ds/head.html` into the HTML head.
+- Install: `npx @plus-uno/cli add <item>` for each component, pattern, container or chart the plan names (`find` names the item). Load `plus-ds/styles/main.scss` once at the entry and paste `plus-ds/head.html` into the HTML head.
 - Exit gate: `npx @plus-uno/cli check <paths>` replaces `check:ds-usage`; fix every fail-level finding.
 - The snapshot's Figma result and `AGENTS.md` hard rules still apply; the scaffold script and Vite aliases are plus-uno only.
 
@@ -64,7 +64,7 @@ one exit `ds check`, honoring the brief-card contract (confirmed goal, confirmed
 dials, nothing from the won't-include list):
 
 1. **Re-read for fit**: apply the closing *Before you finish* re-read of
-   `design-system/agent-views/components/index.md` to verify template and
+   `design-system/agent-views/components/index.md` to verify container and
    pattern fit.
 2. **Exit check**: the post-edit hook catches escapes as you edit; run one exit
    `npm run ds -- check prototypes/{project}` (`npm run check:ds-usage -- prototypes/{project}`)

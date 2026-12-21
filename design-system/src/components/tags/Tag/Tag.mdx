@@ -1,0 +1,430 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as TagStories from './Tag.stories.jsx';
+import { Tag } from '@/components';
+import { DocsLink } from '@/storybook-docs/foundation-page.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    DoDontPair,
+    FigureRow,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+export const figmaMeta = {
+  "fileKey": "PHmUnivNcuL93FFbW41iQO",
+  "props": {
+    "color": {
+      "type": "enum",
+      "values": ["gray", "blue", "green", "purple", "magenta", "yellow", "teal"]
+    },
+    "type": {
+      "type": "enum",
+      "values": ["plain", "person", "agent", "team"]
+    },
+    "isSelected": { "type": "boolean" },
+    "isRemovable": { "type": "boolean" },
+    "isLoading": { "type": "boolean" },
+    "isElevated": { "type": "boolean" }
+  },
+  "sets": [
+    {
+      "id": "tag",
+      "name": "Tag",
+      "componentSetNodeId": "20117:1260",
+      "key": "30a09e1373abda320ef765024ac73506fa8a6ace",
+      "keyType": "COMPONENT_SET",
+      "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20117-1260",
+      "source": "manual",
+      "status": "verified",
+      "isComponentSet": true
+    }
+  ]
+};
+
+<Meta of={TagStories} tags={['dev']} />
+
+<Title />
+Is it a number? Count tag. Is it the condition something is in, and can that
+condition change? Status tag. Otherwise, Tag: a subject, a focus area, a person, a
+category.
+
+<DocsTabs of={TagStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    figmaLink="https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20454-1324"
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/tags/Tag"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Appearance
+
+<ComponentExample of={TagStories.Colors} title="Colors" description={<>Ten colors, the accent families, with gray the default; a color is a category, never a status, so there is no <code>success</code> or <code>danger</code>.</>} />
+
+<ComponentExample of={TagStories.LeadingSwatchAndIcon} title="Swatch and leading icon" description={<>A plain tag leads with nothing. <code>swatchBefore</code> adds a 10 color square, in the tag's color for <code>true</code> or in a background color token; <code>elemBefore</code> adds an icon. Use the swatch when color is how a reader finds the tag, such as a chart legend, and the icon when it carries meaning.</>} />
+
+<ComponentExample of={TagStories.SwatchRefusesRawColor} title="Swatch takes a token" description={<><code>swatchBefore</code> refuses a raw CSS color, with a warning in development, and keeps the tag's own color.</>} />
+
+<ComponentExample of={TagStories.Types} title="Person, agent and team" description="A person, an agent or a team leads with a 16 avatar: round, hexagon and square, with the color filling the avatar." />
+
+<ComponentExample of={TagStories.AvatarFallback} title="Avatar fallback" description={<>With no <code>avatar</code>, or one that fails to load, initials stand in the same 16 box, so the tag does not move.</>} />
+
+<ComponentExample of={TagStories.OnImages} title="Elevated" description={<><code>isElevated</code> lifts a read-only or link tag onto a photo, a thumbnail or a video, on the overlay surface with its shadow and no border.</>} />
+
+<ComponentExample of={TagStories.ElevatedAvatarTypes} title="Elevated avatar types" description="A person, agent or team tag takes the same ground, and its avatar keeps its own fill." />
+
+<ComponentExample of={TagStories.ColoredMaterial} title="Colored material" description={<><code>material</code> (<code>bold</code> or <code>subtle</code>) with <code>materialColor</code> (brand, success, warning, danger, information or discovery) gives a read-only tag a colored fill and the material edge over a picture. A removable or selectable tag ignores it. See <DocsLink id="foundations-visual-elevation-material">Material</DocsLink>.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Size and layout
+
+<ComponentExample of={TagStories.Overflow} title="Overflow" description="Truncate: every tag caps at 180 wide, or narrower in a narrower container; a clipped label ellipsizes and its full text is a tooltip on hover and focus." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Behavior
+
+<ComponentExample of={TagStories.Behaviors} title="Read-only, removable, selectable and link" description="Every kind is 20 tall and outlined, with neutral text and the color on the border." />
+
+<ComponentExample of={TagStories.TypeBehaviors} title="Kinds on every type" description="Removable, selectable, link with a separate ×, saving and disabled all work on every type." />
+
+<ComponentExample of={TagStories.Selecting} title="Selectable" description={<>A tag with <code>isSelected</code>, true or false, is a toggle that publishes <code>aria-pressed</code>; selected is a full-color border and a fill.</>} />
+
+<ComponentExample of={TagStories.AnswerTags} title="Answer choices" description="Each option is a selectable tag, toggled with Space, Enter or a click, with the caller holding which are on." />
+
+<ComponentExample of={TagStories.CountOnSelectable} title="Count on a selectable tag" description={<><code>trailingMetric</code> adds a neutral Count tag to a selectable tag, such as a filter's result count; on any other tag it is ignored.</>} />
+
+<ComponentExample of={TagStories.Removing} title="Removable" description="The × is named from the label, so a row of tags does not expose a row of identical controls." />
+
+<ComponentExample of={TagStories.LinkWithRemove} title="Link with remove" description={<>A link with <code>isRemovable</code> is two targets: the text is the link, the × its sibling, and the tab order is link, then ×.</>} />
+
+<ComponentExample of={TagStories.ElevatedOnlyReadOnlyAndLink} title="Elevated only for read-only and link" description={<>A removable or selectable tag ignores <code>isElevated</code> and keeps its outline, with a warning in development.</>} />
+
+<ComponentExample of={TagStories.Saving} title="Saving" description="A spinner takes the place of a swatch, icon or avatar, so a tag that leads with one keeps its width; a tag with none gains the spinner's own box. The × waits for the save." />
+
+<ComponentExample of={TagStories.DisabledInField} title="Disabled by the field" description={<>Disabled comes from the field through <code>TagContext</code>: a neutral fill, no ×, and nothing to focus.</>} />
+
+<ComponentExample of={TagStories.IsDisabled} title="Disabled on its own" description={<><code>disabled</code> disables one tag with no field around it.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
+
+<ComponentExample of={TagStories.StateLayers} title="State layers" description="States use the accent's own steps: hovered the subtlest, pressed the subtlest pressed, selected the subtler; on a removable tag only the × reacts." />
+
+<ComponentExample of={TagStories.FocusRing} title="Focus ring" description="The focus ring sits outside the tag, or outside the ×." />
+
+<ComponentExample of={TagStories.PersonFocusRing} title="Person focus ring" description="On a person tag the ring follows the round shape, and a focused × is round too." />
+
+<ComponentExample of={TagStories.ElevatedDisabled} title="Elevated disabled" description="An elevated tag keeps its solid ground and shadow when disabled; only the label, the swatch, the icon and the avatar turn disabled." />
+
+<ComponentExample of={TagStories.ElevatedRemoveFocus} title="Elevated remove focus" description="Focus on an elevated link's × keeps the same surface gap inside its ring as the tag's own focus." />
+
+<ComponentExample of={TagStories.Rest} title="Rest" description="Outlined only, with the hue on the border and neutral text." />
+
+<ComponentExample of={TagStories.Hovered} title="Hovered" description="The accent's subtlest step; a selected tag holds its ground." />
+
+<ComponentExample of={TagStories.Pressed} title="Pressed" description="The accent's subtlest pressed step." />
+
+<ComponentExample of={TagStories.Focused} title="Focused" description="Shows the focus ring on the tag and on its ×." />
+
+<ComponentExample of={TagStories.Disabled} title="Disabled" description="The disabled ground and words, no ×, out of the tab order." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={TagStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Tag` for a subject, a focus area, a person, an agent, a team or a
+category. A tag is outlined and a status is filled, so a reader tells a
+category from a workflow state without reading the words.
+
+- **Is it a number?** `CountTag`.
+- **Is it a due or event date?** `DateTag`.
+- **Is it the condition something is in, and can that condition change?** `StatusTag`.
+- **Otherwise** (a subject, a focus area, a person, a category): `Tag`.
+
+`color` is one of the ten tag hues (`gray`, `blue`, `green`, `purple`, `magenta`, `yellow`, `teal`, `orange`, `lime`, `brown`). `type` is `person`, `agent` or `team` for a tag that leads with an avatar. `isSelected` makes the tag a toggle button (`aria-pressed`); `isLoading` puts a spinner in the leading slot while a toggle or remove is saving.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For one of the five competency areas, use `CompetencyTag`.
+- For the condition something is in when that condition can change, use `StatusTag`.
+- For a number on its own, use `CountTag`.
+- For a due or event date, use `DateTag`.
+- For a labeled field where the person picks and removes tags, use `TagInput`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Lead, optional.** Nothing by default. A `10` swatch (`swatchBefore`), an icon (`elemBefore`), or for a person, an agent or a team a `16` avatar.
+2. **Label.** Neutral text; the hue never colors the words.
+3. **Trailing metric.** Optional on a selectable tag: a `CountTag`, such as a filter's result count.
+4. **Remove button.** Optional, with its own focus ring and a name that says what it removes.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Outlined, clear ground, the hue on the border.</td></tr>
+<tr><td>Hovered, pressed</td><td>A link or a selectable tag takes the accent's subtlest and subtlest pressed steps; a link's words underline. On a removable tag only the × reacts.</td></tr>
+<tr><td>Selected</td><td>The subtler ground with a full-hue border, held under hover and press.</td></tr>
+<tr><td>Focused</td><td>Shows the focus ring on the tag or on the ×; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
+<tr><td>Disabled</td><td>Disabled ground and words, no ×, no link, no focus; a selected tag keeps a bold edge.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest edge</td><td><code>--ds-border-accent-blue-subtle</code>, and the same step for each hue.</td></tr>
+<tr><td>Hovered, pressed</td><td><code>--ds-background-accent-blue-subtlest</code> and <code>--ds-background-accent-blue-subtlest-pressed</code>.</td></tr>
+<tr><td>Selected</td><td><code>--ds-background-accent-blue-subtler</code> with a <code>--ds-border-accent-blue</code> edge.</td></tr>
+<tr><td>Words</td><td><code>--ds-text</code> on every hue.</td></tr>
+<tr><td>Disabled</td><td><code>--ds-background-disabled</code>, <code>--ds-text-disabled</code>, <code>--ds-icon-disabled</code>.</td></tr>
+<tr><td>Padding, gap, corner</td><td><code>--pad-x-xs</code>, <code>--stack-sm</code>, <code>--radius-md</code>; a person tag is <code>--radius-full</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Use one color per category.
+
+A color names a category; changing it inside one category reads as a different one.
+
+<DoDontPair
+    doExample={<FigureRow><Tag color="blue">Lincoln Middle</Tag><Tag color="blue">Roosevelt K-8</Tag><Tag color="blue">North High</Tag></FigureRow>}
+    doCaption="One color for one category."
+    dontExample={<FigureRow><Tag color="blue">Lincoln Middle</Tag><Tag color="green">Roosevelt K-8</Tag><Tag color="orange">Fractions</Tag></FigureRow>}
+    dontCaption="Rainbow inside one category."
+/>
+
+### Keep color for a category, never a status.
+
+Pick a color per category and keep it stable, or leave every tag gray. A condition that can change is a `StatusTag`.
+
+<DoDontPair
+    doExample={<FigureRow><Tag color="blue">North High</Tag><Tag color="blue">South High</Tag></FigureRow>}
+    doCaption="A stable color for a category."
+    dontExample={<Tag color="green">Passed</Tag>}
+    dontCaption={'Green reads as "went well" beside anything red.'}
+/>
+
+### Show selection with the selected state.
+
+Selection is a state of the tag, never a new color.
+
+<DoDontPair
+    doExample={<Tag isSelected onClick={() => {}}>Lincoln Middle</Tag>}
+    doCaption="Selected state."
+    dontExample={<Tag color="green">Lincoln Middle</Tag>}
+    dontCaption="A new color for selected."
+/>
+
+### Add a swatch only when color is the way to find the tag.
+
+A plain tag is its outline and neutral words. Turn on `swatchBefore` for a tag that is a legend entry or a color-coded filter, where the reader matches the square to a chart or a key. An icon in `elemBefore` is for when the icon carries meaning of its own.
+
+```jsx
+<Tag color="blue">Lincoln Middle</Tag>                                  {/* plain: outline only */}
+<Tag color="blue" swatchBefore>Lincoln Middle</Tag>                       {/* the tag's own color */}
+<Tag swatchBefore="background-accent-orange-bolder">Week 3</Tag>   {/* a background color token */}
+<Tag elemBefore={<Icon name="star" />}>Starred</Tag>                {/* an icon that means something */}
+```
+
+### Let the props pick the kind of tag.
+
+```jsx
+// Read-only, the default: a value on show.
+<Tag>Grade 4</Tag>
+
+// Removable: a value the person can take out.
+<Tag isRemovable onAfterRemoveAction={drop}>Grade 4</Tag>
+
+// Selectable: a filter or an answer choice, with its result count.
+<Tag isSelected={on} onClick={toggle} trailingMetric={12}>Science</Tag>
+
+// Link, and a link with a separate ×.
+<Tag href="/sites/lincoln-middle">Lincoln Middle</Tag>
+<Tag href="/sites/lincoln-middle" isRemovable onAfterRemoveAction={drop}>Lincoln Middle</Tag>
+```
+
+`isSelected` is a boolean on purpose: `false` is an unselected toggle, and
+leaving it out is a tag that is not selectable. `trailingMetric` is for
+selectable tags only; anywhere else it is ignored with a warning.
+
+### Use the type for who, not for what.
+
+Person, agent and team tell people who something belongs to; topics stay plain.
+
+<DoDontPair
+    doExample={<FigureRow><Tag type="person">Ava Reyes</Tag><Tag type="agent" color="purple">Coach</Tag><Tag type="team">Math team</Tag></FigureRow>}
+    doCaption="Types name the owner."
+    dontExample={<FigureRow><Tag>Ava Reyes</Tag><Tag>Coach</Tag><Tag>Math team</Tag></FigureRow>}
+    dontCaption="Plain tags hide the owner."
+/>
+
+`avatar` takes an image source or a node. Leave it out, or let it fail, and
+initials stand in without moving the tag. On a plain tag it is ignored with a
+warning.
+
+### Lift a tag onto an image with `isElevated`.
+
+```jsx
+<Tag color="blue" isElevated>Lincoln Middle</Tag>
+<Tag href="/lessons/42" color="magenta" isElevated>Open lesson</Tag>
+```
+
+Read-only and link only: a value is edited off the image. On a removable or
+selectable tag `isElevated` is ignored with a warning.
+
+### Disable one tag, or the whole field.
+
+`disabled` disables one tag. A field or group that is disabled says so once,
+and every tag inside follows:
+
+```jsx
+<Tag disabled>Grade 4</Tag>
+
+<TagContext.Provider value={{ disabled: true }}>
+    <Tag isRemovable onAfterRemoveAction={drop}>Grade 4</Tag>
+</TagContext.Provider>
+```
+
+`useTagContext()` reads the same value from inside a custom tag.
+
+### Let a label longer than `maxWidth` end in an ellipsis with a Tooltip.
+
+The Tooltip is on only while the label is clipped, and a clipped tag is the one tab stop that reaches it. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+
+### Let the group own the gaps.
+
+`Tag` sets no margin of its own. A row of tags is a `TagGroup`, which sets
+`gap` once for the set.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Name the thing in a word or two: "Science", "Grade 6".</td><td>Write a sentence or a full instruction.</td></tr>
+<tr><td>Use sentence case and the singular.</td><td>Use ALL CAPS or a trailing punctuation mark.</td></tr>
+<tr><td>Give a × a name that says the value: "Remove Science".</td><td>Leave every × named "Remove".</td></tr>
+<tr><td>Keep one wording for one category across the product.</td><td>Rename the same category per screen.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **A removable tag is not itself a control.** The × is, and a button inside a
+  button is invalid, so the tag is a `span` with one button in it.
+- **The × is named from the label.** It announces `Remove Science`;
+  `removeButtonLabel` overrides that when the label is not text.
+- **Selectable publishes `aria-pressed`**, so the state is not only visible.
+  Selected also changes the border to the full hue, so it does not rest on a
+  change of lightness alone. A selectable tag given `aria-expanded` is a button
+  that opens something, such as `TagGroup`'s `+n`: it publishes the expanded
+  state and no `aria-pressed`.
+- **A link with a × is two tab stops**, link then ×, and pressing the × never
+  follows the link.
+- **Saving is announced once.** The spinner is hidden; a status region beside
+  the tag, outside its name, says "Saving". The × and a link stay focusable
+  but do nothing until the save lands.
+- **A × needs a name.** When the label is not text, pass `removeButtonLabel`, or the
+  × is named only "Remove" and development warns.
+- **An elevated tag's focus ring has a surface gap.** The gap between the tag
+  (or a link's ×) and the ring is filled in the surface color, so the ring
+  reads on a dark picture.
+- **Disabled tags take no focus, and say they are disabled.** They come from
+  `disabled` or a disabled field. A selectable tag is a native disabled button, announced as
+  disabled. Every other tag is a span, which has no disabled state a screen
+  reader announces, so it ends with visually hidden text and is read as
+  "Science, disabled".
+- **A clipped label keeps its full text** in a tooltip that hover and keyboard
+  focus both reach. On a control the control carries it; on a plain tag the
+  label takes focus while, and only while, it is clipped.
+- **The swatch and the avatar are decoration** and are hidden from assistive
+  technology; an avatar image has empty alt text. The tag's words name the
+  person, agent or team, so the initials are never read out or folded into the
+  ×'s name.
+- **Agents.** A selectable, link or removable tag tells an agent its `text`, `selected`, `href`, `loading` and `disabled`. An agent can press it, and `remove` one that has a ×. A read-only tag is not listed.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `TagGroup`: use when laying out a set of tags with shared spacing, alignment and overflow.
+- `CompetencyTag`: use when tagging one of the five competency areas.
+- `Suggestion`: use when offering proposed tags for the person to accept.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

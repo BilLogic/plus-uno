@@ -10,7 +10,7 @@ The session note in a student's section. Tidy up suggests wording fixes inside t
 
 ## Built from
 
-- **Templates:** none
+- **Containers:** none
 - **Components:** `AiNoteCleanup`
 - **Patterns:** none
 

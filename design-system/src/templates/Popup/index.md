@@ -127,8 +127,6 @@ When a list applies, and the words Clear and Reset filters: Filtering.
 - Patterns: use when you need the rules around a Popup: Filtering, Overflow, Loading, Disabled.
 - Popup: use when you need its props and states.
 
-Same group: `CommandMenu` · `Tooltip`
-
 ## Types
 
 Each type composes the Popup component, which handles placement, outside clicks and Escape.

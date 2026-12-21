@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import Icon from '@/components/images-and-icons/Icon';
 import Link from '@/components/navigation/Link';
-import Button from '@/components/forms-and-inputs/Button';
+import Button from '@/components/buttons/Button';
 import './AiMessage.scss';
 
 /** One source per address, in the order they came. */

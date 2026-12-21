@@ -28,7 +28,7 @@ import { WINDOW_HEIGHT } from '@/storybook-docs/lib/multi-step-task.jsx';
 import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
 
 /**
- * The Inbox picture the Notifications pattern and the Panel template both show:
+ * The Inbox picture the Notifications pattern and the Panel container both show:
  * the Sidebar's bell opens the Inbox as a start-side PanelOverlay, 360 wide
  * (`--inbox-width`), over the page with no Blanket. It is drawn with the real
  * Frame, Sidebar, Panel parts and NotificationItem.

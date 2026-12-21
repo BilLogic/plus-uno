@@ -6,7 +6,7 @@ import { Illustration } from '@/storybook-docs/illustrations/Illustration.jsx';
 import { Rect } from '@/storybook-docs/illustrations/primitives.jsx';
 
 /**
- * Pieces of the Templates overview. The chooser's dot is drawn from the
+ * Pieces of the Containers overview. The chooser's dot is drawn from the
  * illustration kit: filled in the accent where the layer is built for the task,
  * an outline where it is not.
  */

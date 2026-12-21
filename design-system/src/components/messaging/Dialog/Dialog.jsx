@@ -1,13 +1,13 @@
 import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import Button from '@/components/forms-and-inputs/Button';
-import CloseButton from '@/components/forms-and-inputs/CloseButton';
-import FooterActions from '@/components/forms-and-inputs/FooterActions';
-import Skeleton from '@/components/loading/Skeleton';
+import Button from '@/components/buttons/Button';
+import CloseButton from '@/components/buttons/CloseButton';
+import FooterActions from '@/components/buttons/FooterActions';
+import Skeleton from '@/components/progress-and-loading/Skeleton';
 import Tabs from '@/components/navigation/Tabs';
 import { HeadingLevelContext } from '@/lib/headingLevel';
 // The body scrolls on the system's own thin scrollbar.
-import '@/components/layout-and-structure/ScrollBar/ScrollBar.scss';
+import '@/components/utilities/ScrollBar/ScrollBar.scss';
 import './Dialog.scss';
 
 /** Safe CSS length / custom-property patterns for Dialog width. */
@@ -108,7 +108,7 @@ function useDialogTabs(tabs, { activeTab, defaultActiveTab, onTabChange }) {
  * slots. Sizes from the screen grid (`4-col · 6-col · 8-col · 10-col`) and
  * renders inline with no Blanket and no modal behavior. For a blocking overlay
  * dialog with Blanket, portal, focus trap, Escape and scroll lock, use the
- * `Modal` template from `@/templates`.
+ * `Modal` container from `@/templates`.
  */
 const Dialog = React.forwardRef(({
     id,

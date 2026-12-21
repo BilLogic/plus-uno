@@ -43,7 +43,7 @@ export const PART_CLASSES = {
   sectionMessageContent: 'plus-section-message-content',
   // components/messaging/InlineMessage/InlineMessage.jsx: the compact trigger stays a 24 target.
   inlineMessageTrigger: 'plus-inline-message-trigger',
-  // components/forms-and-inputs/Button/Button.jsx and lib/field/FieldBox.jsx.
+  // components/buttons/Button/Button.jsx and lib/field/FieldBox.jsx.
   button: 'plus-btn',
   field: 'plus-field',
   // components/forms-and-inputs/Range/Range.jsx: the thumb ElevationUsage.mdx names as Raised.
@@ -53,7 +53,7 @@ export const PART_CLASSES = {
   // An elevated Tag lifts (Tag.mdx § Elevated); a Flag is a Layer 3 overlay even when a story shows it in the flow.
   tagElevated: 'plus-tag--elevated',
   flag: 'plus-flag',
-  // components/labels/Tag/Tag.jsx and components/labels/CountTag/CountTag.jsx.
+  // components/tags/Tag/Tag.jsx and components/tags/CountTag/CountTag.jsx.
   tag: 'plus-tag',
   tagSpacious: 'plus-tag--spacious',
   tagLabel: 'plus-tag__label',

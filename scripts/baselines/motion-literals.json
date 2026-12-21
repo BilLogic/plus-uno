@@ -3,7 +3,7 @@
   "sets": {
     "main": {
       "entries": {
-        "motion-literal design-system/src/components/layout-and-structure/Carousel/Carousel.stories.jsx": {
+        "motion-literal design-system/src/components/text-and-data-display/Carousel/Carousel.stories.jsx": {
           "count": 1
         }
       }

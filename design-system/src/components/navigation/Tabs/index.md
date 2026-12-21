@@ -151,7 +151,7 @@ Switching tabs is a frequent action. The selected marker transitions quickly, an
 - `PageHeader`: use when placing a page-level `Tabs` strip in the header's `bottomBar` slot.
 - `PopupSelect`: use when a quick filter after Search opens a second-level choice inside a tab.
 
-Same group: `Breadcrumb` · `Link` · `NavigationMenu` · `Pagination` · `Sidebar`
+Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Pagination` · `Sidebar`
 
 ## Parts
 

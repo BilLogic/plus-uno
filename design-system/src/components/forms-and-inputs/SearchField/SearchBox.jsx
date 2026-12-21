@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { IconButton } from '../IconButton/IconButton';
-import Spinner from '../../loading/Spinner/Spinner';
+import { IconButton } from '../../buttons/IconButton/IconButton';
+import Spinner from '../../progress-and-loading/Spinner/Spinner';
 import { FieldBox, FieldFrame, FieldLabel } from '@/lib/field';
 import { iconClass } from '../../../lib/icon';
 import './SearchField.scss';

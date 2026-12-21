@@ -4,8 +4,8 @@ import { clsx } from 'clsx';
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle } from '@ui-sdk/react/popover';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useLayer } from '@/lib/overlay';
-import { Button } from '../../forms-and-inputs/Button/Button';
-import CloseButton from '../../forms-and-inputs/CloseButton';
+import { Button } from '../../buttons/Button/Button';
+import CloseButton from '../../buttons/CloseButton';
 import './Spotlight.scss';
 
 export const SPOTLIGHT_PLACEMENTS = [

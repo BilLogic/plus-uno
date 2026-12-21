@@ -10,7 +10,7 @@ One student's section on the Students step: it opens to the session record and t
 
 ## Built from
 
-- **Templates:** none
+- **Containers:** none
 - **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `CheckboxGroup`, `Facts`, `Icon`, `RadioGroup`, `TextArea`, `Tooltip`
 - **Patterns:** none
 

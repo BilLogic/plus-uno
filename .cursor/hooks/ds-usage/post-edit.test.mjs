@@ -74,7 +74,7 @@ test('end to end: a deep import in a prototype comes back to the agent; removing
     });
   try {
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(file, "import StatusTag from '@/components/labels/StatusTag';\n");
+    fs.writeFileSync(file, "import StatusTag from '@/components/tags/StatusTag';\n");
     const dirty = run();
     assert.equal(dirty.status, 2);
     assert.match(dirty.stderr, /ds\/no-deep-import/);

@@ -14,7 +14,7 @@ const KIND_COMPONENTS = {
 };
 
 /**
- * Table template: how a table sits on a page. A Section holds it, and the
+ * Table container: how a table sits on a page. A Section holds it, and the
  * Section header carries the title and the toolbar. Under the header come the
  * table, then the `footer` slot (range, page size, Pagination), and the empty
  * state box in place of both when there are no rows. The template draws no

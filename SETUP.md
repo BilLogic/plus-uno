@@ -56,7 +56,7 @@ If you cannot self-serve from a project's Notion hub plus this page, that is a d
 ## Working on the design system
 
 Read `design-system/guidelines/overview.md` first — it routes through the five
-build stages (Template, Blocks, Pieces, Polish, Motion) and the Figma protocol.
+build stages (Container, Blocks, Pieces, Polish, Motion) and the Figma protocol.
 Setup specifics (aliases, package structure, token workflow) are
 `docs/engineering/setup.md`.
 

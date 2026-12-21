@@ -2,11 +2,18 @@
 
 # Text and data display
 
+Main job: a part here exists to present text, records or data for reading.
+
 13 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
 
+- **[Accordion](Accordion/index.md)** — Use `Accordion` when a page carries several long, independent sections and only one of them matters at a time — a settings page, a FAQ, the optional detail under a form. Each item is collapsed until asked for, so the page keeps its shape and the headers stay a readable index of what is there.
+  - For switching between alternative views of the same content, use `Tabs`.
+- **[Carousel](Carousel/index.md)** — Use `Carousel` for a few equal panels a person is invited to look through: what is new, a short tour, a handful of featured items. Every slide but one is hidden at any moment, so nothing a person must read or act on belongs in it.
+  - For switching between alternative views of the same content, use `Tabs`.
+  - For a short guided tour of a new feature, use `Spotlight`.
 - **[Code](Code/index.md)** — Use `Code` for a name, command, value or snippet that sits inside a sentence: a function, a file path, a flag, a token.
   - For several lines of code or a snippet with line numbers, use `CodeBlock`.
 - **[CodeBlock](CodeBlock/index.md)** — Use `CodeBlock` for code a reader may copy or follow line by line: an example, a command sequence, a config file.
@@ -18,9 +25,6 @@ authored half, counted rather than assumed.
   - For facts about many things in rows, use `Table`.
 - **[Heading](Heading/index.md)** — Use `Heading` for every heading in the product: a page title, a section header, a card title. Never style plain text to look like a heading: a sighted-only "heading" breaks navigation by heading for anyone using assistive technology.
   - For a page's top title row with breadcrumbs and actions, use `PageHeader`.
-- **[InlineEdit](InlineEdit/index.md)** — Use `InlineEdit` for a value that is read far more often than it is changed and that can be saved on its own: a title, a name or a short note on a record or a profile page.
-  - For a field in a form where a Save button submits every field together, use `TextField`: an inline edit saves when confirmed and has no say in the form's submit, so placing one in a form leaves two ways to save.
-  - For several lines edited in a form, use `TextArea`.
 - **[SortableList](SortableList/index.md)** — No PLUS screen uses `SortableList` yet. It fits a short sequence that people arrange, such as the order of a tutor's lessons.
   - Use `TagInput` to reorder options where people pick them.
   - Use `DynamicTable` to sort by a column.
@@ -37,9 +41,6 @@ authored half, counted rather than assumed.
   - For one path chosen one column per level, use `Cascader`.
 - **[TreeTable](TreeTable/index.md)** — Use `TreeTable` for records that nest up to three levels: a curriculum of units and lessons, a folder of sessions.
   - For a flat grid people read or sort or page, use `Table`.
-- **[VisuallyHidden](VisuallyHidden/index.md)** — Use `VisuallyHidden` when the words a screen reader needs are not words a sighted person needs: the name of an icon-only button, the title of a table column that holds only checkboxes, the count in a status message, a table caption the layout already explains.
-  - For an icon-only button that already takes a required `label` prop, use `IconButton`.
-  - For a short visible label on hover and focus over a control, use `Tooltip`.
 - **[Waterfall](Waterfall/index.md)** — No PLUS screen uses `Waterfall` yet. It fits diagnostic views such as showing why an uno-bot answer took six seconds.
   - To compare totals, such as minutes per student, use a bar chart instead.
   - To show a value over days or weeks, use a line chart.
@@ -49,18 +50,18 @@ authored half, counted rather than assumed.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
+| [Accordion](Accordion/index.md) | 13 | ✅ | ✅ | ✅ |
+| [Carousel](Carousel/index.md) | 15 | ✅ | ✅ | ✅ |
 | [Code](Code/index.md) | 2 | ✅ | ✅ | ✅ |
 | [CodeBlock](CodeBlock/index.md) | 7 | ✅ | ✅ | ✅ |
 | [DynamicTable](DynamicTable/index.md) | 40 | ✅ | ✅ | ✅ |
 | [Facts](Facts/index.md) | 2 | ✅ | ✕ | ✅ |
 | [Heading](Heading/index.md) | 6 | ✅ | ✅ | ✅ |
-| [InlineEdit](InlineEdit/index.md) | 18 | ✅ | ✅ | ✅ |
 | [SortableList](SortableList/index.md) | 9 | ✅ | ✕ | ✅ |
 | [StaticTable](StaticTable/index.md) | 15 | ✅ | ✅ | ✅ |
 | [Timeline](Timeline/index.md) | 6 | ✅ | ✅ | ✅ |
 | [Tree](Tree/index.md) | 17 | ✅ | ✕ | ✅ |
 | [TreeTable](TreeTable/index.md) | 12 | ✅ | ✅ | ✅ |
-| [VisuallyHidden](VisuallyHidden/index.md) | 3 | ✅ | ✅ | ✅ |
 | [Waterfall](Waterfall/index.md) | 14 | ✅ | ✕ | ✅ |
 
 **Authored coverage:** When to use 13/13 (100%) · Correct/incorrect 9/13 (69%) · Accessibility 13/13 (100%)

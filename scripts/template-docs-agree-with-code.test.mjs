@@ -31,8 +31,8 @@ test('no page keeps a form or a Cancel in a Popup', () => {
   const pages = [
     'design-system/src/storybook-docs/patterns/Forms/Forms.mdx',
     'design-system/src/storybook-docs/patterns/CommonActions/CommonActions.mdx',
-    'design-system/src/components/forms-and-inputs/FooterActions/FooterActions.mdx',
-    'design-system/src/components/forms-and-inputs/Button/Button.mdx',
+    'design-system/src/components/buttons/FooterActions/FooterActions.mdx',
+    'design-system/src/components/buttons/Button/Button.mdx',
   ];
   for (const file of pages) {
     const text = read(file);
@@ -102,7 +102,7 @@ test('the Table page names the footer gap its styles use and when the count show
 test('the Table and Dynamic table pages label the two footer gaps apart', () => {
   for (const file of ['design-system/src/templates/Table/Table.mdx', 'design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.mdx']) {
     const page = read(file);
-    assert.match(page, /Footer slot \(Table template\)/, file);
+    assert.match(page, /Footer slot \(Table\)/, file);
     assert.match(page, /Footer the shell draws \(Dynamic\/Tree\)/, file);
   }
 });

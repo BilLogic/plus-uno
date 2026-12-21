@@ -624,7 +624,7 @@ export const BehaviorGuide = () => {
             <DocsTable>
                 <thead>
                     <tr>
-                        {['Behavior', 'Level', 'Shadow', 'Layer', 'Templates and components'].map((h) => <th key={h} scope="col">{h}</th>)}
+                        {['Behavior', 'Level', 'Shadow', 'Layer', 'Containers and components'].map((h) => <th key={h} scope="col">{h}</th>)}
                     </tr>
                 </thead>
                 <tbody>

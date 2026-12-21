@@ -2,7 +2,9 @@
 
 # Messaging
 
-8 components. Each row links to the generated facts; the three columns after it are the
+Main job: a part here exists to tells a person something: an update, a warning, or a hint.
+
+9 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -11,7 +13,7 @@ authored half, counted rather than assumed.
   - For a message scoped to one region of the page that stays until resolved or dismissed, use `SectionMessage`.
   - For a timed confirmation that something already happened, use `Flag`.
   - For a short note tied to one control or field, use `Popup` or `Tooltip`.
-- **[Dialog](Dialog/index.md)** — Use `Dialog` as the panel inside the Modal template, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` template from `@/templates`.
+- **[Dialog](Dialog/index.md)** — Use `Dialog` as the panel inside the Modal container, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` container from `@/templates`.
   - For a blocking overlay over the page, use `Modal` (`@/templates`), which adds the Blanket, focus trap, Escape and scroll lock.
   - For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner.
   - For a task that keeps the page in view, use `Panel`, floating: a row's details, filters, a short edit.
@@ -41,6 +43,9 @@ authored half, counted rather than assumed.
   - For a message that stays in the page until resolved, use `SectionMessage`.
   - For a short label on hover or focus over a control, use `Tooltip`.
   - For an interactive anchored overlay with arbitrary content, use `Popup`.
+- **[Tooltip](Tooltip/index.md)** — Use `Tooltip` for a short label on a control whose purpose is not obvious from what you can see — an icon-only `IconButton`, a truncated cell, an abbreviation. It wraps a single trigger element and shows on hover and focus by default, after `600` ms of hover, at once on keyboard focus, and hides when you leave.
+  - For anything the user must click or focus inside the overlay, use `Popup`.
+  - For a transient confirmation after an action, use `Flag`.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
@@ -48,12 +53,13 @@ authored half, counted rather than assumed.
 | [Dialog](Dialog/index.md) | 24 | ✅ | ✅ | ✅ |
 | [EmptyState](EmptyState/index.md) | 8 | ✅ | ✅ | ✅ |
 | [Flag](Flag/index.md) | 22 | ✅ | ✅ | ✅ |
-| [InlineMessage](InlineMessage/index.md) | 11 | ✅ | ✅ | ✅ |
+| [InlineMessage](InlineMessage/index.md) | 12 | ✅ | ✅ | ✅ |
 | [NotificationItem](NotificationItem/index.md) | 13 | ✅ | ✅ | ✅ |
 | [SectionMessage](SectionMessage/index.md) | 10 | ✅ | ✅ | ✅ |
-| [Spotlight](Spotlight/index.md) | 12 | ✅ | ✅ | ✅ |
+| [Spotlight](Spotlight/index.md) | 13 | ✅ | ✅ | ✅ |
+| [Tooltip](Tooltip/index.md) | 10 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 8/8 (100%) · Correct/incorrect 8/8 (100%) · Accessibility 8/8 (100%)
+**Authored coverage:** When to use 9/9 (100%) · Correct/incorrect 9/9 (100%) · Accessibility 9/9 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

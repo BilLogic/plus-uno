@@ -10,7 +10,7 @@ Also asked as: page section, section header, block, region.
 
 **Import:** `import { Section } from '@/templates';`
 
-**Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Page (`ds guide page`); Section (`ds guide section`); Table (`ds guide table`)
+**Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Page (`ds guide page`); Section (`ds guide section`)
 
 **Governed by:** Filtering (`design-system/agent-views/patterns/Filtering.md`, `ds guide filtering`) — Quick filters (1–3 categories, short lists) use `FilterButton`, not `Select`.; AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Errors (`ds guide errors`); +8 more
 

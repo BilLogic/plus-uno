@@ -12,7 +12,7 @@ import {
 
 vi.mock('@storybook/addon-docs/blocks', () => import('@/storybook-docs/lib/addon-docs-blocks-mock.jsx'));
 
-describe('Checklist (Templates › Page, Checklist)', () => {
+describe('Checklist (Containers › Page, Checklist)', () => {
     it('renders card on the Home Page with open steps above done steps and dismiss X', () => {
         const { container } = render(<ChecklistOnHome />);
 

@@ -10,7 +10,7 @@ Sign up for a weekly slot: one Modal, one step. It asks with the day ("Sign up f
 
 ## Built from
 
-- **Templates:** `Modal`
+- **Containers:** `Modal`
 - **Components:** `CloseButton`, `Facts`, `SectionMessage`
 - **Patterns:** `Common actions`, `Notifications`
 

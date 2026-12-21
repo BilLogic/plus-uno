@@ -199,11 +199,11 @@ test('generated template slot JSDoc carries the governing pattern where source r
   for (const line of search.split('\n').filter((l) => l.includes('@ds-context'))) assert.ok(line.length <= 400);
 });
 
-test('the template index lists the eight current templates and their overview', async () => {
+test('the container index lists the seven current containers and their overview', async () => {
   const fs = await import('node:fs');
   const text = fs.readFileSync('design-system/agent-views/templates/index.md', 'utf8');
-  for (const name of ['Frame', 'Page', 'Panel', 'Card', 'Modal', 'Section', 'Table', 'Popup', 'Overview']) assert.ok(text.includes(`[${name}](`));
-  assert.equal(text.split('\n').filter((line) => line.startsWith('- [')).length, 9);
+  for (const name of ['Frame', 'Page', 'Panel', 'Card', 'Modal', 'Section', 'Popup', 'Overview']) assert.ok(text.includes(`[${name}](`));
+  assert.equal(text.split('\n').filter((line) => line.startsWith('- [')).length, 8);
 });
 
 test('group indexes carry a generated chooser from each page\'s Usage and Alternatives, replacing guidelines/components/*.md', async () => {
@@ -220,8 +220,10 @@ test('group indexes carry a generated chooser from each page\'s Usage and Altern
     assert.match(forms, new RegExp(`\\*\\*\\[${name}\\]\\(`), name);
   }
   const layout = fs.readFileSync('design-system/src/components/layout-and-structure/index.md', 'utf8');
-  for (const name of ['PageHeader', 'ScrollBar']) {
-    assert.match(layout, new RegExp(`\\*\\*\\[${name}\\]\\(`), name);
+  assert.match(layout, /\*\*\[PageHeader\]\(/);
+  const utilities = fs.readFileSync('design-system/src/components/utilities/index.md', 'utf8');
+  for (const name of ['ScrollBar', 'Separator', 'VisuallyHidden']) {
+    assert.match(utilities, new RegExp(`\\*\\*\\[${name}\\]\\(`), name);
   }
 });
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
-import VisuallyHidden from '@/components/text-and-data-display/VisuallyHidden';
+import VisuallyHidden from '@/components/utilities/VisuallyHidden';
 import { alignName } from './TableParts';
 import Icon from '../../images-and-icons/Icon';
 import './Table.scss';

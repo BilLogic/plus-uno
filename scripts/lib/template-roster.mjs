@@ -3,9 +3,9 @@
  *
  * The templates are the names the `@/templates` barrel exports that have a
  * folder under `design-system/src/templates/`. Everything else that lists them
- * is a copy: the glossary's Template entry, the Templates overview, the
+ * is a copy: the glossary's Container entry, the Templates overview, the
  * hand-kept agent-view list, the Templates table of the components index and
- * the `Templates/*` Storybook titles. A copy that adds, drops or renames one
+ * the `Components/Containers/*` Storybook titles. A copy that adds, drops or renames one
  * reads as a template that exists or does not, so each is held to the barrel.
  * `ListPage` has a folder and no export: a CLI registry starter, not a template.
  *
@@ -17,7 +17,7 @@
  * is a page the generator did not attach to its stories.
  *
  * A template is one page in the Storybook sidebar. A visible story titled
- * beneath it (`Templates/Page/Reference screens`) turns it into a folder, so a
+ * beneath it (`Components/Containers/Page/Reference screens`) turns it into a folder, so a
  * visible nested title fails too; hidden stories carry `!dev`.
  */
 
@@ -34,6 +34,9 @@ const INDEX = 'design-system/agent-views/components/index.md';
 
 const GUIDELINES = 'design-system/guidelines/overview.md';
 
+/** Names the `@/templates` barrel exports that are not containers. */
+export const NOT_CONTAINERS_NAMES = ['Table'];
+
 const sorted = (names) => [...new Set(names)].sort();
 
 /** The names the barrel exports that are folders of the templates directory, in export order. */
@@ -43,10 +46,10 @@ export function barrelTemplates(source, folders) {
   return [...new Set(exported.filter((name) => folders.includes(name)))];
 }
 
-/** The templates the glossary's Template entry names, between its colon and its first full stop. */
+/** The templates the glossary's Container entry names, between its colon and its first full stop. */
 export function glossaryTemplates(text) {
   const lines = text.split('\n');
-  const entry = lines[lines.findIndex((l) => l.startsWith('**Template**:')) + 1] ?? '';
+  const entry = lines[lines.findIndex((l) => l.startsWith('**Container**:')) + 1] ?? '';
   const list = entry.slice(entry.indexOf(':') + 1).split('.')[0];
   return list.replace(/\*\*/g, '').split(/,\s*|\s+and\s+/).map((n) => n.trim()).filter(Boolean);
 }
@@ -64,26 +67,26 @@ export function tileTexts(mdx) {
   return Object.fromEntries([...mdx.matchAll(/<ThumbTile\s+hero="[^"]*"\s+title="([^"]+)"[^>]*>([^<]*)<\/ThumbTile>/g)].map((m) => [m[1], m[2].trim()]));
 }
 
-/** `[{ file, text }]` -> every `Templates/...` title, as `{ title, file, hidden }`. */
+/** `[{ file, text }]` -> every `Components/Containers/...` title, as `{ title, file, hidden }`. */
 function titlesOf(files) {
   const found = [];
   for (const { file, text } of files) {
     const stories = file.endsWith('.jsx') || file.endsWith('.js');
     const title = (stories ? text.match(/^\s*title:\s*'([^']+)'/m) : text.match(/<Meta\s+title="([^"]+)"/))?.[1];
-    if (!title?.startsWith('Templates/')) continue;
+    if (!title?.startsWith('Components/Containers/')) continue;
     const block = stories ? text.slice(text.indexOf('export default {')).split('\n};')[0] : '';
     found.push({ title, file, hidden: block.includes("'!dev'") });
   }
   return found;
 }
 
-/** The template each title belongs to: its second segment. */
-export const titleNames = (files) => sorted(titlesOf(files).map((t) => t.title.split('/')[1]));
+/** The container each title belongs to: its third segment (`Components/Containers/<Name>`). */
+export const titleNames = (files) => sorted(titlesOf(files).map((t) => t.title.split('/')[2]));
 
 /** Visible titles nested under a template's page. */
 export const visibleChildren = (files) =>
   titlesOf(files)
-    .filter((t) => t.title.split('/').length > 2 && !t.hidden)
+    .filter((t) => t.title.split('/').length > 3 && !t.hidden)
     .map(({ title, file }) => ({ title, file }));
 
 /**
@@ -102,7 +105,7 @@ export function checkRoster({ roster, layers, children, purposes = {}, uses = {}
   }
   for (const [name, use] of Object.entries(uses)) if (purposes[name] !== undefined && use !== purposes[name]) problems.push(`the agent-view list row for ${name} differs from its page purpose`);
   for (const [name, text] of Object.entries(tiles)) if (purposes[name] !== undefined && text !== purposes[name]) problems.push(`the overview tile for ${name} differs from its page purpose`);
-  for (const { title, file } of children) problems.push(`${title} (${file}) shows ${title.split('/')[1]} as a folder in Storybook; tag the stories !dev`);
+  for (const { title, file } of children) problems.push(`${title} (${file}) shows ${title.split('/')[2]} as a folder in Storybook; tag the stories !dev`);
   return problems;
 }
 
@@ -113,7 +116,8 @@ const walk = (dir) =>
 export function readRoster(root) {
   const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
   const folders = fs.readdirSync(path.join(root, TEMPLATES_DIR), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
-  const roster = barrelTemplates(read(BARREL), folders);
+  // Table is in the barrel until the code move, but it is a Text and data display component, not a container.
+  const roster = barrelTemplates(read(BARREL), folders).filter((n) => !NOT_CONTAINERS_NAMES.includes(n));
   const files = folders
     .flatMap((f) => walk(path.join(root, TEMPLATES_DIR, f)))
     .filter((f) => /\.(stories\.jsx|mdx)$/.test(f))
@@ -123,16 +127,16 @@ export function readRoster(root) {
   const rows = JSON.parse(read(AGENT_LIST)).templates;
   const byLower = Object.fromEntries(roster.map((n) => [n.toLowerCase(), n]));
   const purpose = (n) => fs.readFileSync(path.join(root, TEMPLATES_DIR, n, `${n}.mdx`), 'utf8').match(/purpose="([^"]+)"/)?.[1];
-  const section = index.slice(index.indexOf('## Templates'), index.indexOf('## UI components'));
+  const section = index.slice(index.indexOf('## Containers'), index.indexOf('## UI components'));
   return {
     roster,
     layers: {
       glossary: glossaryTemplates(read(GLOSSARY)),
-      overview: [...overview.matchAll(/templates-(\w+)--docs/g)].map((m) => byLower[m[1]] ?? m[1]),
-      'agent-view list': rows.map((r) => r.name),
+      overview: [...overview.matchAll(/components-containers-(\w+)--docs/g)].map((m) => byLower[m[1]] ?? m[1]),
+      'agent-view list': rows.filter((r) => !NOT_CONTAINERS_NAMES.includes(r.name)).map((r) => r.name),
       'components index': [...section.matchAll(/^\|[^|]*\| \[`(\w+)`\]/gm)].map((m) => m[1]),
       'Storybook titles': titleNames(files),
-      'guidelines stages': stageTemplates(read(GUIDELINES)),
+      'guidelines stages': stageTemplates(read(GUIDELINES)).filter((n) => !NOT_CONTAINERS_NAMES.includes(n)),
     },
     purposes: Object.fromEntries(roster.map((n) => [n, purpose(n)])),
     uses: Object.fromEntries(rows.map((r) => [r.name, r.use])),

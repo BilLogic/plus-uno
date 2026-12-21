@@ -3,9 +3,9 @@ import PropTypes from 'prop-types';
 import { Collapsible } from '@ui-sdk/react/collapsible';
 import { ControlsTrigger } from '@/lib/ControlsTrigger';
 import { headingTag, useHeadingLevel } from '@/lib/headingLevel';
-import Button from '../../forms-and-inputs/Button';
-import LinkButton from '../../forms-and-inputs/LinkButton';
-import VisuallyHidden from '../../text-and-data-display/VisuallyHidden';
+import Button from '../../buttons/Button';
+import LinkButton from '../../buttons/LinkButton';
+import VisuallyHidden from '../../utilities/VisuallyHidden';
 import './EvidenceBlock.scss';
 
 export const EVIDENCE_KINDS = ['excerpt', 'chart'];

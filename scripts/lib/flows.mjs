@@ -459,7 +459,7 @@ export function renderPartView(part) {
   d += `- **Source:** \`${part.source}\`\n\n`;
 
   d += `## Built from\n\n`;
-  d += `- **Templates:** ${code(part.builtFrom?.templates || []) || 'none'}\n`;
+  d += `- **Containers:** ${code(part.builtFrom?.templates || []) || 'none'}\n`;
   d += `- **Components:** ${code(part.builtFrom?.components || []) || 'none'}\n`;
   d += `- **Patterns:** ${code(part.builtFrom?.patterns || []) || 'none'}\n\n`;
 

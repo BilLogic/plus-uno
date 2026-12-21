@@ -10,7 +10,7 @@ ProfileMenu: the account menu from the Sidebar footer: who is logged in, Profile
 
 ## Built from
 
-- **Templates:** none
+- **Containers:** none
 - **Components:** `SidebarAccount`
 - **Patterns:** none
 

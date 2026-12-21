@@ -370,7 +370,7 @@ export const TutorRecordPageBody = ({
         { label: 'Supervisor', value: tutor.supervisor },
     ];
 
-    // PageHeader component for the Page template's header slot
+    // PageHeader component for the Page container's header slot
     const pageHeader = (
         <PageHeader
             disableTitleStyles

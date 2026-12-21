@@ -101,7 +101,7 @@ Adding a doc changes this file; editing this file changes nothing.
 | [`design-system/guidelines/foundations/craft-rules.md`](design-system/guidelines/foundations/craft-rules.md) | The craft rules a rendered screen must keep (edges, gaps, heights, layers, truncation, avatars) and which redline rule checks each |
 | [`design-system/guidelines/foundations/data-visualization.md`](design-system/guidelines/foundations/data-visualization.md) | A chart's foundations other than color come from the same component tokens as the rest of the design system |
 | [`design-system/guidelines/foundations/overview.md`](design-system/guidelines/foundations/overview.md) | The fifteen foundations, in the order they are documented |
-| [`design-system/guidelines/overview.md`](design-system/guidelines/overview.md) | The staged build — Template, Blocks, Pieces, Polish, Motion — and each stage's sources |
+| [`design-system/guidelines/overview.md`](design-system/guidelines/overview.md) | The staged build — Container, Blocks, Pieces, Polish, Motion — and each stage's sources |
 
 ## Engineering
 
@@ -184,6 +184,7 @@ Adding a doc changes this file; editing this file changes nothing.
 | [`docs/adr/053-gemini-api-key-is-the-canonical-gemini-credential.md`](docs/adr/053-gemini-api-key-is-the-canonical-gemini-credential.md) | uno-bot's Gemini adapter uses the Gemini API key whenever it is set; the Vertex service account is the loud fallback. Supersedes ADR-018. |
 | [`docs/adr/054-flows-replace-specs-and-the-canvas-is-the-redesigns-source.md`](docs/adr/054-flows-replace-specs-and-the-canvas-is-the-redesigns-source.md) | A Flow is one user story as a series of coded screens, a top-level Storybook root built from Core, and it replaces the Specs set; for a redesign the canvas boards plus logged rulings are the source a Flow implements. |
 | [`docs/adr/055-ui-sdk-is-the-behavior-layer-for-every-component-and-drag.md`](docs/adr/055-ui-sdk-is-the-behavior-layer-for-every-component-and-drag.md) | ui-sdk (@ui-sdk/core and @ui-sdk/react, pinned) is the behavior layer for every interactive PLUS component and for drag, with an agent layer in Storybook and prototypes; supersedes ADR-037 and ADR-046 (2026-12-19) |
+| [`docs/adr/056-a-container-is-a-component-whose-job-is-arranging-others.md`](docs/adr/056-a-container-is-a-component-whose-job-is-arranging-others.md) | Every Components category is named for its parts' main job; a container's job is holding and arranging other components, Containers are the first Components category, and Table is a component (2026-12-20) |
 | [`docs/adr/overview.md`](docs/adr/overview.md) | One file per architecture decision, each checked against the code rather than ported. |
 
 ## Conventions
@@ -213,6 +214,6 @@ Adding a doc changes this file; editing this file changes nothing.
 
 ---
 
-142 routable documents. Staged notes (`docs/knowledge/`) and
+143 routable documents. Staged notes (`docs/knowledge/`) and
 frozen fixtures are deliberately not indexed — they record what happened rather
 than telling you what to do.

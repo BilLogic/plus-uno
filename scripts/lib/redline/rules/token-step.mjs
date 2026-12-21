@@ -63,7 +63,7 @@ export default {
   id: 'token-step',
   description: 'Every gap and inset (padding, plus a framing border) is a step on the spacing scale.',
   severity: 'report',
-  source: 'design-system/src/styles/Spacing.mdx § Overview and § Template tokens',
+  source: 'design-system/src/styles/Spacing.mdx § Overview and § Container tokens',
   judge({ elements }, { steps }) {
     const findings = [];
     for (const element of elements) {
