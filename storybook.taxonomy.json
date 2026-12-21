@@ -80,9 +80,6 @@
       "Object",
       "Tile"
     ],
-    "Layout and structure": [
-      "Page header"
-    ],
     "Progress and loading": [
       "Progress bar",
       "Progress ring",
@@ -112,9 +109,6 @@
       "Pagination",
       "Tabs"
     ],
-    "Overlays and layering": [
-      "Popup"
-    ],
     "Tags": [
       "Change tag",
       "Count tag",
@@ -135,8 +129,8 @@
       "Table",
       "Static table",
       "Dynamic table",
-      "Tree",
       "Tree table",
+      "Tree",
       "Timeline",
       "Waterfall"
     ],
@@ -175,6 +169,9 @@
       "design-system/src/templates/Modal/",
       "design-system/src/templates/Panel/",
       "design-system/src/templates/Popup/",
+      "design-system/src/components/layout-and-structure/PageHeader/",
+      "design-system/src/components/messaging/Dialog/",
+      "design-system/src/components/overlays-and-layering/",
       "design-system/src/templates/HeadingOutline",
       "design-system/src/storybook-docs/templates/"
     ],
@@ -303,6 +300,10 @@
         "Overview",
         "Frame",
         "Page",
+        [
+          "Page",
+          "Page header"
+        ],
         "Section",
         [
           "Section"
@@ -310,7 +311,8 @@
         "Card",
         "Modal",
         [
-          "Modal"
+          "Modal",
+          "Dialog"
         ],
         "Panel",
         [
@@ -318,7 +320,10 @@
         ],
         "Popup",
         [
-          "Popup"
+          "Popup",
+          "Popup component",
+          "Dismissal",
+          "Behavior"
         ]
       ],
       "Buttons",
@@ -396,10 +401,6 @@
         "Object",
         "Tile"
       ],
-      "Layout and structure",
-      [
-        "Page header"
-      ],
       "Progress and loading",
       [
         "Progress bar",
@@ -412,7 +413,6 @@
       "Messaging",
       [
         "Banner",
-        "Dialog",
         "Empty state",
         "Flag",
         "Inline message",
@@ -434,10 +434,6 @@
         ],
         "Pagination",
         "Tabs"
-      ],
-      "Overlays and layering",
-      [
-        "Popup"
       ],
       "Tags",
       [
@@ -465,10 +461,14 @@
         "Heading",
         "Sortable list",
         "Table",
-        "Static table",
-        "Dynamic table",
+        [
+          "Table",
+          "Static table",
+          "Dynamic table",
+          "Tree table",
+          "Table shell"
+        ],
         "Tree",
-        "Tree table",
         "Timeline",
         "Waterfall"
       ],

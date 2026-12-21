@@ -15,7 +15,7 @@ import { LONG_TUTOR, LONG_SENTENCE, expectNoSilentClip, expectInsideWell, expect
  */
 
 export default {
-    title: 'Components/Text and data display/Dynamic table',
+    title: 'Components/Text and data display/Table/Dynamic table',
     component: DynamicTable,
     tags: ['!dev', '!autodocs'],
     parameters: {

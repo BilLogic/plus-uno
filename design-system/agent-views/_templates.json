@@ -29,7 +29,7 @@
     {
       "group": "Overlays",
       "name": "Modal",
-      "use": "A dialog for one task before anything else can happen, centered over a Blanket. Four types: Passive, Active, Acknowledge and Steps."
+      "use": "A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline."
     },
     {
       "group": "Overlays",

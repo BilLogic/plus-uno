@@ -3,6 +3,9 @@ import { HeadingLevelContext } from '@/lib/headingLevel';
 import { showCode } from '@/storybook-docs/lib/show-code.js';
 import * as Example from './SectionExamples.jsx';
 import examplesSource from './SectionExamples.jsx?raw';
+import { CODE as TABLE_CODE } from '../Table/TableCases.jsx';
+
+export { FiltersInHeader, OneTablePerSection, SecondToolbar, TwoTables } from '../Table/TableCases.jsx';
 
 /**
  * The do and don't examples of the Section container page: each one is an
@@ -10,7 +13,12 @@ import examplesSource from './SectionExamples.jsx?raw';
  * below the page outline here, and Show code prints the example's own source.
  */
 
-export const CODE = showCode(examplesSource, [
+/** The table pairs belong to the Table page's examples; the Section page's rules about a table in a Section print their source from there. */
+const { FiltersInHeader, SecondToolbar, OneTablePerSection, TwoTables } = TABLE_CODE;
+
+export const CODE = {
+    FiltersInHeader, SecondToolbar, OneTablePerSection, TwoTables,
+    ...showCode(examplesSource, [
     'CardStandsAlone',
     'SectionRepeatsCard',
     'TitleRowAboveHeaderRows',
@@ -21,7 +29,8 @@ export const CODE = showCode(examplesSource, [
     'RightSideCrowded',
     'SaveUnderFields',
     'FooterCommits',
-]);
+    ]),
+};
 
 /** The printed source of the page's live stories: each is an example from `SectionExamples.jsx`, staged by the story. */
 export const STORY_CODE = showCode(examplesSource, [
@@ -49,6 +58,7 @@ export const STORY_CODE = showCode(examplesSource, [
     'FilterSideStudents',
     'FilterSideStudentsCompact',
     'FilterSideStudentsNarrow',
+    'WithTable',
     'EmptyInTable',
     'ReflectionsAnatomy',
 ]);

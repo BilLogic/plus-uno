@@ -30,6 +30,12 @@ export const CODE = showCode(examplesSource, [
     'AddTwice',
     'OneTabSystem',
     'TwoTabSystems',
+    'NestedPageWithBreadcrumb',
+    'NestedPageWithoutBreadcrumb',
+    'ShortPageTitle',
+    'WrappingPageTitle',
+    'TitleAndOneAction',
+    'EveryHeaderPartOn',
 ]);
 
 /** The page header is the page's one h1; the Section under it opens at h2. */
@@ -61,3 +67,21 @@ export const OneTabSystem = () => <InDocs><Example.OneTabSystem /></InDocs>;
 
 /** Pill views under page tabs: two tab systems on one page. */
 export const TwoTabSystems = () => <InDocs><Example.TwoTabSystems /></InDocs>;
+
+/** Breadcrumbs on a nested page. */
+export const NestedPageWithBreadcrumb = () => <InDocs><Example.NestedPageWithBreadcrumb /></InDocs>;
+
+/** Nested page with no way back. */
+export const NestedPageWithoutBreadcrumb = () => <InDocs><Example.NestedPageWithoutBreadcrumb /></InDocs>;
+
+/** A short noun. */
+export const ShortPageTitle = () => <InDocs><Example.ShortPageTitle /></InDocs>;
+
+/** A title that wraps and pushes actions down. */
+export const WrappingPageTitle = () => <InDocs><Example.WrappingPageTitle /></InDocs>;
+
+/** Title and one action. */
+export const TitleAndOneAction = () => <InDocs><Example.TitleAndOneAction /></InDocs>;
+
+/** Breadcrumbs, actions and bottom bar all on. */
+export const EveryHeaderPartOn = () => <InDocs><Example.EveryHeaderPartOn /></InDocs>;

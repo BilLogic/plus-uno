@@ -28,6 +28,19 @@ Use Page for the content of every default Frame. It carries the page header, the
 
 A Section shows its title row when the page, or the active page tab, holds several Sections, or when the Section has actions; the title then names the collection. A page or tab with one Section and no actions hides that Section's title (`isTitleHidden`). See Section.
 
+### Page header usage
+
+A Page header names the page and carries the page's own actions and tabs; a Section header names one Section and carries that Section's views, search and filters.
+
+Use `PageHeader` once per page layout, at the top of the Page container's body,
+to carry the page's title and primary action or page-level actions. A page
+that is one form has none: its page-level Section header is the title
+(Forms). Pass a
+`Breadcrumb` in `breadcrumbs` above the title, page-level controls in `actions`
+at the end of the title row, and `Tabs` or a filter bar in `bottomBar` below it.
+`disableTitleStyles` lets a custom node such as `InlineEdit` replace the default
+heading wrapper.
+
 ## Motion
 
 Page reads these motion tokens and no literal duration or curve.
@@ -43,6 +56,7 @@ Page reads these motion tokens and no literal duration or curve.
 - For one task that takes the whole window, use `Frame`.
 - For a region of the page with its own heading, use `Section`.
 - For one object with an agreed shape, use `Card` inside a Section.
+- For a heading inside a region of the page rather than the page itself, use `Heading`.
 
 ## Best practices
 
@@ -103,6 +117,64 @@ The breadcrumb with the title at its end, then the page actions; page tabs stick
 
 Which tier a message belongs to: the Notifications pattern.
 
+### Show the trail on nested pages. {#show-the-trail-on-nested-pages}
+
+**Checked:** Review
+
+Breadcrumbs tell the person where they are; on a page two levels down they are the way back.
+
+Do: Breadcrumbs on a nested page.
+Don't: Nested page with no way back.
+
+### Name the page in a word or two. {#name-the-page-in-a-word-or-two}
+
+**Checked:** Review
+
+The title shares a row with actions, so it has to stay on one line.
+
+Do: A short noun.
+Don't: A title that wraps and pushes actions down.
+
+### Use only the parts the page needs. {#use-only-the-parts-the-page-needs}
+
+**Checked:** Review
+
+Every extra row pushes content down; add a part only when the page uses it.
+
+Do: Title and one action.
+Don't: Breadcrumbs, actions and bottom bar all on.
+
+### Pass the title through `title` or `children`, not both. {#pass-the-title-through-title-or-children-not-both}
+
+**Checked:** Review
+
+Pass the title through `title`, or through `children` when that reads more
+naturally in the surrounding code; `children` is only used when `title` is
+not given.
+
+```jsx
+<PageHeader
+    title="Session plans"
+    breadcrumbs={<Breadcrumb items={trail} />}
+    actions={<Button text="New plan" />}
+/>
+```
+
+### Pass `titleAs="h2"` when the header sits below another page title. {#pass-titleas-h2-when-the-header-sits-below-another-page-title}
+
+**Checked:** Review
+
+A page has one `h1`. When a `PageHeader` sits under an existing page heading or
+inside a dialog below its `h1` title, pass `titleAs="h2"` so the heading
+outline keeps one `h1`.
+
+### Reach for `disableTitleStyles` only when the title is not plain text. {#reach-for-disabletitlestyles-only-when-the-title-is-not-plain-text}
+
+**Checked:** Review
+
+The default renders the title in a `Heading`. Turn styling off only when the
+title is a custom element already carrying its own heading semantics.
+
 ## Accessibility
 
 - The Page is the `main` landmark. Its header's title is the one h1, or its page-level Section's on a page that is one form (Forms); Sections open at h2.
@@ -112,12 +184,22 @@ Which tier a message belongs to: the Notifications pattern.
 - A title that truncates keeps its full text in a Tooltip on hover and focus.
 - Text on a Page uses `--ds-text` at every level, in every color mode.
 
+### Page header accessibility
+
+- **A real heading.** The title renders as a `Heading` (`h1` by default),
+  giving the page one clear entry point for assistive technology navigating by
+  heading; see Best practices when a second header needs `titleAs="h2"`.
+- **Breadcrumbs keep their own semantics.** `PageHeader` does not wrap
+  `breadcrumbs` in extra markup — pass a `Breadcrumb` component, which
+  carries its own navigation landmark.
+
 ## Related
 
 - Frame: use when deciding which type the page sits in.
 - Section: use when a region needs its own heading, views or detail.
 - Card: use when one object has a shape already agreed, or a checklist is built.
 - Patterns: use when deciding where a breadcrumb or a tab belongs (Navigation), or choosing the StatusTag beside the title (Indicators).
+- `Breadcrumb`: use when rendering the hierarchy trail above the page title.
 
 Same group: `Card` · `Frame` · `Modal` · `Panel` · `Section` · `Table`
 
@@ -150,6 +232,34 @@ Drag the width control. It sets the Frame's width, and the docked Sidebar takes 
 - **Page banner.** A message about this page sits under the page header and scrolls with the content. Which tier a message belongs to is the Notifications pattern, listed in the Patterns overview.
 
 - **Header and banner slots.** Page owns the spacing from its header to the banner and content, including when the banner is removed.
+
+## Parts
+
+### Page header parts
+
+1. **Breadcrumbs.** Optional, above the title.
+2. **Title.** The page's `h1` by default, or any node with `disableTitleStyles`.
+3. **Actions.** Optional, at the end of the title row.
+4. **Bottom bar.** Optional, under the row: tabs, a filter bar or a status line.
+
+#### States
+
+| State | What changes |
+| --- | --- |
+| Rest | A title row with its actions, no ground of its own. |
+| Hovered | Nothing changes. Hover belongs to the breadcrumbs, actions and tabs inside. |
+| Pressed | Nothing changes. |
+| Focused | Not focusable. Focus goes to the controls in the slots. |
+| Disabled | A header has no disabled state. Disable the controls in it. |
+
+#### Tokens
+
+| Part | Token |
+| --- | --- |
+| Title | `Heading` at `xxl` (32/36); see Best practices for heading level. |
+| Rows | `--page-header-stack` between breadcrumbs, title row and bottom bar. |
+| Title row | `--page-header-gap` between the title and its actions; `--inline-lg` between actions. |
+| Breadcrumbs | `--body-sm`. |
 
 ## Slots
 
@@ -184,6 +294,9 @@ Drag the width control. It sets the Frame's width, and the docked Sidebar takes 
 | Title a record with its name: "Maya Rodriguez". | "Student details". |
 | One detail line: "Grade 8 · Math · Lincoln Middle School". | A paragraph under the title. |
 | Page tab labels of one or two words: "Overview", "Sessions". | Numbered tabs, or tabs that wrap. |
+| Name the page for what a person does or sees: "Session plans". | Use the product name or "Page" as the title. |
+| Keep the title to a few words. | Write a sentence with a verb and a full stop. |
+| Put the one main action first in the actions. | Fill the actions with every command the page has. |
 
 ## Props
 

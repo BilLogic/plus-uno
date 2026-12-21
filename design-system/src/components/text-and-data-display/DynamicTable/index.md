@@ -16,8 +16,6 @@ Also asked as: data table, interactive table.
 
 **Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, SortableHeadCells, Rest, Hovered, Pressed, Focused, DisabledRow, WrappedHeaders, HiddenColumnHeader, Interactive, Overflow, ResizableColumns, WrappedRows, WrappedHeadRow, FocusRingInCells, ErrorView
 
-**Storybook page:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.mdx`
-
 **Motion:** change `spatial.fast` + `appearance.fast` · roster `spatial.fast` + `appearance.fast`, sound `sound.roster`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
 ## Usage
@@ -57,10 +55,6 @@ DynamicTable reads these motion tokens and no literal duration or curve.
 | --- | --- | --- | --- | --- |
 | change | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | Rows are added, removed and reordered; sort is Reorder, a filter is Swap content. Ticking rows cross-fades the head row into the bulk bar, same height, nothing slides. |  |
 | roster | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | A student joins or leaves the session roster: the row is added or removed. | `sound.roster` on land: in a session; changes within 2 s play once |
-
-## Alternatives
-
-- For a fixed grid people only read or a nested hierarchy, use `Table`.
 
 ## Best practices
 
@@ -103,15 +97,7 @@ Don't: The whole list loaded to page on the screen, when it is thousands of rows
 
 ## Related
 
-- `Pagination`: use when splitting a long result set across numbered pages.
-- Table: use when choosing between Static, Dynamic and Tree tables.
-- Section: use when placing search, filters and actions in the toolbar above the table; selected rows never change it.
-
 Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
-
-## Widths
-
-When columns set a `width`, the table is never narrower than its columns add up to: with less room it scrolls sideways inside its region and every column keeps its width. A column without one keeps a minimum, its own `minWidth` when it sets one. Freeze the first column with `isFrozen` to keep it in view while the table scrolls.
 
 ## Parts
 
@@ -125,7 +111,7 @@ When columns set a `width`, the table is never narrower than its columns add up 
 8. **Frozen column.** With `isFrozen`: an opaque first column with a stronger divider while scrolled sideways.
 9. **Resize handle.** With `isResizable` on a head cell: a separator on the column's end edge, as tall as the head cell. It shows a line on hover, drag and focus. The last column has none.
 
-### States
+#### States
 
 | State | What changes |
 | --- | --- |
@@ -136,7 +122,7 @@ When columns set a `width`, the table is never narrower than its columns add up 
 | Disabled | A row takes the disabled ink and ignores the pointer; there is no disabled sort. |
 | Rows selected | The head row becomes the bulk bar, at the same height; selected rows keep the selected ground. |
 
-### Tokens
+#### Tokens
 
 | Part | Token |
 | --- | --- |
@@ -150,14 +136,6 @@ When columns set a `width`, the table is never narrower than its columns add up 
 | Footer the shell draws (Dynamic/Tree) | `--stack-md` |
 | Empty state box | `--table-empty-surface`, `--table-empty-radius` |
 | Ring | `--ds-border-focused`, `--focus-ring-width` |
-
-## Content guidelines
-
-| Do | Don't |
-| --- | --- |
-| Label a column with the noun it holds: "Session date". | Label a column with a sentence or an instruction. |
-| Say what is missing when a table is empty: "No sessions yet". | Leave an empty table blank. |
-| Write the footer as a range: "1–3 of 3". | Write "Showing results". |
 
 ## Props
 

@@ -12,7 +12,7 @@ import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.j
  */
 
 export default {
-    title: 'Components/Text and data display/Tree table',
+    title: 'Components/Text and data display/Table/Tree table',
     component: TreeTable,
     tags: ['!dev', '!autodocs'],
     parameters: {

@@ -21,7 +21,6 @@ authored half, counted rather than assumed.
 - **[CodeBlock](CodeBlock/index.md)** — Use `CodeBlock` for code a reader may copy or follow line by line: an example, a command sequence, a config file.
   - For a name or short phrase inside a sentence, use `Code`.
 - **[DynamicTable](DynamicTable/index.md)** — Use `DynamicTable` for a table of sessions or records where people act on the data: sort a column, filter or search the rows, select some for a bulk action, or split a long result across numbered pages. It holds its own sort and page until the page passes `sortKey` or `page`.
-  - For a fixed grid people only read or a nested hierarchy, use `Table`.
 - **[Facts](Facts/index.md)** — Use `Facts` to show a few facts about one thing, such as a school's name and the date it was created, when the reader only needs to read them.
   - For a value the reader can select and copy from a field, use `TextField` with `readOnly`.
   - For facts about many things in rows, use `Table`.
@@ -31,7 +30,6 @@ authored half, counted rather than assumed.
   - Use `TagInput` to reorder options where people pick them.
   - Use `DynamicTable` to sort by a column.
 - **[StaticTable](StaticTable/index.md)** — Use `StaticTable` for a grid people only read: a record, a summary, a rate card.
-  - For a table people sort or filter or page, use `Table`.
 - **[Timeline](Timeline/index.md)** — No PLUS screen uses `Timeline` yet. It fits a chronological record for one person or item, such as what happened with one student across goal check-ins, reflections, and missed sessions.
   - Looking for a chart of numbers over time? See [Timeline chart](?path=/docs/data-visualizations-temporal-timeline-chart--docs).
   - Use `ProgressTracker` for steps a person has to finish in sequence.
@@ -43,7 +41,6 @@ authored half, counted rather than assumed.
   - For expandable sections of content, use `Accordion`.
   - For one path chosen one column per level, use `Cascader`.
 - **[TreeTable](TreeTable/index.md)** — Use `TreeTable` for records that nest up to three levels: a curriculum of units and lessons, a folder of sessions.
-  - For a flat grid people read or sort or page, use `Table`.
 - **[Waterfall](Waterfall/index.md)** — No PLUS screen uses `Waterfall` yet. It fits diagnostic views such as showing why an uno-bot answer took six seconds.
   - Looking for a chart of numbers over time? See [Waterfall chart](?path=/docs/data-visualizations-temporal-waterfall-chart--docs).
   - To compare totals, such as minutes per student, use a bar chart instead.

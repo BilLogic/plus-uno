@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, FooterActions, ProgressTracker, SectionMessage, TextField } from '@/components';
+import { Button, Dialog, FooterActions, ProgressTracker, SectionMessage, TextField } from '@/components';
 import { Modal } from '@/templates';
 
 /**
@@ -239,3 +239,89 @@ export const NumberedTabsAsSteps = () => {
         </>
     );
 };
+
+const LONG_BODY =
+    'Review the session summary before publishing it to the student profile. Note which two-step equation problems Maya K. solved independently, which steps still needed a prompt, and which practice set is assigned for Thursday at 4:00 PM at Lincoln Middle. Families and lead tutors read this note together before the next check-in. ' +
+    'Make sure the attendance record, warm-up check, and exit ticket results match what you covered during the call before confirming. ' +
+    'The body scrolls once the content runs past the cap.';
+
+export const DialogWidthMatchesContent = () => (
+    <Dialog
+        width="6-col"
+        title="Remove this session?"
+        body="The student is told it was canceled."
+        secondaryButton={{ text: 'Keep session' }}
+        primaryButton={{ text: 'Remove', appearance: 'danger' }}
+        onClose={() => {}}
+    />
+);
+
+export const DialogWidthTooWide = () => (
+    <Dialog
+        width="10-col"
+        title="Remove this session?"
+        body="The student is told it was canceled."
+        secondaryButton={{ text: 'Keep session' }}
+        primaryButton={{ text: 'Remove', appearance: 'danger' }}
+        onClose={() => {}}
+    />
+);
+
+export const DialogWithCloseButton = () => (
+    <Dialog
+        title="Session details"
+        description="Monday, 4:00 PM"
+        body="Lincoln Middle with Jordan, 45 minutes."
+        primaryButton={{ text: 'Done' }}
+        onClose={() => {}}
+    />
+);
+
+export const DialogWithoutCloseButton = () => (
+    <Dialog
+        showCloseButton={false}
+        title="Session details"
+        description="Monday, 4:00 PM"
+        body="Lincoln Middle with Jordan, 45 minutes."
+        primaryButton={{ text: 'Done' }}
+        onClose={() => {}}
+    />
+);
+
+export const DialogDividersScrolling = () => (
+    <Dialog
+        dividers
+        title="Session notes"
+        body={LONG_BODY}
+        primaryButton={{ text: 'Done' }}
+        onClose={() => {}}
+    />
+);
+
+export const DialogDividersShortBody = () => (
+    <Dialog
+        dividers
+        title="Session notes"
+        body="One short note."
+        primaryButton={{ text: 'Done' }}
+        onClose={() => {}}
+    />
+);
+
+export const DialogWithFooterAction = () => (
+    <Dialog
+        title="Remove this session?"
+        body="The student is told it was canceled."
+        secondaryButton={{ text: 'Keep session' }}
+        primaryButton={{ text: 'Remove', appearance: 'danger' }}
+        onClose={() => {}}
+    />
+);
+
+export const DialogWithoutFooterAction = () => (
+    <Dialog
+        title="Remove this session?"
+        body="The student is told it was canceled."
+        onClose={() => {}}
+    />
+);

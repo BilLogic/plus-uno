@@ -21,7 +21,6 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 const PAGES = {
   FooterActions: 'design-system/src/components/buttons/FooterActions/FooterActions.mdx',
   Button: 'design-system/src/components/buttons/Button/Button.mdx',
-  Dialog: 'design-system/src/components/messaging/Dialog/Dialog.mdx',
   Modal: 'design-system/src/templates/Modal/Modal.mdx',
 };
 
@@ -71,13 +70,10 @@ test('Button and Modal pages each have a Footer actions section and link to Foot
   const footerDocsId = readStorybookPage(REPO_ROOT, PAGES.FooterActions).docsId;
   assert.ok(footerDocsId, 'FooterActions.mdx resolves to a Storybook docsId');
 
-  for (const name of ['Button', 'Dialog']) {
+  // Button's is a section of its own; Modal's is the Dialog's, folded into the page as a subsection.
+  for (const [name, title] of [['Button', 'footer actions'], ['Modal', 'dialog footer actions']]) {
     const src = read(PAGES[name]);
-    const page = readDocsPage(src);
-    assert.ok(
-      page.sections.some((s) => s.title.toLowerCase() === 'footer actions'),
-      `${name}.mdx is missing a ## Footer actions section`,
-    );
+    assert.ok(allHeadings(readDocsPage(src)).includes(title), `${name}.mdx is missing a "${title}" section`);
     const linkedIds = storybookLinks(src).map((l) => l.id);
     assert.ok(
       linkedIds.includes(footerDocsId),

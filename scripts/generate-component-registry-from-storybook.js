@@ -5,6 +5,10 @@
  * Source of truth (components): each component's MDX file declares
  *   export const figmaMeta = { fileKey, props?, sets: [...] };
  *
+ * A page that took in the docs of components folded into it also declares
+ *   export const foldedFigmaMeta = { <Component>: { source, figma: { fileKey, sets } } };
+ * and each key is an entry of its own (see `foldedEntriesOf`).
+ *
  * Source of truth (patterns): design-system/figma/patterns.json. Templates are
  * the layout/composition layer — Figma component sets bound to a `size /
  * semantics` token family. Each is exported from `@/templates`
@@ -156,6 +160,34 @@ function extractFromMdx(mdxPath) {
   };
 }
 
+/**
+ * The components whose docs page folded into a page that is not theirs (Page
+ * header into Page, Dialog into Modal, ...) keep their registry entry: the page
+ * carries `export const foldedFigmaMeta = { <Component>: { source, githubLink?,
+ * props?, figma: { fileKey, sets, docsPageUrl? } } }`. Each key becomes an entry
+ * of its own: the component's Figma nodes, its source and its Storybook link (the
+ * page's) stay in the registry. It names no `mdxPath`: the page is a template's, and
+ * nothing outside the template layer may point at it. The page's `view` for the
+ * component (`foldedViewOf`) is what the component's doc and its ranking read.
+ */
+export function foldedEntriesOf(mdxPath, content = fs.readFileSync(mdxPath, 'utf8')) {
+  const { foldedFigmaMeta } = readDocsPage(content);
+  if (!foldedFigmaMeta) return [];
+  const page = readStorybookPage(REPO_ROOT, mdxPath);
+  return Object.entries(foldedFigmaMeta).map(([name, meta]) => {
+    if (!meta.source || !meta.figma?.sets) throw new Error(`${name}: foldedFigmaMeta needs a source and figma.sets`);
+    const code = {
+      import: '@/components',
+      export: 'default',
+      githubLink: meta.githubLink ?? null,
+      source: meta.source,
+      ...(page.storiesFile && page.docsId ? { storybookId: page.docsId } : {}),
+    };
+    if (meta.props) code.props = meta.props;
+    return { name, entry: { code, figma: { fileKey: meta.figma.fileKey || CANONICAL_FILE.fileKey, sets: meta.figma.sets, ...(meta.figma.docsPageUrl ? { docsPageUrl: meta.figma.docsPageUrl } : {}) } } };
+  });
+}
+
 /** Hand-authored pattern layer, or an empty section when the source is absent. */
 function loadPatterns() {
   if (!fs.existsSync(PATTERNS_SOURCE)) return {};
@@ -206,7 +238,7 @@ function main() {
   const check = process.argv.includes('--check');
   const mdxFiles = walkMdxFiles(DS_ROOT);
   const entries = mdxFiles
-    .map(extractFromMdx)
+    .flatMap((file) => [extractFromMdx(file), ...foldedEntriesOf(file)])
     .filter(Boolean)
     .sort((a, b) => a.name.localeCompare(b.name));
 

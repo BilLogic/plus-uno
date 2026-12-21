@@ -16,8 +16,6 @@ Also asked as: popover, flyout, dropdown panel, inline dialog.
 
 **Stories:** `design-system/src/components/overlays-and-layering/Popup/Popup.stories.jsx` — Layout, Content, InteractionStates, Overview, Interactive, Rest, Hovered, Pressed, Focused, Open, PlacementTop, PlacementBottom, PlacementLeft, PlacementRight, WidthAuto, WidthAutoCaps, WidthColumns, OpensWithAFade, KeyboardOpenIsInstant, OpensAndCloses, ReducedMotion, BodyOnly, TriggerClick, TriggerHover, TriggerFocus, TriggerHoverAndClick
 
-**Storybook page:** `design-system/src/components/overlays-and-layering/Popup/Popup.mdx`
-
 **Motion:** enter `appearance.fast` · exit `appearance.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
 ## Usage
@@ -47,12 +45,6 @@ Popup reads these motion tokens and no literal duration or curve.
 | --- | --- | --- | --- |
 | enter | Open and close an overlay | `--ds-motion-appearance-fast` | Fades in place on appearance.fast, with no clip, scale or travel. From the keyboard it opens with no animation. In-app Reduced mode shows it with no animation; the system reduced-motion setting keeps the fade. |
 | exit | Open and close an overlay | `--ds-motion-appearance-fast` | Fades in place on appearance.fast, the same as the enter. In-app Reduced mode shows it with no animation; the system reduced-motion setting keeps the fade. |
-
-## Alternatives
-
-- For one line of non-interactive help on a control, use `Tooltip`.
-- For a form or a decision that must be made before continuing, use `Modal`.
-- For detail that belongs inline with the content rather than over it, use `Accordion`.
 
 ## Best practices
 
@@ -123,11 +115,6 @@ Don't: Says nothing about what opens, and reads as nothing in a list of links.
 - **Do not put required content in one.** Anything the user must read to finish
   the task belongs on the page.
 
-## Related
-
-- Popup container: use when choosing between a general Popup, a Menu, a FilterMenu or a Spotlight.
-- `DropdownMenu`: use when the anchored overlay is a menu of commands rather than prose.
-
 ## Parts
 
 1. **Trigger.** The control the popup hangs off. A string becomes a real button.
@@ -135,7 +122,7 @@ Don't: Says nothing about what opens, and reads as nothing in a list of links.
 3. **Title.** Optional, `--heading-xs`. It also names the popup.
 4. **Body.** Text or a short list, `--body-default`.
 
-### States
+#### States
 
 | State | What changes |
 | --- | --- |
@@ -146,7 +133,7 @@ Don't: Says nothing about what opens, and reads as nothing in a list of links.
 | Disabled | A popup has no disabled state. |
 | Dismissed | A click away or Escape closes it, except with the manual trigger type. |
 
-### Tokens
+#### Tokens
 
 | Part | Token |
 | --- | --- |
@@ -158,15 +145,6 @@ Don't: Says nothing about what opens, and reads as nothing in a list of links.
 | Gap between title and body | `--stack-md` |
 | Title, body | `--ds-text`, `--heading-xs`, `--body-default` |
 | Offset from the trigger | `--popup-offset` |
-
-## Content guidelines
-
-| Do | Don't |
-| --- | --- |
-| Title it with a short noun phrase: "Session 12". | Title it with a sentence or a question. |
-| Write the body in one or two sentences, or a short list. | Write a paragraph or put a form in the body. |
-| Name the trigger for what it opens: "What is this?". | Name the trigger "Click here" or "More". |
-| Keep the popup to supporting detail. | Put the only copy of something the user needs in it. |
 
 ## Props
 

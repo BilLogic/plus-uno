@@ -205,3 +205,44 @@ export const TwoTabSystems = () => {
         </Page>
     );
 };
+
+export const NestedPageWithBreadcrumb = () => (
+    <PageHeader
+        breadcrumbs={<Breadcrumb items={[{ text: 'Students', href: '#' }]} label="Breadcrumbs, nested page" />}
+        title="Session notes"
+    />
+);
+
+export const NestedPageWithoutBreadcrumb = () => (
+    <PageHeader title="Session notes" />
+);
+
+export const ShortPageTitle = () => (
+    <PageHeader title="Sessions" actions={<Button appearance="primary" text="Schedule" />} />
+);
+
+export const WrappingPageTitle = () => (
+    <PageHeader
+        title="All of the sessions you have scheduled this semester"
+        actions={<Button appearance="primary" text="Schedule" />}
+    />
+);
+
+export const TitleAndOneAction = () => (
+    <PageHeader title="Session plans" actions={<Button appearance="primary" text="New plan" />} />
+);
+
+export const EveryHeaderPartOn = () => (
+    <PageHeader
+        breadcrumbs={<Breadcrumb items={[{ text: 'Home', href: '#' }]} label="Breadcrumbs, every part" />}
+        title="Session plans"
+        actions={<Button appearance="primary" text="New plan" />}
+        bottomBar={(
+            <Tabs defaultActiveKey="all">
+                <Tabs.Tab eventKey="all">All</Tabs.Tab>
+                <Tabs.Tab eventKey="mine">Mine</Tabs.Tab>
+                <Tabs.Tab eventKey="shared">Shared</Tabs.Tab>
+            </Tabs>
+        )}
+    />
+);

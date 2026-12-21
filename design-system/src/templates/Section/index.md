@@ -16,7 +16,7 @@ Also asked as: page section, section header, card group, block, region.
 
 **Source:** `design-system/src/templates/Section/Section.jsx`
 
-**Stories:** `design-system/src/templates/Section/Section.stories.jsx` — Overview, HeaderDefault, HeaderCustom, LayoutSingle, LayoutSplit, LayoutSubsections, SunkenCard, DetailIsSunkenCard, CardNesting, NoSurfaceNoPad, Footer, Anatomy, Levels, SearchInHeader, CountBesideSearch, LoadingDefault, LoadingSearchAndFilters, LoadingFullHeader, LoadingScaled, LoadingViews, Interactive, ColorModes, SplitLayout, Spacing, Detail, TypeList, TypeQueue, TypeCards, TypeStats, TypeDetails, TypeMainAndSide, TypeForm, TypeSubsections, Full, FiltersApplied, NoViews, TitleHidden, ViewsOnly, ManyFilters, WrappedFilters, RowsSelected, Narrow, Subsection, SideAtEnd, FilterSideAtStart, ResponsiveWidth, EmptyInTable, AnatomyQueue
+**Stories:** `design-system/src/templates/Section/Section.stories.jsx` — Overview, HeaderDefault, HeaderCustom, LayoutSingle, LayoutSplit, LayoutSubsections, SunkenCard, DetailIsSunkenCard, CardNesting, NoSurfaceNoPad, Footer, Anatomy, Levels, SearchInHeader, CountBesideSearch, LoadingDefault, LoadingSearchAndFilters, LoadingFullHeader, LoadingScaled, LoadingViews, Interactive, ColorModes, SplitLayout, Spacing, Detail, TypeList, TypeQueue, TypeCards, TypeStats, TypeDetails, TypeMainAndSide, TypeForm, TypeSubsections, Full, FiltersApplied, NoViews, TitleHidden, ViewsOnly, ManyFilters, WrappedFilters, RowsSelected, Narrow, Subsection, SideAtEnd, FilterSideAtStart, ResponsiveWidth, WithTable, EmptyInTable, AnatomyQueue
 
 **Storybook page:** `design-system/src/templates/Section/Section.mdx`
 
@@ -129,6 +129,22 @@ A padded box with a fill is a Card. A Section takes no fill and no pad, so a par
 A subsection is an h3. A Section that already has views holds subsections without them.
 
 The table's empty state replaces the whole table, by the Empty pattern; elevation and fills follow Elevation.
+
+### Put nothing between the Section header and a table's head row. {#put-nothing-between-the-section-header-and-a-table-s-head-row}
+
+**Checked:** Review
+
+Do: Search and filters live in the Section header rows, with the record count at the end of the Search row; the head row follows directly.
+Don't: A second toolbar sits between the Section header and the head row; the table has no toolbar of its own.
+
+### Put one table in each Section. {#put-one-table-in-each-section}
+
+**Checked:** Review
+
+Never mix a Static, Dynamic or Tree table in one Section either.
+
+Do: One table per Section, with its own header, so people always know which rows its Search and filters act on.
+Don't: Two tables share one Section and one header; search and filters no longer say which table they act on.
 
 ## Accessibility
 

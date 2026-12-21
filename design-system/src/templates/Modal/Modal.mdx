@@ -4,7 +4,9 @@ import { Meta } from '@storybook/addon-docs/blocks';
 import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 
 import * as ModalStories from './Modal.stories.jsx';
+import * as DialogStories from '../../components/messaging/Dialog/Dialog.stories.jsx';
 import * as HeadingOutlineStories from '../HeadingOutline.stories.jsx';
+import { DIALOG_WIDTHS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS } from '@/components';
 import { DocsCanvasShell, DsCanvasQuiet } from '@/storybook-docs/ds-docs-layout.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 import {
@@ -25,8 +27,56 @@ import {
     ConfirmNarrow,
     ConfirmsInside,
     ConfirmWide,
+    DialogDividersScrolling,
+    DialogDividersShortBody,
+    DialogWidthMatchesContent,
+    DialogWidthTooWide,
+    DialogWithCloseButton,
+    DialogWithFooterAction,
+    DialogWithoutCloseButton,
+    DialogWithoutFooterAction,
     ModalOnModal,
 } from './ModalCases.jsx';
+
+export const longBody =
+    'Review the session summary before publishing it to the student profile. Note which two-step equation problems Maya K. solved independently, which steps still needed a prompt, and which practice set is assigned for Thursday at 4:00 PM at Lincoln Middle. Families and lead tutors read this note together before the next check-in. ' +
+    'Make sure the attendance record, warm-up check, and exit ticket results match what you covered during the call before confirming. ' +
+    'The body scrolls once the content runs past the cap.';
+
+export const foldedFigmaMeta = {
+  "Dialog": {
+    "source": "design-system/src/components/messaging/Dialog/Dialog.jsx",
+    "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/messaging/Dialog",
+    "figma": {
+      "fileKey": "PHmUnivNcuL93FFbW41iQO",
+      "sets": [
+        {
+          "id": "dialog",
+          "name": "Dialog",
+          "componentSetNodeId": "20701:48348",
+          "key": "0fa102efbaa92b6e6d0c711c35c7a12d995e56b5",
+          "keyType": "COMPONENT_SET",
+          "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20701-48348",
+          "source": "manual",
+          "status": "verified",
+          "isComponentSet": true
+        }
+      ],
+      "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19502"
+    },
+    "view": {
+      "prefix": "Dialog",
+      "rules": [
+        "Size the Dialog to its content with a step of `DIALOG_WIDTHS`.",
+        "Keep Close on a Dialog unless the person has to answer it.",
+        "Add `dividers` when the Dialog body scrolls.",
+        "Give the Dialog footer a button.",
+        "Let a title longer than the Dialog wrap.",
+        "Use `Modal` from `@/templates` when a task needs a Blanket and focus trap."
+      ]
+    }
+  }
+};
 
 <Meta of={ModalStories} tags={['dev']} />
 
@@ -34,13 +84,7 @@ import {
     page="components-containers-modal"
     eyebrow="Container"
     title="Modal"
-    purpose="A dialog for one task before anything else can happen, centered over a Blanket. Four types: Passive, Active, Acknowledge and Steps."
-    links={{
-        label: 'Uses',
-        items: [
-            { title: 'Dialog', href: './?path=/docs/components-messaging-dialog--docs' },
-        ],
-    }}
+    purpose="A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline."
 />
 
 <DocsTabs of={ModalStories}>
@@ -58,13 +102,14 @@ import {
 
 ## Types
 
-Picked by what the person has to do. The <DocsLink id="components-messaging-dialog">Dialog</DocsLink> component page holds the panel's props and states; these are the filled Modal layouts.
+Picked by what the person has to do. A Modal is a Dialog over a Blanket; the inline type is below.
 
 <TypeGrid>
 <TypeCard of={ModalStories.TypePassive} to="#passive" title="Passive">Information only, with Close. No footer.</TypeCard>
 <TypeCard of={ModalStories.TypeActive} to="#active" title="Active">A choice, a confirm or a short form. Discard (or a real alternative) and the action; no Cancel.</TypeCard>
 <TypeCard of={ModalStories.TypeAcknowledge} to="#acknowledge" title="Acknowledge">One thing to read and one button on the right half of the footer.</TypeCard>
 <TypeCard of={ModalStories.TypeSteps} to="#steps" title="Steps">A short sequence at 10-col: Back and Next, split 50/50.</TypeCard>
+<TypeCard of={DialogStories.Overview} to="#dialog" title="Inline">The panel drawn in the page flow with no Blanket: header, body and footer on the screen grid.</TypeCard>
 </TypeGrid>
 
 <ComponentExample of={ModalStories.TypePassive} title="Passive" description="Information only, with Close. No footer." />
@@ -74,6 +119,8 @@ Picked by what the person has to do. The <DocsLink id="components-messaging-dial
 <ComponentExample of={ModalStories.TypeAcknowledge} title="Acknowledge" description="One thing to read and one button on the right half of the footer." />
 
 <ComponentExample of={ModalStories.TypeSteps} title="Steps" description="A short sequence at 10-col: Back and Next, split 50/50." />
+
+<ComponentExample of={DialogStories.Overview} title="Inline" description="The panel drawn in the page flow with no Blanket: header, body and footer on the screen grid." />
 
 </div>
 
@@ -329,6 +376,67 @@ The Blanket holds no text of its own. The words belong to the Dialog it holds.
 
 </div>
 
+<div className="sb-ds-doc-section">
+
+## Dialog
+
+### Dialog size and layout
+
+The width examples are drawn at the 1024 screen.
+
+<ComponentExample of={DialogStories.Width4Col} title="Width 4-col" description="Four columns of the screen grid plus the dialog pad, for a short confirmation." />
+
+<ComponentExample of={DialogStories.Width6Col} title="Width 6-col" description="Six columns of the screen grid plus the dialog pad, for a confirmation." />
+
+<ComponentExample of={DialogStories.Width8Col} title="Width 8-col" description="Eight columns, for a short form." />
+
+<ComponentExample of={DialogStories.Width10Col} title="Width 10-col" description="Ten columns, for a table or an editor." />
+
+<ComponentExample of={DialogStories.HeightHug} title="Height hug" description="The default grows with its content to the cap, then its body scrolls. Drawn against a 320 cap." />
+
+<ComponentExample of={DialogStories.HeightFill} title="Height fill" description="Sits at the cap, for settings, editors and record peeks that should not jump." />
+
+<ComponentExample of={DialogStories.Layout} title="Footer" description="Header only, and header with a 50/50 secondary and primary pair." />
+
+<ComponentExample of={DialogStories.Content} title="Content" description="Short and long bodies, with and without footer actions." />
+
+<ComponentExample of={DialogStories.Overflow} title="Overflow" description="Wrap: a title longer than the dialog takes more lines and never ends in an ellipsis; the close button keeps its place." />
+
+### Dialog footer actions
+
+`Dialog` renders its bottom bar with <DocsLink id="components-buttons-footer-actions">FooterActions</DocsLink>: pass `primaryButton` and `secondaryButton` for a `50/50` pair (`secondaryButton` draws in the left half when `primaryButton` is also given, defaulting to "Discard" in the soft neutral fill), `primaryButton` alone for the right half, or `footer` with `<FooterActions>` for three actions or a leading action (a `danger` side action or a link, never "Not now"). Because the header close button dismisses the dialog, Dialog footers name real outcomes rather than Cancel. See <DocsLink id="components-buttons-footer-actions">Footer actions</DocsLink> for the full placement rules, do and don't pairs, and the hug-or-fill surface map.
+
+<ComponentExample of={DialogStories.FooterLayouts} title="Footer tracks" description="One action in the right half, two split 50/50, a leading danger action beside tracks 3–4, and a 50/50 destructive pair." />
+
+### Dialog behavior
+
+<ComponentExample of={DialogStories.HeaderOptions} title="Header options" description="A description, header icon actions before the close button, and dividers." />
+
+<ComponentExample of={DialogStories.WithoutCloseButton} title="Without close button" description="A dialog that has to be answered turns the close button off." />
+
+<ComponentExample of={DialogStories.Tabs} title="Tabs" description="Two to five views of one thing under the title while only the body scrolls." />
+
+### Dialog state
+
+<ComponentExample of={DialogStories.Loading} title="Loading" description="Skeleton bars stand in for the body while its content loads." />
+
+<ComponentExample of={DialogStories.Rest} title="Rest" description="The panel with its title and the close button at rest." />
+
+<ComponentExample of={DialogStories.Hovered} title="Hovered" description="The close button takes the subtle hovered step." />
+
+<ComponentExample of={DialogStories.Pressed} title="Pressed" description="The close button takes the subtle pressed step." />
+
+<ComponentExample of={DialogStories.Focused} title="Focused" description="Shows the focus ring on the close button." />
+
+### Dialog interactive playground
+
+<DocsInteractivePlayground
+    of={DialogStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
 </div>
 
 </DocsTab>
@@ -394,6 +502,38 @@ Use a Modal when the next step has to happen before anything else can: a confirm
 </tbody>
 </DocsTable>
 
+### Dialog usage
+
+Use `Dialog` as the panel inside the <DocsLink id="components-containers-modal">Modal</DocsLink> container, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` container from `@/templates`.
+
+The footer runs on `FooterActions`: pass `primaryButton` and `secondaryButton`
+as objects for a `50/50` pair (or `primaryButton` alone for the right half), or
+pass `footer` with `<FooterActions>` for three actions or a leading action
+(a `danger` side action or a link).
+
+#### Width guidance
+
+`width` takes a step of `DIALOG_WIDTHS`{` (${DIALOG_WIDTHS.join(' · ')})`}: that
+many columns of the screen grid plus the dialog pad.
+
+<DocsTable>
+<thead>
+<tr><th>Width</th><th>When to use</th><th><code>DIALOG_WIDTH_PX</code> at {DIALOG_WIDTH_SCREENS.join(' · ')}</th></tr>
+</thead>
+<tbody>
+<tr><td>4-col</td><td>A compact confirmation.</td><td>{DIALOG_WIDTH_PX['4-col'].join(' · ')}</td></tr>
+<tr><td>6-col</td><td>A confirmation or a short question.</td><td>{DIALOG_WIDTH_PX['6-col'].join(' · ')}</td></tr>
+<tr><td>8-col</td><td>A short form.</td><td>{DIALOG_WIDTH_PX['8-col'].join(' · ')}</td></tr>
+<tr><td>10-col</td><td>A table or an editor.</td><td>{DIALOG_WIDTH_PX['10-col'].join(' · ')}</td></tr>
+</tbody>
+</DocsTable>
+
+`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--dialog-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.
+
+The width grows with the screen, never shrinks, and ignores the Sidebar. The
+height hugs its content up to the screen's height;
+`height="fill"` sits at that height.
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -405,6 +545,43 @@ Use a Modal when the next step has to happen before anything else can: a confirm
 - For a short aside off a control, use `Popup`.
 - For a long or stepped task, use `Frame`.
 - For a passing notice, use `Flag`.
+- For a blocking overlay over the page, use `Modal` (`@/templates`), which adds the Blanket, focus trap, Escape and scroll lock.
+- For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner.
+- For a task that keeps the page in view, use `Panel`, floating: a row's details, filters, a short edit.
+- For a small aside anchored to a control, use `Popup`.
+- For a list of actions or a value to pick, use `DropdownMenu` or `Select`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+### Dialog parts
+
+1. **Header.** Title, optional description, header actions and the close button, or a custom `header` and optional `tabs`.
+2. **Body.** Text, tabs panel, or any content; scrolls when it overflows.
+3. **Footer.** Appears only when a button or `footer` is given: `FooterActions` divides the width inside container padding into four equal tracks.
+4. **Dividers.** Optional rules under the header and over the footer.
+
+The tokens each part draws are read from `Dialog.scss` and listed under Tokens
+touched in the Harness tab.
+
+#### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Drawn inline with the title naming the dialog.</td></tr>
+<tr><td>Hovered</td><td>The close button takes the subtle hovered step.</td></tr>
+<tr><td>Pressed</td><td>The close button takes the subtle pressed step.</td></tr>
+<tr><td>Focused</td><td>The close button shows the focus ring.</td></tr>
+<tr><td>Disabled</td><td>The dialog has no disabled state; disable a footer button instead.</td></tr>
+<tr><td>Loading</td><td>The body shows a skeleton and sets <code>aria-busy</code>.</td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -492,6 +669,77 @@ Two to five views of one thing opened in any order; one footer saves them all. V
 
 Footer buttons, real actions and Close, and which destructive tier, including type the name: <DocsLink id="patterns-common-actions">Common actions</DocsLink>. A blocked submit: <DocsLink id="patterns-forms">Forms</DocsLink>. The sending button: <DocsLink id="patterns-states-loading">Loading</DocsLink>.
 
+### Size the Dialog to its content with a step of `DIALOG_WIDTHS`.
+
+A short confirmation takes `6-col`, a short form `8-col`, a table or an editor
+`10-col`. A step grows with the screen; a fixed number keeps one size on every
+screen.
+
+<DoDontPair
+    doExample={<DialogWidthMatchesContent />}
+    doCode={CODE.DialogWidthMatchesContent}
+    doCaption="The narrowest step for a short question."
+    dontExample={<DialogWidthTooWide />}
+    dontCode={CODE.DialogWidthTooWide}
+    dontCaption="The widest step around one sentence."
+/>
+
+### Keep Close on a Dialog unless the person has to answer it.
+
+An informational `Dialog` keeps its close button; `showCloseButton={false}` is
+for a decision that has to be answered from the footer.
+
+<DoDontPair
+    doExample={<DialogWithCloseButton />}
+    doCode={CODE.DialogWithCloseButton}
+    doCaption="Close stays on an informational dialog."
+    dontExample={<DialogWithoutCloseButton />}
+    dontCode={CODE.DialogWithoutCloseButton}
+    dontCaption="No way out of an informational dialog."
+/>
+
+### Add `dividers` when the Dialog body scrolls.
+
+The rules mark where the header and footer stay put while the body scrolls; a
+short body reads cleaner without them.
+
+<DoDontPair
+    doExample={<DialogDividersScrolling />}
+    doCode={CODE.DialogDividersScrolling}
+    doCaption="Dividers around a scrolling body."
+    dontExample={<DialogDividersShortBody />}
+    dontCode={CODE.DialogDividersShortBody}
+    dontCaption="Dividers around a short body."
+/>
+
+### Give the Dialog footer a button.
+
+`showBottomButtons` defaults to true, and the footer renders only when
+`primaryButton`, `secondaryButton` or `footer` is given; describe the actions as
+objects and the component renders the `FooterActions` pair.
+
+<DoDontPair
+    doExample={<DialogWithFooterAction />}
+    doCode={CODE.DialogWithFooterAction}
+    doCaption="A confirm dialog passes primaryButton for its decision."
+    dontExample={<DialogWithoutFooterAction />}
+    dontCode={CODE.DialogWithoutFooterAction}
+    dontCaption="A confirm dialog with no footer action."
+/>
+
+### Let a title longer than the Dialog wrap.
+
+A title takes more lines and never ends in an ellipsis; the close button keeps its place. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+
+### Use `Modal` from `@/templates` when a task needs a Blanket and focus trap.
+
+`Dialog` draws the panel inline; `Modal` places it on a Blanket with ui-sdk
+focus management, Escape dismissal and scroll lock.
+
+Do: Use `Modal` for live overlay confirmations and short forms.
+
+Don't: Render a bare `Dialog` over page content on your own.
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -507,6 +755,9 @@ Footer buttons, real actions and Close, and which destructive tier, including ty
 <tr><td>Give the consequence in one line: "This cannot be undone."</td><td>A paragraph that repeats the title.</td></tr>
 <tr><td>Name the action after the question: "Delete session".</td><td>"OK" or "Yes".</td></tr>
 <tr><td>On the last step, name Next after the outcome: "Schedule".</td><td>"Finish".</td></tr>
+<tr><td>Title the Dialog with the action or decision: "Delete account?".</td><td>Use a vague title such as "Warning".</td></tr>
+<tr><td>Say what happens and whether it can be undone.</td><td>Hide the consequence in the body.</td></tr>
+<tr><td>Label buttons with verbs that match the title: "Delete recording", "Archive instead".</td><td>Use "Cancel", "Yes" or "No" in a Dialog footer.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -523,17 +774,35 @@ Footer buttons, real actions and Close, and which destructive tier, including ty
 - A blocked submit announces the first error; the color, icon, message and focus move carry it.
 - Close is named "Close". The Danger button in a type-the-name confirm stays disabled until the name matches, and the caption carries the reason.
 
+### Dialog accessibility
+
+- **The close button is labeled `Close`**, hard-coded. Its icon is
+  `aria-hidden`. `showCloseButton={false}` removes it.
+- **The title is the dialog's h1 and its accessible name**, through
+  `aria-labelledby`: the panel reads as its own page. The `description`
+  describes it, through `aria-describedby`. A `Dialog` with no title takes
+  `ariaLabel`.
+- **A body that scrolls is focusable.** Once the content runs past the cap, the
+  body gets `tabIndex={0}` so a keyboard user can scroll it.
+- **Loading is announced as busy.** `loading` sets `aria-busy` on the body while
+  the skeleton bars stand in for it.
+- **`Dialog` has no Blanket, focus trap or Escape handling.** Use
+  <DocsLink id="components-containers-modal">Modal</DocsLink> for live blocking dialogs over
+  the page.
+
 </div>
 
 <div className="sb-ds-doc-section">
 
 ## Related
 
-- <DocsLink id="components-messaging-dialog">Dialog</DocsLink>: use when drawing the dialog panel itself with no Blanket or modal behavior, such as in docs and mockups.
+- Dialog: use when drawing the dialog panel itself with no Blanket or modal behavior, such as in docs and mockups.
 - <DocsLink id="patterns-forms">Forms</DocsLink>: use when the Modal holds fields.
 - <DocsLink id="components-containers-panel">Panel</DocsLink>: use when the page must stay usable.
 - <DocsLink id="components-containers-popup">Popup</DocsLink>: use when the content is a menu or a short list.
 - <DocsLink id="patterns-overview">Patterns</DocsLink>: use when you need the rules across Modals: <DocsLink id="patterns-common-actions">Common actions</DocsLink>, <DocsLink id="patterns-forms">Forms</DocsLink>, Errors, Loading.
+- `Modal` container: use when the `Dialog` must sit on a Blanket with portal, focus trap, Escape and scroll lock.
+- `FooterActions`: use when placing three actions or a leading action across the Dialog's four-track footer slot.
 
 </div>
 

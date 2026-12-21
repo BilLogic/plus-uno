@@ -9,7 +9,7 @@ import { DemoLabel } from '@/storybook-docs/lib/template-demo';
 import { LONG_TUTOR, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 
 export default {
-    title: 'Components/Messaging/Dialog',
+    title: 'Components/Containers/Modal/Dialog',
     component: Dialog,
     tags: ['!dev', '!autodocs'],
     argTypes: {

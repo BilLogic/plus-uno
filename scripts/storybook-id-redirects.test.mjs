@@ -358,7 +358,7 @@ test('the renamed and folded docs ids each redirect to a live page', () => {
   const movedFlowIds = new Set(
     flowShelfMoves().flatMap(({ oldTitle, newTitle }) => [toId(oldTitle), toId(newTitle)]),
   );
-  assert.equal(rules.length, 337);
+  assert.equal(rules.length, 343);
   for (const r of rules) {
     if (movedFlowIds.has(r.from) && movedFlowIds.has(r.to)) continue;
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
@@ -425,6 +425,12 @@ test('every pre-regroup Foundations id lands on its page in the new groups', () 
 test('a folded page lands on its parent section, a renamed page on the page', () => {
   const folded = rules.filter((r) => r.anchor);
   assert.deepEqual(folded.map((r) => r.from).sort(), [
+    'components-layout-and-structure-page-header',
+    'components-messaging-dialog',
+    'components-overlays-and-layering-popup',
+    'components-text-and-data-display-dynamic-table',
+    'components-text-and-data-display-static-table',
+    'components-text-and-data-display-tree-table',
     'templates-modal-backdrop',
     'templates-page-heading-outline',
     'templates-templates-and-patterns',
@@ -482,7 +488,7 @@ test('every retired Modal component story id redirects to a live Dialog or Modal
     return names.map((name) => storybookId(title, name));
   };
   const targets = new Set([
-    ...exportIds('../design-system/src/components/messaging/Dialog/Dialog.stories.jsx', 'Components/Messaging/Dialog'),
+    ...exportIds('../design-system/src/components/messaging/Dialog/Dialog.stories.jsx', 'Components/Containers/Modal/Dialog'),
     ...exportIds('../design-system/src/templates/Modal/Modal.stories.jsx', 'Components/Containers/Modal'),
   ]);
   const modalRules = storyRules.filter((r) => r.from.startsWith('components-messaging-modal--'));
@@ -502,7 +508,7 @@ test('every retired table-pattern story id redirects to a live Table template or
   };
   const targets = new Set([
     ...exportIds('../design-system/src/templates/Table/Table.stories.jsx', 'Components/Text and data display/Table'),
-    ...exportIds('../design-system/src/components/text-and-data-display/Table/TableShell.stories.jsx', 'Components/Text and data display/Table shell'),
+    ...exportIds('../design-system/src/components/text-and-data-display/Table/TableShell.stories.jsx', 'Components/Text and data display/Table/Table shell'),
   ]);
   const tableRules = storyRules.filter((r) => r.from.startsWith('templates-table--'));
   assert.equal(tableRules.length, 13);
