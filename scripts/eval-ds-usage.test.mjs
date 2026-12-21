@@ -2225,7 +2225,7 @@ test('templates-flows: the template docs, the reference screens and the Flows st
   assert.match(agents, /a screen starts from a container \(ADR-056\), built in stages/);
   assert.doesNotMatch(agents, /each choice from its pattern/);
   const overview = copyFile(c['templates-flows'], 'design-system/guidelines/overview.md');
-  assert.match(overview, /\*\*Container\*\*/);
+  assert.match(overview, /\*\*(?:\d\. )?Container\*\*/);
   assert.doesNotMatch(overview, /\*\*(?:\d\. )?Blocks\*\*[^\n]*(?:Filtering, Search|governs)|ds guide <pattern>|PatternsOverview/);
   const componentsIndex = copyFile(c['templates-flows'], 'design-system/agent-views/components/index.md');
   assert.match(componentsIndex, /^## Containers: start a page/m, 'the Containers table stays');
@@ -2235,8 +2235,8 @@ test('templates-flows: the template docs, the reference screens and the Flows st
   const docs = listCopy(c['templates-flows']).filter((rel) => TEMPLATE_DOC_FILES.test(rel));
   assert.ok(docs.length > 14, `the template docs are there (${docs.length})`);
   const overviewMd = copyFile(c['templates-flows'], 'design-system/agent-views/templates/TemplatesOverview.md');
-  assert.doesNotMatch(overviewMd, /^\| Scenario \| Template \| Patterns/m);
-  assert.match(overviewMd, /^\| Scenario \| Template \| Components \|/m);
+  assert.doesNotMatch(overviewMd, /^\| Scenario \| Container \| Patterns/m);
+  assert.match(overviewMd, /^\| Scenario \| Container \| Components \|/m);
   assert.match(overviewMd, /^## Frame, Screen, Flow/m, 'the Frame, Screen, Flow part stays');
   for (const rel of docs) {
     const text = copyFile(c['templates-flows'], rel);
