@@ -742,6 +742,7 @@ export const TutorsPageBody = ({
     const errorView = (
         <EmptyState
             spacing="compact"
+            image={<Illustration scene="couldnt-load" size={160} />}
             header="Tutors didn’t load"
             description="The list timed out. Your filters are kept."
             primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}

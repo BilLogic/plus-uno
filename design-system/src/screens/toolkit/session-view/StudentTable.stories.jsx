@@ -201,15 +201,16 @@ export const Loading = {
     },
 };
 
-/** Error: the danger message with Try again under the column heads. */
+/** Error: the picture, what happened and Try again under the column heads. */
 export const LoadError = {
     tags: ['!dev'],
     name: 'Error',
     args: { status: 'error' },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        await expect(canvas.getByText('Could not load students for this session. Try again, or reload the page.')).toBeInTheDocument();
-        const message = canvasElement.querySelector(`${LIST} .plus-section-message`);
+        const message = canvas.getByRole('alert');
+        await expect(within(message).getByRole('heading', { name: 'Could not load students for this session' })).toBeInTheDocument();
+        await expect(within(message).getByText('Try again, or reload the page.')).toBeInTheDocument();
         const table = canvas.getByRole('table', { name: 'Students' });
         await expect(message.getBoundingClientRect().width, 'the message spans the table').toBeGreaterThan(table.getBoundingClientRect().width * 0.9);
         await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
