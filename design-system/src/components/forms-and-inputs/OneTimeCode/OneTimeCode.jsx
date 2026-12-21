@@ -149,7 +149,7 @@ const OneTimeCode = ({
             <FieldLabel
                 htmlFor={fieldId}
                 labelMarker={labelMarker}
-                isRequired={required}
+                required={required}
                 info={info}
                 hidden={isLabelHidden}
             >

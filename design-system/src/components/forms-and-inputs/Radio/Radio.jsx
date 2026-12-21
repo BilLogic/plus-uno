@@ -144,7 +144,7 @@ const Radio = (rawProps) => {
                     id={labelId}
                     htmlFor={fieldId}
                     labelMarker={labelMarker}
-                    isRequired={required}
+                    required={required}
                     name={name}
                     className="plus-form-radio-label"
                 >

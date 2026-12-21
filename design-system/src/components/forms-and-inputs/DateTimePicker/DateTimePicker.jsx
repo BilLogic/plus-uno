@@ -213,7 +213,7 @@ const DateTimePicker = (rawProps) => {
                     htmlFor={showDate ? dateInputId : timeInputId}
                     className={`plus-datetime-label${isLabelHidden ? ' plus-datetime-label-hidden' : ''}`}
                 >
-                    {label}<LabelMarker marker={labelMarker} isRequired={required} />
+                    {label}<LabelMarker marker={labelMarker} required={required} />
                 </label>
             )}
 

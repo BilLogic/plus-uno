@@ -172,7 +172,7 @@ describe('optionShape', () => {
                         label: 'Tier',
                         options: [
                             { value: 0, label: 'Tier 0' },
-                            { value: 1, label: 'Tier 1', isDisabled: true },
+                            { value: 1, label: 'Tier 1', disabled: true },
                         ],
                     },
                 ]}

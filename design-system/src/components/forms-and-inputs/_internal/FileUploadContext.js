@@ -6,8 +6,8 @@ import { createContext } from 'react';
  * independent when rendered outside `FileUpload`.
  */
 const FileUploadContext = createContext({
-    isDisabled: false,
-    isReadOnly: false,
+    disabled: false,
+    readOnly: false,
 });
 
 export default FileUploadContext;
