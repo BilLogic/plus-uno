@@ -70,7 +70,7 @@ export const Overview = () => (
             id="text-field-overview"
             label="Tutor email"
             placeholder="name@school.edu"
-            isRequired
+            required
             elemAfterInput={icon('icons')}
         />
     </div>
@@ -211,7 +211,7 @@ export const Anatomy = () => (
         <TextField
             id="text-field-anatomy"
             label="Full name"
-            isRequired
+            required
             info="As it appears on your school ID."
             caption="Your first and last name."
             placeholder="Your name"
@@ -259,7 +259,7 @@ export const ErrorAndCount = () => {
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 maxLength={30}
-                isInvalid
+                invalid
                 errorMessage="Keep it to one line."
             />
         </div>

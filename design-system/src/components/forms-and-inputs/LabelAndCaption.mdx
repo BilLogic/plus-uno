@@ -291,7 +291,7 @@ when they need it, and it is low contrast by design. Put help in a caption.
   `FileUpload` and `DateTimePicker` give the message an id and point the
   control at it, and mark an invalid field `aria-invalid`. Your own
   `aria-describedby` is composed with theirs, not replaced by it.
-- **`isRequired` sets `aria-required` regardless of the label marker.** Whether
+- **`required` sets `aria-required` regardless of the label marker.** Whether
   a required field carries `labelMarker="required"` or stays unmarked because
   most of the form is required, screen readers still receive `aria-required` on
   the control.
