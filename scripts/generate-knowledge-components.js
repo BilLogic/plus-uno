@@ -22,7 +22,7 @@ import { isEntry } from './lib/findings.mjs';
 import { checkArtifacts, writeArtifacts } from './lib/generated-artifact.js';
 import { renderSelfCheck } from './lib/inventions.mjs';
 import { loadRetirement } from './lib/retirement.mjs';
-import { NOT_CONTAINERS, readTemplates, renderTemplates } from './lib/templates-index.mjs';
+import { NOT_CONTAINERS, readContainers, renderContainers } from './lib/containers-index.mjs';
 
 /** Repo-relative path of a component's generated doc, or null if it has none. */
 function generatedDocFor(name) {

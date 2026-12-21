@@ -126,7 +126,7 @@ export function measure(parts = {}) {
     return text ? text.slice(0, 60) : el.tagName.toLowerCase();
   };
   const hookOf = (el) => {
-    // Stable template-spec hook (`data-redline="<part>"`) takes precedence over test or library hooks.
+    // Stable container-spec hook (`data-redline="<part>"`) takes precedence over test or library hooks.
     if (el.hasAttribute('data-redline')) return `data-redline=${el.getAttribute('data-redline')}`;
     for (const { name, value } of el.attributes) if (name === 'data-testid' || name === 'data-part') return `${name}=${value}`;
     return null;

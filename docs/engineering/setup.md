@@ -423,7 +423,7 @@ more than a low estimate: see "Promoting a rule to fail" above.
 | type-weight | 30% | ~8% | under 20%: the name line covers divs and cards, a link Button and a Section message link are labels; chart text outside the chart library's container is not yet covered |
 | group-gap | 26% | ~0% | under 20%: a list item is one group |
 | four-grid | 23% | ~0% | under 20%: tag initials are exempt |
-| template-spec | 39% | ~0% | under 20%: closed-Sidebar columns start from the content column's live left edge |
+| container-spec | 39% | ~0% | under 20%: closed-Sidebar columns start from the content column's live left edge |
 | control-height | ~20% | ~20% | on the line; a wrapping field may grow, not yet in the rule |
 | repeated-facts | 97% | still over 20% | report-only: slot labels, clock times, descriptions, Button and chip labels are exempt; field markers, fact values, tab labels, comment authors and the Date and Time labels still match |
 | token-step | 100% | still over 20% | report-only: stage boxes, a clear border and a selected choice tile are fixed; about 77 findings remain, the lesson card's icon indent, which no doc names |

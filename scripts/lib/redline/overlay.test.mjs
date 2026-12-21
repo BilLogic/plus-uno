@@ -401,7 +401,7 @@ test('every rule in RULES produces findings with an at that resolves to a box', 
     }),
   ]);
 
-  // 32. template-spec
+  // 32. container-spec
   const sbRoot = el({
     hook: 'data-redline=sidebar',
     inset: [12, 12, 12, 12],
@@ -413,7 +413,7 @@ test('every rule in RULES produces findings with an at that resolves to a box', 
     label: 'Sessions',
     box: box(50, 78, 120, 20),
   });
-  checkRule('template-spec', [sbRoot, sbLabel]);
+  checkRule('container-spec', [sbRoot, sbLabel]);
 
   // Confirm that every registered rule in RULES was exercised
   for (const rule of RULES) {

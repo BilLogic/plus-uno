@@ -36,7 +36,7 @@ import { overlayOf } from './lib/redline/overlay.mjs';
 import { LAYER_LADDER, MEASURE_PARTS } from './lib/redline/parts.mjs';
 import { REAL_SCALE_CSS, settle } from './lib/redline/settle.mjs';
 import { DEFAULT_HEIGHT, DEFAULT_WIDTHS } from './lib/redline/runner.mjs';
-import { TEMPLATE_SPECS } from './lib/redline/template-specs.mjs';
+import { CONTAINER_SPECS } from './lib/redline/container-specs.mjs';
 import { controlHeights, cornerRadii, layerSteps, modalFit, pageStack, popupPlacement, spacingSteps, tileInset } from './lib/redline/tokens.mjs';
 
 /** Strips internal location, second box and guide fields so published JSON shape stays unchanged. */

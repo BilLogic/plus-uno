@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 import { loadRetirement } from '../../../../scripts/lib/retirement.mjs';
 
-// Source under design-system/src speaks the template names and imports from
-// the templates barrel. The old names and the old barrel are gone. Which names
+// Source under design-system/src speaks the container names and imports from
+// the components barrel. The old names and the old barrel are gone. Which names
 // and which barrel is the retirement list's (`_inventions.json`): the retired
 // `Pattern*` names, and the retired barrel spelling. This guard spells none.
 const ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
@@ -26,10 +26,10 @@ function sourceFiles() {
 }
 
 
-describe('templates migration', () => {
+describe('containers migration', () => {
     const files = sourceFiles();
 
-    it('the retirement list names the old template names and the old barrel', () => {
+    it('the retirement list names the old pattern names and the old barrel', () => {
         expect(OLD_NAMES.source).toMatch(/PatternSection/);
         expect(OLD_BARREL_ROW).toBeTruthy();
     });
