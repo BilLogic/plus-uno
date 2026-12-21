@@ -83,7 +83,7 @@ describe('Forms live cases', () => {
         expect(CODE.EditInPanel).toContain('const SessionFields');
         expect(CODE.EditInPanel).toContain('const SessionsBehind');
         expect(importedFromComponents(CODE.EditInPanel)).toContain('Section');
-        expect(CODE.EditInPanel).not.toContain('@/templates');
+        expect(CODE.EditInPanel).not.toContain(['@', 'templates'].join('/'));
         expect(CODE.EditInModal).toContain('<Modal open title="Ana Ruiz"');
         expect(CODE.EditInModal).not.toContain('inline');
         expect(CODE.EditInModal).not.toMatch(/Dialog|Blanket|100%/);

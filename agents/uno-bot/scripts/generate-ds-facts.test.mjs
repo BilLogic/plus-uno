@@ -74,11 +74,16 @@ describe("the baked DS facts", () => {
 
   it("keeps an import line only where the barrels would give another one", () => {
     const facts = fakeFacts();
-    // In both barrels, as Section is: the first barrel is not where it is imported from.
-    facts.barrels["@/components"].add("Card");
     const [button, card] = bakeFacts(facts, { inventions: INVENTIONS }).components;
+    // Both names are imported from the one barrel, so neither carries a line of its own.
     assert.equal("import" in button, false);
-    assert.equal(card.import, "import { Card } from '@/components';");
+    assert.equal("import" in card, false);
+
+    // A name whose import differs from what the barrel gives keeps its own line.
+    const lookup = facts.lookup;
+    facts.lookup = (name) => (name === "Card" ? { ...lookup(name), import: "import Card from 'x/Card';" } : lookup(name));
+    const [, kept] = bakeFacts(facts, { inventions: INVENTIONS }).components;
+    assert.equal(kept.import, "import Card from 'x/Card';");
   });
 
   it("renders a typed module the Worker imports", () => {

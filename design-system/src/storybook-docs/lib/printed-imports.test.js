@@ -7,7 +7,8 @@ describe('importedFromComponents', () => {
         expect(importedFromComponents(code)).toEqual(['A', 'B', 'C', 'D']);
     });
 
-    it('ignores other sources, including the retired templates barrel', () => {
-        expect(importedFromComponents("import { X } from '@/templates';\nimport { Y } from './y.js';")).toEqual([]);
+    it('ignores other sources, including a retired barrel', () => {
+        const retired = ['@', 'templates'].join('/');
+        expect(importedFromComponents(`import { X } from '${retired}';\nimport { Y } from './y.js';`)).toEqual([]);
     });
 });

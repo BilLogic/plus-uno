@@ -72,7 +72,7 @@ describe("the merged-PR feed", () => {
   it("a merged PR touching nothing under components names nothing, and the mark may move past it", async () => {
     const w = world({
       pulls: [pull(1301, "2026-10-14T10:00:00Z")],
-      files: { 1301: ["agents/uno-bot/src/index.ts", "design-system/src/components/containers/Footer/Footer.jsx"] },
+      files: { 1301: ["agents/uno-bot/src/index.ts", "design-system/src/storybook-docs/patterns/Forms/Forms.mdx"] },
     });
     const fed = await readMergedPrs(w.deps);
     assert.deepEqual(fed.components, []);
