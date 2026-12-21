@@ -31,6 +31,7 @@ import { REPO_ROOT } from './lib/corpus.mjs';
 import { readBarrel } from './lib/ds-facts.mjs';
 import { DS_INDEX, createLookup, parseDsIndex, render } from './lib/ds-lookup.mjs';
 import { byRoot, main } from './lib/findings.mjs';
+import { filesOnDisk, trackedFiles } from './lib/tracked-sources.mjs';
 
 export { REPO_ROOT };
 
@@ -84,26 +85,16 @@ function firstMatch(text) {
 function walkSnapshotSubset(repoRoot) {
   const excluded = (file) =>
     SNAPSHOT_EXCLUDED.has(file) || SNAPSHOT_EXCLUDED_PREFIXES.some((prefix) => file.startsWith(prefix));
-  const out = new Set();
-
-  for (const f of SNAPSHOT_FILES) {
-    if (!excluded(f) && fs.existsSync(path.join(repoRoot, f))) out.add(f);
-  }
-
-  function walk(dir, exts, names) {
-    const absDir = path.join(repoRoot, dir);
-    if (!fs.existsSync(absDir)) return;
-    for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
-      const rel = posixPath(path.join(dir, entry.name));
-      if (entry.isDirectory()) walk(rel, exts, names);
-      else if ((!exts || exts.includes(path.extname(entry.name)) || names?.includes(entry.name)) && !excluded(rel)) {
-        out.add(rel);
-      }
-    }
-  }
-
-  for (const [dir, exts, names] of SNAPSHOT_DIRS) walk(dir, exts, names);
-  return [...out].sort();
+  const wanted = (file) =>
+    SNAPSHOT_FILES.includes(file) ||
+    SNAPSHOT_DIRS.some(
+      ([dir, exts, names]) =>
+        file.startsWith(`${dir}/`) &&
+        (!exts || exts.includes(path.extname(file)) || names?.includes(path.basename(file))),
+    );
+  return trackedFiles(repoRoot, [], { untracked: true })
+    .filter((file) => wanted(file) && !excluded(file))
+    .sort();
 }
 
 function collectSnapshotFiles(repoRoot) {
@@ -115,16 +106,9 @@ function collectSnapshotFiles(repoRoot) {
 }
 
 function walkBuiltDir(rootDir) {
-  const out = [];
-  function walk(dir) {
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const abs = path.join(dir, entry.name);
-      if (entry.isDirectory()) walk(abs);
-      else if (TEXT_EXT.test(entry.name)) out.push(abs);
-    }
-  }
-  walk(rootDir);
-  return out.sort();
+  return filesOnDisk(rootDir, [])
+    .filter((rel) => TEXT_EXT.test(rel))
+    .map((rel) => path.join(rootDir, rel));
 }
 
 function scanValue(value, keyPath, file, findings) {
