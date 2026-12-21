@@ -12,6 +12,7 @@ import { JOURNEY_LESSON_CONTENT } from '@/flows/training/lessons/lessonFixtures.
 import AppFlow from '@/flows/app/AppFlow.jsx';
 import HomePage from '@/flows/home/HomePage.jsx';
 import SupervisorHomePage from '@/flows/home/SupervisorHomePage.jsx';
+import { DAY_TILE_REDLINE_ACCEPT } from './dayTileRedline.js';
 import {
     ANA_SOTO,
     CERTIFICATE_EARNED_TODO_ITEMS,
@@ -84,6 +85,11 @@ export default {
  */
 export const Tutor = {
     name: 'Tutor',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
@@ -140,6 +146,11 @@ export const Tutor = {
 export const TestColumnsStackTablet = {
     name: 'Test: columns stack at 768',
     tags: ['!dev'],
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     play: async ({ canvasElement }) => {
         // Widths are only real in a browser: jsdom lays nothing out, so the unit run skips it.
         if (navigator.userAgent.includes('jsdom')) return;
@@ -201,6 +212,11 @@ export const TutorLoading = {
  */
 export const TutorError = {
     name: 'Tutor error',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     args: {
         sessionsStatus: 'error',
     },
@@ -264,6 +280,11 @@ export const TutorError = {
 export const TestTryAgainLoadsCard = {
     tags: ['!dev'],
     name: 'Test › Try again loads the card',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     args: {
         sessionsStatus: 'error',
         onRetry: fn(),
@@ -300,6 +321,11 @@ export const TestTryAgainLoadsCard = {
 export const TestWriteReflectionClimbBack = {
     tags: ['!dev'],
     name: 'Test › Write reflection from Home climbs back with focus',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     render: () => (
         <MotionPreferenceContext.Provider value={true}>
             <AppFlow
@@ -347,6 +373,11 @@ export const TestWriteReflectionClimbBack = {
 export const TestStartLessonClimbBack = {
     tags: ['!dev'],
     name: 'Test › Start lesson from Home climbs back with focus',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     render: () => (
         <MotionPreferenceContext.Provider value={true}>
             <AppFlow
@@ -776,6 +807,11 @@ export const LeadError = {
  */
 export const TutorInbox = {
     name: 'Tutor inbox',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
@@ -810,6 +846,11 @@ export const TutorInbox = {
  */
 export const CertificateEarned = {
     name: 'Certificate earned',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     args: {
         lessonsLeft: 0,
         todoItems: CERTIFICATE_EARNED_TODO_ITEMS,
@@ -895,6 +936,11 @@ export const LeadInbox = {
  */
 export const TutorMenu = {
     name: 'Tutor menu',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
