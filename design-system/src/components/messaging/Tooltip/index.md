@@ -4,7 +4,7 @@
 
 One line of help on hover or focus, built on `@ui-sdk/react/tooltip`.
 
-Also asked as: hover hint, hover text.
+Also asked as: hover hint, hover text, hint.
 
 **Import:** `import { Tooltip } from '@/components';`
 

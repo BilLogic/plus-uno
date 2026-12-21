@@ -1,6 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
-import { FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
+import { FoundationSection, FoundationRelated, DocsLink } from '@/storybook-docs/foundation-page.jsx';
 import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
 import { ThumbGrid, ThumbTile } from '@/storybook-docs/docs-landing/HeroThumbs.jsx';
 import { ChooserDot, HIDDEN } from '@/storybook-docs/templates/overview-parts.jsx';
@@ -44,7 +44,11 @@ Seven patterns and six States pages cover situations, examples on containers and
 
 <FoundationSection title="AI interaction patterns">
 
-The four ways people work with AI in PLUS are written up under AI UI, each with a playable demo: <DocsLink id="ai-ui-ai-asks-a-question">AI asks a question</DocsLink>, AI suggests, you decide, AI and people write together, and You ask the AI. Start at <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>.
+The four ways people work with AI in PLUS are written up under AI UI, each with a playable demo: <DocsLink id="ai-ui-ai-asks-a-question">AI asks a question</DocsLink>, <DocsLink id="ai-ui-ai-suggests-you-decide">AI suggests, you decide</DocsLink>, <DocsLink id="ai-ui-ai-and-people-write-together">AI and people write together</DocsLink> and <DocsLink id="ai-ui-you-ask-the-ai">You ask the AI</DocsLink>.
+
+<FoundationRelated items={[
+    { title: 'AI components', description: 'The four ways people work with AI, each with a playable demo, and the components built for them.', href: '?path=/docs/ai-ui-about-ai-ui--docs' },
+]} />
 
 </FoundationSection>
 

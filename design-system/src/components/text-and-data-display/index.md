@@ -4,6 +4,8 @@
 
 Main job: a part here exists to present text, records or data for reading.
 
+For an assistant's reply with its sources, see AI message under AI UI.
+
 13 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
@@ -31,6 +33,7 @@ authored half, counted rather than assumed.
 - **[StaticTable](StaticTable/index.md)** — Use `StaticTable` for a grid people only read: a record, a summary, a rate card.
   - For a table people sort or filter or page, use `Table`.
 - **[Timeline](Timeline/index.md)** — No PLUS screen uses `Timeline` yet. It fits a chronological record for one person or item, such as what happened with one student across goal check-ins, reflections, and missed sessions.
+  - Looking for a chart of numbers over time? See [Timeline chart](?path=/docs/data-visualizations-temporal-timeline-chart--docs).
   - Use `ProgressTracker` for steps a person has to finish in sequence.
   - Use `TimelineChart` for events plotted on a time axis.
   - Use `DynamicTable` when people sort, filter, or compare many records.
@@ -42,6 +45,7 @@ authored half, counted rather than assumed.
 - **[TreeTable](TreeTable/index.md)** — Use `TreeTable` for records that nest up to three levels: a curriculum of units and lessons, a folder of sessions.
   - For a flat grid people read or sort or page, use `Table`.
 - **[Waterfall](Waterfall/index.md)** — No PLUS screen uses `Waterfall` yet. It fits diagnostic views such as showing why an uno-bot answer took six seconds.
+  - Looking for a chart of numbers over time? See [Waterfall chart](?path=/docs/data-visualizations-temporal-waterfall-chart--docs).
   - To compare totals, such as minutes per student, use a bar chart instead.
   - To show a value over days or weeks, use a line chart.
   - `Timeline`: use for dated events in chronological order.

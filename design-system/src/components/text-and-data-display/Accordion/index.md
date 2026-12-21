@@ -4,7 +4,7 @@
 
 Accordion: stacked headings that each open to show their content.
 
-Also asked as: collapsible, expand collapse, disclosure, expandable sections, faq.
+Also asked as: collapsible, expand collapse, disclosure, expandable sections, faq, expand.
 
 **Import:** `import { Accordion } from '@/components';`
 

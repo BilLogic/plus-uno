@@ -13,7 +13,8 @@
 				"expand collapse",
 				"disclosure",
 				"expandable sections",
-				"faq"
+				"faq",
+				"expand"
 			],
 			"props": [
 				{
@@ -149,7 +150,7 @@
 					"\n",
 					"Accordion: stacked headings that each open to show their content.\n",
 					"\n",
-					"Also asked as: collapsible, expand collapse, disclosure, expandable sections, faq.\n",
+					"Also asked as: collapsible, expand collapse, disclosure, expandable sections, faq, expand.\n",
 					"\n",
 					"**Import:** `import { Accordion } from '@/components';`\n",
 					"\n",
@@ -4082,6 +4083,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
+					"- An action the AI runs, such as generate or summarize? See also [AI Button](?path=/docs/ai-ui-components-button--docs).\n",
 					"- `FooterActions`: use when placing spacious buttons across the four-track footer slot of a Modal or Panel.\n",
 					"- `IconButton`: use when space allows only an icon with a tooltip label.\n",
 					"- `LinkButton`: use when the control navigates to another page or URL.\n",
@@ -4258,6 +4260,7 @@
 				},
 				"related": {
 					"$lines": [
+						"- An action the AI runs, such as generate or summarize? See also [AI Button](?path=/docs/ai-ui-components-button--docs).\n",
 						"- `FooterActions`: use when placing spacious buttons across the four-track footer slot of a Modal or Panel.\n",
 						"- `IconButton`: use when space allows only an icon with a tooltip label.\n",
 						"- `LinkButton`: use when the control navigates to another page or URL.\n",
@@ -10364,7 +10367,8 @@
 			"aliases": [
 				"counter",
 				"unread count",
-				"numeric badge"
+				"numeric badge",
+				"count"
 			],
 			"props": [
 				{
@@ -10486,7 +10490,7 @@
 					"\n",
 					"CountTag: a number on its own, as a near-square countTag.\n",
 					"\n",
-					"Also asked as: counter, unread count, numeric badge.\n",
+					"Also asked as: counter, unread count, numeric badge, count.\n",
 					"\n",
 					"**Import:** `import { CountTag } from '@/components';`\n",
 					"\n",
@@ -14758,7 +14762,10 @@
 			"source": "design-system/src/components/text-and-data-display/Facts/Facts.jsx",
 			"aliasOf": null,
 			"summary": "A description list for read-only facts: each label sits beside its value in two aligned columns. Labels are subtle and values default, so a reader scans down the values. It is plain text, not a field: nothing in it takes focus.",
-			"aliases": [],
+			"aliases": [
+				"key-value",
+				"details list"
+			],
 			"props": [
 				{
 					"name": "items",
@@ -14790,6 +14797,8 @@
 					"# Facts\n",
 					"\n",
 					"A description list for read-only facts: each label sits beside its value in two aligned columns. Labels are subtle and values default, so a reader scans down the values. It is plain text, not a field: nothing in it takes focus.\n",
+					"\n",
+					"Also asked as: key-value, details list.\n",
 					"\n",
 					"**Import:** `import { Facts } from '@/components';`\n",
 					"\n",
@@ -15170,6 +15179,8 @@
 			"aliasOf": null,
 			"summary": "Fieldset — a legend plus the fields it groups. A thin, token-styled wrap around ui-sdk's FieldSet: `FieldSet` renders the `<fieldset>`, `FieldLegend` (`render={<div />}`) renders a `<div>` wired to `aria-labelledby` on the fieldset. `RadioGroup` and `CheckboxGroup` build on this.",
 			"aliases": [
+				"form layout",
+				"form section",
 				"field group"
 			],
 			"props": [
@@ -15270,7 +15281,7 @@
 					"\n",
 					"Fieldset — a legend plus the fields it groups. A thin, token-styled wrap around ui-sdk's FieldSet: `FieldSet` renders the `<fieldset>`, `FieldLegend` (`render={<div />}`) renders a `<div>` wired to `aria-labelledby` on the fieldset. `RadioGroup` and `CheckboxGroup` build on this.\n",
 					"\n",
-					"Also asked as: field group.\n",
+					"Also asked as: form layout, form section, field group.\n",
 					"\n",
 					"**Import:** `import { Fieldset } from '@/components';`\n",
 					"\n",
@@ -19350,6 +19361,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
+					"- A glyph for an AI action? See also [AI Icon](?path=/docs/ai-ui-components-icon--docs).\n",
 					"- Iconography: use when choosing which glyph, style or size step fits a surface.\n",
 					"- `IconButton`: use when an icon is an interactive trigger with no visible text label.\n",
 					"\n",
@@ -19457,6 +19469,7 @@
 				},
 				"related": {
 					"$lines": [
+						"- A glyph for an AI action? See also [AI Icon](?path=/docs/ai-ui-components-icon--docs).\n",
 						"- Iconography: use when choosing which glyph, style or size step fits a surface.\n",
 						"- `IconButton`: use when an icon is an interactive trigger with no visible text label."
 					]
@@ -27007,6 +27020,7 @@
 			"aliases": [
 				"popover",
 				"flyout",
+				"dropdown panel",
 				"inline dialog"
 			],
 			"props": [
@@ -27221,7 +27235,7 @@
 					"\n",
 					"Popup: a small panel of secondary content anchored to a control, text or a short list and never a form.\n",
 					"\n",
-					"Also asked as: popover, flyout, inline dialog.\n",
+					"Also asked as: popover, flyout, dropdown panel, inline dialog.\n",
 					"\n",
 					"**Import:** `import { Popup } from '@/components';`\n",
 					"\n",
@@ -33580,6 +33594,7 @@
 			"aliases": [
 				"page section",
 				"section header",
+				"card group",
 				"block",
 				"region"
 			],
@@ -33909,7 +33924,7 @@
 					"\n",
 					"A span of the page grid under one heading: a header, a body, and an optional side, detail and footer. The header owns the title row, the views and the filters.\n",
 					"\n",
-					"Also asked as: page section, section header, block, region.\n",
+					"Also asked as: page section, section header, card group, block, region.\n",
 					"\n",
 					"**Import:** `import { Section } from '@/templates';`\n",
 					"\n",
@@ -35983,7 +35998,10 @@
 			"source": "design-system/src/components/utilities/Separator/Separator.jsx",
 			"aliasOf": null,
 			"summary": "A thin line between groups of content, horizontal or vertical. A horizontal line can hold one short word, such as \"or\". It only divides: it takes no focus and has no hover or disabled state. With a word, the word is plain text between two drawn lines. The `separator` role hides its children from screen readers, so that line does not take it.",
-			"aliases": [],
+			"aliases": [
+				"divider",
+				"rule"
+			],
 			"props": [
 				{
 					"name": "orientation",
@@ -36036,6 +36054,8 @@
 					"# Separator\n",
 					"\n",
 					"A thin line between groups of content, horizontal or vertical. A horizontal line can hold one short word, such as \"or\". It only divides: it takes no focus and has no hover or disabled state. With a word, the word is plain text between two drawn lines. The `separator` role hides its children from screen readers, so that line does not take it.\n",
+					"\n",
+					"Also asked as: divider, rule.\n",
 					"\n",
 					"**Import:** `import { Separator } from '@/components';`\n",
 					"\n",
@@ -39108,7 +39128,8 @@
 			"aliases": [
 				"lozenge",
 				"pill",
-				"state label"
+				"state label",
+				"status"
 			],
 			"props": [
 				{
@@ -39288,7 +39309,7 @@
 					"\n",
 					"A filled label for the condition something is in, such as \"Needs review\" or \"Overdue\". It is never a button; its appearance carries the meaning.\n",
 					"\n",
-					"Also asked as: lozenge, pill, state label.\n",
+					"Also asked as: lozenge, pill, state label, status.\n",
 					"\n",
 					"**Import:** `import { StatusTag } from '@/components';`\n",
 					"\n",
@@ -41456,6 +41477,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
+					"- A tag that names what the AI can do? See also [Skills tag](?path=/docs/ai-ui-components-skills-tag--docs).\n",
 					"- `TagGroup`: use when laying out a set of tags with shared spacing, alignment and overflow.\n",
 					"- `CompetencyTag`: use when tagging one of the five competency areas.\n",
 					"- `Suggestion`: use when offering proposed tags for the person to accept.\n",
@@ -41690,6 +41712,7 @@
 				},
 				"related": {
 					"$lines": [
+						"- A tag that names what the AI can do? See also [Skills tag](?path=/docs/ai-ui-components-skills-tag--docs).\n",
 						"- `TagGroup`: use when laying out a set of tags with shared spacing, alignment and overflow.\n",
 						"- `CompetencyTag`: use when tagging one of the five competency areas.\n",
 						"- `Suggestion`: use when offering proposed tags for the person to accept."
@@ -43119,6 +43142,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
+					"- Asking an assistant instead of filling a field? See also [Prompt input](?path=/docs/ai-ui-components-prompt-input--docs).\n",
 					"- `TextField`: use when collecting a single line of text.\n",
 					"- `RichTextEditor`: use when the text needs formatting such as lists or links.\n",
 					"- [Form](?path=/docs/components-forms-and-inputs-label-and-caption--docs): use when reviewing label and caption rules across fields.\n",
@@ -43289,6 +43313,7 @@
 				},
 				"related": {
 					"$lines": [
+						"- Asking an assistant instead of filling a field? See also [Prompt input](?path=/docs/ai-ui-components-prompt-input--docs).\n",
 						"- `TextField`: use when collecting a single line of text.\n",
 						"- `RichTextEditor`: use when the text needs formatting such as lists or links.\n",
 						"- [Form](?path=/docs/components-forms-and-inputs-label-and-caption--docs): use when reviewing label and caption rules across fields."
@@ -43795,6 +43820,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
+					"- Asking an assistant instead of filling a field? See also [Prompt input](?path=/docs/ai-ui-components-prompt-input--docs).\n",
 					"- `TextArea`: use when collecting several lines of plain text.\n",
 					"- `SearchField`: use when searching a list or table by typing.\n",
 					"- `Select`: use when choosing a value from a list of options.\n",
@@ -43999,6 +44025,7 @@
 				},
 				"related": {
 					"$lines": [
+						"- Asking an assistant instead of filling a field? See also [Prompt input](?path=/docs/ai-ui-components-prompt-input--docs).\n",
 						"- `TextArea`: use when collecting several lines of plain text.\n",
 						"- `SearchField`: use when searching a list or table by typing.\n",
 						"- `Select`: use when choosing a value from a list of options.\n",
@@ -44849,6 +44876,7 @@
 					"\n",
 					"## Alternatives\n",
 					"\n",
+					"- Looking for a chart of numbers over time? See [Timeline chart](?path=/docs/data-visualizations-temporal-timeline-chart--docs).\n",
 					"- Use `ProgressTracker` for steps a person has to finish in sequence.\n",
 					"- Use `TimelineChart` for events plotted on a time axis.\n",
 					"- Use `DynamicTable` when people sort, filter, or compare many records.\n",
@@ -45474,7 +45502,8 @@
 			"summary": "One line of help on hover or focus, built on `@ui-sdk/react/tooltip`.",
 			"aliases": [
 				"hover hint",
-				"hover text"
+				"hover text",
+				"hint"
 			],
 			"props": [
 				{
@@ -45585,7 +45614,7 @@
 					"\n",
 					"One line of help on hover or focus, built on `@ui-sdk/react/tooltip`.\n",
 					"\n",
-					"Also asked as: hover hint, hover text.\n",
+					"Also asked as: hover hint, hover text, hint.\n",
 					"\n",
 					"**Import:** `import { Tooltip } from '@/components';`\n",
 					"\n",
@@ -47385,7 +47414,11 @@
 			"source": "design-system/src/components/text-and-data-display/Waterfall/Waterfall.jsx",
 			"aliasOf": null,
 			"summary": "Waterfall: shows the steps of one run as bars on a shared time axis. Steps can nest into groups, run at the same time, and mark running or failed states with one roving keyboard Tab stop.",
-			"aliases": [],
+			"aliases": [
+				"run steps",
+				"trace",
+				"step timing"
+			],
 			"props": [
 				{
 					"name": "items",
@@ -47526,6 +47559,8 @@
 					"\n",
 					"Waterfall: shows the steps of one run as bars on a shared time axis. Steps can nest into groups, run at the same time, and mark running or failed states with one roving keyboard Tab stop.\n",
 					"\n",
+					"Also asked as: run steps, trace, step timing.\n",
+					"\n",
 					"**Import:** `import { Waterfall } from '@/components';`\n",
 					"\n",
 					"**Source:** `design-system/src/components/text-and-data-display/Waterfall/Waterfall.jsx`\n",
@@ -47566,6 +47601,7 @@
 					"\n",
 					"## Alternatives\n",
 					"\n",
+					"- Looking for a chart of numbers over time? See [Waterfall chart](?path=/docs/data-visualizations-temporal-waterfall-chart--docs).\n",
 					"- To compare totals, such as minutes per student, use a bar chart instead.\n",
 					"- To show a value over days or weeks, use a line chart.\n",
 					"- `Timeline`: use for dated events in chronological order.\n",
@@ -50137,7 +50173,7 @@
 					"\n",
 					"## AI interaction patterns\n",
 					"\n",
-					"The four ways people work with AI in PLUS are written up under AI UI, each with a playable demo: AI asks a question, AI suggests, you decide, AI and people write together, and You ask the AI. Start at About AI UI.\n",
+					"The four ways people work with AI in PLUS are written up under AI UI, each with a playable demo: AI asks a question, AI suggests, you decide, AI and people write together and You ask the AI.\n",
 					"\n",
 					"## Which pattern for which situation\n",
 					"\n",
@@ -87545,7 +87581,7 @@
 				"\n",
 				"## AI interaction patterns\n",
 				"\n",
-				"The four ways people work with AI in PLUS are written up under AI UI, each with a playable demo: AI asks a question, AI suggests, you decide, AI and people write together, and You ask the AI. Start at About AI UI.\n",
+				"The four ways people work with AI in PLUS are written up under AI UI, each with a playable demo: AI asks a question, AI suggests, you decide, AI and people write together and You ask the AI.\n",
 				"\n",
 				"## Which pattern for which situation\n",
 				"\n",
@@ -89969,7 +90005,7 @@
 				"\n",
 				"A floating layer that hangs off its trigger and closes on an outside click. Six types: menu, profile menu, select list, content, filter menu and stacked filter menu.\n",
 				"\n",
-				"Also asked as: popover, flyout, inline dialog.\n",
+				"Also asked as: popover, flyout, dropdown panel, inline dialog.\n",
 				"\n",
 				"**Import:** `import { Popup } from '@/components';`\n",
 				"\n",
@@ -90230,7 +90266,7 @@
 				"\n",
 				"A span of the page grid under one heading: a header, a body, and an optional side, detail and footer. The header owns the title row, the views and the filters.\n",
 				"\n",
-				"Also asked as: page section, section header, block, region.\n",
+				"Also asked as: page section, section header, card group, block, region.\n",
 				"\n",
 				"**Import:** `import { Section } from '@/templates';`\n",
 				"\n",

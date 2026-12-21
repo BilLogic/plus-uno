@@ -159,6 +159,11 @@
     "Text and data display": "present text, records or data for reading",
     "Utilities": "help other parts look or read right, with no content job of their own"
   },
+  "$categorySeeAlsoComment": "A pointer from a category to a part that lives elsewhere. Rendered as a See also line in each generated category index.",
+  "categorySeeAlso": {
+    "Messaging": "For an AI suggestion the person accepts or dismisses, see Suggestion under AI UI.",
+    "Text and data display": "For an assistant's reply with its sources, see AI message under AI UI."
+  },
   "$aiComponentsComment": "AI components: titled AI UI/Components/<name>, folder lives under components/ai/ (check:storybook-categories).",
   "$rootSourcesComment": "Source folders (or file prefixes) of each shared root. A page titled under one of these roots sits in one of its sources, and a page in a source is titled under that root (check:storybook-categories).",
   "rootSources": {
