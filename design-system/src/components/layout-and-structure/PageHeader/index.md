@@ -2,9 +2,7 @@
 
 # PageHeader
 
-PageHeader: the page header, a page's title row with the page's primary action and other actions to its side, an optional breadcrumb trail above it, and a bottom bar below. One per page layout.
-
-The content inside a Frame: a page header, then Sections on the 12-column grid. Three types: default, full width and reading.
+PageHeader: a page's title row, with an optional breadcrumb trail above it, actions to its side, and a bottom bar below.
 
 Also asked as: heading with buttons, header actions, page heading.
 
@@ -17,8 +15,6 @@ Also asked as: heading with buttons, header actions, page heading.
 **Source:** `design-system/src/components/layout-and-structure/PageHeader/PageHeader.jsx`
 
 **Stories:** `design-system/src/components/layout-and-structure/PageHeader/PageHeader.stories.jsx` — Basic, SecondaryLevel, WithBreadcrumbsActionsAndBottomBar, DisableTitleStyles, Interactive, Rest, Hovered, Pressed, Focused
-
-**Storybook page:** `design-system/src/templates/Page/Page.mdx`
 
 **Motion:** change `linear`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -150,5 +146,9 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 `--body-sm` · `--body-sm-tracking` · `--frame-head-band` · `--inline-lg` · `--page-header-gap` · `--page-header-stack` · `--stack-md`
 
 From `design-system/src/components/layout-and-structure/PageHeader/PageHeader.scss`. Override these through the token layer, never with a literal.
+
+## Figma
+
+- "Page header" node 20622:81 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

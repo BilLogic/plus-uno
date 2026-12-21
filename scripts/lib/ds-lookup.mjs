@@ -450,7 +450,10 @@ export function buildDsIndex(root) {
   const pageOf = (name, source) => {
     if (!pages.has(name)) {
       const rel = findPage({ name, source });
-      pages.set(name, rel ? { path: rel, page: foldedViewOf(readDocsPage(fs.readFileSync(path.join(root, rel), 'utf8'), { root, file: rel }), name) } : null);
+      if (rel) {
+        const page = foldedViewOf(readDocsPage(fs.readFileSync(path.join(root, rel), 'utf8'), { root, file: rel }), name);
+        pages.set(name, { path: page.foldedView ? null : rel, page });
+      } else pages.set(name, null);
     }
     return pages.get(name);
   };

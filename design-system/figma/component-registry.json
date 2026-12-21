@@ -1129,7 +1129,6 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/templates/Modal/Modal.mdx",
         "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/messaging/Dialog",
         "source": "design-system/src/components/messaging/Dialog/Dialog.jsx",
         "storybookId": "components-containers-modal--docs"
@@ -1191,7 +1190,6 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/templates/Table/Table.mdx",
         "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/DynamicTable",
         "source": "design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx",
         "storybookId": "components-text-and-data-display-table--docs"
@@ -2130,7 +2128,6 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/templates/Page/Page.mdx",
         "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/layout-and-structure/PageHeader",
         "source": "design-system/src/components/layout-and-structure/PageHeader/PageHeader.jsx",
         "storybookId": "components-containers-page--docs"
@@ -2183,7 +2180,6 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/templates/Popup/Popup.mdx",
         "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/overlays-and-layering/Popup",
         "source": "design-system/src/components/overlays-and-layering/Popup/Popup.jsx",
         "storybookId": "components-containers-popup--docs"
@@ -3024,7 +3020,6 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/templates/Table/Table.mdx",
         "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/StaticTable",
         "source": "design-system/src/components/text-and-data-display/StaticTable/StaticTable.jsx",
         "storybookId": "components-text-and-data-display-table--docs",
@@ -3617,7 +3612,6 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/templates/Table/Table.mdx",
         "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/TreeTable",
         "source": "design-system/src/components/text-and-data-display/TreeTable/TreeTable.jsx",
         "storybookId": "components-text-and-data-display-table--docs"

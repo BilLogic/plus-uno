@@ -166,8 +166,9 @@ function extractFromMdx(mdxPath) {
  * carries `export const foldedFigmaMeta = { <Component>: { source, githubLink?,
  * props?, figma: { fileKey, sets, docsPageUrl? } } }`. Each key becomes an entry
  * of its own: the component's Figma nodes, its source and its Storybook link (the
- * page's) stay in the registry. With an `mdxPath` the page is the component's own
- * doc; leave it out when the page would only repeat what the template's doc says.
+ * page's) stay in the registry. It names no `mdxPath`: the page is a template's, and
+ * nothing outside the template layer may point at it. The page's `view` for the
+ * component (`foldedViewOf`) is what the component's doc and its ranking read.
  */
 export function foldedEntriesOf(mdxPath, content = fs.readFileSync(mdxPath, 'utf8')) {
   const { foldedFigmaMeta } = readDocsPage(content);
@@ -178,7 +179,6 @@ export function foldedEntriesOf(mdxPath, content = fs.readFileSync(mdxPath, 'utf
     const code = {
       import: '@/components',
       export: 'default',
-      ...(meta.mdxPath ? { mdxPath: meta.mdxPath } : {}),
       githubLink: meta.githubLink ?? null,
       source: meta.source,
       ...(page.storiesFile && page.docsId ? { storybookId: page.docsId } : {}),

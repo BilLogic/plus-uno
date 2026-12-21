@@ -5,9 +5,8 @@ import Heading, { HEADING_TAGS } from '@/components/text-and-data-display/Headin
 import './PageHeader.scss';
 
 /**
- * PageHeader: the page header, a page's title row with the page's primary action
- * and other actions to its side, an optional breadcrumb trail above it, and a
- * bottom bar below. One per page layout.
+ * PageHeader: a page's title row, with an optional breadcrumb trail above it,
+ * actions to its side, and a bottom bar below.
  */
 export const PageHeader = ({
     title,

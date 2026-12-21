@@ -4,8 +4,6 @@
 
 The dialog panel itself: header (title, optional description, header actions, close button, or custom header / tabs), scrolling body, and optional footer slots. Sizes from the screen grid (`4-col · 6-col · 8-col · 10-col`) and renders inline with no Blanket and no modal behavior. For a blocking overlay dialog with Blanket, portal, focus trap, Escape and scroll lock, use the `Modal` container from `@/templates`.
 
-A dialog for one task before anything else can happen, centered over a Blanket. Four types: Passive, Active, Acknowledge and Steps. The inline type, Dialog, sits in the page flow with no Blanket.
-
 Also asked as: dialog panel, dialog layout.
 
 **Import:** `import { Dialog } from '@/components';`
@@ -17,8 +15,6 @@ Also asked as: dialog panel, dialog layout.
 **Source:** `design-system/src/components/messaging/Dialog/Dialog.jsx`
 
 **Stories:** `design-system/src/components/messaging/Dialog/Dialog.stories.jsx` — Width4Col, Width6Col, Width8Col, Width10Col, HeightHug, HeightFill, HeaderOptions, WithoutCloseButton, Tabs, Loading, Content, Layout, Interactive, Overview, FooterLayouts, SizeToContent, Rest, Hovered, Pressed, Focused, Overflow, TestBodyFieldFocusRing, TestBodyScrollbar
-
-**Storybook page:** `design-system/src/templates/Modal/Modal.mdx`
 
 ## Usage
 
@@ -177,5 +173,9 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 `--body-default` · `--body-default-tracking` · `--border-width-default` · `--dialog-body-min-height` · `--dialog-body-ring-room` · `--dialog-inline-sm` · `--dialog-max-height` · `--dialog-pad` · `--dialog-radius` · `--dialog-shadow` · `--dialog-stack-md` · `--dialog-stack-sm` · `--ds-border` · `--ds-border-material` · `--ds-surface-material-overlay` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--heading-md` · `--heading-md-tracking` · `--plus-overlay-max-height`
 
 From `design-system/src/components/messaging/Dialog/Dialog.scss`. Override these through the token layer, never with a literal.
+
+## Figma
+
+- "Dialog" node 20701:48348 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

@@ -77,7 +77,7 @@ test('each key of foldedFigmaMeta is an entry of its own, with the Storybook id 
   }));
   assert.equal(entries.length, 1);
   assert.equal(entries[0].name, 'PageHeader');
-  assert.equal(entries[0].entry.code.mdxPath, undefined, 'no mdxPath unless the record names one');
+  assert.equal(entries[0].entry.code.mdxPath, undefined, 'the page is a template\'s: the entry does not name it');
   assert.equal(entries[0].entry.code.storybookId, 'components-containers-page--docs');
   assert.equal(entries[0].entry.code.source, 'design-system/src/components/layout-and-structure/PageHeader/PageHeader.jsx');
   assert.deepEqual(entries[0].entry.figma.sets, [{ name: 'Page header', componentSetNodeId: '1:2' }]);
@@ -86,11 +86,4 @@ test('each key of foldedFigmaMeta is an entry of its own, with the Storybook id 
 test('a page with no foldedFigmaMeta adds no entry, and a record without a source or sets fails', () => {
   assert.deepEqual(foldedEntriesOf(`${process.cwd()}/${FOLDED_PAGE}`, '<Meta of={PageStories} />\n'), []);
   assert.throws(() => foldedEntriesOf(`${process.cwd()}/${FOLDED_PAGE}`, foldedSource({ PageHeader: { figma: { sets: [] } } })), /needs a source and figma\.sets/);
-});
-
-test('a record that names an mdxPath makes that page the component\'s own doc', () => {
-  const entries = foldedEntriesOf(`${process.cwd()}/${FOLDED_PAGE}`, foldedSource({
-    Dialog: { source: 'design-system/src/components/messaging/Dialog/Dialog.jsx', mdxPath: 'design-system/src/templates/Modal/Modal.mdx', figma: { sets: [] } },
-  }));
-  assert.equal(entries[0].entry.code.mdxPath, 'design-system/src/templates/Modal/Modal.mdx');
 });

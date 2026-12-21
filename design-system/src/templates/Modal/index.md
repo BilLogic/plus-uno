@@ -4,7 +4,7 @@
 
 ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). It stays out of the browser's top layer, on the page's `--layer-*` scale (`pageLayerProps`). One Modal is open at a time (`useOverlaySlot`). `inline` renders the Blanket + Dialog in flow for docs previews and static stages without a portal, focus trap, Escape handling or scroll lock.
 
-A dialog for one task before anything else can happen, centered over a Blanket. Four types: Passive, Active, Acknowledge and Steps. The inline type, Dialog, sits in the page flow with no Blanket.
+A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline.
 
 Also asked as: confirm, confirmation dialog, destructive confirm, popup window.
 

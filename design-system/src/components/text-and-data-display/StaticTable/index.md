@@ -4,12 +4,6 @@
 
 The Static table: a fixed grid people read. Rows rest or are highlighted (`rowStates`); there is nothing to sort, select, page or expand, so it takes no hover and no row click. Reach for the Dynamic table when rows act or people work the data. Takes `headers` and `rows`, plus `size`, `frame`, `titleColumn`, `summary`, `verticalLines` and `striped`.
 
-How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
-
-`StaticTable`, `DynamicTable` and `TreeTable` are the components for the three table kinds; the template takes any of them.
-
-The examples on this page follow the toolbar's Color mode switch.
-
 Also asked as: basic table.
 
 **Import:** `import { StaticTable } from '@/components';`
@@ -19,8 +13,6 @@ Also asked as: basic table.
 **Source:** `design-system/src/components/text-and-data-display/StaticTable/StaticTable.jsx`
 
 **Stories:** `design-system/src/components/text-and-data-display/StaticTable/StaticTable.stories.jsx` — Overview, Striped, Bordered, Sizes, FramedAndLines, Cells, RowStates, Summary, Static, HeadCells, Rest, Hovered, Pressed, Focused, Disabled, Invalid, Interactive, Overflow, OverflowWrappedHeader
-
-**Storybook page:** `design-system/src/templates/Table/Table.mdx`
 
 ## Usage
 
@@ -116,5 +108,9 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 **`size`** — `32` · `40` · `48`
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
+
+## Figma
+
+- "Static table" node 20095:12263 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

@@ -573,7 +573,9 @@ const { rows: aliasRows } = searchAliases(
 );
 const docsOf = (record) => {
   const page = findPage({ name: record.name, source: record.source });
-  return page ? { path: page, page: foldedViewOf(readDocsPage(fs.readFileSync(path.join(REPO_ROOT, page), 'utf8'), { root: REPO_ROOT, file: page }), record.name) } : null;
+  if (!page) return null;
+  const view = foldedViewOf(readDocsPage(fs.readFileSync(path.join(REPO_ROOT, page), 'utf8'), { root: REPO_ROOT, file: page }), record.name);
+  return { path: view.foldedView ? null : page, page: view };
 };
 const context = componentContext(REPO_ROOT, manifest.components, { source: true });
 written.push([path.join(REPO_ROOT, CONTEXT_PAGES), JSON.stringify(context.inventory, null, 2) + '\n']);

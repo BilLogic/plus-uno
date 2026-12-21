@@ -4,12 +4,6 @@
 
 Tree table. Records that nest: a school, its classes, their students. Each level indents one step and keeps every column, so the nested rows can still be read across. Built on the table shell with `HeadCell`s and the shared `TableRow` and `TableCell` parts. - **Data.** `items` is one `{ id, cells, children, hasChildren, count }` per row; `cells` is one `{ content }` per column, and `children` nests the same shape. A row with `hasChildren` and no `children` gets them from `loadChildren(item)`, which returns them or a promise of them; until they arrive a loading message row sits under it, and an empty answer leaves an empty message row. - **Expand and collapse.** The chevron toggles a parent (12 tall in a 24 hit area). `shouldExpandOnClick` lets a press anywhere on the row toggle it too, but never a press on a control inside the row, so use it only on rows without controls. `defaultExpandedIds` seeds the open rows; `expandedIds` with `onExpandedChange` hands them to the page. - **Keyboard.** The WAI-ARIA treegrid pattern in row-focus mode, built on ui-sdk's roving focus (ui-sdk has no treegrid part): the table is one tab stop; Down and Up move between rows, Home and End to the ends; Right opens a closed parent, then moves to its first child; Left closes an open parent, then moves to the parent row; Enter toggles. Every row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`.
 
-How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
-
-`StaticTable`, `DynamicTable` and `TreeTable` are the components for the three table kinds; the template takes any of them.
-
-The examples on this page follow the toolbar's Color mode switch.
-
 Also asked as: table tree, nested table.
 
 **Import:** `import { TreeTable } from '@/components';`
@@ -19,8 +13,6 @@ Also asked as: table tree, nested table.
 **Source:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.jsx`
 
 **Stories:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.stories.jsx` — Overview, LoadingChildren, Keyboard, ExpandOnRowPress, Rest, Focused, Interactive, MotionOpenClose, MotionReduced
-
-**Storybook page:** `design-system/src/templates/Table/Table.mdx`
 
 **Motion:** expand `spatial.fast` + `appearance.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -144,5 +136,9 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 `--control-sm` · `--ds-text-subtle` · `--focus-ring-width` · `--icon-sm` · `--inline-md` · `--plus-table-row-height` · `--plus-tree-table-level` · `--table-indent` · `--type-weight-regular`
 
 From `design-system/src/components/text-and-data-display/TreeTable/TreeTable.scss`. Override these through the token layer, never with a literal.
+
+## Figma
+
+- "Tree table" node 20095:15470 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

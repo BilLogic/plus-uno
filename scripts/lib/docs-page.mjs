@@ -757,8 +757,9 @@ export function sectionText(page, title) {
  * whole page's: `foldedFigmaMeta[name].view = { prefix, rules }`. Its Usage,
  * Parts and Accessibility are the subsections the fold added, titled
  * `<prefix> usage`, `<prefix> parts` and `<prefix> accessibility`, and its Best
- * practices are the rules `rules` names, by sentence. A page with no such view
- * is returned as it is.
+ * practices are the rules `rules` names, by sentence. The view has no path of
+ * its own (`foldedView`): nothing that names a page names the one it was folded
+ * into. A page with no such view is returned as it is.
  */
 export function foldedViewOf(page, name) {
   const view = page.foldedFigmaMeta?.[name]?.view;
@@ -778,7 +779,10 @@ export function foldedViewOf(page, name) {
     alternatives: [],
     rules,
     related: [],
+    intro: '',
     foldedFigmaMeta: null,
+    foldedView: true,
+    ownFigma: page.foldedFigmaMeta[name].figma ?? null,
   };
 }
 
@@ -874,18 +878,26 @@ export function createPageFinder(root, registry = null) {
   const build = () => {
     const bySource = new Map();
     const byName = new Map();
+    const byFolded = new Map();
     const add = (map, key, page) => map.set(key, [...(map.get(key) ?? []), page]);
     for (const page of pagesUnder(root)) {
+      const text = fs.readFileSync(path.join(root, page), 'utf8');
+      if (text.includes('export const foldedFigmaMeta')) {
+        for (const [name, meta] of Object.entries(foldedFigmaMetaOf(text) ?? {})) byFolded.set(`${name}\0${meta.source}`, page);
+      }
       const { componentSource, componentName } = readStorybookPage(root, page);
       if (componentSource) add(bySource, componentSource, page);
       else if (componentName) add(byName, componentName, page);
     }
-    return { bySource, byName };
+    return { bySource, byName, byFolded };
   };
   /** Several pages for one component: the one beside its source, else the first. */
   const pick = (pages, source) => (pages ? (pages.find((p) => source && path.posix.dirname(p) === path.posix.dirname(source)) ?? pages[0]) : null);
   return function pageFor({ name, source }) {
     index ??= build();
+    // A component whose page folded into another reads that page, as its own view of it (`foldedViewOf`).
+    const folded = index.byFolded.get(`${name}\0${source}`);
+    if (folded) return folded;
     const found = pick(index.bySource.get(source), source) ?? pick(index.byName.get(name), source);
     if (found) return found;
     const entry = registry?.components?.[name]?.code;

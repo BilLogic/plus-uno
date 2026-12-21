@@ -4,8 +4,6 @@
 
 Popup: a small panel of secondary content anchored to a control, text or a short list and never a form.
 
-A floating layer that hangs off its trigger and closes on an outside click. Six types: menu, profile menu, select list, content, filter menu and stacked filter menu.
-
 Also asked as: popover, flyout, inline dialog.
 
 **Import:** `import { Popup } from '@/components';`
@@ -17,8 +15,6 @@ Also asked as: popover, flyout, inline dialog.
 **Source:** `design-system/src/components/overlays-and-layering/Popup/Popup.jsx`
 
 **Stories:** `design-system/src/components/overlays-and-layering/Popup/Popup.stories.jsx` — Layout, Content, InteractionStates, Overview, Interactive, Rest, Hovered, Pressed, Focused, Open, PlacementTop, PlacementBottom, PlacementLeft, PlacementRight, WidthAuto, WidthAutoCaps, WidthColumns, OpensWithAFade, KeyboardOpenIsInstant, OpensAndCloses, ReducedMotion, BodyOnly, TriggerClick, TriggerHover, TriggerFocus, TriggerHoverAndClick
-
-**Storybook page:** `design-system/src/templates/Popup/Popup.mdx`
 
 **Motion:** enter `appearance.fast` · exit `appearance.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -188,5 +184,9 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 `--anchor-width` · `--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--heading-xs` · `--heading-xs-tracking` · `--layer-popup` · `--popup-max-width` · `--popup-min-width` · `--popup-offset` · `--popup-pad` · `--popup-radius` · `--stack-md`
 
 From `design-system/src/components/overlays-and-layering/Popup/Popup.scss`. Override these through the token layer, never with a literal.
+
+## Figma
+
+- "Popup" node 20871:3153 in file PHmUnivNcuL93FFbW41iQO
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->
