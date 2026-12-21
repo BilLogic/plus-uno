@@ -250,7 +250,6 @@ export const templateDocPatternCuts = (names) => [
   [/<tr><th>Scenario<\/th><th>Container<\/th><th>Patterns<\/th>[\s\S]*?<\/DocsTable>/, dropThirdCell],
   [/with the patterns to consult and the components/g, 'with the components'],
   / To start from the situation instead, use the Patterns overview\./g,
-  / Use patterns to guide the choices\./g,
   / See (?:<DocsLink id="components-containers-overview">)?Containers and patterns(?:<\/DocsLink>)? below for how the layers fit together\./g,
   [/See (?:<DocsLink id="components-containers-overview">)?Containers and patterns(?:<\/DocsLink>)? for how filled Frames/g, 'See Frame, Screen, Flow in the Containers overview for how filled Frames'],
   /; Navigation holds the rule(?=\.)/g,
@@ -308,7 +307,7 @@ export const LAYER_POINTERS = {
     'design-system/guidelines/overview.md': [/ · `ds guide templates` · \[`TemplatesOverview\.md`\]\([^)]*\)/, /^\| \*\*(?:1\. )?Container\*\* \|[^\n]*\n/m, /^\| \*\*(?:2\. )?Blocks\*\* \|[^\n]*\n/m, [/A screen starts from a container \(`@\/templates`\) and each choice from its pattern, built in five stages\. A brief-shaped `ds_find` query \(or three or more names\) returns the kit for all five((?:, with the nearest Flow as a worked example)?)\./, 'A screen is built in stages. A brief-shaped `ds_find` query (or three or more names) returns the kit$1.']],
     'design-system/agent-views/README.md': [/^\| `templates\/<Name>\.md` \|[^\n]*\n/m, /^\| `_templates\.json` \|[^\n]*\n/m],
     'design-system/agent-views/components/index.md': [/^## Containers: start a page, section, card or overlay here\n[\s\S]*?(?=^## )/m, / \(§ Containers\)/, /^Re-read what you wrote for container (?:and pattern )?fit:[^\n]*\n\n/m],
-    'skills/uno-review/references/storybook-component-docs.md': [/^- \*\*Containers \(`Containers\/<Name>`\):\*\*[^\n]*\n/m],
+    'skills/uno-review/references/storybook-component-docs.md': [/^- \*\*Containers \(`Components\/Containers\/<Name>`\):\*\*[^\n]*\n/m],
     'skills/uno-research/references/patterns-index.json': [/\n\s*"design-system\/(?:agent-views|src\/storybook-docs)\/templates\/[^"]*",?(?=\n)/g],
   },
   patterns: {

@@ -283,7 +283,7 @@ test('guide answers pattern, template and foundation topics and situation aliase
     const g = lookup.guide(alias);
     assert.equal(g.path, 'design-system/agent-views/templates/TemplatesOverview.md', alias);
     assert.equal(g.brief, true, `${alias} is brief by default`);
-    assert.match(g.text, /^## Which template for which job$/m, alias);
+    assert.match(g.text, /^## Which container for which job$/m, alias);
     assert.match(g.text, /^## Sections$/m, alias);
   }
 

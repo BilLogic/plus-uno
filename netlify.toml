@@ -694,7 +694,7 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/components-labels-tag--docs" }
-  to = "/storybook/?path=/docs/components-labels-tag-tag--docs"
+  to = "/storybook/?path=/docs/components-tags-tag-tag--docs"
   status = 301
   force = true
 
@@ -743,7 +743,7 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/components-navigation-navigation-system--docs" }
-  to = "/storybook/?path=/docs/components-navigation-navigation-system-navigation-system--docs"
+  to = "/storybook/?path=/docs/components-navigation-sidebar-sidebar--docs"
   status = 301
   force = true
 
@@ -765,77 +765,77 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/components-labels-tag-smart-tag--docs" }
-  to = "/storybook/?path=/docs/components-labels-tag-competency-tag--docs"
+  to = "/storybook/?path=/docs/components-tags-tag-competency-tag--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-labels-tag-smart-tag--overview" }
-  to = "/storybook/?path=/story/components-labels-tag-competency-tag--overview"
+  to = "/storybook/?path=/story/components-tags-tag-competency-tag--overview"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-labels-tag-smart-tag--custom-label" }
-  to = "/storybook/?path=/story/components-labels-tag-competency-tag--custom-label"
+  to = "/storybook/?path=/story/components-tags-tag-competency-tag--custom-label"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-labels-tag-smart-tag--passes-through-tag-props" }
-  to = "/storybook/?path=/story/components-labels-tag-competency-tag--passes-through-tag-props"
+  to = "/storybook/?path=/story/components-tags-tag-competency-tag--passes-through-tag-props"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-labels-tag-smart-tag--unknown-subject-falls-back" }
-  to = "/storybook/?path=/story/components-labels-tag-competency-tag--unknown-subject-falls-back"
+  to = "/storybook/?path=/story/components-tags-tag-competency-tag--unknown-subject-falls-back"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-labels-tag-smart-tag--interactive" }
-  to = "/storybook/?path=/story/components-labels-tag-competency-tag--interactive"
+  to = "/storybook/?path=/story/components-tags-tag-competency-tag--interactive"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-labels-tag-smart-tag--rest" }
-  to = "/storybook/?path=/story/components-labels-tag-competency-tag--rest"
+  to = "/storybook/?path=/story/components-tags-tag-competency-tag--rest"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-labels-tag-smart-tag--hovered" }
-  to = "/storybook/?path=/story/components-labels-tag-competency-tag--hovered"
+  to = "/storybook/?path=/story/components-tags-tag-competency-tag--hovered"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-labels-tag-smart-tag--pressed" }
-  to = "/storybook/?path=/story/components-labels-tag-competency-tag--pressed"
+  to = "/storybook/?path=/story/components-tags-tag-competency-tag--pressed"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-labels-tag-smart-tag--focused" }
-  to = "/storybook/?path=/story/components-labels-tag-competency-tag--focused"
+  to = "/storybook/?path=/story/components-tags-tag-competency-tag--focused"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-labels-tag-smart-tag--disabled" }
-  to = "/storybook/?path=/story/components-labels-tag-competency-tag--disabled"
+  to = "/storybook/?path=/story/components-tags-tag-competency-tag--disabled"
   status = 301
   force = true
 
@@ -9009,6 +9009,85 @@
   from = "/storybook/"
   query = { path = "/docs/tech-stack-motion--docs" }
   to = "/storybook/?path=/docs/get-started-develop-motion--docs"
+  status = 301
+  force = true
+
+# On 2026-12-20 Labels became Tags, Navigation system became Sidebar, Breadcrumbs became
+# Breadcrumb and Form became Label and caption: each old docs id lands on its page.
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-labels-change-tag--docs" }
+  to = "/storybook/?path=/docs/components-tags-change-tag--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-labels-count-tag--docs" }
+  to = "/storybook/?path=/docs/components-tags-count-tag--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-labels-date-tag--docs" }
+  to = "/storybook/?path=/docs/components-tags-date-tag--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-labels-status-tag--docs" }
+  to = "/storybook/?path=/docs/components-tags-status-tag--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-labels-tag-group--docs" }
+  to = "/storybook/?path=/docs/components-tags-tag-group--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-labels-tag-tag--docs" }
+  to = "/storybook/?path=/docs/components-tags-tag-tag--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-labels-tag-competency-tag--docs" }
+  to = "/storybook/?path=/docs/components-tags-tag-competency-tag--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-navigation-breadcrumbs--docs" }
+  to = "/storybook/?path=/docs/components-navigation-breadcrumb--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-navigation-navigation-system-navigation-system--docs" }
+  to = "/storybook/?path=/docs/components-navigation-sidebar-sidebar--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-navigation-navigation-system-sidebar-tab--docs" }
+  to = "/storybook/?path=/docs/components-navigation-sidebar-sidebar-tab--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-forms-and-inputs-form--docs" }
+  to = "/storybook/?path=/docs/components-forms-and-inputs-label-and-caption--docs"
   status = 301
   force = true
 

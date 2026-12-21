@@ -33,17 +33,17 @@ test('sentence case allows a capitalized first word and acronyms, and refuses Ti
 
 test('a category folder is its name in kebab case', () => {
   assert.equal(folderOf('Overlays and layering'), 'overlays-and-layering');
-  assert.equal(ATLASSIAN_CATEGORIES[0], 'Forms and inputs');
+  assert.equal(ATLASSIAN_CATEGORIES[0], 'Containers');
 });
 
 /** A throwaway repo with the given files, tracked, so `git ls-files` sees them. */
 function fixture(files) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-categories-'));
   const taxonomy = {
-    componentGroups: { 'Forms and inputs': [], Labels: [] },
+    componentGroups: { 'Forms and inputs': [], Tags: [] },
     aiComponents: ['AI message'],
     rootSources: {
-      Containers: ['design-system/src/templates/Frame', 'design-system/src/storybook-docs/templates/'],
+      'Components/Containers': ['design-system/src/templates/Frame', 'design-system/src/storybook-docs/templates/'],
       Patterns: ['design-system/src/storybook-docs/patterns/'],
       Flows: ['design-system/src/flows/'],
     },
@@ -51,14 +51,13 @@ function fixture(files) {
       'Get started',
       'Foundations',
       'Components',
-      ['Forms and inputs', [], 'Labels', []],
-      'Containers',
+      ['Forms and inputs', [], 'Tags', []],
       'Patterns',
       'AI UI',
+      'Data visualizations',
       'Screens',
       'Flows',
       ['Overview', 'Application', [], 'Onboarding', [], 'Pre-session', [], 'In-session', [], 'Post-session', [], 'Program Administration', []],
-      'Data visualizations',
       '*',
     ],
   };
@@ -99,7 +98,7 @@ test('a retired group, a wrong folder, Title Case and a retired path each go red
   });
   const found = messages(root);
   assert.ok(found.some((m) => m.includes('Tag.stories.jsx') && m.includes('outside every component category')));
-  assert.ok(found.some((m) => m.includes('Count.stories.jsx') && m.includes('lives in labels/')));
+  assert.ok(found.some((m) => m.includes('Count.stories.jsx') && m.includes('lives in tags/')));
   assert.ok(found.some((m) => m.includes('"Text Field" is not sentence case')));
   assert.ok(found.some((m) => m.includes('status-and-loading/  is not a category folder')));
   assert.ok(found.some((m) => m.startsWith('docs/note.md') && m.includes('retired folder')));
@@ -111,8 +110,8 @@ test('groups out of Atlassian order go red', () => {
   fs.writeFileSync(
     file,
     JSON.stringify({
-      componentGroups: { Labels: [], 'Forms and inputs': [] },
-      storySortOrder: ['Components', ['Labels', [], 'Forms and inputs', []]],
+      componentGroups: { Tags: [], 'Forms and inputs': [] },
+      storySortOrder: ['Components', ['Tags', [], 'Forms and inputs', []]],
     }),
   );
   assert.ok(messages(root).some((m) => m.includes("out of Atlassian's order")));
@@ -151,8 +150,8 @@ test('a group that is not an Atlassian category, and a sort that disagrees, go r
   fs.writeFileSync(
     path.join(root, 'storybook.taxonomy.json'),
     JSON.stringify({
-      componentGroups: { 'Forms and inputs': [], Actions: [], Labels: [] },
-      storySortOrder: [...SITE_SECTIONS.slice(0, 3), ['Forms and inputs', [], 'Labels', []], ...SITE_SECTIONS.slice(3)],
+      componentGroups: { 'Forms and inputs': [], Actions: [], Tags: [] },
+      storySortOrder: [...SITE_SECTIONS.slice(0, 3), ['Forms and inputs', [], 'Tags', []], ...SITE_SECTIONS.slice(3)],
     }),
   );
   const found = messages(root);
@@ -183,8 +182,8 @@ test('the sidebar roots lead with the site sections, in order', () => {
   fs.writeFileSync(
     path.join(root, 'storybook.taxonomy.json'),
     JSON.stringify({
-      componentGroups: { 'Forms and inputs': [], Labels: [] },
-      storySortOrder: ['Getting started', 'Components', ['Forms and inputs', [], 'Labels', []], 'Patterns'],
+      componentGroups: { 'Forms and inputs': [], Tags: [] },
+      storySortOrder: ['Getting started', 'Components', ['Forms and inputs', [], 'Tags', []], 'Patterns'],
     }),
   );
   assert.ok(messages(root).some((m) => m.includes('roots must lead with')));
@@ -220,10 +219,11 @@ test('an AI component sits in components/ai/ under AI UI, and only one the taxon
   assert.ok(found.some((m) => m.includes('Tag.stories.jsx')));
 });
 
-test('the roots run Components, Containers, Patterns and Screens before Flows, with no Templates or Tools root', () => {
+test('the roots run Components, Patterns and AI UI, then Data visualizations, Screens and Flows, with no Containers, Templates or Tools root', () => {
   assert.deepEqual(SITE_SECTIONS, [
-    'Get started', 'Foundations', 'Components', 'Containers', 'Patterns', 'AI UI', 'Screens', 'Flows', 'Data visualizations',
+    'Get started', 'Foundations', 'Components', 'Patterns', 'AI UI', 'Data visualizations', 'Screens', 'Flows',
   ]);
+  assert.ok(!SITE_SECTIONS.includes('Containers'));
   assert.ok(!SITE_SECTIONS.includes('Templates'));
   assert.ok(!SITE_SECTIONS.includes('Tools'));
 });
@@ -243,7 +243,7 @@ test('a container page titled under Patterns, or a pattern page under Containers
     'design-system/src/storybook-docs/patterns/Filtering.mdx': '<Meta title="Components/Containers/Filtering" />\n',
   });
   const found = messages(root);
-  assert.ok(found.some((m) => m.includes('Frame.stories.jsx') && m.includes('belongs under "Containers"')));
+  assert.ok(found.some((m) => m.includes('Frame.stories.jsx') && m.includes('belongs under "Components/Containers"')));
   assert.ok(found.some((m) => m.includes('Filtering.mdx') && m.includes('belongs under "Patterns"')));
 });
 
@@ -251,14 +251,14 @@ test('a page under a root with no source folder listed for it goes red', () => {
   const root = fixture({
     'design-system/src/somewhere/Loose.mdx': '<Meta title="Components/Containers/Loose" />\n',
   });
-  assert.ok(messages(root).some((m) => m.includes('Loose.mdx') && m.includes('not under a source folder listed for "Containers"')));
+  assert.ok(messages(root).some((m) => m.includes('Loose.mdx') && m.includes('not under a source folder listed for "Components/Containers"')));
 });
 
 test('a page in a container source folder titled outside Containers goes red', () => {
   const root = fixture({
     'design-system/src/storybook-docs/templates/Stray.mdx': '<Meta title="Foundations/Stray" />\n',
   });
-  assert.ok(messages(root).some((m) => m.includes('Stray.mdx') && m.includes('belongs under "Containers"')));
+  assert.ok(messages(root).some((m) => m.includes('Stray.mdx') && m.includes('belongs under "Components/Containers"')));
 });
 
 test('a sidebar sort that keeps a Templates root in the new order goes red', () => {
@@ -266,8 +266,8 @@ test('a sidebar sort that keeps a Templates root in the new order goes red', () 
   fs.writeFileSync(
     path.join(root, 'storybook.taxonomy.json'),
     JSON.stringify({
-      componentGroups: { 'Forms and inputs': [], Labels: [] },
-      storySortOrder: ['Get started', 'Foundations', 'Components', ['Forms and inputs', [], 'Labels', []], 'Templates', 'Patterns', 'AI UI', 'Screens', 'Flows', 'Data visualizations'],
+      componentGroups: { 'Forms and inputs': [], Tags: [] },
+      storySortOrder: ['Get started', 'Foundations', 'Components', ['Forms and inputs', [], 'Tags', []], 'Templates', 'Patterns', 'AI UI', 'Data visualizations', 'Screens', 'Flows'],
     }),
   );
   assert.ok(messages(root).some((m) => m.includes('roots must lead with')));
@@ -278,19 +278,20 @@ test('a sidebar sort in the old order, with Templates after Patterns and Flows b
   fs.writeFileSync(
     path.join(root, 'storybook.taxonomy.json'),
     JSON.stringify({
-      componentGroups: { 'Forms and inputs': [], Labels: [] },
-      storySortOrder: ['Get started', 'Foundations', 'Components', ['Forms and inputs', [], 'Labels', []], 'Patterns', 'Templates', 'AI UI', 'Flows', 'Screens', 'Data visualizations'],
+      componentGroups: { 'Forms and inputs': [], Tags: [] },
+      storySortOrder: ['Get started', 'Foundations', 'Components', ['Forms and inputs', [], 'Tags', []], 'Patterns', 'Templates', 'AI UI', 'Data visualizations', 'Flows', 'Screens'],
     }),
   );
   assert.ok(messages(root).some((m) => m.includes('roots must lead with')));
 });
 
-test('the real Containers tree is flat: ten pages, no Overlays folder', () => {
+test('the real Containers category leads Components: the overview and seven container pages, no Overlays folder', () => {
   const tax = JSON.parse(fs.readFileSync(new URL('../storybook.taxonomy.json', import.meta.url), 'utf8'));
-  const at = tax.storySortOrder.indexOf('Containers');
-  const order = tax.storySortOrder[at + 1];
+  const components = tax.storySortOrder[tax.storySortOrder.indexOf('Components') + 1];
+  assert.equal(components[components.indexOf('Overview') + 1], 'Containers');
+  const order = components[components.indexOf('Containers') + 1];
   assert.deepEqual(order.filter((x) => typeof x === 'string'), [
-    'Overview', 'Frame', 'Page', 'Section', 'Card', 'Table', 'Form', 'Modal', 'Panel', 'Popup',
+    'Overview', 'Frame', 'Page', 'Section', 'Card', 'Modal', 'Panel', 'Popup',
   ]);
   assert.ok(!order.includes('Overlays'));
   assert.ok(!order.includes('Page templates'));
@@ -298,7 +299,7 @@ test('the real Containers tree is flat: ten pages, no Overlays folder', () => {
 
 test('the illustration kit is a Get started page, not a Containers source', () => {
   const tax = JSON.parse(fs.readFileSync(new URL('../storybook.taxonomy.json', import.meta.url), 'utf8'));
-  assert.ok(!tax.rootSources.Containers.some((dir) => dir.includes('/illustrations')));
+  assert.ok(!tax.rootSources['Components/Containers'].some((dir) => dir.includes('/illustrations')));
   const mdx = fs.readFileSync(new URL('../design-system/src/storybook-docs/illustrations/IllustrationKit.mdx', import.meta.url), 'utf8');
   assert.equal(docsTitle(mdx), 'Get started/Illustration kit');
 });
@@ -412,10 +413,10 @@ test('a Screen folder that repeats its parent goes red, a component folder still
   assert.ok(messages(screen).some((m) => m.includes('repeats its parent')));
 
   const componentWrapper = fixture({
-    'design-system/src/components/buttons/Button/Button.mdx':
+    'design-system/src/components/forms-and-inputs/Button/Button.mdx':
       "import * as ButtonStories from './Button.stories.jsx';\n<Meta of={ButtonStories} />\n",
-    'design-system/src/components/buttons/Button/Button.stories.jsx':
-      "export default {\n    title: 'Components/Buttons/Button',\n    tags: ['!dev', '!autodocs'],\n};\n",
+    'design-system/src/components/forms-and-inputs/Button/Button.stories.jsx':
+      "export default {\n    title: 'Components/Forms and inputs/Button/Button',\n    tags: ['!dev', '!autodocs'],\n};\n",
   });
   assert.ok(messages(componentWrapper).some((m) => m.includes('Button.stories.jsx') && m.includes('wrapper')));
 });

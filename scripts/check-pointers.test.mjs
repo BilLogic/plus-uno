@@ -310,7 +310,7 @@ test('#2513: router, engineering docs, and skills point at @plus-uno/cli, ds-mcp
   assert.match(sbDocs, /design-system\/agent-views\/components\/index\.md/);
   assert.match(sbDocs, /storybook\.taxonomy\.json/);
   assert.match(sbDocs, /Harness/);
-  assert.match(sbDocs, /Components/Containers/);
+  assert.match(sbDocs, /Components\/Containers/);
   assert.match(sbDocs, /Patterns/);
   assert.doesNotMatch(sbDocs, /\|\s*Forms and inputs\s*\|/);
 });

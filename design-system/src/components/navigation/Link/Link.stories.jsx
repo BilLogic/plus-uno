@@ -1,9 +1,9 @@
 import React from 'react';
-import { expect } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { decorationUnder, expectInk } from '@/storybook-docs/lib/navigation-states.js';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
-import { Link, LINK_APPEARANCES } from '@/components';
+import { Link, LINK_APPEARANCES, Popup } from '@/components';
 export default {
     title: 'Components/Navigation/Link',
     component: Link,
@@ -105,5 +105,33 @@ export const Focused = {
         inverse.focus({ focusVisible: true });
         await expect(getComputedStyle(inverse).outlineColor, 'inverse ring').toBe(tokenColor(canvasElement, '--ds-border-focused-inverse'));
         inverse.blur();
+    },
+};
+
+/** Link preview: hovering or focusing a link trigger opens a preview card while keeping normal link navigation. */
+export const LinkPreview = {
+    render: () => (
+        <div style={{ padding: 'calc(var(--pad-x-lg) * 4)', display: 'flex', justifyContent: 'center' }}>
+            <Popup
+                trigger={<a href="#student-maya">Maya K.</a>}
+                triggerType={['hover', 'focus']}
+                placement="bottom-start"
+            >
+                <div>Grade 8 · Algebra I · Next session Thursday 4:00 PM</div>
+            </Popup>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const doc = canvasElement.ownerDocument;
+        const link = within(canvasElement).getByRole('link', { name: 'Maya K.' });
+        await expect(link).not.toHaveAttribute('aria-haspopup');
+        await expect(link).not.toHaveAttribute('aria-expanded');
+        await userEvent.hover(link);
+        await waitFor(() => expect(doc.querySelector('.plus-popup')).not.toBeNull(), { timeout: 2000 });
+        const preview = doc.querySelector('.plus-popup');
+        await expect(preview).not.toHaveAttribute('role');
+        await expect(preview).toHaveTextContent('Grade 8 · Algebra I');
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(doc.querySelector('.plus-popup')).toBeNull());
     },
 };

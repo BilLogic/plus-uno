@@ -110,6 +110,19 @@ const MOVED_CATEGORY = {
   'components-status-indicators-progress-tracker': 'components-progress-and-loading-progress-tracker',
   'components-text-and-data-display-inline-edit': 'components-forms-and-inputs-inline-edit',
   'components-text-and-data-display-visually-hidden': 'components-utilities-visually-hidden',
+  'components-labels-tag': 'components-tags-tag-tag',
+  'components-labels-tag-tag': 'components-tags-tag-tag',
+  'components-labels-tag-competency-tag': 'components-tags-tag-competency-tag',
+  'components-labels-change-tag': 'components-tags-change-tag',
+  'components-labels-count-tag': 'components-tags-count-tag',
+  'components-labels-date-tag': 'components-tags-date-tag',
+  'components-labels-status-tag': 'components-tags-status-tag',
+  'components-labels-tag-group': 'components-tags-tag-group',
+  'components-navigation-breadcrumbs': 'components-navigation-breadcrumb',
+  'components-navigation-navigation-system': 'components-navigation-sidebar-sidebar',
+  'components-navigation-navigation-system-navigation-system': 'components-navigation-sidebar-sidebar',
+  'components-navigation-navigation-system-sidebar-tab': 'components-navigation-sidebar-sidebar-tab',
+  'components-forms-and-inputs-form': 'components-forms-and-inputs-label-and-caption',
 };
 
 const FAMILIES = {
@@ -118,9 +131,7 @@ const FAMILIES = {
   'components-forms-and-inputs-radio': 'Components/Forms and inputs/Radio/Radio',
   'components-forms-and-inputs-select': 'Components/Forms and inputs/Select/Select',
   'components-forms-and-inputs-date-time-picker': 'Components/Forms and inputs/Date time picker/Date time picker',
-  'components-labels-tag': 'Components/Labels/Tag/Tag',
   'components-text-and-data-display-code': 'Components/Text and data display/Code/Code',
-  'components-navigation-navigation-system': 'Components/Navigation/Navigation system/Navigation system',
   'ai-ui-components-ai-message': 'AI UI/Components/AI message/AI message',
 };
 
@@ -130,7 +141,7 @@ const FLATTENED = {
 };
 
 const RENAMED_COMPONENTS = {
-  'components-labels-tag-smart-tag': 'Components/Labels/Tag/Competency tag',
+  'components-labels-tag-smart-tag': 'Components/Tags/Tag/Competency tag',
   'components-messaging-modal': 'Components/Containers/Modal',
   'ai-ai-chat': 'AI UI/Components/AI chat',
 };
@@ -346,7 +357,7 @@ test('the renamed and folded docs ids each redirect to a live page', () => {
   const movedFlowIds = new Set(
     flowShelfMoves().flatMap(({ oldTitle, newTitle }) => [toId(oldTitle), toId(newTitle)]),
   );
-  assert.equal(rules.length, 325);
+  assert.equal(rules.length, 336);
   for (const r of rules) {
     if (movedFlowIds.has(r.from) && movedFlowIds.has(r.to)) continue;
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
@@ -446,18 +457,18 @@ test('a component family parent redirects to its Name/Name page, whose story is 
 
 test('every retired tag story id redirects to the matching CompetencyTag story id', async () => {
   const { storybookId } = await import('./lib/storybook-id.mjs');
-  const storyFile = new URL('../design-system/src/components/labels/CompetencyTag/CompetencyTag.stories.jsx', import.meta.url);
+  const storyFile = new URL('../design-system/src/components/tags/CompetencyTag/CompetencyTag.stories.jsx', import.meta.url);
   const src = fs.readFileSync(storyFile, 'utf8');
   const storyExports = [...src.matchAll(/^export const ([A-Z][A-Za-z0-9]*)\s*=/gm)].map((m) =>
     m[1].replace(/([a-z0-9])([A-Z])/g, '$1 $2'),
   );
   assert.ok(storyExports.length > 0, 'expected CompetencyTag story exports');
-  const targets = new Set(storyExports.map((name) => storybookId('Components/Labels/Tag/Competency tag', name)));
+  const targets = new Set(storyExports.map((name) => storybookId('Components/Tags/Tag/Competency tag', name)));
   const smartTagRules = storyRules.filter((r) => r.from.startsWith('components-labels-tag-smart-tag--'));
   assert.ok(smartTagRules.length > 0, 'expected retired tag story redirects');
   for (const rule of smartTagRules) {
     assert.ok(targets.has(rule.to), `redirect target ${rule.to} is not a live CompetencyTag story`);
-    assert.equal(rule.from, rule.to.replace('competency-tag--', 'smart-tag--'), `unexpected redirect source ${rule.from}`);
+    assert.equal(rule.from, rule.to.replace('components-tags-tag-competency-tag--', 'components-labels-tag-smart-tag--'), `unexpected redirect source ${rule.from}`);
   }
 });
 

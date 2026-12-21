@@ -91,7 +91,7 @@ test('offers open_page, lists the page titles, and returns the page the model as
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { text: '', open: 'Foundations/Visual/Color' });
     assert.equal(calls[0].tools[0].functionDeclarations[0].name, 'open_page');
-    assert.match(calls[0].system, /--- PAGES ---\nComponents\/Forms and inputs\/Button\/Button\nFoundations\/Visual\/Color/);
+    assert.match(calls[0].system, /--- PAGES ---\nComponents\/Buttons\/Button\nFoundations\/Visual\/Color/);
 });
 
 test('a page list that fails to load still answers', async () => {
