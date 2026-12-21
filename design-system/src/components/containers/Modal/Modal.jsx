@@ -25,8 +25,8 @@ export const MODAL_WIDTH_PX = DIALOG_WIDTH_PX;
  */
 const Modal = ({
     id,
-    open: openProp,
-    show,
+    open = false,
+    show: _show,
     blanket = true,
     keyboard = true,
     inline = false,
@@ -46,7 +46,7 @@ const Modal = ({
     ...dialogProps
 }) => {
     const reduced = useMotionReduced();
-    const isOpen = openProp ?? show ?? false;
+    const isOpen = Boolean(open);
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
     const onOpenChangeRef = useRef(onOpenChange);
@@ -244,8 +244,6 @@ Modal.propTypes = {
     loading: PropTypes.bool,
     /** Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close. */
     open: PropTypes.bool,
-    /** Deprecated alias for `open`. */
-    show: PropTypes.bool,
     /** `true` (default): a press on the Blanket closes. `static` or `false`: the Blanket shows but refuses to close on a press. */
     blanket: PropTypes.oneOf([true, false, 'static']),
     /** Escape closes by default. `false` for a dialog that has to be answered. */

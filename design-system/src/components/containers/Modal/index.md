@@ -308,7 +308,7 @@ import { Button, Modal } from '@/components';
 
 | Slot or prop | Holds |
 | --- | --- |
-| `open` | Whether the Modal is open. The parent owns it and sets it to false in `onClose`. `show` still works as an old name. |
+| `open` | Whether the Modal is open. The parent owns it and sets it to false in `onClose`. |
 | `title` · `onClose` · `onOpenChange` | The h1 and the Close icon button. `onOpenChange(false, details)` runs first with the `reason`, and `details.cancel()` keeps the Modal open. |
 | `width` | `4-col` · `6-col` · `8-col` · `10-col`. |
 | `body` | Text, a list, fields or a table. It scrolls past the cap. |
@@ -367,8 +367,7 @@ The Modal's maximum height is the screen less `--blanket-pad-y` above and below.
 | `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing` and `icon`. |
 | `dividers` | bool | `false` | A rule under the header and over the footer. |
 | `loading` | bool | `false` | Skeleton bars in place of the body while its content loads. |
-| `open` | bool | — | Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close. |
-| `show` | bool | — | Deprecated alias for `open`. |
+| `open` | bool | `false` | Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close. |
 | `blanket` | enum | `true` | `true` (default): a press on the Blanket closes. `static` or `false`: the Blanket shows but refuses to close on a press. |
 | `keyboard` | bool | `true` | Escape closes by default. `false` for a dialog that has to be answered. |
 | `inline` | bool | `false` | Renders Blanket and Dialog inline in flow for docs previews and mockups, without portal, focus trap, Escape or scroll lock. |
@@ -392,7 +391,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 ## Behavior
 
 ui-sdk: `react/dialog`. Composes: `Dialog`.
-States: `loading`, `open`, `show`.
+States: `loading`, `open`.
 Events: `onTabChange`, `onClose`, `onOpenChange`.
 
 ## Tokens touched

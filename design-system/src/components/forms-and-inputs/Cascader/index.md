@@ -39,7 +39,7 @@ Cascader reads these motion tokens and no literal duration or curve.
 
 ### Show the path while choosing. {#show-the-path-while-choosing}
 
-An open cascader shows each level beside the last, so the path stays visible. Reopening a field with a path reveals every column up to its level, so any step can be changed without starting from the top.
+An open cascader shows each level beside the last, so the path stays visible. Reopening a field with a path reveals every column up to its level, so any step can be changed without starting from the top. When closed before reaching a leaf level (by Escape, a press outside, Tab, or scrolling away), the field returns to the previous complete choice, or to empty if there was none.
 
 ### Disable a field that has nothing to offer yet. {#disable-a-field-that-has-nothing-to-offer-yet}
 
@@ -78,6 +78,10 @@ The full path opens in a Tooltip on hover and focus, only while it is clipped. T
   closes and returns focus to the field.
 - **Disabled nodes are skipped, not just dimmed** — they take no focus and
   can't be chosen at any column.
+- **Leaving halfway restores the previous choice:** closing by Escape, a press
+  outside, Tab or scrolling away before finishing a choice restores the last
+  complete choice (or the empty placeholder). Neither `onChange` nor
+  `onValueChange` is called for it.
 - **Agents:** an agent can read the path, the options and whether it is open
   while the field is closed, and can open, close and set it.
 

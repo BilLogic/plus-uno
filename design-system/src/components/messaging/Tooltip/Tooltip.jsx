@@ -17,7 +17,6 @@ import './Tooltip.scss';
  * @param {string} [props.id]
  * @param {string} [props.className]
  * @param {boolean} [props.open] - Controlled visibility (skips hover delay)
- * @param {boolean} [props.show] - Deprecated alias for `open`
  * @param {number} [props.delayShow=600] - ms before show on hover/focus
  * @param {number} [props.delayHide=0] - ms before hide
  */
@@ -28,14 +27,12 @@ const Tooltip = ({
     children,
     id,
     className = '',
-    open: openProp,
-    show,
+    open,
+    show: _show,
     delayShow = 600,
     delayHide = 0,
     ...outerTriggerProps
 }) => {
-    const controlledOpen = openProp !== undefined ? openProp : show;
-
     const reduced = useMotionReduced();
     const triggerElement = React.isValidElement(children) ? children : <span>{children}</span>;
     const disabled = Array.isArray(trigger) ? trigger.length === 0 : !trigger;
@@ -43,8 +40,8 @@ const Tooltip = ({
     const [triggerNode, setTriggerNode] = useState(null);
     const [controller] = useState(() => createTooltipController());
     const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
-    const isControlled = controlledOpen !== undefined;
-    const isOpen = isControlled ? Boolean(controlledOpen) : uncontrolledOpen;
+    const isControlled = open !== undefined;
+    const isOpen = isControlled ? Boolean(open) : uncontrolledOpen;
     const [mounted, setMounted] = useState(isOpen);
     if (isOpen && !mounted) setMounted(true);
 
@@ -86,7 +83,7 @@ const Tooltip = ({
 
     return (
         <SdkTooltip
-            open={isControlled ? Boolean(controlledOpen) : undefined}
+            open={isControlled ? Boolean(open) : undefined}
             controller={controller}
             onOpenChange={layer.onOpenChange}
             onOpenChangeComplete={(next) => { if (!next) setMounted(false); }}
@@ -138,8 +135,6 @@ Tooltip.propTypes = {
     className: PropTypes.string,
     /** Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger. */
     open: PropTypes.bool,
-    /** Deprecated alias for `open`. */
-    show: PropTypes.bool,
     /** Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 600. */
     delayShow: PropTypes.number,
     /** Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0. */

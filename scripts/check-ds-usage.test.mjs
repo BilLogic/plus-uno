@@ -298,3 +298,32 @@ export const Bad = { render: () => <div className="shell" /> };`;
   const found = escapesIn({ path: 'Reference.stories.jsx', text: code, page: true }, contextOf(ROOT));
   assert.ok(found.some((f) => f.rule === 'ds/page-starts-from-pattern' && f.level === 'fail' && f.line === 3));
 });
+
+test('flags old open/close prop names passed to Modal, Popup, and Tooltip, and stays quiet on valid parts', () => {
+  const ctx = contextOf(ROOT);
+  const badCases = [
+    { code: "import { Modal } from '@/templates';\nexport default () => <Modal show />;", comp: 'Modal', prop: 'show' },
+    { code: "import { Popup, Button } from '@/components';\nexport default () => <Popup trigger={<Button text=\"x\" />} show>Body</Popup>;", comp: 'Popup', prop: 'show' },
+    { code: "import { Popup, Button } from '@/components';\nexport default () => <Popup trigger={<Button text=\"x\" />} defaultShow>Body</Popup>;", comp: 'Popup', prop: 'defaultShow' },
+    { code: "import { Popup, Button } from '@/components';\nexport default () => <Popup trigger={<Button text=\"x\" />} onToggle={() => {}}>Body</Popup>;", comp: 'Popup', prop: 'onToggle' },
+    { code: "import { Tooltip, Button } from '@/components';\nexport default () => <Tooltip text=\"x\" show><Button text=\"x\" /></Tooltip>;", comp: 'Tooltip', prop: 'show' },
+  ];
+
+  for (const { code, comp, prop } of badCases) {
+    const findings = escapesIn({ path: 'prototypes/demo/src/App.jsx', text: code }, ctx);
+    const finding = findings.find((f) => f.rule === 'ds/no-unknown-prop' && f.message.includes(`\`${comp}\` has no prop \`${prop}\``));
+    assert.ok(finding, `expected ${comp} with ${prop} to fail ds/no-unknown-prop, got: ${JSON.stringify(findings)}`);
+  }
+
+  const quietCases = [
+    "import { Sidebar } from '@/components';\nexport default () => <Sidebar onToggle={() => {}} />;",
+    "import { EvidenceBlock } from '@/components';\nexport default () => <EvidenceBlock onToggle={() => {}} />;",
+    "import { Tooltip, Button } from '@/components';\nexport default () => <Tooltip text=\"x\" delayShow={600}><Button text=\"x\" /></Tooltip>;",
+  ];
+
+  for (const code of quietCases) {
+    const findings = escapesIn({ path: 'prototypes/demo/src/App.jsx', text: code }, ctx);
+    const propFindings = findings.filter((f) => f.rule === 'ds/no-unknown-prop');
+    assert.deepEqual(propFindings, [], `expected no unknown-prop findings in: ${code}`);
+  }
+});

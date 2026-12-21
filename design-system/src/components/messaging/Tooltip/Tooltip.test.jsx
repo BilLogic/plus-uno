@@ -1,6 +1,6 @@
 /**
  * `Tooltip` draws one tooltip: no `size` prop, no size class. It closes when
- * `show` is handed back, and keeps a close its overlay layer cancels.
+ * `open` is handed back, and keeps a close its overlay layer cancels.
  */
 import { composeStories } from '@storybook/react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
@@ -36,7 +36,7 @@ describe('Tooltip', () => {
         expect(tip).not.toHaveAttribute('data-tooltip-size');
     });
 
-    it('closes when show goes back to undefined and nothing hovers or focuses its trigger', async () => {
+    it('closes when open goes back to undefined and nothing hovers or focuses its trigger', async () => {
         await ShowHandedBack.run();
     });
 
@@ -84,7 +84,7 @@ describe('Tooltip', () => {
         }
     });
 
-    it('reports no Escape while `show` holds it open, since that Escape does not close it', async () => {
+    it('reports no Escape while `open` holds it open, since that Escape does not close it', async () => {
         const user = userEvent.setup();
         const events = [];
         const unsubscribe = subscribeOverlays((event) => events.push(event));
@@ -177,13 +177,29 @@ describe('Tooltip description, trigger types, nested triggers, and agent layer',
         expect(trigger).toHaveAttribute('aria-expanded', 'true');
     });
 
-    it('supports open and deprecated show prop with open winning', () => {
-        render(
-            <Tooltip text="Hidden" open={false} show={true}>
+    it('supports open, ignores the removed show prop, and does not leak it onto the trigger element', () => {
+        expect(Tooltip.propTypes.show).toBeUndefined();
+        const { rerender } = render(
+            <Tooltip text="Tip" open={false} show={true}>
                 <button type="button">Btn</button>
             </Tooltip>,
         );
         expect(screen.queryByRole('tooltip')).toBeNull();
+
+        rerender(
+            <Tooltip text="Tip" open={true} show={false}>
+                <button type="button">Btn</button>
+            </Tooltip>,
+        );
+        expect(screen.getByRole('tooltip')).toBeInTheDocument();
+
+        render(
+            <Tooltip text="Hidden" show={true}>
+                <button type="button">Alone</button>
+            </Tooltip>,
+        );
+        expect(screen.queryByRole('tooltip', { name: 'Hidden' })).toBeNull();
+        expect(screen.getByRole('button', { name: 'Alone' })).not.toHaveAttribute('show');
     });
 
     it('exposes name, open, and setOpen to a ui-sdk agent', async () => {
