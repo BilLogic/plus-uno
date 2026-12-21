@@ -13,16 +13,16 @@ describe('Modal container', () => {
     const open = async (props = {}) => {
         const user = userEvent.setup();
         function Host() {
-            const [show, setShow] = React.useState(false);
+            const [isOpen, setIsOpen] = React.useState(false);
             return (
                 <>
-                    <button type="button" onClick={() => setShow(true)}>Open</button>
+                    <button type="button" onClick={() => setIsOpen(true)}>Open</button>
                     <Modal
-                        open={show}
+                        open={isOpen}
                         title="Settings"
                         body="Changes save when you close."
-                        primaryButton={{ text: 'Done', onClick: () => setShow(false) }}
-                        onClose={() => setShow(false)}
+                        primaryButton={{ text: 'Done', onClick: () => setIsOpen(false) }}
+                        onClose={() => setIsOpen(false)}
                         {...props}
                     />
                 </>
@@ -95,22 +95,22 @@ describe('Modal container', () => {
         const unsubscribe = subscribeOverlays((e) => events.push(e.type));
         const user = userEvent.setup();
         function Host() {
-            const [show, setShow] = React.useState(false);
+            const [isOpen, setIsOpen] = React.useState(false);
             const [hasTrigger, setHasTrigger] = React.useState(true);
             return (
                 <>
-                    {hasTrigger && <button type="button" onClick={() => setShow(true)}>Open</button>}
+                    {hasTrigger && <button type="button" onClick={() => setIsOpen(true)}>Open</button>}
                     <Modal
-                        open={show}
+                        open={isOpen}
                         title="Settings"
                         primaryButton={{
                             text: 'Done',
                             onClick: () => {
                                 setHasTrigger(false);
-                                setShow(false);
+                                setIsOpen(false);
                             },
                         }}
-                        onClose={() => setShow(false)}
+                        onClose={() => setIsOpen(false)}
                     />
                 </>
             );
@@ -240,14 +240,20 @@ describe('Modal on ui-sdk Dialog', () => {
     };
     const gone = () => waitFor(() => expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull());
 
-    it('still opens with the deprecated show, and open wins when both are passed', async () => {
-        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    it('supports open, ignores the removed show prop, and does not leak it onto the dialog element', async () => {
         const view = render(<Modal show title="Old" onClose={() => {}} />);
-        expect(await screen.findByRole('dialog', { name: 'Old' })).toBeInTheDocument();
+        expect(screen.queryByRole('dialog', { name: 'Old' })).toBeNull();
+        expect(Modal.propTypes.show).toBeUndefined();
         view.unmount();
-        render(<Modal open={false} show title="Both" onClose={() => {}} />);
+
+        const viewClosed = render(<Modal open={false} show title="Both" onClose={() => {}} />);
         expect(screen.queryByRole('dialog', { name: 'Both' })).toBeNull();
-        warn.mockRestore();
+        viewClosed.unmount();
+
+        render(<Modal open show title="Open" onClose={() => {}} />);
+        const dialog = await screen.findByRole('dialog', { name: 'Open' });
+        expect(dialog).toBeInTheDocument();
+        expect(dialog).not.toHaveAttribute('show');
     });
 
     it('calls onOpenChange(false, details) before onClose for Escape, Close and a Blanket press', async () => {

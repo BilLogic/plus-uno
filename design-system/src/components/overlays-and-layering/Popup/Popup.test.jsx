@@ -60,9 +60,14 @@ describe('Popup', () => {
         await screen.findByRole('dialog', { name: 'Session 12' });
     });
 
-    it('supports controlled and defaultOpen; the deprecated show and defaultShow still work, and open wins over show', async () => {
+    it('supports controlled and defaultOpen, ignores the removed show, defaultShow, and onToggle props, and does not leak them onto the DOM', async () => {
+        const user = userEvent.setup();
         const onOpenChange = vi.fn();
         const onToggle = vi.fn();
+        expect(Popup.propTypes.show).toBeUndefined();
+        expect(Popup.propTypes.defaultShow).toBeUndefined();
+        expect(Popup.propTypes.onToggle).toBeUndefined();
+
         const { rerender } = render(
             <Popup
                 trigger={<Button text="Details" />}
@@ -98,19 +103,39 @@ describe('Popup', () => {
         );
         await screen.findByRole('dialog', { name: 'Defaulted' });
 
+        const toggleChange = vi.fn();
         render(
-            <Popup trigger={<Button text="Shown" />} title="Shown alone" show>
-                Body
-            </Popup>,
+            <>
+                <Popup trigger={<Button text="Shown" />} title="Shown alone" show>
+                    Body
+                </Popup>
+                <Popup trigger={<Button text="Default shown" />} title="Default shown alone" defaultShow>
+                    Body
+                </Popup>
+                <Popup
+                    trigger={<Button text="Toggle" />}
+                    title="Toggle check"
+                    onOpenChange={toggleChange}
+                    onToggle={onToggle}
+                    show
+                    defaultShow
+                >
+                    Body
+                </Popup>
+            </>,
         );
-        await screen.findByRole('dialog', { name: 'Shown alone' });
+        expect(screen.queryByRole('dialog', { name: 'Shown alone' })).toBeNull();
+        expect(screen.queryByRole('dialog', { name: 'Default shown alone' })).toBeNull();
 
-        render(
-            <Popup trigger={<Button text="Default shown" />} title="Default shown alone" defaultShow>
-                Body
-            </Popup>,
-        );
-        await screen.findByRole('dialog', { name: 'Default shown alone' });
+        await user.click(screen.getByRole('button', { name: 'Toggle' }));
+        const dialog = await screen.findByRole('dialog', { name: 'Toggle check' });
+        expect(toggleChange).toHaveBeenCalledTimes(1);
+        expect(onToggle).not.toHaveBeenCalled();
+        expect(dialog).not.toHaveAttribute('show');
+        expect(dialog).not.toHaveAttribute('defaultshow');
+        expect(dialog).not.toHaveAttribute('defaultShow');
+        expect(dialog).not.toHaveAttribute('ontoggle');
+        expect(dialog).not.toHaveAttribute('onToggle');
     });
 
     it('manual ignores Escape and outside press, and lets a Modal behind close on Escape', async () => {

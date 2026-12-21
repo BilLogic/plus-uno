@@ -41,7 +41,7 @@ const Tooltip = ({
     const [controller] = useState(() => createTooltipController());
     const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
     const isControlled = open !== undefined;
-    const isOpen = isControlled ? Boolean(controlledOpen) : uncontrolledOpen;
+    const isOpen = isControlled ? Boolean(open) : uncontrolledOpen;
     const [mounted, setMounted] = useState(isOpen);
     if (isOpen && !mounted) setMounted(true);
 
