@@ -141,16 +141,13 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `id` | string | — | Id of the switch, which the label points at. A generated id is used when omitted. |
 | `name` | string | — | Form key sent with the hidden checkbox and sent in the `onChange` payload. |
 | `label` | node | — | Visible text beside the track. Where the label sits elsewhere, leave it out and pass `aria-label`. |
-| `value` | string or number | — | Form value sent when the toggle is on, and sent in the `onChange` payload. Defaults to `on`. |
+| `value` | string or number | `'on'` | Form value sent when the toggle is on, and sent in the `onChange` payload. Defaults to `on`. |
 | `checked` | bool | — | Controlled on or off state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored. |
-| `isChecked` | bool | — | Deprecated alias for `checked`. |
 | `defaultChecked` | bool | — | Starting state of an uncontrolled toggle. |
-| `size` | enum | — | Track height in pixels: `16` (default) or `20`. |
-| `disabled` | bool | — | Prevents interaction and dims the toggle. |
-| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
-| `isLoading` | bool | — | Shows a spinner while a change is being saved and ignores input. |
-| `readOnly` | bool | — | Shows the state without letting the user switch it. |
-| `isReadOnly` | bool | — | Deprecated alias for `readOnly`. |
+| `size` | enum | `16` | Track height in pixels: `16` (default) or `20`. |
+| `disabled` | bool | `false` | Prevents interaction and dims the toggle. |
+| `isLoading` | bool | `false` | Shows a spinner while a change is being saved and ignores input. |
+| `readOnly` | bool | `false` | Shows the state without letting the user switch it. |
 | `onCheckedChange` | func | — | Called with `(checked, details)` when the toggle is switched. Not called while it is read-only or loading. |
 | `onChange` | func | — | Deprecated. Called with `{ target: { name, value, checked } }` when the toggle is switched; use `onCheckedChange`. |
 | `role` | string | — | Replaces the `switch` role, such as `checkbox` where that is how people know the setting. |
@@ -158,7 +155,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `onBlur` | func | — | Called with the blur event when the switch loses focus. |
 | `onClick` | func | — | Called with the click event on the switch. |
 | `onKeyDown` | func | — | Called with the key event on the switch, before the switch handles it. |
-| `className` | string | — | Extra class on the wrapper around the track and label. |
+| `className` | string | `''` | Extra class on the wrapper around the track and label. |
 | `style` | object | — | Inline style on the wrapper around the track and label. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 

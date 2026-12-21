@@ -113,13 +113,13 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 |------|------|---------|-------------|
 | `children` | node | — | The tags, and any Suggestions offered beside them. Suggestions always sit at the end, after `+n`, and are never counted or hidden; they must be direct children, or components that carry Suggestion's `isSuggestion` marker. `null` and `false` are skipped rather than counted. |
 | `label` | string | — | The group's accessible name — what this set of tags is. |
-| `overflow` | enum | — | `wrap` flows onto more lines; `collapse` keeps one line, shows as many tags as fit, and puts the rest behind `+n`. |
-| `alignment` | enum | — | `end` lines the tags and the `+n` up on the end edge, for a right-aligned table column. |
+| `overflow` | enum | `'wrap'` | `wrap` flows onto more lines; `collapse` keeps one line, shows as many tags as fit, and puts the rest behind `+n`. |
+| `alignment` | enum | `'start'` | `end` lines the tags and the `+n` up on the end edge, for a right-aligned table column. |
 | `disabled` | bool | — | Disables every Tag and Suggestion in the group, as a disabled field does. |
 | `maxVisible` | number | — | `collapse` only: the most tags to show before `+n`, even when more would fit. By default, as many as fit. |
 | `overflowLabel` | func | — | Formats the overflow tag's visible label. Defaults to `+n`; its accessible name starts with that label: "+3 more tags" ("+1 more tag"), or "<label>, 3 more tags" for a custom one. |
 | `onOverflowClick` | func | — | Replaces the `+n` menu — for opening a picker or a panel instead. |
-| `className` | string | — | — |
+| `className` | string | `''` | — |
 | `id` | string | — | — |
 
 ## Variants

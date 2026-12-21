@@ -116,17 +116,16 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `id` | string | — | — |
 | `name` | string | — | — |
 | `label` | node | — | Text that names the slider. Without it the slider has no accessible name. |
-| `showLabel` | bool | — | Render the label visually hidden rather than visible. It still names the slider. |
-| `min` | number | — | The smallest value. Defaults to 0. |
-| `max` | number | — | The largest value. Defaults to 100. |
+| `showLabel` | bool | `true` | Render the label visually hidden rather than visible. It still names the slider. |
+| `min` | number | `0` | The smallest value. Defaults to 0. |
+| `max` | number | `100` | The largest value. Defaults to 100. |
 | `value` | number | — | The current value, for a controlled slider. Pair it with `onValueChange`, or use `defaultValue` to leave the slider uncontrolled. |
 | `defaultValue` | number | — | — |
-| `step` | number | — | How much the value moves per key press or drag step. Defaults to 1. |
-| `disabled` | bool | — | Prevents interaction and dims the slider. |
-| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
+| `step` | number | `1` | How much the value moves per key press or drag step. Defaults to 1. |
+| `disabled` | bool | `false` | Prevents interaction and dims the slider. |
 | `onValueChange` | func | — | Called with `(value, details)` as the value moves. |
 | `onChange` | func | — | Deprecated. Called with the new value as a number, then the event that moved it; use `onValueChange`. |
-| `className` | string | — | — |
+| `className` | string | `''` | — |
 | `style` | object | — | — |
 
 ## Tokens touched

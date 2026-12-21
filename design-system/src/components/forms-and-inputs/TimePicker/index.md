@@ -130,19 +130,19 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 |------|------|---------|-------------|
 | `id` | string | — | The `id` of the combobox input. |
 | `name` | string | — | Submitted with a form, as the 12-hour value. |
-| `placeholder` | string | — | Defaults to `__ : __`. |
+| `placeholder` | string | `'__ : __'` | Defaults to `__ : __`. |
 | `value` | string | — | A 12-hour string ("02:30 PM") or a 24-hour one ("14:30"). |
-| `times` | arrayOf | — | The times the list offers, as 24-hour `HH:mm`. Every half hour of the day by default. |
-| `timeIsEditable` | bool | — | Lets a typed time that is not in the list be picked. On by default. |
-| `spacing` | enum | — | `default` is 40; `compact` is 32. |
-| `disabled` | bool | — | Dims the field and blocks opening and changing it. |
-| `readOnly` | bool | — | Shows the time without letting the user change it. |
-| `invalid` | bool | — | Draws the field invalid; a typed text that is not a time does too. |
-| `isValid` | bool | — | Draws the field valid. |
+| `times` | arrayOf | `DEFAULT_TIMES` | The times the list offers, as 24-hour `HH:mm`. Every half hour of the day by default. |
+| `timeIsEditable` | bool | `true` | Lets a typed time that is not in the list be picked. On by default. |
+| `spacing` | enum | `'default'` | `default` is 40; `compact` is 32. |
+| `disabled` | bool | `false` | Dims the field and blocks opening and changing it. |
+| `readOnly` | bool | `false` | Shows the time without letting the user change it. |
+| `invalid` | bool | `false` | Draws the field invalid; a typed text that is not a time does too. |
+| `isValid` | bool | `false` | Draws the field valid. |
 | `onValueChange` | func | — | `(value)` — a 12-hour string, "02:30 PM", or null once cleared. |
 | `onFocus` | func | — | Focus entering the field from outside it. |
 | `onBlur` | func | — | Focus leaving the field and its list. |
-| `className` | string | — | Extra class names on the field's wrapper, beside its own. |
+| `className` | string | `''` | Extra class names on the field's wrapper, beside its own. |
 | `style` | object | — | Inline style on the field's wrapper. |
 
 ## Variants

@@ -154,18 +154,16 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 |------|------|---------|-------------|
 | `id` | string | — | — |
 | `name` | string | — | — |
-| `type` | enum | — | Type of selection: radio (single) or checkbox (multiple) |
-| `rows` | arrayOf (required) | — | — |
-| `columns` | arrayOf (required) | — | — |
-| `values` | object | — | Radio: `{ rowId: columnId }`. Checkbox: `{ rowId: { columnId: boolean } }`. |
-| `disabled` | bool | — | Disable the choice grid |
-| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
-| `readOnly` | bool | — | Shown and focusable, not changeable. |
-| `isReadOnly` | bool | — | Deprecated alias for `readOnly`. |
+| `type` | enum | `'radio'` | Type of selection: radio (single) or checkbox (multiple) |
+| `rows` | arrayOf (required) | `[]` | — |
+| `columns` | arrayOf (required) | `[]` | — |
+| `values` | object | `{}` | Radio: `{ rowId: columnId }`. Checkbox: `{ rowId: { columnId: boolean } }`. |
+| `disabled` | bool | `false` | Disable the choice grid |
+| `readOnly` | bool | `false` | Shown and focusable, not changeable. |
 | `size` | enum | — | Option-label font size in px, and the control width that goes with it. Unset keeps the default rendering. |
 | `onValueChange` | func | — | Called with `(nextValues, details)` when any cell changes. |
 | `onChange` | func | — | Deprecated. Radio: `(rowId, columnId)`. Checkbox: `(nextValues)`. Use `onValueChange`. |
-| `className` | string | — | — |
+| `className` | string | `''` | — |
 | `style` | object | — | — |
 
 ## Variants

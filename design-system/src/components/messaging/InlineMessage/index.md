@@ -135,16 +135,16 @@ The popup surface is Popup's; see `Popup`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `appearance` | enum | — | The trigger's icon and tint. |
+| `appearance` | enum | `'info'` | The trigger's icon and tint. |
 | `label` | string (required) | — | The trigger icon's accessible name and tooltip. Required: it is the only visible part before the popup opens. |
 | `title` | node | — | Bolded first line of the popup. |
 | `secondaryText` | node | — | A second line, when the title alone does not say enough. |
-| `placement` | enum | — | Where the popup opens relative to the trigger. |
-| `defaultOpen` | bool | — | Whether the message popup starts open. |
+| `placement` | enum | `'bottom-start'` | Where the popup opens relative to the trigger. |
+| `defaultOpen` | bool | `false` | Whether the message popup starts open. |
 | `open` | bool | — | Controls whether the popup is open. Pair with `onOpenChange`. |
 | `onOpenChange` | func | — | Called with the next open state and ui-sdk's change details, `onOpenChange(isOpen, details)`, when a press, Escape or an outside press changes it. `details.cancel()` keeps the popup as it is. |
 | `children` | node | — | The popup's body content. |
-| `className` | string | — | — |
+| `className` | string | `''` | — |
 | `id` | string | — | — |
 
 ## Variants

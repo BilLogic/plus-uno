@@ -155,26 +155,26 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | `id` | string | — | — |
 | `label` | string (required) | — | The field's accessible name, such as "Message to AI chat". |
 | `value` | string | — | The text, for a controlled field. |
-| `defaultValue` | string | — | The starting text of an uncontrolled field. |
+| `defaultValue` | string | `''` | The starting text of an uncontrolled field. |
 | `onChange` | func | — | Called with the change event as the text changes. |
 | `onSubmit` | func | — | Called with the text and `{ skill, attachments }` on Enter or the send button. |
-| `isLoading` | bool | — | A reply is being generated: the send button becomes Stop and the field gets a GenerativeBorder. |
+| `isLoading` | bool | `false` | A reply is being generated: the send button becomes Stop and the field gets a GenerativeBorder. |
 | `onStop` | func | — | What the Stop button does while `isLoading`. |
 | `placeholder` | string | — | — |
-| `disabled` | bool | — | Disables the field, its buttons and the lists. |
+| `disabled` | bool | `false` | Disables the field, its buttons and the lists. |
 | `startSlot` | node | — | An extra control at the start of the toolbar. |
-| `attachments` | arrayOf | — | Staged files, as `FileItem` props, shown above the text. Only `status="done"` files send. |
+| `attachments` | arrayOf | `NO_ITEMS` | Staged files, as `FileItem` props, shown above the text. Only `status="done"` files send. |
 | `onAddFiles` | func | — | Called with the files and how they came in: `drop`, `paste` or `pick`. Adds the attach button. |
 | `accept` | string | — | Accepted file types, as a file input's `accept`. |
 | `maxFiles` | number | — | The most files a message takes. |
-| `skills` | arrayOf | — | AI skills a person can pick. With none there is no Skills button and no `/` list. |
-| `mentions` | arrayOf | — | People or records a person can name. Typing `@` lists them; a pick writes the name in the text. |
+| `skills` | arrayOf | `NO_ITEMS` | AI skills a person can pick. With none there is no Skills button and no `/` list. |
+| `mentions` | arrayOf | `NO_ITEMS` | People or records a person can name. Typing `@` lists them; a pick writes the name in the text. |
 | `skill` | string | — | The picked skill's value, for a controlled field. |
-| `defaultSkill` | string | — | The starting skill of an uncontrolled field. |
+| `defaultSkill` | string | `null` | The starting skill of an uncontrolled field. |
 | `onSkillChange` | func | — | Called with the picked skill's value, or `null` when it is removed. |
 | `actions` | node | — | Extra controls beside the send button. |
 | `state` | enum | — | Draws focus still, for documentation. Live focus needs nothing. |
-| `className` | string | — | — |
+| `className` | string | `''` | — |
 | `onKeyDown` | func | — | — |
 
 ## Variants

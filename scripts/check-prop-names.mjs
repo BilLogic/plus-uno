@@ -6,8 +6,7 @@
  * `required`, `open`, `checked`, `invalid`), and a component's look or kind is
  * `appearance` or `type`, never `variant` or `tone`
  * (`docs/conventions/design-system-glossary.md`, the `Boolean state prop`
- * entry). An old `is…` name fails unless it is kept beside its bare name as
- * an alias. The rules live in `scripts/lib/prop-names.mjs`.
+ * entry). Any old `is…` name fails; the rules live in `scripts/lib/prop-names.mjs`.
  *
  * WHAT IT READS. `design-system/agent-views/components.json`, the generated
  * component facts: every component's and template's props with their types. A
@@ -31,15 +30,18 @@ const FACTS = 'design-system/agent-views/components.json';
  * @returns {import('./lib/findings.mjs').Finding[]}
  */
 export function findingsOf(facts) {
-  return facts.components.flatMap((component) => {
-    const names = new Set((component.props ?? []).filter((p) => !p.type || /^bool|^unknown$/.test(p.type)).map((p) => p.name));
-    return (component.props ?? []).flatMap((prop) => {
+  const checkTarget = (source, displayName, props = []) =>
+    props.flatMap((prop) => {
       const rule = ruleFor(prop);
       if (!rule) return [];
-      if (rule.aliasable && names.has(rule.use)) return [];
-      return [{ file: component.source, message: `${component.name} \`${prop.name}\`: name it \`${rule.use}\`` }];
+      return [{ file: source, message: `${displayName} \`${prop.name}\`: name it \`${rule.use}\`` }];
     });
-  });
+  return facts.components.flatMap((component) => [
+    ...checkTarget(component.source, component.name, component.props),
+    ...(component.subComponents ?? []).flatMap((sub) =>
+      checkTarget(component.source, `${component.name}.${sub.name}`, sub.props),
+    ),
+  ]);
 }
 
 /** @returns {import('./lib/findings.mjs').Finding[]} */

@@ -154,29 +154,29 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `name` | string | — | — |
 | `label` | node | — | Label text for the date and time picker field |
 | `labelMarker` | enum | — | Minority marker after the label |
-| `required` | bool | — | Sets aria-required on the date and time inputs |
-| `isLabelHidden` | bool | — | — |
-| `showSectionLabels` | bool | — | Show or hide the Date/Time section labels above each input |
-| `showDate` | bool | — | — |
-| `datePlaceholder` | string | — | Placeholder text for the date input |
-| `timePlaceholder` | string | — | Placeholder text for the time input |
+| `required` | bool | `false` | Sets aria-required on the date and time inputs |
+| `isLabelHidden` | bool | `false` | — |
+| `showSectionLabels` | bool | `true` | Show or hide the Date/Time section labels above each input |
+| `showDate` | bool | `true` | — |
+| `datePlaceholder` | string | `'MM/DD/YY'` | Placeholder text for the date input |
+| `timePlaceholder` | string | `'__ : __'` | Placeholder text for the time input |
 | `dateValue` | string | — | — |
 | `timeValue` | string | — | — |
-| `spacing` | enum | — | Field height: 40 default, 32 compact |
-| `disabled` | bool | — | Disable the date and time picker component |
-| `readOnly` | bool | — | Make the component read-only |
-| `invalid` | bool | — | Draw the field invalid |
-| `isValid` | bool | — | Draw the field valid |
+| `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |
+| `disabled` | bool | `false` | Disable the date and time picker component |
+| `readOnly` | bool | `false` | Make the component read-only |
+| `invalid` | bool | `false` | Draw the field invalid |
+| `isValid` | bool | `false` | Draw the field valid |
 | `errorMessage` | string | — | Message shown when `invalid` |
 | `successMessage` | string | — | Message shown when `isValid` |
 | `minDate` | string or instanceOf | — | — |
 | `maxDate` | string or instanceOf | — | — |
-| `calendarAlign` | enum | — | — |
+| `calendarAlign` | enum | `'left'` | — |
 | `timeZone` | string | — | The viewer's IANA time zone, such as `America/New_York`; defaults to the browser's, as does a zone the browser does not know, which also hides the caption. |
-| `showTimeZone` | bool | — | Name the viewer's zone under the time: "Eastern Time (ET)". |
+| `showTimeZone` | bool | `true` | Name the viewer's zone under the time: "Eastern Time (ET)". |
 | `otherTimeZone` | string | — | The other person's IANA zone; when it differs, the caption adds their time. |
 | `otherPerson` | string | — | Who the other person is, as the caption says it: "the student". |
-| `className` | string | — | — |
+| `className` | string | `''` | — |
 | `style` | object | — | — |
 | `onValueChange` | func | — | `({ date, time, utc })` when either half changes. |
 | `onFocus` | func | — | — |

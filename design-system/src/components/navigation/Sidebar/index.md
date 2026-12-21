@@ -186,7 +186,6 @@ Docked, collapsed, peeking and overlay are the Frame's states, on the Frame page
 | `helpHref` | string | — | Help Center, a row in the account menu, opened in a new tab |
 | `inboxCount` | number | — | Unread notifications, drawn on the account row's bell |
 | `inboxOpen` | bool | — | The Inbox is open beside the Sidebar: the bell takes the selected fill |
-| `isInboxOpen` | bool | — | Deprecated alias for `inboxOpen`. |
 | `onInbox` | func | — | Opens and closes the Inbox from the bell; the bell is drawn only when this is set |
 | `homeHref` | string | `'/'` | Where the logo goes |
 | `slackUrl` | string | — | Where Slack links in the role config; defaults to `SLACK_URL` |

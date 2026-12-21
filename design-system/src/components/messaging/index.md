@@ -48,10 +48,10 @@ authored half, counted rather than assumed.
 | [Dialog](Dialog/index.md) | 24 | ✅ | ✅ | ✅ |
 | [EmptyState](EmptyState/index.md) | 8 | ✅ | ✅ | ✅ |
 | [Flag](Flag/index.md) | 22 | ✅ | ✅ | ✅ |
-| [InlineMessage](InlineMessage/index.md) | 12 | ✅ | ✅ | ✅ |
+| [InlineMessage](InlineMessage/index.md) | 11 | ✅ | ✅ | ✅ |
 | [NotificationItem](NotificationItem/index.md) | 13 | ✅ | ✅ | ✅ |
 | [SectionMessage](SectionMessage/index.md) | 10 | ✅ | ✅ | ✅ |
-| [Spotlight](Spotlight/index.md) | 13 | ✅ | ✅ | ✅ |
+| [Spotlight](Spotlight/index.md) | 12 | ✅ | ✅ | ✅ |
 
 **Authored coverage:** When to use 8/8 (100%) · Correct/incorrect 8/8 (100%) · Accessibility 8/8 (100%)
 

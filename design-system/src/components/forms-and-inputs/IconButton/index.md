@@ -168,8 +168,7 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `spacing` | enum | `'default'` | `default` draws 32. `compact` draws 24. |
 | `shape` | enum | `'default'` | Square by default; `circle` is for top navigation. |
 | `isSelected` | bool | — | Marks the button selected and sets `aria-pressed` (leave it unset and the button reports none), except on a menu trigger, which reports `aria-expanded` only. Use it for a toggle such as a list or grid view switch. |
-| `disabled` | bool | — | Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending. |
-| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
+| `disabled` | bool | `false` | Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending. |
 | `isLoading` | bool | — | Shows a spinner in place of the icon and blocks interaction. |
 | `onClick` | func | — | Called with the click event when the button is activated. It does not fire while `disabled` or `isLoading` is set. |
 | `className` | string | — | Extra class names added to the button element beside the component's own. |

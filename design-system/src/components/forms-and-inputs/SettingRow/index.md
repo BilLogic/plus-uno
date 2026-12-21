@@ -121,10 +121,10 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `control` | node | — | The setting's control at the end: a `Toggle` (with no own label), a compact `Select`, or a `Button`. |
 | `status` | node | — | Optional `StatusTag` shown beside `label`, never inside the control slot. |
 | `error` | node | — | Inline error message shown under `description` when saving or changing the setting fails. |
-| `disabled` | bool | — | Dims the setting label and forwards `isDisabled` to `control` while keeping `description` readable as the reason. |
-| `readOnly` | bool | — | Marks the setting read-only and forwards `isReadOnly` to value controls. |
+| `disabled` | bool | — | Dims the setting label and forwards `disabled` to `control` while keeping `description` readable as the reason. |
+| `readOnly` | bool | — | Marks the setting read-only and forwards `readOnly` to value controls. |
 | `id` | string | — | Optional id on the row container; also prefixes the generated label and description ids. |
-| `className` | string | — | Extra class names added to the row container. |
+| `className` | string | `''` | Extra class names added to the row container. |
 | `style` | object | — | Inline style on the row container. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 

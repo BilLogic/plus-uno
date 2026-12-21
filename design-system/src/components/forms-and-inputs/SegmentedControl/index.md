@@ -126,15 +126,14 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `label` | string (required) | — | The group's accessible name. |
-| `options` | arrayOf (required) | — | The segments: `{ value, label, icon, isIconOnly, disabled }`. |
+| `options` | arrayOf (required) | `[]` | The segments: `{ value, label, icon, isIconOnly, disabled }`. |
 | `value` | string | — | The selected segment's value. Pair it with `onValueChange`; when set, `defaultValue` is ignored. Keep it set, or leave it out, for the life of the control. |
 | `defaultValue` | string | — | Starting value of an uncontrolled control. Defaults to the first enabled segment. |
 | `onValueChange` | func | — | Called with `(value, details)` when a different segment is picked. |
 | `onChange` | func | — | Deprecated. Called with the chosen segment's value; use `onValueChange`. |
-| `spacing` | enum | — | `default` is 32 high; `compact` is 24. |
-| `shouldFitContainer` | bool | — | Segments share the container width equally. |
-| `disabled` | bool | — | Prevents interaction with every segment. |
-| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
+| `spacing` | enum | `'default'` | `default` is 32 high; `compact` is 24. |
+| `shouldFitContainer` | bool | `false` | Segments share the container width equally. |
+| `disabled` | bool | `false` | Prevents interaction with every segment. |
 | `className` | string | — | Extra class on the group. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 

@@ -194,36 +194,32 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `name` | string | — | Form key of the input. Number steppers also report it in the `onChange` event. |
 | `label` | node | — | Visible label above the field. A string label also names the number steppers, as "Increase" and "Decrease" followed by the label. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `required` | bool | — | Marks the input `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `isRequired` | bool | — | Deprecated alias for `required`. |
-| `isLabelHidden` | bool | — | Hides the label visually. It is still rendered and still names the input. |
+| `required` | bool | `false` | Marks the input `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `isLabelHidden` | bool | `false` | Hides the label visually. It is still rendered and still names the input. |
 | `info` | node | — | Text for an info tooltip beside the label. |
 | `caption` | node | — | Standing help under the field. A message takes its place. |
 | `placeholder` | string | — | Hint text shown while the input is empty. It does not replace a label. |
 | `value` | string or number | — | With `type="number"`, empty (`''` or `null`) stays empty; it is never read as 0. |
 | `defaultValue` | string or number | — | Starting value of an uncontrolled field. Use `value` to control it instead. |
 | `inputRef` | func or shape or any | — | Ref to the underlying `<input>`, as a callback or a ref object. |
-| `spacing` | enum | — | `default` is 40; `compact` is 32. |
-| `appearance` | enum | — | `subtle` is borderless until hovered or edited, for editing in place. |
-| `disabled` | bool | — | Disables the input and its number steppers and dims the field. |
-| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
-| `readOnly` | bool | — | With `type="number"`, also hides the steppers; the value can be read and copied. |
-| `isReadOnly` | bool | — | Deprecated alias for `readOnly`. |
-| `invalid` | bool | — | Draws the error border and sets `aria-invalid`; `errorMessage` says why. |
-| `isInvalid` | bool | — | Deprecated alias for `invalid`. |
+| `spacing` | enum | `'default'` | `default` is 40; `compact` is 32. |
+| `appearance` | enum | `'standard'` | `subtle` is borderless until hovered or edited, for editing in place. |
+| `disabled` | bool | `false` | Disables the input and its number steppers and dims the field. |
+| `readOnly` | bool | `false` | With `type="number"`, also hides the steppers; the value can be read and copied. |
+| `invalid` | bool | `false` | Draws the error border and sets `aria-invalid`; `errorMessage` says why. |
 | `errorMessage` | node | — | Shown in the caption in place of `caption` when `invalid` is true. |
 | `warningMessage` | node | — | Draws the warning border. Does not set `aria-invalid`: the value is accepted. |
 | `successMessage` | node | — | Draws the confirmation border. |
 | `elemBeforeInput` | node | — | Before the control. A string is a text affix; a node is rendered as given. |
 | `elemAfterInput` | node | — | After the control. A string is a text affix; a node is rendered as given. |
-| `type` | string | — | `number` shows steppers; `password` shows a visibility toggle. |
+| `type` | string | `'text'` | `number` shows steppers; `password` shows a visibility toggle. |
 | `maxLength` | number | — | Limits the length and shows a count on the right of the caption. |
 | `min` | number | — | `type="number"`: lower bound, and where the `step` grid starts (0 without it). A typed value below it is raised to it on blur or Enter. |
 | `max` | number | — | `type="number"`: upper bound. A typed value above it is lowered to it on blur or Enter. |
-| `step` | number | — | `type="number"`: the grid of allowed values, counted from `min` or 0. Steppers move to the next value on it, and a typed value is rounded to it on blur or Enter. Set `0.1` or `0.5` to allow decimals. |
+| `step` | number | `1` | `type="number"`: the grid of allowed values, counted from `min` or 0. Steppers move to the next value on it, and a typed value is rounded to it on blur or Enter. Set `0.1` or `0.5` to allow decimals. |
 | `onSave` | func | — | Subtle only: called on blur or Enter with the new value. Throw or reject to keep the field open in `invalid`. |
 | `autoComplete` | string | — | Browser autofill token, e.g. `email`, `current-password`, `one-time-code`. |
-| `className` | string | — | Extra class on the outer field wrapper, beside `plus-text-field`. |
+| `className` | string | `''` | Extra class on the outer field wrapper, beside `plus-text-field`. |
 | `style` | object | — | Inline style on the outer field wrapper. |
 | `onValueChange` | func | — | Called with `(value, details)` when the value changes (a string, or a number or `null` for `type="number"`). |
 | `onChange` | func | — | Called on every edit with the change event. `type="number"` calls it when the value changes, so not for half-typed text, with `{ target: { name, value, type: "number" } }`, the value as text. |

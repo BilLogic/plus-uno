@@ -163,8 +163,7 @@ Most buttons need no icon. Add one only when the glyph has an established meanin
 | `shouldFitContainer` | bool | `false` | Stretches the button to the width of its container, with the label centered. |
 | `className` | string | — | Extra class names added to the button element beside the component's own. |
 | `onClick` | func | — | Called with the click event when the button is activated by mouse or keyboard. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles. |
-| `disabled` | bool | — | Prevents interaction. Avoid it; see Usage. |
-| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
+| `disabled` | bool | `false` | Prevents interaction. Avoid it; see Usage. |
 | `isSelected` | bool | — | Marks the button selected and sets `aria-pressed`. |
 | `isLoading` | bool | `false` | Shows a spinner in place of the label and blocks interaction. |
 | `type` | string | `'button'` | The native button `type`: `button` (default), `submit` or `reset`. Used only when the button renders as a `button` element. |

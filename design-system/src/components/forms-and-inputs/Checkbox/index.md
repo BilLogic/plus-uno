@@ -177,28 +177,23 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `CheckboxGr
 | `label` | node | — | Text that names the checkbox |
 | `value` | string or number | — | The value submitted with a form when the box is selected, and sent in the `onChange` payload. |
 | `checked` | bool | — | Whether the box is selected. Pass it, with `onCheckedChange`, to control the checkbox. |
-| `isChecked` | bool | — | Deprecated alias for `checked`. |
 | `defaultChecked` | bool | — | Whether the box starts selected, when `checked` is not controlling it. |
-| `isIndeterminate` | bool | — | Mixed state, for a parent of partly selected children |
-| `invalid` | bool | — | Marks the unselected box as failing validation |
-| `isInvalid` | bool | — | Deprecated alias for `invalid`. |
-| `disabled` | bool | — | Disable the checkbox |
-| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
-| `readOnly` | bool | — | Shown and announced, not changeable |
-| `isReadOnly` | bool | — | Deprecated alias for `readOnly`. |
+| `isIndeterminate` | bool | `false` | Mixed state, for a parent of partly selected children |
+| `invalid` | bool | `false` | Marks the unselected box as failing validation |
+| `disabled` | bool | `false` | Disable the checkbox |
+| `readOnly` | bool | `false` | Shown and announced, not changeable |
 | `labelMarker` | enum | — | Minority marker after the label |
-| `required` | bool | — | Set aria-required on the checkbox |
-| `isRequired` | bool | — | Deprecated alias for `required`. |
+| `required` | bool | `false` | Set aria-required on the checkbox |
 | `description` | node | — | Secondary text under the label. It describes the box and does not name it. |
 | `illustration` | node | — | Decorative picture shown above the label when `appearance` is `tile`. |
-| `appearance` | enum | — | `plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. |
-| `grouped` | bool | — | Set by `CheckboxGroup`. Not for direct use. |
+| `appearance` | enum | `'plain'` | `plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. |
+| `grouped` | bool | `false` | Set by `CheckboxGroup`. Not for direct use. |
 | `onCheckedChange` | func | — | Called with `(checked, details)` when the box is toggled. |
 | `onChange` | func | — | Deprecated. Called with `{ target: { name, value, checked } }` when the box is toggled; use `onCheckedChange`. |
 | `onFocus` | func | — | Called with the focus event when the checkbox gains focus. |
 | `onBlur` | func | — | Called with the blur event when the checkbox loses focus. |
 | `onClick` | func | — | Called with the click event on the checkbox. |
-| `className` | string | — | Extra class names added to the field wrapper beside the component's own. |
+| `className` | string | `''` | Extra class names added to the field wrapper beside the component's own. |
 | `style` | object | — | Inline styles for the field wrapper. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 

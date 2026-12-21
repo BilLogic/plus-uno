@@ -171,21 +171,20 @@ An agent can read the menu's name and whether it is open, open it, and read whic
 | `trigger` | element (required) | — | The element that opens the menu. A `Button` with an angle is the default pattern. |
 | `children` | node | — | The menu's rows: `Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`. |
 | `open` | bool | — | Controlled open state. Pair it with `onOpenChange`; leave it out for an uncontrolled menu. |
-| `isOpen` | bool | — | Deprecated alias for `open`. |
-| `defaultOpen` | bool | — | Whether an uncontrolled menu starts open. |
+| `defaultOpen` | bool | `false` | Whether an uncontrolled menu starts open. |
 | `onOpenChange` | func | — | Called with the next open state and ui-sdk's change details (`reason`, `event`, `source`, `cancel()`) when the menu opens or closes: trigger press, outside press, Escape or picking a row. Calling `cancel()` keeps the menu as it is. |
-| `placement` | enum | — | Side and alignment against the trigger, such as `bottom-start` (default), `top-end` or `right`. A bare side centers the menu on that side. |
-| `shouldFlip` | bool | — | Flips to the opposite side when there isn't room. |
-| `spacing` | enum | — | `default` draws 32px rows, `compact` draws 24px. |
-| `isLoading` | bool | — | Shows one "Loading options" row, with a spinner, in place of the menu's rows while its options load. Never skeleton rows. |
-| `hasError` | bool | — | Shows "Couldn't load options" with a Retry row in place of the menu's rows, after loading failed. |
+| `placement` | enum | `'bottom-start'` | Side and alignment against the trigger, such as `bottom-start` (default), `top-end` or `right`. A bare side centers the menu on that side. |
+| `shouldFlip` | bool | `true` | Flips to the opposite side when there isn't room. |
+| `spacing` | enum | `'default'` | `default` draws 32px rows, `compact` draws 24px. |
+| `isLoading` | bool | `false` | Shows one "Loading options" row, with a spinner, in place of the menu's rows while its options load. Never skeleton rows. |
+| `hasError` | bool | `false` | Shows "Couldn't load options" with a Retry row in place of the menu's rows, after loading failed. |
 | `onRetry` | func | — | Called when Retry is pressed. The menu stays open. |
 | `minWidth` | string | — | Minimum width of the menu list, as a CSS length such as `240px`. |
 | `maxHeight` | string | — | Maximum height of the menu list, as a CSS length such as `320px`. |
 | `container` | object | — | Where the menu portals to. Defaults to the page. |
 | `testId` | string | — | Maps to `data-testid` on the menu popup, for test queries. |
 | `id` | string | — | Id set on the menu popup. |
-| `className` | string | — | Extra class on the menu popup, beside `plus-dropdown-menu`. |
+| `className` | string | `''` | Extra class on the menu popup, beside `plus-dropdown-menu`. |
 
 ## Variants
 

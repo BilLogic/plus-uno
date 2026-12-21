@@ -22,9 +22,12 @@ test('the is… name is the bare name with a capital', () => {
   assert.equal(isName('checked'), 'isChecked');
 });
 
-test('an old is… prop kept beside its bare prop passes as an alias', () => {
+test('an old is… prop is a finding even beside its bare prop', () => {
   const aliased = comp('Widget', ['disabled', 'bool'], ['isDisabled', 'bool'], ['open', 'bool'], ['isOpen', 'bool']);
-  assert.deepEqual(findingsOf(facts(aliased)), []);
+  assert.deepEqual(
+    findingsOf(facts(aliased)).map((f) => f.message),
+    ['Widget `isDisabled`: name it `disabled`', 'Widget `isOpen`: name it `open`'],
+  );
 });
 
 test('a bare name that is not a boolean is no alias for the old is… prop', () => {

@@ -226,46 +226,46 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `name` | string | — | Submitted with a form through hidden inputs, one per value. |
 | `label` | node | — | The visible label above the field. Without one, pass `aria-label` or `aria-labelledby`. |
 | `caption` | node | — | Help under the field. With `isInvalid`, `errorMessage` takes its place and is announced. |
-| `isMulti` | bool | — | Several values, shown as Tags in the field and checkboxes in the list. |
-| `options` | arrayOf | — | Objects: `value` is the id, `label` (or `text`) what is shown. `group` puts consecutive options under a heading. |
+| `isMulti` | bool | `false` | Several values, shown as Tags in the field and checkboxes in the list. |
+| `options` | arrayOf | `[]` | Objects: `value` is the id, `label` (or `text`) what is shown. `group` puts consecutive options under a heading. |
 | `value` | arrayOf | — | The picked id, or ids with `isMulti`. Pass it to control the field. |
 | `defaultValue` | arrayOf | — | The picked id, or ids with `isMulti`, to start with when the field is uncontrolled. |
-| `placeholder` | string | — | The text shown when nothing is picked. It names the field when there is no label. |
-| `isSearchable` | bool | — | Typing in the field filters the list. On by default; pass `false` for a short list, such as a filter menu's. |
-| `isCreatable` | bool | — | Offers "Create text " when nothing matches exactly, ignoring case. Implies typing. |
+| `placeholder` | string | `'Select...'` | The text shown when nothing is picked. It names the field when there is no label. |
+| `isSearchable` | bool | `true` | Typing in the field filters the list. On by default; pass `false` for a short list, such as a filter menu's. |
+| `isCreatable` | bool | `false` | Offers "Create text " when nothing matches exactly, ignoring case. Implies typing. |
 | `onCreate` | func | — | Called with the text of a created option, which is then picked. |
 | `createOption` | func | — | `(text)` → the option a typed text creates, `{ value, label }`, or null to create nothing. Defaults to the text itself. |
 | `open` | bool | — | Holds the list open or shut. Controlled: Escape, a press outside and a pick ask through `onOpenChange`, and the list stays as it is until the parent changes `open`. |
-| `defaultOpen` | bool | — | Whether the list starts open, when `open` is not controlling it. |
+| `defaultOpen` | bool | `false` | Whether the list starts open, when `open` is not controlling it. |
 | `onOpenChange` | func | — | `(open, details)`: the list asks to open or close. `details.reason` says why and `details.cancel()` keeps it as it is. |
-| `defaultSearchTerm` | string | — | The text the search input starts with, so the list opens already filtered. Used by a searchable field. |
-| `displayMode` | enum | — | With `isMulti`: `tags` (Tag tags) or `text` (comma-separated). |
-| `lineWrap` | bool | — | With `isMulti`: wrap the picks onto more rows (the default). `false` keeps one row that scrolls sideways. |
-| `truncate` | bool | — | With `isMulti`: the tags collapse into a "+n" count until the field is focused. With `displayMode="text"` the row clips with a fade. |
-| `spacing` | enum | — | `default` draws 40 and `compact` draws 32. |
+| `defaultSearchTerm` | string | `''` | The text the search input starts with, so the list opens already filtered. Used by a searchable field. |
+| `displayMode` | enum | `'tags'` | With `isMulti`: `tags` (Tag tags) or `text` (comma-separated). |
+| `lineWrap` | bool | `true` | With `isMulti`: wrap the picks onto more rows (the default). `false` keeps one row that scrolls sideways. |
+| `truncate` | bool | `false` | With `isMulti`: the tags collapse into a "+n" count until the field is focused. With `displayMode="text"` the row clips with a fade. |
+| `spacing` | enum | `'default'` | `default` draws 40 and `compact` draws 32. |
 | `disabled` | bool | — | Dims the field and blocks opening and changing it. |
-| `readOnly` | bool | — | Shows the value, stays focusable, and cannot be changed. |
+| `readOnly` | bool | `false` | Shows the value, stays focusable, and cannot be changed. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `required` | bool | — | Sets `aria-required` on the combobox and makes an empty field fail the form's own check: submit is blocked and the field draws itself invalid. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `required` | bool | `false` | Sets `aria-required` on the combobox and makes an empty field fail the form's own check: submit is blocked and the field draws itself invalid. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `info` | node | — | Text for the info tooltip beside the label. |
-| `invalid` | bool | — | Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. |
+| `invalid` | bool | `false` | Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. |
 | `errorMessage` | node | — | The caption shown under the field while `invalid` is set. It is announced. |
-| `isValid` | bool | — | Draws the confirmation border; `successMessage` takes the caption's place. |
+| `isValid` | bool | `false` | Draws the confirmation border; `successMessage` takes the caption's place. |
 | `successMessage` | node | — | The caption shown under the field while `isValid` is set. |
-| `commitOnClose` | bool | — | With `isMulti`: `onValueChange` fires once when the list closes, as a filter bar wants, not on each pick. |
+| `commitOnClose` | bool | `false` | With `isMulti`: `onValueChange` fires once when the list closes, as a filter bar wants, not on each pick. |
 | `clearable` | bool | — | Shows the clear × (Figma `_Field Clear`), and lets Delete empty the field. Defaults to true with `isMulti` and to `!required` otherwise; a sort passes `false`. |
-| `selectAll` | bool | — | With `isMulti`: a "Select all" row at the top of the list, hidden past 50 matches. |
+| `selectAll` | bool | `false` | With `isMulti`: a "Select all" row at the top of the list, hidden past 50 matches. |
 | `maxSelections` | number | — | With `isMulti`: the most values; past it the other rows are disabled and the list says why. |
 | `dependsOn` | shape | — | The field this one depends on: `{ value, label }`. Until `value` is set the field is disabled with "Choose {label} first"; when it changes, this field clears. |
-| `isLoading` | bool | — | The options are on their way: the list shows a loading row. |
+| `isLoading` | bool | `false` | The options are on their way: the list shows a loading row. |
 | `loadOptions` | func | — | `(text, { offset, limit })` → `Promise<{ options, total }>`. Options load as the list opens, as you type and as you scroll, 50 at a time. |
 | `recent` | arrayOf | — | Ids shown under "Recent" before typing, in a list of more than 50. |
 | `suggested` | arrayOf | — | Ids shown under "Suggested" before typing, in a list of more than 50. |
-| `marker` | enum | — | How a single pick is marked: `check` (default) or `radio`. `isMulti` always draws checkboxes. |
+| `marker` | enum | `'check'` | How a single pick is marked: `check` (default) or `radio`. `isMulti` always draws checkboxes. |
 | `onValueChange` | func | — | `(next, details)`: an id, or an array of ids with `isMulti`. `details.reason` is `item-press`, `input-change`, `remove-press`, `clear-press`, `imperative` or, for a `commitOnClose` change, `close`. |
 | `onFocus` | func | — | Focus entering the field from outside it. |
 | `onBlur` | func | — | Focus leaving the field and its list. |
-| `className` | string | — | Extra class names added to the field wrapper beside the component's own. |
+| `className` | string | `''` | Extra class names added to the field wrapper beside the component's own. |
 | `style` | object | — | Inline styles for the field wrapper. |
 
 ## Variants

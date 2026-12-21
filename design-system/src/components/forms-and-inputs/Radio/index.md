@@ -156,27 +156,22 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `label` | node | — | The text that names this option. |
 | `value` | string or number | — | Form value of this option, and the `target.value` that `onChange` reports when it is chosen. |
 | `checked` | bool | — | Controlled selected state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored. |
-| `isChecked` | bool | — | Deprecated alias for `checked`. |
 | `defaultChecked` | bool | — | Whether an uncontrolled radio starts selected. |
-| `invalid` | bool | — | Draws the error state, for an option that fails validation. |
-| `isInvalid` | bool | — | Deprecated alias for `invalid`. |
-| `disabled` | bool | — | Prevents interaction and dims this option. |
-| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
-| `readOnly` | bool | — | Shows the option without letting the user change it. |
-| `isReadOnly` | bool | — | Deprecated alias for `readOnly`. |
+| `invalid` | bool | `false` | Draws the error state, for an option that fails validation. |
+| `disabled` | bool | `false` | Prevents interaction and dims this option. |
+| `readOnly` | bool | `false` | Shows the option without letting the user change it. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `required` | bool | — | Sets the required constraint (`aria-required`) on a standalone radio. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `isRequired` | bool | — | Deprecated alias for `required`. |
+| `required` | bool | `false` | Sets the required constraint (`aria-required`) on a standalone radio. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `description` | node | — | Secondary text under the label. It describes the option; it does not name it. |
 | `illustration` | node | — | Decorative picture shown above the label when `appearance` is `tile`. |
-| `appearance` | enum | — | `plain` (default) is a radio beside its label; `card` draws a bordered row; `soft` draws a neutral row without a radio dot; `tile` draws a centered pictured tile. |
-| `grouped` | bool | — | Set by `RadioGroup`. Not for direct use. |
+| `appearance` | enum | `'plain'` | `plain` (default) is a radio beside its label; `card` draws a bordered row; `soft` draws a neutral row without a radio dot; `tile` draws a centered pictured tile. |
+| `grouped` | bool | `false` | Set by `RadioGroup`. Not for direct use. |
 | `onCheckedChange` | func | — | Called with `(checked, details)` when the option's checked state changes. |
 | `onChange` | func | — | Deprecated. Called with `{ target: { name, value, checked: true } }` when the option is chosen; use `onCheckedChange`. |
 | `onFocus` | func | — | Called with the focus event when the radio gains focus. |
 | `onBlur` | func | — | Called with the blur event when the radio loses focus. |
 | `onClick` | func | — | Called with the click event on the radio button. |
-| `className` | string | — | Extra class on the wrapper around the radio and its label. |
+| `className` | string | `''` | Extra class on the wrapper around the radio and its label. |
 | `style` | object | — | Inline style on the wrapper around the radio and its label. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 

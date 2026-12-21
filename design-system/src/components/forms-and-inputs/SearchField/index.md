@@ -137,9 +137,9 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `placeholder` | string (required) | — | Names the scope ("Search students"). Required: the label is hidden, so this is what a sighted person reads, and it names the collapsed icon and its tooltip. |
 | `label` | string | — | The accessible name, when it should differ from the placeholder. |
 | `name` | string | — | Form key of the input: a plain form submits the search text under it. |
-| `mode` | enum | — | `active` filters on each keystroke through `onValueChange`. `basic` runs `onSearch` on Enter and nothing per keystroke. `focused` adds the results panel. |
+| `mode` | enum | `'active'` | `active` filters on each keystroke through `onValueChange`. `basic` runs `onSearch` on Enter and nothing per keystroke. `focused` adds the results panel. |
 | `value` | string | — | The search text, when the caller holds it. Pair with `onValueChange`. |
-| `defaultValue` | string | — | Starting text when the field holds its own. |
+| `defaultValue` | string | `''` | Starting text when the field holds its own. |
 | `onValueChange` | func | — | `(text)`: called on every edit, on Esc and on the clear button. |
 | `loadResults` | func | — | `(text, { offset, limit, scope })` → `Promise<{ results, total }>`. Asked on first render (so `onResults` fires without typing) and after a short pause in typing; an older answer never replaces a newer one. `scope` is sent when `scopes` is set. |
 | `onResults` | func | — | `({ results, total })`: called with each answer of `loadResults`. |
@@ -149,26 +149,25 @@ Same group: `Button` · `ButtonGroup` · `Calendar` · `Cascader` · `Checkbox` 
 | `suggestions` | arrayOf | — | `active` and `basic` modes: suggestions shown under the field as the user types. Ignored in `focused` mode. |
 | `onSelect` | func | — | `focused` panel: `(item, group)` called when a match is chosen. |
 | `children` | node | — | `focused` panel: the optional last row, as `<SearchFieldAction onSelect>`. It is a slot, not a prop. |
-| `isLoading` | bool | — | A search is running. A Spinner takes the search icon's place. `loadResults` sets this by itself. |
-| `isCollapsible` | bool | — | Starts as an icon button that grows into the field and collapses when left empty. |
-| `defaultOpen` | bool | — | With `isCollapsible`, starts open. |
+| `isLoading` | bool | `false` | A search is running. A Spinner takes the search icon's place. `loadResults` sets this by itself. |
+| `isCollapsible` | bool | `false` | Starts as an icon button that grows into the field and collapses when left empty. |
+| `defaultOpen` | bool | `false` | With `isCollapsible`, starts open. |
 | `scopes` | arrayOf | — | Scope filter before the field: `{ value, label, count? }`. "All" is added first and selected unless given. |
 | `scope` | string | — | The chosen scope value, when the caller holds it. Pair with `onScopeChange`. |
-| `defaultScope` | string | — | Starting scope when the field holds its own. `all` by default. |
+| `defaultScope` | string | `ALL` | Starting scope when the field holds its own. `all` by default. |
 | `onScopeChange` | func | — | `(value)`: called when another scope is chosen. |
-| `spacing` | enum | — | `default` draws 40; `compact` draws 32. Bars pass `compact`. |
-| `disabled` | bool | — | Dims the field and blocks typing. |
-| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
-| `clearLabel` | string | — | The clear button's name. |
-| `panelLabel` | string | — | The focused panel's accessible name. |
-| `recentLabel` | string | — | The group heading over recent searches. |
-| `noMatchesLabel` | string | — | Starts the empty-results line; the typed text follows in quotes. |
-| `seeAllLabel` | string | — | Starts the last row's label; the typed text follows in quotes. |
-| `defaultPanelOpen` | bool | — | `focused` panel: starts open without focus, for a picture of the open panel. |
+| `spacing` | enum | `'default'` | `default` draws 40; `compact` draws 32. Bars pass `compact`. |
+| `disabled` | bool | `false` | Dims the field and blocks typing. |
+| `clearLabel` | string | `'Clear search'` | The clear button's name. |
+| `panelLabel` | string | `'Suggestions'` | The focused panel's accessible name. |
+| `recentLabel` | string | `'Recent searches'` | The group heading over recent searches. |
+| `noMatchesLabel` | string | `'No matches for'` | Starts the empty-results line; the typed text follows in quotes. |
+| `seeAllLabel` | string | `'See all results for'` | Starts the last row's label; the typed text follows in quotes. |
+| `defaultPanelOpen` | bool | `false` | `focused` panel: starts open without focus, for a picture of the open panel. |
 | `panelContainer` | object | — | `focused` panel: the element the panel mounts in instead of the page, so a picture keeps it inside its frame. |
-| `scopeLabel` | string | — | The scope filter's accessible name. |
+| `scopeLabel` | string | `'Search scope'` | The scope filter's accessible name. |
 | `inputRef` | func or shape or any | — | Ref to the underlying `<input>`. |
-| `className` | string | — | Extra class on the outer wrapper. |
+| `className` | string | `''` | Extra class on the outer wrapper. |
 | `testId` | string | — | Maps to `data-testid` on the input. |
 
 ## Variants
