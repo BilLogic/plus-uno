@@ -250,9 +250,9 @@ export const TreeAsExpandable = () => (
 /* ----------------------------------------------------- component practices */
 
 const chargeHeaders = [
-    { text: 'Session date', width: '30%' },
-    { text: 'Student', width: '40%' },
-    { text: 'Amount', align: 'number', width: '30%' },
+    { text: 'Session date' },
+    { text: 'Student' },
+    { text: 'Amount', align: 'number' },
 ];
 
 const chargeRows = [
@@ -267,9 +267,9 @@ export const RightAlignedNumbers = () => (
 export const LeftAlignedNumbers = () => (
     <StaticTable
         headers={[
-            { text: 'Session date', width: '30%' },
-            { text: 'Student', width: '40%' },
-            { text: 'Amount', width: '30%' },
+            { text: 'Session date' },
+            { text: 'Student' },
+            { text: 'Amount' },
         ]}
         rows={[
             ['Jul 3', 'Priya Nair', '$32.00'],
