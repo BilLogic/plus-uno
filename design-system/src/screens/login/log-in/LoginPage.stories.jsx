@@ -61,13 +61,13 @@ export const PartPageStory = {
     name: 'Login page',
     render: renderPage,
     play: async ({ canvasElement }) => {
-        const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] .plus-template-page');
+        const livePart = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] .plus-container-page');
         expect(livePart).not.toBeNull();
         const partBox = livePart.getBoundingClientRect();
         expect(partBox.width).toBeGreaterThan(0);
         expect(partBox.height).toBeGreaterThan(0);
 
-        const anatomyLivePart = canvasElement.querySelector('section[aria-labelledby="heading-anatomy"] .plus-template-page, section[aria-labelledby="heading-anatomy"] [data-testid="login-shell"]');
+        const anatomyLivePart = canvasElement.querySelector('section[aria-labelledby="heading-anatomy"] .plus-container-page, section[aria-labelledby="heading-anatomy"] [data-testid="login-shell"]');
         if (anatomyLivePart) {
             expect(anatomyLivePart.getBoundingClientRect().width).toBeGreaterThanOrEqual(100);
         }

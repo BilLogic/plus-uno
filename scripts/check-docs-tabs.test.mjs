@@ -50,7 +50,7 @@ const withCode = (headings) => page({ examples: ['Types'], usage: ['Usage', 'Rel
   `<DocsTab tab="code">\n\n${headings.map(section).join('\n\n')}\n\n</DocsTab>\n\n<DocsTab tab="usage">`,
 );
 
-test('a template page may author a Code tab holding its Slots table, and nothing else', () => {
+test('a container page may author a Code tab holding its Slots table, and nothing else', () => {
   assert.deepEqual(checkFile(COMPONENT, withCode(['Slots']), true), []);
   const found = checkFile(COMPONENT, withCode(['Slots', 'Overview']), true);
   assert.ok(found.some((f) => /section "Overview" is in the "code" tab but belongs in "examples"/.test(f)), found.join('\n'));
@@ -279,7 +279,7 @@ test('8c. a Usage tab with no `##` section is still asked for `Related`', () => 
   assert.equal(found.length, 1, found.join('\n'));
 });
 
-test('an unknown tab name is caught; Code takes only a template\'s Slots', () => {
+test('an unknown tab name is caught; Code takes only a container\'s Slots', () => {
   const broken = page().replace('<DocsTab tab="examples">', '<DocsTab tab="preview">');
   const found = checkFile(COMPONENT, broken, true);
   assert.ok(found.some((f) => /Found: preview/.test(f)), found.join('\n'));

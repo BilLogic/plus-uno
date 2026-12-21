@@ -14,7 +14,7 @@ import './SuggestionCard.scss';
 
 /**
  * The suggestion card: one proposal a person decides, composed from the Card
- * template and existing components. It is a composition, not a component in the
+ * and existing components. It is a composition, not a component in the
  * index; it becomes one only if three or more surfaces share it unchanged.
  *
  * Its parts always sit in the same order: the title, a one-line reason (the

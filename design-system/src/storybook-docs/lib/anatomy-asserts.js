@@ -2,7 +2,7 @@ import { expect, waitFor } from 'storybook/test';
 import { ANATOMY_REGIONS, isOwnRegion } from './anatomy-regions.js';
 
 /**
- * The anatomy figures' play assertions, shared by every template page: each
+ * The anatomy figures' play assertions, shared by every container page: each
  * marker's part exists and the marker sits beside it, and no leader line runs
  * through a part other than its own. `parts` is the same list the figure's
  * `LiveAnatomy` reads.

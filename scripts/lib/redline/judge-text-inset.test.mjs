@@ -117,7 +117,7 @@ test("text-inset: a chip's own parts (a tag's avatar, a change tag's inner tag) 
 });
 
 test('text-inset: Cards in a row hold different content, so their line counts are not compared; their text still keeps its inset', () => {
-  const card = (i, lines, extra = {}) => tile(i, 320, { lines, classes: ['plus-template-card'], ...extra });
+  const card = (i, lines, extra = {}) => tile(i, 320, { lines, classes: ['plus-container-card'], ...extra });
   assert.deepEqual(run([card(0, 10), card(1, 7), card(2, 4)], 'text-inset'), []);
   const tight = run([card(0, 1), card(1, 1), card(2, 1, { inset: { left: 24, right: 2, top: 6, bottom: 6 } })], 'text-inset');
   assert.equal(tight.length, 1);

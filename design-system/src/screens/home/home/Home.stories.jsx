@@ -362,7 +362,7 @@ export const TestWriteReflectionClimbBack = {
         const restoredBtn = canvas.getByRole('button', { name: 'Write reflection' });
         await waitFor(() => expect(restoredBtn).toHaveFocus(), { timeout: 10000 });
         // The Sidebar fades back from its inner mode; the story ends at rest, not mid-fade.
-        await waitFor(() => expect(canvasElement.querySelector('.plus-template-sidebar__swap[data-swapping="true"]')).toBeNull());
+        await waitFor(() => expect(canvasElement.querySelector('.plus-container-sidebar__swap[data-swapping="true"]')).toBeNull());
     },
 };
 
@@ -417,7 +417,7 @@ export const TestStartLessonClimbBack = {
         const restoredBtn = within(restoredRow).getByRole('button', { name: 'Start lesson' });
         await waitFor(() => expect(restoredBtn).toHaveFocus(), { timeout: 10000 });
         // The Sidebar fades back from its inner mode; the story ends at rest, not mid-fade.
-        await waitFor(() => expect(canvasElement.querySelector('.plus-template-sidebar__swap[data-swapping="true"]')).toBeNull());
+        await waitFor(() => expect(canvasElement.querySelector('.plus-container-sidebar__swap[data-swapping="true"]')).toBeNull());
     },
 };
 

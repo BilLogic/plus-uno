@@ -122,7 +122,7 @@ test('the shared allowed places cover history, and a place may keep only some ki
 
 test('the committed list is well-formed, every replacement exists, and the Not-here table renders from it', () => {
   assert.deepEqual(listProblems(list), []);
-  const templates = read('design-system/agent-views/_templates.json').templates.map((r) => r.name);
+  const templates = read("design-system/agent-views/_containers.json").containers.map((r) => r.name);
   assert.deepEqual(checkInventions(list, read('design-system/agent-views/components.json'), read('design-system/agent-views/tokens.json'), templates), []);
   assert.match(retirement.notHereTable(), /\| `Toast` \| `Flag` \(renamed\) \|/);
   assert.match(retirement.notHereTable(), /\| `Drawer` \| `Panel`/);

@@ -108,7 +108,7 @@ const CRAFT_BREAKS = `
 .redline-fixture-craft { display: flex; flex-direction: column; gap: var(--page-stack-md); }
 .redline-fixture-craft .redline-fixture-heading { margin: 0 0 0 0; }
 .redline-fixture-craft .redline-fixture-list { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; } /* docs-literal: items farther apart than the heading */
-.redline-fixture-craft .redline-fixture-truncating .plus-template-card-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* docs-literal: a Card title that truncates */
+.redline-fixture-craft .redline-fixture-truncating .plus-container-card-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* docs-literal: a Card title that truncates */
 .redline-fixture-craft .redline-fixture-proportional .plus-count.plus-count { font-variant-numeric: normal; }
 `;
 

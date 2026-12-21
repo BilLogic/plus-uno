@@ -20,7 +20,7 @@
  * imports, `<C.Button>`, both), following relative imports and relative
  * `export … from` re-exports inside the flow folder and into files its area
  * shares (`<area>/...`) or flows share (`flows/shared/...`), never another
- * flow's folder, and never stories, tests, play or fixtures files. A Screen's templates include the Flow frame's,
+ * flow's folder, and never stories, tests, play or fixtures files. A Screen's containers include the Flow frame's,
  * because every Screen sits in the Flow's Frame; its components are its own,
  * and the Flow frame's are listed once on the flow.
  *
@@ -127,7 +127,7 @@ export function resolveLocal(root, fromFile, specifier) {
 }
 
 /**
- * The templates and components a file, and the local files it pulls in,
+ * The containers and components a file, and the local files it pulls in,
  * draw. Walks relative imports and relative `export … from` re-exports that
  * stay inside `dir`, and never into `skip`: the Flow's Frame imports each
  * Screen's body, which is that Screen's, not the Frame's.
@@ -333,7 +333,7 @@ export function buildFlows(root = REPO_ROOT, { patternNames = null } = {}) {
 const code = (names) => names.map((n) => `\`${n}\``).join(', ');
 /** A pattern as the component docs print it, with its `ds guide` pointer; `null` is a list never declared. */
 const patternList = (names) => (names === null ? 'not declared' : names.length ? names.map((n) => contextLabel({ name: n })).join(', ') : 'none (declared)');
-/** The Flow's main template: Frame, which every Screen starts from, else the first template drawn. */
+/** The Flow's main container: Frame, which every Screen starts from, else the first container drawn. */
 const mainTemplateOf = (flow) => (flow.frame.templates.includes('Frame') ? 'Frame' : flow.frame.templates[0] ?? null);
 
 /** The agent view of one flow. */
@@ -1005,7 +1005,7 @@ export function flowForGoal(brief, flows) {
  *   form flow from another. Alone it names a flow for any brief about tutors
  *   and sessions, which every brief here is.
  * - **Parts**: the kit against what the flow is built from, as a cosine: its
- *   components and templates, plus patterns (the kit's leading ones, the flow's
+ *   components and containers, plus patterns (the kit's leading ones, the flow's
  *   declared ones), each weighing less the more flows draw it. Alone it favors
  *   whichever flow the kit's noisier picks happen to land in.
  * - **Share**: the pick's share of the brief's words that any flow answers,
@@ -1014,7 +1014,7 @@ export function flowForGoal(brief, flows) {
  *   purpose or Screens, so a flow that matches only by the names of its parts,
  *   which the kit already counted, is no example.
  *
- * @param {{brief: string, parts: string[], patterns: string[]}} kit the brief's words, component and template names, and pattern names
+ * @param {{brief: string, parts: string[], patterns: string[]}} kit the brief's words, component and container names, and pattern names
  * @param {ReturnType<typeof flowIndexEntries>} flows
  * @returns {{flow: object, shares: string[], wordShare: number, answered: number, score: number} | null}
  */

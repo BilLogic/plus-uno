@@ -1,7 +1,7 @@
 /**
- * The template pages state what the template code does. Each test holds a
+ * The container pages state what the container code does. Each test holds a
  * rule the code enforces to the pages that teach it, so a page cannot drift
- * back to a placement or an action the template rules out.
+ * back to a placement or an action the container rules out.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

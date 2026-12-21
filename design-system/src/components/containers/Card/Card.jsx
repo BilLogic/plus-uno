@@ -62,14 +62,14 @@ const Card = ({
     ...props
 }) => {
     const classes = [
-        'plus-template-card',
-        `plus-template-card--surface-${surface}`,
-        image ? `plus-template-card--image-${imagePlacement}` : '',
-        image ? `plus-template-card--ratio-${imageRatio.replace(':', '-')}` : '',
-        image && imageSplit === '1/2' ? 'plus-template-card--image-half' : '',
-        `plus-template-card-gap-${gap}`,
-        props.onClick ? 'plus-template-card--clickable' : '',
-        dragging ? 'plus-template-card--dragging' : '',
+        'plus-container-card',
+        `plus-container-card--surface-${surface}`,
+        image ? `plus-container-card--image-${imagePlacement}` : '',
+        image ? `plus-container-card--ratio-${imageRatio.replace(':', '-')}` : '',
+        image && imageSplit === '1/2' ? 'plus-container-card--image-half' : '',
+        `plus-container-card-gap-${gap}`,
+        props.onClick ? 'plus-container-card--clickable' : '',
+        dragging ? 'plus-container-card--dragging' : '',
         className,
     ].filter(Boolean).join(' ');
 
@@ -89,22 +89,22 @@ const Card = ({
             style={cardStyle}
             {...props}
         >
-            {image && <div className="plus-template-card-image">{image}</div>}
-            <div className="plus-template-card-inner">
-                <div className="plus-template-card-content">
-                    {header && <div className="plus-template-card-header">{header}</div>}
+            {image && <div className="plus-container-card-image">{image}</div>}
+            <div className="plus-container-card-inner">
+                <div className="plus-container-card-content">
+                    {header && <div className="plus-container-card-header">{header}</div>}
                     {!header && hasHeading && (
-                        <div className="plus-template-card-header plus-template-card-header--default">
-                            <div className="plus-template-card-heading">
-                                {title && <Title className="plus-template-card-title">{title}</Title>}
-                                {description && <p className="plus-template-card-description">{description}</p>}
+                        <div className="plus-container-card-header plus-container-card-header--default">
+                            <div className="plus-container-card-heading">
+                                {title && <Title className="plus-container-card-title">{title}</Title>}
+                                {description && <p className="plus-container-card-description">{description}</p>}
                             </div>
-                            {actions && <div className="plus-template-card-actions">{actions}</div>}
+                            {actions && <div className="plus-container-card-actions">{actions}</div>}
                         </div>
                     )}
-                    {children != null && <div className="plus-template-card-body">{children}</div>}
+                    {children != null && <div className="plus-container-card-body">{children}</div>}
                 </div>
-                {footer && <div className="plus-template-card-footer">{footer}</div>}
+                {footer && <div className="plus-container-card-footer">{footer}</div>}
             </div>
         </div>
     );

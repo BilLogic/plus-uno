@@ -58,7 +58,7 @@ test('a color or percent literal in a printed example fails; tokens and the full
   }
 });
 
-test('a pattern DoDontPair needs both doCode and dontCode; a template page is not read', () => {
+test('a pattern DoDontPair needs both doCode and dontCode; a container page is not read', () => {
   const page = 'design-system/src/storybook-docs/patterns/X/X.mdx';
   const both = '<DoDontPair\n    doExample={<A />}\n    doCode={CODE.A}\n    dontExample={<B />}\n    dontCode={CODE.B}\n/>';
   assert.deepEqual(messages(page, both), []);
@@ -81,7 +81,7 @@ test('no page is deferred, and any deferred page carries a reason and is a real 
   }
 });
 
-test('a pattern page is held to the same rules as a template page', () => {
+test('a pattern page is held to the same rules as a container page', () => {
   const page = 'design-system/src/storybook-docs/patterns/X/X.mdx';
   assert.deepEqual(messages(page, '<DoDontPair doCode={CODE.A} dontCode={CODE.B} />'), []);
   assert.ok(messages(page, '<DoDontPair doCode={`<Button />`} />').some((m) => /typed here/.test(m)));

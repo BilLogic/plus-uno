@@ -37,7 +37,7 @@ and markup come from the component's source and docs
 | `Button` | `.plus-btn` | `--ai` `--circle` `--compact` `--danger` `--danger-link` `--default` `--discovery` `--fit-container` `--icon-only` `--link` `--loading` `--primary` `--selected` `--spacious` `--subtle` `--warning` `.disabled` | `-spinner` `-text` `-visual` |
 | `ButtonGroup` | `.plus-button-group` |  |  |
 | `Calendar` | no class of its own: built from other components | | |
-| `Card` | `.plus-template-card` | `--clickable` `--dragging` `--image-end` `--image-half` `--image-start` `--ratio-1-1` `--ratio-16-9` `--ratio-4-3` `--surface-default` `--surface-raised` `--surface-sunken` | `-actions` `-body` `-content` `-description` `-footer` `-gap-lg` `-gap-md` `-gap-sm` `-header` `-header--default` `-heading` `-image` `-inner` `-title` |
+| `Card` | `.plus-container-card` | `--clickable` `--dragging` `--image-end` `--image-half` `--image-start` `--ratio-1-1` `--ratio-16-9` `--ratio-4-3` `--surface-default` `--surface-raised` `--surface-sunken` | `-actions` `-body` `-content` `-description` `-footer` `-gap-lg` `-gap-md` `-gap-sm` `-header` `-header--default` `-heading` `-image` `-inner` `-title` |
 | `Carousel` | `.plus-carousel` | `--no-peek` `--reduced` | `-caption` `-caption-description` `-caption-inner` `-caption-inner--out` `-caption-inner--pre` `-card` `-content` `-controls` `-image` `-item` `-play` `-ring` `-ring-progress` `-ring-track` `-slide` `-slide--active` `-slide--away` `-stage` `-track` `-viewport` |
 | `Cascader` | `.plus-cascader-menu` |  |  |
 | `ChangeTag` | `.plus-change-tag` | `--danger` `--neutral` `--success` | `__comparison` `__tag` `__value` `__value--entering` `__visual` |

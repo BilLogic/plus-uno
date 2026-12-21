@@ -87,7 +87,7 @@ export const HeaderAndBanner = {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
         const header = canvas.getByRole('heading', { level: 1, name: 'Sessions' }).closest('header');
-        const content = canvas.getByRole('heading', { level: 2, name: 'Upcoming sessions' }).closest('.plus-template-section');
+        const content = canvas.getByRole('heading', { level: 2, name: 'Upcoming sessions' }).closest('.plus-container-section');
         const gap = px(probe(canvasElement, 'marginTop', 'var(--page-stack-md)'));
         const banner = canvas.getByRole('status');
         await expect(banner.getBoundingClientRect().top - header.getBoundingClientRect().bottom).toBeCloseTo(gap, 0);
@@ -121,7 +121,7 @@ export const OptionalSlots = {
         await expect(within(headerOnly).queryByText('Fallback title')).toBeNull();
         await expect(headerOnly.children).toHaveLength(1);
         const bannerOnly = canvas.getByTestId('banner-only');
-        await expect(bannerOnly.firstElementChild).toHaveClass('plus-template-page-banner');
+        await expect(bannerOnly.firstElementChild).toHaveClass('plus-container-page-banner');
         const titleBanner = canvas.getByTestId('title-banner');
         const gap = px(probe(canvasElement, 'marginTop', 'var(--page-stack-md)'));
         await expect(titleBanner.lastElementChild.getBoundingClientRect().top - titleBanner.firstElementChild.getBoundingClientRect().bottom).toBeCloseTo(gap, 0);
@@ -139,7 +139,7 @@ export const ColorModes = {
     parameters: { docs: { disable: true } },
     play: async ({ canvasElement }) => {
         await inEveryColorMode(async (mode) => {
-            const el = canvasElement.querySelector('.plus-template-page');
+            const el = canvasElement.querySelector('.plus-container-page');
             const style = getComputedStyle(el);
             await expect(style.backgroundColor, `${mode}: fill`).toBe(tokenColor(canvasElement, '--ds-surface'));
             await expect(style.boxShadow, `${mode}: no shadow`).toBe('none');
@@ -159,7 +159,7 @@ export const MediumPad = {
     ),
     parameters: { docs: { disable: true } },
     play: async ({ canvasElement }) => {
-        const style = getComputedStyle(canvasElement.querySelector('.plus-template-page'));
+        const style = getComputedStyle(canvasElement.querySelector('.plus-container-page'));
         const pad = px(probe(canvasElement, 'paddingTop', 'var(--page-pad)', { display: 'block' }));
         await expect(pad).toBe(24);
         for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
@@ -184,7 +184,7 @@ export const Interactive = {
     ),
 };
 
-/* The template's types, anatomy, key scenarios and states: live stories of the real header, Sections and Frame. */
+/* The Page's types, anatomy, key scenarios and states: live stories of the real header, Sections and Frame. */
 
 const DEEP_CRUMBS = [{ text: 'Students', href: '#' }, { text: 'Maya Rodriguez', href: '#' }];
 
@@ -322,7 +322,7 @@ export const ScenarioArea = {
         await expect(canvas.getAllByRole('heading', { level: 1 }), 'one h1').toHaveLength(1);
         await expect(canvasElement.querySelector('.plus-page-header-actions'), 'no page actions on an area page').toBeNull();
         const add = canvas.getByRole('button', { name: 'Add student' });
-        await expect(add.closest('.plus-template-section-actions'), '"Add student" sits in the Section title row, not the page header').not.toBeNull();
+        await expect(add.closest('.plus-container-section-actions'), '"Add student" sits in the Section title row, not the page header').not.toBeNull();
         await expect(Math.round(add.getBoundingClientRect().height), 'the action draws 32').toBe(32);
         await expect(canvas.getByRole('heading', { level: 2, name: 'Student list' }), 'the title row shows, since the actions live there').toBeVisible();
         await expect(canvasElement.querySelector('.plus-section-row--views'), 'one view is no view: no views row').toBeNull();
@@ -381,7 +381,7 @@ export const ScenarioRecordTabs = {
         await expect(canvas.getAllByRole('tablist'), 'one tab system: the page tabs').toHaveLength(1);
         await expect(canvas.getByRole('tab', { name: 'Sessions' })).toHaveAttribute('aria-selected', 'true');
         await expect(canvasElement.querySelector('.plus-section-row--views'), 'no views row under page tabs').toBeNull();
-        await expect(canvasElement.querySelector('.plus-template-section-title-row'), 'one Section, no actions: no title row').toBeNull();
+        await expect(canvasElement.querySelector('.plus-container-section-title-row'), 'one Section, no actions: no title row').toBeNull();
         const trigger = canvas.getByRole('button', { name: 'Status: Upcoming' });
         await expect(trigger.closest('.plus-section-row__filters'), 'Status is a quick filter after Search').not.toBeNull();
         await userEvent.click(trigger);

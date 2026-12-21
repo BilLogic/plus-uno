@@ -81,7 +81,7 @@ test('one-h1, one-primary and one-raised-card skip a story marked as a gallery',
   const primaries = [btn({ classes: ['plus-btn', 'plus-btn--primary'] }), btn({ classes: ['plus-btn', 'plus-btn--primary'] })];
   assert.equal(run(primaries, 'one-primary').length, 2);
   assert.deepEqual(run(primaries, 'one-primary', { gallery: true }), []);
-  const raised = ['a', 'b'].map(() => el({ classes: ['plus-template-card', 'plus-template-card--surface-raised'] }));
+  const raised = ['a', 'b'].map(() => el({ classes: ['plus-container-card', 'plus-container-card--surface-raised'] }));
   assert.equal(run(raised, 'one-raised-card').length, 1);
   assert.deepEqual(run(raised, 'one-raised-card', { gallery: true }), []);
 });

@@ -17,7 +17,7 @@ describe('Checklist (Containers › Page, Checklist)', () => {
         const { container } = render(<ChecklistOnHome />);
 
         expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['Home']);
-        const card = container.querySelector('.plus-template-card');
+        const card = container.querySelector('.plus-container-card');
         expect(card).not.toBeNull();
 
         expect(within(card).getByRole('heading', { name: 'Get ready for your first session' })).toBeInTheDocument();
@@ -109,7 +109,7 @@ describe('Checklist (Containers › Page, Checklist)', () => {
                 now={completedTime + ONE_DAY_MS}
             />
         );
-        expect(container.querySelector('.plus-template-card')).toBeNull();
+        expect(container.querySelector('.plus-container-card')).toBeNull();
         expect(screen.queryByText(/All 5 steps completed/)).toBeNull();
     });
 
@@ -117,7 +117,7 @@ describe('Checklist (Containers › Page, Checklist)', () => {
         const user = userEvent.setup();
         const { container } = render(<ChecklistInPage />);
 
-        const card = container.querySelector('.plus-template-card');
+        const card = container.querySelector('.plus-container-card');
         expect(card).not.toBeNull();
         expect(within(card).getByText('2 of 5 done')).toBeInTheDocument();
         expect(within(card).queryByRole('button', { name: /dismiss/i })).toBeNull();
@@ -146,7 +146,7 @@ describe('Checklist (Containers › Page, Checklist)', () => {
         render(<ChecklistInSidebar />);
 
         const nav = screen.getByRole('navigation', { name: 'Main' });
-        const sidebar = nav.closest('.plus-template-frame__sidebar') ?? nav.parentElement.parentElement;
+        const sidebar = nav.closest('.plus-container-frame__sidebar') ?? nav.parentElement.parentElement;
 
         expect(within(sidebar).getByText('2 of 5 done')).toBeInTheDocument();
         expect(within(sidebar).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '40');

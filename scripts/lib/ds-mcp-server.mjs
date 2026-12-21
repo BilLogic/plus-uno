@@ -17,17 +17,17 @@ import { ALL_FEATURES, PATHS_REFUSAL, PathsRefused, createLookup, joinAnd, orien
 
 const str = (description) => ({ type: 'string', description });
 
-const FIND_PREFIX = 'A screen starts from a template. ';
+const FIND_PREFIX = 'A screen starts from a container. ';
 
 /**
  * The five tools, in the order an agent calls them. A clause or example that
- * names a template, a pattern, a flow or a guide topic is written only when
+ * names a container, a pattern, a flow or a guide topic is written only when
  * the lookup's index has it (`has`, from `lookup.features`; `topic`, from
  * `lookup.hasTopic`): a copy whose docs are cut is not pointed at them.
  */
 export function toolsFor(has = ALL_FEATURES, topic = () => true) {
-  const kit = ['template', 'patterns', 'components', 'token roles'].filter((k) => (k === 'template' ? has.templates : k === 'patterns' ? has.patterns : true));
-  const guided = [has.patterns && 'Pattern', has.templates && 'template'].filter(Boolean);
+  const kit = ['container', 'patterns', 'components', 'token roles'].filter((k) => (k === 'container' ? has.containers : k === 'patterns' ? has.patterns : true));
+  const guided = [has.patterns && 'Pattern', has.containers && 'container'].filter(Boolean);
   const examples = ['layout', 'filter', 'toolbar'].filter(topic).map((w) => `"${w}"`);
   const flowSpec = has.flows ? ' or a flow ("flow call-off-a-session") or screen ("screen toolkit/sessions/overview")' : '';
   return [
@@ -35,7 +35,7 @@ export function toolsFor(has = ALL_FEATURES, topic = () => true) {
       name: 'ds_find',
       op: 'find',
       description:
-        `${has.templates ? FIND_PREFIX : ''}A brief or three or more component names returns a kit: ${joinAnd(kit)}. Step 1 of 5, the entry point: what PLUS has for a task, a name or an alias. Returns short ranked matches across ${has.patterns ? 'patterns, ' : ''}components, tokens and Font Awesome Free icons; Figma component names resolve to their code name; a not-here name (Alert, Card, a Pro icon) comes back with its replacement. Ranks on name, aliases, summary and the Usage text; a token or icon query says so in its words. Next: ds_get for the names you will use.`,
+        `${has.containers ? FIND_PREFIX : ''}A brief or three or more component names returns a kit: ${joinAnd(kit)}. Step 1 of 5, the entry point: what PLUS has for a task, a name or an alias. Returns short ranked matches across ${has.patterns ? 'patterns, ' : ''}components, tokens and Font Awesome Free icons; Figma component names resolve to their code name; a not-here name (Alert, Card, a Pro icon) comes back with its replacement. Ranks on name, aliases, summary and the Usage text; a token or icon query says so in its words. Next: ds_get for the names you will use.`,
       inputSchema: { type: 'object', properties: { query: str('A task in words ("a table of students"), a name ("Card"), a Figma name or an icon.') }, required: ['query'] },
       call: (l, a) => l.find(a.query),
     },
@@ -66,7 +66,7 @@ export function toolsFor(has = ALL_FEATURES, topic = () => true) {
       name: 'ds_guide',
       op: 'guide',
       description:
-        `${has.templates ? FIND_PREFIX : ''}Step 4 of 5: a guideline (layout formulas, grid, content, accessibility, color…) or why a ds_check rule fired, with what to write instead. ${guided.length ? `${guided.join(' and ')} guides return the brief chooser and section list by default; pass full: true for the whole page. ` : ''}${has.flows ? '"flow <name>" returns a phase Flow worked example; "screen <area>[/<tab>]/<page>" returns one Screen with its states, parts and flows-through; "flows" and "screens" list both shelves. ' : ''}With no argument, the orientation: what the system is, the barrels, the tool order and the hard rules. Next: write the code, then ds_check.`,
+        `${has.containers ? FIND_PREFIX : ''}Step 4 of 5: a guideline (layout formulas, grid, content, accessibility, color…) or why a ds_check rule fired, with what to write instead. ${guided.length ? `${guided.join(' and ')} guides return the brief chooser and section list by default; pass full: true for the whole page. ` : ''}${has.flows ? '"flow <name>" returns a phase Flow worked example; "screen <area>[/<tab>]/<page>" returns one Screen with its states, parts and flows-through; "flows" and "screens" list both shelves. ' : ''}With no argument, the orientation: what the system is, the barrels, the tool order and the hard rules. Next: write the code, then ds_check.`,
       inputSchema: {
         type: 'object',
         properties: {

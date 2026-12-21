@@ -11,7 +11,7 @@ import { PARTNER_MARK_BOX, partnerMarkNodes } from './partner-mark-scene.js';
 const Link = ({ x1, x2, y }) => <Rule x1={x1} x2={x2} y1={y} y2={y} stroke={PAINT.annotation} dash="2 3" />;
 
 /**
- * Component, then template, then pattern, drawn real: the drawing is about
+ * Component, then container, then pattern, drawn real: the drawing is about
  * which element travels. The accent follows one button
  * through all three layers.
  */

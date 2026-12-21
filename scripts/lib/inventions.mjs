@@ -29,11 +29,11 @@ function parse(target) {
  *   a words, spellings or outside row may also point at a named concept (`concepts`, e.g. Blanket) that is no component
  * @param {{components: {name: string, props: {name: string, values: string[]|null}[]|null}[]}} components
  * @param {{tokens: {name: string}[]}} tokens
- * @param {string[]} [templates]  template names (`_templates.json`), valid as a whole-name target
+ * @param {string[]} [containers]  container names (`_containers.json`), valid as a whole-name target
  */
-export function checkInventions(inventions, components, tokens, templates = []) {
+export function checkInventions(inventions, components, tokens, containers = []) {
   const byName = new Map(components.components.map((c) => [c.name, c]));
-  const templateNames = new Set(templates);
+  const containerNames = new Set(containers);
   const tokenNames = new Set(tokens.tokens.map((t) => t.name));
   const problems = [];
   const concepts = new Set(inventions.concepts ?? []);
@@ -46,7 +46,7 @@ export function checkInventions(inventions, components, tokens, templates = []) 
         if (!tokenNames.has(t.name)) problems.push(`${row.not}: ${target} is not in tokens.json`);
         continue;
       }
-      if (!t.prop && templateNames.has(t.component)) continue;
+      if (!t.prop && containerNames.has(t.component)) continue;
       const record = byName.get(t.component);
       if (!record) {
         problems.push(`${row.not}: ${t.component} is not in components.json`);

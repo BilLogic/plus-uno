@@ -6,7 +6,7 @@
 
 @use '../../../styles/navigation-motion';
 
-.plus-template-page {
+.plus-container-page {
     display: block;
     padding: var(--page-pad);
     background-color: var(--ds-surface);
@@ -17,26 +17,26 @@
 }
 
 // Slots own the gap; legacy children keep their existing layout.
-.plus-template-page > .plus-template-page-header + .plus-template-page-banner,
-.plus-template-page > .plus-template-page-title + .plus-template-page-banner,
-.plus-template-page > .plus-template-page-header + .plus-template-page-content,
-.plus-template-page > .plus-template-page-title + .plus-template-page-content,
-.plus-template-page > .plus-template-page-banner + .plus-template-page-content {
+.plus-container-page > .plus-container-page-header + .plus-container-page-banner,
+.plus-container-page > .plus-container-page-title + .plus-container-page-banner,
+.plus-container-page > .plus-container-page-header + .plus-container-page-content,
+.plus-container-page > .plus-container-page-title + .plus-container-page-content,
+.plus-container-page > .plus-container-page-banner + .plus-container-page-content {
     margin-block-start: var(--page-stack-md);
 }
 
-.plus-template-page-content {
+.plus-container-page-content {
     display: flex;
     flex-direction: column;
     gap: var(--page-stack-md);
 }
 
-.plus-template-page > .plus-template-page-title:has(+ .plus-template-page-banner) {
+.plus-container-page > .plus-container-page-title:has(+ .plus-container-page-banner) {
     margin-block: 0;
 }
 
 /* The page's h1: Heading/xxlarge 32/36, the top of the page outline. */
-.plus-template-page-title {
+.plus-container-page-title {
     display: flex;
     align-items: center;
     min-height: var(--frame-head-band);

@@ -139,12 +139,12 @@ test('the check fails when a page changes under its file, and when a file loses 
   assert.deepEqual(syncDocsAgentFiles(root, { check: true }).stale, [agentFilePath(PAGE_PATH, 'Patterns')]);
 });
 
-test('a page outside Templates, Patterns and Foundations gets no file', () => {
+test('a page outside Containers, Patterns and Foundations gets no file', () => {
   const root = fixture({ 'design-system/src/storybook-docs/x/Other.mdx': PAGE.replace('Patterns/Disabled', 'Components/Other') });
   assert.equal(syncDocsAgentFiles(root, { check: true }).count, 0);
 });
 
-test('a template or pattern page without the manifest tag is named, since the MCP would not serve it', () => {
+test('a container or pattern page without the manifest tag is named, since the MCP would not serve it', () => {
   const root = fixture({ [PAGE_PATH]: PAGE.replace(", 'manifest'", ''), 'design-system/src/storybook-docs/patterns/Ok.mdx': PAGE });
   assert.deepEqual(pagesMissingManifestTag(root), [PAGE_PATH]);
 });
@@ -159,9 +159,9 @@ test('a page titled by a <Title> block keeps its name, and the pointer that open
 test('a page with a MotionSection gets its registry row as a Motion section, once', () => {
   const registry = [
     { name: 'Shell', tier: 'component', events: { enter: { spatial: 'spatial.fast' } } },
-    { name: 'Shell', tier: 'template', events: { enter: { transition: 'Dock', spatial: 'spatial.slow', note: 'Slides in.' } } },
+    { name: 'Shell', tier: 'container', events: { enter: { transition: 'Dock', spatial: 'spatial.slow', note: 'Slides in.' } } },
   ];
-  const source = PAGE.replace('## Best practices', `## Motion\n\n<MotionSection component="Shell" tier="template" />\n\n## Best practices`);
+  const source = PAGE.replace('## Best practices', `## Motion\n\n<MotionSection component="Shell" tier="container" />\n\n## Best practices`);
   const text = renderDocsAgentFile(source, { file: 'x.mdx', kind: 'Template', registry });
   assert.equal(text.match(/^## Motion$/gm).length, 1);
   assert.match(text, /\| enter \| Dock \| `--ds-motion-spatial-slow` \| Slides in\. \|/);
@@ -170,7 +170,7 @@ test('a page with a MotionSection gets its registry row as a Motion section, onc
 });
 
 test('a MotionSection naming a row the registry lacks fails the render', () => {
-  const source = PAGE.replace('## Best practices', `## Motion\n\n<MotionSection component="Ghost" tier="template" />\n\n## Best practices`);
+  const source = PAGE.replace('## Best practices', `## Motion\n\n<MotionSection component="Ghost" tier="container" />\n\n## Best practices`);
   assert.throws(() => renderDocsAgentFile(source, { file: 'x.mdx', kind: 'Template', registry: [] }), /Ghost/);
 });
 
@@ -225,12 +225,12 @@ test('a Best practices section that opens straight on its first rule prints that
   assert.match(best, /^## Best practices\n\n### Give every disabled control/);
 });
 
-test('the template index owned by component generation survives docs-page regeneration', () => {
+test('the container index owned by component generation survives docs-page regeneration', () => {
   const root = fixture({
     [PAGE_PATH]: PAGE,
-    'design-system/agent-views/templates/index.md': '# Templates\n',
+    'design-system/agent-views/containers/index.md': '# Containers\n',
   });
   syncDocsAgentFiles(root);
-  assert.equal(fs.readFileSync(path.join(root, 'design-system/agent-views/templates/index.md'), 'utf8'), '# Templates\n');
+  assert.equal(fs.readFileSync(path.join(root, 'design-system/agent-views/containers/index.md'), 'utf8'), '# Containers\n');
   assert.deepEqual(syncDocsAgentFiles(root, { check: true }).stale, []);
 });

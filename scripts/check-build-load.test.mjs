@@ -47,13 +47,13 @@ const baseFiles = () => ({
   ].join(NL),
   'design-system/guidelines/overview.md': [
     '# Building a PLUS screen',
-    'A screen starts from a template (`@/components`).',
+    'A screen starts from a container (`@/components`).',
   ].join(NL),
   'skills/uno-prototype/references/deliverables/coded-build.md': [
     '# Deliverable — coded build',
     '- **Yes** → Figma: load `design-system/guidelines/figma/registry-load-gate.md` (MANDATORY).',
     '1. **Re-read for fit**: apply the closing *Before you finish* re-read of',
-    '   `design-system/agent-views/components/index.md` to verify template and pattern fit.',
+    '   `design-system/agent-views/components/index.md` to verify container and pattern fit.',
   ].join(NL),
   'design-system/agent-views/components/index.md': ['# PLUS DS — Components', '- Button', ''].join(NL),
   'design-system/figma/component-registry.json': '{"ignored":"figma-conditional"}',

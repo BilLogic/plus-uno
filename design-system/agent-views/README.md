@@ -7,14 +7,14 @@ Nothing here is authored, and nothing here explains a component.
 |------|----------------|---------|
 | `components/index.md` | `src/components/index.js` exports | Does this component exist? |
 | `tokens/tokens.md` | `src/tokens/*.scss` | What is this token called? |
-| `templates/<Name>.md` | `src/components/containers/<Name>/<Name>.mdx` and `src/storybook-docs/templates/TemplatesOverview.mdx` | Docs-only template agent copies |
+| `containers/<Name>.md` | `src/components/containers/<Name>/<Name>.mdx` and `src/storybook-docs/templates/TemplatesOverview.mdx` | Docs-only container agent copies |
 | `patterns/<Name>.md` | `src/storybook-docs/patterns/**/*.mdx` | Pattern agent copies |
 | `foundations/<Name>.md` | `src/styles/*.mdx` | Foundation agent copies |
 | `flows/<Phase>/<Flow>.md`, `flows/Screens/<Area>/<Page>.md` (`<Area>/<Tab>/<Page>.md` for a tab), the Parts beside them | the Flows under `src/flows/`, the Screens and their Parts under `src/screens/` | A Flow's steps, Screens, states and Parts; a Screen's states, patterns and Parts; what a Part is built from. `flows/index.md` is the existence list of all three; `npm run generate:flow-views` writes them |
-| `components.json` | the `@/components` barrel, each component's and container's propTypes, defaults and JSDoc | For a program: which components and templates exist (each record's `kind`), which props each takes, which values an enum prop accepts |
+| `components.json` | the `@/components` barrel, each component's and container's propTypes, defaults and JSDoc | For a program: which components and containers exist (each record's `kind`), which props each takes, which values an enum prop accepts |
 | `tokens.json` | the same token files as `tokens.md` | For a program: each token's tier, group and first declared value |
 | `_inventions.json` | hand-kept, reviewed in PRs | The names agents reach for that do not exist here; rendered into the header of `components/index.md` |
-| `_templates.json` | hand-kept, reviewed in PRs | The templates a page, section, card, table or overlay starts from: each one's group and when to reach for it; rendered into `components/index.md` with its import and page from source |
+| `_containers.json` | hand-kept, reviewed in PRs | The containers a page, section, card, table or overlay starts from: each one's group and when to reach for it; rendered into `components/index.md` with its import and page from source |
 | `_aliases.json` | hand-kept, reviewed in PRs | The other words a component is asked by, which its name and docs do not say; `ds_find` ranks on them and `ds_get` prints them. Not rendered into `components/index.md`, which is the existence list, not a thesaurus |
 | `_placements.json` | hand-kept, reviewed in PRs | Component placements that `ds/placement` warns on: which components inside which slot or container belong to a different pattern, what to use instead, and the `ds guide` topic to read |
 

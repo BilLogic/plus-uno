@@ -116,7 +116,7 @@ export function drawOverlay(marks) {
     container.appendChild(dot);
   }
 
-  // 3. Gap rule bands (group-gap, heading-gap, token-step, template-spec): thin band between measured boxes.
+  // 3. Gap rule bands (group-gap, heading-gap, token-step, container-spec): thin band between measured boxes.
   for (const mark of marks) {
     if (!mark.band) continue;
     const band = document.createElement('div');

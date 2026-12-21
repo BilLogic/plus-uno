@@ -15,7 +15,7 @@ import path from 'node:path';
 export const LIBRARY = 'design-system/src';
 export const TARGET = 'plus-ds';
 export const COMPONENT_INDEX = 'design-system/agent-views/components/index.md';
-export const TEMPLATE_INDEX = 'design-system/agent-views/_templates.json';
+export const CONTAINER_INDEX = 'design-system/agent-views/_containers.json';
 /** Foundation owns these folders of the library; a component imports them, so it depends on the foundation. */
 const FOUNDATION_DIRS = ['tokens', 'styles', 'lib'];
 const EXTS = ['', '.jsx', '.js', '.mjs', '.scss', '.css', '/index.jsx', '/index.js'];
@@ -318,7 +318,7 @@ export function buildRegistry(root, release) {
   return { items, refusals: [...new Set(refusals)] };
 }
 
-/** A template's folder also holds docs examples and demos built on the docs chrome; they stay behind (`bare`). */
+/** A container's folder also holds docs examples and demos built on the docs chrome; they stay behind (`bare`). */
 const EXAMPLE = /\.examples\.|[dD]emo\.jsx$|(?:Cases|Examples)\.jsx$/;
 
 function walkSource(root, dir, bare = false) {

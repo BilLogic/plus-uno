@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TURN, turnPoint, turnTransform } from './iso-turn.js';
 
 describe('iso turn', () => {
-    it('is the Templates cover projection: skewY(-12deg) scaleX(.8)', () => {
+    it('is the Containers cover projection: skewY(-12deg) scaleX(.8)', () => {
         expect(TURN).toEqual({ skew: -12, scaleX: 0.8 });
         expect(turnTransform(10, 20)).toBe('translate(10 20) skewY(-12) scale(0.8 1)');
     });

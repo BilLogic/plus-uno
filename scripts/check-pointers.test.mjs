@@ -192,7 +192,7 @@ test('the committed router passes', () => {
   assert.deepEqual(failures, [], failures.join('\n'));
 });
 
-// ── Cross-links between template and pattern pages ─────────────────────────
+// ── Cross-links between container and pattern pages ─────────────────────────
 // A pattern page points at the exact rule another page owns:
 // `?path=/docs/<page id>--docs#<rule slug>`. Moving the page or renaming the
 // rule leaves a link that opens the wrong place, so both halves are checked.
@@ -235,7 +235,7 @@ test('a cross-link to a page titled by its Meta resolves too', () => {
   try { assert.deepEqual(sweep(r.root).failures, []); } finally { r.done(); }
 });
 
-test('a cross-link to a template or pattern page that does not exist fails and names it', () => {
+test('a cross-link to a container or pattern page that does not exist fails and names it', () => {
   const r = crossRepo('components-containers-sections--docs#order-the-end-of-the-bar-format-switch-search-filters-more-primary');
   try {
     const { failures } = sweep(r.root);

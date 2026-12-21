@@ -5,7 +5,7 @@
  * folder, `design-system/src/lib`), followed through their own imports.
  *
  * Never another PLUS component: a component's main file (`<Name>/<Name>.jsx`,
- * a flat `<Group>/<Name>.jsx`, a template's) or its index, and the barrels,
+ * a flat `<Group>/<Name>.jsx`, a container's) or its index, and the barrels,
  * are "Composes", not helpers. Never `lib/agentLayer`, which is the agent
  * layer and not a part.
  *

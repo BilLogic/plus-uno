@@ -21,7 +21,7 @@
         "frame",
         "page",
         "card",
-        "templates"
+        "containers"
       ],
       "scoring": "checker",
       "check": {

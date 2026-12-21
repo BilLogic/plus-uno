@@ -1427,7 +1427,7 @@ MotionComponentStage.propTypes = {
 /**
  * Default subject resolver for `MotionLibraryCard`: renders a `MotionComponentStage`
  * for every component-tier row in `COMPONENT_SUBJECTS`, and returns `null` for
- * template/pattern rows or explicit `COMPONENT_SUBJECT_FALLBACKS` rows so they
+ * container/pattern rows or explicit `COMPONENT_SUBJECT_FALLBACKS` rows so they
  * keep their transition kit drawing.
  */
 export const renderComponentSubject = (

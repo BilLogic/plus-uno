@@ -63,10 +63,10 @@ test('real repo: Alert is not here; use SectionMessage', () => {
   assert.ok(alert.replacement.includes('SectionMessage'));
 });
 
-test('real repo: a template answers with its kind and barrel', () => {
+test('real repo: a container answers with its kind and barrel', () => {
   const card = loadFacts(REPO_ROOT).lookup('Card');
   assert.equal(card.status, 'exists');
-  assert.equal(card.kind, 'template');
+  assert.equal(card.kind, 'container');
   assert.equal(card.import, "import { Card } from '@/components';");
   assert.equal(card.group, 'Blocks');
   const gap = card.props.find((p) => p.name === 'gap');
@@ -78,7 +78,7 @@ test('real repo: a template answers with its kind and barrel', () => {
 test('real repo: Frame and Sidebar answer with their props, from source', () => {
   const facts = loadFacts(REPO_ROOT);
   const frame = facts.lookup('Frame');
-  assert.equal(frame.kind, 'template');
+  assert.equal(frame.kind, 'container');
   assert.equal(frame.import, "import { Frame } from '@/components';");
   assert.deepEqual(frame.props.find((p) => p.name === 'width').values, ['default', 'full', 'reading']);
   const sidebar = facts.lookup('Sidebar');
@@ -198,7 +198,7 @@ const DATA = {
   'agent-views/components.json': MANIFEST,
   'agent-views/tokens.json': { tokens: [{ name: '--stack-md', tier: 'semantic', group: 'Spacing', value: '8px', intent: null }] },
   'agent-views/_inventions.json': { components: [{ not: 'Toast', use: ['Flag'], why: 'renamed' }], props: [], tokens: [] },
-  'agent-views/_templates.json': { templates: [] },
+  'agent-views/_containers.json': { containers: [] },
   'src/components/index.js': [
     "export { default as Button, BUTTON_APPEARANCES } from './Button';",
     "export { default as Logo } from '../brand/Logo';",

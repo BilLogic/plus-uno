@@ -12,7 +12,7 @@
 import { PART_CLASSES } from '../parts.mjs';
 import { TOLERANCE, groupBy, round } from './shared.mjs';
 
-const SECTION = 'plus-template-section';
+const SECTION = 'plus-container-section';
 const isBlock = (e) => e.stackId && e.classes?.some((c) => c === SECTION || c === PART_CLASSES.card);
 const isSection = (e) => e.classes.includes(SECTION);
 

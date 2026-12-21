@@ -20,7 +20,7 @@ import { createLookup } from './lib/ds-lookup.mjs';
 
 test('the ds command answers find with Card and its import', () => {
   const out = execFileSync(process.execPath, [path.join(REPO_ROOT, 'scripts/ds.mjs'), 'find', 'card'], { encoding: 'utf8' });
-  assert.match(out, /^template\s+Card\s+→ ds_guide\("card"\)/m);
+  assert.match(out, /^container\s+Card\s+→ ds_guide\("card"\)/m);
   const json = JSON.parse(execFileSync(process.execPath, [path.join(REPO_ROOT, 'scripts/ds.mjs'), 'find', 'card', '--json'], { encoding: 'utf8' }));
   assert.equal(json.results[0].name, 'Card');
   assert.equal(json.results[0].import, "import { Card } from '@/components';");

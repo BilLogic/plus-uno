@@ -62,7 +62,7 @@ const parts = (canvasElement) => {
         filterIcon: () => canvas.queryByRole('button', { name: /^Filters/ }),
         rows: () => bar.querySelectorAll('.plus-section-row'),
         popup: () => canvasElement.querySelector('[data-filter-stage] [role="dialog"], [data-filter-stage] .plus-popup'),
-        status: () => canvasElement.querySelector('.plus-template-section-content span[role="status"]'),
+        status: () => canvasElement.querySelector('.plus-container-section-content span[role="status"]'),
     };
 };
 
@@ -251,7 +251,7 @@ export const FilterCount = {
         });
 
         await step('No row of tags repeats what is on', async () => {
-            await expect(canvasElement.querySelector('.plus-template-section-content .plus-tag, .plus-tag-group'), 'no tags under the header').toBeNull();
+            await expect(canvasElement.querySelector('.plus-container-section-content .plus-tag, .plus-tag-group'), 'no tags under the header').toBeNull();
         });
 
         await step('Clear clears the menu; Apply clears the count', async () => {

@@ -38,7 +38,7 @@ const PAGE = `<!doctype html><html><head><style>* { box-sizing: border-box; } bo
     <div style="display:flex;background:#eee;padding:8px">Short</div>
     <div style="display:flex;background:#eee;padding:8px">Short</div>
   </div>
-  <main class="plus-template-page"><section id="one" class="plus-template-section" style="display:flex">One</section><section id="two" class="plus-template-section" style="display:flex">Two</section></main>
+  <main class="plus-container-page"><section id="one" class="plus-container-section" style="display:flex">One</section><section id="two" class="plus-container-section" style="display:flex">Two</section></main>
 </body></html>`;
 
 test('measure: avatar marks, trailing text, cut text and stacked Sections', { skip }, async () => {

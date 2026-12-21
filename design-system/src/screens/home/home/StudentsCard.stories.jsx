@@ -10,7 +10,7 @@ import { DEFAULT_STUDENTS } from '@/flows/home/fixtures.js';
 export const ANATOMY = [
     { label: 'Card', selector: '[data-testid="students-card"]', component: 'Card', description: 'Sunken card with its title inside', side: 'top', at: 'start', holds: true },
     { label: 'Heading', selector: '[data-testid="students-card"] h2', component: 'Heading', description: '"6 students in your group", or "Student progress" with no history', side: 'start', at: 'middle' },
-    { label: 'Caption', selector: '[data-testid="students-card"] .plus-template-card-description span', component: 'Page-specific', description: '"Next session" or "This session"', side: 'start', at: 'middle' },
+    { label: 'Caption', selector: '[data-testid="students-card"] .plus-container-card-description span', component: 'Page-specific', description: '"Next session" or "This session"', side: 'start', at: 'middle' },
     { label: 'Likely', selector: '[data-testid="likely-label"]', component: 'Page-specific', description: 'Says the group comes from past pairings and is set when the session starts', side: 'end', at: 'end' },
     { label: 'All students', selector: '[data-testid="all-students-link"]', component: 'Link', description: 'Opens the Students page', side: 'end', at: 'top' },
     { label: 'Student row', selector: '[data-testid="students-card"] [data-testid^="student-row-"]', component: 'Page-specific', description: 'One link per student', side: 'bottom', at: 'start' },
@@ -34,7 +34,7 @@ export const RULES = [
 const expectAllStudentsOnTitleLine = (root) => {
     const card = root.querySelector('[data-testid="students-card"]');
     expect(card).not.toBeNull();
-    const title = card.querySelector('.plus-template-card-heading .plus-heading');
+    const title = card.querySelector('.plus-container-card-heading .plus-heading');
     expect(title, 'card title').not.toBeNull();
     const link = within(card).getByTestId('all-students-link');
     const titleBox = title.getBoundingClientRect();
@@ -42,7 +42,7 @@ const expectAllStudentsOnTitleLine = (root) => {
     const titleCenter = titleBox.top + (titleBox.height / 2);
     const linkCenter = linkBox.top + (linkBox.height / 2);
     expect(Math.abs(linkCenter - titleCenter), 'All students center minus title center').toBeLessThan(1);
-    const caption = card.querySelector('.plus-template-card-description');
+    const caption = card.querySelector('.plus-container-card-description');
     if (caption) {
         expect(caption.getBoundingClientRect().top).toBeGreaterThan(titleBox.bottom - 1);
     }
@@ -55,7 +55,7 @@ const expectAllStudentsOnTitleLine = (root) => {
 const expectLinkLabelsOnContentEdges = (root) => {
     const card = root.querySelector('[data-testid="students-card"]');
     // The header row spans the card's content, so its box is the content's two edges.
-    const content = card.querySelector('.plus-template-card-heading').parentElement.getBoundingClientRect();
+    const content = card.querySelector('.plus-container-card-heading').parentElement.getBoundingClientRect();
     const labelBox = (testId) => {
         const range = document.createRange();
         range.selectNodeContents(within(card).getByTestId(testId).querySelector('.plus-btn-text'));

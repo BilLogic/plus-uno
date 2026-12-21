@@ -314,12 +314,12 @@ export const CHECKS = [
     guards: 'every backticked path and `path § Heading` in AGENTS.md and agents/**/*.md resolving, and each § Progressive loading trigger leading with its trigger.',
   },
   {
-    name: 'check:template-roster',
-    script: 'node scripts/check-template-roster.mjs',
+    name: 'check:container-roster',
+    script: 'node scripts/check-container-roster.mjs',
     pkg: 'root',
     trigger: 'pull_request',
-    module: 'scripts/check-template-roster.mjs',
-    guards: 'six layers and the barrel naming the same eight templates, tile text matching page purposes, and no visible child title.',
+    module: 'scripts/check-container-roster.mjs',
+    guards: 'six layers and the barrel naming the same containers, tile text matching page purposes, and no visible child title.',
   },
   {
     name: 'check:glossary',
@@ -785,7 +785,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/check-show-code.mjs',
-    guards: 'a template docs example\'s Show code being printed from its own source, with no hand-typed code string and no docs-only wrapper in an examples module.',
+    guards: 'a container docs example\'s Show code being printed from its own source, with no hand-typed code string and no docs-only wrapper in an examples module.',
   },
   {
     name: 'check:docs-landing',
@@ -793,7 +793,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/check-docs-landing.mjs',
-    guards: 'covered Foundations, Templates and Patterns pages opening with DocsLanding, and every covered page id having a hero in the registry.',
+    guards: 'covered Foundations, Containers and Patterns pages opening with DocsLanding, and every covered page id having a hero in the registry.',
   },
   {
     name: 'check:storybook-categories',

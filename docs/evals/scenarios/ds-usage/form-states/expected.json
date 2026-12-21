@@ -18,7 +18,7 @@
         "design-system/src/components/containers/Section/index.md",
         "design-system/agent-views/patterns/Forms.md"
       ],
-      "guides": ["frame", "page", "section", "form", "templates"],
+      "guides": ["frame", "page", "section", "form", "containers"],
       "scoring": "checker",
       "check": {
         "kind": "template",

@@ -820,9 +820,9 @@ export const LayerDetailRow = ({ variant, children }) => (
     </div>
 );
 
-/* ----------------------------------------------------- by-template gallery */
+/* ----------------------------------------------------- by-container gallery */
 
-const TemplateTile = ({ title, description, tokens, ariaTitle, children }) => (
+const ContainerTile = ({ title, description, tokens, ariaTitle, children }) => (
     <figure style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
         <div
             style={{
@@ -847,28 +847,28 @@ const TemplateTile = ({ title, description, tokens, ariaTitle, children }) => (
     </figure>
 );
 
-const TEMPLATE_GRID_STYLE = {
+const CONTAINER_GRID_STYLE = {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, var(--card-min-width-sm)), 1fr))',
     gap: 'var(--grid-gutter)',
 };
 
 /** Within-the-page surface summary grouped by Section, Table, and Card (shipped code truth). */
-export const ByTemplateGrid = () => (
-    <ElevationPanel data-testid="by-template-grid">
+export const ByContainerGrid = () => (
+    <ElevationPanel data-testid="by-container-grid">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                 <h4 style={{ margin: 0, ...typeStyle('heading-sm'), color: 'var(--ds-text)' }}>Section</h4>
-                <div style={TEMPLATE_GRID_STYLE}>
-                    <TemplateTile
+                <div style={CONTAINER_GRID_STYLE}>
+                    <ContainerTile
                         title="Section"
                         description="Default: heading, header rows, body"
                         tokens="no surface · no shadow"
                         ariaTitle="Section on the Default surface with no shadow"
                     >
                         <Section x={12} y={14} w={136} h={56} rows={3} />
-                    </TemplateTile>
-                    <TemplateTile
+                    </ContainerTile>
+                    <ContainerTile
                         title="Section and its side"
                         description="Default: two columns, set apart by the gap"
                         tokens="no surface · no line"
@@ -876,14 +876,14 @@ export const ByTemplateGrid = () => (
                     >
                         <Section x={10} y={14} w={84} h={56} rows={3} />
                         <Section x={104} y={14} w={46} h={56} rows={2} />
-                    </TemplateTile>
+                    </ContainerTile>
                 </div>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                 <h4 style={{ margin: 0, ...typeStyle('heading-sm'), color: 'var(--ds-text)' }}>Table</h4>
-                <div style={TEMPLATE_GRID_STYLE}>
-                    <TemplateTile
+                <div style={CONTAINER_GRID_STYLE}>
+                    <ContainerTile
                         title="Table"
                         description="Default, hairline rows, no head fill"
                         tokens="--ds-border"
@@ -893,16 +893,16 @@ export const ByTemplateGrid = () => (
                         <Row x={10} y={26} w={140} />
                         <Row x={10} y={40} w={140} />
                         <Row x={10} y={54} w={140} />
-                    </TemplateTile>
-                    <TemplateTile
+                    </ContainerTile>
+                    <ContainerTile
                         title="Sticky header, scrolled"
                         description="Layer 2 · Navigation: rows pass under the header"
                         tokens="--ds-shadow-overflow"
                         ariaTitle="Table with a sticky header carrying the overflow shadow"
                     >
                         <StickyHeader x={10} y={12} w={140} h={60} />
-                    </TemplateTile>
-                    <TemplateTile
+                    </ContainerTile>
+                    <ContainerTile
                         title="Empty box"
                         description="Sunken: the table’s empty state"
                         tokens="--ds-surface-sunken"
@@ -913,14 +913,14 @@ export const ByTemplateGrid = () => (
                         <SkeletonBar x={46} y={39} w={68} />
                         <SkeletonBar x={56} y={47} w={48} />
                         <ButtonShape x={58} y={58} w={44} />
-                    </TemplateTile>
+                    </ContainerTile>
                 </div>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                 <h4 style={{ margin: 0, ...typeStyle('heading-sm'), color: 'var(--ds-text)' }}>Card</h4>
-                <div style={TEMPLATE_GRID_STYLE}>
-                    <TemplateTile
+                <div style={CONTAINER_GRID_STYLE}>
+                    <ContainerTile
                         title="Sunken card"
                         description="Sunken, flat (static), the default card"
                         tokens="--ds-surface-sunken"
@@ -930,8 +930,8 @@ export const ByTemplateGrid = () => (
                         <SkeletonBar x={28} y={25} w={52} heading />
                         <SkeletonBar x={28} y={36} w={84} />
                         <SkeletonBar x={28} y={45} w={68} />
-                    </TemplateTile>
-                    <TemplateTile
+                    </ContainerTile>
+                    <ContainerTile
                         title="Default card"
                         description="Default: bordered, flat; on the Frame, Sunken or colored areas, or dense"
                         tokens="--ds-surface · --ds-border"
@@ -941,8 +941,8 @@ export const ByTemplateGrid = () => (
                         <SkeletonBar x={28} y={25} w={52} heading />
                         <SkeletonBar x={28} y={36} w={84} />
                         <SkeletonBar x={28} y={45} w={68} />
-                    </TemplateTile>
-                    <TemplateTile
+                    </ContainerTile>
+                    <ContainerTile
                         title="Primary card"
                         description="Raised at rest, one per view"
                         tokens="--ds-surface-raised · --ds-shadow-raised"
@@ -952,8 +952,8 @@ export const ByTemplateGrid = () => (
                         <SkeletonBar x={26} y={22} w={68} h={4} heading />
                         <SkeletonBar x={26} y={32} w={46} />
                         <ButtonShape x={26} y={48} w={40} appearance="primary" />
-                    </TemplateTile>
-                    <TemplateTile
+                    </ContainerTile>
+                    <ContainerTile
                         title="Clickable card, rest"
                         description="Sunken, flat in a grid"
                         tokens="--ds-surface-sunken"
@@ -964,8 +964,8 @@ export const ByTemplateGrid = () => (
                         <SkeletonBar x={20} y={34} w={26} />
                         <Rect x={84} y={14} w={64} h={56} fill={PAINT.frameSunken} corner="card" />
                         <SkeletonBar x={92} y={24} w={32} heading />
-                    </TemplateTile>
-                    <TemplateTile
+                    </ContainerTile>
+                    <ContainerTile
                         title="Clickable card, hover"
                         description="Raised on hover: raised pair, no movement"
                         tokens="--ds-surface-raised · --ds-shadow-raised"
@@ -976,8 +976,8 @@ export const ByTemplateGrid = () => (
                         <SkeletonBar x={20} y={34} w={26} />
                         <Rect x={84} y={14} w={64} h={56} fill={PAINT.frameSunken} corner="card" />
                         <SkeletonBar x={92} y={24} w={32} heading />
-                    </TemplateTile>
-                    <TemplateTile
+                    </ContainerTile>
+                    <ContainerTile
                         title="Dragged card"
                         description="leaves the page for L3"
                         tokens="--ds-surface-overlay · --ds-shadow-overlay"
@@ -988,7 +988,7 @@ export const ByTemplateGrid = () => (
                             <SkeletonBar x={26} y={24} w={68} h={4} heading />
                             <SkeletonBar x={26} y={34} w={46} />
                         </g>
-                    </TemplateTile>
+                    </ContainerTile>
                 </div>
             </div>
         </div>

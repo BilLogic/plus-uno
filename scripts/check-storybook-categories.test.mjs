@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  ATLASSIAN_CATEGORIES,
+  COMPONENT_CATEGORIES,
   MIN_FILES,
   SITE_SECTIONS,
   docsTitle,
@@ -33,7 +33,7 @@ test('sentence case allows a capitalized first word and acronyms, and refuses Ti
 
 test('a category folder is its name in kebab case', () => {
   assert.equal(folderOf('Overlays and layering'), 'overlays-and-layering');
-  assert.equal(ATLASSIAN_CATEGORIES[0], 'Containers');
+  assert.equal(COMPONENT_CATEGORIES[0], 'Containers');
 });
 
 /** A throwaway repo with the given files, tracked, so `git ls-files` sees them. */
@@ -120,7 +120,7 @@ test('a retired group, a wrong folder, Title Case and a retired path each go red
   assert.ok(found.some((m) => m.startsWith('docs/note.md') && m.includes('retired folder')));
 });
 
-test('groups out of Atlassian order go red', () => {
+test('groups out of the listed order go red', () => {
   const root = fixture({});
   const file = path.join(root, 'storybook.taxonomy.json');
   fs.writeFileSync(
@@ -130,7 +130,7 @@ test('groups out of Atlassian order go red', () => {
       storySortOrder: ['Components', ['Tags', [], 'Forms and inputs', []]],
     }),
   );
-  assert.ok(messages(root).some((m) => m.includes("out of Atlassian's order")));
+  assert.ok(messages(root).some((m) => m.includes("out of the listed order")));
 });
 
 test('a collapsed corpus is refused rather than passed', () => {
@@ -161,7 +161,7 @@ test('a shared lib story is checked: a valid title passes, a title outside every
   assert.ok(found.some((m) => m.includes('lib/menu/Bad.stories.jsx') && m.includes('outside every component category')));
 });
 
-test('a group that is not an Atlassian category, and a sort that disagrees, go red', () => {
+test('a group that is not a listed category, and a sort that disagrees, go red', () => {
   const root = fixture({});
   fs.writeFileSync(
     path.join(root, 'storybook.taxonomy.json'),
@@ -171,7 +171,7 @@ test('a group that is not an Atlassian category, and a sort that disagrees, go r
     }),
   );
   const found = messages(root);
-  assert.ok(found.some((m) => m.includes('"Actions" is not an Atlassian category')));
+  assert.ok(found.some((m) => m.includes('"Actions" is not a listed category')));
   assert.ok(found.some((m) => m.includes('storySortOrder lists different Components groups')));
 });
 

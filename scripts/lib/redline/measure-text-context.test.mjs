@@ -39,11 +39,11 @@ const PAGE = `<!doctype html><html><head><style>
   <div class="plus-setting-row__label"><span id="setting">Setting</span></div>
   <div class="plus-section-message-action"><span id="smact">Undo</span></div>
   <table><tbody><tr><td><a href="#x" class="plus-btn plus-btn--link"><span id="tlink">Open</span></a></td></tr></tbody></table>
-  <div class="plus-template-sidebar"><div class="plus-template-sidebar__logo-row"><button id="sb-toggle" class="plus-btn">Toggle</button></div><button id="sb-btn" class="plus-btn plus-template-sidebar__row">Row</button></div>
+  <div class="plus-container-sidebar"><div class="plus-container-sidebar__logo-row"><button id="sb-toggle" class="plus-btn">Toggle</button></div><button id="sb-btn" class="plus-btn plus-container-sidebar__row">Row</button></div>
   <p><a href="#y" class="plus-btn plus-btn--link"><span>Plain link</span></a></p>
   <div class="plus-section-message-text"><a href="#z"><span>Contact</span></a></div>
   <div role="list"><div id="home-row"><span id="home-a">Name</span><span id="home-b">Detail</span></div></div>
-  <article class="plus-template-card"><span id="card-a">Title</span><p id="card-b">Body</p></article>
+  <article class="plus-container-card"><span id="card-a">Title</span><p id="card-b">Body</p></article>
   <div class="plus-popup"><button id="pop-btn" class="plus-btn">In popup</button></div>
   <div class="plus-dropdown-menu"><button id="menu-btn" class="plus-btn">In menu</button></div>
   <div id="read" style="display:flex;padding:11px;border:1px solid transparent"><span>Read</span><span>View</span></div>

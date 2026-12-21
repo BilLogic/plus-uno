@@ -37,7 +37,7 @@ describe('agentBridge', () => {
         expect(window.agent).toBeUndefined();
     });
 
-    it('is never imported or called by product components or templates', () => {
+    it('is never imported or called by product components or containers', () => {
         const files = [
             ...listSourceFiles(path.join(DS_SRC, 'components')),
         ];

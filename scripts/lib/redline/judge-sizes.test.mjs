@@ -418,7 +418,7 @@ test('corner-radius: throws when radii options are missing', () => {
   assert.throws(() => judge({ width: 1440, height: 900, elements: [] }, { steps: VALUES.steps, heights: VALUES.heights, rules: [rule] }), /options\.radii/);
 });
 
-test('corner-radius: pass: button in field, nested inner, focus ring outline, templates and hairline 1px outline', () => {
+test('corner-radius: pass: button in field, nested inner, focus ring outline, containers and hairline 1px outline', () => {
   const field = el({ control: 'field', radius: 10, box: { width: 200, height: 40 } });
   const btnInField = el({ control: 'button', classes: ['plus-btn'], buttonInField: true, radius: 6, box: { width: 60, height: 32 } });
   const nested = el({ nestedInner: true, parentRadius: 16, parentPadding: 8, radius: 8 });
@@ -430,7 +430,7 @@ test('corner-radius: pass: button in field, nested inner, focus ring outline, te
   assert.deepEqual(run([field, btnInField, nested, ring, hairlineDialog, card, popup], 'corner-radius'), []);
 });
 
-test('corner-radius: fail: button in field, nested inner, focus ring outline and templates with wrong radius', () => {
+test('corner-radius: fail: button in field, nested inner, focus ring outline and containers with wrong radius', () => {
   const field = el({ control: 'field', radius: 10, box: { width: 200, height: 40 } });
   const badBtn = el({ control: 'button', classes: ['plus-btn'], buttonInField: true, radius: 8, box: { width: 60, height: 32 } }); // expected 6
   const badNested = el({ nestedInner: true, parentRadius: 16, parentPadding: 8, radius: 10 }); // expected 8

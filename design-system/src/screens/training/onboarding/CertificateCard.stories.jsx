@@ -7,8 +7,8 @@ import { ONBOARDING_PAGE } from '@/flows/training/onboarding/fixtures.js';
 import * as stories from './CertificateCard.stories.jsx';
 
 const PART = '[data-testid="onboarding-certificate"]';
-const CERTIFICATE = `${PART} > .plus-template-card:first-child`;
-const STEPS = `${PART} > .plus-template-card:last-child`;
+const CERTIFICATE = `${PART} > .plus-container-card:first-child`;
+const STEPS = `${PART} > .plus-container-card:last-child`;
 
 export const ANATOMY = [
     { label: 'Certificate card', selector: CERTIFICATE, component: 'Card, raised', description: 'One raised Card, shown in place of the progress gate', side: 'top', at: 'start', holds: true },

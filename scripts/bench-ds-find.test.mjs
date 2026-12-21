@@ -173,14 +173,14 @@ test('the kit Token roles line names each role and its ds_tokens call, with no a
     const start = lines.findIndex((l) => l.startsWith('Token roles:'));
     assert.ok(start >= 0, `"${q}" printed no Token roles line`);
     // The kit line wraps at 160 characters; its continuation lines run to the first result row.
-    const end = lines.findIndex((l, i) => i > start && /^(pattern|template|component|reference|token|icon|guide|not-here|Add to|These fill|Next)/.test(l));
+    const end = lines.findIndex((l, i) => i > start && /^(pattern|container|component|reference|token|icon|guide|not-here|Add to|These fill|Next)/.test(l));
     const line = lines.slice(start, end < 0 ? undefined : end).join(' ');
     for (const role of KIT_ROLES) assert.ok(line.includes(`ds_tokens("${role}")`), `"${q}" does not name ds_tokens("${role}")`);
     assert.doesNotMatch(line, /--[a-z]/, `"${q}" lists token steps in the kit`);
   }
 });
 
-// A form has no template of its own: its host is the template, and the Forms page picks the host by the task.
+// A form has no container of its own: its host is the container, and the Forms page picks the host by the task.
 const FORM_HOST_BRIEFS = [
   ['form with select, time fields, radio, textarea with character count, save button, success message', 'Frame', true],
   ['form with day select, start and end time, save button', 'Frame', true],
@@ -192,12 +192,12 @@ const FORM_HOST_BRIEFS = [
   ['add availability form', 'Frame', true],
 ];
 
-test('a form brief gets the host it names as its template, and the page with the Forms host choice when it names none', () => {
+test('a form brief gets the host it names as its container, and the page with the Forms host choice when it names none', () => {
   const lookup = createLookup(REPO_ROOT);
   for (const [q, host, pointsAtForms] of FORM_HOST_BRIEFS) {
     const res = lookup.find(q);
     assert.ok(res.kit, `"${q}" returned no kit`);
-    assert.equal(res.kit.template.name, host, `"${q}" got ${res.kit.template.name} as its template`);
+    assert.equal(res.kit.container.name, host, `"${q}" got ${res.kit.container.name} as its container`);
     const next = render('find', res).split('\n').find((l) => l.startsWith('These fill'));
     assert.ok(next, `"${q}" printed no closing kit line`);
     assert.equal(next.includes('ds_guide("forms")'), pointsAtForms, `"${q}" closing line: ${next}`);
@@ -211,14 +211,14 @@ const KIT_SITUATION_BRIEFS = [
 
 const KIT_SIZE_BUDGET = 3200;
 
-test('the kit carries the template slots and the first three patterns Best practices headings inline', () => {
+test('the kit carries the container slots and the first three patterns Best practices headings inline', () => {
   const lookup = createLookup(REPO_ROOT);
   for (const q of KIT_SITUATION_BRIEFS) {
     const res = lookup.find(q);
     assert.ok(res.kit, `"${q}" returned no kit`);
-    assert.ok(res.kit.template.slots?.length, `"${q}" kit template carries no slots`);
+    assert.ok(res.kit.container.slots?.length, `"${q}" kit container carries no slots`);
     const rendered = render('find', res);
-    assert.match(rendered, /Slots:\s+\w+/, `"${q}" does not print template slots`);
+    assert.match(rendered, /Slots:\s+\w+/, `"${q}" does not print container slots`);
 
     const topPatterns = res.kit.patterns.slice(0, 3);
     assert.ok(topPatterns.length > 0, `"${q}" kit has no patterns`);
@@ -254,9 +254,9 @@ test('the rendered kit stays inside the stated size budget', () => {
     const res = lookup.find(q);
     assert.ok(res.kit, `"${q}" returned no kit`);
     const lines = render('find', res).split('\n');
-    const start = lines.findIndex((l) => l.startsWith('Template:'));
-    assert.ok(start >= 0, `"${q}" printed no Template line`);
-    const end = lines.findIndex((l, i) => i > start && /^(pattern\s|template\s|component\s|reference\s|token\s|icon\s|guide\s|not-here\s|Add to|These fill|Next)/.test(l));
+    const start = lines.findIndex((l) => l.startsWith('Container:'));
+    assert.ok(start >= 0, `"${q}" printed no Container line`);
+    const end = lines.findIndex((l, i) => i > start && /^(pattern\s|container\s|component\s|reference\s|token\s|icon\s|guide\s|not-here\s|Add to|These fill|Next)/.test(l));
     const kitText = lines.slice(start, end < 0 ? undefined : end).join('\n');
     assert.ok(kitText.length <= KIT_SIZE_BUDGET, `"${q}" kit exceeded size budget: ${kitText.length} > ${KIT_SIZE_BUDGET} characters`);
   }
@@ -286,8 +286,8 @@ test('a pattern page with no Best practices section degrades to the pointer alon
   assert.ok(!nextLine || !nextLine.startsWith('    '), `Overview with no rules did not degrade to pointer alone; followed by: ${nextLine}`);
 });
 
-test("a template's slot names are its content slots: settings and Planned rows are left out", async () => {
-  const { extractTemplateSlots } = await import('./lib/component-context.mjs');
+test("a container's slot names are its content slots: settings and Planned rows are left out", async () => {
+  const { extractContainerSlots } = await import('./lib/component-context.mjs');
   const table = [
     '| Slot or prop | Holds |',
     '| --- | --- |',
@@ -299,6 +299,6 @@ test("a template's slot names are its content slots: settings and Planned rows a
     '| `status` | Planned. Not built yet. |',
   ].join('\n');
   const record = { props: [{ name: 'trigger', type: 'node' }, { name: 'width', type: 'enum' }, { name: 'panel', type: 'node' }, { name: 'panelKind', type: 'enum' }, { name: 'rows', type: 'arrayOf' }] };
-  assert.deepEqual(extractTemplateSlots(table, record), ['trigger', 'panel', 'rows', 'docsOnly']);
-  assert.deepEqual(extractTemplateSlots(undefined, record), []);
+  assert.deepEqual(extractContainerSlots(table, record), ['trigger', 'panel', 'rows', 'docsOnly']);
+  assert.deepEqual(extractContainerSlots(undefined, record), []);
 });

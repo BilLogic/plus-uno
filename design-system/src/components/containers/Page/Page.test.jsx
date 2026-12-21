@@ -163,8 +163,8 @@ describe('Page surface', () => {
             </Page>,
         );
         const root = container.firstElementChild;
-        expect(root).toHaveClass('plus-template-page');
-        expect(root.className).toBe('plus-template-page');
+        expect(root).toHaveClass('plus-container-page');
+        expect(root.className).toBe('plus-container-page');
         expect(screen.getByRole('heading', { level: 1, name: 'Sessions' })).toBeInTheDocument();
         expect(screen.getByText('Body')).toBeInTheDocument();
     });

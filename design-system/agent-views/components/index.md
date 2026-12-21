@@ -2,7 +2,7 @@
 <!-- Load when: building UI | Route: design-system/guidelines/overview.md -->
 # PLUS DS — Components
 
-> **CRITICAL**: Only use components and templates listed here. If it's not listed, it DOES NOT EXIST.
+> **CRITICAL**: Only use components and containers listed here. If it's not listed, it DOES NOT EXIST.
 
 Mirrors `design-system/src/components/`. Import from the barrel: `import { Button } from '@/components';`. Containers also import from `@/components` (§ Containers).
 

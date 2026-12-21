@@ -17,7 +17,7 @@
         "design-system/src/components/containers/Section/index.md",
         "design-system/src/components/text-and-data-display/Table/index.md"
       ],
-      "guides": ["page", "section", "table", "templates"],
+      "guides": ["page", "section", "table", "containers"],
       "scoring": "checker",
       "check": {
         "kind": "template",

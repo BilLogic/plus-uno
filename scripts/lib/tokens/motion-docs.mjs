@@ -15,7 +15,7 @@ import { MOTION_REGISTRY } from './motion-registry.mjs';
 import { MOTION_SEMANTICS } from './plan.mjs';
 
 /**
- * The registry row named `name`, or null. A template page and a component can
+ * The registry row named `name`, or null. A container page and a component can
  * share a name (Panel, Popup, Modal), so `tier` picks one; without it the
  * component's row wins, then any row of that name.
  */
@@ -25,7 +25,7 @@ export function motionRowOf(name, registry = MOTION_REGISTRY, tier = null) {
 }
 
 /** The order the Library groups rows in: the page-level moves first, then what they hold. */
-export const MOTION_TIERS = ['template', 'pattern', 'component'];
+export const MOTION_TIERS = ['container', 'pattern', 'component'];
 
 /** The 14 locked transition names from Foundations › Expression › Motion › Transitions, in page order. */
 export const MOTION_TRANSITIONS = Object.freeze([

@@ -655,8 +655,8 @@ export const PageInset1440 = {
     ),
     play: async ({ canvasElement }) => atViewport(1440, async () => {
         const { frame, surface } = parts(canvasElement);
-        const page = surface.querySelector('.plus-template-page');
-        const title = page.querySelector('.plus-template-page-title');
+        const page = surface.querySelector('.plus-container-page');
+        const title = page.querySelector('.plus-container-page-title');
         const pad = tokenLength(frame, '--page-pad');
         await expect(px(getComputedStyle(page).paddingLeft), 'the Page adds no pad inside a Frame').toBeCloseTo(0, 0);
         await expect(rect(title).left - rect(surface).left, 'content inset from the surface edge').toBeCloseTo(pad, 0);
@@ -3451,7 +3451,7 @@ const footerAt = (width) => ({
     render: () => <div style={{ height: HEIGHT }}><MultiStepTask count={5} start={0} /></div>,
     play: async ({ canvasElement }) => atViewport(width, async () => {
         const frame = canvasElement.querySelector('.plus-frame');
-        await waitFor(() => expect(canvasElement.querySelector('.plus-template-sidebar__inner'), `the Sidebar docks at ${width}, inner`).not.toBeNull());
+        await waitFor(() => expect(canvasElement.querySelector('.plus-container-sidebar__inner'), `the Sidebar docks at ${width}, inner`).not.toBeNull());
         await expect(canvasElement.querySelector('.plus-sidebar-account'), 'the inner Sidebar has no account row').toBeNull();
         const body = canvasElement.querySelector('[data-probe="task-body"]');
         const bar = canvasElement.querySelector('[data-probe="bar"]');
@@ -3482,7 +3482,7 @@ const exampleFooterAt = (width) => ({
     render: () => <div style={{ height: HEIGHT }}><FrameExample.MultiStepInnerSidebar /></div>,
     play: async ({ canvasElement }) => atViewport(width, async () => {
         const frame = canvasElement.querySelector('.plus-frame');
-        await waitFor(() => expect(canvasElement.querySelector('.plus-template-sidebar__inner'), `the Sidebar docks at ${width}, inner`).not.toBeNull());
+        await waitFor(() => expect(canvasElement.querySelector('.plus-container-sidebar__inner'), `the Sidebar docks at ${width}, inner`).not.toBeNull());
         await expect(canvasElement.querySelector('.plus-sidebar-account'), 'the inner Sidebar has no account row').toBeNull();
         const footer = within(canvasElement).getByRole('link', { name: 'Save and exit' }).closest('div[style*="--frame-footer-height"]');
         const hairline = tokenLength(frame, '--border-width-default');
@@ -3522,13 +3522,13 @@ const topBand = (crumbs) => ({
         const band = tokenLength(frame, '--frame-head-band');
         const centerY = (el) => rect(el).top + rect(el).height / 2 - rect(frame).top;
         const logoRow = await waitFor(() => {
-            const el = canvasElement.querySelector('.plus-template-sidebar__logo-row');
+            const el = canvasElement.querySelector('.plus-container-sidebar__logo-row');
             expect(el).not.toBeNull();
             return el;
         });
         const first = crumbs
             ? canvasElement.querySelector('.plus-frame__head')
-            : canvasElement.querySelector('.plus-template-page-title');
+            : canvasElement.querySelector('.plus-container-page-title');
         await expect(rect(logoRow).height, 'the logo row is the band tall').toBeCloseTo(band, 0);
         await expect(rect(first).height, 'the first line is the band tall').toBeCloseTo(band, 0);
         await expect(rect(logoRow).top - rect(frame).top, 'the band starts at the page pad').toBeCloseTo(tokenLength(frame, '--page-pad'), 0);
