@@ -1,7 +1,9 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { Button, ButtonItem, DropdownMenu, Select } from '@/components';
+import Button from '../../buttons/Button';
+import DropdownMenu, { ButtonItem } from '../../buttons/DropdownMenu';
+import Select from '../../forms-and-inputs/Select';
 import { expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/label-states.js';
 import { LiveAnatomy } from '@/storybook-docs/lib/template-page.jsx';
 import { fitsCanvas, leadersCrossNoOtherPart, markersLevelWithParts } from '@/storybook-docs/lib/anatomy-asserts.js';

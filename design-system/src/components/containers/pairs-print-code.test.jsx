@@ -8,12 +8,12 @@ import { CODE as pageCode } from './Page/PageCases.jsx';
 import { CODE as panelCode } from './Panel/PanelCases.jsx';
 import { CODE as popupCode } from './Popup/PopupCases.jsx';
 import { CODE as sectionCode, STORY_CODE as sectionStoryCode } from './Section/SectionCases.jsx';
-import { CODE as tableCode } from './Table/TableCases.jsx';
+import { CODE as tableCode } from '../text-and-data-display/Table/TableCases.jsx';
 
 /**
  * Every Do and Don't pair on the Section, Card, Table, Frame, Page, Modal,
  * Panel and Popup pages prints the code
- * a consumer writes: imports from react, `@/components` and `@/components`
+ * a consumer writes: imports from react and `@/components`
  * only, and nothing the docs add around an example.
  */
 
@@ -21,7 +21,7 @@ import { CODE as tableCode } from './Table/TableCases.jsx';
 const DOCS_ONLY = /\b[A-Z]\w*Case\b|storybook-docs|section-header|view-bar|SectionActions|ViewPills|FormatSwitch|HeaderSearch|StudentsTable|ScreenStage|InAppFrame|sb-unstyled|HeadingLevelContext|\b(inline|titleAs|triggerType)=|<DropdownMenu[^>]*\sopen\b|\bopen=\{true\}|\bisOpen\b|\bshow=(?!\{(?!true\b)\w+\})|\bdefaultShow\b/; // `show={open}` and `open={open}` are a Modal's and a PanelOverlay's own open state, consumer code
 /** A pair of hand-staged Panels (the Frame has one Panel area) prints no code, and says so. */
 const COMPOSITIONS = ['BesideAiPanel'];
-const ALLOWED = new Set(['react', '@/components', '@/templates']);
+const ALLOWED = new Set(['react', '@/components']);
 
 const pages = [
     ['Section', sectionCode],
@@ -56,7 +56,7 @@ describe.each(pages)('%s page printed code', (name, code) => {
 
     it('prints both sides of every Do and Don\'t pair', () => {
         if (name === 'Section stories') return;
-        const mdx = readFileSync(join(__dirname, name, `${name}.mdx`), 'utf8');
+        const mdx = readFileSync(name === 'Table' ? join(__dirname, '..', 'text-and-data-display', 'Table', 'Table.mdx') : join(__dirname, name, `${name}.mdx`), 'utf8');
         const pairs = mdx.split('<DoDontPair').slice(1).map((chunk) => chunk.split('\n/>')[0]);
         expect(pairs.length).toBeGreaterThan(0);
         for (const pair of pairs) {

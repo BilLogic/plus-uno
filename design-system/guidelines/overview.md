@@ -4,7 +4,7 @@ summary: The staged build — Container, Blocks, Pieces, Polish, Motion — and 
 
 # Building a PLUS screen
 
-A screen starts from a container (`@/templates`) and each choice from its pattern, built in five stages. A brief-shaped `ds_find` query (or three or more names) returns the kit for all five, with the nearest Flow as a worked example.
+A screen starts from a container (`@/components`) and each choice from its pattern, built in five stages. A brief-shaped `ds_find` query (or three or more names) returns the kit for all five, with the nearest Flow as a worked example.
 
 | Stage | Settles | Source |
 |---|---|---|

@@ -1,6 +1,14 @@
 import React, { useEffect, useState } from 'react';
 
-import { Avatar, Button, ButtonItem, DropdownMenu, FilterMenu, IconButton, Icon, LinkItem, Popup, PopupSelect, Section, initialsOf } from '@/components';
+import Avatar, { initialsOf } from '../../images-and-icons/Avatar';
+import Button from '../../buttons/Button';
+import DropdownMenu, { ButtonItem, LinkItem } from '../../buttons/DropdownMenu';
+import FilterMenu from '../../forms-and-inputs/FilterMenu';
+import IconButton from '../../buttons/IconButton';
+import Icon from '../../images-and-icons/Icon';
+import Popup from '../../overlays-and-layering/Popup';
+import PopupSelect from '../../forms-and-inputs/PopupSelect';
+import Section from '../Section';
 
 /**
  * The Popup container's examples: the real PLUS parts, each layer held open in a

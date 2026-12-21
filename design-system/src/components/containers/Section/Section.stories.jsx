@@ -2,16 +2,13 @@ import React from 'react';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { PageWidthContext } from '@/lib/pageWidth';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import {
-    Button,
-    EmptyState,
-    SearchField,
-    Toggle,
-    PANEL_STORAGE_KEY,
-    Card,
-    Section,
-    SECTION_DETAIL_FLOOR,
-} from '@/components';
+import Button from '../../buttons/Button';
+import EmptyState from '../../messaging/EmptyState';
+import SearchField from '../../forms-and-inputs/SearchField';
+import Toggle from '../../forms-and-inputs/Toggle';
+import { PANEL_STORAGE_KEY } from '../Frame';
+import Card from '../Card';
+import Section, { SECTION_DETAIL_FLOOR } from './';
 import { FRAME_LAYOUT } from '../Frame/frameLayout';
 import { useOwnWidth } from '../Frame/useOwnWidth';
 import { PAST_SESSIONS, SessionsTable, STUDENT_SESSION_CARDS, UPCOMING_SESSIONS } from '../Page/pageDemo.jsx';

@@ -1,18 +1,16 @@
 import React, { useState } from 'react';
 
-import {
-    Button,
-    Heading,
-    Icon,
-    IconButton,
-    PageHeader,
-    ProgressBar,
-    Sidebar,
-    Frame,
-    Card,
-    Page,
-    Section,
-} from '@/components';
+import Button from '../../buttons/Button';
+import Heading from '../../text-and-data-display/Heading';
+import Icon from '../../images-and-icons/Icon';
+import IconButton from '../../buttons/IconButton';
+import PageHeader from '../../layout-and-structure/PageHeader';
+import ProgressBar from '../../progress-and-loading/ProgressBar';
+import Sidebar from '../../navigation/Sidebar';
+import Frame from '../Frame';
+import Card from '../Card';
+import Page from './';
+import Section from '../Section';
 import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
 import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
 import { typeStyle } from '../../../storybook-docs/lib/type-style.js';

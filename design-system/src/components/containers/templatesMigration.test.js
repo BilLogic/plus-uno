@@ -55,7 +55,7 @@ describe('templates migration', () => {
 
     it('every coded container story sits under Components/Containers (Table, still coded here, under Text and data display)', () => {
         const stories = files.filter(
-            (f) => /\.stories\.jsx?$/.test(f) && /\/design-system\/src\/templates\//.test(f),
+            (f) => /\.stories\.jsx?$/.test(f) && /\/design-system\/src\/components\/containers\//.test(f),
         );
         expect(stories.length).toBeGreaterThan(5);
         const misplaced = stories.filter((f) => !/title:\s*['"`]Components\/(?:Containers|Text and data display)\//.test(readFileSync(f, 'utf8')));

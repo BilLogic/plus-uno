@@ -3,7 +3,8 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import { describe, expect, it, vi } from 'vitest';
-import { ButtonItem, DropdownMenu, Select } from '@/components';
+import DropdownMenu, { ButtonItem } from '../../buttons/DropdownMenu';
+import Select from '../../forms-and-inputs/Select';
 import Modal from '../Modal/Modal';
 import { PanelOverlay } from './Panel';
 

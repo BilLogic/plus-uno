@@ -1,17 +1,15 @@
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import {
-    Banner,
-    Button,
-    Link,
-    SearchField,
-    Sidebar,
-    Tabs,
-    Frame,
-    Card,
-    Section,
-    Page,
-} from '@/components';
+import Banner from '../../messaging/Banner';
+import Button from '../../buttons/Button';
+import Link from '../../navigation/Link';
+import SearchField from '../../forms-and-inputs/SearchField';
+import Sidebar from '../../navigation/Sidebar';
+import Tabs from '../../navigation/Tabs';
+import Frame from '../Frame';
+import Card from '../Card';
+import Section from '../Section';
+import Page from './';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { SlideViews } from '@/lib/navigationMotion';
 import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';

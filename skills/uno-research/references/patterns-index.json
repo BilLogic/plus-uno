@@ -64,7 +64,7 @@
       "rule": "Respect global table behavior and build tables on the Table container.",
       "references": [
         "design-system/src/styles/main.scss",
-        "design-system/src/templates/Table/Table.scss"
+        "design-system/src/components/text-and-data-display/Table/TableContainer.scss"
       ]
     },
     {

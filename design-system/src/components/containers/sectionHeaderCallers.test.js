@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 
 const SRC = resolve(__dirname, '..');
 const sources = execSync(
-    "git ls-files 'templates/*.jsx' 'storybook-docs/patterns/*.jsx' 'components/*.stories.jsx'",
+    "git ls-files 'components/containers/*.jsx' 'components/text-and-data-display/Table/*.jsx' 'storybook-docs/patterns/*.jsx' 'components/*.stories.jsx'",
     { cwd: SRC, encoding: 'utf8' },
 ).split('\n').filter((file) => file && !file.includes('.test.')).map((file) => resolve(SRC, file));
 

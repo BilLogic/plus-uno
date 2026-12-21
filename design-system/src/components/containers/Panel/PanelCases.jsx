@@ -4,7 +4,7 @@ import { CaseSurface } from '@/storybook-docs/lib/case-surface.jsx';
 import { FitStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { inlineModals } from '@/storybook-docs/lib/inline-modals.jsx';
 import { showCode } from '@/storybook-docs/lib/show-code.js';
-import { PanelOverlay } from '@/components';
+import { PanelOverlay } from './';
 import * as Example from './PanelExamples.jsx';
 import examplesSource from './PanelExamples.jsx?raw';
 

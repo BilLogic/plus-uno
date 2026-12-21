@@ -1,8 +1,11 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import Section from '../Section';
-import { DynamicTable, StaticTable, TableEmptyBox, TableFooterRow, TreeTable } from '@/components';
-import './Table.scss';
+import Section from '../../containers/Section';
+import DynamicTable from '../DynamicTable';
+import StaticTable from '../StaticTable';
+import TreeTable from '../TreeTable';
+import { TableEmptyBox, TableFooterRow } from './TableParts';
+import './TableContainer.scss';
 
 /** The three kinds of table the template arranges, by the name `kind` takes. */
 export const TABLE_KINDS = ['static', 'dynamic', 'tree'];

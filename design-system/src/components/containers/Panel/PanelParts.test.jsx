@@ -65,13 +65,3 @@ describe('Panel', () => {
     });
 });
 
-describe('Panel barrel', () => {
-    it('is exported once, from the templates barrel, and not from the components barrel', async () => {
-        const templates = await import('@/templates');
-        const components = await import('@/components');
-        expect(templates.PanelContainer).toBe(templates.Panel);
-        expect(templates.PanelHeader).toBeTypeOf('function');
-        expect(components.Panel).toBeUndefined();
-        expect(components.PanelContainer).toBeUndefined();
-    });
-});

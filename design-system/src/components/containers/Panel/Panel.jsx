@@ -5,7 +5,9 @@ import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
 import { useSurfaceLayer, pageLayerProps, getOverlayPortalRoot, useResolvedElement, openOverlayCount, closeDetails } from '@/lib/overlay';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { Heading, Icon, IconButton } from '@/components';
+import Heading from '../../text-and-data-display/Heading';
+import Icon from '../../images-and-icons/Icon';
+import IconButton from '../../buttons/IconButton';
 import { HeadingLevelContext } from '@/lib/headingLevel';
 import './Panel.scss';
 

@@ -1,7 +1,11 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
-import { Button, FilterButton, Icon, IconButton, Skeleton } from '@/components';
+import Button from '../../buttons/Button';
+import FilterButton from '../../buttons/FilterButton';
+import Icon from '../../images-and-icons/Icon';
+import IconButton from '../../buttons/IconButton';
+import Skeleton from '../../progress-and-loading/Skeleton';
 import { HeadingLevelContext, headingTag, useHeadingLevel } from '@/lib/headingLevel';
 import { AnimatePresence, HeightSurface } from '@/lib/heightMotion';
 import { FRAME_LAYOUT } from '../Frame/frameLayout';

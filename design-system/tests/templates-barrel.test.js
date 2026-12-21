@@ -1,31 +1,35 @@
 // @vitest-environment node
-/** The `@/templates` barrel: every coded template and the parts it is filled with. */
+/** The `@/components` barrel exports every container and Table and their parts; `@/templates` is gone. */
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import * as templates from '@/templates';
+import * as components from '@/components';
 
-describe('@/templates', () => {
-    it('exports every template under its name', () => {
+const ROOT = resolve(import.meta.dirname, '..', '..');
+
+describe('containers and Table in @/components', () => {
+    it('exports every container and Table under its name', () => {
         for (const name of ['Frame', 'Page', 'Section', 'Card', 'Table', 'Modal', 'Panel', 'Popup']) {
-            expect(templates[name], name).toBeDefined();
+            expect(components[name], name).toBeDefined();
         }
     });
 
-    it('carries the parts a template is filled with', () => {
+    it('carries the parts a container is filled with', () => {
         for (const name of ['PanelContainer', 'PanelBody', 'SECTION_DETAIL_FLOOR', 'MODAL_WIDTHS', 'TABLE_KINDS']) {
-            expect(templates[name], name).toBeDefined();
+            expect(components[name], name).toBeDefined();
         }
-    });
-
-    it('does not export AiChat: it is a component, imported from @/components', () => {
-        for (const name of ['AiChat', 'useAiChat', 'AI_CHAT_MODES', 'AI_CHAT_STORAGE_KEY']) {
-            expect(templates[name], name).toBeUndefined();
-        }
+        expect(components.PanelContainer).toBe(components.Panel);
+        expect(components.PanelHeader).toBeTypeOf('function');
     });
 
     it('does not export the old template names', () => {
         for (const name of ['Section', 'Card', 'Table'].map((name) => `Pattern${name}`)) {
-            expect(templates[name], name).toBeUndefined();
+            expect(components[name], name).toBeUndefined();
         }
+    });
+
+    it('the old templates folder is gone', () => {
+        expect(existsSync(resolve(ROOT, 'design-system/src/templates'))).toBe(false);
     });
 });

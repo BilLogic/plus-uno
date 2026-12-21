@@ -1,6 +1,5 @@
 import React from 'react';
-import { Button, PageHeader } from '@/components';
-import { Frame, Page, Table } from '@/templates';
+import { Button, Frame, Page, PageHeader, Table } from '@/components';
 
 const ROWS = [
     { name: 'Jordan Blake', role: 'Tutor', status: 'Active' },

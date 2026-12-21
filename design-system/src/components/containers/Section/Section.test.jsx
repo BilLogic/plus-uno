@@ -407,7 +407,7 @@ describe('Section header rows', () => {
     });
 
     it('keeps the Primary\'s other props when it folds on a narrow page', async () => {
-        const { Button } = await import('@/components');
+        const { default: Button } = await import('../../buttons/Button');
         const actions = (
             <>
                 <Button text="Add students" iconBefore="plus" appearance="primary" href="/students/new" data-testid="add" aria-describedby="hint" />
@@ -437,7 +437,7 @@ describe('Section header rows', () => {
     });
 
     it('keeps the labeled Primary on a wide page and folds it to an icon-only primary on a narrow one', async () => {
-        const { Button } = await import('@/components');
+        const { default: Button } = await import('../../buttons/Button');
         const actions = <Button text="Add students" iconBefore="plus" appearance="primary" onClick={() => {}} />;
         const { unmount } = render(<Section title="Students" actions={actions}>Body</Section>);
         expect(screen.getByRole('button', { name: 'Add students' }), 'outside a Frame the page counts as wide').toHaveTextContent('Add students');
@@ -449,7 +449,7 @@ describe('Section header rows', () => {
     });
 
     it('follows the page width, not its own box: a narrow window outside a Frame stays wide', async () => {
-        const { Button } = await import('@/components');
+        const { default: Button } = await import('../../buttons/Button');
         const before = window.innerWidth;
         window.innerWidth = 600;
         try {

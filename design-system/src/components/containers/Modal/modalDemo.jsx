@@ -1,17 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import {
-    Button,
-    FooterActions,
-    ProgressTracker,
-    SectionMessage,
-    Skeleton,
-    TextField,
-    PanelBody,
-    PanelCloseAction,
-    PanelContainer,
-    PanelHeader,
-} from '@/components';
+import Button from '../../buttons/Button';
+import FooterActions from '../../buttons/FooterActions';
+import ProgressTracker from '../../progress-and-loading/ProgressTracker';
+import SectionMessage from '../../messaging/SectionMessage';
+import Skeleton from '../../progress-and-loading/Skeleton';
+import TextField from '../../forms-and-inputs/TextField';
+import { PanelBody, PanelCloseAction, PanelContainer, PanelHeader } from '../Panel';
 import Modal from './Modal.jsx';
 import Section from '../Section';
 import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';

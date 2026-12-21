@@ -3,24 +3,17 @@ import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import Modal, { MODAL_HEIGHTS, MODAL_WIDTHS, MODAL_WIDTH_PX } from './Modal';
-import {
-    Button,
-    ButtonItem,
-    ColorPicker,
-    DatePicker,
-    DropdownMenu,
-    FooterActions,
-    FlagGroup,
-    IconButton,
-    Popup,
-    Select,
-    Tooltip,
-    useFlagQueue,
-    PanelBody,
-    PanelCloseAction,
-    PanelContainer,
-    PanelHeader,
-} from '@/components';
+import Button from '../../buttons/Button';
+import DropdownMenu, { ButtonItem } from '../../buttons/DropdownMenu';
+import ColorPicker from '../../forms-and-inputs/ColorPicker';
+import DatePicker from '../../forms-and-inputs/DatePicker';
+import FooterActions from '../../buttons/FooterActions';
+import { FlagGroup, useFlagQueue } from '../../messaging/Flag';
+import IconButton from '../../buttons/IconButton';
+import Popup from '../../overlays-and-layering/Popup';
+import Select from '../../forms-and-inputs/Select';
+import Tooltip from '../../messaging/Tooltip';
+import { PanelBody, PanelCloseAction, PanelContainer, PanelHeader } from '../Panel';
 import { footerTracks } from '@/storybook-docs/lib/full-bleed-footer.jsx';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { probe, tokenLength } from '@/storybook-docs/lib/style-probes.js';
@@ -32,7 +25,7 @@ import { FormInModal } from '@/storybook-docs/patterns/Forms/formHosts.jsx';
 import { openOverlay } from '@/lib/overlay.js';
 import { BAR_TOKEN } from '@/storybook-docs/lib/multi-step-task.jsx';
 import * as Demo from './modalDemo.jsx';
-import { LONG_TUTOR, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '@/components/_internal/overflowPlays';
+import { LONG_TUTOR, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { fullSizeStory } from '@/storybook-docs/lib/full-size.jsx';
 import * as FullSizeCases from './ModalCases.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';

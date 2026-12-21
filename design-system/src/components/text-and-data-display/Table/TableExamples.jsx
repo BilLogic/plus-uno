@@ -1,6 +1,5 @@
 import React from 'react';
-import { DynamicTable, FilterButton, Icon, SearchField, StaticTable, TreeTable } from '@/components';
-import { Card, Section, Table } from '@/templates';
+import { Card, DynamicTable, FilterButton, Icon, SearchField, Section, StaticTable, Table, TreeTable } from '@/components';
 
 /**
  * The Table page's do and don't examples, as PLUS parts only: the composition
