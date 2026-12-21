@@ -110,7 +110,7 @@ export function measure(parts = {}) {
   const inChrome = (el) => Boolean(el.closest(CHROME));
   const selectorOf = (el) => {
     const one = (node) => {
-      // A generated id (`base-ui-_r_5u_`, `:r1:`) differs per render; a class names the part.
+      // A generated id (React's `useId`: `_r_5u_`, `:r1:`) differs per render; a class names the part.
       if (node.id && !/_r_|:r|\d{3,}/.test(node.id)) return `#${node.id}`;
       const classes = [...node.classList].filter((c) => !/^(css|sc)-|\d{3,}/.test(c)).slice(0, 2);
       return node.tagName.toLowerCase() + classes.map((c) => `.${CSS.escape(c)}`).join('');

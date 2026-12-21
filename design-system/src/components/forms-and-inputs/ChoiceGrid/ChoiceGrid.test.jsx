@@ -58,7 +58,7 @@ describe('ChoiceGrid', () => {
         expect(onLegacyChange).toHaveBeenLastCalledWith('clarity', 2);
     });
 
-    it('supports checkbox mode with onValueChange and legacy onChange', async () => {
+    it('supports checkbox mode with onValueChange and the deprecated onChange', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
         const onLegacyChange = vi.fn();
@@ -84,7 +84,7 @@ describe('ChoiceGrid', () => {
         expect(initial.clarity[2]).toBeUndefined();
     });
 
-    it('respects disabled, readOnly (focus without change), and legacy prop names', async () => {
+    it('respects disabled, and readOnly (focus without change)', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
 

@@ -444,7 +444,8 @@ test('get --section behavior returns the ui-sdk parts, states and events, and a 
   assert.match(modal, /\nStates: .*`open`/);
   assert.match(modal, /\nEvents: .*`onOpenChange`/);
   assert.doesNotMatch(modal, /## (Props|Usage)/);
-  assert.match(render('get', lookup.get(['Heading'], 'behavior')), /## behavior\n\nNone in the generated doc\./);
+  assert.match(render('get', lookup.get(['Heading'], 'behavior')), /## behavior\n\nNo ui-sdk part and nothing interactive of its own\./);
+  assert.match(render('get', lookup.get(['StaticTable'], 'behavior')), /## behavior\n\nNo ui-sdk part and nothing interactive of its own\./);
   assert.equal(lookup.get(['Modal'], 'behavior').records[0].behavior, sectionsOf(lookup.get(['Modal']).records[0].text, ['Behavior']));
 });
 

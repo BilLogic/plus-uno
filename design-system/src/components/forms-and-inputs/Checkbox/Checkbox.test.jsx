@@ -7,7 +7,7 @@ import Checkbox from './Checkbox';
 import Fieldset from '../Fieldset';
 
 describe('Checkbox', () => {
-    it('supports controlled and uncontrolled state, onCheckedChange, and legacy props', async () => {
+    it('supports controlled and uncontrolled state, onCheckedChange, and the deprecated onChange payload', async () => {
         const user = userEvent.setup();
         const onCheckedChange = vi.fn();
         const onLegacyChange = vi.fn();
