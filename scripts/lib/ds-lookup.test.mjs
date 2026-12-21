@@ -11,6 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { REPO_ROOT } from './corpus.mjs';
+import { sectionsOf } from './component-render.mjs';
 import ORIENTATION_FIXTURE from './__fixtures__/ds-orientation.mjs';
 import { INSTRUCTIONS, TOOLS, instructionsFor, toolsFor } from './ds-mcp-server.mjs';
 import { DS_INDEX, ORIENTATION, PATHS_REFUSAL, PathsRefused, createLookup, featuresOf, parseDsIndex, render, serializeDsIndex } from './ds-lookup.mjs';
@@ -435,6 +436,16 @@ test('a get section is that part of the same text', () => {
   assert.match(a11y, /^# Modal\n\nimport \{ Modal \} from '@\/templates';\n\n## Accessibility\n/);
   assert.ok(full.includes(a11y.slice(a11y.indexOf('## Accessibility'))));
   assert.doesNotMatch(full, /figma\.com|Next:/);
+});
+
+test('get --section behavior returns the ui-sdk parts, states and events, and a part-less component says so', () => {
+  const modal = render('get', lookup.get(['Modal'], 'behavior'));
+  assert.match(modal, /^# Modal\n\nimport \{ Modal \} from '@\/templates';\n\n## Behavior\n\nui-sdk: `react\/dialog`\./);
+  assert.match(modal, /\nStates: .*`open`/);
+  assert.match(modal, /\nEvents: .*`onOpenChange`/);
+  assert.doesNotMatch(modal, /## (Props|Usage)/);
+  assert.match(render('get', lookup.get(['Heading'], 'behavior')), /## Behavior\n\nNo ui-sdk part\./);
+  assert.equal(lookup.get(['Modal'], 'behavior').records[0].behavior, sectionsOf(lookup.get(['Modal']).records[0].text, ['Behavior']));
 });
 
 test('component lookups expose capped template and pattern back-edges in every answer', () => {
