@@ -1,7 +1,16 @@
 import React from 'react';
 
-import { Checkbox, DatePicker, RadioGroup, Select, TextArea, TextField, Toggle } from '@/components';
-import { Page, Section } from '@/templates';
+import {
+    Checkbox,
+    DatePicker,
+    RadioGroup,
+    Select,
+    TextArea,
+    TextField,
+    Toggle,
+    Page,
+    Section,
+} from '@/components';
 import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
 import { InAppFrame, RECORD_CRUMBS } from '@/storybook-docs/lib/template-demo.jsx';
 import { typeStyle } from '../../lib/type-style.js';

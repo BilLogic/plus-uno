@@ -36,7 +36,7 @@ function writeFixtureFacts(root, components) {
 function fakeFacts() {
   const answers = {
     Button: { kind: "component", import: "import { Button } from '@/components';", group: "forms", source: "x/Button.jsx", summary: null, aliasOf: null, props: [{ name: "appearance", type: "enum", required: false, default: "primary", values: ["primary", "subtle"], description: "long words", deprecated: null }] },
-    Card: { kind: "template", import: "import { Card } from '@/templates';", group: "Card", source: "p/Card.jsx", summary: "A raised container.", aliasOf: null, props: null },
+    Card: { kind: "template", import: "import { Card } from '@/components';", group: "Card", source: "p/Card.jsx", summary: "A raised container.", aliasOf: null, props: null },
   };
   return {
     manifests: {
@@ -44,7 +44,7 @@ function fakeFacts() {
       tokens: { tokens: [{ name: "--stack-md", tier: "semantic", group: "Ladder Semantics", value: "var(--space-050)", intent: "Gap between items." }] },
     },
     lookup: (name) => ({ name, status: "exists", ...answers[name] }),
-    barrels: { "@/components": new Set(["Button", "BUTTON_SIZES"]), "@/templates": new Set(["Card"]) },
+    barrels: { "@/components": new Set(["Button", "BUTTON_SIZES", "Card"]) },
     retired: new Map([["--stack-xl", "--stack-lg"]]),
   };
 }
@@ -65,7 +65,7 @@ describe("the baked DS facts", () => {
       },
       { name: "Card", kind: "template", group: "Card", source: "p/Card.jsx", summary: "A raised container." },
     ]);
-    assert.deepEqual(baked.barrels, { "@/components": ["BUTTON_SIZES", "Button"], "@/templates": ["Card"] });
+    assert.deepEqual(baked.barrels, { "@/components": ["BUTTON_SIZES", "Button", "Card"] });
     assert.deepEqual(baked.tokens, [["--stack-md", "semantic", 0, "var(--space-050)", "Gap between items."]]);
     assert.deepEqual(baked.tokenGroups, ["Ladder Semantics"]);
     assert.deepEqual(baked.inventions.components, [{ not: "Tile", use: ["Card"], why: "a template" }]);
@@ -74,11 +74,16 @@ describe("the baked DS facts", () => {
 
   it("keeps an import line only where the barrels would give another one", () => {
     const facts = fakeFacts();
-    // In both barrels, as Section is: the first barrel is not where it is imported from.
-    facts.barrels["@/components"].add("Card");
     const [button, card] = bakeFacts(facts, { inventions: INVENTIONS }).components;
+    // Both names are imported from the one barrel, so neither carries a line of its own.
     assert.equal("import" in button, false);
-    assert.equal(card.import, "import { Card } from '@/templates';");
+    assert.equal("import" in card, false);
+
+    // A name whose import differs from what the barrel gives keeps its own line.
+    const lookup = facts.lookup;
+    facts.lookup = (name) => (name === "Card" ? { ...lookup(name), import: "import Card from 'x/Card';" } : lookup(name));
+    const [, kept] = bakeFacts(facts, { inventions: INVENTIONS }).components;
+    assert.equal(kept.import, "import Card from 'x/Card';");
   });
 
   it("renders a typed module the Worker imports", () => {

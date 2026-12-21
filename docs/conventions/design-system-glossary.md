@@ -19,7 +19,7 @@ The group a component is filed under in Storybook and in `design-system/src/comp
 _Avoid_: "Labels", "Layout and structure", "Overlays and layering", "Status indicators" and "Loading" as categories (retired)
 
 **Container**:
-A component whose main job is holding and arranging other components, with rules about what goes inside: **Frame**, **Page**, **Section**, **Card**, **Modal**, **Panel** and **Popup**. The check: a container draws its own box (background, padding, rounded corners or shadow) and takes different kinds of things inside it; a group of one kind of part (Button group, Tag group, Checkbox group) stays with that part. Its main props are areas for other components (`children`, `header`, `footer`, `actions`), not items, rows or a label, so **Table** (its job is showing data), Carousel and Fieldset are components. Modal, Panel and Popup are the overlays. A container carries two kinds of rules: the nesting order (Frame holds Page, Page holds Section, Section holds Card; Modal, Panel and Popup open on top of the page, outside any Card) and each **Slot**'s accepts list. A form is a `Fieldset` of fields in one of these hosts. How pieces sit in one container goes on that container's page; a rule that holds across two or more containers is a **Pattern**. Containers are the first category under Components in Storybook. The code folder is still `design-system/src/templates/` and the import is `@/templates`.
+A component whose main job is holding and arranging other components, with rules about what goes inside: **Frame**, **Page**, **Section**, **Card**, **Modal**, **Panel** and **Popup**. The check: a container draws its own box (background, padding, rounded corners or shadow) and takes different kinds of things inside it; a group of one kind of part (Button group, Tag group, Checkbox group) stays with that part. Its main props are areas for other components (`children`, `header`, `footer`, `actions`), not items, rows or a label, so **Table** (its job is showing data), Carousel and Fieldset are components. Modal, Panel and Popup are the overlays. A container carries two kinds of rules: the nesting order (Frame holds Page, Page holds Section, Section holds Card; Modal, Panel and Popup open on top of the page, outside any Card) and each **Slot**'s accepts list. A form is a `Fieldset` of fields in one of these hosts. How pieces sit in one container goes on that container's page; a rule that holds across two or more containers is a **Pattern**. Containers are the first category under Components in Storybook. The code folder is `design-system/src/components/containers/` and the import is `@/components`.
 _Avoid_: "template" for this layer (most systems mean a whole-page layout by it), "starter", "page template" for the **Frame** alone
 
 **Frame**:
@@ -83,7 +83,7 @@ The component (`@/components`) for the dialog panel itself: header (title, close
 _Avoid_: "PatternModal"
 
 **Modal**:
-The container (`@/templates`) for content that takes over the screen until it is closed: a **Dialog** on the **Blanket** with modal behavior on ui-sdk (portal, focus trap, Escape, scroll lock). A follow-up decision swaps the same Modal's content for its confirm view, and one Modal is open at a time.
+The container (`@/components`) for content that takes over the screen until it is closed: a **Dialog** on the **Blanket** with modal behavior on ui-sdk (portal, focus trap, Escape, scroll lock). A follow-up decision swaps the same Modal's content for its confirm view, and one Modal is open at a time.
 _Avoid_: "Modal dialog" for the container, "ModalDialog", "PatternModal", "popup" for a blocking dialog
 
 **Part**:
@@ -101,11 +101,11 @@ A component group name, identical in Figma pages, Storybook and code folders, su
 _Avoid_: "Actions", "group" for a category
 
 **Table**:
-The container (`@/templates`) for how a table sits on a page: a **Section** whose header carries the title and toolbar, then one of the three table kinds, the footer (range, page size, Pagination) and the empty state box when there are no rows. It takes a `kind` (`static`, `dynamic` or `tree`) or the table itself, and holds the type guidance as its chooser. There is one Table container and three table components; the base table and its parts (`TableRow`, `TableCell`, `HeadCell`, `TableFooter`, `TableMessageRow`, `TableSummaryRow`, `TableBulkActions`) are shared by all three.
+The container (`@/components`) for how a table sits on a page: a **Section** whose header carries the title and toolbar, then one of the three table kinds, the footer (range, page size, Pagination) and the empty state box when there are no rows. It takes a `kind` (`static`, `dynamic` or `tree`) or the table itself, and holds the type guidance as its chooser. There is one Table container and three table components; the base table and its parts (`TableRow`, `TableCell`, `HeadCell`, `TableFooter`, `TableMessageRow`, `TableSummaryRow`, `TableBulkActions`) are shared by all three.
 _Avoid_: "Table component" for the container, "table pattern"
 
 **Static table**:
-A fixed grid people read, with nothing to act on: a link in a cell is fine, and rows rest or are highlighted. Which table type to use is `design-system/src/templates/Table/index.md` § Type guidance.
+A fixed grid people read, with nothing to act on: a link in a cell is fine, and rows rest or are highlighted. Which table type to use is `design-system/src/components/text-and-data-display/Table/index.md` § Type guidance.
 _Avoid_: "basic table", bare "table" for this type
 
 **Dynamic table**:

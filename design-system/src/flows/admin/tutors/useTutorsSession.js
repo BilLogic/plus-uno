@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useDrillStack } from '@/templates';
+import { useDrillStack } from '@/components';
 
 import {
     ALL_FILTERS,

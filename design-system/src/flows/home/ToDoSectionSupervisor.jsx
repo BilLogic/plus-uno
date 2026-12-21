@@ -13,8 +13,8 @@ import {
     Skeleton,
     Tag,
     Tile,
+    Section,
 } from '@/components';
-import { Section } from '@/templates';
 
 import {
     DEFAULT_SUPERVISOR_TODO_ITEMS,

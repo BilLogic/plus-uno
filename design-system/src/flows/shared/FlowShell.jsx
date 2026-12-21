@@ -1,8 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { FooterActions } from '@/components';
-import { Frame, FrameToggle, Page } from '@/templates';
+import { FooterActions, Frame, FrameToggle, Page } from '@/components';
 
 /** The footer's actions line up with the page above them, at reading width. */
 const FOOTER_ACTIONS_STYLE = { inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' };

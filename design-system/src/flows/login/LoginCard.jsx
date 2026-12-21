@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Link, SectionMessage, Separator } from '@/components';
-import { Card } from '@/templates';
+import { Button, Link, SectionMessage, Separator, Card } from '@/components';
 
 /**
  * The log-in Card: one primary raised Card with the ways in (Google, Clever, Try a demo),

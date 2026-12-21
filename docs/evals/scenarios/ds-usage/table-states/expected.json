@@ -10,12 +10,12 @@
       "screen": "Student roster table view",
       "template": "Page + Section + Table",
       "variant": "Page · Default / Section · Default / Table · Dynamic table",
-      "page": "design-system/src/templates/Table/index.md",
+      "page": "design-system/src/components/text-and-data-display/Table/index.md",
       "section": "Parts",
       "pages": [
-        "design-system/src/templates/Page/index.md",
-        "design-system/src/templates/Section/index.md",
-        "design-system/src/templates/Table/index.md"
+        "design-system/src/components/containers/Page/index.md",
+        "design-system/src/components/containers/Section/index.md",
+        "design-system/src/components/text-and-data-display/Table/index.md"
       ],
       "guides": ["page", "section", "table", "templates"],
       "scoring": "checker",
@@ -75,7 +75,7 @@
     {
       "id": "table-in-card",
       "placement": "Table inside a Card",
-      "page": "design-system/src/templates/Table/index.md",
+      "page": "design-system/src/components/text-and-data-display/Table/index.md",
       "section": "Put a plain table in a Section.",
       "scoring": "checker",
       "check": {

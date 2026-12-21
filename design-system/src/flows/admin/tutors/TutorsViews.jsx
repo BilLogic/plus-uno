@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { DrillStack } from '@/templates';
+import { DrillStack } from '@/components';
 
 import { TutorsPageBody } from './TutorsPage.jsx';
 import { TutorRecordPageBody } from './TutorRecordPage.jsx';

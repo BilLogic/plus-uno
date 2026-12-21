@@ -13,7 +13,7 @@
  * (`scripts/lib/tokens/plan.mjs`).
  *
  * WHAT IT READS. Every tracked `.scss .css .jsx .js` file under
- * `design-system/src/components`, `design-system/src/templates`,
+ * `design-system/src/components` (the containers folder included),
  * the shared UI roots (`SHARED_UI_ROOTS`, `scripts/lib/ds-facts.mjs`),
  * `design-system/src/dataviz`, `design-system/src/storybook-docs` and `design-system/src/styles`, by
  * `git ls-files`; tests are skipped. The token definitions live in
@@ -41,7 +41,6 @@ export { REPO_ROOT };
 
 export const SEARCH_ROOTS = [
   'design-system/src/components',
-  'design-system/src/templates',
   ...SHARED_UI_ROOTS,
   'design-system/src/dataviz',
   'design-system/src/storybook-docs',

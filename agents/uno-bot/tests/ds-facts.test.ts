@@ -88,11 +88,11 @@ test("'does PLUS have a card?' resolves to the Card container and its import, fr
   assert.equal(answer.name, "Card");
   assert.equal(answer.status, "exists");
   assert.equal(answer.kind, "template");
-  assert.equal(answer.import, "import { Card } from '@/templates';");
+  assert.equal(answer.import, "import { Card } from '@/components';");
   // A name matched in another case reads the same record.
   const old = facts.find("CARD").answer;
   assert.equal(old.status, "exists");
-  assert.equal("import" in old ? old.import : null, "import { Card } from '@/templates';");
+  assert.equal("import" in old ? old.import : null, "import { Card } from '@/components';");
 });
 
 test("a name matched in another case is found, and a miss offers the names that contain it", () => {
@@ -138,7 +138,7 @@ test("github_read's lookup answers 'does PLUS have a card?' from the bundle, wit
   assert.equal(deps.calls, 0);
   assert.equal(out.ok, true);
   assert.equal(out.answer.status, "exists");
-  assert.equal(out.answer.import, "import { Card } from '@/templates';");
+  assert.equal(out.answer.import, "import { Card } from '@/components';");
 });
 
 test("github_read's lookup answers a prop and a token role from the bundle", async () => {

@@ -1,8 +1,15 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Flag, FlagGroup, Heading, Icon, PageHeader, Sidebar, StatusTag } from '@/components';
 import {
+    Button,
+    Flag,
+    FlagGroup,
+    Heading,
+    Icon,
+    PageHeader,
+    Sidebar,
+    StatusTag,
     Frame,
     Page,
     PanelBody,
@@ -14,7 +21,7 @@ import {
     PanelOverlay,
     PanelSubheader,
     PanelUpAction,
-} from '@/templates';
+} from '@/components';
 
 import FlagsTable, { formatDay, pageOf, visibleRecordings } from './FlagsTable.jsx';
 import { DEFAULT_FILTERS, INBOX_COUNT, SUPERVISOR_ACCOUNT, SUPERVISOR_SIDEBAR_GROUPS } from './fixtures.js';

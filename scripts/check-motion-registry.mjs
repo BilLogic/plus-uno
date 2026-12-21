@@ -98,7 +98,8 @@ export function patternPages(repoRoot = REPO_ROOT) {
 const ratchetFor = (repoRoot) => openRatchet({ file: BASELINE, repoRoot });
 const asRecord = (names) => Object.fromEntries([...names].sort().map((n) => [n, 1]));
 const unregistered = (components, registry) => {
-  const rows = new Set(registry.filter((r) => r.tier === 'component').map((r) => r.name));
+  // A container is in the components list now and keeps its template-tier row (Frame, Page, Section, Card, Modal, Panel, Table).
+  const rows = new Set(registry.filter((r) => r.tier === 'component' || r.tier === 'template').map((r) => r.name));
   return components.filter((c) => !rows.has(c));
 };
 

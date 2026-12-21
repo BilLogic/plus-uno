@@ -3,9 +3,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
-import { Button, DropdownMenu } from '@/components';
+import { Button, DropdownMenu, Modal } from '@/components';
 import { ButtonItem, CheckboxItem, CustomItem, LinkItem, RadioItem, Section } from '@/lib/menu';
-import { Modal } from '@/templates';
 import { OverlayContainer } from '@/lib/overlay';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import Menubar from './Menubar';

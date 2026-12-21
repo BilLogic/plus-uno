@@ -26,13 +26,13 @@ describe('reduced motion', () => {
     });
 
     it('Section keeps no reduced-motion block of its own; its chevron uses the shared no-travel mixin', () => {
-        const css = read('templates/Section/Section.scss');
+        const css = read('components/containers/Section/Section.scss');
         expect(css).not.toMatch(/prefers-reduced-motion/);
         expect(css).toMatch(/@include no-travel\(/);
     });
 
     it('Frame fades its Sidebar and Panel under reduced motion instead of cutting', () => {
-        const css = read('templates/Frame/Frame.scss');
+        const css = read('components/containers/Frame/Frame.scss');
         const mixin = css.slice(css.indexOf('@mixin frame-space-motion'), css.indexOf('.plus-frame__sidebar--docked { @include'));
         expect(mixin).not.toMatch(/animation:\s*none/);
         expect(mixin).toMatch(/\[data-reduced='true'\]\[data-entering='true'\][^{]*\{\s*animation:\s*plus-overlay-fade var\(--ds-motion-appearance-fast-duration\)/);
@@ -92,7 +92,7 @@ describe('reduced motion', () => {
         'components/forms-and-inputs/TreeSelect/TreeSelect.scss',
         'components/text-and-data-display/Accordion/Accordion.scss',
         'components/navigation/Sidebar/Sidebar.scss',
-        'templates/Section/Section.scss',
+        'components/containers/Section/Section.scss',
     ];
     const isReduced = (node) => node.type === 'atrule' && node.name === 'media' && /prefers-reduced-motion:\s*reduce/.test(node.params);
     const moves = (rule) => rule.nodes.some((d) => d.type === 'decl' && d.prop === 'transition' && /\btransform\b/.test(d.value));

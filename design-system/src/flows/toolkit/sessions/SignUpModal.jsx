@@ -1,8 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 
-import { CloseButton, Facts, SectionMessage } from '@/components';
-import { Modal } from '@/templates';
+import { CloseButton, Facts, SectionMessage, Modal } from '@/components';
 
 import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';
 import { formatRowTime } from './sessionTimes.js';

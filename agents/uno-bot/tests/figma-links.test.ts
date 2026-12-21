@@ -72,7 +72,7 @@ const REGISTRY: DevLinkRegistry = {
     },
     Card: {
       code: {
-        source: "design-system/src/templates/Card/Card.jsx",
+        source: "design-system/src/components/containers/Card/Card.jsx",
         storybookId: "components-containers-card--docs",
       },
       figma: { fileKey: SPECS, sets: [{ componentSetNodeId: "10661:10292" }] },
@@ -265,7 +265,7 @@ describe("only registry components", () => {
     assert.deepEqual(
       chip.map((l) => [l.name, l.url]),
       [
-        ["Code (plus-uno): Card", "https://github.com/BilLogic/plus-uno/blob/main/design-system/src/templates/Card/Card.jsx"],
+        ["Code (plus-uno): Card", "https://github.com/BilLogic/plus-uno/blob/main/design-system/src/components/containers/Card/Card.jsx"],
         ["Storybook: Card", "https://plus-uno.netlify.app/storybook/?path=/docs/components-containers-card--docs"],
       ],
     );

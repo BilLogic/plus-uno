@@ -10,8 +10,11 @@ import {
     Sidebar,
     Skeleton,
     Tabs,
+    Card,
+    Frame,
+    Page,
+    Section,
 } from '@/components';
-import { Card, Frame, Page, Section } from '@/templates';
 
 import AlsoAssignedTable from './AlsoAssignedTable';
 import { INBOX_COUNT, LESSONS_COUNT, SKILL_GROUPS, TUTOR } from './fixtures';

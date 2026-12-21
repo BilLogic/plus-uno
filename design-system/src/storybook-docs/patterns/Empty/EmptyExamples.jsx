@@ -1,6 +1,14 @@
 import React, { useState } from 'react';
-import { Button, DynamicTable, EmptyState, Pagination, SearchField, StaticTable, Tabs } from '@/components';
-import { Section } from '@/templates';
+import {
+    Button,
+    DynamicTable,
+    EmptyState,
+    Pagination,
+    SearchField,
+    StaticTable,
+    Tabs,
+    Section,
+} from '@/components';
 
 /**
  * The Empty page's do and don't examples, as PLUS parts only. Show code prints

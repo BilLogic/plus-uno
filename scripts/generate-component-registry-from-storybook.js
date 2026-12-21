@@ -11,8 +11,8 @@
  *
  * Source of truth (patterns): design-system/figma/patterns.json. Templates are
  * the layout/composition layer — Figma component sets bound to a `size /
- * semantics` token family. Each is exported from `@/templates`
- * (`design-system/src/templates/index.js`); they live in their own registry
+ * semantics` token family. Each is exported from `@/components`
+ * (`design-system/src/components/index.js`); they live in their own registry
  * section because their MDX files do not carry `figmaMeta`.
  *
  * This script scans both and emits a single generated artifact:
@@ -205,7 +205,7 @@ function buildRegistry(entries, patterns) {
     note: 'DO NOT EDIT BY HAND. Components come from each component MDX `export const figmaMeta`; templates come from design-system/figma/patterns.json. Run `npm run generate:component-registry` to regenerate.',
     figmaFile: CANONICAL_FILE,
     components,
-    // Layout/composition layer: the templates exported from `@/templates`, kept
+    // Layout/composition layer: the containers exported from `@/components`, kept
     // separate from `components` because their MDX files do not carry `figmaMeta`.
     patterns,
   };

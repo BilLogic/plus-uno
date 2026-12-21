@@ -1,9 +1,8 @@
 import React, { useId } from 'react';
 import PropTypes from 'prop-types';
 
-import { BarChart, LineChart, StackedBarChart } from '@/components';
+import { BarChart, LineChart, StackedBarChart, Card, Section } from '@/components';
 import { chartPalette, CHART_BAR_HEIGHT, CHART_LIST_GAP, CHART_LIST_LINE_HEIGHT, CHART_TRACK_THICKNESS } from '@/dataviz';
-import { Card, Section } from '@/templates';
 
 const column = (gapVar) => ({ display: 'flex', flexDirection: 'column', gap: `var(${gapVar})` });
 const subtle = { color: 'var(--ds-text-subtle)' };

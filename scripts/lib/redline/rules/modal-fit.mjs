@@ -16,7 +16,7 @@ export default {
   id: 'modal-fit',
   description: "A Modal keeps the Blanket's pads (--blanket-pad-x at the sides, --blanket-pad-y above and below, lower on a short screen); its body is at least --modal-body-min-height tall.",
   severity: 'report',
-  source: 'design-system/src/templates/Modal/Modal.mdx § Sizes and § Blanket',
+  source: 'design-system/src/components/containers/Modal/Modal.mdx § Sizes and § Blanket',
   judge({ elements, height }, { modal }) {
     if (!modal) return [];
     const index = indexById(elements);

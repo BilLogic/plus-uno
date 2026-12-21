@@ -12,7 +12,7 @@ import {
     CommandShortcut,
 } from '@ui-sdk/react/command';
 import { useShortcut } from '@ui-sdk/react/shortcuts';
-import Modal from '@/templates/Modal';
+import Modal from '../../containers/Modal';
 import OptionRow from '@/lib/menu/OptionRow';
 import { useAgentLayer } from '@/lib/agentLayer';
 import SearchBox from '../../forms-and-inputs/SearchField/SearchBox';

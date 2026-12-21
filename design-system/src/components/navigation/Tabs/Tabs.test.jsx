@@ -13,7 +13,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import Tabs from './Tabs';
 import Dialog from '@/components/messaging/Dialog';
-import Frame from '@/templates/Frame/Frame';
+import Frame from '../../containers/Frame/Frame';
 import { PageWidthContext } from '@/lib/pageWidth';
 
 const renderTabs = (props = {}) =>

@@ -550,13 +550,17 @@ export function nameClashFindings({ pages }) {
   return found;
 }
 
+/** The story files of the container pages and the Table page, whose page title is also the folder of their other stories. */
+const DOCS_FIRST_PAGE_FILE = /^design-system\/src\/components\/(?:containers\/|text-and-data-display\/Table\/Table\.stories\.)/;
+
 const inputs = byRoot((repoRoot) => {
   const taxonomy = JSON.parse(fs.readFileSync(path.join(repoRoot, 'storybook.taxonomy.json'), 'utf8'));
   const tracked = trackedFiles(repoRoot);
   // A component folder is a folder that holds a tracked file: git tracks no empty directory.
   const folders = [...new Set(tracked.filter((rel) => rel.startsWith(COMPONENTS_DIR)).map((rel) => rel.slice(COMPONENTS_DIR.length).split('/')).filter((parts) => parts.length > 1).map(([folder]) => folder))].sort();
+  // The container pages and the Table page sit docs-first with their own stories in a folder below them, so rule 11 reads the other component pages.
   const stories = tracked
-    .filter((rel) => [COMPONENTS_DIR, ...SHARED_UI_ROOTS.map((root) => `${root}/`)].some((root) => rel.startsWith(root)) && /\.stories\.[jt]sx?$/.test(rel))
+    .filter((rel) => [COMPONENTS_DIR, ...SHARED_UI_ROOTS.map((root) => `${root}/`)].some((root) => rel.startsWith(root)) && /\.stories\.[jt]sx?$/.test(rel) && !DOCS_FIRST_PAGE_FILE.test(rel))
     .map((rel) => ({ rel, title: readStorybookPage(repoRoot, rel).title }));
   const pages = tracked
     .filter((rel) => rel.startsWith('design-system/src/'))

@@ -97,7 +97,7 @@ Don't: The whole list loaded to page on the screen, when it is thousands of rows
 
 ## Related
 
-Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
+Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Table` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 

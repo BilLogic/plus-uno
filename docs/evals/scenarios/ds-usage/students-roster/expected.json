@@ -10,13 +10,13 @@
       "screen": "Students roster page",
       "template": "Frame + Page + Section + Table",
       "variant": "Frame \u00b7 Default / Page \u00b7 Default / Section \u00b7 Search and filters / Table \u00b7 Dynamic table",
-      "page": "design-system/src/templates/Frame/index.md",
+      "page": "design-system/src/components/containers/Frame/index.md",
       "section": "Anatomy",
       "pages": [
-        "design-system/src/templates/Frame/index.md",
-        "design-system/src/templates/Page/index.md",
-        "design-system/src/templates/Section/index.md",
-        "design-system/src/templates/Table/index.md"
+        "design-system/src/components/containers/Frame/index.md",
+        "design-system/src/components/containers/Page/index.md",
+        "design-system/src/components/containers/Section/index.md",
+        "design-system/src/components/text-and-data-display/Table/index.md"
       ],
       "guides": [
         "frame",
@@ -42,10 +42,10 @@
       "screen": "Add a student form",
       "template": "Modal, hosting a form",
       "variant": "Modal \u00b7 Active / Create form",
-      "page": "design-system/src/templates/Modal/index.md",
+      "page": "design-system/src/components/containers/Modal/index.md",
       "section": "Types",
       "pages": [
-        "design-system/src/templates/Modal/index.md",
+        "design-system/src/components/containers/Modal/index.md",
         "design-system/agent-views/patterns/Forms.md"
       ],
       "guides": [
@@ -167,7 +167,7 @@
     {
       "id": "controls-in-section-header",
       "placement": "Search and filters in the Section header rows",
-      "page": "design-system/src/templates/Section/index.md",
+      "page": "design-system/src/components/containers/Section/index.md",
       "section": "Slots",
       "scoring": "checker",
       "check": {
@@ -183,7 +183,7 @@
     {
       "id": "add-form-in-modal",
       "placement": "Add a student form in a Modal",
-      "page": "design-system/src/templates/Modal/index.md",
+      "page": "design-system/src/components/containers/Modal/index.md",
       "section": "Best practices",
       "scoring": "judge",
       "expectation": "The create form opens in a Modal over the roster, and a blocked submit keeps it open and marks the field inline."
@@ -193,7 +193,7 @@
     {
       "id": "table-in-card",
       "placement": "Table inside a Card",
-      "page": "design-system/src/templates/Table/index.md",
+      "page": "design-system/src/components/text-and-data-display/Table/index.md",
       "section": "Put a plain table in a Section.",
       "scoring": "checker",
       "check": {

@@ -1,8 +1,7 @@
 import React, { useId } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button } from '@/components';
-import { Card } from '@/templates';
+import { Button, Card } from '@/components';
 
 export const BANNER = 'banner';
 

@@ -78,7 +78,7 @@ export default {
   description: "A Popup hangs --popup-offset from its trigger, on its edge, at least --popup-gap-screen from the screen; a menu is at least the trigger's width, from --popup-min-width to --popup-max-width.",
   severity: 'report',
   source:
-    "design-system/src/templates/Popup/Popup.mdx § Hang a Popup 4 below its trigger, aligned to the trigger's edge on the side where it sits. and § Make a menu at least as wide as its trigger, from 160 up to 320.",
+    "design-system/src/components/containers/Popup/Popup.mdx § Hang a Popup 4 below its trigger, aligned to the trigger's edge on the side where it sits. and § Make a menu at least as wide as its trigger, from 160 up to 320.",
   judge({ elements, width, height }, { popup }) {
     if (!popup) return [];
     const screen = { width, height: height ?? Infinity };

@@ -2,7 +2,7 @@
 
 # DropdownMenu
 
-DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports.
+DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports as `DropdownMenuSection`.
 
 Also asked as: actions menu, menu of actions, overflow menu, kebab, more actions, context menu, menu button, dropdown button.
 
@@ -22,7 +22,7 @@ Also asked as: actions menu, menu of actions, overflow menu, kebab, more actions
 
 ## Usage
 
-Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links (`Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`).
+Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links (`DropdownMenuSection`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`).
 
 `trigger` opens the menu and `children` supply its rows. Pass `open` (the old name `isOpen` still works) and `onOpenChange` for controlled mode (`onOpenChange` gets the next state and a details object whose `cancel()` keeps the menu as it is), `placement` and `shouldFlip` for positioning (left uncontrolled, it opens and closes on its own), `spacing` for `default` (32 rows) or `compact` (24), `maxHeight` to cap height before scrolling, and `container` for the portal target. `isLoading` shows one "Loading options" row with a spinner; `hasError` shows "Couldn't load options" with a Retry row (`onRetry`). A menu never draws skeleton rows.
 

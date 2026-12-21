@@ -12,8 +12,8 @@ import {
     Sidebar,
     Skeleton,
     VisuallyHidden,
+    StepStage,
 } from '@/components';
-import { StepStage } from '@/templates';
 
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';

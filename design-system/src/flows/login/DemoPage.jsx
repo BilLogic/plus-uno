@@ -1,8 +1,7 @@
 import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Illustration, RadioGroup, VisuallyHidden } from '@/components';
-import { Card } from '@/templates';
+import { Button, Illustration, RadioGroup, VisuallyHidden, Card } from '@/components';
 import LoginPage from './LoginPage.jsx';
 
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */

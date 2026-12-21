@@ -1,6 +1,5 @@
 // A prototype that stays inside the design system.
-import { Button, SectionMessage, Sidebar } from '@/components';
-import { Frame } from '@/templates';
+import { Button, Frame, SectionMessage, Sidebar } from '@/components';
 import './App.scss';
 
 export default function App() {

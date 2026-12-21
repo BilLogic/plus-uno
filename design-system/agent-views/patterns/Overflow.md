@@ -175,7 +175,7 @@ Don't: A fade over the list, hiding how much is there; the fade is staged here, 
 From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#Overflow`.
 
 ```jsx
-import { Section } from '@/templates';
+import { Section } from '@/components';
 
 function OverflowExample() {
     return (

@@ -1,7 +1,6 @@
 import React from 'react';
 
-import { Button, CountTag, Tabs, TextField } from '@/components';
-import { Card } from '@/templates';
+import { Button, CountTag, Tabs, TextField, Card } from '@/components';
 
 /**
  * Known-bad screens for the redline check (`npm run redline`). Each story

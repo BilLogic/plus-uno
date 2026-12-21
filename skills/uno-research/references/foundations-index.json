@@ -36,21 +36,21 @@
       "name": "card",
       "token_scope": "--card-*",
       "typical_locations": [
-        "design-system/src/templates/Card/"
+        "design-system/src/components/containers/Card/"
       ]
     },
     {
       "name": "section",
       "token_scope": "--section-*",
       "typical_locations": [
-        "design-system/src/templates/Section/"
+        "design-system/src/components/containers/Section/"
       ]
     },
     {
       "name": "table",
       "token_scope": "--table-*",
       "typical_locations": [
-        "design-system/src/templates/Table/"
+        "design-system/src/components/text-and-data-display/Table/"
       ]
     },
     {
@@ -58,13 +58,13 @@
       "token_scope": "--modal-*",
       "typical_locations": [
         "design-system/src/components/messaging/Dialog/",
-        "design-system/src/templates/Modal/"
+        "design-system/src/components/containers/Modal/"
       ]
     },
     {
       "name": "page",
       "typical_locations": [
-        "design-system/src/templates/Page/"
+        "design-system/src/components/containers/Page/"
       ]
     }
   ],
@@ -74,7 +74,7 @@
     "section": "Major page region.",
     "table": "Structured tabular layout.",
     "modal": "Overlay dialog surface.",
-    "template": "Higher-level composition (Frame, Page, Section, Card, Table, overlays) in design-system/src/templates."
+    "template": "Higher-level composition (Frame, Page, Section, Card, Table, overlays) in design-system/src/components/containers."
   },
   "token_prefixes": [
     "--ds-*",

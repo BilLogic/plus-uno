@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import Blanket from '@/templates/Modal/Blanket';
+import Blanket from '@/components/containers/Modal/Blanket';
 
 const PADDING = {
     md: 'var(--pad-y-md) var(--pad-x-md)',

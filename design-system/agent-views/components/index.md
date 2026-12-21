@@ -4,7 +4,7 @@
 
 > **CRITICAL**: Only use components and templates listed here. If it's not listed, it DOES NOT EXIST.
 
-Mirrors `design-system/src/components/`. Import from the barrel: `import { Button } from '@/components';`. Containers import from `@/templates` (§ Containers).
+Mirrors `design-system/src/components/`. Import from the barrel: `import { Button } from '@/components';`. Containers also import from `@/components` (§ Containers).
 
 This index is the existence list. Each entry links to its generated doc — props, variants, tokens touched — derived from source.
 
@@ -39,7 +39,7 @@ Names agents reach for that this system does not have, or has retired. Write the
 | `Dropdown` | `Select`, `DropdownMenu` (Select picks a value; DropdownMenu runs an action) |
 | `Chip` | `Tag` |
 | `Loader` | `Spinner`, `Skeleton` |
-| `Drawer` | `Panel` (a floating Panel, from `@/templates`) |
+| `Drawer` | `Panel` (a floating Panel, from `@/components`) |
 | `SectionToolbar` | `Section` |
 | `Section.Toolbar` | `Section` |
 
@@ -83,19 +83,19 @@ Names agents reach for that this system does not have, or has retired. Write the
 
 ## Containers: start a page, section, card or overlay here
 
-A container holds and arranges other components: it owns the frame (fill, pad, radius, elevation) and leaves you slots to fill. Build a page or a container from these before writing a `div` with its own flex or grid. Each one's props are on its page (linked) and in its source.
+A container holds and arranges other components: it owns the frame and leaves you slots to fill. Build a page or a container from these before writing a `div` with its own flex or grid.
 
 | Group | Name | Import | Reach for it when |
 |---|---|---|---|
-| Shell | [`Frame`](../../src/templates/Frame/Frame.mdx) | `import { Frame } from '@/templates';` | Every full page starts in the app frame: the Sidebar beside the Page, with the AI panel as its own region. Two types: default and bare. A multi-step task runs in the Sidebar's inner mode. |
-|   | [`Page`](../../src/templates/Page/Page.mdx) | `import { Page } from '@/templates';` | The content inside a Frame: a page header, then Sections on the 12-column grid. Three types: default, full width and reading. |
-| Blocks | [`Section`](../../src/templates/Section/Section.mdx) | `import { Section } from '@/templates';` | A span of the page grid under one heading: a header, a body, and an optional side, detail and footer. The header owns the title row, the views and the filters. |
-|   | [`Card`](../../src/templates/Card/Card.mdx) | `import { Card } from '@/templates';` | A container for one student, session, metric or other object, with slots for an image, header, body and footer. |
-| Overlays | [`Modal`](../../src/templates/Modal/Modal.mdx) | `import { Modal } from '@/templates';` | A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline. |
-|   | [`Panel`](../../src/templates/Panel/Panel.mdx) | `import { Panel } from '@/templates';` | A full-height layer with no Blanket. Details floats over the right of the Page at every width; Notifications, the Inbox, sits at the start beside the Sidebar. Two types: Details and Notifications. Only the AI panel docks, as a Frame region. |
-|   | [`Popup`](../../src/templates/Popup/Popup.mdx) | `import { Popup } from '@/components';` | A floating layer that hangs off its trigger and closes on an outside click. Six types: menu, profile menu, select list, content, filter menu and stacked filter menu. |
+| Shell | [`Frame`](../../src/components/containers/Frame/Frame.mdx) | `import { Frame } from '@/components';` | Every full page starts in the app frame: the Sidebar beside the Page, with the AI panel as its own region. Two types: default and bare. A multi-step task runs in the Sidebar's inner mode. |
+|   | [`Page`](../../src/components/containers/Page/Page.mdx) | `import { Page } from '@/components';` | The content inside a Frame: a page header, then Sections on the 12-column grid. Three types: default, full width and reading. |
+| Blocks | [`Section`](../../src/components/containers/Section/Section.mdx) | `import { Section } from '@/components';` | A span of the page grid under one heading: a header, a body, and an optional side, detail and footer. The header owns the title row, the views and the filters. |
+|   | [`Card`](../../src/components/containers/Card/Card.mdx) | `import { Card } from '@/components';` | A container for one student, session, metric or other object, with slots for an image, header, body and footer. |
+| Overlays | [`Modal`](../../src/components/containers/Modal/Modal.mdx) | `import { Modal } from '@/components';` | A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline. |
+|   | [`Panel`](../../src/components/containers/Panel/Panel.mdx) | `import { Panel } from '@/components';` | A full-height layer with no Blanket. Details floats over the right of the Page at every width; Notifications, the Inbox, sits at the start beside the Sidebar. Two types: Details and Notifications. Only the AI panel docks, as a Frame region. |
+|   | [`Popup`](../../src/components/containers/Popup/Popup.mdx) | `import { Popup } from '@/components';` | A floating layer that hangs off its trigger and closes on an outside click. Six types: menu, profile menu, select list, content, filter menu and stacked filter menu. |
 
-[`Table`](../../src/templates/Table/Table.mdx) (`import { Table } from '@/templates';`) is a Data display component, not a container. How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
+[`Table`](../../src/components/text-and-data-display/Table/Table.mdx) (`import { Table } from '@/components';`) is a Data display component, not a container. How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
 
 ## UI components (111)
 

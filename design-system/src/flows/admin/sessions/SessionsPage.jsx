@@ -1,8 +1,16 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, ButtonItem, DropdownMenu, Heading, PageHeader, Sidebar } from '@/components';
-import { Frame, Page } from '@/templates';
+import {
+    Button,
+    ButtonItem,
+    DropdownMenu,
+    Heading,
+    PageHeader,
+    Sidebar,
+    Frame,
+    Page,
+} from '@/components';
 
 import ApprovalsTable from './ApprovalsTable.jsx';
 import { AUTOMATED, CALL_OFFS, DECIDED, INBOX_COUNT, SUPERVISOR_ACCOUNT, sessionsSidebarGroups } from './fixtures.js';

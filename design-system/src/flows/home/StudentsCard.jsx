@@ -1,8 +1,17 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Avatar, EmptyState, Heading, Illustration, LinkButton, ProgressBar, Skeleton, useHeadingLevel } from '@/components';
-import { Card } from '@/templates';
+import {
+    Avatar,
+    EmptyState,
+    Heading,
+    Illustration,
+    LinkButton,
+    ProgressBar,
+    Skeleton,
+    useHeadingLevel,
+    Card,
+} from '@/components';
 
 import { LINK_OUTDENT } from '../shared/linkOutdent.js';
 

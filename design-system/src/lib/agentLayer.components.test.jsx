@@ -21,7 +21,7 @@ import {
     StatusTag,
     Tag,
 } from '@/components';
-import Card from '@/templates/Card/Card';
+import Card from '@/components/containers/Card/Card';
 
 afterEach(() => {
     cleanup();

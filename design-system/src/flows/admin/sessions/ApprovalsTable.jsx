@@ -21,8 +21,6 @@ import {
     VisuallyHidden,
     useFlagQueue,
     Illustration,
-} from '@/components';
-import {
     Modal,
     PanelBody,
     PanelCloseAction,
@@ -34,7 +32,7 @@ import {
     PanelSubheader,
     PanelUpAction,
     Table,
-} from '@/templates';
+} from '@/components';
 
 import { NO_HISTORY, SCOPE_OPTIONS, VIEW_OPTIONS } from './fixtures.js';
 import { formatTime } from '../../shared/sessionTimes.js';

@@ -1,9 +1,23 @@
 import React, { useRef, useState } from 'react';
 
-import { Button, Fieldset, SectionMessage, Select, Skeleton, TextField } from '@/components';
+import {
+    Button,
+    Fieldset,
+    SectionMessage,
+    Select,
+    Skeleton,
+    TextField,
+    Modal,
+    Page,
+    Section,
+    PanelBody,
+    PanelCloseAction,
+    PanelContainer,
+    PanelFooter,
+    PanelHeader,
+} from '@/components';
 import { PresenceSlot } from '@/lib/listMotion';
 import { SwapInPlace } from '@/lib/swapMotion';
-import { Modal, Page, Section, PanelBody, PanelCloseAction, PanelContainer, PanelFooter, PanelHeader } from '@/templates';
 import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
 import { InAppFrame } from '@/storybook-docs/lib/template-demo.jsx';
 import { FooterCells } from '@/storybook-docs/lib/full-bleed-footer.jsx';

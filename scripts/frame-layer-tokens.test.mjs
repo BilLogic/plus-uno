@@ -464,7 +464,7 @@ test('Popup\'s 3-col and 4-col take the same screen grid, and POPUP_WIDTH_PX is 
 const read = (rel) => fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
 
 test('the Frame stacks its layers by name: no arithmetic on --layer-navigation and no bare z-index in Frame.scss', () => {
-  const scss = read('design-system/src/templates/Frame/Frame.scss');
+  const scss = read('design-system/src/components/containers/Frame/Frame.scss');
   assert.doesNotMatch(scss, /calc\(var\(--layer-navigation\)/);
   assert.doesNotMatch(scss, /z-index:\s*-?\d/);
 });
@@ -488,16 +488,16 @@ test('the Frame layer steps are named and ordered edge < Sidebar < Panel peek', 
 });
 
 test('one hairline token across the Frame: the semantic border width, never the primitive', () => {
-  assert.doesNotMatch(read('design-system/src/templates/Frame/Frame.scss'), /--stroke-1/);
+  assert.doesNotMatch(read('design-system/src/components/containers/Frame/Frame.scss'), /--stroke-1/);
 });
 
 test('a Section draws no surface of its own: no radius token, no fill, no pad', () => {
   assert.equal(corpus.get('--section-radius'), undefined);
-  assert.doesNotMatch(read('design-system/src/templates/Section/Section.scss'), /--section-radius|--section-pad|--card-radius/);
+  assert.doesNotMatch(read('design-system/src/components/containers/Section/Section.scss'), /--section-radius|--section-pad|--card-radius/);
 });
 
 test('the Frame names its server-render width instead of writing 1440 bare', () => {
-  assert.doesNotMatch(read('design-system/src/templates/Frame/useOwnWidth.js'), /fallback = 1440/);
+  assert.doesNotMatch(read('design-system/src/components/containers/Frame/useOwnWidth.js'), /fallback = 1440/);
 });
 
 test('Popup widths are the column steps, and the old size words read as retired', async () => {

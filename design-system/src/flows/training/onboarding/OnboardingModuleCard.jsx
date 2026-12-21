@@ -1,8 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Heading, HeadingContextProvider, Icon } from '@/components';
-import { Card } from '@/templates';
+import { Button, Heading, HeadingContextProvider, Icon, Card } from '@/components';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = [];

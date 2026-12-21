@@ -1,6 +1,19 @@
 import React, { useState } from 'react';
-import { Button, Fieldset, FooterActions, Select, Skeleton, TextField } from '@/components';
-import { Modal, PanelBody, PanelCloseAction, PanelContainer, PanelFooter, PanelHeader, Section } from '@/templates';
+import {
+    Button,
+    Fieldset,
+    FooterActions,
+    Select,
+    Skeleton,
+    TextField,
+    Modal,
+    PanelBody,
+    PanelCloseAction,
+    PanelContainer,
+    PanelFooter,
+    PanelHeader,
+    Section,
+} from '@/components';
 
 /**
  * The Forms page's do and don't examples, as PLUS parts only. Show code prints

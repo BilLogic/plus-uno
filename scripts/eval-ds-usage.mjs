@@ -214,10 +214,10 @@ const STAGE_NUMBER = [/\*\*\d\. (Template|Blocks|Pieces|Polish|Motion)\*\*/g, '*
 /** Cuts that point at a template page, wherever they stand. The Storybook link cuts come first. */
 export const TEMPLATE_CUTS = [
   ...TEMPLATE_LINE_CUTS,
-  ...storybookCuts('components-containers-', { seeMarkdown: false }),
+  ...storybookCuts('(?:components-containers-|components-text-and-data-display-table(?![a-z0-9]|-[a-z0-9]))', { seeMarkdown: false }),
   STAGE_NUMBER,
   [/Template, (?:Blocks, )?Pieces, Polish, Motion/g, 'Pieces, Polish, Motion'],
-  / Which table type to use is `design-system\/src\/templates\/Table\/index\.md` § Type guidance\./g,
+  / Which table type to use is `design-system\/src\/components\/text-and-data-display\/Table\/index\.md` § Type guidance\./g,
   / \(`design-system\/agent-views\/templates\/TemplatesOverview\.md`\)/g,
 ];
 /** Cuts that point at a pattern page, wherever they stand. */
@@ -231,7 +231,7 @@ export const PATTERN_CUTS = [
   [/`design-system\/src\/storybook-docs\/patterns\/Empty\/Empty\.mdx` \("Replace the whole table with the empty state"\)/g, 'The design system'],
 ];
 /** The template docs: each template's page and its Storybook source, the Templates overview and its source. */
-export const TEMPLATE_DOC_FILES = /^design-system\/(?:src\/templates\/[^/]+\/[^/]+\.(?:md|mdx)|agent-views\/templates\/[^/]+\.md|src\/storybook-docs\/templates\/[^/]+\.mdx)$/;
+export const TEMPLATE_DOC_FILES = /^design-system\/(?:src\/components\/(?:containers\/[^/]+\/[^/]+\.(?:md|mdx)|text-and-data-display\/Table\/(?:index\.md|Table\.mdx))|agent-views\/templates\/[^/]+\.md|src\/storybook-docs\/templates\/[^/]+\.mdx)$/;
 const dropThirdCell = (row) => row.replace(/^(<tr>(?:<(?:td|th)>.*?<\/(?:td|th)>){2})<(?:td|th)>.*?<\/(?:td|th)>/gm, '$1');
 /**
  * Pattern names a template's own docs carry once the links to the pattern pages
@@ -304,8 +304,10 @@ export const LAYER_POINTERS = {
   templates: {
     'AGENTS.md': [/^7\. \*\*Containers\*\* \([^\n]*\n/m],
     'INDEX.md': [/ → \[`design-system\/agent-views\/templates\/TemplatesOverview\.md`\]\([^)]*\)/],
-    'design-system/guidelines/overview.md': [/ · `ds guide templates` · \[`TemplatesOverview\.md`\]\([^)]*\)/, /^\| \*\*(?:1\. )?Container\*\* \|[^\n]*\n/m, /^\| \*\*(?:2\. )?Blocks\*\* \|[^\n]*\n/m, [/A screen starts from a container \(`@\/templates`\) and each choice from its pattern, built in five stages\. A brief-shaped `ds_find` query \(or three or more names\) returns the kit for all five((?:, with the nearest Flow as a worked example)?)\./, 'A screen is built in stages. A brief-shaped `ds_find` query (or three or more names) returns the kit$1.']],
+    'design-system/guidelines/overview.md': [/ · `ds guide templates` · \[`TemplatesOverview\.md`\]\([^)]*\)/, /^\| \*\*(?:1\. )?Container\*\* \|[^\n]*\n/m, /^\| \*\*(?:2\. )?Blocks\*\* \|[^\n]*\n/m, [/A screen starts from a container \(`@\/components`\) and each choice from its pattern, built in five stages\. A brief-shaped `ds_find` query \(or three or more names\) returns the kit for all five((?:, with the nearest Flow as a worked example)?)\./, 'A screen is built in stages. A brief-shaped `ds_find` query (or three or more names) returns the kit$1.']],
     'design-system/agent-views/README.md': [/^\| `templates\/<Name>\.md` \|[^\n]*\n/m, /^\| `_templates\.json` \|[^\n]*\n/m],
+    // The Table shell's page sits in the table components' folder, so that group's index lists it beside them.
+    'design-system/src/components/text-and-data-display/index.md': [/^- \*\*\[Table\]\(Table\/index\.md\)\*\*[^\n]*\n/m, /^\| \[Table\]\(Table\/index\.md\) \|[^\n]*\n/m],
     'design-system/agent-views/components/index.md': [/^## Containers: start a page, section, card or overlay here\n[\s\S]*?(?=^## )/m, / \(§ Containers\)/, /^Re-read what you wrote for container (?:and pattern )?fit:[^\n]*\n\n/m],
     'skills/uno-review/references/storybook-component-docs.md': [/^- \*\*Containers \(`Components\/Containers\/<Name>`\):\*\*[^\n]*\n/m],
     'skills/uno-research/references/patterns-index.json': [/\n\s*"design-system\/(?:agent-views|src\/storybook-docs)\/templates\/[^"]*",?(?=\n)/g],
@@ -316,7 +318,7 @@ export const LAYER_POINTERS = {
       / · `ds guide <pattern>` · \[`PatternsOverview\.md`\]\([^)]*\)/,
       /^\| A disabled state \|[^\n]*\n/m,
       /, and which pattern governs each situation \(Filtering[^)]*\)/,
-      [/A screen starts from a container \(`@\/templates`\) and each choice from its pattern, built in five stages\. A brief-shaped `ds_find` query \(or three or more names\) returns the kit for all five((?:, with the nearest Flow as a worked example)?)\./, 'A screen starts from a container (`@/templates`), built in four stages. A brief-shaped `ds_find` query (or three or more names) returns the kit for all four$1.'],
+      [/A screen starts from a container \(`@\/components`\) and each choice from its pattern, built in five stages\. A brief-shaped `ds_find` query \(or three or more names\) returns the kit for all five((?:, with the nearest Flow as a worked example)?)\./, 'A screen starts from a container (`@/components`), built in four stages. A brief-shaped `ds_find` query (or three or more names) returns the kit for all four$1.'],
     ],
     'design-system/agent-views/README.md': [/^\| `patterns\/<Name>\.md` \|[^\n]*\n/m],
     'design-system/agent-views/components/index.md': [[/^Re-read what you wrote for container and pattern fit:[^\n]*\n/m, 'Re-read what you wrote for container fit: a full page sits in a container (`Frame` with the PLUS `Sidebar` and `Page`), and each section, card, table or overlay uses its container from the table above.\n']],
@@ -330,17 +332,19 @@ export const LAYER_POINTERS = {
 /** The material of the template layer in a copy: its docs, hand-kept roster, reference screens and reference stories. */
 function templateMaterial(into) {
   const dirs = ['design-system/agent-views/templates', 'design-system/src/storybook-docs/templates'];
-  const files = ['design-system/agent-views/_templates.json', 'design-system/agent-views/reference-screens.json', 'design-system/src/templates/Page/ReferenceScreens.stories.jsx'];
-  // Each template's generated doc and Storybook page sit beside its source; the source stays.
-  const root = path.join(into, 'design-system/src/templates');
+  const files = ['design-system/agent-views/_templates.json', 'design-system/agent-views/reference-screens.json', `${CONTAINERS_DIR}/Page/ReferenceScreens.stories.jsx`];
+  // Each container's generated doc and Storybook page sit beside its source; the source stays.
+  const root = path.join(into, CONTAINERS_DIR);
   if (fs.existsSync(root)) {
     for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
       for (const file of fs.readdirSync(path.join(root, entry.name))) {
-        if (file === 'index.md' || file.endsWith('.mdx')) files.push(`design-system/src/templates/${entry.name}/${file}`);
+        if (file === 'index.md' || file.endsWith('.mdx')) files.push(`${CONTAINERS_DIR}/${entry.name}/${file}`);
       }
     }
   }
+  // The Table shell's own page beside the table parts, which stay components.
+  for (const file of ['index.md', 'Table.mdx']) if (fs.existsSync(path.join(into, TABLE_DIR, file))) files.push(`${TABLE_DIR}/${file}`);
   return { dirs, files };
 }
 
@@ -358,7 +362,7 @@ function patternMaterial() {
  * the lookup's index is cut as parsed data, and a JSON file with a pointer of its
  * own is named in `LAYER_POINTERS`.
  */
-const POINTER_JSON = /^design-system\/(?:agent-views\/(?:_placements|_slots|components)\.json|src\/templates\/[^/]+\/[^/]+\.slots\.json)$/;
+const POINTER_JSON = /^design-system\/(?:agent-views\/(?:_placements|_slots|components)\.json|src\/components\/containers\/[^/]+\/[^/]+\.slots\.json|src\/components\/text-and-data-display\/Table\/Table\.slots\.json)$/;
 
 /** Every `.md` and `.mdx` doc of a copy, and the named JSON files, `node_modules` and symlinks skipped. */
 const docsUnder = (into) => filesUnder(into).filter((file) => /\.mdx?$/.test(file) || POINTER_JSON.test(path.relative(into, file).split(path.sep).join('/')));
@@ -479,15 +483,40 @@ export function stripPatterns(into) {
 /**
  * The template source kept in the copies of the rungs below `templates-flows`,
  * each with its reason: a style with no template component behind it. Nothing
- * else of the template layer stays: not the `@/templates` barrel, not a
+ * else of the template layer stays: not its names in the `@/components` barrel, not a
  * template's source, stories, examples, cases, tests or docs. A component that
  * renders a template goes instead (`templateBoundComponents`).
  */
 export const KEPT_TEMPLATE_SOURCE = {
-  'design-system/src/templates/Modal/Modal.scss': '`styles/main.scss` loads the Modal styles',
+  'design-system/src/components/containers/Modal/Modal.scss': '`styles/main.scss` loads the Modal styles',
 };
 /** Where the template and Flow source lives in a copy. */
-const TEMPLATE_SOURCE_DIR = 'design-system/src/templates';
+const CONTAINERS_DIR = 'design-system/src/components/containers';
+/** The Table folder: the table parts (head cell, rows, bulk actions), which are components, and beside them the Table shell, which is template source. */
+const TABLE_DIR = 'design-system/src/components/text-and-data-display/Table';
+/** The Table shell's files in the Table folder (its source, styles, slots, stories, examples, cases, tests and page). */
+const TABLE_SHELL_FILE = /\/Table(?:\.(?:jsx|mdx|slots\.json|stories\.jsx|test\.jsx)|Cases\.jsx|Examples\.jsx|Container\.scss)$|\/index\.md$/;
+/** The Table folder's `index.js`: it re-exports the shell and the table parts, so a cut rewrites it (below) instead of reading it as an importer of template source. */
+const TABLE_INDEX = `${TABLE_DIR}/index.js`;
+/** The lines of the Table folder's `index.js` that re-export the shell; the lines for the table parts stay. */
+const TABLE_SHELL_EXPORTS = /^export (?:\*|\{ default \}) from '\.\/Table';\n/gm;
+/** A repo-relative file that is template source: a container's file, or one of the Table shell's. */
+const isTemplateSource = (rel) => rel.startsWith(`${CONTAINERS_DIR}/`) || (rel.startsWith(`${TABLE_DIR}/`) && TABLE_SHELL_FILE.test(rel));
+/** The folder a template's own page and source sit in: Table's is the Table folder, every other one's is under the containers. */
+const templateFolder = (name) => (name === 'Table' ? TABLE_DIR : `${CONTAINERS_DIR}/${name}`);
+/** A lookup entry or a manifest record of the template layer: a template by kind, or any part whose source is a container's file or the Table shell's. */
+const isTemplateRecord = (record) => record.kind === 'template' || isTemplateSource(record.source ?? '');
+/** The Table shell's own stylesheet, cases and examples: a path that names them is template source whatever imports it. */
+const TABLE_SHELL_STEMS = ['TableContainer', 'TableCases', 'TableExamples'];
+/**
+ * A path an import lands on (a file without its suffix, or a folder) that is
+ * template source. `from` is the importing file: `Table` alone is the shell's
+ * script for a script that imports it, but the table parts' stylesheet
+ * (`Table.scss`) for a stylesheet, which stays.
+ */
+const isTemplateTarget = (at, from = '') => at === CONTAINERS_DIR || at.startsWith(`${CONTAINERS_DIR}/`)
+  || TABLE_SHELL_STEMS.some((stem) => at === `${TABLE_DIR}/${stem}` || at.startsWith(`${TABLE_DIR}/${stem}.`))
+  || (!isStyle(from) && (at === `${TABLE_DIR}/Table` || /\/Table\/Table\.[cm]?jsx?$/.test(at)));
 const FLOW_SOURCE_DIR = 'design-system/src/flows';
 /** Where the components live, one folder each under a group, and their barrel. */
 const COMPONENTS_DIR = 'design-system/src/components';
@@ -505,7 +534,7 @@ const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$|(?:^|\/)__tests__\//;
 const IMPORTER = /\.(?:[cm]?jsx?|tsx?|scss|css|mdx)$/;
 /** Every module specifier a file imports, re-exports, loads or `@use`s. */
 export const specifiersOf = (text) => [...text.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*|@use\s+|@import\s+|@forward\s+|load-css\(\s*)['"]([^'"]+)['"]/g)].map((m) => m[1]);
-/** The folders whose Vite configs map `@` to `design-system/src`; elsewhere (the scripts, the bot) `@/templates` is text an import line is checked against, not an import. */
+/** The folders whose Vite configs map `@` to `design-system/src`; elsewhere (the scripts, the bot) `@/components` is the barrel an import line is checked against, not an import. */
 const ALIASED = /^(?:design-system|prototypes|\.storybook)\//;
 /**
  * Where a specifier lands in a copy, relative to its root: a relative path, or
@@ -546,7 +575,8 @@ const readRel = (into, rel) => fs.readFileSync(path.join(into, rel), 'utf8');
  * component the cut removes on purpose (`goneDirs`).
  */
 function refuseNeededDrops(removed, goneDirs, what) {
-  const needed = removed.filter((rel) => Object.hasOwn(KEPT_TEMPLATE_SOURCE, rel) || (OWN_SOURCE.test(rel) && !USAGE_FILE.test(rel) && !goneDirs.some((dir) => under(rel, dir))));
+  // Template source is cut with the rest of the layer, so its own files losing an import is no loss.
+  const needed = removed.filter((rel) => Object.hasOwn(KEPT_TEMPLATE_SOURCE, rel) || (OWN_SOURCE.test(rel) && !isTemplateSource(rel) && !USAGE_FILE.test(rel) && !goneDirs.some((dir) => under(rel, dir))));
   if (needed.length) throw new Error(`${what} took out source the copy needs to build: ${needed.join(', ')}; a file it imports was cut, so fix the cut rather than lose the file`);
 }
 
@@ -579,7 +609,7 @@ function dropBrokenImporters(into, before, goneDirs = []) {
 const componentDirOf = (rel) => rel.match(/^design-system\/src\/components\/[^/]+\/[A-Z][^/]*(?=\/)/)?.[0] ?? null;
 const importsTemplate = (rel, text) => specifiersOf(text).some((spec) => {
   const at = landing(spec, rel);
-  return at && under(at, TEMPLATE_SOURCE_DIR);
+  return at && isTemplateTarget(at, rel);
 });
 
 /**
@@ -593,7 +623,7 @@ export function templateBoundComponents(root) {
   const dirs = new Set();
   for (const rel of relFilesOf(root)) {
     const dir = componentDirOf(rel);
-    if (dir && IMPORTER.test(rel) && !USAGE_FILE.test(rel) && importsTemplate(rel, readRel(root, rel))) dirs.add(dir);
+    if (dir && !isTemplateSource(rel) && rel !== TABLE_INDEX && IMPORTER.test(rel) && !USAGE_FILE.test(rel) && importsTemplate(rel, readRel(root, rel))) dirs.add(dir);
   }
   return [...dirs].map((dir) => ({ name: path.posix.basename(dir), dir })).sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -606,6 +636,34 @@ const bindingsOf = (list) => list.split(',').map((part) => part.trim().replace(/
 const isComponentBarrel = (at) => [COMPONENTS_DIR, `${COMPONENTS_DIR}/index`, COMPONENT_BARREL].includes(at);
 
 /**
+ * The names the components barrel takes from the template layer: every export
+ * of a container's folder, and the Table shell's (`Table` and what `Table.jsx`
+ * exports). The table parts the same line may carry (`HeadCell`, the rows) are
+ * components and are not in it.
+ */
+export function templateLayerExports(into) {
+  const names = new Set();
+  const barrel = path.join(into, COMPONENT_BARREL);
+  if (!fs.existsSync(barrel)) return names;
+  const shell = new Set(['default']);
+  const tableJsx = path.join(into, TABLE_DIR, 'Table.jsx');
+  if (fs.existsSync(tableJsx)) for (const m of fs.readFileSync(tableJsx, 'utf8').matchAll(/export\s+(?:const|let|function|class)\s+([A-Za-z_$][\w$]*)/g)) shell.add(m[1]);
+  for (const [, list, spec] of fs.readFileSync(barrel, 'utf8').matchAll(/^export\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"];?/gm)) {
+    const at = landing(spec, COMPONENT_BARREL);
+    if (!at) continue;
+    if (isTemplateTarget(at, COMPONENT_BARREL)) for (const [, to] of bindingsOf(list)) names.add(to);
+    else if (at === TABLE_DIR) for (const [from, to] of bindingsOf(list)) if (shell.has(from)) names.add(to);
+  }
+  return names;
+}
+
+/** Whether a file imports or re-exports any of `names` from the components barrel. */
+const takesFromBarrel = (rel, text, names) => [...text.matchAll(/\b(?:import|export)\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g)].some(([, list, spec]) => {
+  const at = landing(spec, rel);
+  return at && isComponentBarrel(at) && bindingsOf(list).some(([from]) => names.has(from));
+});
+
+/**
  * Takes the components that render a template out of a copy
  * (`templateBoundComponents`): each one's folder (source, stories, tests and
  * docs), its export line in the components barrel, every file that takes one
@@ -616,7 +674,8 @@ const isComponentBarrel = (at) => [COMPONENTS_DIR, `${COMPONENTS_DIR}/index`, CO
  */
 export function stripTemplateBoundComponents(into) {
   const components = templateBoundComponents(into);
-  if (!components.length) return { components, exports: [], removed: [] };
+  const layer = templateLayerExports(into);
+  if (!components.length && !layer.size) return { components, exports: [], removed: [] };
   const before = relFilesOf(into);
   const dirs = components.map((c) => c.dir);
   const removed = [];
@@ -625,12 +684,19 @@ export function stripTemplateBoundComponents(into) {
     removed.push(rel);
   };
   for (const rel of before) if (dirs.some((dir) => under(rel, dir))) drop(rel);
-  const exported = new Set(components.map((c) => c.name));
+  // The template layer's own names go with its source: the containers' lines of the barrel, and the Table shell's names on the Table line.
+  const exported = new Set([...components.map((c) => c.name), ...layer]);
   const barrel = path.join(into, COMPONENT_BARREL);
   if (fs.existsSync(barrel)) {
     const text = fs.readFileSync(barrel, 'utf8').replace(/^export\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"];?[^\S\n]*\n/gm, (line, list, spec) => {
       const at = landing(spec, COMPONENT_BARREL);
-      if (!at || !dirs.some((dir) => under(at, dir))) return line;
+      if (!at) return line;
+      if (at === TABLE_DIR) {
+        const kept = bindingsOf(list).filter(([, to]) => !layer.has(to));
+        if (kept.length === bindingsOf(list).length) return line;
+        return kept.length ? `export { ${kept.map(([from, to]) => (from === to ? from : `${from} as ${to}`)).join(', ')} } from '${spec}';\n` : '';
+      }
+      if (!dirs.some((dir) => under(at, dir)) && !isTemplateTarget(at, COMPONENT_BARREL)) return line;
       for (const [, to] of bindingsOf(list)) exported.add(to);
       return '';
     });
@@ -641,10 +707,7 @@ export function stripTemplateBoundComponents(into) {
   for (const rel of relFilesOf(into)) {
     if (!IMPORTER.test(rel) && !TEST_FILE.test(rel)) continue;
     const text = readRel(into, rel);
-    const takesGone = [...text.matchAll(/\b(?:import|export)\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g)].some(([, list, spec]) => {
-      const at = landing(spec, rel);
-      return at && isComponentBarrel(at) && bindingsOf(list).some(([from]) => exported.has(from));
-    });
+    const takesGone = takesFromBarrel(rel, text, exported);
     // A test can reach a component with no import of it: through the barrel's namespace, or by reading its files.
     const testNames = TEST_FILE.test(rel) && rel.startsWith('design-system/') && named.some((re) => re.test(text));
     if (takesGone || testNames) {
@@ -661,7 +724,7 @@ export function stripTemplateBoundComponents(into) {
  * The lookup and index entries of the components `stripTemplateBoundComponents`
  * took out, and the templates in the checker's facts: the lookup's entries,
  * barrel names, edges and aliases; the checker's `components.json` (which
- * lists the templates too, as importable from `@/templates`); the hand-kept
+ * lists the templates too, as importable from `@/components`); the hand-kept
  * vocabulary; and each line of the agent views and component docs that links
  * to a removed folder or opens a table row with a removed name.
  */
@@ -670,7 +733,7 @@ export function stripTemplateBoundEntries(into, { components, exports = [] }) {
   const gone = new Set(exports);
   const dirs = components.map((c) => c.dir);
   const index = path.join(into, DS_INDEX_FILE);
-  if (names.size && fs.existsSync(index)) {
+  if ((names.size || gone.size) && fs.existsSync(index)) {
     const parsed = parseDsIndex(fs.readFileSync(index, 'utf8'));
     parsed.entries = (parsed.entries ?? []).filter((e) => !names.has(e.name));
     if (Array.isArray(parsed.barrels?.['@/components'])) parsed.barrels['@/components'] = parsed.barrels['@/components'].filter((n) => !gone.has(n));
@@ -682,7 +745,7 @@ export function stripTemplateBoundEntries(into, { components, exports = [] }) {
   const facts = path.join(into, 'design-system/agent-views/components.json');
   if (fs.existsSync(facts)) {
     const parsed = readJson(facts);
-    parsed.components = (parsed.components ?? []).filter((c) => c.kind !== 'template' && !names.has(c.name));
+    parsed.components = (parsed.components ?? []).filter((c) => !isTemplateRecord(c) && !names.has(c.name));
     writeJson(facts, parsed);
   }
   const vocabulary = path.join(into, 'design-system/agent-views/_aliases.json');
@@ -757,14 +820,14 @@ export function stripTemplateSource(into) {
     removed.push(rel);
   };
   for (const rel of before) {
-    if ((under(rel, TEMPLATE_SOURCE_DIR) && !Object.hasOwn(KEPT_TEMPLATE_SOURCE, rel)) || under(rel, FLOW_SOURCE_DIR)) drop(rel);
+    if ((isTemplateSource(rel) && !Object.hasOwn(KEPT_TEMPLATE_SOURCE, rel)) || under(rel, FLOW_SOURCE_DIR)) drop(rel);
   }
   const files = relFilesOf(into);
   for (const rel of files) {
-    if (!IMPORTER.test(rel) || Object.hasOwn(KEPT_TEMPLATE_SOURCE, rel)) continue;
+    if (!IMPORTER.test(rel) || rel === TABLE_INDEX || Object.hasOwn(KEPT_TEMPLATE_SOURCE, rel)) continue;
     for (const spec of specifiersOf(readRel(into, rel))) {
       const at = landing(spec, rel);
-      if (!at || !under(at, TEMPLATE_SOURCE_DIR)) continue;
+      if (!at || !isTemplateTarget(at, rel)) continue;
       const own = OWN_SOURCE.test(rel) && !SHOWS_USE.test(rel);
       if (!own) {
         drop(rel);
@@ -773,7 +836,10 @@ export function stripTemplateSource(into) {
       if (!resolvesIn(files, at, rel)) throw new Error(`${rel} imports ${spec}, template source KEPT_TEMPLATE_SOURCE does not keep: name the file there with its reason`);
     }
   }
-  for (const dir of [TEMPLATE_SOURCE_DIR, FLOW_SOURCE_DIR]) removeEmptyDirs(path.join(into, dir));
+  // The Table folder's `index.js` stops re-exporting the shell that was cut; its table parts stay.
+  const tableIndex = path.join(into, TABLE_INDEX);
+  if (fs.existsSync(tableIndex)) fs.writeFileSync(tableIndex, fs.readFileSync(tableIndex, 'utf8').replace(TABLE_SHELL_EXPORTS, ''));
+  for (const dir of [CONTAINERS_DIR, FLOW_SOURCE_DIR]) removeEmptyDirs(path.join(into, dir));
   return { components: bound.components, exports: bound.exports, removed: [...removed, ...dropBrokenImporters(into, before, goneDirs)] };
 }
 
@@ -784,7 +850,7 @@ const MODULE_FILE = /\/[A-Z][^/]*\.[cm]?[jt]sx?$/;
  * and a template or Flow file that is not a module (`MODULE_FILE`): a story's
  * render helper, the parts data only the docs pages read.
  */
-const usageOnlyCandidate = (rel) => under(rel, COMPONENTS_DIR) || ((under(rel, TEMPLATE_SOURCE_DIR) || under(rel, FLOW_SOURCE_DIR)) && !MODULE_FILE.test(rel));
+const usageOnlyCandidate = (rel) => (under(rel, COMPONENTS_DIR) && !isTemplateSource(rel)) || ((isTemplateSource(rel) || under(rel, FLOW_SOURCE_DIR)) && !MODULE_FILE.test(rel));
 
 /**
  * The source that only usage material imports: a file `usageOnlyCandidate`
@@ -875,11 +941,12 @@ export const CODE_ALL_POINTERS = {
  */
 function templateTests(into) {
   const named = templateBoundComponents(into).map((c) => new RegExp(`\\b${c.name}\\b`));
+  const layer = templateLayerExports(into);
   return [...relFilesOf(into)].filter((rel) => under(rel, 'design-system/tests') && TEST_FILE.test(rel)).filter((rel) => {
     const text = readRel(into, rel);
-    return named.some((re) => re.test(text)) || specifiersOf(text).some((spec) => {
+    return named.some((re) => re.test(text)) || takesFromBarrel(rel, text, layer) || specifiersOf(text).some((spec) => {
       const at = landing(spec, rel);
-      return at && (under(at, TEMPLATE_SOURCE_DIR) || under(at, FLOW_SOURCE_DIR));
+      return at && (isTemplateTarget(at, rel) || under(at, FLOW_SOURCE_DIR));
     });
   }).sort();
 }
@@ -932,15 +999,16 @@ function removeEmptyDirs(dir) {
 
 /**
  * The lookup of a copy without template source: no template entry, and no
- * `@/templates` barrel, since an import it offered would not resolve.
+ * template name in the `@/components` barrel's list, since an import it offered
+ * would not resolve.
  */
 export function stripTemplateLookup(into) {
   const index = path.join(into, DS_INDEX_FILE);
   if (!fs.existsSync(index)) return;
   const parsed = parseDsIndex(fs.readFileSync(index, 'utf8'));
-  const names = new Set((parsed.entries ?? []).filter((e) => e.kind === 'template').map((e) => e.name));
-  parsed.entries = (parsed.entries ?? []).filter((e) => e.kind !== 'template');
-  if (parsed.barrels) delete parsed.barrels['@/templates'];
+  const names = new Set((parsed.entries ?? []).filter(isTemplateRecord).map((e) => e.name));
+  parsed.entries = (parsed.entries ?? []).filter((e) => !isTemplateRecord(e));
+  if (Array.isArray(parsed.barrels?.['@/components'])) parsed.barrels['@/components'] = parsed.barrels['@/components'].filter((n) => !names.has(n));
   if (Array.isArray(parsed.figmaAliases)) parsed.figmaAliases = parsed.figmaAliases.filter((a) => !names.has(a.name));
   if (parsed.vocabulary?.aliases) for (const name of names) delete parsed.vocabulary.aliases[name];
   fs.writeFileSync(index, serializeDsIndex(parsed));
@@ -1826,9 +1894,9 @@ const pageMatchesFile = (expectedPage, file) => {
   const patMdx = /^design-system\/agent-views\/patterns\/([A-Za-z0-9]+)\.md$/.exec(exp);
   if (patMdx && got === `design-system/src/storybook-docs/patterns/${patMdx[1]}/${patMdx[1]}.mdx`) return true;
   const tplMdx = /^design-system\/agent-views\/templates\/([A-Za-z0-9]+)\.md$/.exec(exp);
-  if (tplMdx && (got === `design-system/src/storybook-docs/templates/${tplMdx[1]}.mdx` || got === `design-system/src/templates/${tplMdx[1]}/${tplMdx[1]}.mdx`)) return true;
-  const compTpl = /^design-system\/src\/templates\/([A-Za-z0-9]+)\/index\.md$/.exec(exp);
-  if (compTpl && got === `design-system/src/templates/${compTpl[1]}/${compTpl[1]}.mdx`) return true;
+  if (tplMdx && (got === `design-system/src/storybook-docs/templates/${tplMdx[1]}.mdx` || got === `${templateFolder(tplMdx[1])}/${tplMdx[1]}.mdx`)) return true;
+  const compTpl = /^design-system\/src\/components\/(?:containers|text-and-data-display)\/([A-Za-z0-9]+)\/index\.md$/.exec(exp);
+  if (compTpl && got === `${templateFolder(compTpl[1])}/${compTpl[1]}.mdx`) return true;
   return false;
 };
 
@@ -2426,7 +2494,7 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
     return jsxElementsOf(blankComments(file.text)).map((el) => ({ ...el, file, canonical: canonicalTagName(el.name, importedNames, namespaces) }));
   });
   const names = new Set(elements.map((el) => el.name.split('.')[0]));
-  // The Table template renders its own Section and forwards `filters` to it (design-system/src/templates/Table/Table.jsx).
+  // The Table template renders its own Section and forwards `filters` to it (design-system/src/components/text-and-data-display/Table/Table.jsx).
   const carries = (c) => names.has(c) || (c === 'Section' && names.has('Table'));
   const hasFiltersViolation = findings.some((f) => f.rule === 'ds/placement' && /filters|view-bar filter/i.test(f.message));
   const hasBannerViolation = findings.some((f) => f.rule === 'ds/placement' && /page header|page message order/i.test(f.message));
@@ -2517,7 +2585,7 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
       // bare-name reading; a forwarding template counts only when the element resolves to it.
       const ownerRecord = ctx.components.get(owner);
       const forwarders = [...ctx.components.values()]
-        .filter((r) => r.kind === 'template' && r.name !== owner && forwardedProps(r, ownerRecord, repoRoot).includes(prop))
+        .filter((r) => isTemplateRecord(r) && r.name !== owner && forwardedProps(r, ownerRecord, repoRoot).includes(prop))
         .map((r) => r.name);
       const holds = (el) => el.attributes.some((a) => a.name === prop);
       const through = forwarders.find((t) => !elements.some((el) => (el.canonical ?? el.name) === owner && holds(el))
@@ -2553,7 +2621,7 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
       }
     } else if (check.kind === 'pages') {
       // A table pages through a Pagination the build places, or through a Dynamic table, which draws its own footer and pager
-      // once it has a page size (design-system/src/templates/Table/index.md). The Dynamic table is the element itself or the
+      // once it has a page size (design-system/src/components/text-and-data-display/Table/index.md). The Dynamic table is the element itself or the
       // Table template with kind="dynamic"; its page size may sit in a props object, so `rowsPerPage` is read from the files.
       const dynamic = elements.some((el) => el.name === 'DynamicTable'
         || (el.name === 'Table' && el.attributes.some((a) => a.name === 'kind' && a.value?.text === 'dynamic')));

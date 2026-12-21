@@ -5,7 +5,7 @@ import { fitsCanvas } from '@/storybook-docs/lib/anatomy-asserts.js';
 import { FitStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { MultiStepTaskType, TASK_STAGE } from '@/storybook-docs/lib/multi-step-task.jsx';
 import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-example-asserts.js';
-import { Section } from '@/templates';
+import { Section } from '@/components';
 import { ViewPills } from '@/storybook-docs/lib/view-bar.jsx';
 import { expectSectionHeader } from '@/storybook-docs/lib/section-header-asserts.js';
 import {

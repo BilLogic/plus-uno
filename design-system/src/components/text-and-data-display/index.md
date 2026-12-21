@@ -6,7 +6,7 @@ Main job: a part here exists to present text, records or data for reading.
 
 For an assistant's reply with its sources, see AI message under AI UI.
 
-13 components. Each row links to the generated facts; the three columns after it are the
+14 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -30,6 +30,11 @@ authored half, counted rather than assumed.
   - Use `TagInput` to reorder options where people pick them.
   - Use `DynamicTable` to sort by a column.
 - **[StaticTable](StaticTable/index.md)** — Use `StaticTable` for a grid people only read: a record, a summary, a rate card.
+- **[Table](Table/index.md)** — A table sits in a Section and spans it: how the two fit together is on the Section page, under Section with a table. This page covers the table itself.
+  - For a few objects people scan one by one, use `Card`.
+  - For a table people sort or filter or page, use `Table`.
+  - For a fixed grid people only read or a nested hierarchy, use `Table`.
+  - For a flat grid people read or sort or page, use `Table`.
 - **[Timeline](Timeline/index.md)** — No PLUS screen uses `Timeline` yet. It fits a chronological record for one person or item, such as what happened with one student across goal check-ins, reflections, and missed sessions.
   - Looking for a chart of numbers over time? See [Timeline chart](?path=/docs/data-visualizations-temporal-timeline-chart--docs).
   - Use `ProgressTracker` for steps a person has to finish in sequence.
@@ -60,12 +65,13 @@ authored half, counted rather than assumed.
 | [Heading](Heading/index.md) | 6 | ✅ | ✅ | ✅ |
 | [SortableList](SortableList/index.md) | 9 | ✅ | ✕ | ✅ |
 | [StaticTable](StaticTable/index.md) | 15 | ✅ | ✅ | ✅ |
+| [Table](Table/index.md) | 21 | ✅ | ✅ | ✅ |
 | [Timeline](Timeline/index.md) | 6 | ✅ | ✅ | ✅ |
 | [Tree](Tree/index.md) | 17 | ✅ | ✕ | ✅ |
 | [TreeTable](TreeTable/index.md) | 12 | ✅ | ✅ | ✅ |
 | [Waterfall](Waterfall/index.md) | 14 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 13/13 (100%) · Correct/incorrect 9/13 (69%) · Accessibility 13/13 (100%)
+**Authored coverage:** When to use 14/14 (100%) · Correct/incorrect 10/14 (71%) · Accessibility 14/14 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

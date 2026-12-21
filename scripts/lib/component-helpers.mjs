@@ -65,9 +65,9 @@ export function helperSources({ jsx, source, root, read }) {
     const file = rel[rel.length - 1];
     const base = file.replace(/\.[jt]sx?$/, '');
     const area = rel[0];
-    if (area !== 'components' && area !== 'templates') return false;
-    const groupDepth = area === 'components' ? 2 : 1; // segments above a component's folder or flat file
-    // A barrel: `components/index.js`, `templates/index.js`, `components/<group>/index.js`.
+    if (area !== 'components') return false;
+    const groupDepth = 2; // segments above a component's folder or flat file
+    // A barrel: `components/index.js`, `components/<group>/index.js`.
     if (base === 'index' && rel.length <= groupDepth + 1) return true;
     const capital = /^[A-Z]/.test(base);
     // Flat: `<Group>/<Name>.jsx`.
@@ -81,7 +81,7 @@ export function helperSources({ jsx, source, root, read }) {
     return capital && /\.[jt]sx$/.test(file);
   };
   const allowed = (p) =>
-    ['components', 'templates', 'lib'].includes(path.relative(src, p).split(path.sep)[0]) &&
+    ['components', 'lib'].includes(path.relative(src, p).split(path.sep)[0]) &&
     !/\.(?:test|stories)\.[jt]sx?$/.test(p) &&
     !/[\\/]lib[\\/]agentLayer\.[jt]sx?$/.test(p) &&
     !isComponent(p);

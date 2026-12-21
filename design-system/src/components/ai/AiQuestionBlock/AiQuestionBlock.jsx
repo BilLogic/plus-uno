@@ -7,7 +7,7 @@ import Tag from '../../tags/Tag';
 import EmptyState from '../../messaging/EmptyState';
 import AiIcon from '../AiIcon';
 import AiSourceTrail, { AI_SOURCE_SHAPE, AI_SOURCE_STEP_MS } from '../AiSourceTrail';
-import Card from '@/templates/Card';
+import Card from '../../containers/Card';
 import './AiQuestionBlock.scss';
 
 export const AI_QUESTION_STATUSES = ['generating', 'ready', 'empty'];

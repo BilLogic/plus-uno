@@ -85,7 +85,8 @@ const NOT_A_SINGLE_COMPONENT = new Set(['Object']);
 function documentedComponents() {
   const out = [];
   for (const mdxPath of Object.keys(RAW)) {
-    if (!mdxPath.endsWith('.mdx') || mdxPath.includes('/_internal/')) continue;
+    // The container pages stay out, as they did while the containers lived outside `components/`: their own stories cover them.
+    if (!mdxPath.endsWith('.mdx') || mdxPath.includes('/_internal/') || mdxPath.includes('/components/containers/')) continue;
     const name = mdxPath.split('/').pop().replace(/\.mdx$/, '');
     if (NOT_A_SINGLE_COMPONENT.has(name)) continue;
     const jsxPath = mdxPath.replace(/\.mdx$/, '.jsx');

@@ -10,11 +10,11 @@
       "screen": "Upcoming session card",
       "template": "Page + Card",
       "variant": "Card · Default",
-      "page": "design-system/src/templates/Card/index.md",
+      "page": "design-system/src/components/containers/Card/index.md",
       "section": "Parts",
       "pages": [
-        "design-system/src/templates/Page/index.md",
-        "design-system/src/templates/Card/index.md"
+        "design-system/src/components/containers/Page/index.md",
+        "design-system/src/components/containers/Card/index.md"
       ],
       "guides": ["page", "card", "templates"],
       "scoring": "checker",
@@ -29,10 +29,10 @@
       "screen": "Cancel session confirmation modal",
       "template": "Modal",
       "variant": "Modal · Destructive / Active",
-      "page": "design-system/src/templates/Modal/index.md",
+      "page": "design-system/src/components/containers/Modal/index.md",
       "section": "Types",
       "pages": [
-        "design-system/src/templates/Modal/index.md"
+        "design-system/src/components/containers/Modal/index.md"
       ],
       "guides": ["modal"],
       "scoring": "checker",

@@ -10,10 +10,10 @@
       "screen": "Weekly summary card",
       "template": "Card",
       "variant": "Card · Default",
-      "page": "design-system/src/templates/Card/index.md",
+      "page": "design-system/src/components/containers/Card/index.md",
       "section": "Parts",
       "pages": [
-        "design-system/src/templates/Card/index.md"
+        "design-system/src/components/containers/Card/index.md"
       ],
       "guides": ["card", "templates"],
       "scoring": "checker",

@@ -13,41 +13,41 @@ import { DEFERRED_PAGES, checkFile, run, summary } from './check-show-code.mjs';
 const messages = (file, text) => checkFile(file, text).map((p) => p.message);
 
 test('a page that passes CODE references is clean: the green twin', () => {
-  assert.deepEqual(messages('design-system/src/templates/X/X.mdx', '<DoDontPair doCode={CODE.A} dontCode={CODE.B} />'), []);
+  assert.deepEqual(messages('design-system/src/components/containers/X/X.mdx', '<DoDontPair doCode={CODE.A} dontCode={CODE.B} />'), []);
 });
 
 test('a hand-typed string, template literal or inline expression in a code prop fails', () => {
   for (const prop of ['doCode="<Button />"', 'dontCode={`<Button />`}', 'doCode={SNIPPETS.A}']) {
-    assert.ok(messages('design-system/src/templates/X/X.mdx', `<DoDontPair ${prop} />`).some((m) => /typed here/.test(m)), prop);
+    assert.ok(messages('design-system/src/components/containers/X/X.mdx', `<DoDontPair ${prop} />`).some((m) => /typed here/.test(m)), prop);
   }
 });
 
 test('only the doc-figure props are read: a code prop on another element is not a snippet', () => {
-  assert.deepEqual(messages('design-system/src/templates/X/X.mdx', '<Other code="x" />'), []);
+  assert.deepEqual(messages('design-system/src/components/containers/X/X.mdx', '<Other code="x" />'), []);
 });
 
 test('a CODE built with showCode is clean; one that is typed fails', () => {
   const good = "export const CODE = showCode(source, ['A']);\n\nexport const A = () => null;";
-  assert.deepEqual(messages('design-system/src/templates/X/XCases.jsx', good), []);
-  assert.ok(messages('design-system/src/templates/X/XCases.jsx', 'export const CODE = {\n  A: `<Button />`,\n};').some((m) => /showCode/.test(m)));
+  assert.deepEqual(messages('design-system/src/components/containers/X/XCases.jsx', good), []);
+  assert.ok(messages('design-system/src/components/containers/X/XCases.jsx', 'export const CODE = {\n  A: `<Button />`,\n};').some((m) => /showCode/.test(m)));
 });
 
 test('an examples module that imports a docs-only wrapper fails; PLUS parts pass', () => {
-  assert.deepEqual(messages('design-system/src/templates/X/XExamples.jsx', "import { Button } from '@/components';\nimport { Frame } from '@/templates';"), []);
-  assert.ok(messages('design-system/src/templates/X/XExamples.jsx', "import { CaseSurface } from '@/storybook-docs/lib/case-surface.jsx';").some((m) => /staging/.test(m)));
+  assert.deepEqual(messages('design-system/src/components/containers/X/XExamples.jsx', "import { Button, Frame } from '@/components';"), []);
+  assert.ok(messages('design-system/src/components/containers/X/XExamples.jsx', "import { CaseSurface } from '@/storybook-docs/lib/case-surface.jsx';").some((m) => /staging/.test(m)));
 });
 
 test('an examples module imports only react and the public barrels', () => {
-  const file = 'design-system/src/templates/X/XExamples.jsx';
+  const file = 'design-system/src/components/containers/X/XExamples.jsx';
   assert.ok(messages(file, "import Blanket from '../Modal/Blanket';").some((m) => /relative path/.test(m)));
-  assert.deepEqual(messages(file, "import React from 'react';\nimport { Button } from '@/components';\nimport { Page } from '@/templates';"), []);
+  assert.deepEqual(messages(file, "import React from 'react';\nimport { Button, Page } from '@/components';"), []);
 });
 
 test('a @/lib path is an internal helper and never printed: there is no @/lib barrel', () => {
   for (const from of ['@/lib/ClippedTooltip', '@/lib/loadRevealMotion', '@/lib/motionPreference']) {
-    assert.ok(messages('design-system/src/templates/X/XExamples.jsx', `import { X } from '${from}';`).some((m) => /no @\/lib barrel/.test(m)), from);
+    assert.ok(messages('design-system/src/components/containers/X/XExamples.jsx', `import { X } from '${from}';`).some((m) => /no @\/lib barrel/.test(m)), from);
   }
-  assert.ok(messages('design-system/src/templates/X/XExamples.jsx', "import x from 'lodash';").some((m) => /only react/.test(m)));
+  assert.ok(messages('design-system/src/components/containers/X/XExamples.jsx', "import x from 'lodash';").some((m) => /only react/.test(m)));
 });
 
 test('a color or percent literal in a printed example fails; tokens and the full width pass', () => {
@@ -64,7 +64,7 @@ test('a pattern DoDontPair needs both doCode and dontCode; a template page is no
   assert.deepEqual(messages(page, both), []);
   assert.ok(messages(page, '<DoDontPair\n    doExample={<A />}\n    doCode={CODE.A}\n    dontExample={<B />}\n/>').some((m) => /no dontCode/.test(m)));
   assert.ok(messages(page, '<DoDontPair\n    doExample={<A />}\n    dontExample={<B />}\n/>').some((m) => /no doCode or dontCode/.test(m)));
-  assert.deepEqual(messages('design-system/src/templates/X/X.mdx', '<DoDontPair\n    doExample={<A />}\n    dontExample={<B />}\n/>'), []);
+  assert.deepEqual(messages('design-system/src/components/containers/X/X.mdx', '<DoDontPair\n    doExample={<A />}\n    dontExample={<B />}\n/>'), []);
 });
 
 test('a staged-only example may leave its code off, and no other may', () => {

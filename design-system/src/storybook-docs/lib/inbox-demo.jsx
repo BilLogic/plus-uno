@@ -13,8 +13,6 @@ import {
     StatusTag,
     Tabs,
     Tile,
-} from '@/components';
-import {
     Frame,
     Section,
     PanelBody,
@@ -22,8 +20,8 @@ import {
     PanelContainer,
     PanelHeader,
     PanelOverlay,
-} from '@/templates';
-import { DemoPageHeader } from '../../templates/Page/pageDemo.jsx';
+} from '@/components';
+import { DemoPageHeader } from '../../components/containers/Page/pageDemo.jsx';
 import { WINDOW_HEIGHT } from '@/storybook-docs/lib/multi-step-task.jsx';
 import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
 

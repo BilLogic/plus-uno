@@ -20,7 +20,7 @@ import { loadFacts } from './ds-facts.mjs';
 
 export const TEMPLATES_FILE = 'design-system/agent-views/_templates.json';
 
-/** Groups for a part the `@/templates` barrel exports that is not a container (Table, until the code move). */
+/** Groups for a part the `@/components` barrel files with the containers that is not a container (Table, whose home is Text and data display). */
 export const NOT_CONTAINERS = new Set(['Data display']);
 
 /** The fields a row may carry: everything else comes from source. */
@@ -31,10 +31,13 @@ const FOLDED_INTO = {};
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-/** A template's own page in the templates folder, where there is one (Popup's source is a component, its page is not). */
+/** The folders a template's own page can sit in: the containers, and Text and data display for Table. */
+const PAGE_FOLDERS = ['containers', 'text-and-data-display'];
+
+/** A template's own page, where there is one (Popup's source is a component, its page is in the containers folder). */
 const templatePage = (name) => {
-  const doc = `design-system/src/templates/${name}/${name}.mdx`;
-  return fs.existsSync(path.join(REPO, doc)) ? doc : null;
+  const doc = PAGE_FOLDERS.map((folder) => `design-system/src/components/${folder}/${name}/${name}.mdx`).find((candidate) => fs.existsSync(path.join(REPO, candidate)));
+  return doc ?? null;
 };
 
 /** A template's Storybook page: its own page, the MDX beside its source, or the page it is folded into. */
@@ -69,9 +72,8 @@ export function checkTemplates(rows, { lookup, exists, required, pageOf }) {
 export function renderTemplates(rows, { from, lookup, pageOf }) {
   const link = (doc) => path.relative(from, doc).split(path.sep).join('/');
   let out = `## Containers: start a page, section, card or overlay here\n\n`;
-  out += `A container holds and arranges other components: it owns the frame (fill, pad, radius, elevation) and leaves you slots to fill. `;
-  out += `Build a page or a container from these before writing a \`div\` with its own flex or grid. `;
-  out += `Each one's props are on its page (linked) and in its source.\n\n`;
+  out += `A container holds and arranges other components: it owns the frame and leaves you slots to fill. `;
+  out += `Build a page or a container from these before writing a \`div\` with its own flex or grid.\n\n`;
   out += `| Group | Name | Import | Reach for it when |\n|---|---|---|---|\n`;
   let group = null;
   for (const r of rows.filter((row) => !NOT_CONTAINERS.has(row.group))) {
@@ -94,7 +96,7 @@ export function readTemplates(repoRoot) {
 /** The component index that renders the Templates table. */
 export const OVERVIEW_FILE = 'design-system/agent-views/components/index.md';
 
-/** Every template the facts hold: the `@/templates` barrel's. */
+/** Every template the facts hold: the containers and Table. */
 const templateNames = (facts) => facts.manifests.components.components.filter((c) => c.kind === 'template').map((c) => c.name);
 
 /** The committed list, read against the real facts and the rendered index. */

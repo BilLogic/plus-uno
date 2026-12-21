@@ -20,13 +20,20 @@ export { default as Suggestion, SUGGESTION_TYPES } from '@/components/ai/Suggest
 export { default as Button, BUTTON_APPEARANCES, BUTTON_SPACINGS } from '@/components/buttons/Button';
 export { default as ButtonGroup } from '@/components/buttons/ButtonGroup';
 export { default as CloseButton } from '@/components/buttons/CloseButton';
-export { default as DropdownMenu, ButtonItem, CheckboxItem, CustomItem, LinkItem, Menubar, RadioItem, Section } from '@/components/buttons/DropdownMenu';
+export { default as DropdownMenu, ButtonItem, CheckboxItem, CustomItem, DropdownMenuSection, LinkItem, Menubar, RadioItem } from '@/components/buttons/DropdownMenu';
 export { default as FilterButton, FILTER_BUTTON_APPEARANCES } from '@/components/buttons/FilterButton';
 export { default as FooterActions } from '@/components/buttons/FooterActions';
 export { default as IconButton, ICON_BUTTON_APPEARANCES, ICON_BUTTON_SHAPES } from '@/components/buttons/IconButton';
 export { default as LinkButton } from '@/components/buttons/LinkButton';
 export { default as LinkIconButton } from '@/components/buttons/LinkIconButton';
 export { default as SplitButton } from '@/components/buttons/SplitButton';
+
+export { default as Card } from '@/components/containers/Card';
+export { default as Frame, FRAME_LAYOUT, FrameToggle, PANEL_STORAGE_KEY, useOwnWidth, usePanelControl } from '@/components/containers/Frame';
+export { default as Modal, MODAL_HEIGHTS, MODAL_WIDTH_PX, MODAL_WIDTH_SCREENS, MODAL_WIDTHS } from '@/components/containers/Modal';
+export { default as Page } from '@/components/containers/Page';
+export { default as Panel, PANEL_PLACEMENTS, PanelActionGroup, PanelBackAction, PanelBody, PanelCloseAction, PanelContainer, PanelDisclaimer, PanelDownAction, PanelFooter, PanelHeader, PanelHostContext, PanelMoreAction, PanelNewTabAction, PanelOverlay, PanelProvider, PanelSubheader, PanelUpAction, PanelViewSwitcher, usePanelManager } from '@/components/containers/Panel';
+export { default as Section, SECTION_DETAIL_FLOOR, SECTION_HEADER_TYPES, SECTION_LAYOUTS, SECTION_SPACINGS, SECTION_VISIBLE_FILTERS } from '@/components/containers/Section';
 
 export { default as Calendar } from '@/components/forms-and-inputs/Calendar';
 export { default as Cascader, CASCADER_SPACINGS } from '@/components/forms-and-inputs/Cascader';
@@ -88,7 +95,7 @@ export { default as CommandMenu } from '@/components/navigation/CommandMenu';
 export { default as Link, LINK_APPEARANCES } from '@/components/navigation/Link';
 export { default as NavigationMenu } from '@/components/navigation/NavigationMenu';
 export { default as Pagination, PAGINATION_NAVIGATORS, PAGINATION_SPACINGS } from '@/components/navigation/Pagination';
-export { default as Sidebar, ACCOUNT_ROLES, clearOpenTabs, createOpenTabsStore, getOpenTabsStore, lockMessage, OPEN_TABS_STORAGE_KEY, OpenTabsProvider, SIDEBAR_RECENT_TABS, SIDEBAR_SECTIONS_STORAGE_KEY, SidebarAccount, SidebarTab, trainingCount, useOpenTabs } from '@/components/navigation/Sidebar';
+export { default as Sidebar, ACCOUNT_ROLES, clearOpenTabs, createOpenTabsStore, getOpenTabsStore, lockMessage, OPEN_TABS_STORAGE_KEY, OpenTabsProvider, SIDEBAR_RECENT_TABS, SIDEBAR_SECTIONS_STORAGE_KEY, SidebarAccount, SidebarTab, trainingCount, useOpenTabs, useSidebarControl } from '@/components/navigation/Sidebar';
 export { default as Tabs } from '@/components/navigation/Tabs';
 
 export { default as Popup, acceptsExpandedState, POPUP_WIDTH_PX, POPUP_WIDTHS } from '@/components/overlays-and-layering/Popup';
@@ -117,7 +124,7 @@ export { default as Facts } from '@/components/text-and-data-display/Facts';
 export { default as Heading, HEADING_COLORS, HEADING_SIZES, HeadingContextProvider, useHeadingLevel } from '@/components/text-and-data-display/Heading';
 export { default as SortableList } from '@/components/text-and-data-display/SortableList';
 export { default as StaticTable } from '@/components/text-and-data-display/StaticTable';
-export { HeadCell, TableBulkActions, TableCell, TableEmptyBox, TableFooter, TableFooterRow, TableMessageRow, TableRow, TableSummaryRow } from '@/components/text-and-data-display/Table';
+export { default as Table, HeadCell, TABLE_KINDS, TableBulkActions, TableCell, TableEmptyBox, TableFooter, TableFooterRow, TableMessageRow, TableRow, TableSummaryRow } from '@/components/text-and-data-display/Table';
 export { default as Timeline, TIMELINE_STATUSES } from '@/components/text-and-data-display/Timeline';
 export { default as Tree } from '@/components/text-and-data-display/Tree';
 export { default as TreeTable } from '@/components/text-and-data-display/TreeTable';
@@ -130,3 +137,17 @@ export { default as VisuallyHidden } from '@/components/utilities/VisuallyHidden
 // Siblings of components/, not groups inside it.
 export * from '@/dataviz';
 export * from '@/sound';
+export {
+    AreaStage,
+    DrillStack,
+    useDrillStack,
+    SlideViews,
+    StepStage,
+    scrollToSpot,
+    callAttention,
+} from '@/lib/navigationMotion';
+export { SwapInPlace } from '@/lib/swapMotion';
+export { LoadThenReveal, LoadRevealSlot } from '@/lib/loadRevealMotion';
+export { PresenceSlot } from '@/lib/listMotion';
+export { useMotionReduced } from '@/lib/motionPreference';
+export { SPRINGS } from '@/tokens/ladder/springs.generated';

@@ -1,8 +1,15 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Accordion, Button, Heading, HeadingContextProvider, Icon, Tile } from '@/components';
-import { Card } from '@/templates';
+import {
+    Accordion,
+    Button,
+    Heading,
+    HeadingContextProvider,
+    Icon,
+    Tile,
+    Card,
+} from '@/components';
 
 import { LessonsTable, ModulesTable } from './OnboardingStepsTable.jsx';
 

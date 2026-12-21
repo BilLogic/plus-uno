@@ -1,8 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Avatar, Icon, Skeleton, StatusTag } from '@/components';
-import { Card } from '@/templates';
+import { Avatar, Icon, Skeleton, StatusTag, Card } from '@/components';
 
 /**
  * Tutor roster: the roster card in the side column of lead tutor Home,

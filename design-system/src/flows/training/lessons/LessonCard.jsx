@@ -1,8 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Image, StatusTag } from '@/components';
-import { Card } from '@/templates';
+import { Image, StatusTag, Card } from '@/components';
 
 /**
  * A lesson card in the catalog: the lesson's banner picture at 16:9 (or, without

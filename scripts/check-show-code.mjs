@@ -12,7 +12,7 @@
  * `showCode` (`storybook-docs/lib/show-code.js`), and the staging the docs add
  * (stage, window, Blanket) stays in `*Cases.jsx`, which Show code never reads.
  *
- * WHAT IT FAILS ON, under `design-system/src/templates`,
+ * WHAT IT FAILS ON, under `design-system/src/components/containers`,
  * `design-system/src/storybook-docs/patterns` (a pattern page prints its examples the same way)
  * and `design-system/src/storybook-docs/ai` (an AI UI page with a folder of its own, AI suggests, you decide, does too):
  *   1. a module named `*CaseCode*`: a place to type snippets;
@@ -21,7 +21,7 @@
  *   3. a `CODE` export that is not built with `showCode(`, or that holds a
  *      template-literal entry;
  *   4. an `*Examples.jsx` module that imports anything but `react`,
- *      `@/components` and `@/templates`. Those are the public barrels; there is
+ *      `@/components`. That is the public barrel; there is
  *      no `@/lib` barrel, so a `@/lib/...` path is an internal helper a
  *      consumer cannot import and never belongs in printed code. A docs-only
  *      wrapper (`@/storybook-docs`) or a relative path is the same fault.
@@ -43,13 +43,13 @@ import { trackedFiles, trackedSources } from './lib/tracked-sources.mjs';
 
 const PATTERNS_ROOT = 'design-system/src/storybook-docs/patterns';
 const AI_ROOT = 'design-system/src/storybook-docs/ai';
-const ROOTS = ['design-system/src/templates', PATTERNS_ROOT, AI_ROOT];
+const ROOTS = ['design-system/src/components/containers', 'design-system/src/components/text-and-data-display/Table', PATTERNS_ROOT, AI_ROOT];
 
 /** A page whose pairs print: a pattern page, or an AI UI page in a folder of its own (`ai/<Page>/<Page>.mdx`). */
 const printsPairs = (file) => file.startsWith(`${PATTERNS_ROOT}/`) || new RegExp(`^${AI_ROOT}/[^/]+/[^/]+\\.mdx$`).test(file);
 
-/** The only modules an example may import: the public barrels and React. */
-const ALLOWED_IMPORTS = new Set(['react', '@/components', '@/templates']);
+/** The only modules an example may import: the public barrel and React. */
+const ALLOWED_IMPORTS = new Set(['react', '@/components']);
 
 /** A hex or functional color, or a percent other than the full width, written inside an example's own source. */
 const LITERAL = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\b(?!100%)\d+(?:\.\d+)?%/g;
@@ -105,10 +105,10 @@ export function checkFile(file, text) {
       const why = from.startsWith('@/storybook-docs')
         ? 'an example is PLUS parts only, and staging belongs in the Cases module'
         : from.startsWith('.')
-          ? 'a relative path reaches outside the example; import PLUS parts from @/components or @/templates'
+          ? 'a relative path reaches outside the example; import PLUS parts from @/components'
           : from.startsWith('@/lib')
             ? 'there is no @/lib barrel, so a consumer cannot write this import; use a PLUS part, or stage it in the Cases module'
-            : 'an example imports only react, @/components and @/templates';
+            : 'an example imports only react and @/components';
       found.push({ line: lineOf(text, match.index), message: `imports ${from}; ${why}` });
     }
     for (const match of text.matchAll(LITERAL)) {

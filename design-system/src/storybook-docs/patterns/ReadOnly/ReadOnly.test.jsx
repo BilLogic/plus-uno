@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
+import { importedFromComponents } from '@/storybook-docs/lib/printed-imports.js';
 import { describe, expect, it, vi } from 'vitest';
 import { expectTypeCardAnchors } from '@/storybook-docs/lib/type-card-anchors.jsx';
 import {
@@ -44,7 +45,7 @@ describe('ReadOnly live cases and TypeCard links', () => {
         expect(Object.keys(CODE)).toEqual(['ReadableWithReason', 'FadedNoReason', 'PlainValue', 'FieldForFixedValue']);
         expect(CODE.ReadableWithReason).toContain('readOnly caption="Set by your supervisor."');
         expect(CODE.FadedNoReason).toContain('const column');
-        expect(CODE.PlainValue).toContain("import { Section } from '@/templates';");
+        expect(importedFromComponents(CODE.PlainValue)).toContain('Section');
         expect(CODE.PlainValue).toContain('<Facts items=');
         expect(CODE.PlainValue).not.toContain('<dl');
         for (const code of Object.values(CODE)) expect(code).not.toMatch(/Example\.|storybook-docs/);

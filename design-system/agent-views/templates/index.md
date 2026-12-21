@@ -2,11 +2,11 @@
 
 # Containers
 
+- [Card](../../src/components/containers/Card/index.md)
+- [Frame](../../src/components/containers/Frame/index.md)
+- [Modal](../../src/components/containers/Modal/index.md)
+- [Page](../../src/components/containers/Page/index.md)
+- [Panel](../../src/components/containers/Panel/index.md)
+- [Popup](../../src/components/containers/Popup/index.md)
+- [Section](../../src/components/containers/Section/index.md)
 - [Overview](TemplatesOverview.md)
-- [Card](../../src/templates/Card/index.md)
-- [Frame](../../src/templates/Frame/index.md)
-- [Modal](../../src/templates/Modal/index.md)
-- [Page](../../src/templates/Page/index.md)
-- [Panel](../../src/templates/Panel/index.md)
-- [Popup](../../src/templates/Popup/index.md)
-- [Section](../../src/templates/Section/index.md)

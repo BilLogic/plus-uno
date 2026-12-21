@@ -22,7 +22,7 @@ test('a layer that drops a template fails and names the layer', () => {
 test('a layer that adds a template the barrel does not export fails', () => {
   const m = agreeing();
   m.layers.overview = [...EIGHT, 'Form'];
-  assert.deepEqual(checkRoster(m), ['overview names Form, which the @/templates barrel does not export']);
+  assert.deepEqual(checkRoster(m), ['overview names Form, which the @/components barrel does not export']);
 });
 
 test('a renamed template fails as one drop and one add', () => {
@@ -40,15 +40,15 @@ test('a template whose title has a visible child fails', () => {
 test('a template with two agent files, or none, or one in the wrong place fails', () => {
   const m = agreeing();
   m.agentFiles = {
-    Panel: ['design-system/src/templates/Panel/index.md', 'design-system/agent-views/templates/Panel.md'],
+    Panel: ['design-system/src/components/containers/Panel/index.md', 'design-system/agent-views/templates/Panel.md'],
     Popup: [],
-    Card: ['design-system/src/templates/Card/index.md'],
-    Table: ['design-system/agent-views/templates/Table.md'],
+    Card: ['design-system/src/components/containers/Card/index.md'],
+    Section: ['design-system/agent-views/templates/Section.md'],
   };
   assert.deepEqual(checkRoster(m), [
-    'Panel has 2 generated agent files (design-system/src/templates/Panel/index.md, design-system/agent-views/templates/Panel.md); a template has exactly one',
+    'Panel has 2 generated agent files (design-system/src/components/containers/Panel/index.md, design-system/agent-views/templates/Panel.md); a template has exactly one',
     'Popup has 0 generated agent files (none); a template has exactly one',
-    "Table's agent file is design-system/agent-views/templates/Table.md; it belongs at design-system/src/templates/Table/index.md",
+    "Section's agent file is design-system/agent-views/templates/Section.md; it belongs at design-system/src/components/containers/Section/index.md",
   ]);
 });
 
@@ -95,6 +95,7 @@ test('titles name the template by their second segment, and only a visible neste
 
 test('THE COMMITTED LAYERS agree on the seven containers (Table is in the barrel, not the roster)', () => {
   const model = readRoster(REPO_ROOT);
-  assert.deepEqual(model.roster, EIGHT.filter((n) => n !== 'Table'));
+  // The roster follows the barrel's alphabetical export order now, so the names are compared as sets.
+  assert.deepEqual([...model.roster].sort(), EIGHT.filter((n) => n !== 'Table').sort());
   assert.deepEqual(checkRoster(model), []);
 });

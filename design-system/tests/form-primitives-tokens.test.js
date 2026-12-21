@@ -33,7 +33,7 @@ const TARGETS = [
     'design-system/src/components/ai/AiMessage/AiMessage.scss',
     'design-system/src/components/tags/CountTag/CountTag.scss',
     'design-system/src/components/tags/Tag/Tag.scss',
-    'design-system/src/templates/Modal/Modal.scss',
+    'design-system/src/components/containers/Modal/Modal.scss',
     'design-system/src/components/messaging/Tooltip/Tooltip.scss',
 ];
 

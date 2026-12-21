@@ -7,7 +7,7 @@ export default {
   id: 'card-in-card',
   description: 'No Card inside a Card.',
   severity: 'report',
-  source: 'design-system/src/templates/Card/Card.mdx § Never put a card inside a card.',
+  source: 'design-system/src/components/containers/Card/Card.mdx § Never put a card inside a card.',
   judge({ elements }) {
     const index = indexById(elements);
     const findings = [];

@@ -67,7 +67,7 @@ test("a hosted miss on a name falls back to the built-in answer and says why", a
   assert.equal(out.fallback, "timeout");
   assert.equal(out.answer.name, "Card");
   assert.equal(out.answer.status, "exists");
-  assert.equal(out.answer.import, "import { Card } from '@/templates';");
+  assert.equal(out.answer.import, "import { Card } from '@/components';");
 });
 
 test("a hosted miss on a task in words falls back, and says the built-in facts match names only", async () => {

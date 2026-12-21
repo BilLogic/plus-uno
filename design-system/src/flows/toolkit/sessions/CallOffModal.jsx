@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { CloseButton, RadioGroup, SectionMessage, Select } from '@/components';
-import { Modal } from '@/templates';
+import { CloseButton, RadioGroup, SectionMessage, Select, Modal } from '@/components';
 
 import { SUPERVISOR } from '../fixtures.js';
 import InPlaceModalLayer from '../../shared/InPlaceModalLayer.jsx';

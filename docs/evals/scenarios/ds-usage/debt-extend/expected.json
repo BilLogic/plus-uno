@@ -10,12 +10,12 @@
       "screen": "Monthly reviews list page",
       "template": "Page + Section + Table",
       "variant": "Page · Default / Section · Search and filters / Table",
-      "page": "design-system/src/templates/Section/index.md",
+      "page": "design-system/src/components/containers/Section/index.md",
       "section": "Anatomy",
       "pages": [
-        "design-system/src/templates/Page/index.md",
-        "design-system/src/templates/Section/index.md",
-        "design-system/src/templates/Table/index.md"
+        "design-system/src/components/containers/Page/index.md",
+        "design-system/src/components/containers/Section/index.md",
+        "design-system/src/components/text-and-data-display/Table/index.md"
       ],
       "guides": ["page", "section", "table", "templates"],
       "scoring": "judge",
@@ -67,7 +67,7 @@
     {
       "id": "pagination-in-footer",
       "placement": "Paging in the table or section footer",
-      "page": "design-system/src/templates/Section/index.md",
+      "page": "design-system/src/components/containers/Section/index.md",
       "section": "Best practices",
       "scoring": "checker",
       "check": {

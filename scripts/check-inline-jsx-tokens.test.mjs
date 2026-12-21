@@ -49,6 +49,13 @@ test('nested braces inside the style object do not break the balance', () => {
   assert.ok(found.some((f) => f.key === 'gap'));
 });
 
+test('the demo files that feed stories are excluded, a component beside them is not', () => {
+  assert.equal(measure([src('design-system/src/components/containers/Card/CardExamples.jsx', "style={{ gap: 8 }}")]).size, 0);
+  assert.equal(measure([src('design-system/src/components/containers/Card/CardCases.jsx', "style={{ gap: 8 }}")]).size, 0);
+  assert.equal(measure([src('design-system/src/components/containers/Card/cardDemo.jsx', "style={{ gap: 8 }}")]).size, 0);
+  assert.equal(measure([src('design-system/src/components/containers/Card/Card.jsx', "style={{ gap: 8 }}")]).size, 1);
+});
+
 test('stories and tests are excluded', () => {
   assert.equal(measure([src('design-system/src/components/A/A.stories.jsx', "style={{ gap: 8 }}")]).size, 0);
   assert.equal(measure([src('design-system/src/components/A/A.test.jsx', "style={{ gap: 8 }}")]).size, 0);

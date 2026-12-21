@@ -1,8 +1,21 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Heading, Icon, Illustration, ProgressRing, Sidebar, Tile, VisuallyHidden } from '@/components';
-import { Card, Frame, Page, PanelOverlay, Section } from '@/templates';
+import {
+    Button,
+    Heading,
+    Icon,
+    Illustration,
+    ProgressRing,
+    Sidebar,
+    Tile,
+    VisuallyHidden,
+    Card,
+    Frame,
+    Page,
+    PanelOverlay,
+    Section,
+} from '@/components';
 
 import {
     ANA_SOTO,

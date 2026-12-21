@@ -694,6 +694,14 @@ export const CHECKS = [
     guards: 'components, templates, stories and docs reading a primitive (a numbered scale step or a palette color) instead of a tier token; held at zero, with no baseline.',
   },
   {
+    name: 'check:no-templates-import',
+    script: 'node scripts/check-no-templates-import.mjs',
+    pkg: 'root',
+    trigger: 'pull_request',
+    module: 'scripts/check-no-templates-import.mjs',
+    guards: 'live code, docs and scripts from importing or citing the retired templates alias or the old templates folder (only exact historical records are exempted).',
+  },
+  {
     name: 'check:unspread-rest',
     script: 'node scripts/check-unspread-rest.mjs',
     pkg: 'root',
