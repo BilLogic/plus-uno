@@ -10,7 +10,7 @@ import { Button, Card, Flag, Modal, Page, Popup, Section, StaticTable } from '@/
  * --heading-md 20, a subsection's h3 is --heading-sm 16.
  *
  * Container titles are fixed whatever level they sit at, and each is
- * documented on its own template: a modal's is 20 (the dialog's own h1, which
+ * documented on its own page: a modal's is 20 (the dialog's own h1, which
  * names it), and a card's, a popup's and a flag's are 14. A card's title sits
  * over a 14 description, and its tag is one level below its section.
  *
@@ -77,8 +77,8 @@ export const CardTitles = () => (
 CardTitles.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expectStyle(headingNamed(canvas, 3, 'Lincoln Middle'), 'card in a section', HEADING_XS);
-    await expectStyle(headingNamed(canvas, 4, 'South High'), 'template card in a subsection', HEADING_XS);
-    await expectStyle(canvas.getByText('Three students'), 'template card description', BODY_DEFAULT);
+    await expectStyle(headingNamed(canvas, 4, 'South High'), 'card in a subsection', HEADING_XS);
+    await expectStyle(canvas.getByText('Three students'), 'card description', BODY_DEFAULT);
     await expectStyle(canvas.getByText('Two students'), 'card description', BODY_DEFAULT);
 };
 

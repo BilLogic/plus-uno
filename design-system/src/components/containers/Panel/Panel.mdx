@@ -57,7 +57,7 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
 <div className="sb-ds-doc-section">
 
-Import the Panel and its parts from `@/components`. This template documents the parts and its layout within the Frame.
+Import the Panel and its parts from `@/components`. This page documents the parts and its layout within the Frame.
 
 ## Types
 
@@ -173,7 +173,7 @@ Details resizes from 320 to 640 by drag or keys at 1024 and above, is capped at 
 
 ## Motion
 
-<MotionSection component="Panel" tier="template" />
+<MotionSection component="Panel" tier="container" />
 
 </div>
 
@@ -193,7 +193,7 @@ Details resizes from 320 to 640 by drag or keys at 1024 and above, is capped at 
 import { Frame, PanelContainer, PanelHeader, PanelBody, PanelFooter, PanelOverlay } from '@/components';
 ```
 
-The Panel components are the parts: header with its fixed actions, subheader, body, footer and disclaimer. The Frame hosts one (`panelKind="details"`, the default, for Details; `'ai'` for the dockable AI panel), and closes it on Escape. The template is its filled layout, one per type. The AI panel is the Frame's `panel` region.
+The Panel components are the parts: header with its fixed actions, subheader, body, footer and disclaimer. The Frame hosts one (`panelKind="details"`, the default, for Details; `'ai'` for the dockable AI panel), and closes it on Escape. The Panel is its filled layout, one per type. The AI panel is the Frame's `panel` region.
 
 <DocsTable>
 <thead>

@@ -159,9 +159,9 @@ test('a page titled by a <Title> block keeps its name, and the pointer that open
 test('a page with a MotionSection gets its registry row as a Motion section, once', () => {
   const registry = [
     { name: 'Shell', tier: 'component', events: { enter: { spatial: 'spatial.fast' } } },
-    { name: 'Shell', tier: 'template', events: { enter: { transition: 'Dock', spatial: 'spatial.slow', note: 'Slides in.' } } },
+    { name: 'Shell', tier: 'container', events: { enter: { transition: 'Dock', spatial: 'spatial.slow', note: 'Slides in.' } } },
   ];
-  const source = PAGE.replace('## Best practices', `## Motion\n\n<MotionSection component="Shell" tier="template" />\n\n## Best practices`);
+  const source = PAGE.replace('## Best practices', `## Motion\n\n<MotionSection component="Shell" tier="container" />\n\n## Best practices`);
   const text = renderDocsAgentFile(source, { file: 'x.mdx', kind: 'Template', registry });
   assert.equal(text.match(/^## Motion$/gm).length, 1);
   assert.match(text, /\| enter \| Dock \| `--ds-motion-spatial-slow` \| Slides in\. \|/);
@@ -170,7 +170,7 @@ test('a page with a MotionSection gets its registry row as a Motion section, onc
 });
 
 test('a MotionSection naming a row the registry lacks fails the render', () => {
-  const source = PAGE.replace('## Best practices', `## Motion\n\n<MotionSection component="Ghost" tier="template" />\n\n## Best practices`);
+  const source = PAGE.replace('## Best practices', `## Motion\n\n<MotionSection component="Ghost" tier="container" />\n\n## Best practices`);
   assert.throws(() => renderDocsAgentFile(source, { file: 'x.mdx', kind: 'Template', registry: [] }), /Ghost/);
 });
 

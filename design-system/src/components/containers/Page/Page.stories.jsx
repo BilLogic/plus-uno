@@ -184,7 +184,7 @@ export const Interactive = {
     ),
 };
 
-/* The template's types, anatomy, key scenarios and states: live stories of the real header, Sections and Frame. */
+/* The Page's types, anatomy, key scenarios and states: live stories of the real header, Sections and Frame. */
 
 const DEEP_CRUMBS = [{ text: 'Students', href: '#' }, { text: 'Maya Rodriguez', href: '#' }];
 

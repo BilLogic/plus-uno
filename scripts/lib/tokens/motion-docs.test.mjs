@@ -52,7 +52,7 @@ test('rowOf finds a row by name and is null for a component without one', () => 
 const registry = [
   row,
   { name: 'Gizmo', tier: 'component', events: { enter: { transition: 'Open', spatial: 'spatial.fast' }, exit: { appearance: 'appearance.fast' } } },
-  { name: 'Layout', tier: 'template', events: { change: { transition: 'Step', spatial: 'spatial.default' } } },
+  { name: 'Layout', tier: 'container', events: { change: { transition: 'Step', spatial: 'spatial.default' } } },
 ];
 
 test('the Library has one row per registry row, with every event and token', () => {
@@ -76,34 +76,34 @@ test('the Library refuses a row naming a token that does not exist', () => {
   assert.throws(() => motionLibraryOf(bad), /Bad.*spatial\.nope/);
 });
 
-test('the Library groups rows by tier (templates, patterns, components), each group by name', () => {
+test('the Library groups rows by tier (containers, patterns, components), each group by name', () => {
   const mixed = [
     { name: 'Zed', tier: 'component', events: { change: { appearance: 'appearance.fast' } } },
     { name: 'Flow', tier: 'pattern', events: { change: { appearance: 'appearance.fast' } } },
-    { name: 'Shell', tier: 'template', events: { change: { appearance: 'appearance.fast' } } },
+    { name: 'Shell', tier: 'container', events: { change: { appearance: 'appearance.fast' } } },
     { name: 'Alpha', tier: 'component', events: { change: { appearance: 'appearance.fast' } } },
-    { name: 'Cell', tier: 'template', events: { change: { appearance: 'appearance.fast' } } },
+    { name: 'Cell', tier: 'container', events: { change: { appearance: 'appearance.fast' } } },
   ];
   assert.deepEqual(motionLibraryOf(mixed).map((r) => `${r.tier}:${r.name}`), [
-    'template:Cell', 'template:Shell', 'pattern:Flow', 'component:Alpha', 'component:Zed',
+    'container:Cell', 'container:Shell', 'pattern:Flow', 'component:Alpha', 'component:Zed',
   ]);
   const lines = motionLibraryTableOf(mixed).split('\n').filter((l) => l.startsWith('| ') && !l.startsWith('| Name') && !l.startsWith('| ---'));
-  assert.deepEqual(lines.map((l) => l.split(' | ')[1]), ['template', 'template', 'pattern', 'component', 'component']);
+  assert.deepEqual(lines.map((l) => l.split(' | ')[1]), ['container', 'container', 'pattern', 'component', 'component']);
 });
 
 test('the Library refuses a tier the registry does not know', () => {
   assert.throws(() => motionLibraryOf([{ name: 'X', tier: 'organism', events: { change: { appearance: 'appearance.fast' } } }]), /X.*organism/);
 });
 
-test('rowOf takes a tier, so a template and a component can share a name', () => {
+test('rowOf takes a tier, so a container and a component can share a name', () => {
   const pair = [
     { name: 'Dialog', tier: 'component', events: { enter: { spatial: 'spatial.fast' } } },
-    { name: 'Dialog', tier: 'template', events: { enter: { spatial: 'spatial.default' } } },
+    { name: 'Dialog', tier: 'container', events: { enter: { spatial: 'spatial.default' } } },
   ];
-  assert.equal(motionRowOf('Dialog', pair, 'template').tier, 'template');
+  assert.equal(motionRowOf('Dialog', pair, 'container').tier, 'container');
   assert.equal(motionRowOf('Dialog', pair, 'component').tier, 'component');
   assert.equal(motionRowOf('Dialog', pair).tier, 'component');
-  assert.equal(motionRowOf('Dialog', [pair[1]]).tier, 'template');
+  assert.equal(motionRowOf('Dialog', [pair[1]]).tier, 'container');
 });
 
 test('every MotionSection in a docs page names a row of the real registry, in its tier', async () => {
@@ -112,17 +112,17 @@ test('every MotionSection in a docs page names a row of the real registry, in it
   const { MOTION_REGISTRY } = await import('./motion-registry.mjs');
   const root = path.resolve(import.meta.dirname, '../../../design-system/src');
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.mdx') ? [path.join(d, e.name)] : []));
-  let templates = 0;
+  let containers = 0;
   for (const file of walk(root)) {
     for (const m of fs.readFileSync(file, 'utf8').matchAll(/<MotionSection\b([^>]*)\/>/g)) {
       const name = m[1].match(/component="([^"]+)"/)[1];
       const tier = m[1].match(/tier="([^"]+)"/)?.[1] ?? null;
       assert.ok(motionRowOf(name, MOTION_REGISTRY, tier), `${path.relative(root, file)}: no ${tier ?? ''} row named ${name}`);
-      if (tier === 'template') templates += 1;
+      if (tier === 'container') containers += 1;
     }
   }
-  const expectedTemplates = MOTION_REGISTRY.filter((r) => r.tier === 'template').length;
-  assert.equal(templates, expectedTemplates, `expected all ${expectedTemplates} template rows to carry a MotionSection, found ${templates}`);
+  const expectedContainers = MOTION_REGISTRY.filter((r) => r.tier === 'container').length;
+  assert.equal(containers, expectedContainers, `expected all ${expectedContainers} container rows to carry a MotionSection, found ${containers}`);
 });
 
 const loud = {
@@ -198,33 +198,33 @@ test('motionFamilyOf maps token names to spatial, appearance or linear, includin
 
 test('each Library row exposes href (null when unlinked) and tier-aware links for shared names', () => {
   const shared = [
-    { name: 'Popup', tier: 'template', events: { enter: { transition: 'Open and close an overlay', spatial: 'spatial.fast' } } },
+    { name: 'Popup', tier: 'container', events: { enter: { transition: 'Open and close an overlay', spatial: 'spatial.fast' } } },
     { name: 'Popup', tier: 'component', events: { enter: { transition: 'Open and close an overlay', spatial: 'spatial.fast' } } },
     { name: 'Orphan', tier: 'pattern', events: { change: { transition: 'Swap content in place', appearance: 'appearance.fast' } } },
   ];
   const links = {
-    'template:Popup': '?path=/docs/components-containers-popup--docs#motion',
+    'container:Popup': '?path=/docs/components-containers-popup--docs#motion',
     'component:Popup': '?path=/docs/components-containers-popup--docs#popup-component-motion',
   };
   const rows = motionLibraryOf(shared, links);
   assert.deepEqual(
     rows.map((r) => ({ tier: r.tier, name: r.name, href: r.href })),
     [
-      { tier: 'template', name: 'Popup', href: '?path=/docs/components-containers-popup--docs#motion' },
+      { tier: 'container', name: 'Popup', href: '?path=/docs/components-containers-popup--docs#motion' },
       { tier: 'pattern', name: 'Orphan', href: null },
       { tier: 'component', name: 'Popup', href: '?path=/docs/components-containers-popup--docs#popup-component-motion' },
     ],
   );
 });
 
-test('the live Library links shared template/component names to their own pages and sets null where absent', () => {
+test('the live Library links shared container/component names to their own pages and sets null where absent', () => {
   const live = motionLibraryOf();
   const find = (tier, name) => live.find((r) => r.tier === tier && r.name === name);
-  assert.equal(find('template', 'Panel').href, '?path=/docs/components-containers-panel--docs#motion');
+  assert.equal(find('container', 'Panel').href, '?path=/docs/components-containers-panel--docs#motion');
   assert.equal(find('component', 'Panel'), undefined);
-  assert.equal(find('template', 'Popup').href, '?path=/docs/components-containers-popup--docs#motion');
+  assert.equal(find('container', 'Popup').href, '?path=/docs/components-containers-popup--docs#motion');
   assert.equal(find('component', 'Popup').href, '?path=/docs/components-containers-popup--docs#popup-component-motion');
-  assert.equal(find('template', 'Blanket').href, '?path=/docs/components-containers-modal--docs#blanket-motion');
+  assert.equal(find('container', 'Blanket').href, '?path=/docs/components-containers-modal--docs#blanket-motion');
   assert.equal(find('component', 'Sidebar').href, '?path=/docs/components-navigation-sidebar-sidebar--docs#motion');
   assert.equal(find('pattern', 'Errors').href, '?path=/docs/patterns-states-errors--docs#motion');
 });
@@ -282,7 +282,7 @@ test('filterMotionLibrary combines query and facets with AND across facets and O
     [
       {
         name: 'Popup',
-        tier: 'template',
+        tier: 'container',
         events: { enter: { transition: 'Open and close an overlay', spatial: 'spatial.fast' } },
       },
       {
@@ -322,13 +322,13 @@ test('filterMotionLibrary combines query and facets with AND across facets and O
   // Case-insensitive name substring.
   assert.deepEqual(
     filterMotionLibrary(sample, { query: 'POP' }).map((r) => `${r.tier}:${r.name}`),
-    ['template:Popup', 'component:Popup'],
+    ['container:Popup', 'component:Popup'],
   );
 
   // OR within a facet.
   assert.deepEqual(
-    filterMotionLibrary(sample, { tiers: ['template', 'pattern'] }).map((r) => `${r.tier}:${r.name}`),
-    ['template:Popup', 'pattern:Filtering'],
+    filterMotionLibrary(sample, { tiers: ['container', 'pattern'] }).map((r) => `${r.tier}:${r.name}`),
+    ['container:Popup', 'pattern:Filtering'],
   );
   assert.deepEqual(
     filterMotionLibrary(sample, { transitions: ['Load content', 'Swap content in place'] }).map((r) => r.name),

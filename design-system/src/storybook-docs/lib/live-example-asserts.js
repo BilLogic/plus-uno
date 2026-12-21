@@ -1,7 +1,7 @@
 import { expect } from 'storybook/test';
 
 /**
- * Shared play assertions for live template examples: nothing is inert (ignoring
+ * Shared play assertions for live container examples: nothing is inert (ignoring
  * the Page and Sidebar a Frame puts under its own open modal Panel) and the
  * stage renders at 1:1 scale with no shrinking `transform` or CSS `zoom`.
  */

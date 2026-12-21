@@ -6,7 +6,7 @@ import { MOTION_REGISTRY } from './tokens/motion-registry.mjs';
 // The menu family opens and closes with one plain fade: appearance.fast both
 // ways, no spatial token (no clip, scale or travel).
 const FAMILY = [
-  ['Popup', 'template'],
+  ['Popup', 'container'],
   ['Popup', 'component'],
   ['Select', 'component'],
   ['DropdownMenu', 'component'],

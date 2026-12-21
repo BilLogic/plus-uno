@@ -19,7 +19,7 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 <Meta of={FrameStories} tags={['dev']} />
 
 export const tokens = [
-    ['--screen-width', '768', '1024', '1440', 'The template frame width. Switching the layout mode resizes the frame.'],
+    ['--screen-width', '768', '1024', '1440', 'The container frame width. Switching the layout mode resizes the frame.'],
     ['--screen-pad-x', '24', '24', '32', 'Pads the screen, a rule of its own so a Modal does not move when the Page pad does. The screen grid is clamp(720, screen minus 2 pads, 1232), centered, and belongs to the Overlay only, not the page grid.'],
     ['--frame-sidebar-width', '240', '240', '240', 'The Sidebar width, docked, peeking or as an overlay.'],
     ['--page-pad', '24', '24', '24', "The page's pad, which is also the grid margin. One value at every width."],
@@ -201,7 +201,7 @@ Lengths are in pixels. Where the layout mode changes a value, the columns read M
 
 ## Motion
 
-<MotionSection component="Frame" tier="template" />
+<MotionSection component="Frame" tier="container" />
 
 </div>
 

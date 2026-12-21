@@ -201,14 +201,14 @@ export const ScaleStrip = () => {
     );
 };
 
-/* ------------------------------------------------------------- templates */
+/* ------------------------------------------------------------- containers */
 
 const MAP = { w: 320, h: 180 };
 
 /** Frame, Page and Card: 0 at the window, 16 for each Card. */
-export const TemplateMap = () => (
+export const ContainerMap = () => (
     <Legended
-        testid="radius-templates"
+        testid="radius-containers"
         title="A Frame holding a Page, a Card, and a sunken Card holding a Card"
         stage={MAP}
         parts={[

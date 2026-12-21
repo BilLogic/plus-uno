@@ -69,7 +69,7 @@ import {
 } from '@/storybook-docs/elevation-colored-material-figures.jsx';
 import {
     BehaviorGuide,
-    ByTemplateGrid,
+    ByContainerGrid,
     ClipDemo,
     ContrastDemo,
     CrossSection,
@@ -961,11 +961,11 @@ export const Ramp = {
 
 /** Within-the-page summary grouped by Section, Table, and Card inside the shared panel container. */
 export const ByTemplate = {
-    render: () => <ByTemplateGrid />,
+    render: () => <ByContainerGrid />,
     play: async ({ canvasElement }) => {
         const panel = canvasElement.querySelector('[data-elevation-panel]');
         await assertPanelContainer(panel);
-        await expect(panel.getAttribute('data-testid')).toBe('by-template-grid');
+        await expect(panel.getAttribute('data-testid')).toBe('by-container-grid');
         const svgs = [...panel.querySelectorAll('svg')];
         await expect(svgs.length).toBe(11);
         for (const svg of svgs) {

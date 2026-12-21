@@ -94,13 +94,13 @@ describe('Table container', () => {
                 title="Team"
                 kind="dynamic"
                 tableProps={dynamicProps}
-                footer={<span>template footer</span>}
+                footer={<span>container footer</span>}
                 empty
-                emptyState={<span>template empty</span>}
+                emptyState={<span>container empty</span>}
             />
         );
         expect(screen.getByRole('table', { name: 'Members' })).toBeInTheDocument();
-        expect(screen.queryByText('template footer')).toBeNull();
-        expect(screen.queryByText('template empty')).toBeNull();
+        expect(screen.queryByText('container footer')).toBeNull();
+        expect(screen.queryByText('container empty')).toBeNull();
     });
 });

@@ -351,7 +351,7 @@ export const KeyOpensWithAFade = {
     name: 'Key: Opens with a fade',
     render: () => (
         <div style={{ padding: 'calc(var(--pad-x-lg) * 4)', display: 'flex', justifyContent: 'center' }}>
-            <Popup id="popup-template-fade" trigger={<Button text="Details" />} title="Session 12" placement="bottom-start">
+            <Popup id="popup-container-fade" trigger={<Button text="Details" />} title="Session 12" placement="bottom-start">
                 Ran 45 minutes over.
             </Popup>
         </div>
@@ -359,7 +359,7 @@ export const KeyOpensWithAFade = {
     play: async ({ canvasElement }) => {
         await userEvent.click(within(canvasElement).getByRole('button', { name: 'Details' }));
         const layer = await waitFor(() => {
-            const node = canvasElement.ownerDocument.getElementById('popup-template-fade');
+            const node = canvasElement.ownerDocument.getElementById('popup-container-fade');
             if (!node) throw new Error('the layer is not open');
             return node;
         });

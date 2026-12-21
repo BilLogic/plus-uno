@@ -8,7 +8,7 @@ import { PageTabs, SessionsTable, UPCOMING_SESSIONS, PAST_SESSIONS } from '../..
 export { PageTabs, SessionsTable, UPCOMING_SESSIONS, PAST_SESSIONS };
 
 /**
- * Page-template docs helpers: the page header assembled from its parts, a
+ * Page docs helpers: the page header assembled from its parts, a
  * Frame with no sidebar to hold it, the type card, and the parts the anatomy
  * figure numbers (its markers are the shared `LiveAnatomy`).
  */

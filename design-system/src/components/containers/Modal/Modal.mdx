@@ -261,7 +261,7 @@ The Modal's maximum height is the screen less `--blanket-pad-y` above and below.
 
 ## Blanket
 
-The Blanket is the full-screen layer inside the Modal container that holds the dimming fill and the Dialog above it, so the Dialog is placed, not drawn. It fills with the blanket token, pads 16 at the sides and 64 above and below, and centers the Dialog. It is part of this template, not exported on its own. The examples in this section follow the toolbar's Color mode switch.
+The Blanket is the full-screen layer inside the Modal container that holds the dimming fill and the Dialog above it, so the Dialog is placed, not drawn. It fills with the blanket token, pads 16 at the sides and 64 above and below, and centers the Dialog. It is part of this container, not exported on its own. The examples in this section follow the toolbar's Color mode switch.
 
 <ComponentExample of={ModalStories.BlanketInline} title="Modal in a Blanket" description="A modal centered in the blanket at the 768 stand-in screen." />
 
@@ -364,7 +364,7 @@ The Blanket holds no text of its own. The words belong to the Dialog it holds.
 
 ### Blanket motion
 
-<MotionSection component="Blanket" tier="template" />
+<MotionSection component="Blanket" tier="container" />
 
 </div>
 
@@ -372,7 +372,7 @@ The Blanket holds no text of its own. The words belong to the Dialog it holds.
 
 ## Motion
 
-<MotionSection component="Modal" tier="template" />
+<MotionSection component="Modal" tier="container" />
 
 </div>
 

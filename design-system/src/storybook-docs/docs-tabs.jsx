@@ -53,9 +53,9 @@ import {
  * The patterns match what `npm run generate:component-docs` writes: nested
  * components' `index.md`, flat components' `<Name>.md` (the group index is
  * excluded — it is a list, not a component), and `index.md` beside a pattern
- * and the Logo. A docs-only template, pattern or foundation page's file is the
+ * and the Logo. A docs-only container, pattern or foundation page's file is the
  * one `npm run generate:docs-agent-files` writes under
- * `agent-views/<templates|patterns|foundations>/`.
+ * `agent-views/<containers|patterns|foundations>/`.
  */
 const AGENT_DOCS = import.meta.glob(
   [
@@ -158,7 +158,7 @@ function GeneratedTabBody({ children }) {
 }
 
 /**
- * The Code tab: the import line, then a template page's authored Slots table
+ * The Code tab: the import line, then a container page's authored Slots table
  * (its planned slots marked), then the props table. The rest is generated.
  *
  * `ArgTypes` derives the props table from the story meta, so it cannot drift
@@ -318,7 +318,7 @@ function AgentViewPanel({ entry }) {
  *   "Examples"); Code, Usage and Harness mean the same thing on every page
  *   and are not renameable.
  * @param {React.ReactNode} props.children One `<DocsTab tab="examples">` and, when
- *   the page has usage content, one `<DocsTab tab="usage">`. A template page adds
+ *   the page has usage content, one `<DocsTab tab="usage">`. A container page adds
  *   one `<DocsTab tab="code">` for its Slots table, drawn between the import line
  *   and the props table.
  */

@@ -19,8 +19,8 @@ import {
     PromptStarters,
     VisuallyHidden,
 } from '@/components';
-// The template modules, not the barrel (docs/engineering/coding.md § Imports): this file loads while the components barrel does, and
-// the barrel would pull every template (and the components they read at load) in ahead of the components.
+// The container modules, not the barrel (docs/engineering/coding.md § Imports): this file loads while the components barrel does, and
+// the barrel would pull every container (and the components they read at load) in ahead of the components.
 import Frame from '../../containers/Frame';
 import {
     PanelBody,

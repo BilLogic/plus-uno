@@ -180,7 +180,7 @@ describe('Section named', () => {
     });
 });
 
-describe('Template docs live examples', () => {
+describe('Container docs live examples', () => {
     it('TypeCard links both thumbnail and title without a duplicate tab stop, resolving to ComponentExample', () => {
         const { container } = render(
             <div>

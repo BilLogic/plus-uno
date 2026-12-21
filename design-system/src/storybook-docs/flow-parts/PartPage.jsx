@@ -228,6 +228,7 @@ export const PartPage = ({
     const computed = customData ?? flowEntry?.[partKey] ?? {};
     const flow = flowKey ?? computed.flow;
 
+    // `builtFrom.templates` is the flow-parts.json key for the container layer; the data key keeps its old name.
     const {
         name = partKey,
         builtFrom = { components: [], templates: [], patterns: [] },
@@ -400,10 +401,11 @@ export const PartPage = ({
                 <Heading id="heading-built-from" as="h2" size="md">Built from</Heading>
                 {hasBuiltFrom ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                        {/* flow-parts.json still keys the container layer as `templates`. */}
                         {builtFrom.templates?.length > 0 && (
                             <div>
                                 <div style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)', marginBottom: 'var(--stack-sm)' }}>
-                                    Templates
+                                    Containers
                                 </div>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-sm)' }}>
                                     {builtFrom.templates.map((t) => (

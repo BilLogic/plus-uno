@@ -45,10 +45,10 @@ test('every component on the allow-list or in the registry passes', () => {
   assert.deepEqual(run({ repoRoot: root, index: INDEX, registry: [row('Popup')] }), []);
 });
 
-test('a container listed as a component passes on its template-tier row and fails with none', () => {
+test('a container listed as a component passes on its container-tier row and fails with none', () => {
   const root = scratch(['Button']);
   const withFrame = INDEX.replace('- Logo', '- [Frame](../x/Frame/index.md)\n- Logo');
-  assert.ok(!run({ repoRoot: root, index: withFrame, registry: [row('Popup'), { ...row('Frame'), tier: 'template' }] }).some((x) => /Frame/.test(x.message)));
+  assert.ok(!run({ repoRoot: root, index: withFrame, registry: [row('Popup'), { ...row('Frame'), tier: 'container' }] }).some((x) => /Frame/.test(x.message)));
   assert.match(run({ repoRoot: root, index: withFrame, registry: [row('Popup')] }).map((x) => x.message).join('\n'), /Frame is not in the registry/);
 });
 
@@ -76,7 +76,7 @@ test('an event naming a transition outside the 14 locked transitions fails with 
   const root = scratch(['Button']);
   const bad = [
     { name: 'Popup', tier: 'component', events: { enter: { transition: 'Open', spatial: 'spatial.fast' } } },
-    { name: 'Card', tier: 'template', events: { milestone: { transition: 'Opening a page', spatial: 'spatial.default' } } },
+    { name: 'Card', tier: 'container', events: { milestone: { transition: 'Opening a page', spatial: 'spatial.default' } } },
     { name: 'Filtering', tier: 'pattern', events: { change: { appearance: 'appearance.fast' } } },
   ];
   const f = run({ repoRoot: root, index: INDEX, registry: bad, patterns: ['Filtering'], motionSections: new Set(['Filtering']) });
@@ -86,7 +86,7 @@ test('an event naming a transition outside the 14 locked transitions fails with 
   assert.match(f[0].message, /enter/);
   assert.match(f[0].message, /Open/);
   assert.match(f[1].message, /Card/);
-  assert.match(f[1].message, /template/);
+  assert.match(f[1].message, /container/);
   assert.match(f[1].message, /milestone/);
   assert.match(f[1].message, /Opening a page/);
   assert.match(f[2].message, /Filtering/);
@@ -102,7 +102,7 @@ test('a component row with a sound field passes; sound is ignored', () => {
 
 test('a pattern row passes without being in the component index', () => {
   const root = scratch(['Button', 'Popup']);
-  const f = run({ repoRoot: root, index: INDEX, registry: [withEvent('Wizard', { spatial: 'spatial.fast' }, 'pattern'), withEvent('Home', { appearance: 'linear' }, 'template')], motionSections: new Set(['Wizard']) });
+  const f = run({ repoRoot: root, index: INDEX, registry: [withEvent('Wizard', { spatial: 'spatial.fast' }, 'pattern'), withEvent('Home', { appearance: 'linear' }, 'container')], motionSections: new Set(['Wizard']) });
   assert.ok(!f.some((x) => /Wizard|Home/.test(x.message)), JSON.stringify(f));
 });
 
@@ -179,9 +179,9 @@ test('a MotionSection on another page does not count for the page it names', () 
   assert.deepEqual([...motionSectionPages(root)], ['Errors']);
 });
 
-test('a template row of the same name does not satisfy a Patterns page', () => {
+test('a container row of the same name does not satisfy a Patterns page', () => {
   const root = scratch(['Button', 'Popup']);
-  const f = run({ repoRoot: root, index: INDEX, registry: [{ ...patternRow('Filtering'), tier: 'template' }], patterns: ['Filtering'] });
+  const f = run({ repoRoot: root, index: INDEX, registry: [{ ...patternRow('Filtering'), tier: 'container' }], patterns: ['Filtering'] });
   assert.match(f[0].message, /Filtering/);
 });
 

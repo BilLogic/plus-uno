@@ -25,7 +25,7 @@
  *     `<MotionSection component="<row name>" tier="pattern" />`, so the rows in
  *     the library sit in the page's Motion section too.
  *   - A `tier: 'component'` row for a component the index does not list fails;
- *     `pattern` and `template` rows skip that rule; an unknown tier fails.
+ *     `pattern` and `container` rows skip that rule; an unknown tier fails.
  *
  * THE ALLOW-LIST. `scripts/baselines/motion-registry.json`, through
  * `scripts/lib/ratchet.mjs`: the components not yet in the registry. It may
@@ -59,7 +59,7 @@ export const STATIC = new Set([
   'RichTextEditor', 'ScrollBar', 'Separator', 'StaticTable', 'StatusTag', 'Tag', 'TagGroup', 'Tile',
 ]);
 
-const TIERS = ['component', 'pattern', 'template'];
+const TIERS = ['component', 'pattern', 'container'];
 const EVENT_TOKENS = ['spatial', 'appearance'];
 
 /** Semantic token names a row may use. */
@@ -98,8 +98,8 @@ export function patternPages(repoRoot = REPO_ROOT) {
 const ratchetFor = (repoRoot) => openRatchet({ file: BASELINE, repoRoot });
 const asRecord = (names) => Object.fromEntries([...names].sort().map((n) => [n, 1]));
 const unregistered = (components, registry) => {
-  // A container is in the components list now and keeps its template-tier row (Frame, Page, Section, Card, Modal, Panel, Table).
-  const rows = new Set(registry.filter((r) => r.tier === 'component' || r.tier === 'template').map((r) => r.name));
+  // A container is in the components list now and keeps its container-tier row (Frame, Page, Section, Card, Modal, Panel, Table).
+  const rows = new Set(registry.filter((r) => r.tier === 'component' || r.tier === 'container').map((r) => r.name));
   return components.filter((c) => !rows.has(c));
 };
 

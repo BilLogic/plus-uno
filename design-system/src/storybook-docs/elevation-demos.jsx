@@ -216,7 +216,7 @@ const alphaPct = (a) => `${Math.round(a * 1000) / 10}%`;
 
 /**
  * The exploded stack's geometry, in kit units. Every plate is the same screen,
- * drawn on the docs' flat turn (`lib/iso-turn`, the Templates cover's angle) and
+ * drawn on the docs' flat turn (`lib/iso-turn`, the Containers cover's angle) and
  * set one even step up and to the right of the plate below. A plate's subject
  * sits low on it, in the band the plate above leaves bare, so its leaders land
  * on the plate below where they can be seen.
@@ -1145,7 +1145,7 @@ export const ContrastDemo = () => {
 };
 
 export {
-    ByTemplateGrid,
+    ByContainerGrid,
     ElevationPanel,
     LayerDetailRow,
     LayerDiagramPanel,

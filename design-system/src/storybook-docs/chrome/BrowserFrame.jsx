@@ -6,7 +6,7 @@ import './BrowserFrame.scss';
 
 /**
  * BrowserFrame: docs-only window chrome (Chrome, Safari or Edge) drawn around
- * a story, so a page template reads as an app in a browser window.
+ * a story, so a Page reads as an app in a browser window.
  *
  * The chrome sits above the story and the outline is drawn outside the
  * content box, so the page inside keeps the width and left edge it has with

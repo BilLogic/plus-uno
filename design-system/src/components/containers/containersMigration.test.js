@@ -43,7 +43,7 @@ describe('containers migration', () => {
         expect(existsSync(`${root}/design-system/src/${'patterns'}`)).toBe(false);
     });
 
-    it('no source file uses an old template name', () => {
+    it('no source file uses an old container-layer name', () => {
         const hits = files.filter((f) => OLD_NAMES.test(readFileSync(f, 'utf8')));
         expect(hits).toEqual([]);
     });

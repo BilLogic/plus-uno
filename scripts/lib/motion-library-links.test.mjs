@@ -8,10 +8,10 @@ import path from 'node:path';
 import { deriveMotionLibraryLinks, deriveMotionLibraryLinksFromPages } from './motion-library-links.mjs';
 
 const REGISTRY = [
-  { name: 'Panel', tier: 'template', events: { enter: { transition: 'Dock and undock a panel', spatial: 'spatial.slow' } } },
+  { name: 'Panel', tier: 'container', events: { enter: { transition: 'Dock and undock a panel', spatial: 'spatial.slow' } } },
   { name: 'Carousel', tier: 'component', events: { change: { transition: 'Swap content in place', appearance: 'appearance.fast' } } },
-  { name: 'Blanket', tier: 'template', events: { enter: { transition: 'Open and close an overlay', appearance: 'appearance.default' } } },
-  { name: 'Modal', tier: 'template', events: { enter: { transition: 'Open and close an overlay', spatial: 'spatial.default' } } },
+  { name: 'Blanket', tier: 'container', events: { enter: { transition: 'Open and close an overlay', appearance: 'appearance.default' } } },
+  { name: 'Modal', tier: 'container', events: { enter: { transition: 'Open and close an overlay', spatial: 'spatial.default' } } },
   { name: 'Filtering', tier: 'pattern', events: { change: { transition: 'Swap content in place', appearance: 'appearance.fast' } } },
   { name: 'Button', tier: 'component', events: { change: { transition: 'Update a value or state', appearance: 'appearance.fast' } } },
   { name: 'Unpaged', tier: 'component', events: { change: { transition: 'Update a value or state', appearance: 'appearance.fast' } } },
@@ -22,7 +22,7 @@ test('derives Storybook docs links and section anchors from MDX pages and Motion
     {
       file: 'design-system/src/components/containers/Panel/Panel.mdx',
       docsId: 'components-containers-panel--docs',
-      source: ['<Meta title="Components/Containers/Panel" />', '', '## Motion', '', '<MotionSection component="Panel" tier="template" />', ''].join('\n'),
+      source: ['<Meta title="Components/Containers/Panel" />', '', '## Motion', '', '<MotionSection component="Panel" tier="container" />', ''].join('\n'),
     },
     {
       file: 'design-system/src/components/text-and-data-display/Carousel/Carousel.mdx',
@@ -46,9 +46,9 @@ test('derives Storybook docs links and section anchors from MDX pages and Motion
       source: [
         '<Meta title="Components/Containers/Modal" />',
         '## Motion',
-        '<MotionSection component="Modal" tier="template" />',
+        '<MotionSection component="Modal" tier="container" />',
         '### Blanket motion',
-        '<MotionSection component="Blanket" tier="template" />',
+        '<MotionSection component="Blanket" tier="container" />',
       ].join('\n'),
     },
     {
@@ -62,9 +62,9 @@ test('derives Storybook docs links and section anchors from MDX pages and Motion
   assert.deepEqual(links, {
     'component:Carousel': '?path=/docs/components-text-and-data-display-carousel--docs#motion',
     'pattern:Filtering': '?path=/docs/patterns-filtering--docs#custom-motion',
-    'template:Blanket': '?path=/docs/components-containers-modal--docs#blanket-motion',
-    'template:Panel': '?path=/docs/components-containers-panel--docs#motion',
-    'template:Modal': '?path=/docs/components-containers-modal--docs#motion',
+    'container:Blanket': '?path=/docs/components-containers-modal--docs#blanket-motion',
+    'container:Panel': '?path=/docs/components-containers-panel--docs#motion',
+    'container:Modal': '?path=/docs/components-containers-modal--docs#motion',
   });
   assert.equal(links['component:Unpaged'], undefined);
 });
@@ -98,6 +98,6 @@ test('deriveMotionLibraryLinks resolves <Meta of={...}> and <Meta title="..."> f
 test('live repo links match all 95 MotionSection tags across the 94 docs pages', () => {
   const links = deriveMotionLibraryLinks();
   assert.equal(Object.keys(links).length, 95);
-  assert.equal(links['template:Blanket'], '?path=/docs/components-containers-modal--docs#blanket-motion');
-  assert.equal(links['template:Modal'], '?path=/docs/components-containers-modal--docs#motion');
+  assert.equal(links['container:Blanket'], '?path=/docs/components-containers-modal--docs#blanket-motion');
+  assert.equal(links['container:Modal'], '?path=/docs/components-containers-modal--docs#motion');
 });

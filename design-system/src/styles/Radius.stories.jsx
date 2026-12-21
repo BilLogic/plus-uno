@@ -8,7 +8,7 @@ import {
     NestingDiagram,
     PillExemption,
     ScaleStrip,
-    TemplateMap,
+    ContainerMap,
     WindowEdge,
 } from '@/storybook-docs/radius-demos.jsx';
 
@@ -80,9 +80,9 @@ export const Scale = {
 
 /** Frame, Page and Card, each rounded by its own token. */
 export const Templates = {
-    render: () => <TemplateMap />,
+    render: () => <ContainerMap />,
     play: async ({ canvasElement }) => {
-        const root = canvasElement.querySelector('[data-testid="radius-templates"]');
+        const root = canvasElement.querySelector('[data-testid="radius-containers"]');
         await expectNoWords(root);
         await expect(root.querySelector('[data-legend="page"] [data-value]')).toHaveTextContent('0');
         await expectLegendValue(root, 'card', '--card-radius', canvasElement);

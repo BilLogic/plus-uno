@@ -21,7 +21,7 @@ const BORDER = {
 
 /**
  * Shared token-styled surface for the live do/don't `*Cases.jsx` examples on
- * template docs pages. Keeps each case unstyled by Storybook docs prose and
+ * container docs pages. Keeps each case unstyled by Storybook docs prose and
  * lets callers supply layout props (`ref`, `border`, `padding`, `surface`, `style`).
  */
 export const CaseSurface = React.forwardRef(function CaseSurface(

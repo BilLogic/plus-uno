@@ -11,7 +11,7 @@ const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
  * `/app/reflections/no-show`; Overview and Detail name the page they belong to.
  * The log-in pages come before the app, so they sit outside `/app`.
  *
- * Only a Screens title names a page. Any other story (a template, a Flow that
+ * Only a Screens title names a page. Any other story (a container, a Flow that
  * crosses pages) gets no name and the app's own address.
  *
  * `parameters.browserPage` (`{ title, path }`, either or both) overrides it for a story.

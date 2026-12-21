@@ -6,7 +6,7 @@ import { FoundationSection, FoundationSubsection, DocsLink } from '@/storybook-d
 import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
 import { ThumbGrid, ThumbTile } from '@/storybook-docs/docs-landing/HeroThumbs.jsx';
 import { ChooserDot, HIDDEN } from '@/storybook-docs/templates/overview-parts.jsx';
-import { containers as TEMPLATES } from '../../../agent-views/_containers.json';
+import { containers as CONTAINERS } from '../../../agent-views/_containers.json';
 
 export const WIDE = ['Frame', 'Page', 'Section'];
 
@@ -47,7 +47,7 @@ A container carries two kinds of rules:
 Containers run from broadest to smallest. Each page covers types, anatomy, key states and usage. See Containers and patterns below for how the layers fit together.
 
 <ThumbGrid>
-{TEMPLATES.filter((row) => row.group !== 'Data display').map((row) => (
+{CONTAINERS.filter((row) => row.group !== 'Data display').map((row) => (
     <ThumbTile key={row.name} hero={`components-containers-${row.name.toLowerCase()}`} title={row.name} span={WIDE.includes(row.name) ? 'wide' : 'one'}>{row.use}</ThumbTile>
 ))}
 </ThumbGrid>

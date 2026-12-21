@@ -56,7 +56,7 @@ import { SoundCell } from './motion-section.jsx';
 import { typeStyle } from './lib/type-style.js';
 
 const TIER_TITLES = {
-    template: 'Containers',
+    container: 'Containers',
     pattern: 'Patterns',
     component: 'Components',
 };
@@ -256,7 +256,7 @@ export { COMPONENT_SUBJECTS, COMPONENT_SUBJECT_FALLBACKS, renderComponentSubject
  * holds at the landing, and replays on demand. `subject` (a node or render
  * function `(row, event, { replayKey, reduced, mode }) => node`) defaults to
  * `renderComponentSubject` so component-tier rows render their real PLUS
- * component while template, pattern, and fallback rows render their kit drawing.
+ * component while container, pattern, and fallback rows render their kit drawing.
  */
 export const MotionLibraryCard = ({
     row,
@@ -467,7 +467,7 @@ const CARD_GRID_STYLE = {
 
 /**
  * The Motion · Library gallery: one animated card per row in the motion
- * registry, grouped templates → patterns → components when no tier filter is
+ * registry, grouped containers → patterns → components when no tier filter is
  * active, with search by name and facet filters for tier, transition, token
  * family and sound.
  */

@@ -44,7 +44,7 @@ import {
   ReadOnlyHero,
 } from './PatternHeroes.jsx';
 import {
-  OverviewHero as TemplatesOverviewHero,
+  OverviewHero as ContainersOverviewHero,
   FrameHero,
   PageHero,
   SectionHero,
@@ -326,9 +326,9 @@ export const HEROES = {
       'Values you can read but not edit, ringed as one group.',
   },
   'components-containers-overview': {
-    Hero: TemplatesOverviewHero,
+    Hero: ContainersOverviewHero,
     description:
-      'The app exploded into its templates: the Frame, the Sidebar and Page, a Section, its rows (one selected) in front.',
+      'The app exploded into its containers: the Frame, the Sidebar and Page, a Section, its rows (one selected) in front.',
   },
   'components-containers-frame': {
     Hero: FrameHero,

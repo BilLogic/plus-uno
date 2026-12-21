@@ -1,15 +1,15 @@
 /**
- * The motion registry: one row per template, pattern and component, naming its
+ * The motion registry: one row per container, pattern and component, naming its
  * enter, exit and change motion by semantic token (`MOTION_SEMANTICS` in
  * `plan.mjs`, e.g. `spatial.fast`), plus any per-row rule.
  *
- * Filled from the motion docs' Components, Patterns and Templates tables, one
+ * Filled from the motion docs' Components, Patterns and Containers tables, one
  * row per PR. `check:motion-registry` holds it:
  * every interactive component is a row here or on the allow-list in
  * `scripts/baselines/motion-registry.json`, and every token a row names exists.
  *
  * Row shape:
- *   { name: 'Popup', tier: 'component',   // 'component' | 'pattern' | 'template'
+ *   { name: 'Popup', tier: 'component',   // 'component' | 'pattern' | 'container'
  *     events: {
  *       enter:  { transition: 'Open', spatial: 'spatial.fast', appearance: 'appearance.fast',
  *                 note: 'optional', sound: { token: 'prompt', at: 'land', when: 'optional' } },
@@ -24,14 +24,14 @@
  *
  * @typedef {{token: string, at?: 'land' | 'start', when?: string}} MotionSound
  * @typedef {{transition?: string, spatial?: string, appearance?: string, note?: string, sound?: MotionSound}} MotionEvent
- * @type {{name: string, tier: 'component' | 'pattern' | 'template', events: Record<string, MotionEvent>}[]}
+ * @type {{name: string, tier: 'component' | 'pattern' | 'container', events: Record<string, MotionEvent>}[]}
  */
 export const MOTION_REGISTRY = [
-  // Templates: the page-level moves, from 07-templates. A template page and a component can share a name
-  // (Panel, Popup); the page names its tier in `<MotionSection tier="template">`.
+  // Containers: the page-level moves. A container page and a component can share a name
+  // (Panel, Popup); the page names its tier in `<MotionSection tier="container">`.
   {
     name: 'Frame',
-    tier: 'template',
+    tier: 'container',
     events: {
       'sidebar-open': { transition: 'Dock and undock a panel', spatial: 'spatial.default', note: 'The Sidebar opens on spatial.default while the Page narrows on the same clock. The Sidebar never moves when the Page changes.' },
       'sidebar-close': { transition: 'Dock and undock a panel', spatial: 'spatial.fast', note: 'It closes on spatial.fast to its edge and leaves nothing behind: no rail.' },
@@ -42,7 +42,7 @@ export const MOTION_REGISTRY = [
   },
   {
     name: 'Page',
-    tier: 'template',
+    tier: 'container',
     events: {
       title: { transition: 'Scroll to a spot on the page', appearance: 'linear', note: 'The header is scroll-linked: the small title fades in at the end of the Breadcrumb row, its opacity mapped to the next 24 px of scroll. No spring, no timer, no snap when scrolling stops.' },
       anchor: { transition: 'Scroll to a spot on the page', appearance: 'linear', note: 'The actions and the tabs ride up with the page and anchor: the actions at the end of the Breadcrumb row, the tabs under it. One copy of every control.' },
@@ -51,7 +51,7 @@ export const MOTION_REGISTRY = [
   },
   {
     name: 'Section',
-    tier: 'template',
+    tier: 'container',
     events: {
       'view-bar': { transition: 'Swap content in place', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Title row: nothing moves. The selected pill\'s fill and the format switch\'s indicator glide while the content swaps in place. Search and the Filter count grow to the left.' },
       detail: { transition: 'Expand and collapse', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Opens in place inside the Section and pushes the content below it down.' },
@@ -61,7 +61,7 @@ export const MOTION_REGISTRY = [
   },
   {
     name: 'Card',
-    tier: 'template',
+    tier: 'container',
     events: {
       change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'It changes color on hover and press like a Button. Opening a clickable card is Drill.' },
       milestone: { transition: 'Load content', spatial: 'spatial.default', note: 'The one card in a milestone page entrance is Expressive and leaves by the exit rules.', sound: { token: 'done.milestone', when: 'onboarding complete, first session, goal reached, term start or end, achievement claimed; goal reached is shared, so the student hears it' } },
@@ -69,14 +69,14 @@ export const MOTION_REGISTRY = [
   },
   {
     name: 'Table',
-    tier: 'template',
+    tier: 'container',
     events: {
       selection: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'Ticking a row turns the head row into the bulk bar: labels cross-fade, same row, same height, nothing slides. Selected rows take the selected fill. The view bar above never moves.' },
     },
   },
   {
     name: 'Modal',
-    tier: 'template',
+    tier: 'container',
     events: {
       enter: { transition: 'Open and close an overlay', spatial: 'spatial.default', appearance: 'appearance.default', note: 'Scales from 96% and fades in; the Blanket dims on appearance.default. It opens only from something the person did, and focus moves to its first input as the motion starts.' },
       exit: { transition: 'Open and close an overlay', spatial: 'spatial.exit', appearance: 'appearance.fast', note: 'Leaves at 98%, fading; stays mounted until the exit completes.' },
@@ -85,7 +85,7 @@ export const MOTION_REGISTRY = [
   },
   {
     name: 'Blanket',
-    tier: 'template',
+    tier: 'container',
     events: {
       enter: { transition: 'Open and close an overlay', appearance: 'appearance.default', note: 'The Blanket dims on the same fade as the layer it sits under.' },
       exit: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'It fades with the layer; a docked Panel never has one.' },
@@ -93,7 +93,7 @@ export const MOTION_REGISTRY = [
   },
   {
     name: 'Panel',
-    tier: 'template',
+    tier: 'container',
     events: {
       'floating-enter': { transition: 'Dock and undock a panel', spatial: 'spatial.default', note: 'Details slides in from its edge over the page. A quick look promoted to its record grows from the Panel itself.' },
       'floating-exit': { transition: 'Dock and undock a panel', spatial: 'spatial.fast', note: 'Reverses.' },
@@ -105,7 +105,7 @@ export const MOTION_REGISTRY = [
   },
   {
     name: 'Popup',
-    tier: 'template',
+    tier: 'container',
     events: {
       enter: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Fades in place; no clip, no travel. From the keyboard it opens with no animation. In-app Reduced mode shows it with no animation; the system reduced-motion setting keeps the fade.' },
       exit: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Fades in place, the same as the enter.' },

@@ -3,7 +3,7 @@ import { HEROES } from './hero-registry.jsx';
 import { sectionLinks } from './sections.js';
 
 /**
- * The opener every Foundations, Templates and Patterns docs page shares: an
+ * The opener every Foundations, Containers and Patterns docs page shares: an
  * eyebrow, the page's one `h1`, its purpose, one row of quick links and a hero
  * picture, in that order. A page drops it at the top and fills the props; the
  * hero is chosen by `page` from the hero registry, so no drawing is pasted into

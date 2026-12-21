@@ -593,7 +593,7 @@ export const Detail = {
     },
 };
 
-/* ------------------------------------------------------ template page */
+/* ------------------------------------------------------ container page */
 /*
  * The Section container page's examples: its types, its header types, the
  * side and the detail, its key states and its width behavior. Each is a
