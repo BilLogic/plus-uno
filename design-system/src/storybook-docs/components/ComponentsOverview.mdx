@@ -1,5 +1,5 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
+import { FoundationSection, FoundationRelated, DocsLink } from '@/storybook-docs/foundation-page.jsx';
 import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
 import taxonomy from '../../../../storybook.taxonomy.json';
 
@@ -26,7 +26,11 @@ A part that changes stored data is an input; a part that only reorders or reveal
 
 <FoundationSection title="AI components">
 
-The AI components (Prompt input, AI message, Suggestion and the rest) live under AI UI, beside the four ways people work with AI. Start at <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>.
+The AI components (Prompt input, AI message, Suggestion and the rest) live under AI UI, beside the four ways people work with AI.
+
+<FoundationRelated items={[
+    { title: 'AI components', description: 'Prompt input, AI message, Suggestion and the other parts built for working with AI, and the four ways people work with it.', href: '?path=/docs/ai-ui-about-ai-ui--docs' },
+]} />
 
 </FoundationSection>
 

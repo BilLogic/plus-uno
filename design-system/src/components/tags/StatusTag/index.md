@@ -4,7 +4,7 @@
 
 A filled label for the condition something is in, such as "Needs review" or "Overdue". It is never a button; its appearance carries the meaning.
 
-Also asked as: lozenge, pill, state label.
+Also asked as: lozenge, pill, state label, status.
 
 **Import:** `import { StatusTag } from '@/components';`
 

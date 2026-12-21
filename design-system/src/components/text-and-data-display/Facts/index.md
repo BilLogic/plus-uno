@@ -4,6 +4,8 @@
 
 A description list for read-only facts: each label sits beside its value in two aligned columns. Labels are subtle and values default, so a reader scans down the values. It is plain text, not a field: nothing in it takes focus.
 
+Also asked as: key-value, details list.
+
 **Import:** `import { Facts } from '@/components';`
 
 **Source:** `design-system/src/components/text-and-data-display/Facts/Facts.jsx`
