@@ -101,12 +101,12 @@ describe('Range', () => {
         expect(sent()).toBeNull();
     });
 
-    it('still reads isDisabled, and still calls onChange with the number and the event', async () => {
+    it('disables with disabled, and calls onChange with the number and the event', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
         render(
             <>
-                <Range label="Off" isDisabled />
+                <Range label="Off" disabled />
                 <Range label="Zoom" defaultValue={50} onChange={onChange} />
             </>,
         );

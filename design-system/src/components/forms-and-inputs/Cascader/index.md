@@ -138,18 +138,18 @@ Same group: `Calendar` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 | `label` | node | — | The visible label above the field. Without one, pass `aria-label` or `aria-labelledby`. |
 | `caption` | node | — | Help under the field. With `invalid`, `errorMessage` takes its place and is announced. |
 | `info` | node | — | Text for the info tooltip beside the label. |
-| `value` | arrayOf | — | The chosen path, outermost value first. |
-| `options` | arrayOf | — | The first level. An option with `children` opens the next column. |
+| `value` | arrayOf | `NO_PATH` | The chosen path, outermost value first. |
+| `options` | arrayOf | `[]` | The first level. An option with `children` opens the next column. |
 | `onChange` | func | — | Use `onValueChange`. Still called with the whole path. |
 | `onValueChange` | func | — | Called with the whole path and ui-sdk's details when a person or an agent picks a last level. |
-| `placeholder` | string | — | Hint text shown in the field while no path is selected. Defaults to `Please select`. |
-| `spacing` | enum | — | `default` draws 40 and `compact` draws 32. |
-| `disabled` | bool | — | The field cannot be opened, and its value is not submitted. |
+| `placeholder` | string | `'Please select'` | Hint text shown in the field while no path is selected. Defaults to `Please select`. |
+| `spacing` | enum | `'default'` | `default` draws 40 and `compact` draws 32. |
+| `disabled` | bool | `false` | The field cannot be opened, and its value is not submitted. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `required` | bool | — | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `invalid` | bool | — | Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. |
+| `required` | bool | `false` | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `invalid` | bool | `false` | Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. |
 | `errorMessage` | node | — | — |
-| `className` | string | — | — |
+| `className` | string | `''` | — |
 | `style` | object | — | — |
 
 ## Variants

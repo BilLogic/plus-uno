@@ -95,7 +95,7 @@ describe('ChoiceGrid', () => {
                     rows={[{ id: 'r1', label: 'Row 1' }]}
                     columns={columns}
                     values={{ r1: 1 }}
-                    isReadOnly
+                    readOnly
                     onValueChange={onValueChange}
                 />
                 <ChoiceGrid
@@ -103,7 +103,7 @@ describe('ChoiceGrid', () => {
                     rows={[{ id: 'r2', label: 'Row 2' }]}
                     columns={columns}
                     values={{ r2: 1 }}
-                    isDisabled
+                    disabled
                     onValueChange={onValueChange}
                 />
             </>

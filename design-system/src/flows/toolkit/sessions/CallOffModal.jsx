@@ -99,7 +99,7 @@ const CallOffModal = ({
     return (
         <InPlaceModalLayer show={show} onClose={onClose}>
             <Modal
-                show={show}
+                open={show}
                 inline
                 screenWidth="100%"
                 screenHeight="100%"

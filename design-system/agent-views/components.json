@@ -1682,18 +1682,9 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Prevents interaction. Avoid it; see Usage.",
-          "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
@@ -2722,7 +2713,7 @@
           "name": "value",
           "type": "arrayOf",
           "required": false,
-          "default": null,
+          "default": "NO_PATH",
           "values": null,
           "description": "The chosen path, outermost value first.",
           "deprecated": null
@@ -2731,7 +2722,7 @@
           "name": "options",
           "type": "arrayOf",
           "required": false,
-          "default": null,
+          "default": "[]",
           "values": null,
           "description": "The first level. An option with `children` opens the next column.",
           "deprecated": null
@@ -2758,7 +2749,7 @@
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'Please select'",
           "values": null,
           "description": "Hint text shown in the field while no path is selected. Defaults to `Please select`.",
           "deprecated": null
@@ -2767,7 +2758,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "compact"
@@ -2779,7 +2770,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null
@@ -2800,7 +2791,7 @@
           "name": "required",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Sets `aria-required` on the combobox. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
@@ -2809,7 +2800,7 @@
           "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption.",
           "deprecated": null
@@ -2827,7 +2818,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": null,
           "deprecated": null
@@ -3039,15 +3030,6 @@
           "deprecated": null
         },
         {
-          "name": "isChecked",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `checked`.",
-          "deprecated": null
-        },
-        {
           "name": "defaultChecked",
           "type": "bool",
           "required": false,
@@ -3060,7 +3042,7 @@
           "name": "isIndeterminate",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Mixed state, for a parent of partly selected children",
           "deprecated": null
@@ -3069,54 +3051,27 @@
           "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Marks the unselected box as failing validation",
-          "deprecated": null
-        },
-        {
-          "name": "isInvalid",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `invalid`.",
           "deprecated": null
         },
         {
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disable the checkbox",
-          "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
           "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shown and announced, not changeable",
-          "deprecated": null
-        },
-        {
-          "name": "isReadOnly",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `readOnly`.",
           "deprecated": null
         },
         {
@@ -3135,18 +3090,9 @@
           "name": "required",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Set aria-required on the checkbox",
-          "deprecated": null
-        },
-        {
-          "name": "isRequired",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `required`.",
           "deprecated": null
         },
         {
@@ -3171,7 +3117,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'plain'",
           "values": [
             "plain",
             "card",
@@ -3185,7 +3131,7 @@
           "name": "grouped",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Set by `CheckboxGroup`. Not for direct use.",
           "deprecated": null
@@ -3239,7 +3185,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class names added to the field wrapper beside the component's own.",
           "deprecated": null
@@ -3373,7 +3319,7 @@
           "name": "orientation",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'stacked'",
           "values": [
             "stacked",
             "inline"
@@ -3385,7 +3331,7 @@
           "name": "options",
           "type": "arrayOf",
           "required": true,
-          "default": null,
+          "default": "[]",
           "values": null,
           "description": "The choices. A string is its own value and label. An object can add a `description` under the label, a decorative `illustration` (for `tile`), `disabled`, an `id`, and `reveal`: content shown under the option while it is selected.",
           "deprecated": null
@@ -3430,7 +3376,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'plain'",
           "values": [
             "plain",
             "card",
@@ -3456,54 +3402,27 @@
           "name": "required",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Announces the group as required to assistive technology. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
-          "deprecated": null
-        },
-        {
-          "name": "isRequired",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `required`.",
           "deprecated": null
         },
         {
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Overrides every Checkbox's own `disabled`.",
-          "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
           "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shown and focusable, not changeable.",
-          "deprecated": null
-        },
-        {
-          "name": "isReadOnly",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `readOnly`.",
           "deprecated": null
         },
         {
@@ -3513,15 +3432,6 @@
           "default": null,
           "values": null,
           "description": "Marks every unselected Checkbox as failing validation. Defaults to whether `error` is set.",
-          "deprecated": null
-        },
-        {
-          "name": "isInvalid",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `invalid`.",
           "deprecated": null
         },
         {
@@ -3537,7 +3447,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class names added to the fieldset beside the component's own.",
           "deprecated": null
@@ -3621,7 +3531,7 @@
           "name": "type",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'radio'",
           "values": [
             "radio",
             "checkbox"
@@ -3633,7 +3543,7 @@
           "name": "rows",
           "type": "arrayOf",
           "required": true,
-          "default": null,
+          "default": "[]",
           "values": null,
           "description": null,
           "deprecated": null
@@ -3642,7 +3552,7 @@
           "name": "columns",
           "type": "arrayOf",
           "required": true,
-          "default": null,
+          "default": "[]",
           "values": null,
           "description": null,
           "deprecated": null
@@ -3651,7 +3561,7 @@
           "name": "values",
           "type": "object",
           "required": false,
-          "default": null,
+          "default": "{}",
           "values": null,
           "description": "Radio: `{ rowId: columnId }`. Checkbox: `{ rowId: { columnId: boolean } }`.",
           "deprecated": null
@@ -3660,36 +3570,18 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disable the choice grid",
-          "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
           "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shown and focusable, not changeable.",
-          "deprecated": null
-        },
-        {
-          "name": "isReadOnly",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `readOnly`.",
           "deprecated": null
         },
         {
@@ -3727,7 +3619,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": null,
           "deprecated": null
@@ -4911,7 +4803,7 @@
           "name": "range",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Pick a first and a last day",
           "deprecated": null
@@ -4920,7 +4812,7 @@
           "name": "presets",
           "type": "bool or arrayOf or shape or string or func",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Show preset ranges beside the calendar with Clear and Apply actions",
           "deprecated": null
@@ -4940,14 +4832,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Custom trigger element or `({ open, isOpen, value, summary }) => node` for the filter popup.",
+          "description": "Custom trigger element or `({ open, value, summary }) => node` for the filter popup.",
           "deprecated": null
         },
         {
           "name": "placement",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'bottom-start'",
           "values": [
             "bottom-start",
             "bottom-end"
@@ -4977,7 +4869,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "compact"
@@ -4989,7 +4881,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disable the picker",
           "deprecated": null
@@ -4998,7 +4890,7 @@
           "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Make read-only",
           "deprecated": null
@@ -5016,7 +4908,7 @@
           "name": "isValid",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Draw the field valid",
           "deprecated": null
@@ -5043,7 +4935,7 @@
           "name": "calendarAlign",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'left'",
           "values": [
             "left",
             "center",
@@ -5103,7 +4995,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class on the field frame, beside `plus-date-picker`.",
           "deprecated": null
@@ -5182,7 +5074,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'neutral'",
           "values": [
             "neutral",
             "warning",
@@ -5195,7 +5087,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "spacious"
@@ -5207,7 +5099,7 @@
           "name": "maxWidth",
           "type": "number or string",
           "required": false,
-          "default": null,
+          "default": "200",
           "values": null,
           "description": "The widest the Date tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip.",
           "deprecated": null
@@ -5231,17 +5123,6 @@
           "deprecated": null
         },
         {
-          "name": "isOpen",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `open`.",
-          "deprecated": {
-            "replacement": "open"
-          }
-        },
-        {
           "name": "defaultOpen",
           "type": "bool",
           "required": false,
@@ -5263,7 +5144,7 @@
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed.",
           "deprecated": null
@@ -5272,27 +5153,16 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Prevents opening the popup. Drawn in the disabled tokens, never faded.",
           "deprecated": null
         },
         {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `disabled`.",
-          "deprecated": {
-            "replacement": "disabled"
-          }
-        },
-        {
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class names added to the tag element beside the component's own.",
           "deprecated": null
@@ -5413,7 +5283,7 @@
           "name": "required",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Sets aria-required on the date and time inputs",
           "deprecated": null
@@ -5422,7 +5292,7 @@
           "name": "isLabelHidden",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": null,
           "deprecated": null
@@ -5431,7 +5301,7 @@
           "name": "showSectionLabels",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "true",
           "values": null,
           "description": "Show or hide the Date/Time section labels above each input",
           "deprecated": null
@@ -5440,7 +5310,7 @@
           "name": "showDate",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "true",
           "values": null,
           "description": null,
           "deprecated": null
@@ -5449,7 +5319,7 @@
           "name": "datePlaceholder",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'MM/DD/YY'",
           "values": null,
           "description": "Placeholder text for the date input",
           "deprecated": null
@@ -5458,7 +5328,7 @@
           "name": "timePlaceholder",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'__ : __'",
           "values": null,
           "description": "Placeholder text for the time input",
           "deprecated": null
@@ -5485,7 +5355,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "compact"
@@ -5497,7 +5367,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disable the date and time picker component",
           "deprecated": null
@@ -5506,7 +5376,7 @@
           "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Make the component read-only",
           "deprecated": null
@@ -5515,7 +5385,7 @@
           "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Draw the field invalid",
           "deprecated": null
@@ -5524,7 +5394,7 @@
           "name": "isValid",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Draw the field valid",
           "deprecated": null
@@ -5569,7 +5439,7 @@
           "name": "calendarAlign",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'left'",
           "values": [
             "left",
             "center",
@@ -5591,7 +5461,7 @@
           "name": "showTimeZone",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "true",
           "values": null,
           "description": "Name the viewer's zone under the time: \"Eastern Time (ET)\".",
           "deprecated": null
@@ -5618,7 +5488,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": null,
           "deprecated": null
@@ -6016,19 +5886,10 @@
           "deprecated": null
         },
         {
-          "name": "isOpen",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `open`.",
-          "deprecated": null
-        },
-        {
           "name": "defaultOpen",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Whether an uncontrolled menu starts open.",
           "deprecated": null
@@ -6046,7 +5907,7 @@
           "name": "placement",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'bottom-start'",
           "values": [
             "top",
             "bottom",
@@ -6068,7 +5929,7 @@
           "name": "shouldFlip",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "true",
           "values": null,
           "description": "Flips to the opposite side when there isn't room.",
           "deprecated": null
@@ -6077,7 +5938,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "compact"
@@ -6089,7 +5950,7 @@
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shows one \"Loading options\" row, with a spinner, in place of the menu's rows while its options load. Never skeleton rows.",
           "deprecated": null
@@ -6098,7 +5959,7 @@
           "name": "hasError",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shows \"Couldn't load options\" with a Retry row in place of the menu's rows, after loading failed.",
           "deprecated": null
@@ -6161,7 +6022,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class on the menu popup, beside `plus-dropdown-menu`.",
           "deprecated": null
@@ -7076,36 +6937,18 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disables the fieldset and every control inside it.",
-          "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
           "name": "required",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Announces the group as required to assistive technology. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
-          "deprecated": null
-        },
-        {
-          "name": "isRequired",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `required`.",
           "deprecated": null
         },
         {
@@ -7130,7 +6973,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class on the `<fieldset>`, beside `plus-fieldset`.",
           "deprecated": null
@@ -7226,7 +7069,7 @@
           "name": "kind",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'file'",
           "values": [
             "file",
             "folder"
@@ -7293,17 +7136,6 @@
           "deprecated": null
         },
         {
-          "name": "isReadOnly",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `readOnly`.",
-          "deprecated": {
-            "replacement": "readOnly"
-          }
-        },
-        {
           "name": "disabled",
           "type": "bool",
           "required": false,
@@ -7311,17 +7143,6 @@
           "values": null,
           "description": "Hides end actions, disables opening links, and dims the row.",
           "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `disabled`.",
-          "deprecated": {
-            "replacement": "disabled"
-          }
         },
         {
           "name": "id",
@@ -7336,7 +7157,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class names added to the row container.",
           "deprecated": null
@@ -7436,21 +7257,10 @@
           "name": "required",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Sets `aria-required` on the file input. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
-        },
-        {
-          "name": "isRequired",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `required`.",
-          "deprecated": {
-            "replacement": "required"
-          }
         },
         {
           "name": "description",
@@ -7474,7 +7284,7 @@
           "name": "allowFolders",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shows the `\"Choose files or a folder, or drop them here\"` line and enables picking or dropping a folder.",
           "deprecated": null
@@ -7483,47 +7293,25 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disables the picker controls and file input and dims the field and its FileItem rows.",
           "deprecated": null
         },
         {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `disabled`.",
-          "deprecated": {
-            "replacement": "disabled"
-          }
-        },
-        {
           "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shows the field and its files without a way to choose or remove files.",
           "deprecated": null
         },
         {
-          "name": "isReadOnly",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `readOnly`.",
-          "deprecated": {
-            "replacement": "readOnly"
-          }
-        },
-        {
           "name": "validation",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'none'",
           "values": [
             "none",
             "invalid",
@@ -7545,7 +7333,7 @@
           "name": "buttonText",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'Choose a file'",
           "values": null,
           "description": "The label of the choose-file button when `allowFolders` is false. Defaults to `Choose a file`.",
           "deprecated": null
@@ -7554,7 +7342,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": null,
           "deprecated": null
@@ -7768,15 +7556,6 @@
           "deprecated": null
         },
         {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `disabled`.",
-          "deprecated": null
-        },
-        {
           "name": "isLoading",
           "type": "bool",
           "required": false,
@@ -7849,7 +7628,7 @@
           "name": "categories",
           "type": "arrayOf",
           "required": true,
-          "default": null,
+          "default": "[]",
           "values": null,
           "description": "The filter categories, in order: `{ id, label, options }`. Options are strings, or `{ value, label, disabled }`. Each category is a list of checkboxes; pick as many as apply.",
           "deprecated": null
@@ -7885,7 +7664,7 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'Filters'",
           "values": null,
           "description": "Names the menu and the Filter icon button: \"Filters\", read \"Filters, 2 applied\" once two are.",
           "deprecated": null
@@ -7896,14 +7675,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "A trigger of your own, or `({ open, isOpen, count }) => node` (`isOpen` is the old name of `open`). Without it the Filter icon button is drawn.",
+          "description": "A trigger of your own, or `({ open, count }) => node`. Without it the Filter icon button is drawn.",
           "deprecated": null
         },
         {
           "name": "placement",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'bottom-end'",
           "values": [
             "bottom-start",
             "bottom-end"
@@ -7927,7 +7706,7 @@
           "name": "width",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'3-col'",
           "values": [
             "3-col",
             "4-col"
@@ -7945,19 +7724,10 @@
           "deprecated": null
         },
         {
-          "name": "isOpen",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `open`.",
-          "deprecated": null
-        },
-        {
           "name": "defaultOpen",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Opens the menu on first render, when `open` is left out.",
           "deprecated": null
@@ -7975,7 +7745,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "compact"
@@ -7987,7 +7757,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra classes on the popup.",
           "deprecated": null
@@ -9175,18 +8945,9 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending.",
-          "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
@@ -9953,7 +9714,7 @@
           "name": "defaultValue",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "The starting text when the field holds it itself.",
           "deprecated": null
@@ -9980,7 +9741,7 @@
           "name": "type",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'text'",
           "values": null,
           "description": null,
           "deprecated": null
@@ -9989,21 +9750,10 @@
           "name": "required",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Sets `aria-required` on the field.",
           "deprecated": null
-        },
-        {
-          "name": "isRequired",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `required`.",
-          "deprecated": {
-            "replacement": "required"
-          }
         },
         {
           "name": "onConfirm",
@@ -10072,7 +9822,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "compact"
@@ -10139,7 +9889,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'info'",
           "values": [
             "info",
             "warning",
@@ -10180,7 +9930,7 @@
           "name": "placement",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'bottom-start'",
           "values": [
             "auto",
             "top",
@@ -10203,7 +9953,7 @@
           "name": "defaultOpen",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Whether the message popup starts open.",
           "deprecated": null
@@ -10216,17 +9966,6 @@
           "values": null,
           "description": "Controls whether the popup is open. Pair with `onOpenChange`.",
           "deprecated": null
-        },
-        {
-          "name": "isOpen",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `open`.",
-          "deprecated": {
-            "replacement": "open"
-          }
         },
         {
           "name": "onOpenChange",
@@ -10250,7 +9989,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": null,
           "deprecated": null
@@ -12261,7 +12000,7 @@
               "description": "The control's name: its accessible name with `icon`, its visible text with `text`."
             },
             {
-              "name": "isDisabled",
+              "name": "disabled",
               "type": "bool",
               "required": false,
               "default": null,
@@ -12625,7 +12364,7 @@
       "import": "import { PopupSelect } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.jsx",
-      "summary": "Popup select: one list in a Popup, applied the moment a row is picked. - **One list, applied on pick.** Picking a row sets the value, the menu fades out, and focus goes back to the trigger. There is no Apply. - **Two triggers.** With `label` and no `trigger`, the labeled trigger reads \"Status: Upcoming\" with an angle, as the view switch under page tabs. Pass `trigger` for anything else, such as a filter button in a Section header; a function gets `{ open, isOpen, option }`. - **Placement follows the trigger's side.** A trigger at the start of a bar opens `bottom-start` (the default); one at the end opens `bottom-end`. - **Width** is Popup's `auto`: at least the trigger, 160 to 320. - **Marker** is a radio before the label: one choice among several. `marker=\"check\"` puts a check at the row's end. - **Search** sits above the list and filters it. Short lists turn it off with `isSearchable={false}`. - **Agents.** An agent can read the value, open the menu and set the value; ui-sdk provides these on the trigger and the list. The list is Select's own: the same rows and messages, drawn by `OptionList`. With search it is a ui-sdk Combobox whose input sits in the popup; without it a ui-sdk Listbox inside a Popup.",
+      "summary": "Popup select: one list in a Popup, applied the moment a row is picked. - **One list, applied on pick.** Picking a row sets the value, the menu fades out, and focus goes back to the trigger. There is no Apply. - **Two triggers.** With `label` and no `trigger`, the labeled trigger reads \"Status: Upcoming\" with an angle, as the view switch under page tabs. Pass `trigger` for anything else, such as a filter button in a Section header; a function gets `{ open, option }`. - **Placement follows the trigger's side.** A trigger at the start of a bar opens `bottom-start` (the default); one at the end opens `bottom-end`. - **Width** is Popup's `auto`: at least the trigger, 160 to 320. - **Marker** is a radio before the label: one choice among several. `marker=\"check\"` puts a check at the row's end. - **Search** sits above the list and filters it. Short lists turn it off with `isSearchable={false}`. - **Agents.** An agent can read the value, open the menu and set the value; ui-sdk provides these on the trigger and the list. The list is Select's own: the same rows and messages, drawn by `OptionList`. With search it is a ui-sdk Combobox whose input sits in the popup; without it a ui-sdk Listbox inside a Popup.",
       "props": [
         {
           "name": "container",
@@ -12640,7 +12379,7 @@
           "name": "options",
           "type": "arrayOf",
           "required": false,
-          "default": null,
+          "default": "[]",
           "values": null,
           "description": "Strings, or objects with `value`, `label`, `description`, `disabled` and `group`, as Select takes.",
           "deprecated": null
@@ -12698,14 +12437,14 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "A trigger of your own, or `({ open, isOpen, option }) => node`. Without it the labeled trigger is drawn.",
+          "description": "A trigger of your own, or `({ open, option }) => node`. Without it the labeled trigger is drawn.",
           "deprecated": null
         },
         {
           "name": "placement",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'bottom-start'",
           "values": [
             "bottom-start",
             "bottom-end"
@@ -12717,7 +12456,7 @@
           "name": "isSearchable",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "true",
           "values": null,
           "description": "A search field above the list. Turn it off for a short list.",
           "deprecated": null
@@ -12726,7 +12465,7 @@
           "name": "searchPlaceholder",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'Search'",
           "values": null,
           "description": "The search field's placeholder.",
           "deprecated": null
@@ -12744,7 +12483,7 @@
           "name": "defaultOpen",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Opens the menu on first render, when `open` is left out.",
           "deprecated": null
@@ -12762,7 +12501,7 @@
           "name": "marker",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'radio'",
           "values": [
             "radio",
             "check"
@@ -12774,7 +12513,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "compact"
@@ -12786,7 +12525,7 @@
           "name": "emptyMessage",
           "type": "node",
           "required": false,
-          "default": null,
+          "default": "'No results'",
           "values": null,
           "description": "Shown when the search matches nothing.",
           "deprecated": null
@@ -12795,7 +12534,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra classes on the popup.",
           "deprecated": null
@@ -13361,7 +13100,7 @@
           "name": "defaultValue",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "The starting text of an uncontrolled field.",
           "deprecated": null
@@ -13388,7 +13127,7 @@
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "A reply is being generated: the send button becomes Stop and the field gets a GenerativeBorder.",
           "deprecated": null
@@ -13415,21 +13154,10 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disables the field, its buttons and the lists.",
           "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `disabled`.",
-          "deprecated": {
-            "replacement": "disabled"
-          }
         },
         {
           "name": "startSlot",
@@ -13444,7 +13172,7 @@
           "name": "attachments",
           "type": "arrayOf",
           "required": false,
-          "default": null,
+          "default": "NO_ITEMS",
           "values": null,
           "description": "Staged files, as `FileItem` props, shown above the text. Only `status=\"done\"` files send.",
           "deprecated": null
@@ -13480,7 +13208,7 @@
           "name": "skills",
           "type": "arrayOf",
           "required": false,
-          "default": null,
+          "default": "NO_ITEMS",
           "values": null,
           "description": "AI skills a person can pick. With none there is no Skills button and no `/` list.",
           "deprecated": null
@@ -13489,7 +13217,7 @@
           "name": "mentions",
           "type": "arrayOf",
           "required": false,
-          "default": null,
+          "default": "NO_ITEMS",
           "values": null,
           "description": "People or records a person can name. Typing `@` lists them; a pick writes the name in the text.",
           "deprecated": null
@@ -13507,7 +13235,7 @@
           "name": "defaultSkill",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "null",
           "values": null,
           "description": "The starting skill of an uncontrolled field.",
           "deprecated": null
@@ -13546,7 +13274,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": null,
           "deprecated": null
@@ -13781,15 +13509,6 @@
           "deprecated": null
         },
         {
-          "name": "isChecked",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `checked`.",
-          "deprecated": null
-        },
-        {
           "name": "defaultChecked",
           "type": "bool",
           "required": false,
@@ -13802,54 +13521,27 @@
           "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Draws the error state, for an option that fails validation.",
-          "deprecated": null
-        },
-        {
-          "name": "isInvalid",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `invalid`.",
           "deprecated": null
         },
         {
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Prevents interaction and dims this option.",
-          "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
           "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shows the option without letting the user change it.",
-          "deprecated": null
-        },
-        {
-          "name": "isReadOnly",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `readOnly`.",
           "deprecated": null
         },
         {
@@ -13868,18 +13560,9 @@
           "name": "required",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Sets the required constraint (`aria-required`) on a standalone radio. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
-          "deprecated": null
-        },
-        {
-          "name": "isRequired",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `required`.",
           "deprecated": null
         },
         {
@@ -13904,7 +13587,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'plain'",
           "values": [
             "plain",
             "card",
@@ -13918,7 +13601,7 @@
           "name": "grouped",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Set by `RadioGroup`. Not for direct use.",
           "deprecated": null
@@ -13972,7 +13655,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class on the wrapper around the radio and its label.",
           "deprecated": null
@@ -14101,7 +13784,7 @@
           "name": "orientation",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'stacked'",
           "values": [
             "stacked",
             "inline"
@@ -14113,7 +13796,7 @@
           "name": "options",
           "type": "arrayOf",
           "required": true,
-          "default": null,
+          "default": "[]",
           "values": null,
           "description": "The answers. A string is its own value and label. An object can add a `description` under the label, a decorative `illustration` (for `tile`), `disabled`, an `id`, and `reveal`: content shown under the option while it is chosen.",
           "deprecated": null
@@ -14176,7 +13859,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'plain'",
           "values": [
             "plain",
             "card",
@@ -14190,7 +13873,7 @@
           "name": "shouldFitContainer",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "For `tile`: the tiles share one row at equal widths and fill the group, instead of each holding the tile width.",
           "deprecated": null
@@ -14211,54 +13894,27 @@
           "name": "required",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Sets `aria-required` on the radiogroup. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
-          "deprecated": null
-        },
-        {
-          "name": "isRequired",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `required`.",
           "deprecated": null
         },
         {
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Overrides every Radio's own `disabled`.",
-          "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
           "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shown and focusable, not changeable.",
-          "deprecated": null
-        },
-        {
-          "name": "isReadOnly",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `readOnly`.",
           "deprecated": null
         },
         {
@@ -14268,15 +13924,6 @@
           "default": null,
           "values": null,
           "description": "Marks every Radio as failing validation. Defaults to whether `error` is set.",
-          "deprecated": null
-        },
-        {
-          "name": "isInvalid",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `invalid`.",
           "deprecated": null
         },
         {
@@ -14292,7 +13939,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class names added to the fieldset beside the component's own.",
           "deprecated": null
@@ -14398,7 +14045,7 @@
           "name": "showLabel",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "true",
           "values": null,
           "description": "Render the label visually hidden rather than visible. It still names the slider.",
           "deprecated": null
@@ -14407,7 +14054,7 @@
           "name": "min",
           "type": "number",
           "required": false,
-          "default": null,
+          "default": "0",
           "values": null,
           "description": "The smallest value. Defaults to 0.",
           "deprecated": null
@@ -14416,7 +14063,7 @@
           "name": "max",
           "type": "number",
           "required": false,
-          "default": null,
+          "default": "100",
           "values": null,
           "description": "The largest value. Defaults to 100.",
           "deprecated": null
@@ -14443,7 +14090,7 @@
           "name": "step",
           "type": "number",
           "required": false,
-          "default": null,
+          "default": "1",
           "values": null,
           "description": "How much the value moves per key press or drag step. Defaults to 1.",
           "deprecated": null
@@ -14452,18 +14099,9 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Prevents interaction and dims the slider.",
-          "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
@@ -14488,7 +14126,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": null,
           "deprecated": null
@@ -14587,25 +14225,16 @@
           "name": "required",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Marks the radiogroup required (`aria-required`). Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
-          "deprecated": null
-        },
-        {
-          "name": "isRequired",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `required`.",
           "deprecated": null
         },
         {
           "name": "value",
           "type": "number",
           "required": false,
-          "default": null,
+          "default": "0",
           "values": null,
           "description": "Current rating, 0 for none up to 5. Every star up to it is filled. Update it from `onValueChange`.",
           "deprecated": null
@@ -14614,7 +14243,7 @@
           "name": "type",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'comments'",
           "values": [
             "comments",
             "numeric"
@@ -14626,7 +14255,7 @@
           "name": "showCommentsLabel",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "true",
           "values": null,
           "description": "Shows `commentsLabel` under the stars. Applies to the `comments` type only.",
           "deprecated": null
@@ -14635,7 +14264,7 @@
           "name": "commentsLabel",
           "type": "node",
           "required": false,
-          "default": null,
+          "default": "'Comments'",
           "values": null,
           "description": "Text under the stars in the `comments` type. Defaults to \"Comments\".",
           "deprecated": null
@@ -14644,18 +14273,9 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disables every icon so no rating can be picked.",
-          "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
@@ -14680,7 +14300,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class on the wrapper around the label and stars.",
           "deprecated": null
@@ -14698,7 +14318,7 @@
           "name": "icon",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'star'",
           "values": [
             "star",
             "thumbs-up"
@@ -14817,7 +14437,7 @@
           "name": "defaultValue",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": null,
           "deprecated": null
@@ -14826,7 +14446,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "compact"
@@ -14838,41 +14458,19 @@
           "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shows the content without letting the user edit it, and disables the toolbar.",
           "deprecated": null
         },
         {
-          "name": "isReadOnly",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `readOnly`.",
-          "deprecated": {
-            "replacement": "readOnly"
-          }
-        },
-        {
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Prevents interaction, disables the toolbar and dims the editor.",
           "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `disabled`.",
-          "deprecated": {
-            "replacement": "disabled"
-          }
         },
         {
           "name": "minHeight",
@@ -14896,7 +14494,7 @@
           "name": "toolbarPreset",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'compact'",
           "values": [
             "compact",
             "full"
@@ -14908,7 +14506,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": null,
           "deprecated": null
@@ -15122,7 +14720,7 @@
           "name": "mode",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'active'",
           "values": [
             "active",
             "basic",
@@ -15144,7 +14742,7 @@
           "name": "defaultValue",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Starting text when the field holds its own.",
           "deprecated": null
@@ -15234,7 +14832,7 @@
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "A search is running. A Spinner takes the search icon's place. `loadResults` sets this by itself.",
           "deprecated": null
@@ -15243,7 +14841,7 @@
           "name": "isCollapsible",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Starts as an icon button that grows into the field and collapses when left empty.",
           "deprecated": null
@@ -15252,7 +14850,7 @@
           "name": "defaultOpen",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "With `isCollapsible`, starts open.",
           "deprecated": null
@@ -15279,7 +14877,7 @@
           "name": "defaultScope",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "ALL",
           "values": null,
           "description": "Starting scope when the field holds its own. `all` by default.",
           "deprecated": null
@@ -15297,7 +14895,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "compact"
@@ -15309,25 +14907,16 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Dims the field and blocks typing.",
-          "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
           "name": "clearLabel",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'Clear search'",
           "values": null,
           "description": "The clear button's name.",
           "deprecated": null
@@ -15336,7 +14925,7 @@
           "name": "panelLabel",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'Suggestions'",
           "values": null,
           "description": "The focused panel's accessible name.",
           "deprecated": null
@@ -15345,7 +14934,7 @@
           "name": "recentLabel",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'Recent searches'",
           "values": null,
           "description": "The group heading over recent searches.",
           "deprecated": null
@@ -15354,7 +14943,7 @@
           "name": "noMatchesLabel",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'No matches for'",
           "values": null,
           "description": "Starts the empty-results line; the typed text follows in quotes.",
           "deprecated": null
@@ -15363,7 +14952,7 @@
           "name": "seeAllLabel",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'See all results for'",
           "values": null,
           "description": "Starts the last row's label; the typed text follows in quotes.",
           "deprecated": null
@@ -15372,7 +14961,7 @@
           "name": "defaultPanelOpen",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "`focused` panel: starts open without focus, for a picture of the open panel.",
           "deprecated": null
@@ -15390,7 +14979,7 @@
           "name": "scopeLabel",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'Search scope'",
           "values": null,
           "description": "The scope filter's accessible name.",
           "deprecated": null
@@ -15408,7 +14997,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class on the outer wrapper.",
           "deprecated": null
@@ -16040,7 +15629,7 @@
           "name": "options",
           "type": "arrayOf",
           "required": true,
-          "default": null,
+          "default": "[]",
           "values": null,
           "description": "The segments: `{ value, label, icon, isIconOnly, disabled }`.",
           "deprecated": null
@@ -16085,7 +15674,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "compact"
@@ -16097,7 +15686,7 @@
           "name": "shouldFitContainer",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Segments share the container width equally.",
           "deprecated": null
@@ -16106,18 +15695,9 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Prevents interaction with every segment.",
-          "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
@@ -16241,7 +15821,7 @@
           "name": "isMulti",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Several values, shown as Tags in the field and checkboxes in the list.",
           "deprecated": null
@@ -16250,7 +15830,7 @@
           "name": "options",
           "type": "arrayOf",
           "required": false,
-          "default": null,
+          "default": "[]",
           "values": null,
           "description": "Objects: `value` is the id, `label` (or `text`) what is shown. `group` puts consecutive options under a heading.",
           "deprecated": null
@@ -16277,7 +15857,7 @@
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'Select...'",
           "values": null,
           "description": "The text shown when nothing is picked. It names the field when there is no label.",
           "deprecated": null
@@ -16286,7 +15866,7 @@
           "name": "isSearchable",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "true",
           "values": null,
           "description": "Typing in the field filters the list. On by default; pass `false` for a short list, such as a filter menu's.",
           "deprecated": null
@@ -16295,7 +15875,7 @@
           "name": "isCreatable",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Offers \"Create text \" when nothing matches exactly, ignoring case. Implies typing.",
           "deprecated": null
@@ -16331,7 +15911,7 @@
           "name": "defaultOpen",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Whether the list starts open, when `open` is not controlling it.",
           "deprecated": null
@@ -16349,7 +15929,7 @@
           "name": "defaultSearchTerm",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "The text the search input starts with, so the list opens already filtered. Used by a searchable field.",
           "deprecated": null
@@ -16358,7 +15938,7 @@
           "name": "displayMode",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'tags'",
           "values": [
             "tags",
             "text"
@@ -16370,7 +15950,7 @@
           "name": "lineWrap",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "true",
           "values": null,
           "description": "With `isMulti`: wrap the picks onto more rows (the default). `false` keeps one row that scrolls sideways.",
           "deprecated": null
@@ -16379,7 +15959,7 @@
           "name": "truncate",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "With `isMulti`: the tags collapse into a \"+n\" count until the field is focused. With `displayMode=\"text\"` the row clips with a fade.",
           "deprecated": null
@@ -16388,7 +15968,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "compact"
@@ -16409,7 +15989,7 @@
           "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shows the value, stays focusable, and cannot be changed.",
           "deprecated": null
@@ -16430,7 +16010,7 @@
           "name": "required",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Sets `aria-required` on the combobox and makes an empty field fail the form's own check: submit is blocked and the field draws itself invalid. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
@@ -16448,7 +16028,7 @@
           "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption.",
           "deprecated": null
@@ -16466,7 +16046,7 @@
           "name": "isValid",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Draws the confirmation border; `successMessage` takes the caption's place.",
           "deprecated": null
@@ -16484,7 +16064,7 @@
           "name": "commitOnClose",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "With `isMulti`: `onValueChange` fires once when the list closes, as a filter bar wants, not on each pick.",
           "deprecated": null
@@ -16502,7 +16082,7 @@
           "name": "selectAll",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "With `isMulti`: a \"Select all\" row at the top of the list, hidden past 50 matches.",
           "deprecated": null
@@ -16529,7 +16109,7 @@
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "The options are on their way: the list shows a loading row.",
           "deprecated": null
@@ -16565,7 +16145,7 @@
           "name": "marker",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'check'",
           "values": [
             "check",
             "radio"
@@ -16615,7 +16195,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class names added to the field wrapper beside the component's own.",
           "deprecated": null
@@ -16823,19 +16403,8 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Dims the setting label and forwards `isDisabled` to `control` while keeping `description` readable as the reason.",
+          "description": "Dims the setting label and forwards `disabled` to `control` while keeping `description` readable as the reason.",
           "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `disabled`.",
-          "deprecated": {
-            "replacement": "disabled"
-          }
         },
         {
           "name": "readOnly",
@@ -16843,19 +16412,8 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Marks the setting read-only and forwards `isReadOnly` to value controls.",
+          "description": "Marks the setting read-only and forwards `readOnly` to value controls.",
           "deprecated": null
-        },
-        {
-          "name": "isReadOnly",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `readOnly`.",
-          "deprecated": {
-            "replacement": "readOnly"
-          }
         },
         {
           "name": "id",
@@ -16870,7 +16428,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class names added to the row container.",
           "deprecated": null
@@ -17128,15 +16686,6 @@
           "default": null,
           "values": null,
           "description": "The Inbox is open beside the Sidebar: the bell takes the selected fill",
-          "deprecated": null
-        },
-        {
-          "name": "isInboxOpen",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `inboxOpen`.",
           "deprecated": null
         },
         {
@@ -17794,7 +17343,7 @@
           "name": "placement",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'bottom'",
           "values": [
             "top",
             "top-start",
@@ -17867,7 +17416,7 @@
           "name": "dismissible",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "true",
           "values": null,
           "description": null,
           "deprecated": null
@@ -17885,18 +17434,9 @@
           "name": "open",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "true",
           "values": null,
           "description": "Controls whether the spotlight is open.",
-          "deprecated": null
-        },
-        {
-          "name": "isOpen",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `open`.",
           "deprecated": null
         },
         {
@@ -18146,7 +17686,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'neutral'",
           "values": [
             "neutral",
             "success",
@@ -18162,7 +17702,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "spacious"
@@ -18220,7 +17760,7 @@
           "name": "maxWidth",
           "type": "number or string",
           "required": false,
-          "default": null,
+          "default": "200",
           "values": null,
           "description": "The widest the Status tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip.",
           "deprecated": null
@@ -18244,17 +17784,6 @@
           "deprecated": null
         },
         {
-          "name": "isOpen",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `open`.",
-          "deprecated": {
-            "replacement": "open"
-          }
-        },
-        {
           "name": "defaultOpen",
           "type": "bool",
           "required": false,
@@ -18276,7 +17805,7 @@
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed.",
           "deprecated": null
@@ -18285,27 +17814,16 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Prevents opening the menu. Drawn in the disabled tokens, never faded.",
           "deprecated": null
         },
         {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `disabled`.",
-          "deprecated": {
-            "replacement": "disabled"
-          }
-        },
-        {
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class names added to the tag element beside the component's own.",
           "deprecated": null
@@ -18426,7 +17944,7 @@
           "name": "type",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'insert'",
           "values": [
             "insert",
             "prompt"
@@ -18471,17 +17989,6 @@
           "deprecated": null
         },
         {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `disabled`.",
-          "deprecated": {
-            "replacement": "disabled"
-          }
-        },
-        {
           "name": "onClick",
           "type": "func",
           "required": false,
@@ -18494,7 +18001,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": null,
           "deprecated": null
@@ -18986,13 +18493,6 @@
               "description": "Disables this tab: it cannot be selected."
             },
             {
-              "name": "isDisabled",
-              "type": "bool",
-              "required": false,
-              "default": null,
-              "description": "Deprecated alias for `disabled`."
-            },
-            {
               "name": "className",
               "type": "string",
               "required": false,
@@ -19068,7 +18568,7 @@
           "name": "color",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'gray'",
           "values": [
             "gray",
             "blue",
@@ -19088,7 +18588,7 @@
           "name": "type",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'plain'",
           "values": [
             "plain",
             "person",
@@ -19138,7 +18638,7 @@
           "name": "maxWidth",
           "type": "number or string",
           "required": false,
-          "default": null,
+          "default": "180",
           "values": null,
           "description": "Caps the whole tag (default 180). A clipped label ellipsizes and shows its full text as a tooltip.",
           "deprecated": null
@@ -19174,7 +18674,7 @@
           "name": "isRemovable",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Adds a Remove button, with the 2px focus ring on the button itself. Not shown while the tag is disabled.",
           "deprecated": null
@@ -19189,21 +18689,10 @@
           "deprecated": null
         },
         {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `disabled`.",
-          "deprecated": {
-            "replacement": "disabled"
-          }
-        },
-        {
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done.",
           "deprecated": null
@@ -19212,7 +18701,7 @@
           "name": "isElevated",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "For a tag on an image or video: a solid surface fill, no border and the Elevation 2 shadow, with the hue kept on the swatch, when there is one, or the avatar's own fill. Disabled keeps the ground and shadow and turns the content Secondary (Text). Focus on the tag or a link's × has a surface gap inside the ring. Read-only and link tags only; ignored with a warning on removable and selectable ones.",
           "deprecated": null
@@ -19233,7 +18722,7 @@
           "name": "materialColor",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'brand'",
           "values": [
             "brand",
             "success",
@@ -19276,7 +18765,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class on the tag element.",
           "deprecated": null
@@ -19482,7 +18971,7 @@
           "name": "overflow",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'wrap'",
           "values": [
             "wrap",
             "collapse"
@@ -19494,7 +18983,7 @@
           "name": "alignment",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'start'",
           "values": [
             "start",
             "end"
@@ -19510,17 +18999,6 @@
           "values": null,
           "description": "Disables every Tag and Suggestion in the group, as a disabled field does.",
           "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Use `disabled`.",
-          "deprecated": {
-            "replacement": "disabled"
-          }
         },
         {
           "name": "maxVisible",
@@ -19553,7 +19031,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": null,
           "deprecated": null
@@ -19650,7 +19128,7 @@
           "name": "required",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Sets `aria-required` on the combobox. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
@@ -19677,7 +19155,7 @@
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'Select or create a tag'",
           "values": null,
           "description": "Shown in the entry while there are no tags.",
           "deprecated": null
@@ -19686,7 +19164,7 @@
           "name": "options",
           "type": "arrayOf",
           "required": true,
-          "default": null,
+          "default": "[]",
           "values": null,
           "description": "The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. Required; the caller owns the list and adds what `onCreate` reports to it.",
           "deprecated": null
@@ -19704,7 +19182,7 @@
           "name": "defaultTags",
           "type": "arrayOf",
           "required": false,
-          "default": null,
+          "default": "[]",
           "values": null,
           "description": "The picked tags at first, uncontrolled.",
           "deprecated": null
@@ -19713,7 +19191,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "compact"
@@ -19725,7 +19203,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disables every tag and the entry.",
           "deprecated": null
@@ -19734,7 +19212,7 @@
           "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shows the tags with no × and no entry, on the read-only fill.",
           "deprecated": null
@@ -19743,7 +19221,7 @@
           "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Draws the error state and shows `errorMessage` under the field.",
           "deprecated": null
@@ -19860,7 +19338,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": null,
           "deprecated": null
@@ -19982,25 +19460,16 @@
           "name": "required",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Marks the textarea `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
-          "deprecated": null
-        },
-        {
-          "name": "isRequired",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `required`.",
           "deprecated": null
         },
         {
           "name": "isLabelHidden",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Hides the label without removing it.",
           "deprecated": null
@@ -20054,7 +19523,7 @@
           "name": "rows",
           "type": "number",
           "required": false,
-          "default": null,
+          "default": "3",
           "values": null,
           "description": "Visible lines of text. One row is the short textarea.",
           "deprecated": null
@@ -20063,7 +19532,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "compact"
@@ -20075,7 +19544,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'standard'",
           "values": [
             "standard",
             "subtle"
@@ -20087,54 +19556,27 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Dims the field and blocks focus and editing.",
-          "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
           "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shows the text and keeps it focusable, but it cannot be changed.",
-          "deprecated": null
-        },
-        {
-          "name": "isReadOnly",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `readOnly`.",
           "deprecated": null
         },
         {
           "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Draws the error border and sets `aria-invalid`; `errorMessage` says why.",
-          "deprecated": null
-        },
-        {
-          "name": "isInvalid",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `invalid`.",
           "deprecated": null
         },
         {
@@ -20231,7 +19673,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class names added to the field wrapper beside the component's own.",
           "deprecated": null
@@ -20322,25 +19764,16 @@
           "name": "required",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Marks the input `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
-          "deprecated": null
-        },
-        {
-          "name": "isRequired",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `required`.",
           "deprecated": null
         },
         {
           "name": "isLabelHidden",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Hides the label visually. It is still rendered and still names the input.",
           "deprecated": null
@@ -20403,7 +19836,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "compact"
@@ -20415,7 +19848,7 @@
           "name": "appearance",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'standard'",
           "values": [
             "standard",
             "subtle"
@@ -20427,54 +19860,27 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disables the input and its number steppers and dims the field.",
-          "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
           "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "With `type=\"number\"`, also hides the steppers; the value can be read and copied.",
-          "deprecated": null
-        },
-        {
-          "name": "isReadOnly",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `readOnly`.",
           "deprecated": null
         },
         {
           "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Draws the error border and sets `aria-invalid`; `errorMessage` says why.",
-          "deprecated": null
-        },
-        {
-          "name": "isInvalid",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `invalid`.",
           "deprecated": null
         },
         {
@@ -20526,7 +19932,7 @@
           "name": "type",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'text'",
           "values": null,
           "description": "`number` shows steppers; `password` shows a visibility toggle.",
           "deprecated": null
@@ -20562,7 +19968,7 @@
           "name": "step",
           "type": "number",
           "required": false,
-          "default": null,
+          "default": "1",
           "values": null,
           "description": "`type=\"number\"`: the grid of allowed values, counted from `min` or 0. Steppers move to the next value on it, and a typed value is rounded to it on blur or Enter. Set `0.1` or `0.5` to allow decimals.",
           "deprecated": null
@@ -20589,7 +19995,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class on the outer field wrapper, beside `plus-text-field`.",
           "deprecated": null
@@ -20901,7 +20307,7 @@
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'__ : __'",
           "values": null,
           "description": "Defaults to `__ : __`.",
           "deprecated": null
@@ -20919,7 +20325,7 @@
           "name": "times",
           "type": "arrayOf",
           "required": false,
-          "default": null,
+          "default": "DEFAULT_TIMES",
           "values": null,
           "description": "The times the list offers, as 24-hour `HH:mm`. Every half hour of the day by default.",
           "deprecated": null
@@ -20928,7 +20334,7 @@
           "name": "timeIsEditable",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "true",
           "values": null,
           "description": "Lets a typed time that is not in the list be picked. On by default.",
           "deprecated": null
@@ -20937,7 +20343,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "compact"
@@ -20949,7 +20355,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Dims the field and blocks opening and changing it.",
           "deprecated": null
@@ -20958,7 +20364,7 @@
           "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shows the time without letting the user change it.",
           "deprecated": null
@@ -20967,7 +20373,7 @@
           "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Draws the field invalid; a typed text that is not a time does too.",
           "deprecated": null
@@ -20976,7 +20382,7 @@
           "name": "isValid",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Draws the field valid.",
           "deprecated": null
@@ -21023,7 +20429,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class names on the field's wrapper, beside its own.",
           "deprecated": null
@@ -21192,7 +20598,7 @@
           "name": "value",
           "type": "string or number",
           "required": false,
-          "default": null,
+          "default": "'on'",
           "values": null,
           "description": "Form value sent when the toggle is on, and sent in the `onChange` payload. Defaults to `on`.",
           "deprecated": null
@@ -21204,15 +20610,6 @@
           "default": null,
           "values": null,
           "description": "Controlled on or off state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored.",
-          "deprecated": null
-        },
-        {
-          "name": "isChecked",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `checked`.",
           "deprecated": null
         },
         {
@@ -21228,7 +20625,7 @@
           "name": "size",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "16",
           "values": [
             "16",
             "20"
@@ -21240,25 +20637,16 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Prevents interaction and dims the toggle.",
-          "deprecated": null
-        },
-        {
-          "name": "isDisabled",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `disabled`.",
           "deprecated": null
         },
         {
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shows a spinner while a change is being saved and ignores input.",
           "deprecated": null
@@ -21267,18 +20655,9 @@
           "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shows the state without letting the user switch it.",
-          "deprecated": null
-        },
-        {
-          "name": "isReadOnly",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `readOnly`.",
           "deprecated": null
         },
         {
@@ -21348,7 +20727,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class on the wrapper around the track and label.",
           "deprecated": null
@@ -21801,7 +21180,7 @@
           "name": "options",
           "type": "arrayOf",
           "required": false,
-          "default": null,
+          "default": "[]",
           "values": null,
           "description": null,
           "deprecated": null
@@ -21828,7 +21207,7 @@
           "name": "isMulti",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Several values, shown as checkboxes beside the toggle.",
           "deprecated": null
@@ -21837,7 +21216,7 @@
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'Please select'",
           "values": null,
           "description": "Hint text shown in the field while nothing is selected. Defaults to `Please select`.",
           "deprecated": null
@@ -21846,7 +21225,7 @@
           "name": "spacing",
           "type": "enum",
           "required": false,
-          "default": null,
+          "default": "'default'",
           "values": [
             "default",
             "compact"
@@ -21858,7 +21237,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null
@@ -21879,7 +21258,7 @@
           "name": "required",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Sets `aria-required` on the combobox. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form.",
           "deprecated": null
@@ -21888,7 +21267,7 @@
           "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption.",
           "deprecated": null
@@ -21906,7 +21285,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": null,
           "deprecated": null

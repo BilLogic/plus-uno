@@ -255,7 +255,7 @@ export const DisabledBesideTags = {
     render: ({ onAccept }) => (
         <div style={row}>
             <Button>Before</Button>
-            <TagContext.Provider value={{ isDisabled: true }}>
+            <TagContext.Provider value={{ disabled: true }}>
                 <Tag color="blue" data-testid="tag">Lincoln Middle</Tag>
                 <Tag isRemovable color="blue" onAfterRemoveAction={() => {}}>Advocacy</Tag>
                 <Suggestion label="Relationships" onAccept={onAccept} />

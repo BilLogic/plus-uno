@@ -67,7 +67,7 @@ export const PageButtonsFarRight = () => (
 
 export const ModalFooterTracks = () => (
     <Modal
-        show
+        open
         width="4-col"
         title="Log a session"
         footer={(
@@ -83,7 +83,7 @@ export const ModalFooterTracks = () => (
 
 export const ModalFooterInset = () => (
     <Modal
-        show
+        open
         width="4-col"
         title="Log a session"
         footer={(

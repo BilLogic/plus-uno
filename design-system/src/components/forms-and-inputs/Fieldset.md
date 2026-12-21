@@ -121,13 +121,11 @@ A fieldset has no hover, pressed or focus state of its own. The fields inside ca
 | `id` | string | — | Id of the fieldset. The legend and error ids derive from it. A generated id is used when omitted. |
 | `legend` | node | — | Labels the fieldset's contents. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |
-| `disabled` | bool | — | Disables the fieldset and every control inside it. |
-| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
-| `required` | bool | — | Announces the group as required to assistive technology. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `isRequired` | bool | — | Deprecated alias for `required`. |
+| `disabled` | bool | `false` | Disables the fieldset and every control inside it. |
+| `required` | bool | `false` | Announces the group as required to assistive technology. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `error` | node | — | One error for the group, announced when it appears. |
 | `children` | node | — | The fields the legend groups. |
-| `className` | string | — | Extra class on the `<fieldset>`, beside `plus-fieldset`. |
+| `className` | string | `''` | Extra class on the `<fieldset>`, beside `plus-fieldset`. |
 | `style` | object | — | Inline style on the `<fieldset>`. |
 
 ## Variants

@@ -4,7 +4,6 @@ import { Dialog as UiDialog, DialogViewport, DialogContent } from '@ui-sdk/react
 import { Dialog, DIALOG_HEIGHTS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS, DIALOG_WIDTHS } from '@/components';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useOverlaySlot, reportFocusLost, useSurfaceLayer, pageLayerProps, getOverlayPortalRoot, closeDetails } from '@/lib/overlay';
-import { warnRenamed } from '@/lib/legacyProps';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
 import './Modal.scss';
@@ -47,7 +46,6 @@ const Modal = ({
     ...dialogProps
 }) => {
     const reduced = useMotionReduced();
-    if (show !== undefined) warnRenamed('Modal', 'show', 'open');
     const isOpen = openProp ?? show ?? false;
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;

@@ -829,7 +829,7 @@ const StudentModal = ({
     return (
         <InPlaceModalLayer show={show} onClose={inCheckin ? leaveCheckin : handleClose}>
             <Modal
-                show={show}
+                open={show}
                 inline
                 screenWidth="100%"
                 screenHeight="100%"

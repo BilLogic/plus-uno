@@ -4,7 +4,6 @@ import { RadioGroup as SdkRadioGroup } from '@ui-sdk/react/radio';
 import Fieldset from '../Fieldset';
 import Radio from '../Radio';
 import useFieldId from '../useFieldId';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import './RadioGroup.scss';
 
 /** An option as `{ value, label, ... }`, whether it was given as a string or an object. */
@@ -30,33 +29,32 @@ const normalize = (option) => (
  * unanswered — a radio group does not fall back to its first option, so a
  * response of `1` can be told apart from no response.
  */
-const RadioGroup = (rawProps) => {
-    const {
-        id,
-        name,
-        legend,
-        orientation = 'stacked',
-        options = [],
-        value,
-        defaultValue,
-        onValueChange,
-        onChange,
-        leadingText,
-        trailingText,
-        appearance = 'plain',
-        shouldFitContainer = false,
-        labelMarker,
-        required = false,
-        disabled = false,
-        readOnly = false,
-        invalid,
-        error,
-        className = '',
-        style,
-        'aria-label': ariaLabel,
-        'aria-labelledby': ariaLabelledBy,
-        ...props
-    } = resolveLegacyProps('RadioGroup', rawProps);
+const RadioGroup = ({
+    id,
+    name,
+    legend,
+    orientation = 'stacked',
+    options = [],
+    value,
+    defaultValue,
+    onValueChange,
+    onChange,
+    leadingText,
+    trailingText,
+    appearance = 'plain',
+    shouldFitContainer = false,
+    labelMarker,
+    required = false,
+    disabled = false,
+    readOnly = false,
+    invalid,
+    error,
+    className = '',
+    style,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
+    ...props
+}) => {
 
     const isControlled = value !== undefined;
     const [internalValue, setInternalValue] = useState(defaultValue !== undefined ? defaultValue : null);
@@ -91,12 +89,10 @@ const RadioGroup = (rawProps) => {
             label,
             description,
             illustration,
-            disabled: optionDisabledProp,
-            isDisabled: optionLegacyDisabled,
+            disabled: optionDisabled = false,
             id: optionId,
             reveal,
         } = opt;
-        const optionDisabled = optionDisabledProp ?? optionLegacyDisabled;
         const checked = answer === optionValue;
         return (
             <div key={optionId || `${optionValue}`} className="plus-radio-group-item">
@@ -214,8 +210,6 @@ RadioGroup.propTypes = {
             description: PropTypes.node,
             illustration: PropTypes.node,
             disabled: PropTypes.bool,
-            /** Deprecated alias for `disabled`. */
-            isDisabled: PropTypes.bool,
             id: PropTypes.string,
             reveal: PropTypes.node,
         }),
@@ -240,20 +234,12 @@ RadioGroup.propTypes = {
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Sets `aria-required` on the radiogroup. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
     required: PropTypes.bool,
-    /** Deprecated alias for `required`. */
-    isRequired: PropTypes.bool,
     /** Overrides every Radio's own `disabled`. */
     disabled: PropTypes.bool,
-    /** Deprecated alias for `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Shown and focusable, not changeable. */
     readOnly: PropTypes.bool,
-    /** Deprecated alias for `readOnly`. */
-    isReadOnly: PropTypes.bool,
     /** Marks every Radio as failing validation. Defaults to whether `error` is set. */
     invalid: PropTypes.bool,
-    /** Deprecated alias for `invalid`. */
-    isInvalid: PropTypes.bool,
     /** One error for the group, announced when it appears. */
     error: PropTypes.node,
     /** Extra class names added to the fieldset beside the component's own. */

@@ -744,7 +744,7 @@ const WithModal = (args) => {
                 {slot('Content slot')}
             </Frame>
             <Modal
-                show={open}
+                open={open}
                 width="6-col"
                 title="Settings"
                 body="Opening this closed the floating sidebar."
@@ -820,7 +820,7 @@ const WithModalTooltip = (args) => {
                 {slot('Content slot')}
             </InAppFrame>
             <Modal
-                show={open}
+                open={open}
                 width="6-col"
                 title="Settings"
                 body={(
@@ -1019,7 +1019,7 @@ const WithPanel = ({ withModal = false, withHeaderTrigger = false, ...args }) =>
             </InAppFrame>
             {withModal ? (
                 <Modal
-                    show={modal}
+                    open={modal}
                     width="6-col"
                     title="Settings"
                     body="The Panel stays open under this Modal."
@@ -1658,7 +1658,7 @@ const WithPanelModalTooltip = (args) => {
                 {slot('Content slot')}
             </InAppFrame>
             <Modal
-                show={open}
+                open={open}
                 width="6-col"
                 title="Settings"
                 body={(
@@ -2005,7 +2005,7 @@ const FrameState = ({ act, overlay, ...args }) => {
             </InAppFrame>
             {overlay === 'modal' ? (
                 <Modal
-                    show={overlayOpen}
+                    open={overlayOpen}
                     width="6-col"
                     title="Settings"
                     body="Choose how this page shows your sessions."
@@ -3289,7 +3289,7 @@ const RecordOverlayDemo = () => {
                     </Frame>
                     <Modal
                         inline
-                        show={Boolean(modalStudent)}
+                        open={Boolean(modalStudent)}
                         title={modalStudent ? `Edit ${modalStudent.name}` : 'Edit student'}
                         onClose={closeModal}
                         footer={<Button text="Done" appearance="primary" onClick={closeModal} />}

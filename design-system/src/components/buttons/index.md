@@ -55,13 +55,13 @@ authored half, counted rather than assumed.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [Button](Button/index.md) | 22 | ✅ | ✅ | ✅ |
+| [Button](Button/index.md) | 21 | ✅ | ✅ | ✅ |
 | [ButtonGroup](ButtonGroup/index.md) | 5 | ✅ | ✅ | ✅ |
 | [CloseButton](CloseButton/index.md) | 5 | ✅ | ✅ | ✅ |
-| [DropdownMenu](DropdownMenu/index.md) | 18 | ✅ | ✅ | ✅ |
-| [FilterButton](FilterButton/index.md) | 13 | ✅ | ✅ | ✅ |
+| [DropdownMenu](DropdownMenu/index.md) | 17 | ✅ | ✅ | ✅ |
+| [FilterButton](FilterButton/index.md) | 12 | ✅ | ✅ | ✅ |
 | [FooterActions](FooterActions/index.md) | 4 | ✅ | ✅ | ✅ |
-| [IconButton](IconButton/index.md) | 15 | ✅ | ✅ | ✅ |
+| [IconButton](IconButton/index.md) | 14 | ✅ | ✅ | ✅ |
 | [LinkButton](LinkButton/index.md) | 13 | ✅ | ✅ | ✅ |
 | [LinkIconButton](LinkIconButton/index.md) | 11 | ✅ | ✅ | ✅ |
 | [SplitButton](SplitButton/index.md) | 3 | ✅ | ✅ | ✅ |

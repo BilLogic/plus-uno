@@ -257,9 +257,9 @@
       "why": "spacing is default, compact or spacious"
     },
     {
-      "not": "Button disabled",
+      "not": "Button isDisabled",
       "use": [
-        "Button.isDisabled"
+        "Button.disabled"
       ]
     },
     {
@@ -327,22 +327,22 @@
       "why": "a Card has no size; name the minimum width (224, 304 or 480) and let the text set the height. A top image takes imageRatio."
     },
     {
-      "not": "RichTextEditor readOnly / disabled",
+      "not": "RichTextEditor isReadOnly / isDisabled",
       "use": [
-        "RichTextEditor.isReadOnly",
-        "RichTextEditor.isDisabled"
+        "RichTextEditor.readOnly",
+        "RichTextEditor.disabled"
       ]
     },
     {
-      "not": "InlineEditableTextfield required",
+      "not": "InlineEditableTextfield isRequired",
       "use": [
-        "InlineEditableTextfield.isRequired"
+        "InlineEditableTextfield.required"
       ]
     },
     {
-      "not": "FilterMenu open",
+      "not": "FilterMenu isOpen",
       "use": [
-        "FilterMenu.isOpen"
+        "FilterMenu.open"
       ]
     },
     {
@@ -358,9 +358,9 @@
       ]
     },
     {
-      "not": "Option disabled",
+      "not": "Option isDisabled",
       "use": [
-        "option isDisabled"
+        "option disabled"
       ]
     }
   ],
@@ -1222,7 +1222,7 @@
     "a --ds-* shadow or surface token",
     "a space, size, radius or template token",
     "a text style",
-    "option isDisabled",
+    "option disabled",
     "(e.g. a StatusTag or CountTag)",
     "(e.g. a StatusTag)",
     "status tags and count tags",

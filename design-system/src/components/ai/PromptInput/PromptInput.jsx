@@ -7,7 +7,6 @@ import { IconButton } from '../../buttons/IconButton/IconButton';
 import useFieldId from '../../forms-and-inputs/useFieldId';
 import { FieldBox, FieldFrame } from '@/lib/field';
 import { useAgentLayer } from '@/lib/agentLayer';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import GenerativeBorder from '../GenerativeBorder';
 import TriggerList from './TriggerList';
 import FileItem from '../../forms-and-inputs/FileItem';
@@ -62,34 +61,33 @@ const carriesFiles = (event) => Array.from(event.dataTransfer?.types ?? []).incl
  * A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton`
  * and `GenerativeBorder`.
  */
-const PromptInput = (rawProps) => {
-    const {
-        id,
-        label,
-        value,
-        defaultValue = '',
-        onChange,
-        onSubmit,
-        isLoading = false,
-        onStop,
-        placeholder,
-        disabled = false,
-        startSlot,
-        attachments = NO_ITEMS,
-        onAddFiles,
-        accept,
-        maxFiles,
-        skills = NO_ITEMS,
-        mentions = NO_ITEMS,
-        skill: skillProp,
-        defaultSkill = null,
-        onSkillChange,
-        actions,
-        state,
-        className = '',
-        onKeyDown,
-        ...props
-    } = resolveLegacyProps('PromptInput', rawProps);
+const PromptInput = ({
+    id,
+    label,
+    value,
+    defaultValue = '',
+    onChange,
+    onSubmit,
+    isLoading = false,
+    onStop,
+    placeholder,
+    disabled = false,
+    startSlot,
+    attachments = NO_ITEMS,
+    onAddFiles,
+    accept,
+    maxFiles,
+    skills = NO_ITEMS,
+    mentions = NO_ITEMS,
+    skill: skillProp,
+    defaultSkill = null,
+    onSkillChange,
+    actions,
+    state,
+    className = '',
+    onKeyDown,
+    ...props
+}) => {
     const fieldId = useFieldId(id);
     const controlRef = useRef(null);
     const rootRef = useRef(null);
@@ -427,8 +425,6 @@ PromptInput.propTypes = {
     placeholder: PropTypes.string,
     /** Disables the field, its buttons and the lists. */
     disabled: PropTypes.bool,
-    /** @deprecated Use `disabled`. */
-    isDisabled: PropTypes.bool,
     /** An extra control at the start of the toolbar. */
     startSlot: PropTypes.node,
     /** Staged files, as `FileItem` props, shown above the text. Only `status="done"` files send. */

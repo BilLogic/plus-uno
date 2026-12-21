@@ -2,7 +2,6 @@ import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useTagContext } from '../../tags/Tag';
 import { useAgentLayer } from '@/lib/agentLayer';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import Icon from '../../images-and-icons/Icon';
 import './Suggestion.scss';
 
@@ -35,21 +34,20 @@ const ICONS = {
 };
 
 /** Suggestion: a tag for a value or question the system proposes, which a person accepts or leaves. */
-export const Suggestion = (rawProps) => {
-    const {
-        label,
-        type = 'insert',
-        value,
-        text,
-        onAccept,
-        onClick,
-        disabled: disabledProp = false,
-        className = '',
-        id,
-        ...rest
-    } = resolveLegacyProps('Suggestion', rawProps);
+export const Suggestion = ({
+    label,
+    type = 'insert',
+    value,
+    text,
+    onAccept,
+    onClick,
+    disabled: disabledProp = false,
+    className = '',
+    id,
+    ...rest
+}) => {
     const buttonRef = useRef(null);
-    const { isDisabled: fieldDisabled = false } = useTagContext() || {};
+    const { disabled: fieldDisabled = false } = useTagContext() || {};
     const isDisabled = Boolean(disabledProp || fieldDisabled);
     const isPrompt = type === 'prompt';
     // Anything but `prompt` is an insert, so an unknown type still renders one.
@@ -115,8 +113,6 @@ Suggestion.propTypes = {
     onAccept: PropTypes.func,
     /** Disables this suggestion. A disabled field or TagGroup disables all of its suggestions through `TagContext`. */
     disabled: PropTypes.bool,
-    /** @deprecated Use `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Fires on press, before `onAccept`. It never replaces `onAccept`. */
     onClick: PropTypes.func,
     className: PropTypes.string,

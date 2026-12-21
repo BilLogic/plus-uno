@@ -5,7 +5,6 @@ import { Button } from '../../buttons/Button/Button';
 import { IconButton } from '../../buttons/IconButton/IconButton';
 import Checkbox from '../Checkbox/Checkbox';
 import Fieldset from '../Fieldset';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import { normalizeOption } from '../_internal/optionShape';
 import useOpenState from '../_internal/useOpenState';
 import './FilterMenu.scss';
@@ -47,33 +46,32 @@ const countApplied = (value) => Object.values(value ?? {})
  *   applied, on the selected fill once any is. It opens `bottom-end`, the
  *   end of the bar where filters sit.
  */
-const FilterMenu = (allProps) => {
-    const {
-        categories = [],
-        value,
-        defaultValue,
-        onApply,
-        label = 'Filters',
-        trigger,
-        placement = 'bottom-end',
-        layout,
-        width = '3-col',
-        open: openProp,
-        defaultOpen = false,
-        onOpenChange,
-        spacing = 'default',
-        container,
-        className = '',
-        id,
-    } = resolveLegacyProps('FilterMenu', allProps);
+const FilterMenu = ({
+    categories = [],
+    value,
+    defaultValue,
+    onApply,
+    label = 'Filters',
+    trigger,
+    placement = 'bottom-end',
+    layout,
+    width = '3-col',
+    open: openProp,
+    defaultOpen = false,
+    onOpenChange,
+    spacing = 'default',
+    container,
+    className = '',
+    id,
+}) => {
     const [internalValue, setInternalValue] = useState(() => normalize(categories, defaultValue));
     const applied = value !== undefined ? normalize(categories, value) : internalValue;
 
     // The values being ticked. Each open starts again from what is applied,
     // whoever opened it, so it is reset when `open` turns true.
     const [draft, setDraft] = useState(applied);
-    const { isOpen, setOpen } = useOpenState({
-        isOpen: openProp,
+    const { open: isOpen, setOpen } = useOpenState({
+        open: openProp,
         defaultOpen,
         onOpenChange,
         onOpen: () => setDraft(applied),
@@ -86,7 +84,7 @@ const FilterMenu = (allProps) => {
 
     const count = countApplied(applied);
     let triggerNode;
-    if (typeof trigger === 'function') triggerNode = trigger({ open: isOpen, isOpen, count });
+    if (typeof trigger === 'function') triggerNode = trigger({ open: isOpen, count });
     else if (trigger) triggerNode = trigger;
     else {
         triggerNode = (
@@ -176,8 +174,6 @@ FilterMenu.propTypes = {
                 value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
                 label: PropTypes.node,
                 disabled: PropTypes.bool,
-                /** Deprecated alias for `disabled`. */
-                isDisabled: PropTypes.bool,
             }),
         ])).isRequired,
     })).isRequired,
@@ -189,7 +185,7 @@ FilterMenu.propTypes = {
     onApply: PropTypes.func,
     /** Names the menu and the Filter icon button: "Filters", read "Filters, 2 applied" once two are. */
     label: PropTypes.string,
-    /** A trigger of your own, or `({ open, isOpen, count }) => node` (`isOpen` is the old name of `open`). Without it the Filter icon button is drawn. */
+    /** A trigger of your own, or `({ open, count }) => node`. Without it the Filter icon button is drawn. */
     trigger: PropTypes.oneOfType([PropTypes.node, PropTypes.func]),
     /** `bottom-end` (default) for a trigger at the end of a bar, `bottom-start` for one at its start. */
     placement: PropTypes.oneOf(FILTER_MENU_PLACEMENTS),
@@ -199,8 +195,6 @@ FilterMenu.propTypes = {
     width: PropTypes.oneOf(FILTER_MENU_WIDTHS),
     /** Whether the menu is open. Leave it out to let the trigger open and close it. */
     open: PropTypes.bool,
-    /** Deprecated alias for `open`. */
-    isOpen: PropTypes.bool,
     /** Opens the menu on first render, when `open` is left out. */
     defaultOpen: PropTypes.bool,
     /** `(open)`. */

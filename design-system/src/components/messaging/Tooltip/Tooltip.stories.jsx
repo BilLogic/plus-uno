@@ -379,7 +379,7 @@ export const InteractiveContentInPopup = {
                             trigger={<Button appearance="default" text="Scheduling" />}
                             title="Scheduling"
                             placement="bottom"
-                            defaultShow
+                            defaultOpen
                             rootClose={false}
                         >
                             <Link href="#help">Read the guide</Link>

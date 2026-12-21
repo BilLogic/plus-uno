@@ -28,12 +28,6 @@ describe('Sidebar inbox bell', () => {
         expect(screen.getByRole('button', { name: BELL })).toHaveAttribute('aria-pressed', 'true');
     });
 
-    it('still selects the bell with the deprecated `isInboxOpen`', () => {
-        vi.spyOn(console, 'warn').mockImplementation(() => {});
-        draw({ isInboxOpen: true });
-        expect(screen.getByRole('button', { name: BELL })).toHaveAttribute('aria-pressed', 'true');
-    });
-
     it('leaves the bell unselected by default, with its name unchanged', () => {
         draw({});
         expect(screen.getByRole('button', { name: BELL })).not.toHaveAttribute('aria-pressed', 'true');

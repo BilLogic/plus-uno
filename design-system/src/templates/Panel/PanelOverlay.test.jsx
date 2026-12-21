@@ -63,17 +63,6 @@ const openIt = async (props) => {
 };
 
 describe('PanelOverlay', () => {
-    it('opens with the deprecated isOpen, and open wins when both are passed', async () => {
-        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-        const { rerender } = render(<PanelOverlay isOpen label="Old">x</PanelOverlay>);
-        expect(screen.getByRole('complementary', { name: 'Old' })).toBeInTheDocument();
-        rerender(<PanelOverlay isOpen open={false} label="Old">x</PanelOverlay>);
-        await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Old' })).toBeNull());
-        rerender(<PanelOverlay isOpen={false} open label="Old">x</PanelOverlay>);
-        expect(await screen.findByRole('complementary', { name: 'Old' })).toBeInTheDocument();
-        warn.mockRestore();
-    });
-
     it('moves focus in on open; Escape closes, gives focus back and reports escape-key', async () => {
         const onOpenChange = vi.fn();
         const { user, trigger, panel } = await openIt({ onOpenChange });

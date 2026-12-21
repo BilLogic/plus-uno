@@ -12,7 +12,6 @@ import {
 import { mergeProps } from '@ui-sdk/react/primitive';
 import ClippedTooltip from '../ClippedTooltip';
 import { useAgentLayer } from '../agentLayer';
-import { resolveLegacyProps } from '../legacyProps';
 import './MenuGroup.scss';
 
 /**
@@ -250,12 +249,11 @@ SdkRow.propTypes = {
 };
 
 /**
- * What every row takes from the caller's props: `disabled` (old `isDisabled`),
+ * What every row takes from the caller's props: `disabled`,
  * `closeOnSelect` (and `data-keep-open`), and an onClick a disabled row never runs.
  */
 function resolveRow(name, props) {
-    const resolved = resolveLegacyProps(name, props);
-    const { disabled, onClick, closeOnSelect, ...rest } = resolved;
+    const { disabled, onClick, closeOnSelect, ...rest } = props;
     const keepOpen = rest['data-keep-open'];
     delete rest['data-keep-open'];
     const keepsOpen = keepOpen === true || keepOpen === 'true';
@@ -344,8 +342,6 @@ const rowPropTypes = {
     /** Draws the row as the current one and sets `aria-current`. */
     isSelected: PropTypes.bool,
     disabled: PropTypes.bool,
-    /** Deprecated alias for `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Pass `false` to keep the menu open when the row is chosen. */
     closeOnSelect: PropTypes.bool,
     onClick: PropTypes.func,

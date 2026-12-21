@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import DatePicker from '../DatePicker/DatePicker';
 import TimePicker from '../TimePicker/TimePicker';
 import useFieldId from '../useFieldId';
@@ -54,56 +53,55 @@ const parseTimeText = (value) => {
  * Composed from DatePicker and TimePicker, laid out as labeled sections with a
  * shared time-zone caption under the time.
  */
-const DateTimePicker = (rawProps) => {
-    const {
-    id,
-    name,
-    label,
-    labelMarker,
-    required = false,
-    /**
-     * Hide the field label visually. It is still rendered, still carries
-     * `htmlFor`, and still names the `group` — see the accessibility section in
-     * `DateTimePicker.mdx` for why it cannot take the name away.
-     */
-    isLabelHidden = false,
-    showSectionLabels = true,
-    showDate = true,
-    datePlaceholder = 'MM/DD/YY',
-    timePlaceholder = '__ : __',
-    dateValue,
-    timeValue,
-    spacing = 'default',
-    disabled = false,
-    readOnly = false,
-    invalid = false,
-    isValid = false,
-    errorMessage,
-    successMessage,
-    minDate,
-    maxDate,
-    calendarAlign = 'left',
-    /** The viewer's IANA time zone; times are shown in it and stored in UTC. */
-    timeZone,
-    /** Name the viewer's zone in a caption under the time. */
-    showTimeZone = true,
-    /** The other person's zone; when it differs, the caption adds their time. */
-    otherTimeZone,
-    /** Who the other person is in the caption, such as "the student". */
-    otherPerson,
-    className = '',
-    style,
-    onValueChange,
-    onChange,
-    onFocus,
-    onBlur,
-    /**
-     * Everything not named above, forwarded to the wrapper — the one target
-     * for both halves of the component, since `aria-describedby` wants the
-     * field (this element), not either input.
-     */
-    ...props
-    } = resolveLegacyProps('DateTimePicker', rawProps);
+const DateTimePicker = ({
+id,
+name,
+label,
+labelMarker,
+required = false,
+/**
+ * Hide the field label visually. It is still rendered, still carries
+ * `htmlFor`, and still names the `group` — see the accessibility section in
+ * `DateTimePicker.mdx` for why it cannot take the name away.
+ */
+isLabelHidden = false,
+showSectionLabels = true,
+showDate = true,
+datePlaceholder = 'MM/DD/YY',
+timePlaceholder = '__ : __',
+dateValue,
+timeValue,
+spacing = 'default',
+disabled = false,
+readOnly = false,
+invalid = false,
+isValid = false,
+errorMessage,
+successMessage,
+minDate,
+maxDate,
+calendarAlign = 'left',
+/** The viewer's IANA time zone; times are shown in it and stored in UTC. */
+timeZone,
+/** Name the viewer's zone in a caption under the time. */
+showTimeZone = true,
+/** The other person's zone; when it differs, the caption adds their time. */
+otherTimeZone,
+/** Who the other person is in the caption, such as "the student". */
+otherPerson,
+className = '',
+style,
+onValueChange,
+onChange,
+onFocus,
+onBlur,
+/**
+ * Everything not named above, forwarded to the wrapper — the one target
+ * for both halves of the component, since `aria-describedby` wants the
+ * field (this element), not either input.
+ */
+...props
+}) => {
     const [dateIso, setDateIso] = useState(() => {
         const date = parseLegacyDate(dateValue);
         return date ? formatIso(date) : '';

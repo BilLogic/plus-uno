@@ -19,7 +19,6 @@ import {
 } from '@ui-sdk/react/tabs';
 import { animate } from 'motion/react';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { usePageNarrow } from '@/lib/pageWidth';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
@@ -77,7 +76,7 @@ const MORE_GHOST = '[data-tab-more-ghost]';
 
 const isTab = (child) => React.isValidElement(child) && child.type === Tab;
 const tabKeyOf = (tabProps) => (tabProps.value !== undefined ? tabProps.value : tabProps.eventKey);
-const tabDisabledOf = (tabProps) => Boolean(tabProps.disabled !== undefined ? tabProps.disabled : tabProps.isDisabled);
+const tabDisabledOf = (tabProps) => Boolean(tabProps.disabled);
 
 /**
  * How many of `widths` fit in `available`, with `gap` between them and room
@@ -103,10 +102,10 @@ const Tab = ({
     value,
     eventKey,
     children,
+    disabled = false,
     className = '',
-    ...rawProps
+    ...props
 }) => {
-    const { disabled = false, ...props } = resolveLegacyProps('Tabs.Tab', rawProps);
     const rawKey = value !== undefined ? value : eventKey;
     return (
         // A label longer than the tab's cap ends in an ellipsis; its full text is a
@@ -140,8 +139,6 @@ Tab.propTypes = {
     children: PropTypes.node,
     /** Disables this tab: it cannot be selected. */
     disabled: PropTypes.bool,
-    /** Deprecated alias for `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Extra class on the tab, beside `plus-tab`. */
     className: PropTypes.string
 };

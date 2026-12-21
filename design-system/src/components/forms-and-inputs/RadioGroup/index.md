@@ -167,27 +167,23 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `id` | string | — | Base for every id in the group. Generated when omitted. |
 | `name` | string | — | The form key the choices submit under. Defaults to the group's id. |
 | `legend` | node | — | The question. Names the group. |
-| `orientation` | enum | — | `stacked` (default) puts one option per line; `inline` lays them in a row, for short labels or a scale. |
-| `options` | arrayOf (required) | — | The answers. A string is its own value and label. An object can add a `description` under the label, a decorative `illustration` (for `tile`), `disabled`, an `id`, and `reveal`: content shown under the option while it is chosen. |
+| `orientation` | enum | `'stacked'` | `stacked` (default) puts one option per line; `inline` lays them in a row, for short labels or a scale. |
+| `options` | arrayOf (required) | `[]` | The answers. A string is its own value and label. An object can add a `description` under the label, a decorative `illustration` (for `tile`), `disabled`, an `id`, and `reveal`: content shown under the option while it is chosen. |
 | `value` | optionValueType | — | The answer: one option value, or `null`/`undefined` while unanswered. |
 | `defaultValue` | optionValueType | — | The option value chosen at the start, when the group is uncontrolled. Leave it out for no answer. |
 | `onValueChange` | func | — | Called with `(value, details)` when the chosen option changes. |
 | `onChange` | func | — | Deprecated. Receives the next answer's value; use `onValueChange`. |
 | `leadingText` | node | — | Scale end before the options, e.g. "Not at all". Describes the group. |
 | `trailingText` | node | — | Scale end after the options, e.g. "Very". Describes the group. |
-| `appearance` | enum | — | Passed to every Radio. `card` draws each as a bordered row; `soft` draws each as a neutral row without a radio dot; `tile` draws centered pictured tiles. |
-| `shouldFitContainer` | bool | — | For `tile`: the tiles share one row at equal widths and fill the group, instead of each holding the tile width. |
+| `appearance` | enum | `'plain'` | Passed to every Radio. `card` draws each as a bordered row; `soft` draws each as a neutral row without a radio dot; `tile` draws centered pictured tiles. |
+| `shouldFitContainer` | bool | `false` | For `tile`: the tiles share one row at equal widths and fill the group, instead of each holding the tile width. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |
-| `required` | bool | — | Sets `aria-required` on the radiogroup. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `isRequired` | bool | — | Deprecated alias for `required`. |
-| `disabled` | bool | — | Overrides every Radio's own `disabled`. |
-| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
-| `readOnly` | bool | — | Shown and focusable, not changeable. |
-| `isReadOnly` | bool | — | Deprecated alias for `readOnly`. |
+| `required` | bool | `false` | Sets `aria-required` on the radiogroup. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `disabled` | bool | `false` | Overrides every Radio's own `disabled`. |
+| `readOnly` | bool | `false` | Shown and focusable, not changeable. |
 | `invalid` | bool | — | Marks every Radio as failing validation. Defaults to whether `error` is set. |
-| `isInvalid` | bool | — | Deprecated alias for `invalid`. |
 | `error` | node | — | One error for the group, announced when it appears. |
-| `className` | string | — | Extra class names added to the fieldset beside the component's own. |
+| `className` | string | `''` | Extra class names added to the fieldset beside the component's own. |
 | `style` | object | — | Inline styles for the fieldset. |
 
 ## Variants

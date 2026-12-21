@@ -22,21 +22,20 @@ describe('FilterMenu', () => {
         expect(await screen.findByRole('checkbox', { name: 'Open' })).toBeInTheDocument();
     });
 
-    it('takes open, and the old isOpen', async () => {
-        vi.spyOn(console, 'warn').mockImplementation(() => {});
+    it('takes open', async () => {
         const { rerender } = render(<FilterMenu categories={categories} open />);
         expect(await screen.findByRole('checkbox', { name: 'Open' })).toBeInTheDocument();
-        rerender(<FilterMenu categories={categories} isOpen={false} />);
+        rerender(<FilterMenu categories={categories} open={false} />);
         await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Open' })).toBeNull());
     });
 
-    it('hands a trigger function open, the old isOpen, and the count', () => {
+    it('hands a trigger function open and the count', () => {
         const trigger = vi.fn(() => <button type="button">Mine</button>);
         render(<FilterMenu categories={categories} defaultValue={{ status: ['Open'] }} trigger={trigger} />);
-        expect(trigger).toHaveBeenCalledWith({ open: false, isOpen: false, count: 1 });
+        expect(trigger).toHaveBeenCalledWith({ open: false, count: 1 });
     });
 
-    it('disables an option that says disabled or isDisabled', async () => {
+    it('disables an option that says disabled', async () => {
         const user = userEvent.setup();
         render(
             <FilterMenu
@@ -45,7 +44,6 @@ describe('FilterMenu', () => {
                     label: 'Status',
                     options: [
                         { value: 'a', label: 'Alpha', disabled: true },
-                        { value: 'b', label: 'Beta', isDisabled: true },
                         { value: 'c', label: 'Gamma' },
                     ],
                 }]}
@@ -53,7 +51,6 @@ describe('FilterMenu', () => {
         );
         await user.click(screen.getByRole('button', { name: 'Filters' }));
         expect(await screen.findByRole('checkbox', { name: 'Alpha' })).toBeDisabled();
-        expect(screen.getByRole('checkbox', { name: 'Beta' })).toBeDisabled();
         expect(screen.getByRole('checkbox', { name: 'Gamma' })).toBeEnabled();
     });
 });

@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
 import { useSurfaceLayer, pageLayerProps, getOverlayPortalRoot, useResolvedElement, openOverlayCount, closeDetails } from '@/lib/overlay';
-import { warnRenamed } from '@/lib/legacyProps';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { Heading, Icon, IconButton } from '@/components';
@@ -64,8 +63,7 @@ export const PANEL_PLACEMENTS = ['start', 'end'];
  * The overlay sits in `container`, the host it is positioned against.
  */
 export const PanelOverlay = ({
-    open: openProp,
-    isOpen,
+    open = false,
     onOpenChange,
     placement = 'start',
     label,
@@ -75,8 +73,6 @@ export const PanelOverlay = ({
     className,
     children,
 }) => {
-    if (isOpen !== undefined) warnRenamed('PanelOverlay', 'isOpen', 'open');
-    const open = openProp ?? isOpen ?? false;
     const reduced = useMotionReduced();
     const keyboard = useKeyboardOpen(open);
 
@@ -162,8 +158,6 @@ export const PanelOverlay = ({
 PanelOverlay.propTypes = {
     /** Whether the overlay is open. */
     open: PropTypes.bool,
-    /** Deprecated alias for `open`. */
-    isOpen: PropTypes.bool,
     /** Called with `false` and the change details (`reason`, `event`, `cancel()`) on Escape or a press outside. */
     onOpenChange: PropTypes.func,
     /** `start` beside the Sidebar at `--inbox-width`; `end` at the far edge at `--panel-width-default` */

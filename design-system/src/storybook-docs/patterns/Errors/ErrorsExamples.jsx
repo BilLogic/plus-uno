@@ -31,7 +31,7 @@ export const BorderAndTooltip = () => {
     const [email, setEmail] = useState('ana@school');
     const invalid = !isValidEmail(email);
     return (
-        <Tooltip text="Enter a full email, like name@school.org" placement="bottom" show={invalid}>
+        <Tooltip text="Enter a full email, like name@school.org" placement="bottom" open={invalid}>
             <div style={{ inlineSize: '100%' }}>
                 <TextField
                     label="School email"
@@ -69,7 +69,7 @@ export const FailureInSlot = () => (
 
 export const FailureInModal = () => (
     <Modal
-        show
+        open
         title="Couldn't load sessions"
         footer={(
             <FooterActions>

@@ -35,12 +35,10 @@ describe('DateTimePicker, in a form', () => {
     });
 });
 
-describe('DateTimePicker, new and old prop names', () => {
-    it('passes disabled and invalid to both halves, old names too', () => {
+describe('DateTimePicker, prop names', () => {
+    it('passes disabled and invalid to both halves', () => {
         const { rerender } = render(<DateTimePicker label="Start" disabled />);
         expect(screen.getByRole('combobox', { name: /Date/ })).toBeDisabled();
-        expect(screen.getByRole('combobox', { name: /Time/ })).toBeDisabled();
-        rerender(<DateTimePicker label="Start" isDisabled />);
         expect(screen.getByRole('combobox', { name: /Time/ })).toBeDisabled();
         rerender(<DateTimePicker label="Start" invalid />);
         expect(screen.getByRole('combobox', { name: /Date/ })).toHaveAttribute('aria-invalid', 'true');

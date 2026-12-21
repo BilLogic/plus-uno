@@ -32,7 +32,6 @@ export default {
         secondaryAction: { table: { disable: true } },
         onDismiss: { table: { disable: true } },
         open: { table: { disable: true } },
-        isOpen: { table: { disable: true } },
         className: { table: { disable: true } },
         primaryActionText: {
             storyOnly: true,

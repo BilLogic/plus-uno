@@ -49,7 +49,7 @@ Names agents reach for that this system does not have, or has retired. Write the
 |---|---|
 | `Button variant` | `appearance` |
 | `Button size` | `spacing` (spacing is default, compact or spacious) |
-| `Button disabled` | `isDisabled` |
+| `Button isDisabled` | `disabled` |
 | `Button appearance="secondary"` | `appearance="default"` |
 | `Heading level` | `as` (the level comes from the surrounding sections) |
 | `Heading size="small" / "large"` | `size="sm"`, `size="lg"` |
@@ -60,12 +60,12 @@ Names agents reach for that this system does not have, or has retired. Write the
 | `Rating variant` | `type` |
 | `CloseButton tone` | `appearance` |
 | `Card size` | `minWidth` (a Card has no size; name the minimum width (224, 304 or 480) and let the text set the height. A top image takes imageRatio.) |
-| `RichTextEditor readOnly / disabled` | `isReadOnly`, `isDisabled` |
-| `InlineEditableTextfield required` | `isRequired` |
-| `FilterMenu open` | `isOpen` |
+| `RichTextEditor isReadOnly / isDisabled` | `readOnly`, `disabled` |
+| `InlineEditableTextfield isRequired` | `required` |
+| `FilterMenu isOpen` | `open` |
 | `DropdownMenu loading` | `isLoading` |
 | `Section loading` | `isLoading` |
-| `Option disabled` | `option isDisabled` |
+| `Option isDisabled` | `option disabled` |
 
 **Tokens**
 

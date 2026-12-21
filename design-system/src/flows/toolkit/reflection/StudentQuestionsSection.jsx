@@ -68,7 +68,7 @@ export const useOptionTips = () => {
     const option = ({ value, tip }) => ({
         value,
         label: tip
-            ? <Tooltip text={tip} show={focused === value ? true : undefined}><span data-option={value}>{value}</span></Tooltip>
+            ? <Tooltip text={tip} open={focused === value ? true : undefined}><span data-option={value}>{value}</span></Tooltip>
             : <span data-option={value}>{value}</span>,
     });
     return [option, handlers];

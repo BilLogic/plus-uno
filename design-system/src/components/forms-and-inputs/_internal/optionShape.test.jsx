@@ -100,10 +100,9 @@ describe('optionShape', () => {
         });
     });
 
-    it('reads `disabled` and the old `isDisabled`, and the new name wins', () => {
+    it('reads `disabled`', () => {
         expect(normalizeOption({ value: 'a', disabled: true }).isDisabled).toBe(true);
-        expect(normalizeOption({ value: 'a', isDisabled: true }).isDisabled).toBe(true);
-        expect(normalizeOption({ value: 'a', disabled: false, isDisabled: true }).isDisabled).toBe(false);
+        expect(normalizeOption({ value: 'a', disabled: false }).isDisabled).toBe(false);
     });
 
     it('normalizes disabled, children, and listbox row metadata', () => {
@@ -111,7 +110,7 @@ describe('optionShape', () => {
         const parent = {
             value: 'p',
             label: 'Parent',
-            isDisabled: true,
+            disabled: true,
             children: [child],
             description: 'Desc',
             group: 'Group A',
@@ -200,10 +199,9 @@ describe('optionShape', () => {
 });
 
 describe('optionShape, disabled', () => {
-    it('reads disabled and the old isDisabled once, in one place', () => {
+    it('reads disabled once, in one place', () => {
         expect(isOptionDisabled({ value: 1, disabled: true })).toBe(true);
-        expect(isOptionDisabled({ value: 1, isDisabled: true })).toBe(true);
-        expect(isOptionDisabled({ value: 1, disabled: false, isDisabled: true })).toBe(false);
+        expect(isOptionDisabled({ value: 1, disabled: false })).toBe(false);
         expect(isOptionDisabled({ value: 1 })).toBe(false);
     });
 });

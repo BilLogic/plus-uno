@@ -46,7 +46,7 @@ describe('Panel live cases', () => {
         expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument();
     });
 
-    it('FloatsNoBlanket and OneFloatingPanel show one Panel with no Blanket, while PanelOnBlanket adds one', () => {
+    it('FloatsNoBlanket and OneFloatingPanel open one Panel with no Blanket, while PanelOnBlanket adds one', () => {
         for (const Case of [FloatsNoBlanket, OneFloatingPanel]) {
             const { unmount } = render(<Case />);
             expect(screen.getAllByRole('button', { name: 'Close' })).toHaveLength(1);

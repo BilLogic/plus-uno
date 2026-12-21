@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useAgentLayer } from '@/lib/agentLayer';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import { devWarn } from '../../../lib/devWarn';
 import CountTag from '../CountTag';
 import Tooltip from '../../messaging/Tooltip';
@@ -47,7 +46,7 @@ import './Tag.scss';
  * is what an answer tag needs. `isRemovable` adds a Remove button. With none of
  * them a tag only names something.
  *
- * DISABLED. `isDisabled` disables one tag. A field disables all of its tags at
+ * DISABLED. `disabled` disables one tag. A field disables all of its tags at
  * once by wrapping them in `TagContext.Provider`, so a tag can never disagree
  * with the tags beside it.
  */
@@ -99,9 +98,9 @@ export const resolveTagKind = ({ href, isSelected, isRemovable } = {}) => {
 
 /**
  * Disabled state for every tag inside a field. A field wraps its tags in
- * `<TagContext.Provider value={{ isDisabled: true }}>`.
+ * `<TagContext.Provider value={{ disabled: true }}>`.
  */
-export const TagContext = createContext({ isDisabled: false });
+export const TagContext = createContext({ disabled: false });
 
 /** What the containing field says about its tags. */
 export const useTagContext = () => useContext(TagContext);
@@ -198,35 +197,34 @@ const TagAvatar = ({ type, avatar, label, isLoading }) => {
 const TagAgent = ({ name = 'tag', state, actions, children, ...props }) => useAgentLayer({ name, state, actions }, children, props);
 
 /** A small outlined label that names a category, person, agent or team. It can also act as a link, a toggle or a removable tag, depending on its props. */
-export const Tag = (rawProps) => {
-    const {
-        text,
-        children,
-        color = 'gray',
-        type = 'plain',
-        avatar,
-        trailingMetric,
-        elemBefore,
-        swatchBefore,
-        maxWidth = 180,
-        href,
-        linkComponent,
-        isSelected,
-        isRemovable = false,
-        disabled: disabledProp = false,
-        isLoading = false,
-        isElevated = false,
-        material,
-        materialColor = 'brand',
-        onClick,
-        onAfterRemoveAction,
-        removeButtonLabel,
-        className = '',
-        id,
-        style: styleProp,
-        ...rest
-    } = resolveLegacyProps('Tag', rawProps);
-    const { isDisabled: fieldDisabled = false } = useTagContext() || {};
+export const Tag = ({
+    text,
+    children,
+    color = 'gray',
+    type = 'plain',
+    avatar,
+    trailingMetric,
+    elemBefore,
+    swatchBefore,
+    maxWidth = 180,
+    href,
+    linkComponent,
+    isSelected,
+    isRemovable = false,
+    disabled: disabledProp = false,
+    isLoading = false,
+    isElevated = false,
+    material,
+    materialColor = 'brand',
+    onClick,
+    onAfterRemoveAction,
+    removeButtonLabel,
+    className = '',
+    id,
+    style: styleProp,
+    ...rest
+}) => {
+    const { disabled: fieldDisabled = false } = useTagContext() || {};
     const disabled = Boolean(disabledProp || fieldDisabled);
     const label = children ?? text;
     const labelRef = useRef(null);
@@ -569,8 +567,6 @@ Tag.propTypes = {
     isRemovable: PropTypes.bool,
     /** Disables this tag. A field disables all of its tags through `TagContext`. */
     disabled: PropTypes.bool,
-    /** @deprecated Use `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done. */
     isLoading: PropTypes.bool,
     /** For a tag on an image or video: a solid surface fill, no border and the Elevation 2 shadow, with the hue kept on the swatch, when there is one, or the avatar's own fill. Disabled keeps the ground and shadow and turns the content Secondary (Text). Focus on the tag or a link's × has a surface gap inside the ring. Read-only and link tags only; ignored with a warning on removable and selectable ones. */

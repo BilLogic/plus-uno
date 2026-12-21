@@ -151,16 +151,16 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `name` | string | — | — |
 | `label` | node | — | The visible label above the field. Without one, the file input is named "File upload". |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `required` | bool | — | Sets `aria-required` on the file input. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `required` | bool | `false` | Sets `aria-required` on the file input. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `description` | string | — | Help text inside the field, such as size limits. When omitted, it is built from `acceptedFormats`. |
 | `acceptedFormats` | arrayOf | — | — |
-| `allowFolders` | bool | — | Shows the `"Choose files or a folder, or drop them here"` line and enables picking or dropping a folder. |
-| `disabled` | bool | — | Disables the picker controls and file input and dims the field and its FileItem rows. |
-| `readOnly` | bool | — | Shows the field and its files without a way to choose or remove files. |
-| `validation` | enum | — | `none` (default) shows no state, `invalid` draws the error state and `valid` the success state. Pair `invalid` or `valid` with `validationMessage`. |
+| `allowFolders` | bool | `false` | Shows the `"Choose files or a folder, or drop them here"` line and enables picking or dropping a folder. |
+| `disabled` | bool | `false` | Disables the picker controls and file input and dims the field and its FileItem rows. |
+| `readOnly` | bool | `false` | Shows the field and its files without a way to choose or remove files. |
+| `validation` | enum | `'none'` | `none` (default) shows no state, `invalid` draws the error state and `valid` the success state. Pair `invalid` or `valid` with `validationMessage`. |
 | `validationMessage` | string | — | Message shown under the field for the `invalid` or `valid` state. Not shown when `validation` is `none`. |
-| `buttonText` | string | — | The label of the choose-file button when `allowFolders` is false. Defaults to `Choose a file`. |
-| `className` | string | — | — |
+| `buttonText` | string | `'Choose a file'` | The label of the choose-file button when `allowFolders` is false. Defaults to `Choose a file`. |
+| `className` | string | `''` | — |
 | `style` | object | — | — |
 | `onChange` | func | — | — |
 | `onDrop` | func | — | Called with the drop event when files or folders are dropped onto the drop zone. |

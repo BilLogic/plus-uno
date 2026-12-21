@@ -11,7 +11,6 @@ import Button from '../../buttons/Button/Button';
 import { IconButton } from '../../buttons/IconButton/IconButton';
 import useFieldId from '../useFieldId';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps, useInlineEdit } from '@/lib/field';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import renderFieldElem from '../_internal/fieldSlots';
 
 export const TEXT_FIELD_APPEARANCES = ['standard', 'subtle'];
@@ -40,51 +39,50 @@ const toNumber = (value) => {
  * steppers (hidden when read-only). `type="password"` renders ui-sdk's
  * PasswordInput with a Show password toggle button.
  */
-const TextField = (rawProps) => {
-    const {
-        id,
-        name,
-        label,
-        labelMarker,
-        required = false,
-        /**
-         * Hide the label visually. It is still rendered and still names the input —
-         * see Accessibility in `TextField.mdx` for why it cannot remove it.
-         */
-        isLabelHidden = false,
-        info,
-        caption,
-        placeholder,
-        value,
-        defaultValue,
-        inputRef,
-        spacing = 'default',
-        appearance = 'standard',
-        disabled = false,
-        readOnly = false,
-        invalid = false,
-        errorMessage,
-        warningMessage,
-        successMessage,
-        elemBeforeInput,
-        elemAfterInput,
-        type = 'text',
-        maxLength,
-        min,
-        max,
-        step = 1,
-        autoComplete,
-        onSave,
-        className = '',
-        style,
-        onValueChange,
-        onChange,
-        onFocus,
-        onBlur,
-        onKeyDown,
-        testId,
-        ...props
-    } = resolveLegacyProps('TextField', rawProps);
+const TextField = ({
+    id,
+    name,
+    label,
+    labelMarker,
+    required = false,
+    /**
+     * Hide the label visually. It is still rendered and still names the input —
+     * see Accessibility in `TextField.mdx` for why it cannot remove it.
+     */
+    isLabelHidden = false,
+    info,
+    caption,
+    placeholder,
+    value,
+    defaultValue,
+    inputRef,
+    spacing = 'default',
+    appearance = 'standard',
+    disabled = false,
+    readOnly = false,
+    invalid = false,
+    errorMessage,
+    warningMessage,
+    successMessage,
+    elemBeforeInput,
+    elemAfterInput,
+    type = 'text',
+    maxLength,
+    min,
+    max,
+    step = 1,
+    autoComplete,
+    onSave,
+    className = '',
+    style,
+    onValueChange,
+    onChange,
+    onFocus,
+    onBlur,
+    onKeyDown,
+    testId,
+    ...props
+}) => {
 
     /** One id for the label and the input — see `useFieldId`. */
     const fieldId = useFieldId(id);
@@ -352,8 +350,6 @@ TextField.propTypes = {
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Marks the input `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
     required: PropTypes.bool,
-    /** Deprecated alias for `required`. */
-    isRequired: PropTypes.bool,
     /** Hides the label visually. It is still rendered and still names the input. */
     isLabelHidden: PropTypes.bool,
     /** Text for an info tooltip beside the label. */
@@ -377,16 +373,10 @@ TextField.propTypes = {
     appearance: PropTypes.oneOf(TEXT_FIELD_APPEARANCES),
     /** Disables the input and its number steppers and dims the field. */
     disabled: PropTypes.bool,
-    /** Deprecated alias for `disabled`. */
-    isDisabled: PropTypes.bool,
     /** With `type="number"`, also hides the steppers; the value can be read and copied. */
     readOnly: PropTypes.bool,
-    /** Deprecated alias for `readOnly`. */
-    isReadOnly: PropTypes.bool,
     /** Draws the error border and sets `aria-invalid`; `errorMessage` says why. */
     invalid: PropTypes.bool,
-    /** Deprecated alias for `invalid`. */
-    isInvalid: PropTypes.bool,
     /** Shown in the caption in place of `caption` when `invalid` is true. */
     errorMessage: PropTypes.node,
     /** Draws the warning border. Does not set `aria-invalid`: the value is accepted. */

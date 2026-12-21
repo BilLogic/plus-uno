@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Toolbar, ToolbarButton } from '@ui-sdk/react/toolbar';
 import { useAgentLayer } from '@/lib/agentLayer';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import useFieldId from '@/components/forms-and-inputs/useFieldId';
 import DropdownMenu from '@/components/buttons/DropdownMenu/DropdownMenu';
 import { ButtonItem } from '@/lib/menu';
@@ -80,33 +79,32 @@ const BlockTrigger = ({ isSelected, className, children, ...props }) => (
 );
 
 /** RichTextEditor: a text field with a formatting toolbar, for where the formatting is part of the meaning. */
-const RichTextEditor = (rawProps) => {
-    const {
-        id,
-        name,
-        /**
-         * #329. The editor's name. The editable region was a bare
-         * `contentEditable` div: no role, no name, and `id` applied to the outer
-         * container, so a `label` pointing at it named a `div`. Someone hearing the
-         * page reached an editable area that did not say what it was for.
-         */
-        label,
-        placeholder,
-        value,
-        defaultValue = '',
-        spacing = 'default',
-        readOnly = false,
-        disabled = false,
-        minHeight,
-        toolbarButtons,
-        toolbarPreset = 'compact',
-        className = '',
-        style,
-        onChange,
-        onFocus,
-        onBlur,
-        ...props
-    } = resolveLegacyProps('RichTextEditor', rawProps);
+const RichTextEditor = ({
+    id,
+    name,
+    /**
+     * #329. The editor's name. The editable region was a bare
+     * `contentEditable` div: no role, no name, and `id` applied to the outer
+     * container, so a `label` pointing at it named a `div`. Someone hearing the
+     * page reached an editable area that did not say what it was for.
+     */
+    label,
+    placeholder,
+    value,
+    defaultValue = '',
+    spacing = 'default',
+    readOnly = false,
+    disabled = false,
+    minHeight,
+    toolbarButtons,
+    toolbarPreset = 'compact',
+    className = '',
+    style,
+    onChange,
+    onFocus,
+    onBlur,
+    ...props
+}) => {
     const fieldId = useFieldId(id);
     const editorId = `${fieldId}-editor`;
     const labelId = label ? `${fieldId}-label` : undefined;
@@ -435,12 +433,8 @@ RichTextEditor.propTypes = {
     spacing: PropTypes.oneOf(['default', 'compact']),
     /** Shows the content without letting the user edit it, and disables the toolbar. */
     readOnly: PropTypes.bool,
-    /** @deprecated Use `readOnly`. */
-    isReadOnly: PropTypes.bool,
     /** Prevents interaction, disables the toolbar and dims the editor. */
     disabled: PropTypes.bool,
-    /** @deprecated Use `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Minimum height of the editing area, in pixels. */
     minHeight: PropTypes.number,
     toolbarButtons: PropTypes.arrayOf(PropTypes.string),

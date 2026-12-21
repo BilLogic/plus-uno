@@ -61,8 +61,6 @@ FilterButton.propTypes = {
     isSelected: PropTypes.bool,
     /** Prevents interaction. Leave the filter enabled where you can, and say what is missing beside it. */
     disabled: PropTypes.bool,
-    /** Deprecated alias for `disabled`. */
-    isDisabled: PropTypes.bool,
     isLoading: PropTypes.bool,
     onClick: PropTypes.func,
     className: PropTypes.string,

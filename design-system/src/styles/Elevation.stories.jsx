@@ -317,7 +317,7 @@ export const OpenPopup = {
     render: () => (
         <DocsOverlayBoundary containHeight>
             <div style={{ minHeight: 'calc(var(--image-xl) * 2)', display: 'flex', alignItems: 'flex-start', padding: 'var(--card-pad)' }}>
-                <Popup trigger={<Button text="Details" />} title="Session 12" placement="right-start" triggerType="manual" show initialFocus={false}>
+                <Popup trigger={<Button text="Details" />} title="Session 12" placement="right-start" triggerType="manual" open initialFocus={false}>
                     Ran 45 minutes over.
                 </Popup>
             </div>
@@ -409,7 +409,7 @@ export const ModalOnBlanket = {
 export const OpenTooltip = {
     render: () => (
         <div style={{ padding: 'var(--card-pad)', display: 'flex', justifyContent: 'center' }}>
-            <Tooltip text="Reschedule this session" show>
+            <Tooltip text="Reschedule this session" open>
                 <Button text="Reschedule" />
             </Tooltip>
         </div>
@@ -572,7 +572,7 @@ const menu = (style) => (
                 title="Session 12"
                 placement="bottom-start"
                 triggerType="manual"
-                show
+                open
                 rootClose={false}
                 initialFocus={false}
                 style={style}
@@ -630,7 +630,7 @@ const OverlayTooltipDontFigure = () => (
     <DocsOverlayBoundary containHeight>
         <GroundFigure tip>
             <style>{'.plus-tooltip--dont-overlay { background: var(--ds-surface-overlay); color: var(--ds-text); box-shadow: var(--ds-shadow-overlay); }'}</style>
-            <Tooltip text="Reschedule this session" placement="top" trigger="manual" show className="plus-tooltip--dont-overlay">
+            <Tooltip text="Reschedule this session" placement="top" trigger="manual" open className="plus-tooltip--dont-overlay">
                 <Button text="Reschedule" />
             </Tooltip>
         </GroundFigure>
@@ -751,7 +751,7 @@ export const TooltipFlat = {
             <Do caption="Dark fill, inverse text, no shadow.">
                 <DocsOverlayBoundary containHeight>
                     <GroundFigure tip>
-                        <Tooltip text="Reschedule this session" placement="top" trigger="manual" show>
+                        <Tooltip text="Reschedule this session" placement="top" trigger="manual" open>
                             <Button text="Reschedule" />
                         </Tooltip>
                     </GroundFigure>

@@ -42,7 +42,7 @@ describe('FilterButton', () => {
         expect(container.querySelector('.plus-filter-btn__value')).toBeNull();
     });
 
-    it('disables with disabled and legacy isDisabled, and exposes through agent layer', async () => {
+    it('disables with disabled, and exposes through agent layer', async () => {
         const agent = createAgent();
         const onClick = vi.fn();
         const { rerender } = render(<FilterButton text="Status" onClick={onClick} />);
@@ -53,9 +53,6 @@ describe('FilterButton', () => {
         const btn = screen.getByRole('button', { name: 'Status' });
         expect(btn).toBeDisabled();
         expect(agent.snapshot().find((c) => c.label === 'Status').actions).toEqual([]);
-
-        rerender(<FilterButton text="Status" isDisabled onClick={onClick} />);
-        expect(btn).toBeDisabled();
         fireEvent.click(btn);
         expect(onClick).toHaveBeenCalledTimes(1);
     });

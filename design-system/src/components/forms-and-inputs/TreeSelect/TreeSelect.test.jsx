@@ -177,8 +177,8 @@ describe('TreeSelect', () => {
         expect(trigger).toHaveFocus();
     });
 
-    it('still disables the field when legacy isDisabled is passed', () => {
-        render(<TreeSelect id="ts-legacy-dis" label="Site" options={SUBJECTS} isDisabled />);
+    it('disables the field when disabled is passed', () => {
+        render(<TreeSelect id="ts-dis" label="Site" options={SUBJECTS} disabled />);
         const trigger = screen.getByRole('combobox', { name: 'Site' });
         expect(trigger).toBeDisabled();
         expect(trigger.closest('.plus-field')).toHaveClass('plus-field--disabled');

@@ -26,7 +26,7 @@ afterEach(async () => {
 describe('Tooltip', () => {
     it('draws one tooltip with no size class or attribute', () => {
         render(
-            <Tooltip text="Saved" show>
+            <Tooltip text="Saved" open>
                 <button type="button">Save</button>
             </Tooltip>,
         );
@@ -90,7 +90,7 @@ describe('Tooltip', () => {
         const unsubscribe = subscribeOverlays((event) => events.push(event));
         try {
             render(
-                <Tooltip text="Saved" show>
+                <Tooltip text="Saved" open>
                     <button type="button">Save</button>
                 </Tooltip>,
             );

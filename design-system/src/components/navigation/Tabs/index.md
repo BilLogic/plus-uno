@@ -234,7 +234,6 @@ Implemented as `Tab`.
 | `eventKey` | string or number | — | Deprecated alias for `value`. |
 | `children` | node | — | The tab's label. |
 | `disabled` | bool | — | Disables this tab: it cannot be selected. |
-| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
 | `className` | string | — | Extra class on the tab, beside `plus-tab`. |
 
 ### `Tabs.Panel`

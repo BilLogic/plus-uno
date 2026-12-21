@@ -15,7 +15,6 @@ import IconButton from '../../buttons/IconButton';
 import Logo from '../../images-and-icons/Logo';
 import Tooltip from '../../messaging/Tooltip';
 import { useSidebarControl } from '@/lib/sidebarControl';
-import { warnRenamed } from '@/lib/legacyProps';
 import SidebarAccount, { ACCOUNT_ROLES } from './SidebarAccount';
 import { clearOpenTabs, SIDEBAR_RECENT_TABS, useOpenTabs } from './openTabs';
 import { sidebarGroups } from './sidebarConfig';
@@ -141,7 +140,6 @@ const Sidebar = ({
     helpHref,
     inboxCount,
     inboxOpen,
-    isInboxOpen,
     onInbox,
     homeHref = '/',
     slackUrl,
@@ -156,7 +154,6 @@ const Sidebar = ({
     className = '',
     style,
 }) => {
-    if (isInboxOpen !== undefined) warnRenamed('Sidebar', 'isInboxOpen', 'inboxOpen');
     const baseId = useId();
     const control = useSidebarControl();
     const openTabs = useOpenTabs();
@@ -898,7 +895,7 @@ const Sidebar = ({
                     onSignOut={handleSignOut}
                     helpHref={helpHref}
                     inboxCount={inboxCount}
-                    inboxOpen={inboxOpen ?? isInboxOpen}
+                    inboxOpen={inboxOpen}
                     onInbox={onInbox}
                 />
             ) : null}
@@ -1005,8 +1002,6 @@ Sidebar.propTypes = {
     inboxCount: PropTypes.number,
     /** The Inbox is open beside the Sidebar: the bell takes the selected fill */
     inboxOpen: PropTypes.bool,
-    /** Deprecated alias for `inboxOpen`. */
-    isInboxOpen: PropTypes.bool,
     /** Opens and closes the Inbox from the bell; the bell is drawn only when this is set */
     onInbox: PropTypes.func,
     /** Where the logo goes */
