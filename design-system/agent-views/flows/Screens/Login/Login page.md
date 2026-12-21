@@ -10,7 +10,7 @@ The shell login screens share: a centered column capped at --field-width-xl, the
 
 ## Built from
 
-- **Templates:** `Page`
+- **Containers:** `Page`
 - **Components:** `Heading`, `Link`, `Logo`
 - **Patterns:** none
 

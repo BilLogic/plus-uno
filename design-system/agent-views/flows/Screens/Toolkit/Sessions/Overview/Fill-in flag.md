@@ -10,7 +10,7 @@ What a tutor sees when taking a fill-in: it goes straight through, then the resu
 
 ## Built from
 
-- **Templates:** none
+- **Containers:** none
 - **Components:** `FlagGroup`, `Icon`
 - **Patterns:** `Notifications`
 

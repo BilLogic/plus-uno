@@ -2,7 +2,7 @@
 
 # Dialog
 
-The dialog panel itself: header (title, optional description, header actions, close button, or custom header / tabs), scrolling body, and optional footer slots. Sizes from the screen grid (`4-col · 6-col · 8-col · 10-col`) and renders inline with no Blanket and no modal behavior. For a blocking overlay dialog with Blanket, portal, focus trap, Escape and scroll lock, use the `Modal` template from `@/templates`.
+The dialog panel itself: header (title, optional description, header actions, close button, or custom header / tabs), scrolling body, and optional footer slots. Sizes from the screen grid (`4-col · 6-col · 8-col · 10-col`) and renders inline with no Blanket and no modal behavior. For a blocking overlay dialog with Blanket, portal, focus trap, Escape and scroll lock, use the `Modal` container from `@/templates`.
 
 Also asked as: dialog panel, dialog layout.
 
@@ -20,7 +20,7 @@ Also asked as: dialog panel, dialog layout.
 
 ## Usage
 
-Use `Dialog` as the panel inside the Modal template, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` template from `@/templates`.
+Use `Dialog` as the panel inside the Modal container, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` container from `@/templates`.
 
 The footer runs on `FooterActions`: pass `primaryButton` and `secondaryButton`
 as objects for a `50/50` pair (or `primaryButton` alone for the right half), or
@@ -120,7 +120,7 @@ Don't: Render a bare `Dialog` over page content on your own.
 
 ## Related
 
-- `Modal` template: use when the `Dialog` must sit on a Blanket with portal, focus trap, Escape and scroll lock.
+- `Modal` container: use when the `Dialog` must sit on a Blanket with portal, focus trap, Escape and scroll lock.
 - `FooterActions`: use when placing three actions or a leading action across the Dialog's four-track footer slot.
 
 Same group: `Banner` · `EmptyState` · `Flag` · `InlineMessage` · `NotificationItem` · `SectionMessage` · `Spotlight`

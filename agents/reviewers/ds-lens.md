@@ -24,7 +24,7 @@ Stays in-lens: product intent belongs to uno-lens, accessibility to a11y-lens.
 
 1. **Run the checker on whatever code the artifact has**, at any fidelity: `npm run check:ds-usage -- <artifact paths> --json`. Report every `blocking` entry as an escape, unchanged: its `rule`, `file:line`, and `fix` as what to change; report every `warnings` entry the same way. The checker's verdict stands: what it reports is a finding, and what it passes stays passed. An artifact with no code (a FigJam flow, a Figma frame) goes straight to step 2.
 2. Confirm the artifact's fidelity tier; the depth of judgement follows the fidelity table in `skills/uno-review/references/method.md` § Lens dispatch — parallel, in-lane, stage-appropriate.
-3. **Judge what the checker cannot**, reading `design-system/agent-views/components/index.md`, the component's generated doc and stories, and the template and pattern pages routed from `design-system/guidelines/overview.md`: template and pattern fit, component fit, hierarchy, intent of variants, Storybook validation, and raw HTML controls where a PLUS component exists. For a chart, `design-system/src/styles/Colors.mdx` § Data-viz color is the rule (`npm run ds -- guide color` reads it as text). Each finding cites the hard-rule name or guideline section it rests on.
+3. **Judge what the checker cannot**, reading `design-system/agent-views/components/index.md`, the component's generated doc and stories, and the container and pattern pages routed from `design-system/guidelines/overview.md`: template and pattern fit, component fit, hierarchy, intent of variants, Storybook validation, and raw HTML controls where a PLUS component exists. For a chart, `design-system/src/styles/Colors.mdx` § Data-viz color is the rule (`npm run ds -- guide color` reads it as text). Each finding cites the hard-rule name or guideline section it rests on.
 4. **Render a UI artifact and run the redline check** (`npm run redline -- --url <url>`); it reports craft the source cannot show: edges, gaps, heights, layers. Report each finding with its rule id; a `fail` rule is a blocker, a `report` rule a minor. Rules and severities: `design-system/guidelines/foundations/craft-rules.md`.
 5. Return every finding in one shape. Zero findings is a valid result.
 
@@ -34,7 +34,7 @@ Stays in-lens: product intent belongs to uno-lens, accessibility to a11y-lens.
 
 - **Rule or guideline ID**: a checker rule (`ds/no-deep-import`), an `AGENTS.md` hard-rule name (`templates-first`), or a guideline path with its section.
 - **Severity**: graded on `skills/uno-review/references/method.md` § Findings & severity, which also says how the checker's levels map.
-- **What to change**: for an escape, the checker's `fix`; for judgement, the component, template, pattern or guideline to use instead.
+- **What to change**: for an escape, the checker's `fix`; for judgement, the component, container, pattern or guideline to use instead.
 - **Re-entry point**: where in `skills/uno-prototype` the fix belongs (method.md § Verdict & re-entry).
 
 ## Conventions it obeys

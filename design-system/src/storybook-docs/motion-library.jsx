@@ -56,7 +56,7 @@ import { SoundCell } from './motion-section.jsx';
 import { typeStyle } from './lib/type-style.js';
 
 const TIER_TITLES = {
-    template: 'Templates',
+    template: 'Containers',
     pattern: 'Patterns',
     component: 'Components',
 };
@@ -585,7 +585,7 @@ export const MotionLibrary = ({
                     spacing="compact"
                     icon="magnifying-glass"
                     header="No motion matches these filters"
-                    description="Reset the filters to see every template, pattern and component."
+                    description="Reset the filters to see every container, pattern and component."
                     primaryAction={
                         <Button
                             text="Reset filters"

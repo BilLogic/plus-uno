@@ -2,7 +2,7 @@
 
 # Library
 
-Look up every template's, pattern's and component's enter, exit and change motion from the registry in one place.
+Look up every container's, pattern's and component's enter, exit and change motion from the registry in one place.
 
 **Kind:** Foundation
 

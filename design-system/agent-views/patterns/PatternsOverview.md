@@ -2,7 +2,7 @@
 
 # Patterns
 
-Choose an approach with code-free guidance and examples on templates you can use or adapt.
+Choose an approach with code-free guidance and examples on containers you can use or adapt.
 
 **Kind:** Pattern
 
@@ -10,7 +10,7 @@ Choose an approach with code-free guidance and examples on templates you can use
 
 ## The patterns
 
-Seven patterns and six States pages cover situations, examples on templates and usage. Consult them when choosing or reconsidering an approach. Templates and patterns explains how the layers fit together.
+Seven patterns and six States pages cover situations, examples on containers and usage. Consult them when choosing or reconsidering an approach. Containers and patterns explains how the layers fit together.
 
 - **Navigation.** How a person moves between areas, views and records, with one control and one motion per move.
 - **Common actions.** Which button, in which look, in which place, with which word, and acting on many rows at once.
@@ -62,4 +62,4 @@ The six states told apart by what the view is doing. A filled dot means the patt
 | shows a value this person cannot change right now | No | No | No | No | No | Yes |
 | hides what this role can never use | No | No | No | No | Yes | No |
 
-A load failure fills two markers: Errors owns its words, and Empty owns the slot they show in. To choose a layer for a task, use the chooser on the Templates overview.
+A load failure fills two markers: Errors owns its words, and Empty owns the slot they show in. To choose a layer for a task, use the chooser on the Containers overview.

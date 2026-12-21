@@ -21,8 +21,8 @@ test('derives Storybook docs links and section anchors from MDX pages and Motion
   const pages = [
     {
       file: 'design-system/src/templates/Panel/Panel.mdx',
-      docsId: 'templates-panel--docs',
-      source: ['<Meta title="Templates/Panel" />', '', '## Motion', '', '<MotionSection component="Panel" tier="template" />', ''].join('\n'),
+      docsId: 'containers-panel--docs',
+      source: ['<Meta title="Containers/Panel" />', '', '## Motion', '', '<MotionSection component="Panel" tier="template" />', ''].join('\n'),
     },
     {
       file: 'design-system/src/components/layout-and-structure/Carousel/Carousel.mdx',
@@ -42,9 +42,9 @@ test('derives Storybook docs links and section anchors from MDX pages and Motion
     },
     {
       file: 'design-system/src/templates/Modal/Modal.mdx',
-      docsId: 'templates-modal--docs',
+      docsId: 'containers-modal--docs',
       source: [
-        '<Meta title="Templates/Modal" />',
+        '<Meta title="Containers/Modal" />',
         '## Motion',
         '<MotionSection component="Modal" tier="template" />',
         '### Blanket motion',
@@ -62,9 +62,9 @@ test('derives Storybook docs links and section anchors from MDX pages and Motion
   assert.deepEqual(links, {
     'component:Carousel': '?path=/docs/components-layout-and-structure-carousel--docs#motion',
     'pattern:Filtering': '?path=/docs/patterns-filtering--docs#custom-motion',
-    'template:Blanket': '?path=/docs/templates-modal--docs#blanket-motion',
-    'template:Panel': '?path=/docs/templates-panel--docs#motion',
-    'template:Modal': '?path=/docs/templates-modal--docs#motion',
+    'template:Blanket': '?path=/docs/containers-modal--docs#blanket-motion',
+    'template:Panel': '?path=/docs/containers-panel--docs#motion',
+    'template:Modal': '?path=/docs/containers-modal--docs#motion',
   });
   assert.equal(links['component:Unpaged'], undefined);
 });
@@ -98,6 +98,6 @@ test('deriveMotionLibraryLinks resolves <Meta of={...}> and <Meta title="..."> f
 test('live repo links match all 95 MotionSection tags across the 94 docs pages', () => {
   const links = deriveMotionLibraryLinks();
   assert.equal(Object.keys(links).length, 95);
-  assert.equal(links['template:Blanket'], '?path=/docs/templates-modal--docs#blanket-motion');
-  assert.equal(links['template:Modal'], '?path=/docs/templates-modal--docs#motion');
+  assert.equal(links['template:Blanket'], '?path=/docs/containers-modal--docs#blanket-motion');
+  assert.equal(links['template:Modal'], '?path=/docs/containers-modal--docs#motion');
 });

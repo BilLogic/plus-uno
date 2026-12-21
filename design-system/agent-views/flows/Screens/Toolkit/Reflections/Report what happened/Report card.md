@@ -10,7 +10,7 @@ The form opened when no attendance was recorded and the session did not happen: 
 
 ## Built from
 
-- **Templates:** `Card`
+- **Containers:** `Card`
 - **Components:** `CheckboxGroup`, `Heading`, `RadioGroup`, `TextArea`, `Tile`, `Tooltip`
 - **Patterns:** none
 

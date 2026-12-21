@@ -10,7 +10,7 @@ The library of clips: view tabs (All, Saved), then Search and the Competency fil
 
 ## Built from
 
-- **Templates:** `Card`, `Section`
+- **Containers:** `Card`, `Section`
 - **Components:** `Button`, `CompetencyTag`, `EmptyState`, `Illustration`, `PopupSelect`, `SearchField`, `Skeleton`, `Tabs`, `Tile`, `VisuallyHidden`
 - **Patterns:** `Empty`, `Errors`, `Filtering`, `Loading`, `Navigation`, `Search`
 

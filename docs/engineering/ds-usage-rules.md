@@ -7,7 +7,7 @@ summary: The escape rules `check:ds-usage` holds consumer code to — one sectio
 
 An **escape** is one place where code in `prototypes/`, `src/`, a coded Flow (`design-system/src/flows/`) or a coded Screen shelf page (`design-system/src/screens/`) leaves the design system. `npm run check:ds-usage` finds them from the generated manifests (`design-system/agent-views/components.json`, `tokens.json`), so a rule here is only as current as `npm run generate:agent` left those files.
 
-The motion rule also checks component and template styles under `design-system/src/`. Positive MDX code blocks and stories tagged `reference:<kind>` (or the older `reference-screen`) are held to every rule. Every other story file is held to one rule, `ds/frame-sidebar`.
+The motion rule also checks component and container styles under `design-system/src/`. Positive MDX code blocks and stories tagged `reference:<kind>` (or the older `reference-screen`) are held to every rule. Every other story file is held to one rule, `ds/frame-sidebar`.
 
 Each finding reads `file:line:col  rule-id  message`, then `->` with what to write instead, then a link to its section below. Fix the escape the line names; the suggestion is the nearest real name in the manifest, and where it lists several tokens that hold the same value, pick the one named for the role.
 
@@ -36,9 +36,9 @@ Import from the barrel: `import { Button } from '@/components';`. Stylesheets (`
 
 ## ds/no-unknown-prop
 
-**fail.** On a design-system component or template (`Card`, `Frame` and the rest), a prop its manifest record does not list, or a literal value for an enum prop outside its list.
+**fail.** On a design-system component or container (`Card`, `Frame` and the rest), a prop its manifest record does not list, or a literal value for an enum prop outside its list.
 
-Use a prop from the record in `components.json` (or the component's generated doc, or the template's Storybook page). Every component also takes `key`, `ref`, `children`, `className`, `style`, `id`, `role`, `title`, `tabIndex`, `aria-*` and `data-*`. A value written as an expression (`appearance={tone}`) is not judged, and neither is a component whose record has `props: null`.
+Use a prop from the record in `components.json` (or the component's generated doc, or the container's Storybook page). Every component also takes `key`, `ref`, `children`, `className`, `style`, `id`, `role`, `title`, `tabIndex`, `aria-*` and `data-*`. A value written as an expression (`appearance={tone}`) is not judged, and neither is a component whose record has `props: null`.
 
 ## ds/no-raw-literal
 
@@ -48,7 +48,7 @@ Read a token: `var(--ds-text)`, `var(--stack-md)`, a typography token. `0`, unit
 
 ## ds/no-raw-motion
 
-**fail.** In component and template CSS/SCSS under `design-system/src/`, a `transition` or `animation` shorthand, duration or timing function with literal times, `ease*` or `cubic-bezier()` fails. Separate stagger delays retain their documented cadence. This rule checks DS implementation styles; the other usage rules check consumer code.
+**fail.** In component and container CSS/SCSS under `design-system/src/`, a `transition` or `animation` shorthand, duration or timing function with literal times, `ease*` or `cubic-bezier()` fails. Separate stagger delays retain their documented cadence. This rule checks DS implementation styles; the other usage rules check consumer code.
 
 Read the matching `--ds-motion-*` semantic and its `-duration`. Loops use `--ds-motion-loop`; time-following progress uses `--ds-motion-linear`. Under reduced motion the token layer maps every spatial semantic to the appearance fast fade, so a state change fades in its final place and size instead of traveling or cutting; a transform that would still travel opts out with `no-travel` from `styles/_reduced-motion.scss`, and each loop stops in its own reduced-motion block. For React transitions and choreography, import the motion helpers and spring table from `@/templates` (`AreaStage`, `DrillStack`, `useDrillStack`, `SlideViews`, `StepStage`, `scrollToSpot`, `callAttention`, `SwapInPlace`, `LoadThenReveal`, `LoadRevealSlot`, `PresenceSlot`, `useMotionReduced`, `SPRINGS`).
 
@@ -89,15 +89,15 @@ A module is page-level by its path, and nothing else is checked:
 
 The outer element is what the default-exported component returns last at its shallowest indent; a reference-screen story checks each inline `render`. A fragment and a `*Provider` are stepped through to the child written directly inside; a child behind a condition (`{open && <Fab />}`) is not outermost, and neither is a router or any other component. A bare `<div>` with no class or style carries no layout of its own and passes.
 
-Start the page from a template (`Frame` with the PLUS `Sidebar`; `import { Frame } from '@/templates';`, or `Page`, `Card` and the rest from `@/templates`), and put the hand-made layout inside it if any is still needed.
+Start the page from a container (`Frame` with the PLUS `Sidebar`; `import { Frame } from '@/templates';`, or `Page`, `Card` and the rest from `@/templates`), and put the hand-made layout inside it if any is still needed.
 
 ## ds/placement
 
-**fail.** A component placed inside a slot or container where a template specifies a different control. Rows derive from slot acceptance metadata (`design-system/agent-views/_slots.json`): a row names the components a slot rejects and the ones it takes instead. That file lists the rows a template registers today: a Section's `filters` slot rejects a bare `Select`, or a `PopupSelect` without a `trigger`. A prop slot's `forwardedBy` names the templates that pass the prop through to its owner, and the row watches the prop on them too: the Table template hands its `filters` to the Section it renders, so a bare `Select` in a Table's `filters` fails as it does in a Section's. A `Card` with a `Table`, `DynamicTable`, `StaticTable` or `TreeTable` anywhere inside it is a **warn** row (the fix names the Section): a row fails only once the usage ledger shows the miss repeating.
+**fail.** A component placed inside a slot or container where a container specifies a different control. Rows derive from slot acceptance metadata (`design-system/agent-views/_slots.json`): a row names the components a slot rejects and the ones it takes instead. That file lists the rows a template registers today: a Section's `filters` slot rejects a bare `Select`, or a `PopupSelect` without a `trigger`. A prop slot's `forwardedBy` names the templates that pass the prop through to its owner, and the row watches the prop on them too: the Table container hands its `filters` to the Section it renders, so a bare `Select` in a Table's `filters` fails as it does in a Section's. A `Card` with a `Table`, `DynamicTable`, `StaticTable` or `TreeTable` anywhere inside it is a **warn** row (the fix names the Section): a row fails only once the usage ledger shows the miss repeating.
 
 Hand-kept rows with `before` (`_placements.json`) check direct JSX siblings: a `Banner` before a `PageHeader` belongs in Page's `banner` slot, below its `header` (Notifications). This row remains **warn**.
 
-Use the component the template names and read the guide the fix points to.
+Use the component the container names and read the guide the fix points to.
 
 ## ds/no-raw-control
 
@@ -107,7 +107,7 @@ Use the PLUS component the fix names (`Button`, `IconButton`, `CloseButton`, `Te
 
 ## ds/table-head-shape
 
-**fail.** A `DynamicTable` or `TreeTable` whose `head` is a list of columns: an array literal (`head={[...]}`), or a name the same file binds only to an array literal (`const HEAD = [...]` with `head={HEAD}`). The Table template's `tableProps` is held the same way when its `kind` is `dynamic` or `tree`. Both tables read `head.cells`, so a list throws when the page mounts. A value the file does not bind, such as an import, a prop or a call, is not judged.
+**fail.** A `DynamicTable` or `TreeTable` whose `head` is a list of columns: an array literal (`head={[...]}`), or a name the same file binds only to an array literal (`const HEAD = [...]` with `head={HEAD}`). The Table container's `tableProps` is held the same way when its `kind` is `dynamic` or `tree`. Both tables read `head.cells`, so a list throws when the page mounts. A value the file does not bind, such as an import, a prop or a call, is not judged.
 
 Write `head={{ cells: [...] }}`: one object whose `cells` hold one cell per column. A list already bound to a name goes inside it: `head={{ cells: HEAD }}`.
 
@@ -117,7 +117,7 @@ Write `head={{ cells: [...] }}`: one object whose `cells` hold one cell per colu
 
 Its reach ends at two places: a `Frame` rendered through a helper in a non-story file under `design-system/src`, which is outside the checker's scope, and a `Frame` whose props come through a spread, which may carry the Sidebar.
 
-One exception is recorded: the Page docs' width stage, `PageStage` in `design-system/src/templates/Page/pageDemo.jsx`, stays bare because it measures the Page template's own width. It is held by name, with its reason, in `scripts/check-ds-usage.test.mjs`, which runs this rule over the Page story sources and that helper directly.
+One exception is recorded: the Page docs' width stage, `PageStage` in `design-system/src/templates/Page/pageDemo.jsx`, stays bare because it measures the Page container's own width. It is held by name, with its reason, in `scripts/check-ds-usage.test.mjs`, which runs this rule over the Page story sources and that helper directly.
 
 Pass `sidebar={<Sidebar user="tutor" activeId="home" />}`: the Sidebar brings the app's navigation itself. See `ds guide frame`.
 

@@ -22,7 +22,7 @@ Also asked as: heading with buttons, header actions, page heading.
 
 ## Usage
 
-Use `PageHeader` once per page layout, at the top of the Page template's body,
+Use `PageHeader` once per page layout, at the top of the Page container's body,
 to carry the page's title and primary action or page-level actions. A page
 that is one form has none: its page-level Section header is the title
 (Forms). Pass a
@@ -102,7 +102,7 @@ title is a custom element already carrying its own heading semantics.
 
 ## Related
 
-- [Section](?path=/docs/templates-section--docs): use when heading a section inside a page.
+- [Section](?path=/docs/containers-section--docs): use when heading a section inside a page.
 - `Breadcrumb`: use when rendering the hierarchy trail above the page title.
 
 Same group: `Accordion` · `Carousel` · `ScrollBar` · `Separator`

@@ -33,8 +33,8 @@ test('a renamed template fails as one drop and one add', () => {
 
 test('a template whose title has a visible child fails', () => {
   const m = agreeing();
-  m.children = [{ title: 'Templates/Page/Reference screens', file: 'p/R.stories.jsx' }];
-  assert.deepEqual(checkRoster(m), ['Templates/Page/Reference screens (p/R.stories.jsx) shows Page as a folder in Storybook; tag the stories !dev']);
+  m.children = [{ title: 'Containers/Page/Reference screens', file: 'p/R.stories.jsx' }];
+  assert.deepEqual(checkRoster(m), ['Containers/Page/Reference screens (p/R.stories.jsx) shows Page as a folder in Storybook; tag the stories !dev']);
 });
 
 test('a template with two agent files, or none, or one in the wrong place fails', () => {
@@ -64,12 +64,12 @@ test('a row or a tile that differs from its page purpose fails', () => {
 });
 
 test('the guidelines stages are read up to what the stage goes on to settle', () => {
-  const text = '| **1. Template** | The shell and overlays (`Frame`, `Page`) and what fills each slot, such as the `Sidebar` | x |\n| **2. Blocks** | The `Section` and `Card` shells on the grid, and which pattern governs | y |';
+  const text = '| **1. Container** | The shell and overlays (`Frame`, `Page`) and what fills each slot, such as the `Sidebar` | x |\n| **2. Blocks** | The `Section` and `Card` shells on the grid, and which pattern governs | y |';
   assert.deepEqual(stageTemplates(text), ['Frame', 'Page', 'Section', 'Card']);
 });
 
 test('hand-typed overview tiles are read by name and text', () => {
-  assert.deepEqual(tileTexts('<ThumbTile hero="templates-card" title="Card">A container.</ThumbTile>'), { Card: 'A container.' });
+  assert.deepEqual(tileTexts('<ThumbTile hero="containers-card" title="Card">A container.</ThumbTile>'), { Card: 'A container.' });
 });
 
 test('the barrel names a template once its folder exists and it is exported; ListPage is a starter', () => {
@@ -78,19 +78,19 @@ test('the barrel names a template once its folder exists and it is exported; Lis
 });
 
 test('the glossary entry is read from the Template term', () => {
-  const text = '**Template**:\nAn arrangement of things: **Frame**, **Page** and Popup. There is no Form template: x.\n\n**Frame**:\nx';
+  const text = '**Container**:\nAn arrangement of things: **Frame**, **Page** and Popup. There is no Form container: x.\n\n**Frame**:\nx';
   assert.deepEqual(glossaryTemplates(text), ['Frame', 'Page', 'Popup']);
 });
 
 test('titles name the template by their second segment, and only a visible nested title is a child', () => {
   const files = [
-    { file: 'a.stories.jsx', text: "export default {\n    title: 'Templates/Page',\n    tags: ['!dev', '!autodocs'],\n};" },
-    { file: 'b.stories.jsx', text: "export default {\n    title: 'Templates/Page/Reference screens',\n    tags: ['!dev'],\n};" },
-    { file: 'c.stories.jsx', text: "export default {\n    title: 'Templates/Card/Examples',\n};" },
-    { file: 'd.mdx', text: '<Meta title="Templates/Popup" tags={[\'manifest\']} />' },
+    { file: 'a.stories.jsx', text: "export default {\n    title: 'Containers/Page',\n    tags: ['!dev', '!autodocs'],\n};" },
+    { file: 'b.stories.jsx', text: "export default {\n    title: 'Containers/Page/Reference screens',\n    tags: ['!dev'],\n};" },
+    { file: 'c.stories.jsx', text: "export default {\n    title: 'Containers/Card/Examples',\n};" },
+    { file: 'd.mdx', text: '<Meta title="Containers/Popup" tags={[\'manifest\']} />' },
   ];
   assert.deepEqual(titleNames(files), ['Card', 'Page', 'Popup']);
-  assert.deepEqual(visibleChildren(files), [{ title: 'Templates/Card/Examples', file: 'c.stories.jsx' }]);
+  assert.deepEqual(visibleChildren(files), [{ title: 'Containers/Card/Examples', file: 'c.stories.jsx' }]);
 });
 
 test('THE COMMITTED LAYERS agree on the eight templates', () => {

@@ -146,7 +146,7 @@ When columns set a `width`, the table is never narrower than its columns add up 
 | Disabled row | `--ds-text-disabled` |
 | Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
 | Cell padding | `--table-pad-x-cell`, `--table-pad-y-cell` |
-| Footer slot (Table template) | `--table-inline`, `--table-footer-height` |
+| Footer slot (Table container) | `--table-inline`, `--table-footer-height` |
 | Footer the shell draws (Dynamic/Tree) | `--stack-md` |
 | Empty state box | `--table-empty-surface`, `--table-empty-radius` |
 | Ring | `--ds-border-focused`, `--focus-ring-width` |

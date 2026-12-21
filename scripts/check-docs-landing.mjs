@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `npm run check:docs-landing` — every covered Foundations, Templates or
+ * `npm run check:docs-landing` — every covered Foundations, Containers or
  * Patterns docs page opens with the DocsLanding block, and its page id has a
  * hero in the hero registry, carries no body Contents block, and any overview
  * card's `hero="..."` names a registry hero.
@@ -18,7 +18,7 @@
  * own tests and the page's screenshots do that.
  *
  * COVERAGE. The shared Storybook page index and taxonomy select every MDX
- * page under Foundations, Templates and Patterns. A registry hero with no
+ * page under Foundations, Containers and Patterns. A registry hero with no
  * covered page fails, so the pages and their heroes cannot drift apart.
  */
 import fs from 'node:fs';
@@ -35,7 +35,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 export const REGISTRY = 'design-system/src/storybook-docs/docs-landing/hero-registry.jsx';
 
 /** The roots whose docs pages open with a landing. Flows and Screens open with the foundation hero. */
-export const COVERED_ROOTS = ['Foundations', 'Templates', 'Patterns'];
+export const COVERED_ROOTS = ['Foundations', 'Containers', 'Patterns'];
 
 /** The covered pages, resolved through the shared Storybook page index. */
 export function coveredPages(repoRoot) {

@@ -24,8 +24,8 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
             { title: 'Dynamic table', href: './?path=/docs/components-text-and-data-display-dynamic-table--docs' },
             { title: 'Empty state', href: './?path=/docs/components-messaging-empty-state--docs' },
             { title: 'Skeleton', href: './?path=/docs/components-loading-skeleton--docs' },
-            { title: 'Section', href: './?path=/docs/templates-section--docs' },
-            { title: 'Popup', href: './?path=/docs/templates-popup--docs' },
+            { title: 'Section', href: './?path=/docs/containers-section--docs' },
+            { title: 'Popup', href: './?path=/docs/containers-popup--docs' },
         ],
     }}
 />
@@ -80,7 +80,7 @@ Focus in the field opens the panel. With no text it lists recent searches; while
 
 ## Basic search <PlannedTag />
 
-The field alone. Typing runs nothing; Enter runs the search and a results page takes over. That page is its own template, outside this pattern.
+The field alone. Typing runs nothing; Enter runs the search and a results page takes over. That results page sits outside this pattern.
 
 <ComponentExample of={SearchStories.BasicField} description="No panel and no per-keystroke work." />
 
@@ -279,7 +279,7 @@ The Section header holds controls of one height, 32 (`--control-md`), so the fie
 </thead>
 <tbody>
 <tr><td>Field</td><td><a target="_top" href="./?path=/docs/components-forms-and-inputs-search-field--docs">Search field</a></td><td>Mode <code>active</code>; compact in a bar, default in a page body. <PlannedTag /> <code>focused</code> and <code>basic</code> are Planned.</td></tr>
-<tr><td>Panel</td><td><a target="_top" href="./?path=/docs/templates-popup--docs">Popup</a></td><td><PlannedTag /> Focused only: recent searches, grouped matches, "See all results" and an optional action row.</td></tr>
+<tr><td>Panel</td><td><a target="_top" href="./?path=/docs/containers-popup--docs">Popup</a></td><td><PlannedTag /> Focused only: recent searches, grouped matches, "See all results" and an optional action row.</td></tr>
 <tr><td>Rows</td><td><a target="_top" href="./?path=/docs/components-text-and-data-display-dynamic-table--docs">Dynamic table</a></td><td>Narrows as the text changes.</td></tr>
 <tr><td>No matches</td><td><a target="_top" href="./?path=/docs/components-messaging-empty-state--docs">Empty state</a></td><td>Fills the results body; offers "Reset filters".</td></tr>
 <tr><td>Loading</td><td><a target="_top" href="./?path=/docs/components-loading-skeleton--docs">Skeleton</a></td><td>Takes the results body; a Spinner takes the search icon.</td></tr>
@@ -295,7 +295,7 @@ The Section header holds controls of one height, 32 (`--control-md`), so the fie
 - <a target="_top" href="./?path=/docs/patterns-filtering--docs">Filtering</a>: use for narrowing by attributes; its Reset clears the search.
 - <a target="_top" href="./?path=/docs/patterns-states-empty--docs">Empty</a>: use for the No matches state.
 - <a target="_top" href="./?path=/docs/patterns-states-loading--docs">Loading</a>: use for the wait while results load.
-- <a target="_top" href="./?path=/docs/templates-section--docs">Section</a>: use for where the header rows sit.
+- <a target="_top" href="./?path=/docs/containers-section--docs">Section</a>: use for where the header rows sit.
 
 </div>
 

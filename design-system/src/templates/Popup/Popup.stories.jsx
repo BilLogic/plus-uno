@@ -15,14 +15,14 @@ import * as FullSizeCases from './PopupCases.jsx';
 const { TYPE_STAGE } = Demo;
 
 /**
- * Stories for the Popup template page. Each holds one real layer open in a
+ * Stories for the Popup container page. Each holds one real layer open in a
  * stage that reserves its room, and each play asserts what a reader sees: the
  * layer is open, it sits inside its stage with nothing clipped, and its size,
  * edge and offset come from the tokens.
  */
 export default {
-    // The page's figures and tests: `!dev` keeps them out of the sidebar. Popup.mdx attaches to this meta, so the page is Templates/Popup.
-    title: 'Templates/Popup',
+    // The page's figures and tests: `!dev` keeps them out of the sidebar. Popup.mdx attaches to this meta, so the page is Containers/Popup.
+    title: 'Containers/Popup',
     tags: ['!dev', '!autodocs'],
 };
 

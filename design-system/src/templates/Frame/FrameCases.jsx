@@ -8,7 +8,7 @@ import * as Example from './FrameExamples.jsx';
 import examplesSource from './FrameExamples.jsx?raw';
 
 /**
- * The live do and don't examples of the Frame template page. Each one is an
+ * The live do and don't examples of the Frame container page. Each one is an
  * example from `FrameExamples.jsx` inside the staging the docs page needs; its
  * Show code is that example's own source, never the staging.
  */

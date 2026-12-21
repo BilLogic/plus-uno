@@ -10,7 +10,7 @@ The goal check-in: the view the student pop-up switches to, safe to share with t
 
 ## Built from
 
-- **Templates:** none
+- **Containers:** none
 - **Components:** `Heading`, `ProgressBar`, `ProgressTracker`, `Range`, `SectionMessage`, `Select`, `TextField`
 - **Patterns:** `Errors`, `Forms`
 

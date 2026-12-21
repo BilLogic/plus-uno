@@ -7,7 +7,7 @@ import * as Example from './ModalExamples.jsx';
 import examplesSource from './ModalExamples.jsx?raw';
 
 /**
- * The live do and don't examples on the Modal template page, composed from
+ * The live do and don't examples on the Modal container page, composed from
  * `Modal`, `FooterActions`, `ProgressTracker` and `Button`, drawn open over a
  * stand-in screen by `openModals`.
  */

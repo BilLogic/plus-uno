@@ -7,7 +7,7 @@ const INDEX = {
         'components-forms-and-inputs-button-button--docs': { id: 'components-forms-and-inputs-button-button--docs', title: 'Forms and inputs/Button', name: 'Docs', type: 'docs' },
         'components-forms-and-inputs-button-button--overview': { id: 'components-forms-and-inputs-button-button--overview', title: 'Forms and inputs/Button', name: 'Overview', type: 'story' },
         'components-forms-and-inputs-checkbox-checkbox--overview': { id: 'components-forms-and-inputs-checkbox-checkbox--overview', title: 'Forms and inputs/Checkbox', name: 'Overview', type: 'story' },
-        'patterns-frame--docs': { id: 'patterns-frame--docs', title: 'Templates/Frame', name: 'Docs', type: 'docs' },
+        'patterns-frame--docs': { id: 'patterns-frame--docs', title: 'Containers/Frame', name: 'Docs', type: 'docs' },
         'foundations-visual-color--docs': { id: 'foundations-visual-color--docs', title: 'Foundations/Visual/Color', name: 'Docs', type: 'docs' },
     },
 };

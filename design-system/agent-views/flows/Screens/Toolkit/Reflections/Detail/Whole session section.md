@@ -10,7 +10,7 @@ The Wrap-up step, after Students: a 1 to 5 rating of how the session went decide
 
 ## Built from
 
-- **Templates:** none
+- **Containers:** none
 - **Components:** `Accordion`, `AiQuestionBlock`, `CheckboxGroup`, `Fieldset`, `Icon`, `Rating`, `TextArea`, `Tile`, `Tooltip`
 - **Patterns:** none
 

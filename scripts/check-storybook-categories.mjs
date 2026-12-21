@@ -25,17 +25,16 @@
  *   4. Every segment after `Components/` is in sentence case: "Text field",
  *      not "Text Field". An all-caps acronym (AI, API) is allowed.
  *   5. No tracked file names a retired folder path.
- *   6. The sidebar's roots lead with the benchmark site's sections plus our
- *      Patterns and Templates, in order: Get started, Foundations, Components,
- *      Patterns, Templates, AI UI. Our own extras (Flows, Screens, Data
- *      visualizations) follow.
+ *   6. The sidebar's roots lead in this order: Get started, Foundations,
+ *      Components, Containers, Patterns, AI UI, Screens, Flows, Data
+ *      visualizations.
  *   7. Every docs page and story file under `design-system/src/` is titled
  *      under a root the sidebar sort lists, so a page left under a retired
  *      root (`Getting started/…`, `Foundations/Patterns/…`) cannot open a
  *      stray top-level entry of its own.
  *   8. A page lives under the root its source folder belongs to. The taxonomy's
  *      `rootSources` lists the source folders (or file prefixes) of each of
- *      Templates, Patterns, Flows and Screens: a page titled under one of those
+ *      Containers, Patterns, Flows and Screens: a page titled under one of those
  *      roots sits in one of that root's sources, and a page in one of a root's
  *      sources is titled under that root.
  *   9. Flows are titled under one of the six blueprint phases and one blueprint scenario
@@ -99,8 +98,22 @@ export const ATLASSIAN_CATEGORIES = [
 export const AI_ROOT = 'AI UI';
 export const AI_COMPONENTS = 'Components';
 
-/** The sidebar's leading sections, in order: the benchmark site's, with our Patterns and Templates after Components. */
-export const SITE_SECTIONS = ['Get started', 'Foundations', 'Components', 'Patterns', 'Templates', 'AI UI'];
+/**
+ * The sidebar's roots, in order. Containers come before Patterns because a
+ * pattern's examples are containers; Screens come before Flows because a Flow
+ * is made of Screens.
+ */
+export const SITE_SECTIONS = [
+  'Get started',
+  'Foundations',
+  'Components',
+  'Containers',
+  'Patterns',
+  'AI UI',
+  'Screens',
+  'Flows',
+  'Data visualizations',
+];
 /**
  * Folders that held components before the move, as the repo path or the `@/`
  * alias, with or without a path after them: the retirement list's
@@ -551,7 +564,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
     }
   }
 
-  // (8) Templates, Patterns, Flows and Screens pages live in their own root's sources.
+  // (8) Containers, Patterns, Flows and Screens pages live in their own root's sources.
   const sources = taxonomy.rootSources ?? {};
   const rootOf = (rel) =>
     Object.keys(sources).find((r) => (sources[r] ?? []).some((prefix) => rel.startsWith(prefix)));

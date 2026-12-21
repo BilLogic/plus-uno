@@ -6,11 +6,11 @@
     "Get started/",
     "Foundations/",
     "Components/",
+    "Containers/",
     "Patterns/",
-    "Templates/",
     "AI UI/",
-    "Flows/",
     "Screens/",
+    "Flows/",
     "Data visualizations/"
   ],
   "componentGroups": {
@@ -135,7 +135,7 @@
   "$aiComponentsComment": "AI components: titled AI UI/Components/<name>, folder lives under components/ai/ (check:storybook-categories).",
   "$rootSourcesComment": "Source folders (or file prefixes) of each shared root. A page titled under one of these roots sits in one of its sources, and a page in a source is titled under that root (check:storybook-categories).",
   "rootSources": {
-    "Templates": [
+    "Containers": [
       "design-system/src/templates/Frame/",
       "design-system/src/templates/Page/",
       "design-system/src/templates/Section/",
@@ -420,27 +420,7 @@
         "Waterfall"
       ]
     ],
-    "Patterns",
-    [
-      "Overview",
-      "Common actions",
-      "Forms",
-      "Filtering",
-      "Navigation",
-      "Search",
-      "Indicators",
-      "Notifications",
-      "States",
-      [
-        "Empty",
-        "Loading",
-        "Errors",
-        "Overflow",
-        "Disabled",
-        "Read-only"
-      ]
-    ],
-    "Templates",
+    "Containers",
     [
       "Overview",
       "Frame",
@@ -463,6 +443,26 @@
       "Popup",
       [
         "Popup"
+      ]
+    ],
+    "Patterns",
+    [
+      "Overview",
+      "Common actions",
+      "Forms",
+      "Filtering",
+      "Navigation",
+      "Search",
+      "Indicators",
+      "Notifications",
+      "States",
+      [
+        "Empty",
+        "Loading",
+        "Errors",
+        "Overflow",
+        "Disabled",
+        "Read-only"
       ]
     ],
     "AI UI",
@@ -503,6 +503,136 @@
         "Evidence block",
         "Feedback rating",
         "Provenance indicator"
+      ]
+    ],
+    "Screens",
+        [
+      "Overview",
+      "Home",
+      [
+        "Overview",
+        "Today card",
+        "Today card (Lead tutor)",
+        "Notice message",
+        "To do section",
+        "To do section (Supervisor)",
+        "Students card",
+        "Inbox panel",
+        "Profile menu",
+        "*"
+      ],
+      "Login",
+      [
+        "Overview",
+        "Before you start",
+        "Try a demo",
+        "Login card",
+        "Login page",
+        "*"
+      ],
+      "Training",
+      [
+        "Lessons",
+        [
+          "Overview",
+          "Detail",
+          "*"
+        ],
+        "Clips",
+        [
+          "Overview",
+          "Clip library section",
+          "*"
+        ],
+        "Onboarding",
+        [
+          "Overview",
+          "Detail",
+          "Onboarding steps table",
+          "Certificate card",
+          "Onboarding module card (Lead tutor)",
+          "*"
+        ],
+        "*"
+      ],
+      "Toolkit",
+      [
+        "Sessions",
+        [
+          "Overview",
+          "Detail",
+          "Sessions table",
+          "Sign-up modal",
+          "Call-off modal",
+          "Fill-in flag",
+          "Calendar sync modal",
+          "Student table",
+          "Student modal",
+          "Checklist row",
+          "Goal check-in section",
+          "Roster changes section",
+          "*"
+        ],
+        "Reflections",
+        [
+          "Overview",
+          "Detail",
+          "No-show",
+          "Report what happened",
+          "Reflections table",
+          "Reflection charts card",
+          "Reflection due card",
+          "Session info card",
+          "Student questions section",
+          "Whole session section",
+          "Form feedback section",
+          "Roster recap section",
+          "Recording upload section",
+          "Submitted modal",
+          "AI question block",
+          "AI note cleanup",
+          "No-show modal",
+          "Report card",
+          "*"
+        ],
+        "Students",
+        [
+          "Overview",
+          "Students table",
+          "*"
+        ],
+        "Feedback",
+        [
+          "Overview",
+          "Feedback item",
+          "Feedback streak",
+          "*"
+        ],
+        "Shared parts",
+        "*"
+      ],
+      "Admin",
+      [
+        "Tutors",
+        [
+          "Overview",
+          "Detail",
+          "Attendance strip",
+          "*"
+        ],
+        "Sessions",
+        [
+          "Overview",
+          "Approvals table",
+          "*"
+        ],
+        "Coaching",
+        [
+          "Overview",
+          "Flags table",
+          "*"
+        ],
+        "*"
       ]
     ],
     "Flows",
@@ -696,136 +826,6 @@
           "Read my updates in the Inbox",
           "Move between areas of the app"
         ]
-      ]
-    ],
-    "Screens",
-        [
-      "Overview",
-      "Home",
-      [
-        "Overview",
-        "Today card",
-        "Today card (Lead tutor)",
-        "Notice message",
-        "To do section",
-        "To do section (Supervisor)",
-        "Students card",
-        "Inbox panel",
-        "Profile menu",
-        "*"
-      ],
-      "Login",
-      [
-        "Overview",
-        "Before you start",
-        "Try a demo",
-        "Login card",
-        "Login page",
-        "*"
-      ],
-      "Training",
-      [
-        "Lessons",
-        [
-          "Overview",
-          "Detail",
-          "*"
-        ],
-        "Clips",
-        [
-          "Overview",
-          "Clip library section",
-          "*"
-        ],
-        "Onboarding",
-        [
-          "Overview",
-          "Detail",
-          "Onboarding steps table",
-          "Certificate card",
-          "Onboarding module card (Lead tutor)",
-          "*"
-        ],
-        "*"
-      ],
-      "Toolkit",
-      [
-        "Sessions",
-        [
-          "Overview",
-          "Detail",
-          "Sessions table",
-          "Sign-up modal",
-          "Call-off modal",
-          "Fill-in flag",
-          "Calendar sync modal",
-          "Student table",
-          "Student modal",
-          "Checklist row",
-          "Goal check-in section",
-          "Roster changes section",
-          "*"
-        ],
-        "Reflections",
-        [
-          "Overview",
-          "Detail",
-          "No-show",
-          "Report what happened",
-          "Reflections table",
-          "Reflection charts card",
-          "Reflection due card",
-          "Session info card",
-          "Student questions section",
-          "Whole session section",
-          "Form feedback section",
-          "Roster recap section",
-          "Recording upload section",
-          "Submitted modal",
-          "AI question block",
-          "AI note cleanup",
-          "No-show modal",
-          "Report card",
-          "*"
-        ],
-        "Students",
-        [
-          "Overview",
-          "Students table",
-          "*"
-        ],
-        "Feedback",
-        [
-          "Overview",
-          "Feedback item",
-          "Feedback streak",
-          "*"
-        ],
-        "Shared parts",
-        "*"
-      ],
-      "Admin",
-      [
-        "Tutors",
-        [
-          "Overview",
-          "Detail",
-          "Attendance strip",
-          "*"
-        ],
-        "Sessions",
-        [
-          "Overview",
-          "Approvals table",
-          "*"
-        ],
-        "Coaching",
-        [
-          "Overview",
-          "Flags table",
-          "*"
-        ],
-        "*"
       ]
     ],
     "Data visualizations",

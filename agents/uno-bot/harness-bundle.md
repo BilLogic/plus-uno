@@ -15,22 +15,22 @@ one escaped string. To change what the bot is told, edit the doc, then run
 
 ## Manifest
 
-Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` list. **103,993 chars from 9 files**, against an assembled budget of 175,500 (71,507 to spare), and a floor of 16,384 + 4,000 (implicit cache, GEMINI_REGION global), 83,609 above it. The floor is the minimum the cache in force will hold — Google's implicit cache on the `global` endpoint, the explicit `cachedContents` cache on a regional one — chosen by `GEMINI_REGION` in `agents/uno-bot/wrangler.toml`; a bundle cut under it ships uncached.
+Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` list. **103,994 chars from 9 files**, against an assembled budget of 175,500 (71,506 to spare), and a floor of 16,384 + 4,000 (implicit cache, GEMINI_REGION global), 83,610 above it. The floor is the minimum the cache in force will hold — Google's implicit cache on the `global` endpoint, the explicit `cachedContents` cache on a regional one — chosen by `GEMINI_REGION` in `agents/uno-bot/wrangler.toml`; a bundle cut under it ships uncached.
 
 | # | Section | Doc | Chars | Running total | Budget |
 |--:|---------|-----|------:|--------------:|--------|
-| 1 | constitution | [`AGENTS.md`](../../AGENTS.md) | 4,878 (−3,203 ide-only) | 4,878 | 20,000 (constitution) |
-| 2 | constitution | [`GLOSSARY.md`](../../GLOSSARY.md) | 19,998 | 24,905 | 20,000 (constitution) |
-| 3 | persona | [`agents/uno-bot/AGENT.md`](../../agents/uno-bot/AGENT.md) | 21,702 | 46,648 | 22,048 (persona) |
-| 4 | bot-skills | pointer lines (bot-skills — read_reference by name) | 1,593 | 48,294 | — |
-| 5 | scheduled-actions | pointer lines (scheduled-actions — read_reference by name) | 1,188 | 49,542 | — |
-| 6 | connectors | [`docs/connectors/figma/overview.md`](../../docs/connectors/figma/overview.md) | 5,401 (−203 ide-only) | 54,994 | — |
-| 7 | connectors | [`docs/connectors/notion/overview.md`](../../docs/connectors/notion/overview.md) | 11,377 (−369 ide-only) | 66,423 | — |
-| 8 | connectors | [`docs/connectors/slack/overview.md`](../../docs/connectors/slack/overview.md) | 20,902 (−8,489 ide-only) | 87,376 | — |
-| 9 | connectors | [`docs/connectors/supabase/blueprint-navigation.md`](../../docs/connectors/supabase/blueprint-navigation.md) | 3,037 | 90,479 | — |
-| 10 | connectors | [`docs/connectors/supabase/blueprint.md`](../../docs/connectors/supabase/blueprint.md) | 6,522 | 97,056 | — |
-| 11 | connectors | [`docs/connectors/supabase/overview.md`](../../docs/connectors/supabase/overview.md) | 6,027 (−1,734 ide-only) | 103,137 | — |
-| 12 | connectors | pointer lines (connectors — read_reference by name) | 803 | 103,993 | — |
+| 1 | constitution | [`AGENTS.md`](../../AGENTS.md) | 4,878 (−3,205 ide-only) | 4,878 | 20,000 (constitution) |
+| 2 | constitution | [`GLOSSARY.md`](../../GLOSSARY.md) | 19,999 | 24,906 | 20,000 (constitution) |
+| 3 | persona | [`agents/uno-bot/AGENT.md`](../../agents/uno-bot/AGENT.md) | 21,702 | 46,649 | 22,048 (persona) |
+| 4 | bot-skills | pointer lines (bot-skills — read_reference by name) | 1,593 | 48,295 | — |
+| 5 | scheduled-actions | pointer lines (scheduled-actions — read_reference by name) | 1,188 | 49,543 | — |
+| 6 | connectors | [`docs/connectors/figma/overview.md`](../../docs/connectors/figma/overview.md) | 5,401 (−203 ide-only) | 54,995 | — |
+| 7 | connectors | [`docs/connectors/notion/overview.md`](../../docs/connectors/notion/overview.md) | 11,377 (−369 ide-only) | 66,424 | — |
+| 8 | connectors | [`docs/connectors/slack/overview.md`](../../docs/connectors/slack/overview.md) | 20,902 (−8,489 ide-only) | 87,377 | — |
+| 9 | connectors | [`docs/connectors/supabase/blueprint-navigation.md`](../../docs/connectors/supabase/blueprint-navigation.md) | 3,037 | 90,480 | — |
+| 10 | connectors | [`docs/connectors/supabase/blueprint.md`](../../docs/connectors/supabase/blueprint.md) | 6,522 | 97,057 | — |
+| 11 | connectors | [`docs/connectors/supabase/overview.md`](../../docs/connectors/supabase/overview.md) | 6,027 (−1,734 ide-only) | 103,138 | — |
+| 12 | connectors | pointer lines (connectors — read_reference by name) | 803 | 103,994 | — |
 
 `Chars` is the body as it ships, after `<!-- ide-only -->` regions are dropped; the strip is shown
 where it happened. Per-file budgets are asserted on the body BEFORE that strip, so an IDE-only
@@ -42,7 +42,7 @@ artifact once a persona or bot-skill budget is blown.
 
 ## Disclosed references
 
-These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **19 reference(s), 167,872 chars.**
+These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **19 reference(s), 168,098 chars.**
 
 | Name | Doc | Chars |
 |------|-----|------:|
@@ -53,7 +53,7 @@ These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/gener
 | `docs/connectors/notion/page-writing` | [`docs/connectors/notion/page-writing.md`](../../docs/connectors/notion/page-writing.md) | 6,437 |
 | `docs/connectors/slack/shapes` | [`docs/connectors/slack/shapes.md`](../../docs/connectors/slack/shapes.md) | 26,854 |
 | `docs/connectors/supabase/blueprint-schema` | [`docs/connectors/supabase/blueprint-schema.md`](../../docs/connectors/supabase/blueprint-schema.md) | 25,988 |
-| `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 24,963 |
+| `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 25,189 |
 | `docs/engineering/operations` | [`docs/engineering/operations.md`](../../docs/engineering/operations.md) | 7,307 |
 | `draft-a-prd` | [`agents/uno-bot/skills/draft-a-prd/SKILL.md`](../../agents/uno-bot/skills/draft-a-prd/SKILL.md) | 4,557 |
 | `ds-precedence` | [`agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md`](../../agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md) | 1,967 |
@@ -282,7 +282,7 @@ The engineered prompt handed to an external generative tool (Stitch, Figma Make,
 _Avoid_: bare "spec"
 
 **Component docs page**:
-The tabbed page a human reads for one component. Distinct from **Page** the template and from a **Flow spec**.
+The tabbed page a human reads for one component. Distinct from **Page** the container and from a **Flow spec**.
 _Avoid_: bare "docs page"
 
 **Docs parts**:
@@ -2048,15 +2048,15 @@ These exist and a service key reads them. What each is for:
 ### Design system: structure
 
 **Pattern**:
-Code-free guidance for a situation, shown on annotated **Template**s used as they are or tweaked: when to use a choice, which choice fits, and the words. A pattern holds a rule that applies across two or more templates and has no anatomy and no code. A **Component** is one piece with props; a **Template** arranges components; a pattern guides.
+Code-free guidance for a situation, shown on annotated **Container**s used as they are or tweaked: when to use a choice, which choice fits, and the words. A pattern holds a rule that applies across two or more containers and has no anatomy and no code. A **Component** is one piece with props; a **Container** arranges components; a pattern guides.
 _Avoid_: "layout component", "practice"
 
-**Template**:
-An arrangement of components with named **Slot**s, holding its key scenarios and key states and linking to each component for the rest: **Frame**, **Page**, **Section**, **Card**, **Table**, **Modal**, **Panel** and **Popup**. There is no Form template: a form is a `Fieldset` of fields in one of these hosts, and the host owns the title and the footer. The tie-break: behavior splits out into a component, and a template that only redraws one component stays a component. How pieces sit in one template goes on that template's page; a rule that holds across two or more templates is a **Pattern**.
-_Avoid_: "container", "starter", "page template" for the **Frame** alone
+**Container**:
+An arrangement of components with named **Slot**s, holding its key scenarios and key states and linking to each component for the rest: **Frame**, **Page**, **Section**, **Card**, **Table**, **Modal**, **Panel** and **Popup**. There is no Form container: a form is a `Fieldset` of fields in one of these hosts, and the host owns the title and the footer. The tie-break: behavior splits out into a component, and a container that only redraws one component stays a component. How pieces sit in one container goes on that container's page; a rule that holds across two or more containers is a **Pattern**. The code folder is still `design-system/src/templates/` and the import is `@/templates`.
+_Avoid_: "template" for this layer (most systems mean a whole-page layout by it), "starter", "page template" for the **Frame** alone
 
 **Frame**:
-The template for the app's outer shell: the **Sidebar** and **Panel** that stay put while the **Page** inside changes. Frame has two types: **Frame default** and **Frame bare**. A multi-step task runs in the **Sidebar**'s inner mode on a default Frame. The browser window is drawn around it in examples only. "App shell" is an informal alias for talk; code and docs say Frame.
+The container for the app's outer shell: the **Sidebar** and **Panel** that stay put while the **Page** inside changes. Frame has two types: **Frame default** and **Frame bare**. A multi-step task runs in the **Sidebar**'s inner mode on a default Frame. The browser window is drawn around it in examples only. "App shell" is an informal alias for talk; code and docs say Frame.
 _Avoid_: "surface container", bare "shell"
 
 **Frame default**:
@@ -2068,11 +2068,11 @@ The **Frame** type with no **Sidebar** and one centered column, such as sign-in.
 _Avoid_: "blank frame"
 
 **Screen**:
-A **Frame** with its **Slot**s filled for one page. The empty Frame is the **Template**; a filled Frame is a Screen. Screens are filed by app area, are shown in a **Flow**, in Storybook and in Figma, and stay apart from the templates. One Screen can serve Flows in several phases.
+A **Frame** with its **Slot**s filled for one page. The empty Frame is the **Container**; a filled Frame is a Screen. Screens are filed by app area, are shown in a **Flow**, in Storybook and in Figma, and stay apart from the containers. One Screen can serve Flows in several phases.
 _Avoid_: "page" for the whole filled Frame, "mockup"
 
 **Flow**:
-A sequence of **Screen**s that fulfills one user story, built from Core. It has a code face (Storybook Flows, clickable on fictional data) and a Figma face (its **Flow spec** in Figma Flows), and replaces the retired Specs set. Flows are filed by the blueprint phase the goal belongs to, and stay apart from the templates. A Flow is named for the user's goal as a verb phrase completing "I want to…" ("Call off a session"); the full naming standard is in `design-system/guidelines/documentation-ia.md`.
+A sequence of **Screen**s that fulfills one user story, built from Core. It has a code face (Storybook Flows, clickable on fictional data) and a Figma face (its **Flow spec** in Figma Flows), and replaces the retired Specs set. Flows are filed by the blueprint phase the goal belongs to, and stay apart from the containers. A Flow is named for the user's goal as a verb phrase completing "I want to…" ("Call off a session"); the full naming standard is in `design-system/guidelines/documentation-ia.md`.
 _Avoid_: "journey" for a Flow (the blueprint's journey is a different thing), "wizard", "Specs", "Product screen", "Coded flow"
 
 **Sidebar**:
@@ -2096,19 +2096,19 @@ The draggable edge of a right-hand **Panel** (from 1024 up), a vertical separato
 _Avoid_: "resize handle", "drag bar"
 
 **Page**:
-The template for the main content area inside a **Frame**: it carries the page title and a body.
+The container for the main content area inside a **Frame**: it carries the page title and a body.
 _Avoid_: "surface" as a name
 
 **Section**:
-The template for a span of the page grid that groups content, including **Card**s, under one heading with a `_Section header`. It can carry an optional `detail`, a sunken **Card** that expands inline inside the Section and pushes the content below it down. A queue page does not use it: it opens a floating **Panel** over the list. A bare "Section" always means this template.
+The container for a span of the page grid that groups content, including **Card**s, under one heading with a `_Section header`. It can carry an optional `detail`, a sunken **Card** that expands inline inside the Section and pushes the content below it down. A queue page does not use it: it opens a floating **Panel** over the list. A bare "Section" always means this template.
 _Avoid_: "block" as a name, "region" as a name; "section" for a **Figma section** or a **Menu section**
 
 **Card**:
-The template for the container of one object, sunken at rest with a transparent 1px border (`default` and `raised` surfaces are the alternatives). Related cards group in a **Section**, one card level deep.
+The container for one object, sunken at rest with a transparent 1px border (`default` and `raised` surfaces are the alternatives). Related cards group in a **Section**, one card level deep.
 _Avoid_: "tile" (Tile is its own component), "panel" (Panel is the Frame's right area)
 
 **Blanket**:
-The layer within the **Modal** template that dims what sits behind it and holds and sizes the **Dialog**. It is part of the Modal template, not exported on its own; a **Panel** floats with none.
+The layer within the **Modal** container that dims what sits behind it and holds and sizes the **Dialog**. It is part of the Modal container, not exported on its own; a **Panel** floats with none.
 _Avoid_: "backdrop", "overlay" for the Blanket (the word is a **Panel** and **Sidebar** state), "scrim"
 
 **Dialog**:
@@ -2116,15 +2116,15 @@ The component (`@/components`) for the dialog panel itself: header (title, close
 _Avoid_: "PatternModal"
 
 **Modal**:
-The template (`@/templates`) for content that takes over the screen until it is closed: a **Dialog** on the **Blanket** with modal behavior on ui-sdk (portal, focus trap, Escape, scroll lock). A follow-up decision swaps the same Modal's content for its confirm view, and one Modal is open at a time.
-_Avoid_: "Modal dialog" for the template, "ModalDialog", "PatternModal", "popup" for a blocking dialog
+The container (`@/templates`) for content that takes over the screen until it is closed: a **Dialog** on the **Blanket** with modal behavior on ui-sdk (portal, focus trap, Escape, scroll lock). A follow-up decision swaps the same Modal's content for its confirm view, and one Modal is open at a time.
+_Avoid_: "Modal dialog" for the container, "ModalDialog", "PatternModal", "popup" for a blocking dialog
 
 **Part**:
 A named building block of a Screen reading like a component name in sentence case `<subject> <kind>` with its kind last, where the display name equals the export name. An internal piece only its parent uses is a `_`-prefixed part living inside its parent.
 _Avoid_: "sub-component" for a part, "element"
 
 **Slot**:
-A named drop zone in a template or component where your own content goes: empty and tinted in the source component, filled with realistic placeholder content in examples and the **Playground**.
+A named drop zone in a container or component where your own content goes: empty and tinted in the source component, filled with realistic placeholder content in examples and the **Playground**.
 _Avoid_: "children area", "placeholder" for the slot itself
 
 ### Design system: components
@@ -2134,8 +2134,8 @@ A component group name, identical in Figma pages, Storybook and code folders, su
 _Avoid_: "Actions", "group" for a category
 
 **Table**:
-The template (`@/templates`) for how a table sits on a page: a **Section** whose header carries the title and toolbar, then one of the three table kinds, the footer (range, page size, Pagination) and the empty state box when there are no rows. It takes a `kind` (`static`, `dynamic` or `tree`) or the table itself, and holds the type guidance as its chooser. There is one Table template and three table components; the base table and its parts (`TableRow`, `TableCell`, `HeadCell`, `TableFooter`, `TableMessageRow`, `TableSummaryRow`, `TableBulkActions`) are shared by all three.
-_Avoid_: "Table component" for the template, "table pattern"
+The container (`@/templates`) for how a table sits on a page: a **Section** whose header carries the title and toolbar, then one of the three table kinds, the footer (range, page size, Pagination) and the empty state box when there are no rows. It takes a `kind` (`static`, `dynamic` or `tree`) or the table itself, and holds the type guidance as its chooser. There is one Table container and three table components; the base table and its parts (`TableRow`, `TableCell`, `HeadCell`, `TableFooter`, `TableMessageRow`, `TableSummaryRow`, `TableBulkActions`) are shared by all three.
+_Avoid_: "Table component" for the container, "table pattern"
 
 **Static table**:
 A fixed grid people read, with nothing to act on: a link in a cell is fine, and rows rest or are highlighted. Which table type to use is `design-system/src/templates/Table/index.md` § Type guidance.
@@ -2337,7 +2337,7 @@ A token named by its job, the safety net every value falls back to: Pad, Stack, 
 _Avoid_: "element token", "foundation token"
 
 **Template token**:
-A token one template owns, such as a Card's padding or a Modal's width, named for the template and keyed to `spacing` (default, compact, spacious) where the template has one.
+A token one container owns, such as a Card's padding or a Modal's width, named for the container and keyed to `spacing` (default, compact, spacious) where the container has one. The tier keeps its Figma collection name, `spacing / templates`.
 _Avoid_: "pattern token", "role token", "container token"
 
 **Component token**:
@@ -2357,7 +2357,7 @@ Six levels, lowest first: Sunken, Default, Raised, Overlay, Blocking and Overflo
 _Avoid_: "surface" for a layout box
 
 **Radius**:
-A corner chosen by role and nesting, following the ordered rules in `design-system/src/styles/Radius.mdx`: template radii, control height ÷ 4, and inner radius = outer radius − padding are distinct roles. Buttons use the field radius minus the slot inset.
+A corner chosen by role and nesting, following the ordered rules in `design-system/src/styles/Radius.mdx`: container radii, control height ÷ 4, and inner radius = outer radius − padding are distinct roles. Buttons use the field radius minus the slot inset.
 
 ### Design system: motion
 
@@ -2366,7 +2366,7 @@ A kit `MotionDemo` with paths drawn before the motion, a dashed landing ghost, a
 _Avoid_: "demo" for a real-component story, "recording" for a kit figure
 
 **Motion registry**:
-The per-template, pattern and component event-to-token table for enter, exit and change, with semantic transitions and optional sound cells; `design-system/agent-views/motion/library.md` is its generated view. Motion tokens follow primitives, semantics, templates and components (ADR-041).
+The per-container, pattern and component event-to-token table for enter, exit and change, with semantic transitions and optional sound cells; `design-system/agent-views/motion/library.md` is its generated view. Motion tokens follow primitives, semantics, templates and components (ADR-041).
 
 **Productive**:
 The default motion mode: springs at damping ratio 1 everywhere, so nothing overshoots. Controls, fields and anything done dozens of times a day stay Productive.

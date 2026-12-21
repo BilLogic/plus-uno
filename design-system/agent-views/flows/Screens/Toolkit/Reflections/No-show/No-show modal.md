@@ -10,7 +10,7 @@ Short explanation form shown when a tutor was not marked present for a session.
 
 ## Built from
 
-- **Templates:** `Modal`
+- **Containers:** `Modal`
 - **Components:** `Button`, `FooterActions`, `Heading`, `Select`, `TextArea`
 - **Patterns:** none
 

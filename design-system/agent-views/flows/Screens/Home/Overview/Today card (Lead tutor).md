@@ -10,7 +10,7 @@ Today card (Lead tutor): the top row of lead tutor Home — the session the lead
 
 ## Built from
 
-- **Templates:** `Card`
+- **Containers:** `Card`
 - **Components:** `Button`, `Heading`, `Icon`, `SectionMessage`, `Skeleton`, `StatusTag`, `Tooltip`
 - **Patterns:** none
 

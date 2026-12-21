@@ -10,7 +10,7 @@ import * as Example from './PopupExamples.jsx';
 import examplesSource from './PopupExamples.jsx?raw';
 
 /**
- * The live do and don't examples on the Popup template page, composed from
+ * The live do and don't examples on the Popup container page, composed from
  * `Popup`, `DropdownMenu`, `Modal`, `FooterActions`, `TextField` and `Button`,
  * drawn open by `holdMenuOpen`, `holdPopupOpen` and `openModals`.
  */

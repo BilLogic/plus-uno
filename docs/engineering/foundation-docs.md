@@ -10,7 +10,7 @@ The Foundations pages in `design-system/src/styles/*.mdx` are written for design
 ## Tokens and the plan
 
 - Spacing, size and radius tokens come from one plan, `scripts/lib/tokens/plan.mjs`. Add a row there, then `npm run generate:design-tokens`; the output in `design-system/src/tokens/ladder/` is generated. Old-to-new names are in `architecture/token-tiers-name-map.md`.
-- `npm run check:old-system` holds code to the names on the ladder. `npm run check:no-primitive-reads` holds components, templates, their stories and the docs figures and styles (`storybook-docs/`, `styles/`) to semantic reads: zero reads of a numbered primitive or `--palette-*`, with no baseline. A demo-only frame in a story stays a literal with a `/* demo frame */` note.
+- `npm run check:old-system` holds code to the names on the ladder. `npm run check:no-primitive-reads` holds components, containers, their stories and the docs figures and styles (`storybook-docs/`, `styles/`) to semantic reads: zero reads of a numbered primitive or `--palette-*`, with no baseline. A demo-only frame in a story stays a literal with a `/* demo frame */` note.
 - A component that resolves a tier token into its own rules does it through a private custom property, `--_<component>-<role>`, set once on the component root:
 
 ```scss
@@ -48,14 +48,14 @@ Documented exceptions:
 - `color/chart/*` maps to `--chart-*` (for example `--chart-brand`) and `Skeleton/*` / `color/skeleton/*` family rows map to `--skeleton-*` (for example `--skeleton-height` and `--skeleton-subtle`) with no `--ds-` prefix; the global fill `color/skeleton/default` stays `--ds-skeleton`.
 - A motion spring's three Figma rows (`damping`, `mass`, `stiffness`) map to the one `--ds-motion-*` spring token code defines (for example `spatial/fast/damping`, `spatial/fast/mass` and `spatial/fast/stiffness` map to `--ds-motion-spatial-fast`); raw `Spring/*` primitives in the same collection map to `--motion-spring-*` (for example `--motion-spring-880`).
 - Elevation shadow layer and geometry parts compose `--ds-shadow-*` (for example `--ds-shadow-raised`).
-- A template's own color in `color / semantics`, under `Card/*` or `Table/*`, maps to `--card-*` or `--table-*` with no `--ds-` prefix, like its spacing siblings (`Card/surface-sunken` maps to `--card-surface-sunken`). Only those two folders: any other capitalized folder keeps the `--ds-` prefix.
+- A container's own color in `color / semantics`, under `Card/*` or `Table/*`, maps to `--card-*` or `--table-*` with no `--ds-` prefix, like its spacing siblings (`Card/surface-sunken` maps to `--card-surface-sunken`). Only those two folders: any other capitalized folder keeps the `--ds-` prefix.
 - `Tooltip/radius` maps to the shared `--radius-control-sm`: Tooltip takes the small control radius, not a radius of its own.
 
 Collections prefixed `archived / ` and rows prefixed `Deprecated/` are legacy and excluded from the check.
 
 ## Type
 
-- `npm run check:font-size-literals` holds components and templates to text-style tokens.
+- `npm run check:font-size-literals` holds components and containers to text-style tokens.
 - `Section` takes its heading level from `@/lib/headingLevel`; Card's title type comes from the one mixin `card-title-type` in `design-system/src/styles/_card-title.scss`.
 - A weighted label and a code sample bind their type variables directly in Figma: `design-system/guidelines/figma/token-mapping.md` § Text that carries no style.
 

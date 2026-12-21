@@ -325,47 +325,47 @@ export const HEROES = {
     description:
       'Values you can read but not edit, ringed as one group.',
   },
-  'templates-overview': {
+  'containers-overview': {
     Hero: TemplatesOverviewHero,
     description:
       'The app exploded into its templates: the Frame, the Sidebar and Page, a Section, its rows (one selected) in front.',
   },
-  'templates-frame': {
+  'containers-frame': {
     Hero: FrameHero,
     description:
       'The app frame ringed whole: the docked Sidebar, the Page and a docked Panel.',
   },
-  'templates-page': {
+  'containers-page': {
     Hero: PageHero,
     description:
       'The page header and its Sections; the Page ringed beside the docked Sidebar.',
   },
-  'templates-section': {
+  'containers-section': {
     Hero: SectionHero,
     description:
       'The header rows, body and side, ringed.',
   },
-  'templates-card': {
+  'containers-card': {
     Hero: CardHero,
     description:
       'A Section as a card: media, title, one action.',
   },
-  'templates-table': {
+  'containers-table': {
     Hero: TableHero,
     description:
       'A Section as a table: header, rows, one selected.',
   },
-  'templates-modal': {
+  'containers-modal': {
     Hero: ModalHero,
     description:
       'One task over a Blanket; the Modal ringed.',
   },
-  'templates-panel': {
+  'containers-panel': {
     Hero: PanelHero,
     description:
       'A full-height layer beside the page, ringed.',
   },
-  'templates-popup': {
+  'containers-popup': {
     Hero: PopupHero,
     description:
       'A Popup opening bottom-end from its trigger at the bar end, 4 below it, ringed.',

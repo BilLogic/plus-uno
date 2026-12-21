@@ -151,7 +151,7 @@ The engineered prompt handed to an external generative tool (Stitch, Figma Make,
 _Avoid_: bare "spec"
 
 **Component docs page**:
-The tabbed page a human reads for one component. Distinct from **Page** the template and from a **Flow spec**.
+The tabbed page a human reads for one component. Distinct from **Page** the container and from a **Flow spec**.
 _Avoid_: bare "docs page"
 
 **Docs parts**:

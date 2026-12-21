@@ -508,7 +508,7 @@ test('renderPartView produces description, source, story file, built from, where
   assert.match(view, /- \*\*Screen:\*\* Sessions/);
   assert.match(view, /- \*\*Story file:\*\* `design-system\/src\/screens\/toolkit\/sessions\/CalendarSyncModal\.stories\.jsx`/);
   assert.match(view, /- \*\*Source:\*\* `design-system\/src\/screens\/toolkit\/sessions\/CalendarSyncModal\.jsx`/);
-  assert.match(view, /## Built from\n\n- \*\*Template[s]?:\*\* `Modal`\n- \*\*Components:\*\* `Button`, `Icon`, `Link`\n- \*\*Patterns:\*\* `Errors`, `Feedback and confirmation`/);
+  assert.match(view, /## Built from\n\n- \*\*Container[s]?:\*\* `Modal`\n- \*\*Components:\*\* `Button`, `Icon`, `Link`\n- \*\*Patterns:\*\* `Errors`, `Feedback and confirmation`/);
   assert.match(view, /## Where used\n\nSessions/);
   assert.match(view, /## States\n\nOpen, GCalCopied, ICalClicked/);
 });

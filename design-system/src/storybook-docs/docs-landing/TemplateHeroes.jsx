@@ -61,7 +61,7 @@ const WHOLE = {
 };
 
 /**
- * The Templates overview's exploded view: four plates, back to front, each the
+ * The Containers overview's exploded view: four plates, back to front, each the
  * same size and the same flat turn (no perspective, so edges stay parallel and
  * bars stay crisp). `left` and `w` place each plate's part inside it, and the
  * plates step so the parts' centers sit evenly apart, left to right, each layer

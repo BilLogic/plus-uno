@@ -21,7 +21,7 @@ const dynamicProps = {
     rows: [{ key: 'jordan', cells: [{ key: 'name', content: 'Jordan Blake' }] }],
 };
 
-describe('Table template', () => {
+describe('Table container', () => {
     it('names the three kinds', () => {
         expect(TABLE_KINDS).toEqual(['static', 'dynamic', 'tree']);
     });

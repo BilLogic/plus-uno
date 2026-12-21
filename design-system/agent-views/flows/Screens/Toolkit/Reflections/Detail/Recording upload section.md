@@ -10,7 +10,7 @@ The Zoom folder upload group: the file field (pick or drop), anything the caller
 
 ## Built from
 
-- **Templates:** none
+- **Containers:** none
 - **Components:** `FileItem`, `FileUpload`
 - **Patterns:** none
 

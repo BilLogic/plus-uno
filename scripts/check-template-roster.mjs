@@ -5,7 +5,7 @@
  * The templates are the `@/templates` barrel's exports that have a folder, and
  * six other layers list them: the glossary's Template entry, the Templates
  * overview, the agent-view list, the components index, the guidelines' first
- * two stages and the `Templates/*` Storybook titles. This holds every layer to the barrel's eight, and fails
+ * two stages and the `Containers/*` Storybook titles. This holds every layer to the barrel's eight, and fails
  * when a template's page has a visible child title in Storybook.
  * Each agent-view row and hand-typed overview tile also reads as its page's
  * `purpose`. `ListPage` is a CLI registry starter, not a template.

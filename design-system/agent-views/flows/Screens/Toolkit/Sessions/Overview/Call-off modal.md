@@ -10,7 +10,7 @@ Can’t make it? One 8-column Modal for a session the tutor cannot make, opened 
 
 ## Built from
 
-- **Templates:** `Modal`
+- **Containers:** `Modal`
 - **Components:** `CloseButton`, `RadioGroup`, `SectionMessage`, `Select`
 - **Patterns:** `Common actions`, `Forms`, `Notifications`
 

@@ -2,7 +2,7 @@
 
 # Spacing
 
-Four words space everything: pad, stack, inline and gutter. The template you are in picks the size.
+Four words space everything: pad, stack, inline and gutter. The container you are in picks the size.
 
 **Kind:** Foundation
 
@@ -10,7 +10,7 @@ Four words space everything: pad, stack, inline and gutter. The template you are
 
 ## Overview
 
-Spacing is the empty space inside a component or template and between the things it holds. Its tokens name a job, not a size. Pick the template you are in (Page, Section, Card, Modal, Popup, Table or a control), then the job (pad around the content, stack between rows, inline between things side by side, gutter between cards on the grid), then the size. Every value is a dimension primitive; bind the token, never a primitive or a typed number.
+Spacing is the empty space inside a component or container and between the things it holds. Its tokens name a job, not a size. Pick the container you are in (Page, Section, Card, Modal, Popup, Table or a control), then the job (pad around the content, stack between rows, inline between things side by side, gutter between cards on the grid), then the size. Every value is a dimension primitive; bind the token, never a primitive or a typed number.
 
 ```css
 padding: var(--card-pad);           /* space-100 */
@@ -45,7 +45,7 @@ Pad a modal on every side, so nothing touches its edge.
 
 ## Tokens
 
-A token reads as template, then job, then size: Section/stack-md in Figma is --section-stack-md in code. A template with one job skips the size (--page-pad).
+A token reads as container, then job, then size: Section/stack-md in Figma is --section-stack-md in code. A container with one job skips the size (--page-pad).
 
 | Word | Means | Example |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ Margin, slot and viewport are never token words: a page margin is the Page pad. 
 
 ## Pad
 
-Pad is the space between an edge and the content inside it. A template pads the same on every side. A control pads wider than tall, because its height comes first: the label is a 20 line and the pad fills what is left.
+Pad is the space between an edge and the content inside it. A container pads the same on every side. A control pads wider than tall, because its height comes first: the label is a 20 line and the pad fills what is left.
 
 ### A control
 
@@ -75,9 +75,9 @@ pad-y = (height − 20) ÷ 2, so space-0125 at a 24 control and space-0375 at 32
 | `--pad-y-md` | `Pad/pad-y-md` | `space-0375` | Default 32 controls |
 | `--pad-y-lg` | `Pad/pad-y-lg` | `space-050` | Spacious controls |
 
-### A template
+### A container
 
-A Card, Modal or Popup carries its own pad on every side. Every Card pads space-100 at every size, so cards differ by width, not by pad. A component that pads like a card but is not a template, such as a Section message or a File upload, takes the compact Card pad, space-100. A Section has no pad.
+A Card, Modal or Popup carries its own pad on every side. Every Card pads space-100 at every size, so cards differ by width, not by pad. A component that pads like a card but is not a container, such as a Section message or a File upload, takes the compact Card pad, space-100. A Section has no pad.
 
 | Token | Figma | Value | Use |
 | --- | --- | --- | --- |
@@ -93,7 +93,7 @@ Cells pad space-025 top and bottom and space-050 across. In a plain table the fi
 
 ## Stack
 
-Stack is the vertical gap between rows. It comes in tiers that grow from a control out to the page, and each tier has sm, md and lg. Pick the tier from the template the rows sit in, then the step from how closely they relate.
+Stack is the vertical gap between rows. It comes in tiers that grow from a control out to the page, and each tier has sm, md and lg. Pick the tier from the container the rows sit in, then the step from how closely they relate.
 
 | Tier | sm | md | lg | Used between |
 | --- | --- | --- | --- | --- |
@@ -129,11 +129,11 @@ Gutter is the gap between grid columns, and so between cards side by side on the
 | --- | --- | --- | --- |
 | `--grid-gutter` | `Grid/gutter` | `space-100` | Between columns, and between cards on the grid |
 
-## Template tokens
+## Container tokens
 
-Every template has its own tokens, so a value is read from where it sits.
+Every container has its own tokens, so a value is read from where it sits.
 
-| Template | Token | Value | What it spaces |
+| Container | Token | Value | What it spaces |
 | --- | --- | --- | --- |
 | Frame | `--frame-sidebar-pad` | `space-075` | The Sidebar, every side |
 |  | `--frame-sidebar-row-gap` | `space-0125` | Between Sidebar rows (32 tall), so hover fills never touch |
@@ -157,7 +157,7 @@ Every template has its own tokens, so a value is read from where it sits.
 |  | `--dropdown-menu-pad` | `space-025` | Around the rows of a menu |
 |  | `--tooltip-pad-y` | `space-025` | Above and below a tooltip’s text |
 
-Template pads and gaps step by 4. A value finer than 4 stays inside a component; the one template exception is the Sidebar row gap of 2.
+Container pads and gaps step by 4. A value finer than 4 stays inside a component; the one container exception is the Sidebar row gap of 2.
 
 ## Usage
 
@@ -209,7 +209,7 @@ Don't: Equal pad on every side: the control turns into a block.
 ## Accessibility
 
 - Spacing never carries meaning alone: name every group with a heading, label or legend.
-- Keep one stack tier per context across a template, so the structure reads the same everywhere.
+- Keep one stack tier per context across a container, so the structure reads the same everywhere.
 - Leave room for the focus ring: a control never sits flush against an edge that clips it.
 - Sizes are rem, so every gap grows with the reader’s font setting.
 

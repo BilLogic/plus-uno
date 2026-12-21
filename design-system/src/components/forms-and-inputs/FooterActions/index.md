@@ -41,8 +41,8 @@ Buttons fill in only two places: filled tracks inside `FooterActions`, and a sin
 | --- | --- | --- |
 | Page header | `default` 32; at most one `primary`, rightmost | PageHeader |
 | Card or section header | `subtle` `compact` text button and/or `subtle` icon button | Card, Section |
-| Table toolbar | `compact`; `subtle` secondary, `primary` rightmost | Table template |
-| Table row | `subtle` icon buttons or one `subtle` `compact` text action; never filled | Table template, DynamicTable |
+| Table toolbar | `compact`; `subtle` secondary, `primary` rightmost | Table container |
+| Table row | `subtle` icon buttons or one `subtle` `compact` text action; never filled | Table container, DynamicTable |
 | Empty state | centered; `default` 32 on a page, `compact` 24 in a card | EmptyState, Empty |
 | Banner and Flag | `subtle` `compact` text actions after the message | Banner, Flag |
 | Button group | related actions in a spaced row; items hug their labels | Button group |

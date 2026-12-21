@@ -42,7 +42,7 @@ Choose the navigation tier first; it sets the control, placement and motion. Nav
 
 ### Opening a record
 
-Least room to most. Pick the lowest step that fits. The picture is on Templates.
+Least room to most. Pick the lowest step that fits. The picture is on Containers.
 
 | Step | Use it for |
 | --- | --- |

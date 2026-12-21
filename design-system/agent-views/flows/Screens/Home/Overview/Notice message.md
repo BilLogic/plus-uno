@@ -10,7 +10,7 @@ Notice message: the SectionMessage under the greeting, one at a time.
 
 ## Built from
 
-- **Templates:** none
+- **Containers:** none
 - **Components:** `SectionMessage`
 - **Patterns:** `Notifications`
 

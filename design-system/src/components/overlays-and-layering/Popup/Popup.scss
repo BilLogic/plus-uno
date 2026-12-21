@@ -3,7 +3,7 @@
 @use '../../../styles/state' as *;
 
 /*
- * Popup Component Styles: the Popup template's Popup.
+ * Popup Component Styles: the Popup container's Popup.
  *
  * STRUCTURE:
  * .plus-popup (one surface: fill, border, radius, shadow, pad)
@@ -28,7 +28,7 @@
 }
 
 // ===== MAIN CONTAINER =====
-// The Popup template's Popup (Figma Pattern/Popup): one surface, no overlay
+// The Popup container's Popup (Figma Pattern/Popup): one surface, no overlay
 // blanket and no arrow. Pad 16 (`--popup-pad`), radius 12 (`--popup-radius`).
 // The title and body stack Element/stack-md 8 apart on the popup's own fill.
 //

@@ -39,7 +39,7 @@ Open the plan by restating the confirmed brief card (goal & audience ·
 designer's words · the five fidelity dials · deliverable · won't include). Name:
 
 - The screens in scope (matching the **Breadth** and **Depth** dials).
-- The template and pattern structure (`design-system/guidelines/overview.md`).
+- The container and pattern structure (`design-system/guidelines/overview.md`).
 - The DS components from `component-registry.json` and token roles from
   `token-registry.json`.
 - Realistic copy and production-shaped sample data (matching the **Data/Content**

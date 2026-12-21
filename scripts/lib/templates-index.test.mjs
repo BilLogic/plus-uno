@@ -43,7 +43,7 @@ test('a template the facts hold and the list leaves out fails', () => {
 
 test('rendering takes the import line and the doc from the facts', () => {
   const out = renderTemplates([row('Frame', 'Templates'), row('Card')], { from: 'design-system/agent-views/components', lookup, pageOf: () => null });
-  assert.match(out, /^## Templates: start a page, section, card, table or overlay here/m);
+  assert.match(out, /^## Containers: start a page, section, card, table or overlay here/m);
   assert.match(out, /\| Templates \| \[`Frame`\]\(\.\.\/\.\.\/\.\.\/p\/Frame\.mdx\) \| `import \{ Frame \} from '@\/templates';` \| x \|/);
   assert.match(out, /\| Card \| \[`Card`\]/);
 });

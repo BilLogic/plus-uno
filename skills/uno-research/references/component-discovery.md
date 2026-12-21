@@ -21,4 +21,4 @@ summary: How to find out whether a component already exists before proposing a n
 
 4. **Decide when to ask vs proceed:**
    - Ask when design intent is ambiguous, target context level is unclear, or multiple component families fit equally.
-   - Proceed when a direct template, pattern, or component match exists (`docs/engineering/local-components.md`).
+   - Proceed when a direct container, pattern, or component match exists (`docs/engineering/local-components.md`).

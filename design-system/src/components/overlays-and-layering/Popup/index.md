@@ -125,7 +125,7 @@ Don't: Says nothing about what opens, and reads as nothing in a list of links.
 
 ## Related
 
-- Popup template: use when choosing between a general Popup, a Menu, a FilterMenu or a Spotlight.
+- Popup container: use when choosing between a general Popup, a Menu, a FilterMenu or a Spotlight.
 - `DropdownMenu`: use when the anchored overlay is a menu of commands rather than prose.
 
 Same group: `CommandMenu` · `Tooltip`

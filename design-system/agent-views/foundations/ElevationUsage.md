@@ -4,7 +4,7 @@
 
 Choose elevation by what a surface does, never by how strong a shadow looks.
 
-| What it does | Where it sits | Templates and components |
+| What it does | Where it sits | Containers and components |
 | --- | --- | --- |
 | Blocks the page | **Layer 4 · Blocking** | Modal on the Blanket |
 | Floats, page stays usable | **Layer 3 · Non-blocking** | Floating Sidebar and Panel, Popup types, Inline edit, Flag, Spotlight, a dragged Card |

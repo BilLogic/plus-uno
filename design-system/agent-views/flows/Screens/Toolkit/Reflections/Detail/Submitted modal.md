@@ -10,7 +10,7 @@ The moment a reflection is in: what happened, anything the tutor should know, an
 
 ## Built from
 
-- **Templates:** `Modal`
+- **Containers:** `Modal`
 - **Components:** `Button`, `FooterActions`
 - **Patterns:** none
 

@@ -69,7 +69,7 @@ const expectDialogGone = (canvasElement, name) =>
     waitFor(() => expect(dialogNamed(canvasElement, name)).toBeNull());
 
 export default {
-    title: 'Templates/Modal',
+    title: 'Containers/Modal',
     component: Modal,
     tags: ['!dev', '!autodocs'],
     argTypes: {
@@ -743,7 +743,7 @@ InlineSelectOverRaisedContent.play = async ({ canvasElement }) => {
 };
 
 /* ---------------------------------------------------------------------------
- * Template page examples (Templates/Modal): Types, Anatomy, Widths, Tiers,
+ * Template page examples (Containers/Modal): Types, Anatomy, Widths, Tiers,
  * Footers, Key states, Stacking, Blanket, Motion.
  * ------------------------------------------------------------------------- */
 

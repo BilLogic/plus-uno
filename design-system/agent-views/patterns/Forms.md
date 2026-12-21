@@ -10,7 +10,7 @@ The kinds of form and how a form takes and checks what someone types: when it va
 
 ## The kinds of form
 
-There is no Form component or template. A form is a `Fieldset` of fields inside a host, and the host owns the title and the footer. Pick the kind by the task; its host page has the layout, the footer and the sizes.
+There is no Form component or container. A form is a `Fieldset` of fields inside a host, and the host owns the title and the footer. Pick the kind by the task; its host page has the layout, the footer and the sizes.
 
 - **Settings.** Values saved as a group, on their own page.
 - **Create.** A rare, critical task with fewer than five fields.

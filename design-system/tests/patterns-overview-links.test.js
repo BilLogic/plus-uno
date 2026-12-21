@@ -7,7 +7,7 @@
  *   - every card links its pattern or, for States, each of its six, and the eight cards cover all of them
  *   - every row of the situation chooser links its pattern, and every pattern has a row
  *   - the state matrix links each of the six states in its head row
- *   - every pattern the Templates overview names is a link, not a word
+ *   - every pattern the Containers overview names is a link, not a word
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -81,7 +81,7 @@ describe('the Patterns overview', () => {
     });
 });
 
-describe('the Templates overview', () => {
+describe('the Containers overview', () => {
     it('links every pattern in its Patterns column', () => {
         const rows = bodyRows(section(templates, 'Which template for which job'));
         expect(rows.length).toBeGreaterThan(0);

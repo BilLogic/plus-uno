@@ -18,7 +18,7 @@ import { Modal, Card, Section, Page } from '@/templates';
  * group, and a table's labels are column headers.
  */
 export default {
-    title: 'Templates/Heading outline',
+    title: 'Containers/Heading outline',
     tags: ['!dev', '!autodocs'],
 };
 

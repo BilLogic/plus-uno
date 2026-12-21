@@ -2064,7 +2064,7 @@ test('code-only: nothing in the copy points at a template page, a pattern page o
   const scan = danglingPointers(c['code-only'], c.control, { counted: (f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f) });
   assert.deepEqual(scan.left, [], 'nothing in the copy points at a page that is not there');
   assert.ok(scan.removed.length > 50 && scan.removed.every((f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f)), 'the removed files read are the two layers');
-  assert.ok(scan.ids.includes('templates-page') && scan.ids.includes('patterns-forms'), 'the Storybook ids of both layers are checked');
+  assert.ok(scan.ids.includes('containers-page') && scan.ids.includes('patterns-forms'), 'the Storybook ids of both layers are checked');
 });
 
 test('neighboring rungs differ in contents only where a cut took out that layer\'s pointer or text: nothing in a lower rung is new', () => {
@@ -2132,7 +2132,7 @@ test('essentials: the template docs, the Flows and the pattern docs are gone fro
   const scan = danglingPointers(c.essentials, c['with-flows'], { counted: (f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f) });
   assert.deepEqual(scan.left, [], 'nothing in the copy points at a page that is not there');
   for (const t of ['templates', 'frame', 'patterns', 'forms', 'filtering', 'common-actions', 'ai-suggests-you-decide']) assert.ok(scan.goneTopics.includes(t), t);
-  assert.ok(scan.ids.includes('templates-page') && scan.ids.includes('patterns-forms'), 'the Storybook ids of both layers are checked');
+  assert.ok(scan.ids.includes('containers-page') && scan.ids.includes('patterns-forms'), 'the Storybook ids of both layers are checked');
 
   const lookup = createLookup(c.essentials);
   // What the lookup sends names none of it: the guide with no argument, the instructions, each tool's text.
@@ -2172,7 +2172,7 @@ test('essentials: the template docs, the Flows and the pattern docs are gone fro
   assert.doesNotMatch(overview, /\*\*(?:\d\. )?(?:Template|Blocks)\*\*|Filtering, Search, Forms|governs each situation|ds guide templates|ds guide <pattern>/);
   assert.match(overview, /\*\*Pieces\*\*/, 'the stages that stay are named');
   const componentsIndex = copyFile(c.essentials, 'design-system/agent-views/components/index.md');
-  assert.doesNotMatch(componentsIndex, /^## Templates|governing pattern|Templates table|src\/templates\/[A-Za-z]+\/[A-Za-z]+\.mdx/m);
+  assert.doesNotMatch(componentsIndex, /^## Containers|governing pattern|Containers table|src\/templates\/[A-Za-z]+\/[A-Za-z]+\.mdx/m);
 });
 
 test('templates-flows: the template docs, the reference screens and the Flows stay, the pattern docs and every pointer at them are gone', async () => {
@@ -2228,7 +2228,7 @@ test('templates-flows: the template docs, the reference screens and the Flows st
   assert.match(overview, /\*\*Template\*\*/);
   assert.doesNotMatch(overview, /\*\*(?:\d\. )?Blocks\*\*[^\n]*(?:Filtering, Search|governs)|ds guide <pattern>|PatternsOverview/);
   const componentsIndex = copyFile(c['templates-flows'], 'design-system/agent-views/components/index.md');
-  assert.match(componentsIndex, /^## Templates: start a page/m, 'the Templates table stays');
+  assert.match(componentsIndex, /^## Containers: start a page/m, 'the Containers table stays');
   assert.doesNotMatch(componentsIndex, /governing pattern/);
 
   // The template docs name no pattern: not in the Templates overview, and not as a rule handed to one.
@@ -2675,7 +2675,7 @@ test('every pointer a layer cut looks for is found in a copy with nothing cut: a
   check('TEMPLATE_CUTS', TEMPLATE_CUTS);
   check('PATTERN_CUTS', PATTERN_CUTS);
   check('FLOW_PATTERN_CUTS', FLOW_PATTERN_CUTS);
-  check('relatedBulletCuts(templates)', relatedBulletCuts([...names('template'), 'Templates']));
+  check('relatedBulletCuts(templates)', relatedBulletCuts([...names('template'), 'Containers']));
   check('relatedBulletCuts(patterns)', relatedBulletCuts([...names('pattern'), 'Patterns']));
   // The pattern names in a template's own docs, after the pattern cuts and in the template docs only.
   const afterPatternCuts = corpus.map(({ rel, text }) => ({ rel, text: applyCuts(text, [...PATTERN_CUTS, ...FLOW_PATTERN_CUTS, ...relatedBulletCuts([...names('pattern'), 'Patterns'])]) }));

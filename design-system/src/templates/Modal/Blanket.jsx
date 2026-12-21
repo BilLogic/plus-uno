@@ -4,7 +4,7 @@ import { useOverlayPresence } from '@/lib/overlayMotion';
 import PropTypes from 'prop-types';
 
 /**
- * Internal Blanket layer for the Modal template (`design-system/src/templates/Modal/`).
+ * Internal Blanket layer for the Modal container (`design-system/src/templates/Modal/`).
  * Covers the screen (or a stand-in screen when `inline`) with `--ds-blanket`,
  * holds the screen grid and pads (`--blanket-pad-x`, `--blanket-pad-y`), and
  * centers the Dialog inside it. Not exported from `@/templates`.

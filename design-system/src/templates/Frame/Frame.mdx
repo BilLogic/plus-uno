@@ -49,17 +49,17 @@ export const colorTokens = [
 ];
 
 <DocsLanding
-    page="templates-frame"
-    eyebrow="Template"
+    page="containers-frame"
+    eyebrow="Container"
     title="Frame"
     purpose="Every full page starts in the app frame: the Sidebar beside the Page, with the AI panel as its own region. Two types: default and bare. A multi-step task runs in the Sidebar's inner mode."
     links={{
         label: 'Uses',
         items: [
-            { title: 'Page', href: './?path=/docs/templates-page--docs' },
-            { title: 'Section', href: './?path=/docs/templates-section--docs' },
-            { title: 'Panel', href: './?path=/docs/templates-panel--docs' },
-            { title: 'Modal', href: './?path=/docs/templates-modal--docs' },
+            { title: 'Page', href: './?path=/docs/containers-page--docs' },
+            { title: 'Section', href: './?path=/docs/containers-section--docs' },
+            { title: 'Panel', href: './?path=/docs/containers-panel--docs' },
+            { title: 'Modal', href: './?path=/docs/containers-modal--docs' },
             { title: 'Navigation system', href: './?path=/docs/components-navigation-navigation-system-navigation-system--docs' },
         ],
     }}
@@ -80,7 +80,7 @@ export const colorTokens = [
 
 ## Types
 
-Choose one of two Frame types for every app page, shown here in browser windows. Browser chrome frames full pages only: a Frame-rooted screen draws in a browser window, and a Section, Card, Table or any other block draws bare. See <DocsLink id="templates-overview">Templates and patterns</DocsLink> for how filled Frames become Screens and Flows, documented with the flows.
+Choose one of two Frame types for every app page, shown here in browser windows. Browser chrome frames full pages only: a Frame-rooted screen draws in a browser window, and a Section, Card, Table or any other block draws bare. See <DocsLink id="containers-overview">Containers and patterns</DocsLink> for how filled Frames become Screens and Flows, documented with the flows.
 
 <TypeGrid wide>
 <TypeCard of={FrameStories.TypeDefault} to="#default-frame" title="Default" stage={1440}>Pages people move among: the Sidebar, the Page, and the AI panel as its own region on the right.</TypeCard>
@@ -114,7 +114,7 @@ The default type at 1440 with the AI panel docked.
 
 ## Multi-step task
 
-A task with several steps runs in the Sidebar's inner mode on a default Frame. A one-screen task stays a <DocsLink id="templates-modal">Modal</DocsLink>. When a long task takes over the Sidebar: see <DocsLink id="patterns-navigation">Navigation</DocsLink>.
+A task with several steps runs in the Sidebar's inner mode on a default Frame. A one-screen task stays a <DocsLink id="containers-modal">Modal</DocsLink>. When a long task takes over the Sidebar: see <DocsLink id="patterns-navigation">Navigation</DocsLink>.
 
 <ComponentExample of={FrameStories.LayoutMultiStepTask} title="Five steps, in the inner sidebar" description="The steps are the rows. Done steps tick and stay pressable; steps past your answers are off. Save and exit is a link at the left edge; Back and Next sit in the right half of the footer, as FooterActions' filled buttons." />
 
@@ -294,11 +294,11 @@ The steps are the Sidebar's rows, so the Page holds only the task. Done steps ti
 
 <DoDontPair
     doExample={<MultiStepInnerSidebar />}
-    doFullSize="?path=/story/templates-frame--full-size-multi-step-inner-sidebar"
+    doFullSize="?path=/story/containers-frame--full-size-multi-step-inner-sidebar"
     doCode={CODE.MultiStepInnerSidebar}
     doCaption="The steps as rows in the inner sidebar; the Page holds only the task."
     dontExample={<MultiStepStepsInPage />}
-    dontFullSize="?path=/story/templates-frame--full-size-multi-step-steps-in-page"
+    dontFullSize="?path=/story/containers-frame--full-size-multi-step-steps-in-page"
     dontCode={CODE.MultiStepStepsInPage}
     dontCaption="The steps drawn again inside the Page: two lists for one task."
 />
@@ -332,11 +332,11 @@ Sign-in, errors and welcome have one job and no account yet, so the Frame carrie
 
 <DoDontPair
     doExample={<BareColumn />}
-    doFullSize="?path=/story/templates-frame--full-size-bare-column"
+    doFullSize="?path=/story/containers-frame--full-size-bare-column"
     doCode={CODE.BareColumn}
     doCaption="One centered column: the form and its button."
     dontExample={<BareWithSidebar />}
-    dontFullSize="?path=/story/templates-frame--full-size-bare-with-sidebar"
+    dontFullSize="?path=/story/containers-frame--full-size-bare-with-sidebar"
     dontCode={CODE.BareWithSidebar}
     dontCaption="The Sidebar beside a sign-in: navigation for a person who has not signed in."
 />
@@ -387,11 +387,11 @@ Elevation and fills follow <DocsLink id="foundations-visual-elevation-overview">
 
 ## Related
 
-- <DocsLink id="templates-page">Page</DocsLink>: use when you need the bare fill-and-elevation the content box is built on.
+- <DocsLink id="containers-page">Page</DocsLink>: use when you need the bare fill-and-elevation the content box is built on.
 - <DocsLink id="components-navigation-navigation-system-navigation-system">Sidebar</DocsLink>: use when choosing what the Frame places beside the Page.
-- <DocsLink id="templates-section">Section</DocsLink>: use when the content needs a region under its own heading.
-- <DocsLink id="templates-modal">Modal</DocsLink>: use when the task is short and the page should stay in view behind it.
-- <DocsLink id="templates-panel">Panel</DocsLink>: use when the work should float beside the page, not replace it.
+- <DocsLink id="containers-section">Section</DocsLink>: use when the content needs a region under its own heading.
+- <DocsLink id="containers-modal">Modal</DocsLink>: use when the task is short and the page should stay in view behind it.
+- <DocsLink id="containers-panel">Panel</DocsLink>: use when the work should float beside the page, not replace it.
 - <DocsLink id="foundations-layout-grid">Grid</DocsLink>: use when you need the column math the Frame is sized by.
 
 </div>

@@ -43,7 +43,7 @@ function fixture(files) {
     componentGroups: { 'Forms and inputs': [], Labels: [] },
     aiComponents: ['AI message'],
     rootSources: {
-      Templates: ['design-system/src/templates/Frame', 'design-system/src/storybook-docs/templates/'],
+      Containers: ['design-system/src/templates/Frame', 'design-system/src/storybook-docs/templates/'],
       Patterns: ['design-system/src/storybook-docs/patterns/'],
       Flows: ['design-system/src/flows/'],
     },
@@ -52,11 +52,13 @@ function fixture(files) {
       'Foundations',
       'Components',
       ['Forms and inputs', [], 'Labels', []],
+      'Containers',
       'Patterns',
-      'Templates',
       'AI UI',
+      'Screens',
       'Flows',
       ['Overview', 'Application', [], 'Onboarding', [], 'Pre-session', [], 'In-session', [], 'Post-session', [], 'Program Administration', []],
+      'Data visualizations',
       '*',
     ],
   };
@@ -218,60 +220,74 @@ test('an AI component sits in components/ai/ under AI UI, and only one the taxon
   assert.ok(found.some((m) => m.includes('Tag.stories.jsx')));
 });
 
-test('Templates and Patterns sit above Components, Templates first, and there is no Tools section', () => {
-  assert.ok(SITE_SECTIONS.indexOf('Components') < SITE_SECTIONS.indexOf('Patterns'));
-  assert.ok(SITE_SECTIONS.indexOf('Patterns') < SITE_SECTIONS.indexOf('Templates'));
+test('the roots run Components, Containers, Patterns and Screens before Flows, with no Templates or Tools root', () => {
+  assert.deepEqual(SITE_SECTIONS, [
+    'Get started', 'Foundations', 'Components', 'Containers', 'Patterns', 'AI UI', 'Screens', 'Flows', 'Data visualizations',
+  ]);
+  assert.ok(!SITE_SECTIONS.includes('Templates'));
   assert.ok(!SITE_SECTIONS.includes('Tools'));
 });
 
-test('a template page and a pattern page in their own roots are green', () => {
+test('a container page and a pattern page in their own roots are green', () => {
   const root = fixture({
-    'design-system/src/templates/Frame/Frame.stories.jsx': story('Templates/Frame'),
-    'design-system/src/storybook-docs/templates/Overview.mdx': '<Meta title="Templates/Overview" />\n',
+    'design-system/src/templates/Frame/Frame.stories.jsx': story('Containers/Frame'),
+    'design-system/src/storybook-docs/templates/Overview.mdx': '<Meta title="Containers/Overview" />\n',
     'design-system/src/storybook-docs/patterns/Overview.mdx': '<Meta title="Patterns/Overview" />\n',
   });
   assert.deepEqual(messages(root), []);
 });
 
-test('a template page titled under Patterns, or a pattern page under Templates, goes red', () => {
+test('a container page titled under Patterns, or a pattern page under Containers, goes red', () => {
   const root = fixture({
     'design-system/src/templates/Frame/Frame.stories.jsx': story('Patterns/Frame'),
-    'design-system/src/storybook-docs/patterns/Filtering.mdx': '<Meta title="Templates/Filtering" />\n',
+    'design-system/src/storybook-docs/patterns/Filtering.mdx': '<Meta title="Containers/Filtering" />\n',
   });
   const found = messages(root);
-  assert.ok(found.some((m) => m.includes('Frame.stories.jsx') && m.includes('belongs under "Templates"')));
+  assert.ok(found.some((m) => m.includes('Frame.stories.jsx') && m.includes('belongs under "Containers"')));
   assert.ok(found.some((m) => m.includes('Filtering.mdx') && m.includes('belongs under "Patterns"')));
 });
 
 test('a page under a root with no source folder listed for it goes red', () => {
   const root = fixture({
-    'design-system/src/somewhere/Loose.mdx': '<Meta title="Templates/Loose" />\n',
+    'design-system/src/somewhere/Loose.mdx': '<Meta title="Containers/Loose" />\n',
   });
-  assert.ok(messages(root).some((m) => m.includes('Loose.mdx') && m.includes('not under a source folder listed for "Templates"')));
+  assert.ok(messages(root).some((m) => m.includes('Loose.mdx') && m.includes('not under a source folder listed for "Containers"')));
 });
 
-test('a page in a template source folder titled outside Templates goes red', () => {
+test('a page in a container source folder titled outside Containers goes red', () => {
   const root = fixture({
     'design-system/src/storybook-docs/templates/Stray.mdx': '<Meta title="Foundations/Stray" />\n',
   });
-  assert.ok(messages(root).some((m) => m.includes('Stray.mdx') && m.includes('belongs under "Templates"')));
+  assert.ok(messages(root).some((m) => m.includes('Stray.mdx') && m.includes('belongs under "Containers"')));
 });
 
-test('a sidebar sort that lists Templates before Patterns goes red', () => {
+test('a sidebar sort that keeps a Templates root in the new order goes red', () => {
   const root = fixture({});
   fs.writeFileSync(
     path.join(root, 'storybook.taxonomy.json'),
     JSON.stringify({
       componentGroups: { 'Forms and inputs': [], Labels: [] },
-      storySortOrder: ['Get started', 'Foundations', 'Components', ['Forms and inputs', [], 'Labels', []], 'Templates', 'Patterns', 'AI UI'],
+      storySortOrder: ['Get started', 'Foundations', 'Components', ['Forms and inputs', [], 'Labels', []], 'Templates', 'Patterns', 'AI UI', 'Screens', 'Flows', 'Data visualizations'],
     }),
   );
   assert.ok(messages(root).some((m) => m.includes('roots must lead with')));
 });
 
-test('the real Templates tree is flat: ten pages, no Overlays folder', () => {
+test('a sidebar sort in the old order, with Templates after Patterns and Flows before Screens, goes red', () => {
+  const root = fixture({});
+  fs.writeFileSync(
+    path.join(root, 'storybook.taxonomy.json'),
+    JSON.stringify({
+      componentGroups: { 'Forms and inputs': [], Labels: [] },
+      storySortOrder: ['Get started', 'Foundations', 'Components', ['Forms and inputs', [], 'Labels', []], 'Patterns', 'Templates', 'AI UI', 'Flows', 'Screens', 'Data visualizations'],
+    }),
+  );
+  assert.ok(messages(root).some((m) => m.includes('roots must lead with')));
+});
+
+test('the real Containers tree is flat: ten pages, no Overlays folder', () => {
   const tax = JSON.parse(fs.readFileSync(new URL('../storybook.taxonomy.json', import.meta.url), 'utf8'));
-  const at = tax.storySortOrder.indexOf('Templates');
+  const at = tax.storySortOrder.indexOf('Containers');
   const order = tax.storySortOrder[at + 1];
   assert.deepEqual(order.filter((x) => typeof x === 'string'), [
     'Overview', 'Frame', 'Page', 'Section', 'Card', 'Table', 'Form', 'Modal', 'Panel', 'Popup',
@@ -280,9 +296,9 @@ test('the real Templates tree is flat: ten pages, no Overlays folder', () => {
   assert.ok(!order.includes('Page templates'));
 });
 
-test('the illustration kit is a Get started page, not a Templates source', () => {
+test('the illustration kit is a Get started page, not a Containers source', () => {
   const tax = JSON.parse(fs.readFileSync(new URL('../storybook.taxonomy.json', import.meta.url), 'utf8'));
-  assert.ok(!tax.rootSources.Templates.some((dir) => dir.includes('/illustrations')));
+  assert.ok(!tax.rootSources.Containers.some((dir) => dir.includes('/illustrations')));
   const mdx = fs.readFileSync(new URL('../design-system/src/storybook-docs/illustrations/IllustrationKit.mdx', import.meta.url), 'utf8');
   assert.equal(docsTitle(mdx), 'Get started/Illustration kit');
 });
@@ -451,7 +467,7 @@ test('a page under a root the sidebar sort does not list goes red', () => {
 test('a Flows page outside the flows source folder, and a flows-folder page outside Flows, go red', () => {
   const root = fixture({
     'design-system/src/somewhere/Loose.mdx': phaseFlowPage,
-    'design-system/src/flows/Stray.mdx': '<Meta title="Templates/Stray" />\n',
+    'design-system/src/flows/Stray.mdx': '<Meta title="Containers/Stray" />\n',
   });
   const found = messages(root);
   assert.ok(found.some((m) => m.includes('Loose.mdx') && m.includes('not under a source folder listed for "Flows"')));
@@ -482,7 +498,7 @@ test('a Screen title outside the five app areas goes red', () => {
   });
   editTaxonomy(root, (t) => {
     t.rootSources.Screens = ['design-system/src/screens/'];
-    t.storySortOrder.splice(t.storySortOrder.indexOf('Flows') + 2, 0, 'Screens', SCREEN_SORT);
+    t.storySortOrder.splice(t.storySortOrder.indexOf('Screens') + 1, 0, SCREEN_SORT);
   });
   const found = messages(root);
   assert.ok(found.some((m) => m.includes('Inbox.mdx') && m.includes('Screens/<Area>/<Screen>')));
@@ -497,7 +513,7 @@ test('valid Screen shelf titles are green', () => {
   });
   editTaxonomy(root, (t) => {
     t.rootSources.Screens = ['design-system/src/screens/'];
-    t.storySortOrder.splice(t.storySortOrder.indexOf('Flows') + 2, 0, 'Screens', SCREEN_SORT);
+    t.storySortOrder.splice(t.storySortOrder.indexOf('Screens') + 1, 0, SCREEN_SORT);
   });
   assert.deepEqual(messages(root), []);
 });
@@ -509,7 +525,7 @@ test('an area with no tab folders holds pages only, never a subfolder', () => {
   });
   editTaxonomy(root, (t) => {
     t.rootSources.Screens = ['design-system/src/screens/'];
-    t.storySortOrder.splice(t.storySortOrder.indexOf('Flows') + 2, 0, 'Screens', SCREEN_SORT);
+    t.storySortOrder.splice(t.storySortOrder.indexOf('Screens') + 1, 0, SCREEN_SORT);
   });
   const found = messages(root);
   assert.ok(found.some((m) => m.includes('LoginPage.mdx') && m.includes('holds pages only')), 'Login subfolder');

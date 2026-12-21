@@ -10,7 +10,7 @@ import { Flag, FlagGroup, Button, Popup, Tooltip } from '@/components';
  * Menu family's own tokens rather than this page's older Popup numbers.
  *
  * Floating layers behave the same everywhere, and these stories hold them to
- * the Popup template page: popups auto 160 to 320 or a column step, padded 16,
+ * the Popup container page: popups auto 160 to 320 or a column step, padded 16,
  * tooltips 4 · 8 up to 240, flags 400 wide stacking 16 apart top-right, and
  * every one of them at least 8 from the screen edge, 4 from its trigger.
  *

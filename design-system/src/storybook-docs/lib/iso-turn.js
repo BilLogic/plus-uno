@@ -1,7 +1,7 @@
 /**
  * The flat turn the docs' exploded views draw a plate at: skewed and narrowed,
  * with no perspective, so edges stay parallel and skeleton bars stay crisp.
- * The Templates overview cover and the Elevation stack both draw with it, so
+ * The Containers overview cover and the Elevation stack both draw with it, so
  * the two figures share one angle.
  */
 export const TURN = { skew: -12, scaleX: 0.8 };

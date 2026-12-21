@@ -5,7 +5,7 @@ import * as Example from './SectionExamples.jsx';
 import examplesSource from './SectionExamples.jsx?raw';
 
 /**
- * The do and don't examples of the Section template page: each one is an
+ * The do and don't examples of the Section container page: each one is an
  * example from `SectionExamples.jsx`, kept off Storybook's docs styles and
  * below the page outline here, and Show code prints the example's own source.
  */

@@ -111,7 +111,7 @@ A modal’s content area spans 4, 6, 8 or 10 screen-grid columns, and its pad (-
 
 ## Hug and fill
 
-Every component either hugs its content or fills the space it is given, and the template it sits in decides which. Text fills; a Button, an icon and a tag hug and never stretch to a column.
+Every component either hugs its content or fills the space it is given, and the container it sits in decides which. Text fills; a Button, an icon and a tag hug and never stretch to a column.
 
 ## Do and don’t
 
@@ -151,6 +151,6 @@ Don't: Design a phone layout on 2 columns.
 | Page | Why |
 | --- | --- |
 | Dimensions | The ladder, and every height and width |
-| Spacing | Pad, stack and inline inside each template |
-| Templates | Frame, Page, Section, Card, Modal on these grids |
+| Spacing | Pad, stack and inline inside each container |
+| Containers | Frame, Page, Section, Card, Modal on these grids |
 | Elevation | Which surface each layer sits on |

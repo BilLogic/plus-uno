@@ -10,7 +10,7 @@ Inbox panel: the Inbox Panel beside the Sidebar with updates grouped by day.
 
 ## Built from
 
-- **Templates:** `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelHeader`
+- **Containers:** `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelHeader`
 - **Components:** `Avatar`, `Button`, `CountTag`, `EmptyState`, `Heading`, `HeadingContextProvider`, `IconButton`, `NotificationItem`, `Tabs`, `Tile`
 - **Patterns:** `Notifications`
 

@@ -117,7 +117,7 @@ describe('which docs pages are tabbed', () => {
 
   it('tabs a pattern page in its own folder', () => {
     expect(isTabbedDocsPage('design-system/src/templates/Modal/Modal.mdx')).toBe(true);
-    expect(isTabbedDocsPage('./design-system/src/templates/PageTemplates/PageTemplates.mdx')).toBe(true);
+    expect(isTabbedDocsPage('./design-system/src/templates/PageContainers/PageTemplates.mdx')).toBe(true);
   });
 
   it('tabs a docs-only pattern page in its own folder under storybook-docs/patterns', () => {
@@ -146,7 +146,7 @@ describe('importLineFor', () => {
   });
 
   it('shows no import line on a docs-only pattern page, whose props are not its own export', () => {
-    const from = importSourceFor({ importPath: './design-system/src/templates/PageTemplates/PageTemplates.stories.jsx' }, false);
+    const from = importSourceFor({ importPath: './design-system/src/templates/PageContainers/PageTemplates.stories.jsx' }, false);
     expect(from).toBeNull();
     expect(importLineFor('PageLayout', from)).toBeNull();
   });
@@ -255,9 +255,9 @@ describe('the Harness tab', () => {
   });
 
   it('is absent for a pattern page with no generated file beside it', () => {
-    expect(fs.existsSync(path.join(REPO_ROOT, 'design-system/src/templates/PageTemplates/index.md'))).toBe(false);
+    expect(fs.existsSync(path.join(REPO_ROOT, 'design-system/src/templates/PageContainers/index.md'))).toBe(false);
     expect(
-      agentViewEntry(modules, { importPath: './design-system/src/templates/PageTemplates/PageTemplates.stories.jsx' }),
+      agentViewEntry(modules, { importPath: './design-system/src/templates/PageContainers/PageTemplates.stories.jsx' }),
     ).toBeNull();
   });
 

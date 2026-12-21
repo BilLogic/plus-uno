@@ -21,7 +21,7 @@
       },
       "pattern": "Filtering",
       "guide": "filtering",
-      "message": "in a Section's filters (a Table template's too) is a form or view-switch control, not a view-bar filter",
+      "message": "in a Section's filters (a Table container's too) is a form or view-switch control, not a view-bar filter",
       "fix": "use FilterButton (1–3 quick filters; pass trigger={<FilterButton … />} to PopupSelect) or FilterMenu (staged multi-category menu); run `ds guide filtering`",
       "evidence": {
         "task": "session-review-queue",
@@ -45,7 +45,7 @@
       "id": "card-table",
       "guide": "table",
       "message": "inside a Card: a table never sits inside a card",
-      "fix": "put the table in a Section, as the Table template does (Section header over the table, then its footer); Card is for a few objects people scan; run `ds guide table`",
+      "fix": "put the table in a Section, as the Table container does (Section header over the table, then its footer); Card is for a few objects people scan; run `ds guide table`",
       "level": "warn"
     }
   ]

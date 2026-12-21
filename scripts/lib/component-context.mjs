@@ -37,7 +37,7 @@ export function componentContext(root, records, { source = false } = {}) {
   const inventoryPath = path.join(root, CONTEXT_PAGES);
   const inventory = !source && fs.existsSync(inventoryPath)
     ? JSON.parse(fs.readFileSync(inventoryPath, 'utf8'))
-    : scanStorybookPages(root).filter((p) => p.file.endsWith('.mdx') && (['Templates', 'Patterns'].includes(p.categoryRoot) || (p.categoryRoot === 'AI UI' && servesAgentFile(p))))
+    : scanStorybookPages(root).filter((p) => p.file.endsWith('.mdx') && (['Containers', 'Patterns'].includes(p.categoryRoot) || (p.categoryRoot === 'AI UI' && servesAgentFile(p))))
       .map(({ file, title, categoryRoot, componentSource, componentName }) => ({ file, title, categoryRoot, componentSource, componentName }));
   const pages = inventory
     .map((p) => {
@@ -46,7 +46,7 @@ export function componentContext(root, records, { source = false } = {}) {
       const source = record?.source;
       const dir = source && path.posix.dirname(source);
       // A template page in its own folder owns that folder's index.md, whether or not a component of its name is the source (Popup's is a component).
-      const ownFolder = p.categoryRoot === 'Templates' && p.file.startsWith('design-system/src/templates/') ? `${path.posix.dirname(p.file)}/index.md` : null;
+      const ownFolder = p.categoryRoot === 'Containers' && p.file.startsWith('design-system/src/templates/') ? `${path.posix.dirname(p.file)}/index.md` : null;
       const doc = ownFolder ?? (source
         ? `${dir}/${path.posix.basename(dir) === path.posix.basename(source, '.jsx') ? 'index' : record.name}.md`
         : agentFilePath(p.file, p.categoryRoot));
@@ -57,12 +57,12 @@ export function componentContext(root, records, { source = false } = {}) {
         return new RegExp(`\\b(?:${name}|${words}|${name.startsWith('Pattern') ? name.slice(7) : words})\\b`, 'i').test(body);
       });
       return {
-        kind: p.categoryRoot === 'Templates' ? 'template' : 'pattern', intro: page.intro,
+        kind: p.categoryRoot === 'Containers' ? 'template' : 'pattern', intro: page.intro,
         name: p.title.split('/').at(-1), doc, text, slots, component: record?.name,
-        slotNames: p.categoryRoot === 'Templates' ? extractTemplateSlots(slots, record ?? records.find((r) => r.name === p.title.split('/').at(-1))) : [],
+        slotNames: p.categoryRoot === 'Containers' ? extractTemplateSlots(slots, record ?? records.find((r) => r.name === p.title.split('/').at(-1))) : [],
         rules: (page.rules ?? []).map((r) => r.sentence),
         slotComponent: record?.name ?? records.find((r) => r.name === p.title.split('/').at(-1))?.name,
-        components: references(p.categoryRoot === 'Templates' ? [slots, sectionText(page, 'Parts'), sectionText(page, 'Best practices')].filter(Boolean).join('\n') : text),
+        components: references(p.categoryRoot === 'Containers' ? [slots, sectionText(page, 'Parts'), sectionText(page, 'Best practices')].filter(Boolean).join('\n') : text),
       };
     });
   const edges = Object.fromEntries(names.map((name) => [name, {

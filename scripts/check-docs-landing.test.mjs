@@ -60,10 +60,10 @@ test('a hero with no description fails', () => {
   assert.ok(found.some((m) => /no description/.test(m)), found.join('\n'));
 });
 
-test('the real tree passes, and covers Color, the 21 other Foundations pages, the 6 Motion pages, the 5 Sound pages, all 14 Patterns pages and all 9 Templates pages', () => {
+test('the real tree passes, and covers Color, the 21 other Foundations pages, the 6 Motion pages, the 5 Sound pages, all 14 Patterns pages and all 9 Containers pages', () => {
   const ids = PAGES.map((p) => p.id);
   assert.equal(ids.filter((id) => id.startsWith('patterns-')).length, 14);
-  assert.equal(ids.filter((id) => id.startsWith("templates-")).length, 9);
+  assert.equal(ids.filter((id) => id.startsWith("containers-")).length, 9);
   assert.equal(ids.filter((id) => id.startsWith('foundations-')).length, 39);
   assert.equal(ids.filter((id) => id.startsWith('foundations-expression-motion-')).length, 6);
   assert.equal(ids.filter((id) => id.startsWith('foundations-expression-sound-')).length, 5);
@@ -88,8 +88,8 @@ test('a landing page with a body Contents block fails; without one it is silent'
 });
 
 test('an overview card naming a hero the registry lacks fails', () => {
-  const source = `${landing('templates-overview')}\n<TypeCard hero="templates-ghost" title="Ghost" />\n<TypeCard hero="templates-overview" title="Real" />\n`;
-  const found = checkPage({ file: 'Overview.mdx', source, id: 'templates-overview', heroes: ['templates-overview'] });
+  const source = `${landing('containers-overview')}\n<TypeCard hero="templates-ghost" title="Ghost" />\n<TypeCard hero="containers-overview" title="Real" />\n`;
+  const found = checkPage({ file: 'Overview.mdx', source, id: 'containers-overview', heroes: ['containers-overview'] });
   assert.equal(found.length, 1, found.join('\n'));
   assert.match(found[0], /hero="templates-ghost"/);
 });
@@ -109,9 +109,9 @@ test('coverage follows fixture titles and taxonomy sources, including attached p
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'landing-pages-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const files = {
-    'storybook.taxonomy.json': JSON.stringify({ rootSources: { Templates: ['design-system/src/templates/'], Patterns: ['design-system/src/storybook-docs/patterns/'], Flows: ['design-system/src/flows/'], Screens: ['design-system/src/screens/'] } }),
+    'storybook.taxonomy.json': JSON.stringify({ rootSources: { Containers: ['design-system/src/templates/'], Patterns: ['design-system/src/storybook-docs/patterns/'], Flows: ['design-system/src/flows/'], Screens: ['design-system/src/screens/'] } }),
     'design-system/src/templates/New.mdx': 'import * as S from "./New.stories.js";\n<Meta of={S} name="Usage guide" />',
-    'design-system/src/templates/New.stories.js': 'export default { title: "Templates/New page" };',
+    'design-system/src/templates/New.stories.js': 'export default { title: "Containers/New page" };',
     'design-system/src/styles/New.mdx': '<Meta title="Foundations/New foundation" />',
     'design-system/src/storybook-docs/patterns/New.mdx': '<Meta title="Patterns/New pattern" />',
     'design-system/src/Other.mdx': '<Meta title="Components/Other" />',
@@ -125,6 +125,6 @@ test('coverage follows fixture titles and taxonomy sources, including attached p
   assert.deepEqual(coveredPages(root), [
     { file: 'design-system/src/storybook-docs/patterns/New.mdx', id: 'patterns-new-pattern' },
     { file: 'design-system/src/styles/New.mdx', id: 'foundations-new-foundation' },
-    { file: 'design-system/src/templates/New.mdx', id: 'templates-new-page' },
+    { file: 'design-system/src/templates/New.mdx', id: 'containers-new-page' },
   ]);
 });

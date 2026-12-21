@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Avatar, Button, ButtonItem, DropdownMenu, FilterMenu, IconButton, Icon, LinkItem, Popup, PopupSelect, Section, initialsOf } from '@/components';
 
 /**
- * The Popup template's examples: the real PLUS parts, each layer held open in a
+ * The Popup container's examples: the real PLUS parts, each layer held open in a
  * stage that reserves its room. A layer mounts inside its stage (its
  * `container`), so a picture scales and clips with the stage and the page
  * around it never gains a floating box.

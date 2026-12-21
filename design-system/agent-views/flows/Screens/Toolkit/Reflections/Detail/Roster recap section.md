@@ -10,7 +10,7 @@ An optional section on the Wrap-up step listing move requests and preferred-name
 
 ## Built from
 
-- **Templates:** none
+- **Containers:** none
 - **Components:** `Accordion`, `Button`, `StatusTag`, `Tile`
 - **Patterns:** none
 

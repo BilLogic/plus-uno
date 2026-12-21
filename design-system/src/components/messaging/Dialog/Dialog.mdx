@@ -138,7 +138,7 @@ The width examples are drawn at the 1024 screen.
 
 ## Usage
 
-Use `Dialog` as the panel inside the <DocsLink id="templates-modal">Modal</DocsLink> template, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` template from `@/templates`.
+Use `Dialog` as the panel inside the <DocsLink id="containers-modal">Modal</DocsLink> container, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` container from `@/templates`.
 
 The footer runs on `FooterActions`: pass `primaryButton` and `secondaryButton`
 as objects for a `50/50` pair (or `primaryButton` alone for the right half), or
@@ -313,7 +313,7 @@ Don't: Render a bare `Dialog` over page content on your own.
 - **Loading is announced as busy.** `loading` sets `aria-busy` on the body while
   the skeleton bars stand in for it.
 - **`Dialog` has no Blanket, focus trap or Escape handling.** Use
-  <DocsLink id="templates-modal">Modal</DocsLink> for live blocking dialogs over
+  <DocsLink id="containers-modal">Modal</DocsLink> for live blocking dialogs over
   the page.
 
 </div>
@@ -322,7 +322,7 @@ Don't: Render a bare `Dialog` over page content on your own.
 
 ## Related
 
-- `Modal` template: use when the `Dialog` must sit on a Blanket with portal, focus trap, Escape and scroll lock.
+- `Modal` container: use when the `Dialog` must sit on a Blanket with portal, focus trap, Escape and scroll lock.
 - `FooterActions`: use when placing three actions or a leading action across the Dialog's four-track footer slot.
 
 </div>

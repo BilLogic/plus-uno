@@ -101,7 +101,7 @@ Adding a doc changes this file; editing this file changes nothing.
 | [`design-system/guidelines/foundations/craft-rules.md`](design-system/guidelines/foundations/craft-rules.md) | The craft rules a rendered screen must keep (edges, gaps, heights, layers, truncation, avatars) and which redline rule checks each |
 | [`design-system/guidelines/foundations/data-visualization.md`](design-system/guidelines/foundations/data-visualization.md) | A chart's foundations other than color come from the same component tokens as the rest of the design system |
 | [`design-system/guidelines/foundations/overview.md`](design-system/guidelines/foundations/overview.md) | The fifteen foundations, in the order they are documented |
-| [`design-system/guidelines/overview.md`](design-system/guidelines/overview.md) | The staged build — Template, Blocks, Pieces, Polish, Motion — and each stage's sources |
+| [`design-system/guidelines/overview.md`](design-system/guidelines/overview.md) | The staged build — Container, Blocks, Pieces, Polish, Motion — and each stage's sources |
 
 ## Engineering
 

@@ -65,7 +65,7 @@ export function checkTemplates(rows, { lookup, exists, required, pageOf }) {
 /** The section, with doc links relative to the folder the index is written in. */
 export function renderTemplates(rows, { from, lookup, pageOf }) {
   const link = (doc) => path.relative(from, doc).split(path.sep).join('/');
-  let out = `## Templates: start a page, section, card, table or overlay here\n\n`;
+  let out = `## Containers: start a page, section, card, table or overlay here\n\n`;
   out += `A template is a shell that owns the frame (fill, pad, radius, elevation) and leaves you slots to fill. `;
   out += `Build a page or a container from these before writing a \`div\` with its own flex or grid. `;
   out += `Each one's props are on its page (linked) and in its source.\n\n`;

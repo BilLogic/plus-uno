@@ -9,7 +9,7 @@ import Popup from '@/components/overlays-and-layering/Popup/Popup';
 import { subscribeOverlays } from '@/lib/overlay';
 import { CODE as MODAL_CODE, FooterPinnedModal, ButtonInBodyModal, StepsFooterModal, TabsForStepsModal, ConfirmNarrow, ConfirmWide, ConfirmsInside, ModalOnModal } from './ModalCases';
 
-describe('Modal template', () => {
+describe('Modal container', () => {
     const open = async (props = {}) => {
         const user = userEvent.setup();
         function Host() {

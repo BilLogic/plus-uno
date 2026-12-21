@@ -225,7 +225,7 @@ export const PATTERN_CUTS = [
   ...PATTERN_LINE_CUTS,
   ...storybookCuts('(?:patterns-|ai-ui-ai-suggests-you-decide)'),
   STAGE_NUMBER,
-  [/Template, Blocks, Pieces, Polish, Motion/g, 'Template, Pieces, Polish, Motion'],
+  [/Container, Blocks, Pieces, Polish, Motion/g, 'Container, Pieces, Polish, Motion'],
   / A disabled action is checked against `design-system\/agent-views\/patterns\/Disabled\.md` \(explain on press\)\./g,
   [/A disabled control is checked against `design-system\/agent-views\/patterns\/Disabled\.md` \(explain on press\); a slot prop against/g, 'A slot prop is checked against'],
   [/`design-system\/src\/storybook-docs\/patterns\/Empty\/Empty\.mdx` \("Replace the whole table with the empty state"\)/g, 'The design system'],
@@ -244,15 +244,15 @@ const dropThirdCell = (row) => row.replace(/^(<tr>(?:<(?:td|th)>.*?<\/(?:td|th)>
  */
 export const templateDocPatternCuts = (names) => [
   // The overview: the section on layers, the column of patterns, the sentences that lead to them.
-  [/## Templates and patterns\n[\s\S]*?\n### Frame, Screen, Flow\n/, '## Frame, Screen, Flow\n'],
-  [/<FoundationSection title="Templates and patterns">[\s\S]*?<FoundationSubsection title="Frame, Screen, Flow">\n([\s\S]*?)<\/FoundationSubsection>\n/, '<FoundationSection title="Frame, Screen, Flow">\n$1'],
-  [/^\| Scenario \| Template \| Patterns \| Components \|\n(?:\|[^\n]*\n)+/m, (block) => block.split('\n').map((row) => (row ? `| ${row.replace(/^\| /, '').replace(/ \|$/, '').split(' | ').filter((_, i) => i !== 2).join(' | ')} |` : row)).join('\n')],
-  [/<tr><th>Scenario<\/th><th>Template<\/th><th>Patterns<\/th>[\s\S]*?<\/DocsTable>/, dropThirdCell],
+  [/## Containers and patterns\n[\s\S]*?\n### Frame, Screen, Flow\n/, '## Frame, Screen, Flow\n'],
+  [/<FoundationSection title="Containers and patterns">[\s\S]*?<FoundationSubsection title="Frame, Screen, Flow">\n([\s\S]*?)<\/FoundationSubsection>\n/, '<FoundationSection title="Frame, Screen, Flow">\n$1'],
+  [/^\| Scenario \| Container \| Patterns \| Components \|\n(?:\|[^\n]*\n)+/m, (block) => block.split('\n').map((row) => (row ? `| ${row.replace(/^\| /, '').replace(/ \|$/, '').split(' | ').filter((_, i) => i !== 2).join(' | ')} |` : row)).join('\n')],
+  [/<tr><th>Scenario<\/th><th>Container<\/th><th>Patterns<\/th>[\s\S]*?<\/DocsTable>/, dropThirdCell],
   [/with the patterns to consult and the components/g, 'with the components'],
   / To start from the situation instead, use the Patterns overview\./g,
   / Use patterns to guide the choices\./g,
-  / See (?:<DocsLink id="templates-overview">)?Templates and patterns(?:<\/DocsLink>)? below for how the layers fit together\./g,
-  [/See (?:<DocsLink id="templates-overview">)?Templates and patterns(?:<\/DocsLink>)? for how filled Frames/g, 'See Frame, Screen, Flow in the Templates overview for how filled Frames'],
+  / See (?:<DocsLink id="containers-overview">)?Templates and patterns(?:<\/DocsLink>)? below for how the layers fit together\./g,
+  [/See (?:<DocsLink id="containers-overview">)?Templates and patterns(?:<\/DocsLink>)? for how filled Frames/g, 'See Frame, Screen, Flow in the Templates overview for how filled Frames'],
   /; Navigation holds the rule(?=\.)/g,
   /^Where a message sits, in a Frame, Page or Section banner, a Flag or a SectionMessage, is Notifications\.\n\n?/gm,
   // A rule handed to a pattern, in a heading, a paragraph or a description.
@@ -307,7 +307,7 @@ export const LAYER_POINTERS = {
     'INDEX.md': [/ → \[`design-system\/agent-views\/templates\/TemplatesOverview\.md`\]\([^)]*\)/],
     'design-system/guidelines/overview.md': [/ · `ds guide templates` · \[`TemplatesOverview\.md`\]\([^)]*\)/, /^\| \*\*(?:1\. )?Template\*\* \|[^\n]*\n/m, /^\| \*\*(?:2\. )?Blocks\*\* \|[^\n]*\n/m, [/A screen starts from a template \(`@\/templates`\) and each choice from its pattern, built in five stages\. A brief-shaped `ds_find` query \(or three or more names\) returns the kit for all five((?:, with the nearest Flow as a worked example)?)\./, 'A screen is built in stages. A brief-shaped `ds_find` query (or three or more names) returns the kit$1.']],
     'design-system/agent-views/README.md': [/^\| `templates\/<Name>\.md` \|[^\n]*\n/m, /^\| `_templates\.json` \|[^\n]*\n/m],
-    'design-system/agent-views/components/index.md': [/^## Templates: start a page, section, card, table or overlay here\n[\s\S]*?(?=^## )/m, / \(§ Templates\)/, /^Re-read what you wrote for template (?:and pattern )?fit:[^\n]*\n\n/m],
+    'design-system/agent-views/components/index.md': [/^## Containers: start a page, section, card, table or overlay here\n[\s\S]*?(?=^## )/m, / \(§ Templates\)/, /^Re-read what you wrote for template (?:and pattern )?fit:[^\n]*\n\n/m],
     'skills/uno-review/references/storybook-component-docs.md': [/^- \*\*Templates \(`Templates\/<Name>`\):\*\*[^\n]*\n/m],
     'skills/uno-research/references/patterns-index.json': [/\n\s*"design-system\/(?:agent-views|src\/storybook-docs)\/templates\/[^"]*",?(?=\n)/g],
   },
@@ -440,7 +440,7 @@ function stripLayer(into, { kind, label, material, cuts, pointers, scoped, topic
 export function stripTemplates(into) {
   stripLayer(into, {
     kind: 'template',
-    label: 'Templates',
+    label: 'Containers',
     topicForms: ['run', 'see'],
     material: templateMaterial(into),
     cuts: TEMPLATE_CUTS,

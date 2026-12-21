@@ -28,7 +28,7 @@ import { FullBleedFooter } from '@/storybook-docs/patterns/Forms/formHosts.jsx';
 import { typeStyle } from '../../storybook-docs/lib/type-style.js';
 
 /**
- * The Panel template's examples: the real Frame with its Panel area, filled the
+ * The Panel container's examples: the real Frame with its Panel area, filled the
  * way each type fills it. Details (`panelKind="details"`, the default) floats
  * over the Page on the overlay material and shadow with no Blanket at every
  * width; only the AI chat panel docks. The Inbox is the other type: it opens

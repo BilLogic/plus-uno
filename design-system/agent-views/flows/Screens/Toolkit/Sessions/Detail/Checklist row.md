@@ -10,7 +10,7 @@ One step of a session's setup checklist: a bordered row with a checkbox and the 
 
 ## Built from
 
-- **Templates:** none
+- **Containers:** none
 - **Components:** `Checkbox`
 - **Patterns:** none
 

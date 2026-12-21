@@ -10,53 +10,53 @@ import { templates as TEMPLATES } from '../../../agent-views/_templates.json';
 
 export const WIDE = ['Frame', 'Page', 'Section'];
 
-<Meta title="Templates/Overview" tags={['manifest']} />
+<Meta title="Containers/Overview" tags={['manifest']} />
 
 <DocsLanding
-    page="templates-overview"
-    eyebrow="Template"
-    title="Templates"
-    purpose="Arrange components by filling a template's slots. Use patterns to guide the choices."
+    page="containers-overview"
+    eyebrow="Container"
+    title="Containers"
+    purpose="Arrange components by filling a container's slots. Use patterns to guide the choices."
     links={{
         label: 'Uses',
         items: [
-            { title: 'Frame', href: './?path=/docs/templates-frame--docs' },
-            { title: 'Page', href: './?path=/docs/templates-page--docs' },
-            { title: 'Section', href: './?path=/docs/templates-section--docs' },
-            { title: 'Card', href: './?path=/docs/templates-card--docs' },
-            { title: 'Table', href: './?path=/docs/templates-table--docs' },
-            { title: 'Modal', href: './?path=/docs/templates-modal--docs' },
-            { title: 'Panel', href: './?path=/docs/templates-panel--docs' },
-            { title: 'Popup', href: './?path=/docs/templates-popup--docs' },
+            { title: 'Frame', href: './?path=/docs/containers-frame--docs' },
+            { title: 'Page', href: './?path=/docs/containers-page--docs' },
+            { title: 'Section', href: './?path=/docs/containers-section--docs' },
+            { title: 'Card', href: './?path=/docs/containers-card--docs' },
+            { title: 'Table', href: './?path=/docs/containers-table--docs' },
+            { title: 'Modal', href: './?path=/docs/containers-modal--docs' },
+            { title: 'Panel', href: './?path=/docs/containers-panel--docs' },
+            { title: 'Popup', href: './?path=/docs/containers-popup--docs' },
         ],
     }}
 />
 
-<FoundationSection title="The eight templates">
+<FoundationSection title="The eight containers">
 
-Templates run from broadest to smallest. Each page covers types, anatomy, key states and usage. See Templates and patterns below for how the layers fit together.
+Containers run from broadest to smallest. Each page covers types, anatomy, key states and usage. See Containers and patterns below for how the layers fit together.
 
 <ThumbGrid>
 {TEMPLATES.map((row) => (
-    <ThumbTile key={row.name} hero={`templates-${row.name.toLowerCase()}`} title={row.name} span={WIDE.includes(row.name) ? 'wide' : 'one'}>{row.use}</ThumbTile>
+    <ThumbTile key={row.name} hero={`containers-${row.name.toLowerCase()}`} title={row.name} span={WIDE.includes(row.name) ? 'wide' : 'one'}>{row.use}</ThumbTile>
 ))}
 </ThumbGrid>
 
 </FoundationSection>
 
-<FoundationSection title="Templates and patterns">
+<FoundationSection title="Containers and patterns">
 
-Templates define slots; patterns guide decisions across templates.
+Containers define slots; patterns guide decisions across containers.
 
 <FoundationSubsection title="Three layers">
 
-Fill a template's slots; consult a pattern when choosing or reconsidering an approach. Each layer owns one kind of guidance.
+Fill a container's slots; consult a pattern when choosing or reconsidering an approach. Each layer owns one kind of guidance.
 
 - **Components** are single pieces with props, imported by name. The question is "Am I using this piece right?" Anatomy is the piece's parts.
-- **Templates** are arrangements of components with slots. They hold key scenarios and key states, and link to components for detail. The question is "Are the slots filled right?" Anatomy is the numbered slots.
-- **Patterns** are code-free guidance for a situation, shown on annotated templates used as they are or tweaked. The question is "Is this the right approach?" A pattern has no anatomy and no code.
+- **Containers** are arrangements of components with slots. They hold key scenarios and key states, and link to components for detail. The question is "Are the slots filled right?" Anatomy is the numbered slots.
+- **Patterns** are code-free guidance for a situation, shown on annotated containers used as they are or tweaked. The question is "Is this the right approach?" A pattern has no anatomy and no code.
 
-<IllustrationFigure caption="One primary button across the layers: on its own as a component, inside a Section template, and placed on a Frame by a pattern.">
+<IllustrationFigure caption="One primary button across the layers: on its own as a component, inside a Section container, and placed on a Frame by a pattern.">
     <ThreeLayers />
 </IllustrationFigure>
 
@@ -64,15 +64,15 @@ Fill a template's slots; consult a pattern when choosing or reconsidering an app
 
 <FoundationSubsection title="The tie-break">
 
-Behavior splits out into a component, and a template that only redraws one component stays a component. One component's behavior goes on the component page. How pieces sit in one template goes on that template's page. Anything that holds across two or more templates is a pattern.
+Behavior splits out into a component, and a container that only redraws one component stays a component. One component's behavior goes on the component page. How pieces sit in one container goes on that container's page. Anything that holds across two or more containers is a pattern.
 
-The step up from a quick look to its own page is under Opening a record, below. A rule lives in one place. A template page that needs a pattern's rule links to it and keeps its own words for the slots.
+The step up from a quick look to its own page is under Opening a record, below. A rule lives in one place. A container page that needs a pattern's rule links to it and keeps its own words for the slots.
 
 </FoundationSubsection>
 
 <FoundationSubsection title="Frame, Screen, Flow">
 
-- **Frame:** the template. Sidebar, Page and the AI panel slot, in its default and bare types; a multi-step task runs in its inner sidebar. Every default Frame passes `sidebar={<Sidebar user activeId />}`, which brings the app's navigation itself: see <DocsLink id="templates-frame">Frame</DocsLink>.
+- **Frame:** the container. Sidebar, Page and the AI panel slot, in its default and bare types; a multi-step task runs in its inner sidebar. Every default Frame passes `sidebar={<Sidebar user activeId />}`, which brings the app's navigation itself: see <DocsLink id="containers-frame">Frame</DocsLink>.
 - **Screen:** a Frame with its slots filled for one page. Screens are documented under Flows in Figma.
 - **Flow:** Screens in order, fulfilling one user story. Flows are documented under Flows in Figma as well.
 
@@ -80,27 +80,27 @@ The step up from a quick look to its own page is under Opening a record, below. 
 
 </FoundationSection>
 
-<FoundationSection title="Which template for which job">
+<FoundationSection title="Which container for which job">
 
 A suggested starting point for each scenario, with the patterns to consult and the components it is built from. Never "always use". To start from the situation instead, use the <DocsLink id="patterns-overview">Patterns overview</DocsLink>.
 
 <DocsTable>
 <thead>
-<tr><th>Scenario</th><th>Template</th><th>Patterns</th><th>Components</th></tr>
+<tr><th>Scenario</th><th>Container</th><th>Patterns</th><th>Components</th></tr>
 </thead>
 <tbody>
-<tr><td>An area page with one collection</td><td><DocsLink id="templates-page">Page</DocsLink> · default, with a <DocsLink id="templates-section">Section</DocsLink> holding the views, Search and filters</td><td><DocsLink id="patterns-filtering">Filtering</DocsLink> · <DocsLink id="patterns-search">Search</DocsLink> · <DocsLink id="patterns-common-actions">Common actions</DocsLink></td><td><code>PageHeader</code>, <code>Tabs</code> (pill), <code>FilterButton</code>, <code>IconButton</code>, <code>Button</code>, <code>Table</code></td></tr>
-<tr><td>A home page with several Sections</td><td><DocsLink id="templates-page">Page</DocsLink> · default, titled Sections, cards</td><td><DocsLink id="patterns-states-empty">Empty</DocsLink> · <DocsLink id="patterns-states-loading">Loading</DocsLink></td><td><code>PageHeader</code>, <code>Card</code>, <code>Button</code></td></tr>
-<tr><td>A record's view page, one level down</td><td><DocsLink id="templates-page">Page</DocsLink> with a breadcrumb and page tabs</td><td><DocsLink id="patterns-navigation">Navigation</DocsLink> · <DocsLink id="patterns-indicators">Indicators</DocsLink></td><td><code>Breadcrumb</code>, <code>PageHeader</code>, <code>StatusTag</code>, <code>Tabs</code>, <code>PopupSelect</code></td></tr>
-<tr><td>Working through a queue</td><td><DocsLink id="templates-panel">Panel</DocsLink> · Details, floating over the list</td><td><DocsLink id="patterns-navigation">Navigation</DocsLink> · <DocsLink id="patterns-common-actions">Common actions</DocsLink></td><td><code>Table</code>, <DocsLink id="templates-panel"><code>Panel</code></DocsLink>, <code>Button</code></td></tr>
-<tr><td>A quick look at one row</td><td><DocsLink id="templates-panel">Panel</DocsLink> · Details</td><td><DocsLink id="patterns-navigation">Navigation</DocsLink></td><td><DocsLink id="templates-panel"><code>Panel</code></DocsLink>, <code>Button</code></td></tr>
-<tr><td>A short decision before going on</td><td><DocsLink id="templates-modal">Modal</DocsLink> · Active, confirm width</td><td><DocsLink id="patterns-common-actions">Common actions</DocsLink> · <DocsLink id="patterns-states-errors">Errors</DocsLink></td><td><DocsLink id="components-messaging-dialog"><code>Dialog</code></DocsLink>, <code>Button</code></td></tr>
-<tr><td>A long task with steps</td><td><DocsLink id="templates-frame">Frame</DocsLink> multi-step task, with a <DocsLink id="patterns-forms">form</DocsLink> in steps</td><td><DocsLink id="patterns-forms">Forms</DocsLink> · <DocsLink id="patterns-navigation">Navigation</DocsLink></td><td><code>Sidebar</code> (inner mode), <code>Fieldset</code>, <code>FooterActions</code>, <code>Button</code></td></tr>
-<tr><td>Settings, or a record's edit form, saved by one submit</td><td>A <DocsLink id="patterns-forms">page form</DocsLink> on the Page under its page-level <DocsLink id="templates-section">Section</DocsLink> header; subsections for several groups</td><td><DocsLink id="patterns-forms">Forms</DocsLink> · <DocsLink id="patterns-states-read-only">Read-only</DocsLink> · <DocsLink id="patterns-states-disabled">Disabled</DocsLink></td><td><code>Fieldset</code>, <code>TextField</code>, <code>PopupSelect</code>, <code>Toggle</code>, <code>Button</code></td></tr>
-<tr><td>Narrowing a long catalog</td><td><DocsLink id="templates-section">Section</DocsLink> with a filter side</td><td><DocsLink id="patterns-filtering">Filtering</DocsLink></td><td><code>Checkbox</code>, <code>PopupSelect</code>, <code>Button</code></td></tr>
-<tr><td>Signing in</td><td><DocsLink id="templates-frame">Frame</DocsLink> · bare</td><td><DocsLink id="patterns-forms">Forms</DocsLink> · <DocsLink id="patterns-states-errors">Errors</DocsLink></td><td><code>Logo</code>, <code>TextField</code>, <code>Button</code></td></tr>
-<tr><td>Notifications</td><td><DocsLink id="templates-panel">Panel</DocsLink> · Notifications (the Inbox)</td><td><DocsLink id="patterns-notifications">Notifications</DocsLink></td><td><DocsLink id="templates-panel"><code>Panel</code></DocsLink>, <code>Avatar</code>, <code>PopupSelect</code></td></tr>
-<tr><td>AI chat</td><td><DocsLink id="templates-frame">Frame</DocsLink>, the AI panel region</td><td><DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink></td><td><code>AiChat</code>, <code>PromptInput</code>, <code>AiMessage</code></td></tr>
+<tr><td>An area page with one collection</td><td><DocsLink id="containers-page">Page</DocsLink> · default, with a <DocsLink id="containers-section">Section</DocsLink> holding the views, Search and filters</td><td><DocsLink id="patterns-filtering">Filtering</DocsLink> · <DocsLink id="patterns-search">Search</DocsLink> · <DocsLink id="patterns-common-actions">Common actions</DocsLink></td><td><code>PageHeader</code>, <code>Tabs</code> (pill), <code>FilterButton</code>, <code>IconButton</code>, <code>Button</code>, <code>Table</code></td></tr>
+<tr><td>A home page with several Sections</td><td><DocsLink id="containers-page">Page</DocsLink> · default, titled Sections, cards</td><td><DocsLink id="patterns-states-empty">Empty</DocsLink> · <DocsLink id="patterns-states-loading">Loading</DocsLink></td><td><code>PageHeader</code>, <code>Card</code>, <code>Button</code></td></tr>
+<tr><td>A record's view page, one level down</td><td><DocsLink id="containers-page">Page</DocsLink> with a breadcrumb and page tabs</td><td><DocsLink id="patterns-navigation">Navigation</DocsLink> · <DocsLink id="patterns-indicators">Indicators</DocsLink></td><td><code>Breadcrumb</code>, <code>PageHeader</code>, <code>StatusTag</code>, <code>Tabs</code>, <code>PopupSelect</code></td></tr>
+<tr><td>Working through a queue</td><td><DocsLink id="containers-panel">Panel</DocsLink> · Details, floating over the list</td><td><DocsLink id="patterns-navigation">Navigation</DocsLink> · <DocsLink id="patterns-common-actions">Common actions</DocsLink></td><td><code>Table</code>, <DocsLink id="containers-panel"><code>Panel</code></DocsLink>, <code>Button</code></td></tr>
+<tr><td>A quick look at one row</td><td><DocsLink id="containers-panel">Panel</DocsLink> · Details</td><td><DocsLink id="patterns-navigation">Navigation</DocsLink></td><td><DocsLink id="containers-panel"><code>Panel</code></DocsLink>, <code>Button</code></td></tr>
+<tr><td>A short decision before going on</td><td><DocsLink id="containers-modal">Modal</DocsLink> · Active, confirm width</td><td><DocsLink id="patterns-common-actions">Common actions</DocsLink> · <DocsLink id="patterns-states-errors">Errors</DocsLink></td><td><DocsLink id="components-messaging-dialog"><code>Dialog</code></DocsLink>, <code>Button</code></td></tr>
+<tr><td>A long task with steps</td><td><DocsLink id="containers-frame">Frame</DocsLink> multi-step task, with a <DocsLink id="patterns-forms">form</DocsLink> in steps</td><td><DocsLink id="patterns-forms">Forms</DocsLink> · <DocsLink id="patterns-navigation">Navigation</DocsLink></td><td><code>Sidebar</code> (inner mode), <code>Fieldset</code>, <code>FooterActions</code>, <code>Button</code></td></tr>
+<tr><td>Settings, or a record's edit form, saved by one submit</td><td>A <DocsLink id="patterns-forms">page form</DocsLink> on the Page under its page-level <DocsLink id="containers-section">Section</DocsLink> header; subsections for several groups</td><td><DocsLink id="patterns-forms">Forms</DocsLink> · <DocsLink id="patterns-states-read-only">Read-only</DocsLink> · <DocsLink id="patterns-states-disabled">Disabled</DocsLink></td><td><code>Fieldset</code>, <code>TextField</code>, <code>PopupSelect</code>, <code>Toggle</code>, <code>Button</code></td></tr>
+<tr><td>Narrowing a long catalog</td><td><DocsLink id="containers-section">Section</DocsLink> with a filter side</td><td><DocsLink id="patterns-filtering">Filtering</DocsLink></td><td><code>Checkbox</code>, <code>PopupSelect</code>, <code>Button</code></td></tr>
+<tr><td>Signing in</td><td><DocsLink id="containers-frame">Frame</DocsLink> · bare</td><td><DocsLink id="patterns-forms">Forms</DocsLink> · <DocsLink id="patterns-states-errors">Errors</DocsLink></td><td><code>Logo</code>, <code>TextField</code>, <code>Button</code></td></tr>
+<tr><td>Notifications</td><td><DocsLink id="containers-panel">Panel</DocsLink> · Notifications (the Inbox)</td><td><DocsLink id="patterns-notifications">Notifications</DocsLink></td><td><DocsLink id="containers-panel"><code>Panel</code></DocsLink>, <code>Avatar</code>, <code>PopupSelect</code></td></tr>
+<tr><td>AI chat</td><td><DocsLink id="containers-frame">Frame</DocsLink>, the AI panel region</td><td><DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink></td><td><code>AiChat</code>, <code>PromptInput</code>, <code>AiMessage</code></td></tr>
 </tbody>
 </DocsTable>
 

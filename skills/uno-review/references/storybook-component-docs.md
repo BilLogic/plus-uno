@@ -1,6 +1,6 @@
 ---
 embodiment: ide
-summary: How a Storybook docs page is organized across Components, Templates, and Patterns, and what a doc review checks on each
+summary: How a Storybook docs page is organized across Components, Containers, and Patterns, and what a doc review checks on each
 ---
 
 # Storybook component docs — what a doc review checks
@@ -17,7 +17,7 @@ Sidebar order and grouping are generated from
 [`storybook.taxonomy.json`](../../../storybook.taxonomy.json):
 
 - **Components (`Components/<Group>/<Name>`):** the canonical component list per group is [`design-system/agent-views/components/index.md`](../../../design-system/agent-views/components/index.md). A component absent from that index has no page; a review that meets a retired name flags it and cites the replacement in the index's Not-here table.
-- **Templates (`Templates/<Name>`):** page, section, card, table, and overlay shells under `design-system/src/templates/` and `design-system/src/storybook-docs/templates/` (agent views in `design-system/agent-views/templates/`).
+- **Containers (`Containers/<Name>`):** page, section, card, table, and overlay shells under `design-system/src/templates/` and `design-system/src/storybook-docs/templates/` (agent views in `design-system/agent-views/templates/`).
 - **Patterns (`Patterns/<Name>`):** cross-component interaction and layout rules under `design-system/src/storybook-docs/patterns/` (agent views in `design-system/agent-views/patterns/`).
 - **Flows and Screens (`Flows/<Phase>/<Scenario>/<Flow>`, `Screens/<Area>/<Tab>/<Page>`, Parts after the Screens):** user stories by blueprint phase and scenario and app pages by area and tab, each Part one sidebar entry, sources under `design-system/src/flows/` and `design-system/src/screens/` (agent views in `design-system/agent-views/flows/`). Review them against `design-system/guidelines/documentation-ia.md` § Flows and Screens.
 - **Foundations & packages:** foundation pages under `design-system/src/styles/*.mdx` (agent views in `design-system/agent-views/foundations/`) and package pages (`Get started/Develop/<Package>`) under `design-system/src/storybook-docs/tech-stack/`.
@@ -32,8 +32,8 @@ Sidebar order and grouping are generated from
 
 ## References
 
-- [`documentation-ia.md`](../../../design-system/guidelines/documentation-ia.md) — the page contract (`Examples` · `Code` · `Usage` · `Harness`, `Templates` and `Patterns` roots)
-- [`design-system/agent-views/components/index.md`](../../../design-system/agent-views/components/index.md) — generated component and template existence index
+- [`documentation-ia.md`](../../../design-system/guidelines/documentation-ia.md) — the page contract (`Examples` · `Code` · `Usage` · `Harness`, `Containers` and `Patterns` roots)
+- [`design-system/agent-views/components/index.md`](../../../design-system/agent-views/components/index.md) — generated component and container existence index
 - [`storybook.taxonomy.json`](../../../storybook.taxonomy.json) — sidebar taxonomy
 - [`storybook.md`](storybook.md) — story and `argTypes` review checklist
 - [`Button.mdx`](../../../design-system/src/components/forms-and-inputs/Button/Button.mdx) — reference component page

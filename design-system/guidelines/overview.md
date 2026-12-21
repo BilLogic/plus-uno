@@ -1,14 +1,14 @@
 ---
-summary: The staged build — Template, Blocks, Pieces, Polish, Motion — and each stage's sources
+summary: The staged build — Container, Blocks, Pieces, Polish, Motion — and each stage's sources
 ---
 
 # Building a PLUS screen
 
-A screen starts from a template (`@/templates`) and each choice from its pattern, built in five stages. A brief-shaped `ds_find` query (or three or more names) returns the kit for all five, with the nearest Flow as a worked example.
+A screen starts from a container (`@/templates`) and each choice from its pattern, built in five stages. A brief-shaped `ds_find` query (or three or more names) returns the kit for all five, with the nearest Flow as a worked example.
 
 | Stage | Settles | Source |
 |---|---|---|
-| **1. Template** | The shell and overlays (`Frame`, `Page`, `Modal`, `Panel`, `Popup`) and what fills each slot | `ds_find` kit answer and its worked example ([`flows/index.md`](../agent-views/flows/index.md)) · `ds guide templates` · [`TemplatesOverview.md`](../agent-views/templates/TemplatesOverview.md) · `components/index.md` § Templates |
+| **1. Container** | The shell and overlays (`Frame`, `Page`, `Modal`, `Panel`, `Popup`) and what fills each slot | `ds_find` kit answer and its worked example ([`flows/index.md`](../agent-views/flows/index.md)) · `ds guide templates` · [`TemplatesOverview.md`](../agent-views/templates/TemplatesOverview.md) · `components/index.md` § Containers |
 | **2. Blocks** | The `Section`, `Card` and `Table` shells on the grid, and which pattern governs each situation (Filtering, Search, Forms, Common actions, Navigation, Notifications, Indicators, Empty, Loading, Errors, Disabled, Read-only, Overflow) | `ds_find` kit answer · `ds guide <pattern>` · [`PatternsOverview.md`](../agent-views/patterns/PatternsOverview.md) |
 | **3. Pieces** | Each slot's components (`@/components`), props and values, or a local one if none fits | `ds_find` → `ds_get` · `components/index.md` · [`local-components.md`](../../docs/engineering/local-components.md) |
 | **4. Polish** | Spacing, typography, color, radius and elevation tokens by role, copy, accessibility | `ds_tokens("<role>")` · `ds guide <foundation>` · [`foundations/overview.md`](foundations/overview.md) · [`tokens.md`](../agent-views/tokens/tokens.md) |

@@ -10,7 +10,7 @@ The students section on Session information: double-checks attendance and engage
 
 ## Built from
 
-- **Templates:** `Card`
+- **Containers:** `Card`
 - **Components:** `Avatar`, `Fieldset`, `Heading`, `Select`, `Tile`
 - **Patterns:** none
 

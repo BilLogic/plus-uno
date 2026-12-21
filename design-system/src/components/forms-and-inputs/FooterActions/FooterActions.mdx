@@ -155,7 +155,7 @@ single action spans the full width.
 
 ## Usage
 
-Use `FooterActions` inside <DocsLink id="templates-modal">Modal</DocsLink>, <DocsLink id="templates-panel">Panel</DocsLink> (`PanelFooter`) and the <DocsLink id="templates-frame">multi-step task</DocsLink> footer to place one to three filled `Button` actions on a four-track grid with an optional leading action. Secondary buttons draw the `default` soft neutral fill (`--ds-background-neutral`) with no outline so pairs balance without heavy borders.
+Use `FooterActions` inside <DocsLink id="containers-modal">Modal</DocsLink>, <DocsLink id="containers-panel">Panel</DocsLink> (`PanelFooter`) and the <DocsLink id="containers-frame">multi-step task</DocsLink> footer to place one to three filled `Button` actions on a four-track grid with an optional leading action. Secondary buttons draw the `default` soft neutral fill (`--ds-background-neutral`) with no outline so pairs balance without heavy borders.
 
 What the footer finishes picks its layout, and this component is the answer for a Modal, a Panel and a multi-step task only. A form on a page, a Card and a Popup keep buttons that hug their labels; see the footer rule on <DocsLink id="patterns-common-actions">Common actions</DocsLink>. An action that leaves is a link and an action that does something is a button, so the leading slot is always a `link` or a `danger-link`, and Cancel never appears here.
 
@@ -168,7 +168,7 @@ What the footer finishes picks its layout, and this component is the answer for 
 7. **No Cancel in footers.** `Modal` and `Panel` already carry a corner close button, so footers name real outcomes ("Discard", "Save", never Cancel).
 8. **Steps.** In a multi-step flow, "Back" (`default`) and "Next" (`primary`) split `50/50` across tracks `1`–`2` and `3`–`4`.
 
-**The Frame footer is the one exception.** `FooterActions` buttons are `48` high (`--footer-height`) in a `Modal` and a `Panel`. The <DocsLink id="templates-frame">Frame</DocsLink> footer, including a multi-step task whose footer is the Frame footer, keeps `32` high buttons (`--control-md`). Do not raise them to `48` there.
+**The Frame footer is the one exception.** `FooterActions` buttons are `48` high (`--footer-height`) in a `Modal` and a `Panel`. The <DocsLink id="containers-frame">Frame</DocsLink> footer, including a multi-step task whose footer is the Frame footer, keeps `32` high buttons (`--control-md`). Do not raise them to `48` there.
 
 ### Hug or fill
 
@@ -180,9 +180,9 @@ Buttons fill in only two places: filled tracks inside `FooterActions`, and a sin
 </thead>
 <tbody>
 <tr><td>Page header</td><td><code>default</code> 32; at most one <code>primary</code>, rightmost</td><td><DocsLink id="components-layout-and-structure-page-header">PageHeader</DocsLink></td></tr>
-<tr><td>Card or section header</td><td><code>subtle</code> <code>compact</code> text button and/or <code>subtle</code> icon button</td><td><DocsLink id="templates-card">Card</DocsLink>, <DocsLink id="templates-section">Section</DocsLink></td></tr>
-<tr><td>Table toolbar</td><td><code>compact</code>; <code>subtle</code> secondary, <code>primary</code> rightmost</td><td><DocsLink id="templates-table">Table template</DocsLink></td></tr>
-<tr><td>Table row</td><td><code>subtle</code> icon buttons or one <code>subtle</code> <code>compact</code> text action; never filled</td><td><DocsLink id="templates-table">Table template</DocsLink>, <DocsLink id="components-text-and-data-display-dynamic-table">DynamicTable</DocsLink></td></tr>
+<tr><td>Card or section header</td><td><code>subtle</code> <code>compact</code> text button and/or <code>subtle</code> icon button</td><td><DocsLink id="containers-card">Card</DocsLink>, <DocsLink id="containers-section">Section</DocsLink></td></tr>
+<tr><td>Table toolbar</td><td><code>compact</code>; <code>subtle</code> secondary, <code>primary</code> rightmost</td><td><DocsLink id="containers-table">Table container</DocsLink></td></tr>
+<tr><td>Table row</td><td><code>subtle</code> icon buttons or one <code>subtle</code> <code>compact</code> text action; never filled</td><td><DocsLink id="containers-table">Table container</DocsLink>, <DocsLink id="components-text-and-data-display-dynamic-table">DynamicTable</DocsLink></td></tr>
 <tr><td>Empty state</td><td>centered; <code>default</code> 32 on a page, <code>compact</code> 24 in a card</td><td><DocsLink id="components-messaging-empty-state">EmptyState</DocsLink>, <DocsLink id="patterns-states-empty">Empty</DocsLink></td></tr>
 <tr><td>Banner and Flag</td><td><code>subtle</code> <code>compact</code> text actions after the message</td><td><DocsLink id="components-messaging-banner">Banner</DocsLink>, <DocsLink id="components-messaging-flag">Flag</DocsLink></td></tr>
 <tr><td>Button group</td><td>related actions in a spaced row; items hug their labels</td><td><DocsLink id="components-forms-and-inputs-button-button-group">Button group</DocsLink></td></tr>

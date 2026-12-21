@@ -81,7 +81,7 @@ const emptyStateSlot = (
 );
 
 export default {
-    title: 'Templates/Table',
+    title: 'Containers/Table',
     component: Table,
     tags: ['!dev', '!autodocs'],
     argTypes: {

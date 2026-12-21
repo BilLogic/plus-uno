@@ -10,7 +10,7 @@ One question written for this student or session. It reads the tutor's notes and
 
 ## Built from
 
-- **Templates:** none
+- **Containers:** none
 - **Components:** `AiQuestionBlock`
 - **Patterns:** none
 

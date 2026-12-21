@@ -34,8 +34,8 @@ import { leadersCrossNoOtherPart, markersLevelWithParts } from '@/storybook-docs
 import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-example-asserts.js';
 
 export default {
-    title: 'Templates/Page',
-    id: 'templates-page',
+    title: 'Containers/Page',
+    id: 'containers-page',
     component: Page,
     tags: ['!dev', '!autodocs'],
     argTypes: {

@@ -53,7 +53,7 @@ const settledLayout = (Story) => <MotionPreferenceContext.Provider value><Story 
 
 export default {
     decorators: [settledLayout],
-    title: 'Templates/Section',
+    title: 'Containers/Section',
     component: Section,
     tags: ['!dev', '!autodocs'],
     argTypes: {
@@ -605,7 +605,7 @@ export const Detail = {
 
 /* ------------------------------------------------------ template page */
 /*
- * The Section template page's examples: its types, its header types, the
+ * The Section container page's examples: its types, its header types, the
  * side and the detail, its key states and its width behavior. Each is a
  * live Section of real PLUS components holding tutoring content. Each header
  * is the three rows: the title row with its actions, the views, then Search

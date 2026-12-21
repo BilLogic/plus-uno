@@ -10,7 +10,7 @@ Feedback item: one Doing well or Try next item. Closed, it is one line: the sent
 
 ## Built from
 
-- **Templates:** none
+- **Containers:** none
 - **Components:** `Accordion`, `AiIcon`, `Avatar`, `Button`, `Comment`, `EvidenceBlock`, `FeedbackRating`, `Heading`, `Icon`, `StatusTag`, `Tag`, `TextArea`, `VisuallyHidden`
 - **Patterns:** `Forms`, `Indicators`, `Overflow`
 

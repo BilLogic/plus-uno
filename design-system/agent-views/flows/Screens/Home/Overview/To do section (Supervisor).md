@@ -10,7 +10,7 @@ To do section (Supervisor): the supervisor's list of decisions and jobs, each ro
 
 ## Built from
 
-- **Templates:** `Section`
+- **Containers:** `Section`
 - **Components:** `Avatar`, `Button`, `ButtonItem`, `DateTag`, `DropdownMenu`, `SectionMessage`, `Skeleton`, `Tag`, `Tile`
 - **Patterns:** `Common actions`, `Filtering`
 

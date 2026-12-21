@@ -101,7 +101,7 @@ const FLATTENED = {
 
 const RENAMED_COMPONENTS = {
   'components-labels-tag-smart-tag': 'Components/Labels/Tag/Competency tag',
-  'components-messaging-modal': 'Templates/Modal',
+  'components-messaging-modal': 'Containers/Modal',
   'ai-ai-chat': 'AI UI/Components/AI chat',
 };
 
@@ -316,7 +316,7 @@ test('the renamed and folded docs ids each redirect to a live page', () => {
   const movedFlowIds = new Set(
     flowShelfMoves().flatMap(({ oldTitle, newTitle }) => [toId(oldTitle), toId(newTitle)]),
   );
-  assert.equal(rules.length, 290);
+  assert.equal(rules.length, 299);
   for (const r of rules) {
     if (movedFlowIds.has(r.from) && movedFlowIds.has(r.to)) continue;
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
@@ -432,7 +432,7 @@ test('every retired Modal component story id redirects to a live Dialog or Modal
   };
   const targets = new Set([
     ...exportIds('../design-system/src/components/messaging/Dialog/Dialog.stories.jsx', 'Components/Messaging/Dialog'),
-    ...exportIds('../design-system/src/templates/Modal/Modal.stories.jsx', 'Templates/Modal'),
+    ...exportIds('../design-system/src/templates/Modal/Modal.stories.jsx', 'Containers/Modal'),
   ]);
   const modalRules = storyRules.filter((r) => r.from.startsWith('components-messaging-modal--'));
   assert.equal(modalRules.length, 26);
@@ -450,7 +450,7 @@ test('every retired table-pattern story id redirects to a live Table template or
       .map((m) => storybookId(title, m[1].replace(/([a-z0-9])([A-Z])/g, '$1 $2')));
   };
   const targets = new Set([
-    ...exportIds('../design-system/src/templates/Table/Table.stories.jsx', 'Templates/Table'),
+    ...exportIds('../design-system/src/templates/Table/Table.stories.jsx', 'Containers/Table'),
     ...exportIds('../design-system/src/components/text-and-data-display/Table/TableShell.stories.jsx', 'Components/Text and data display/Table shell'),
   ]);
   const tableRules = storyRules.filter((r) => r.from.startsWith('templates-table--'));
@@ -462,8 +462,15 @@ test('every retired table-pattern story id redirects to a live Table template or
 
 test('historical Modal Backdrop bookmarks land on the Blanket section', () => {
   assert.deepEqual(rules.find((r) => r.from === 'templates-modal-backdrop'), {
-    from: 'templates-modal-backdrop', to: 'templates-modal', anchor: '#blanket',
+    from: 'templates-modal-backdrop', to: 'containers-modal', anchor: '#blanket',
   });
+});
+
+test('every Templates docs id lands on its Containers page after the rename', () => {
+  for (const page of ['overview', 'frame', 'page', 'section', 'card', 'table', 'modal', 'panel', 'popup']) {
+    assert.equal(rules.find((r) => r.from === `templates-${page}`)?.to, `containers-${page}`, `templates-${page} target`);
+    assert.ok(ids.has(`containers-${page}`), `containers-${page} is not a page`);
+  }
 });
 
 test('the retired Form template id lands on the Forms pattern', () => {

@@ -23,7 +23,7 @@ import { StudentsTable } from '@/storybook-docs/lib/view-bar.jsx';
  *   FlagWithActions   a Flag with up to two verbs
  *   FlagUndo          the timed Undo Flag, then the plain "restored" Flag
  *   MustStay          a SectionMessage with dismiss off, by the action it informs
- *   (the Inbox picture is shared with the Panel template: `storybook-docs/lib/inbox-demo.jsx`)
+ *   (the Inbox picture is shared with the Panel container: `storybook-docs/lib/inbox-demo.jsx`)
  *   TierPicture       one Banner at the Frame, Page or Section tier
  *   SeverityRow       the four statuses on SectionMessage
  */

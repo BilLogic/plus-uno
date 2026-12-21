@@ -10,7 +10,7 @@ To do section: the tutor To do list: open items first, then items done this week
 
 ## Built from
 
-- **Templates:** `Section`
+- **Containers:** `Section`
 - **Components:** `Button`, `Icon`, `LinkButton`, `ProgressRing`, `Skeleton`, `Tabs`, `Tile`
 - **Patterns:** `Navigation`
 

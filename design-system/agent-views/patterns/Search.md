@@ -26,7 +26,7 @@ Focus in the field opens the panel. With no text it lists recent searches; while
 
 ## Basic search
 
-The field alone. Typing runs nothing; Enter runs the search and a results page takes over. That page is its own template, outside this pattern.
+The field alone. Typing runs nothing; Enter runs the search and a results page takes over. That results page sits outside this pattern.
 
 ## Scope filter and placement
 

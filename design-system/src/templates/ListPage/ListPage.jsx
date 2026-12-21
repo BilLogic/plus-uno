@@ -10,7 +10,7 @@ const ROWS = [
 /**
  * ListPage: the registry's starter page. A Frame holding a Page whose
  * PageHeader is the h1, with the area's one action beside the title, over a
- * Table template: a Section whose header names the list, holding the table. An area page has no breadcrumb; that trail appears only after drilling
+ * Table container: a Section whose header names the list, holding the table. An area page has no breadcrumb; that trail appears only after drilling
  * into a record. Copy it, then replace the rows and the sidebar with the
  * product's own.
  */

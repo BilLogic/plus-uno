@@ -54,7 +54,7 @@ Every embodiment, including Slack.
 ### Code authoring — IDE only
 
 6, 10. **Tokens and the `@/components` barrel** (`tokens-over-literals`, `no-deep-imports`): a token for every color, spacing, type, radius and elevation value; components from the barrel. `npm run check:ds-usage` enforces both (`docs/engineering/ds-usage-rules.md`).
-7. **Templates** (`templates-first`): a screen starts from a template, each choice from its pattern, built in stages (`design-system/guidelines/overview.md`).
+7. **Containers** (`templates-first`): a screen starts from a container, each choice from its pattern, built in stages (`design-system/guidelines/overview.md`).
 8. **Figma work** (`Figma-registries-are-law`) — a link, implement-design, design-to-code or code write-back to Figma — loads `design-system/figma/component-registry.json` and `token-registry.json` first (`design-system/guidelines/figma/registry-load-gate.md`), then `mcp-guide.md` beside it.
 9. **Packages** (`never-install-without-approval`): ask before installing one.
 11. **Generated files** (`no-hand-edited-generated-files`) are regenerated from source; `npm run check:harness` names the stale one (`docs/engineering/setup.md` § The harness gate).

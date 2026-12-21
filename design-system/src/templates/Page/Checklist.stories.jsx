@@ -16,7 +16,7 @@ import { CHECKLIST_FRAME_STAGE, ChecklistInPage, ChecklistInSidebar, ChecklistOn
  * Run: npx vitest run --project=storybook design-system/src/templates/Page/Checklist.stories.jsx
  */
 export default {
-    title: 'Templates/Page/Checklist',
+    title: 'Containers/Page/Checklist',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'padded' },
 };
