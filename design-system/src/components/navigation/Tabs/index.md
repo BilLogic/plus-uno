@@ -249,7 +249,7 @@ Implemented as `Panel`.
 
 ## Behavior
 
-ui-sdk: `react/tabs`. Composes: `CountTag`, `DropdownMenu`, `Icon`.
+ui-sdk: `react/menu`, `react/primitive`, `react/tabs`. Composes: `CountTag`, `DropdownMenu`, `Icon`.
 Events: `onValueChange`, `onSelect`.
 
 ## Tokens touched

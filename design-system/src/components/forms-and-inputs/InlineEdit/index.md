@@ -173,7 +173,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-No ui-sdk part of its own. Composes: `IconButton`.
+ui-sdk: `react/field`. Composes: `IconButton`.
 Agent layer `inline-edit`: state `label`, `value`, `draft`, `editing`, `saving`, `error`; actions `edit`, `change`, `confirm`, `cancel`.
 Events: `onConfirm`, `onCancel`, `onEdit`.
 

@@ -172,7 +172,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/otp-input`. Composes: `Spinner`.
+ui-sdk: `react/field`, `react/otp-input`. Composes: `Spinner`.
 Agent layer `one-time-code`: state `field`, `length`, `entered`, `required`, `invalid`, `isLoading`.
 States: `required`, `disabled`, `invalid`, `isLoading`.
 Events: `onValueChange`, `onValueCommit`.

@@ -194,7 +194,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-No ui-sdk part of its own. Composes: `DatePicker`, `TimePicker`.
+ui-sdk: `react/field`. Composes: `DatePicker`, `TimePicker`.
 States: `required`, `disabled`, `readOnly`, `invalid`, `isValid`.
 Events: `onValueChange`, `onChange`, `onFocus`, `onBlur`.
 

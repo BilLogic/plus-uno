@@ -103,7 +103,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-No ui-sdk part of its own. Composes: `Button`, `TextArea`, `VisuallyHidden`.
+No ui-sdk part of its own, agent layer only. Composes: `Button`, `TextArea`, `VisuallyHidden`.
 Agent layer `feedback-rating`: state `label`, `rating`, `comment`, `asking`; actions `setRating`.
 Events: `onFeedback`.
 

@@ -171,7 +171,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/rating`. Composes: `Icon`.
+ui-sdk: `react/field`, `react/rating`. Composes: `Icon`.
 States: `required`, `disabled`.
 Events: `onValueChange`, `onChange`.
 

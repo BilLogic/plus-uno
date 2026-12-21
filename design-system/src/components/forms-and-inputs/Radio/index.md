@@ -185,7 +185,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/radio`.
+ui-sdk: `react/field`, `react/radio`.
 States: `checked`, `defaultChecked`, `invalid`, `disabled`, `readOnly`, `required`.
 Events: `onCheckedChange`, `onChange`, `onFocus`, `onBlur`, `onClick`.
 

@@ -120,7 +120,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 
 ## Behavior
 
-No ui-sdk part of its own. Composes: `IconButton`, `VisuallyHidden`.
+No ui-sdk part of its own, agent layer only. Composes: `IconButton`, `VisuallyHidden`.
 Agent layer `notification-item`: state `unread`, `href`; actions `open`, `markRead`.
 Events: `onMarkRead`, `onClick`, `onPointerEnter`, `onPointerLeave`.
 

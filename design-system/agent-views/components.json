@@ -476,6 +476,7 @@
       "behavior": {
         "parts": [
           "react/dialog",
+          "react/primitive",
           "react/scroll-area"
         ],
         "uses": [
@@ -755,7 +756,9 @@
         "--stack-sm"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/collapsible"
+        ],
         "uses": [
           "AiIcon"
         ],
@@ -1546,7 +1549,10 @@
         "Overflow"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/menu",
+          "react/primitive"
+        ],
         "uses": [
           "DropdownMenu"
         ],
@@ -2372,7 +2378,9 @@
         "RangeMode"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/calendar"
+        ],
         "uses": [],
         "agent": [],
         "states": [
@@ -3108,7 +3116,10 @@
       ],
       "behavior": {
         "parts": [
-          "react/listbox"
+          "react/field",
+          "react/listbox",
+          "react/popover",
+          "react/primitive"
         ],
         "uses": [
           "Icon"
@@ -3577,7 +3588,8 @@
       ],
       "behavior": {
         "parts": [
-          "react/checkbox"
+          "react/checkbox",
+          "react/field"
         ],
         "uses": [],
         "agent": [],
@@ -4546,7 +4558,9 @@
       ],
       "behavior": {
         "parts": [
-          "react/color-picker"
+          "react/color",
+          "react/color-picker",
+          "react/field"
         ],
         "uses": [
           "Button",
@@ -5526,6 +5540,10 @@
       ],
       "behavior": {
         "parts": [
+          "react/calendar",
+          "react/field",
+          "react/popover",
+          "react/primitive",
           "react/radio"
         ],
         "uses": [
@@ -6089,7 +6107,9 @@
         "--type-weight-medium"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/field"
+        ],
         "uses": [
           "DatePicker",
           "TimePicker"
@@ -6626,7 +6646,8 @@
       ],
       "behavior": {
         "parts": [
-          "react/menu"
+          "react/menu",
+          "react/primitive"
         ],
         "uses": [
           "Button",
@@ -8175,7 +8196,9 @@
         "--type-weight-medium"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/field"
+        ],
         "uses": [
           "Button",
           "Icon"
@@ -9369,7 +9392,8 @@
       ],
       "behavior": {
         "parts": [
-          "react/dialog"
+          "react/dialog",
+          "react/primitive"
         ],
         "uses": [
           "Breadcrumb",
@@ -10607,7 +10631,9 @@
         "--stack-sm"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/field"
+        ],
         "uses": [
           "IconButton"
         ],
@@ -11950,7 +11976,8 @@
       ],
       "behavior": {
         "parts": [
-          "react/dialog"
+          "react/dialog",
+          "react/primitive"
         ],
         "uses": [
           "Dialog"
@@ -12136,7 +12163,8 @@
       "behavior": {
         "parts": [
           "react/collapsible",
-          "react/navigation-menu"
+          "react/navigation-menu",
+          "react/primitive"
         ],
         "uses": [
           "Button",
@@ -12685,6 +12713,7 @@
       ],
       "behavior": {
         "parts": [
+          "react/field",
           "react/otp-input"
         ],
         "uses": [
@@ -13304,7 +13333,8 @@
       ],
       "behavior": {
         "parts": [
-          "react/dialog"
+          "react/dialog",
+          "react/primitive"
         ],
         "uses": [
           "Heading",
@@ -13572,7 +13602,8 @@
       "behavior": {
         "parts": [
           "react/hover-card",
-          "react/popover"
+          "react/popover",
+          "react/primitive"
         ],
         "uses": [],
         "agent": [],
@@ -13796,7 +13827,10 @@
       "behavior": {
         "parts": [
           "react/combobox",
-          "react/listbox"
+          "react/field",
+          "react/listbox",
+          "react/primitive",
+          "react/select"
         ],
         "uses": [
           "FilterButton",
@@ -14631,6 +14665,8 @@
       ],
       "behavior": {
         "parts": [
+          "react/field",
+          "react/primitive",
           "react/trigger-menu"
         ],
         "uses": [
@@ -15108,6 +15144,7 @@
       ],
       "behavior": {
         "parts": [
+          "react/field",
           "react/radio"
         ],
         "uses": [],
@@ -15579,6 +15616,7 @@
       ],
       "behavior": {
         "parts": [
+          "react/field",
           "react/slider"
         ],
         "uses": [],
@@ -15799,6 +15837,7 @@
       ],
       "behavior": {
         "parts": [
+          "react/field",
           "react/rating"
         ],
         "uses": [
@@ -16028,6 +16067,8 @@
       ],
       "behavior": {
         "parts": [
+          "react/menu",
+          "react/primitive",
           "react/toolbar"
         ],
         "uses": [
@@ -16534,7 +16575,9 @@
         "parts": [
           "core/text-match",
           "react/autocomplete",
-          "react/input"
+          "react/field",
+          "react/input",
+          "react/primitive"
         ],
         "uses": [
           "Icon",
@@ -16971,7 +17014,8 @@
       ],
       "behavior": {
         "parts": [
-          "react/collapsible"
+          "react/collapsible",
+          "react/primitive"
         ],
         "uses": [
           "Button",
@@ -17861,6 +17905,9 @@
       "behavior": {
         "parts": [
           "react/combobox",
+          "react/field",
+          "react/listbox",
+          "react/primitive",
           "react/select"
         ],
         "uses": [
@@ -19196,7 +19243,8 @@
       ],
       "behavior": {
         "parts": [
-          "react/popover"
+          "react/popover",
+          "react/primitive"
         ],
         "uses": [
           "Button",
@@ -20324,6 +20372,8 @@
       ],
       "behavior": {
         "parts": [
+          "react/menu",
+          "react/primitive",
           "react/tabs"
         ],
         "uses": [
@@ -20900,7 +20950,10 @@
         "--stack-md"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/menu",
+          "react/primitive"
+        ],
         "uses": [
           "DropdownMenu",
           "Icon",
@@ -21249,7 +21302,11 @@
       "behavior": {
         "parts": [
           "react/combobox",
-          "react/listbox"
+          "react/field",
+          "react/listbox",
+          "react/popover",
+          "react/primitive",
+          "react/select"
         ],
         "uses": [
           "Icon",
@@ -21605,6 +21662,7 @@
       ],
       "behavior": {
         "parts": [
+          "react/field",
           "react/textarea"
         ],
         "uses": [
@@ -22014,6 +22072,7 @@
       ],
       "behavior": {
         "parts": [
+          "react/field",
           "react/input",
           "react/number-input",
           "react/password-input"
@@ -22952,6 +23011,7 @@
       ],
       "behavior": {
         "parts": [
+          "react/primitive",
           "react/tooltip"
         ],
         "uses": [],
@@ -23375,6 +23435,9 @@
       ],
       "behavior": {
         "parts": [
+          "react/field",
+          "react/popover",
+          "react/primitive",
           "react/tree"
         ],
         "uses": [

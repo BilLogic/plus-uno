@@ -280,7 +280,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/collapsible`. Composes: `Button`, `Card`, `FilterButton`, `Icon`, `IconButton`, `Skeleton`.
+ui-sdk: `react/collapsible`, `react/primitive`. Composes: `Button`, `Card`, `FilterButton`, `Icon`, `IconButton`, `Skeleton`.
 States: `isLoading`.
 Events: `onClearAll`, `onOpenFilters`, `onDetailOpenChange`.
 

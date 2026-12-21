@@ -158,7 +158,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/color-picker`. Composes: `Button`, `Icon`, `Popup`, `Separator`.
+ui-sdk: `react/color`, `react/color-picker`, `react/field`. Composes: `Button`, `Icon`, `Popup`, `Separator`.
 Agent layer `color-field`: state `field`, `value`, `color`, `presets`, `open`, `disabled`, `invalid`.
 States: `invalid`, `disabled`, `open`, `defaultOpen`.
 Events: `onValueChange`, `onValueCommit`, `onOpenChange`.

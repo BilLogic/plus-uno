@@ -207,7 +207,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/checkbox`.
+ui-sdk: `react/checkbox`, `react/field`.
 States: `checked`, `defaultChecked`, `isIndeterminate`, `invalid`, `disabled`, `readOnly`, `required`.
 Events: `onCheckedChange`, `onChange`, `onFocus`, `onBlur`, `onClick`.
 

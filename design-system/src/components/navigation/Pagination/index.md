@@ -223,7 +223,7 @@ Implemented as `PaginationNavigator`.
 
 ## Behavior
 
-No ui-sdk part of its own. Composes: `Icon`.
+No ui-sdk part of its own, agent layer only. Composes: `Icon`.
 Agent layer `pagination`: state `page`, `pageCount`; actions `setPage`, `next`, `previous`.
 Events: `onPageChange`.
 

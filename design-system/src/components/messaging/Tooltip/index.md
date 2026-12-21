@@ -204,7 +204,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/tooltip`.
+ui-sdk: `react/primitive`, `react/tooltip`.
 States: `open`, `show`.
 
 ## Tokens touched
