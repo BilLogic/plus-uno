@@ -6,19 +6,24 @@ import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 import * as PageStories from './Page.stories.jsx';
 import * as PageHeaderStories from '../../components/layout-and-structure/PageHeader/PageHeader.stories.jsx';
 import * as ReferenceScreenStories from './ReferenceScreens.stories.jsx';
-import { Breadcrumb, Button, HeadingContextProvider, PageHeader, Tabs } from '@/components';
 import {
     AddInTitleRow,
     AddTwice,
     AreaPageTitleAlone,
     BreadcrumbOnAreaPage,
     CODE,
+    EveryHeaderPartOn,
     HeaderIsTheH1,
+    NestedPageWithBreadcrumb,
+    NestedPageWithoutBreadcrumb,
     OneLineDescription,
     OneTabSystem,
     ParagraphUnderTitle,
     SectionsAsTitles,
+    ShortPageTitle,
+    TitleAndOneAction,
     TwoTabSystems,
+    WrappingPageTitle,
 } from './PageCases.jsx';
 import * as HeadingOutlineStories from '../HeadingOutline.stories.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
@@ -490,17 +495,11 @@ Which tier a message belongs to: the <DocsLink id="patterns-notifications">Notif
 Breadcrumbs tell the person where they are; on a page two levels down they are the way back.
 
 <DoDontPair
-    doExample={
-        <HeadingContextProvider value={2}>
-            <PageHeader breadcrumbs={<Breadcrumb items={trail} label="Breadcrumbs, nested page" />} title="Session notes" />
-        </HeadingContextProvider>
-    }
+    doExample={<NestedPageWithBreadcrumb />}
+    doCode={CODE.NestedPageWithBreadcrumb}
     doCaption="Breadcrumbs on a nested page."
-    dontExample={
-        <HeadingContextProvider value={2}>
-            <PageHeader title="Session notes" />
-        </HeadingContextProvider>
-    }
+    dontExample={<NestedPageWithoutBreadcrumb />}
+    dontCode={CODE.NestedPageWithoutBreadcrumb}
     dontCaption="Nested page with no way back."
 />
 
@@ -509,17 +508,11 @@ Breadcrumbs tell the person where they are; on a page two levels down they are t
 The title shares a row with actions, so it has to stay on one line.
 
 <DoDontPair
-    doExample={
-        <HeadingContextProvider value={2}>
-            <PageHeader title="Sessions" actions={<Button appearance="primary" text="Schedule" />} />
-        </HeadingContextProvider>
-    }
+    doExample={<ShortPageTitle />}
+    doCode={CODE.ShortPageTitle}
     doCaption="A short noun."
-    dontExample={
-        <HeadingContextProvider value={2}>
-            <PageHeader title="All of the sessions you have scheduled this semester" actions={<Button appearance="primary" text="Schedule" />} />
-        </HeadingContextProvider>
-    }
+    dontExample={<WrappingPageTitle />}
+    dontCode={CODE.WrappingPageTitle}
     dontCaption="A title that wraps and pushes actions down."
 />
 
@@ -528,22 +521,11 @@ The title shares a row with actions, so it has to stay on one line.
 Every extra row pushes content down; add a part only when the page uses it.
 
 <DoDontPair
-    doExample={
-        <HeadingContextProvider value={2}>
-            <PageHeader title="Session plans" actions={<Button appearance="primary" text="New plan" />} />
-        </HeadingContextProvider>
-    }
+    doExample={<TitleAndOneAction />}
+    doCode={CODE.TitleAndOneAction}
     doCaption="Title and one action."
-    dontExample={
-        <HeadingContextProvider value={2}>
-            <PageHeader
-                breadcrumbs={<Breadcrumb items={[{ text: 'Home', href: '#' }]} label="Breadcrumbs, every part" />}
-                title="Session plans"
-                actions={<Button appearance="primary" text="New plan" />}
-                bottomBar={<Tabs defaultActiveKey="all"><Tabs.Tab eventKey="all">All</Tabs.Tab><Tabs.Tab eventKey="mine">Mine</Tabs.Tab><Tabs.Tab eventKey="shared">Shared</Tabs.Tab></Tabs>}
-            />
-        </HeadingContextProvider>
-    }
+    dontExample={<EveryHeaderPartOn />}
+    dontCode={CODE.EveryHeaderPartOn}
     dontCaption="Breadcrumbs, actions and bottom bar all on."
 />
 

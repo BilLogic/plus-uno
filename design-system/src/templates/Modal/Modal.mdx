@@ -6,7 +6,7 @@ import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 import * as ModalStories from './Modal.stories.jsx';
 import * as DialogStories from '../../components/messaging/Dialog/Dialog.stories.jsx';
 import * as HeadingOutlineStories from '../HeadingOutline.stories.jsx';
-import { Dialog, DIALOG_WIDTHS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS } from '@/components';
+import { DIALOG_WIDTHS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS } from '@/components';
 import { DocsCanvasShell, DsCanvasQuiet } from '@/storybook-docs/ds-docs-layout.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 import {
@@ -14,7 +14,6 @@ import {
     DocsInteractivePlayground,
     DocsTable,
     DoDontPair,
-    FigureScreen,
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
 import { PlannedTag, TypeCard, TypeGrid } from '@/storybook-docs/lib/template-page.jsx';
@@ -28,6 +27,14 @@ import {
     ConfirmNarrow,
     ConfirmsInside,
     ConfirmWide,
+    DialogDividersScrolling,
+    DialogDividersShortBody,
+    DialogWidthMatchesContent,
+    DialogWidthTooWide,
+    DialogWithCloseButton,
+    DialogWithFooterAction,
+    DialogWithoutCloseButton,
+    DialogWithoutFooterAction,
     ModalOnModal,
 } from './ModalCases.jsx';
 
@@ -669,9 +676,11 @@ A short confirmation takes `6-col`, a short form `8-col`, a table or an editor
 screen.
 
 <DoDontPair
-    doExample={<FigureScreen><Dialog width="6-col" title="Remove this session?" body="The student is told it was canceled." secondaryButton={{ text: 'Keep session' }} primaryButton={{ text: 'Remove', appearance: 'danger' }} onClose={() => {}} /></FigureScreen>}
+    doExample={<DialogWidthMatchesContent />}
+    doCode={CODE.DialogWidthMatchesContent}
     doCaption="The narrowest step for a short question."
-    dontExample={<FigureScreen><Dialog width="10-col" title="Remove this session?" body="The student is told it was canceled." secondaryButton={{ text: 'Keep session' }} primaryButton={{ text: 'Remove', appearance: 'danger' }} onClose={() => {}} /></FigureScreen>}
+    dontExample={<DialogWidthTooWide />}
+    dontCode={CODE.DialogWidthTooWide}
     dontCaption="The widest step around one sentence."
 />
 
@@ -681,9 +690,11 @@ An informational `Dialog` keeps its close button; `showCloseButton={false}` is
 for a decision that has to be answered from the footer.
 
 <DoDontPair
-    doExample={<FigureScreen><Dialog title="Session details" description="Monday, 4:00 PM" body="Lincoln Middle with Jordan, 45 minutes." primaryButton={{ text: 'Done' }} onClose={() => {}} /></FigureScreen>}
+    doExample={<DialogWithCloseButton />}
+    doCode={CODE.DialogWithCloseButton}
     doCaption="Close stays on an informational dialog."
-    dontExample={<FigureScreen><Dialog showCloseButton={false} title="Session details" description="Monday, 4:00 PM" body="Lincoln Middle with Jordan, 45 minutes." primaryButton={{ text: 'Done' }} onClose={() => {}} /></FigureScreen>}
+    dontExample={<DialogWithoutCloseButton />}
+    dontCode={CODE.DialogWithoutCloseButton}
     dontCaption="No way out of an informational dialog."
 />
 
@@ -693,9 +704,11 @@ The rules mark where the header and footer stay put while the body scrolls; a
 short body reads cleaner without them.
 
 <DoDontPair
-    doExample={<FigureScreen short><Dialog dividers title="Session notes" body={longBody} primaryButton={{ text: 'Done' }} onClose={() => {}} /></FigureScreen>}
+    doExample={<DialogDividersScrolling />}
+    doCode={CODE.DialogDividersScrolling}
     doCaption="Dividers around a scrolling body."
-    dontExample={<FigureScreen short><Dialog dividers title="Session notes" body="One short note." primaryButton={{ text: 'Done' }} onClose={() => {}} /></FigureScreen>}
+    dontExample={<DialogDividersShortBody />}
+    dontCode={CODE.DialogDividersShortBody}
     dontCaption="Dividers around a short body."
 />
 
@@ -706,9 +719,11 @@ short body reads cleaner without them.
 objects and the component renders the `FooterActions` pair.
 
 <DoDontPair
-    doExample={<FigureScreen><Dialog title="Remove this session?" body="The student is told it was canceled." secondaryButton={{ text: 'Keep session' }} primaryButton={{ text: 'Remove', appearance: 'danger' }} onClose={() => {}} /></FigureScreen>}
+    doExample={<DialogWithFooterAction />}
+    doCode={CODE.DialogWithFooterAction}
     doCaption="A confirm dialog passes primaryButton for its decision."
-    dontExample={<FigureScreen><Dialog title="Remove this session?" body="The student is told it was canceled." onClose={() => {}} /></FigureScreen>}
+    dontExample={<DialogWithoutFooterAction />}
+    dontCode={CODE.DialogWithoutFooterAction}
     dontCaption="A confirm dialog with no footer action."
 />
 

@@ -206,6 +206,14 @@ describe('Modal live do and dont examples', () => {
             'ButtonInBody',
             'StepsWithBackAndNext',
             'NumberedTabsAsSteps',
+            'DialogWidthMatchesContent',
+            'DialogWidthTooWide',
+            'DialogWithCloseButton',
+            'DialogWithoutCloseButton',
+            'DialogDividersScrolling',
+            'DialogDividersShortBody',
+            'DialogWithFooterAction',
+            'DialogWithoutFooterAction',
         ]);
     });
 });

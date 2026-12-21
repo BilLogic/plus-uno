@@ -7,7 +7,6 @@ import * as TableStories from './Table.stories.jsx';
 import * as StaticTableStories from '../../components/text-and-data-display/StaticTable/StaticTable.stories.jsx';
 import * as DynamicTableStories from '../../components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx';
 import * as TreeTableStories from '../../components/text-and-data-display/TreeTable/TreeTable.stories.jsx';
-import { DynamicTable, StaticTable, TreeTable } from '@/components';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 import {
@@ -15,16 +14,33 @@ import {
     DocsInteractivePlayground,
     DocsTable,
     DoDontPair,
-    FigureStack,
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
 import {
+    ClientPagedLongList,
+    ConsistentTreeColumns,
+    DroppedTreeColumns,
     DynamicRoster,
+    EveryCellEmphasized,
+    ExpandOnPlainRowPress,
+    ExpandOnRowWithLink,
     PlainTable,
     FramedTable,
+    HelpfulEmptyTable,
+    LazyLoadedTree,
+    LeftAlignedNumbers,
+    MissingLoadChildren,
+    MissingSortKeyColumn,
+    RightAlignedNumbers,
     RosterAsStatic,
+    ServerPagedTable,
+    SingleLineTruncatedCell,
+    SingleTitleColumn,
+    SortableKeyColumn,
     TreeHierarchy,
     TreeAsExpandable,
+    VagueEmptyTable,
+    WrappedTableCell,
     CODE,
 } from './TableCases.jsx';
 
@@ -747,18 +763,22 @@ Row states are layered over each cell's fill, never swapped for it.
 ### Right-align numbers.
 
 <DoDontPair
-    doExample={<StaticTable headers={rosterHeaders} rows={[['Jul 3', 'Priya Nair', { content: '$32.00', align: 'number' }], ['Jul 9', 'Marcus Lee', { content: '$6.50', align: 'number' }]]} />}
+    doExample={<RightAlignedNumbers />}
+    doCode={CODE.RightAlignedNumbers}
     doCaption="Numbers align by their digits, so the amounts line up."
-    dontExample={<StaticTable headers={[{ text: 'Session date', width: '30%' }, { text: 'Student', width: '40%' }, { text: 'Amount', width: '30%' }]} rows={[['Jul 3', 'Priya Nair', '$32.00'], ['Jul 9', 'Marcus Lee', '$6.50']]} />}
+    dontExample={<LeftAlignedNumbers />}
+    dontCode={CODE.LeftAlignedNumbers}
     dontCaption="Left-aligned numbers do not line up."
 />
 
 ### Name the record in one column.
 
 <DoDontPair
-    doExample={<StaticTable headers={rosterHeaders} titleColumn={1} rows={[['Jul 3', 'Priya Nair', { content: '$32.00', align: 'number' }], ['Jul 9', 'Marcus Lee', { content: '$6.50', align: 'number' }]]} />}
+    doExample={<SingleTitleColumn />}
+    doCode={CODE.SingleTitleColumn}
     doCaption={<><code>titleColumn</code> marks the one column that names the row.</>}
-    dontExample={<StaticTable headers={rosterHeaders} rows={[[{ content: 'Jul 3', emphasis: 'title' }, { content: 'Priya Nair', emphasis: 'title' }, { content: '$32.00', align: 'number', emphasis: 'title' }]]} />}
+    dontExample={<EveryCellEmphasized />}
+    dontCode={CODE.EveryCellEmphasized}
     dontCaption="Emphasis on every cell, so nothing stands out."
 />
 
@@ -769,9 +789,11 @@ The Tooltip is on only while the cell is clipped, and the row keeps its height. 
 ### Keep a cell to one line.
 
 <DoDontPair
-    doExample={<FigureStack width="narrow"><StaticTable headers={[{ text: 'Student' }, { text: 'Note' }]} rows={[['Priya Nair', 'Needs a longer session on fractions and ratios this week']]} /></FigureStack>}
+    doExample={<SingleLineTruncatedCell />}
+    doCode={CODE.SingleLineTruncatedCell}
     doCaption="Long text truncates with an ellipsis and shows in full in a tooltip."
-    dontExample={<FigureStack width="narrow"><StaticTable headers={[{ text: 'Student' }, { text: 'Note' }]} rows={[['Priya Nair', { content: 'Needs a longer session on fractions and ratios this week', overflow: 'wrap' }]]} /></FigureStack>}
+    dontExample={<WrappedTableCell />}
+    dontCode={CODE.WrappedTableCell}
     dontCaption="Every cell wrapped, so rows grow uneven."
 />
 
@@ -780,9 +802,11 @@ The Tooltip is on only while the cell is clipped, and the row keeps its height. 
 A date needs a key that sorts, such as `20261024`, and its readable text as `content`.
 
 <DoDontPair
-    doExample={<DynamicTable head={sortHead} rows={keyedRows} label="Sessions" defaultSortKey="date" defaultSortOrder="ascending" />}
+    doExample={<SortableKeyColumn />}
+    doCode={CODE.SortableKeyColumn}
     doCaption="A key per cell sorts chronologically rather than alphabetically."
-    dontExample={<DynamicTable head={sortHead} rows={plainRows} label="Sessions" defaultSortKey="date" defaultSortOrder="ascending" />}
+    dontExample={<MissingSortKeyColumn />}
+    dontCode={CODE.MissingSortKeyColumn}
     dontCaption="No key, so the formatted strings sort alphabetically instead."
 />
 
@@ -791,9 +815,11 @@ A date needs a key that sorts, such as `20261024`, and its readable text as `con
 `empty` and `no results` replace the whole table (header row, footer and pagination included) with `EmptyState`. Word the message with `emptyView`.
 
 <DoDontPair
-    doExample={<DynamicTable head={sortHead} rows={[]} label="Sessions" emptyView="No sessions yet. They appear here once one is booked." />}
+    doExample={<HelpfulEmptyTable />}
+    doCode={CODE.HelpfulEmptyTable}
     doCaption="A message that says what is missing and what happens next."
-    dontExample={<DynamicTable head={sortHead} rows={[]} label="Sessions" emptyView="No data" />}
+    dontExample={<VagueEmptyTable />}
+    dontCode={CODE.VagueEmptyTable}
     dontCaption="No data, with no hint of why."
 />
 
@@ -806,27 +832,33 @@ The table shows one page and never grows with the list. A cell longer than its c
 With `totalRows`, `rows` is the current page only (`rowsPerPage`), and the footer counts against the total.
 
 <DoDontPair
-    doExample={<DynamicTable head={sortHead} rows={keyedRows} label="Sessions" rowsPerPage={3} totalRows={8500} />}
+    doExample={<ServerPagedTable />}
+    doCode={CODE.ServerPagedTable}
     doCaption="One page of rows, counted against the total."
-    dontExample={<DynamicTable head={sortHead} rows={keyedRows} label="Sessions" rowsPerPage={3} />}
+    dontExample={<ClientPagedLongList />}
+    dontCode={CODE.ClientPagedLongList}
     dontCaption="The whole list loaded to page on the screen, when it is thousands of rows."
 />
 
 ### Keep every column at every level.
 
 <DoDontPair
-    doExample={<TreeTable head={treeHead} items={treeItems} label="Schools" defaultExpandedIds={['a']} />}
+    doExample={<ConsistentTreeColumns />}
+    doCode={CODE.ConsistentTreeColumns}
     doCaption="Each level indents one step and keeps both columns."
-    dontExample={<TreeTable head={treeHead} items={[{ id: 'a', cells: [{ content: 'Lincoln Middle' }], children: [{ id: 'a1', cells: [{ content: 'Grade 7 · Math' }] }] }]} label="Schools" defaultExpandedIds={['a']} />}
+    dontExample={<DroppedTreeColumns />}
+    dontCode={CODE.DroppedTreeColumns}
     dontCaption="Levels that drop a column, so the type column goes ragged."
 />
 
 ### Load children late for a long tree.
 
 <DoDontPair
-    doExample={<TreeTable head={treeHead} items={lazyItems} label="Schools" loadChildren={() => [{ id: 'b1', cells: [{ content: 'Kindergarten · Reading' }, { content: 'Class' }] }]} />}
+    doExample={<LazyLoadedTree />}
+    doCode={CODE.LazyLoadedTree}
     doCaption={<><code>hasChildren</code> with <code>loadChildren</code> fetches a branch the first time it opens.</>}
-    dontExample={<TreeTable head={treeHead} items={lazyItems} label="Schools" />}
+    dontExample={<MissingLoadChildren />}
+    dontCode={CODE.MissingLoadChildren}
     dontCaption={<><code>hasChildren</code> with nothing to load them, so the branch opens onto the empty message.</>}
 />
 
@@ -835,9 +867,11 @@ With `totalRows`, `rows` is the current page only (`rowsPerPage`), and the foote
 `shouldExpandOnClick` never fires from a button or link in the row. A row that carries controls reads better with the chevron alone.
 
 <DoDontPair
-    doExample={<TreeTable head={treeHead} items={treeItems} label="Schools" shouldExpandOnClick />}
+    doExample={<ExpandOnPlainRowPress />}
+    doCode={CODE.ExpandOnPlainRowPress}
     doCaption="A row of plain text opens on a press anywhere."
-    dontExample={<TreeTable head={treeHead} items={[{ id: 'a', cells: [{ content: <a key="l" href="#schools">Lincoln Middle</a> }, { content: 'School' }], children: [{ id: 'a1', cells: [{ content: 'Grade 7 · Math' }, { content: 'Class' }] }] }]} label="Schools" shouldExpandOnClick />}
+    dontExample={<ExpandOnRowWithLink />}
+    dontCode={CODE.ExpandOnRowWithLink}
     dontCaption="A link in the row, where a press means two things."
 />
 

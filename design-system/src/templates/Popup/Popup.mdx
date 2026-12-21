@@ -8,7 +8,7 @@ import * as PopupComponentStories from '../../components/overlays-and-layering/P
 import * as PopupDismissalStories from '../../components/overlays-and-layering/PopupDismissal.stories.jsx';
 import * as PopupBehaviorStories from '../../components/overlays-and-layering/PopupFamily.stories.jsx';
 import * as HeadingOutlineStories from '../HeadingOutline.stories.jsx';
-import { Popup, POPUP_WIDTH_PX } from '@/components';
+import { POPUP_WIDTH_PX } from '@/components';
 import { MODAL_WIDTH_SCREENS } from '@/templates';
 import { DocsCanvasShell, DsCanvasQuiet } from '@/storybook-docs/ds-docs-layout.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
@@ -19,13 +19,15 @@ import {
     DoDontPair,
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
-import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
 import { PlannedTag, TypeCard, TypeGrid } from '@/storybook-docs/lib/template-page.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 import {
     AsWideAsTrigger,
     AtCap,
     CODE,
+    DescriptivePopupTrigger,
+    DivTriggerPopup,
+    LongPopupBody,
     LongReadInPopup,
     EndAligned,
     FieldsInModalCase,
@@ -33,7 +35,10 @@ import {
     NarrowerThanTrigger,
     OneFlatMenu,
     PopupBesidePopup,
+    ShortPopupBody,
     StartAlignedAtEnd,
+    StringTriggerPopup,
+    VaguePopupTrigger,
 } from './PopupCases.jsx';
 
 export const foldedFigmaMeta = {
@@ -600,9 +605,11 @@ When a list applies, and the words Clear and Reset filters: <DocsLink id="patter
 ```
 
 <DoDontPair
-    doExample={<Popup trigger="What is this?">A short definition.</Popup>}
+    doExample={<StringTriggerPopup />}
+    doCode={CODE.StringTriggerPopup}
     doCaption="A string trigger becomes a real button, named by its own text."
-    dontExample={<Popup trigger={<div>What is this?</div>}>A short definition.</Popup>}
+    dontExample={<DivTriggerPopup />}
+    dontCode={CODE.DivTriggerPopup}
     dontCaption="A div is not a control: it has no role and no keyboard behavior."
 />
 
@@ -616,18 +623,22 @@ must be read is content that has to stay put while it is read.
 ### Keep the Popup body short, and keep forms out.
 
 <DoDontPair
-    doExample={<DocsOverlayBoundary fit={false} containHeight><Popup open title="Session 12" trigger="Session details" placement="bottom">Ran 45 minutes over.</Popup></DocsOverlayBoundary>}
+    doExample={<ShortPopupBody />}
+    doCode={CODE.ShortPopupBody}
     doCaption="A short noun phrase for the title and one sentence for the body."
-    dontExample={<DocsOverlayBoundary fit={false} containHeight><Popup open title="Do you want to change the session length?" trigger="Session details" placement="bottom">Pick a new length for this session and for every session after it, then add a note for the tutor explaining why the change was made.</Popup></DocsOverlayBoundary>}
+    dontExample={<LongPopupBody />}
+    dontCode={CODE.LongPopupBody}
     dontCaption="A question for a title and a paragraph for a body."
 />
 
 ### Name the Popup trigger for what it opens.
 
 <DoDontPair
-    doExample={<Popup trigger="What is this?">A short definition.</Popup>}
+    doExample={<DescriptivePopupTrigger />}
+    doCode={CODE.DescriptivePopupTrigger}
     doCaption="Says what is behind it."
-    dontExample={<Popup trigger="Click here">A short definition.</Popup>}
+    dontExample={<VaguePopupTrigger />}
+    dontCode={CODE.VaguePopupTrigger}
     dontCaption="Says nothing about what opens, and reads as nothing in a list of links."
 />
 

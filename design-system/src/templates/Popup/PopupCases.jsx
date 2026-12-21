@@ -42,6 +42,12 @@ export const CODE = showCode(examplesSource, [
     'PopupBesidePopup',
     'FieldsInModal',
     'FormInPopup',
+    'StringTriggerPopup',
+    'DivTriggerPopup',
+    'ShortPopupBody',
+    'LongPopupBody',
+    'DescriptivePopupTrigger',
+    'VaguePopupTrigger',
 ]);
 
 /** A stage that holds the example's layer open inside its own box, with room under the trigger. */
@@ -91,3 +97,21 @@ export const FormInPopupCase = () => (
         <Held height={FORM_STAGE}>{open(Example.FormInPopup())}</Held>
     </div>
 );
+
+/** A string trigger becomes a real button, named by its own text. */
+export const StringTriggerPopup = () => <Example.StringTriggerPopup />;
+
+/** A div is not a control: it has no role and no keyboard behavior. */
+export const DivTriggerPopup = () => <Example.DivTriggerPopup />;
+
+/** A short noun phrase for the title and one sentence for the body. */
+export const ShortPopupBody = () => <Held>{open(Example.ShortPopupBody())}</Held>;
+
+/** A question for a title and a paragraph for a body. */
+export const LongPopupBody = () => <Held>{open(Example.LongPopupBody())}</Held>;
+
+/** Says what is behind it. */
+export const DescriptivePopupTrigger = () => <Example.DescriptivePopupTrigger />;
+
+/** Says nothing about what opens, and reads as nothing in a list of links. */
+export const VaguePopupTrigger = () => <Example.VaguePopupTrigger />;
