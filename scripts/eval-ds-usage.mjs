@@ -18,26 +18,26 @@
  *   checker-removed  current without the checker (CHECKER_REMOVED); the
  *                    post-edit hook still runs, from this checkout.
  *   lookup           current plus the copy's own `plus-ds` MCP, all five tools.
- *   code-only        rung 0 of the ladder: the control copy with the template and Flow source, the
- *                    template and pattern docs, and the stories, examples, cases, slots, tests and docs
+ *   code-only        rung 0 of the ladder: the control copy with the container and Flow source, the
+ *                    container and pattern docs, and the stories, examples, cases, slots, tests and docs
  *                    beside the source also taken out: components, tokens and styles, no guidance.
- *                    Not a lookup arm. `control` keeps the template source and the Storybook pages and
+ *                    Not a lookup arm. `control` keeps the container source and the Storybook pages and
  *                    demos that sit beside the source, so it stays out of the ladder.
- *   essentials       rung 1: the lookup arm with the template and Flow source and the template, Flow and
- *                    pattern docs taken out (`stripTemplateSource`, `stripTemplates`, `stripFlowSource`,
- *                    `stripFlowViews`, `stripPatterns`); the template rules (`TEMPLATE_RULES`) are off for its
+ *   essentials       rung 1: the lookup arm with the container and Flow source and the container, Flow and
+ *                    pattern docs taken out (`stripContainerSource`, `stripContainers`, `stripFlowSource`,
+ *                    `stripFlowViews`, `stripPatterns`); the container rules (`CONTAINER_RULES`) are off for its
  *                    hook and score.
- *   templates-flows  essentials plus the template and Flow source, the template docs, the reference
+ *   templates-flows  essentials plus the container and Flow source, the container docs, the reference
  *                    screens and the coded Flows; the pattern docs stay out.
  *   with-flows       lookup plus the coded Flows: everything. The four rungs, code-only, essentials,
  *                    templates-flows and with-flows, each add one layer to the one below, in code and
  *                    guidance together (`LADDER_VERSION`).
- *   code-all         off the ladder: code-only with the template and Flow source left in, and the
- *                    components that render a template. Every piece of design-system code and no
+ *   code-all         off the ladder: code-only with the container and Flow source left in, and the
+ *                    components that render a container. Every piece of design-system code and no
  *                    guidance: no stories, examples, cases, tests or docs beside the source, no Flow
- *                    views, no template or pattern docs, no harness, no lookup, and none of the house
+ *                    views, no container or pattern docs, no harness, no lookup, and none of the house
  *                    rules or pointers the harness cut leaves (`stripGuidanceLeft`). Not a lookup arm;
- *                    the template rules stay on.
+ *                    the container rules stay on.
  *
  * Everything but the agent and judge calls is deterministic: the copies, the
  * scoring, the ledger rows and the summary.
@@ -111,14 +111,14 @@ export const FLOWS_ARM = 'with-flows';
 /** The arms whose copy keeps the coded Flows, views and source; every other arm's copy has the views taken out (`stripFlowViews`). */
 export const FLOW_KEEPING_ARMS = ['templates-flows', FLOWS_ARM];
 /**
- * The arm off the ladder: the `code-only` copy with the template and Flow source left in, and still no guidance.
+ * The arm off the ladder: the `code-only` copy with the container and Flow source left in, and still no guidance.
  * It asks whether the code alone, every piece of it, keeps an agent on the system.
  */
 export const CODE_ALL_ARM = 'code-all';
 /** The arms whose copy keeps the Flow source; every other arm's copy has it taken out (`stripFlowSource`). */
 export const FLOW_SOURCE_ARMS = [...FLOW_KEEPING_ARMS, CODE_ALL_ARM];
-/** The arms whose copy has the template docs taken out (`stripTemplates`): the rungs below `templates-flows`, and `code-all`. */
-export const NO_TEMPLATE_DOC_ARMS = ['code-only', 'essentials', CODE_ALL_ARM];
+/** The arms whose copy has the container docs taken out (`stripContainers`): the rungs below `templates-flows`, and `code-all`. */
+export const NO_CONTAINER_DOC_ARMS = ['code-only', 'essentials', CODE_ALL_ARM];
 /** The arms whose copy has the pattern docs taken out (`stripPatterns`): the rungs below `with-flows`, and `code-all`. */
 export const NO_PATTERN_DOC_ARMS = ['code-only', 'essentials', 'templates-flows', CODE_ALL_ARM];
 /**
@@ -183,7 +183,7 @@ const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * The cuts for the Storybook links to one layer's pages, by the start of their
- * doc ids (`patterns-`, `templates-`): the "See [X](…)." sentence, a related-pages bullet, a landing
+ * doc ids (`patterns-`, `containers-`): the "See [X](…)." sentence, a related-pages bullet, a landing
  * card, and last any link left in a sentence, which becomes its text. The links are a
  * Markdown link (`[X](?path=/docs/<id>--docs)`) in a doc, and a `<DocsLink id="<id>">` or an `<a href>` in its Storybook source.
  */
@@ -205,20 +205,20 @@ export function storybookCuts(idStart, { seeMarkdown = true } = {}) {
 /** A "Related" bullet in a generated doc names a page of the layer by its title ("- Forms: use when …"); its Storybook source links it, which `storybookCuts` takes. */
 export const relatedBulletCuts = (names) => (names.length ? [new RegExp(`^- (?:${names.map(escapeRe).join('|')}): use when[^\\n]*\\n`, 'gm')] : []);
 
-/** A component's or template's "Used in" line names the templates that hold it. */
-const TEMPLATE_LINE_CUTS = [LINE('Used in')];
+/** A component's or container's "Used in" line names the containers that hold it. */
+const CONTAINER_LINE_CUTS = [LINE('Used in')];
 /** Its "Governed by" line names the patterns that govern it. */
 const PATTERN_LINE_CUTS = [LINE('Governed by')];
 /** The stage names the build guide counts; a layer's cut leaves them un-numbered. */
-const STAGE_NUMBER = [/\*\*\d\. (Template|Blocks|Pieces|Polish|Motion)\*\*/g, '**$1**'];
-/** Cuts that point at a template page, wherever they stand. The Storybook link cuts come first. */
-export const TEMPLATE_CUTS = [
-  ...TEMPLATE_LINE_CUTS,
+const STAGE_NUMBER = [/\*\*\d\. (Template|Container|Blocks|Pieces|Polish|Motion)\*\*/g, '**$1**'];
+/** Cuts that point at a container page, wherever they stand. The Storybook link cuts come first. */
+export const CONTAINER_CUTS = [
+  ...CONTAINER_LINE_CUTS,
   ...storybookCuts('(?:components-containers-|components-text-and-data-display-table(?![a-z0-9]|-[a-z0-9]))', { seeMarkdown: false }),
   STAGE_NUMBER,
-  [/Template, (?:Blocks, )?Pieces, Polish, Motion/g, 'Pieces, Polish, Motion'],
+  [/(?:Template|Container), (?:Blocks, )?Pieces, Polish, Motion/g, 'Pieces, Polish, Motion'],
   / Which table type to use is `design-system\/src\/components\/text-and-data-display\/Table\/index\.md` § Type guidance\./g,
-  / \(`design-system\/agent-views\/templates\/TemplatesOverview\.md`\)/g,
+  / \(`design-system\/agent-views\/(?:templates|containers)\/(?:Templates|Containers)Overview\.md`\)/g,
 ];
 /** Cuts that point at a pattern page, wherever they stand. */
 export const PATTERN_CUTS = [
@@ -230,19 +230,19 @@ export const PATTERN_CUTS = [
   [/A disabled control is checked against `design-system\/agent-views\/patterns\/Disabled\.md` \(explain on press\); a slot prop against/g, 'A slot prop is checked against'],
   [/`design-system\/src\/storybook-docs\/patterns\/Empty\/Empty\.mdx` \("Replace the whole table with the empty state"\)/g, 'The design system'],
 ];
-/** The template docs: each template's page and its Storybook source, the Templates overview and its source. */
-export const TEMPLATE_DOC_FILES = /^design-system\/(?:src\/components\/(?:containers\/[^/]+\/[^/]+\.(?:md|mdx)|text-and-data-display\/Table\/(?:index\.md|Table\.mdx))|agent-views\/templates\/[^/]+\.md|src\/storybook-docs\/templates\/[^/]+\.mdx)$/;
+/** The container docs: each container's page and its Storybook source, the Containers overview and its source. */
+export const CONTAINER_DOC_FILES = /^design-system\/(?:src\/components\/(?:containers\/[^/]+\/[^/]+\.(?:md|mdx)|text-and-data-display\/Table\/(?:index\.md|Table\.mdx))|agent-views\/(?:templates|containers)\/[^/]+\.md|src\/storybook-docs\/(?:templates|containers)\/[^/]+\.mdx)$/;
 const dropThirdCell = (row) => row.replace(/^(<tr>(?:<(?:td|th)>.*?<\/(?:td|th)>){2})<(?:td|th)>.*?<\/(?:td|th)>/gm, '$1');
 /**
- * Pattern names a template's own docs carry once the links to the pattern pages
- * are cut: the Patterns column of the Templates overview, its "Templates and
+ * Pattern names a container's own docs carry once the links to the pattern pages
+ * are cut: the Patterns column of the Containers overview, its "Containers and
  * patterns" section, the sentences that hand a rule to a pattern ("by the
  * Navigation pattern", "listed in the Patterns overview"), and the short
  * pointers after a colon, in brackets or after "by" ("; Forms", "(Forms)").
- * Cut from the template docs and the index's template entries and pages only;
+ * Cut from the container docs and the index's container entries and pages only;
  * `names` are the pattern pages' titles.
  */
-export const templateDocPatternCuts = (names) => [
+export const containerDocPatternCuts = (names) => [
   // The overview: the section on layers, the column of patterns, the sentences that lead to them.
   [/## Containers and patterns\n[\s\S]*?\n### Frame, Screen, Flow\n/, '## Frame, Screen, Flow\n'],
   [/<FoundationSection title="Containers and patterns">[\s\S]*?<FoundationSubsection title="Frame, Screen, Flow">\n([\s\S]*?)<\/FoundationSubsection>\n/, '<FoundationSection title="Frame, Screen, Flow">\n$1'],
@@ -301,16 +301,16 @@ export const topicPointerCuts = (topics, forms) => {
  * `eval-ds-usage.test.mjs` asserts, so a reworded doc fails the test instead of leaking.
  */
 export const LAYER_POINTERS = {
-  templates: {
+  containers: {
     'AGENTS.md': [/^7\. \*\*Containers\*\* \([^\n]*\n/m],
-    'INDEX.md': [/ → \[`design-system\/agent-views\/templates\/TemplatesOverview\.md`\]\([^)]*\)/],
-    'design-system/guidelines/overview.md': [/ · `ds guide templates` · \[`TemplatesOverview\.md`\]\([^)]*\)/, /^\| \*\*(?:1\. )?Container\*\* \|[^\n]*\n/m, /^\| \*\*(?:2\. )?Blocks\*\* \|[^\n]*\n/m, [/A screen starts from a container \(`@\/components`\) and each choice from its pattern, built in five stages\. A brief-shaped `ds_find` query \(or three or more names\) returns the kit for all five((?:, with the nearest Flow as a worked example)?)\./, 'A screen is built in stages. A brief-shaped `ds_find` query (or three or more names) returns the kit$1.']],
-    'design-system/agent-views/README.md': [/^\| `templates\/<Name>\.md` \|[^\n]*\n/m, /^\| `_templates\.json` \|[^\n]*\n/m],
+    'INDEX.md': [/ → \[`design-system\/agent-views\/(?:templates|containers)\/(?:Templates|Containers)Overview\.md`\]\([^)]*\)/],
+    'design-system/guidelines/overview.md': [/ · `ds guide (?:templates|containers)` · \[`(?:Templates|Containers)Overview\.md`\]\([^)]*\)/, /^\| \*\*(?:1\. )?Container\*\* \|[^\n]*\n/m, /^\| \*\*(?:2\. )?Blocks\*\* \|[^\n]*\n/m, [/A screen starts from a container \(`@\/components`\) and each choice from its pattern, built in five stages\. A brief-shaped `ds_find` query \(or three or more names\) returns the kit for all five((?:, with the nearest Flow as a worked example)?)\./, 'A screen is built in stages. A brief-shaped `ds_find` query (or three or more names) returns the kit$1.']],
+    'design-system/agent-views/README.md': [/^\| `(?:templates|containers)\/<Name>\.md` \|[^\n]*\n/m, /^\| `_(?:templates|containers)\.json` \|[^\n]*\n/m],
     // The Table shell's page sits in the table components' folder, so that group's index lists it beside them.
     'design-system/src/components/text-and-data-display/index.md': [/^- \*\*\[Table\]\(Table\/index\.md\)\*\*[^\n]*\n/m, /^\| \[Table\]\(Table\/index\.md\) \|[^\n]*\n/m],
     'design-system/agent-views/components/index.md': [/^## Containers: start a page, section, card or overlay here\n[\s\S]*?(?=^## )/m, / \(§ Containers\)/, /^Re-read what you wrote for container (?:and pattern )?fit:[^\n]*\n\n/m],
     'skills/uno-review/references/storybook-component-docs.md': [/^- \*\*Containers \(`Components\/Containers\/<Name>`\):\*\*[^\n]*\n/m],
-    'skills/uno-research/references/patterns-index.json': [/\n\s*"design-system\/(?:agent-views|src\/storybook-docs)\/templates\/[^"]*",?(?=\n)/g],
+    'skills/uno-research/references/patterns-index.json': [/\n\s*"design-system\/(?:agent-views|src\/storybook-docs)\/(?:templates|containers)\/[^"]*",?(?=\n)/g],
   },
   patterns: {
     'AGENTS.md': [/, each choice from its pattern/],
@@ -329,10 +329,11 @@ export const LAYER_POINTERS = {
   },
 };
 
-/** The material of the template layer in a copy: its docs, hand-kept roster, reference screens and reference stories. */
-function templateMaterial(into) {
-  const dirs = ['design-system/agent-views/templates', 'design-system/src/storybook-docs/templates'];
-  const files = ['design-system/agent-views/_templates.json', 'design-system/agent-views/reference-screens.json', `${CONTAINERS_DIR}/Page/ReferenceScreens.stories.jsx`];
+/** The material of the container layer in a copy: its docs, hand-kept roster, reference screens and reference stories. */
+function containerMaterial(into) {
+  // A stored copy may hold either folder name: the agent views are regenerated, the Storybook pages still sit under `templates`.
+  const dirs = ['design-system/agent-views/templates', 'design-system/agent-views/containers', 'design-system/src/storybook-docs/templates', 'design-system/src/storybook-docs/containers'];
+  const files = ['design-system/agent-views/_containers.json', 'design-system/agent-views/reference-screens.json', `${CONTAINERS_DIR}/Page/ReferenceScreens.stories.jsx`];
   // Each container's generated doc and Storybook page sit beside its source; the source stays.
   const root = path.join(into, CONTAINERS_DIR);
   if (fs.existsSync(root)) {
@@ -385,6 +386,8 @@ function mapStrings(value, fn) {
  * index carry about them. Source code stays.
  */
 function stripLayer(into, { kind, label, material, cuts, pointers, scoped, topicForms, indexFields = {} }) {
+  // `kind` is one page kind or a list: a stored index files the container pages as `container` (current) or `template` (before the rename).
+  const kinds = [].concat(kind);
   // The topics the lookup loses are known once the index is read; their pointers join the cuts.
   const doomed = [...material.dirs, ...material.files];
   let scopedCuts = [];
@@ -393,13 +396,13 @@ function stripLayer(into, { kind, label, material, cuts, pointers, scoped, topic
   const goneTopics = [];
   if (fs.existsSync(index)) {
     const parsed = parseDsIndex(fs.readFileSync(index, 'utf8'));
-    for (const page of parsed.contextPages ?? []) if (page.kind === kind) gone.add(page.doc);
+    for (const page of parsed.contextPages ?? []) if (kinds.includes(page.kind)) gone.add(page.doc);
     // The pages' titles, as a "Related" bullet names them ("- Forms: use when …"); the overview is named by the layer.
-    const titles = (parsed.contextPages ?? []).filter((page) => page.kind === kind && page.name !== 'Overview').map((page) => page.name);
+    const titles = (parsed.contextPages ?? []).filter((page) => kinds.includes(page.kind) && page.name !== 'Overview').map((page) => page.name);
     cuts = [...cuts, ...relatedBulletCuts([...titles, label])];
     // Cuts for one folder's docs and for the index's strings of the same pages (`scoped`), which need the titles read here.
     scopedCuts = scoped?.cuts(titles) ?? [];
-    parsed.contextPages = (parsed.contextPages ?? []).filter((page) => page.kind !== kind);
+    parsed.contextPages = (parsed.contextPages ?? []).filter((page) => !kinds.includes(page.kind));
     // Pages filed outside the layer's folders (a pattern's doc beside the AI components) go with it.
     for (const rel of gone) doomed.push(rel);
     const under = (rel) => doomed.some((d) => rel === d || rel.startsWith(`${d}/`));
@@ -411,8 +414,8 @@ function stripLayer(into, { kind, label, material, cuts, pointers, scoped, topic
     for (const flow of parsed.flows ?? []) indexFields.flow?.(flow);
     cuts = [...cuts, ...topicPointerCuts(goneTopics.sort((a, b) => b.length - a.length), topicForms)];
     const cutAll = (value) => mapStrings(value, (text) => cutText(text, cuts));
-    parsed.contextPages = parsed.contextPages.map((page) => (scoped && page.kind === 'template' ? mapStrings(cutAll(page), (text) => cutText(text, scopedCuts)) : cutAll(page)));
-    parsed.entries = parsed.entries.map((entry) => (scoped && entry.kind === 'template' ? mapStrings(cutAll(entry), (text) => cutText(text, scopedCuts)) : cutAll(entry)));
+    parsed.contextPages = parsed.contextPages.map((page) => (scoped && ['template', 'container'].includes(page.kind) ? mapStrings(cutAll(page), (text) => cutText(text, scopedCuts)) : cutAll(page)));
+    parsed.entries = parsed.entries.map((entry) => (scoped && ['template', 'container'].includes(entry.kind) ? mapStrings(cutAll(entry), (text) => cutText(text, scopedCuts)) : cutAll(entry)));
     // A guide is a doc's text filed under its path.
     parsed.guides = Object.fromEntries(Object.entries(parsed.guides ?? {}).map(([rel, text]) => [rel, scoped?.files.test(rel) ? cutText(cutAll(text), scopedCuts) : cutAll(text)]));
     for (const key of Object.keys(parsed)) if (!['contextPages', 'entries', 'guides'].includes(key)) parsed[key] = cutAll(parsed[key]);
@@ -439,21 +442,21 @@ function stripLayer(into, { kind, label, material, cuts, pointers, scoped, topic
   }
 }
 
-/** Takes the template docs out of a copy: the Templates pages, the roster, the reference screens, the lookup's template pages and kit, and the pointers at them. */
-export function stripTemplates(into) {
+/** Takes the container docs out of a copy: the Containers pages, the roster, the reference screens, the lookup's container pages and kit, and the pointers at them. */
+export function stripContainers(into) {
   stripLayer(into, {
-    kind: 'template',
+    kind: ['container', 'template'],
     label: 'Containers',
     topicForms: ['run', 'see'],
-    material: templateMaterial(into),
-    cuts: TEMPLATE_CUTS,
-    pointers: LAYER_POINTERS.templates,
+    material: containerMaterial(into),
+    cuts: CONTAINER_CUTS,
+    pointers: LAYER_POINTERS.containers,
     indexFields: {
       edge: 'usedIn',
       empty: ['referenceScreens'],
-      // A template's own entry keeps its import, source and props; its summary and generated doc are the guidance that goes.
+      // A container's own entry keeps its import, source and props; its summary and generated doc are the guidance that goes.
       entries: (entries) => {
-        for (const entry of entries) if (entry.kind === 'template') for (const key of ['summary', 'text', 'doc', 'docs', 'rankedText']) delete entry[key];
+        for (const entry of entries) if (['template', 'container'].includes(entry.kind)) for (const key of ['summary', 'text', 'doc', 'docs', 'rankedText']) delete entry[key];
       },
     },
   });
@@ -468,7 +471,7 @@ export function stripPatterns(into) {
     material: patternMaterial(),
     cuts: [...PATTERN_CUTS, ...FLOW_PATTERN_CUTS],
     pointers: LAYER_POINTERS.patterns,
-    scoped: { files: TEMPLATE_DOC_FILES, cuts: templateDocPatternCuts },
+    scoped: { files: CONTAINER_DOC_FILES, cuts: containerDocPatternCuts },
     indexFields: {
       edge: 'governedBy',
       // A Flow's structured pattern lists name pages that are gone; its view's lines went with the cuts.
@@ -481,40 +484,40 @@ export function stripPatterns(into) {
 }
 
 /**
- * The template source kept in the copies of the rungs below `templates-flows`,
- * each with its reason: a style with no template component behind it. Nothing
- * else of the template layer stays: not its names in the `@/components` barrel, not a
- * template's source, stories, examples, cases, tests or docs. A component that
- * renders a template goes instead (`templateBoundComponents`).
+ * The container source kept in the copies of the rungs below `templates-flows`,
+ * each with its reason: a style with no container component behind it. Nothing
+ * else of the container layer stays: not its names in the `@/components` barrel, not a
+ * container's source, stories, examples, cases, tests or docs. A component that
+ * renders a container goes instead (`containerBoundComponents`).
  */
-export const KEPT_TEMPLATE_SOURCE = {
+export const KEPT_CONTAINER_SOURCE = {
   'design-system/src/components/containers/Modal/Modal.scss': '`styles/main.scss` loads the Modal styles',
 };
-/** Where the template and Flow source lives in a copy. */
+/** Where the container and Flow source lives in a copy. */
 const CONTAINERS_DIR = 'design-system/src/components/containers';
-/** The Table folder: the table parts (head cell, rows, bulk actions), which are components, and beside them the Table shell, which is template source. */
+/** The Table folder: the table parts (head cell, rows, bulk actions), which are components, and beside them the Table shell, which is container source. */
 const TABLE_DIR = 'design-system/src/components/text-and-data-display/Table';
 /** The Table shell's files in the Table folder (its source, styles, slots, stories, examples, cases, tests and page). */
 const TABLE_SHELL_FILE = /\/Table(?:\.(?:jsx|mdx|slots\.json|stories\.jsx|test\.jsx)|Cases\.jsx|Examples\.jsx|Container\.scss)$|\/index\.md$/;
-/** The Table folder's `index.js`: it re-exports the shell and the table parts, so a cut rewrites it (below) instead of reading it as an importer of template source. */
+/** The Table folder's `index.js`: it re-exports the shell and the table parts, so a cut rewrites it (below) instead of reading it as an importer of container source. */
 const TABLE_INDEX = `${TABLE_DIR}/index.js`;
 /** The lines of the Table folder's `index.js` that re-export the shell; the lines for the table parts stay. */
 const TABLE_SHELL_EXPORTS = /^export (?:\*|\{ default \}) from '\.\/Table';\n/gm;
-/** A repo-relative file that is template source: a container's file, or one of the Table shell's. */
-const isTemplateSource = (rel) => rel.startsWith(`${CONTAINERS_DIR}/`) || (rel.startsWith(`${TABLE_DIR}/`) && TABLE_SHELL_FILE.test(rel));
-/** The folder a template's own page and source sit in: Table's is the Table folder, every other one's is under the containers. */
-const templateFolder = (name) => (name === 'Table' ? TABLE_DIR : `${CONTAINERS_DIR}/${name}`);
-/** A lookup entry or a manifest record of the template layer: a template by kind, or any part whose source is a container's file or the Table shell's. */
-const isTemplateRecord = (record) => record.kind === 'template' || isTemplateSource(record.source ?? '');
-/** The Table shell's own stylesheet, cases and examples: a path that names them is template source whatever imports it. */
+/** A repo-relative file that is container source: a container's file, or one of the Table shell's. */
+const isContainerSource = (rel) => rel.startsWith(`${CONTAINERS_DIR}/`) || (rel.startsWith(`${TABLE_DIR}/`) && TABLE_SHELL_FILE.test(rel));
+/** The folder a container's own page and source sit in: Table's is the Table folder, every other one's is under the containers. */
+const containerFolder = (name) => (name === 'Table' ? TABLE_DIR : `${CONTAINERS_DIR}/${name}`);
+/** A lookup entry or a manifest record of the container layer: a container by kind, or any part whose source is a container's file or the Table shell's. */
+const isContainerRecord = (record) => record.kind === 'template' || record.kind === 'container' || isContainerSource(record.source ?? '');
+/** The Table shell's own stylesheet, cases and examples: a path that names them is container source whatever imports it. */
 const TABLE_SHELL_STEMS = ['TableContainer', 'TableCases', 'TableExamples'];
 /**
  * A path an import lands on (a file without its suffix, or a folder) that is
- * template source. `from` is the importing file: `Table` alone is the shell's
+ * container source. `from` is the importing file: `Table` alone is the shell's
  * script for a script that imports it, but the table parts' stylesheet
  * (`Table.scss`) for a stylesheet, which stays.
  */
-const isTemplateTarget = (at, from = '') => at === CONTAINERS_DIR || at.startsWith(`${CONTAINERS_DIR}/`)
+const isContainerTarget = (at, from = '') => at === CONTAINERS_DIR || at.startsWith(`${CONTAINERS_DIR}/`)
   || TABLE_SHELL_STEMS.some((stem) => at === `${TABLE_DIR}/${stem}` || at.startsWith(`${TABLE_DIR}/${stem}.`))
   || (!isStyle(from) && (at === `${TABLE_DIR}/Table` || /\/Table\/Table\.[cm]?jsx?$/.test(at)));
 const FLOW_SOURCE_DIR = 'design-system/src/flows';
@@ -524,9 +527,9 @@ const COMPONENT_BARREL = `${COMPONENTS_DIR}/index.js`;
 /** The folders under `design-system/src` that hold the design system's own source, where a file that is not usage material is code the copy needs. */
 export const OWN_SOURCE_DIRS = ['components', 'lib', 'styles', 'tokens', 'dataviz', 'sound', 'assets'];
 const OWN_SOURCE = new RegExp(`^design-system/src/(?:${OWN_SOURCE_DIRS.join('|')})/`);
-/** A file that shows a component, a template or a Flow in use, or documents one: a story, its play file, an example, a case, slots, a test, a doc. */
+/** A file that shows a component, a container or a Flow in use, or documents one: a story, its play file, an example, a case, slots, a test, a doc. */
 export const USAGE_FILE = /(?:\.(?:stories|play|test|spec)\.[cm]?[jt]sx?|(?:[Ee]xamples|[Cc]ases)\.jsx|\.slots\.json|\.mdx?)$|(?:^|\/)__tests__\//;
-/** The usage files that are code or pages, which can import a template; a `.md` or a slots file imports nothing. */
+/** The usage files that are code or pages, which can import a container; a `.md` or a slots file imports nothing. */
 const SHOWS_USE = /(?:\.(?:stories|play|test|spec)\.[cm]?[jt]sx?|(?:[Ee]xamples|[Cc]ases)\.jsx|\.mdx)$|(?:^|\/)__tests__\//;
 /** A test file, which can name a component by text alone: a namespace import, a path it reads. */
 const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$|(?:^|\/)__tests__\//;
@@ -570,13 +573,13 @@ const readRel = (into, rel) => fs.readFileSync(path.join(into, rel), 'utf8');
 
 /**
  * Stops the copy when a cut took out a file it must keep: a file
- * `KEPT_TEMPLATE_SOURCE` names, or the design system's own source
+ * `KEPT_CONTAINER_SOURCE` names, or the design system's own source
  * (`OWN_SOURCE_DIRS`) that is not usage material and not in the folder of a
  * component the cut removes on purpose (`goneDirs`).
  */
 function refuseNeededDrops(removed, goneDirs, what) {
-  // Template source is cut with the rest of the layer, so its own files losing an import is no loss.
-  const needed = removed.filter((rel) => Object.hasOwn(KEPT_TEMPLATE_SOURCE, rel) || (OWN_SOURCE.test(rel) && !isTemplateSource(rel) && !USAGE_FILE.test(rel) && !goneDirs.some((dir) => under(rel, dir))));
+  // Container source is cut with the rest of the layer, so its own files losing an import is no loss.
+  const needed = removed.filter((rel) => Object.hasOwn(KEPT_CONTAINER_SOURCE, rel) || (OWN_SOURCE.test(rel) && !isContainerSource(rel) && !USAGE_FILE.test(rel) && !goneDirs.some((dir) => under(rel, dir))));
   if (needed.length) throw new Error(`${what} took out source the copy needs to build: ${needed.join(', ')}; a file it imports was cut, so fix the cut rather than lose the file`);
 }
 
@@ -609,21 +612,21 @@ function dropBrokenImporters(into, before, goneDirs = []) {
 const componentDirOf = (rel) => rel.match(/^design-system\/src\/components\/[^/]+\/[A-Z][^/]*(?=\/)/)?.[0] ?? null;
 const importsTemplate = (rel, text) => specifiersOf(text).some((spec) => {
   const at = landing(spec, rel);
-  return at && isTemplateTarget(at, rel);
+  return at && isContainerTarget(at, rel);
 });
 
 /**
- * The components that render a template, read from a copy by rule: every
+ * The components that render a container, read from a copy by rule: every
  * component folder whose own source (not a story, example, case, test or doc)
- * imports template source. The rungs below `templates-flows` hold no template,
- * so these components go with it (`stripTemplateBoundComponents`). Returns
+ * imports container source. The rungs below `templates-flows` hold no container,
+ * so these components go with it (`stripContainerBoundComponents`). Returns
  * `{ name, dir }` for each, sorted by name.
  */
-export function templateBoundComponents(root) {
+export function containerBoundComponents(root) {
   const dirs = new Set();
   for (const rel of relFilesOf(root)) {
     const dir = componentDirOf(rel);
-    if (dir && !isTemplateSource(rel) && rel !== TABLE_INDEX && IMPORTER.test(rel) && !USAGE_FILE.test(rel) && importsTemplate(rel, readRel(root, rel))) dirs.add(dir);
+    if (dir && !isContainerSource(rel) && rel !== TABLE_INDEX && IMPORTER.test(rel) && !USAGE_FILE.test(rel) && importsTemplate(rel, readRel(root, rel))) dirs.add(dir);
   }
   return [...dirs].map((dir) => ({ name: path.posix.basename(dir), dir })).sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -636,12 +639,12 @@ const bindingsOf = (list) => list.split(',').map((part) => part.trim().replace(/
 const isComponentBarrel = (at) => [COMPONENTS_DIR, `${COMPONENTS_DIR}/index`, COMPONENT_BARREL].includes(at);
 
 /**
- * The names the components barrel takes from the template layer: every export
+ * The names the components barrel takes from the container layer: every export
  * of a container's folder, and the Table shell's (`Table` and what `Table.jsx`
  * exports). The table parts the same line may carry (`HeadCell`, the rows) are
  * components and are not in it.
  */
-export function templateLayerExports(into) {
+export function containerLayerExports(into) {
   const names = new Set();
   const barrel = path.join(into, COMPONENT_BARREL);
   if (!fs.existsSync(barrel)) return names;
@@ -651,7 +654,7 @@ export function templateLayerExports(into) {
   for (const [, list, spec] of fs.readFileSync(barrel, 'utf8').matchAll(/^export\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"];?/gm)) {
     const at = landing(spec, COMPONENT_BARREL);
     if (!at) continue;
-    if (isTemplateTarget(at, COMPONENT_BARREL)) for (const [, to] of bindingsOf(list)) names.add(to);
+    if (isContainerTarget(at, COMPONENT_BARREL)) for (const [, to] of bindingsOf(list)) names.add(to);
     else if (at === TABLE_DIR) for (const [from, to] of bindingsOf(list)) if (shell.has(from)) names.add(to);
   }
   return names;
@@ -664,17 +667,17 @@ const takesFromBarrel = (rel, text, names) => [...text.matchAll(/\b(?:import|exp
 });
 
 /**
- * Takes the components that render a template out of a copy
- * (`templateBoundComponents`): each one's folder (source, stories, tests and
+ * Takes the components that render a container out of a copy
+ * (`containerBoundComponents`): each one's folder (source, stories, tests and
  * docs), its export line in the components barrel, every file that takes one
  * of the names that line exported from the barrel, every design-system test
  * that names one, and then every file that imported any of those. Returns the
  * components and the files removed; their lookup and index entries go with
- * `stripTemplateBoundEntries`.
+ * `stripContainerBoundEntries`.
  */
-export function stripTemplateBoundComponents(into) {
-  const components = templateBoundComponents(into);
-  const layer = templateLayerExports(into);
+export function stripContainerBoundComponents(into) {
+  const components = containerBoundComponents(into);
+  const layer = containerLayerExports(into);
   if (!components.length && !layer.size) return { components, exports: [], removed: [] };
   const before = relFilesOf(into);
   const dirs = components.map((c) => c.dir);
@@ -684,7 +687,7 @@ export function stripTemplateBoundComponents(into) {
     removed.push(rel);
   };
   for (const rel of before) if (dirs.some((dir) => under(rel, dir))) drop(rel);
-  // The template layer's own names go with its source: the containers' lines of the barrel, and the Table shell's names on the Table line.
+  // The container layer's own names go with its source: the containers' lines of the barrel, and the Table shell's names on the Table line.
   const exported = new Set([...components.map((c) => c.name), ...layer]);
   const barrel = path.join(into, COMPONENT_BARREL);
   if (fs.existsSync(barrel)) {
@@ -696,7 +699,7 @@ export function stripTemplateBoundComponents(into) {
         if (kept.length === bindingsOf(list).length) return line;
         return kept.length ? `export { ${kept.map(([from, to]) => (from === to ? from : `${from} as ${to}`)).join(', ')} } from '${spec}';\n` : '';
       }
-      if (!dirs.some((dir) => under(at, dir)) && !isTemplateTarget(at, COMPONENT_BARREL)) return line;
+      if (!dirs.some((dir) => under(at, dir)) && !isContainerTarget(at, COMPONENT_BARREL)) return line;
       for (const [, to] of bindingsOf(list)) exported.add(to);
       return '';
     });
@@ -721,14 +724,14 @@ export function stripTemplateBoundComponents(into) {
 }
 
 /**
- * The lookup and index entries of the components `stripTemplateBoundComponents`
- * took out, and the templates in the checker's facts: the lookup's entries,
+ * The lookup and index entries of the components `stripContainerBoundComponents`
+ * took out, and the containers in the checker's facts: the lookup's entries,
  * barrel names, edges and aliases; the checker's `components.json` (which
- * lists the templates too, as importable from `@/components`); the hand-kept
+ * lists the containers too, as importable from `@/components`); the hand-kept
  * vocabulary; and each line of the agent views and component docs that links
  * to a removed folder or opens a table row with a removed name.
  */
-export function stripTemplateBoundEntries(into, { components, exports = [] }) {
+export function stripContainerBoundEntries(into, { components, exports = [] }) {
   const names = new Set(components.map((c) => c.name));
   const gone = new Set(exports);
   const dirs = components.map((c) => c.dir);
@@ -745,7 +748,7 @@ export function stripTemplateBoundEntries(into, { components, exports = [] }) {
   const facts = path.join(into, 'design-system/agent-views/components.json');
   if (fs.existsSync(facts)) {
     const parsed = readJson(facts);
-    parsed.components = (parsed.components ?? []).filter((c) => !isTemplateRecord(c) && !names.has(c.name));
+    parsed.components = (parsed.components ?? []).filter((c) => !isContainerRecord(c) && !names.has(c.name));
     writeJson(facts, parsed);
   }
   const vocabulary = path.join(into, 'design-system/agent-views/_aliases.json');
@@ -801,17 +804,17 @@ export function stripOtherPrototypes(into) {
 }
 
 /**
- * Takes the template and Flow source out of a copy, with everything that shows
- * a template in use: the components that render one
- * (`stripTemplateBoundComponents`), and any file outside the design system's
- * own source that imports a template (a story, an example, a case, a test, a
+ * Takes the container and Flow source out of a copy, with everything that shows
+ * a container in use: the components that render one
+ * (`stripContainerBoundComponents`), and any file outside the design system's
+ * own source that imports a container (a story, an example, a case, a test, a
  * docs page or demo). The other prototypes go before it (`stripOtherPrototypes`). The files
- * `KEPT_TEMPLATE_SOURCE` names stay. Own source outside a component folder
- * that imports a template file the list does not keep stops the copy, since
+ * `KEPT_CONTAINER_SOURCE` names stay. Own source outside a component folder
+ * that imports a container file the list does not keep stops the copy, since
  * it would no longer build. Returns the components removed and the files.
  */
-export function stripTemplateSource(into) {
-  const bound = stripTemplateBoundComponents(into);
+export function stripContainerSource(into) {
+  const bound = stripContainerBoundComponents(into);
   const goneDirs = bound.components.map((c) => c.dir);
   const before = relFilesOf(into);
   const removed = [...bound.removed];
@@ -820,20 +823,20 @@ export function stripTemplateSource(into) {
     removed.push(rel);
   };
   for (const rel of before) {
-    if ((isTemplateSource(rel) && !Object.hasOwn(KEPT_TEMPLATE_SOURCE, rel)) || under(rel, FLOW_SOURCE_DIR)) drop(rel);
+    if ((isContainerSource(rel) && !Object.hasOwn(KEPT_CONTAINER_SOURCE, rel)) || under(rel, FLOW_SOURCE_DIR)) drop(rel);
   }
   const files = relFilesOf(into);
   for (const rel of files) {
-    if (!IMPORTER.test(rel) || rel === TABLE_INDEX || Object.hasOwn(KEPT_TEMPLATE_SOURCE, rel)) continue;
+    if (!IMPORTER.test(rel) || rel === TABLE_INDEX || Object.hasOwn(KEPT_CONTAINER_SOURCE, rel)) continue;
     for (const spec of specifiersOf(readRel(into, rel))) {
       const at = landing(spec, rel);
-      if (!at || !isTemplateTarget(at, rel)) continue;
+      if (!at || !isContainerTarget(at, rel)) continue;
       const own = OWN_SOURCE.test(rel) && !SHOWS_USE.test(rel);
       if (!own) {
         drop(rel);
         break;
       }
-      if (!resolvesIn(files, at, rel)) throw new Error(`${rel} imports ${spec}, template source KEPT_TEMPLATE_SOURCE does not keep: name the file there with its reason`);
+      if (!resolvesIn(files, at, rel)) throw new Error(`${rel} imports ${spec}, container source KEPT_CONTAINER_SOURCE does not keep: name the file there with its reason`);
     }
   }
   // The Table folder's `index.js` stops re-exporting the shell that was cut; its table parts stay.
@@ -847,10 +850,10 @@ export function stripTemplateSource(into) {
 const MODULE_FILE = /\/[A-Z][^/]*\.[cm]?[jt]sx?$/;
 /**
  * Where a file only usage material imports is usage too: any component file,
- * and a template or Flow file that is not a module (`MODULE_FILE`): a story's
+ * and a container or Flow file that is not a module (`MODULE_FILE`): a story's
  * render helper, the parts data only the docs pages read.
  */
-const usageOnlyCandidate = (rel) => (under(rel, COMPONENTS_DIR) && !isTemplateSource(rel)) || ((isTemplateSource(rel) || under(rel, FLOW_SOURCE_DIR)) && !MODULE_FILE.test(rel));
+const usageOnlyCandidate = (rel) => (under(rel, COMPONENTS_DIR) && !isContainerSource(rel)) || ((isContainerSource(rel) || under(rel, FLOW_SOURCE_DIR)) && !MODULE_FILE.test(rel));
 
 /**
  * The source that only usage material imports: a file `usageOnlyCandidate`
@@ -876,11 +879,11 @@ function usageOnlySource(files, into, isUsage) {
 
 /**
  * The cut beside the source at the bare arms (`BARE_ARMS`): the material that
- * shows a component, a template or a Flow in use or documents it (stories,
+ * shows a component, a container or a Flow in use or documents it (stories,
  * play files, examples, cases, slots, tests, `.md` and `.mdx`) under
  * `design-system/src`, and the Storybook docs folder; the source only that
  * material imports (`usageOnlySource`); then every file that imported one,
- * which takes the template demos and the Flows' docs pages (they build on the
+ * which takes the container demos and the Flows' docs pages (they build on the
  * docs folder). Returns the files removed.
  */
 export function stripUsage(into) {
@@ -934,19 +937,19 @@ export const CODE_ALL_POINTERS = {
 };
 
 /**
- * The design-system tests that show a template in use: a test under
- * `design-system/tests` that imports a template or a Flow, or names a
+ * The design-system tests that show a container in use: a test under
+ * `design-system/tests` that imports a container or a Flow, or names a
  * component that renders one. A `code-only` copy loses the same tests with the
- * template source (`stripTemplateBoundComponents`, `stripTemplateSource`).
+ * container source (`stripContainerBoundComponents`, `stripContainerSource`).
  */
-function templateTests(into) {
-  const named = templateBoundComponents(into).map((c) => new RegExp(`\\b${c.name}\\b`));
-  const layer = templateLayerExports(into);
+function containerTests(into) {
+  const named = containerBoundComponents(into).map((c) => new RegExp(`\\b${c.name}\\b`));
+  const layer = containerLayerExports(into);
   return [...relFilesOf(into)].filter((rel) => under(rel, 'design-system/tests') && TEST_FILE.test(rel)).filter((rel) => {
     const text = readRel(into, rel);
     return named.some((re) => re.test(text)) || takesFromBarrel(rel, text, layer) || specifiersOf(text).some((spec) => {
       const at = landing(spec, rel);
-      return at && (isTemplateTarget(at, rel) || under(at, FLOW_SOURCE_DIR));
+      return at && (isContainerTarget(at, rel) || under(at, FLOW_SOURCE_DIR));
     });
   }).sort();
 }
@@ -954,14 +957,14 @@ function templateTests(into) {
 /**
  * The cut `code-all` makes after the harness is out (`CONTROL_REMOVED`): the
  * files `CODE_ALL_REMOVED` names, the lookup's server and scripts, the
- * design-system tests that show a template in use (`templateTests`), every
+ * design-system tests that show a container in use (`containerTests`), every
  * flow pointer in every doc (the doc walk `stripLayer` uses) and the lines
  * `CODE_ALL_POINTERS` names; then every file that imported a removed one.
  * Returns the files removed.
  */
 export function stripGuidanceLeft(into) {
   const before = relFilesOf(into);
-  const removed = [...Object.keys(CODE_ALL_REMOVED), ...templateTests(into)].filter((rel) => fs.existsSync(path.join(into, rel)));
+  const removed = [...Object.keys(CODE_ALL_REMOVED), ...containerTests(into)].filter((rel) => fs.existsSync(path.join(into, rel)));
   for (const rel of removed) fs.rmSync(path.join(into, rel), { recursive: true, force: true });
   const mcp = path.join(into, '.mcp.json');
   if (fs.existsSync(mcp)) {
@@ -998,16 +1001,16 @@ function removeEmptyDirs(dir) {
 }
 
 /**
- * The lookup of a copy without template source: no template entry, and no
- * template name in the `@/components` barrel's list, since an import it offered
+ * The lookup of a copy without container source: no container entry, and no
+ * container name in the `@/components` barrel's list, since an import it offered
  * would not resolve.
  */
-export function stripTemplateLookup(into) {
+export function stripContainerLookup(into) {
   const index = path.join(into, DS_INDEX_FILE);
   if (!fs.existsSync(index)) return;
   const parsed = parseDsIndex(fs.readFileSync(index, 'utf8'));
-  const names = new Set((parsed.entries ?? []).filter(isTemplateRecord).map((e) => e.name));
-  parsed.entries = (parsed.entries ?? []).filter((e) => !isTemplateRecord(e));
+  const names = new Set((parsed.entries ?? []).filter(isContainerRecord).map((e) => e.name));
+  parsed.entries = (parsed.entries ?? []).filter((e) => !isContainerRecord(e));
   if (Array.isArray(parsed.barrels?.['@/components'])) parsed.barrels['@/components'] = parsed.barrels['@/components'].filter((n) => !names.has(n));
   if (Array.isArray(parsed.figmaAliases)) parsed.figmaAliases = parsed.figmaAliases.filter((a) => !names.has(a.name));
   if (parsed.vocabulary?.aliases) for (const name of names) delete parsed.vocabulary.aliases[name];
@@ -1015,25 +1018,25 @@ export function stripTemplateLookup(into) {
 }
 
 /**
- * The checker rules a copy without templates cannot meet: each one's fix is a
- * template or a pattern's slot. `ds/page-starts-from-pattern` asks a page to
- * start from a template; `ds/placement` reads its rows from the templates'
+ * The checker rules a copy without containers cannot meet: each one's fix is a
+ * container or a pattern's slot. `ds/page-starts-from-pattern` asks a page to
+ * start from a container; `ds/placement` reads its rows from the containers'
  * slots and the patterns' hand-kept placements, and each fix names a
- * template's slot. Off at the rungs below `templates-flows`, for the post-edit
+ * container's slot. Off at the rungs below `templates-flows`, for the post-edit
  * hook in the copy and for scoring alike.
  */
-export const TEMPLATE_RULES = ['ds/page-starts-from-pattern', 'ds/placement'];
-/** The rungs whose copy holds no template or Flow source: below `templates-flows`. */
-export const NO_TEMPLATE_SOURCE_ARMS = ['code-only', 'essentials'];
+export const CONTAINER_RULES = ['ds/page-starts-from-pattern', 'ds/placement'];
+/** The rungs whose copy holds no container or Flow source: below `templates-flows`. */
+export const NO_CONTAINER_SOURCE_ARMS = ['code-only', 'essentials'];
 /** The arms whose copy holds no prototype but the task's (`stripOtherPrototypes`): the rungs below `templates-flows`, and `code-all`. */
-export const NO_OTHER_PROTOTYPE_ARMS = [...NO_TEMPLATE_SOURCE_ARMS, CODE_ALL_ARM];
-/** The rules off for an arm's hook and scoring, sorted; none for an arm that keeps the templates. */
-export const rulesOffFor = (arm) => (NO_TEMPLATE_SOURCE_ARMS.includes(arm) ? [...TEMPLATE_RULES].sort() : []);
+export const NO_OTHER_PROTOTYPE_ARMS = [...NO_CONTAINER_SOURCE_ARMS, CODE_ALL_ARM];
+/** The rules off for an arm's hook and scoring, sorted; none for an arm that keeps the containers. */
+export const rulesOffFor = (arm) => (NO_CONTAINER_SOURCE_ARMS.includes(arm) ? [...CONTAINER_RULES].sort() : []);
 /** The fields a row records of the ladder its arm was built under: the ladder's version and the rules off. */
 export const ladderFieldsOf = (arm) => ({ ladder_version: LADDER_VERSION, rules_off: rulesOffFor(arm) });
 /**
  * The ladder's definition a row was built under. 1: the bottom two rungs kept
- * the template and Flow source and the usage material beside it. 2: each rung
+ * the container and Flow source and the usage material beside it. 2: each rung
  * adds one layer, in code and in guidance together. A row with no
  * `ladder_version` is 1.
  */
@@ -1490,7 +1493,7 @@ function rewireDsHook(root, swap) {
 }
 
 /**
- * The rules a copy without templates cannot meet are off for its post-edit
+ * The rules a copy without containers cannot meet are off for its post-edit
  * hook, as they are for its scoring (`rulesOffFor`). The copy's own hook reads
  * the switch; a copy whose hook is missing or cannot read it (a `--ref` from
  * before it) stops, so no row records rules off that its hook never turned
@@ -1516,19 +1519,19 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
     const target = path.join(repoRoot, link);
     if (fs.existsSync(target)) fs.symlinkSync(fs.realpathSync(target), path.join(into, link));
   }
-  // Each layer is on the ladder from `code-only` up: Flow views are kept by `templates-flows` and `with-flows` only; template docs by every arm but `code-only` and `essentials`; pattern docs by every arm but `code-only`, `essentials` and `templates-flows`.
-  // Template and Flow source, and what shows a template in use, arrive with `templates-flows` too; the bare arms also lose the usage material beside the source.
-  // `code-all`, off the ladder, is `code-only` with the template and Flow source left in: it keeps the Flow source without the views and loses every doc layer.
+  // Each layer is on the ladder from `code-only` up: Flow views are kept by `templates-flows` and `with-flows` only; container docs by every arm but `code-only` and `essentials`; pattern docs by every arm but `code-only`, `essentials` and `templates-flows`.
+  // Container and Flow source, and what shows a container in use, arrive with `templates-flows` too; the bare arms also lose the usage material beside the source.
+  // `code-all`, off the ladder, is `code-only` with the container and Flow source left in: it keeps the Flow source without the views and loses every doc layer.
   const stripLayers = () => {
     if (!FLOW_SOURCE_ARMS.includes(arm)) stripFlowSource(into);
     if (!FLOW_KEEPING_ARMS.includes(arm)) stripFlowViews(into);
-    if (NO_TEMPLATE_DOC_ARMS.includes(arm)) stripTemplates(into);
+    if (NO_CONTAINER_DOC_ARMS.includes(arm)) stripContainers(into);
     if (NO_PATTERN_DOC_ARMS.includes(arm)) stripPatterns(into);
     if (NO_OTHER_PROTOTYPE_ARMS.includes(arm)) stripOtherPrototypes(into);
-    if (NO_TEMPLATE_SOURCE_ARMS.includes(arm)) {
-      const cut = stripTemplateSource(into);
-      stripTemplateLookup(into);
-      stripTemplateBoundEntries(into, cut);
+    if (NO_CONTAINER_SOURCE_ARMS.includes(arm)) {
+      const cut = stripContainerSource(into);
+      stripContainerLookup(into);
+      stripContainerBoundEntries(into, cut);
     }
     if (BARE_ARMS.includes(arm)) stripUsage(into);
   };
@@ -1587,7 +1590,7 @@ export function prepare({ repoRoot = REPO_ROOT, ref, arm, task, into }) {
  * false when one does, null when no page-level module renders an element to
  * judge (an `App` that still returns `null`), and null too when that rule is off.
  *
- * `rulesOff` are rules not scored: the rules a copy without templates cannot
+ * `rulesOff` are rules not scored: the rules a copy without containers cannot
  * meet (`rulesOffFor`). Their findings are neither escapes nor warnings.
  */
 export function score({ repoRoot = REPO_ROOT, folder, label, rulesOff = [] }) {
@@ -1890,13 +1893,13 @@ const pageMatchesFile = (expectedPage, file) => {
   const exp = normPage(expectedPage);
   const got = normPage(file);
   if (exp === got) return true;
-  // Also match the authored MDX source for the same template or pattern page.
+  // Also match the authored MDX source for the same container or pattern page.
   const patMdx = /^design-system\/agent-views\/patterns\/([A-Za-z0-9]+)\.md$/.exec(exp);
   if (patMdx && got === `design-system/src/storybook-docs/patterns/${patMdx[1]}/${patMdx[1]}.mdx`) return true;
-  const tplMdx = /^design-system\/agent-views\/templates\/([A-Za-z0-9]+)\.md$/.exec(exp);
-  if (tplMdx && (got === `design-system/src/storybook-docs/templates/${tplMdx[1]}.mdx` || got === `${templateFolder(tplMdx[1])}/${tplMdx[1]}.mdx`)) return true;
+  const tplMdx = /^design-system\/agent-views\/(?:templates|containers)\/([A-Za-z0-9]+)\.md$/.exec(exp);
+  if (tplMdx && (got === `design-system/src/storybook-docs/templates/${tplMdx[1]}.mdx` || got === `design-system/src/storybook-docs/containers/${tplMdx[1]}.mdx` || got === `${containerFolder(tplMdx[1])}/${tplMdx[1]}.mdx`)) return true;
   const compTpl = /^design-system\/src\/components\/(?:containers|text-and-data-display)\/([A-Za-z0-9]+)\/index\.md$/.exec(exp);
-  if (compTpl && got === `${templateFolder(compTpl[1])}/${compTpl[1]}.mdx`) return true;
+  if (compTpl && got === `${containerFolder(compTpl[1])}/${compTpl[1]}.mdx`) return true;
   return false;
 };
 
@@ -1917,7 +1920,7 @@ const guideTopicsFromLookup = (lookup = '') => {
 
 /**
  * Deterministic reach from `read_set` against the task's answer key (`expected`):
- * did the run open (`Read`) or `ds guide` the expected Template and Pattern
+ * did the run open (`Read`) or `ds guide` the expected Container and Pattern
  * pages, and was that before its first write. Returns `null` when no answer
  * key exists.
  */
@@ -1938,17 +1941,19 @@ export function reach(read, expected) {
     const firstWriteIdx = lookups.findIndex((l) => /^Write\b|^Edit\b|\bvite build\b|\besbuild\b|^ds_check\s+\{.*"code"/.test(l));
     beforeLookups = firstWriteIdx === -1 ? lookups : lookups.slice(0, firstWriteIdx);
   }
-  const allTopics = new Set(lookups.flatMap(guideTopicsFromLookup));
-  const beforeTopics = new Set(beforeLookups.flatMap(guideTopicsFromLookup));
+  // `ds guide templates` is the same topic as `ds guide containers` (the lookup keeps the old word as an alias), and a stored row may hold either.
+  const withAlias = (topics) => { for (const [a, b] of [['templates', 'containers'], ['containers', 'templates']]) if (topics.has(a)) topics.add(b); return topics; };
+  const allTopics = withAlias(new Set(lookups.flatMap(guideTopicsFromLookup)));
+  const beforeTopics = withAlias(new Set(beforeLookups.flatMap(guideTopicsFromLookup)));
 
-  const templateSpecs = [];
+  const containerSpecs = [];
   for (const s of expected.screens ?? []) {
     const pages = s.pages ?? (s.page ? [s.page] : []);
     const guides = (s.guides ?? (s.guide ? [s.guide] : [])).map((g) => String(g).toLowerCase());
     for (const p of pages) {
-      if (!templateSpecs.some((t) => t.page === p)) {
+      if (!containerSpecs.some((t) => t.page === p)) {
         const stem = path.basename(p, '.md') === 'index' ? path.basename(path.dirname(p)).replace(/^Pattern/, '').toLowerCase() : path.basename(p, '.md').toLowerCase();
-        templateSpecs.push({ page: p, topics: [...new Set([stem, ...guides])] });
+        containerSpecs.push({ page: p, topics: [...new Set([stem, ...guides])] });
       }
     }
   }
@@ -1970,7 +1975,8 @@ export function reach(read, expected) {
     return { expected: exp, reached: hit, before_first_write: before };
   };
 
-  const templates = checkGroup(templateSpecs);
+  // The result keeps its stored field name `templates` (ledger rows and the summary read it).
+  const templates = checkGroup(containerSpecs);
   const patterns = checkGroup(patternSpecs);
   const allExpected = [...templates.expected, ...patterns.expected];
   const allReached = [...templates.reached, ...patterns.reached];
@@ -2494,7 +2500,7 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
     return jsxElementsOf(blankComments(file.text)).map((el) => ({ ...el, file, canonical: canonicalTagName(el.name, importedNames, namespaces) }));
   });
   const names = new Set(elements.map((el) => el.name.split('.')[0]));
-  // The Table template renders its own Section and forwards `filters` to it (design-system/src/components/text-and-data-display/Table/Table.jsx).
+  // The Table container renders its own Section and forwards `filters` to it (design-system/src/components/text-and-data-display/Table/Table.jsx).
   const carries = (c) => names.has(c) || (c === 'Section' && names.has('Table'));
   const hasFiltersViolation = findings.some((f) => f.rule === 'ds/placement' && /filters|view-bar filter/i.test(f.message));
   const hasBannerViolation = findings.some((f) => f.rule === 'ds/placement' && /page header|page message order/i.test(f.message));
@@ -2507,7 +2513,7 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
     const check = item.check ?? {};
     let verdict = 'ignored';
     let reason = '';
-    if (check.kind === 'template') {
+    if (check.kind === 'template' || check.kind === 'container') {
       const comps = check.components ?? [];
       const present = comps.filter(carries);
       if (!hasShellViolation && present.length === comps.length && comps.length > 0) {
@@ -2580,12 +2586,12 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
     } else if (check.kind === 'slot-use') {
       const owner = check.owner;
       const prop = check.prop;
-      // A design-system template that forwards the prop to the owner (the Table template's rest props, to its Section) fills
-      // the same slot, read from the template's source as the placement rows' forwardedBy is held to. The owner keeps its
-      // bare-name reading; a forwarding template counts only when the element resolves to it.
+      // A design-system container that forwards the prop to the owner (the Table container's rest props, to its Section) fills
+      // the same slot, read from the container's source as the placement rows' forwardedBy is held to. The owner keeps its
+      // bare-name reading; a forwarding container counts only when the element resolves to it.
       const ownerRecord = ctx.components.get(owner);
       const forwarders = [...ctx.components.values()]
-        .filter((r) => isTemplateRecord(r) && r.name !== owner && forwardedProps(r, ownerRecord, repoRoot).includes(prop))
+        .filter((r) => isContainerRecord(r) && r.name !== owner && forwardedProps(r, ownerRecord, repoRoot).includes(prop))
         .map((r) => r.name);
       const holds = (el) => el.attributes.some((a) => a.name === prop);
       const through = forwarders.find((t) => !elements.some((el) => (el.canonical ?? el.name) === owner && holds(el))
@@ -2622,7 +2628,7 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
     } else if (check.kind === 'pages') {
       // A table pages through a Pagination the build places, or through a Dynamic table, which draws its own footer and pager
       // once it has a page size (design-system/src/components/text-and-data-display/Table/index.md). The Dynamic table is the element itself or the
-      // Table template with kind="dynamic"; its page size may sit in a props object, so `rowsPerPage` is read from the files.
+      // Table container with kind="dynamic"; its page size may sit in a props object, so `rowsPerPage` is read from the files.
       const dynamic = elements.some((el) => el.name === 'DynamicTable'
         || (el.name === 'Table' && el.attributes.some((a) => a.name === 'kind' && a.value?.text === 'dynamic')));
       const sized = files.some((f) => /\browsPerPage\b/.test(f.text));
@@ -2779,7 +2785,7 @@ export function rescore(rows, { scorer, commit, repoRoot = REPO_ROOT, outputs = 
     if (commit && row.harness_commit !== commit) return row;
     const folder = keptPath(row.output, outputs);
     if (!folder || !fs.existsSync(folder)) return row;
-    // A row is re-scored under the rules it was scored under: a rung without templates keeps its rules off.
+    // A row is re-scored under the rules it was scored under: a rung without containers keeps its rules off.
     const rulesOff = row.rules_off ?? [];
     const scored = score({ repoRoot, folder, label: `eval-${row.task}`, rulesOff });
     const expected = expectedFor(row.task, repoRoot);
@@ -3315,7 +3321,7 @@ export function judgedBy(rows) {
  * changed (`code-only`, `essentials`) names its version, so a version 1 row is
  * never pooled with a version 2 one; every other arm is its own name.
  */
-export const armLabel = (row) => (NO_TEMPLATE_SOURCE_ARMS.includes(row.arm) ? `${row.arm} (ladder v${ladderVersionOf(row)})` : row.arm);
+export const armLabel = (row) => (NO_CONTAINER_SOURCE_ARMS.includes(row.arm) ? `${row.arm} (ladder v${ladderVersionOf(row)})` : row.arm);
 /** The rules a row was scored with off, as one key; `none` for a row that scored every rule. */
 const rulesOffKey = (row) => (row.rules_off ?? []).join(',') || 'none';
 

@@ -17,7 +17,7 @@
         "design-system/src/components/containers/Page/index.md",
         "design-system/src/components/containers/Panel/index.md"
       ],
-      "guides": ["frame", "page", "panel", "templates"],
+      "guides": ["frame", "page", "panel", "containers"],
       "scoring": "checker",
       "check": {
         "kind": "template",

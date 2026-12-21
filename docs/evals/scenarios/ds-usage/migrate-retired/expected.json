@@ -16,7 +16,7 @@
         "design-system/src/components/containers/Page/index.md",
         "design-system/src/components/containers/Card/index.md"
       ],
-      "guides": ["page", "card", "templates"],
+      "guides": ["page", "card", "containers"],
       "scoring": "checker",
       "check": {
         "kind": "template",

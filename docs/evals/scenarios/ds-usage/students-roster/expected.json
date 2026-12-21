@@ -23,7 +23,7 @@
         "page",
         "section",
         "table",
-        "templates"
+        "containers"
       ],
       "scoring": "checker",
       "check": {
