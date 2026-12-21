@@ -27021,7 +27021,6 @@
 				"popover",
 				"flyout",
 				"dropdown panel",
-				"overlay",
 				"inline dialog"
 			],
 			"props": [
@@ -27236,7 +27235,7 @@
 					"\n",
 					"Popup: a small panel of secondary content anchored to a control, text or a short list and never a form.\n",
 					"\n",
-					"Also asked as: popover, flyout, dropdown panel, overlay, inline dialog.\n",
+					"Also asked as: popover, flyout, dropdown panel, inline dialog.\n",
 					"\n",
 					"**Import:** `import { Popup } from '@/components';`\n",
 					"\n",
@@ -90006,7 +90005,7 @@
 				"\n",
 				"A floating layer that hangs off its trigger and closes on an outside click. Six types: menu, profile menu, select list, content, filter menu and stacked filter menu.\n",
 				"\n",
-				"Also asked as: popover, flyout, dropdown panel, overlay, inline dialog.\n",
+				"Also asked as: popover, flyout, dropdown panel, inline dialog.\n",
 				"\n",
 				"**Import:** `import { Popup } from '@/components';`\n",
 				"\n",

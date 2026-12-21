@@ -26,7 +26,7 @@
     "Tabs": ["switch views", "tab bar", "segmented", "view switcher"],
     "Breadcrumb": ["path", "navigation trail"],
     "Tooltip": ["hover hint", "hover text", "hint"],
-    "Popup": ["popover", "flyout", "dropdown panel", "overlay"],
+    "Popup": ["popover", "flyout", "dropdown panel"],
     "Panel": ["right panel", "detail panel", "side pane", "slide-over", "sheet", "side sheet", "off-canvas"],
     "Accordion": ["collapsible", "expand collapse", "disclosure", "expandable sections", "faq", "expand"],
     "Avatar": ["user photo", "initials", "profile image", "user picture", "tutor photo", "student photo"],
