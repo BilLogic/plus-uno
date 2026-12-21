@@ -1,8 +1,8 @@
 /**
  * The template roster, held by every layer that names it.
  *
- * The templates are the names the `@/templates` barrel exports that have a
- * folder under `design-system/src/templates/`. Everything else that lists them
+ * The templates are the names the `@/components` barrel exports that have a
+ * folder under `design-system/src/components/containers/` (Table's is its own). Everything else that lists them
  * is a copy: the glossary's Container entry, the Templates overview, the
  * hand-kept agent-view list, the Templates table of the components index and
  * the `Components/Containers/*` Storybook titles. A copy that adds, drops or renames one
@@ -12,7 +12,7 @@
  * Each row of the agent-view list, and any hand-typed overview tile, reads as
  * its template page's `purpose`.
  *
- * A template has exactly one generated agent file, `src/templates/<T>/index.md`,
+ * A template has exactly one generated agent file, `src/components/containers/<T>/index.md`,
  * with its props and its docs page; a second copy under `agent-views/templates/`
  * is a page the generator did not attach to its stories.
  *

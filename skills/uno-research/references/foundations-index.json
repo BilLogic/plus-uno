@@ -50,7 +50,7 @@
       "name": "table",
       "token_scope": "--table-*",
       "typical_locations": [
-        "design-system/src/templates/Table/"
+        "design-system/src/components/text-and-data-display/Table/"
       ]
     },
     {
@@ -74,7 +74,7 @@
     "section": "Major page region.",
     "table": "Structured tabular layout.",
     "modal": "Overlay dialog surface.",
-    "template": "Higher-level composition (Frame, Page, Section, Card, Table, overlays) in design-system/src/templates."
+    "template": "Higher-level composition (Frame, Page, Section, Card, Table, overlays) in design-system/src/components/containers."
   },
   "token_prefixes": [
     "--ds-*",

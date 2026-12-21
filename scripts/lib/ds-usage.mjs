@@ -59,7 +59,7 @@ const BARREL = /^(?:@|@plus-ds)\/(components)\/?$/;
 const barrelOf = (source) => `@/${source.match(BARREL)[1]}`;
 /** The barrel a manifest record imports from: its import line's specifier, or `@/components`. */
 const homeOf = (record) => record.import?.match(/from '([^']+)'/)?.[1] ?? '@/components';
-/** Specifiers that reach past a barrel into design-system source or use the retired @/templates barrel. */
+/** Specifiers that reach past a barrel into design-system source or use the retired templates alias. */
 const DEEP = /^(?:@|@plus-ds)\/(?:components\/.+|templates(?:\/.*)?|dataviz\/.+)|(?:^|\/)design-system\/(?:src\/)?components(?:\/|$)|(?:^|\/)design-system\/src\//;
 
 /**
@@ -91,7 +91,7 @@ const FONT_WEIGHT = /^font-?weight$/i;
  * `exported` is every name the `@/components` barrel makes importable (parts
  * such as `TableRow` and constants included); a name there is never an unknown
  * component, though only a manifest record holds its props. `barrels` holds the
- * same for the other barrels (`@/templates` → its hooks and constants too).
+ * same for the other barrels (none other now: the containers' hooks and constants are in `@/components`).
  * `inventions` is the not-here component rows (`name`, `use`, `why`): a name
  * used with no import that one of them lists is answered with its replacement.
  */

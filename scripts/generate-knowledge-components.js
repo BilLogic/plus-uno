@@ -27,7 +27,8 @@ import { NOT_CONTAINERS, readTemplates, renderTemplates } from './lib/templates-
 /** Repo-relative path of a component's generated doc, or null if it has none. */
 function generatedDocFor(name) {
   const root = path.join(REPO_ROOT, 'design-system/src/components');
-  for (const group of fs.readdirSync(root)) {
+  // The containers' folders hold the pages of Popup and Table too, so the component's own group answers first.
+  for (const group of fs.readdirSync(root).sort((a, b) => Number(a === 'containers') - Number(b === 'containers'))) {
     const groupDir = path.join(root, group);
     if (!fs.statSync(groupDir).isDirectory()) continue;
     for (const candidate of [path.join(groupDir, name, 'index.md'), path.join(groupDir, `${name}.md`)]) {

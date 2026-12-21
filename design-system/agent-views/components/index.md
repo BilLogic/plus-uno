@@ -164,7 +164,7 @@ A container holds and arranges other components: it owns the frame (fill, pad, r
 - [OneTimeCode](../../src/components/forms-and-inputs/OneTimeCode/index.md)
 - [PageHeader](../../src/components/layout-and-structure/PageHeader/index.md)
 - [Pagination](../../src/components/navigation/Pagination/index.md)
-- [Popup](../../src/components/containers/Popup/index.md)
+- [Popup](../../src/components/overlays-and-layering/Popup/index.md)
 - [PopupSelect](../../src/components/forms-and-inputs/PopupSelect/index.md)
 - [ProgressBar](../../src/components/progress-and-loading/ProgressBar/index.md)
 - [ProgressIndicator](../../src/components/progress-and-loading/ProgressIndicator/index.md)

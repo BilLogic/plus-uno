@@ -43,5 +43,5 @@ See also `design-system/src/styles/Accessibility.mdx`.
 ## Pattern references
 
 - **Card surfaces:** `design-system/src/components/containers/Card/`
-- **Tables:** `design-system/src/templates/Table/`; respect the global table reset in `design-system/src/styles/main.scss`
+- **Tables:** `design-system/src/components/text-and-data-display/Table/`; respect the global table reset in `design-system/src/styles/main.scss`
 - **Page layout and breakpoints:** `design-system/src/components/containers/Page/` and `design-system/src/components/containers/Frame/`

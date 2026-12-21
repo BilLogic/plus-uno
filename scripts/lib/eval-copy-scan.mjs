@@ -74,8 +74,10 @@ export function danglingPointers(root, fullRoot, { counted = () => true } = {}) 
     const title = fs.readFileSync(path.join(fullRoot, rel), 'utf8').match(/<Meta\s+title="([^"]+)"/)?.[1];
     if (title) ids.add(docId(title));
     // A template's page names its story file (`<Meta of>`); the story's title is `Components/Containers/<Name>`.
-    const template = rel.match(/^design-system\/src\/templates\/([^/]+)\/\1\.mdx$/)?.[1];
+    const template = rel.match(/^design-system\/src\/components\/containers\/([^/]+)\/\1\.mdx$/)?.[1];
     if (template) ids.add(docId(`Components/Containers/${template}`));
+    // Table's page is filed with the table components: its story title is `Components/Text and data display/Table`.
+    if (rel === 'design-system/src/components/text-and-data-display/Table/Table.mdx') ids.add(docId('Components/Text and data display/Table'));
   }
   const idRe = ids.size ? new RegExp(`(?:docs/|id=["'])(?:${[...ids].sort((a, b) => b.length - a.length).map(escapeRe).join('|')})(?![a-z0-9]|-[a-z0-9])`) : null;
   /** What `text`, in the file `rel` (or none), points at that is gone. */

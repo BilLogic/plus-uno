@@ -386,7 +386,7 @@ const mdIn = (root, dir) =>
 /**
  * Topic → the file that answers it: generated template, pattern and
  * foundation agent views (`agent-views/<root>/<Name>.md` and component-backed
- * templates under `src/templates/<Name>/index.md`), plus any surviving
+ * containers under `src/components/containers/<Name>/index.md`), plus any surviving
  * `guidelines/` pages.
  */
 function scanTopics(root) {

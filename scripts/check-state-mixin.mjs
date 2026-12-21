@@ -12,7 +12,7 @@
  * counts the three ways of hand-rolling it outside that file.
  *
  * WHAT IT READS. Every tracked `.scss` file under `design-system/src/components`
- * and `design-system/src/templates`, by `git ls-files` (a filesystem walk finds
+ * (the containers folder included), by `git ls-files` (a filesystem walk finds
  * a second copy of the tree under `.claude/worktrees/`). The mixin's own file,
  * `design-system/src/styles/_state.scss`, is excluded: it is where the three
  * patterns are SUPPOSED to live, once.

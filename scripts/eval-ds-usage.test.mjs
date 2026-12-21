@@ -1792,7 +1792,7 @@ test('with-flows keeps the coded Flows and every other arm\'s copy has none: no 
 // What a copy's source imports, read the way Vite and Sass resolve it: `specifiersOf`, `landing` and `USAGE_FILE` are the script's own.
 
 const CODE_OR_PAGE = /\.(?:[cm]?jsx?|tsx?|scss|css|mdx)$/;
-const TEMPLATE_SOURCE = /^design-system\/src\/templates(?:\/|$)/;
+const TEMPLATE_SOURCE = /^design-system\/src\/components\/containers(?:\/|$)|^design-system\/src\/components\/text-and-data-display\/Table\/(?:Table\.(?:jsx|mdx|slots\.json|stories\.jsx|test\.jsx)|Table(?:Cases|Examples)\.jsx|TableContainer\.scss|index\.md)$/;
 const FLOW_SOURCE = /^design-system\/src\/flows(?:\/|$)/;
 
 // ── the ladder: code-only, essentials, templates-flows, with-flows ──────────────────
@@ -1820,7 +1820,8 @@ test.after(() => {
 const TEMPLATE_DOC_PATHS = (rel) =>
   /^design-system\/(?:agent-views\/templates|src\/storybook-docs\/templates)\//.test(rel) ||
   ['design-system/agent-views/_templates.json', 'design-system/agent-views/reference-screens.json', 'design-system/src/components/containers/Page/ReferenceScreens.stories.jsx'].includes(rel) ||
-  /^design-system\/src\/templates\/[^/]+\/(?:index\.md|[^/]+\.mdx)$/.test(rel);
+  /^design-system\/src\/components\/containers\/[^/]+\/(?:index\.md|[^/]+\.mdx)$/.test(rel) ||
+  /^design-system\/src\/components\/text-and-data-display\/Table\/(?:index\.md|Table\.mdx)$/.test(rel);
 const PATTERN_DOC_PATHS = (rel) =>
   /^design-system\/(?:agent-views\/patterns|src\/storybook-docs\/patterns)\//.test(rel) ||
   ['design-system/agent-views/ai/AiSuggestions.md', 'design-system/src/storybook-docs/ai/AiSuggestions/AiSuggestions.mdx'].includes(rel);
@@ -1857,6 +1858,12 @@ function templateSourceLayer(upperRoot, missing) {
   const exported = new Set([...copyFile(upperRoot, barrelRel).matchAll(/^export\s*\{([^}]*)\}\s*from\s*'([^']+)'/gm)]
     .filter(([, , spec]) => dirs.includes(landing(spec, barrelRel)))
     .flatMap(([, list]) => list.split(',').map((p) => p.trim().split(/\s+as\s+/).pop())));
+  // The template layer's own names: every export of a container's folder, and the Table shell's two (the table parts on the same line are components).
+  for (const [, list, spec] of copyFile(upperRoot, barrelRel).matchAll(/^export\s*\{([^}]*)\}\s*from\s*'([^']+)'/gm)) {
+    const names = list.split(',').map((p) => p.trim().split(/\s+as\s+/).pop());
+    if (landing(spec, barrelRel).startsWith('design-system/src/components/containers/')) names.forEach((n) => exported.add(n));
+    else if (landing(spec, barrelRel) === 'design-system/src/components/text-and-data-display/Table') names.filter((n) => ['Table', 'TABLE_KINDS'].includes(n)).forEach((n) => exported.add(n));
+  }
   const takesGone = (rel) => CODE_OR_PAGE.test(rel) && [...copyFile(upperRoot, rel).matchAll(/\bimport\s*\{([^}]*)\}\s*from\s*'@\/components'/g)].some(([, list]) => list.split(',').some((p) => exported.has(p.trim().split(/\s+as\s+/)[0])));
   const testNames = (rel) => /^design-system\/.*\.test\.[cm]?[jt]sx?$/.test(rel) && bound.some((b) => new RegExp(`\\b${b.name}\\b`).test(copyFile(upperRoot, rel)));
   return wentWith(upperRoot, missing, (rel) => TEMPLATE_SOURCE.test(rel) || FLOW_SOURCE.test(rel) || dirs.some((dir) => rel.startsWith(`${dir}/`)) || takesGone(rel) || testNames(rel));
@@ -2075,7 +2082,8 @@ test('neighboring rungs differ in contents only where a cut took out that layer\
     ['with-flows', 'lookup', 'the Flows', /^(?:AGENTS\.md|design-system\/guidelines\/overview\.md|skills\/uno-prototype\/references\/deliverables\/coded-build\.md|design-system\/agent-views\/ds-index\.json)$/],
     ['with-flows', 'templates-flows', 'the pattern docs', /\.(?:md|mdx|json)$/],
     // The components barrel loses the export lines of the components that render a template.
-    ['templates-flows', 'essentials', 'the template docs', /\.(?:md|mdx|json)$|^design-system\/src\/components\/index\.js$/],
+    // The components barrel loses the container lines, and the Table folder's index stops re-exporting the shell.
+    ['templates-flows', 'essentials', 'the template docs', /\.(?:md|mdx|json)$|^design-system\/src\/components\/(?:index\.js|text-and-data-display\/Table\/index\.js)$/],
   ];
   for (const [upper, lower, layer, shape] of kinds) {
     // essentials' post-edit hook runs with the template rules off: the one text it gains.
@@ -2126,8 +2134,8 @@ test('essentials: the template docs, the Flows and the pattern docs are gone fro
   const full = readIndex(c['with-flows']);
   // The template source is not in the copy, so the lookup offers no template: an import it gave would not resolve.
   assert.deepEqual(index.entries.filter((e) => e.kind === 'template').map((e) => e.name), [], 'no template entry');
-  const templateNames = full.entries.filter((e) => e.kind === 'template').map((e) => e.name);
-  assert.ok(templateNames.length >= 7, 'the full lookup holds the containers and Table');
+  const templateNames = full.entries.filter((e) => e.kind === 'template' || /\/containers\/|\/Table\/Table\.jsx$/.test(e.source)).map((e) => e.name);
+  assert.ok(templateNames.includes('Table') && templateNames.includes('Frame'), 'the full lookup holds the containers and Table');
   assert.deepEqual(index.barrels['@/components'].filter((n) => templateNames.includes(n)), [], 'the barrel list offers no template name');
   assert.ok(full.barrels['@/components'].includes('Frame'), 'the full lookup does offer them');
   for (const entry of index.entries) assert.ok(fs.existsSync(path.join(c.essentials, entry.source)), `${entry.name}'s source is in the copy`);
@@ -2250,6 +2258,9 @@ test('templates-flows: the template docs, the reference screens and the Flows st
 
 // ── the bare rungs: template and Flow source arrives with templates-flows ──────────────────
 
+/** The names the components barrel exports for the template layer, read from the real tree: the containers and the Table shell. */
+const TEMPLATE_NAMES = evalMod.templateLayerExports(REPO_ROOT);
+
 /** What a bare rung's copy holds that its rung does not allow, one line each. */
 function bareRungLeaks(root, { arm, task }) {
   const kept = Object.keys(evalMod.KEPT_TEMPLATE_SOURCE ?? {});
@@ -2266,7 +2277,13 @@ function bareRungLeaks(root, { arm, task }) {
     for (const spec of specifiersOf(copyFile(root, rel))) {
       const at = landing(spec, rel);
       if (!at) continue;
-      if (at === 'design-system/src/components/containers' || at === 'design-system/src/components/containers/index' || at === 'design-system/src/components/containers/Page/index.js') leaks.push(`${rel}: imports the templates barrel (${spec})`);
+      if (at === 'design-system/src/components' || at === 'design-system/src/components/index' || at === 'design-system/src/components/index.js') {
+        // The one barrel stays; what a bare rung must not do is take a template's name from it, which it no longer offers.
+        for (const [, list] of copyFile(root, rel).matchAll(/\bimport\s*(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s*from\s*['"]@\/components['"]/g)) {
+          const taken = list.split(',').map((part) => part.trim().split(/\s+as\s+/)[0]).filter((name) => TEMPLATE_NAMES.has(name));
+          if (taken.length) leaks.push(`${rel}: takes template names from the components barrel (${taken.join(', ')})`);
+        }
+      }
       // Any import into the template source is a leak, but of a kept style: the copy has no template to import.
       else if (TEMPLATE_SOURCE.test(at) && !suffixes.some((x) => kept.includes(`${at}${x}`))) leaks.push(`${rel}: imports template source (${spec})`);
       if (FLOW_SOURCE.test(at)) leaks.push(`${rel}: imports a Flow (${spec})`);
@@ -2451,7 +2468,7 @@ test('stripTemplateSource: a component that renders a template goes, with its ba
   withFixture('ds-eval-kept-', (dir, write) => {
     write('design-system/src/components/containers/Section/Section.jsx', 'export default 1;');
     write('design-system/src/lib/layout.js', "import Section from '@/components/containers/Section/Section';\nexport default Section;");
-    assert.throws(() => evalMod.stripTemplateSource(dir), /lib\/layout\.js imports @\/templates\/Section\/Section, template source KEPT_TEMPLATE_SOURCE does not keep/);
+    assert.throws(() => evalMod.stripTemplateSource(dir), /lib\/layout\.js imports @\/components\/containers\/Section\/Section, template source KEPT_TEMPLATE_SOURCE does not keep/);
   });
   // Each kept file is reached from the design system's own source, through the files kept with it.
   const kept = Object.keys(evalMod.KEPT_TEMPLATE_SOURCE);
@@ -2482,8 +2499,8 @@ test('the cut never takes needed source quietly: own source or a kept file that 
   // A kept template style whose own import is cut.
   withFixture('ds-eval-needed-kept-', (dir, write) => {
     write('design-system/src/storybook-docs/probe.scss', '.a { color: red; }');
-    write('design-system/src/components/containers/Modal/Modal.scss', "@use '../../storybook-docs/probe';");
-    assert.throws(() => evalMod.stripUsage(dir), /took out source the copy needs to build: design-system\/src\/templates\/Modal\/Modal\.scss/);
+    write('design-system/src/components/containers/Modal/Modal.scss', "@use '../../../storybook-docs/probe';");
+    assert.throws(() => evalMod.stripUsage(dir), /took out source the copy needs to build: design-system\/src\/components\/containers\/Modal\/Modal\.scss/);
   });
   // A component that renders a template goes on purpose; own source that takes its name from the barrel stops the copy.
   withFixture('ds-eval-needed-name-', (dir, write) => {
@@ -2517,7 +2534,7 @@ test('stripUsage on template and Flow source: stories, play files and docs pages
     write('design-system/src/storybook-docs/lib/type-style.js', 'export const typeStyle = 1;');
     write('design-system/src/components/containers/Page/Page.jsx', "export default function Page() { return null; }");
     write('design-system/src/components/containers/Page/index.js', "export { default } from './Page';");
-    write('design-system/src/components/containers/Page/pageDemo.jsx', "import { typeStyle } from '../../storybook-docs/lib/type-style.js';\nexport default typeStyle;");
+    write('design-system/src/components/containers/Page/pageDemo.jsx', "import { typeStyle } from '../../../storybook-docs/lib/type-style.js';\nexport default typeStyle;");
     write('design-system/src/components/containers/Page/Page.stories.jsx', "import demo from './pageDemo';");
     write('design-system/src/flows/x/fixtures.js', 'export const ROWS = [];');
     write('design-system/src/flows/x/XFlow.jsx', "import { ROWS } from './fixtures.js';\nexport default function XFlow() { return ROWS; }");
@@ -2528,10 +2545,10 @@ test('stripUsage on template and Flow source: stories, play files and docs pages
     write('design-system/src/flows/x/Overview.stories.jsx', "import XOverview from './XOverview.jsx';");
     evalMod.stripUsage(dir);
     assert.deepEqual(listCopy(dir), [
-      'design-system/src/flows/x/XFlow.jsx',
-      'design-system/src/flows/x/fixtures.js',
       'design-system/src/components/containers/Page/Page.jsx',
       'design-system/src/components/containers/Page/index.js',
+      'design-system/src/flows/x/XFlow.jsx',
+      'design-system/src/flows/x/fixtures.js',
     ], 'the screen only a story renders stays with its data; the play file, the render helper, the demo and the docs page go');
   });
 });
@@ -2554,12 +2571,13 @@ test('the bare-rung check fails on each kind of leak and stays quiet on a clean 
     write('prototypes/eval-t/src/App.jsx', "import { Button } from '@/components';\n");
     assert.deepEqual(bareRungLeaks(dir, { arm: 'code-only', task: 't' }), [], 'the kept style, loaded by the styles, is no leak');
     const cases = [
-      ['design-system/src/pages/ListPage/ListPage.scss', '.a {}', /template source/],
+      ['design-system/src/components/text-and-data-display/Table/TableContainer.scss', '.a {}', /template source/],
       ['design-system/src/components/containers/Frame/Frame.jsx', 'export default 1;', /template code/],
       ['design-system/src/components/containers/Frame/frameLayout.js', 'export default 1;', /template code/],
       ['design-system/src/flows/app/App.jsx', 'export default 1;', /Flow source/],
       ['prototypes/other/src/App.jsx', 'export default 1;', /another prototype/],
-      ['design-system/src/styles/Border.stories.jsx', "import { Card } from '@/components';", /templates barrel/],
+      ['design-system/src/styles/Border.stories.jsx', "import { Card } from '@/components';", /template names from the components barrel/],
+      ['design-system/src/styles/Border.stories.jsx', "import { Button, Table as T } from '@/components';", /template names from the components barrel \(Table\)/],
       ['design-system/src/components/x/Tabs/Tabs.test.jsx', "import Frame from '@/components/containers/Frame/Frame';", /imports template source/],
       ['design-system/src/components/ai/AiChat/AiChat.jsx', "import Frame from '@/components/containers/Frame';", /imports template source/],
       ['design-system/src/lib/cardStyles.scss', "@use '../components/containers/Card/Card';", /imports template source/],
@@ -2579,7 +2597,7 @@ test('the strippers are idempotent on a whole copy and its data still parses: JS
   try {
     const { root } = prepare({ ref: 'HEAD', arm: 'essentials', task: 'form-states', into });
     const files = listCopy(root);
-    for (const rel of files.filter((f) => f.endsWith('.json') && !/\/(?:tsconfig|\.)/.test(f) && /^(?:design-system\/(?:agent-views|src\/templates)|skills)\//.test(f))) {
+    for (const rel of files.filter((f) => f.endsWith('.json') && !/\/(?:tsconfig|\.)/.test(f) && /^(?:design-system\/(?:agent-views|src\/components\/containers)|skills)\//.test(f))) {
       assert.doesNotThrow(() => JSON.parse(copyFile(root, rel)), rel);
     }
     const indexText = copyFile(root, 'design-system/agent-views/ds-index.json');
@@ -2650,7 +2668,7 @@ test('the dangling-pointer check skips ratchet records under scripts/baselines a
 
 /** Every `.md`, `.mdx` and named JSON text of a copy, and the index's strings as lines: what the cuts run on. */
 function cutCorpus(root) {
-  const texts = listCopy(root).filter((rel) => /\.mdx?$/.test(rel) || /^design-system\/(?:agent-views\/(?:_placements|_slots|components)\.json|src\/templates\/[^/]+\/[^/]+\.slots\.json)$/.test(rel)).map((rel) => ({ rel, text: copyFile(root, rel) }));
+  const texts = listCopy(root).filter((rel) => /\.mdx?$/.test(rel) || /^design-system\/(?:agent-views\/(?:_placements|_slots|components)\.json|src\/components\/(?:containers\/[^/]+|text-and-data-display\/Table)\/[^/]+\.slots\.json)$/.test(rel)).map((rel) => ({ rel, text: copyFile(root, rel) }));
   const leaves = [];
   const walk = (v) => (typeof v === 'string' ? leaves.push(v) : v && typeof v === 'object' && Object.values(v).forEach(walk));
   walk(readIndex(root));
@@ -2736,7 +2754,9 @@ const RENAMED_WORDING_FILES = [
 ];
 // This test guards a change in flight: it compares this checkout's module with the one on main, so once the change is merged the two are the same module and it is vacuous. A shallow clone has neither ref; the test then skips, saying why.
 const mainRef = ['origin/main', 'main'].find((ref) => spawnSync('git', ['-C', REPO_ROOT, 'rev-parse', '--verify', '--quiet', ref], { encoding: 'utf8' }).status === 0);
-test('every arm but code-all is byte-identical to what the eval prepared before: the same archive, the previous module\'s strip', { skip: mainRef ? false : 'neither origin/main nor main resolves (a shallow clone), so there is no previous module to compare with' }, async () => {
+// The previous module reads the old templates folder, so while main still has it it cannot strip this tree to compare with; the comparison starts once the move is on main. The ladder tests above hold each rung's contents meanwhile.
+const mainStillHasTemplatesFolder = Boolean(mainRef) && spawnSync('git', ['-C', REPO_ROOT, 'cat-file', '-e', `${mainRef}:design-system/src/${'templates'}/index.js`]).status === 0;
+test('every arm but code-all is byte-identical to what the eval prepared before: the same archive, the previous module\'s strip', { skip: !mainRef ? 'neither origin/main nor main resolves (a shallow clone), so there is no previous module to compare with' : mainStillHasTemplatesFolder ? 'main still has the old templates folder, so its module cannot strip this tree: the comparison starts once the move is on main' : false }, async () => {
   const sh = (args) => spawnSync('git', ['-C', REPO_ROOT, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
   const base = mainRef;
   // The previous module, run in place of this one: its imports point at this checkout's lib, so only the strip differs.
@@ -2783,7 +2803,9 @@ const importsDocsFolder = (root, rel) => CODE_OR_PAGE.test(rel) && specifiersOf(
  */
 function sourceCodeAllNeeds() {
   const templates = listCopy(path.join(REPO_ROOT, 'design-system/src/components/containers')).map((f) => `design-system/src/components/containers/${f}`)
-    .filter((rel) => rel === 'design-system/src/components/containers/Page/index.js' || /^design-system\/src\/templates\/([^/]+)\/(?:\1\.(?:jsx|scss)|index\.js)$/.test(rel));
+    .filter((rel) => rel === 'design-system/src/components/containers/Page/index.js' || /^design-system\/src\/components\/containers\/([^/]+)\/(?:\1\.(?:jsx|scss)|index\.js)$/.test(rel));
+  // The Table shell sits in the Table folder beside the table parts.
+  templates.push('design-system/src/components/text-and-data-display/Table/Table.jsx', 'design-system/src/components/text-and-data-display/Table/TableContainer.scss');
   const flows = listCopy(path.join(REPO_ROOT, 'design-system/src/flows')).map((f) => `design-system/src/flows/${f}`)
     .filter((rel) => /\/[A-Z][A-Za-z0-9]*\.jsx$/.test(rel) && !USAGE_FILE.test(rel) && !importsDocsFolder(REPO_ROOT, rel));
   return { templates, flows };

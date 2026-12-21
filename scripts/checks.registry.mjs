@@ -699,7 +699,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/check-no-templates-import.mjs',
-    guards: 'live code, docs and scripts from importing or citing the retired @/templates barrel (only exact historical records are exempted).',
+    guards: 'live code, docs and scripts from importing or citing the retired templates alias or the old templates folder (only exact historical records are exempted).',
   },
   {
     name: 'check:unspread-rest',

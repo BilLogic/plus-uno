@@ -3,7 +3,7 @@
  * components manifest.
  *
  *   design-system/src/components/<group>/<Name>/index.md   ← per component (`<group>/<Name>.md` when filed flat)
- *   design-system/src/templates/<Folder>/index.md           ← per pattern, and the Logo beside its source
+ *   design-system/src/assets/<Folder>/index.md             ← the Logo beside its source
  *   design-system/src/components/<group>/index.md          ← group index + coverage
  *   design-system/agent-views/components.json              ← the manifest
  *

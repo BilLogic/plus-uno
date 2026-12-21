@@ -15,7 +15,7 @@
       "references": [
         "design-system/src/components",
         "design-system/src/components/forms-and-inputs",
-        "design-system/src/templates"
+        "design-system/src/components/containers"
       ]
     },
     {

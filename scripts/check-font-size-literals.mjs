@@ -27,7 +27,7 @@
  * are not read: the ticket was font size, and `line-height: 1` on an icon
  * glyph is correct code.
  *
- * WHERE. `design-system/src/components` and `design-system/src/templates`:
+ * WHERE. `design-system/src/components` (the containers folder included):
  * stylesheets and component source. Stories, tests and docs are excluded —
  * a story's demo frame is not a component.
  *

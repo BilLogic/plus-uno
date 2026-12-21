@@ -26,7 +26,6 @@ export { REPO_ROOT };
  */
 export const HISTORICAL_EXEMPTIONS = Object.freeze({
   'docs/evals/ds-usage-ledger.jsonl': 'historical eval ledger recording pre-move runs verbatim',
-  'docs/adr/056-a-container-is-a-component-whose-job-is-arranging-others.md': 'historical ADR text describing the pre-move barrel trade-off',
   'docs/knowledge/changelog.md': 'historical changelog recording past harness entries',
 });
 

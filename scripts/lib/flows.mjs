@@ -16,7 +16,7 @@
  *   whose whole-flow story is titled `Flows/<Area>/<Flow>`, kept until they move.
  *
  * WHAT "BUILT FROM" MEANS. The names a Screen's own files import from
- * `@/templates` and `@/components` and draw as JSX (named and namespace
+ * `@/components` and draw as JSX (named and namespace
  * imports, `<C.Button>`, both), following relative imports and relative
  * `export … from` re-exports inside the flow folder and into files its area
  * shares (`<area>/...`) or flows share (`flows/shared/...`), never another

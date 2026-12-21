@@ -12,7 +12,7 @@
  * `showCode` (`storybook-docs/lib/show-code.js`), and the staging the docs add
  * (stage, window, Blanket) stays in `*Cases.jsx`, which Show code never reads.
  *
- * WHAT IT FAILS ON, under `design-system/src/templates`,
+ * WHAT IT FAILS ON, under `design-system/src/components/containers`,
  * `design-system/src/storybook-docs/patterns` (a pattern page prints its examples the same way)
  * and `design-system/src/storybook-docs/ai` (an AI UI page with a folder of its own, AI suggests, you decide, does too):
  *   1. a module named `*CaseCode*`: a place to type snippets;
@@ -21,7 +21,7 @@
  *   3. a `CODE` export that is not built with `showCode(`, or that holds a
  *      template-literal entry;
  *   4. an `*Examples.jsx` module that imports anything but `react`,
- *      `@/components` and `@/templates`. Those are the public barrels; there is
+ *      `@/components`. That is the public barrel; there is
  *      no `@/lib` barrel, so a `@/lib/...` path is an internal helper a
  *      consumer cannot import and never belongs in printed code. A docs-only
  *      wrapper (`@/storybook-docs`) or a relative path is the same fault.
