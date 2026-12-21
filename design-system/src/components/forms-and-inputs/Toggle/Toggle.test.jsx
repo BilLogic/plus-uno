@@ -299,21 +299,6 @@ describe('Toggle, in a form', () => {
     });
 });
 
-describe('Toggle, old prop names', () => {
-    it('reads isChecked, isDisabled and isReadOnly as the new names', () => {
-        render(
-            <>
-                <Toggle label="On" isChecked onChange={() => {}} />
-                <Toggle label="Off limits" isDisabled />
-                <Toggle label="Fixed" isReadOnly />
-            </>,
-        );
-        expect(toggle('On')).toHaveAttribute('aria-checked', 'true');
-        expect(toggle('Off limits')).toHaveAttribute('aria-disabled', 'true');
-        expect(toggle('Fixed')).toHaveAttribute('aria-readonly', 'true');
-    });
-});
-
 describe('Toggle, role', () => {
     it('is announced as the role it is given, instead of switch', async () => {
         const user = userEvent.setup();

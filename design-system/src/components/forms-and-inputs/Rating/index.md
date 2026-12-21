@@ -147,19 +147,17 @@ The selected fill is the bold brand step because an item is a small filled contr
 | `name` | string | — | Form key under which the chosen rating is sent with its form. |
 | `label` | node | — | Visible label above the stars. It names the group; without one the group is named "Rating". |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `required` | bool | — | Marks the radiogroup required (`aria-required`). Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `isRequired` | bool | — | Deprecated alias for `required`. |
-| `value` | number | — | Current rating, 0 for none up to 5. Every star up to it is filled. Update it from `onValueChange`. |
-| `type` | enum | — | `comments` (default) shows the icons alone, with an optional comments label under them; `numeric` prints each number above its icon. |
-| `showCommentsLabel` | bool | — | Shows `commentsLabel` under the stars. Applies to the `comments` type only. |
-| `commentsLabel` | node | — | Text under the stars in the `comments` type. Defaults to "Comments". |
-| `disabled` | bool | — | Disables every icon so no rating can be picked. |
-| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
+| `required` | bool | `false` | Marks the radiogroup required (`aria-required`). Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `value` | number | `0` | Current rating, 0 for none up to 5. Every star up to it is filled. Update it from `onValueChange`. |
+| `type` | enum | `'comments'` | `comments` (default) shows the icons alone, with an optional comments label under them; `numeric` prints each number above its icon. |
+| `showCommentsLabel` | bool | `true` | Shows `commentsLabel` under the stars. Applies to the `comments` type only. |
+| `commentsLabel` | node | `'Comments'` | Text under the stars in the `comments` type. Defaults to "Comments". |
+| `disabled` | bool | `false` | Disables every icon so no rating can be picked. |
 | `onValueChange` | func | — | Called with `(value, details)` when a different star is picked. `value` is 1 to 5, or `null` when the rating is cleared. |
 | `onChange` | func | — | Deprecated. Called with the new rating, 1 to 5 or 0 when it is cleared; use `onValueChange`. |
-| `className` | string | — | Extra class on the wrapper around the label and stars. |
+| `className` | string | `''` | Extra class on the wrapper around the label and stars. |
 | `style` | object | — | Inline style on the wrapper around the label and stars. |
-| `icon` | enum | — | The glyph used for every choice: `star` (default) or `thumbs-up`. |
+| `icon` | enum | `'star'` | The glyph used for every choice: `star` (default) or `thumbs-up`. |
 
 ## Variants
 

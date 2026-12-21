@@ -224,13 +224,11 @@ describe('Select, open and names', () => {
         await waitFor(() => expect(field()).toHaveAttribute('aria-expanded', 'false'));
     });
 
-    it('takes the old names and the new ones', async () => {
+    it('takes disabled, onChange and onValueChange', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
         const onValueChange = vi.fn();
-        const { rerender } = render(<Select label="School" options={SCHOOLS} isDisabled onChange={onChange} />);
-        expect(field()).toBeDisabled();
-        rerender(<Select label="School" options={SCHOOLS} disabled />);
+        const { rerender } = render(<Select label="School" options={SCHOOLS} disabled onChange={onChange} />);
         expect(field()).toBeDisabled();
         rerender(<Select label="School" options={SCHOOLS} onChange={onChange} onValueChange={onValueChange} />);
         await user.click(field());
@@ -239,12 +237,11 @@ describe('Select, open and names', () => {
         expect(onValueChange).toHaveBeenCalledWith('north', expect.anything());
     });
 
-    it('accepts disabled and isDisabled on an option', async () => {
+    it('accepts disabled on an option', async () => {
         const user = userEvent.setup();
-        render(<Select label="School" options={[{ value: 'a', label: 'A', disabled: true }, { value: 'b', label: 'B', isDisabled: true }, { value: 'c', label: 'C' }]} />);
+        render(<Select label="School" options={[{ value: 'a', label: 'A', disabled: true }, { value: 'c', label: 'C' }]} />);
         await user.click(field());
         expect(option('A')).toHaveAttribute('aria-disabled', 'true');
-        expect(option('B')).toHaveAttribute('aria-disabled', 'true');
         expect(option('C')).not.toHaveAttribute('aria-disabled', 'true');
     });
 });

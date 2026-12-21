@@ -22,9 +22,12 @@ test('the is… name is the bare name with a capital', () => {
   assert.equal(isName('checked'), 'isChecked');
 });
 
-test('an old is… prop kept beside its bare prop passes as an alias', () => {
+test('an old is… prop is a finding even beside its bare prop', () => {
   const aliased = comp('Widget', ['disabled', 'bool'], ['isDisabled', 'bool'], ['open', 'bool'], ['isOpen', 'bool']);
-  assert.deepEqual(findingsOf(facts(aliased)), []);
+  assert.deepEqual(
+    findingsOf(facts(aliased)).map((f) => f.message),
+    ['Widget `isDisabled`: name it `disabled`', 'Widget `isOpen`: name it `open`'],
+  );
 });
 
 test('a bare name that is not a boolean is no alias for the old is… prop', () => {
@@ -69,6 +72,22 @@ test('ruleFor reads one rule for every caller', () => {
   assert.equal(ruleFor({ name: 'isDisabled', type: 'bool' }).use, 'disabled');
   assert.equal(ruleFor({ name: 'isDisabled', type: 'string' }), null);
   assert.equal(ruleFor({ name: 'disabled', type: 'bool' }), null);
+});
+
+test('sub-component props are checked and reported with their parent name', () => {
+  const pagination = {
+    ...comp('Pagination', ['currentPage', 'number']),
+    subComponents: [{ name: 'Navigator', props: [{ name: 'isDisabled', type: 'bool' }] }],
+  };
+  assert.deepEqual(
+    findingsOf(facts(pagination)).map((f) => f.message),
+    ['Pagination.Navigator `isDisabled`: name it `disabled`'],
+  );
+});
+
+test('isInboxOpen is flagged and points to inboxOpen', () => {
+  const found = findingsOf(facts(comp('Sidebar', ['isInboxOpen', 'bool'])));
+  assert.deepEqual(found.map((f) => f.message), ['Sidebar `isInboxOpen`: name it `inboxOpen`']);
 });
 
 test('the tree has no old is… or variant/tone prop', () => {

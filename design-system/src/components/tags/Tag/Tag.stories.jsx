@@ -396,7 +396,7 @@ export const TypeBehaviors = {
                         {`${label} page`}
                     </Tag>
                     <Button onClick={() => setSaving((v) => !v)}>{`Save ${type}`}</Button>
-                    <TagContext.Provider value={{ isDisabled: true }}>
+                    <TagContext.Provider value={{ disabled: true }}>
                         <Tag type={type} isRemovable onAfterRemoveAction={() => {}} data-testid={`${type}-disabled`}>{`${label} locked`}</Tag>
                     </TagContext.Provider>
                 </div>
@@ -546,7 +546,7 @@ export const AvatarEdgeCases = {
                         <Tag type="person" avatar={PHOTO} data-testid="node-with-avatar"><em>Kai Brooks</em></Tag>
                         <Tag type="team" elemBefore={<i className={iconClass('star')} />} data-testid="elem">Math team</Tag>
                         <Tag type="team" swatchBefore data-testid="swatch">Science team</Tag>
-                        <TagContext.Provider value={{ isDisabled: true }}>
+                        <TagContext.Provider value={{ disabled: true }}>
                             <Tag type="person" isLoading data-testid="disabled-saving">Rosa Chen</Tag>
                         </TagContext.Provider>
                         <Tag type="person" avatar={BROKEN} isLoading={saving} data-testid="broken-saved">Rosa Chen</Tag>
@@ -620,7 +620,7 @@ export const AvatarFills = () => (
         <Tag type="team" color="blue" data-testid="team-blue">Math team</Tag>
         <Tag type="person" color="teal" data-testid="person-teal">Rosa Chen</Tag>
         <Tag type="team" data-testid="team-gray">Science team</Tag>
-        <TagContext.Provider value={{ isDisabled: true }}>
+        <TagContext.Provider value={{ disabled: true }}>
             <Tag type="person" avatar={PHOTO} data-testid="disabled-photo">Kai Brooks</Tag>
         </TagContext.Provider>
     </div>
@@ -942,7 +942,7 @@ export const LinkWithRemove = {
 export const DisabledInField = () => (
     <div style={row}>
         <Button>Before</Button>
-        <TagContext.Provider value={{ isDisabled: true }}>
+        <TagContext.Provider value={{ disabled: true }}>
             <Tag color="blue" data-testid="read-only">Read only</Tag>
             <Tag isRemovable color="blue" onAfterRemoveAction={() => {}} data-testid="removable">Removable</Tag>
             <Tag isSelected={false} color="blue" data-testid="selectable">Selectable</Tag>
@@ -1223,7 +1223,7 @@ export const OnImages = () => (
             <Tag color="teal" href="#unit" isElevated isRemovable onAfterRemoveAction={() => {}} data-testid="split">
                 Unit 3
             </Tag>
-            <TagContext.Provider value={{ isDisabled: true }}>
+            <TagContext.Provider value={{ disabled: true }}>
                 <Tag color="yellow" isElevated data-testid="disabled">Archived</Tag>
             </TagContext.Provider>
         </div>
@@ -1413,7 +1413,7 @@ export const ElevatedDisabled = () => (
     <div style={{ ...thumbnail, height: '200px' /* token gap: 200px */ }}>
         <div style={picture} aria-hidden="true" />
         <div style={onPicture}>
-            <TagContext.Provider value={{ isDisabled: true }}>
+            <TagContext.Provider value={{ disabled: true }}>
                 {TAG_COLORS.map((color) => (
                     <Tag key={color} color={color} swatchBefore isElevated data-testid={`read-only-${color}`}>
                         {color}

@@ -121,7 +121,7 @@ and every tag inside follows:
 ```jsx
 <Tag disabled>Grade 4</Tag>
 
-<TagContext.Provider value={{ isDisabled: true }}>
+<TagContext.Provider value={{ disabled: true }}>
     <Tag isRemovable onAfterRemoveAction={drop}>Grade 4</Tag>
 </TagContext.Provider>
 ```
@@ -223,26 +223,26 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 |------|------|---------|-------------|
 | `text` | string | — | The label (alternative to children). |
 | `children` | node | — | The label (takes precedence over `text`). |
-| `color` | enum | — | A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. On an avatar type the border is neutral and the color fills the avatar; gray agents fill discovery (the AI purple) and gray teams the lightest blue. |
-| `type` | enum | — | What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round), `agent` (hexagon) and `team` (square) lead with a 16 avatar. |
+| `color` | enum | `'gray'` | A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. On an avatar type the border is neutral and the color fills the avatar; gray agents fill discovery (the AI purple) and gray teams the lightest blue. |
+| `type` | enum | `'plain'` | What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round), `agent` (hexagon) and `team` (square) lead with a 16 avatar. |
 | `avatar` | string or node | — | The avatar of a person, agent or team tag: an image source, or a node. Missing or broken, it falls back to initials. Decorative. |
 | `trailingMetric` | number or string | — | Selectable tags only: a neutral Count tag after the label, such as a filter's result count. Ignored with a warning elsewhere. |
 | `elemBefore` | node | — | The leading icon slot, empty by default: an icon in front of the text, for when the icon carries meaning. Plain tags only: an avatar type leads with its avatar. Sits after `swatchBefore` when both are set. |
 | `swatchBefore` | bool or string | — | A 10 color square in front of the text, off by default, for a tag that uses color for wayfinding such as a chart legend entry. `true` draws it in the tag's own color; a background color token (`background-accent-blue-bolder`, or `--ds-background-accent-blue-bolder`) draws a custom one. Never a raw CSS color. Plain tags only. |
-| `maxWidth` | number or string | — | Caps the whole tag (default 180). A clipped label ellipsizes and shows its full text as a tooltip. |
+| `maxWidth` | number or string | `180` | Caps the whole tag (default 180). A clipped label ellipsizes and shows its full text as a tooltip. |
 | `href` | string | — | Makes the tag a link to this address. |
 | `linkComponent` | elementType | — | Router link to render instead of `<a>` for a link tag. |
 | `isSelected` | bool | — | Makes the tag a toggle, true or false: it publishes `aria-pressed` and fires `onClick`. Leave it out for a tag that is not selectable. |
-| `isRemovable` | bool | — | Adds a Remove button, with the 2px focus ring on the button itself. Not shown while the tag is disabled. |
+| `isRemovable` | bool | `false` | Adds a Remove button, with the 2px focus ring on the button itself. Not shown while the tag is disabled. |
 | `disabled` | bool | — | Disables this tag. A field disables all of its tags through `TagContext`. |
-| `isLoading` | bool | — | Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done. |
-| `isElevated` | bool | — | For a tag on an image or video: a solid surface fill, no border and the Elevation 2 shadow, with the hue kept on the swatch, when there is one, or the avatar's own fill. Disabled keeps the ground and shadow and turns the content Secondary (Text). Focus on the tag or a link's × has a surface gap inside the ring. Read-only and link tags only; ignored with a warning on removable and selectable ones. |
+| `isLoading` | bool | `false` | Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done. |
+| `isElevated` | bool | `false` | For a tag on an image or video: a solid surface fill, no border and the Elevation 2 shadow, with the hue kept on the swatch, when there is one, or the avatar's own fill. Disabled keeps the ground and shadow and turns the content Secondary (Text). Focus on the tag or a link's × has a surface gap inside the ring. Read-only and link tags only; ignored with a warning on removable and selectable ones. |
 | `material` | enum | — | Colored material for a read-only tag over media or a material surface: a bold or subtle fill with the material edge. |
-| `materialColor` | enum | — | The color of the material: a status, brand or category identity. |
+| `materialColor` | enum | `'brand'` | The color of the material: a status, brand or category identity. |
 | `onClick` | func | — | Fires on a selectable tag and on a link. |
 | `onAfterRemoveAction` | func | — | Called with the tag's text and the event after the Remove button is pressed. The caller removes the tag. |
 | `removeButtonLabel` | string | — | Overrides the Remove button's accessible name. Defaults to `Remove <label>`. |
-| `className` | string | — | Extra class on the tag element. |
+| `className` | string | `''` | Extra class on the tag element. |
 | `id` | string | — | Id set on the tag element. |
 | `style` | object | — | Inline style on the tag element, merged over the `maxWidth` cap. |
 

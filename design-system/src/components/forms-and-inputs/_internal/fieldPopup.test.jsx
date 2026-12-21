@@ -22,11 +22,18 @@ const fields = [
     ['Cascader', () => <Cascader label="Field" options={['One', 'Two']} />, { hugs: false }],
 ];
 
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+afterEach(async () => {
+    if (document.querySelector('.plus-listbox')) {
+        fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+        await waitFor(() => expect(document.querySelector('.plus-listbox')).toBeNull());
+    }
+    cleanup();
+    vi.restoreAllMocks();
+});
 
 describe.each(fields)('%s field popup contract', (_name, field, { hugs }) => {
     it('portals above its Modal and latches a keyboard open', async () => {
-        render(<Bounded><Modal show title="Edit" onClose={() => {}}>{field()}</Modal></Bounded>);
+        render(<Bounded><Modal open title="Edit" onClose={() => {}}>{field()}</Modal></Bounded>);
         const trigger = await screen.findByRole('combobox', { name: 'Field' });
         fireEvent.keyDown(trigger, { key: 'ArrowDown' });
         const surface = document.querySelector('.plus-listbox');
@@ -36,6 +43,7 @@ describe.each(fields)('%s field popup contract', (_name, field, { hugs }) => {
         fireEvent.pointerDown(surface);
         expect(trigger).toHaveAttribute('aria-expanded', 'true');
         fireEvent.pointerDown(document.body);
+        fireEvent.pointerUp(window);
         await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
     });
 
@@ -48,6 +56,7 @@ describe.each(fields)('%s field popup contract', (_name, field, { hugs }) => {
         const finished = new Promise((resolve) => { finish = resolve; });
         surface.getAnimations = () => [{ finished, effect: { getComputedTiming: () => ({ iterations: 1 }) } }];
         fireEvent.pointerDown(document.body);
+        fireEvent.pointerUp(window);
         expect(surface).toBeInTheDocument();
         expect(surface).toHaveAttribute('data-ending-style');
         expect(surface).toHaveAttribute('aria-hidden', 'true');
@@ -75,6 +84,7 @@ describe.each(fields)('%s field popup contract', (_name, field, { hugs }) => {
         const finished = new Promise((resolve) => { finish = resolve; });
         surface.getAnimations = () => [{ finished, effect: { getComputedTiming: () => ({ iterations: 1 }) } }];
         fireEvent.pointerDown(document.body);
+        fireEvent.pointerUp(window);
         fireEvent.click(trigger);
         await act(async () => finish());
         expect(surface).toBeInTheDocument();

@@ -234,7 +234,7 @@ An unstyled ui-sdk part that supplies behavior, focus and keyboard handling. The
 
 **Boolean state prop**:
 The name for an on or off **State**: ui-sdk's bare `disabled`, `readOnly`, `required`, `open`, `checked` or `invalid`. `isLoading` and `isSelected` stay for now, and so does `loading` on Dialog and Modal: ui-sdk reports `loading` and `selected` but takes neither as a prop, so the last migration stage picks one spelling.
-_Avoid_: `is…` names like `isDisabled`, `isOpen` or `isChecked` except as temporary aliases during migration
+_Avoid_: `is…` names like `isDisabled`, `isOpen` or `isChecked`
 
 **ui-sdk**:
 The behavior, drag and agent layer (`@ui-sdk/react`, `@ui-sdk/core`) that new and moved interactive components and drag build on, decided in ADR-055.

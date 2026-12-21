@@ -44,9 +44,9 @@ describe('RadioGroup', () => {
                 />
                 <RadioGroup
                     legend="Legacy"
-                    options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B', isDisabled: true }]}
-                    isRequired
-                    isInvalid
+                    options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B', disabled: true }]}
+                    required
+                    invalid
                     onChange={onLegacyChange}
                 />
             </>

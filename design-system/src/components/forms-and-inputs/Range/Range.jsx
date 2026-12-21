@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import { Slider, SliderControl, SliderTrack, SliderIndicator, SliderThumb } from '@ui-sdk/react/slider';
 import useFieldId from '../useFieldId';
 import { FieldFrame, FieldLabel } from '@/lib/field';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import './Range.scss';
 
 /**
@@ -18,27 +17,26 @@ import './Range.scss';
  * color. The focusable control is the native range input inside the thumb, so
  * the name and the description go to `SliderThumb`, which puts them on it.
  */
-const Range = (rawProps) => {
-    const {
-        id,
-        name,
-        label,
-        showLabel = true,
-        min = 0,
-        max = 100,
-        value,
-        defaultValue,
-        step = 1,
-        disabled = false,
-        onValueChange,
-        onChange,
-        className = '',
-        style,
-        'aria-label': ariaLabel,
-        'aria-labelledby': ariaLabelledBy,
-        'aria-describedby': ariaDescribedBy,
-        ...props
-    } = resolveLegacyProps('Range', rawProps);
+const Range = ({
+    id,
+    name,
+    label,
+    showLabel = true,
+    min = 0,
+    max = 100,
+    value,
+    defaultValue,
+    step = 1,
+    disabled = false,
+    onValueChange,
+    onChange,
+    className = '',
+    style,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
+    'aria-describedby': ariaDescribedBy,
+    ...props
+}) => {
 
     const fieldId = useFieldId(id);
     const labelId = label ? `${fieldId}-label` : undefined;
@@ -111,8 +109,6 @@ Range.propTypes = {
     step: PropTypes.number,
     /** Prevents interaction and dims the slider. */
     disabled: PropTypes.bool,
-    /** Deprecated alias for `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Called with `(value, details)` as the value moves. */
     onValueChange: PropTypes.func,
     /** Deprecated. Called with the new value as a number, then the event that moved it; use `onValueChange`. */

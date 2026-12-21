@@ -4,31 +4,29 @@ import { RadioGroup as SdkRadioGroup } from '@ui-sdk/react/radio';
 import Checkbox from '../Checkbox';
 import Radio from '../Radio';
 import useFieldId from '../useFieldId';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import './ChoiceGrid.scss';
 
 /**
  * ChoiceGrid — the same question asked of several rows, as a table.
  * Each cell is the real Checkbox or Radio, named by its row and its column.
  */
-const ChoiceGrid = (rawProps) => {
-    const {
-        id,
-        name,
-        type = 'radio', // 'radio' or 'checkbox'
-        rows = [],
-        columns = [],
-        values = {}, // { rowId: { columnId: boolean } } for checkbox, { rowId: columnId } for radio
-        disabled = false,
-        readOnly = false,
-        /** Option-label font size in px (`12` · `14` · `16`), and the control width that goes with it (`10` · `12` · `12`). Unset keeps the default rendering. */
-        size,
-        onValueChange,
-        onChange,
-        className = '',
-        style,
-        ...props
-    } = resolveLegacyProps('ChoiceGrid', rawProps);
+const ChoiceGrid = ({
+    id,
+    name,
+    type = 'radio', // 'radio' or 'checkbox'
+    rows = [],
+    columns = [],
+    values = {}, // { rowId: { columnId: boolean } } for checkbox, { rowId: columnId } for radio
+    disabled = false,
+    readOnly = false,
+    /** Option-label font size in px (`12` · `14` · `16`), and the control width that goes with it (`10` · `12` · `12`). Unset keeps the default rendering. */
+    size,
+    onValueChange,
+    onChange,
+    className = '',
+    style,
+    ...props
+}) => {
 
     const colMap = useMemo(() => {
         const map = new Map();
@@ -205,12 +203,8 @@ ChoiceGrid.propTypes = {
     values: PropTypes.object,
     /** Disables every control in the grid. */
     disabled: PropTypes.bool,
-    /** Deprecated alias for `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Shown and focusable, not changeable. */
     readOnly: PropTypes.bool,
-    /** Deprecated alias for `readOnly`. */
-    isReadOnly: PropTypes.bool,
     /** Option-label font size in px, and the control width that goes with it. Unset keeps the default rendering. */
     size: PropTypes.oneOf([12, 14, 16]),
     /** Called with `(nextValues, details)` when any cell changes. */

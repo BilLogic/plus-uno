@@ -119,7 +119,7 @@ describe('SortableList', () => {
     );
   });
 
-  it('disables an individual item and the whole list, including legacy isDisabled', () => {
+  it('disables an individual item and the whole list', () => {
     const { rerender } = render(
       <SortableList
         items={[
@@ -139,7 +139,7 @@ describe('SortableList', () => {
     );
 
     rerender(
-      <SortableList items={sampleItems} isDisabled onRemove={vi.fn()} label="Lessons" />,
+      <SortableList items={sampleItems} disabled onRemove={vi.fn()} label="Lessons" />,
     );
     for (const btn of screen.getAllByRole('button')) {
       expect(btn).toBeDisabled();

@@ -131,7 +131,7 @@ export const HarnessTableScrollsInItsOwnBox = {
 
 const FLAG_ROW = `| Prop | Type | Default |
 | --- | --- | --- |
-| \`actions\` | \`Array<{ text: string, onClick: () => void, appearance?: 'default' | 'subtle', isDisabled?: boolean, iconBefore?: string }>\` | \`[]\` |`;
+| \`actions\` | \`Array<{ text: string, onClick: () => void, appearance?: 'default' | 'subtle', disabled?: boolean, iconBefore?: string }>\` | \`[]\` |`;
 
 /** A long inline code cell in the Harness tab breaks where it must; the column keeps its width. */
 export const HarnessLongCodeCellHolds = {

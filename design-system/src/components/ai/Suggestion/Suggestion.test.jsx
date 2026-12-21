@@ -44,10 +44,8 @@ describe('Suggestion for an agent', () => {
 });
 
 describe('Suggestion disabled', () => {
-    it('is disabled by `disabled` and by the old `isDisabled`', () => {
+    it('is disabled by `disabled`', () => {
         const { rerender } = render(<Suggestion label="Biology" disabled />);
-        expect(screen.getByRole('button')).toBeDisabled();
-        rerender(<Suggestion label="Biology" isDisabled />);
         expect(screen.getByRole('button')).toBeDisabled();
         rerender(<Suggestion label="Biology" />);
         expect(screen.getByRole('button')).toBeEnabled();

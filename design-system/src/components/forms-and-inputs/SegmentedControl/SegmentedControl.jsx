@@ -8,7 +8,6 @@ import {
 } from '@ui-sdk/react/segmented-control';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { devWarn } from '@/lib/devWarn';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import Icon from '../../images-and-icons/Icon';
 import Tooltip from '../../messaging/Tooltip/Tooltip';
 import './SegmentedControl.scss';
@@ -19,7 +18,7 @@ export const SEGMENTED_CONTROL_SPACINGS = ['default', 'compact'];
 const MAX_SEGMENTS = 5;
 const MAX_ICON_ONLY_SEGMENTS = 6;
 
-const isOff = (option) => Boolean(option.disabled ?? option.isDisabled);
+const isOff = (option) => Boolean(option.disabled);
 
 /**
  * The raised chip under the selected segment. ui-sdk measures the segment and
@@ -49,21 +48,20 @@ Indicator.propTypes = { value: PropTypes.string };
  * one tab stop. An arrow key selects the next segment as it moves there, and
  * wraps at the ends.
  */
-const SegmentedControl = (rawProps) => {
-    const {
-        label,
-        options = [],
-        value,
-        defaultValue,
-        onValueChange,
-        onChange,
-        spacing = 'default',
-        shouldFitContainer = false,
-        disabled = false,
-        className,
-        testId,
-        ...props
-    } = resolveLegacyProps('SegmentedControl', rawProps);
+const SegmentedControl = ({
+    label,
+    options = [],
+    value,
+    defaultValue,
+    onValueChange,
+    onChange,
+    spacing = 'default',
+    shouldFitContainer = false,
+    disabled = false,
+    className,
+    testId,
+    ...props
+}) => {
 
     const iconOnlyCount = options.filter((o) => o.isIconOnly).length;
     const limit = iconOnlyCount === options.length ? MAX_ICON_ONLY_SEGMENTS : MAX_SEGMENTS;
@@ -134,7 +132,6 @@ SegmentedControl.propTypes = {
         icon: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
         isIconOnly: PropTypes.bool,
         disabled: PropTypes.bool,
-        isDisabled: PropTypes.bool,
     })).isRequired,
     /** The selected segment's value. Pair it with `onValueChange`; when set, `defaultValue` is ignored. Keep it set, or leave it out, for the life of the control. */
     value: PropTypes.string,
@@ -150,8 +147,6 @@ SegmentedControl.propTypes = {
     shouldFitContainer: PropTypes.bool,
     /** Prevents interaction with every segment. */
     disabled: PropTypes.bool,
-    /** Deprecated alias for `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Extra class on the group. */
     className: PropTypes.string,
     /** Maps to `data-testid`, for test queries. */

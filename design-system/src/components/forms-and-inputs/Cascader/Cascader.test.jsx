@@ -276,14 +276,12 @@ describe('Cascader', () => {
         expect(screen.getByRole('alert')).toHaveTextContent('Pick a region');
     });
 
-    it('still supports legacy isDisabled, isInvalid and isRequired props', () => {
-        const { rerender } = render(<Harness isInvalid isRequired errorMessage="Pick a region" />);
+    it('sets aria-required when required and disables the trigger when disabled', () => {
+        const { rerender } = render(<Harness required />);
         const trigger = screen.getByRole('combobox', { name: 'Region' });
         expect(trigger).toHaveAttribute('aria-required', 'true');
-        expect(trigger.closest('.plus-field')).toHaveClass('plus-field--invalid');
-        expect(screen.getByRole('alert')).toHaveTextContent('Pick a region');
 
-        rerender(<Harness isDisabled />);
+        rerender(<Harness disabled />);
         expect(trigger).toBeDisabled();
     });
 

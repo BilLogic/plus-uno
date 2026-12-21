@@ -4,7 +4,6 @@ import { Textarea as SdkTextarea } from '@ui-sdk/react/textarea';
 import Button from '../../buttons/Button/Button';
 import useFieldId from '../useFieldId';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps, useInlineEdit } from '@/lib/field';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 
 export const TEXT_AREA_APPEARANCES = ['standard', 'subtle'];
 export const TEXT_AREA_SPACINGS = ['default', 'compact'];
@@ -17,39 +16,38 @@ export const TEXT_AREA_SPACINGS = ['default', 'compact'];
  * `appearance="subtle"`, it reads as plain text until hovered or edited, shows
  * Save and Cancel while editing, and stays open when it loses focus.
  */
-const TextArea = (rawProps) => {
-    const {
-        id,
-        name,
-        label,
-        labelMarker,
-        required = false,
-        isLabelHidden = false,
-        info,
-        caption,
-        value,
-        defaultValue,
-        placeholder,
-        rows = 3,
-        spacing = 'default',
-        appearance = 'standard',
-        disabled = false,
-        readOnly = false,
-        invalid = false,
-        errorMessage,
-        warningMessage,
-        successMessage,
-        maxLength,
-        onSave,
-        onValueChange,
-        onChange,
-        onFocus,
-        onBlur,
-        onKeyDown,
-        className = '',
-        style,
-        ...props
-    } = resolveLegacyProps('TextArea', rawProps);
+const TextArea = ({
+    id,
+    name,
+    label,
+    labelMarker,
+    required = false,
+    isLabelHidden = false,
+    info,
+    caption,
+    value,
+    defaultValue,
+    placeholder,
+    rows = 3,
+    spacing = 'default',
+    appearance = 'standard',
+    disabled = false,
+    readOnly = false,
+    invalid = false,
+    errorMessage,
+    warningMessage,
+    successMessage,
+    maxLength,
+    onSave,
+    onValueChange,
+    onChange,
+    onFocus,
+    onBlur,
+    onKeyDown,
+    className = '',
+    style,
+    ...props
+}) => {
 
     /** One id for the label and the control — see `useFieldId`. */
     const fieldId = useFieldId(id);
@@ -200,8 +198,6 @@ TextArea.propTypes = {
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Marks the textarea `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker="required"` only when required fields are the minority in the form. */
     required: PropTypes.bool,
-    /** Deprecated alias for `required`. */
-    isRequired: PropTypes.bool,
     /** Hides the label without removing it. */
     isLabelHidden: PropTypes.bool,
     /** Text for an info tooltip beside the label. */
@@ -222,16 +218,10 @@ TextArea.propTypes = {
     appearance: PropTypes.oneOf(TEXT_AREA_APPEARANCES),
     /** Dims the field and blocks focus and editing. */
     disabled: PropTypes.bool,
-    /** Deprecated alias for `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Shows the text and keeps it focusable, but it cannot be changed. */
     readOnly: PropTypes.bool,
-    /** Deprecated alias for `readOnly`. */
-    isReadOnly: PropTypes.bool,
     /** Draws the error border and sets `aria-invalid`; `errorMessage` says why. */
     invalid: PropTypes.bool,
-    /** Deprecated alias for `invalid`. */
-    isInvalid: PropTypes.bool,
     /** The caption shown under the field while `invalid` is set. It replaces `caption`. */
     errorMessage: PropTypes.node,
     /** Draws the warning border. Does not set `aria-invalid`: the value is accepted. */

@@ -145,14 +145,14 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `label` | node | — | The editor's name, rendered above it and pointed at by the region. |
 | `placeholder` | string | — | Hint text shown while the editor is empty. |
 | `value` | string | — | — |
-| `defaultValue` | string | — | — |
-| `spacing` | enum | — | `default` or `compact`. |
-| `readOnly` | bool | — | Shows the content without letting the user edit it, and disables the toolbar. |
-| `disabled` | bool | — | Prevents interaction, disables the toolbar and dims the editor. |
+| `defaultValue` | string | `''` | — |
+| `spacing` | enum | `'default'` | `default` or `compact`. |
+| `readOnly` | bool | `false` | Shows the content without letting the user edit it, and disables the toolbar. |
+| `disabled` | bool | `false` | Prevents interaction, disables the toolbar and dims the editor. |
 | `minHeight` | number | — | Minimum height of the editing area, in pixels. |
 | `toolbarButtons` | arrayOf | — | — |
-| `toolbarPreset` | enum | — | `compact` (default) is the short toolbar for messages; `full` is the extended set of formatting controls. Passing `toolbarButtons` uses the full toolbar with those buttons. |
-| `className` | string | — | — |
+| `toolbarPreset` | enum | `'compact'` | `compact` (default) is the short toolbar for messages; `full` is the extended set of formatting controls. Passing `toolbarButtons` uses the full toolbar with those buttons. |
+| `className` | string | `''` | — |
 | `style` | object | — | — |
 | `onChange` | func | — | — |
 | `onFocus` | func | — | — |

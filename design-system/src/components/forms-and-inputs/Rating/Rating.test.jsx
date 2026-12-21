@@ -162,13 +162,13 @@ describe('Rating', () => {
         expect(star(1)).toHaveClass('plus-rating-item-disabled');
     });
 
-    it('still reads isDisabled and isRequired, and still calls onChange with the number', async () => {
+    it('reads disabled and required, and calls onChange with the number', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
         render(
             <>
-                <Rating label="Off" value={4} isDisabled onChange={onChange} />
-                <Rating label="Confidence" value={0} isRequired onChange={onChange} />
+                <Rating label="Off" value={4} disabled onChange={onChange} />
+                <Rating label="Confidence" value={0} required onChange={onChange} />
             </>,
         );
         await user.click(screen.getAllByRole('radio', { name: 'Rate 2' })[0]);

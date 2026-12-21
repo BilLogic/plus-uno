@@ -329,7 +329,7 @@ describe('agent layer across PLUS components', () => {
         expect(bareDisabled.actions).toEqual([]);
     });
 
-    it('FileUpload exposes file state, open/addFiles actions, and legacy isDisabled', async () => {
+    it('FileUpload exposes file state, open/addFiles actions, and disabled', async () => {
         const agent = createAgent();
         const onChange = vi.fn();
         const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {});
@@ -371,7 +371,7 @@ describe('agent layer across PLUS components', () => {
         expect(onChange).toHaveBeenCalledTimes(1);
         expect(onChange.mock.calls[0][0].target.files).toEqual([file]);
 
-        rerender(<FileUpload label="Attachments" isDisabled />);
+        rerender(<FileUpload label="Attachments" disabled />);
         const disabledEntry = agent.snapshot().find((item) => item.component === 'file-upload');
         expect(disabledEntry.disabled).toBe(true);
         expect(disabledEntry.actions).toEqual([]);
@@ -519,7 +519,7 @@ describe('agent layer across PLUS components', () => {
         }
     });
 
-    it('RichTextEditor exposes state, escapes setText, wires toolbar a11y, and honors isDisabled', async () => {
+    it('RichTextEditor exposes state, escapes setText, wires toolbar a11y, and honors disabled', async () => {
         let picked;
         document.execCommand = vi.fn(() => {
             picked = document.getSelection().toString();
@@ -571,7 +571,7 @@ describe('agent layer across PLUS components', () => {
         expect(document.execCommand).toHaveBeenCalledWith('bold', false, undefined);
         expect(picked).toBe('<img src=x>');
 
-        rerender(<RichTextEditor label="Notes" isDisabled />);
+        rerender(<RichTextEditor label="Notes" disabled />);
         const disabledEntry = agent.snapshot().find((item) => item.component === 'rich-text-editor');
         expect(disabledEntry.disabled).toBe(true);
         expect(disabledEntry.actions).toEqual([]);

@@ -160,26 +160,26 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `placeholder` | string | — | Placeholder text |
 | `value` | string or arrayOf | — | ISO `YYYY-MM-DD`; with `range`, `[start, end]`, either end may be `null`. |
 | `defaultValue` | string or arrayOf | — | Initial value when uncontrolled. |
-| `range` | bool | — | Pick a first and a last day |
-| `presets` | bool or arrayOf or shape or string or func | — | Show preset ranges beside the calendar with Clear and Apply actions |
+| `range` | bool | `false` | Pick a first and a last day |
+| `presets` | bool or arrayOf or shape or string or func | `false` | Show preset ranges beside the calendar with Clear and Apply actions |
 | `label` | string | — | Filter trigger label for the preset range popup |
-| `trigger` | node or func | — | Custom trigger element or `({ open, isOpen, value, summary }) => node` for the filter popup. |
-| `placement` | enum | — | Popup placement relative to a filter trigger. |
+| `trigger` | node or func | — | Custom trigger element or `({ open, value, summary }) => node` for the filter popup. |
+| `placement` | enum | `'bottom-start'` | Popup placement relative to a filter trigger. |
 | `today` | string or instanceOf | — | Reference date used for relative presets and `lookBack`; defaults to today. |
 | `lookBack` | bool | — | Disable days after `today`. Defaults to true when `presets` or a filter `label` is set. |
-| `spacing` | enum | — | Field height: 40 default, 32 compact |
-| `disabled` | bool | — | Disable the picker |
-| `readOnly` | bool | — | Make read-only |
+| `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |
+| `disabled` | bool | `false` | Disable the picker |
+| `readOnly` | bool | `false` | Make read-only |
 | `invalid` | bool | — | Draw the field invalid |
-| `isValid` | bool | — | Draw the field valid |
+| `isValid` | bool | `false` | Draw the field valid |
 | `minDate` | string or instanceOf | — | Optional minimum allowed date |
 | `maxDate` | string or instanceOf | — | Optional maximum allowed date |
-| `calendarAlign` | enum | — | Calendar dropdown alignment |
+| `calendarAlign` | enum | `'left'` | Calendar dropdown alignment |
 | `container` | object | — | Where a filter popup portals to; defaults to the page overlay layer. |
 | `onValueChange` | func | — | `(iso)`, or `([start, end])` with `range`; `\'\'` or nulls when cleared. |
 | `onFocus` | func | — | Called with the focus event when the input gains focus. |
 | `onBlur` | func | — | Called with the blur event when the input loses focus, after any typed text has been checked. |
-| `className` | string | — | Extra class on the field frame, beside `plus-date-picker`. |
+| `className` | string | `''` | Extra class on the field frame, beside `plus-date-picker`. |
 | `style` | object | — | Inline style on the field frame. |
 
 ## Variants

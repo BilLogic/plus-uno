@@ -1,6 +1,5 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import { nameContainingVisibleText } from '../../../lib/accessibleName';
 import { devWarn } from '../../../lib/devWarn';
 
@@ -46,29 +45,28 @@ const warn = devWarn('StatusTag');
 const hasMenu = (menu) => menu !== undefined && menu !== null && menu !== false;
 
 /** A filled label for the condition something is in, such as "Needs review" or "Overdue". It is never a button; its appearance carries the meaning. */
-export const StatusTag = (rawProps) => {
-    const {
-        children,
-        appearance = 'neutral',
-        spacing = 'default',
-        material,
-        iconBefore,
-        trailingMetric,
-        trailingMetricAppearance,
-        maxWidth = 200,
-        menu,
-        open: openProp,
-        defaultOpen,
-        onOpenChange,
-        isLoading = false,
-        disabled = false,
-        className = '',
-        id,
-        onClick,
-        role,
-        tabIndex,
-        ...rest
-    } = resolveLegacyProps('StatusTag', rawProps);
+export const StatusTag = ({
+    children,
+    appearance = 'neutral',
+    spacing = 'default',
+    material,
+    iconBefore,
+    trailingMetric,
+    trailingMetricAppearance,
+    maxWidth = 200,
+    menu,
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
+    isLoading = false,
+    disabled = false,
+    className = '',
+    id,
+    onClick,
+    role,
+    tabIndex,
+    ...rest
+}) => {
     /*
      * Anything that would make it a control is dropped, not passed through: a
      * click handler, a role, a tab stop. Whether it takes focus is decided by
@@ -76,8 +74,8 @@ export const StatusTag = (rawProps) => {
      */
     const isMenu = hasMenu(menu);
     // The tag owns the open state so the chevron can follow it; the menu is
-    // handed it back as a controlled `isOpen`.
-    const { isOpen: open, setOpen } = useTagOpen({ isOpen: openProp, defaultOpen, onOpenChange });
+    // handed it back as a controlled `open`.
+    const { open, setOpen } = useTagOpen({ open: openProp, defaultOpen, onOpenChange });
     for (const [name, value] of [['onClick', onClick], ['role', role], ['tabIndex', tabIndex]]) {
         if (value !== undefined) {
             warn(`\`${name}\` is ignored: a Status tag is a label. Give it a \`menu\` to let a person change the status in place.`);
@@ -242,8 +240,6 @@ StatusTag.propTypes = {
     menu: PropTypes.node,
     /** Controlled open state of the menu. Pair it with `onOpenChange`. The open tag is drawn as selected. */
     open: PropTypes.bool,
-    /** @deprecated Use `open`. */
-    isOpen: PropTypes.bool,
     /** Whether an uncontrolled menu starts open. */
     defaultOpen: PropTypes.bool,
     /** Called with the next open state when the menu opens or closes. */
@@ -252,8 +248,6 @@ StatusTag.propTypes = {
     isLoading: PropTypes.bool,
     /** Prevents opening the menu. Drawn in the disabled tokens, never faded. */
     disabled: PropTypes.bool,
-    /** @deprecated Use `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Extra class names added to the tag element beside the component's own. */
     className: PropTypes.string,
     /** The `id` attribute of the tag element. */

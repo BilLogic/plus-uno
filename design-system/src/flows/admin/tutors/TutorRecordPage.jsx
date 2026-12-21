@@ -697,7 +697,7 @@ export const TutorRecordPageBody = ({
             {isModalOpen && (
                 <FrameModalLayer onClose={handleKeepTutor} initialFocus={() => confirmButtonRef.current}>
                     <Modal
-                        show
+                        open
                         inline
                         screenWidth="100%"
                         screenHeight="100%"

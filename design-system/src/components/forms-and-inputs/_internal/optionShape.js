@@ -42,8 +42,7 @@ export function normalizeOption(option, index) {
         label,
         text,
         description: option.description,
-        // `disabled` is the ui-sdk name; `isDisabled` still works.
-        isDisabled: Boolean(option.disabled ?? option.isDisabled),
+        isDisabled: Boolean(option.disabled),
         children: Array.isArray(option.children) ? option.children : [],
         group: option.group,
         elemBefore: option.elemBefore,

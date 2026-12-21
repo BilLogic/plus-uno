@@ -20,7 +20,6 @@ import useFieldId from '../useFieldId';
 import SearchBox from './SearchBox';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { POPUP_OFFSET } from '@/lib/overlay';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import './SearchField.scss';
 
 export const SEARCH_FIELD_SPACINGS = ['default', 'compact'];
@@ -65,45 +64,44 @@ const PanelAgent = ({ rows, onChoose, children }) => useAgentLayer({
  * search icon before the text and a clear button after it. Its label is hidden:
  * the placeholder names the scope ("Search students").
  */
-const SearchField = (rawProps) => {
-    const {
-        placeholder,
-        label,
-        name: fieldName,
-        mode = 'active',
-        value: valueProp,
-        defaultValue = '',
-        onValueChange,
-        loadResults,
-        onResults,
-        onSearch,
-        results,
-        recent,
-        suggestions,
-        onSelect,
-        children,
-        isLoading = false,
-        isCollapsible = false,
-        defaultOpen = false,
-        scopes,
-        scope: scopeProp,
-        defaultScope = ALL,
-        onScopeChange,
-        spacing = 'default',
-        disabled = false,
-        clearLabel = 'Clear search',
-        panelLabel = 'Suggestions',
-        recentLabel = 'Recent searches',
-        noMatchesLabel = 'No matches for',
-        seeAllLabel = 'See all results for',
-        defaultPanelOpen = false,
-        panelContainer,
-        scopeLabel = 'Search scope',
-        inputRef: inputRefProp,
-        className = '',
-        testId,
-        ...props
-    } = resolveLegacyProps('SearchField', rawProps);
+const SearchField = ({
+    placeholder,
+    label,
+    name: fieldName,
+    mode = 'active',
+    value: valueProp,
+    defaultValue = '',
+    onValueChange,
+    loadResults,
+    onResults,
+    onSearch,
+    results,
+    recent,
+    suggestions,
+    onSelect,
+    children,
+    isLoading = false,
+    isCollapsible = false,
+    defaultOpen = false,
+    scopes,
+    scope: scopeProp,
+    defaultScope = ALL,
+    onScopeChange,
+    spacing = 'default',
+    disabled = false,
+    clearLabel = 'Clear search',
+    panelLabel = 'Suggestions',
+    recentLabel = 'Recent searches',
+    noMatchesLabel = 'No matches for',
+    seeAllLabel = 'See all results for',
+    defaultPanelOpen = false,
+    panelContainer,
+    scopeLabel = 'Search scope',
+    inputRef: inputRefProp,
+    className = '',
+    testId,
+    ...props
+}) => {
 
     const fieldId = useFieldId();
     const controlled = valueProp !== undefined;
@@ -635,8 +633,6 @@ SearchField.propTypes = {
     spacing: PropTypes.oneOf(SEARCH_FIELD_SPACINGS),
     /** Dims the field and blocks typing. */
     disabled: PropTypes.bool,
-    /** Deprecated alias for `disabled`. */
-    isDisabled: PropTypes.bool,
     /** The clear button's name. */
     clearLabel: PropTypes.string,
     /** The focused panel's accessible name. */

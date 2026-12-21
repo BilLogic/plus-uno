@@ -35,11 +35,11 @@ describe('Checkbox', () => {
                     name="legacy"
                     value="yes"
                     label="Legacy box"
-                    isChecked={false}
-                    isDisabled={false}
-                    isReadOnly={false}
-                    isRequired
-                    isInvalid
+                    checked={false}
+                    disabled={false}
+                    readOnly={false}
+                    required
+                    invalid
                     onChange={onLegacyChange}
                 />
             </>

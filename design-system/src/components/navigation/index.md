@@ -46,7 +46,7 @@ authored half, counted rather than assumed.
 | [Link](Link/index.md) | 8 | ✅ | ✅ | ✅ |
 | [NavigationMenu](NavigationMenu/index.md) | 11 | ✅ | ✕ | ✅ |
 | [Pagination](Pagination/index.md) | 11 | ✅ | ✅ | ✅ |
-| [Sidebar](Sidebar/index.md) | 35 | ✅ | ✅ | ✅ |
+| [Sidebar](Sidebar/index.md) | 34 | ✅ | ✅ | ✅ |
 | [Tabs](Tabs/index.md) | 12 | ✅ | ✅ | ✅ |
 
 **Authored coverage:** When to use 7/7 (100%) · Correct/incorrect 5/7 (71%) · Accessibility 7/7 (100%)

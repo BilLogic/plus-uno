@@ -1,6 +1,5 @@
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import Tag, { TagContext, resolveTagKind, useTagContext } from '../Tag';
 import DropdownMenu from '../../buttons/DropdownMenu';
 import { ButtonItem, CheckboxItem, CustomItem } from '@/lib/menu';
@@ -32,7 +31,7 @@ import './TagGroup.scss';
  * selectable tag toggles there, a link tag is a link there, and a read-only
  * tag is a plain item. Removing stays on the row.
  *
- * DISABLED IS THE SET'S. `isDisabled` reaches every Tag and Suggestion in the
+ * DISABLED IS THE SET'S. `disabled` reaches every Tag and Suggestion in the
  * group through `TagContext`, the same context a field uses, so no member can
  * disagree with the one beside it.
  */
@@ -139,23 +138,22 @@ const countThatFit = (widths, available, gap, overflowWidth, cap) => {
 };
 
 /** TagGroup: the wrapper for more than one Tag together. It owns their spacing, wrapping, alignment and disabled state. */
-export const TagGroup = (rawProps) => {
-    const {
-        children,
-        label,
-        overflow = 'wrap',
-        alignment = 'start',
-        disabled: disabledProp = false,
-        maxVisible,
-        overflowLabel,
-        onOverflowClick,
-        className = '',
-        id,
-        ...rest
-    } = resolveLegacyProps('TagGroup', rawProps);
+export const TagGroup = ({
+    children,
+    label,
+    overflow = 'wrap',
+    alignment = 'start',
+    disabled: disabledProp = false,
+    maxVisible,
+    overflowLabel,
+    onOverflowClick,
+    className = '',
+    id,
+    ...rest
+}) => {
     const parent = useTagContext();
-    const disabled = Boolean(disabledProp || parent.isDisabled);
-    const context = useMemo(() => ({ ...parent, isDisabled: disabled }), [parent, disabled]);
+    const disabled = Boolean(disabledProp || parent.disabled);
+    const context = useMemo(() => ({ ...parent, disabled }), [parent, disabled]);
 
     // `null`/`false` children are ordinary in JSX (`{cond && <Tag/>}`), and
     // counting them would make `+n` claim tags that do not exist.
@@ -374,8 +372,6 @@ TagGroup.propTypes = {
     alignment: PropTypes.oneOf(TAG_GROUP_ALIGNMENTS),
     /** Disables every Tag and Suggestion in the group, as a disabled field does. */
     disabled: PropTypes.bool,
-    /** @deprecated Use `disabled`. */
-    isDisabled: PropTypes.bool,
     /** `collapse` only: the most tags to show before `+n`, even when more would fit. By default, as many as fit. */
     maxVisible: PropTypes.number,
     /** Formats the overflow tag's visible label. Defaults to `+n`; its accessible name starts with that label: "+3 more tags" ("+1 more tag"), or "<label>, 3 more tags" for a custom one. */

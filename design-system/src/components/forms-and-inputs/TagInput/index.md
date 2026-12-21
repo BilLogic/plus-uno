@@ -238,17 +238,17 @@ The tags take Tag's own tokens.
 | `name` | string | — | — |
 | `label` | node | — | Names the field. Give every TagInput one. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `required` | bool | — | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `required` | bool | `false` | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `info` | node | — | Text for an info tooltip beside the label. |
 | `caption` | node | — | Standing help under the field. A validation message takes its place. |
-| `placeholder` | string | — | Shown in the entry while there are no tags. |
-| `options` | arrayOf (required) | — | The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. Required; the caller owns the list and adds what `onCreate` reports to it. |
+| `placeholder` | string | `'Select or create a tag'` | Shown in the entry while there are no tags. |
+| `options` | arrayOf (required) | `[]` | The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. Required; the caller owns the list and adds what `onCreate` reports to it. |
 | `tags` | arrayOf | — | The picked tags, controlled. Pass `onValueChange` or `onChange` with it. |
-| `defaultTags` | arrayOf | — | The picked tags at first, uncontrolled. |
-| `spacing` | enum | — | `default` draws a 40 field and `compact` a 32 one. |
-| `disabled` | bool | — | Disables every tag and the entry. |
-| `readOnly` | bool | — | Shows the tags with no × and no entry, on the read-only fill. |
-| `invalid` | bool | — | Draws the error state and shows `errorMessage` under the field. |
+| `defaultTags` | arrayOf | `[]` | The picked tags at first, uncontrolled. |
+| `spacing` | enum | `'default'` | `default` draws a 40 field and `compact` a 32 one. |
+| `disabled` | bool | `false` | Disables every tag and the entry. |
+| `readOnly` | bool | `false` | Shows the tags with no × and no entry, on the read-only fill. |
+| `invalid` | bool | `false` | Draws the error state and shows `errorMessage` under the field. |
 | `errorMessage` | node | — | Shown under the field, and announced, while `invalid` is set. |
 | `maxLength` | number | — | The longest a new value can be. |
 | `maxTags` | number | — | The most tags the field holds. At the limit, Create hides and the list says so. |
@@ -261,7 +261,7 @@ The tags take Tag's own tokens.
 | `onDelete` | func | — | `(value)`: an option was deleted from its "…" menu. Remove it from `options`; a picked tag made from it is removed with it. |
 | `onColorChange` | func | — | `(value, color)`: an option was given another of Tag's ten colors from its "…" menu. Store it on the option. |
 | `onReorder` | func | — | `(fromIndex, toIndex)`: an option was moved by its handle, by drag or by the keyboard. Both are places in `options`; move the option there. |
-| `className` | string | — | — |
+| `className` | string | `''` | — |
 | `style` | object | — | — |
 
 ## Variants

@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Tooltip as SdkTooltip, TooltipContent, TooltipTrigger, createTooltipController } from '@ui-sdk/react/tooltip';
-import { warnRenamed } from '@/lib/legacyProps';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { renderTrigger, reportTooltipEscape, useLayer } from '@/lib/overlay';
 import './Tooltip.scss';
@@ -35,7 +34,6 @@ const Tooltip = ({
     delayHide = 0,
     ...outerTriggerProps
 }) => {
-    if (show !== undefined) warnRenamed('Tooltip', 'show', 'open');
     const controlledOpen = openProp !== undefined ? openProp : show;
 
     const reduced = useMotionReduced();

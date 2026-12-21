@@ -122,7 +122,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `status` | enum (required) | — | Current upload lifecycle state of the item. |
 | `progress` | number | — | Upload percent from 0 to 100 while `status` is `uploading`. |
 | `error` | node | — | One-sentence cause and fix shown on `status="error"`. |
-| `kind` | enum | — | `file` (default) or `folder` (uses the folder icon when done and shows file count in `meta`). |
+| `kind` | enum | `'file'` | `file` (default) or `folder` (uses the folder icon when done and shows file count in `meta`). |
 | `fileType` | string | — | Explicit file category or extension (`pdf`, `video`, `audio`, `image`, `archive`, `word`, `spreadsheet`, `presentation`, `code`, `text`, `file`). Inferred from `name` when omitted. |
 | `removal` | enum | — | `cancel` (in-flight upload X), `remove` (unsaved form X), or `delete` (saved attachment trash icon that confirms first). |
 | `onRemove` | func | — | Called when the user cancels, removes, or confirms deleting the item. |
@@ -131,7 +131,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `readOnly` | bool | — | Hides all end actions while keeping full contrast, for read-only views and static attachments. |
 | `disabled` | bool | — | Hides end actions, disables opening links, and dims the row. |
 | `id` | string | — | Element id on the row container. |
-| `className` | string | — | Extra class names added to the row container. |
+| `className` | string | `''` | Extra class names added to the row container. |
 
 ## Variants
 

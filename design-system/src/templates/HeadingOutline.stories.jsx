@@ -85,7 +85,7 @@ CardTitles.play = async ({ canvasElement }) => {
 /** A modal's title is the dialog's h1 at 20, and names the dialog. */
 export const ModalTitle = () => (
     <Modal
-        show
+        open
         inline
         title="Edit session"
         description="Changes apply to every session in the series."
@@ -115,7 +115,7 @@ export const PopupTitle = () => (
     <Popup
         title="Session notes"
         triggerType="manual"
-        show
+        open
         placement="right"
         trigger={<Button>Notes</Button>}
     >

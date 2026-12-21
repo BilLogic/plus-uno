@@ -153,18 +153,18 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `caption` | node | — | Help under the field. With `invalid`, `errorMessage` takes its place and is announced. |
 | `info` | node | — | Text for the info tooltip beside the label. |
 | `value` | string or number or arrayOf | — | — |
-| `options` | arrayOf | — | — |
+| `options` | arrayOf | `[]` | — |
 | `onChange` | func | — | Use `onValueChange`. Still called with the new value. |
 | `onValueChange` | func | — | Called with the new value and ui-sdk's details when a person or an agent picks. |
-| `isMulti` | bool | — | Several values, shown as checkboxes beside the toggle. |
-| `placeholder` | string | — | Hint text shown in the field while nothing is selected. Defaults to `Please select`. |
-| `spacing` | enum | — | `default` draws 40 and `compact` draws 32. |
-| `disabled` | bool | — | The field cannot be opened, and its value is not submitted. |
+| `isMulti` | bool | `false` | Several values, shown as checkboxes beside the toggle. |
+| `placeholder` | string | `'Please select'` | Hint text shown in the field while nothing is selected. Defaults to `Please select`. |
+| `spacing` | enum | `'default'` | `default` draws 40 and `compact` draws 32. |
+| `disabled` | bool | `false` | The field cannot be opened, and its value is not submitted. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `required` | bool | — | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `invalid` | bool | — | Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. |
+| `required` | bool | `false` | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `invalid` | bool | `false` | Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. |
 | `errorMessage` | node | — | — |
-| `className` | string | — | — |
+| `className` | string | `''` | — |
 | `style` | object | — | — |
 
 ## Variants

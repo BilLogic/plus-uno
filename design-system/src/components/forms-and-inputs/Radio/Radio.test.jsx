@@ -42,8 +42,8 @@ describe('Radio', () => {
                     name="req"
                     value="yes"
                     label="Required option"
-                    isRequired
-                    isInvalid
+                    required
+                    invalid
                     onCheckedChange={onCheckedChange}
                     onChange={onLegacyChange}
                 />

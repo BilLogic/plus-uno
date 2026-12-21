@@ -82,10 +82,8 @@ describe('TimePicker, new and old prop names', () => {
         expect(onChange).toHaveBeenLastCalledWith('02:30 PM');
     });
 
-    it('takes disabled, readOnly and invalid, and the old is-names too', () => {
+    it('takes disabled, readOnly and invalid', () => {
         const { rerender } = render(<TimePicker aria-label="Time" disabled />);
-        expect(screen.getByRole('combobox', { name: 'Time' })).toBeDisabled();
-        rerender(<TimePicker aria-label="Time" isDisabled />);
         expect(screen.getByRole('combobox', { name: 'Time' })).toBeDisabled();
         rerender(<TimePicker aria-label="Time" invalid />);
         expect(screen.getByRole('combobox', { name: 'Time' })).toHaveAttribute('aria-invalid', 'true');

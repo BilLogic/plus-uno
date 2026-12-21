@@ -150,17 +150,16 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `target` | object or func | — | The anchor element, when not read from the nearest SpotlightProvider's SpotlightTarget. |
-| `placement` | enum | — | — |
+| `placement` | enum | `'bottom'` | — |
 | `headline` | node | — | — |
 | `children` | node | — | — |
 | `media` | node | — | — |
 | `stepCount` | node | — | — |
 | `primaryAction` | node | — | A `SpotlightAction`, rendered after `secondaryAction`. |
 | `secondaryAction` | node | — | — |
-| `dismissible` | bool | — | — |
+| `dismissible` | bool | `true` | — |
 | `onDismiss` | func | — | — |
-| `open` | bool | — | Controls whether the spotlight is open. |
-| `isOpen` | bool | — | Deprecated alias for `open`. |
+| `open` | bool | `true` | Controls whether the spotlight is open. |
 | `className` | string | — | — |
 
 ## Variants

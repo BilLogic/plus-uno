@@ -50,13 +50,13 @@ describe('PopupSelect, with search', () => {
         expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
     });
 
-    it('hands a trigger function open and isOpen', async () => {
+    it('hands a trigger function open', async () => {
         const user = userEvent.setup();
         const trigger = vi.fn(({ open }) => <button type="button">{open ? 'Open' : 'Shut'}</button>);
         render(<PopupSelect label="Status" options={STATUS} trigger={trigger} />);
         await user.click(screen.getByRole('button', { name: 'Shut' }));
         await screen.findByRole('button', { name: 'Open' });
-        expect(trigger).toHaveBeenLastCalledWith(expect.objectContaining({ open: true, isOpen: true }));
+        expect(trigger).toHaveBeenLastCalledWith(expect.objectContaining({ open: true }));
     });
 });
 
@@ -106,8 +106,8 @@ describe('PopupSelect, without search', () => {
         expect(screen.queryByRole('listbox')).toBeNull();
     });
 
-    it('takes the old isOpen name', async () => {
-        render(<PopupSelect label="Status" options={STATUS} isSearchable={false} isOpen />);
+    it('takes open', async () => {
+        render(<PopupSelect label="Status" options={STATUS} isSearchable={false} open />);
         expect(await screen.findByRole('listbox', { name: 'Status' })).toBeInTheDocument();
     });
 });

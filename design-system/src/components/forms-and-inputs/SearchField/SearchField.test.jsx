@@ -550,7 +550,7 @@ describe('SearchField inside Modal', () => {
         const onClose = vi.fn();
         const onSelect = vi.fn();
         render(
-            <Modal show onClose={onClose} title="Find student">
+            <Modal open onClose={onClose} title="Find student">
                 <SearchField
                     placeholder="Search students"
                     mode="focused"

@@ -2,7 +2,6 @@ import React, { useContext, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { useAgentLayer } from '@/lib/agentLayer';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import Button from '@/components/buttons/Button';
 import IconButton from '@/components/buttons/IconButton';
 import Icon from '@/components/images-and-icons/Icon';
@@ -134,25 +133,24 @@ export function splitMiddleName(rawName, kind = 'file') {
  * tooltip, one status/meta line, and at most one removal control (preceded by
  * Retry on `error`).
  */
-const FileItem = (rawProps) => {
-    const {
-        name,
-        meta,
-        status,
-        progress,
-        error,
-        kind = 'file',
-        fileType,
-        removal,
-        onRemove,
-        onRetry,
-        href,
-        readOnly: readOnlyProp = false,
-        disabled: disabledProp = false,
-        id,
-        className = '',
-        ...props
-    } = resolveLegacyProps('FileItem', rawProps);
+const FileItem = ({
+    name,
+    meta,
+    status,
+    progress,
+    error,
+    kind = 'file',
+    fileType,
+    removal,
+    onRemove,
+    onRetry,
+    href,
+    readOnly: readOnlyProp = false,
+    disabled: disabledProp = false,
+    id,
+    className = '',
+    ...props
+}) => {
     const fieldContext = useContext(FileUploadContext);
     const readOnly = Boolean(readOnlyProp || fieldContext?.readOnly);
     const disabled = Boolean(disabledProp || fieldContext?.disabled);
@@ -245,8 +243,8 @@ const FileItem = (rawProps) => {
                 <Popup
                     title={confirmTitle}
                     placement="bottom-end"
-                    show={confirmOpen}
-                    onToggle={setConfirmOpen}
+                    open={confirmOpen}
+                    onOpenChange={setConfirmOpen}
                     trigger={(
                         <IconButton
                             icon="trash-can"
@@ -401,12 +399,8 @@ FileItem.propTypes = {
     href: PropTypes.string,
     /** Hides all end actions while keeping full contrast, for read-only views and static attachments. */
     readOnly: PropTypes.bool,
-    /** @deprecated Use `readOnly`. */
-    isReadOnly: PropTypes.bool,
     /** Hides end actions, disables opening links, and dims the row. */
     disabled: PropTypes.bool,
-    /** @deprecated Use `disabled`. */
-    isDisabled: PropTypes.bool,
     /** Element id on the row container. */
     id: PropTypes.string,
     /** Extra class names added to the row container. */

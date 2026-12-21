@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import TextField from '../TextField/TextField';
 import InlineEdit, { INLINE_EDIT_SPACINGS } from '@/components/forms-and-inputs/InlineEdit';
 
@@ -14,20 +13,19 @@ import InlineEdit, { INLINE_EDIT_SPACINGS } from '@/components/forms-and-inputs/
  * With `value` the parent holds the text; without it, the field keeps what
  * was last confirmed.
  */
-const InlineEditableTextfield = (rawProps) => {
-    const {
-        id,
-        label,
-        value,
-        defaultValue = '',
-        placeholder,
-        maxLength,
-        type = 'text',
-        required = false,
-        onConfirm,
-        spacing = 'default',
-        ...inlineEditProps
-    } = resolveLegacyProps('InlineEditableTextfield', rawProps);
+const InlineEditableTextfield = ({
+    id,
+    label,
+    value,
+    defaultValue = '',
+    placeholder,
+    maxLength,
+    type = 'text',
+    required = false,
+    onConfirm,
+    spacing = 'default',
+    ...inlineEditProps
+}) => {
     const [kept, setKept] = useState(defaultValue);
     const held = value !== undefined ? value : kept;
     const text = String(held ?? '');
@@ -80,8 +78,6 @@ InlineEditableTextfield.propTypes = {
     type: PropTypes.string,
     /** Sets `aria-required` on the field. */
     required: PropTypes.bool,
-    /** @deprecated Use `required`. */
-    isRequired: PropTypes.bool,
     /** Called with the new text. Throw or reject to keep the field open with the error. */
     onConfirm: PropTypes.func,
     /** Returns a message to refuse the text, or nothing to accept it. May be async. */

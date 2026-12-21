@@ -131,24 +131,20 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `ChoiceGrid` · `ColorPick
 | `id` | string | — | Base for every id in the group. Generated when omitted. |
 | `name` | string | — | The form key the choices submit under. Defaults to the group's id. |
 | `legend` | node | — | The question. Names the group. |
-| `orientation` | enum | — | `stacked` (default) puts one option per line; `inline` lays them in a row. |
-| `options` | arrayOf (required) | — | The choices. A string is its own value and label. An object can add a `description` under the label, a decorative `illustration` (for `tile`), `disabled`, an `id`, and `reveal`: content shown under the option while it is selected. |
+| `orientation` | enum | `'stacked'` | `stacked` (default) puts one option per line; `inline` lays them in a row. |
+| `options` | arrayOf (required) | `[]` | The choices. A string is its own value and label. An object can add a `description` under the label, a decorative `illustration` (for `tile`), `disabled`, an `id`, and `reveal`: content shown under the option while it is selected. |
 | `value` | arrayOf | — | Controlled selected option values. Pair with `onValueChange`. |
 | `defaultValue` | arrayOf | — | Option values selected at the start when uncontrolled. Defaults to `[]`. |
 | `onValueChange` | func | — | Called with `(value, details)` when a box is toggled. |
 | `onChange` | func | — | Deprecated. Receives the next array of selected option values when a box is toggled; use `onValueChange`. |
-| `appearance` | enum | — | Passed to every Checkbox. `card` draws each as a bordered row; `soft` draws each as a neutral row without a checkbox; `tile` draws centered pictured tiles with a Checkbox at the top end. |
+| `appearance` | enum | `'plain'` | Passed to every Checkbox. `card` draws each as a bordered row; `soft` draws each as a neutral row without a checkbox; `tile` draws centered pictured tiles with a Checkbox at the top end. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |
-| `required` | bool | — | Announces the group as required to assistive technology. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `isRequired` | bool | — | Deprecated alias for `required`. |
-| `disabled` | bool | — | Overrides every Checkbox's own `disabled`. |
-| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
-| `readOnly` | bool | — | Shown and focusable, not changeable. |
-| `isReadOnly` | bool | — | Deprecated alias for `readOnly`. |
+| `required` | bool | `false` | Announces the group as required to assistive technology. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `disabled` | bool | `false` | Overrides every Checkbox's own `disabled`. |
+| `readOnly` | bool | `false` | Shown and focusable, not changeable. |
 | `invalid` | bool | — | Marks every unselected Checkbox as failing validation. Defaults to whether `error` is set. |
-| `isInvalid` | bool | — | Deprecated alias for `invalid`. |
 | `error` | node | — | One error for the group, announced when it appears. |
-| `className` | string | — | Extra class names added to the fieldset beside the component's own. |
+| `className` | string | `''` | Extra class names added to the fieldset beside the component's own. |
 | `style` | object | — | Inline styles for the fieldset. |
 
 ## Variants

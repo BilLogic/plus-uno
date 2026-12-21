@@ -153,23 +153,19 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `name` | string | — | The form key the text submits under. |
 | `label` | node | — | The visible label above the field. Hide it with `isLabelHidden`. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `required` | bool | — | Marks the textarea `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `isRequired` | bool | — | Deprecated alias for `required`. |
-| `isLabelHidden` | bool | — | Hides the label without removing it. |
+| `required` | bool | `false` | Marks the textarea `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `isLabelHidden` | bool | `false` | Hides the label without removing it. |
 | `info` | node | — | Text for an info tooltip beside the label. |
 | `caption` | node | — | Standing help under the field. A message takes its place. |
 | `value` | string | — | The text. Pass it, with `onValueChange` or `onChange`, to control the field. |
 | `defaultValue` | string | — | The text to start with when the field is uncontrolled. |
 | `placeholder` | string | — | Hint text shown while the field is empty. |
-| `rows` | number | — | Visible lines of text. One row is the short textarea. |
-| `spacing` | enum | — | `default` starts at 80 high with 10 corners; `compact` is the same box at the 10 radius, beside a 32 field. |
-| `appearance` | enum | — | `subtle` is borderless until hovered or edited, with Save and Cancel while editing. |
-| `disabled` | bool | — | Dims the field and blocks focus and editing. |
-| `isDisabled` | bool | — | Deprecated alias for `disabled`. |
-| `readOnly` | bool | — | Shows the text and keeps it focusable, but it cannot be changed. |
-| `isReadOnly` | bool | — | Deprecated alias for `readOnly`. |
-| `invalid` | bool | — | Draws the error border and sets `aria-invalid`; `errorMessage` says why. |
-| `isInvalid` | bool | — | Deprecated alias for `invalid`. |
+| `rows` | number | `3` | Visible lines of text. One row is the short textarea. |
+| `spacing` | enum | `'default'` | `default` starts at 80 high with 10 corners; `compact` is the same box at the 10 radius, beside a 32 field. |
+| `appearance` | enum | `'standard'` | `subtle` is borderless until hovered or edited, with Save and Cancel while editing. |
+| `disabled` | bool | `false` | Dims the field and blocks focus and editing. |
+| `readOnly` | bool | `false` | Shows the text and keeps it focusable, but it cannot be changed. |
+| `invalid` | bool | `false` | Draws the error border and sets `aria-invalid`; `errorMessage` says why. |
 | `errorMessage` | node | — | The caption shown under the field while `invalid` is set. It replaces `caption`. |
 | `warningMessage` | node | — | Draws the warning border. Does not set `aria-invalid`: the value is accepted. |
 | `successMessage` | node | — | Draws the confirmation border. |
@@ -180,7 +176,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `onFocus` | func | — | Called with the focus event when the field gains focus. |
 | `onBlur` | func | — | Called with the blur event when the field loses focus. |
 | `onKeyDown` | func | — | Called with the keydown event. Call `preventDefault` to stop the subtle appearance's own key handling. |
-| `className` | string | — | Extra class names added to the field wrapper beside the component's own. |
+| `className` | string | `''` | Extra class names added to the field wrapper beside the component's own. |
 | `style` | object | — | Inline styles for the field wrapper. |
 
 ## Variants
