@@ -358,7 +358,7 @@ test('the renamed and folded docs ids each redirect to a live page', () => {
   const movedFlowIds = new Set(
     flowShelfMoves().flatMap(({ oldTitle, newTitle }) => [toId(oldTitle), toId(newTitle)]),
   );
-  assert.equal(rules.length, 337);
+  assert.equal(rules.length, 343);
   for (const r of rules) {
     if (movedFlowIds.has(r.from) && movedFlowIds.has(r.to)) continue;
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
