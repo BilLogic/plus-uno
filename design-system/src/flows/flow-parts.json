@@ -24,7 +24,6 @@
           "SearchField",
           "SectionMessage",
           "StatusTag",
-          "Table",
           "Tooltip",
           "VisuallyHidden"
         ],
@@ -38,7 +37,8 @@
           "PanelHeader",
           "PanelOverlay",
           "PanelSubheader",
-          "PanelUpAction"
+          "PanelUpAction",
+          "Table"
         ],
         "patterns": [
           "Common actions",
@@ -110,11 +110,11 @@
           "SearchField",
           "Skeleton",
           "StatusTag",
-          "Table",
           "Tooltip"
         ],
         "templates": [
-          "Section"
+          "Section",
+          "Table"
         ],
         "patterns": [
           "Common actions",
@@ -915,11 +915,12 @@
           "DynamicTable",
           "EmptyState",
           "StatusTag",
-          "Table",
           "Tabs",
           "Tooltip"
         ],
-        "templates": [],
+        "templates": [
+          "Table"
+        ],
         "patterns": []
       },
       "whereUsed": [
@@ -1077,11 +1078,12 @@
           "SearchField",
           "SegmentedControl",
           "StatusTag",
-          "Table",
           "Tabs",
           "Tooltip"
         ],
-        "templates": [],
+        "templates": [
+          "Table"
+        ],
         "patterns": [
           "Empty",
           "Filtering",
@@ -1166,7 +1168,6 @@
           "Select",
           "Skeleton",
           "StatusTag",
-          "Table",
           "Tag",
           "TextArea",
           "TextField",
@@ -1174,7 +1175,8 @@
         ],
         "templates": [
           "Modal",
-          "Section"
+          "Section",
+          "Table"
         ],
         "patterns": [
           "Empty",
@@ -1260,10 +1262,11 @@
           "SectionMessage",
           "Skeleton",
           "StatusTag",
-          "Table",
           "VisuallyHidden"
         ],
-        "templates": [],
+        "templates": [
+          "Table"
+        ],
         "patterns": [
           "Empty",
           "Errors",
@@ -1304,11 +1307,12 @@
           "SearchField",
           "Skeleton",
           "StatusTag",
-          "Table",
           "Tabs",
           "VisuallyHidden"
         ],
-        "templates": [],
+        "templates": [
+          "Table"
+        ],
         "patterns": [
           "Empty",
           "Loading",
@@ -1408,13 +1412,13 @@
           "Image",
           "Skeleton",
           "StatusTag",
-          "Table",
           "Tile",
           "Tooltip",
           "VisuallyHidden"
         ],
         "templates": [
-          "Card"
+          "Card",
+          "Table"
         ],
         "patterns": []
       },
@@ -1512,11 +1516,12 @@
           "Image",
           "Skeleton",
           "StatusTag",
-          "Table",
           "Tooltip",
           "VisuallyHidden"
         ],
-        "templates": [],
+        "templates": [
+          "Table"
+        ],
         "patterns": [
           "Disabled",
           "Indicators",

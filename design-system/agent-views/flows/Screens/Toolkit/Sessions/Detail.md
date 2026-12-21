@@ -44,5 +44,5 @@ WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssign
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Frame`, `FrameToggle`, `Modal`, `Page`, `Popup`, `Section`
-- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FlagGroup`, `FooterActions`, `HeadCell`, `Heading`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `PageHeader`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Table`, `Tag`, `TextArea`, `TextField`, `VisuallyHidden`
+- **Template:** `Frame`, `FrameToggle`, `Modal`, `Page`, `Popup`, `Section`, `Table`
+- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FlagGroup`, `FooterActions`, `HeadCell`, `Heading`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `PageHeader`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `VisuallyHidden`

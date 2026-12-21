@@ -28,5 +28,5 @@ Mine, RecordingOpen
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Frame`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Section`
-- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `PopupSelect`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Table`, `Tooltip`
+- **Template:** `Frame`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Section`, `Table`
+- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `PopupSelect`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tooltip`

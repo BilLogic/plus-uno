@@ -83,7 +83,7 @@ Names agents reach for that this system does not have, or has retired. Write the
 
 ## Containers: start a page, section, card or overlay here
 
-A container holds and arranges other components: it owns the frame (fill, pad, radius, elevation) and leaves you slots to fill. Build a page or a container from these before writing a `div` with its own flex or grid. Each one's props are on its page (linked) and in its source.
+A container holds and arranges other components: it owns the frame and leaves you slots to fill. Build a page or a container from these before writing a `div` with its own flex or grid.
 
 | Group | Name | Import | Reach for it when |
 |---|---|---|---|

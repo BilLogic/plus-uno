@@ -10,8 +10,8 @@ The Students list in Work with students: one row per student to mark attendance 
 
 ## Built from
 
-- **Containers:** none
-- **Components:** `Avatar`, `ButtonItem`, `DynamicTable`, `EmptyState`, `IconButton`, `SectionMessage`, `Skeleton`, `StatusTag`, `Table`, `VisuallyHidden`
+- **Containers:** `Table`
+- **Components:** `Avatar`, `ButtonItem`, `DynamicTable`, `EmptyState`, `IconButton`, `SectionMessage`, `Skeleton`, `StatusTag`, `VisuallyHidden`
 - **Patterns:** `Empty`, `Errors`, `Loading`
 
 ## Where used

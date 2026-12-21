@@ -54290,7 +54290,8 @@
 				"Frame",
 				"Modal",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Avatar",
@@ -54351,7 +54352,8 @@
 						"Frame",
 						"Modal",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -54375,7 +54377,8 @@
 						"Frame",
 						"Modal",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -54399,7 +54402,8 @@
 						"Frame",
 						"Modal",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -54470,7 +54474,8 @@
 				"Frame",
 				"Modal",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Avatar",
@@ -54531,7 +54536,8 @@
 						"Frame",
 						"Modal",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -54555,7 +54561,8 @@
 						"Frame",
 						"Modal",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -54579,7 +54586,8 @@
 						"Frame",
 						"Modal",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -54655,7 +54663,8 @@
 				"Modal",
 				"Page",
 				"Popup",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Accordion",
@@ -54725,7 +54734,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -54746,7 +54756,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -54767,7 +54778,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -54841,7 +54853,8 @@
 				"Modal",
 				"Page",
 				"Popup",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Accordion",
@@ -54911,7 +54924,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -54932,7 +54946,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -55000,7 +55015,8 @@
 				"Modal",
 				"Page",
 				"Popup",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Accordion",
@@ -55070,7 +55086,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -55091,7 +55108,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -55112,7 +55130,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -55133,7 +55152,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -55209,7 +55229,8 @@
 				"Modal",
 				"Page",
 				"Popup",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Accordion",
@@ -55279,7 +55300,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -55300,7 +55322,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -55360,7 +55383,8 @@
 				"Modal",
 				"Page",
 				"Popup",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Accordion",
@@ -55431,7 +55455,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -55452,7 +55477,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -55473,7 +55499,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -55494,7 +55521,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -55564,7 +55592,8 @@
 				"Modal",
 				"Page",
 				"Popup",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Accordion",
@@ -55635,7 +55664,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -55656,7 +55686,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -55677,7 +55708,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -55746,7 +55778,8 @@
 				"Modal",
 				"Page",
 				"Popup",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Accordion",
@@ -55817,7 +55850,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -55839,7 +55873,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -55861,7 +55896,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -55932,7 +55968,8 @@
 				"Modal",
 				"Page",
 				"Popup",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Accordion",
@@ -56002,7 +56039,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -56024,7 +56062,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -56088,7 +56127,8 @@
 				"Modal",
 				"Page",
 				"Popup",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Accordion",
@@ -56159,7 +56199,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -56223,7 +56264,8 @@
 				"Modal",
 				"Page",
 				"Popup",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Accordion",
@@ -56294,7 +56336,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -56316,7 +56359,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -56338,7 +56382,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -56409,7 +56454,8 @@
 				"Modal",
 				"Page",
 				"Popup",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Accordion",
@@ -56480,7 +56526,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -56502,7 +56549,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -56523,7 +56571,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -56544,7 +56593,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -56618,7 +56668,8 @@
 				"Modal",
 				"Page",
 				"Popup",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Accordion",
@@ -56688,7 +56739,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -56709,7 +56761,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -56730,7 +56783,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -56805,7 +56859,8 @@
 				"Modal",
 				"Page",
 				"Popup",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"AI note cleanup",
@@ -56904,7 +56959,8 @@
 						"Modal",
 						"Page",
 						"Popup",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -58493,7 +58549,8 @@
 				"Frame",
 				"FrameToggle",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Accordion",
@@ -58551,7 +58608,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Indicators",
@@ -58692,7 +58750,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Indicators",
@@ -58713,7 +58772,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Indicators",
@@ -58734,7 +58794,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Indicators",
@@ -58860,7 +58921,8 @@
 				"Card",
 				"Frame",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Accordion",
@@ -58906,7 +58968,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Indicators",
@@ -58965,7 +59028,8 @@
 				"Card",
 				"Frame",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"BarChart",
@@ -59007,7 +59071,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -59028,7 +59093,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -59049,7 +59115,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -59072,7 +59139,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -59152,7 +59220,8 @@
 				"FrameToggle",
 				"Modal",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"AI note cleanup",
@@ -59236,7 +59305,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -59431,7 +59501,8 @@
 				"FrameToggle",
 				"Modal",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"AI note cleanup",
@@ -59514,7 +59585,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -60005,7 +60077,8 @@
 				"Card",
 				"Frame",
 				"Modal",
-				"Page"
+				"Page",
+				"Table"
 			],
 			"parts": [
 				"Button",
@@ -60070,7 +60143,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -60310,7 +60384,8 @@
 				"FrameToggle",
 				"Modal",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"BarChart",
@@ -60368,7 +60443,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -60518,7 +60594,8 @@
 				"FrameToggle",
 				"Modal",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"BarChart",
@@ -60571,7 +60648,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -61040,7 +61118,8 @@
 				"FrameToggle",
 				"Modal",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"AI note cleanup",
@@ -61123,7 +61202,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -62092,7 +62172,8 @@
 				"Card",
 				"Frame",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Button",
@@ -62133,7 +62214,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -62152,7 +62234,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -62171,7 +62254,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -62241,7 +62325,8 @@
 				"FrameToggle",
 				"Page",
 				"Popup",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"AiIcon",
@@ -62303,7 +62388,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -62410,7 +62496,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -62761,7 +62848,8 @@
 				"FrameToggle",
 				"Page",
 				"Popup",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"AiIcon",
@@ -62823,7 +62911,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -63204,7 +63293,8 @@
 				"PanelOverlay",
 				"PanelSubheader",
 				"PanelUpAction",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Button",
@@ -63273,7 +63363,8 @@
 						"PanelOverlay",
 						"PanelSubheader",
 						"PanelUpAction",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -63307,7 +63398,8 @@
 						"PanelOverlay",
 						"PanelSubheader",
 						"PanelUpAction",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -63373,7 +63465,8 @@
 				"Card",
 				"Frame",
 				"Modal",
-				"Page"
+				"Page",
+				"Table"
 			],
 			"parts": [
 				"Button",
@@ -63438,7 +63531,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -63464,7 +63558,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -63533,7 +63628,8 @@
 				"Card",
 				"Frame",
 				"Modal",
-				"Page"
+				"Page",
+				"Table"
 			],
 			"parts": [
 				"Button",
@@ -63598,7 +63694,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -63624,7 +63721,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -63695,7 +63793,8 @@
 				"Card",
 				"Frame",
 				"Modal",
-				"Page"
+				"Page",
+				"Table"
 			],
 			"parts": [
 				"Button",
@@ -63761,7 +63860,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -63787,7 +63887,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -63813,7 +63914,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -63884,7 +63986,8 @@
 				"Card",
 				"Frame",
 				"Modal",
-				"Page"
+				"Page",
+				"Table"
 			],
 			"parts": [
 				"Button",
@@ -63950,7 +64053,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -63976,7 +64080,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -64002,7 +64107,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -64073,7 +64179,8 @@
 				"Card",
 				"Frame",
 				"Modal",
-				"Page"
+				"Page",
+				"Table"
 			],
 			"parts": [
 				"Button",
@@ -64138,7 +64245,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -64164,7 +64272,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -64233,7 +64342,8 @@
 				"Card",
 				"Frame",
 				"Modal",
-				"Page"
+				"Page",
+				"Table"
 			],
 			"parts": [
 				"Button",
@@ -64298,7 +64408,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -64324,7 +64435,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -64350,7 +64462,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -64426,7 +64539,8 @@
 				"Card",
 				"Frame",
 				"Modal",
-				"Page"
+				"Page",
+				"Table"
 			],
 			"parts": [
 				"Button",
@@ -64491,7 +64605,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -64517,7 +64632,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -64543,7 +64659,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -64614,7 +64731,8 @@
 				"Card",
 				"Frame",
 				"Modal",
-				"Page"
+				"Page",
+				"Table"
 			],
 			"parts": [
 				"Button",
@@ -64679,7 +64797,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -64706,7 +64825,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -64772,7 +64892,8 @@
 				"Card",
 				"Frame",
 				"Modal",
-				"Page"
+				"Page",
+				"Table"
 			],
 			"parts": [
 				"Button",
@@ -64838,7 +64959,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -64864,7 +64986,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -64890,7 +65013,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -64964,7 +65088,8 @@
 				"Card",
 				"Frame",
 				"Modal",
-				"Page"
+				"Page",
+				"Table"
 			],
 			"parts": [
 				"Button",
@@ -65030,7 +65155,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -65056,7 +65182,8 @@
 						"Card",
 						"Frame",
 						"Modal",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -65124,7 +65251,8 @@
 			"source": "design-system/src/flows/pre-session",
 			"templates": [
 				"Frame",
-				"Page"
+				"Page",
+				"Table"
 			],
 			"parts": [
 				"Avatar",
@@ -65164,7 +65292,8 @@
 					],
 					"templates": [
 						"Frame",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -65185,7 +65314,8 @@
 					],
 					"templates": [
 						"Frame",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -65248,7 +65378,8 @@
 			"source": "design-system/src/flows/pre-session",
 			"templates": [
 				"Frame",
-				"Page"
+				"Page",
+				"Table"
 			],
 			"parts": [
 				"Avatar",
@@ -65288,7 +65419,8 @@
 					],
 					"templates": [
 						"Frame",
-						"Page"
+						"Page",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -66588,7 +66720,8 @@
 				"PanelHeader",
 				"PanelOverlay",
 				"PanelSubheader",
-				"PanelUpAction"
+				"PanelUpAction",
+				"Table"
 			],
 			"parts": [
 				"Approvals table",
@@ -66656,7 +66789,8 @@
 						"PanelHeader",
 						"PanelOverlay",
 						"PanelSubheader",
-						"PanelUpAction"
+						"PanelUpAction",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -66687,7 +66821,8 @@
 						"PanelHeader",
 						"PanelOverlay",
 						"PanelSubheader",
-						"PanelUpAction"
+						"PanelUpAction",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -66718,7 +66853,8 @@
 						"PanelHeader",
 						"PanelOverlay",
 						"PanelSubheader",
-						"PanelUpAction"
+						"PanelUpAction",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -66794,7 +66930,8 @@
 				"PanelHeader",
 				"PanelOverlay",
 				"PanelSubheader",
-				"PanelUpAction"
+				"PanelUpAction",
+				"Table"
 			],
 			"parts": [
 				"Approvals table",
@@ -66862,7 +66999,8 @@
 						"PanelHeader",
 						"PanelOverlay",
 						"PanelSubheader",
-						"PanelUpAction"
+						"PanelUpAction",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -66893,7 +67031,8 @@
 						"PanelHeader",
 						"PanelOverlay",
 						"PanelSubheader",
-						"PanelUpAction"
+						"PanelUpAction",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -66964,7 +67103,8 @@
 				"PanelHeader",
 				"PanelOverlay",
 				"PanelSubheader",
-				"PanelUpAction"
+				"PanelUpAction",
+				"Table"
 			],
 			"parts": [
 				"Approvals table",
@@ -67032,7 +67172,8 @@
 						"PanelHeader",
 						"PanelOverlay",
 						"PanelSubheader",
-						"PanelUpAction"
+						"PanelUpAction",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -67063,7 +67204,8 @@
 						"PanelHeader",
 						"PanelOverlay",
 						"PanelSubheader",
-						"PanelUpAction"
+						"PanelUpAction",
+						"Table"
 					],
 					"patterns": [
 						"Navigation",
@@ -67273,7 +67415,8 @@
 				"Frame",
 				"Modal",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Attendance strip",
@@ -67342,7 +67485,8 @@
 						"Frame",
 						"Modal",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -67878,7 +68022,8 @@
 				"Frame",
 				"Modal",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Avatar",
@@ -67939,7 +68084,8 @@
 						"Frame",
 						"Modal",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -67963,7 +68109,8 @@
 						"Frame",
 						"Modal",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -67987,7 +68134,8 @@
 						"Frame",
 						"Modal",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -68058,7 +68206,8 @@
 				"Frame",
 				"Modal",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"Avatar",
@@ -68119,7 +68268,8 @@
 						"Frame",
 						"Modal",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -68143,7 +68293,8 @@
 						"Frame",
 						"Modal",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -68653,7 +68804,8 @@
 				"PanelHeader",
 				"PanelOverlay",
 				"Popup",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"parts": [
 				"AI note cleanup",
@@ -68791,7 +68943,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -68810,7 +68963,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -68877,7 +69031,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -68896,7 +69051,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -68959,7 +69115,8 @@
 						"Card",
 						"Frame",
 						"Page",
-						"Section"
+						"Section",
+						"Table"
 					],
 					"patterns": [
 						"Filtering",
@@ -69167,7 +69324,8 @@
 				"PanelOverlay",
 				"PanelSubheader",
 				"PanelUpAction",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"components": [
 				"Button",
@@ -69188,7 +69346,6 @@
 				"Sidebar",
 				"Skeleton",
 				"StatusTag",
-				"Table",
 				"Tooltip"
 			],
 			"patterns": [
@@ -69248,8 +69405,8 @@
 					"\n",
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
-					"- **Template:** `Frame`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Section`\n",
-					"- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `PopupSelect`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Table`, `Tooltip`\n"
+					"- **Template:** `Frame`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Section`, `Table`\n",
+					"- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `PopupSelect`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tooltip`\n"
 				]
 			}
 		},
@@ -69274,7 +69431,8 @@
 				"PanelHeader",
 				"PanelOverlay",
 				"PanelSubheader",
-				"PanelUpAction"
+				"PanelUpAction",
+				"Table"
 			],
 			"components": [
 				"Avatar",
@@ -69296,7 +69454,6 @@
 				"SectionMessage",
 				"Sidebar",
 				"StatusTag",
-				"Table",
 				"Tooltip",
 				"VisuallyHidden"
 			],
@@ -69371,8 +69528,8 @@
 					"\n",
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
-					"- **Template:** `Frame`, `Modal`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`\n",
-					"- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `Illustration`, `LinkButton`, `PageHeader`, `PopupSelect`, `SearchField`, `SectionMessage`, `Sidebar`, `StatusTag`, `Table`, `Tooltip`, `VisuallyHidden`\n"
+					"- **Template:** `Frame`, `Modal`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Table`\n",
+					"- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `Illustration`, `LinkButton`, `PageHeader`, `PopupSelect`, `SearchField`, `SectionMessage`, `Sidebar`, `StatusTag`, `Tooltip`, `VisuallyHidden`\n"
 				]
 			}
 		},
@@ -69528,7 +69685,8 @@
 				"Frame",
 				"Modal",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"components": [
 				"Avatar",
@@ -69556,7 +69714,6 @@
 				"Skeleton",
 				"StaticTable",
 				"StatusTag",
-				"Table",
 				"Tabs",
 				"Tag",
 				"TextField",
@@ -69663,8 +69820,8 @@
 					"\n",
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
-					"- **Template:** `Frame`, `Modal`, `Page`, `Section`\n",
-					"- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FileUpload`, `FilterButton`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `Link`, `PopupSelect`, `ProgressBar`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StaticTable`, `StatusTag`, `Table`, `Tabs`, `Tag`, `TextField`, `Tooltip`, `VisuallyHidden`\n"
+					"- **Template:** `Frame`, `Modal`, `Page`, `Section`, `Table`\n",
+					"- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FileUpload`, `FilterButton`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `Link`, `PopupSelect`, `ProgressBar`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StaticTable`, `StatusTag`, `Tabs`, `Tag`, `TextField`, `Tooltip`, `VisuallyHidden`\n"
 				]
 			}
 		},
@@ -70617,7 +70774,8 @@
 				"Card",
 				"Frame",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"components": [
 				"BarChart",
@@ -70629,7 +70787,6 @@
 				"Sidebar",
 				"StackedBarChart",
 				"StatusTag",
-				"Table",
 				"Tabs",
 				"Tooltip"
 			],
@@ -70726,8 +70883,8 @@
 					"\n",
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
-					"- **Template:** `Card`, `Frame`, `Page`, `Section`\n",
-					"- **Components:** `BarChart`, `Button`, `DynamicTable`, `EmptyState`, `LineChart`, `PageHeader`, `Sidebar`, `StackedBarChart`, `StatusTag`, `Table`, `Tabs`, `Tooltip`\n"
+					"- **Template:** `Card`, `Frame`, `Page`, `Section`, `Table`\n",
+					"- **Components:** `BarChart`, `Button`, `DynamicTable`, `EmptyState`, `LineChart`, `PageHeader`, `Sidebar`, `StackedBarChart`, `StatusTag`, `Tabs`, `Tooltip`\n"
 				]
 			}
 		},
@@ -70839,7 +70996,8 @@
 				"Modal",
 				"Page",
 				"Popup",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"components": [
 				"Accordion",
@@ -70873,7 +71031,6 @@
 				"Sidebar",
 				"Skeleton",
 				"StatusTag",
-				"Table",
 				"Tag",
 				"TextArea",
 				"TextField",
@@ -71050,8 +71207,8 @@
 					"\n",
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
-					"- **Template:** `Frame`, `FrameToggle`, `Modal`, `Page`, `Popup`, `Section`\n",
-					"- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FlagGroup`, `FooterActions`, `HeadCell`, `Heading`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `PageHeader`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Table`, `Tag`, `TextArea`, `TextField`, `VisuallyHidden`\n"
+					"- **Template:** `Frame`, `FrameToggle`, `Modal`, `Page`, `Popup`, `Section`, `Table`\n",
+					"- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FlagGroup`, `FooterActions`, `HeadCell`, `Heading`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `PageHeader`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `VisuallyHidden`\n"
 				]
 			}
 		},
@@ -71068,7 +71225,8 @@
 				"Card",
 				"Frame",
 				"Modal",
-				"Page"
+				"Page",
+				"Table"
 			],
 			"components": [
 				"Button",
@@ -71094,7 +71252,6 @@
 				"Select",
 				"Sidebar",
 				"StatusTag",
-				"Table",
 				"Tabs",
 				"TextField",
 				"Tooltip",
@@ -71243,8 +71400,8 @@
 					"\n",
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
-					"- **Template:** `Card`, `Frame`, `Modal`, `Page`\n",
-					"- **Components:** `Button`, `ButtonItem`, `CloseButton`, `CountTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `FlagGroup`, `Icon`, `IconButton`, `Illustration`, `Image`, `Link`, `PageHeader`, `PopupSelect`, `RadioGroup`, `SearchField`, `SectionMessage`, `SegmentedControl`, `Select`, `Sidebar`, `StatusTag`, `Table`, `Tabs`, `TextField`, `Tooltip`, `VisuallyHidden`\n"
+					"- **Template:** `Card`, `Frame`, `Modal`, `Page`, `Table`\n",
+					"- **Components:** `Button`, `ButtonItem`, `CloseButton`, `CountTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `FlagGroup`, `Icon`, `IconButton`, `Illustration`, `Image`, `Link`, `PageHeader`, `PopupSelect`, `RadioGroup`, `SearchField`, `SectionMessage`, `SegmentedControl`, `Select`, `Sidebar`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`, `VisuallyHidden`\n"
 				]
 			}
 		},
@@ -71259,7 +71416,8 @@
 			"source": "design-system/src/flows/toolkit/students",
 			"templates": [
 				"Frame",
-				"Page"
+				"Page",
+				"Table"
 			],
 			"components": [
 				"Avatar",
@@ -71273,7 +71431,6 @@
 				"Sidebar",
 				"Skeleton",
 				"StatusTag",
-				"Table",
 				"Tabs",
 				"VisuallyHidden"
 			],
@@ -71339,8 +71496,8 @@
 					"\n",
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
-					"- **Template:** `Frame`, `Page`\n",
-					"- **Components:** `Avatar`, `Button`, `DynamicTable`, `EmptyState`, `IconButton`, `Illustration`, `PageHeader`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Table`, `Tabs`, `VisuallyHidden`\n"
+					"- **Template:** `Frame`, `Page`, `Table`\n",
+					"- **Components:** `Avatar`, `Button`, `DynamicTable`, `EmptyState`, `IconButton`, `Illustration`, `PageHeader`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `VisuallyHidden`\n"
 				]
 			}
 		},
@@ -71588,7 +71745,8 @@
 				"Card",
 				"Frame",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"components": [
 				"Button",
@@ -71604,7 +71762,6 @@
 				"Sidebar",
 				"Skeleton",
 				"StatusTag",
-				"Table",
 				"Tabs",
 				"Tile"
 			],
@@ -71683,8 +71840,8 @@
 					"\n",
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
-					"- **Template:** `Card`, `Frame`, `Page`, `Section`\n",
-					"- **Components:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Icon`, `Illustration`, `Image`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Table`, `Tabs`, `Tile`\n"
+					"- **Template:** `Card`, `Frame`, `Page`, `Section`, `Table`\n",
+					"- **Components:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Icon`, `Illustration`, `Image`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`\n"
 				]
 			}
 		},
@@ -71800,7 +71957,8 @@
 				"Card",
 				"Frame",
 				"Page",
-				"Section"
+				"Section",
+				"Table"
 			],
 			"components": [
 				"Accordion",
@@ -71815,7 +71973,6 @@
 				"Sidebar",
 				"Skeleton",
 				"StatusTag",
-				"Table",
 				"Tile",
 				"Tooltip",
 				"VisuallyHidden"
@@ -71886,8 +72043,8 @@
 					"\n",
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
-					"- **Template:** `Card`, `Frame`, `Page`, `Section`\n",
-					"- **Components:** `Accordion`, `Button`, `DynamicTable`, `Heading`, `HeadingContextProvider`, `Icon`, `Image`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Table`, `Tile`, `Tooltip`, `VisuallyHidden`\n"
+					"- **Template:** `Card`, `Frame`, `Page`, `Section`, `Table`\n",
+					"- **Components:** `Accordion`, `Button`, `DynamicTable`, `Heading`, `HeadingContextProvider`, `Icon`, `Image`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tile`, `Tooltip`, `VisuallyHidden`\n"
 				]
 			}
 		}
@@ -86381,8 +86538,7 @@
 				"From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#CommonActions`.\n",
 				"\n",
 				"```jsx\n",
-				"import { Button, TextField } from '@/components';\n",
-				"import { Card } from '@/templates';\n",
+				"import { Button, TextField, Card } from '@/components';\n",
 				"\n",
 				"function ActionsExample() {\n",
 				"    return (\n",
@@ -86745,8 +86901,7 @@
 				"From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#Empty`.\n",
 				"\n",
 				"```jsx\n",
-				"import { Button, EmptyState, StaticTable } from '@/components';\n",
-				"import { Table } from '@/templates';\n",
+				"import { Button, EmptyState, StaticTable, Table } from '@/components';\n",
 				"\n",
 				"function EmptyExample() {\n",
 				"    return (\n",
@@ -87092,7 +87247,7 @@
 				"\n",
 				"```jsx\n",
 				"import { useState } from 'react';\n",
-				"import { Section } from '@/templates';\n",
+				"import { Section } from '@/components';\n",
 				"\n",
 				"function QuickFilterExample() {\n",
 				"    const [status, setStatus] = useState('All');\n",
@@ -87333,8 +87488,7 @@
 				"\n",
 				"```jsx\n",
 				"import { useRef, useState } from 'react';\n",
-				"import { Button, Fieldset, Sidebar, TextField } from '@/components';\n",
-				"import { Frame, Page, Section } from '@/templates';\n",
+				"import { Button, Fieldset, Sidebar, TextField, Frame, Page, Section } from '@/components';\n",
 				"import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';\n",
 				"\n",
 				"function FormExample() {\n",
@@ -88232,7 +88386,7 @@
 				"From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#Overflow`.\n",
 				"\n",
 				"```jsx\n",
-				"import { Section } from '@/templates';\n",
+				"import { Section } from '@/components';\n",
 				"\n",
 				"function OverflowExample() {\n",
 				"    return (\n",
@@ -88638,8 +88792,7 @@
 				"\n",
 				"```jsx\n",
 				"import { useState } from 'react';\n",
-				"import { SearchField } from '@/components';\n",
-				"import { Section } from '@/templates';\n",
+				"import { SearchField, Section } from '@/components';\n",
 				"\n",
 				"function SearchExample() {\n",
 				"    const [query, setQuery] = useState('');\n",
