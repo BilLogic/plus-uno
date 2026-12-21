@@ -89,10 +89,10 @@ test('a fixture with only good titles is green', () => {
 });
 
 test('a story in another category\'s folder is green only when its folder is a listed source of its own category', () => {
-  const files = { 'design-system/src/components/forms-and-inputs/Chip/Chip.stories.jsx': story('Components/Tags/Chip') };
+  const files = { 'design-system/src/components/forms-and-inputs/Chip.stories.jsx': story('Components/Tags/Chip') };
   const unlisted = messages(fixture(files));
   assert.ok(unlisted.some((m) => m.includes('Chip.stories.jsx') && m.includes('lives in forms-and-inputs/')), unlisted.join('\n'));
-  const listed = messages(fixture(files, { 'Components/Tags': ['design-system/src/components/forms-and-inputs/Chip/'] }));
+  const listed = messages(fixture(files, { 'Components/Tags': ['design-system/src/components/forms-and-inputs/Chip.'] }));
   assert.deepEqual(listed, []);
 });
 

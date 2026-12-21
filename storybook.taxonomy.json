@@ -90,6 +90,7 @@
     ],
     "Messaging": [
       "Banner",
+      "Dialog",
       "Empty state",
       "Flag",
       "Inline message",
@@ -126,6 +127,9 @@
       "Heading",
       "Sortable list",
       "Table",
+      "Static table",
+      "Dynamic table",
+      "Tree table",
       "Tree",
       "Timeline",
       "Waterfall"
