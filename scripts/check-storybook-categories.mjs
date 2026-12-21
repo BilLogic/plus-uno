@@ -51,6 +51,13 @@
  *      `Foundations/Expression/Motion/<name>` is listed, and a listed name has a page.
  *      This is where the first-pass "Durations and easings" page was caught.
  *      Foundations › Expression › Sound follows the same rule, with no required Library page.
+ *  14. Every component is declared. A folder under a category's folder that holds a story is
+ *      listed under that category in the taxonomy's `componentGroups`, and every listed name has
+ *      a story (a page titled `Components/<category>/<name>`, or a story file or folder named
+ *      for it under the category's folder).
+ *  15. A component page's name is not the name of a chart (Data visualizations), a pattern or an
+ *      AI UI component; "Waterfall" and "Waterfall chart" are two names. A name two pages share on
+ *      purpose is listed under `sharedNames` in scripts/exceptions.json, with its reason.
  *  13. A Part is one sidebar entry: a Screens title that no Screen page shares has no visible child
  *      story. Each state is tagged `!dev` and renders on the Part page.
  *
@@ -459,7 +466,7 @@ const unitKey = (name) => name.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
 /**
  * A component is declared when its folder (a directory under its category's folder that holds a
  * story) is listed in `componentGroups` under that category, and every listed name has a story:
- * a page titled `Components/<category>/<name>`, or a story or docs file or folder named for it
+ * a page titled `Components/<category>/<name>`, or a story file or folder named for it
  * under the category's folder (a part such as Sidebar tab sits in its parent's folder).
  * Containers' pages sit in the templates source until their folder moves, so a title is enough there.
  *
@@ -473,10 +480,10 @@ export function componentDeclarationFindings({ taxonomy, tracked, pages }) {
     const units = new Set();
     const folders = new Set();
     for (const rel of tracked) {
-      if (!rel.startsWith(base) || !/\.(stories\.[jt]sx?|mdx)$/.test(rel)) continue;
+      if (!rel.startsWith(base) || !/\.stories\.[jt]sx?$/.test(rel)) continue;
       const segs = rel.slice(base.length).split('/');
       segs.forEach((seg, i) => units.add(unitKey(i === segs.length - 1 ? seg.replace(/\..*$/, '') : seg)));
-      if (segs.length > 1 && !segs[0].startsWith('_') && /\.stories\.[jt]sx?$/.test(rel)) folders.add(segs[0]);
+      if (segs.length > 1 && !segs[0].startsWith('_')) folders.add(segs[0]);
     }
     const titled = new Set(
       pages.filter(({ title }) => title?.startsWith(`Components/${category}/`)).map(({ title }) => title.split('/')[2]),

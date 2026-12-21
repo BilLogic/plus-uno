@@ -197,6 +197,7 @@ what you propose. Filling a gap with invented behavior is a defect, not a draft.
    and file a `uno-maintain` intake for the missing core component (with the
    usual approval for external-estate writes, or recorded as pending in the
    manifest when running headless).
+   A core component, once approved, is added by `design-system/guidelines/documentation-ia.md` § Adding a component.
 
 Match the rung to each component's usage note: reach for a local composition
 when forcing a core component would go against its usage rule (such as a bare
