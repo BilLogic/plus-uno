@@ -45,6 +45,11 @@ updates:
       # accepts sass 2.
       - dependency-name: sass
         update-types: [version-update:semver-major]
+      # jsdom 31.1 and later leave the animation frame loop stuck after a test
+      # swaps fake timers in and out, so every later app-journey test stalls on
+      # its first page change. Lift this when a release passes AppFlow.test.jsx.
+      - dependency-name: jsdom
+        versions: [">= 31.1.0, < 32"]
 
   # ── The Cloudflare Worker, which has its own manifest and its own runtime ──
   - package-ecosystem: npm
