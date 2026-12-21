@@ -214,7 +214,7 @@ const STAGE_NUMBER = [/\*\*\d\. (Template|Blocks|Pieces|Polish|Motion)\*\*/g, '*
 /** Cuts that point at a template page, wherever they stand. The Storybook link cuts come first. */
 export const TEMPLATE_CUTS = [
   ...TEMPLATE_LINE_CUTS,
-  ...storybookCuts('templates-', { seeMarkdown: false }),
+  ...storybookCuts('containers-', { seeMarkdown: false }),
   STAGE_NUMBER,
   [/Template, (?:Blocks, )?Pieces, Polish, Motion/g, 'Pieces, Polish, Motion'],
   / Which table type to use is `design-system\/src\/templates\/Table\/index\.md` § Type guidance\./g,
@@ -251,8 +251,8 @@ export const templateDocPatternCuts = (names) => [
   [/with the patterns to consult and the components/g, 'with the components'],
   / To start from the situation instead, use the Patterns overview\./g,
   / Use patterns to guide the choices\./g,
-  / See (?:<DocsLink id="containers-overview">)?Templates and patterns(?:<\/DocsLink>)? below for how the layers fit together\./g,
-  [/See (?:<DocsLink id="containers-overview">)?Templates and patterns(?:<\/DocsLink>)? for how filled Frames/g, 'See Frame, Screen, Flow in the Templates overview for how filled Frames'],
+  / See (?:<DocsLink id="containers-overview">)?Containers and patterns(?:<\/DocsLink>)? below for how the layers fit together\./g,
+  [/See (?:<DocsLink id="containers-overview">)?Containers and patterns(?:<\/DocsLink>)? for how filled Frames/g, 'See Frame, Screen, Flow in the Containers overview for how filled Frames'],
   /; Navigation holds the rule(?=\.)/g,
   /^Where a message sits, in a Frame, Page or Section banner, a Flag or a SectionMessage, is Notifications\.\n\n?/gm,
   // A rule handed to a pattern, in a heading, a paragraph or a description.
@@ -303,12 +303,12 @@ export const topicPointerCuts = (topics, forms) => {
  */
 export const LAYER_POINTERS = {
   templates: {
-    'AGENTS.md': [/^7\. \*\*Templates\*\* \([^\n]*\n/m],
+    'AGENTS.md': [/^7\. \*\*Containers\*\* \([^\n]*\n/m],
     'INDEX.md': [/ → \[`design-system\/agent-views\/templates\/TemplatesOverview\.md`\]\([^)]*\)/],
-    'design-system/guidelines/overview.md': [/ · `ds guide templates` · \[`TemplatesOverview\.md`\]\([^)]*\)/, /^\| \*\*(?:1\. )?Template\*\* \|[^\n]*\n/m, /^\| \*\*(?:2\. )?Blocks\*\* \|[^\n]*\n/m, [/A screen starts from a template \(`@\/templates`\) and each choice from its pattern, built in five stages\. A brief-shaped `ds_find` query \(or three or more names\) returns the kit for all five((?:, with the nearest Flow as a worked example)?)\./, 'A screen is built in stages. A brief-shaped `ds_find` query (or three or more names) returns the kit$1.']],
+    'design-system/guidelines/overview.md': [/ · `ds guide templates` · \[`TemplatesOverview\.md`\]\([^)]*\)/, /^\| \*\*(?:1\. )?Container\*\* \|[^\n]*\n/m, /^\| \*\*(?:2\. )?Blocks\*\* \|[^\n]*\n/m, [/A screen starts from a container \(`@\/templates`\) and each choice from its pattern, built in five stages\. A brief-shaped `ds_find` query \(or three or more names\) returns the kit for all five((?:, with the nearest Flow as a worked example)?)\./, 'A screen is built in stages. A brief-shaped `ds_find` query (or three or more names) returns the kit$1.']],
     'design-system/agent-views/README.md': [/^\| `templates\/<Name>\.md` \|[^\n]*\n/m, /^\| `_templates\.json` \|[^\n]*\n/m],
-    'design-system/agent-views/components/index.md': [/^## Containers: start a page, section, card, table or overlay here\n[\s\S]*?(?=^## )/m, / \(§ Templates\)/, /^Re-read what you wrote for template (?:and pattern )?fit:[^\n]*\n\n/m],
-    'skills/uno-review/references/storybook-component-docs.md': [/^- \*\*Templates \(`Templates\/<Name>`\):\*\*[^\n]*\n/m],
+    'design-system/agent-views/components/index.md': [/^## Containers: start a page, section, card, table or overlay here\n[\s\S]*?(?=^## )/m, / \(§ Containers\)/, /^Re-read what you wrote for container (?:and pattern )?fit:[^\n]*\n\n/m],
+    'skills/uno-review/references/storybook-component-docs.md': [/^- \*\*Containers \(`Containers\/<Name>`\):\*\*[^\n]*\n/m],
     'skills/uno-research/references/patterns-index.json': [/\n\s*"design-system\/(?:agent-views|src\/storybook-docs)\/templates\/[^"]*",?(?=\n)/g],
   },
   patterns: {
@@ -317,10 +317,10 @@ export const LAYER_POINTERS = {
       / · `ds guide <pattern>` · \[`PatternsOverview\.md`\]\([^)]*\)/,
       /^\| A disabled state \|[^\n]*\n/m,
       /, and which pattern governs each situation \(Filtering[^)]*\)/,
-      [/A screen starts from a template \(`@\/templates`\) and each choice from its pattern, built in five stages\. A brief-shaped `ds_find` query \(or three or more names\) returns the kit for all five((?:, with the nearest Flow as a worked example)?)\./, 'A screen starts from a template (`@/templates`), built in four stages. A brief-shaped `ds_find` query (or three or more names) returns the kit for all four$1.'],
+      [/A screen starts from a container \(`@\/templates`\) and each choice from its pattern, built in five stages\. A brief-shaped `ds_find` query \(or three or more names\) returns the kit for all five((?:, with the nearest Flow as a worked example)?)\./, 'A screen starts from a container (`@/templates`), built in four stages. A brief-shaped `ds_find` query (or three or more names) returns the kit for all four$1.'],
     ],
     'design-system/agent-views/README.md': [/^\| `patterns\/<Name>\.md` \|[^\n]*\n/m],
-    'design-system/agent-views/components/index.md': [[/^Re-read what you wrote for template and pattern fit:[^\n]*\n/m, 'Re-read what you wrote for template fit: a full page sits in a template (`Frame` with the PLUS `Sidebar` and `Page`), and each section, card, table or overlay uses its template from the Templates table above.\n']],
+    'design-system/agent-views/components/index.md': [[/^Re-read what you wrote for container and pattern fit:[^\n]*\n/m, 'Re-read what you wrote for container fit: a full page sits in a container (`Frame` with the PLUS `Sidebar` and `Page`), and each section, card, table or overlay uses its container from the Containers table above.\n']],
     'skills/uno-maintain/references/production-checklist.md': [/ \(explain on press: `design-system\/agent-views\/patterns\/Disabled\.md`\)/],
     'skills/uno-review/references/catch-patterns.md': [/\n`design-system\/agent-views\/patterns\/Disabled\.md` \(explain on press\)\nand `docs\/engineering\/coding\.md`/],
     'skills/uno-review/references/storybook-component-docs.md': [/^- \*\*Patterns \(`Patterns\/<Name>`\):\*\*[^\n]*\n/m, /`design-system\/agent-views\/patterns\/Disabled\.md`, `design-system\/agent-views\/patterns\/Forms\.md`, and /],

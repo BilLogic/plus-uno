@@ -212,6 +212,6 @@ A template is a shell that owns the frame (fill, pad, radius, elevation) and lea
 
 ## Before you finish
 
-Re-read what you wrote for template and pattern fit: a full page sits in a template (`Frame` with the PLUS `Sidebar` and `Page`), each section, card, table or overlay uses its template from the Templates table above, and each situation (filtering, search, forms, common actions, notifications, empty, loading, errors) follows its governing pattern.
+Re-read what you wrote for container and pattern fit: a full page sits in a container (`Frame` with the PLUS `Sidebar` and `Page`), each section, card, table or overlay uses its container from the Containers table above, and each situation (filtering, search, forms, common actions, notifications, empty, loading, errors) follows its governing pattern.
 
 Then run `npm run check:ds-usage -- <your files>` and fix what it reports; its rules are `docs/engineering/ds-usage-rules.md`.
