@@ -21,7 +21,7 @@ import { Flag, FlagGroup, Button, Popup, Tooltip } from '@/components';
  */
 
 export default {
-    title: 'Components/Overlays and layering/Popups behavior',
+    title: 'Components/Containers/Popup/Behavior',
     tags: ['!dev', '!autodocs'],
     parameters: {
         docs: {

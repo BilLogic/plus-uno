@@ -2714,7 +2714,6 @@ const RENAMED_WORDING_FILES = [
   'design-system/agent-views/foundations/Accessibility.md',
   'design-system/agent-views/templates/TemplatesOverview.md',
   'design-system/guidelines/overview.md',
-  'design-system/src/components/layout-and-structure/PageHeader/PageHeader.mdx',
   'design-system/src/components/layout-and-structure/PageHeader/index.md',
   'design-system/src/components/messaging/Banner/Banner.mdx',
   'design-system/src/components/text-and-data-display/Accordion/index.md',

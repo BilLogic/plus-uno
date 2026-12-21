@@ -15,6 +15,7 @@ import {
 } from '@/storybook-docs/ds-docs-layout.jsx';
 import { PlannedTag, TypeCard, TypeGrid } from '@/storybook-docs/lib/template-page.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
+import { FiltersInHeader, FramedTable, OneTablePerSection, PlainTable, SecondToolbar, TwoTables, CODE as TABLE_CODE } from '../Table/TableCases.jsx';
 import {
     ActionsInTitleRow,
     ActionsInTwoHomes,
@@ -184,6 +185,16 @@ Drag the width through 960 and 768. <PlannedTag /> From 960 the filter side sits
 
 <div className="sb-ds-doc-section">
 
+## Section with a table
+
+<ComponentExample of={SectionStories.WithTable} title="Section with a table" description="The Section header carries the title, the action, Search, the filters and the count; the table spans the Section under it and keeps no toolbar of its own." />
+
+A table spans its Section, and its first and last cells sit flush with the Section edge. The header carries the views, then Search and the "Field: value" filters, with the record count at the end of that row. The bulk bar never sits in the header: while rows are selected, a Dynamic table's head row becomes it, so the header rows stay put. Empty and no results replace the whole table so the header stays usable; loading and error states happen inside the table, under its head row. Paging stays under the rows, inside the same Section. Which table to use is on <DocsLink id="components-text-and-data-display-table">Table</DocsLink>.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Key states
 
 <ComponentExample of={SectionStories.EmptyInTable} title="Empty, in a table" description={'The empty state replaces the whole table, column headers and footer too, and offers "Reset filters". The rule is the Empty pattern\'s.'} />
@@ -259,7 +270,7 @@ Loading, errors and the search field follow their patterns and components: Loadi
 </tbody>
 </DocsTable>
 
-The bulk bar lives in the Dynamic table's head row, through its <code>bulkActions</code>, and the Section holds nothing for it: <DocsLink id="components-text-and-data-display-dynamic-table">Dynamic table</DocsLink>.
+The bulk bar lives in the Dynamic table's head row, through its <code>bulkActions</code>, and the Section holds nothing for it: <DocsLink id="components-text-and-data-display-table">Dynamic table</DocsLink>.
 
 </div>
 
@@ -407,6 +418,47 @@ A padded box with a fill is a Card. A Section takes no fill and no pad, so a par
 A subsection is an h3. A Section that already has views holds subsections without them.
 
 The table's empty state replaces the whole table, by the Empty pattern; elevation and fills follow <DocsLink id="foundations-visual-elevation-overview">Elevation</DocsLink>.
+
+### Put a plain table in a Section.
+
+<RuleTag kind="review" />
+
+<DoDontPair
+    doExample={<PlainTable />}
+    doCode={TABLE_CODE.PlainTable}
+    doCaption="The table spans the Section under its header: no frame, no card, no padding of its own."
+    dontExample={<FramedTable />}
+    dontCode={TABLE_CODE.FramedTable}
+    dontCaption="The table sits inside its own frame with padding; it stops lining up with the Section and the Section header."
+/>
+
+### Put nothing between the Section header and a table's head row.
+
+<RuleTag kind="review" />
+
+<DoDontPair
+    doExample={<FiltersInHeader />}
+    doCode={TABLE_CODE.FiltersInHeader}
+    doCaption="Search and filters live in the Section header rows, with the record count at the end of the Search row; the head row follows directly."
+    dontExample={<SecondToolbar />}
+    dontCode={TABLE_CODE.SecondToolbar}
+    dontCaption="A second toolbar sits between the Section header and the head row; the table has no toolbar of its own."
+/>
+
+### Put one table in each Section.
+
+<RuleTag kind="review" />
+
+Never mix a Static, Dynamic or Tree table in one Section either.
+
+<DoDontPair
+    doExample={<OneTablePerSection />}
+    doCode={TABLE_CODE.OneTablePerSection}
+    doCaption="One table per Section, with its own header, so people always know which rows its Search and filters act on."
+    dontExample={<TwoTables />}
+    dontCode={TABLE_CODE.TwoTables}
+    dontCaption="Two tables share one Section and one header; search and filters no longer say which table they act on."
+/>
 
 </div>
 

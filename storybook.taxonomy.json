@@ -80,9 +80,6 @@
       "Object",
       "Tile"
     ],
-    "Layout and structure": [
-      "Page header"
-    ],
     "Progress and loading": [
       "Progress bar",
       "Progress ring",
@@ -93,7 +90,6 @@
     ],
     "Messaging": [
       "Banner",
-      "Dialog",
       "Empty state",
       "Flag",
       "Inline message",
@@ -111,9 +107,6 @@
       "Sidebar tab",
       "Pagination",
       "Tabs"
-    ],
-    "Overlays and layering": [
-      "Popup"
     ],
     "Tags": [
       "Change tag",
@@ -133,10 +126,7 @@
       "Heading",
       "Sortable list",
       "Table",
-      "Static table",
-      "Dynamic table",
       "Tree",
-      "Tree table",
       "Timeline",
       "Waterfall"
     ],
@@ -299,6 +289,10 @@
         "Overview",
         "Frame",
         "Page",
+        [
+          "Page",
+          "Page header"
+        ],
         "Section",
         [
           "Section"
@@ -306,7 +300,8 @@
         "Card",
         "Modal",
         [
-          "Modal"
+          "Modal",
+          "Dialog"
         ],
         "Panel",
         [
@@ -314,7 +309,10 @@
         ],
         "Popup",
         [
-          "Popup"
+          "Popup",
+          "Popup component",
+          "Dismissal",
+          "Behavior"
         ]
       ],
       "Buttons",
@@ -392,10 +390,6 @@
         "Object",
         "Tile"
       ],
-      "Layout and structure",
-      [
-        "Page header"
-      ],
       "Progress and loading",
       [
         "Progress bar",
@@ -408,7 +402,6 @@
       "Messaging",
       [
         "Banner",
-        "Dialog",
         "Empty state",
         "Flag",
         "Inline message",
@@ -430,10 +423,6 @@
         ],
         "Pagination",
         "Tabs"
-      ],
-      "Overlays and layering",
-      [
-        "Popup"
       ],
       "Tags",
       [
@@ -461,10 +450,14 @@
         "Heading",
         "Sortable list",
         "Table",
-        "Static table",
-        "Dynamic table",
+        [
+          "Table",
+          "Static table",
+          "Dynamic table",
+          "Tree table",
+          "Table shell"
+        ],
         "Tree",
-        "Tree table",
         "Timeline",
         "Waterfall"
       ],

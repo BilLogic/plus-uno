@@ -4,7 +4,9 @@ import { Meta } from '@storybook/addon-docs/blocks';
 import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 
 import * as PageStories from './Page.stories.jsx';
+import * as PageHeaderStories from '../../components/layout-and-structure/PageHeader/PageHeader.stories.jsx';
 import * as ReferenceScreenStories from './ReferenceScreens.stories.jsx';
+import { Breadcrumb, Button, HeadingContextProvider, PageHeader, Tabs } from '@/components';
 import {
     AddInTitleRow,
     AddTwice,
@@ -31,6 +33,8 @@ import {
 } from '@/storybook-docs/ds-docs-layout.jsx';
 import { PlannedTag, TypeCard, TypeGrid } from '@/storybook-docs/lib/template-page.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
+
+export const trail = [{ text: 'Students', href: '#' }];
 
 <Meta of={PageStories} tags={['dev']} />
 
@@ -202,6 +206,45 @@ A menu's label names a group, and a table's labels are column headers. Neither j
 
 </div>
 
+<div className="sb-ds-doc-section">
+
+## Page header
+
+### Page header appearance
+
+<ComponentExample of={PageHeaderStories.Basic} title="Title only" description="A title on its own." />
+
+### Page header size and layout
+
+<ComponentExample of={PageHeaderStories.WithBreadcrumbsActionsAndBottomBar} title="All parts" description="Breadcrumbs above the title, actions beside it, and a bottom bar below for anything that belongs to the whole page." />
+
+<ComponentExample of={PageHeaderStories.SecondaryLevel} title="Explicit level (h2)" description={<>Pass <code>titleAs="h2"</code> when the header sits below another page title, such as inside a dialog body or nested view.</>} />
+
+<ComponentExample of={PageHeaderStories.DisableTitleStyles} title="Unstyled title" description={<><code>disableTitleStyles</code> renders the title as a plain node, for a caller that styles it itself.</>} />
+
+### Page header state
+
+<ComponentExample of={PageHeaderStories.Rest} title="Rest" description="A title, with the Schedule action beside it." />
+
+<ComponentExample of={PageHeaderStories.Hovered} title="Hovered" description="The header has no hover layer. Only the action inside it reacts." />
+
+<ComponentExample of={PageHeaderStories.Pressed} title="Pressed" description="No pressed layer on the header." />
+
+<ComponentExample of={PageHeaderStories.Focused} title="Focused" description="The header is not a control, so Tab skips it and lands on the action." />
+
+### Page header motion
+
+<MotionSection component="PageHeader" />
+
+### Page header interactive playground
+
+<DocsInteractivePlayground
+    of={PageHeaderStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
 </div>
 
 </DocsTab>
@@ -248,6 +291,19 @@ Use Page for the content of every default Frame. It carries the page header, the
 
 A Section shows its title row when the page, or the active page tab, holds several Sections, or when the Section has actions; the title then names the collection. A page or tab with one Section and no actions hides that Section's title (`isTitleHidden`). See <DocsLink id="components-containers-section">Section</DocsLink>.
 
+### Page header
+
+A Page header names the page and carries the page's own actions and tabs; a Section header names one Section and carries that Section's views, search and filters.
+
+Use `PageHeader` once per page layout, at the top of the Page container's body,
+to carry the page's title and primary action or page-level actions. A page
+that is one form has none: its page-level Section header is the title
+(<DocsLink id="patterns-forms">Forms</DocsLink>). Pass a
+`Breadcrumb` in `breadcrumbs` above the title, page-level controls in `actions`
+at the end of the title row, and `Tabs` or a filter bar in `bottomBar` below it.
+`disableTitleStyles` lets a custom node such as `InlineEdit` replace the default
+heading wrapper.
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -257,6 +313,49 @@ A Section shows its title row when the page, or the active page tab, holds sever
 - For one task that takes the whole window, use `Frame`.
 - For a region of the page with its own heading, use `Section`.
 - For one object with an agreed shape, use `Card` inside a Section.
+- For a heading inside a region of the page rather than the page itself, use `Heading`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+### Page header parts
+
+1. **Breadcrumbs.** Optional, above the title.
+2. **Title.** The page's `h1` by default, or any node with `disableTitleStyles`.
+3. **Actions.** Optional, at the end of the title row.
+4. **Bottom bar.** Optional, under the row: tabs, a filter bar or a status line.
+
+#### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>A title row with its actions, no ground of its own.</td></tr>
+<tr><td>Hovered</td><td>Nothing changes. Hover belongs to the breadcrumbs, actions and tabs inside.</td></tr>
+<tr><td>Pressed</td><td>Nothing changes.</td></tr>
+<tr><td>Focused</td><td>Not focusable. Focus goes to the controls in the slots.</td></tr>
+<tr><td>Disabled</td><td>A header has no disabled state. Disable the controls in it.</td></tr>
+</tbody>
+</DocsTable>
+
+#### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Title</td><td><code>Heading</code> at <code>xxl</code> (32/36); see Best practices for heading level.</td></tr>
+<tr><td>Rows</td><td><code>--page-header-stack</code> between breadcrumbs, title row and bottom bar.</td></tr>
+<tr><td>Title row</td><td><code>--page-header-gap</code> between the title and its actions; <code>--inline-lg</code> between actions.</td></tr>
+<tr><td>Breadcrumbs</td><td><code>--body-sm</code>.</td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -351,6 +450,93 @@ The breadcrumb with the title at its end, then the page actions; page tabs stick
 
 Which tier a message belongs to: the <DocsLink id="patterns-notifications">Notifications</DocsLink> pattern.
 
+### Show the trail on nested pages.
+
+Breadcrumbs tell the person where they are; on a page two levels down they are the way back.
+
+<DoDontPair
+    doExample={
+        <HeadingContextProvider value={2}>
+            <PageHeader breadcrumbs={<Breadcrumb items={trail} label="Breadcrumbs, nested page" />} title="Session notes" />
+        </HeadingContextProvider>
+    }
+    doCaption="Breadcrumbs on a nested page."
+    dontExample={
+        <HeadingContextProvider value={2}>
+            <PageHeader title="Session notes" />
+        </HeadingContextProvider>
+    }
+    dontCaption="Nested page with no way back."
+/>
+
+### Name the page in a word or two.
+
+The title shares a row with actions, so it has to stay on one line.
+
+<DoDontPair
+    doExample={
+        <HeadingContextProvider value={2}>
+            <PageHeader title="Sessions" actions={<Button appearance="primary" text="Schedule" />} />
+        </HeadingContextProvider>
+    }
+    doCaption="A short noun."
+    dontExample={
+        <HeadingContextProvider value={2}>
+            <PageHeader title="All of the sessions you have scheduled this semester" actions={<Button appearance="primary" text="Schedule" />} />
+        </HeadingContextProvider>
+    }
+    dontCaption="A title that wraps and pushes actions down."
+/>
+
+### Use only the parts the page needs.
+
+Every extra row pushes content down; add a part only when the page uses it.
+
+<DoDontPair
+    doExample={
+        <HeadingContextProvider value={2}>
+            <PageHeader title="Session plans" actions={<Button appearance="primary" text="New plan" />} />
+        </HeadingContextProvider>
+    }
+    doCaption="Title and one action."
+    dontExample={
+        <HeadingContextProvider value={2}>
+            <PageHeader
+                breadcrumbs={<Breadcrumb items={[{ text: 'Home', href: '#' }]} label="Breadcrumbs, every part" />}
+                title="Session plans"
+                actions={<Button appearance="primary" text="New plan" />}
+                bottomBar={<Tabs defaultActiveKey="all"><Tabs.Tab eventKey="all">All</Tabs.Tab><Tabs.Tab eventKey="mine">Mine</Tabs.Tab><Tabs.Tab eventKey="shared">Shared</Tabs.Tab></Tabs>}
+            />
+        </HeadingContextProvider>
+    }
+    dontCaption="Breadcrumbs, actions and bottom bar all on."
+/>
+
+### Pass the title through `title` or `children`, not both.
+
+Pass the title through `title`, or through `children` when that reads more
+naturally in the surrounding code; `children` is only used when `title` is
+not given.
+
+```jsx
+<PageHeader
+    title="Session plans"
+    breadcrumbs={<Breadcrumb items={trail} />}
+    actions={<Button text="New plan" />}
+/>
+```
+
+### Pass `titleAs="h2"` when the header sits below another page title.
+
+A page has one `h1`. When a `PageHeader` sits under an existing page heading or
+inside a dialog below its `h1` title, pass `titleAs="h2"` so the heading
+outline keeps one `h1`.
+
+### Reach for `disableTitleStyles` only when the title is not plain text.
+
+The default renders the title in a `Heading`. Turn styling off only when the
+title is a custom element already carrying its own heading semantics.
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -366,6 +552,9 @@ Which tier a message belongs to: the <DocsLink id="patterns-notifications">Notif
 <tr><td>Title a record with its name: "Maya Rodriguez".</td><td>"Student details".</td></tr>
 <tr><td>One detail line: "Grade 8 · Math · Lincoln Middle School".</td><td>A paragraph under the title.</td></tr>
 <tr><td>Page tab labels of one or two words: "Overview", "Sessions".</td><td>Numbered tabs, or tabs that wrap.</td></tr>
+<tr><td>Name the page for what a person does or sees: "Session plans".</td><td>Use the product name or "Page" as the title.</td></tr>
+<tr><td>Keep the title to a few words.</td><td>Write a sentence with a verb and a full stop.</td></tr>
+<tr><td>Put the one main action first in the actions.</td><td>Fill the actions with every command the page has.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -382,6 +571,15 @@ Which tier a message belongs to: the <DocsLink id="patterns-notifications">Notif
 - A title that truncates keeps its full text in a Tooltip on hover and focus.
 - Text on a Page uses `--ds-text` at every level, in every color mode.
 
+### Page header
+
+- **A real heading.** The title renders as a `Heading` (`h1` by default),
+  giving the page one clear entry point for assistive technology navigating by
+  heading; see Best practices when a second header needs `titleAs="h2"`.
+- **Breadcrumbs keep their own semantics.** `PageHeader` does not wrap
+  `breadcrumbs` in extra markup — pass a `Breadcrumb` component, which
+  carries its own navigation landmark.
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -392,6 +590,7 @@ Which tier a message belongs to: the <DocsLink id="patterns-notifications">Notif
 - <DocsLink id="components-containers-section">Section</DocsLink>: use when a region needs its own heading, views or detail.
 - <DocsLink id="components-containers-card">Card</DocsLink>: use when one object has a shape already agreed, or a checklist is built.
 - <DocsLink id="patterns-overview">Patterns</DocsLink>: use when deciding where a breadcrumb or a tab belongs (Navigation), or choosing the StatusTag beside the title (Indicators).
+- `Breadcrumb`: use when rendering the hierarchy trail above the page title.
 
 </div>
 

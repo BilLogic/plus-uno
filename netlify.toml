@@ -847,6 +847,51 @@
   status = 301
   force = true
 
+# On 2026-12-21 five parts that had a docs page each folded into the page they belong
+# to (Page header into Page, Dialog into Modal, the Popup component into Popup, and
+# the three table types into Table): each old docs id lands on its section.
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-layout-and-structure-page-header--docs" }
+  to = "/storybook/?path=/docs/components-containers-page--docs#page-header"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-messaging-dialog--docs" }
+  to = "/storybook/?path=/docs/components-containers-modal--docs#dialog"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-overlays-and-layering-popup--docs" }
+  to = "/storybook/?path=/docs/components-containers-popup--docs#popup-component"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-text-and-data-display-static-table--docs" }
+  to = "/storybook/?path=/docs/components-text-and-data-display-table--docs#static-table"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-text-and-data-display-dynamic-table--docs" }
+  to = "/storybook/?path=/docs/components-text-and-data-display-table--docs#dynamic-table"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-text-and-data-display-tree-table--docs" }
+  to = "/storybook/?path=/docs/components-text-and-data-display-table--docs#tree-table"
+  status = 301
+  force = true
+
 # Retired Modal component docs and story ids redirect to Modal template or Dialog component.
 [[redirects]]
   from = "/storybook/"
@@ -858,133 +903,133 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--width-4-col" }
-  to = "/storybook/?path=/story/components-messaging-dialog--width-4-col"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--width-4-col"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--width-6-col" }
-  to = "/storybook/?path=/story/components-messaging-dialog--width-6-col"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--width-6-col"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--width-8-col" }
-  to = "/storybook/?path=/story/components-messaging-dialog--width-8-col"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--width-8-col"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--width-10-col" }
-  to = "/storybook/?path=/story/components-messaging-dialog--width-10-col"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--width-10-col"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--height-hug" }
-  to = "/storybook/?path=/story/components-messaging-dialog--height-hug"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--height-hug"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--height-fill" }
-  to = "/storybook/?path=/story/components-messaging-dialog--height-fill"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--height-fill"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--header-options" }
-  to = "/storybook/?path=/story/components-messaging-dialog--header-options"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--header-options"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--without-close-button" }
-  to = "/storybook/?path=/story/components-messaging-dialog--without-close-button"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--without-close-button"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--loading" }
-  to = "/storybook/?path=/story/components-messaging-dialog--loading"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--loading"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--content" }
-  to = "/storybook/?path=/story/components-messaging-dialog--content"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--content"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--layout" }
-  to = "/storybook/?path=/story/components-messaging-dialog--layout"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--layout"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--interactive" }
-  to = "/storybook/?path=/story/components-messaging-dialog--interactive"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--interactive"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--overview" }
-  to = "/storybook/?path=/story/components-messaging-dialog--overview"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--overview"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--footer-layouts" }
-  to = "/storybook/?path=/story/components-messaging-dialog--footer-layouts"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--footer-layouts"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--size-to-content" }
-  to = "/storybook/?path=/story/components-messaging-dialog--size-to-content"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--size-to-content"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--rest" }
-  to = "/storybook/?path=/story/components-messaging-dialog--rest"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--rest"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--hovered" }
-  to = "/storybook/?path=/story/components-messaging-dialog--hovered"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--hovered"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--pressed" }
-  to = "/storybook/?path=/story/components-messaging-dialog--pressed"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--pressed"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--focused" }
-  to = "/storybook/?path=/story/components-messaging-dialog--focused"
+  to = "/storybook/?path=/story/components-containers-modal-dialog--focused"
   status = 301
   force = true
 
@@ -1049,84 +1094,84 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/templates-table--empty-with-sticky-column" }
-  to = "/storybook/?path=/story/components-text-and-data-display-table-shell--empty-with-sticky-column"
+  to = "/storybook/?path=/story/components-text-and-data-display-table-table-shell--empty-with-sticky-column"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/templates-table--row-states" }
-  to = "/storybook/?path=/story/components-text-and-data-display-table-shell--row-states"
+  to = "/storybook/?path=/story/components-text-and-data-display-table-table-shell--row-states"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/templates-table--sticky" }
-  to = "/storybook/?path=/story/components-text-and-data-display-table-shell--sticky"
+  to = "/storybook/?path=/story/components-text-and-data-display-table-table-shell--sticky"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/templates-table--sticky-header-needs-max-height" }
-  to = "/storybook/?path=/story/components-text-and-data-display-table-shell--sticky-header-needs-max-height"
+  to = "/storybook/?path=/story/components-text-and-data-display-table-table-shell--sticky-header-needs-max-height"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/templates-table--sticky-header" }
-  to = "/storybook/?path=/story/components-text-and-data-display-table-shell--sticky-header"
+  to = "/storybook/?path=/story/components-text-and-data-display-table-table-shell--sticky-header"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/templates-table--sticky-column" }
-  to = "/storybook/?path=/story/components-text-and-data-display-table-shell--sticky-column"
+  to = "/storybook/?path=/story/components-text-and-data-display-table-table-shell--sticky-column"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/templates-table--motion-add-row" }
-  to = "/storybook/?path=/story/components-text-and-data-display-table-shell--motion-add-row"
+  to = "/storybook/?path=/story/components-text-and-data-display-table-table-shell--motion-add-row"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/templates-table--motion-add-row-reduced" }
-  to = "/storybook/?path=/story/components-text-and-data-display-table-shell--motion-add-row-reduced"
+  to = "/storybook/?path=/story/components-text-and-data-display-table-table-shell--motion-add-row-reduced"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/templates-table--motion-remove-row" }
-  to = "/storybook/?path=/story/components-text-and-data-display-table-shell--motion-remove-row"
+  to = "/storybook/?path=/story/components-text-and-data-display-table-table-shell--motion-remove-row"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/templates-table--motion-remove-row-reduced" }
-  to = "/storybook/?path=/story/components-text-and-data-display-table-shell--motion-remove-row-reduced"
+  to = "/storybook/?path=/story/components-text-and-data-display-table-table-shell--motion-remove-row-reduced"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/templates-table--motion-reorder-rows" }
-  to = "/storybook/?path=/story/components-text-and-data-display-table-shell--motion-reorder-rows"
+  to = "/storybook/?path=/story/components-text-and-data-display-table-table-shell--motion-reorder-rows"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/templates-table--motion-reorder-rows-reduced" }
-  to = "/storybook/?path=/story/components-text-and-data-display-table-shell--motion-reorder-rows-reduced"
+  to = "/storybook/?path=/story/components-text-and-data-display-table-table-shell--motion-reorder-rows-reduced"
   status = 301
   force = true
 

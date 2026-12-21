@@ -89,7 +89,7 @@ const wideTable = (
 );
 
 export default {
-    title: 'Components/Text and data display/Table shell',
+    title: 'Components/Text and data display/Table/Table shell',
     component: TableShell,
     tags: ['!dev', '!autodocs'],
     argTypes: {

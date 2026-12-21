@@ -4,7 +4,7 @@ import { expect } from 'storybook/test';
 import { Button, PageHeader } from '@/components';
 
 export default {
-    title: 'Components/Layout and structure/Page header',
+    title: 'Components/Containers/Page/Page header',
     component: PageHeader,
     tags: ['!dev', '!autodocs'],
 };

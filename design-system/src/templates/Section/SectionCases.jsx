@@ -49,6 +49,7 @@ export const STORY_CODE = showCode(examplesSource, [
     'FilterSideStudents',
     'FilterSideStudentsCompact',
     'FilterSideStudentsNarrow',
+    'WithTable',
     'EmptyInTable',
     'ReflectionsAnatomy',
 ]);
