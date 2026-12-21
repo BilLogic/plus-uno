@@ -702,6 +702,14 @@ export const CHECKS = [
     guards: 'live code, docs and scripts from importing or citing the retired templates alias or the old templates folder (only exact historical records are exempted).',
   },
   {
+    name: 'check:cli-snapshot',
+    script: 'node scripts/check-cli-snapshot.mjs',
+    pkg: 'root',
+    trigger: 'pull_request',
+    module: 'scripts/check-cli-snapshot.mjs',
+    guards: 'components.json exports matching the @/components barrel, and lookup and CLI snapshot entries carrying no retired template paths.',
+  },
+  {
     name: 'check:unspread-rest',
     script: 'node scripts/check-unspread-rest.mjs',
     pkg: 'root',
