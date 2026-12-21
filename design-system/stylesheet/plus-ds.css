@@ -7792,6 +7792,10 @@
     width: 100%;
     overflow-x: auto;
   }
+  .plus-table-scroll:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
   .plus-table-framed {
     border: var(--border-width-default) solid var(--ds-border);
     border-radius: var(--table-radius);

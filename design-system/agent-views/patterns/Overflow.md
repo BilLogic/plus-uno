@@ -12,7 +12,7 @@ What happens when text or a list is longer than its room: titles wrap, cells tru
 
 Pick by what the text is. Wrap when it must be read whole; truncate when the room is fixed and the full text can be reached; fold a list; page a table.
 
-- **Wrap.** Titles, headers, labels, errors and notifications take more lines. They never end in an ellipsis.
+- **Wrap.** Titles, labels, errors and notifications take more lines. They never end in an ellipsis.
 - **Truncate with a Tooltip.** A cell ends in an ellipsis on one line. Its full text opens on hover and focus, only while it is clipped.
 - **Fold a list.** A Tag group keeps one line and folds the rest behind +n. For other lists, "Show n more" and "Show less" are built from a Button; no component carries them.
 - **Page a table.** A table pages instead of growing. A Dynamic table draws its own pager; a Static table takes a Pagination in its footer.
@@ -34,7 +34,7 @@ Use Overflow when a value may exceed its space. Choose by element so it behaves 
 | --- | --- | --- |
 | Page title, Section title, Card title, Modal title | Wrap | Always visible |
 | Field error, Section message, Flag, Banner, Tooltip | Wrap | Always visible |
-| Column header | Wrap; a header that must stay on one line sets `shouldTruncate` | Always visible |
+| Column header | One line; the column fits its label | A short label carries its full name in a Tooltip |
 | Table cell | Truncate at the end, one line | Tooltip on hover and focus when clipped |
 | Tag (180), Status tag (200) | Truncate at the end | Tooltip when clipped; the tag becomes focusable |
 | Tags in a group | Fold into +n | The +n menu lists the hidden tags |
@@ -117,11 +117,11 @@ Overflow reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
-### Wrap titles, headers, labels, errors and notifications. {#wrap-titles-headers-labels-errors-and-notifications}
+### Wrap titles, labels, errors and notifications. {#wrap-titles-labels-errors-and-notifications}
 
 **Checked:** Automatic
 
-They must be read whole, so they take more lines. Nothing that tells a person what something is, or what went wrong, is ever clipped.
+They must be read whole, so they take more lines. Nothing that tells a person what something is, or what went wrong, is ever clipped. A column header is the exception: it stays on one line and its column fits it.
 
 Do: A long Section title takes a second line.
 Don't: A clipped Section title: the one thing that names the content is the one thing cut.
