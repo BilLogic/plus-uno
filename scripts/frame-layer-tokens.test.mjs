@@ -1,7 +1,7 @@
 /**
  * The frame and layer token collections from the Layout Grid Lab, as code
  * reads them after generation: spacing / layout (modes Medium (768px) ·
- * Large (1024px) · X-Large (1440px)), spacing / templates and color / templates.
+ * Large (1024px) · X-Large (1440px)) and spacing / components (one mode).
  *
  * Every token is pinned by name and resolved value, per mode where the
  * collection has modes. The retired names these replaced are gone; the
@@ -89,7 +89,7 @@ const { LAYOUT_MODES, deriveLayout } = (() => {
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE_DIR = path.join(REPO_ROOT, TOKEN_DIR, 'source');
-const STYLESHEETS = ['_frame_layers.scss', ...['semantics', 'templates', 'components', 'layers'].map((t) => `ladder/_${t}.scss`)].map((f) => path.join(REPO_ROOT, TOKEN_DIR, f));
+const STYLESHEETS = ['_frame_layers.scss', ...['semantics', 'components', 'layers'].map((t) => `ladder/_${t}.scss`)].map((f) => path.join(REPO_ROOT, TOKEN_DIR, f));
 const corpus = tokenCorpus({ root: REPO_ROOT });
 const stylesheet = STYLESHEETS.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
 
@@ -324,7 +324,7 @@ test('Layout/sidebar-docked is false at Medium and true from Large, in the Figma
 test('every exported variable offers itself only where it belongs: explicit scopes, never ALL_SCOPES', () => {
   // Figma has no scope for a layout grid's count, so the column count takes GAP, the scope its gutter and offset take.
   const EXPECTED = { GAP: /pad|stack|inline|gutter|indent|gap-screen|^columns$/, CORNER_RADIUS: /radius/, WIDTH_HEIGHT: /height|width/ };
-  for (const file of ['spacing _ layout', 'spacing _ templates', 'color _ templates']) {
+  for (const file of ['spacing _ layout', 'spacing _ components']) {
     const { variables } = JSON.parse(fs.readFileSync(path.join(SOURCE_DIR, `${file}.json`), 'utf8'));
     for (const v of variables) {
       const label = `${file} > ${v.name}`;
@@ -511,4 +511,23 @@ test('Popup widths are the column steps, and the old size words read as retired'
   assert.match(use('--popup-width-3-col'), /profile menu/);
   assert.match(use('--popup-width-4-col'), /content/);
   assert.doesNotMatch(use('--popup-width-4-col'), /date picker/);
+});
+
+test('no token, collection or source file sits on the retired templates tier, and a planted one fails', async () => {
+  const { TOKEN_LADDER } = await import('./lib/tokens/plan.mjs');
+  const { FRAME_LAYER_COLLECTIONS } = await import('./lib/frame-layer-collections.mjs');
+  const findTemplatesTierEntries = (rows, collections, sourceFiles) => [
+    ...rows.filter((r) => r.tier === 'templates' || r.tier === 'template').map((r) => r.new),
+    ...collections.filter((c) => /\btemplates\b/i.test(c.name)).map((c) => c.name),
+    ...sourceFiles.filter((f) => /templates/i.test(f)),
+  ];
+  const sourceFiles = fs.readdirSync(SOURCE_DIR).filter((f) => f.endsWith('.json'));
+  assert.deepEqual(findTemplatesTierEntries(TOKEN_LADDER, FRAME_LAYER_COLLECTIONS, sourceFiles), []);
+
+  const planted = findTemplatesTierEntries(
+    [...TOKEN_LADDER, { tier: 'templates', group: 'Containers', new: '--card-planted' }],
+    [...FRAME_LAYER_COLLECTIONS, { name: 'spacing / templates' }],
+    [...sourceFiles, 'spacing _ templates.json'],
+  );
+  assert.deepEqual(planted, ['--card-planted', 'spacing / templates', 'spacing _ templates.json']);
 });

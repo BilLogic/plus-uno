@@ -54,7 +54,7 @@ describe('the kit names style files, never paths', () => {
 });
 
 /** A token's px value, followed through the scale files (`--a: var(--b)` or `Npx`). */
-const scaleSrc = ['_scales.scss', '_semantics.scss', '_templates.scss', '_components.scss']
+const scaleSrc = ['_scales.scss', '_semantics.scss', '_components.scss']
   .map((name) => readFileSync(styleOf(name), 'utf8'))
   .join('\n');
 const px = (token) => {

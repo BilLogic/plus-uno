@@ -15,6 +15,29 @@ import {
   specCodeSyntax,
 } from './generate-token-registry.mjs';
 
+test('spacing / templates in the snapshot merges into spacing / components in token-registry', () => {
+  const result = buildFigmaVariableMappings(new Set(['--card-pad', '--button-radius-default']), {
+    snapshot: {
+      collections: {
+        'spacing / templates': {
+          variables: ['Card/pad'],
+          codeSyntax: { 'Card/pad': 'var(--card-pad)' },
+        },
+        'spacing / components': {
+          variables: ['Button/radius-default'],
+          codeSyntax: { 'Button/radius-default': 'var(--button-radius-default)' },
+        },
+      },
+    },
+    specSyntax: new Map(),
+  });
+  assert.equal(result.resolved['spacing / templates'], undefined);
+  assert.deepEqual(result.resolved['spacing / components'], {
+    'Card/pad': 'var(--card-pad)',
+    'Button/radius-default': 'var(--button-radius-default)',
+  });
+});
+
 test('the spec collections are read under their live names; the rest keep theirs', () => {
   const semantics = new Map([['color/text/brand', '--ds-text-brand']]);
   const opacity = new Map([['opacity/disabled', '--ds-opacity-disabled']]);

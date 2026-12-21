@@ -223,7 +223,8 @@ export function deriveCandidates(collection, name, { codeSyntax } = {}) {
   const leaf = parts[parts.length - 1];
   const out = [];
 
-  if (isFrameLayerCollection(collection)) return [`--${frameLayerToken(collection, name)}`];
+  const live = LIVE_COLLECTION.get(collection) ?? collection;
+  if (isFrameLayerCollection(live)) return [`--${frameLayerToken(live, name)}`];
   if (collection === TYPOGRAPHY_COLLECTION) return [typographyToken(name)].filter(Boolean);
 
   // Fallback rules when a variable carries no code syntax in the snapshot.
@@ -278,8 +279,9 @@ export function buildFigmaVariableMappings(scssTokens, { snapshot: givenSnapshot
   let total = 0;
 
   const map = (collection, names, snapshotSyntax = {}) => {
-    resolved[collection] = {};
-    const specMap = syntax.get(collection);
+    const targetCollection = LIVE_COLLECTION.get(collection) ?? collection;
+    resolved[targetCollection] ??= {};
+    const specMap = syntax.get(targetCollection);
     for (const name of names) {
       total += 1;
       const rawWeb =
@@ -289,10 +291,10 @@ export function buildFigmaVariableMappings(scssTokens, { snapshot: givenSnapshot
       if (typeof rawWeb === 'string' && rawWeb.length > 0) {
         const token = parseWebCodeSyntax(rawWeb);
         if (token && scssTokens.has(token)) {
-          resolved[collection][name] = `var(${token})`;
+          resolved[targetCollection][name] = `var(${token})`;
         } else {
           unresolved.push({
-            collection,
+            collection: targetCollection,
             figmaVariable: name,
             tried: [token ?? rawWeb],
             reason: REASON_MISSING_TOKEN,
@@ -304,10 +306,10 @@ export function buildFigmaVariableMappings(scssTokens, { snapshot: givenSnapshot
       if (specMap?.has(name)) {
         const token = specMap.get(name);
         if (scssTokens.has(token)) {
-          resolved[collection][name] = `var(${token})`;
+          resolved[targetCollection][name] = `var(${token})`;
         } else {
           unresolved.push({
-            collection,
+            collection: targetCollection,
             figmaVariable: name,
             tried: [token],
             reason: REASON_MISSING_TOKEN,
@@ -319,10 +321,10 @@ export function buildFigmaVariableMappings(scssTokens, { snapshot: givenSnapshot
       const candidates = deriveCandidates(collection, name);
       const hit = candidates.find((c) => scssTokens.has(c));
       if (hit) {
-        resolved[collection][name] = `var(${hit})`;
+        resolved[targetCollection][name] = `var(${hit})`;
       } else {
         unresolved.push({
-          collection,
+          collection: targetCollection,
           figmaVariable: name,
           tried: candidates,
           reason: REASON_NO_CODE_SYNTAX,

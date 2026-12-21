@@ -54,7 +54,6 @@ export const KIT_ART_EXPORTS = KIT_ART_SCENES.flatMap((scene) => [
 const TOKEN_STATIC_FILES = [
   'design-system/src/tokens/_scales.scss',
   'design-system/src/tokens/ladder/_semantics.scss',
-  'design-system/src/tokens/ladder/_templates.scss',
   'design-system/src/tokens/ladder/_components.scss',
   'design-system/src/tokens/color/_palette.scss',
 ];
