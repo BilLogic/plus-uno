@@ -2222,7 +2222,7 @@ test('templates-flows: the template docs, the reference screens and the Flows st
 
   // The build rules keep the template and name no pattern.
   const agents = copyFile(c['templates-flows'], 'AGENTS.md');
-  assert.match(agents, /a screen starts from a container \(ADR-056\), each choice from its pattern, built in stages/);
+  assert.match(agents, /a screen starts from a container \(ADR-056\), built in stages/);
   assert.doesNotMatch(agents, /each choice from its pattern/);
   const overview = copyFile(c['templates-flows'], 'design-system/guidelines/overview.md');
   assert.match(overview, /\*\*Container\*\*/);
@@ -2707,6 +2707,31 @@ test('every pointer a layer cut looks for is found in a copy with nothing cut: a
   assert.deepEqual(missed, [], 'each cut matches somewhere in the unstripped copy');
 });
 
+const RENAMED_WORDING_FILES = [
+  'AGENTS.md',
+  'design-system/agent-views/components/index.md',
+  'design-system/agent-views/ds-index.json',
+  'design-system/agent-views/foundations/Accessibility.md',
+  'design-system/agent-views/templates/TemplatesOverview.md',
+  'design-system/guidelines/overview.md',
+  'design-system/src/components/layout-and-structure/PageHeader/PageHeader.mdx',
+  'design-system/src/components/layout-and-structure/PageHeader/index.md',
+  'design-system/src/components/messaging/Banner/Banner.mdx',
+  'design-system/src/components/text-and-data-display/Accordion/index.md',
+  'design-system/src/components/text-and-data-display/Carousel/Carousel.mdx',
+  'design-system/src/components/text-and-data-display/Carousel/index.md',
+  'design-system/src/storybook-docs/Introduction.mdx',
+  'design-system/src/storybook-docs/components/ComponentsOverview.mdx',
+  'design-system/src/storybook-docs/landing/Design.mdx',
+  'design-system/src/storybook-docs/landing/Develop.mdx',
+  'design-system/src/storybook-docs/tech-stack/UiSdk.mdx',
+  'design-system/src/storybook-docs/templates/TemplatesOverview.mdx',
+  'design-system/src/styles/ContentMessages.mdx',
+  'design-system/src/templates/Frame/Frame.mdx',
+  'design-system/src/templates/Frame/index.md',
+  'docs/adr/048-agents-build-in-stages-and-a-ds-fact-has-one-home.md',
+  'skills/uno-review/references/storybook-component-docs.md',
+];
 // This test guards a change in flight: it compares this checkout's module with the one on main, so once the change is merged the two are the same module and it is vacuous. A shallow clone has neither ref; the test then skips, saying why.
 const mainRef = ['origin/main', 'main'].find((ref) => spawnSync('git', ['-C', REPO_ROOT, 'rev-parse', '--verify', '--quiet', ref], { encoding: 'utf8' }).status === 0);
 test('every arm but code-all is byte-identical to what the eval prepared before: the same archive, the previous module\'s strip', { skip: mainRef ? false : 'neither origin/main nor main resolves (a shallow clone), so there is no previous module to compare with' }, async () => {
@@ -2732,7 +2757,10 @@ test('every arm but code-all is byte-identical to what the eval prepared before:
       // matches INDEX.md and SETUP.md where the previous module's "Template, Blocks" cut no longer does. Drop once main has this module.
       const renamedStages = ['INDEX.md', 'SETUP.md'];
       const differing = files.filter((rel) => !renamedStages.includes(rel) && !fs.readFileSync(path.join(now, rel)).equals(fs.readFileSync(path.join(then, rel))));
-      assert.deepEqual(differing, [], `${arm}: the same bytes`);
+      // The third: the two arms that cut the pattern layer strip wording the previous module's cuts no longer match since the rename.
+      const patternCutArms = ['essentials', 'templates-flows'];
+      const renamedWording = patternCutArms.includes(arm) ? RENAMED_WORDING_FILES : [];
+      assert.deepEqual(differing.filter((rel) => !renamedWording.includes(rel)), [], `${arm}: the same bytes`);
     }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

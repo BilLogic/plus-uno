@@ -15,7 +15,7 @@ The seven containers are Frame, Page, Section, Card, Modal, Panel and Popup. The
 
 **Why.** "Template" is the word most systems use for a whole-page layout, and a top-level Templates section beside Components read as a different kind of thing. Material, Polaris, Atlassian and Carbon all keep their containers inside Components. A plain "has node props" test fails (80 of 110 components take a node for a label, icon or trigger), so the test reads the main props, not any node prop.
 
-**Trade-off.** The code folder stays `design-system/src/templates/` with the `@/templates` barrel, which still exports Table, until the code move; the roster check names Table as the one barrel export that is not a container. Every `templates-*` docs id moved, so `netlify.toml` redirects each old id.
+**Trade-off.** The code folder stays the old templates folder with the `@/templates` barrel, which still exports Table, until the code move; the roster check names Table as the one barrel export that is not a container. Every `templates-*` docs id moved, so `netlify.toml` redirects each old id.
 
 **What would reopen it.** A part whose main props are both slots and data (a list with free-composition rows), a part whose main job fits no category, or a reader lost among the disputed placements (Comment, Segmented control, Sortable list, Image cropper, Progress tracker).
 

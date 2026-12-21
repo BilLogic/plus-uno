@@ -817,7 +817,7 @@ describe("a GitHub file the turn read directly", () => {
     it("names the file by its last segment when the answer writes out its repo path", async () => {
       const { lines } = await searchedThenRead(() => `It comes in small, medium and large (\`${BUTTON_PATH}\`).`);
       assert.equal(lines.length, 1);
-      assert.match(lines[0] ?? "", /^Source: Button\.jsx — https:\/\/github\.com\/BilLogic\/plus-uno\/blob\/[^/]+\/design-system\/src\/components\/forms-and-inputs\/Button\/Button\.jsx$/);
+      assert.match(lines[0] ?? "", /^Source: Button\.jsx — https:\/\/github\.com\/BilLogic\/plus-uno\/blob\/[^/]+\/design-system\/src\/components\/buttons\/Button\/Button\.jsx$/);
     });
   });
 
