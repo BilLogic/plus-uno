@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { importedFromComponents } from '@/storybook-docs/lib/printed-imports.js';
 import { describe, expect, it, vi } from 'vitest';
 import { expectTypeCardAnchors } from '@/storybook-docs/lib/type-card-anchors.jsx';
 import {
@@ -35,7 +36,7 @@ describe('Navigation live cases and links', () => {
         expect(Object.keys(CODE)).toEqual([
             'BreadcrumbOnRecordPage', 'BreadcrumbOnAreaPage', 'OpenItemsByTimeAndWho', 'OpenItemsCarryEverything', 'OneTabSystem', 'TwoTabSystems',
         ]);
-        expect(CODE.BreadcrumbOnRecordPage).toContain("import { Breadcrumb, DynamicTable, PageHeader } from '@/components';");
+        expect(importedFromComponents(CODE.BreadcrumbOnRecordPage)).toEqual(expect.arrayContaining(['Breadcrumb', 'DynamicTable', 'PageHeader']));
         expect(CODE.BreadcrumbOnAreaPage).toContain('const Table');
         for (const code of Object.values(CODE)) expect(code).not.toMatch(/Example\.|storybook-docs/);
     });

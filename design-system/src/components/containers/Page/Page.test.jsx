@@ -187,7 +187,7 @@ describe('Page reference screens', () => {
 
 describe('Page docs match the code', () => {
     const pageScss = readFileSync(join(__dirname, 'Page.scss'), 'utf8');
-    const headerScss = readFileSync(join(__dirname, '../../components/layout-and-structure/PageHeader/PageHeader.scss'), 'utf8');
+    const headerScss = readFileSync(join(__dirname, '../../layout-and-structure/PageHeader/PageHeader.scss'), 'utf8');
     const sizesTable = pageMdx.split('## Sizes')[1].split('</DocsTable>')[0];
 
     it('shows the three types live, by Frame width', () => {

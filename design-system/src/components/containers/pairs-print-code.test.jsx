@@ -75,7 +75,7 @@ describe.each(pages)('%s page printed code', (name, code) => {
 
 describe('Table pairs', () => {
     it('gives each Do side its own subject', () => {
-        const mdx = readFileSync(join(__dirname, 'Table', 'Table.mdx'), 'utf8');
+        const mdx = readFileSync(join(__dirname, '..', 'text-and-data-display', 'Table', 'Table.mdx'), 'utf8');
         const dos = [...mdx.matchAll(/doExample=\{<(\w+) \/>\}/g)].map((m) => m[1]);
         expect(new Set(dos).size).toBe(dos.length);
     });

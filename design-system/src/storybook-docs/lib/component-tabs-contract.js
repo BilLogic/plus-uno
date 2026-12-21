@@ -97,6 +97,7 @@ export function isTabbedDocsPage(file) {
   const path = repoPath(file);
   if (TABBED_EXCEPTIONS.includes(path)) return true;
   if (!path.endsWith('.mdx')) return false;
+  if (path.startsWith(`${PATTERNS_ROOT}/`)) return inOwnFolder(path, PATTERNS_ROOT);
   if (path.startsWith(`${COMPONENTS_ROOT}/`)) return true;
   return inOwnFolder(path, PATTERNS_ROOT) || inOwnFolder(path, PATTERN_PAGES_ROOT);
 }
@@ -167,19 +168,19 @@ export function componentIdentity(entry) {
  * The barrel a docs page's component is imported from: `@/components`. Public
  * code never imports from a deep path.
  *
- * A docs page names its barrel only when its component is exported, which is
- * true when `hasGeneratedDoc` is true. A docs-only page documents no export
- * of its own, so it shows no import line rather than an import that does not
- * resolve.
+ * A container page names its barrel only when it is its own export, which is
+ * exactly when the generator wrote an agent file beside it. A docs-only
+ * container page documents no export of its own, so it shows no import line
+ * rather than an import that does not resolve.
  *
  * @param {{importPath?: string}} [entry] The page's meta entry.
  * @param {boolean} [hasGeneratedDoc] Whether the page has a Harness tab.
  * @returns {'@/components' | null}
  */
 export function importSourceFor(entry, hasGeneratedDoc = true) {
-  if (!hasGeneratedDoc) return null;
-  if (!entry || typeof entry.importPath !== 'string') return '@/components';
-  return '@/components';
+  const file = entry && typeof entry.importPath === 'string' ? repoPath(entry.importPath) : '';
+  if (!file.startsWith(`${PATTERNS_ROOT}/`)) return '@/components';
+  return hasGeneratedDoc ? '@/components' : null;
 }
 
 /**

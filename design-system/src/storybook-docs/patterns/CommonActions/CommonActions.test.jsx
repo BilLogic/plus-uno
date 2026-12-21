@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { importedFromComponents } from '@/storybook-docs/lib/printed-imports.js';
 import { describe, expect, it, vi } from 'vitest';
 import { expectTypeCardAnchors } from '@/storybook-docs/lib/type-card-anchors.jsx';
 import {
@@ -96,8 +97,8 @@ describe('CommonActions live cases and links', () => {
 
     it('prints each pair\'s own source, as a consumer writes it', () => {
         expect(Object.keys(CODE)).toHaveLength(6);
-        expect(CODE.OnePrimary).toContain("import { Button, Fieldset, TextField } from '@/components';");
-        expect(CODE.ModalFooterTracks).toContain("import { Modal } from '@/components';");
+        expect(importedFromComponents(CODE.OnePrimary)).toEqual(expect.arrayContaining(['Button', 'Fieldset', 'TextField']));
+        expect(importedFromComponents(CODE.ModalFooterTracks)).toContain('Modal');
         expect(CODE.ModalFooterTracks).toContain('<FooterActions>');
         for (const code of Object.values(CODE)) expect(code).not.toMatch(/Case|storybook-docs|Dialog\b/);
     });

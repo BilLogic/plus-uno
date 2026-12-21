@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { importedFromComponents } from '@/storybook-docs/lib/printed-imports.js';
 import { describe, expect, it, vi } from 'vitest';
 import { expectTypeCardAnchors } from '@/storybook-docs/lib/type-card-anchors.jsx';
 import {
@@ -80,7 +81,7 @@ describe('Filtering live cases and links', () => {
     it('prints each pair\'s own source, as a consumer writes it', () => {
         expect(Object.keys(CODE)).toHaveLength(6);
         expect(CODE.OneTier).toContain("from '@/components';");
-        expect(CODE.OneTier).toContain("import { Section } from '@/components';");
+        expect(importedFromComponents(CODE.OneTier)).toContain('Section');
         expect(CODE.TwoTiers).toContain('<FilterMenu');
         for (const code of Object.values(CODE)) expect(code.split('\n').length).toBeLessThan(100);
         for (const code of Object.values(CODE)) expect(code).not.toMatch(/\b[A-Z]\w*Case\b|storybook-docs|filteringDemo/);

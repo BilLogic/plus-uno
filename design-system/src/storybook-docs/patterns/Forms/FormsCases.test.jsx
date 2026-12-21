@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { importedFromComponents } from '@/storybook-docs/lib/printed-imports.js';
 import { describe, expect, it, vi } from 'vitest';
 import { CODE, EditInModal, EditInPanel, ErrorInSecondDialog, ErrorOnField, HelpInCaptionCase, HelpInTooltipCase, MajorityMarked, MinorityMarked, OneColumnFields, TwoColumnFields } from './FormsCases.jsx';
 
@@ -81,7 +82,8 @@ describe('Forms live cases', () => {
         ]);
         expect(CODE.EditInPanel).toContain('const SessionFields');
         expect(CODE.EditInPanel).toContain('const SessionsBehind');
-        expect(CODE.EditInPanel).toMatch(/from '@\/templates';/);
+        expect(importedFromComponents(CODE.EditInPanel)).toContain('Section');
+        expect(CODE.EditInPanel).not.toContain('@/templates');
         expect(CODE.EditInModal).toContain('<Modal open title="Ana Ruiz"');
         expect(CODE.EditInModal).not.toContain('inline');
         expect(CODE.EditInModal).not.toMatch(/Dialog|Blanket|100%/);

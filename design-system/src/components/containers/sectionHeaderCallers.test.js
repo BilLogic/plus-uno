@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
  * "Reset filters".
  */
 
-const SRC = resolve(__dirname, '..');
+const SRC = resolve(__dirname, '../..');
 const sources = execSync(
     "git ls-files 'components/containers/*.jsx' 'components/text-and-data-display/Table/*.jsx' 'storybook-docs/patterns/*.jsx' 'components/*.stories.jsx'",
     { cwd: SRC, encoding: 'utf8' },

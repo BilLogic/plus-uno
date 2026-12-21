@@ -226,7 +226,7 @@ describe('clamp', () => {
 });
 
 describe('FRAME_LAYOUT against the token source', () => {
-    const tokenDir = join(dirname(fileURLToPath(import.meta.url)), '../../tokens');
+    const tokenDir = join(dirname(fileURLToPath(import.meta.url)), '../../../tokens');
     const decls = new Map();
     const walk = (dir) => {
         for (const e of readdirSync(dir, { withFileTypes: true })) {
