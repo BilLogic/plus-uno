@@ -185,6 +185,11 @@ Same group: `CommandMenu` · `Link` · `NavigationMenu` · `Pagination` · `Side
 | `className` | string | `''` | Extra class names added to the `nav` element beside the component's own. |
 | `style` | object | — | Inline styles for the `nav` element. |
 
+## Behavior
+
+No ui-sdk part of its own, agent layer only. Composes: `DropdownMenu`, `IconButton`.
+Agent layer `breadcrumb`: state `levels`, `current`; actions `open`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--control-md` · `--ds-link` · `--ds-text-subtlest` · `--plus-breadcrumb-divider` · `--stack-md`

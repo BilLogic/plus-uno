@@ -126,6 +126,11 @@ Under reduced motion the icon holds still and each state fades in briefly.
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/collapsible`. Composes: `AiIcon`, `AiSourceTrail`, `Button`, `Card`, `EmptyState`, `Tag`, `TextArea`.
+Events: `onAnswerChange`, `onTimeout`.
+
 ## Tokens touched
 
 `--ai-question-lead` · `--ai-question-word` · `--ai-question-word-step` · `--ai-question-words` · `--body-default` · `--body-default-tracking` · `--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-icon-discovery` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-discovery` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--icon-md` · `--inline-md` · `--pad-x-sm` · `--stack-md` · `--stack-sm`

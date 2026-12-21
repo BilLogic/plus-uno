@@ -122,6 +122,11 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part.
+States: `isActive`.
+
 ## Tokens touched
 
 `--border-width-selected` · `--ds-border-brand` · `--ds-border-discovery` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--generative-border-angle` · `--generative-border-radius` · `--generative-border-rest` · `--generative-border-width`

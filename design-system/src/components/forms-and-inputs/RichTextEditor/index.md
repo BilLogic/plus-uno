@@ -166,6 +166,13 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/menu`, `react/toolbar`. Composes: `Button`, `DropdownMenu`, `Icon`, `IconButton`.
+Agent layer `rich-text-editor`: state `value`, `block`, `formats`, `disabled`, `readOnly`; actions `setText`, `format`.
+States: `readOnly`, `disabled`.
+Events: `onChange`, `onFocus`, `onBlur`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-background-disabled` · `--ds-background-input` · `--ds-background-neutral` · `--ds-border` · `--ds-border-disabled` · `--ds-border-input` · `--ds-opacity-disabled` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtlest` · `--field-min-height-lg` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--pad-y-lg` · `--pad-y-md` · `--radius-control-lg` · `--rich-text-editor-max-width` · `--rte-content-pad-x` · `--rte-content-pad-y` · `--stack-lg` · `--stack-sm`

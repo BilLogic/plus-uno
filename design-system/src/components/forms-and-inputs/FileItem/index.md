@@ -143,6 +143,13 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own, agent layer only. Composes: `Button`, `Icon`, `IconButton`, `Link`, `Popup`, `ProgressRing`, `Tile`, `VisuallyHidden`.
+Agent layer `file-item`: state `label`, `status`, `progress`, `error`, `href`, `confirming`, `disabled`, `readOnly`; actions `remove`, `retry`.
+States: `readOnly`, `disabled`.
+Events: `onRemove`, `onRetry`.
+
 ## Tokens touched
 
 `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-background-disabled` · `--ds-border` · `--ds-border-disabled` · `--ds-icon-disabled` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-surface` · `--ds-text` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--file-item-height` · `--image-md` · `--inline-lg` · `--inline-md` · `--inline-sm` · `--pad-x-lg` · `--pad-x-xs` · `--radius-control-lg` · `--radius-control-md` · `--stack-md`

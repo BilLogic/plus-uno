@@ -158,6 +158,13 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own, agent layer only. Composes: `Icon`.
+Agent layer `suggestion`: state `type`, `text`, `disabled`; actions `accept`.
+States: `disabled`.
+Events: `onAccept`, `onClick`.
+
 ## Tokens touched
 
 `--body-sm` · `--border-width-default` · `--ds-background-disabled` · `--ds-background-discovery` · `--ds-background-discovery-hovered` · `--ds-border` · `--ds-border-discovery` · `--ds-border-focused` · `--ds-icon-disabled` · `--ds-icon-discovery` · `--ds-text-disabled` · `--ds-text-discovery` · `--focus-ring-width` · `--icon-sm` · `--pad-x-xs` · `--plus-suggestion-height` · `--radius-md` · `--stack-sm`

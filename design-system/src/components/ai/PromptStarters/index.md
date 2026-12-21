@@ -115,6 +115,11 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | `label` | string (required) | — | The group's accessible name, such as "Suggested prompts". |
 | `className` | string | `''` | — |
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `Suggestion`.
+Events: `onSelect`.
+
 ## Tokens touched
 
 `--stack-md`

@@ -278,6 +278,12 @@ The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, a
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/collapsible`. Composes: `Button`, `Card`, `FilterButton`, `Icon`, `IconButton`, `Skeleton`.
+States: `isLoading`.
+Events: `onClearAll`, `onOpenFilters`, `onDetailOpenChange`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--card-stack-md` · `--control-md` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--grid-gutter` · `--heading-md` · `--heading-md-tracking` · `--heading-sm` · `--heading-sm-tracking` · `--heading-xs` · `--heading-xs-tracking` · `--heading-xxl` · `--heading-xxl-tracking` · `--inline-md` · `--section-min-width-main` · `--section-min-width-side` · `--section-stack-lg` · `--section-stack-md` · `--section-stack-sm` · `--stack-sm`

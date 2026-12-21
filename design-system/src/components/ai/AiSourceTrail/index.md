@@ -99,6 +99,10 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | `stepMs` | number | `AI_SOURCE_STEP_MS` | How long one source's preview plays, in milliseconds. |
 | `className` | string | `''` | Extra class names. |
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `Icon`.
+
 ## Tokens touched
 
 `--ai-source-trail-column-width` · `--ai-source-trail-line-height` · `--ai-source-trail-node-size` · `--ai-source-trail-time-width` · `--ai-source-trail-wave-height` · `--ai-trail-step` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--border-width-selected` · `--ds-background-discovery` · `--ds-background-discovery-subtler` · `--ds-background-neutral` · `--ds-border` · `--ds-icon-discovery` · `--ds-icon-subtle` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-linear` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-discovery` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--inline-2xl` · `--inline-lg` · `--pad-x-sm` · `--pad-y-lg` · `--pad-y-md` · `--radius-control-md` · `--radius-control-sm` · `--radius-full` · `--stack-sm`

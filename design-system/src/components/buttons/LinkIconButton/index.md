@@ -162,6 +162,12 @@ A link icon button has no disabled or loading state.
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `IconButton`.
+States: `isSelected`.
+Events: `onClick`.
+
 ## Figma
 
 - "Link icon button" node 20304:2570 in file PHmUnivNcuL93FFbW41iQO

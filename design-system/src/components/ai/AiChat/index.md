@@ -181,6 +181,13 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/dialog`, `react/scroll-area`. Composes: `AiIcon`, `AiMessage`, `DropdownMenu`, `Frame`, `IconButton`, `Popup`, `PromptInput`, `PromptStarters`, `Tag`, `VisuallyHidden`.
+Agent layer `ai-chat`: state `label`, `mode`, `loading`, `messages`; actions `setMode`.
+States: `defaultOpen`.
+Events: `onModeChange`, `onFeedback`.
+
 ## Tokens touched
 
 `--ai-chat-fab-size` · `--ai-chat-height` · `--ai-chat-width` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--content-max-width-reading` · `--ds-icon` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--layer-dialog` · `--layer-navigation` · `--pad-x-md` · `--pad-y-sm` · `--page-pad` · `--popup-radius` · `--radius-md` · `--stack-lg` · `--stack-md` · `--stack-sm`

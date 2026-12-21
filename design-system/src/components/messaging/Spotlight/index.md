@@ -168,6 +168,12 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/popover`. Composes: `Button`, `CloseButton`.
+States: `open`.
+Events: `onDismiss`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--ds-background-brand-bold` · `--ds-interaction-inverse-hovered` · `--ds-interaction-inverse-pressed` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-inverse` · `--heading-sm` · `--heading-sm-tracking` · `--inline-lg` · `--layer-spotlight` · `--plus-overlay-origin` · `--popup-radius` · `--radius-lg` · `--spotlight-footer-stack` · `--spotlight-gap` · `--spotlight-media-height` · `--spotlight-pad` · `--spotlight-screen-pad` · `--spotlight-width` · `--transform-origin`

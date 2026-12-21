@@ -151,6 +151,12 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `Pagination` · `Sidebar`
 | `testId` | string | — | Maps to `data-testid` on the root container. |
 | `ref` | func or shape or any | — | Ref forwarded to the root element. |
 
+## Behavior
+
+ui-sdk: `react/collapsible`, `react/navigation-menu`. Composes: `Button`, `Icon`, `IconButton`, `LinkButton`.
+Agent layer `link`: state `href`, `current`.
+Events: `onValueChange`.
+
 ## Tokens touched
 
 `--available-height` · `--body-default` · `--body-default-tracking` · `--border-width-default` · `--dropdown-menu-pad` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-border` · `--ds-border-selected` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-disabled` · `--ds-text-selected` · `--ds-text-subtle` · `--focus-ring-width` · `--inline-lg` · `--inline-md` · `--layer-popup` · `--pad-x-lg` · `--pad-y-lg` · `--plus-navigation-panel-height` · `--popup-max-width` · `--popup-min-width` · `--popup-radius` · `--stack-lg` · `--stack-sm` · `--type-weight-medium` · `--viewport-height` · `--viewport-width`

@@ -115,6 +115,12 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/collapsible`. Composes: `Button`, `LinkButton`, `VisuallyHidden`.
+States: `open`, `isExpanded`, `defaultOpen`, `defaultExpanded`.
+Events: `onOpenChange`, `onToggle`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--card-border-width` · `--card-pad` · `--card-radius` · `--card-stack-md` · `--card-surface-sunken` · `--card-text` · `--ds-background-accent-yellow-subtlest` · `--ds-text` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--inline-md` · `--stack-md` · `--stack-sm`

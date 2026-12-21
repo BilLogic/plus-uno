@@ -101,6 +101,12 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own, agent layer only. Composes: `Button`, `TextArea`, `VisuallyHidden`.
+Agent layer `feedback-rating`: state `label`, `rating`, `comment`, `asking`; actions `setRating`.
+Events: `onFeedback`.
+
 ## Tokens touched
 
 `--inline-sm` · `--stack-md`

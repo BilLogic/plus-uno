@@ -118,6 +118,12 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | `style` | object | — | Inline style on the row container. |
 | `testId` | string | — | Maps to `data-testid` on the row container. |
 
+## Behavior
+
+No ui-sdk part of its own, agent layer only. Composes: `IconButton`, `VisuallyHidden`.
+Agent layer `notification-item`: state `unread`, `href`; actions `open`, `markRead`.
+Events: `onMarkRead`, `onClick`, `onPointerEnter`, `onPointerLeave`.
+
 ## Tokens touched
 
 `--control-sm` · `--count-tag-dot-size` · `--ds-background-brand-bold` · `--ds-background-neutral-subtle` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text` · `--image-md` · `--inline-lg` · `--pad-x-md` · `--pad-y-lg` · `--radius-control-md` · `--radius-full` · `--stack-sm` · `--type-weight-medium`

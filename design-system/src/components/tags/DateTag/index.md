@@ -170,6 +170,12 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `StatusTag` · `Tag`
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `Icon`, `Popup`, `Spinner`, `Tooltip`.
+States: `open`, `defaultOpen`, `isLoading`, `disabled`.
+Events: `onOpenChange`.
+
 ## Tokens touched
 
 `--body-default` · `--body-sm` · `--border-width-default` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-border` · `--ds-border-danger-subtle` · `--ds-border-disabled` · `--ds-border-warning-subtle` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--ds-text-warning` · `--icon-md` · `--icon-sm` · `--image-xs` · `--pad-x-md` · `--pad-x-xs` · `--plus-date-tag-edge` · `--plus-date-tag-height` · `--plus-date-tag-icon-box` · `--plus-date-tag-max` · `--radius-control-md` · `--radius-md` · `--stack-sm` · `--tag-gap` · `--tag-gap-compact` · `--tag-pad-x-end` · `--tag-pad-x-end-compact`

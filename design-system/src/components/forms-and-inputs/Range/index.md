@@ -126,6 +126,12 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `className` | string | `''` | — |
 | `style` | object | — | — |
 
+## Behavior
+
+ui-sdk: `react/field`, `react/slider`.
+States: `disabled`.
+Events: `onValueChange`, `onChange`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--control-md` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-selected-bold` · `--ds-background-selected-bold-hovered` · `--ds-icon-disabled` · `--ds-shadow-raised` · `--ds-text` · `--ds-text-disabled` · `--radius-full` · `--range-dot-size-default` · `--range-track-height-4` · `--stack-sm`

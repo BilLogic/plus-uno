@@ -254,6 +254,12 @@ The Modal's maximum height is the screen less `--blanket-pad-y` above and below.
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/dialog`. Composes: `Dialog`.
+States: `loading`, `open`, `show`.
+Events: `onTabChange`, `onClose`, `onOpenChange`.
+
 ## Tokens touched
 
 `--blanket-max-height-modal` · `--blanket-pad-x` · `--blanket-pad-y` · `--ds-blanket` · `--layer-blanket` · `--layer-modal` · `--modal-body-min-height` · `--modal-inline-sm` · `--modal-pad` · `--modal-radius` · `--modal-shadow` · `--modal-stack-md` · `--modal-stack-sm` · `--plus-overlay-origin` · `--plus-overlay-screen` · `--plus-overlay-screen-height` · `--transform-origin`

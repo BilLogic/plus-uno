@@ -5,7 +5,7 @@
  * (`scripts/ds-mcp.mjs`), both made by `scripts/lib/ds-lookup.mjs`.
  *
  *   ds find <query…>                 what exists for a task, name or alias
- *   ds get <Name…> [--section s]     props · usage · examples · a11y · figma
+ *   ds get <Name…> [--section s]     props · usage · examples · a11y · behavior · figma
  *   ds tokens <role>                 the steps for a role, with intent
  *   ds guide [topic | rule id | flow <name> | screen <area>[/<tab>]/<page>]   a guideline, a rule, a Flow, a Screen, or the orientation
  *   ds add <item…> [--dir d] [--overwrite] [--no-install]   copy registry items into your project (the packaged one)
@@ -23,7 +23,7 @@ import { isEntry } from './lib/findings.mjs';
 /** The usage text; a Flow is named only when the lookup's index has Flows (a copy with them cut has none to name). */
 export const usageFor = (features) => `usage: ds <find|get|tokens|guide|add|check> …
   find <query…>               start here: what exists for a task, name or alias
-  get <Name…> [--section s]   props | usage | examples | a11y | figma
+  get <Name…> [--section s]   props | usage | examples | a11y | behavior | figma
   tokens <role>               the steps for a role, with intent
   guide [topic | rule id${features.flows ? ' | flow <name> | screen <area>[/<tab>]/<page>' : ''}]
                               no argument: the orientation${features.flows ? '; "flows" and "screens" list both shelves' : ''}
