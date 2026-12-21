@@ -2,7 +2,9 @@
 "plus-ds": major
 ---
 
-**Breaking:** Remove deprecated `is…` boolean prop aliases, `resolveLegacyProps`, and `warnRenamed` from all PLUS components, templates, hooks (`useTagOpen`, `useOpenState`), `TagContext`, `Pagination.Navigator`, option shapes, and trigger render functions.
+**Breaking:** Remove deprecated `is…` boolean prop aliases, `resolveLegacyProps`, and `warnRenamed` from all PLUS components, templates, `TagContext`, `Pagination.Navigator`, option shapes, and trigger render functions.
+
+`show`, `defaultShow`, and `onToggle` on `Modal`, `Popup`, and `Tooltip` still work and are deprecated; new and updated callers should use `open`, `defaultOpen`, and `onOpenChange`.
 
 ### Upgrade table
 
@@ -11,7 +13,7 @@
 | `isDisabled` | `disabled` | Components, `Pagination.Navigator`, `TagContext`, `TagGroup`, `Tabs.Tab`, `MenuGroup` rows, option objects (`Select`, `PopupSelect`, `Cascader`, `TreeSelect`, `FilterMenu`, `CheckboxGroup`, `RadioGroup`, `SegmentedControl`), `SettingRow` control reads |
 | `isReadOnly` | `readOnly` | Components (`Checkbox`, `CheckboxGroup`, `ChoiceGrid`, `DatePicker`, `DateTimePicker`, `FileItem`, `FileUpload`, `Radio`, `RadioGroup`, `RichTextEditor`, `TextArea`, `TextField`, `TimePicker`, `Toggle`), `SettingRow` control reads |
 | `isRequired` | `required` | Components (`Checkbox`, `CheckboxGroup`, `Fieldset`, `FileUpload`, `InlineEditableTextfield`, `Radio`, `RadioGroup`, `Rating`, `TextArea`, `TextField`) |
-| `isOpen` | `open` | Components (`DateTag`, `DropdownMenu`, `FilterMenu`, `InlineMessage`, `PanelOverlay`, `PopupSelect`, `Spotlight`, `StatusTag`), `useTagOpen`, `useOpenState`, trigger render args (`DatePicker`, `FilterMenu`, `PopupSelect`) |
+| `isOpen` | `open` | Components (`DateTag`, `DropdownMenu`, `FilterMenu`, `InlineMessage`, `PanelOverlay`, `PopupSelect`, `Spotlight`, `StatusTag`), trigger render args (`DatePicker`, `FilterMenu`, `PopupSelect`) |
 | `isChecked` | `checked` | Components (`Checkbox`, `Radio`, `Toggle`) |
 | `isInvalid` | `invalid` | Components (`Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `TextArea`, `TextField`) |
 | `isInboxOpen` | `inboxOpen` | `Sidebar`, `SidebarAccount` |
