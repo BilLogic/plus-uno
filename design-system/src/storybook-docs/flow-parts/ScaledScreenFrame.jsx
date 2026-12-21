@@ -12,6 +12,26 @@ const FALLBACK_SCALE = 0.25;
 /** The story's own frame address: where Storybook serves one story with nothing around it. */
 export const storyFrameSrc = (storyId) => `iframe.html?viewMode=story&id=${storyId}&${EMBEDDED_PARAM}`;
 
+const PICTURE_FRAME = '[data-scaled-screen-frame][inert]';
+const STORY_FINISHED = 'storyFinished';
+
+const storyChannel = (iframe) => iframe?.contentWindow?.__STORYBOOK_ADDONS_CHANNEL__;
+
+/**
+ * `inert` stops clicks, but a story can still focus itself, and typing would
+ * then go into the picture. Returns focus to the page once that story has
+ * finished playing: sooner would cut off a play function that types.
+ */
+const returnFocus = (previous) => {
+    const frame = document.activeElement;
+    if (frame?.tagName !== 'IFRAME' || !frame.closest(PICTURE_FRAME)) return;
+    const channel = storyChannel(frame);
+    if (channel && !channel.last(STORY_FINISHED)) return;
+    frame.blur();
+    window.focus();
+    if (previous?.isConnected) previous.focus({ preventScroll: true });
+};
+
 /**
  * A full-page screen shown inside a docs page: the story itself, laid out at
  * 1280 by 800 in its own frame and scaled down to the width it is given. Its
@@ -19,14 +39,38 @@ export const storyFrameSrc = (storyId) => `iframe.html?viewMode=story&id=${story
  * as that state, and keeps the screen's headings out of the docs outline.
  * The story loads when the frame comes near the viewport, one screen at a
  * time as a reader scrolls, and a Spinner stands in until it has.
- * With `href` the frame is a picture that links there; without it the screen
- * can be used in place.
+ * With `href` the frame is a picture that links there, and hands back any
+ * focus its story takes; without it the screen can be used in place.
  */
 export const ScaledScreenFrame = ({ storyId, label, href, linkText }) => {
     const containerRef = useRef(null);
+    const previousFocusRef = useRef(null);
+    const returnFocusSoonRef = useRef(() => {});
     const [scale, setScale] = useState(FALLBACK_SCALE);
     const [near, setNear] = useState(typeof IntersectionObserver === 'undefined');
     const [loaded, setLoaded] = useState(false);
+
+    useEffect(() => {
+        if (!href) return undefined;
+        let timer;
+        /* Inside the blur event the browser is still moving focus, so wait for it to land. */
+        const returnFocusSoon = () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => returnFocus(previousFocusRef.current), 0);
+        };
+        const remember = ({ target }) => {
+            if (!target.closest?.(PICTURE_FRAME)) previousFocusRef.current = target;
+        };
+        returnFocusSoonRef.current = returnFocusSoon;
+        document.addEventListener('focusin', remember);
+        window.addEventListener('blur', returnFocusSoon);
+        return () => {
+            clearTimeout(timer);
+            returnFocusSoonRef.current = () => {};
+            document.removeEventListener('focusin', remember);
+            window.removeEventListener('blur', returnFocusSoon);
+        };
+    }, [href]);
 
     useEffect(() => {
         const container = containerRef.current;
@@ -85,7 +129,12 @@ export const ScaledScreenFrame = ({ storyId, label, href, linkText }) => {
                     key={storyId}
                     src={storyFrameSrc(storyId)}
                     title={label}
-                    onLoad={() => setLoaded(true)}
+                    onLoad={({ currentTarget }) => {
+                        setLoaded(true);
+                        if (!href) return;
+                        storyChannel(currentTarget)?.on(STORY_FINISHED, () => returnFocusSoonRef.current());
+                        returnFocusSoonRef.current();
+                    }}
                     tabIndex={href ? -1 : undefined}
                     style={{
                         inlineSize: STAGE_WIDTH,

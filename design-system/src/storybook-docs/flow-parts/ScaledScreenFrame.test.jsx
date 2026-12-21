@@ -1,8 +1,11 @@
 import React from 'react';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ScaledScreenFrame } from './ScaledScreenFrame.jsx';
+
+const STORY_ID = 'screens-toolkit-sessions-overview--nothing-open';
+const SCREEN_HREF = '/?path=/docs/screens-toolkit-sessions-overview--docs';
 
 afterEach(() => {
     cleanup();
@@ -16,9 +19,9 @@ describe('ScaledScreenFrame', () => {
 
         const { container } = render(
             <ScaledScreenFrame
-                storyId="screens-toolkit-sessions--default"
-                label="Sessions: Default"
-                href="/?path=/docs/screens-toolkit-sessions--docs"
+                storyId={STORY_ID}
+                label="Sessions: Nothing open"
+                href={SCREEN_HREF}
             />,
         );
 
@@ -41,8 +44,8 @@ describe('ScaledScreenFrame', () => {
     it('keeps the embedded frame interactive when href is omitted', () => {
         const { container } = render(
             <ScaledScreenFrame
-                storyId="screens-toolkit-sessions--default"
-                label="Sessions: Default"
+                storyId={STORY_ID}
+                label="Sessions: Nothing open"
             />,
         );
 
@@ -55,5 +58,56 @@ describe('ScaledScreenFrame', () => {
         expect(iframe).not.toBeNull();
         expect(iframe).not.toHaveAttribute('tabindex');
         expect(iframe.style.pointerEvents).toBe('auto');
+    });
+
+    const renderBesideButton = (props) => {
+        const { container, getByRole } = render(
+            <div>
+                <button type="button">Before frame</button>
+                <ScaledScreenFrame storyId={STORY_ID} label="Sessions: Nothing open" {...props} />
+            </div>,
+        );
+        const button = getByRole('button', { name: 'Before frame' });
+        const iframe = container.querySelector('iframe');
+        vi.spyOn(window, 'focus').mockImplementation(() => {});
+        button.focus();
+        iframe.focus();
+        return { button, iframe };
+    };
+    const settle = () => new Promise((resolve) => { setTimeout(resolve, 20); });
+
+    it('hands focus back to the page after the blur event, not during it', async () => {
+        const { button, iframe } = renderBesideButton({ href: SCREEN_HREF });
+
+        fireEvent(window, new Event('blur'));
+        expect(document.activeElement).toBe(iframe);
+
+        await waitFor(() => expect(document.activeElement).toBe(button));
+    });
+
+    it('leaves focus alone until the story has finished playing', async () => {
+        const { button, iframe } = renderBesideButton({ href: SCREEN_HREF });
+        let finished;
+        let onFinished;
+        iframe.contentWindow.__STORYBOOK_ADDONS_CHANNEL__ = {
+            last: () => finished,
+            on: (name, listener) => { onFinished = listener; },
+        };
+
+        fireEvent.load(iframe);
+        await settle();
+        expect(document.activeElement).toBe(iframe);
+
+        finished = [{ storyId: STORY_ID }];
+        onFinished();
+        await waitFor(() => expect(document.activeElement).toBe(button));
+    });
+
+    it('keeps focus on the frame when href is omitted', async () => {
+        const { iframe } = renderBesideButton({});
+
+        fireEvent(window, new Event('blur'));
+        await settle();
+        expect(document.activeElement).toBe(iframe);
     });
 });
