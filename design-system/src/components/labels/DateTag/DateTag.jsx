@@ -8,7 +8,7 @@ import Tooltip from '../../messaging/Tooltip';
 import useTagOpen from '../useTagOpen';
 import { useIsTruncated } from '../../../lib/useIsTruncated';
 import Icon from '../../images-and-icons/Icon';
-import Spinner from '../../loading/Spinner/Spinner';
+import Spinner from '../../progress-and-loading/Spinner/Spinner';
 import Popup from '../../overlays-and-layering/Popup';
 import './DateTag.scss';
 

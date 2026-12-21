@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import * as SdkSwitch from '@ui-sdk/react/switch';
 import useFieldId from '../useFieldId';
-import Spinner from '../../loading/Spinner';
+import Spinner from '../../progress-and-loading/Spinner';
 import { choiceClasses } from '../choiceItem';
 import { resolveLegacyProps } from '@/lib/legacyProps';
 import './Toggle.scss';

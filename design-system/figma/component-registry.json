@@ -486,10 +486,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/forms-and-inputs/Button/Button.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/Button",
-        "source": "design-system/src/components/forms-and-inputs/Button/Button.jsx",
-        "storybookId": "components-forms-and-inputs-button-button--docs",
+        "mdxPath": "design-system/src/components/buttons/Button/Button.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/Button",
+        "source": "design-system/src/components/buttons/Button/Button.jsx",
+        "storybookId": "components-buttons-button--docs",
         "props": {
           "appearance": {
             "type": "enum",
@@ -556,10 +556,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/forms-and-inputs/ButtonGroup/ButtonGroup.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/ButtonGroup",
-        "source": "design-system/src/components/forms-and-inputs/ButtonGroup/ButtonGroup.jsx",
-        "storybookId": "components-forms-and-inputs-button-button-group--docs"
+        "mdxPath": "design-system/src/components/buttons/ButtonGroup/ButtonGroup.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/ButtonGroup",
+        "source": "design-system/src/components/buttons/ButtonGroup/ButtonGroup.jsx",
+        "storybookId": "components-buttons-button-group--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -798,10 +798,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/forms-and-inputs/CloseButton/CloseButton.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/CloseButton",
-        "source": "design-system/src/components/forms-and-inputs/CloseButton/CloseButton.jsx",
-        "storybookId": "components-forms-and-inputs-button-close-button--docs"
+        "mdxPath": "design-system/src/components/buttons/CloseButton/CloseButton.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/CloseButton",
+        "source": "design-system/src/components/buttons/CloseButton/CloseButton.jsx",
+        "storybookId": "components-buttons-close-button--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -1156,10 +1156,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/forms-and-inputs/DropdownMenu/DropdownMenu.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/DropdownMenu",
-        "source": "design-system/src/components/forms-and-inputs/DropdownMenu/DropdownMenu.jsx",
-        "storybookId": "components-forms-and-inputs-dropdown-menu--docs"
+        "mdxPath": "design-system/src/components/buttons/DropdownMenu/DropdownMenu.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/DropdownMenu",
+        "source": "design-system/src/components/buttons/DropdownMenu/DropdownMenu.jsx",
+        "storybookId": "components-buttons-dropdown-menu--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -1443,10 +1443,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/forms-and-inputs/FilterButton/FilterButton.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/FilterButton",
-        "source": "design-system/src/components/forms-and-inputs/FilterButton/FilterButton.jsx",
-        "storybookId": "components-forms-and-inputs-button-filter-button--docs"
+        "mdxPath": "design-system/src/components/buttons/FilterButton/FilterButton.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/FilterButton",
+        "source": "design-system/src/components/buttons/FilterButton/FilterButton.jsx",
+        "storybookId": "components-buttons-filter-button--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -1545,10 +1545,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/forms-and-inputs/FooterActions/FooterActions.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/FooterActions",
-        "source": "design-system/src/components/forms-and-inputs/FooterActions/FooterActions.jsx",
-        "storybookId": "components-forms-and-inputs-button-footer-actions--docs"
+        "mdxPath": "design-system/src/components/buttons/FooterActions/FooterActions.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/FooterActions",
+        "source": "design-system/src/components/buttons/FooterActions/FooterActions.jsx",
+        "storybookId": "components-buttons-footer-actions--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -1674,10 +1674,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/forms-and-inputs/IconButton/IconButton.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/IconButton",
-        "source": "design-system/src/components/forms-and-inputs/IconButton/IconButton.jsx",
-        "storybookId": "components-forms-and-inputs-button-icon-button--docs",
+        "mdxPath": "design-system/src/components/buttons/IconButton/IconButton.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/IconButton",
+        "source": "design-system/src/components/buttons/IconButton/IconButton.jsx",
+        "storybookId": "components-buttons-icon-button--docs",
         "props": {
           "icon": {
             "type": "string"
@@ -1767,10 +1767,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/text-and-data-display/InlineEdit/InlineEdit.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/InlineEdit",
-        "source": "design-system/src/components/text-and-data-display/InlineEdit/InlineEdit.jsx",
-        "storybookId": "components-text-and-data-display-inline-edit--docs",
+        "mdxPath": "design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/InlineEdit",
+        "source": "design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.jsx",
+        "storybookId": "components-forms-and-inputs-inline-edit--docs",
         "props": {}
       },
       "figma": {
@@ -1893,10 +1893,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/forms-and-inputs/LinkButton/LinkButton.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/LinkButton",
-        "source": "design-system/src/components/forms-and-inputs/LinkButton/LinkButton.jsx",
-        "storybookId": "components-forms-and-inputs-button-link-button--docs",
+        "mdxPath": "design-system/src/components/buttons/LinkButton/LinkButton.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/LinkButton",
+        "source": "design-system/src/components/buttons/LinkButton/LinkButton.jsx",
+        "storybookId": "components-buttons-link-button--docs",
         "props": {
           "href": {
             "type": "string"
@@ -1962,10 +1962,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/forms-and-inputs/LinkIconButton/LinkIconButton.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/LinkIconButton",
-        "source": "design-system/src/components/forms-and-inputs/LinkIconButton/LinkIconButton.jsx",
-        "storybookId": "components-forms-and-inputs-button-link-icon-button--docs",
+        "mdxPath": "design-system/src/components/buttons/LinkIconButton/LinkIconButton.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/LinkIconButton",
+        "source": "design-system/src/components/buttons/LinkIconButton/LinkIconButton.jsx",
+        "storybookId": "components-buttons-link-icon-button--docs",
         "props": {
           "href": {
             "type": "string"
@@ -2248,10 +2248,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/loading/ProgressBar/ProgressBar.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/loading/ProgressBar",
-        "source": "design-system/src/components/loading/ProgressBar/ProgressBar.jsx",
-        "storybookId": "components-loading-progress-bar--docs"
+        "mdxPath": "design-system/src/components/progress-and-loading/ProgressBar/ProgressBar.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/progress-and-loading/ProgressBar",
+        "source": "design-system/src/components/progress-and-loading/ProgressBar/ProgressBar.jsx",
+        "storybookId": "components-progress-and-loading-progress-bar--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -2286,10 +2286,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/status-indicators/ProgressIndicator/ProgressIndicator.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/status-indicators/ProgressIndicator",
-        "source": "design-system/src/components/status-indicators/ProgressIndicator/ProgressIndicator.jsx",
-        "storybookId": "components-status-indicators-progress-indicator--docs"
+        "mdxPath": "design-system/src/components/progress-and-loading/ProgressIndicator/ProgressIndicator.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/progress-and-loading/ProgressIndicator",
+        "source": "design-system/src/components/progress-and-loading/ProgressIndicator/ProgressIndicator.jsx",
+        "storybookId": "components-progress-and-loading-progress-indicator--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -2324,10 +2324,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/loading/ProgressRing/ProgressRing.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/loading/ProgressRing",
-        "source": "design-system/src/components/loading/ProgressRing/ProgressRing.jsx",
-        "storybookId": "components-loading-progress-ring--docs"
+        "mdxPath": "design-system/src/components/progress-and-loading/ProgressRing/ProgressRing.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/progress-and-loading/ProgressRing",
+        "source": "design-system/src/components/progress-and-loading/ProgressRing/ProgressRing.jsx",
+        "storybookId": "components-progress-and-loading-progress-ring--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -2350,10 +2350,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/status-indicators/ProgressTracker",
-        "source": "design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.jsx",
-        "storybookId": "components-status-indicators-progress-tracker--docs"
+        "mdxPath": "design-system/src/components/progress-and-loading/ProgressTracker/ProgressTracker.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/progress-and-loading/ProgressTracker",
+        "source": "design-system/src/components/progress-and-loading/ProgressTracker/ProgressTracker.jsx",
+        "storybookId": "components-progress-and-loading-progress-tracker--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -2884,10 +2884,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/loading/Skeleton/Skeleton.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/loading/Skeleton",
-        "source": "design-system/src/components/loading/Skeleton/Skeleton.jsx",
-        "storybookId": "components-loading-skeleton--docs",
+        "mdxPath": "design-system/src/components/progress-and-loading/Skeleton/Skeleton.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/progress-and-loading/Skeleton",
+        "source": "design-system/src/components/progress-and-loading/Skeleton/Skeleton.jsx",
+        "storybookId": "components-progress-and-loading-skeleton--docs",
         "props": {
           "shape": {
             "type": "enum",
@@ -2940,10 +2940,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/loading/Spinner/Spinner.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/loading/Spinner",
-        "source": "design-system/src/components/loading/Spinner/Spinner.jsx",
-        "storybookId": "components-loading-spinner--docs"
+        "mdxPath": "design-system/src/components/progress-and-loading/Spinner/Spinner.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/progress-and-loading/Spinner",
+        "source": "design-system/src/components/progress-and-loading/Spinner/Spinner.jsx",
+        "storybookId": "components-progress-and-loading-spinner--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -2967,10 +2967,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/forms-and-inputs/SplitButton/SplitButton.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/SplitButton",
-        "source": "design-system/src/components/forms-and-inputs/SplitButton/SplitButton.jsx",
-        "storybookId": "components-forms-and-inputs-button-split-button--docs"
+        "mdxPath": "design-system/src/components/buttons/SplitButton/SplitButton.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/SplitButton",
+        "source": "design-system/src/components/buttons/SplitButton/SplitButton.jsx",
+        "storybookId": "components-buttons-split-button--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",

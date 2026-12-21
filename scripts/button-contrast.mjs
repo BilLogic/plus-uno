@@ -59,7 +59,7 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-export const BUTTON_SCSS = 'design-system/src/components/forms-and-inputs/Button/Button.scss';
+export const BUTTON_SCSS = 'design-system/src/components/buttons/Button/Button.scss';
 
 /** The page a button sits on when its own fill draws no ground. */
 export const PAGE_TOKEN = '--ds-surface';

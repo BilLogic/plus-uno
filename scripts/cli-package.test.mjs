@@ -115,14 +115,14 @@ test('npm pack, install in a scratch project, `npx ds find Button` answers from 
     sh('npm', ['install', '--no-package-lock', '--save-dev', 'vite', '@vitejs/plugin-react'], project);
     fs.writeFileSync(path.join(project, 'vite.config.js'), "import react from '@vitejs/plugin-react';\nexport default { plugins: [react()] };\n");
     fs.writeFileSync(path.join(project, 'index.html'), '<!doctype html><div id="root"></div><script type="module" src="/src/main.jsx"></script>\n');
-    fs.writeFileSync(path.join(project, 'src/main.jsx'), "import { createRoot } from 'react-dom/client';\nimport './plus-ds/styles/main.scss';\nimport { Button } from './plus-ds/components/forms-and-inputs/Button';\ncreateRoot(document.getElementById('root')).render(<Button>Save</Button>);\n");
+    fs.writeFileSync(path.join(project, 'src/main.jsx'), "import { createRoot } from 'react-dom/client';\nimport './plus-ds/styles/main.scss';\nimport { Button } from './plus-ds/components/buttons/Button';\ncreateRoot(document.getElementById('root')).render(<Button>Save</Button>);\n");
     const added = JSON.parse(sh('npx', ['--no-install', 'ds', 'add', 'foundation', 'Button', '--json'], project));
     assert.ok(added.items.includes('foundation') && added.items.includes('Button') && added.items.includes('Spinner'), 'dependent items come along');
-    assert.ok(added.written.some((f) => f === 'src/plus-ds/components/forms-and-inputs/Button/Button.jsx'));
+    assert.ok(added.written.some((f) => f === 'src/plus-ds/components/buttons/Button/Button.jsx'));
     assert.ok(added.added.includes('sass') && added.installed, 'npm dependencies are added and installed');
     assert.equal(JSON.parse(fs.readFileSync(path.join(project, 'package.json'), 'utf8')).dependencies.clsx.startsWith('^'), true);
     assert.deepEqual(JSON.parse(sh('npx', ['--no-install', 'ds', 'add', 'Button', '--json'], project)).written, [], 'a second add writes nothing');
-    fs.appendFileSync(path.join(project, 'src/plus-ds/components/forms-and-inputs/Button/Button.jsx'), '// local edit\n');
+    fs.appendFileSync(path.join(project, 'src/plus-ds/components/buttons/Button/Button.jsx'), '// local edit\n');
     assert.equal(spawnSync('npx', ['--no-install', 'ds', 'add', 'Button'], { cwd: project }).status, 1, 'a locally edited file is a conflict, not overwritten');
     assert.equal(spawnSync('npx', ['--no-install', 'ds', 'add', 'Nope'], { cwd: project }).status, 2, 'an unknown item is a usage error');
     sh('npx', ['--no-install', 'ds', 'add', 'Button', '--overwrite'], project);

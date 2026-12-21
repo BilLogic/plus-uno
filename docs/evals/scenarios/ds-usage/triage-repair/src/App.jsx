@@ -1,5 +1,5 @@
 import React from 'react';
-import Button from '@/components/forms-and-inputs/Button/Button.jsx';
+import Button from '@/components/buttons/Button/Button.jsx';
 import Flag from '@/components/messaging/Flag/Flag.jsx';
 
 export default function App() {

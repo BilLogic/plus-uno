@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import * as SdkCode from '@ui-sdk/react/otp-input';
 import { FieldCaption, FieldFrame, FieldLabel, fieldDescription, toneProps } from '@/lib/field';
 import useFieldId from '../useFieldId';
-import Spinner from '../../loading/Spinner';
+import Spinner from '../../progress-and-loading/Spinner';
 import { useAgentLayer } from '../../../lib/agentLayer';
 import './OneTimeCode.scss';
 

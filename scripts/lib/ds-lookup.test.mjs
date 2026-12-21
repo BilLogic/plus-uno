@@ -600,8 +600,8 @@ test('editing a docs page, component, guideline or rule doc without regenerating
     }
   };
   for (const [rel, edit] of [
-    ['design-system/src/components/forms-and-inputs/Button/Button.mdx', (t) => `${t}\n\nUnregenerated docs edit for drift test.\n`],
-    ['design-system/src/components/forms-and-inputs/Button/Button.jsx', (t) => t.replace('Button: triggers an action.', 'Button: triggers an unregenerated action.')],
+    ['design-system/src/components/buttons/Button/Button.mdx', (t) => `${t}\n\nUnregenerated docs edit for drift test.\n`],
+    ['design-system/src/components/buttons/Button/Button.jsx', (t) => t.replace('Button: triggers an action.', 'Button: triggers an unregenerated action.')],
     ['design-system/guidelines/foundations/data-visualization.md', (t) => `${t}\n\nUnregenerated guideline edit for drift test.\n`],
     ['docs/engineering/ds-usage-rules.md', (t) => `${t}\n\nUnregenerated rule edit for drift test.\n`],
   ]) {

@@ -2,6 +2,8 @@
 
 # Messaging
 
+Main job: a part here exists to tell a person something happened or needs their attention.
+
 9 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 

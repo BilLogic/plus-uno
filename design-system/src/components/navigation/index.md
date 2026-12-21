@@ -2,6 +2,8 @@
 
 # Navigation
 
+Main job: a part here exists to move a person to another place, view or step.
+
 7 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 

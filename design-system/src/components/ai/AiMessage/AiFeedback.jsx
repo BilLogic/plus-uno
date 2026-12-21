@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import IconButton from '@/components/forms-and-inputs/IconButton';
-import Button from '@/components/forms-and-inputs/Button';
+import IconButton from '@/components/buttons/IconButton';
+import Button from '@/components/buttons/Button';
 import TextArea from '@/components/forms-and-inputs/TextArea';
 import Popup from '@/components/overlays-and-layering/Popup';
 import Icon from '../../images-and-icons/Icon';

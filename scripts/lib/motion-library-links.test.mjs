@@ -71,11 +71,11 @@ test('derives Storybook docs links and section anchors from MDX pages and Motion
 
 test('deriveMotionLibraryLinks resolves <Meta of={...}> and <Meta title="..."> from a repo tree', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'motion-links-'));
-  const btnDir = path.join(root, 'design-system/src/components/forms-and-inputs/Button');
+  const btnDir = path.join(root, 'design-system/src/components/buttons/Button');
   fs.mkdirSync(btnDir, { recursive: true });
   fs.writeFileSync(
     path.join(btnDir, 'Button.stories.jsx'),
-    "export default { title: 'Components/Forms and inputs/Button/Button' };\n",
+    "export default { title: 'Components/Buttons/Button' };\n",
   );
   fs.writeFileSync(
     path.join(btnDir, 'Button.mdx'),
@@ -91,7 +91,7 @@ test('deriveMotionLibraryLinks resolves <Meta of={...}> and <Meta title="..."> f
   );
 
   assert.deepEqual(deriveMotionLibraryLinks(root, REGISTRY), {
-    'component:Button': '?path=/docs/components-forms-and-inputs-button-button--docs#motion',
+    'component:Button': '?path=/docs/components-buttons-button--docs#motion',
   });
 });
 

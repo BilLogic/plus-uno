@@ -15,12 +15,12 @@ describe("the Storybook docs map", () => {
   it("keys a component in a folder of its own by the folder, and a flat one by its file stem", () => {
     const entries = storybookDocEntries({
       components: {
-        Button: { code: { source: "design-system/src/components/forms-and-inputs/Button/Button.jsx", storybookId: "components-forms-and-inputs-button-button--docs" } },
+        Button: { code: { source: "design-system/src/components/buttons/Button/Button.jsx", storybookId: "components-buttons-button--docs" } },
         Checkbox: { code: { source: "design-system/src/components/forms-and-inputs/Checkbox.jsx", storybookId: "components-forms-and-inputs-checkbox--docs" } },
       },
     });
     assert.deepEqual(entries, [
-      ["design-system/src/components/forms-and-inputs/Button/", "Button", "components-forms-and-inputs-button-button--docs"],
+      ["design-system/src/components/buttons/Button/", "Button", "components-buttons-button--docs"],
       ["design-system/src/components/forms-and-inputs/Checkbox.", "Checkbox", "components-forms-and-inputs-checkbox--docs"],
     ]);
   });
@@ -47,8 +47,8 @@ describe("the Storybook docs map", () => {
       writeRegistry(root, {
         Button: {
           code: {
-            source: "design-system/src/components/forms-and-inputs/Button/Button.jsx",
-            storybookId: "components-forms-and-inputs-button-button--docs",
+            source: "design-system/src/components/buttons/Button/Button.jsx",
+            storybookId: "components-buttons-button--docs",
           },
         },
       });
@@ -81,8 +81,8 @@ describe("the Storybook docs map", () => {
       writeRegistry(root, {
         Button: {
           code: {
-            source: "design-system/src/components/forms-and-inputs/Button/Button.jsx",
-            storybookId: "components-forms-and-inputs-button-button--docs",
+            source: "design-system/src/components/buttons/Button/Button.jsx",
+            storybookId: "components-buttons-button--docs",
           },
         },
         Checkbox: {

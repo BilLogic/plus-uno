@@ -4,7 +4,7 @@ import { Combobox, ComboboxInput, createComboboxController } from '@ui-sdk/react
 import { Listbox as SdkListbox } from '@ui-sdk/react/listbox';
 import Tag, { TAG_COLORS } from '@/components/labels/Tag';
 import TagGroup from '@/components/labels/TagGroup';
-import IconButton from '@/components/forms-and-inputs/IconButton';
+import IconButton from '@/components/buttons/IconButton';
 import TextField from '../TextField/TextField';
 import useFieldId from '../useFieldId';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';

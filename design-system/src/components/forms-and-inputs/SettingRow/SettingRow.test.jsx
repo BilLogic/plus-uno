@@ -2,7 +2,7 @@ import React from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import Button from '../Button';
+import Button from '../../buttons/Button';
 import Select from '../Select';
 import Toggle from '../Toggle';
 import StatusTag from '../../labels/StatusTag';

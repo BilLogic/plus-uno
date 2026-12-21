@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import Popup from '@/components/overlays-and-layering/Popup/Popup';
-import { Button } from '../Button/Button';
-import { IconButton } from '../IconButton/IconButton';
+import { Button } from '../../buttons/Button/Button';
+import { IconButton } from '../../buttons/IconButton/IconButton';
 import Checkbox from '../Checkbox/Checkbox';
 import Fieldset from '../Fieldset';
 import { resolveLegacyProps } from '@/lib/legacyProps';

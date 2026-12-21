@@ -11,7 +11,7 @@ import {
 const button = {
   name: 'Button',
   group: 'forms-and-inputs',
-  source: 'design-system/src/components/forms-and-inputs/Button/Button.jsx',
+  source: 'design-system/src/components/buttons/Button/Button.jsx',
   summary: 'Universal interactive element.',
   props: [
     { name: 'appearance', type: 'enum', description: 'How loud the button is.', enumValues: ['primary', 'subtle'] },

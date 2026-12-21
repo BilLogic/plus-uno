@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
-import Button from '../../forms-and-inputs/Button';
+import Button from '../../buttons/Button';
 import TextArea from '../../forms-and-inputs/TextArea';
 import Tag from '../../labels/Tag';
 import EmptyState from '../../messaging/EmptyState';

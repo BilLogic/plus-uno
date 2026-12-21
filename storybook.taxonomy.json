@@ -23,7 +23,7 @@
       "Panel",
       "Popup"
     ],
-    "Forms and inputs": [
+    "Buttons": [
       "Button",
       "Icon button",
       "Link button",
@@ -33,6 +33,9 @@
       "Button group",
       "Close button",
       "Footer actions",
+      "Dropdown menu"
+    ],
+    "Forms and inputs": [
       "Calendar",
       "Checkbox",
       "Checkbox group",
@@ -41,11 +44,11 @@
       "Date time picker",
       "Date picker",
       "Time picker",
-      "Dropdown menu",
       "Fieldset",
       "File upload",
       "File item",
       "Filter menu",
+      "Inline edit",
       "Form",
       "One-time code",
       "Popup select",
@@ -89,11 +92,13 @@
     "Layout and structure": [
       "Page header"
     ],
-    "Loading": [
+    "Progress and loading": [
       "Progress bar",
       "Progress ring",
       "Skeleton",
-      "Spinner"
+      "Spinner",
+      "Progress indicator",
+      "Progress tracker"
     ],
     "Messaging": [
       "Banner",
@@ -119,10 +124,6 @@
     "Overlays and layering": [
       "Popup"
     ],
-    "Status indicators": [
-      "Progress indicator",
-      "Progress tracker"
-    ],
     "Text and data display": [
       "Accordion",
       "Carousel",
@@ -130,7 +131,6 @@
       "Code block",
       "Facts",
       "Heading",
-      "Inline edit",
       "Sortable list",
       "Table",
       "Static table",
@@ -145,6 +145,19 @@
       "Separator",
       "Visually hidden"
     ]
+  },
+  "$categoryJobsComment": "Each Components category's main job: the part exists to ... (ADR-056). Rendered on Components/Overview and in each generated category index.",
+  "categoryJobs": {
+    "Containers": "hold and arrange other components in named areas, with rules about what goes inside",
+    "Buttons": "run an action when pressed, or open a menu of actions",
+    "Forms and inputs": "let a person enter, choose or change a value",
+    "Images and icons": "show a picture that stands for a person, thing or idea",
+    "Labels": "name or classify a thing in a short tag beside it",
+    "Progress and loading": "show how far something has got, or that it's still working",
+    "Messaging": "tell a person something happened or needs their attention",
+    "Navigation": "move a person to another place, view or step",
+    "Text and data display": "present text, records or data for reading",
+    "Utilities": "help other parts look or read right, with no content job of their own"
   },
   "$aiComponentsComment": "AI components: titled AI UI/Components/<name>, folder lives under components/ai/ (check:storybook-categories).",
   "$rootSourcesComment": "Source folders (or file prefixes) of each shared root. A page titled under one of these roots sits in one of its sources, and a page in a source is titled under that root (check:storybook-categories).",
@@ -280,6 +293,7 @@
     ],
     "Components",
     [
+      "Overview",
       "Containers",
       [
         "Overview",
@@ -303,20 +317,21 @@
           "Popup"
         ]
       ],
-      "Forms and inputs",
+      "Buttons",
       [
         "Button",
-        [
-          "Button",
-          "Icon button",
-          "Link button",
-          "Link icon button",
-          "Split button",
-          "Filter button",
-          "Button group",
-          "Close button",
-          "Footer actions"
-        ],
+        "Icon button",
+        "Link button",
+        "Link icon button",
+        "Split button",
+        "Filter button",
+        "Button group",
+        "Close button",
+        "Footer actions",
+        "Dropdown menu"
+      ],
+      "Forms and inputs",
+      [
         "Calendar",
         "Checkbox",
         [
@@ -331,7 +346,6 @@
           "Date picker",
           "Time picker"
         ],
-        "Dropdown menu",
         "Fieldset",
         "File upload",
         [
@@ -339,6 +353,7 @@
           "File item"
         ],
         "Filter menu",
+        "Inline edit",
         "Form",
         "One-time code",
         "Popup select",
@@ -394,12 +409,14 @@
       [
         "Page header"
       ],
-      "Loading",
+      "Progress and loading",
       [
         "Progress bar",
         "Progress ring",
         "Skeleton",
-        "Spinner"
+        "Spinner",
+        "Progress indicator",
+        "Progress tracker"
       ],
       "Messaging",
       [
@@ -431,11 +448,6 @@
       [
         "Popup"
       ],
-      "Status indicators",
-      [
-        "Progress indicator",
-        "Progress tracker"
-      ],
       "Text and data display",
       [
         "Accordion",
@@ -447,7 +459,6 @@
         ],
         "Facts",
         "Heading",
-        "Inline edit",
         "Sortable list",
         "Table",
         "Static table",
@@ -522,6 +533,16 @@
         "Feedback rating",
         "Provenance indicator"
       ]
+    ],
+    "Data visualizations",
+    [
+      "Color",
+      "Comparison",
+      "Correlation",
+      "Distribution",
+      "Flow & relationships",
+      "Part-to-whole",
+      "Temporal"
     ],
     "Screens",
     [
@@ -845,16 +866,6 @@
           "Move between areas of the app"
         ]
       ]
-    ],
-    "Data visualizations",
-    [
-      "Color",
-      "Comparison",
-      "Correlation",
-      "Distribution",
-      "Flow & relationships",
-      "Part-to-whole",
-      "Temporal"
     ],
     "*"
   ],

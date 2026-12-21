@@ -6,7 +6,7 @@ import { Flag, FlagGroup, Button, Popup, Tooltip } from '@/components';
 /**
  * The Popup family: Popup, Flag and Tooltip. Menu's own behavior and size
  * cover lives on `DropdownMenu`'s own stories
- * (`Components/Forms and inputs/Dropdown menu`), since it draws from the
+ * (`Components/Buttons/Dropdown menu`), since it draws from the
  * Menu family's own tokens rather than this page's older Popup numbers.
  *
  * Floating layers behave the same everywhere, and these stories hold them to

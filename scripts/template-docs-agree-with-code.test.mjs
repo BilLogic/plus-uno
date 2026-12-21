@@ -31,8 +31,8 @@ test('no page keeps a form or a Cancel in a Popup', () => {
   const pages = [
     'design-system/src/storybook-docs/patterns/Forms/Forms.mdx',
     'design-system/src/storybook-docs/patterns/CommonActions/CommonActions.mdx',
-    'design-system/src/components/forms-and-inputs/FooterActions/FooterActions.mdx',
-    'design-system/src/components/forms-and-inputs/Button/Button.mdx',
+    'design-system/src/components/buttons/FooterActions/FooterActions.mdx',
+    'design-system/src/components/buttons/Button/Button.mdx',
   ];
   for (const file of pages) {
     const text = read(file);

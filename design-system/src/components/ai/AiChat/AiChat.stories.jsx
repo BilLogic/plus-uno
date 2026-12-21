@@ -444,7 +444,7 @@ export const RepliesWithSources = {
 
 const DOCS_ENTRIES = buildDocsEntries({
     entries: {
-        'components-forms-and-inputs-button-button--docs': { id: 'components-forms-and-inputs-button-button--docs', title: 'Forms and inputs/Button', type: 'docs' },
+        'components-buttons-button--docs': { id: 'components-buttons-button--docs', title: 'Forms and inputs/Button', type: 'docs' },
         'modal--docs': { id: 'modal--docs', title: 'Overlays/Modal', type: 'docs' },
     },
 }, ['Button', 'Modal']);
@@ -497,7 +497,7 @@ export const DocsAgent = {
         await userEvent.type(input, 'Where is Button?{Enter}');
         await logIn(popup()).findByText(/is in the context/);
         const link = within(popup()).getByRole('link', { name: 'Button' });
-        await expect(link, 'the answer links the page it names, inline').toHaveAttribute('href', '/?path=/docs/components-forms-and-inputs-button-button--docs');
+        await expect(link, 'the answer links the page it names, inline').toHaveAttribute('href', '/?path=/docs/components-buttons-button--docs');
         await expect(within(popup()).getByRole('button', { name: /^Sources \(/ }), 'its sources start folded').toHaveAttribute('aria-expanded', 'false');
 
         const names = within(popup()).getAllByRole('button').map((b) => b.getAttribute('aria-label'));
@@ -539,6 +539,6 @@ export const DocsAgentFallback = {
         await waitFor(() => expect(popup()).not.toBeNull());
         await userEvent.type(within(popup()).getByRole('textbox', { name: 'Message to AI chat' }), 'Where is Button?{Enter}');
         await logIn(popup()).findByText(/unavailable right now, so this is a search/);
-        await expect(await within(popup()).findByRole('link', { name: 'Button' })).toHaveAttribute('href', '/?path=/docs/components-forms-and-inputs-button-button--docs');
+        await expect(await within(popup()).findByRole('link', { name: 'Button' })).toHaveAttribute('href', '/?path=/docs/components-buttons-button--docs');
     }),
 };

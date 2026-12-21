@@ -17,29 +17,32 @@ export { default as PromptStarters } from '@/components/ai/PromptStarters';
 export { default as ProvenanceIndicator, PROVENANCE_DECISIONS, PROVENANCE_SOURCES } from '@/components/ai/ProvenanceIndicator';
 export { default as Suggestion, SUGGESTION_TYPES } from '@/components/ai/Suggestion';
 
-export { default as Button, BUTTON_APPEARANCES, BUTTON_SPACINGS } from '@/components/forms-and-inputs/Button';
-export { default as ButtonGroup } from '@/components/forms-and-inputs/ButtonGroup';
+export { default as Button, BUTTON_APPEARANCES, BUTTON_SPACINGS } from '@/components/buttons/Button';
+export { default as ButtonGroup } from '@/components/buttons/ButtonGroup';
+export { default as CloseButton } from '@/components/buttons/CloseButton';
+export { default as DropdownMenu, ButtonItem, CheckboxItem, CustomItem, LinkItem, Menubar, RadioItem, Section } from '@/components/buttons/DropdownMenu';
+export { default as FilterButton, FILTER_BUTTON_APPEARANCES } from '@/components/buttons/FilterButton';
+export { default as FooterActions } from '@/components/buttons/FooterActions';
+export { default as IconButton, ICON_BUTTON_APPEARANCES, ICON_BUTTON_SHAPES } from '@/components/buttons/IconButton';
+export { default as LinkButton } from '@/components/buttons/LinkButton';
+export { default as LinkIconButton } from '@/components/buttons/LinkIconButton';
+export { default as SplitButton } from '@/components/buttons/SplitButton';
+
 export { default as Calendar } from '@/components/forms-and-inputs/Calendar';
 export { default as Cascader, CASCADER_SPACINGS } from '@/components/forms-and-inputs/Cascader';
 export { default as Checkbox } from '@/components/forms-and-inputs/Checkbox';
 export { default as CheckboxGroup } from '@/components/forms-and-inputs/CheckboxGroup';
 export { default as ChoiceGrid } from '@/components/forms-and-inputs/ChoiceGrid';
-export { default as CloseButton } from '@/components/forms-and-inputs/CloseButton';
 export { default as ColorPicker, COLOR_PRESETS } from '@/components/forms-and-inputs/ColorPicker';
 export { default as Comment } from '@/components/forms-and-inputs/Comment';
 export { default as DatePicker } from '@/components/forms-and-inputs/DatePicker';
 export { default as DateTimePicker } from '@/components/forms-and-inputs/DateTimePicker';
-export { default as DropdownMenu, ButtonItem, CheckboxItem, CustomItem, LinkItem, Menubar, RadioItem, Section } from '@/components/forms-and-inputs/DropdownMenu';
 export { default as Fieldset } from '@/components/forms-and-inputs/Fieldset';
 export { default as FileItem, FILE_ITEM_KINDS, FILE_ITEM_REMOVALS, FILE_ITEM_STATUSES } from '@/components/forms-and-inputs/FileItem';
 export { default as FileUpload } from '@/components/forms-and-inputs/FileUpload';
-export { default as FilterButton, FILTER_BUTTON_APPEARANCES } from '@/components/forms-and-inputs/FilterButton';
 export { default as FilterMenu, FILTER_MENU_LAYOUTS, FILTER_MENU_PLACEMENTS, FILTER_MENU_WIDTHS } from '@/components/forms-and-inputs/FilterMenu';
-export { default as FooterActions } from '@/components/forms-and-inputs/FooterActions';
-export { default as IconButton, ICON_BUTTON_APPEARANCES, ICON_BUTTON_SHAPES } from '@/components/forms-and-inputs/IconButton';
+export { default as InlineEdit, INLINE_EDIT_SPACINGS } from '@/components/forms-and-inputs/InlineEdit';
 export { default as InlineEditableTextfield } from '@/components/forms-and-inputs/InlineEditableTextfield';
-export { default as LinkButton } from '@/components/forms-and-inputs/LinkButton';
-export { default as LinkIconButton } from '@/components/forms-and-inputs/LinkIconButton';
 export { default as OneTimeCode } from '@/components/forms-and-inputs/OneTimeCode';
 export { default as PopupSelect, POPUP_SELECT_PLACEMENTS, POPUP_SELECT_SPACINGS } from '@/components/forms-and-inputs/PopupSelect';
 export { default as Radio } from '@/components/forms-and-inputs/Radio';
@@ -51,7 +54,6 @@ export { default as SearchField, SEARCH_DEBOUNCE_MS, SEARCH_FIELD_MODES, SEARCH_
 export { default as SegmentedControl, SEGMENTED_CONTROL_SPACINGS } from '@/components/forms-and-inputs/SegmentedControl';
 export { default as Select, SEARCH_FIRST_ABOVE, SELECT_SPACINGS } from '@/components/forms-and-inputs/Select';
 export { default as SettingRow } from '@/components/forms-and-inputs/SettingRow';
-export { default as SplitButton } from '@/components/forms-and-inputs/SplitButton';
 export { default as TagInput } from '@/components/forms-and-inputs/TagInput';
 export { default as TextArea } from '@/components/forms-and-inputs/TextArea';
 export { default as TextField } from '@/components/forms-and-inputs/TextField';
@@ -79,11 +81,6 @@ export { default as TagGroup, TAG_GROUP_ALIGNMENTS, TAG_GROUP_OVERFLOWS } from '
 
 export { default as PageHeader } from '@/components/layout-and-structure/PageHeader';
 
-export { default as ProgressBar, PROGRESS_BAR_APPEARANCES, PROGRESS_BAR_TYPES } from '@/components/loading/ProgressBar';
-export { default as ProgressRing, PROGRESS_RING_APPEARANCES, PROGRESS_RING_SIZES } from '@/components/loading/ProgressRing';
-export { default as Skeleton } from '@/components/loading/Skeleton';
-export { default as Spinner, SPINNER_APPEARANCES, SPINNER_SIZES } from '@/components/loading/Spinner';
-
 export { default as Banner, BANNER_APPEARANCES, BANNER_ICONS } from '@/components/messaging/Banner';
 export { default as Dialog, DIALOG_HEIGHTS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS, DIALOG_WIDTHS } from '@/components/messaging/Dialog';
 export { default as EmptyState, EMPTY_STATE_SPACINGS } from '@/components/messaging/EmptyState';
@@ -104,8 +101,12 @@ export { default as Tabs } from '@/components/navigation/Tabs';
 
 export { default as Popup, acceptsExpandedState, POPUP_WIDTH_PX, POPUP_WIDTHS } from '@/components/overlays-and-layering/Popup';
 
-export { default as ProgressIndicator, PROGRESS_INDICATOR_APPEARANCES, PROGRESS_INDICATOR_SIZES, PROGRESS_INDICATOR_SPACINGS } from '@/components/status-indicators/ProgressIndicator';
-export { default as ProgressTracker, PROGRESS_TRACKER_ORIENTATIONS, PROGRESS_TRACKER_SPACINGS, PROGRESS_TRACKER_STATUSES } from '@/components/status-indicators/ProgressTracker';
+export { default as ProgressBar, PROGRESS_BAR_APPEARANCES, PROGRESS_BAR_TYPES } from '@/components/progress-and-loading/ProgressBar';
+export { default as ProgressIndicator, PROGRESS_INDICATOR_APPEARANCES, PROGRESS_INDICATOR_SIZES, PROGRESS_INDICATOR_SPACINGS } from '@/components/progress-and-loading/ProgressIndicator';
+export { default as ProgressRing, PROGRESS_RING_APPEARANCES, PROGRESS_RING_SIZES } from '@/components/progress-and-loading/ProgressRing';
+export { default as ProgressTracker, PROGRESS_TRACKER_ORIENTATIONS, PROGRESS_TRACKER_SPACINGS, PROGRESS_TRACKER_STATUSES } from '@/components/progress-and-loading/ProgressTracker';
+export { default as Skeleton } from '@/components/progress-and-loading/Skeleton';
+export { default as Spinner, SPINNER_APPEARANCES, SPINNER_SIZES } from '@/components/progress-and-loading/Spinner';
 
 export { default as Accordion } from '@/components/text-and-data-display/Accordion';
 export { default as Carousel } from '@/components/text-and-data-display/Carousel';
@@ -114,7 +115,6 @@ export { default as CodeBlock, parseHighlight } from '@/components/text-and-data
 export { default as DynamicTable } from '@/components/text-and-data-display/DynamicTable';
 export { default as Facts } from '@/components/text-and-data-display/Facts';
 export { default as Heading, HEADING_COLORS, HEADING_SIZES, HeadingContextProvider, useHeadingLevel } from '@/components/text-and-data-display/Heading';
-export { default as InlineEdit, INLINE_EDIT_SPACINGS } from '@/components/text-and-data-display/InlineEdit';
 export { default as SortableList } from '@/components/text-and-data-display/SortableList';
 export { default as StaticTable } from '@/components/text-and-data-display/StaticTable';
 export { HeadCell, TableBulkActions, TableCell, TableEmptyBox, TableFooter, TableFooterRow, TableMessageRow, TableRow, TableSummaryRow } from '@/components/text-and-data-display/Table';

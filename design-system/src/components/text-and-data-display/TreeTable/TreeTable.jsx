@@ -2,7 +2,7 @@ import { AnimatePresence, HeightRow } from '@/lib/heightMotion';
 import React, { useCallback, useState } from 'react';
 import PropTypes from 'prop-types';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
-import Spinner from '@/components/loading/Spinner';
+import Spinner from '@/components/progress-and-loading/Spinner';
 import HeadCell from '../Table/HeadCell';
 import { treeTable } from './treeTableBehavior';
 import { TableCell, TableRow, TableMessageRow, TableShell } from '../Table/TableParts';

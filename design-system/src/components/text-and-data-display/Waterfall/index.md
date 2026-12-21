@@ -85,7 +85,7 @@ Use `onValueChange` to show full metadata, logs, or error details for the chosen
 - `ProgressTracker`: shows sequential steps a person completes.
 - `Tree`: shows nested items without a time axis.
 
-Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `TreeTable`
+Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `TreeTable`
 
 ## Parts
 

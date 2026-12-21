@@ -2,7 +2,9 @@
 
 # Text and data display
 
-14 components. Each row links to the generated facts; the three columns after it are the
+Main job: a part here exists to present text, records or data for reading.
+
+13 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -23,9 +25,6 @@ authored half, counted rather than assumed.
   - For facts about many things in rows, use `Table`.
 - **[Heading](Heading/index.md)** — Use `Heading` for every heading in the product: a page title, a section header, a card title. Never style plain text to look like a heading: a sighted-only "heading" breaks navigation by heading for anyone using assistive technology.
   - For a page's top title row with breadcrumbs and actions, use `PageHeader`.
-- **[InlineEdit](InlineEdit/index.md)** — Use `InlineEdit` for a value that is read far more often than it is changed and that can be saved on its own: a title, a name or a short note on a record or a profile page.
-  - For a field in a form where a Save button submits every field together, use `TextField`: an inline edit saves when confirmed and has no say in the form's submit, so placing one in a form leaves two ways to save.
-  - For several lines edited in a form, use `TextArea`.
 - **[SortableList](SortableList/index.md)** — No PLUS screen uses `SortableList` yet. It fits a short sequence that people arrange, such as the order of a tutor's lessons.
   - Use `TagInput` to reorder options where people pick them.
   - Use `DynamicTable` to sort by a column.
@@ -58,7 +57,6 @@ authored half, counted rather than assumed.
 | [DynamicTable](DynamicTable/index.md) | 40 | ✅ | ✅ | ✅ |
 | [Facts](Facts/index.md) | 2 | ✅ | ✕ | ✅ |
 | [Heading](Heading/index.md) | 6 | ✅ | ✅ | ✅ |
-| [InlineEdit](InlineEdit/index.md) | 18 | ✅ | ✅ | ✅ |
 | [SortableList](SortableList/index.md) | 9 | ✅ | ✕ | ✅ |
 | [StaticTable](StaticTable/index.md) | 15 | ✅ | ✅ | ✅ |
 | [Timeline](Timeline/index.md) | 6 | ✅ | ✅ | ✅ |
@@ -66,7 +64,7 @@ authored half, counted rather than assumed.
 | [TreeTable](TreeTable/index.md) | 12 | ✅ | ✅ | ✅ |
 | [Waterfall](Waterfall/index.md) | 14 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 14/14 (100%) · Correct/incorrect 10/14 (71%) · Accessibility 14/14 (100%)
+**Authored coverage:** When to use 13/13 (100%) · Correct/incorrect 9/13 (69%) · Accessibility 13/13 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

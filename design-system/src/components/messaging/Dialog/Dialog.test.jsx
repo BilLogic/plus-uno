@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import Dialog, { DIALOG_HEIGHTS, DIALOG_WIDTHS } from './Dialog';
-import Button from '@/components/forms-and-inputs/Button';
+import Button from '@/components/buttons/Button';
 import { Section } from '@/templates';
 
 describe('Dialog', () => {

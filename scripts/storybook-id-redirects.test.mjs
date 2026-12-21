@@ -82,6 +82,36 @@ const MOVED_DEVELOP = {
   'tech-stack-motion': 'Get started/Develop/Motion',
 };
 
+/** Component pages that moved category on 2026-12-20 (ADR-056), each to its new docs id. */
+const MOVED_CATEGORY = {
+  'components-forms-and-inputs-button-button': 'components-buttons-button',
+  'components-forms-and-inputs-button-button-group': 'components-buttons-button-group',
+  'components-forms-and-inputs-button-close-button': 'components-buttons-close-button',
+  'components-forms-and-inputs-button-filter-button': 'components-buttons-filter-button',
+  'components-forms-and-inputs-button-footer-actions': 'components-buttons-footer-actions',
+  'components-forms-and-inputs-button-icon-button': 'components-buttons-icon-button',
+  'components-forms-and-inputs-button-link-button': 'components-buttons-link-button',
+  'components-forms-and-inputs-button-link-icon-button': 'components-buttons-link-icon-button',
+  'components-forms-and-inputs-button-split-button': 'components-buttons-split-button',
+  'components-forms-and-inputs-dropdown-menu': 'components-buttons-dropdown-menu',
+  'components-layout-and-structure-accordion': 'components-text-and-data-display-accordion',
+  'components-layout-and-structure-accordion-disabled': 'components-text-and-data-display-accordion-disabled',
+  'components-layout-and-structure-carousel': 'components-text-and-data-display-carousel',
+  'components-layout-and-structure-scrollbar': 'components-utilities-scrollbar',
+  'components-layout-and-structure-separator': 'components-utilities-separator',
+  'components-layout-and-structure-slide-content-escaping': 'components-text-and-data-display-slide-content-escaping',
+  'components-loading-progress-bar': 'components-progress-and-loading-progress-bar',
+  'components-loading-progress-ring': 'components-progress-and-loading-progress-ring',
+  'components-loading-skeleton': 'components-progress-and-loading-skeleton',
+  'components-loading-spinner': 'components-progress-and-loading-spinner',
+  'components-overlays-and-layering-command-menu': 'components-navigation-command-menu',
+  'components-overlays-and-layering-tooltip': 'components-messaging-tooltip',
+  'components-status-indicators-progress-indicator': 'components-progress-and-loading-progress-indicator',
+  'components-status-indicators-progress-tracker': 'components-progress-and-loading-progress-tracker',
+  'components-text-and-data-display-inline-edit': 'components-forms-and-inputs-inline-edit',
+  'components-text-and-data-display-visually-hidden': 'components-utilities-visually-hidden',
+};
+
 const FAMILIES = {
   'components-forms-and-inputs-file-upload': 'Components/Forms and inputs/File upload/File upload',
   'components-forms-and-inputs-checkbox': 'Components/Forms and inputs/Checkbox/Checkbox',
@@ -101,7 +131,7 @@ const FLATTENED = {
 
 const RENAMED_COMPONENTS = {
   'components-labels-tag-smart-tag': 'Components/Labels/Tag/Competency tag',
-  'components-messaging-modal': 'Containers/Modal',
+  'components-messaging-modal': 'Components/Containers/Modal',
   'ai-ai-chat': 'AI UI/Components/AI chat',
 };
 
@@ -316,12 +346,21 @@ test('the renamed and folded docs ids each redirect to a live page', () => {
   const movedFlowIds = new Set(
     flowShelfMoves().flatMap(({ oldTitle, newTitle }) => [toId(oldTitle), toId(newTitle)]),
   );
-  assert.equal(rules.length, 299);
+  assert.equal(rules.length, 325);
   for (const r of rules) {
     if (movedFlowIds.has(r.from) && movedFlowIds.has(r.to)) continue;
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
-    if (r.from in MOVED_DEVELOP || r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS || r.from in MOVED_TRAINING_DOCS || r.from in MOVED_LOGIN_APP_DOCS || r.from in MOVED_ADMIN_DOCS || r.from in MOVED_SCREEN_SHELF) continue;
+    if (r.from in MOVED_DEVELOP || r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS || r.from in MOVED_TRAINING_DOCS || r.from in MOVED_LOGIN_APP_DOCS || r.from in MOVED_ADMIN_DOCS || r.from in MOVED_SCREEN_SHELF || r.from in MOVED_CATEGORY) continue;
     assert.ok(ids.has(r.to), `${r.from} redirects to ${r.to}, which is not a page`);
+  }
+});
+
+test('every component that moved category redirects to its new docs id, a live page', async () => {
+  const { scanStorybookPages } = await import('./lib/storybook-pages.mjs');
+  const live = new Set(scanStorybookPages(new URL('..', import.meta.url).pathname).map((p) => p.docsId?.split('--')[0]));
+  for (const [from, to] of Object.entries(MOVED_CATEGORY)) {
+    assert.equal(rules.find((r) => r.from === from)?.to, to, `${from} target`);
+    assert.ok(live.has(to), `${to} is not a page`);
   }
 });
 
@@ -432,7 +471,7 @@ test('every retired Modal component story id redirects to a live Dialog or Modal
   };
   const targets = new Set([
     ...exportIds('../design-system/src/components/messaging/Dialog/Dialog.stories.jsx', 'Components/Messaging/Dialog'),
-    ...exportIds('../design-system/src/templates/Modal/Modal.stories.jsx', 'Containers/Modal'),
+    ...exportIds('../design-system/src/templates/Modal/Modal.stories.jsx', 'Components/Containers/Modal'),
   ]);
   const modalRules = storyRules.filter((r) => r.from.startsWith('components-messaging-modal--'));
   assert.equal(modalRules.length, 26);
@@ -450,7 +489,7 @@ test('every retired table-pattern story id redirects to a live Table template or
       .map((m) => storybookId(title, m[1].replace(/([a-z0-9])([A-Z])/g, '$1 $2')));
   };
   const targets = new Set([
-    ...exportIds('../design-system/src/templates/Table/Table.stories.jsx', 'Containers/Table'),
+    ...exportIds('../design-system/src/templates/Table/Table.stories.jsx', 'Components/Text and data display/Table'),
     ...exportIds('../design-system/src/components/text-and-data-display/Table/TableShell.stories.jsx', 'Components/Text and data display/Table shell'),
   ]);
   const tableRules = storyRules.filter((r) => r.from.startsWith('templates-table--'));
@@ -462,14 +501,15 @@ test('every retired table-pattern story id redirects to a live Table template or
 
 test('historical Modal Backdrop bookmarks land on the Blanket section', () => {
   assert.deepEqual(rules.find((r) => r.from === 'templates-modal-backdrop'), {
-    from: 'templates-modal-backdrop', to: 'containers-modal', anchor: '#blanket',
+    from: 'templates-modal-backdrop', to: 'components-containers-modal', anchor: '#blanket',
   });
 });
 
-test('every Templates docs id lands on its Containers page after the rename', () => {
+test('every Templates docs id lands on its Components › Containers page', () => {
+  const target = (page) => (page === 'table' ? 'components-text-and-data-display-table' : `components-containers-${page}`);
   for (const page of ['overview', 'frame', 'page', 'section', 'card', 'table', 'modal', 'panel', 'popup']) {
-    assert.equal(rules.find((r) => r.from === `templates-${page}`)?.to, `containers-${page}`, `templates-${page} target`);
-    assert.ok(ids.has(`containers-${page}`), `containers-${page} is not a page`);
+    assert.equal(rules.find((r) => r.from === `templates-${page}`)?.to, target(page), `templates-${page} target`);
+    assert.ok(ids.has(target(page)), `${target(page)} is not a page`);
   }
 });
 

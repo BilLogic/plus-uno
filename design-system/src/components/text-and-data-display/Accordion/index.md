@@ -123,7 +123,7 @@ as a card. On the bare page, keep the default separated look.
 - `Tabs`: use when switching between mutually exclusive views of the same area.
 - [Section](?path=/docs/components-containers-section--docs): use when every section should stay visible at once so people can compare them without opening and closing rows.
 
-Same group: `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
+Same group: `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 

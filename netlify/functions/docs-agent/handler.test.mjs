@@ -84,7 +84,7 @@ test('per-IP rate limit answers 429, per IP and per window', async () => {
 
 test('offers open_page, lists the page titles, and returns the page the model asked to open', async () => {
     const { handler, calls } = make({
-        pageTitles: async () => ['Components/Forms and inputs/Button/Button', 'Foundations/Visual/Color'],
+        pageTitles: async () => ['Components/Buttons/Button', 'Foundations/Visual/Color'],
         callVertex: async (args) => { calls.push(args); return { ok: true, status: 200, text: '', calls: [{ name: 'open_page', args: { title: 'Foundations/Visual/Color' } }] }; },
     });
     const res = await handler(post({ question: 'Take me to color' }));

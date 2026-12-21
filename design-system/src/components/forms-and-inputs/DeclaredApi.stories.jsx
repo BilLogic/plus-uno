@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import Button from './Button';
+import Button from '../buttons/Button';
 import { DropdownMenu } from '@/components';
 import { ButtonItem } from '@/lib/menu';
 import Select from './Select';

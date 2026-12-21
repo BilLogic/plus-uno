@@ -55,7 +55,7 @@ test('areaOf extracts the top-level title segment and falls back cleanly', () =>
   assert.equal(areaOf('Flows/Post-session/Write a reflection'), 'Flows');
   assert.equal(areaOf('Screens/Toolkit/Reflection'), 'Screens');
   assert.equal(areaOf('Components/Containers/Card'), 'Containers');
-  assert.equal(areaOf('Components/Forms and inputs/Button/Button'), 'Components');
+  assert.equal(areaOf('Components/Buttons/Button'), 'Components');
   assert.equal(areaOf('Standalone'), 'Standalone');
   assert.equal(areaOf(''), '(unknown)');
   assert.equal(areaOf(null), '(unknown)');
@@ -67,13 +67,13 @@ test('selectStories keeps only story entries and skips docs entries', () => {
     entries: {
       'components-button--docs': {
         id: 'components-button--docs',
-        title: 'Components/Forms and inputs/Button',
+        title: 'Components/Buttons/Button',
         name: 'Docs',
         type: 'docs',
       },
       'components-button--overview': {
         id: 'components-button--overview',
-        title: 'Components/Forms and inputs/Button',
+        title: 'Components/Buttons/Button',
         name: 'Overview',
         type: 'story',
         importPath: './Button.stories.jsx',

@@ -1,9 +1,9 @@
 import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import Button from '@/components/forms-and-inputs/Button';
-import CloseButton from '@/components/forms-and-inputs/CloseButton';
-import FooterActions from '@/components/forms-and-inputs/FooterActions';
-import Skeleton from '@/components/loading/Skeleton';
+import Button from '@/components/buttons/Button';
+import CloseButton from '@/components/buttons/CloseButton';
+import FooterActions from '@/components/buttons/FooterActions';
+import Skeleton from '@/components/progress-and-loading/Skeleton';
 import Tabs from '@/components/navigation/Tabs';
 import { HeadingLevelContext } from '@/lib/headingLevel';
 // The body scrolls on the system's own thin scrollbar.

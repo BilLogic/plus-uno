@@ -64,7 +64,7 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
  * which is every element the three assertions read.
  */
 const PAGES = [
-  'components-forms-and-inputs-button-button--docs',
+  'components-buttons-button--docs',
   'components-forms-and-inputs-checkbox-checkbox--docs',
   'foundations-tokens-color--docs',
   // The prose page. A component page is almost all canvas — one paragraph each —

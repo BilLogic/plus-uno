@@ -9,7 +9,7 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { openOverlay, subscribeOverlays } from '@/lib/overlay';
 import { IconButton } from '@/components';
-import Popup from '../Popup/Popup';
+import Popup from '../../overlays-and-layering/Popup/Popup';
 import Tooltip from './Tooltip';
 import * as stories from './Tooltip.stories.jsx';
 

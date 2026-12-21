@@ -101,8 +101,8 @@ describe('generated docs blocks', () => {
     const retired = ['Vertical', 'Button'].join('');
     expect(fs.existsSync(path.join(root, `design-system/src/components/forms-and-inputs/${retired}`))).toBe(false);
     expect(read('design-system/src/components/index.js')).not.toContain(retired);
-    expect(read('design-system/src/components/forms-and-inputs/Button/Button.scss')).not.toMatch(/plus-btn--vertical|--button-size-[v]ertical/);
-    const buttonGroup = read('design-system/src/components/forms-and-inputs/ButtonGroup/ButtonGroup.mdx');
+    expect(read('design-system/src/components/buttons/Button/Button.scss')).not.toMatch(/plus-btn--vertical|--button-size-[v]ertical/);
+    const buttonGroup = read('design-system/src/components/buttons/ButtonGroup/ButtonGroup.mdx');
     expect(buttonGroup).not.toContain(retired);
     expect(buttonGroup).toMatch(/`ChoiceGrid`/);
   });

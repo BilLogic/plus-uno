@@ -2,6 +2,8 @@
 
 # Utilities
 
+Main job: a part here exists to help other parts look or read right, with no content job of their own.
+
 3 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 

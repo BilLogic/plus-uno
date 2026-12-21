@@ -138,7 +138,7 @@ test('buildFlowParts discovers a second Flow and Part on a fixture tree with no 
 test('resolveComponentFile resolves a Core component from @/components barrel', () => {
   const repoRoot = process.cwd();
   const buttonFile = resolveComponentFile(repoRoot, 'Button');
-  assert.equal(buttonFile, 'design-system/src/components/forms-and-inputs/Button/Button.jsx');
+  assert.equal(buttonFile, 'design-system/src/components/buttons/Button/Button.jsx');
 
   const missing = resolveComponentFile(repoRoot, 'NonExistentComponent123');
   assert.equal(missing, null);

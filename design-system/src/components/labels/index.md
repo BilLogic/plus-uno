@@ -2,6 +2,8 @@
 
 # Labels
 
+Main job: a part here exists to name or classify a thing in a short tag beside it.
+
 7 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 

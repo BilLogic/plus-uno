@@ -236,7 +236,7 @@
           "reason": "Keep the existing 4px corner; the control roles are 6/8/10px and require a visual decision."
         },
         {
-          "at": "design-system/src/components/loading/Skeleton/Skeleton.scss",
+          "at": "design-system/src/components/progress-and-loading/Skeleton/Skeleton.scss",
           "token": "--radius-md",
           "reason": "Keep the existing 4px corner; the control roles are 6/8/10px and require a visual decision."
         },
@@ -266,7 +266,7 @@
           "reason": "Keep the existing 4px corner; the control roles are 6/8/10px and require a visual decision."
         },
         {
-          "at": "design-system/src/components/text-and-data-display/InlineEdit/InlineEdit.scss",
+          "at": "design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.scss",
           "token": "--radius-md",
           "reason": "Keep the existing 4px corner; the control roles are 6/8/10px and require a visual decision."
         },

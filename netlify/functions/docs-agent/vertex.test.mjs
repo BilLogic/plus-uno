@@ -96,12 +96,12 @@ test('callVertex sends the tools it is given and returns the function calls', as
         body = JSON.parse(init.body);
         return new Response(JSON.stringify({ candidates: [{ content: { parts: [
             { text: 'Here it is.' },
-            { functionCall: { name: 'open_page', args: { title: 'Components/Forms and inputs/Button/Button' } } },
+            { functionCall: { name: 'open_page', args: { title: 'Components/Buttons/Button' } } },
         ] } }] }), { status: 200 });
     };
     const tools = [{ functionDeclarations: [{ name: 'open_page' }] }];
     const r = await callVertex({ env: { GEMINI_PROJECT_ID: 'p' }, fetch, token: 'tok', system: 'SYS', contents: [], tools, maxOutputTokens: 10 });
     assert.deepEqual(body.tools, tools);
     assert.equal(r.text, 'Here it is.');
-    assert.deepEqual(r.calls, [{ name: 'open_page', args: { title: 'Components/Forms and inputs/Button/Button' } }]);
+    assert.deepEqual(r.calls, [{ name: 'open_page', args: { title: 'Components/Buttons/Button' } }]);
 });

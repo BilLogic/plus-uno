@@ -59,7 +59,7 @@ Don't: Every cell wrapped, so rows grow uneven.
 - `CountTag`: use when showing a numeric count inside a cell.
 - Table: use when choosing between Static, Dynamic and Tree tables.
 
-Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit` · `SortableList` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
+Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 

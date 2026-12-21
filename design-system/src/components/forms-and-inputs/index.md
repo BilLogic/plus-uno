@@ -2,22 +2,13 @@
 
 # Forms and inputs
 
-41 components. Each row links to the generated facts; the three columns after it are the
+Main job: a part here exists to let a person enter, choose or change a value.
+
+32 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[Button](Button/index.md)** — Use `Button` for an action on the current page: submit a form, mark attendance, close a dialog.
-  - For navigation to another page or site in the look of a button, use `LinkButton`.
-  - For an action shown as an icon with no visible label, use `IconButton`.
-  - For a primary action joined to a menu of related variations, use `SplitButton`.
-  - For a menu of actions behind one trigger, use `DropdownMenu`.
-- **[ButtonGroup](ButtonGroup/index.md)** — Use `ButtonGroup` for a short row of related actions that work on the same object. It spaces the buttons and names the row for assistive technology; it does not join them or track a selection.
-  - For switching how the same content is shown, use `SegmentedControl`.
-  - For a single standalone action, use `Button`.
-  - For one primary action joined to a menu of variations, use `SplitButton`.
-  - For mutually exclusive form answers, use `RadioGroup`.
-  - For large illustrated choices with a title and an illustration, use `ChoiceGrid` (or `RadioGroup` / `CheckboxGroup` in `tile` appearance).
 - **[Calendar](Calendar/index.md)** — Use `Calendar` when a month grid must stay visible on the page without a field or popup around it, such as an embedded scheduling view.
   - For a date or date range field that opens this grid in a popup, use `DatePicker`.
   - For a combined date and time answer, use `DateTimePicker`.
@@ -38,9 +29,6 @@ authored half, counted rather than assumed.
   - For a single question with mutually exclusive answers, use `RadioGroup`.
   - For a single question with multi-select answers, use `CheckboxGroup`.
   - For displaying rows and columns of read-only data, use `Table`.
-- **[CloseButton](CloseButton/index.md)** — Use `CloseButton` wherever a surface closes as a whole, such as the corner of a `Modal`, the end of a `SectionMessage`, a `Flag` or a `Panel`.
-  - For removing one item from a set or using a different glyph, use `IconButton`.
-  - For a labeled Cancel action in a footer, use `Button`.
 - **[ColorPicker](ColorPicker/index.md)** — No PLUS screen uses `ColorPicker` yet. Use it when a form needs to store a specific color as data, such as a partner school's color.
   - `TagInput`: a tag's color is chosen in `TagInput`'s own option menu, from the ten named tag colors, so never put a `ColorPicker` there.
   - `Select` or `RadioGroup`: use when the choice is a named category that happens to have a color.
@@ -55,10 +43,6 @@ authored half, counted rather than assumed.
 - **[DateTimePicker](DateTimePicker/index.md)** — Use `DateTimePicker` when a date and a time are one combined answer, such as a session's start or a deadline. The date's form value is ISO `YYYY-MM-DD`; the field shows what was typed.
   - For a date or date range with no time, use `DatePicker`.
   - For a time of day with no date, use `TimePicker`.
-- **[DropdownMenu](DropdownMenu/index.md)** — Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links (`Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`).
-  - For picking a value in a form field, use `Select`.
-  - For picking a single view or filter value from a button, use `PopupSelect`.
-  - For one primary action joined to an angle menu of related actions, use `SplitButton`.
 - **[Fieldset](Fieldset.md)** — Use `Fieldset` when a set of mixed controls shares one legend and one validation message, such as related text fields asked together.
   - For a group of radio buttons under one question, use `RadioGroup`.
   - For a group of checkboxes under one question, use `CheckboxGroup`.
@@ -71,31 +55,13 @@ authored half, counted rather than assumed.
   - For a standalone attachment row without a picker, use `FileItem`.
   - For text the user types rather than a file they hold, use `TextField` or `TextArea`.
   - For a message composer that mixes typed text with inline attachments, use `PromptInput`.
-- **[FilterButton](FilterButton/index.md)** — Use `FilterButton` for a filter trigger in a Section header that opens a filter's options or toggles a filter on and off.
-  - For a single-list filter menu that applies on pick, use `PopupSelect`.
-  - For several filter categories staged and applied together from one trigger, use `FilterMenu`.
-  - For showing a chosen filter value that can be removed directly, use `Tag`.
-  - For a general action that is not a filter, use `Button`.
 - **[FilterMenu](FilterMenu/index.md)** — Use `FilterMenu` when a section's content takes two or more filter categories staged and applied together from one Filter icon trigger.
   - For one category in a menu that applies as you pick, use `PopupSelect`.
   - For one to three quick filter triggers in a bar, use `FilterButton`.
-- **[FooterActions](FooterActions/index.md)** — Use `FooterActions` inside Modal, Panel (`PanelFooter`) and the multi-step task footer to place one to three filled `Button` actions on a four-track grid with an optional leading action. Secondary buttons draw the `default` soft neutral fill (`--ds-background-neutral`) with no outline so pairs balance without heavy borders.
-  - For single-page or full-page forms where buttons hug their labels on the left, use `Button`.
-  - For switching between views of the same content, use `SegmentedControl`.
-  - For a spaced row of related action buttons, use `ButtonGroup`.
-- **[IconButton](IconButton/index.md)** — Use `IconButton` when space is limited and the glyph clearly matches the action: a toolbar, a table row, a card header.
-  - For an action where space allows a text label, use `Button`.
-  - For an icon that navigates to another page or site, use `LinkIconButton`.
-  - For dismissing a surface as a whole, use `CloseButton`.
+- **[InlineEdit](InlineEdit/index.md)** — Use `InlineEdit` for a value that is read far more often than it is changed and that can be saved on its own: a title, a name or a short note on a record or a profile page.
+  - For a field in a form where a Save button submits every field together, use `TextField`: an inline edit saves when confirmed and has no say in the form's submit, so placing one in a form leaves two ways to save.
+  - For several lines edited in a form, use `TextArea`.
 - **[InlineEditableTextfield](InlineEditableTextfield/index.md)** — InlineEditableTextfield — `InlineEdit` with a Text field for its edit view. It reads as the text, or the placeholder when there is none, and opens as the standard text field at the same size. Validation shows under the field through the field's own caption, and a failed `onConfirm` shows there too. With `value` the parent holds the text; without it, the field keeps what was last confirmed.
-- **[LinkButton](LinkButton/index.md)** — Use `LinkButton` to open another page, site or section when the link needs the visual weight of a button.
-  - For an action on the current page, use `Button`.
-  - For navigation shown as an icon alone, use `LinkIconButton`.
-  - For a link inside a sentence or paragraph, use `Link`.
-- **[LinkIconButton](LinkIconButton/index.md)** — Use `LinkIconButton` when an icon alone opens another page or site and space is limited, such as a Help Center link in a toolbar.
-  - For an icon that performs an action on the current page, use `IconButton`.
-  - For a button-styled link with a visible text label, use `LinkButton`.
-  - For an inline text link, use `Link`.
 - **[OneTimeCode](OneTimeCode/index.md)** — No PLUS screen uses `OneTimeCode` yet: people log in with Google or Clever. Use it when a screen needs to confirm an email address or phone number with a short numeric code sent to the person.
   - `TextField`: use for an ID, phone number or any text that is not a code sent to the person.
   - `TextField` with `type="password"`: use for a password.
@@ -146,10 +112,6 @@ authored half, counted rather than assumed.
   - For fields edited and submitted together with a Save button, use `Fieldset` with stacked form fields (see Forms).
   - For an option inside a submitted form, use `Checkbox` rather than `Toggle` or `SettingRow`.
   - For one value on a record page read far more often than edited, use `InlineEdit`.
-- **[SplitButton](SplitButton/index.md)** — Use `SplitButton` when one action is clearly primary and a few related variations belong in an attached menu, such as "Send" with "Send and close" or "Save as draft".
-  - For a spaced row of actions with no single primary, use `ButtonGroup`.
-  - For a single trigger that opens a menu of actions without a separate primary button, use `DropdownMenu`.
-  - For a single action with no menu, use `Button`.
 - **[TagInput](TagInput/index.md)** — Use `TagInput` when a field's value is a set of short labels the person picks from a list and may create, rename, recolor or reorder in place, such as the topics a session covered. The field holds the picked values as `Tag`s in a `TagGroup`, with a text entry after them, and focusing it opens the option list under it.
   - For one value from a list, use `Select`.
   - For several values from a fixed list nobody adds to, use `Select` with `isMulti`.
@@ -177,29 +139,21 @@ authored half, counted rather than assumed.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [Button](Button/index.md) | 22 | ✅ | ✅ | ✅ |
-| [ButtonGroup](ButtonGroup/index.md) | 5 | ✅ | ✅ | ✅ |
 | [Calendar](Calendar/index.md) | 23 | ✅ | ✅ | ✅ |
 | [Cascader](Cascader/index.md) | 18 | ✅ | ✅ | ✅ |
 | [Checkbox](Checkbox/index.md) | 29 | ✅ | ✅ | ✅ |
 | [CheckboxGroup](CheckboxGroup/index.md) | 22 | ✅ | ✅ | ✅ |
 | [ChoiceGrid](ChoiceGrid/index.md) | 15 | ✅ | ✅ | ✅ |
-| [CloseButton](CloseButton/index.md) | 5 | ✅ | ✅ | ✅ |
 | [ColorPicker](ColorPicker/index.md) | 23 | ✅ | ✕ | ✅ |
 | [Comment](Comment/index.md) | 14 | ✅ | ✅ | ✅ |
 | [DatePicker](DatePicker/index.md) | 27 | ✅ | ✅ | ✅ |
 | [DateTimePicker](DateTimePicker/index.md) | 32 | ✅ | ✅ | ✅ |
-| [DropdownMenu](DropdownMenu/index.md) | 18 | ✅ | ✅ | ✅ |
 | [Fieldset](Fieldset.md) | 11 | ✅ | ✅ | ✅ |
 | [FileItem](FileItem/index.md) | 17 | ✅ | ✅ | ✅ |
 | [FileUpload](FileUpload/index.md) | 23 | ✅ | ✅ | ✅ |
-| [FilterButton](FilterButton/index.md) | 13 | ✅ | ✅ | ✅ |
 | [FilterMenu](FilterMenu/index.md) | 17 | ✅ | ✕ | ✅ |
-| [FooterActions](FooterActions/index.md) | 4 | ✅ | ✅ | ✅ |
-| [IconButton](IconButton/index.md) | 15 | ✅ | ✅ | ✅ |
+| [InlineEdit](InlineEdit/index.md) | 18 | ✅ | ✅ | ✅ |
 | [InlineEditableTextfield](InlineEditableTextfield/index.md) | 22 | ✕ | ✕ | ✕ |
-| [LinkButton](LinkButton/index.md) | 13 | ✅ | ✅ | ✅ |
-| [LinkIconButton](LinkIconButton/index.md) | 11 | ✅ | ✅ | ✅ |
 | [OneTimeCode](OneTimeCode/index.md) | 24 | ✅ | ✕ | ✅ |
 | [PopupSelect](PopupSelect/index.md) | 19 | ✅ | ✕ | ✅ |
 | [Radio](Radio/index.md) | 28 | ✅ | ✅ | ✅ |
@@ -211,7 +165,6 @@ authored half, counted rather than assumed.
 | [SegmentedControl](SegmentedControl/index.md) | 12 | ✅ | ✅ | ✅ |
 | [Select](Select/index.md) | 46 | ✅ | ✅ | ✅ |
 | [SettingRow](SettingRow/index.md) | 13 | ✅ | ✅ | ✅ |
-| [SplitButton](SplitButton/index.md) | 3 | ✅ | ✅ | ✅ |
 | [TagInput](TagInput/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextArea](TextArea/index.md) | 33 | ✅ | ✅ | ✅ |
 | [TextField](TextField/index.md) | 41 | ✅ | ✅ | ✅ |
@@ -219,7 +172,7 @@ authored half, counted rather than assumed.
 | [Toggle](Toggle/index.md) | 23 | ✅ | ✅ | ✅ |
 | [TreeSelect](TreeSelect/index.md) | 19 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 40/41 (98%) · Correct/incorrect 36/41 (88%) · Accessibility 40/41 (98%)
+**Authored coverage:** When to use 31/32 (97%) · Correct/incorrect 27/32 (84%) · Accessibility 31/32 (97%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

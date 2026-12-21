@@ -9,7 +9,7 @@ import { useMotionReduced } from '@/lib/motionPreference';
 import { renderTrigger, useLayer } from '@/lib/overlay';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import Icon from '../../images-and-icons/Icon';
-import { FilterButton } from '../FilterButton/FilterButton';
+import { FilterButton } from '../../buttons/FilterButton/FilterButton';
 import OptionList, { comboboxParts, listboxParts, toListItems } from '../_internal/OptionList';
 import { normalizeOption } from '../_internal/optionShape';
 import { matchesText } from '../_internal/selectList';

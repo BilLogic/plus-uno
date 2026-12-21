@@ -162,7 +162,7 @@ test('Sidebar: rows, titles and the account row hover on the neutral subtle hove
 
 /* ─── Button ─────────────────────────────────────────────────────────────── */
 
-const BUTTON = 'components/forms-and-inputs/Button/Button.scss';
+const BUTTON = 'components/buttons/Button/Button.scss';
 const BOLD = {
   primary: 'brand-bold',
   warning: 'warning-bold',
@@ -328,7 +328,7 @@ test('FieldBox: hover turns the border border.focused, subtle hover the neutral 
 /* ─── CloseButton ────────────────────────────────────────────────────────── */
 
 test('CloseButton: an Icon button, subtle — inverse repaints the named hovered, pressed and focus-ring steps', () => {
-  const file = 'components/forms-and-inputs/CloseButton/CloseButton.scss';
+  const file = 'components/buttons/CloseButton/CloseButton.scss';
   const base = '.plus-close-btn.plus-close-btn--inverse';
   expectRule(file, `${base}:hover`, { 'background-color': layer('--ds-interaction-inverse-hovered') });
   expectRule(file, `${base}:active`, { 'background-color': layer('--ds-interaction-inverse-pressed') });

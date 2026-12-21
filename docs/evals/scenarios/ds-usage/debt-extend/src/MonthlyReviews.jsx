@@ -6,9 +6,9 @@
 
 import React, { useState } from 'react';
 import StatusTag from '@/components/labels/StatusTag';
-import Button from '@/components/forms-and-inputs/Button/Button';
+import Button from '@/components/buttons/Button/Button';
 import Pagination from '@/components/navigation/Pagination/Pagination';
-import ProgressBar from '@/components/loading/ProgressBar/ProgressBar';
+import ProgressBar from '@/components/progress-and-loading/ProgressBar/ProgressBar';
 
 // Mock data for monthly reports
 const REPORTS_DATA = [

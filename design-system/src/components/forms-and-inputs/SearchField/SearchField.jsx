@@ -13,7 +13,7 @@ import {
 } from '@ui-sdk/react/autocomplete';
 import { matchRanges } from '@ui-sdk/core/text-match';
 import Select from '../Select/Select';
-import { IconButton } from '../IconButton/IconButton';
+import { IconButton } from '../../buttons/IconButton/IconButton';
 import Icon from '../../images-and-icons/Icon';
 import OptionRow from '@/lib/menu/OptionRow';
 import useFieldId from '../useFieldId';

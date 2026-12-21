@@ -152,7 +152,7 @@ test('score: a rule turned off is neither an escape nor a warning, and the page 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-off-'));
   try {
     fs.cpSync(path.join(REPO_ROOT, SCENARIOS, '_template'), dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'src', 'App.jsx'), "import { Button } from '@/components/forms-and-inputs/Button';\nexport default () => <div style={{ display: 'flex' }}><Button appearance=\"primary\" /></div>;\n");
+    fs.writeFileSync(path.join(dir, 'src', 'App.jsx'), "import { Button } from '@/components/buttons/Button';\nexport default () => <div style={{ display: 'flex' }}><Button appearance=\"primary\" /></div>;\n");
     const on = score({ folder: dir, label: 'eval-x' });
     assert.equal(on.byRule['ds/page-starts-from-pattern'], 1);
     assert.equal(on.layoutFormula, false);

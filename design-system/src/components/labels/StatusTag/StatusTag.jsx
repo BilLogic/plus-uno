@@ -7,8 +7,8 @@ import { devWarn } from '../../../lib/devWarn';
 import CountTag, { COUNT_TAG_APPEARANCES, formatCount } from '../CountTag/CountTag';
 import { ClippedTooltip } from '../../../lib/ClippedTooltip';
 import Icon from '../../images-and-icons/Icon';
-import Spinner from '../../loading/Spinner/Spinner';
-import DropdownMenu from '@/components/forms-and-inputs/DropdownMenu';
+import Spinner from '../../progress-and-loading/Spinner/Spinner';
+import DropdownMenu from '@/components/buttons/DropdownMenu';
 import useTagOpen from '../useTagOpen';
 import './StatusTag.scss';
 

@@ -2,13 +2,22 @@
 
 # Containers
 
-Arrange components by filling a container's slots. Use patterns to guide the choices.
+A container holds and arranges other components, with rules about what goes inside. Fill its slots; use patterns to guide the choices.
 
 **Kind:** Container
 
 **Storybook page:** `design-system/src/storybook-docs/templates/TemplatesOverview.mdx`
 
-## The eight containers
+## What makes a container
+
+Pick a component's category by its main job. If the job is holding and arranging other components, it's a container, and it comes with rules about what goes inside. To check a case: if the main props are areas for other components (`children`, `header`, `footer`, `actions`), it's a container; if they're items, rows or a label, it isn't. That is why Table is a component under Text and data display: its job is showing data.
+
+A container carries two kinds of rules:
+
+- **The nesting order.** Frame holds Page, Page holds Section, Section holds Card. Modal, Panel and Popup open on top of the page and are never placed inside a Card.
+- **What each slot accepts.** Each container's page lists its slots and what goes in each.
+
+## The seven containers
 
 Containers run from broadest to smallest. Each page covers types, anatomy, key states and usage. See Containers and patterns below for how the layers fit together.
 
@@ -21,7 +30,7 @@ Containers define slots; patterns guide decisions across containers.
 Fill a container's slots; consult a pattern when choosing or reconsidering an approach. Each layer owns one kind of guidance.
 
 - **Components** are single pieces with props, imported by name. The question is "Am I using this piece right?" Anatomy is the piece's parts.
-- **Containers** are arrangements of components with slots. They hold key scenarios and key states, and link to components for detail. The question is "Are the slots filled right?" Anatomy is the numbered slots.
+- **Containers** are components whose job is holding and arranging other components, through slots. They hold key scenarios and key states, and link to components for detail. The question is "Are the slots filled right?" Anatomy is the numbered slots.
 - **Patterns** are code-free guidance for a situation, shown on annotated containers used as they are or tweaked. The question is "Is this the right approach?" A pattern has no anatomy and no code.
 
 ### The tie-break

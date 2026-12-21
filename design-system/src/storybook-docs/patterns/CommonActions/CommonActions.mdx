@@ -29,8 +29,8 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
     links={{
         label: 'Uses',
         items: [
-            { title: 'Button', href: './?path=/docs/components-forms-and-inputs-button-button--docs' },
-            { title: 'Icon button', href: './?path=/docs/components-forms-and-inputs-button-icon-button--docs' },
+            { title: 'Button', href: './?path=/docs/components-buttons-button--docs' },
+            { title: 'Icon button', href: './?path=/docs/components-buttons-icon-button--docs' },
             { title: 'Section', href: './?path=/docs/components-containers-section--docs' },
             { title: 'Modal', href: './?path=/docs/components-containers-modal--docs' },
         ],
@@ -64,7 +64,7 @@ One question picks the footer: what does it finish? An action that leaves is a l
 <tr><th>Where</th><th>Footer</th></tr>
 </thead>
 <tbody>
-<tr><td>Modal, Panel</td><td><DocsLink id="components-forms-and-inputs-button-footer-actions">FooterActions</DocsLink>: four equal tracks, filled buttons 48 high, Primary last, no Cancel (the corner Close dismisses). A side action leads as a link, or as a danger link when it destroys. "Not now", "Skip" and "Keep editing" are Default buttons in the left half, never the leading slot.</td></tr>
+<tr><td>Modal, Panel</td><td><DocsLink id="components-buttons-footer-actions">FooterActions</DocsLink>: four equal tracks, filled buttons 48 high, Primary last, no Cancel (the corner Close dismisses). A side action leads as a link, or as a danger link when it destroys. "Not now", "Skip" and "Keep editing" are Default buttons in the left half, never the leading slot.</td></tr>
 <tr><td>Multi-step task (Frame)</td><td>The same FooterActions pinned under every step, one-question steps too: Save and exit as a link at the start, Back, then Next or Finish. No centered Back and Continue, no progress dots.</td></tr>
 <tr><td>A form on a page</td><td>Buttons hug their labels at 32, at the start under the last field, Primary first: Save, then Cancel or Reset. Never pinned or full bleed.</td></tr>
 <tr><td>Card</td><td>Buttons hug at the start. One action that goes somewhere is a link; two are a compact pair with no Primary; a card that is all one action is clickable and has no buttons.</td></tr>
@@ -357,9 +357,9 @@ A card's buttons hug the start of its footer. One action that goes somewhere is 
 <tr><th>Part</th><th>Component</th><th>Notes</th></tr>
 </thead>
 <tbody>
-<tr><td>Action</td><td><a target="_top" href="./?path=/docs/components-forms-and-inputs-button-button--docs">Button</a></td><td>The nine appearances, `link` and `danger-link` among them; `isLoading` swaps the label for a spinner and keeps the width.</td></tr>
-<tr><td>Icon action</td><td><a target="_top" href="./?path=/docs/components-forms-and-inputs-button-icon-button--docs">Icon button</a></td><td>Close, Copy, Edit and More; its `label` names it.</td></tr>
-<tr><td>Modal, Panel and task footer</td><td><DocsLink id="components-forms-and-inputs-button-footer-actions">FooterActions</DocsLink></td><td>Four equal tracks; a leading action is a link or a danger link.</td></tr>
+<tr><td>Action</td><td><a target="_top" href="./?path=/docs/components-buttons-button--docs">Button</a></td><td>The nine appearances, `link` and `danger-link` among them; `isLoading` swaps the label for a spinner and keeps the width.</td></tr>
+<tr><td>Icon action</td><td><a target="_top" href="./?path=/docs/components-buttons-icon-button--docs">Icon button</a></td><td>Close, Copy, Edit and More; its `label` names it.</td></tr>
+<tr><td>Modal, Panel and task footer</td><td><DocsLink id="components-buttons-footer-actions">FooterActions</DocsLink></td><td>Four equal tracks; a leading action is a link or a danger link.</td></tr>
 <tr><td>Bulk bar</td><td><a target="_top" href="./?path=/docs/components-containers-section--docs">Section</a> table head</td><td>The Dynamic table's head row, through `TableBulkActions`.</td></tr>
 </tbody>
 </DocsTable>

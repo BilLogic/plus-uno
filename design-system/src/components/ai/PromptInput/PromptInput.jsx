@@ -3,7 +3,7 @@ import React, {
 } from 'react';
 import PropTypes from 'prop-types';
 import { createTriggerMenuController, textFieldAdapter } from '@ui-sdk/react/trigger-menu';
-import { IconButton } from '../../forms-and-inputs/IconButton/IconButton';
+import { IconButton } from '../../buttons/IconButton/IconButton';
 import useFieldId from '../../forms-and-inputs/useFieldId';
 import { FieldBox, FieldFrame } from '@/lib/field';
 import { useAgentLayer } from '@/lib/agentLayer';

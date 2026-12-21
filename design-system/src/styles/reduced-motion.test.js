@@ -40,9 +40,9 @@ describe('reduced motion', () => {
     });
 
     it.each([
-        'components/loading/Skeleton/Skeleton.scss',
-        'components/loading/Spinner/Spinner.scss',
-        'components/loading/ProgressBar/ProgressBar.scss',
+        'components/progress-and-loading/Skeleton/Skeleton.scss',
+        'components/progress-and-loading/Spinner/Spinner.scss',
+        'components/progress-and-loading/ProgressBar/ProgressBar.scss',
         'components/labels/Tag/Tag.scss',
         'components/ai/GenerativeBorder/GenerativeBorder.scss',
         'components/ai/AiMessage/AiMessage.scss',
@@ -163,8 +163,8 @@ describe('reduced motion', () => {
     });
 
     it.each([
-        ['components/loading/ProgressRing/ProgressRing.scss', /transition:\s*none/],
-        ['components/status-indicators/ProgressIndicator/ProgressIndicator.scss', /transform:\s*none/],
+        ['components/progress-and-loading/ProgressRing/ProgressRing.scss', /transition:\s*none/],
+        ['components/progress-and-loading/ProgressIndicator/ProgressIndicator.scss', /transform:\s*none/],
     ])('%s still holds its fill still in its own reduced-motion block', (path, rule) => {
         expect(reducedBlocks(read(path)).some((block) => rule.test(block.slice(0, 400)))).toBe(true);
     });

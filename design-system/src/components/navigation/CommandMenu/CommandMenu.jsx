@@ -18,7 +18,7 @@ import { useAgentLayer } from '@/lib/agentLayer';
 import SearchBox from '../../forms-and-inputs/SearchField/SearchBox';
 import useFieldId from '../../forms-and-inputs/useFieldId';
 import Icon from '../../images-and-icons/Icon';
-import Spinner from '../../loading/Spinner/Spinner';
+import Spinner from '../../progress-and-loading/Spinner/Spinner';
 import '@/components/utilities/ScrollBar/ScrollBar.scss';
 import './CommandMenu.scss';
 

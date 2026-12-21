@@ -12,10 +12,10 @@ import {
 } from '@ui-sdk/react/carousel';
 // Component folders, not the barrel: the barrel exports Carousel itself, so
 // importing it from here would read Carousel before it is defined.
-import IconButton from '@/components/forms-and-inputs/IconButton';
+import IconButton from '@/components/buttons/IconButton';
 import Icon from '@/components/images-and-icons/Icon';
 import Heading from '@/components/text-and-data-display/Heading';
-import ProgressIndicator from '@/components/status-indicators/ProgressIndicator';
+import ProgressIndicator from '@/components/progress-and-loading/ProgressIndicator';
 import { headingTag, useHeadingLevel } from '@/lib/headingLevel';
 import { useMotionReduced } from '@/lib/motionPreference';
 import './Carousel.scss';

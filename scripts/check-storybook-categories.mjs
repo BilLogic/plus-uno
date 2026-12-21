@@ -26,7 +26,7 @@
  *      not "Text Field". An all-caps acronym (AI, API) is allowed.
  *   5. No tracked file names a retired folder path.
  *   6. The sidebar's roots lead in this order: Get started, Foundations,
- *      Components, Patterns, AI UI, Screens, Flows, Data visualizations.
+ *      Components, Patterns, AI UI, Data visualizations, Screens, Flows.
  *      Containers is the first Components category.
  *   7. Every docs page and story file under `design-system/src/` is titled
  *      under a root the sidebar sort lists, so a page left under a retired
@@ -80,22 +80,23 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
 /**
- * The Components categories, in sidebar order: Containers first (the parts that
- * hold and arrange other components), then atlassian.design/components in the
- * order the site lists them, then Utilities.
+ * The Components categories, in sidebar order, each named for its parts' main
+ * job (ADR-056): Containers first, then Buttons, then the rest alphabetically,
+ * Utilities last. Layout and structure and Overlays and layering hold only the
+ * pages still to fold into a container page.
  */
 export const ATLASSIAN_CATEGORIES = [
   'Containers',
+  'Buttons',
   'Forms and inputs',
   'Images and icons',
   'Labels',
   'Layout and structure',
-  'Loading',
+  'Progress and loading',
   'Messaging',
   'Navigation',
   'Overlays and layering',
   'Primitives',
-  'Status indicators',
   'Text and data display',
   'Utilities',
 ];
@@ -106,7 +107,8 @@ export const AI_COMPONENTS = 'Components';
 
 /**
  * The sidebar's roots, in order. Containers are a Components category, not a
- * root; Screens come before Flows because a Flow is made of Screens.
+ * root; AI UI and Data visualizations stay whole as their own roots; Screens
+ * come before Flows because a Flow is made of Screens.
  */
 export const SITE_SECTIONS = [
   'Get started',
@@ -114,9 +116,9 @@ export const SITE_SECTIONS = [
   'Components',
   'Patterns',
   'AI UI',
+  'Data visualizations',
   'Screens',
   'Flows',
-  'Data visualizations',
 ];
 /**
  * Folders that held components before the move, as the repo path or the `@/`
@@ -171,7 +173,8 @@ function sortFoundation(taxonomy, name) {
 function sortGroups(taxonomy) {
   const order = taxonomy.storySortOrder ?? [];
   const nested = order[order.indexOf('Components') + 1];
-  return Array.isArray(nested) ? nested.filter((e) => typeof e === 'string') : [];
+  // The Components overview page leads the list; it is a page, not a group.
+  return Array.isArray(nested) ? nested.filter((e) => typeof e === 'string' && e !== 'Overview') : [];
 }
 
 /**

@@ -26,6 +26,10 @@ Seven patterns and six States pages cover situations, examples on containers and
 - **States · Disabled.** When a control cannot be used yet, or by this person.
 - **States · Read-only.** A value someone could change but this person cannot right now.
 
+## AI interaction patterns
+
+The four ways people work with AI in PLUS are written up under AI UI, each with a playable demo: AI asks a question, AI suggests, you decide, AI and people write together, and You ask the AI. Start at About AI UI.
+
 ## Which pattern for which situation
 
 Start from what is happening on the page. Each row names the pattern that answers it and the ones to read beside it.

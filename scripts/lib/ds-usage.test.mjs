@@ -69,7 +69,7 @@ test('ds/no-unknown-component: a member of a namespace import', () => {
 
 test('ds/no-deep-import: a path past the barrel', () => {
   assert.deepEqual(rulesOf('p/App.jsx', "import { Button } from '@/components';\nimport '@/styles/main.scss';"), []);
-  assert.deepEqual(rulesOf('p/App.jsx', "import Button from '@/components/forms-and-inputs/Button';"), ['ds/no-deep-import']);
+  assert.deepEqual(rulesOf('p/App.jsx', "import Button from '@/components/buttons/Button';"), ['ds/no-deep-import']);
   assert.deepEqual(rulesOf('p/App.jsx', "import X from '../../design-system/src/components/x';"), ['ds/no-deep-import']);
   assert.deepEqual(rulesOf('p/App.jsx', "import { P } from '@plus-ds/templates/Card';"), ['ds/no-deep-import']);
 });

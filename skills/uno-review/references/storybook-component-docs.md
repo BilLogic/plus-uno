@@ -36,5 +36,5 @@ Sidebar order and grouping are generated from
 - [`design-system/agent-views/components/index.md`](../../../design-system/agent-views/components/index.md) — generated component and container existence index
 - [`storybook.taxonomy.json`](../../../storybook.taxonomy.json) — sidebar taxonomy
 - [`storybook.md`](storybook.md) — story and `argTypes` review checklist
-- [`Button.mdx`](../../../design-system/src/components/forms-and-inputs/Button/Button.mdx) — reference component page
+- [`Button.mdx`](../../../design-system/src/components/buttons/Button/Button.mdx) — reference component page
 - [`ds-docs-layout.jsx`](../../../design-system/src/storybook-docs/ds-docs-layout.jsx) — docs layout primitives

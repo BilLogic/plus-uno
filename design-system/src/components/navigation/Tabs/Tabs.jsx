@@ -24,7 +24,7 @@ import { useMotionReduced } from '@/lib/motionPreference';
 import { usePageNarrow } from '@/lib/pageWidth';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import { RadioItem, Section } from '@/lib/menu';
-import DropdownMenu from '../../forms-and-inputs/DropdownMenu';
+import DropdownMenu from '../../buttons/DropdownMenu';
 import Icon from '../../images-and-icons/Icon';
 import CountTag from '../../labels/CountTag';
 import './Tabs.scss';

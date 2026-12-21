@@ -243,6 +243,142 @@
   status = 301
   force = true
 
+# On 2026-12-20 Containers became the first Components category (ADR-056), Buttons
+# and Progress and loading became categories, and several parts moved category:
+# each old docs id lands on its new page.
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-forms-and-inputs-button-button--docs" }
+  to = "/storybook/?path=/docs/components-buttons-button--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-forms-and-inputs-button-button-group--docs" }
+  to = "/storybook/?path=/docs/components-buttons-button-group--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-forms-and-inputs-button-close-button--docs" }
+  to = "/storybook/?path=/docs/components-buttons-close-button--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-forms-and-inputs-button-filter-button--docs" }
+  to = "/storybook/?path=/docs/components-buttons-filter-button--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-forms-and-inputs-button-footer-actions--docs" }
+  to = "/storybook/?path=/docs/components-buttons-footer-actions--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-forms-and-inputs-button-icon-button--docs" }
+  to = "/storybook/?path=/docs/components-buttons-icon-button--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-forms-and-inputs-button-link-button--docs" }
+  to = "/storybook/?path=/docs/components-buttons-link-button--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-forms-and-inputs-button-link-icon-button--docs" }
+  to = "/storybook/?path=/docs/components-buttons-link-icon-button--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-forms-and-inputs-button-split-button--docs" }
+  to = "/storybook/?path=/docs/components-buttons-split-button--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-forms-and-inputs-dropdown-menu--docs" }
+  to = "/storybook/?path=/docs/components-buttons-dropdown-menu--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-layout-and-structure-accordion-disabled--docs" }
+  to = "/storybook/?path=/docs/components-text-and-data-display-accordion-disabled--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-layout-and-structure-slide-content-escaping--docs" }
+  to = "/storybook/?path=/docs/components-text-and-data-display-slide-content-escaping--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-loading-progress-bar--docs" }
+  to = "/storybook/?path=/docs/components-progress-and-loading-progress-bar--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-loading-progress-ring--docs" }
+  to = "/storybook/?path=/docs/components-progress-and-loading-progress-ring--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-loading-skeleton--docs" }
+  to = "/storybook/?path=/docs/components-progress-and-loading-skeleton--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-loading-spinner--docs" }
+  to = "/storybook/?path=/docs/components-progress-and-loading-spinner--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-status-indicators-progress-indicator--docs" }
+  to = "/storybook/?path=/docs/components-progress-and-loading-progress-indicator--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-status-indicators-progress-tracker--docs" }
+  to = "/storybook/?path=/docs/components-progress-and-loading-progress-tracker--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-text-and-data-display-inline-edit--docs" }
+  to = "/storybook/?path=/docs/components-forms-and-inputs-inline-edit--docs"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-frame-frame--docs" }

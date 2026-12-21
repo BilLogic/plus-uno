@@ -7,8 +7,8 @@ import {
     PasswordInputControl,
     PasswordInputToggle,
 } from '@ui-sdk/react/password-input';
-import Button from '../Button/Button';
-import { IconButton } from '../IconButton/IconButton';
+import Button from '../../buttons/Button/Button';
+import { IconButton } from '../../buttons/IconButton/IconButton';
 import useFieldId from '../useFieldId';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps, useInlineEdit } from '@/lib/field';
 import { resolveLegacyProps } from '@/lib/legacyProps';

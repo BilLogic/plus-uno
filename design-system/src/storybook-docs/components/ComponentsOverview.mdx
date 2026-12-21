@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
+import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
+import taxonomy from '../../../../storybook.taxonomy.json';
+
+<Meta title="Components/Overview" />
+
+# Components
+
+Each component sits in one category, picked by its main job: what the part exists to do.
+
+<FoundationSection title="Categories">
+
+<DocsTable>
+<thead><tr><th>Category</th><th>The part exists to…</th></tr></thead>
+<tbody>
+{Object.entries(taxonomy.categoryJobs).map(([category, job]) => (
+    <tr key={category}><td>{category === 'Containers' ? <DocsLink id="components-containers-overview">Containers</DocsLink> : category}</td><td>{job}</td></tr>
+))}
+</tbody>
+</DocsTable>
+
+A part that changes stored data is an input; a part that only reorders or reveals is display.
+
+</FoundationSection>
+
+<FoundationSection title="AI components">
+
+The AI components (Prompt input, AI message, Suggestion and the rest) live under AI UI, beside the four ways people work with AI. Start at <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>.
+
+</FoundationSection>
+
+<FoundationSection title="Charts">
+
+Charts live under Data visualizations, picked by the question they answer.
+
+</FoundationSection>

@@ -57,7 +57,7 @@
         "design-system/src/components/utilities/ScrollBar/ScrollBar.scss|--radius-md": {
           "count": 1
         },
-        "design-system/src/components/loading/Skeleton/Skeleton.scss|--radius-md": {
+        "design-system/src/components/progress-and-loading/Skeleton/Skeleton.scss|--radius-md": {
           "count": 5
         },
         "design-system/src/components/messaging/Flag/Flag.scss|--radius-md": {
@@ -75,7 +75,7 @@
         "design-system/src/components/text-and-data-display/Code/Code.scss|--radius-md": {
           "count": 1
         },
-        "design-system/src/components/text-and-data-display/InlineEdit/InlineEdit.scss|--radius-md": {
+        "design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.scss|--radius-md": {
           "count": 1
         },
         "design-system/src/components/text-and-data-display/Table/Table.scss|--radius-md": {

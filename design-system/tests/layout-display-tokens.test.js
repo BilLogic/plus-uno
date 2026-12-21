@@ -30,7 +30,7 @@ const TARGETS = [
     { file: 'design-system/src/styles/main.scss', allowVisuallyHidden: true },
     { file: 'design-system/src/components/forms-and-inputs/Comment/Comment.scss' },
     { file: 'design-system/src/components/messaging/Spotlight/Spotlight.scss' },
-    { file: 'design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.scss' },
+    { file: 'design-system/src/components/progress-and-loading/ProgressTracker/ProgressTracker.scss' },
     { file: 'design-system/src/components/text-and-data-display/Carousel/Carousel.scss', allowContainerQuery: true },
 ];
 

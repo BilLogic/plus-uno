@@ -2,8 +2,8 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
-import DropdownMenu, { ButtonItem, LinkItem } from '../../forms-and-inputs/DropdownMenu';
-import IconButton from '../../forms-and-inputs/IconButton';
+import DropdownMenu, { ButtonItem, LinkItem } from '../../buttons/DropdownMenu';
+import IconButton from '../../buttons/IconButton';
 import './Breadcrumb.scss';
 
 /** From this many levels the middle folds behind a "…" menu. */

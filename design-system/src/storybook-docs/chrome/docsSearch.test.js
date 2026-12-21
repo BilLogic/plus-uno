@@ -4,8 +4,8 @@ import { parseComponentNames, buildDocsEntries, answerDocsQuery, findPage, resol
 const INDEX = {
     v: 5,
     entries: {
-        'components-forms-and-inputs-button-button--docs': { id: 'components-forms-and-inputs-button-button--docs', title: 'Forms and inputs/Button', name: 'Docs', type: 'docs' },
-        'components-forms-and-inputs-button-button--overview': { id: 'components-forms-and-inputs-button-button--overview', title: 'Forms and inputs/Button', name: 'Overview', type: 'story' },
+        'components-buttons-button--docs': { id: 'components-buttons-button--docs', title: 'Forms and inputs/Button', name: 'Docs', type: 'docs' },
+        'components-buttons-button--overview': { id: 'components-buttons-button--overview', title: 'Forms and inputs/Button', name: 'Overview', type: 'story' },
         'components-forms-and-inputs-checkbox-checkbox--overview': { id: 'components-forms-and-inputs-checkbox-checkbox--overview', title: 'Forms and inputs/Checkbox', name: 'Overview', type: 'story' },
         'patterns-frame--docs': { id: 'patterns-frame--docs', title: 'Components/Containers/Frame', name: 'Docs', type: 'docs' },
         'foundations-visual-color--docs': { id: 'foundations-visual-color--docs', title: 'Foundations/Visual/Color', name: 'Docs', type: 'docs' },
@@ -15,7 +15,7 @@ const INDEX = {
 const MD = `
 ## UI components (3)
 
-- [Button](../../src/components/forms-and-inputs/Button/index.md)
+- [Button](../../src/components/buttons/Button/index.md)
 - [Checkbox](../../src/components/forms-and-inputs/Checkbox/index.md)
 - [Tooltip](../../src/components/overlays/Tooltip/index.md)
 `;
@@ -37,7 +37,7 @@ describe('parseComponentNames', () => {
 describe('buildDocsEntries', () => {
     it('groups by title, preferring the docs page and falling back to a story', () => {
         const byTitle = Object.fromEntries(entries.map((e) => [e.title, e]));
-        expect(byTitle['Forms and inputs/Button']).toMatchObject({ id: 'components-forms-and-inputs-button-button--docs', type: 'docs', name: 'Button' });
+        expect(byTitle['Forms and inputs/Button']).toMatchObject({ id: 'components-buttons-button--docs', type: 'docs', name: 'Button' });
         expect(byTitle['Forms and inputs/Checkbox']).toMatchObject({ id: 'components-forms-and-inputs-checkbox-checkbox--overview', type: 'story' });
     });
     it('tolerates a missing index', () => {
@@ -50,7 +50,7 @@ describe('buildDocsEntries', () => {
 describe('answerDocsQuery', () => {
     it('links the docs page for an asked component name', () => {
         const reply = ask('How do I use Button?');
-        expect(reply.sources[0]).toEqual({ title: 'Button', href: '/?path=/docs/components-forms-and-inputs-button-button--docs', type: 'Docs page' });
+        expect(reply.sources[0]).toEqual({ title: 'Button', href: '/?path=/docs/components-buttons-button--docs', type: 'Docs page' });
     });
     it('matches case-insensitively', () => {
         expect(ask('checkbox').sources[0].title).toBe('Checkbox');
@@ -94,7 +94,7 @@ describe('findPage and resolvePageLinks', () => {
     const entries = [
         { title: 'Foundations/Visual/Color', name: 'Color', id: 'foundations-visual-color--docs', type: 'docs' },
         { title: 'AI UI/Foundations/Color', name: 'Color', id: 'ai-ui-foundations-color--docs', type: 'docs' },
-        { title: 'Components/Forms and inputs/Button/Button', name: 'Button', id: 'button--docs', type: 'docs' },
+        { title: 'Components/Buttons/Button', name: 'Button', id: 'button--docs', type: 'docs' },
         { title: 'Tag', name: 'Tag', id: null, type: null },
     ];
     it('matches the exact title first, then a title ending in it, then a name', () => {

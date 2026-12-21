@@ -412,10 +412,10 @@ test('a Screen folder that repeats its parent goes red, a component folder still
   assert.ok(messages(screen).some((m) => m.includes('repeats its parent')));
 
   const componentWrapper = fixture({
-    'design-system/src/components/forms-and-inputs/Button/Button.mdx':
+    'design-system/src/components/buttons/Button/Button.mdx':
       "import * as ButtonStories from './Button.stories.jsx';\n<Meta of={ButtonStories} />\n",
-    'design-system/src/components/forms-and-inputs/Button/Button.stories.jsx':
-      "export default {\n    title: 'Components/Forms and inputs/Button/Button',\n    tags: ['!dev', '!autodocs'],\n};\n",
+    'design-system/src/components/buttons/Button/Button.stories.jsx':
+      "export default {\n    title: 'Components/Buttons/Button',\n    tags: ['!dev', '!autodocs'],\n};\n",
   });
   assert.ok(messages(componentWrapper).some((m) => m.includes('Button.stories.jsx') && m.includes('wrapper')));
 });

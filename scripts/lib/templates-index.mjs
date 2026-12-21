@@ -81,7 +81,7 @@ export function renderTemplates(rows, { from, lookup, pageOf }) {
   }
   for (const r of rows.filter((row) => NOT_CONTAINERS.has(row.group))) {
     const answer = lookup(r.name);
-    out += `\n[\`${r.name}\`](${link(docOf(answer, r.name, pageOf))}) (\`${answer.import}\`) is not a container: its job is showing data, so it sits under ${r.group}. ${r.use}\n`;
+    out += `\n[\`${r.name}\`](${link(docOf(answer, r.name, pageOf))}) (\`${answer.import}\`) is a ${r.group} component, not a container. ${r.use}\n`;
   }
   return `${out}\n`;
 }

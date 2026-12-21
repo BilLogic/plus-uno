@@ -312,7 +312,7 @@ test('onConfirm is not a DOM event, onChange is', () => {
 
 test('propTypes enums are read off the real Button', () => {
   const source = fs.readFileSync(
-    path.join(REPO_ROOT, 'design-system/src/components/forms-and-inputs/Button/Button.jsx'),
+    path.join(REPO_ROOT, 'design-system/src/components/buttons/Button/Button.jsx'),
     'utf8',
   );
   const props = new Map(parsePropTypes(source, 'Button').map((p) => [p.name, p.enumValues]));

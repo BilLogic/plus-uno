@@ -729,9 +729,9 @@ describe("the source must have been read", () => {
 });
 
 describe("a GitHub file the turn read directly", () => {
-  const BUTTON = "https://github.com/BilLogic/plus-uno/blob/main/design-system/src/components/forms-and-inputs/Button/Button.jsx";
-  const BUTTON_PATH = "design-system/src/components/forms-and-inputs/Button/Button.jsx";
-  const STORYBOOK_BUTTON = "https://plus-uno.netlify.app/storybook/?path=/docs/components-forms-and-inputs-button-button--docs";
+  const BUTTON = "https://github.com/BilLogic/plus-uno/blob/main/design-system/src/components/buttons/Button/Button.jsx";
+  const BUTTON_PATH = "design-system/src/components/buttons/Button/Button.jsx";
+  const STORYBOOK_BUTTON = "https://plus-uno.netlify.app/storybook/?path=/docs/components-buttons-button--docs";
   // What github_read itself returns for the read: the real tool, on fake GitHub.
   const readResult = (repo: string, path: string, ref?: string) =>
     readGithub(
@@ -827,7 +827,7 @@ describe("a GitHub file the turn read directly", () => {
     const w = world({
       replies: [
         { text: "Reading the Button.", toolCalls: [{ name: "github_read", args: { path: BUTTON_PATH } }] },
-        { text: "It comes in small, medium and large (`design-system/src/components/forms-and-inputs/Button`)." },
+        { text: "It comes in small, medium and large (`design-system/src/components/buttons/Button`)." },
       ],
       toolResultFor: (name) => (name === "github_read" ? read : PRD_FOUND),
     });
@@ -880,11 +880,11 @@ describe("a GitHub file the turn read directly", () => {
 describe("a Storybook link the turn made up (#1563)", () => {
   const FILES = [
     "design-system/agent-views/components/index.md",
-    "design-system/src/components/forms-and-inputs/Button/index.md",
-    "design-system/src/components/forms-and-inputs/Button/Button.mdx",
-    "design-system/src/components/forms-and-inputs/Button/Button.stories.jsx",
+    "design-system/src/components/buttons/Button/index.md",
+    "design-system/src/components/buttons/Button/Button.mdx",
+    "design-system/src/components/buttons/Button/Button.stories.jsx",
   ];
-  const REAL = "https://plus-uno.netlify.app/storybook/?path=/docs/components-forms-and-inputs-button-button--docs";
+  const REAL = "https://plus-uno.netlify.app/storybook/?path=/docs/components-buttons-button--docs";
   const MADE_UP = "https://plus-uno.netlify.app/storybook/?path=/docs/components-forms-button--docs";
   const read = (path: string) =>
     readGithub(

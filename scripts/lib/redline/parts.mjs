@@ -43,7 +43,7 @@ export const PART_CLASSES = {
   sectionMessageContent: 'plus-section-message-content',
   // components/messaging/InlineMessage/InlineMessage.jsx: the compact trigger stays a 24 target.
   inlineMessageTrigger: 'plus-inline-message-trigger',
-  // components/forms-and-inputs/Button/Button.jsx and lib/field/FieldBox.jsx.
+  // components/buttons/Button/Button.jsx and lib/field/FieldBox.jsx.
   button: 'plus-btn',
   field: 'plus-field',
   // components/forms-and-inputs/Range/Range.jsx: the thumb ElevationUsage.mdx names as Raised.
