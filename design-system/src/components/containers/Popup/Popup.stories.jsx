@@ -205,6 +205,27 @@ const WIDTH_NOTES = {
 /** Auto, 3-col and 4-col at the 1024 screen, each held open under its own trigger. */
 export const WidthSteps = {
     name: 'Widths',
+    parameters: {
+        redline: {
+            accept: [
+                {
+                    rule: 'text-inset',
+                    selector: 'div > div > #popup-width-3-col',
+                    reason: 'The story shows the width steps side by side, so the widths and line counts differ on purpose.',
+                },
+                {
+                    rule: 'text-inset',
+                    selector: 'div > div > #popup-width-4-col',
+                    reason: 'The story shows the width steps side by side, so the widths and line counts differ on purpose.',
+                },
+                {
+                    rule: 'text-inset',
+                    selector: 'div > div > #popup-width-auto',
+                    reason: 'The story shows the width steps side by side, so the widths and line counts differ on purpose.',
+                },
+            ],
+        },
+    },
     render: () => (
         <ScrollStage width={WIDTHS_STAGE}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1.3fr', gap: 'var(--stack-xl) var(--inline-xl)' }}>

@@ -24,6 +24,7 @@ import {
     JOURNEY_LESSON_CONTENT,
 } from '../training/lessons/lessonFixtures.js';
 import { CERTIFICATE_EARNED_TODO_ITEMS } from '../home/fixtures.js';
+import { DAY_TILE_REDLINE_ACCEPT } from '@/screens/home/home/dayTileRedline.js';
 import { logIn, logOut, openSessions, walkSupervisor, walkTutor } from './AppFlow.play.js';
 import AppFlow from './AppFlow.jsx';
 
@@ -203,6 +204,11 @@ export const OpenTabs = {
 export const TestCloseSessionTabs = {
     name: 'Test: close session tabs',
     tags: TEST,
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     args: {
         hasAccepted: true,
         initialSignedIn: true,
@@ -1068,6 +1074,11 @@ export const TestTutorsModalsCoverTheFrame = {
 export const TestTutorWalksTheWholeApp = {
     name: 'Test: tutor walks the whole app',
     tags: TEST,
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     args: {
         hasAccepted: true,
     },
@@ -1084,6 +1095,11 @@ export const TestTutorWalksTheWholeApp = {
 export const TestClaimCertificateFromHome = {
     name: 'Test: claim the certificate from Home',
     tags: TEST,
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     args: {
         hasAccepted: true,
         homeTodoItems: CERTIFICATE_EARNED_TODO_ITEMS,
@@ -1130,6 +1146,11 @@ export const TestSupervisorWalksTheWholeApp = {
 export const TestTutorWalksReducedMotion = {
     name: 'Test: tutor walks the whole app under reduced motion',
     tags: TEST,
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     decorators: [
         (Story) => (
             <MotionPreferenceContext.Provider value={true}>

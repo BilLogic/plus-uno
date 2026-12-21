@@ -114,6 +114,25 @@ export const LeadingAndTrailing = () => (
     </div>
 );
 
+LeadingAndTrailing.parameters = {
+    redline: {
+        accept: [
+            {
+                rule: 'list-axes',
+                selector: '#storybook-root > div > div.plus-option-row.plus-option-row--option',
+                label: 'Lincoln Middle',
+                reason: 'These are tree rows, indented one step per level.',
+            },
+            {
+                rule: 'list-axes',
+                selector: '#storybook-root > div > div.plus-option-row.plus-option-row--option',
+                label: 'Linear equations',
+                reason: 'These are tree rows, indented one step per level.',
+            },
+        ],
+    },
+};
+
 LeadingAndTrailing.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const [parent, child] = canvas.getAllByRole('option');

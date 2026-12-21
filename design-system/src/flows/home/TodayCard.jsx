@@ -838,6 +838,7 @@ export const Next5DaysCard = ({
                                     {/* Tile or text-only */}
                                     {isToday ? (
                                         <div
+                                            className="plus-home-day-tile"
                                             style={{
                                                 inlineSize: '100%',
                                                 minBlockSize: 'var(--height-750)',
@@ -872,6 +873,7 @@ export const Next5DaysCard = ({
                                         </div>
                                     ) : hasFilledTile ? (
                                         <div
+                                            className="plus-home-day-tile"
                                             style={{
                                                 inlineSize: '100%',
                                                 minBlockSize: 'var(--height-750)',
@@ -906,6 +908,7 @@ export const Next5DaysCard = ({
                                     ) : (
                                         /* Canceled and free days: text only, as drawn */
                                         <div
+                                            className="plus-home-day-tile"
                                             style={{
                                                 inlineSize: '100%',
                                                 minBlockSize: 'var(--height-750)',
