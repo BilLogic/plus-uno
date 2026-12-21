@@ -309,7 +309,7 @@ import { Button } from '@/components';
 
 | Slot or prop | Holds |
 | --- | --- |
-| `open` | Whether the Modal is open. The parent owns it and sets it to false in `onClose`. `show` still works as an old name. |
+| `open` | Whether the Modal is open. The parent owns it and sets it to false in `onClose`. |
 | `title` · `onClose` · `onOpenChange` | The h1 and the Close icon button. `onOpenChange(false, details)` runs first with the `reason`, and `details.cancel()` keeps the Modal open. |
 | `width` | `4-col` · `6-col` · `8-col` · `10-col`. |
 | `body` | Text, a list, fields or a table. It scrolls past the cap. |
