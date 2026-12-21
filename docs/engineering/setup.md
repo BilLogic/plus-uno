@@ -105,15 +105,15 @@ Figma export → design-system/src/tokens/source/*.json → npm run generate:tok
 
 - The source JSON is exported through the Figma MCP, read-only: one file per
   collection (`spacing _ primitives.json`, `spacing _ foundations.json`,
-  `spacing _ layout.json`, `spacing _ templates.json`, `color _ templates.json`,
-  `typography.json`). Each is `{ modes, variables }`, and every variable
-  carries `id`, `name`, `resolvedType`, `valuesByMode` (aliases kept as
-  `VARIABLE_ALIAS`), `resolvedValuesByMode`, `scopes` and `codeSyntax`. A
-  variable's `codeSyntax.WEB` (`var(--pad-x-sm)`, say) is its CSS name, so the
+  `spacing _ layout.json`, `spacing _ components.json`, `typography.json`).
+  Each is `{ modes, variables }`, and every variable carries `id`, `name`,
+  `resolvedType`, `valuesByMode` (aliases kept as `VARIABLE_ALIAS`),
+  `resolvedValuesByMode`, `scopes` and `codeSyntax`. A variable's
+  `codeSyntax.WEB` (`var(--pad-x-sm)`, say) is its CSS name, so the
   generator refuses a variable without one instead of deriving a name. It
   writes `_scales.scss`, `_frame_layers.scss` and `_type.scss`.
-- The four-tier token ladder (semantics, templates, components, layers) and
-  motion generate the other direction, code → Figma, via
+- The three-tier token ladder (semantics, components, layers) and motion
+  generate the other direction, code → Figma, via
   `npm run generate:design-tokens` (ADR-038). `generate:tokens` filters out the
   ladder-owned names (`planOwnedTokens()` in `scripts/lib/tokens/retire.mjs`)
   when writing `_scales.scss` and `_frame_layers.scss`, so tokens the plan now
