@@ -556,6 +556,8 @@ export const RETIRED_RENAMES = {
   '--popup-width-sm': '--popup-width-3-col',
   '--popup-width-md': '--popup-width-4-col',
   '--popup-width-lg': '--popup-width-4-col',
+  '--dialog-body-ring-room': '--modal-body-ring-room',
+  '--dialog-max-height': '--modal-max-height',
 };
 
 /**
