@@ -244,13 +244,37 @@ test('the roots run Components, Patterns and AI UI, then Data visualizations, Sc
   assert.ok(!SITE_SECTIONS.includes('Tools'));
 });
 
+/** A fixture whose taxonomy also declares the Containers category, with Frame under it and Tag under Tags. */
+function fixtureWithContainers(files) {
+  const root = fixture(files);
+  const file = path.join(root, 'storybook.taxonomy.json');
+  const taxonomy = JSON.parse(fs.readFileSync(file, 'utf8'));
+  taxonomy.componentGroups = { Containers: ['Frame'], 'Forms and inputs': [], Tags: [] };
+  taxonomy.storySortOrder = taxonomy.storySortOrder.map((entry) => (Array.isArray(entry) && entry.includes('Forms and inputs') ? ['Containers', ['Frame', []], 'Forms and inputs', [], 'Tags', []] : entry));
+  fs.writeFileSync(file, JSON.stringify(taxonomy));
+  execFileSync('git', ['add', '-A'], { cwd: root });
+  return root;
+}
+
 test('a container page and a pattern page in their own roots are green', () => {
-  const root = fixture({
+  const root = fixtureWithContainers({
     'design-system/src/components/containers/Frame/Frame.stories.jsx': story('Components/Containers/Frame'),
     'design-system/src/storybook-docs/templates/Overview.mdx': '<Meta title="Components/Containers/Overview" />\n',
     'design-system/src/storybook-docs/patterns/Overview.mdx': '<Meta title="Patterns/Overview" />\n',
   });
   assert.deepEqual(messages(root), []);
+});
+
+test('a page that is also the folder of another story is red, except on a container page', () => {
+  const root = fixtureWithContainers({
+    'design-system/src/components/containers/Frame/Frame.stories.jsx': story('Components/Containers/Frame'),
+    'design-system/src/components/containers/Frame/Wide.stories.jsx': story('Components/Containers/Frame/Wide'),
+    'design-system/src/components/tags/Tag/Tag.stories.jsx': story('Components/Tags/Tag'),
+    'design-system/src/components/tags/Tag/Big.stories.jsx': story('Components/Tags/Tag/Big'),
+  });
+  const found = messages(root).filter((m) => m.includes('also the folder'));
+  assert.equal(found.length, 1, found.join('\n'));
+  assert.ok(found[0].includes('Tag.stories.jsx'));
 });
 
 test('a container page titled under Patterns, or a pattern page under Containers, goes red', () => {

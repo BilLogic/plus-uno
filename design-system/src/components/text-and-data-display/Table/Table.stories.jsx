@@ -3,9 +3,8 @@ import { expect, userEvent, within } from 'storybook/test';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 import Table, { TABLE_KINDS } from './Table';
-import Button from '../../buttons/Button';
+import { Button, StaticTable } from '@/components';
 import PlusEmptyState from '../../messaging/EmptyState';
-import StaticTable from '../StaticTable';
 
 const MEMBERS = [
     { id: 'jordan', name: 'Jordan Blake', role: 'Tutor', status: 'Active', sessions: 12 },

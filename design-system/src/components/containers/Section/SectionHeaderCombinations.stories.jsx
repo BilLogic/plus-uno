@@ -1,13 +1,6 @@
 import React from 'react';
 import { expect, within } from 'storybook/test';
-import Button from '../../buttons/Button';
-import DynamicTable from '../../text-and-data-display/DynamicTable';
-import FilterMenu from '../../forms-and-inputs/FilterMenu';
-import Heading from '../../text-and-data-display/Heading';
-import IconButton from '../../buttons/IconButton';
-import SearchField from '../../forms-and-inputs/SearchField';
-import Tabs from '../../navigation/Tabs';
-import Card from '../Card';
+import { Button, Card, DynamicTable, FilterMenu, Heading, IconButton, SearchField, Tabs } from '@/components';
 import Section from './';
 import { PageWidthContext } from '@/lib/pageWidth';
 import { FitStage } from '@/storybook-docs/lib/fit-stage.jsx';

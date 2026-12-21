@@ -227,8 +227,7 @@ A card's buttons hug the start of its footer. One action that goes somewhere is 
 From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#CommonActions`.
 
 ```jsx
-import { Button, TextField } from '@/components';
-import { Card } from '@/templates';
+import { Button, TextField, Card } from '@/components';
 
 function ActionsExample() {
     return (

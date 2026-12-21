@@ -1,21 +1,8 @@
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import Banner from '../../messaging/Banner';
-import Button from '../../buttons/Button';
-import EmptyState from '../../messaging/EmptyState';
-import FooterActions from '../../buttons/FooterActions';
-import PageHeader from '../../layout-and-structure/PageHeader';
-import SearchField from '../../forms-and-inputs/SearchField';
-import Sidebar from '../../navigation/Sidebar';
-import StaticTable from '../../text-and-data-display/StaticTable';
-import StatusTag from '../../tags/StatusTag';
-import TextField from '../../forms-and-inputs/TextField';
-import Frame from '../Frame';
+import { Banner, Button, EmptyState, FooterActions, Frame, PageHeader, PanelBody, PanelContainer, PanelFooter, PanelHeader, SearchField, Section, Sidebar, StaticTable, StatusTag, Table, TextField } from '@/components';
 import Page from './';
-import Section from '../Section';
-import Table from '../../text-and-data-display/Table';
 import { usePanelControl } from '../Frame/PanelControl';
-import { PanelBody, PanelContainer, PanelFooter, PanelHeader } from '../Panel';
 import { FitStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
 

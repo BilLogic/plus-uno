@@ -125,8 +125,8 @@ test('a Screen lists its own components and the templates with the Flow frame\'s
   const one = screenNamed(flow, 'One');
   const another = screenNamed(flow, 'Another');
   // Own file and a local import of it; never a fixtures or play file, nor the Flow frame's components.
-  assert.deepEqual(one.templates, ['Frame', 'Page']);
-  assert.deepEqual(one.components, ['Table', 'TextField']);
+  assert.deepEqual(one.templates, ['Frame', 'Page', 'Table']);
+  assert.deepEqual(one.components, ['TextField']);
   assert.deepEqual(another.templates, ['Frame', 'Modal', 'Page']);
   assert.deepEqual(another.components, ['Button']);
   assert.equal(one.source, `${DIR}/OneStep.jsx`);
@@ -207,7 +207,7 @@ export default () => <Table />;
 `,
   });
   assert.deepEqual(flow.frame.templates, ['Frame', 'Page']);
-  assert.deepEqual(flow.frame.components, ['Button', 'FooterActions', 'Table']);
+  assert.deepEqual(flow.frame.components, ['Button', 'FooterActions']);
   assert.match(renderFlowView(flow), /main template `Frame`/);
 });
 

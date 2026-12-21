@@ -631,12 +631,12 @@ test('ds/table-head-shape: a list of columns as a table head fails; `{ cells }` 
     .filter((f) => f.rule === 'ds/table-head-shape');
 
   const literal = shape("<DynamicTable label=\"Queue\" head={[{ key: 'name', content: 'Name' }]} rows={[]} />");
-  assert.deepEqual(literal.map((f) => [f.rule, f.level, f.line]), [['ds/table-head-shape', 'fail', 3]]);
+  assert.deepEqual(literal.map((f) => [f.rule, f.level, f.line]), [['ds/table-head-shape', 'fail', 2]]);
   assert.match(literal[0].message, /DynamicTable/);
   assert.match(literal[0].fix, /head=\{\{ cells: \[\.\.\.\] \}\}/);
 
   const bound = shape("const HEAD = [\n  { key: 'name', content: 'Name' },\n];\n<DynamicTable label=\"Queue\" head={HEAD} rows={[]} />");
-  assert.deepEqual(bound.map((f) => [f.rule, f.line]), [['ds/table-head-shape', 6]]);
+  assert.deepEqual(bound.map((f) => [f.rule, f.line]), [['ds/table-head-shape', 5]]);
   assert.match(bound[0].fix, /head=\{\{ cells: \[\.\.\.\] \}\}/);
   assert.match(bound[0].fix, /cells: HEAD/);
 
@@ -691,7 +691,7 @@ test('ds/frame-sidebar: a default Frame with no sidebar is flagged; a sidebar, a
     .filter((f) => f.rule === 'ds/frame-sidebar');
 
   const missing = frame('<Frame>\n  <PageHeader title="Sessions" />\n</Frame>');
-  assert.deepEqual(missing.map((f) => [f.rule, f.level, f.line]), [['ds/frame-sidebar', RULES['ds/frame-sidebar'].level, 3]]);
+  assert.deepEqual(missing.map((f) => [f.rule, f.level, f.line]), [['ds/frame-sidebar', RULES['ds/frame-sidebar'].level, 2]]);
   assert.match(missing[0].message, /Frame/);
   assert.match(missing[0].fix, /sidebar=\{<Sidebar user="tutor" activeId="home" \/>\}/);
   // Through an alias, and with other props set.

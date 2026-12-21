@@ -45,6 +45,13 @@ test('every component on the allow-list or in the registry passes', () => {
   assert.deepEqual(run({ repoRoot: root, index: INDEX, registry: [row('Popup')] }), []);
 });
 
+test('a container listed as a component passes on its template-tier row and fails with none', () => {
+  const root = scratch(['Button']);
+  const withFrame = INDEX.replace('- Logo', '- [Frame](../x/Frame/index.md)\n- Logo');
+  assert.ok(!run({ repoRoot: root, index: withFrame, registry: [row('Popup'), { ...row('Frame'), tier: 'template' }] }).some((x) => /Frame/.test(x.message)));
+  assert.match(run({ repoRoot: root, index: withFrame, registry: [row('Popup')] }).map((x) => x.message).join('\n'), /Frame is not in the registry/);
+});
+
 test('a component in neither fails', () => {
   const root = scratch(['Button']);
   const f = run({ repoRoot: root, index: INDEX, registry: [] });

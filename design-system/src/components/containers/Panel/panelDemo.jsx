@@ -1,13 +1,6 @@
 import React, { useState } from 'react';
 
-import Button from '../../buttons/Button';
-import EmptyState from '../../messaging/EmptyState';
-import Heading from '../../text-and-data-display/Heading';
-import StaticTable from '../../text-and-data-display/StaticTable';
-import StatusTag from '../../tags/StatusTag';
-import TextArea from '../../forms-and-inputs/TextArea';
-import TextField from '../../forms-and-inputs/TextField';
-import Section from '../Section';
+import { Button, EmptyState, Heading, Section, StaticTable, StatusTag, TextArea, TextField } from '@/components';
 import { PanelBody, PanelCloseAction, PanelContainer, PanelDownAction, PanelFooter, PanelHeader, PanelMoreAction, PanelSubheader, PanelUpAction } from './';
 import { BrowserWindow } from '@/storybook-docs/lib/template-page.jsx';
 import { InAppFrame } from '@/storybook-docs/lib/template-demo.jsx';

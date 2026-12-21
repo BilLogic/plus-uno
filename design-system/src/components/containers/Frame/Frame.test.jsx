@@ -5,9 +5,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import Breadcrumb from '../../navigation/Breadcrumb';
-import DropdownMenu, { ButtonItem } from '../../buttons/DropdownMenu';
-import { PanelOverlay } from '../Panel';
+import { Breadcrumb, ButtonItem, DropdownMenu, PanelOverlay } from '@/components';
 import { reportTooltipEscape } from '@/lib/overlay';
 import { ComponentExample, exampleSlug } from '@/storybook-docs/ds-docs-layout.jsx';
 import { TypeCard } from '@/storybook-docs/lib/template-page.jsx';

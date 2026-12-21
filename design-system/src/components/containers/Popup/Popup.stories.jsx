@@ -1,9 +1,7 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import Button from '../../buttons/Button';
-import { ButtonItem } from '../../buttons/DropdownMenu';
-import Popup, { POPUP_WIDTH_PX } from '../../overlays-and-layering/Popup';
+import { Button, ButtonItem, POPUP_WIDTH_PX, Popup } from '@/components';
 import { ScrollStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { LiveAnatomy } from '@/storybook-docs/lib/template-page.jsx';
 import { fitsCanvas, leadersCrossNoOtherPart, markersLevelWithParts } from '@/storybook-docs/lib/anatomy-asserts.js';

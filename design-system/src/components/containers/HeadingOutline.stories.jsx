@@ -2,14 +2,7 @@ import React from 'react';
 import { expect, within } from 'storybook/test';
 
 import DropdownMenu, { ButtonItem, DropdownMenuSection as MenuSection } from '../buttons/DropdownMenu';
-import Popup from '../overlays-and-layering/Popup';
-import StaticTable from '../text-and-data-display/StaticTable';
-import Flag from '../messaging/Flag';
-import Button from '../buttons/Button';
-import Modal from './Modal';
-import Card from './Card';
-import Section from './Section';
-import Page from './Page';
+import { Button, Card, Flag, Modal, Page, Popup, Section, StaticTable } from '@/components';
 
 /**
  * Headings step down one size per nesting level, and their tags follow the

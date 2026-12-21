@@ -44,7 +44,7 @@ test('a template the facts hold and the list leaves out fails', () => {
 test('rendering takes the import line and the doc from the facts', () => {
   const out = renderTemplates([row('Frame', 'Templates'), row('Card')], { from: 'design-system/agent-views/components', lookup, pageOf: () => null });
   assert.match(out, /^## Containers: start a page, section, card or overlay here/m);
-  assert.match(out, /\| Templates \| \[`Frame`\]\(\.\.\/\.\.\/\.\.\/p\/Frame\.mdx\) \| `import \{ Frame \} from '@\/templates';` \| x \|/);
+  assert.match(out, /\| Templates \| \[`Frame`\]\(\.\.\/\.\.\/\.\.\/p\/Frame\.mdx\) \| `import \{ Frame \} from '@\/components';` \| x \|/);
   assert.match(out, /\| Card \| \[`Card`\]/);
 });
 
@@ -57,7 +57,7 @@ test('rows of one group print the group once, and a template whose facts say com
   });
   assert.match(out, /\| Shell \| \[`Frame`\]/);
   assert.match(out, /\| Blocks \| \[`Card`\]/);
-  assert.match(out, /\|\s+\| \[`Popup`\]\(\.\.\/\.\.\/src\/templates\/Popup\/Popup\.mdx\)/);
+  assert.match(out, /\|\s+\| \[`Popup`\]\(\.\.\/\.\.\/src\/components\/containers\/Popup\/Popup\.mdx\)/);
 });
 
 test('each committed row reads as its page first line, and the groups are the three container groups plus Data display', async () => {

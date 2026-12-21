@@ -121,6 +121,13 @@ export function componentList(root) {
     const flat = !doc.endsWith('/index.md');
     out.push({ name: m[1], dir: flat ? null : path.posix.dirname(doc), main: flat ? doc.replace(/\.md$/, '.jsx') : null });
   }
+  // The containers and Table are listed in the index's Containers section, by their page (`<Name>.mdx` in the part's folder).
+  const listed = new Set(out.map((c) => c.name));
+  for (const m of read(root, COMPONENT_INDEX).matchAll(/^(?:\|[^|\n]*\|\s*)?\[`(\w+)`\]\(\.\.\/\.\.\/(src\/[^)]+\.mdx)\)/gm)) {
+    if (listed.has(m[1])) continue;
+    listed.add(m[1]);
+    out.push({ name: m[1], dir: path.posix.dirname(path.posix.join('design-system', m[2])), main: null });
+  }
   return out;
 }
 
@@ -204,7 +211,7 @@ export function ownerOf(file, units, foundation) {
   return units.find((c) => c.dir && file.startsWith(`${c.dir}/`))?.name ?? units.find((c) => c.main === file || c.files?.includes(file))?.name ?? null;
 }
 
-/** Containers live in components/containers/ now and are returned by componentList(root). */
+/** Containers live in components/containers/ now and are returned by componentList(root), from the index's Containers section. */
 export function templateList() {
   return [];
 }

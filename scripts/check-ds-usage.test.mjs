@@ -103,7 +103,7 @@ test('Flow and Screen shelf stories are held to full rules; docs demos stay Fram
 
 test('DS styles are in scope and raw motion fails while semantic motion passes', () => {
   const ctx = contextOf(REPO_ROOT);
-  for (const kind of ['components', 'templates']) {
+  for (const kind of ['components', 'components/containers']) {
     const file = `design-system/src/${kind}/Example/Example.scss`;
     assert.ok(inScope(file));
     for (const declaration of [
@@ -205,7 +205,7 @@ test('MDX examples and reference-screen stories use the same placement checker',
 export default { tags: ['reference-screen'] };
 export const Queue = { render: () => <Page><Banner>Heads up</Banner><PageHeader title="Queue" /></Page> };`);
     const found = escapes(root, [mdx, story], ROOT).filter((f) => f.rule === 'ds/placement');
-    assert.deepEqual(found.map((f) => [f.file, f.line, f.level]), [[mdx, 4, 'warn'], [story, 4, 'warn']]);
+    assert.deepEqual(found.map((f) => [f.file, f.line, f.level]), [[mdx, 4, 'warn'], [story, 3, 'warn']]);
     assert.ok(inScope(mdx));
     assert.ok(inScope(story));
     assert.ok(found.every((f) => /banner/.test(f.fix)));

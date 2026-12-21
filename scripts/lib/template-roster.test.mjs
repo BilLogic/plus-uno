@@ -95,6 +95,7 @@ test('titles name the template by their second segment, and only a visible neste
 
 test('THE COMMITTED LAYERS agree on the seven containers (Table is in the barrel, not the roster)', () => {
   const model = readRoster(REPO_ROOT);
-  assert.deepEqual(model.roster, EIGHT.filter((n) => n !== 'Table'));
+  // The roster follows the barrel's alphabetical export order now, so the names are compared as sets.
+  assert.deepEqual([...model.roster].sort(), EIGHT.filter((n) => n !== 'Table').sort());
   assert.deepEqual(checkRoster(model), []);
 });

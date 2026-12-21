@@ -72,9 +72,8 @@ export function checkTemplates(rows, { lookup, exists, required, pageOf }) {
 export function renderTemplates(rows, { from, lookup, pageOf }) {
   const link = (doc) => path.relative(from, doc).split(path.sep).join('/');
   let out = `## Containers: start a page, section, card or overlay here\n\n`;
-  out += `A container holds and arranges other components: it owns the frame (fill, pad, radius, elevation) and leaves you slots to fill. `;
-  out += `Build a page or a container from these before writing a \`div\` with its own flex or grid. `;
-  out += `Each one's props are on its page (linked) and in its source.\n\n`;
+  out += `A container holds and arranges other components: it owns the frame and leaves you slots to fill. `;
+  out += `Build a page or a container from these before writing a \`div\` with its own flex or grid.\n\n`;
   out += `| Group | Name | Import | Reach for it when |\n|---|---|---|---|\n`;
   let group = null;
   for (const r of rows.filter((row) => !NOT_CONTAINERS.has(row.group))) {

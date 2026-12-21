@@ -124,8 +124,8 @@ test('coverage follows fixture titles and taxonomy sources, including attached p
     fs.writeFileSync(path.join(root, file), text);
   }
   assert.deepEqual(coveredPages(root), [
+    { file: 'design-system/src/components/containers/New.mdx', id: 'components-containers-new-page' },
     { file: 'design-system/src/storybook-docs/patterns/New.mdx', id: 'patterns-new-pattern' },
     { file: 'design-system/src/styles/New.mdx', id: 'foundations-new-foundation' },
-    { file: 'design-system/src/components/containers/New.mdx', id: 'components-containers-new-page' },
   ]);
 });

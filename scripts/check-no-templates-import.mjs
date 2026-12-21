@@ -27,6 +27,8 @@ export { REPO_ROOT };
 export const HISTORICAL_EXEMPTIONS = Object.freeze({
   'docs/evals/ds-usage-ledger.jsonl': 'historical eval ledger recording pre-move runs verbatim',
   'docs/knowledge/changelog.md': 'historical changelog recording past harness entries',
+  'scripts/check-no-templates-import.mjs': 'this check names the retired alias and folder it forbids',
+  'scripts/check-no-templates-import.test.mjs': 'the test plants the retired alias to see the check fail',
 });
 
 const SEARCHED = /\.(?:jsx?|tsx?|mjs|cjs|mdx?|scss|css|sh|json|jsonl|ts|yml|yaml|html)$/;

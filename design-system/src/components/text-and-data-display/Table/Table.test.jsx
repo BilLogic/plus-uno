@@ -2,7 +2,7 @@ import React from 'react';
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import Table, { TABLE_KINDS } from './Table';
-import StaticTable from '../StaticTable';
+import { StaticTable } from '@/components';
 
 const staticProps = {
     headers: ['Name', 'Role'],

@@ -2,16 +2,11 @@ import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 // Module paths rather than the barrels, so the rest stays light.
-import Card from './Card';
+import { Card, Dialog, Modal, Page, Section, StaticTable } from '@/components';
 import DropdownMenu from '@/components/buttons/DropdownMenu';
 import { ButtonItem, Section as MenuSection } from '@/lib/menu';
 import PageHeader from '@/components/layout-and-structure/PageHeader';
 import Sidebar from '@/components/navigation/Sidebar';
-import Dialog from '../messaging/Dialog';
-import StaticTable from '../text-and-data-display/StaticTable';
-import Modal from './Modal';
-import Section from './Section';
-import Page from './Page';
 
 /**
  * Heading tags follow nesting: one h1 per page, sections h2, subsections h3,

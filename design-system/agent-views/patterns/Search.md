@@ -178,8 +178,7 @@ From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#Search`
 
 ```jsx
 import { useState } from 'react';
-import { SearchField } from '@/components';
-import { Section } from '@/templates';
+import { SearchField, Section } from '@/components';
 
 function SearchExample() {
     const [query, setQuery] = useState('');

@@ -5,7 +5,7 @@ import { resolveStyleSource } from './style-sources.mjs';
 const files = [
   'components/buttons/Button/Button.scss',
   'components/text-and-data-display/Table/Table.scss',
-  'components/containers/Table/Table.scss',
+  'dataviz/Table/Table.scss',
   'lib/field/FieldBox.scss',
   'styles/_state.scss',
 ];
@@ -27,7 +27,7 @@ test('a renamed file is not found', () => {
 
 test('a shared name needs its folder', () => {
   assert.throws(() => resolveStyleSource(files, 'Table.scss'), /matches 2 style files/);
-  assert.equal(resolveStyleSource(files, 'components/containers/**/Table.scss'), 'components/containers/Table/Table.scss');
+  assert.equal(resolveStyleSource(files, 'dataviz/**/Table.scss'), 'dataviz/Table/Table.scss');
   assert.throws(() => resolveStyleSource(files, 'Table/Table.scss'), /matches 2 style files/);
   assert.equal(resolveStyleSource(files, 'components/**/Table.scss'), files[1]);
   const moved = files.map((f) => f.replace('text-and-data-display', 'data'));

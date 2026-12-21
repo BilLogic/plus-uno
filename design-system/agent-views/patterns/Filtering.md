@@ -159,7 +159,7 @@ From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#Filteri
 
 ```jsx
 import { useState } from 'react';
-import { Section } from '@/templates';
+import { Section } from '@/components';
 
 function QuickFilterExample() {
     const [status, setStatus] = useState('All');

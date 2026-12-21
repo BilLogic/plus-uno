@@ -178,8 +178,7 @@ An illustration for a full view a person meets once, such as a new tutor's first
 From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#Empty`.
 
 ```jsx
-import { Button, EmptyState, StaticTable } from '@/components';
-import { Table } from '@/templates';
+import { Button, EmptyState, StaticTable, Table } from '@/components';
 
 function EmptyExample() {
     return (
