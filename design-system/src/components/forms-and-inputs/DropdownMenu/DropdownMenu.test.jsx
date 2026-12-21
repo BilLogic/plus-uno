@@ -20,7 +20,7 @@ describe('DropdownMenu in a Modal', () => {
     it('mounts the opened menu inside the Modal blanket', async () => {
         const user = userEvent.setup();
         render(
-            <Modal show title="Actions dialog">
+            <Modal open title="Actions dialog">
                 <DropdownMenu trigger={<Button>Actions</Button>} testId="actions-menu">
                     <ButtonItem>Rename</ButtonItem>
                 </DropdownMenu>
@@ -366,7 +366,7 @@ describe('DropdownMenu open state', () => {
                     <DropdownMenu trigger={<Button>Actions</Button>} onOpenChange={onOpenChange} testId="actions-menu">
                         <ButtonItem closeOnSelect={false} onClick={() => setShow(true)}>Details</ButtonItem>
                     </DropdownMenu>
-                    <Modal show={show} title="Details dialog" onClose={() => setShow(false)}>
+                    <Modal open={show} title="Details dialog" onClose={() => setShow(false)}>
                         <Button>Inside dialog</Button>
                     </Modal>
                 </>

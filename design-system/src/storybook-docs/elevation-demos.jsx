@@ -1024,7 +1024,7 @@ export const ClipDemo = () => {
                                 title="Session 12"
                                 placement="bottom"
                                 triggerType="manual"
-                                show
+                                open
                                 rootClose={false}
                                 initialFocus={false}
                             >
@@ -1125,7 +1125,7 @@ export const ContrastDemo = () => {
                         title="Popup"
                         placement="bottom-start"
                         triggerType="manual"
-                        show
+                        open
                         rootClose={false}
                         initialFocus={false}
                     >

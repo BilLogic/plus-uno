@@ -65,7 +65,7 @@ export const PopupWidths = () => {
                     id={id}
                     width={width}
                     triggerType="manual"
-                    show={open}
+                    open={open}
                     placement="bottom-start"
                     title="Session notes"
                     trigger={<Button>{`Popup ${width}`}</Button>}
@@ -131,7 +131,7 @@ export const PopupLayers = () => {
                 <Popup
                     id="pf-popup-modal"
                     triggerType="manual"
-                    show={open}
+                    open={open}
                     placement="bottom-start"
                     title="In a modal"
                     trigger={<Button>Modal popup</Button>}
@@ -209,7 +209,7 @@ export const TooltipSize = () => {
         <div style={{ position: 'fixed', top: '48px', left: 0 }}>
             <Tooltip
                 id="pf-tooltip"
-                show={open}
+                open={open}
                 placement="bottom"
                 text="Copies the session link so you can paste it into a message to the student's family"
             >

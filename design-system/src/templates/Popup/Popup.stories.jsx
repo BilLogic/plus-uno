@@ -213,7 +213,7 @@ export const WidthSteps = {
                         {(mount) => (
                             <Popup
                                 id={`popup-width-${width}`}
-                                show
+                                open
                                 triggerType="manual"
                                 container={mount}
                                 width={width}

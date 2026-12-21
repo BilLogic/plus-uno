@@ -84,7 +84,7 @@ export const ManualIgnoresRootClose = () => (
             trigger={<Button appearance="primary" text="Pinned" />}
             title="Pinned"
             triggerType="manual"
-            show
+            open
         >
             Stays until the caller says otherwise.
         </Popup>
@@ -166,7 +166,7 @@ const RaisedModal = () => {
                 <Button text="Clear chat" onClick={() => setOpen(true)} />
             </Popup>
             <Modal
-                show={open}
+                open={open}
                 title="Clear this chat?"
                 body="The popup stays open under this Modal."
                 primaryButton={{ text: 'Done', onClick: () => setOpen(false) }}

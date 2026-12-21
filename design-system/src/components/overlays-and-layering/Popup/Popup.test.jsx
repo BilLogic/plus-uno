@@ -103,7 +103,7 @@ describe('Popup', () => {
         const user = userEvent.setup();
         const onModalClose = vi.fn();
         render(
-            <Modal show title="Outer modal" onClose={onModalClose}>
+            <Modal open title="Outer modal" onClose={onModalClose}>
                 <Popup trigger={<Button text="Pinned" />} title="Pinned popup" triggerType="manual" open>
                     <button type="button">Inside pinned</button>
                 </Popup>
@@ -124,7 +124,7 @@ describe('Popup', () => {
         function ModalWithPopup() {
             const [modalOpen, setModalOpen] = useState(true);
             return (
-                <Modal show={modalOpen} title="Outer modal" onClose={() => setModalOpen(false)}>
+                <Modal open={modalOpen} title="Outer modal" onClose={() => setModalOpen(false)}>
                     <Popup trigger={<Button text="Inner" />} title="Inner popup">
                         <button type="button">Popup action</button>
                     </Popup>
@@ -199,7 +199,7 @@ describe('Popup', () => {
                     <Popup trigger={<Button text="Chat" />} title="AI chat">
                         <Button text="Clear chat" onClick={() => setModalOpen(true)} />
                     </Popup>
-                    <Modal show={modalOpen} title="Confirm clear" onClose={() => setModalOpen(false)}>
+                    <Modal open={modalOpen} title="Confirm clear" onClose={() => setModalOpen(false)}>
                         <p>Are you sure?</p>
                     </Modal>
                 </>

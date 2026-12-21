@@ -151,7 +151,7 @@ export const webAppSourceSnippets = {
     ]),
     modal: snippet([
         '<Modal',
-        '  show',
+        '  open',
         '  inline',
         '  title="Modal title"',
         '  body="Modal body text goes here."',
@@ -211,7 +211,7 @@ export const webAppSourceSnippets = {
         '<Tooltip',
         '  text="Tooltip text"',
         '  placement="top"',
-        '  show',
+        '  open',
         '>',
         '  <Button appearance="primary" text="Hover me" />',
         '</Tooltip>'

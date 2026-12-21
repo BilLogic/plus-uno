@@ -369,7 +369,7 @@ const unexcusedTitle = (count) => `Mark ${count} call-off${count === 1 ? '' : 's
  */
 export const UnexcusedModal = ({ requests, onConfirm, onCancel }) => (
     <Modal
-        show
+        open
         inline
         screenWidth="100%"
         screenHeight="100%"

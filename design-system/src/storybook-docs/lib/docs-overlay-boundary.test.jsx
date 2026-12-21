@@ -27,13 +27,13 @@ describe('DocsOverlayBoundary', () => {
                 </DocsOverlayBoundary>
 
                 <DocsOverlayBoundary>
-                    <Popup trigger={<Button text="Details" />} title="Session 12" placement="bottom" triggerType="manual" show>
+                    <Popup trigger={<Button text="Details" />} title="Session 12" placement="bottom" triggerType="manual" open>
                         Ran over.
                     </Popup>
                 </DocsOverlayBoundary>
 
                 <DocsOverlayBoundary>
-                    <Tooltip text="Opens notes" placement="bottom" show>
+                    <Tooltip text="Opens notes" placement="bottom" open>
                         <Button text="Notes" />
                     </Tooltip>
                 </DocsOverlayBoundary>

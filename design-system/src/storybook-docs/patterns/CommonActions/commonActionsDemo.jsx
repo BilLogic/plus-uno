@@ -130,7 +130,7 @@ export const Copy = ({ held = false }) => {
     return (
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--stack-md)', padding: 'var(--page-pad)', paddingBlockStart: 'calc(var(--page-pad) * 2)' }}>
             <span style={{ ...typeStyle('body-default'), color: 'var(--ds-text)' }}>plus.org/join/algebra-b</span>
-            <Tooltip text="Copied" placement="top" show={copied ? true : undefined}>
+            <Tooltip text="Copied" placement="top" open={copied ? true : undefined}>
                 <IconButton icon="copy" label="Copy" appearance="subtle" isTooltipDisabled onClick={() => setCopied(true)} />
             </Tooltip>
         </div>

@@ -924,7 +924,7 @@ export const TutorsPageBody = ({
             {isExportModalOpen && (
                 <FrameModalLayer onClose={handleCloseExportModal} initialFocus={primaryButtonOf}>
                     <Modal
-                        show
+                        open
                         inline
                         screenWidth="100%"
                         screenHeight="100%"

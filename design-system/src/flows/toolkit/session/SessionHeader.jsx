@@ -72,8 +72,8 @@ const SessionHeader = ({ title, requestedAt = null, onRequestLead }) => {
                     )}
                     <Popup
                         anchor={row}
-                        show={helpOpen}
-                        onToggle={(next) => { if (!next) closeHelp(); }}
+                        open={helpOpen}
+                        onOpenChange={(next) => { if (!next) closeHelp(); }}
                         placement="bottom-start"
                         title="Need help?"
                     >

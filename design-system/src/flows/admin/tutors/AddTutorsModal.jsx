@@ -563,7 +563,7 @@ export default function AddTutorsModal({
 
     return (
         <Modal
-            show={show}
+            open={show}
             inline={inline}
             screenWidth={screenWidth}
             screenHeight={screenHeight}

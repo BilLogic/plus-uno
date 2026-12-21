@@ -174,7 +174,7 @@ export const Overview = {
                     trigger={<Button type="button" text="Session details" appearance="primary" />}
                     title="Session 12"
                     placement="bottom"
-                    defaultShow
+                    defaultOpen
                 >
                     Math · Fractions and unit rates with Jordan T. (45 min).
                 </Popup>

@@ -54,7 +54,7 @@ const SubmittedModal = ({ session, flowAnswers, leaveLabel, onEdit, onLeave }) =
     return (
         <div style={{ position: 'absolute', inset: 0, zIndex: 'var(--layer-blanket)' }}>
             <Modal
-                show
+                open
                 inline
                 screenWidth="100%"
                 screenHeight="100%"

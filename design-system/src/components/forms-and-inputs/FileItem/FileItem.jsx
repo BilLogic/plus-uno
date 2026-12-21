@@ -243,8 +243,8 @@ const FileItem = ({
                 <Popup
                     title={confirmTitle}
                     placement="bottom-end"
-                    show={confirmOpen}
-                    onToggle={setConfirmOpen}
+                    open={confirmOpen}
+                    onOpenChange={setConfirmOpen}
                     trigger={(
                         <IconButton
                             icon="trash-can"

@@ -219,7 +219,7 @@ export const FormInModal = ({ initial, server, sendingForever, marked, sending, 
             {confirming ? (
                 <Modal
                     inline
-                    show
+                    open
                     screenWidth={SCREEN.width}
                     screenHeight={screenHeight}
                     width="6-col"
@@ -239,7 +239,7 @@ export const FormInModal = ({ initial, server, sendingForever, marked, sending, 
             ) : (
                 <Modal
                     inline
-                    show
+                    open
                     screenWidth={SCREEN.width}
                     screenHeight={screenHeight}
                     width="8-col"

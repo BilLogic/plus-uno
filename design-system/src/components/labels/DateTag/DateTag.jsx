@@ -136,7 +136,7 @@ export const DateTag = ({
             </button>
         );
         return (
-            <Popup trigger={trigger} placement="bottom-start" show={open} onToggle={setOpen}>
+            <Popup trigger={trigger} placement="bottom-start" open={open} onOpenChange={setOpen}>
                 {menu}
             </Popup>
         );
