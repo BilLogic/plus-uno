@@ -31,7 +31,7 @@ describe('Radio', () => {
         expect(new Set(ids).size).toBe(ids.length);
     });
 
-    it('supports legacy props, onCheckedChange, form submit, required blocking, reset, invalid, and readOnly focus without change', async () => {
+    it('supports onCheckedChange, the deprecated onChange, form submit, required blocking, reset, invalid, and readOnly focus without change', async () => {
         const user = userEvent.setup();
         const onCheckedChange = vi.fn();
         const onLegacyChange = vi.fn();

@@ -165,7 +165,7 @@ describe('Accordion — interaction and disclosure', () => {
         expect(within(region).getByText('Notes from the session.')).toBeInTheDocument();
     });
 
-    it('supports legacy activeKey, defaultActiveKey, eventKey, and onSelect', async () => {
+    it('supports the deprecated activeKey, defaultActiveKey, eventKey, and onSelect', async () => {
         const user = userEvent.setup();
         const onSelect = vi.fn();
         render(

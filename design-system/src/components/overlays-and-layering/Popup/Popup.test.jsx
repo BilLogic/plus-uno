@@ -60,7 +60,7 @@ describe('Popup', () => {
         await screen.findByRole('dialog', { name: 'Session 12' });
     });
 
-    it('supports controlled, defaultOpen, and legacy prop names with new winning', async () => {
+    it('supports controlled and defaultOpen; the deprecated show and defaultShow still work, and open wins over show', async () => {
         const onOpenChange = vi.fn();
         const onToggle = vi.fn();
         const { rerender } = render(
@@ -97,6 +97,20 @@ describe('Popup', () => {
             </Popup>,
         );
         await screen.findByRole('dialog', { name: 'Defaulted' });
+
+        render(
+            <Popup trigger={<Button text="Shown" />} title="Shown alone" show>
+                Body
+            </Popup>,
+        );
+        await screen.findByRole('dialog', { name: 'Shown alone' });
+
+        render(
+            <Popup trigger={<Button text="Default shown" />} title="Default shown alone" defaultShow>
+                Body
+            </Popup>,
+        );
+        await screen.findByRole('dialog', { name: 'Default shown alone' });
     });
 
     it('manual ignores Escape and outside press, and lets a Modal behind close on Escape', async () => {

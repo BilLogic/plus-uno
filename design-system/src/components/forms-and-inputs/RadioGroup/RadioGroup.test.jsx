@@ -29,7 +29,7 @@ const tileOptions = [
 ];
 
 describe('RadioGroup', () => {
-    it('supports numeric values, null unanswered value, onValueChange, and legacy props', async () => {
+    it('supports numeric values, null unanswered value, onValueChange, and the deprecated onChange', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();
         const onLegacyChange = vi.fn();
