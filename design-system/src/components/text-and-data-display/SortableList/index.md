@@ -106,6 +106,12 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 | `disabled` | bool | — | Disables reordering and removal for the whole list. |
 | `className` | string | — | Additional CSS class for the list element. |
 
+## Behavior
+
+ui-sdk: `core`, `react/primitive`. Composes: `Icon`, `IconButton`, `VisuallyHidden`.
+States: `disabled`.
+Events: `onValueChange`, `onRemove`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-lg` · `--control-sm` · `--drag-x` · `--drag-y` · `--ds-background-neutral-subtle-hovered` · `--ds-border` · `--ds-border-selected` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--icon-sm` · `--inline-md` · `--pad-x-md` · `--pad-x-xs` · `--radius-control-md` · `--radius-control-sm`

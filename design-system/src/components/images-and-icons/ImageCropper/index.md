@@ -165,6 +165,12 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+ui-sdk: `react/image-cropper`. Composes: `Button`, `Icon`, `IconButton`, `Range`, `Spinner`.
+States: `disabled`.
+Events: `onCropChange`, `onCropCommit`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-sm` · `--cropper-edge` · `--cropper-frame-pad` · `--cropper-handle-radius` · `--cropper-handle-size` · `--cropper-max-height` · `--cropper-radius` · `--ds-blanket` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-surface-sunken` · `--ds-text-subtle` · `--focus-ring-width` · `--image-cropper-aspect-ratio` · `--inline-xl` · `--pad-x-sm` · `--radius-full` · `--stack-md` · `--stack-xl`

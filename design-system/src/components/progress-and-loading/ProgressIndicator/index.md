@@ -155,6 +155,12 @@ Same group: `ProgressBar` · `ProgressRing` · `ProgressTracker` · `Skeleton` �
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part, agent layer only.
+Agent layer `progress-indicator`.
+Events: `onSelect`.
+
 ## Tokens touched
 
 `--control-md` · `--control-sm` · `--ds-background-brand-bold` · `--ds-background-discovery-bold` · `--ds-background-inverse-subtle` · `--ds-background-inverse-subtle-hovered` · `--ds-background-inverse-subtle-pressed` · `--ds-border-bold` · `--ds-border-focused` · `--ds-icon` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--focus-ring-width` · `--inline-lg` · `--inline-md` · `--inline-sm` · `--progress-indicator-dot` · `--progress-indicator-dot-size-12` · `--progress-indicator-dot-size-8` · `--progress-indicator-fill` · `--progress-indicator-gap` · `--progress-indicator-progress` · `--progress-indicator-spacing` · `--radius-full`

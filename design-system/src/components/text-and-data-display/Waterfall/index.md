@@ -145,6 +145,13 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 | `className` | string | `''` | Additional class name on the outer waterfall container. |
 | `ref` | func or object | — | Ref forwarded to the underlying treegrid element when steps are present. |
 
+## Behavior
+
+ui-sdk: `react/waterfall`. Composes: `EmptyState`, `Icon`, `Spinner`, `VisuallyHidden`.
+Agent layer `waterfall-steps`: state `trace`, `steps`, `isLoading`.
+States: `isLoading`.
+Events: `onValueChange`, `onExpandedChange`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--chart-brand` · `--chart-danger` · `--control-md` · `--control-xl` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-border` · `--ds-icon-danger` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text-selected` · `--ds-text-subtle` · `--ds-utility-elevation-surface-current` · `--focus-ring-width` · `--icon-md` · `--inline-md` · `--inline-sm` · `--layer-card` · `--option-row-control-gap` · `--option-row-indent-step` · `--pad-x-md` · `--pad-y-md` · `--pad-y-sm` · `--radius-control-sm` · `--stack-sm` · `--waterfall-bar-height` · `--waterfall-bar-label-width` · `--waterfall-bar-min-width` · `--waterfall-bar-radius` · `--waterfall-size` · `--waterfall-start` · `--waterfall-tick`

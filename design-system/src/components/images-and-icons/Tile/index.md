@@ -129,6 +129,10 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `Icon`.
+
 ## Tokens touched
 
 `--border-width-default` · `--ds-background-accent-blue-bolder` · `--ds-background-accent-blue-subtler` · `--ds-background-accent-green-bolder` · `--ds-background-accent-green-subtler` · `--ds-background-accent-magenta-bolder` · `--ds-background-accent-magenta-subtler` · `--ds-background-accent-purple-bolder` · `--ds-background-accent-purple-subtler` · `--ds-background-accent-teal-bolder` · `--ds-background-accent-teal-subtler` · `--ds-background-accent-yellow-bolder` · `--ds-background-accent-yellow-subtler` · `--ds-background-neutral` · `--ds-background-neutral-bold` · `--ds-border` · `--ds-icon-accent-blue` · `--ds-icon-accent-green` · `--ds-icon-accent-magenta` · `--ds-icon-accent-purple` · `--ds-icon-accent-teal` · `--ds-icon-accent-yellow` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-surface` · `--icon-lg` · `--icon-md` · `--icon-sm` · `--image-lg` · `--image-md` · `--image-sm` · `--image-xl` · `--image-xs` · `--image-xxs` · `--radius-control-lg` · `--radius-sm` · `--tile-inner` · `--tile-radius` · `--tile-size`

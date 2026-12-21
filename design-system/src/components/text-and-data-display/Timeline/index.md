@@ -118,6 +118,12 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 | `loadingLabel` | string | — | Text shown beside the spinner while older events load. |
 | `className` | string | — | Additional CSS class for the outer wrapper. |
 
+## Behavior
+
+ui-sdk: `react/timeline`. Composes: `Spinner`.
+Agent layer `timeline-events`: state `events`, `isLoading`.
+States: `isLoading`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--border-width-selected` · `--ds-border-accent-gray-subtle` · `--ds-icon-brand` · `--ds-icon-subtle` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-width` · `--inline-md` · `--inline-xl` · `--pad-y-md` · `--radius-full` · `--stack-sm` · `--timeline-dot-size` · `--timeline-event-radius` · `--timeline-gap` · `--type-weight-medium`

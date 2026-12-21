@@ -158,6 +158,10 @@ title is a custom element already carrying its own heading semantics.
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `Heading`.
+
 ## Tokens touched
 
 `--body-sm` · `--body-sm-tracking` · `--frame-head-band` · `--inline-lg` · `--page-header-gap` · `--page-header-stack` · `--stack-md`

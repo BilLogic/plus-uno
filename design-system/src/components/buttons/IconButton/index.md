@@ -186,6 +186,12 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `Button`, `Tooltip`.
+States: `isSelected`, `disabled`, `isLoading`.
+Events: `onClick`.
+
 ## Tokens touched
 
 `--border-width-default` · `--control-md` · `--control-sm` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text-subtlest` · `--icon-md` · `--inline-sm`

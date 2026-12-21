@@ -158,6 +158,12 @@ A link button has no `ai`, disabled or loading state.
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `Button`.
+States: `isSelected`.
+Events: `onClick`.
+
 ## Figma
 
 - "Link button" node 20303:77826 in file PHmUnivNcuL93FFbW41iQO

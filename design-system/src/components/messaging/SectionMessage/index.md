@@ -193,6 +193,12 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own, agent layer only. Composes: `CloseButton`, `Icon`.
+Agent layer `section-message`: state `label`, `appearance`, `choices`, `dismissible`; actions `choose`, `dismiss`.
+Events: `onDismiss`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--border-width-default` · `--card-inline-sm` · `--card-pad` · `--card-radius` · `--control-md` · `--ds-border` · `--ds-text` · `--heading-sm` · `--heading-sm-tracking` · `--icon-md` · `--stack-md` · `--type-weight-medium`

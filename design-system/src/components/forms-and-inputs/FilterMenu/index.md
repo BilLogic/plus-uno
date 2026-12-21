@@ -149,6 +149,12 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `Button`, `Checkbox`, `Fieldset`, `IconButton`, `Popup`.
+States: `open`, `defaultOpen`.
+Events: `onApply`, `onOpenChange`.
+
 ## Tokens touched
 
 `--dropdown-menu-max-height` · `--grid-gutter` · `--heading-xs` · `--heading-xs-tracking` · `--inline-lg` · `--inline-md` · `--plus-filter-menu-columns` · `--plus-overlay-column` · `--plus-overlay-span` · `--popup-pad` · `--stack-lg`

@@ -117,6 +117,10 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `Icon`.
+
 ## Tokens touched
 
 `--ds-icon-accent-` · `--ds-icon-subtle` · `--icon-md` · `--icon-sm`

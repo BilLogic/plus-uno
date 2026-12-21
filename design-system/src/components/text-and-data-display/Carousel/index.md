@@ -151,6 +151,11 @@ Same group: `Accordion` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` ·
 | `aria-label` | requireName | — | Names the carousel region. This or `aria-labelledby` is required. |
 | `aria-labelledby` | requireName | — | Names the carousel region by another element's id. This or `aria-label` is required. |
 
+## Behavior
+
+ui-sdk: `react/carousel`. Composes: `Heading`, `Icon`, `IconButton`, `ProgressIndicator`.
+Events: `onPageChange`, `onSlideChange`.
+
 ## Tokens touched
 
 `--body-default` · `--body-default-tracking` · `--border-width-selected` · `--card-radius` · `--carousel-aspect` · `--carousel-depth` · `--carousel-distance` · `--carousel-edge-fade` · `--carousel-interval` · `--carousel-item-progress` · `--carousel-neighbor-dim` · `--carousel-neighbor-saturation` · `--carousel-neighbor-scale` · `--carousel-neighbor-turn` · `--carousel-offset` · `--carousel-ring-size` · `--carousel-ring-stroke` · `--carousel-side` · `--carousel-slide-max` · `--carousel-slide-max-width` · `--carousel-slide-share` · `--carousel-slide-share-md` · `--carousel-slide-share-sm` · `--carousel-slide-width` · `--carousel-step` · `--carousel-step-share` · `--content-max-width-reading` · `--control-lg` · `--ds-background-brand-bold` · `--ds-border` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-appearance-slow` · `--ds-motion-appearance-slow-duration` · `--ds-shadow-raised` · `--ds-surface` · `--ds-surface-raised` · `--ds-text` · `--ds-text-subtle` · `--inline-md` · `--stack-2xl` · `--stack-sm` · `--stack-xl`

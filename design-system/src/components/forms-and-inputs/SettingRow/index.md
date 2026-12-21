@@ -128,6 +128,11 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `style` | object | — | Inline style on the row container. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 
+## Behavior
+
+No ui-sdk part of its own. Composes: `Icon`.
+States: `disabled`, `readOnly`.
+
 ## Tokens touched
 
 `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-border` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text` · `--ds-text-danger` · `--ds-text-disabled` · `--icon-sm` · `--inline-lg` · `--inline-md` · `--listbox-max-width` · `--setting-row-end-min-height` · `--setting-row-pad-y` · `--setting-row-select-min-width` · `--stack-sm` · `--type-weight-medium`
