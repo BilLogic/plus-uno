@@ -362,12 +362,9 @@ Popup is the component: placement, offset, outside click and Escape. Each type i
 | `label` | string | — | Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given, so a popup with an `anchor` and no trigger needs one of them. A link preview is not a dialog and takes no name. |
 | `placement` | enum | `'top'` | Popup placement |
 | `triggerType` | string or arrayOf | `'click'` | Trigger behavior |
-| `defaultOpen` | bool | — | Whether the popup starts open when uncontrolled. |
-| `defaultShow` | bool | — | Deprecated alias for `defaultOpen`. |
+| `defaultOpen` | bool | `false` | Whether the popup starts open when uncontrolled. |
 | `open` | bool | — | Controls whether the popup is open. |
-| `show` | bool | — | Deprecated alias for `open`. |
 | `onOpenChange` | func | — | Called with the next open state and ui-sdk's change details (`reason`, `event`, `source`, `cancel()`). Calling `cancel()` keeps the popup as it is. |
-| `onToggle` | func | — | Deprecated alias for `onOpenChange`. |
 | `container` | object | — | Where the popup portals to. Defaults to the page, or the modal the trigger sits in. |
 | `offset` | array | — | — |
 | `rootClose` | bool | — | Dismiss on a click outside. Defaults to true for every trigger but `manual`. |
@@ -387,8 +384,8 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 ## Behavior
 
 ui-sdk: `react/hover-card`, `react/popover`.
-States: `defaultOpen`, `defaultShow`, `open`, `show`.
-Events: `onOpenChange`, `onToggle`.
+States: `defaultOpen`, `open`.
+Events: `onOpenChange`.
 
 ## Tokens touched
 

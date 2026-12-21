@@ -18,7 +18,7 @@ import examplesSource from './PopupExamples.jsx?raw';
 /** The stand-in screen width a Modal's Blanket is drawn at. Docs geometry, px. */
 const SCREEN_WIDTH = 1024; // docs-literal
 
-/** An example's layer drawn open: a menu with `open`, a Popup with `show`. */
+/** An example's layer drawn open: a menu with `open`, a Popup with `open`. */
 const open = (element) => holdPopupOpen(holdMenuOpen(element));
 
 /** The height of the stage a held-open menu has room in. Docs geometry, px. */
