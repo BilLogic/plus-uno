@@ -85,6 +85,24 @@ describe('DocsFab', () => {
         await waitFor(() => expect(screen.queryAllByRole('menuitem')).toHaveLength(0));
     });
 
+    it('keeps the menu open when an item click is canceled (preventDefault)', async () => {
+        const { user } = await openFab(
+            <DocsFab
+                aiAgent={(
+                    <IconButton
+                        icon="wand-magic-sparkles"
+                        label="AI agent"
+                        shape="circle"
+                        onClick={(e) => e.preventDefault()}
+                    />
+                )}
+            />,
+        );
+        const item = await screen.findByRole('menuitem', { name: 'AI agent' });
+        await user.click(item);
+        expect(screen.getAllByRole('menuitem')).toHaveLength(3);
+    });
+
     it('closes on an outside click', async () => {
         const { user } = await openFab();
         await screen.findAllByRole('menuitem');
