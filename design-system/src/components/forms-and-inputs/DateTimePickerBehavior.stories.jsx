@@ -32,7 +32,7 @@ const page = within(document.body);
 export const BothHalvesAreTheSharedField = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '296px' }}>
         <DateTimePicker data-testid="dt-plain" label="Session time" dateValue="2026-10-21" timeValue="09:15 AM" timeZone="America/New_York" />
-        <DateTimePicker data-testid="dt-invalid" label="Session end" isInvalid errorMessage="Pick an end time" timeZone="America/New_York" />
+        <DateTimePicker data-testid="dt-invalid" label="Session end" invalid errorMessage="Pick an end time" timeZone="America/New_York" />
     </div>
 );
 

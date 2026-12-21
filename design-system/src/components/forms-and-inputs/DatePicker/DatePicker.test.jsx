@@ -34,11 +34,11 @@ describe('DatePicker, naming', () => {
         expect(field('Session date')).toBeInTheDocument();
     });
 
-    it('draws isInvalid as aria-invalid, and a message the page ties with aria-describedby stays tied', () => {
+    it('draws invalid as aria-invalid, and a message the page ties with aria-describedby stays tied', () => {
         // DatePicker has no message prop: the page owns the text and passes its id.
         render(
             <>
-                <Dated text="Session date" isInvalid aria-describedby="date-error" />
+                <Dated text="Session date" invalid aria-describedby="date-error" />
                 <p id="date-error">Pick a date in October</p>
             </>,
         );
@@ -528,7 +528,7 @@ describe('DatePicker, disabled and read-only', () => {
     it('does not open, take typing or change when disabled', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" isDisabled defaultValue="2026-10-21" onChange={onChange} />);
+        render(<Dated text="Session date" disabled defaultValue="2026-10-21" onChange={onChange} />);
         expect(field()).toBeDisabled();
         await user.click(field());
         await user.keyboard('{ArrowDown}');
@@ -540,7 +540,7 @@ describe('DatePicker, disabled and read-only', () => {
     it('shows the date, stays focusable and cannot be opened, typed in or cleared when read-only', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Dated text="Session date" isReadOnly defaultValue="2026-10-21" onChange={onChange} />);
+        render(<Dated text="Session date" readOnly defaultValue="2026-10-21" onChange={onChange} />);
         expect(field()).toHaveAttribute('aria-readonly', 'true');
         await user.tab();
         expect(field()).toHaveFocus();
@@ -606,7 +606,7 @@ describe('DatePicker, in a form', () => {
     it('does not submit a disabled field', () => {
         const { container } = render(
             <form>
-                <Dated text="Session date" name="starts" isDisabled defaultValue="2026-10-21" />
+                <Dated text="Session date" name="starts" disabled defaultValue="2026-10-21" />
             </form>,
         );
         expect(submitted(container.querySelector('form'))).toEqual([]);
@@ -627,7 +627,7 @@ describe('DatePicker, in a form', () => {
 
 describe('DatePicker, invalid', () => {
     it('draws the danger border and the danger icon first, before the clear button and the calendar icon', () => {
-        const { container } = render(<Dated text="Session date" isInvalid defaultValue="2026-10-25" />);
+        const { container } = render(<Dated text="Session date" invalid defaultValue="2026-10-25" />);
         expect(container.querySelector('.plus-field--invalid')).not.toBeNull();
         const order = Array.from(container.querySelector('.plus-field__trailing').children).map((el) => (
             el.classList.contains('plus-field__invalid-icon') ? 'invalid'

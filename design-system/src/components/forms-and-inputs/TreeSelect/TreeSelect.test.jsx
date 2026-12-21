@@ -107,9 +107,9 @@ describe('TreeSelect', () => {
         expect(screen.getByRole('combobox', { name: 'Site' })).toHaveValue('');
     });
 
-    it('draws the error border and announces errorMessage when isInvalid', () => {
+    it('draws the error border and announces errorMessage when invalid', () => {
         render(
-            <TreeSelect id="ts2" label="Site" options={SUBJECTS} isInvalid errorMessage="Pick a site" />
+            <TreeSelect id="ts2" label="Site" options={SUBJECTS} invalid errorMessage="Pick a site" />
         );
         const trigger = screen.getByRole('combobox', { name: 'Site' });
         expect(trigger.closest('.plus-field')).toHaveClass('plus-field--invalid');
@@ -340,7 +340,7 @@ describe('TreeSelect, invalid icon', () => {
     it('draws one decorative danger icon in the box when invalid, and none when valid', () => {
         const { container, rerender } = render(<TreeSelect id="ts3" label="Site" options={SUBJECTS} />);
         expect(container.querySelector('.plus-field__invalid-icon')).toBeNull();
-        rerender(<TreeSelect id="ts3" label="Site" options={SUBJECTS} isInvalid errorMessage="Pick a site" />);
+        rerender(<TreeSelect id="ts3" label="Site" options={SUBJECTS} invalid errorMessage="Pick a site" />);
         const icons = container.querySelectorAll('.plus-field__invalid-icon');
         expect(icons).toHaveLength(1);
         expect(icons[0]).toHaveClass('fa-circle-exclamation');

@@ -115,7 +115,7 @@ export const ButtonInside = {
 };
 
 export const Disabled = {
-    render: () => <SearchField placeholder="Search students" isDisabled />,
+    render: () => <SearchField placeholder="Search students" disabled />,
     play: async ({ canvasElement }) => {
         await expect(within(canvasElement).getByRole('searchbox')).toBeDisabled();
     },

@@ -192,12 +192,12 @@ export const Interactive = (args) => {
 Interactive.args = {
     spacing: 'default',
     appearance: 'standard',
-    isDisabled: false,
-    isReadOnly: false,
-    isInvalid: false,
+    disabled: false,
+    readOnly: false,
+    invalid: false,
     errorMessage: '',
     isLabelHidden: false,
-    isRequired: true,
+    required: true,
     label: 'Tutor email',
     placeholder: 'name@school.edu',
 };
@@ -440,7 +440,7 @@ Subtle.play = async ({ canvasElement, args }) => {
 export const CaptionColors = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)', maxWidth: 'var(--field-width-lg)' }}>
         <TextField id="caption-help" label="Email" caption="We only use it for reminders." />
-        <TextField id="caption-invalid" label="Phone" isInvalid errorMessage="Enter a 10-digit number" />
+        <TextField id="caption-invalid" label="Phone" invalid errorMessage="Enter a 10-digit number" />
     </div>
 );
 CaptionColors.parameters = { docs: { disable: true } };
