@@ -535,6 +535,13 @@
           }
         },
         {
+          "name": "Inbox/width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--inbox-width)"
+          }
+        },
+        {
           "name": "Card/pad",
           "resolvedType": "FLOAT",
           "codeSyntax": {
@@ -546,83 +553,6 @@
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--card-radius)"
-          }
-        },
-        {
-          "name": "Table/radius",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--table-radius)"
-          }
-        },
-        {
-          "name": "Table/inline",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--table-inline)"
-          }
-        },
-        {
-          "name": "Table/stack",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--table-stack)"
-          }
-        },
-        {
-          "name": "Table/footer-height",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--table-footer-height)"
-          }
-        },
-        {
-          "name": "Table/empty-surface",
-          "resolvedType": "COLOR",
-          "codeSyntax": {
-            "WEB": "var(--table-empty-surface)"
-          }
-        },
-        {
-          "name": "Table/empty-radius",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--table-empty-radius)"
-          }
-        },
-        {
-          "name": "Table/overflow-reach",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--table-overflow-reach)"
-          }
-        },
-        {
-          "name": "Table/cell-max-width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--table-cell-max-width)"
-          }
-        },
-        {
-          "name": "Table/fit-cell-max-width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--table-fit-cell-max-width)"
-          }
-        },
-        {
-          "name": "Table/fill-cell-min-width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--table-fill-cell-min-width)"
-          }
-        },
-        {
-          "name": "Table/message-gap",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--table-message-gap)"
           }
         },
         {
@@ -808,6 +738,20 @@
           }
         },
         {
+          "name": "Checklist/action-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--checklist-action-width)"
+          }
+        },
+        {
+          "name": "Checklist/action-min-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--checklist-action-min-width)"
+          }
+        },
+        {
           "name": "Button/radius-default",
           "resolvedType": "FLOAT",
           "codeSyntax": {
@@ -826,6 +770,13 @@
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--button-radius-spacious)"
+          }
+        },
+        {
+          "name": "Menu/group-min-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--menu-group-min-width)"
           }
         },
         {
@@ -854,20 +805,6 @@
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--calendar-cell-sm)"
-          }
-        },
-        {
-          "name": "Progress/indicator-dot-size-8",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--progress-indicator-dot-size-8)"
-          }
-        },
-        {
-          "name": "Progress/indicator-dot-size-12",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--progress-indicator-dot-size-12)"
           }
         },
         {
@@ -1060,31 +997,10 @@
           }
         },
         {
-          "name": "Join/row-width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--join-row-width)"
-          }
-        },
-        {
           "name": "Option/menu-width",
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--option-menu-width)"
-          }
-        },
-        {
-          "name": "Checklist/action-width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--checklist-action-width)"
-          }
-        },
-        {
-          "name": "Checklist/action-min-width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--checklist-action-min-width)"
           }
         },
         {
@@ -1106,20 +1022,6 @@
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--option-row-dot-size)"
-          }
-        },
-        {
-          "name": "Count/tag-dot-size",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--count-tag-dot-size)"
-          }
-        },
-        {
-          "name": "Count/tag-ring-width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--count-tag-ring-width)"
           }
         },
         {
@@ -1151,52 +1053,332 @@
           }
         },
         {
-          "name": "Ai/message-caret-width",
+          "name": "Comment/pad",
           "resolvedType": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ai-message-caret-width)"
+            "WEB": "var(--comment-pad)"
           }
         },
         {
-          "name": "Ai/source-trail-column-width",
+          "name": "Comment/gap",
           "resolvedType": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ai-source-trail-column-width)"
+            "WEB": "var(--comment-gap)"
           }
         },
         {
-          "name": "Ai/source-trail-node-size",
+          "name": "Comment/replies-stack",
           "resolvedType": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ai-source-trail-node-size)"
+            "WEB": "var(--comment-replies-stack)"
           }
         },
         {
-          "name": "Ai/source-trail-line-height",
+          "name": "Comment/replies-indent",
           "resolvedType": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ai-source-trail-line-height)"
+            "WEB": "var(--comment-replies-indent)"
           }
         },
         {
-          "name": "Ai/source-trail-time-width",
+          "name": "Picker/area-height",
           "resolvedType": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ai-source-trail-time-width)"
+            "WEB": "var(--picker-area-height)"
           }
         },
         {
-          "name": "Ai/source-trail-wave-height",
+          "name": "Picker/track-height",
           "resolvedType": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ai-source-trail-wave-height)"
+            "WEB": "var(--picker-track-height)"
           }
         },
         {
-          "name": "Ai/note-cleanup-dot-size",
+          "name": "Picker/chip-radius",
           "resolvedType": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ai-note-cleanup-dot-size)"
+            "WEB": "var(--picker-chip-radius)"
+          }
+        },
+        {
+          "name": "Picker/thumb-size",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--picker-thumb-size)"
+          }
+        },
+        {
+          "name": "Cropper/edge",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--cropper-edge)"
+          }
+        },
+        {
+          "name": "Cropper/frame-pad",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--cropper-frame-pad)"
+          }
+        },
+        {
+          "name": "Cropper/handle-radius",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--cropper-handle-radius)"
+          }
+        },
+        {
+          "name": "Cropper/handle-size",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--cropper-handle-size)"
+          }
+        },
+        {
+          "name": "Cropper/max-height",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--cropper-max-height)"
+          }
+        },
+        {
+          "name": "Cropper/radius",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--cropper-radius)"
+          }
+        },
+        {
+          "name": "Avatar/size-96",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--avatar-size-96)"
+          }
+        },
+        {
+          "name": "Avatar/size-128",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--avatar-size-128)"
+          }
+        },
+        {
+          "name": "Progress/indicator-dot-size-8",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--progress-indicator-dot-size-8)"
+          }
+        },
+        {
+          "name": "Progress/indicator-dot-size-12",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--progress-indicator-dot-size-12)"
+          }
+        },
+        {
+          "name": "Skeleton/height",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--skeleton-height)"
+          }
+        },
+        {
+          "name": "Skeleton/circle-size",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--skeleton-circle-size)"
+          }
+        },
+        {
+          "name": "Skeleton/text-height",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--skeleton-text-height)"
+          }
+        },
+        {
+          "name": "Skeleton/status-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--skeleton-status-width)"
+          }
+        },
+        {
+          "name": "Skeleton/status-width-spacious",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--skeleton-status-width-spacious)"
+          }
+        },
+        {
+          "name": "Skeleton/tag-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--skeleton-tag-width)"
+          }
+        },
+        {
+          "name": "Skeleton/tag-width-person",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--skeleton-tag-width-person)"
+          }
+        },
+        {
+          "name": "Skeleton/tag-width-narrow",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--skeleton-tag-width-narrow)"
+          }
+        },
+        {
+          "name": "Skeleton/tag-width-widest",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--skeleton-tag-width-widest)"
+          }
+        },
+        {
+          "name": "Progress/tracker-connector-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--progress-tracker-connector-width)"
+          }
+        },
+        {
+          "name": "Progress/tracker-dot-size",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--progress-tracker-dot-size)"
+          }
+        },
+        {
+          "name": "Spinner/size-sm",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--spinner-size-sm)"
+          }
+        },
+        {
+          "name": "Spinner/size-md",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--spinner-size-md)"
+          }
+        },
+        {
+          "name": "Spinner/size-lg",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--spinner-size-lg)"
+          }
+        },
+        {
+          "name": "Progress/bar-height",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--progress-bar-height)"
+          }
+        },
+        {
+          "name": "Progress/ring-stroke",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--progress-ring-stroke)"
+          }
+        },
+        {
+          "name": "Flag/min-height",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--flag-min-height)"
+          }
+        },
+        {
+          "name": "Flag/pad",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--flag-pad)"
+          }
+        },
+        {
+          "name": "Flag/offset",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--flag-offset)"
+          }
+        },
+        {
+          "name": "Flag/radius-timer",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--flag-radius-timer)"
+          }
+        },
+        {
+          "name": "Flag/timer-height",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--flag-timer-height)"
+          }
+        },
+        {
+          "name": "Spotlight/width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--spotlight-width)"
+          }
+        },
+        {
+          "name": "Spotlight/media-height",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--spotlight-media-height)"
+          }
+        },
+        {
+          "name": "Spotlight/screen-pad",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--spotlight-screen-pad)"
+          }
+        },
+        {
+          "name": "Spotlight/pad",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--spotlight-pad)"
+          }
+        },
+        {
+          "name": "Spotlight/gap",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--spotlight-gap)"
+          }
+        },
+        {
+          "name": "Spotlight/footer-stack",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--spotlight-footer-stack)"
+          }
+        },
+        {
+          "name": "Count/tag-dot-size",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--count-tag-dot-size)"
+          }
+        },
+        {
+          "name": "Count/tag-ring-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--count-tag-ring-width)"
           }
         },
         {
@@ -1232,6 +1414,83 @@
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--tag-gap)"
+          }
+        },
+        {
+          "name": "Table/radius",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-radius)"
+          }
+        },
+        {
+          "name": "Table/inline",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-inline)"
+          }
+        },
+        {
+          "name": "Table/stack",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-stack)"
+          }
+        },
+        {
+          "name": "Table/footer-height",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-footer-height)"
+          }
+        },
+        {
+          "name": "Table/empty-surface",
+          "resolvedType": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--table-empty-surface)"
+          }
+        },
+        {
+          "name": "Table/empty-radius",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-empty-radius)"
+          }
+        },
+        {
+          "name": "Table/overflow-reach",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-overflow-reach)"
+          }
+        },
+        {
+          "name": "Table/cell-max-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-cell-max-width)"
+          }
+        },
+        {
+          "name": "Table/fit-cell-max-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-fit-cell-max-width)"
+          }
+        },
+        {
+          "name": "Table/fill-cell-min-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-fill-cell-min-width)"
+          }
+        },
+        {
+          "name": "Table/message-gap",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-message-gap)"
           }
         },
         {
@@ -1319,6 +1578,55 @@
           }
         },
         {
+          "name": "Timeline/dot-size",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--timeline-dot-size)"
+          }
+        },
+        {
+          "name": "Timeline/event-radius",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--timeline-event-radius)"
+          }
+        },
+        {
+          "name": "Timeline/gap",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--timeline-gap)"
+          }
+        },
+        {
+          "name": "Waterfall/bar-height",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--waterfall-bar-height)"
+          }
+        },
+        {
+          "name": "Waterfall/bar-label-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--waterfall-bar-label-width)"
+          }
+        },
+        {
+          "name": "Waterfall/bar-min-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--waterfall-bar-min-width)"
+          }
+        },
+        {
+          "name": "Waterfall/bar-radius",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--waterfall-bar-radius)"
+          }
+        },
+        {
           "name": "Scroll/bar-size",
           "resolvedType": "FLOAT",
           "codeSyntax": {
@@ -1333,150 +1641,52 @@
           }
         },
         {
-          "name": "Skeleton/height",
+          "name": "Ai/message-caret-width",
           "resolvedType": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--skeleton-height)"
+            "WEB": "var(--ai-message-caret-width)"
           }
         },
         {
-          "name": "Skeleton/circle-size",
+          "name": "Ai/source-trail-column-width",
           "resolvedType": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--skeleton-circle-size)"
+            "WEB": "var(--ai-source-trail-column-width)"
           }
         },
         {
-          "name": "Skeleton/text-height",
+          "name": "Ai/source-trail-node-size",
           "resolvedType": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--skeleton-text-height)"
+            "WEB": "var(--ai-source-trail-node-size)"
           }
         },
         {
-          "name": "Skeleton/status-width",
+          "name": "Ai/source-trail-line-height",
           "resolvedType": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--skeleton-status-width)"
+            "WEB": "var(--ai-source-trail-line-height)"
           }
         },
         {
-          "name": "Skeleton/status-width-spacious",
+          "name": "Ai/source-trail-time-width",
           "resolvedType": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--skeleton-status-width-spacious)"
+            "WEB": "var(--ai-source-trail-time-width)"
           }
         },
         {
-          "name": "Skeleton/tag-width",
+          "name": "Ai/source-trail-wave-height",
           "resolvedType": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--skeleton-tag-width)"
+            "WEB": "var(--ai-source-trail-wave-height)"
           }
         },
         {
-          "name": "Skeleton/tag-width-person",
+          "name": "Ai/note-cleanup-dot-size",
           "resolvedType": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--skeleton-tag-width-person)"
-          }
-        },
-        {
-          "name": "Skeleton/tag-width-narrow",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--skeleton-tag-width-narrow)"
-          }
-        },
-        {
-          "name": "Skeleton/tag-width-widest",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--skeleton-tag-width-widest)"
-          }
-        },
-        {
-          "name": "Flag/min-height",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--flag-min-height)"
-          }
-        },
-        {
-          "name": "Flag/pad",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--flag-pad)"
-          }
-        },
-        {
-          "name": "Flag/offset",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--flag-offset)"
-          }
-        },
-        {
-          "name": "Flag/radius-timer",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--flag-radius-timer)"
-          }
-        },
-        {
-          "name": "Flag/timer-height",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--flag-timer-height)"
-          }
-        },
-        {
-          "name": "Spotlight/width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--spotlight-width)"
-          }
-        },
-        {
-          "name": "Spotlight/media-height",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--spotlight-media-height)"
-          }
-        },
-        {
-          "name": "Spotlight/screen-pad",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--spotlight-screen-pad)"
-          }
-        },
-        {
-          "name": "Spotlight/pad",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--spotlight-pad)"
-          }
-        },
-        {
-          "name": "Spotlight/gap",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--spotlight-gap)"
-          }
-        },
-        {
-          "name": "Spotlight/footer-stack",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--spotlight-footer-stack)"
-          }
-        },
-        {
-          "name": "Menu/group-min-width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--menu-group-min-width)"
+            "WEB": "var(--ai-note-cleanup-dot-size)"
           }
         },
         {
@@ -1515,220 +1725,10 @@
           }
         },
         {
-          "name": "Inbox/width",
+          "name": "Join/row-width",
           "resolvedType": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--inbox-width)"
-          }
-        },
-        {
-          "name": "Comment/pad",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--comment-pad)"
-          }
-        },
-        {
-          "name": "Comment/gap",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--comment-gap)"
-          }
-        },
-        {
-          "name": "Comment/replies-stack",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--comment-replies-stack)"
-          }
-        },
-        {
-          "name": "Comment/replies-indent",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--comment-replies-indent)"
-          }
-        },
-        {
-          "name": "Progress/tracker-connector-width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--progress-tracker-connector-width)"
-          }
-        },
-        {
-          "name": "Progress/tracker-dot-size",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--progress-tracker-dot-size)"
-          }
-        },
-        {
-          "name": "Timeline/dot-size",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--timeline-dot-size)"
-          }
-        },
-        {
-          "name": "Timeline/event-radius",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--timeline-event-radius)"
-          }
-        },
-        {
-          "name": "Timeline/gap",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--timeline-gap)"
-          }
-        },
-        {
-          "name": "Picker/area-height",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--picker-area-height)"
-          }
-        },
-        {
-          "name": "Picker/track-height",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--picker-track-height)"
-          }
-        },
-        {
-          "name": "Picker/chip-radius",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--picker-chip-radius)"
-          }
-        },
-        {
-          "name": "Picker/thumb-size",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--picker-thumb-size)"
-          }
-        },
-        {
-          "name": "Waterfall/bar-height",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--waterfall-bar-height)"
-          }
-        },
-        {
-          "name": "Waterfall/bar-label-width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--waterfall-bar-label-width)"
-          }
-        },
-        {
-          "name": "Waterfall/bar-min-width",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--waterfall-bar-min-width)"
-          }
-        },
-        {
-          "name": "Waterfall/bar-radius",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--waterfall-bar-radius)"
-          }
-        },
-        {
-          "name": "Cropper/edge",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--cropper-edge)"
-          }
-        },
-        {
-          "name": "Cropper/frame-pad",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--cropper-frame-pad)"
-          }
-        },
-        {
-          "name": "Cropper/handle-radius",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--cropper-handle-radius)"
-          }
-        },
-        {
-          "name": "Cropper/handle-size",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--cropper-handle-size)"
-          }
-        },
-        {
-          "name": "Cropper/max-height",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--cropper-max-height)"
-          }
-        },
-        {
-          "name": "Cropper/radius",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--cropper-radius)"
-          }
-        },
-        {
-          "name": "Avatar/size-96",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--avatar-size-96)"
-          }
-        },
-        {
-          "name": "Avatar/size-128",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--avatar-size-128)"
-          }
-        },
-        {
-          "name": "Spinner/size-sm",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--spinner-size-sm)"
-          }
-        },
-        {
-          "name": "Spinner/size-md",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--spinner-size-md)"
-          }
-        },
-        {
-          "name": "Spinner/size-lg",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--spinner-size-lg)"
-          }
-        },
-        {
-          "name": "Progress/bar-height",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--progress-bar-height)"
-          }
-        },
-        {
-          "name": "Progress/ring-stroke",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--progress-ring-stroke)"
+            "WEB": "var(--join-row-width)"
           }
         }
       ]

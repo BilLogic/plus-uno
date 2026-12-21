@@ -60,7 +60,7 @@ export const MOTION_SEMANTICS = [
 export const REDUCED_FADE = 'appearance.fast';
 
 /**
- * THE THREE-TIER LADDER (#1756, Bill 2026-11-04: "clean up both token on figma
+ * THE THREE-TIER LADDER (Bill 2026-11-04: "clean up both token on figma
  * and in code and fully align the two"). One plan, one row per token, most
  * general tier to most specific: primitives -> semantics -> components. Figma
  * collection on the left of each tier's row group, code name on the right. Each
@@ -224,6 +224,7 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Containers', subgroup: 'Panel', new: '--panel-inline-sm', old: null, ref: 'var(--space-025)', use: 'Horizontal gap between actions in a Panel header action group.' },
   { tier: 'components', group: 'Containers', subgroup: 'Panel', new: '--panel-inline-md', old: null, ref: 'var(--space-075)', use: 'Horizontal gap between parts of a Panel header.' },
   { tier: 'components', group: 'Containers', subgroup: 'Panel', new: '--panel-inline-lg', old: null, ref: 'var(--space-100)', use: 'Horizontal gap between a Panel footer disclaimer and its actions.' },
+  { tier: 'components', group: 'Containers', subgroup: 'Panel', new: '--inbox-width', old: null, ref: 'calc(var(--width-2000) + var(--space-250))', note: '360px', use: 'Width of the Inbox Panel when it opens beside the Sidebar.' },
 
   // ─── Components / Containers / Section ───────────────────────────────
   { tier: 'components', group: 'Containers', subgroup: 'Section', new: '--section-stack-sm', old: '--section-stack-sm', use: 'Vertical gap between a section header and its content.' },
@@ -258,24 +259,6 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Containers', subgroup: 'Card', new: '--card-text-subtle', old: null, ref: 'var(--ds-text-subtle)', codeOnly: true, use: 'Secondary description text color inside a Card.' },
   { tier: 'components', group: 'Containers', subgroup: 'Card', new: '--card-title-font-lg', old: null, ref: 'var(--heading-md)', codeOnly: true, use: 'Title font of a Card with a half-width side image.' },
   { tier: 'components', group: 'Containers', subgroup: 'Card', new: '--card-description-font', old: null, ref: 'var(--body-default)', codeOnly: true, use: 'Description font of a Card.' },
-
-  // ─── Components / Text and data display / Table ───────────────────────
-  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-pad-x-cell', old: '--table-pad-x-cell', use: 'Horizontal padding inside a table cell.' },
-  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-pad-y-cell', old: '--table-pad-y-cell', use: 'Vertical padding inside a table cell.' },
-  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-indent', old: '--table-indent', use: 'Indent of each nested level in a tree table.' },
-  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-radius', old: null, ref: 'var(--radius-xl)', use: 'Corner rounding of a table.' },
-  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-pad-x-footer', old: '--table-pad-x-footer', use: 'Horizontal padding of a table footer, such as its Pagination row.' },
-  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-inline', old: null, ref: 'var(--inline-md)', use: 'Horizontal gap between controls in a table footer.' },
-  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-stack', old: null, value: '--space-050', use: 'Vertical gap between the stacked parts of a table.' },
-  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-footer-height', old: null, ref: 'var(--height-300)', use: 'Height of a table footer row: the range, the page-size Select and Pagination on one line.' },
-  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-min-width-title', old: '--table-min-width-title', use: 'Narrowest a table\'s title column may shrink.' },
-  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-empty-surface', old: null, type: 'COLOR', ref: 'var(--ds-surface-sunken)', use: 'Surface of the empty state box that replaces an empty table.' },
-  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-empty-radius', old: null, ref: 'var(--radius-xxl)', use: 'Corner rounding of the empty state box that replaces an empty table.' },
-  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-overflow-reach', old: null, ref: 'var(--space-150)', use: 'How far a table lets a row\'s overflow, such as a focus ring, reach past its clip.' },
-  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-cell-max-width', old: null, ref: 'var(--size-300)', use: 'Maximum width of a table cell before its text truncates.' },
-  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-fit-cell-max-width', old: null, ref: 'var(--size-750)', use: 'Maximum width of a Dynamic or Tree table cell in a column sized to its content before its text truncates.' },
-  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-fill-cell-min-width', old: null, ref: 'var(--size-750)', use: 'Narrowest the first column of a Dynamic or Tree table gets while the other columns size to their content.' },
-  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-message-gap', old: null, ref: 'var(--space-0625)', use: 'Vertical gap between parts of a Table empty or error message row.' },
 
   // ─── Components / Containers / Blanket (renamed from Overlay) ────────
   { tier: 'components', group: 'Containers', subgroup: 'Blanket', new: '--blanket-pad-x', old: '--overlay-pad-x', ref: 'var(--space-100)', use: 'Horizontal space between the screen edge and a Modal on its Blanket.' },
@@ -328,10 +311,17 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Containers', subgroup: 'Popup', new: '--popup-gap-screen', old: '--popup-gap-screen', use: 'Space a floating layer keeps from the screen edge, such as a Flag or a listbox.' },
   { tier: 'components', group: 'Containers', subgroup: 'Popup', new: '--popup-offset', old: '--popup-offset', use: 'Gap between a Popup, menu or Tooltip and the element that opened it.' },
 
+  // ─── Components / Containers / Checklist ───
+  { tier: 'components', group: 'Containers', subgroup: 'Checklist', new: '--checklist-action-width', old: null, ref: 'calc(var(--space-400) * 2)', note: '128px; 96px remains for the ProgressBar when a 32px dismiss IconButton takes the end', use: 'Width of the trailing action column in a checklist card, and of its header progress slot.' },
+  { tier: 'components', group: 'Containers', subgroup: 'Checklist', new: '--checklist-action-min-width', old: null, ref: 'var(--size-750)', note: '120px floor', use: 'Narrowest a checklist card\'s trailing action column may shrink.' },
+
   // ─── Components / Buttons / Button ────────────────────────────────────
   { tier: 'components', group: 'Buttons', subgroup: 'Button', new: '--button-radius-default', old: '--element-radius-item-sm', ref: 'calc(var(--radius-control-lg) - var(--pad-x-xs))', note: 'nests in a 40-high field: its radius 10 minus the 4 slot inset = 6', use: 'Corner rounding of a Button with default spacing.' },
   { tier: 'components', group: 'Buttons', subgroup: 'Button', new: '--button-radius-compact', old: '--element-radius-md', ref: 'calc(var(--radius-control-md) - var(--pad-x-xs))', note: 'nests in a 32-high field: its radius 8 minus the 4 slot inset = 4', use: 'Corner rounding of a Button with compact spacing.' },
   { tier: 'components', group: 'Buttons', subgroup: 'Button', new: '--button-radius-spacious', old: null, ref: 'var(--radius-control-lg)', note: '48-high footer button; pairs with --control-xl', use: 'Corner rounding of a Button with spacious spacing.' },
+
+  // ─── Components / Buttons / Menu group ───
+  { tier: 'components', group: 'Buttons', subgroup: 'Menu group', new: '--menu-group-min-width', old: null, ref: 'var(--size-1400)', use: 'Minimum width of a menu group.' },
 
   // ─── Components / Forms and inputs / Calendar ─────────────────────────
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Calendar', new: '--calendar-day-sm', old: '--layout-calendar-day-sm', ref: 'var(--control-sm)', use: 'Size of a day cell in a compact Calendar.' },
@@ -339,22 +329,27 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Calendar', new: '--calendar-day-lg', old: '--layout-calendar-day-lg', ref: 'var(--control-lg)', use: 'Size of a day cell in a large Calendar.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Calendar', new: '--calendar-cell-sm', old: null, ref: 'calc(var(--calendar-day-sm) + var(--space-0125) * 2)', use: 'Width of a day cell in a compact Calendar: the day marker with 2 padding each side, so a range fill joins across columns.' },
 
-  // ─── Components / Progress and loading / Progress indicator ───────────
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Progress indicator', new: '--progress-indicator-dot-size-8', old: null, ref: 'var(--space-050)', note: 'ProgressIndicator size 8', use: 'Dot size of a ProgressIndicator with size 8.' },
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Progress indicator', new: '--progress-indicator-dot-size-12', old: null, ref: 'var(--size-075)', note: 'ProgressIndicator size 12', use: 'Dot size of a ProgressIndicator with size 12.' },
-
   // ─── Components / Forms and inputs / Checkbox, Radio ──────────────────
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Checkbox', new: '--choice-control-size', old: null, ref: '16px', use: 'Size of a choice control: the Checkbox box and the Radio circle.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Checkbox', new: '--checkbox-control-size', old: '--layout-control-checkbox', ref: 'var(--choice-control-size)', use: 'Size of the Checkbox box.' },
+
+  // ─── Components / Forms and inputs / Choice tile ───
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Choice tile', new: '--choice-tile-width', old: null, ref: 'var(--size-1400)', use: 'Width of a choice tile in a Radio, RadioGroup, Checkbox or CheckboxGroup with tile appearance.' },
+
+  // ─── Components / Forms and inputs / File item ───
   { tier: 'components', group: 'Forms and inputs', subgroup: 'File item', new: '--file-item-height', old: null, ref: 'calc(var(--space-300) + var(--space-050))', use: 'Fixed height of a FileItem row across queued, uploading, done and error states.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio', new: '--radio-control-size', old: '--layout-control-radio', ref: 'var(--choice-control-size)', use: 'Size of the Radio circle.' },
+
   // The `size` prop's px values (Radio group, Choice grid, Range, Toggle) are rows too, so the
   // components read a named token and never a literal. Each name ends in the `size` step it serves.
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio', new: '--radio-control-size', old: '--layout-control-radio', ref: 'var(--choice-control-size)', use: 'Size of the Radio circle.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio', new: '--radio-control-size-10', old: null, ref: '10px', note: 'RadioGroup size 10', use: 'Size of the circle in a RadioGroup with size 10.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio', new: '--radio-control-size-14', old: null, ref: '14px', note: 'RadioGroup size 14', use: 'Size of the circle in a RadioGroup with size 14.' },
+
+  // ─── Components / Forms and inputs / Choice grid ───
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Choice grid', new: '--choice-grid-control-size-10', old: null, ref: '10px', note: 'ChoiceGrid size 12', use: 'Size of the control in a ChoiceGrid with size 12.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Choice grid', new: '--choice-grid-control-size-12', old: null, ref: '12px', note: 'ChoiceGrid size 14 and 16', use: 'Size of the control in a ChoiceGrid with size 14 or 16.' },
+
+  // ─── Components / Forms and inputs / Range ───
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Range', new: '--range-dot-size-8', old: null, ref: '8px', note: 'Range size 8', use: 'Thumb size of a Range with size 8.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Range', new: '--range-dot-size-12', old: null, ref: '12px', note: 'Range size 12', use: 'Thumb size of a Range with size 12.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Range', new: '--range-dot-size-16', old: null, ref: '16px', note: 'Range size 16', use: 'Thumb size of a Range with size 16.' },
@@ -362,11 +357,15 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Range', new: '--range-track-height-4', old: null, ref: '4px', note: 'Range size 8, and the default', use: 'Track height of a Range with size 8 or no size set.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Range', new: '--range-track-height-6', old: null, ref: '6px', note: 'Range size 12', use: 'Track height of a Range with size 12.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Range', new: '--range-track-height-8', old: null, ref: '8px', note: 'Range size 16', use: 'Track height of a Range with size 16.' },
+
+  // ─── Components / Forms and inputs / Toggle ───
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Toggle', new: '--toggle-track-height-16', old: null, ref: '16px', note: 'Toggle size 16', use: 'Track height of a Toggle with size 16.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Toggle', new: '--toggle-track-height-20', old: null, ref: '20px', note: 'Toggle size 20', use: 'Track height of a Toggle with size 20.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Toggle', new: '--toggle-track-width-16', old: null, ref: '32px', note: 'Toggle size 16', use: 'Track width of a Toggle with size 16.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Toggle', new: '--toggle-track-width-20', old: null, ref: '40px', note: 'Toggle size 20', use: 'Track width of a Toggle with size 20.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Toggle', new: '--toggle-pad', old: null, ref: 'var(--space-0125)', note: 'both sizes', use: 'Gap between a Toggle\'s track and its knob, at both sizes.' },
+
+  // ─── Components / Forms and inputs / Setting row ───
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Setting row', new: '--setting-row-pad-y', old: null, ref: 'var(--space-075)', use: 'Vertical padding of a SettingRow.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Setting row', new: '--setting-row-end-min-height', old: null, ref: 'var(--type-line-height-125)', use: 'Minimum height of a SettingRow end slot so compact controls align with the first line of the label.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Setting row', new: '--setting-row-select-min-width', old: null, ref: 'var(--size-1000)', use: 'Minimum width of a compact Select inside a SettingRow end slot.' },
@@ -376,34 +375,132 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Listbox', new: '--listbox-min-height', old: '--layout-min-height-listbox', ref: '140px', use: 'Shortest a Select or Cascader listbox may be.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Listbox', new: '--listbox-max-height', old: '--layout-max-height-listbox', ref: '300px', use: 'Tallest a Select or Cascader listbox may grow before it scrolls.' },
 
-  // ─── Components / Join row, Option menu, Checklist ────────────────────
-  { tier: 'components', group: 'Screens', subgroup: 'Join row', new: '--join-row-width', old: '--layout-width-join-row', ref: '520px', use: 'Width of the Home page join row: the Join button with its session Select beside it.' },
+  // ─── Components / Forms and inputs / Option menu ───
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Option menu', new: '--option-menu-width', old: '--layout-width-option-menu', ref: '240px', use: 'Width of a fixed-width option menu.' },
-  { tier: 'components', group: 'Containers', subgroup: 'Checklist', new: '--checklist-action-width', old: null, ref: 'calc(var(--space-400) * 2)', note: '128px; 96px remains for the ProgressBar when a 32px dismiss IconButton takes the end', use: 'Width of the trailing action column in a checklist card, and of its header progress slot.' },
-  { tier: 'components', group: 'Containers', subgroup: 'Checklist', new: '--checklist-action-min-width', old: null, ref: 'var(--size-750)', note: '120px floor', use: 'Narrowest a checklist card\'s trailing action column may shrink.' },
 
   // ─── Components / sizes once written with primitives ─────────────────
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Option row', new: '--option-row-indent-step', old: null, ref: 'var(--space-125)', use: 'Indent added for each level of a nested option row.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Option row', new: '--option-row-control-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between an option row\'s control and its label.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Option row', new: '--option-row-dot-size', old: null, ref: 'var(--space-050)', use: 'Size of the dot in an option row, such as a radio\'s selected mark.' },
+
+  // ─── Components / Forms and inputs / Field ───
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Field', new: '--field-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between slots inside a field.' },
+
+  // ─── Components / Forms and inputs / Radio group ───
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio group', new: '--radio-group-inline-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between inline options and between scale ends in a RadioGroup.' },
+
+  // ─── Components / Forms and inputs / Rating ───
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Rating', new: '--rating-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between rating items in a Rating.' },
+
+  // ─── Components / Forms and inputs / Rich text editor ───
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Rich text editor', new: '--rich-text-editor-max-width', old: null, ref: '56rem', use: 'Maximum width of a RichTextEditor unless fullWidth is set.' },
+
+  // ─── Components / Forms and inputs / Comment ───
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Comment', new: '--comment-pad', old: null, ref: 'var(--space-100)', use: 'Padding around a Comment.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Comment', new: '--comment-gap', old: null, ref: 'var(--space-100)', use: 'Horizontal gap between a Comment avatar and body, and between its actions.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Comment', new: '--comment-replies-stack', old: null, ref: 'var(--space-100)', use: 'Vertical gap above nested replies in a Comment.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Comment', new: '--comment-replies-indent', old: null, ref: 'var(--space-150)', use: 'Indentation and inner padding of nested replies in a Comment.' },
+
+  // ─── Components / Forms and inputs / Color picker ───
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Color picker', new: '--picker-area-height', old: null, ref: 'calc(var(--space-400) * 2)', use: 'Height of the area people drag in to choose a color in a Color picker.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Color picker', new: '--picker-track-height', old: null, ref: 'var(--space-075)', use: 'Height of the hue slider in a Color picker.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Color picker', new: '--picker-chip-radius', old: null, ref: 'var(--radius-sm)', use: 'Corner rounding of the small square that shows the chosen color in a Color picker.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Color picker', new: '--picker-thumb-size', old: null, ref: 'var(--space-100)', use: 'Diameter of the dot that marks the color in a Color picker\'s area and hue slider.' },
+
+  // ─── Components / Forms and inputs / Select ───
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Select', new: '--select-check-size', old: null, codeOnly: true, ref: '14px', note: 'the OptionRow check mark (14), as Radio keeps its own 14', use: 'Size of the check box in a Select option.' },
+
+  // ─── Components / Images and icons / Image cropper ───
+  { tier: 'components', group: 'Images and icons', subgroup: 'Image cropper', new: '--cropper-edge', old: null, ref: 'var(--space-075)', use: 'Room around the picture in an Image cropper, so a handle at its edge shows whole.' },
+  { tier: 'components', group: 'Images and icons', subgroup: 'Image cropper', new: '--cropper-frame-pad', old: null, ref: 'var(--space-125)', use: 'Room around the still circle or box in an Image cropper whose picture moves.' },
+  { tier: 'components', group: 'Images and icons', subgroup: 'Image cropper', new: '--cropper-handle-radius', old: null, ref: 'var(--radius-md)', use: 'Corner rounding of a resize handle in an Image cropper.' },
+  { tier: 'components', group: 'Images and icons', subgroup: 'Image cropper', new: '--cropper-handle-size', old: null, ref: 'var(--space-100)', use: 'Width and height of a resize handle in an Image cropper.' },
+  { tier: 'components', group: 'Images and icons', subgroup: 'Image cropper', new: '--cropper-max-height', old: null, ref: 'var(--size-2500)', use: 'Tallest a picture is drawn in an Image cropper.' },
+  { tier: 'components', group: 'Images and icons', subgroup: 'Image cropper', new: '--cropper-radius', old: null, ref: 'var(--radius-lg)', use: 'Corner rounding of the picture area in an Image cropper.' },
+
+  // ─── Components / Images and icons / Avatar ───
+  { tier: 'components', group: 'Images and icons', subgroup: 'Avatar', new: '--avatar-size-96', old: null, ref: 'calc(var(--space-300) * 2)', use: 'Size of an extra-large UserAvatar, such as in a profile header.' },
+  { tier: 'components', group: 'Images and icons', subgroup: 'Avatar', new: '--avatar-size-128', old: null, ref: 'calc(var(--space-400) * 2)', use: 'Size of the largest UserAvatar, such as on a profile page.' },
+
+  // ─── Components / Progress and loading / Progress indicator ───────────
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Progress indicator', new: '--progress-indicator-dot-size-8', old: null, ref: 'var(--space-050)', note: 'ProgressIndicator size 8', use: 'Dot size of a ProgressIndicator with size 8.' },
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Progress indicator', new: '--progress-indicator-dot-size-12', old: null, ref: 'var(--size-075)', note: 'ProgressIndicator size 12', use: 'Dot size of a ProgressIndicator with size 12.' },
+
+  // ─── Components / Progress and loading / Skeleton ───
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-height', old: null, ref: 'var(--space-400)', use: 'Height of a block Skeleton.' },
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-circle-size', old: null, ref: 'var(--space-200)', use: 'Size of a round Skeleton, such as an avatar placeholder.' },
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-text-height', old: null, ref: 'var(--space-100)', use: 'Height of a Skeleton standing in for one line of text.' },
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-status-width', old: null, ref: 'var(--space-400)', use: 'Width of a Skeleton standing in for a status tag.' },
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-status-width-spacious', old: null, ref: 'calc(var(--space-500) + var(--space-050))', use: 'Width of a Skeleton standing in for a status tag with spacious spacing.' },
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-tag-width', old: null, ref: 'calc(var(--space-400) + var(--space-050))', use: 'Width of a Skeleton standing in for a tag.' },
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-tag-width-person', old: null, ref: 'var(--space-500)', use: 'Width of a Skeleton standing in for a person tag.' },
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-tag-width-narrow', old: null, ref: 'calc(var(--space-250) + var(--space-100))', use: 'Width of a Skeleton standing in for a short tag.' },
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-tag-width-widest', old: null, ref: 'calc(var(--space-500) + var(--space-050))', use: 'Width of a Skeleton standing in for the longest tag.' },
+
+  // ─── Components / Progress and loading / Progress tracker ───
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Progress tracker', new: '--progress-tracker-connector-width', old: null, ref: 'var(--space-150)', use: 'Width of the connecting line between steps in a horizontal ProgressTracker.' },
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Progress tracker', new: '--progress-tracker-dot-size', old: null, ref: 'var(--space-050)', use: 'Diameter of an unvisited step dot in a ProgressTracker.' },
+
+  // ─── Components / Tile (reclassified, unchanged names) ───────────────
+
+  // ─── Components / Spinner, Progress bar (Bill 2026-11-04: one component
+  // each, so they move out of SIZE_ROLES in generate-all-tokens.js straight to
+  // this tier, not through Semantics' size roles) ───────────────────────
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Spinner', new: '--spinner-size-sm', old: null, value: '--size-100', use: 'Size of a small Spinner, such as one inside a Button.' },
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Spinner', new: '--spinner-size-md', old: null, value: '--size-150', use: 'Size of a default Spinner.' },
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Spinner', new: '--spinner-size-lg', old: null, value: '--size-300', use: 'Size of a large Spinner, such as one loading a whole section.' },
+
+  // ─── Components / Progress and loading / Progress bar ───
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Progress bar', new: '--progress-bar-height', old: null, value: '--space-050', use: 'Height of a ProgressBar track.' },
+
+  // ─── Components / Progress and loading / Progress ring ───
+  { tier: 'components', group: 'Progress and loading', subgroup: 'Progress ring', new: '--progress-ring-stroke', old: null, value: '--stroke-2', use: 'Stroke width of a ProgressRing track and fill.' },
+
+  // ─── Components / Messaging / Flag ───
+  { tier: 'components', group: 'Messaging', subgroup: 'Flag', new: '--flag-min-height', old: null, ref: 'calc(var(--size-1000) + var(--size-750))', use: 'Minimum height of a Flag.' },
+  { tier: 'components', group: 'Messaging', subgroup: 'Flag', new: '--flag-pad', old: null, ref: 'var(--space-125)', use: 'Padding inside a Flag.' },
+  { tier: 'components', group: 'Messaging', subgroup: 'Flag', new: '--flag-offset', old: null, ref: 'var(--space-125)', use: 'Distance between a Flag and the edge of the screen.' },
+  { tier: 'components', group: 'Messaging', subgroup: 'Flag', new: '--flag-radius-timer', old: null, ref: 'var(--space-025)', use: 'Corner radius of a Flag with a countdown bar: stepped down from the popup radius to match the bar height.' },
+  { tier: 'components', group: 'Messaging', subgroup: 'Flag', new: '--flag-timer-height', old: null, ref: 'var(--space-025)', use: 'Height of the countdown bar on a Flag.' },
+
+  // ─── Components / Messaging / Spotlight ───
+  { tier: 'components', group: 'Messaging', subgroup: 'Spotlight', new: '--spotlight-width', old: null, ref: 'var(--width-2500)', use: 'Width of a Spotlight.' },
+  { tier: 'components', group: 'Messaging', subgroup: 'Spotlight', new: '--spotlight-media-height', old: null, ref: 'calc(var(--size-750) + var(--space-150))', use: 'Height of the media area in a Spotlight.' },
+  { tier: 'components', group: 'Messaging', subgroup: 'Spotlight', new: '--spotlight-screen-pad', old: null, ref: 'var(--space-100)', use: 'Minimum clearance between a Spotlight and the viewport edges.' },
+  { tier: 'components', group: 'Messaging', subgroup: 'Spotlight', new: '--spotlight-pad', old: null, ref: 'var(--space-150)', use: 'Padding inside a Spotlight.' },
+  { tier: 'components', group: 'Messaging', subgroup: 'Spotlight', new: '--spotlight-gap', old: null, ref: 'var(--space-100)', use: 'Gap between blocks inside a Spotlight (header, media, body and footer).' },
+  { tier: 'components', group: 'Messaging', subgroup: 'Spotlight', new: '--spotlight-footer-stack', old: null, ref: 'var(--space-150)', use: 'Vertical gap above a Spotlight footer.' },
+
+  // ─── Components / Tags / Count tag ───
   { tier: 'components', group: 'Tags', subgroup: 'Count tag', new: '--count-tag-dot-size', old: null, ref: 'var(--space-050)', use: 'Size of the dot in a CountTag.' },
   { tier: 'components', group: 'Tags', subgroup: 'Count tag', new: '--count-tag-ring-width', old: null, ref: 'var(--stroke-2)', use: 'Cutout ring width around a CountTag pinned to an icon or avatar.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Field', new: '--field-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between slots inside a field.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio group', new: '--radio-group-inline-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between inline options and between scale ends in a RadioGroup.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Rating', new: '--rating-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between rating items in a Rating.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Rich text editor', new: '--rich-text-editor-max-width', old: null, ref: '56rem', use: 'Maximum width of a RichTextEditor unless fullWidth is set.' },
-  { tier: 'components', group: 'AI UI', subgroup: 'AI message', new: '--ai-message-caret-width', old: null, ref: 'var(--space-0125)', use: 'Width and leading gap of the streaming caret in an AiMessage.' },
-  { tier: 'components', group: 'AI UI', subgroup: 'AI source trail', new: '--ai-source-trail-column-width', old: null, ref: 'var(--width-1500)', use: 'Width of the list of sources in an AiSourceTrail.' },
-  { tier: 'components', group: 'AI UI', subgroup: 'AI source trail', new: '--ai-source-trail-node-size', old: null, ref: 'var(--size-150)', use: 'Diameter of a source\'s mark in an AiSourceTrail.' },
-  { tier: 'components', group: 'AI UI', subgroup: 'AI source trail', new: '--ai-source-trail-line-height', old: null, ref: 'var(--size-150)', use: 'Height of one line in an AiSourceTrail preview.' },
-  { tier: 'components', group: 'AI UI', subgroup: 'AI source trail', new: '--ai-source-trail-time-width', old: null, ref: 'var(--size-300)', use: 'Width of the date or time column in an AiSourceTrail preview.' },
-  { tier: 'components', group: 'AI UI', subgroup: 'AI source trail', new: '--ai-source-trail-wave-height', old: null, ref: 'var(--size-250)', use: 'Height of the recording\'s waveform in an AiSourceTrail.' },
-  { tier: 'components', group: 'AI UI', subgroup: 'AI note cleanup', new: '--ai-note-cleanup-dot-size', old: null, ref: 'var(--space-0375)', use: 'Diameter of a waiting step\'s dot in an AiNoteCleanup.' },
+
+  // ─── Components / Tags / Tag ───
   { tier: 'components', group: 'Tags', subgroup: 'Tag', new: '--tag-dot-size', old: null, ref: 'var(--space-0625)', use: 'Size of the dot in a Tag.' },
   { tier: 'components', group: 'Tags', subgroup: 'Tag', new: '--tag-pad-x-end-compact', old: null, ref: 'var(--space-0125)', use: 'Padding at the end of a Tag with compact spacing.' },
   { tier: 'components', group: 'Tags', subgroup: 'Tag', new: '--tag-gap-compact', old: null, ref: 'var(--space-0125)', use: 'Horizontal gap between a Tag\'s parts with compact spacing.' },
   { tier: 'components', group: 'Tags', subgroup: 'Tag', new: '--tag-pad-x-end', old: null, ref: 'var(--space-0375)', use: 'Padding at the end of a Tag with default spacing.' },
   { tier: 'components', group: 'Tags', subgroup: 'Tag', new: '--tag-gap', old: null, ref: 'var(--space-0375)', use: 'Horizontal gap between a Tag\'s parts with default spacing.' },
+
+  // ─── Components / Text and data display / Table ───────────────────────
+  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-pad-x-cell', old: '--table-pad-x-cell', use: 'Horizontal padding inside a table cell.' },
+  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-pad-y-cell', old: '--table-pad-y-cell', use: 'Vertical padding inside a table cell.' },
+  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-indent', old: '--table-indent', use: 'Indent of each nested level in a tree table.' },
+  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-radius', old: null, ref: 'var(--radius-xl)', use: 'Corner rounding of a table.' },
+  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-pad-x-footer', old: '--table-pad-x-footer', use: 'Horizontal padding of a table footer, such as its Pagination row.' },
+  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-inline', old: null, ref: 'var(--inline-md)', use: 'Horizontal gap between controls in a table footer.' },
+  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-stack', old: null, value: '--space-050', use: 'Vertical gap between the stacked parts of a table.' },
+  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-footer-height', old: null, ref: 'var(--height-300)', use: 'Height of a table footer row: the range, the page-size Select and Pagination on one line.' },
+  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-min-width-title', old: '--table-min-width-title', use: 'Narrowest a table\'s title column may shrink.' },
+  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-empty-surface', old: null, type: 'COLOR', ref: 'var(--ds-surface-sunken)', use: 'Surface of the empty state box that replaces an empty table.' },
+  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-empty-radius', old: null, ref: 'var(--radius-xxl)', use: 'Corner rounding of the empty state box that replaces an empty table.' },
+  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-overflow-reach', old: null, ref: 'var(--space-150)', use: 'How far a table lets a row\'s overflow, such as a focus ring, reach past its clip.' },
+  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-cell-max-width', old: null, ref: 'var(--size-300)', use: 'Maximum width of a table cell before its text truncates.' },
+  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-fit-cell-max-width', old: null, ref: 'var(--size-750)', use: 'Maximum width of a Dynamic or Tree table cell in a column sized to its content before its text truncates.' },
+  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-fill-cell-min-width', old: null, ref: 'var(--size-750)', use: 'Narrowest the first column of a Dynamic or Tree table gets while the other columns size to their content.' },
+  { tier: 'components', group: 'Text and data display', subgroup: 'Table', new: '--table-message-gap', old: null, ref: 'var(--space-0625)', use: 'Vertical gap between parts of a Table empty or error message row.' },
+
+  // ─── Components / Text and data display / Carousel ───
   { tier: 'components', group: 'Text and data display', subgroup: 'Carousel', new: '--carousel-control-offset', old: null, ref: 'var(--space-0625)', use: 'Distance between a Carousel\'s previous and next controls and its edge.' },
   { tier: 'components', group: 'Text and data display', subgroup: 'Carousel', new: '--carousel-control-pad', old: null, ref: 'var(--space-100)', use: 'Padding inside a Carousel\'s previous and next controls.' },
   { tier: 'components', group: 'Text and data display', subgroup: 'Carousel', new: '--carousel-control-size', old: null, ref: 'var(--space-300)', use: 'Size of a Carousel\'s previous and next controls.' },
@@ -416,72 +513,46 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Text and data display', subgroup: 'Carousel', new: '--carousel-indicator-height', old: null, ref: 'var(--space-0375)', use: 'Height of a Carousel\'s slide indicator with default spacing.' },
   { tier: 'components', group: 'Text and data display', subgroup: 'Carousel', new: '--carousel-indicator-height-spacious', old: null, ref: 'var(--space-050)', use: 'Height of a Carousel\'s slide indicator with spacious spacing.' },
   { tier: 'components', group: 'Text and data display', subgroup: 'Carousel', new: '--carousel-slide-max-width', old: null, ref: '1000px', use: 'Maximum width of a Carousel slide on wide stages.' },
-  { tier: 'components', group: 'Utilities', subgroup: 'Scroll bar', new: '--scroll-bar-size', old: null, ref: 'var(--space-0375)', use: 'Thickness of a scroll bar.' },
-  { tier: 'components', group: 'Utilities', subgroup: 'Scroll bar', new: '--scroll-bar-max-height', old: null, ref: 'calc(var(--size-1000) * 2)', use: 'Maximum height of a scrolling area that shows a scroll bar.' },
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-height', old: null, ref: 'var(--space-400)', use: 'Height of a block Skeleton.' },
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-circle-size', old: null, ref: 'var(--space-200)', use: 'Size of a round Skeleton, such as an avatar placeholder.' },
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-text-height', old: null, ref: 'var(--space-100)', use: 'Height of a Skeleton standing in for one line of text.' },
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-status-width', old: null, ref: 'var(--space-400)', use: 'Width of a Skeleton standing in for a status tag.' },
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-status-width-spacious', old: null, ref: 'calc(var(--space-500) + var(--space-050))', use: 'Width of a Skeleton standing in for a status tag with spacious spacing.' },
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-tag-width', old: null, ref: 'calc(var(--space-400) + var(--space-050))', use: 'Width of a Skeleton standing in for a tag.' },
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-tag-width-person', old: null, ref: 'var(--space-500)', use: 'Width of a Skeleton standing in for a person tag.' },
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-tag-width-narrow', old: null, ref: 'calc(var(--space-250) + var(--space-100))', use: 'Width of a Skeleton standing in for a short tag.' },
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Skeleton', new: '--skeleton-tag-width-widest', old: null, ref: 'calc(var(--space-500) + var(--space-050))', use: 'Width of a Skeleton standing in for the longest tag.' },
-  { tier: 'components', group: 'Messaging', subgroup: 'Flag', new: '--flag-min-height', old: null, ref: 'calc(var(--size-1000) + var(--size-750))', use: 'Minimum height of a Flag.' },
-  { tier: 'components', group: 'Messaging', subgroup: 'Flag', new: '--flag-pad', old: null, ref: 'var(--space-125)', use: 'Padding inside a Flag.' },
-  { tier: 'components', group: 'Messaging', subgroup: 'Flag', new: '--flag-offset', old: null, ref: 'var(--space-125)', use: 'Distance between a Flag and the edge of the screen.' },
-  { tier: 'components', group: 'Messaging', subgroup: 'Flag', new: '--flag-radius-timer', old: null, ref: 'var(--space-025)', use: 'Corner radius of a Flag with a countdown bar: stepped down from the popup radius to match the bar height.' },
-  { tier: 'components', group: 'Messaging', subgroup: 'Flag', new: '--flag-timer-height', old: null, ref: 'var(--space-025)', use: 'Height of the countdown bar on a Flag.' },
-  { tier: 'components', group: 'Messaging', subgroup: 'Spotlight', new: '--spotlight-width', old: null, ref: 'var(--width-2500)', use: 'Width of a Spotlight.' },
-  { tier: 'components', group: 'Messaging', subgroup: 'Spotlight', new: '--spotlight-media-height', old: null, ref: 'calc(var(--size-750) + var(--space-150))', use: 'Height of the media area in a Spotlight.' },
-  { tier: 'components', group: 'Messaging', subgroup: 'Spotlight', new: '--spotlight-screen-pad', old: null, ref: 'var(--space-100)', use: 'Minimum clearance between a Spotlight and the viewport edges.' },
-  { tier: 'components', group: 'Messaging', subgroup: 'Spotlight', new: '--spotlight-pad', old: null, ref: 'var(--space-150)', use: 'Padding inside a Spotlight.' },
-  { tier: 'components', group: 'Messaging', subgroup: 'Spotlight', new: '--spotlight-gap', old: null, ref: 'var(--space-100)', use: 'Gap between blocks inside a Spotlight (header, media, body and footer).' },
-  { tier: 'components', group: 'Messaging', subgroup: 'Spotlight', new: '--spotlight-footer-stack', old: null, ref: 'var(--space-150)', use: 'Vertical gap above a Spotlight footer.' },
-  { tier: 'components', group: 'Buttons', subgroup: 'Menu group', new: '--menu-group-min-width', old: null, ref: 'var(--size-1400)', use: 'Minimum width of a menu group.' },
-  { tier: 'components', group: 'AI UI', subgroup: 'AI chat', new: '--ai-chat-width', old: null, ref: 'var(--width-2500)', use: 'Width of the AI chat when it opens as a popup or floats beside the page.' },
-  { tier: 'components', group: 'AI UI', subgroup: 'AI chat', new: '--ai-chat-height', old: null, ref: 'calc(var(--height-2000) * 2)', note: '640px', use: 'Height of the AI chat popup, before the window caps it.' },
-  { tier: 'components', group: 'AI UI', subgroup: 'AI chat', new: '--ai-chat-fab-size', old: null, ref: 'var(--height-300)', use: 'Width and height of the floating button that opens the AI chat.' },
-  { tier: 'components', group: 'AI UI', subgroup: 'Prompt input', new: '--prompt-input-min-height', old: null, ref: 'var(--height-250)', use: 'Shortest a PromptInput text area gets, one line plus its padding.' },
-  { tier: 'components', group: 'AI UI', subgroup: 'Prompt input', new: '--prompt-input-line', old: null, ref: 'var(--type-line-height-125)', use: 'One line of PromptInput text; the text area grows to five of these.' },
-  { tier: 'components', group: 'Containers', subgroup: 'Panel', new: '--inbox-width', old: null, ref: 'calc(var(--width-2000) + var(--space-250))', note: '360px', use: 'Width of the Inbox Panel when it opens beside the Sidebar.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Comment', new: '--comment-pad', old: null, ref: 'var(--space-100)', use: 'Padding around a Comment.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Comment', new: '--comment-gap', old: null, ref: 'var(--space-100)', use: 'Horizontal gap between a Comment avatar and body, and between its actions.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Comment', new: '--comment-replies-stack', old: null, ref: 'var(--space-100)', use: 'Vertical gap above nested replies in a Comment.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Comment', new: '--comment-replies-indent', old: null, ref: 'var(--space-150)', use: 'Indentation and inner padding of nested replies in a Comment.' },
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Progress tracker', new: '--progress-tracker-connector-width', old: null, ref: 'var(--space-150)', use: 'Width of the connecting line between steps in a horizontal ProgressTracker.' },
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Progress tracker', new: '--progress-tracker-dot-size', old: null, ref: 'var(--space-050)', use: 'Diameter of an unvisited step dot in a ProgressTracker.' },
+
+  // ─── Components / Text and data display / Timeline ───
   { tier: 'components', group: 'Text and data display', subgroup: 'Timeline', new: '--timeline-dot-size', old: null, ref: 'var(--space-0625)', use: 'Diameter of the dot beside an event in a Timeline.' },
   { tier: 'components', group: 'Text and data display', subgroup: 'Timeline', new: '--timeline-event-radius', old: null, ref: 'var(--radius-sm)', use: 'Rounding of the focus ring around an event in a Timeline.' },
   { tier: 'components', group: 'Text and data display', subgroup: 'Timeline', new: '--timeline-gap', old: null, ref: 'var(--space-125)', use: 'Vertical gap between two events in a Timeline.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Color picker', new: '--picker-area-height', old: null, ref: 'calc(var(--space-400) * 2)', use: 'Height of the area people drag in to choose a color in a Color picker.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Color picker', new: '--picker-track-height', old: null, ref: 'var(--space-075)', use: 'Height of the hue slider in a Color picker.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Color picker', new: '--picker-chip-radius', old: null, ref: 'var(--radius-sm)', use: 'Corner rounding of the small square that shows the chosen color in a Color picker.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Color picker', new: '--picker-thumb-size', old: null, ref: 'var(--space-100)', use: 'Diameter of the dot that marks the color in a Color picker\'s area and hue slider.' },
+
+  // ─── Components / Text and data display / Waterfall ───
   { tier: 'components', group: 'Text and data display', subgroup: 'Waterfall', new: '--waterfall-bar-height', old: null, ref: 'var(--size-075)', use: 'Height of a step\'s bar in a Waterfall.' },
   { tier: 'components', group: 'Text and data display', subgroup: 'Waterfall', new: '--waterfall-bar-label-width', old: null, ref: 'var(--space-400)', use: 'Room kept after the time axis in a Waterfall, for the time beside the last bar.' },
   { tier: 'components', group: 'Text and data display', subgroup: 'Waterfall', new: '--waterfall-bar-min-width', old: null, ref: 'var(--space-025)', use: 'Narrowest a bar is drawn in a Waterfall, so a very short step still shows.' },
   { tier: 'components', group: 'Text and data display', subgroup: 'Waterfall', new: '--waterfall-bar-radius', old: null, ref: 'var(--radius-sm)', use: 'Corner rounding of a bar in a Waterfall.' },
-  { tier: 'components', group: 'Images and icons', subgroup: 'Image cropper', new: '--cropper-edge', old: null, ref: 'var(--space-075)', use: 'Room around the picture in an Image cropper, so a handle at its edge shows whole.' },
-  { tier: 'components', group: 'Images and icons', subgroup: 'Image cropper', new: '--cropper-frame-pad', old: null, ref: 'var(--space-125)', use: 'Room around the still circle or box in an Image cropper whose picture moves.' },
-  { tier: 'components', group: 'Images and icons', subgroup: 'Image cropper', new: '--cropper-handle-radius', old: null, ref: 'var(--radius-md)', use: 'Corner rounding of a resize handle in an Image cropper.' },
-  { tier: 'components', group: 'Images and icons', subgroup: 'Image cropper', new: '--cropper-handle-size', old: null, ref: 'var(--space-100)', use: 'Width and height of a resize handle in an Image cropper.' },
-  { tier: 'components', group: 'Images and icons', subgroup: 'Image cropper', new: '--cropper-max-height', old: null, ref: 'var(--size-2500)', use: 'Tallest a picture is drawn in an Image cropper.' },
-  { tier: 'components', group: 'Images and icons', subgroup: 'Image cropper', new: '--cropper-radius', old: null, ref: 'var(--radius-lg)', use: 'Corner rounding of the picture area in an Image cropper.' },
-  { tier: 'components', group: 'Images and icons', subgroup: 'Avatar', new: '--avatar-size-96', old: null, ref: 'calc(var(--space-300) * 2)', use: 'Size of an extra-large UserAvatar, such as in a profile header.' },
-  { tier: 'components', group: 'Images and icons', subgroup: 'Avatar', new: '--avatar-size-128', old: null, ref: 'calc(var(--space-400) * 2)', use: 'Size of the largest UserAvatar, such as on a profile page.' },
 
-  // ─── Components / Tile (reclassified, unchanged names) ───────────────
+  // ─── Components / Utilities / Scroll bar ───
+  { tier: 'components', group: 'Utilities', subgroup: 'Scroll bar', new: '--scroll-bar-size', old: null, ref: 'var(--space-0375)', use: 'Thickness of a scroll bar.' },
+  { tier: 'components', group: 'Utilities', subgroup: 'Scroll bar', new: '--scroll-bar-max-height', old: null, ref: 'calc(var(--size-1000) * 2)', use: 'Maximum height of a scrolling area that shows a scroll bar.' },
 
-  // ─── Components / Spinner, Progress bar (Bill 2026-11-04: one component
-  // each, so they move out of SIZE_ROLES in generate-all-tokens.js straight to
-  // this tier, not through Semantics' size roles) ───────────────────────
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Spinner', new: '--spinner-size-sm', old: null, value: '--size-100', use: 'Size of a small Spinner, such as one inside a Button.' },
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Spinner', new: '--spinner-size-md', old: null, value: '--size-150', use: 'Size of a default Spinner.' },
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Spinner', new: '--spinner-size-lg', old: null, value: '--size-300', use: 'Size of a large Spinner, such as one loading a whole section.' },
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Progress bar', new: '--progress-bar-height', old: null, value: '--space-050', use: 'Height of a ProgressBar track.' },
-  { tier: 'components', group: 'Progress and loading', subgroup: 'Progress ring', new: '--progress-ring-stroke', old: null, value: '--stroke-2', use: 'Stroke width of a ProgressRing track and fill.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Select', new: '--select-check-size', old: null, codeOnly: true, ref: '14px', note: 'the OptionRow check mark (14), as Radio keeps its own 14', use: 'Size of the check box in a Select option.' },
+  // ─── Components / AI UI / AI message ───
+  { tier: 'components', group: 'AI UI', subgroup: 'AI message', new: '--ai-message-caret-width', old: null, ref: 'var(--space-0125)', use: 'Width and leading gap of the streaming caret in an AiMessage.' },
+
+  // ─── Components / AI UI / AI source trail ───
+  { tier: 'components', group: 'AI UI', subgroup: 'AI source trail', new: '--ai-source-trail-column-width', old: null, ref: 'var(--width-1500)', use: 'Width of the list of sources in an AiSourceTrail.' },
+  { tier: 'components', group: 'AI UI', subgroup: 'AI source trail', new: '--ai-source-trail-node-size', old: null, ref: 'var(--size-150)', use: 'Diameter of a source\'s mark in an AiSourceTrail.' },
+  { tier: 'components', group: 'AI UI', subgroup: 'AI source trail', new: '--ai-source-trail-line-height', old: null, ref: 'var(--size-150)', use: 'Height of one line in an AiSourceTrail preview.' },
+  { tier: 'components', group: 'AI UI', subgroup: 'AI source trail', new: '--ai-source-trail-time-width', old: null, ref: 'var(--size-300)', use: 'Width of the date or time column in an AiSourceTrail preview.' },
+  { tier: 'components', group: 'AI UI', subgroup: 'AI source trail', new: '--ai-source-trail-wave-height', old: null, ref: 'var(--size-250)', use: 'Height of the recording\'s waveform in an AiSourceTrail.' },
+
+  // ─── Components / AI UI / AI note cleanup ───
+  { tier: 'components', group: 'AI UI', subgroup: 'AI note cleanup', new: '--ai-note-cleanup-dot-size', old: null, ref: 'var(--space-0375)', use: 'Diameter of a waiting step\'s dot in an AiNoteCleanup.' },
+
+  // ─── Components / AI UI / AI chat ───
+  { tier: 'components', group: 'AI UI', subgroup: 'AI chat', new: '--ai-chat-width', old: null, ref: 'var(--width-2500)', use: 'Width of the AI chat when it opens as a popup or floats beside the page.' },
+  { tier: 'components', group: 'AI UI', subgroup: 'AI chat', new: '--ai-chat-height', old: null, ref: 'calc(var(--height-2000) * 2)', note: '640px', use: 'Height of the AI chat popup, before the window caps it.' },
+  { tier: 'components', group: 'AI UI', subgroup: 'AI chat', new: '--ai-chat-fab-size', old: null, ref: 'var(--height-300)', use: 'Width and height of the floating button that opens the AI chat.' },
+
+  // ─── Components / AI UI / Prompt input ───
+  { tier: 'components', group: 'AI UI', subgroup: 'Prompt input', new: '--prompt-input-min-height', old: null, ref: 'var(--height-250)', use: 'Shortest a PromptInput text area gets, one line plus its padding.' },
+  { tier: 'components', group: 'AI UI', subgroup: 'Prompt input', new: '--prompt-input-line', old: null, ref: 'var(--type-line-height-125)', use: 'One line of PromptInput text; the text area grows to five of these.' },
+
+  // ─── Components / Join row, Option menu, Checklist ────────────────────
+  { tier: 'components', group: 'Screens', subgroup: 'Join row', new: '--join-row-width', old: '--layout-width-join-row', ref: '520px', use: 'Width of the Home page join row: the Join button with its session Select beside it.' },
 
   // ─── Layers (own non-spacing family, code only) ───────────────────────
   { tier: 'layers', group: 'Layer', new: '--layer-card', old: '--layout-z-index-card', ref: '100', use: 'Stacking order of a card raised above page content, such as a sticky table part.' },
@@ -556,8 +627,6 @@ export const RETIRED_RENAMES = {
   '--popup-width-sm': '--popup-width-3-col',
   '--popup-width-md': '--popup-width-4-col',
   '--popup-width-lg': '--popup-width-4-col',
-  '--dialog-body-ring-room': '--modal-body-ring-room',
-  '--dialog-max-height': '--modal-max-height',
 };
 
 /**

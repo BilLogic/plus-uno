@@ -27,6 +27,8 @@ verified: 2026-11-13
 
 ## Addendum: the four-tier ladder (#1756, 2026-11-04)
 
+*Superseded in part: the templates tier has since merged into components; see the three-tier addendum below.*
+
 Bill, 2026-11-04: "clean up both token on figma and in code and fully align the two." `plan.mjs` grows one more export, `TOKEN_LADDER`, that extends this ADR's "Figma downstream of code" decision from role/motion tokens to the whole spacing, size and radius surface, organized as one plan with four tiers, most general to most specific:
 
 - **Primitives** (`spacing / primitives`) — `--space-*` / `--radius-*` / `--stroke-*` / `--size-*`, unchanged; still generated from the Figma JSON export by `generate-all-tokens.js`, for the same risk-reduction reason this ADR already gave for not re-deriving them.
@@ -53,4 +55,4 @@ Containers live inside Components alongside every other component, so the `templ
 - `TOKEN_LADDER` (`scripts/lib/tokens/plan.mjs`) now holds three ladder tiers — **Primitives** (`spacing / primitives`) → **Semantics** (`spacing / semantics`) → **Components** (`spacing / components`) — plus **Layers** (`layers`) and **Motion** (`motion`).
 - `design-system/src/tokens/ladder/_templates.scss` merges into `_components.scss`, `design-system/src/tokens/source/spacing _ templates.json` becomes `spacing _ components.json`, and `color _ templates.json` is retired (`color / semantics` owns component colors).
 - Each `components`-tier row in `plan.mjs` carries its Storybook category from `storybook.taxonomy.json` as `group` and its component name as `subgroup` (with split families consolidated: `Table`, `Popup`, `Modal` with `Dialog`, and `Page` with `Page header`).
-- No token values change at any breakpoint or color mode. Non-clashing `--dialog-*` local tokens (`--dialog-body-ring-room`, `--dialog-max-height`) move to `--modal-*` and their old names join `RETIRED_RENAMES`; clashing `--dialog-*` tokens keep their names pending design sign-off. Figma collection merges follow in a separate Figma update.
+- No token values change at any breakpoint or color mode. The two non-clashing `--dialog-*` names (`--dialog-body-ring-room`, `--dialog-max-height`) are component-local properties, not ladder tokens, so they move to `--modal-*` in the component source with no plan row or `RETIRED_RENAMES` entry; clashing `--dialog-*` tokens keep their names pending design sign-off. Figma collection merges follow in a separate Figma update.

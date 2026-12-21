@@ -73800,29 +73800,29 @@
 		},
 		{
 			"name": "--blanket-fill",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--ds-blanket)",
 			"intent": "Fill of the Blanket behind a Modal; follows the blanket color in light and dark."
 		},
 		{
 			"name": "--blanket-max-height-modal",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "calc(100dvh - 2 * var(--blanket-pad-y))",
 			"intent": "Tallest a Modal may grow inside its Blanket."
 		},
 		{
 			"name": "--blanket-pad-x",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-100)",
 			"intent": "Horizontal space between the screen edge and a Modal on its Blanket."
 		},
 		{
 			"name": "--blanket-pad-y",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-400)",
 			"intent": "Vertical space between the screen edge and a Modal on its Blanket; shrinks on short screens."
 		},
@@ -73934,176 +73934,176 @@
 		},
 		{
 			"name": "--card-border-default",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--ds-border)",
 			"intent": "Border color of a default Card."
 		},
 		{
 			"name": "--card-border-width",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--border-width-default)",
 			"intent": "Border width on every Card (transparent on sunken and raised so forced colors draw an edge)."
 		},
 		{
 			"name": "--card-description-font",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--body-default)",
 			"intent": "Description font of a Card."
 		},
 		{
 			"name": "--card-inline-lg",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-075)",
 			"intent": "Horizontal gap between columns inside a Card."
 		},
 		{
 			"name": "--card-inline-md",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-050)",
 			"intent": "Horizontal gap between items in a Card row, such as actions."
 		},
 		{
 			"name": "--card-inline-sm",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-025)",
 			"intent": "Horizontal gap between small items in a Card row, such as tags."
 		},
 		{
 			"name": "--card-min-width-lg",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--width-3000)",
 			"intent": "Narrowest a large Card may shrink in a grid."
 		},
 		{
 			"name": "--card-min-width-md",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--width-1900)",
 			"intent": "Narrowest a default Card may shrink in a grid."
 		},
 		{
 			"name": "--card-min-width-sm",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--width-1400)",
 			"intent": "Narrowest a small Card may shrink in a grid."
 		},
 		{
 			"name": "--card-pad",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-100)",
 			"intent": "Padding inside a Card at every size."
 		},
 		{
 			"name": "--card-radius",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--radius-xxl)",
 			"intent": "Corner rounding of a Card."
 		},
 		{
 			"name": "--card-shadow-overlay",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--ds-shadow-overlay)",
 			"intent": "Shadow of a dragged Card, and of a clickable raised card on hover."
 		},
 		{
 			"name": "--card-shadow-raised",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--ds-shadow-raised)",
 			"intent": "Shadow of a raised Card, of a clickable sunken or default card on hover, and when pressed."
 		},
 		{
 			"name": "--card-stack-lg",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-075)",
 			"intent": "Vertical gap between a Card's header, body and footer."
 		},
 		{
 			"name": "--card-stack-md",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-050)",
 			"intent": "Vertical gap between blocks in a Card."
 		},
 		{
 			"name": "--card-stack-sm",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-025)",
 			"intent": "Vertical gap between tightly related lines in a Card, such as a title and its meta."
 		},
 		{
 			"name": "--card-surface-default",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--ds-surface)",
 			"intent": "Surface fill of a default Card."
 		},
 		{
 			"name": "--card-surface-overlay",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--ds-surface-overlay)",
 			"intent": "Surface fill of a Card while dragged."
 		},
 		{
 			"name": "--card-surface-raised",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--ds-surface-raised)",
 			"intent": "Surface fill of a raised Card, and of a clickable card on hover."
 		},
 		{
 			"name": "--card-surface-raised-hovered",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--ds-surface-raised-hovered)",
 			"intent": "Surface fill of a clickable raised Card while hovered."
 		},
 		{
 			"name": "--card-surface-raised-pressed",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--ds-surface-raised-pressed)",
 			"intent": "Surface fill of a clickable Card while pressed."
 		},
 		{
 			"name": "--card-surface-sunken",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--ds-surface-sunken)",
 			"intent": "Surface fill of a sunken Card (the default)."
 		},
 		{
 			"name": "--card-text",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--ds-text)",
 			"intent": "Primary text color inside a Card."
 		},
 		{
 			"name": "--card-text-subtle",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--ds-text-subtle)",
 			"intent": "Secondary description text color inside a Card."
 		},
 		{
 			"name": "--card-title-font-lg",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--heading-md)",
 			"intent": "Title font of a Card with a half-width side image."
 		},
@@ -75296,28 +75296,28 @@
 		},
 		{
 			"name": "--dropdown-menu-max-height",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--height-2000)",
 			"intent": "Tallest a DropdownMenu or listbox may grow before it scrolls."
 		},
 		{
 			"name": "--dropdown-menu-max-width",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--width-2000)",
 			"intent": "Widest a DropdownMenu or listbox may grow."
 		},
 		{
 			"name": "--dropdown-menu-min-width",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--width-1000)",
 			"intent": "Narrowest a DropdownMenu or listbox may shrink."
 		},
 		{
 			"name": "--dropdown-menu-pad",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-025)",
 			"intent": "Padding inside a DropdownMenu or listbox."
@@ -78726,7 +78726,7 @@
 		},
 		{
 			"name": "--flag-stack",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-100)",
 			"intent": "Vertical gap between stacked Flags."
@@ -78740,7 +78740,7 @@
 		},
 		{
 			"name": "--flag-width",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--width-2500)",
 			"intent": "Width of a Flag."
@@ -78768,57 +78768,57 @@
 		},
 		{
 			"name": "--frame-footer-height",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "calc(var(--frame-sidebar-pad) + var(--stack-md) + var(--control-md))",
 			"intent": "Height of the Frame footer under its hairline: one 32-high button."
 		},
 		{
 			"name": "--frame-head-band",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--type-line-height-225)",
 			"intent": "Height of the top band: the Sidebar logo row and the page header's first line fill it, starting at the page pad."
 		},
 		{
 			"name": "--frame-sidebar-group-gap",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-125)",
 			"intent": "Vertical gap between two groups of rows in the Sidebar."
 		},
 		{
 			"name": "--frame-sidebar-pad",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-075)",
 			"intent": "Padding on every side inside the Sidebar."
 		},
 		{
 			"name": "--frame-sidebar-row-gap",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-0125)",
 			"intent": "Vertical gap between two rows in the Sidebar."
 		},
 		{
 			"name": "--frame-sidebar-row-radius",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--radius-control-md)",
 			"intent": "Corner rounding of a Sidebar row."
 		},
 		{
 			"name": "--frame-sidebar-title-gap",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-0125)",
 			"intent": "Gap under a Sidebar section title: the row gap, since the title is a full row of its list; the group gap above it does the separating."
 		},
 		{
 			"name": "--frame-sidebar-width",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--width-1500)",
 			"intent": "Width of the Frame's Sidebar at the current breakpoint."
 		},
@@ -79170,31 +79170,31 @@
 		},
 		{
 			"name": "--layer-frame-docked-edge",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "1"
 		},
 		{
 			"name": "--layer-frame-edge",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "calc(var(--layer-navigation) - 1)"
 		},
 		{
 			"name": "--layer-frame-panel-peek",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "calc(var(--layer-navigation) + 3)"
 		},
 		{
 			"name": "--layer-frame-sidebar",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--layer-navigation)"
 		},
 		{
 			"name": "--layer-frame-splitter",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "1"
 		},
@@ -79299,99 +79299,99 @@
 		},
 		{
 			"name": "--modal-body-min-height",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--height-500)",
 			"intent": "Minimum height of a Modal's body, so a short body does not collapse the dialog."
 		},
 		{
 			"name": "--modal-inline-lg",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-150)",
 			"intent": "Horizontal gap between columns in a Modal."
 		},
 		{
 			"name": "--modal-inline-md",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-100)",
 			"intent": "Horizontal gap between the actions in a Modal footer."
 		},
 		{
 			"name": "--modal-inline-sm",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-050)",
 			"intent": "Horizontal gap between small items in a Modal row."
 		},
 		{
 			"name": "--modal-pad",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-125)",
 			"intent": "Padding on every side of a Modal."
 		},
 		{
 			"name": "--modal-radius",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--radius-xxl)",
 			"intent": "Corner rounding of a Modal."
 		},
 		{
 			"name": "--modal-shadow",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--ds-shadow-blocking)",
 			"intent": "Shadow of a Modal on its Blanket."
 		},
 		{
 			"name": "--modal-stack-lg",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-150)",
 			"intent": "Vertical gap between a Modal's header, body and footer."
 		},
 		{
 			"name": "--modal-stack-md",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-100)",
 			"intent": "Vertical gap between blocks in a Modal's body."
 		},
 		{
 			"name": "--modal-stack-sm",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-050)",
 			"intent": "Vertical gap between a Modal's title and its description."
 		},
 		{
 			"name": "--modal-width-10-col",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "637px",
 			"intent": "Width of a large Modal, such as a table or a long form."
 		},
 		{
 			"name": "--modal-width-4-col",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "269px",
 			"intent": "Width of a compact Modal, such as a confirmation."
 		},
 		{
 			"name": "--modal-width-6-col",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "392px",
 			"intent": "Width of a small Modal, such as a single question or a one-field form."
 		},
 		{
 			"name": "--modal-width-8-col",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "515px",
 			"intent": "Width of a default Modal, such as a short form."
 		},
@@ -79606,8 +79606,8 @@
 		},
 		{
 			"name": "--page-border-width",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--stroke-2)",
 			"intent": "Width of the edge drawn around a Page frame."
 		},
@@ -79627,42 +79627,42 @@
 		},
 		{
 			"name": "--page-pad",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-150)",
 			"intent": "Padding around a Page's content at the current breakpoint."
 		},
 		{
 			"name": "--page-pad-x-compact",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-150)",
 			"intent": "Horizontal padding around a compact Page's content."
 		},
 		{
 			"name": "--page-pad-y-default",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-150)",
 			"intent": "Vertical padding around a default Page's content."
 		},
 		{
 			"name": "--page-stack-lg",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-250)",
 			"intent": "Vertical gap between major regions of a Page."
 		},
 		{
 			"name": "--page-stack-md",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-150)",
 			"intent": "Vertical gap between sections on a Page."
 		},
 		{
 			"name": "--page-stack-sm",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-100)",
 			"intent": "Vertical gap between closely related blocks on a Page, such as a header and its subtitle."
@@ -81002,64 +81002,64 @@
 		},
 		{
 			"name": "--panel-inline-lg",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-100)",
 			"intent": "Horizontal gap between a Panel footer disclaimer and its actions."
 		},
 		{
 			"name": "--panel-inline-md",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-075)",
 			"intent": "Horizontal gap between parts of a Panel header."
 		},
 		{
 			"name": "--panel-inline-sm",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-025)",
 			"intent": "Horizontal gap between actions in a Panel header action group."
 		},
 		{
 			"name": "--panel-max-width",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--size-4000)",
 			"intent": "Widest the Panel may be dragged."
 		},
 		{
 			"name": "--panel-min-width",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--width-2000)",
 			"intent": "Narrowest the Panel may be dragged."
 		},
 		{
 			"name": "--panel-pad",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-150)",
 			"intent": "Padding inside a Panel body and horizontal padding of its header, subheader and footer."
 		},
 		{
 			"name": "--panel-pad-y",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-100)",
 			"intent": "Vertical padding of a Panel header and footer."
 		},
 		{
 			"name": "--panel-subheader-pad-y",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-075)",
 			"intent": "Vertical padding of a Panel subheader."
 		},
 		{
 			"name": "--panel-width-default",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--width-2500)",
 			"intent": "Width the Panel opens at."
 		},
@@ -81100,7 +81100,7 @@
 		},
 		{
 			"name": "--popup-gap-screen",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-050)",
 			"intent": "Space a floating layer keeps from the screen edge, such as a Flag or a listbox."
@@ -81121,36 +81121,36 @@
 		},
 		{
 			"name": "--popup-offset",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-025)",
 			"intent": "Gap between a Popup, menu or Tooltip and the element that opened it."
 		},
 		{
 			"name": "--popup-pad",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-100)",
 			"intent": "Padding inside a Popup."
 		},
 		{
 			"name": "--popup-radius",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--radius-xl)",
 			"intent": "Corner rounding of a Popup."
 		},
 		{
 			"name": "--popup-width-3-col",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "200px",
 			"intent": "Width of a 3-column Popup: a filter menu or the profile menu."
 		},
 		{
 			"name": "--popup-width-4-col",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "261px",
 			"intent": "Width of a 4-column Popup: content, or a stacked filter menu. The widest a Popup goes."
 		},
@@ -81428,35 +81428,35 @@
 		},
 		{
 			"name": "--section-min-width-main",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--width-3000)",
 			"intent": "Narrowest the main column of a two-column Section may shrink."
 		},
 		{
 			"name": "--section-min-width-side",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--width-1400)",
 			"intent": "Narrowest the side column of a two-column Section may shrink."
 		},
 		{
 			"name": "--section-stack-lg",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-150)",
 			"intent": "Vertical gap between groups of blocks inside a Section."
 		},
 		{
 			"name": "--section-stack-md",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-100)",
 			"intent": "Vertical gap between blocks inside a Section."
 		},
 		{
 			"name": "--section-stack-sm",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-050)",
 			"intent": "Vertical gap between a section header and its content."
@@ -81901,15 +81901,15 @@
 		},
 		{
 			"name": "--table-empty-radius",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--radius-xxl)",
 			"intent": "Corner rounding of the empty state box that replaces an empty table."
 		},
 		{
 			"name": "--table-empty-surface",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--ds-surface-sunken)",
 			"intent": "Surface of the empty state box that replaces an empty table."
 		},
@@ -81929,22 +81929,22 @@
 		},
 		{
 			"name": "--table-footer-height",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--height-300)",
 			"intent": "Height of a table footer row: the range, the page-size Select and Pagination on one line."
 		},
 		{
 			"name": "--table-indent",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-150)",
 			"intent": "Indent of each nested level in a tree table."
 		},
 		{
 			"name": "--table-inline",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--inline-md)",
 			"intent": "Horizontal gap between controls in a table footer."
 		},
@@ -81957,50 +81957,50 @@
 		},
 		{
 			"name": "--table-min-width-title",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--width-1400)",
 			"intent": "Narrowest a table's title column may shrink."
 		},
 		{
 			"name": "--table-overflow-reach",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-150)",
 			"intent": "How far a table lets a row's overflow, such as a focus ring, reach past its clip."
 		},
 		{
 			"name": "--table-pad-x-cell",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-050)",
 			"intent": "Horizontal padding inside a table cell."
 		},
 		{
 			"name": "--table-pad-x-footer",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-100)",
 			"intent": "Horizontal padding of a table footer, such as its Pagination row."
 		},
 		{
 			"name": "--table-pad-y-cell",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-025)",
 			"intent": "Vertical padding inside a table cell."
 		},
 		{
 			"name": "--table-radius",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--radius-xl)",
 			"intent": "Corner rounding of a table."
 		},
 		{
 			"name": "--table-stack",
-			"tier": "template",
-			"group": "Ladder Templates",
+			"tier": "component",
+			"group": "Ladder Components",
 			"value": "var(--space-050)",
 			"intent": "Vertical gap between the stacked parts of a table."
 		},
@@ -82097,14 +82097,14 @@
 		},
 		{
 			"name": "--tooltip-max-width",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--width-1500)",
 			"intent": "Widest a Tooltip may grow before its text wraps."
 		},
 		{
 			"name": "--tooltip-pad-y",
-			"tier": "template",
+			"tier": "component",
 			"group": "Frame and Layer Tokens",
 			"value": "var(--space-025)",
 			"intent": "Vertical padding inside a Tooltip."
@@ -83754,7 +83754,7 @@
 				"| Layout | Where boxes go: columns, breakpoints, content widths | Grid |\n",
 				"| Radius · Stroke | Corners and lines | Radius · Border |\n",
 				"\n",
-				"In Figma the ladder is the hidden `spacing / primitives` collection; nothing binds a primitive directly. Bind the semantic, template or component token that names the job.\n",
+				"In Figma the ladder is the hidden `spacing / primitives` collection; nothing binds a primitive directly. Bind the semantic or component token that names the job.\n",
 				"\n",
 				"## Primitives\n",
 				"\n",
@@ -83762,7 +83762,7 @@
 				"\n",
 				"### Fine primitives\n",
 				"\n",
-				"Below `100`, four values are not a multiple of 4 px (`025`): 1, 2, 6 and 10. They live inside components only: a stroke, a radius, a focus offset, an icon gap, or the pad-y that lands a control’s height on the grid. Templates read quarter primitives only.\n",
+				"Below `100`, four values are not a multiple of 4 px (`025`): 1, 2, 6 and 10. They live inside components only: a stroke, a radius, a focus offset, an icon gap, or the pad-y that lands a control’s height on the grid. Containers read quarter primitives only.\n",
 				"\n",
 				"| Primitive | px | Used for |\n",
 				"| --- | --- | --- |\n",
@@ -85880,7 +85880,7 @@
 				"gap: var(--card-stack-md);          /* space-050 */\n",
 				"```\n",
 				"\n",
-				"In Figma the same tokens live in `spacing / semantics` (Pad, Stack, Inline, Grid, Screen, Content) and `spacing / templates`; primitives are hidden from the picker.\n",
+				"In Figma the same tokens live in `spacing / semantics` (Pad, Stack, Inline, Grid, Screen, Content) and `spacing / components`; primitives are hidden from the picker.\n",
 				"\n",
 				"## Principles\n",
 				"\n",
@@ -86140,8 +86140,7 @@
 				"| --- | --- | --- |\n",
 				"| Primitive | Raw palette hues, rem scales and spring curves | Semantic tokens only; hidden from features |\n",
 				"| Semantic · Global | Roles that apply anywhere: text, surface, border, space, radius, shadow, motion | Any feature or component |\n",
-				"| Semantic · Templates | Frame, Page, Section, Card, Table, Blanket, Modal and Popup tokens | The template and the layout inside it |\n",
-				"| Semantic · Components | Tokens owned by one component (Button radius, chart colors, Skeleton) | That component only |\n",
+				"| Semantic · Components | Tokens owned by one component or container (Frame, Page, Section, Card, Table, Blanket, Modal, Popup, Button radius, chart colors, Skeleton) | That component or container only |\n",
 				"\n",
 				"## Find a token\n",
 				"\n",
@@ -86177,7 +86176,7 @@
 				"\n",
 				"## Overview\n",
 				"\n",
-				"Every gap, pad, radius and size is a step on one scale. Global tokens are shared steps; Components holds what a card, modal, Popup, table or single component needs; Templates holds the Page, Section and Frame, which size a whole screen.\n",
+				"Every gap, pad, radius and size is a step on one scale. Global tokens are shared steps; Components holds what a container (Frame, Page, Section, Card, Table, Blanket, Modal, Popup) or single component needs.\n",
 				"\n",
 				"## Related"
 			]

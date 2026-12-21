@@ -516,18 +516,15 @@ test('Popup widths are the column steps, and the old size words read as retired'
 test('no token, collection or source file sits on the retired templates tier, and a planted one fails', async () => {
   const { TOKEN_LADDER } = await import('./lib/tokens/plan.mjs');
   const { FRAME_LAYER_COLLECTIONS } = await import('./lib/frame-layer-collections.mjs');
-  const findTemplatesTierEntries = (rows, collections, sourceFiles) => [
-    ...rows.filter((r) => r.tier === 'templates' || r.tier === 'template').map((r) => r.new),
-    ...collections.filter((c) => /\btemplates\b/i.test(c.name)).map((c) => c.name),
-    ...sourceFiles.filter((f) => /templates/i.test(f)),
-  ];
-  const sourceFiles = fs.readdirSync(SOURCE_DIR).filter((f) => f.endsWith('.json'));
-  assert.deepEqual(findTemplatesTierEntries(TOKEN_LADDER, FRAME_LAYER_COLLECTIONS, sourceFiles), []);
+  const { findTemplatesTierTokens } = await import('./check-token-naming.mjs');
+  assert.deepEqual(findTemplatesTierTokens({ ladder: TOKEN_LADDER, collections: FRAME_LAYER_COLLECTIONS, repoRoot: REPO_ROOT }), []);
 
-  const planted = findTemplatesTierEntries(
-    [...TOKEN_LADDER, { tier: 'templates', group: 'Containers', new: '--card-planted' }],
-    [...FRAME_LAYER_COLLECTIONS, { name: 'spacing / templates' }],
-    [...sourceFiles, 'spacing _ templates.json'],
-  );
-  assert.deepEqual(planted, ['--card-planted', 'spacing / templates', 'spacing _ templates.json']);
+  const planted = findTemplatesTierTokens({
+    ladder: [...TOKEN_LADDER, { tier: 'templates', group: 'Containers', new: '--card-planted' }],
+    collections: [...FRAME_LAYER_COLLECTIONS, { name: 'spacing / templates' }],
+  });
+  assert.equal(planted.length, 2);
+  assert.ok(planted.every((f) => f.kind === 'templates-tier'));
+  assert.match(planted[0].message, /--card-planted/);
+  assert.match(planted[1].message, /spacing \/ templates/);
 });

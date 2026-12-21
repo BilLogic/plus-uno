@@ -121,6 +121,7 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Containers | Panel | `--panel-inline-sm` |  |
 | Containers | Panel | `--panel-inline-md` |  |
 | Containers | Panel | `--panel-inline-lg` |  |
+| Containers | Panel | `--inbox-width` | 360px |
 | Containers | Section | `--section-stack-sm` (declared elsewhere) |  |
 | Containers | Section | `--section-stack-md` (declared elsewhere) |  |
 | Containers | Section | `--section-stack-lg` (declared elsewhere) |  |
@@ -151,22 +152,6 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Containers | Card | `--card-text-subtle` |  |
 | Containers | Card | `--card-title-font-lg` |  |
 | Containers | Card | `--card-description-font` |  |
-| Text and data display | Table | `--table-pad-x-cell` (declared elsewhere) |  |
-| Text and data display | Table | `--table-pad-y-cell` (declared elsewhere) |  |
-| Text and data display | Table | `--table-indent` (declared elsewhere) |  |
-| Text and data display | Table | `--table-radius` |  |
-| Text and data display | Table | `--table-pad-x-footer` (declared elsewhere) |  |
-| Text and data display | Table | `--table-inline` |  |
-| Text and data display | Table | `--table-stack` |  |
-| Text and data display | Table | `--table-footer-height` |  |
-| Text and data display | Table | `--table-min-width-title` (declared elsewhere) |  |
-| Text and data display | Table | `--table-empty-surface` |  |
-| Text and data display | Table | `--table-empty-radius` |  |
-| Text and data display | Table | `--table-overflow-reach` |  |
-| Text and data display | Table | `--table-cell-max-width` |  |
-| Text and data display | Table | `--table-fit-cell-max-width` |  |
-| Text and data display | Table | `--table-fill-cell-min-width` |  |
-| Text and data display | Table | `--table-message-gap` |  |
 | Containers | Blanket | `--blanket-pad-x` |  |
 | Containers | Blanket | `--blanket-pad-y` |  |
 | Containers | Blanket | `--blanket-fill` |  |
@@ -212,15 +197,16 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Containers | Popup | `--tooltip-max-width` (declared elsewhere) |  |
 | Containers | Popup | `--popup-gap-screen` (declared elsewhere) |  |
 | Containers | Popup | `--popup-offset` (declared elsewhere) |  |
+| Containers | Checklist | `--checklist-action-width` | 128px; 96px remains for the ProgressBar when a 32px dismiss IconButton takes the end |
+| Containers | Checklist | `--checklist-action-min-width` | 120px floor |
 | Buttons | Button | `--button-radius-default` | nests in a 40-high field: its radius 10 minus the 4 slot inset = 6 |
 | Buttons | Button | `--button-radius-compact` | nests in a 32-high field: its radius 8 minus the 4 slot inset = 4 |
 | Buttons | Button | `--button-radius-spacious` | 48-high footer button; pairs with --control-xl |
+| Buttons | Menu group | `--menu-group-min-width` |  |
 | Forms and inputs | Calendar | `--calendar-day-sm` |  |
 | Forms and inputs | Calendar | `--calendar-day-md` |  |
 | Forms and inputs | Calendar | `--calendar-day-lg` |  |
 | Forms and inputs | Calendar | `--calendar-cell-sm` |  |
-| Progress and loading | Progress indicator | `--progress-indicator-dot-size-8` | ProgressIndicator size 8 |
-| Progress and loading | Progress indicator | `--progress-indicator-dot-size-12` | ProgressIndicator size 12 |
 | Forms and inputs | Checkbox | `--choice-control-size` |  |
 | Forms and inputs | Checkbox | `--checkbox-control-size` |  |
 | Forms and inputs | Choice tile | `--choice-tile-width` |  |
@@ -248,31 +234,83 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Forms and inputs | Listbox | `--listbox-max-width` |  |
 | Forms and inputs | Listbox | `--listbox-min-height` |  |
 | Forms and inputs | Listbox | `--listbox-max-height` |  |
-| Screens | Join row | `--join-row-width` |  |
 | Forms and inputs | Option menu | `--option-menu-width` |  |
-| Containers | Checklist | `--checklist-action-width` | 128px; 96px remains for the ProgressBar when a 32px dismiss IconButton takes the end |
-| Containers | Checklist | `--checklist-action-min-width` | 120px floor |
 | Forms and inputs | Option row | `--option-row-indent-step` |  |
 | Forms and inputs | Option row | `--option-row-control-gap` |  |
 | Forms and inputs | Option row | `--option-row-dot-size` |  |
-| Tags | Count tag | `--count-tag-dot-size` |  |
-| Tags | Count tag | `--count-tag-ring-width` |  |
 | Forms and inputs | Field | `--field-gap` |  |
 | Forms and inputs | Radio group | `--radio-group-inline-gap` |  |
 | Forms and inputs | Rating | `--rating-gap` |  |
 | Forms and inputs | Rich text editor | `--rich-text-editor-max-width` |  |
-| AI UI | AI message | `--ai-message-caret-width` |  |
-| AI UI | AI source trail | `--ai-source-trail-column-width` |  |
-| AI UI | AI source trail | `--ai-source-trail-node-size` |  |
-| AI UI | AI source trail | `--ai-source-trail-line-height` |  |
-| AI UI | AI source trail | `--ai-source-trail-time-width` |  |
-| AI UI | AI source trail | `--ai-source-trail-wave-height` |  |
-| AI UI | AI note cleanup | `--ai-note-cleanup-dot-size` |  |
+| Forms and inputs | Comment | `--comment-pad` |  |
+| Forms and inputs | Comment | `--comment-gap` |  |
+| Forms and inputs | Comment | `--comment-replies-stack` |  |
+| Forms and inputs | Comment | `--comment-replies-indent` |  |
+| Forms and inputs | Color picker | `--picker-area-height` |  |
+| Forms and inputs | Color picker | `--picker-track-height` |  |
+| Forms and inputs | Color picker | `--picker-chip-radius` |  |
+| Forms and inputs | Color picker | `--picker-thumb-size` |  |
+| Forms and inputs | Select | `--select-check-size` | the OptionRow check mark (14), as Radio keeps its own 14 |
+| Images and icons | Image cropper | `--cropper-edge` |  |
+| Images and icons | Image cropper | `--cropper-frame-pad` |  |
+| Images and icons | Image cropper | `--cropper-handle-radius` |  |
+| Images and icons | Image cropper | `--cropper-handle-size` |  |
+| Images and icons | Image cropper | `--cropper-max-height` |  |
+| Images and icons | Image cropper | `--cropper-radius` |  |
+| Images and icons | Avatar | `--avatar-size-96` |  |
+| Images and icons | Avatar | `--avatar-size-128` |  |
+| Progress and loading | Progress indicator | `--progress-indicator-dot-size-8` | ProgressIndicator size 8 |
+| Progress and loading | Progress indicator | `--progress-indicator-dot-size-12` | ProgressIndicator size 12 |
+| Progress and loading | Skeleton | `--skeleton-height` |  |
+| Progress and loading | Skeleton | `--skeleton-circle-size` |  |
+| Progress and loading | Skeleton | `--skeleton-text-height` |  |
+| Progress and loading | Skeleton | `--skeleton-status-width` |  |
+| Progress and loading | Skeleton | `--skeleton-status-width-spacious` |  |
+| Progress and loading | Skeleton | `--skeleton-tag-width` |  |
+| Progress and loading | Skeleton | `--skeleton-tag-width-person` |  |
+| Progress and loading | Skeleton | `--skeleton-tag-width-narrow` |  |
+| Progress and loading | Skeleton | `--skeleton-tag-width-widest` |  |
+| Progress and loading | Progress tracker | `--progress-tracker-connector-width` |  |
+| Progress and loading | Progress tracker | `--progress-tracker-dot-size` |  |
+| Progress and loading | Spinner | `--spinner-size-sm` |  |
+| Progress and loading | Spinner | `--spinner-size-md` |  |
+| Progress and loading | Spinner | `--spinner-size-lg` |  |
+| Progress and loading | Progress bar | `--progress-bar-height` |  |
+| Progress and loading | Progress ring | `--progress-ring-stroke` |  |
+| Messaging | Flag | `--flag-min-height` |  |
+| Messaging | Flag | `--flag-pad` |  |
+| Messaging | Flag | `--flag-offset` |  |
+| Messaging | Flag | `--flag-radius-timer` |  |
+| Messaging | Flag | `--flag-timer-height` |  |
+| Messaging | Spotlight | `--spotlight-width` |  |
+| Messaging | Spotlight | `--spotlight-media-height` |  |
+| Messaging | Spotlight | `--spotlight-screen-pad` |  |
+| Messaging | Spotlight | `--spotlight-pad` |  |
+| Messaging | Spotlight | `--spotlight-gap` |  |
+| Messaging | Spotlight | `--spotlight-footer-stack` |  |
+| Tags | Count tag | `--count-tag-dot-size` |  |
+| Tags | Count tag | `--count-tag-ring-width` |  |
 | Tags | Tag | `--tag-dot-size` |  |
 | Tags | Tag | `--tag-pad-x-end-compact` |  |
 | Tags | Tag | `--tag-gap-compact` |  |
 | Tags | Tag | `--tag-pad-x-end` |  |
 | Tags | Tag | `--tag-gap` |  |
+| Text and data display | Table | `--table-pad-x-cell` (declared elsewhere) |  |
+| Text and data display | Table | `--table-pad-y-cell` (declared elsewhere) |  |
+| Text and data display | Table | `--table-indent` (declared elsewhere) |  |
+| Text and data display | Table | `--table-radius` |  |
+| Text and data display | Table | `--table-pad-x-footer` (declared elsewhere) |  |
+| Text and data display | Table | `--table-inline` |  |
+| Text and data display | Table | `--table-stack` |  |
+| Text and data display | Table | `--table-footer-height` |  |
+| Text and data display | Table | `--table-min-width-title` (declared elsewhere) |  |
+| Text and data display | Table | `--table-empty-surface` |  |
+| Text and data display | Table | `--table-empty-radius` |  |
+| Text and data display | Table | `--table-overflow-reach` |  |
+| Text and data display | Table | `--table-cell-max-width` |  |
+| Text and data display | Table | `--table-fit-cell-max-width` |  |
+| Text and data display | Table | `--table-fill-cell-min-width` |  |
+| Text and data display | Table | `--table-message-gap` |  |
 | Text and data display | Carousel | `--carousel-control-offset` |  |
 | Text and data display | Carousel | `--carousel-control-pad` |  |
 | Text and data display | Carousel | `--carousel-control-size` |  |
@@ -285,66 +323,28 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Text and data display | Carousel | `--carousel-indicator-height` |  |
 | Text and data display | Carousel | `--carousel-indicator-height-spacious` |  |
 | Text and data display | Carousel | `--carousel-slide-max-width` |  |
+| Text and data display | Timeline | `--timeline-dot-size` |  |
+| Text and data display | Timeline | `--timeline-event-radius` |  |
+| Text and data display | Timeline | `--timeline-gap` |  |
+| Text and data display | Waterfall | `--waterfall-bar-height` |  |
+| Text and data display | Waterfall | `--waterfall-bar-label-width` |  |
+| Text and data display | Waterfall | `--waterfall-bar-min-width` |  |
+| Text and data display | Waterfall | `--waterfall-bar-radius` |  |
 | Utilities | Scroll bar | `--scroll-bar-size` |  |
 | Utilities | Scroll bar | `--scroll-bar-max-height` |  |
-| Progress and loading | Skeleton | `--skeleton-height` |  |
-| Progress and loading | Skeleton | `--skeleton-circle-size` |  |
-| Progress and loading | Skeleton | `--skeleton-text-height` |  |
-| Progress and loading | Skeleton | `--skeleton-status-width` |  |
-| Progress and loading | Skeleton | `--skeleton-status-width-spacious` |  |
-| Progress and loading | Skeleton | `--skeleton-tag-width` |  |
-| Progress and loading | Skeleton | `--skeleton-tag-width-person` |  |
-| Progress and loading | Skeleton | `--skeleton-tag-width-narrow` |  |
-| Progress and loading | Skeleton | `--skeleton-tag-width-widest` |  |
-| Messaging | Flag | `--flag-min-height` |  |
-| Messaging | Flag | `--flag-pad` |  |
-| Messaging | Flag | `--flag-offset` |  |
-| Messaging | Flag | `--flag-radius-timer` |  |
-| Messaging | Flag | `--flag-timer-height` |  |
-| Messaging | Spotlight | `--spotlight-width` |  |
-| Messaging | Spotlight | `--spotlight-media-height` |  |
-| Messaging | Spotlight | `--spotlight-screen-pad` |  |
-| Messaging | Spotlight | `--spotlight-pad` |  |
-| Messaging | Spotlight | `--spotlight-gap` |  |
-| Messaging | Spotlight | `--spotlight-footer-stack` |  |
-| Buttons | Menu group | `--menu-group-min-width` |  |
+| AI UI | AI message | `--ai-message-caret-width` |  |
+| AI UI | AI source trail | `--ai-source-trail-column-width` |  |
+| AI UI | AI source trail | `--ai-source-trail-node-size` |  |
+| AI UI | AI source trail | `--ai-source-trail-line-height` |  |
+| AI UI | AI source trail | `--ai-source-trail-time-width` |  |
+| AI UI | AI source trail | `--ai-source-trail-wave-height` |  |
+| AI UI | AI note cleanup | `--ai-note-cleanup-dot-size` |  |
 | AI UI | AI chat | `--ai-chat-width` |  |
 | AI UI | AI chat | `--ai-chat-height` | 640px |
 | AI UI | AI chat | `--ai-chat-fab-size` |  |
 | AI UI | Prompt input | `--prompt-input-min-height` |  |
 | AI UI | Prompt input | `--prompt-input-line` |  |
-| Containers | Panel | `--inbox-width` | 360px |
-| Forms and inputs | Comment | `--comment-pad` |  |
-| Forms and inputs | Comment | `--comment-gap` |  |
-| Forms and inputs | Comment | `--comment-replies-stack` |  |
-| Forms and inputs | Comment | `--comment-replies-indent` |  |
-| Progress and loading | Progress tracker | `--progress-tracker-connector-width` |  |
-| Progress and loading | Progress tracker | `--progress-tracker-dot-size` |  |
-| Text and data display | Timeline | `--timeline-dot-size` |  |
-| Text and data display | Timeline | `--timeline-event-radius` |  |
-| Text and data display | Timeline | `--timeline-gap` |  |
-| Forms and inputs | Color picker | `--picker-area-height` |  |
-| Forms and inputs | Color picker | `--picker-track-height` |  |
-| Forms and inputs | Color picker | `--picker-chip-radius` |  |
-| Forms and inputs | Color picker | `--picker-thumb-size` |  |
-| Text and data display | Waterfall | `--waterfall-bar-height` |  |
-| Text and data display | Waterfall | `--waterfall-bar-label-width` |  |
-| Text and data display | Waterfall | `--waterfall-bar-min-width` |  |
-| Text and data display | Waterfall | `--waterfall-bar-radius` |  |
-| Images and icons | Image cropper | `--cropper-edge` |  |
-| Images and icons | Image cropper | `--cropper-frame-pad` |  |
-| Images and icons | Image cropper | `--cropper-handle-radius` |  |
-| Images and icons | Image cropper | `--cropper-handle-size` |  |
-| Images and icons | Image cropper | `--cropper-max-height` |  |
-| Images and icons | Image cropper | `--cropper-radius` |  |
-| Images and icons | Avatar | `--avatar-size-96` |  |
-| Images and icons | Avatar | `--avatar-size-128` |  |
-| Progress and loading | Spinner | `--spinner-size-sm` |  |
-| Progress and loading | Spinner | `--spinner-size-md` |  |
-| Progress and loading | Spinner | `--spinner-size-lg` |  |
-| Progress and loading | Progress bar | `--progress-bar-height` |  |
-| Progress and loading | Progress ring | `--progress-ring-stroke` |  |
-| Forms and inputs | Select | `--select-check-size` | the OptionRow check mark (14), as Radio keeps its own 14 |
+| Screens | Join row | `--join-row-width` |  |
 
 ## Layers
 
