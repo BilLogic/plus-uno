@@ -309,13 +309,13 @@ export const MotionLibraryCard = ({
             data-active-mode={mode}
             data-active-transition={activeEvent.transition}
             header={
-                <div className="plus-template-card-header--default">
-                    <div className="plus-template-card-heading">
-                        <span id={titleId} className="plus-template-card-title">
+                <div className="plus-container-card-header--default">
+                    <div className="plus-container-card-heading">
+                        <span id={titleId} className="plus-container-card-title">
                             {row.name}
                         </span>
                     </div>
-                    <div className="plus-template-card-actions">
+                    <div className="plus-container-card-actions">
                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
                             <Tag color="gray">{row.tier}</Tag>
                             <IconButton

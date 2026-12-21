@@ -14,8 +14,8 @@ const LOCKED_ROW = `${MODULES_TABLE} tbody tr:nth-child(6)`;
 const ROWS = `${MODULES_TABLE} tbody`;
 
 export const ANATOMY = [
-    { label: 'Section heading', selector: `${STEPS} .plus-template-section-title`, component: 'Heading', description: '"Onboarding modules", then "Lessons"', side: 'top', at: 'start' },
-    { label: 'Count', selector: `${STEPS} .plus-template-section-description`, component: 'Page-specific', description: 'Steps done of the table\'s steps: "4 of 10 done"', side: 'top', at: 'middle' },
+    { label: 'Section heading', selector: `${STEPS} .plus-container-section-title`, component: 'Heading', description: '"Onboarding modules", then "Lessons"', side: 'top', at: 'start' },
+    { label: 'Count', selector: `${STEPS} .plus-container-section-description`, component: 'Page-specific', description: 'Steps done of the table\'s steps: "4 of 10 done"', side: 'top', at: 'middle' },
     { label: 'Column heads', selector: `${MODULES_TABLE} thead tr`, component: 'DynamicTable', description: 'Module (or Lesson), Time, Status, and a hidden Action head', side: 'top', at: 'end' },
     { label: 'Title', selector: `${CURRENT_ROW} td:nth-child(1)`, component: 'Button, link', description: 'The step\'s number, its cover where it has one, then its title, which opens a done or current step', side: 'start', at: 'middle' },
     { label: 'Cover', selector: `${MODULES_TABLE} tbody tr:nth-child(1) td:nth-child(1) span[aria-hidden="true"]`, component: 'Image', description: 'A small 16:9 thumbnail of the module\'s or lesson\'s art, decorative; a step with no cover leaves its place empty', side: 'start', at: 'start' },

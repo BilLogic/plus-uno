@@ -104,7 +104,7 @@ export const Loading = {
             accept: [
                 {
                     rule: 'center-line',
-                    selector: 'div.plus-template-section-content.plus-template-section-content--single > div > div',
+                    selector: 'div.plus-container-section-content.plus-container-section-content--single > div > div',
                     label: 'span | span',
                     reason: 'The loaded title and count share a baseline, so their skeletons share a bottom edge.',
                 },

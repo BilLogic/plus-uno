@@ -7,7 +7,7 @@
  * Section/stack-md; the header's rows stack Section/stack-sm.
  */
 
-.plus-template-section {
+.plus-container-section {
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -15,20 +15,20 @@
 }
 
 /* Space between the header, the body and the footer: Section/stack-md is the Figma value. */
-.plus-template-section-spacing-compact {
+.plus-container-section-spacing-compact {
     gap: var(--section-stack-sm);
 }
 
-.plus-template-section-spacing-default {
+.plus-container-section-spacing-default {
     gap: var(--section-stack-md);
 }
 
-.plus-template-section-spacing-spacious {
+.plus-container-section-spacing-spacious {
     gap: var(--section-stack-lg);
 }
 
 /* `_Section header`: the title row, then the views and the search and filters rows when there are any */
-.plus-template-section-header {
+.plus-container-section-header {
     display: flex;
     flex-direction: column;
     gap: var(--section-stack-sm);
@@ -36,7 +36,7 @@
 }
 
 /* Title row: heading block (or the custom header) + actions slot */
-.plus-template-section-title-row {
+.plus-container-section-title-row {
     display: flex;
     // Actions that do not fit beside the heading drop under it, still at the end.
     flex-wrap: wrap;
@@ -45,8 +45,8 @@
     gap: var(--inline-md);
 }
 
-.plus-template-section-heading,
-.plus-template-section-custom {
+.plus-container-section-heading,
+.plus-container-section-custom {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
@@ -54,52 +54,52 @@
     min-width: 0;
 }
 
-.plus-template-section-title {
+.plus-container-section-title {
     margin: 0;
     color: var(--ds-text);
 }
 
 /* The page header: Heading/xxlarge 32/36. */
-.plus-template-section-title--page {
+.plus-container-section-title--page {
     font: var(--heading-xxl);
     letter-spacing: var(--heading-xxl-tracking);
 }
 
 /* A section on a page: Heading/medium 20/24. */
-.plus-template-section-title--section {
+.plus-container-section-title--section {
     font: var(--heading-md);
     letter-spacing: var(--heading-md-tracking);
 }
 
 /* A section inside a section: Heading/small 16/20. */
-.plus-template-section-title--subsection {
+.plus-container-section-title--subsection {
     font: var(--heading-sm);
     letter-spacing: var(--heading-sm-tracking);
 }
 
 /* Inside a Dialog or Modal (whose h1 is already Heading/medium 20), a section steps down to Heading/small 16 and its header-to-body gap to Section/stack-sm 8. */
-:is(.plus-dialog, .plus-modal) .plus-template-section-title--section {
+:is(.plus-dialog, .plus-modal) .plus-container-section-title--section {
     font: var(--heading-sm);
     letter-spacing: var(--heading-sm-tracking);
 }
 
-:is(.plus-dialog, .plus-modal) .plus-template-section-title--subsection {
+:is(.plus-dialog, .plus-modal) .plus-container-section-title--subsection {
     font: var(--heading-xs);
     letter-spacing: var(--heading-xs-tracking);
 }
 
-:is(.plus-dialog, .plus-modal) .plus-template-section-spacing-default {
+:is(.plus-dialog, .plus-modal) .plus-container-section-spacing-default {
     gap: var(--section-stack-sm);
 }
 
-.plus-template-section-description {
+.plus-container-section-description {
     margin: 0;
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
     color: var(--ds-text-subtle);
 }
 
-.plus-template-section-actions {
+.plus-container-section-actions {
     display: flex;
     align-items: center;
     gap: var(--inline-md);
@@ -189,7 +189,7 @@
 }
 
 /* Loading: the real header renders unseen to hold the layout; a skeleton shape covers each part at its measured size. */
-.plus-template-section-loading {
+.plus-container-section-loading {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -197,7 +197,7 @@
     min-width: 0;
 }
 
-.plus-template-section-loading__shell {
+.plus-container-section-loading__shell {
     display: flex;
     flex-direction: column;
     gap: var(--section-stack-sm);
@@ -206,24 +206,24 @@
     pointer-events: none;
 }
 
-.plus-template-section-loading__layer {
+.plus-container-section-loading__layer {
     position: absolute;
     inset: 0;
     pointer-events: none;
 }
 
-.plus-template-section-loading__shape {
+.plus-container-section-loading__shape {
     position: absolute;
     display: block;
 }
 
 /* Body */
-.plus-template-section-content {
+.plus-container-section-content {
     min-width: 0;
 }
 
 /* Inside a Dialog or Modal, body text sets in Body/default and the last paragraph keeps no trailing margin. */
-:is(.plus-dialog, .plus-modal) .plus-template-section-content {
+:is(.plus-dialog, .plus-modal) .plus-container-section-content {
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
 
@@ -233,7 +233,7 @@
 }
 
 /* Subsections: nested sections, Section/stack-lg apart. */
-.plus-template-section-content--subsections {
+.plus-container-section-content--subsections {
     display: flex;
     flex-direction: column;
     gap: var(--section-stack-lg);
@@ -243,23 +243,23 @@
  * Detail: an inline expand inside the Section. The disclosure row opens the
  * detail region in place and pushes the content below it down.
  */
-.plus-template-section-with-detail {
+.plus-container-section-with-detail {
     display: flex;
     flex-direction: column;
     gap: var(--section-stack-md);
     min-width: 0;
 }
 
-.plus-template-section-list {
+.plus-container-section-list {
     min-width: 0;
 }
 
 /* The detail is a sunken Card: the Card supplies the surface, the pad and the radius. */
-.plus-template-section-detail {
+.plus-container-section-detail {
     min-width: 0;
 }
 
-.plus-template-section-detail-trigger {
+.plus-container-section-detail-trigger {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -281,50 +281,50 @@
     ));
 }
 
-.plus-template-section-detail-heading {
+.plus-container-section-detail-heading {
     display: flex;
     flex-direction: column;
     gap: var(--stack-sm);
     min-width: 0;
 }
 
-.plus-template-section-detail-title {
+.plus-container-section-detail-title {
     font: var(--heading-sm);
     letter-spacing: var(--heading-sm-tracking);
     color: var(--ds-text);
 }
 
-.plus-template-section-detail-description {
+.plus-container-section-detail-description {
     font: var(--body-sm);
     letter-spacing: var(--body-sm-tracking);
     color: var(--ds-text-subtle);
 }
 
-.plus-template-section-detail-chevron {
+.plus-container-section-detail-chevron {
     display: inline-flex;
     flex-shrink: 0;
     color: var(--ds-icon-subtle);
     transform: rotate(0deg);
     transition: transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
-    @include no-travel('.plus-template-section-detail-trigger[data-open] .plus-template-section-detail-chevron');
+    @include no-travel('.plus-container-section-detail-trigger[data-open] .plus-container-section-detail-chevron');
 }
 
-.plus-template-section-detail-trigger[data-open] .plus-template-section-detail-chevron {
+.plus-container-section-detail-trigger[data-open] .plus-container-section-detail-chevron {
     transform: rotate(-180deg);
 }
 
-.plus-template-section-detail-body {
+.plus-container-section-detail-body {
     display: flex;
     flex-direction: column;
     gap: var(--card-stack-md);
     padding-top: var(--card-stack-md);
 }
 
-.plus-template-section-detail-content {
+.plus-container-section-detail-content {
     min-width: 0;
 }
 
-.plus-template-section-detail-footer {
+.plus-container-section-detail-footer {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -338,24 +338,24 @@
  * grid exactly; each column wraps under the other once it would drop below
  * its minimum.
  */
-.plus-template-section-content--split {
+.plus-container-section-content--split {
     display: flex;
     flex-wrap: wrap;
     gap: var(--grid-gutter);
 }
 
-.plus-template-section-main {
+.plus-container-section-main {
     flex: 2 1 var(--grid-gutter);
     min-width: min(100%, var(--section-min-width-main));
 }
 
-.plus-template-section-side {
+.plus-container-section-side {
     flex: 1 1 0;
     min-width: min(100%, var(--section-min-width-side));
 }
 
 /* Footer: "View all" or paging, at the end. */
-.plus-template-section-footer {
+.plus-container-section-footer {
     display: flex;
     justify-content: flex-end;
     min-width: 0;

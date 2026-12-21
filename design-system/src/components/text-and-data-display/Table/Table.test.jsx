@@ -30,7 +30,7 @@ describe('Table container', () => {
         const { container } = render(<Table title="Team" kind="static" tableProps={staticProps} />);
         expect(screen.getByRole('heading', { name: 'Team' })).toBeInTheDocument();
         expect(screen.getByRole('table')).toBeInTheDocument();
-        expect(container.querySelector('.plus-table-template')).toHaveAttribute('data-kind', 'static');
+        expect(container.querySelector('.plus-container-table')).toHaveAttribute('data-kind', 'static');
         expect(container.querySelector('.plus-static-table')).not.toBeNull();
     });
 

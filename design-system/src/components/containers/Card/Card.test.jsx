@@ -34,18 +34,18 @@ describe('Card surfaces', () => {
         const { container, rerender } = render(<Card title="Sunken">Body</Card>);
         const card = () => container.firstElementChild;
 
-        expect(card()).toHaveClass('plus-template-card', 'plus-template-card--surface-sunken');
-        expect(card()).not.toHaveClass('plus-template-card--surface-default', 'plus-template-card--surface-raised');
+        expect(card()).toHaveClass('plus-container-card', 'plus-container-card--surface-sunken');
+        expect(card()).not.toHaveClass('plus-container-card--surface-default', 'plus-container-card--surface-raised');
 
         rerender(<Card surface="default" title="Default">Body</Card>);
-        expect(card()).toHaveClass('plus-template-card--surface-default');
+        expect(card()).toHaveClass('plus-container-card--surface-default');
 
         rerender(<Card surface="raised" onClick={() => {}} title="Raised">Body</Card>);
-        expect(card()).toHaveClass('plus-template-card--surface-raised', 'plus-template-card--clickable');
+        expect(card()).toHaveClass('plus-container-card--surface-raised', 'plus-container-card--clickable');
 
         rerender(<Card surface="sunken" dragging title="Dragging">Body</Card>);
-        expect(card()).toHaveClass('plus-template-card--surface-sunken', 'plus-template-card--dragging');
-        expect(card().className).not.toMatch(/plus-template-card-pad-/);
-        expect(card().querySelector('.plus-template-card-inner')).toBeInTheDocument();
+        expect(card()).toHaveClass('plus-container-card--surface-sunken', 'plus-container-card--dragging');
+        expect(card().className).not.toMatch(/plus-container-card-pad-/);
+        expect(card().querySelector('.plus-container-card-inner')).toBeInTheDocument();
     });
 });

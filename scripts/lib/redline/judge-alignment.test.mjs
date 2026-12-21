@@ -92,10 +92,10 @@ test('shared: hasAncestor walks every level up; groupBy keeps order and drops un
 
 /** The Sidebar at x 0: rows from 12, section titles, icon slots and text-only labels on 20. */
 function sidebar({ titleLead = 20, rowLead = 20, rowBox = 12 } = {}) {
-  const nav = el({ tag: 'nav', selector: 'nav.plus-template-sidebar__nav' });
+  const nav = el({ tag: 'nav', selector: 'nav.plus-container-sidebar__nav' });
   const row = (top, label, lead = rowLead) =>
-    el({ parent: nav.id, label, lead, selector: 'button.plus-template-sidebar__row', box: box(rowBox, top, 228 - rowBox, 32), nav: { region: nav.id, depth: 1, part: 'row' } });
-  const title = (top, label) => el({ parent: nav.id, label, lead: titleLead, selector: 'button.plus-template-sidebar__title', box: box(12, top, 216, 32), nav: { region: nav.id, depth: 1, part: 'title' } });
+    el({ parent: nav.id, label, lead, selector: 'button.plus-container-sidebar__row', box: box(rowBox, top, 228 - rowBox, 32), nav: { region: nav.id, depth: 1, part: 'row' } });
+  const title = (top, label) => el({ parent: nav.id, label, lead: titleLead, selector: 'button.plus-container-sidebar__title', box: box(12, top, 216, 32), nav: { region: nav.id, depth: 1, part: 'title' } });
   return [nav, row(88, 'Home'), row(122, 'Slack'), title(170, 'Training'), row(204, 'Lessons'), row(238, 'Onboarding')];
 }
 
@@ -573,7 +573,7 @@ test('modal-fit: closer than 16 to the side, and a body under 80, are named', ()
 
 // heading-gap
 
-const list = (headingBottom, items, height = 32) => el({ heading: { ...box(12, headingBottom - height, 216, height), label: 'Training' }, items, selector: 'ul.plus-template-sidebar__list' });
+const list = (headingBottom, items, height = 32) => el({ heading: { ...box(12, headingBottom - height, 216, height), label: 'Training' }, items, selector: 'ul.plus-container-sidebar__list' });
 
 test('heading-gap: a heading 8 above rows 2 apart passes', () => {
   assert.deepEqual(run([list(196, [item(12, 204, 216, 32), item(12, 238, 216, 32)])], 'heading-gap'), []);

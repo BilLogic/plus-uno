@@ -5,7 +5,7 @@
  * their cells, rows and sticky edges; the template reads only its own tokens.
  */
 
-.plus-table-template {
+.plus-container-table {
     display: flex;
     flex-direction: column;
     gap: var(--table-inline);

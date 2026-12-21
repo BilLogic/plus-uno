@@ -16,10 +16,10 @@ export const ANATOMY = [
     // Drawn only once a filter is applied (the Filter on state), so it has no marker on the default library.
     { label: 'Count', selector: '.plus-section-row__count', component: 'Section count', description: '"4 of 12 clips" in subtle tabular text; shows only once a filter is applied', side: 'top', at: 'end' },
     { label: 'Group heading', selector: `${GROUP} h3`, component: 'Section, subsection', description: 'The competency, then its clip count in subtle tabular text', side: 'start', at: 'middle' },
-    { label: 'Lessons link', selector: `${GROUP} .plus-template-section-actions button:first-child`, component: 'Button, link, with an icon', description: '"Lessons in this competency"', side: 'end', at: 'middle' },
-    { label: 'See all', selector: `${GROUP} .plus-template-section-actions button:last-child`, component: 'Button, subtle', description: 'Opens the competency alone; only when a group has more than four: "See all 5"', side: 'end', at: 'middle' },
-    { label: 'Thumbnail', selector: `${FIRST_CARD} .plus-template-card-image`, component: 'Card image, Tile', description: 'A placeholder still in the competency’s accent, a play mark and the length', side: 'start', at: 'end' },
-    { label: 'Title and byline', selector: `${FIRST_CARD} .plus-template-card-content`, component: 'Card', description: 'The title in medium weight, then who and the level in subtle text', side: 'bottom', at: 'start' },
+    { label: 'Lessons link', selector: `${GROUP} .plus-container-section-actions button:first-child`, component: 'Button, link, with an icon', description: '"Lessons in this competency"', side: 'end', at: 'middle' },
+    { label: 'See all', selector: `${GROUP} .plus-container-section-actions button:last-child`, component: 'Button, subtle', description: 'Opens the competency alone; only when a group has more than four: "See all 5"', side: 'end', at: 'middle' },
+    { label: 'Thumbnail', selector: `${FIRST_CARD} .plus-container-card-image`, component: 'Card image, Tile', description: 'A placeholder still in the competency’s accent, a play mark and the length', side: 'start', at: 'end' },
+    { label: 'Title and byline', selector: `${FIRST_CARD} .plus-container-card-content`, component: 'Card', description: 'The title in medium weight, then who and the level in subtle text', side: 'bottom', at: 'start' },
     { label: 'Clip card', selector: FIRST_CARD, component: 'Card', description: 'As many across as keep the card at its minimum width; a fifth clip goes behind See all', side: 'bottom', at: 'middle' },
 ];
 

@@ -182,7 +182,7 @@ test('every rule in RULES produces findings with an at that resolves to a box', 
   checkRule('card-gutter', [grid, card1, innerCard1, card2, innerCard2]);
 
   // 6. left-edge
-  const nav = el({ tag: 'nav', selector: 'nav.plus-template-sidebar__nav', box: box(0, 0, 240, 400) });
+  const nav = el({ tag: 'nav', selector: 'nav.plus-container-sidebar__nav', box: box(0, 0, 240, 400) });
   const row1 = el({ parent: nav.id, label: 'Home', lead: 20, box: box(12, 88, 216, 32), nav: { region: nav.id, depth: 1, part: 'row' } });
   const row2 = el({ parent: nav.id, label: 'Lessons', lead: 30, box: box(12, 122, 216, 32), nav: { region: nav.id, depth: 1, part: 'row' } });
   checkRule('left-edge', [nav, row1, row2]);
@@ -216,8 +216,8 @@ test('every rule in RULES produces findings with an at that resolves to a box', 
 
   // 7e. section-gap: a Section that starts where the Card above it ends.
   checkRule('section-gap', [
-    el({ classes: ['plus-template-card'], stackId: 'n1', box: box(264, 164, 992, 78) }),
-    el({ classes: ['plus-template-section'], stackId: 'n1', box: box(264, 242, 992, 370) }),
+    el({ classes: ['plus-container-card'], stackId: 'n1', box: box(264, 164, 992, 78) }),
+    el({ classes: ['plus-container-section'], stackId: 'n1', box: box(264, 242, 992, 370) }),
   ]);
 
   // 8. table-flush

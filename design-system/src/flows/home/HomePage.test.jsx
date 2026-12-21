@@ -739,7 +739,7 @@ describe('HomePageBody', () => {
             expect(within(sessionCard).getByRole('alert')).toBeInTheDocument();
 
             // Status live region stays mounted
-            const statusRegion = document.querySelector('.plus-template-page-header [role="status"]');
+            const statusRegion = document.querySelector('.plus-container-page-header [role="status"]');
             expect(statusRegion).toBeInTheDocument();
             expect(statusRegion).toHaveTextContent('');
 
@@ -771,7 +771,7 @@ describe('HomePageBody', () => {
                 />
             );
 
-            const statusRegion = document.querySelector('.plus-template-page-header [role="status"]');
+            const statusRegion = document.querySelector('.plus-container-page-header [role="status"]');
             expect(statusRegion).toBeInTheDocument();
             expect(statusRegion).toHaveTextContent('Loading Home…');
             expect(screen.queryByRole('tab', { name: /All/ })).toBeNull();

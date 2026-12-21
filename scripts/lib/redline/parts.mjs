@@ -11,13 +11,13 @@
 /** One class per part; an element is the part when it carries the class. */
 export const PART_CLASSES = {
   // components/containers/Card/Card.jsx: the root and the inner box that carries `--card-pad`.
-  card: 'plus-template-card',
-  cardInner: 'plus-template-card-inner',
+  card: 'plus-container-card',
+  cardInner: 'plus-container-card-inner',
   // components/containers/Section/Section.jsx: the root, and the columns a table can span.
-  section: 'plus-template-section',
+  section: 'plus-container-section',
   // components/text-and-data-display/Table/TableParts.jsx, and the Table container's wrapper.
   table: 'plus-table',
-  tableContainer: 'plus-table-template',
+  tableContainer: 'plus-container-table',
   // components/containers/Modal: the Blanket, its docs stand-in, and the Dialog it holds.
   blanket: 'plus-modal-blanket',
   blanketInline: 'plus-modal-blanket-inline',
@@ -37,8 +37,8 @@ export const PART_CLASSES = {
   panelPeek: 'plus-frame__panel--peek',
   panelLayer: 'plus-panel-overlay',
   // A Card on the raised surface or being dragged: the floating cards (components/containers/Card/Card.jsx).
-  cardRaised: 'plus-template-card--surface-raised',
-  cardDragging: 'plus-template-card--dragging',
+  cardRaised: 'plus-container-card--surface-raised',
+  cardDragging: 'plus-container-card--dragging',
   // components/messaging/SectionMessage/SectionMessage.jsx: the column that stacks its title, text and actions.
   sectionMessageContent: 'plus-section-message-content',
   // components/messaging/InlineMessage/InlineMessage.jsx: the compact trigger stays a 24 target.
@@ -81,7 +81,7 @@ export const PART_CLASSES = {
   fileItem: 'plus-file-item',
   fileItemName: 'plus-file-item__name',
   // components/containers/Card/Card.jsx.
-  cardTitle: 'plus-template-card-title',
+  cardTitle: 'plus-container-card-title',
 };
 
 /**
@@ -129,11 +129,11 @@ export const POPUP_SURFACES = ['popup', 'menu', 'listbox'].map((k) => PART_CLASS
 
 /** The Section columns a table spans: the edge its first and last cells meet. */
 export const SECTION_EDGES = [
-  'plus-template-section-main',
-  'plus-template-section-side',
-  'plus-template-section-list',
-  'plus-template-section-detail-content',
-  'plus-template-section-content',
+  'plus-container-section-main',
+  'plus-container-section-side',
+  'plus-container-section-list',
+  'plus-container-section-detail-content',
+  'plus-container-section-content',
 ];
 
 /** A selector list of classes, as the measure step matches them in the page. */
@@ -147,15 +147,15 @@ const partSel = (...parts) => sel(...parts.map((p) => PART_CLASSES[p]));
  * this list and nowhere else.
  */
 export const MEASURE_SELECTORS = {
-  sidebarArea: sel('plus-template-sidebar'),
+  sidebarArea: sel('plus-container-sidebar'),
   // The Sidebar's rows: Sidebar.scss sets --frame-sidebar-row-radius on exactly these.
-  sidebarRows: sel('plus-template-sidebar__row', 'plus-template-sidebar__back', 'plus-template-sidebar__switcher-trigger', 'plus-template-sidebar__title', 'plus-template-sidebar__brand'),
+  sidebarRows: sel('plus-container-sidebar__row', 'plus-container-sidebar__back', 'plus-container-sidebar__switcher-trigger', 'plus-container-sidebar__title', 'plus-container-sidebar__brand'),
   // Components that set their own radius from their own token: a Tile, a Tag, an Avatar, a Checkbox, a choice.
   ownRadius: [...['tile', 'tag', 'countTag', 'avatar', 'date', 'status'].map((p) => `[class*="${PART_CLASSES[p]}"]`), '[class*="checkbox"]', '[class*="radio"]'].join(', '),
   // The header rows a compact (24) button is right in: Section, Card, Modal and Panel.
-  headerRows: sel('plus-template-section-header', 'plus-template-section-title-row', 'plus-template-section-actions', 'plus-template-card-header', PART_CLASSES.dialog + '-header', 'plus-panel-header'),
+  headerRows: sel('plus-container-section-header', 'plus-container-section-title-row', 'plus-container-section-actions', 'plus-container-card-header', PART_CLASSES.dialog + '-header', 'plus-panel-header'),
   // A component's own row or inline action bar and a Card footer, and a list row (Dimensions.mdx § Accessibility).
-  actionBars: [sel('plus-flag-actions', 'plus-flag-controls', PART_CLASSES.fileItem, 'plus-file-upload-inline-action', 'plus-calendar-header', 'plus-sidebar-tab', 'plus-ai-feedback', 'plus-inline-message-content', 'plus-feedback-rating', 'plus-template-card-footer', 'plus-template-card-actions'), '[class*="trailing"]', 'li', '[role=listitem]'].join(', '),
+  actionBars: [sel('plus-flag-actions', 'plus-flag-controls', PART_CLASSES.fileItem, 'plus-file-upload-inline-action', 'plus-calendar-header', 'plus-sidebar-tab', 'plus-ai-feedback', 'plus-inline-message-content', 'plus-feedback-rating', 'plus-container-card-footer', 'plus-container-card-actions'), '[class*="trailing"]', 'li', '[role=listitem]'].join(', '),
   // What clips a ring drawn outside it: a segmented track, a pagination pill, a table head row.
   clipTracks: [sel('plus-segmented-control', 'plus-pagination'), 'th', '[role=columnheader]'].join(', '),
   // The inline Popup (docs: Button § Spacing): not a dropdown menu or a listbox.

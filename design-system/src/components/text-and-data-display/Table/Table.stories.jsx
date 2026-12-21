@@ -115,7 +115,7 @@ export const StaticKind = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvasElement.querySelector('.plus-browser-frame'), 'a Table renders without browser chrome').toBeNull();
-        const template = canvasElement.querySelector('.plus-table-template');
+        const template = canvasElement.querySelector('.plus-container-table');
         await expect(template, 'the template wraps the table').not.toBeNull();
         await expect(template).toHaveAttribute('data-kind', 'static');
         await expect(canvas.getByRole('heading', { name: 'Team members' }), 'the Section header carries the title').toBeVisible();
@@ -146,7 +146,7 @@ export const DynamicKind = {
     ),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const template = canvasElement.querySelector('.plus-table-template');
+        const template = canvasElement.querySelector('.plus-container-table');
         await expect(template).toHaveAttribute('data-kind', 'dynamic');
         await expect(canvas.getByText('340 members'), 'the count sits in the Section header').toBeVisible();
         await expect(canvas.getByRole('table', { name: 'Team members' })).toBeVisible();
@@ -167,7 +167,7 @@ export const TreeKind = {
     ),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const template = canvasElement.querySelector('.plus-table-template');
+        const template = canvasElement.querySelector('.plus-container-table');
         await expect(template).toHaveAttribute('data-kind', 'tree');
         await expect(canvas.getByRole('treegrid', { name: 'Schools' })).toBeVisible();
         await expect(canvas.getByText('Lincoln Middle')).toBeVisible();
@@ -325,6 +325,6 @@ export const Interactive = {
         />
     ),
     play: async ({ canvasElement }) => {
-        await expect(canvasElement.querySelector('.plus-table-template')).not.toBeNull();
+        await expect(canvasElement.querySelector('.plus-container-table')).not.toBeNull();
     },
 };

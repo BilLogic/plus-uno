@@ -127,12 +127,12 @@ describe('reduced motion', () => {
             });
             return name;
         };
-        expect(reducedName('.plus-template-sidebar__caret i')).toBe('plus-reduced-fade-off');
-        expect(reducedName('.plus-template-sidebar__title--shut .plus-template-sidebar__caret i')).toBe('plus-reduced-fade-on');
-        expect(reducedName('.plus-template-sidebar__twist i')).toBe('plus-reduced-fade-off');
-        expect(reducedName('.plus-template-sidebar__parent--shut .plus-template-sidebar__twist i')).toBe('plus-reduced-fade-on');
+        expect(reducedName('.plus-container-sidebar__caret i')).toBe('plus-reduced-fade-off');
+        expect(reducedName('.plus-container-sidebar__title--shut .plus-container-sidebar__caret i')).toBe('plus-reduced-fade-on');
+        expect(reducedName('.plus-container-sidebar__twist i')).toBe('plus-reduced-fade-off');
+        expect(reducedName('.plus-container-sidebar__parent--shut .plus-container-sidebar__twist i')).toBe('plus-reduced-fade-on');
         const hidden = [];
-        root.walkRules((rule) => { if (rule.selector === '.plus-template-sidebar__twist') rule.walkDecls((d) => hidden.push(`${d.prop}:${d.value}`)); });
+        root.walkRules((rule) => { if (rule.selector === '.plus-container-sidebar__twist') rule.walkDecls((d) => hidden.push(`${d.prop}:${d.value}`)); });
         expect(hidden).toContain('visibility:hidden');
         expect(hidden).toContain('display:inline-flex');
     });

@@ -35,9 +35,9 @@ describe('Section detail (inline expand)', () => {
         expect(trigger).toHaveAttribute('aria-expanded', 'false');
         expect(screen.queryByRole('region', { name: 'Ava Thompson' })).toBeNull();
         expect(screen.getByText('Section rows')).toBeInTheDocument();
-        const detail = container.querySelector('.plus-template-section-detail');
-        expect(detail.className).toContain('plus-template-card--surface-sunken');
-        expect(detail.className).toContain('plus-template-card');
+        const detail = container.querySelector('.plus-container-section-detail');
+        expect(detail.className).toContain('plus-container-card--surface-sunken');
+        expect(detail.className).toContain('plus-container-card');
     });
 
     it('opens in place on click and names the detail region from detailTitle, then closes on click', async () => {
@@ -162,17 +162,17 @@ describe('Section detail (inline expand)', () => {
 
     it('draws no detail wrapper on a plain Section or when detail is null', () => {
         const { container, rerender } = render(<Section title="Sessions">Body</Section>);
-        expect(container.querySelector('.plus-template-section-with-detail')).toBeNull();
-        expect(container.querySelector('.plus-template-section-detail')).toBeNull();
+        expect(container.querySelector('.plus-container-section-with-detail')).toBeNull();
+        expect(container.querySelector('.plus-container-section-detail')).toBeNull();
 
         rerender(<Section title="Sessions" detail={null}>Body</Section>);
-        expect(container.querySelector('.plus-template-section-detail')).toBeNull();
+        expect(container.querySelector('.plus-container-section-detail')).toBeNull();
     });
 
     it('keeps closed detail region inert and aria-hidden without hidden, and unmounts body after closing', async () => {
         const { container } = renderDetail();
         const trigger = screen.getByRole('button', { name: /Ava Thompson/ });
-        const region = container.querySelector('.plus-template-section-detail-region');
+        const region = container.querySelector('.plus-container-section-detail-region');
         expect(region).toHaveAttribute('inert');
         expect(region).toHaveAttribute('aria-hidden', 'true');
         expect(region).not.toHaveAttribute('hidden');

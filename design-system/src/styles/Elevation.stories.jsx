@@ -317,7 +317,7 @@ export const CardLevels = {
         </div>
     ),
     play: async ({ canvasElement }) => {
-        const [raised, sunken, bordered] = canvasElement.querySelectorAll('.plus-template-card');
+        const [raised, sunken, bordered] = canvasElement.querySelectorAll('.plus-container-card');
         await expect(getComputedStyle(raised).boxShadow).not.toBe(getComputedStyle(sunken).boxShadow);
         await expect(getComputedStyle(bordered).boxShadow).toBe(getComputedStyle(sunken).boxShadow);
     },
@@ -563,7 +563,7 @@ export const Contrast = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const ground = canvasElement.querySelector('[data-testid="contrast-demo"] [data-contrast-mode]');
-        const card = ground.querySelector('.plus-template-card, [class*="card"]');
+        const card = ground.querySelector('.plus-container-card, [class*="card"]');
         await waitFor(() => expect(ground.querySelector('.plus-popup')).not.toBeNull());
         const ringAlpha = () => parseShadow(getComputedStyle(card).boxShadow)[0]?.color.a ?? 0;
         await expect(ground).toHaveAttribute('data-contrast-mode', 'no-preference');
@@ -663,7 +663,7 @@ export const LiftWithShadow = {
         </DoDont>
     ),
     play: async ({ canvasElement }) => {
-        const cards = canvasElement.querySelectorAll('.plus-template-card');
+        const cards = canvasElement.querySelectorAll('.plus-container-card');
         await expect(cards).toHaveLength(2);
         await expect(getComputedStyle(cards[0]).boxShadow).not.toBe('none');
         await expect(getComputedStyle(cards[1]).boxShadow).toBe('none');
@@ -748,8 +748,8 @@ export const SunkenNeverFloats = {
         </DoDont>
     ),
     play: async ({ canvasElement }) => {
-        const sunken = canvasElement.querySelector('.plus-template-card--surface-sunken');
-        const raised = canvasElement.querySelector('.plus-template-card--surface-raised');
+        const sunken = canvasElement.querySelector('.plus-container-card--surface-sunken');
+        const raised = canvasElement.querySelector('.plus-container-card--surface-raised');
         await expect(sunken).not.toBeNull();
         await expect(getComputedStyle(sunken).boxShadow).toBe('none');
         await expect(raised).not.toBeNull();
@@ -810,7 +810,7 @@ export const OneFocalPoint = {
     play: async ({ canvasElement }) => {
         const pair = canvasElement.querySelector('.sb-ds-dodont-pair');
         await expect(pair).not.toBeNull();
-        const cards = pair.querySelectorAll('.plus-template-card');
+        const cards = pair.querySelectorAll('.plus-container-card');
         await expect(cards).toHaveLength(4);
         await expect(pair.querySelectorAll('.plus-static-table')).toHaveLength(1);
     },

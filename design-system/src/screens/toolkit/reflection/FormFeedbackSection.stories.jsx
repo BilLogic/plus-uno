@@ -6,8 +6,8 @@ import FormFeedbackSection from '@/flows/toolkit/reflection/FormFeedbackSection.
 import * as stories from './FormFeedbackSection.stories.jsx';
 
 export const ANATOMY = [
-    { label: 'Section title', selector: '[data-testid="form-feedback-section"] .plus-template-card-title', component: 'Heading, as="h3"', description: '"Form feedback"', side: 'start', at: 'middle' },
-    { label: 'Cadence note', selector: '[data-testid="form-feedback-section"] .plus-template-card-description', component: 'Page-specific, small subtle text', description: '"Asked at most every 3 weeks." in --subtle', side: 'start', at: 'middle' },
+    { label: 'Section title', selector: '[data-testid="form-feedback-section"] .plus-container-card-title', component: 'Heading, as="h3"', description: '"Form feedback"', side: 'start', at: 'middle' },
+    { label: 'Cadence note', selector: '[data-testid="form-feedback-section"] .plus-container-card-description', component: 'Page-specific, small subtle text', description: '"Asked at most every 3 weeks." in --subtle', side: 'start', at: 'middle' },
     { label: 'Intuitiveness question', selector: '#wrap-up-form-feedback-rating .plus-fieldset-legend', component: 'Page-specific legend', description: 'Required question asking how intuitive the reflection form was on a 1 to 5 scale', side: 'start', at: 'middle' },
     { label: '1–5 scale', selector: '#wrap-up-form-feedback-rating [role="radiogroup"]', component: 'RadioGroup, soft, inline', description: 'Five 40px buttons labeled 1 to 5; the selected option takes the selected fill and border ring', side: 'start', at: 'middle' },
     { label: 'Experience field', selector: '#wrap-up-form-feedback-experience', component: 'TextArea, optional', description: '"How was your reflection experience? (optional)" with helper prompt asking about unclear or unnecessary questions', side: 'start', at: 'middle' },

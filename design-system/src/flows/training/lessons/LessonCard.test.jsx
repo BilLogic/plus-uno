@@ -15,7 +15,7 @@ describe('Training › LessonCard banner', () => {
         const lesson = byId('reacting-to-errors');
         expect(lesson.banner).toBeTruthy();
         const { container } = render(<LessonCard lesson={lesson} />);
-        const img = container.querySelector('.plus-template-card-image img');
+        const img = container.querySelector('.plus-container-card-image img');
         expect(img).not.toBeNull();
         expect(img.getAttribute('src')).toBe(lesson.banner);
         expect(img.getAttribute('alt')).toBe('');
@@ -29,7 +29,7 @@ describe('Training › LessonCard banner', () => {
     it('keeps the skill band when the lesson has no banner', () => {
         const lesson = { id: 'no-such-lesson', title: 'No banner', length: '5 min' };
         const { container } = render(<LessonCard lesson={lesson} />);
-        expect(container.querySelector('.plus-template-card-image img.plus-image')).toBeNull();
-        expect(container.querySelector('.plus-template-card-image > div')).not.toBeNull();
+        expect(container.querySelector('.plus-container-card-image img.plus-image')).toBeNull();
+        expect(container.querySelector('.plus-container-card-image > div')).not.toBeNull();
     });
 });

@@ -167,7 +167,7 @@ export const SunkenCard = {
         const card = getComputedStyle(canvasElement.querySelector('[data-testid="sunken-card"]'));
         await expect(card.backgroundColor, 'the Card is on the sunken surface').toBe(tokenColor(canvasElement, '--ds-surface-sunken'));
         await expect(card.borderTopLeftRadius, 'Card radius is 16').toBe('16px');
-        await expect(getComputedStyle(canvasElement.querySelector('.plus-template-card-inner')).paddingTop, 'Card pad is 16').toBe('16px');
+        await expect(getComputedStyle(canvasElement.querySelector('.plus-container-card-inner')).paddingTop, 'Card pad is 16').toBe('16px');
     },
 };
 
@@ -180,11 +180,11 @@ export const DetailIsSunkenCard = {
         </Section>
     ),
     play: async ({ canvasElement }) => {
-        const detail = canvasElement.querySelector('.plus-template-section-detail');
+        const detail = canvasElement.querySelector('.plus-container-section-detail');
         const style = getComputedStyle(detail);
         await expect(style.backgroundColor, 'the detail is on the sunken surface').toBe(tokenColor(canvasElement, '--ds-surface-sunken'));
         await expect(style.borderTopLeftRadius, 'detail radius is 16').toBe('16px');
-        await expect(getComputedStyle(detail.querySelector('.plus-template-card-inner')).paddingTop, 'detail pad is 16').toBe('16px');
+        await expect(getComputedStyle(detail.querySelector('.plus-container-card-inner')).paddingTop, 'detail pad is 16').toBe('16px');
     },
 };
 
@@ -197,7 +197,7 @@ export const CardNesting = {
         </Section>
     ),
     play: async ({ canvasElement }) => {
-        const radius = (id) => getComputedStyle(canvasElement.querySelector(`[data-testid="${id}"] .plus-template-card`)).borderTopLeftRadius;
+        const radius = (id) => getComputedStyle(canvasElement.querySelector(`[data-testid="${id}"] .plus-container-card`)).borderTopLeftRadius;
         await expect(radius('plain'), 'Card in a Section: 16').toBe('16px');
     },
 };
@@ -212,7 +212,7 @@ export const NoSurfaceNoPad = {
         </Section>
     ),
     play: async ({ canvasElement }) => {
-        const sections = [...canvasElement.querySelectorAll('.plus-template-section')];
+        const sections = [...canvasElement.querySelectorAll('.plus-container-section')];
         await expect(sections.length).toBe(3);
         sections.forEach((section) => {
             const style = getComputedStyle(section);
@@ -371,7 +371,7 @@ export const LoadingFullHeader = {
     ),
     parameters: codeOf('LoadingFullHeader'),
     play: async ({ canvasElement }) => {
-        const header = (id) => canvasElement.querySelector(`[data-testid="${id}"] .plus-template-section-header`);
+        const header = (id) => canvasElement.querySelector(`[data-testid="${id}"] .plus-container-section-header`);
         const loaded = header('loaded');
         const loading = header('loading');
         await waitFor(() => expect(loading.querySelectorAll('.plus-skeleton').length).toBeGreaterThan(0));
@@ -413,8 +413,8 @@ export const LoadingScaled = {
         // Screen size is half the local size; a double-scaled shape would be a quarter.
         const local = scaled.offsetWidth;
         expect(Math.abs(scaled.getBoundingClientRect().width - local / 2)).toBeLessThan(1);
-        const parent = canvasElement.querySelector('[data-testid="scaled"] .plus-template-section-loading');
-        const shell = parent.querySelector('.plus-template-section-loading__shell');
+        const parent = canvasElement.querySelector('[data-testid="scaled"] .plus-container-section-loading');
+        const shell = parent.querySelector('.plus-container-section-loading__shell');
         // Every hidden view pill has a shape at its own local width (the overflow ghosts draw none).
         const widths = [...shapes('scaled')].map((el) => el.offsetWidth);
         const controls = [...shell.querySelectorAll('[role="tab"]')].filter((el) => el.offsetWidth > 0 && !el.closest('.plus-tabs-ghosts'));
@@ -476,8 +476,8 @@ export const ColorModes = {
     parameters: { docs: { disable: true } },
     play: async ({ canvasElement }) => {
         const plain = canvasElement.querySelector('[data-probe="plain"]');
-        const title = plain.querySelector('.plus-template-section-title');
-        const desc = plain.querySelector('.plus-template-section-description');
+        const title = plain.querySelector('.plus-container-section-title');
+        const desc = plain.querySelector('.plus-container-section-description');
         await inEveryColorMode(async (mode) => {
             await expect(getComputedStyle(plain).backgroundColor, `${mode}: no fill`).toBe('rgba(0, 0, 0, 0)');
             await expect(getComputedStyle(plain).paddingTop, `${mode}: no pad`).toBe('0px');
@@ -505,7 +505,7 @@ export const SplitLayout = {
     parameters: { docs: { disable: true } },
     play: async ({ canvasElement }) => {
         const gutter = tokenLength(canvasElement, '--grid-gutter');
-        const box = (probe, part) => canvasElement.querySelector(`[data-probe="${probe}"] .plus-template-section-${part}`).getBoundingClientRect();
+        const box = (probe, part) => canvasElement.querySelector(`[data-probe="${probe}"] .plus-container-section-${part}`).getBoundingClientRect();
         const W = 960;
         const span = (n) => (n * (W - 11 * gutter)) / 12 + (n - 1) * gutter;
         await expect(box('wide', 'main').width, 'main is span 8').toBeCloseTo(span(8), 0);
@@ -522,11 +522,11 @@ export const Spacing = {
     parameters: { docs: { disable: true } },
     play: async ({ canvasElement }) => {
         const q = (s) => canvasElement.querySelector(s).getBoundingClientRect();
-        await expect(q('.plus-template-section-content').top - q('.plus-template-section-header').bottom, 'header to body')
+        await expect(q('.plus-container-section-content').top - q('.plus-container-section-header').bottom, 'header to body')
             .toBeCloseTo(tokenLength(canvasElement, '--section-stack-md'), 0);
-        await expect(q('.plus-section-rows').top - q('.plus-template-section-title-row').bottom, 'title row to header rows')
+        await expect(q('.plus-section-rows').top - q('.plus-container-section-title-row').bottom, 'title row to header rows')
             .toBeCloseTo(tokenLength(canvasElement, '--section-stack-sm'), 0);
-        await expect(q('.plus-template-section-description').top - q('.plus-template-section-title').bottom, 'title to description')
+        await expect(q('.plus-container-section-description').top - q('.plus-container-section-title').bottom, 'title to description')
             .toBeCloseTo(tokenLength(canvasElement, '--stack-sm'), 0);
     },
 };
@@ -554,7 +554,7 @@ export const Detail = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const trigger = canvas.getByRole('button', { name: /Ava Thompson/ });
-        const footer = canvasElement.querySelector('.plus-template-section-footer');
+        const footer = canvasElement.querySelector('.plus-container-section-footer');
 
         await expect(trigger).toHaveAttribute('aria-expanded', 'false');
         await expect(canvas.queryByRole('region', { name: 'Ava Thompson' })).toBeNull();
@@ -588,7 +588,7 @@ export const Detail = {
         await userEvent.keyboard('{Enter}');
         await expect(trigger).toHaveAttribute('aria-expanded', 'true');
         await waitFor(() => expect(
-            getComputedStyle(canvasElement.querySelector('.plus-template-section-detail-panel')).opacity,
+            getComputedStyle(canvasElement.querySelector('.plus-container-section-detail-panel')).opacity,
         ).toBe('1'));
     },
 };
@@ -807,7 +807,7 @@ export const TypeSubsections = {
 
 /** Every control in a header row is 32 (Tag 20): measured, not assumed; a segmented control is measured by its track, not its inset segments. */
 const expectOneHeight = async (canvasElement) => {
-    const header = canvasElement.querySelector('.plus-template-section-header');
+    const header = canvasElement.querySelector('.plus-container-section-header');
     const controls = [...header.querySelectorAll('button, input')].filter((el) => {
         const box = el.getBoundingClientRect();
         return box.height > 0 && !el.closest('.plus-section-row__views') && el.type !== 'hidden';
@@ -894,8 +894,8 @@ export const TitleHidden = {
         const heading = within(region).getByRole('heading', { name: 'Reflections' });
         // Not shown: the heading is visually hidden and the header starts at the views row.
         expect(heading.getBoundingClientRect().width).toBeLessThanOrEqual(1);
-        expect(canvasElement.querySelector('.plus-template-section-title-row')).toBeNull();
-        const header = canvasElement.querySelector('.plus-template-section-header');
+        expect(canvasElement.querySelector('.plus-container-section-title-row')).toBeNull();
+        const header = canvasElement.querySelector('.plus-container-section-header');
         expect(Math.round(tabs.getBoundingClientRect().top)).toBe(Math.round(header.getBoundingClientRect().top));
     },
 };
@@ -992,7 +992,7 @@ export const Narrow = {
         await expectRowOne(canvasElement);
         const primary = canvas.getByRole('button', { name: 'Sign up' });
         await expect(primary.textContent.trim(), 'under 768 the Primary is icon-only, named by its text').toBe('');
-        const titleRow = canvasElement.querySelector('.plus-template-section-title-row');
+        const titleRow = canvasElement.querySelector('.plus-container-section-title-row');
         await expect(Math.abs(primary.getBoundingClientRect().top - titleRow.getBoundingClientRect().top), 'the title row stays one row').toBeLessThan(8);
         const filter = await canvas.findByRole('button', { name: /^Filter/ });
         await expect(filter).toHaveTextContent('1');
@@ -1153,11 +1153,11 @@ export const EmptyInTable = {
 /* ---- anatomy */
 
 const ANATOMY_PARTS = [
-    { selector: '[data-anatomy-root] .plus-template-section-header .plus-template-section-title-row', label: 'Title row' },
-    { selector: '[data-anatomy-root] .plus-template-section-header .plus-section-rows', label: 'Header rows' },
-    { selector: '[data-anatomy-root] .plus-template-section-list', label: 'Body' },
-    { selector: '[data-anatomy-root] .plus-template-section-detail', label: 'Detail', side: 'end' },
-    { selector: '[data-anatomy-root] .plus-template-section-footer', label: 'Footer' },
+    { selector: '[data-anatomy-root] .plus-container-section-header .plus-container-section-title-row', label: 'Title row' },
+    { selector: '[data-anatomy-root] .plus-container-section-header .plus-section-rows', label: 'Header rows' },
+    { selector: '[data-anatomy-root] .plus-container-section-list', label: 'Body' },
+    { selector: '[data-anatomy-root] .plus-container-section-detail', label: 'Detail', side: 'end' },
+    { selector: '[data-anatomy-root] .plus-container-section-footer', label: 'Footer' },
 ];
 
 /** Every part once: a Section with its header rows, an inline detail and a footer. */

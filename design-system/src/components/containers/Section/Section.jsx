@@ -273,7 +273,7 @@ const LoadingHeader = ({ children }) => {
                 radius: radiusToken(el),
             });
         };
-        const title = root.querySelector('.plus-template-section-title');
+        const title = root.querySelector('.plus-container-section-title');
         if (title) {
             // The placeholder is the title text's own size, not the heading block's.
             const range = document.createRange();
@@ -281,7 +281,7 @@ const LoadingHeader = ({ children }) => {
             const text = range.getBoundingClientRect?.();
             add(title, text?.width ? text : title.getBoundingClientRect());
         }
-        const description = root.querySelector('.plus-template-section-description');
+        const description = root.querySelector('.plus-container-section-description');
         if (description) add(description);
         const whole = new Set(root.querySelectorAll('.plus-section-row__end > *, .plus-section-row__search > *'));
         const controls = new Set(root.querySelectorAll('button, [role="tab"]'));
@@ -304,13 +304,13 @@ const LoadingHeader = ({ children }) => {
     }, []);
 
     return (
-        <div ref={rootRef} className="plus-template-section-loading">
-            <div className="plus-template-section-loading__shell" aria-hidden="true" inert>{children}</div>
-            <div className="plus-template-section-loading__layer" aria-hidden="true">
+        <div ref={rootRef} className="plus-container-section-loading">
+            <div className="plus-container-section-loading__shell" aria-hidden="true" inert>{children}</div>
+            <div className="plus-container-section-loading__layer" aria-hidden="true">
                 {shapes.map((shape, i) => (
                     <span
                         key={i}
-                        className="plus-template-section-loading__shape"
+                        className="plus-container-section-loading__shape"
                         style={{ insetInlineStart: shape.left, insetBlockStart: shape.top }}
                     >
                         <Skeleton width={shape.width} height={shape.height} radius={shape.radius} />
@@ -361,8 +361,8 @@ const Section = ({
     ...props
 }) => {
     const classes = [
-        'plus-template-section',
-        `plus-template-section-spacing-${spacing}`,
+        'plus-container-section',
+        `plus-container-section-spacing-${spacing}`,
         className,
     ].filter(Boolean).join(' ');
 
@@ -386,7 +386,7 @@ const Section = ({
     const titleId = useId();
     const labelled = named && Boolean(title);
     const titleEl = (withId) => title && (
-        <Title id={withId && labelled ? titleId : undefined} className={`plus-template-section-title plus-template-section-title--${rank}`}>{title}</Title>
+        <Title id={withId && labelled ? titleId : undefined} className={`plus-container-section-title plus-container-section-title--${rank}`}>{title}</Title>
     );
     const titleNode = titleEl(true);
     const hasTitleRow = custom || Boolean(actions) || (!titleHidden && Boolean(title || description)) || (isTitleHidden && Boolean(description));
@@ -394,16 +394,16 @@ const Section = ({
     const headerBody = (loading) => (
         <>
             {hasTitleRow && (
-                <div className="plus-template-section-title-row">
+                <div className="plus-container-section-title-row">
                     {custom ? (
-                        <div className="plus-template-section-custom">{header}</div>
+                        <div className="plus-container-section-custom">{header}</div>
                     ) : (title && !titleHidden) || description ? (
-                        <div className="plus-template-section-heading">
+                        <div className="plus-container-section-heading">
                             {!titleHidden && titleEl(!loading)}
-                            {description && <p className="plus-template-section-description">{description}</p>}
+                            {description && <p className="plus-container-section-description">{description}</p>}
                         </div>
                     ) : null}
-                    {actions && <div className="plus-template-section-actions">{narrow ? foldPrimary(actions) : actions}</div>}
+                    {actions && <div className="plus-container-section-actions">{narrow ? foldPrimary(actions) : actions}</div>}
                 </div>
             )}
             {hasRows && (
@@ -429,7 +429,7 @@ const Section = ({
         // Nothing visible to draw: the title alone, visually hidden, so it adds no gap.
         if (!hasVisibleHeader) return titleNode && <div className="visually-hidden">{titleNode}</div>;
         return (
-            <div className={`plus-template-section-header plus-template-section-header--${type}`}>
+            <div className={`plus-container-section-header plus-container-section-header--${type}`}>
                 {(titleHidden || isLoading) && titleNode && <div className="visually-hidden">{titleNode}</div>}
                 {isLoading ? <LoadingHeader>{headerBody(true)}</LoadingHeader> : headerBody(false)}
             </div>
@@ -438,8 +438,8 @@ const Section = ({
 
     const body = layout === 'split' ? (
         <>
-            <div className="plus-template-section-main">{children}</div>
-            {side && <div className="plus-template-section-side">{side}</div>}
+            <div className="plus-container-section-main">{children}</div>
+            {side && <div className="plus-container-section-side">{side}</div>}
         </>
     ) : children;
 
@@ -479,29 +479,29 @@ const Section = ({
     const detailTitleLabel = detailTitle ?? 'Details';
 
     const withDetail = hasDetailRegion ? (
-        <div className="plus-template-section-with-detail">
-            {hasBody && <div className="plus-template-section-list">{body}</div>}
+        <div className="plus-container-section-with-detail">
+            {hasBody && <div className="plus-container-section-list">{body}</div>}
             <Collapsible
                 open={isDetailOpen}
                 onOpenChange={handleDetailOpenChange}
-                className="plus-template-section-detail"
+                className="plus-container-section-detail"
                 render={(rootProps) => <Card surface="sunken" {...rootProps} />}
             >
                 <CollapsibleTrigger
                     ref={detailTriggerRef}
-                    className="plus-template-section-detail-trigger"
+                    className="plus-container-section-detail-trigger"
                 >
-                    <span className="plus-template-section-detail-heading">
-                        <span id={detailTitleId} className="plus-template-section-detail-title">
+                    <span className="plus-container-section-detail-heading">
+                        <span id={detailTitleId} className="plus-container-section-detail-title">
                             {detailTitleLabel}
                         </span>
                         {detailDescription && (
-                            <span className="plus-template-section-detail-description">
+                            <span className="plus-container-section-detail-description">
                                 {detailDescription}
                             </span>
                         )}
                     </span>
-                    <span className="plus-template-section-detail-chevron" aria-hidden="true">
+                    <span className="plus-container-section-detail-chevron" aria-hidden="true">
                         <Icon name="chevron-down" size={12} />
                     </span>
                 </CollapsibleTrigger>
@@ -516,16 +516,16 @@ const Section = ({
                             aria-label={detailTitle ? undefined : 'Details'}
                             aria-hidden={!state.open ? true : undefined}
                             inert={!state.open ? true : undefined}
-                            className="plus-template-section-detail-region"
+                            className="plus-container-section-detail-region"
                             onKeyDown={handleDetailPanelKeyDown}
                         >
                             <AnimatePresence initial={false}>
                                 {state.open && (
-                                    <HeightSurface key="detail" className="plus-template-section-detail-panel">
-                                        <div ref={detailBodyRef} className="plus-template-section-detail-body">
-                                            <div className="plus-template-section-detail-content">{detail}</div>
+                                    <HeightSurface key="detail" className="plus-container-section-detail-panel">
+                                        <div ref={detailBodyRef} className="plus-container-section-detail-body">
+                                            <div className="plus-container-section-detail-content">{detail}</div>
                                             {detailFooter && (
-                                                <div className="plus-template-section-detail-footer">{detailFooter}</div>
+                                                <div className="plus-container-section-detail-footer">{detailFooter}</div>
                                             )}
                                         </div>
                                     </HeightSurface>
@@ -551,9 +551,9 @@ const Section = ({
             {hasHeader && renderHeader()}
             {/* A section with no title is a wrapper: what it holds keeps the parent's level. */}
             <HeadingLevelContext.Provider value={title ? level : parentLevel}>
-                <div className={`plus-template-section-content plus-template-section-content--${layout}`}>{withDetail ?? body}</div>
+                <div className={`plus-container-section-content plus-container-section-content--${layout}`}>{withDetail ?? body}</div>
             </HeadingLevelContext.Provider>
-            {footer && <div className="plus-template-section-footer">{footer}</div>}
+            {footer && <div className="plus-container-section-footer">{footer}</div>}
         </section>
     );
 };

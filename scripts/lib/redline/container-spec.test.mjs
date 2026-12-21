@@ -82,7 +82,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
 
   // Logo row: y 24..60 (height 36). First row starts at y 72 (12 below logo row).
   const root = apply('sb', {
-    selector: 'div.plus-template-sidebar',
+    selector: 'div.plus-container-sidebar',
     label: 'Sidebar',
     hook: 'data-redline=sidebar',
     box: { left: originX, top: originY, width: 240, height: 760 },
@@ -90,7 +90,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
   });
   const logoRow = apply('logo-row', {
     parent: 'sb',
-    selector: 'div.plus-template-sidebar__logo-row',
+    selector: 'div.plus-container-sidebar__logo-row',
     label: 'Logo row',
     hook: 'data-redline=sidebar.logo-row',
     box: { left: originX + 12, top: originY + 24, width: 216, height: 36 },
@@ -104,7 +104,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
   });
   const toggle = apply('toggle', {
     parent: 'logo-row',
-    selector: 'button.plus-template-sidebar__toggle',
+    selector: 'button.plus-container-sidebar__toggle',
     label: 'Close sidebar',
     hook: 'data-redline=sidebar.toggle',
     control: 'button', classes: ['plus-btn'],
@@ -114,14 +114,14 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
   // Group 1 (untitled): Home (y 72..104) + 2 + Slack (y 106..138) -> height 66
   const group1 = apply('group-1', {
     parent: 'sb',
-    selector: 'div.plus-template-sidebar__group',
+    selector: 'div.plus-container-sidebar__group',
     label: 'Home group',
     hook: 'data-redline=sidebar.group',
     box: { left: originX + 12, top: originY + 72, width: 216, height: 66 },
   });
   const rowHome = apply('row-home', {
     parent: 'group-1',
-    selector: 'button.plus-template-sidebar__row',
+    selector: 'button.plus-container-sidebar__row',
     label: 'Home',
     hook: 'data-redline=sidebar.row',
     control: 'button', classes: ['plus-btn'],
@@ -130,14 +130,14 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
   });
   const slotHome = apply('slot-home', {
     parent: 'row-home',
-    selector: 'span.plus-template-sidebar__slot',
+    selector: 'span.plus-container-sidebar__slot',
     label: 'Home icon',
     hook: 'data-redline=sidebar.icon-slot',
     box: { left: originX + 20, top: originY + 76, width: 24, height: 24 },
   });
   const labelHome = apply('label-home', {
     parent: 'row-home',
-    selector: 'span.plus-template-sidebar__label',
+    selector: 'span.plus-container-sidebar__label',
     label: 'Home',
     hook: 'data-redline=sidebar.label',
     box: { left: originX + 48, top: originY + 78, width: 120, height: 20 },
@@ -145,7 +145,7 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
 
   const rowSlack = apply('row-slack', {
     parent: 'group-1',
-    selector: 'a.plus-template-sidebar__row',
+    selector: 'a.plus-container-sidebar__row',
     label: 'Slack',
     hook: 'data-redline=sidebar.row',
     radius: 8,
@@ -153,21 +153,21 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
   });
   const slotSlack = apply('slot-slack', {
     parent: 'row-slack',
-    selector: 'span.plus-template-sidebar__slot',
+    selector: 'span.plus-container-sidebar__slot',
     label: 'Slack icon',
     hook: 'data-redline=sidebar.icon-slot',
     box: { left: originX + 20, top: originY + 110, width: 24, height: 24 },
   });
   const labelSlack = apply('label-slack', {
     parent: 'row-slack',
-    selector: 'span.plus-template-sidebar__label',
+    selector: 'span.plus-container-sidebar__label',
     label: 'Slack',
     hook: 'data-redline=sidebar.label',
     box: { left: originX + 48, top: originY + 112, width: 120, height: 20 },
   });
   const endSlack = apply('end-slack', {
     parent: 'row-slack',
-    selector: 'span.plus-template-sidebar__end',
+    selector: 'span.plus-container-sidebar__end',
     label: 'Slack external',
     hook: 'data-redline=sidebar.trailing',
     box: { left: originX + 196, top: originY + 110, width: 24, height: 24 },
@@ -176,14 +176,14 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
   // Group 2 (Training): 20 below group 1 -> y 158..224 (title y 158..190, Lessons y 192..224)
   const group2 = apply('group-2', {
     parent: 'sb',
-    selector: 'div.plus-template-sidebar__group',
+    selector: 'div.plus-container-sidebar__group',
     label: 'Training group',
     hook: 'data-redline=sidebar.group',
     box: { left: originX + 12, top: originY + 158, width: 216, height: 66 },
   });
   const titleTraining = apply('title-training', {
     parent: 'group-2',
-    selector: 'button.plus-template-sidebar__title',
+    selector: 'button.plus-container-sidebar__title',
     label: 'Training',
     hook: 'data-redline=sidebar.title',
     control: 'button', classes: ['plus-btn'],
@@ -192,14 +192,14 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
   });
   const titleTextTraining = apply('title-text-training', {
     parent: 'title-training',
-    selector: 'span.plus-template-sidebar__title-text',
+    selector: 'span.plus-container-sidebar__title-text',
     label: 'Training',
     hook: 'data-redline=sidebar.title-text',
     box: { left: originX + 20, top: originY + 166, width: 68, height: 16 },
   });
   const rowLessons = apply('row-lessons', {
     parent: 'group-2',
-    selector: 'button.plus-template-sidebar__row',
+    selector: 'button.plus-container-sidebar__row',
     label: 'Lessons',
     hook: 'data-redline=sidebar.row',
     control: 'button', classes: ['plus-btn'],
@@ -208,21 +208,21 @@ const buildOuterSidebar = ({ originX = 40, originY = 0, overrides = {} } = {}) =
   });
   const slotLessons = apply('slot-lessons', {
     parent: 'row-lessons',
-    selector: 'span.plus-template-sidebar__slot',
+    selector: 'span.plus-container-sidebar__slot',
     label: 'Lessons icon',
     hook: 'data-redline=sidebar.icon-slot',
     box: { left: originX + 20, top: originY + 196, width: 24, height: 24 },
   });
   const labelLessons = apply('label-lessons', {
     parent: 'row-lessons',
-    selector: 'span.plus-template-sidebar__label',
+    selector: 'span.plus-container-sidebar__label',
     label: 'Lessons',
     hook: 'data-redline=sidebar.label',
     box: { left: originX + 48, top: originY + 198, width: 120, height: 20 },
   });
   const endLessons = apply('end-lessons', {
     parent: 'row-lessons',
-    selector: 'span.plus-template-sidebar__end',
+    selector: 'span.plus-container-sidebar__end',
     label: '2 assigned lessons left',
     hook: 'data-redline=sidebar.trailing',
     box: { left: originX + 196, top: originY + 196, width: 24, height: 24 },
@@ -297,7 +297,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
 
   return [
     apply('sb', {
-      selector: 'div.plus-template-sidebar',
+      selector: 'div.plus-container-sidebar',
       label: 'Sidebar',
       hook: 'data-redline=sidebar',
       box: { left: originX, top: 0, width: 240, height: 520 },
@@ -305,7 +305,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
     }),
     apply('logo-row', {
       parent: 'sb',
-      selector: 'div.plus-template-sidebar__logo-row',
+      selector: 'div.plus-container-sidebar__logo-row',
       label: 'Logo row',
       hook: 'data-redline=sidebar.logo-row',
       box: { left: originX + 12, top: 24, width: 216, height: 36 },
@@ -319,7 +319,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
     }),
     apply('toggle', {
       parent: 'logo-row',
-      selector: 'button.plus-template-sidebar__toggle',
+      selector: 'button.plus-container-sidebar__toggle',
       label: 'Close sidebar',
       hook: 'data-redline=sidebar.toggle',
       control: 'button', classes: ['plus-btn'],
@@ -327,14 +327,14 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
     }),
     apply('inner', {
       parent: 'sb',
-      selector: 'div.plus-template-sidebar__inner',
+      selector: 'div.plus-container-sidebar__inner',
       label: 'Inner',
       hook: 'data-redline=sidebar.inner',
       box: { left: originX + 12, top: 72, width: 216, height: 200 },
     }),
     apply('back', {
       parent: 'inner',
-      selector: 'button.plus-template-sidebar__back',
+      selector: 'button.plus-container-sidebar__back',
       label: 'Sessions',
       hook: 'data-redline=sidebar.inner.back',
       control: 'button', classes: ['plus-btn'],
@@ -350,7 +350,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
     }),
     apply('step-1', {
       parent: 'inner',
-      selector: 'button.plus-template-sidebar__row',
+      selector: 'button.plus-container-sidebar__row',
       label: 'Prep',
       hook: 'data-redline=sidebar.inner.step-row',
       control: 'button', classes: ['plus-btn'],
@@ -359,14 +359,14 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
     }),
     apply('step-1-label', {
       parent: 'step-1',
-      selector: 'span.plus-template-sidebar__label',
+      selector: 'span.plus-container-sidebar__label',
       label: 'Prep',
       hook: 'data-redline=sidebar.inner.step-label',
       box: { left: originX + 20, top: 112, width: 140, height: 20 },
     }),
     apply('child-1', {
       parent: 'inner',
-      selector: 'button.plus-template-sidebar__row',
+      selector: 'button.plus-container-sidebar__row',
       label: 'Notes',
       hook: 'data-redline=sidebar.inner.child-row',
       control: 'button', classes: ['plus-btn'],
@@ -375,14 +375,14 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
     }),
     apply('child-1-label', {
       parent: 'child-1',
-      selector: 'span.plus-template-sidebar__label',
+      selector: 'span.plus-container-sidebar__label',
       label: 'Notes',
       hook: 'data-redline=sidebar.inner.child-label',
       box: { left: originX + 36, top: 144, width: 140, height: 20 },
     }),
     apply('step-2', {
       parent: 'inner',
-      selector: 'button.plus-template-sidebar__row',
+      selector: 'button.plus-container-sidebar__row',
       label: 'Session',
       hook: 'data-redline=sidebar.inner.step-row',
       control: 'button', classes: ['plus-btn'],
@@ -391,7 +391,7 @@ const buildInnerSidebar = ({ originX = 0, overrides = {} } = {}) => {
     }),
     apply('step-2-label', {
       parent: 'step-2',
-      selector: 'span.plus-template-sidebar__label',
+      selector: 'span.plus-container-sidebar__label',
       label: 'Session',
       hook: 'data-redline=sidebar.inner.step-label',
       box: { left: originX + 20, top: 176, width: 140, height: 20 },
@@ -470,7 +470,7 @@ test('container-spec: one part nudged 1.5 px reports exactly that part with offs
   const [finding] = findings;
   assert.equal(finding.rule, 'container-spec');
   assert.equal(finding.severity, 'report');
-  assert.equal(finding.selector, 'span.plus-template-sidebar__label');
+  assert.equal(finding.selector, 'span.plus-container-sidebar__label');
   assert.equal(finding.label, 'Slack');
   assert.equal(finding.measured, 49.5);
   assert.equal(finding.offset, 1.5);
@@ -650,8 +650,8 @@ test('container-spec: element with matching class name but no data-redline hook 
     makeEl({
       id: 'stray-class-only',
       parent: 'row-home',
-      selector: 'span.plus-template-sidebar__label',
-      classes: ['plus-template-sidebar__label'],
+      selector: 'span.plus-container-sidebar__label',
+      classes: ['plus-container-sidebar__label'],
       label: 'Unhooked label',
       hook: null,
       box: { left: 40 + 120, top: 78, width: 80, height: 20 },
@@ -663,8 +663,8 @@ test('container-spec: element with matching class name but no data-redline hook 
   const classOnlyPage = [
     makeEl({
       id: 'sb-class',
-      selector: 'div.plus-template-sidebar',
-      classes: ['plus-template-sidebar'],
+      selector: 'div.plus-container-sidebar',
+      classes: ['plus-container-sidebar'],
       label: 'Sidebar',
       hook: null,
       inset: [20, 20, 20, 20],
@@ -673,8 +673,8 @@ test('container-spec: element with matching class name but no data-redline hook 
     makeEl({
       id: 'row-class',
       parent: 'sb-class',
-      selector: 'button.plus-template-sidebar__row',
-      classes: ['plus-template-sidebar__row'],
+      selector: 'button.plus-container-sidebar__row',
+      classes: ['plus-container-sidebar__row'],
       label: 'Home',
       hook: null,
       radius: 2,

@@ -11,8 +11,8 @@ import { el, run, VALUES } from './fixtures.mjs';
 
 const block = (part, top, height, extra = {}) =>
   el({ classes: [part], stackId: 'n1', label: part, box: { left: 264, top, width: 992, height }, ...extra });
-const card = (top, height, extra) => block('plus-template-card', top, height, extra);
-const section = (top, height, extra) => block('plus-template-section', top, height, extra);
+const card = (top, height, extra) => block('plus-container-card', top, height, extra);
+const section = (top, height, extra) => block('plus-container-section', top, height, extra);
 
 test('section-gap: the floor is the smallest page stack token', () => {
   assert.equal(VALUES.pageStack, 16);

@@ -135,7 +135,7 @@ export const Default = {
         await expect(tiles[0]).toHaveAccessibleDescription(TOOLTIP_GOOGLE);
         await expect(tiles[1]).toHaveAccessibleDescription(TOOLTIP_APPLE);
         for (const tile of tiles) {
-            await expect(tile).toHaveClass('plus-template-card');
+            await expect(tile).toHaveClass('plus-container-card');
             await expect(tile).toHaveAttribute('tabindex', '0');
             await expect(tile.querySelector('img')).toHaveAttribute('alt', '');
         }

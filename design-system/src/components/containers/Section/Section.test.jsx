@@ -32,24 +32,24 @@ describe('Section', () => {
     it('has no fill and no pad by default', () => {
         const { container } = render(<Section title="Sessions">Body</Section>);
         const cls = section(container).className;
-        expect(cls).not.toMatch(/plus-template-section-pad-/);
-        expect(cls).not.toMatch(/plus-template-section-bg-/);
+        expect(cls).not.toMatch(/plus-container-section-pad-/);
+        expect(cls).not.toMatch(/plus-container-section-bg-/);
     });
 
     describe('spacing', () => {
         it('puts the default step on the Section, and each other step on request', () => {
             const { container, rerender } = render(<Section title="Flag">Body</Section>);
-            expect(section(container).className).toContain('plus-template-section-spacing-default');
+            expect(section(container).className).toContain('plus-container-section-spacing-default');
             rerender(<Section title="Flag" spacing="compact">Body</Section>);
-            expect(section(container).className).toContain('plus-template-section-spacing-compact');
+            expect(section(container).className).toContain('plus-container-section-spacing-compact');
             rerender(<Section title="Flag" spacing="spacious">Body</Section>);
-            expect(section(container).className).toContain('plus-template-section-spacing-spacious');
+            expect(section(container).className).toContain('plus-container-section-spacing-spacious');
         });
 
         it('takes no fill prop: a padded box with a fill is a Card', () => {
             const removed = { fill: 'subtle' };
             const { container } = render(<Section title="Flag" {...removed}>Body</Section>);
-            expect(section(container).className).not.toMatch(/plus-template-section-fill-/);
+            expect(section(container).className).not.toMatch(/plus-container-section-fill-/);
         });
     });
 
@@ -94,7 +94,7 @@ describe('Section', () => {
                 </Section>,
             );
             expect(section(container)).toHaveAttribute('aria-busy', 'true');
-            const shell = container.querySelector('.plus-template-section-loading__shell');
+            const shell = container.querySelector('.plus-container-section-loading__shell');
             expect(shell).toHaveAttribute('aria-hidden', 'true');
             expect(shell).toHaveAttribute('inert');
             // The one heading in the accessibility tree is the visually hidden one.
@@ -108,7 +108,7 @@ describe('Section', () => {
 
         it('adds no loading header when there is nothing to hold', () => {
             const { container } = render(<Section isLoading>Body</Section>);
-            expect(container.querySelector('.plus-template-section-loading')).toBeNull();
+            expect(container.querySelector('.plus-container-section-loading')).toBeNull();
         });
     });
 
@@ -120,13 +120,13 @@ describe('Section', () => {
             const heading = screen.getByRole('heading', { name: 'Students' });
             expect(heading.closest('.visually-hidden')).not.toBeNull();
             expect(screen.getByRole('region', { name: 'Students' })).toBe(section(container));
-            expect(container.querySelector('.plus-template-section-title-row')).toBeNull();
+            expect(container.querySelector('.plus-container-section-title-row')).toBeNull();
             expect(screen.getByText('Views')).toBeInTheDocument();
         });
 
         it('with no rows the hidden heading adds no header block', () => {
             const { container } = render(<Section title="Students" isTitleHidden>Body</Section>);
-            expect(container.querySelector('.plus-template-section-header')).toBeNull();
+            expect(container.querySelector('.plus-container-section-header')).toBeNull();
             expect(screen.getByRole('heading', { name: 'Students' })).toBeInTheDocument();
         });
     });
@@ -134,7 +134,7 @@ describe('Section', () => {
     describe('layout', () => {
         it('single by default: the content slot alone', () => {
             const { container } = render(<Section title="S">Body</Section>);
-            expect(container.querySelector('.plus-template-section-content').className).toContain('plus-template-section-content--single');
+            expect(container.querySelector('.plus-container-section-content').className).toContain('plus-container-section-content--single');
         });
 
         it('split puts the side slot beside the content', () => {
@@ -143,9 +143,9 @@ describe('Section', () => {
                     <p>Upcoming</p>
                 </Section>,
             );
-            const body = container.querySelector('.plus-template-section-content--split');
-            expect(within(body.querySelector('.plus-template-section-main')).getByText('Upcoming')).toBeInTheDocument();
-            expect(within(body.querySelector('.plus-template-section-side')).getByText('Tutor on call')).toBeInTheDocument();
+            const body = container.querySelector('.plus-container-section-content--split');
+            expect(within(body.querySelector('.plus-container-section-main')).getByText('Upcoming')).toBeInTheDocument();
+            expect(within(body.querySelector('.plus-container-section-side')).getByText('Tutor on call')).toBeInTheDocument();
         });
 
         it('subsections stack the nested sections as h3s under the h2', () => {
@@ -155,7 +155,7 @@ describe('Section', () => {
                     <Section title="Notifications">B</Section>
                 </Section>,
             );
-            expect(container.querySelector('.plus-template-section-content--subsections')).not.toBeNull();
+            expect(container.querySelector('.plus-container-section-content--subsections')).not.toBeNull();
             const tags = screen.getAllByRole('heading').map((h) => [h.tagName.toLowerCase(), h.textContent]);
             expect(tags).toEqual([['h2', 'Settings'], ['h3', 'Profile'], ['h3', 'Notifications']]);
         });
@@ -165,7 +165,7 @@ describe('Section', () => {
                 <Section title="S" footer={<a href="#all">View all</a>}>Body</Section>,
             );
             const parts = [...section(container).children].map((el) => el.className.split(' ')[0]);
-            expect(parts).toEqual(['plus-template-section-header', 'plus-template-section-content', 'plus-template-section-footer']);
+            expect(parts).toEqual(['plus-container-section-header', 'plus-container-section-content', 'plus-container-section-footer']);
         });
     });
 });
@@ -503,6 +503,6 @@ describe('Section retired header props', () => {
 
     it('holds the three-row slots while loading', () => {
         const { container } = render(<Section title="S" views={<div />} isLoading>Body</Section>);
-        expect(container.querySelector('.plus-template-section-loading__shell .plus-section-row--views')).not.toBeNull();
+        expect(container.querySelector('.plus-container-section-loading__shell .plus-section-row--views')).not.toBeNull();
     });
 });

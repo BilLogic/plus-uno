@@ -499,7 +499,7 @@ export function measure(parts = {}) {
   const GROUP = 'nav, [role=navigation], [role=tablist], [role=menu]';
   const ROW = 'li, tr, [role=row], [role=listitem], [role=option], [role=treeitem]';
   // A repeated object: a row, a Card, or a form, select or menu trigger the same label can sit in separately.
-  const OBJECT = `${ROW}, .plus-tile, .plus-choice-tile, .plus-field, .plus-template-card, .plus-template-section, .plus-accordion-item, form, fieldset, select, [role=combobox], [role=listbox], [role=radiogroup], [aria-haspopup]:not([aria-haspopup=false])`;
+  const OBJECT = `${ROW}, .plus-tile, .plus-choice-tile, .plus-field, .plus-container-card, .plus-container-section, .plus-accordion-item, form, fieldset, select, [role=combobox], [role=listbox], [role=radiogroup], [aria-haspopup]:not([aria-haspopup=false])`;
   const objectIds = new Map();
   const assignId = (map, node, prefix) => {
     if (!map.has(node)) map.set(node, `${prefix}${map.size + 1}`);
@@ -515,7 +515,7 @@ export function measure(parts = {}) {
   }
   /** The Section a piece of text sits in, as the object id its repeats are compared by, or null. */
   const sectionId = (el) => {
-    const section = el.closest('.plus-template-section');
+    const section = el.closest('.plus-container-section');
     return section ? assignId(objectIds, section, 'o') : null;
   };
   /** Where a piece of text sits: what the exemptions for a repeat read. */
@@ -571,7 +571,7 @@ export function measure(parts = {}) {
     return BOUND_STYLES.some(([size, line, tracking]) => size === cs.fontSize && line === cs.lineHeight && tracking === cs.letterSpacing);
   };
   /** The list row, tile or comment this text sits in, as a key; null outside one. */
-  const ITEM = 'li, [role=listitem], article.plus-comment, .plus-tile, .plus-choice-tile, .plus-template-card';
+  const ITEM = 'li, [role=listitem], article.plus-comment, .plus-tile, .plus-choice-tile, .plus-container-card';
   const itemIds = new Map(); // a Map, not a WeakMap: the key count names the next item
   const itemOf = (el) => {
     let item = el.closest(ITEM);
@@ -734,7 +734,7 @@ export function measure(parts = {}) {
    */
   const headerActionOf = (el) => {
     if (!el.matches('h1, h2, h3, h4, h5, h6, [role=heading]')) return null;
-    const card = el.closest('.plus-template-card');
+    const card = el.closest('.plus-container-card');
     if (!card) return null;
     const h = el.getBoundingClientRect();
     for (let node = el.parentElement; node && node !== card.parentElement; node = node.parentElement) {
@@ -753,8 +753,8 @@ export function measure(parts = {}) {
     return null;
   };
 
-  const STACKED = '.plus-template-section, .plus-template-card';
-  const PAGE_BODY = '.plus-template-page, .plus-template-page-content';
+  const STACKED = '.plus-container-section, .plus-container-card';
+  const PAGE_BODY = '.plus-container-page, .plus-container-page-content';
 
   // Pass one: what to measure. A control's drawn box stands in for the control.
   const picked = new Map();

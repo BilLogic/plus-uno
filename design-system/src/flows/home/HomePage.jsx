@@ -542,11 +542,11 @@ export const HomePageBody = ({
                         <Card
                             surface="raised"
                             header={(
-                                <div className="plus-template-card-heading">
+                                <div className="plus-container-card-heading">
                                     <Heading size="lg" as="h2">
                                         {waitingFirstSession.title}
                                     </Heading>
-                                    <p className="plus-template-card-description">
+                                    <p className="plus-container-card-description">
                                         {waitingFirstSession.description}
                                     </p>
                                 </div>
@@ -686,7 +686,7 @@ export const HomePageBody = ({
                         {isPageLoading ? 'Loading Home…' : ''}
                     </VisuallyHidden>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                        <h1 className="plus-template-page-title">{greeting}</h1>
+                        <h1 className="plus-container-page-title">{greeting}</h1>
                         <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text-subtle)' }}>
                             {dateLine}
                         </p>

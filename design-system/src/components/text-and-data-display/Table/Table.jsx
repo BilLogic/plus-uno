@@ -54,7 +54,7 @@ const Table = ({
 
     return (
         <Section {...sectionProps}>
-            <div className={['plus-table-template', className].filter(Boolean).join(' ')} data-kind={kind}>
+            <div className={['plus-container-table', className].filter(Boolean).join(' ')} data-kind={kind}>
                 {showEmptyState ? (
                     <TableEmptyBox label={label}>{emptyState}</TableEmptyBox>
                 ) : (

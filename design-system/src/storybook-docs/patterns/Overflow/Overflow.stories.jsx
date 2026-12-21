@@ -185,7 +185,7 @@ export const PagedInFooter = {
         await expectFullScale(canvasElement);
         const footer = canvasElement.querySelector('.plus-table-footer');
         const pager = within(footer).getByRole('navigation', { name: 'Students pages' });
-        await expect(canvasElement.querySelector('.plus-template-section-footer'), 'the Section holds no footer of its own').toBeNull();
+        await expect(canvasElement.querySelector('.plus-container-section-footer'), 'the Section holds no footer of its own').toBeNull();
         await expect(within(footer).getByText('1–4 of 8 students')).toBeVisible();
         // The footer pads its own end, so the pager ends where that padding starts.
         const footerEnd = rect(footer).right - parseFloat(getComputedStyle(footer).paddingRight);

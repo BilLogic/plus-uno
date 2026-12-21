@@ -102,10 +102,10 @@ const StudentsCard = ({
                 gap: 'var(--card-inline-md)',
             }}
         >
-            <div className="plus-template-card-heading">
+            <div className="plus-container-card-heading">
                 {title ? <Heading as={titleTag} size="xs">{title}</Heading> : null}
                 {description ? (
-                    <p className="plus-template-card-description">{description}</p>
+                    <p className="plus-container-card-description">{description}</p>
                 ) : null}
             </div>
             <div style={TITLE_LINE_LINK}>

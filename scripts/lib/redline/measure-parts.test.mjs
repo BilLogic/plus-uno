@@ -71,7 +71,7 @@ test('measure: an inline link is measured by its 20 line box, not the 18 its fon
 });
 
 test('measure: a table beside a filter column is flush with its own column; one that spans the Section keeps the Section edge', { skip }, async () => {
-  const section = (inner) => `<section class="plus-template-section"><div class="plus-template-section-content" style="width:600px;margin-left:16px">${inner}</div></section>`;
+  const section = (inner) => `<section class="plus-container-section"><div class="plus-container-section-content" style="width:600px;margin-left:16px">${inner}</div></section>`;
   const table = '<div class="plus-dynamic-table"><table class="plus-table"><tbody><tr><td>One</td><td>Two</td></tr></tbody></table></div>';
   const beside = await measured(section(`<div style="display:flex"><aside style="width:200px">Filters</aside>${table}</div>`));
   const tableBeside = beside.find((e) => e.table);
