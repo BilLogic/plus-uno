@@ -222,7 +222,7 @@ test('indexNames reads the components and patterns the generated index lists, no
     '## Not here → use instead',
     '| `Toast` | `Flag` (renamed) |',
     '## Patterns: start here',
-    '| Frame | [`Frame`](../../src/templates/Frame/Frame.mdx) | x |',
+    '| Frame | [`Frame`](../../src/components/containers/Frame/Frame.mdx) | x |',
     '## UI components (2)',
     '- [Button](../../src/components/Button/index.md)',
     '- [Flag](../../src/components/Flag/index.md)',

@@ -137,7 +137,7 @@ test('npm pack, install in a scratch project, `npx ds find Button` answers from 
     fs.writeFileSync(path.join(project, 'src/main.jsx'), [
       "import { createRoot } from 'react-dom/client';",
       "import './plus-ds/styles/main.scss';",
-      "import ListPage from './plus-ds/templates/ListPage/ListPage';",
+      "import ListPage from './plus-ds/pages/ListPage/ListPage';",
       "import BarChart from './plus-ds/dataviz/comparison/BarChart/BarChart';",
       "createRoot(document.getElementById('root')).render(<><ListPage /><BarChart categories={['A', 'B']} series={[{ name: 'Sessions', data: [3, 5] }]} /></>);",
       '',

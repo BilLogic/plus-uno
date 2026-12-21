@@ -137,16 +137,16 @@ describe('importLineFor', () => {
     expect(importLineFor('Button')).toBe("import { Button } from '@/components';");
   });
 
-  it('names a pattern from the templates barrel', () => {
-    const from = importSourceFor({ importPath: './design-system/src/templates/Modal/Modal.stories.jsx' });
-    expect(from).toBe('@/templates');
-    expect(importLineFor('Modal', from)).toBe("import { Modal } from '@/templates';");
+  it('names a container from the components barrel', () => {
+    const from = importSourceFor({ importPath: './design-system/src/components/containers/Modal/Modal.stories.jsx' });
+    expect(from).toBe('@/components');
+    expect(importLineFor('Modal', from)).toBe("import { Modal } from '@/components';");
     expect(importSourceFor({ importPath: './design-system/src/components/messaging/Dialog/Dialog.stories.jsx' })).toBe('@/components');
     expect(importSourceFor(undefined)).toBe('@/components');
   });
 
   it('shows no import line on a docs-only pattern page, whose props are not its own export', () => {
-    const from = importSourceFor({ importPath: './design-system/src/templates/PageTemplates/PageTemplates.stories.jsx' }, false);
+    const from = importSourceFor({ importPath: './design-system/src/components/containers/PageTemplates/PageTemplates.stories.jsx' }, false);
     expect(from).toBeNull();
     expect(importLineFor('PageLayout', from)).toBeNull();
   });

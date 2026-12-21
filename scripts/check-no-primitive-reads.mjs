@@ -41,7 +41,6 @@ export { REPO_ROOT };
 
 export const SEARCH_ROOTS = [
   'design-system/src/components',
-  'design-system/src/templates',
   ...SHARED_UI_ROOTS,
   'design-system/src/dataviz',
   'design-system/src/storybook-docs',

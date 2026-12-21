@@ -16,17 +16,17 @@ const cli = (...args) => spawnSync(process.execPath, ['scripts/check-ds-usage.mj
 
 test('reference stories, pattern code stories and MDX code blocks are held to zero', () => {
   for (const file of [
-    'design-system/src/templates/Page/ReferenceScreens.stories.jsx',
+    'design-system/src/components/containers/Page/ReferenceScreens.stories.jsx',
     'design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx',
     'design-system/src/storybook-docs/patterns/Filtering/Filtering.mdx',
   ]) assert.ok(inScope(file), file);
-  const text = `# Example\n\nA sentence mentioning 16px is prose.\n\n\`\`\`jsx\nimport { Select, Section } from '@/templates';\n\`\`\`\n`;
+  const text = `# Example\n\nA sentence mentioning 16px is prose.\n\n\`\`\`jsx\nimport { UnknownWidget, Section } from '@/components';\n\`\`\`\n`;
   const found = escapesIn({ path: 'design-system/src/Example.mdx', text }, contextOf(REPO_ROOT));
   assert.ok(found.some((f) => f.rule === 'ds/no-unknown-component' && f.line === 6));
   assert.equal(found.some((f) => f.rule === 'ds/no-raw-literal'), false);
-  const placement = `# Filtering\n\n\`\`\`jsx\nimport { Banner, PageHeader } from '@/components';\nimport { Page } from '@/templates';\n<Page><Banner>Heads up</Banner><PageHeader title="Queue" /></Page>;\n\`\`\``;
+  const placement = `# Filtering\n\n\`\`\`jsx\nimport { Banner, PageHeader } from '@/components';\nimport { Page } from '@/components';\n<Page><Banner>Heads up</Banner><PageHeader title="Queue" /></Page>;\n\`\`\``;
   assert.ok(escapesIn({ path: 'design-system/src/Example.mdx', text: placement }, contextOf(REPO_ROOT)).some((f) => f.rule === 'ds/placement' && f.line === 6));
-  const outerImport = `import { Page } from '@/templates';\nimport { Banner, PageHeader } from '@/components';\n\n\`\`\`jsx\n<Page><Banner>Heads up</Banner><PageHeader title="Queue" /></Page>;\n\`\`\``;
+  const outerImport = `import { Page } from '@/components';\nimport { Banner, PageHeader } from '@/components';\n\n\`\`\`jsx\n<Page><Banner>Heads up</Banner><PageHeader title="Queue" /></Page>;\n\`\`\``;
   assert.ok(escapesIn({ path: 'design-system/src/Example.mdx', text: outerImport }, contextOf(REPO_ROOT)).some((f) => f.rule === 'ds/placement' && f.line === 5));
 });
 
@@ -172,17 +172,16 @@ test('named paths expand to the searched files under them, outside a checkout an
 test('the real facts hold patterns: invented name, wrong prop and wrong value fail; valid use passes', () => {
   const ctx = contextOf(REPO_ROOT);
   const rules = (text) => escapesIn({ path: 'prototypes/x/src/App.jsx', text }, ctx).map((f) => f.rule);
-  const head = "import { Frame, Card, Section } from '@/templates';\n";
+  const head = "import { Frame, Card, Section } from '@/components';\n";
   assert.deepEqual(rules(head + '<Frame sidebar={nav} width="reading"><Section><Card title="x" gap="md" /></Section></Frame>'), []);
-  assert.deepEqual(rules("import { Cardd } from '@/templates';"), ['ds/no-unknown-component']);
+  assert.deepEqual(rules("import { Cardd } from '@/components';"), ['ds/no-unknown-component']);
   assert.deepEqual(rules(head + '<Card heading="x" />'), ['ds/no-unknown-prop']);
   assert.deepEqual(rules(head + '<Card padding="xl" />'), ['ds/no-unknown-prop']);
   assert.deepEqual(rules(head + '<Frame sidebar={nav} width="wide" />'), ['ds/no-unknown-prop']);
 });
 
 test('a banner before the header and a hand-styled page are caught with actionable fixes', () => {
-  const code = `import { Banner, PageHeader } from '@/components';
-import { Page } from '@/templates';
+  const code = `import { Banner, Page, PageHeader } from '@/components';
 export default function App() {
   return <div className="shell"><Page><Banner>Heads up</Banner><PageHeader title="Queue" /></Page></div>;
 }`;
@@ -202,8 +201,7 @@ test('MDX examples and reference-screen stories use the same placement checker',
   try {
     fs.mkdirSync(path.dirname(path.join(root, mdx)), { recursive: true });
     fs.writeFileSync(path.join(root, mdx), '# Example\n\n```jsx\n<Page><Banner>Heads up</Banner><PageHeader title="Queue" /></Page>\n```\n');
-    fs.writeFileSync(path.join(root, story), `import { Banner, PageHeader } from '@/components';
-import { Page } from '@/templates';
+    fs.writeFileSync(path.join(root, story), `import { Banner, Page, PageHeader } from '@/components';
 export default { tags: ['reference-screen'] };
 export const Queue = { render: () => <Page><Banner>Heads up</Banner><PageHeader title="Queue" /></Page> };`);
     const found = escapes(root, [mdx, story], ROOT).filter((f) => f.rule === 'ds/placement');
@@ -240,9 +238,9 @@ test('a build and its blind-judged pack row count as one miss, so one build cann
 
 test('a story tagged as a reference screen (`reference:list`, `reference:detail`) is checked in full; an untagged story only for its Frame', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-reference-'));
-  const tagged = 'design-system/src/templates/Page/Reference.stories.jsx';
-  const plain = 'design-system/src/templates/Page/Plain.stories.jsx';
-  const body = `import { Frame } from '@/templates';
+  const tagged = 'design-system/src/components/containers/Page/Reference.stories.jsx';
+  const plain = 'design-system/src/components/containers/Page/Plain.stories.jsx';
+  const body = `import { Frame } from '@/components';
 export default { title: 'Reference' };
 export const Queue = {
   name: 'Queue',
@@ -271,10 +269,10 @@ export const Literal = { render: () => <div style={{ color: '#ff0000' }} /> };`;
  * bare is named here by its component, with its reason: this list is where the
  * rule's one recorded exception is held.
  */
-const PAGE_SOURCES = ['design-system/src/templates/Page/Page.stories.jsx', 'design-system/src/templates/Page/pageDemo.jsx'];
+const PAGE_SOURCES = ['design-system/src/components/containers/Page/Page.stories.jsx', 'design-system/src/components/containers/Page/pageDemo.jsx'];
 const PAGE_BARE_FRAMES = [
   // `PageStage`: the width stage the type, anatomy and scenario stories measure the Page template in; its comment says why it has no Sidebar.
-  { file: 'design-system/src/templates/Page/pageDemo.jsx', within: 'PageStage' },
+  { file: 'design-system/src/components/containers/Page/pageDemo.jsx', within: 'PageStage' },
 ];
 
 /** The name of the top-level `const X =` a line falls under. */

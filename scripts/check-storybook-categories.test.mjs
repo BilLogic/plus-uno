@@ -43,7 +43,7 @@ function fixture(files, extraSources = {}) {
     componentGroups: { 'Forms and inputs': [], Tags: [] },
     aiComponents: ['AI message'],
     rootSources: {
-      'Components/Containers': ['design-system/src/templates/Frame', 'design-system/src/storybook-docs/templates/'],
+      'Components/Containers': ['design-system/src/components/containers/Frame', 'design-system/src/storybook-docs/templates/'],
       Patterns: ['design-system/src/storybook-docs/patterns/'],
       Flows: ['design-system/src/flows/'],
       ...extraSources,
@@ -208,7 +208,7 @@ test('the sidebar roots lead with the site sections, in order', () => {
 test('a docs page under a root the sidebar does not list goes red', () => {
   const root = fixture({
     'design-system/src/storybook-docs/Intro.mdx': '<Meta title="Getting started/Introduction" />\n',
-    'design-system/src/templates/Frame.stories.jsx': story('Foundations/Patterns/Frame'),
+    'design-system/src/components/containers/Frame.stories.jsx': story('Foundations/Patterns/Frame'),
     'design-system/src/storybook-docs/patterns/Filtering.stories.jsx': story('Patterns/Filtering'),
   });
   const found = messages(root);
@@ -246,7 +246,7 @@ test('the roots run Components, Patterns and AI UI, then Data visualizations, Sc
 
 test('a container page and a pattern page in their own roots are green', () => {
   const root = fixture({
-    'design-system/src/templates/Frame/Frame.stories.jsx': story('Components/Containers/Frame'),
+    'design-system/src/components/containers/Frame/Frame.stories.jsx': story('Components/Containers/Frame'),
     'design-system/src/storybook-docs/templates/Overview.mdx': '<Meta title="Components/Containers/Overview" />\n',
     'design-system/src/storybook-docs/patterns/Overview.mdx': '<Meta title="Patterns/Overview" />\n',
   });
@@ -255,7 +255,7 @@ test('a container page and a pattern page in their own roots are green', () => {
 
 test('a container page titled under Patterns, or a pattern page under Containers, goes red', () => {
   const root = fixture({
-    'design-system/src/templates/Frame/Frame.stories.jsx': story('Patterns/Frame'),
+    'design-system/src/components/containers/Frame/Frame.stories.jsx': story('Patterns/Frame'),
     'design-system/src/storybook-docs/patterns/Filtering.mdx': '<Meta title="Components/Containers/Filtering" />\n',
   });
   const found = messages(root);

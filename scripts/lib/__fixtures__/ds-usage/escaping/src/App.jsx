@@ -1,8 +1,7 @@
 // A prototype that escapes the design system once per fail-level rule.
 import { Buton } from '@/components';
 import StatusTag from '@/components/tags/StatusTag';
-import { Button, DynamicTable, Image, Select } from '@/components';
-import { Frame, Section } from '@/templates';
+import { Button, DynamicTable, Frame, Image, Section, Select } from '@/components';
 
 export default function App() {
   return (

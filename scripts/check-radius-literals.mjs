@@ -45,7 +45,7 @@ import { byRoot, main } from './lib/findings.mjs';
 import { absentMessage, openRatchet } from './lib/ratchet.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ROOTS = ['design-system/src/components', 'design-system/src/templates', ...SHARED_UI_ROOTS];
+const ROOTS = ['design-system/src/components', ...SHARED_UI_ROOTS];
 const EXT = ['.scss', '.css', '.jsx', '.js', '.tsx'];
 const EXCLUDED = /\.(stories|test)\.[jt]sx?$/;
 

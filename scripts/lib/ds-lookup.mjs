@@ -128,9 +128,8 @@ export function orientationFor(has = ALL_FEATURES) {
   const number = ['one', 'two', 'three', 'four', 'five'][stages.length - 1];
   return `PLUS design system: the React ${joinAnd(kinds)} every PLUS prototype is built from. A name the lookup does not know does not exist here: propose it rather than write it.
 
-Barrels (import only from these):
-- ${BARRELS[1]}: the templates (Frame, ${has.frame ? 'which every full page starts from, ' : ''}Page, Section, Card, Table, overlays)
-- ${BARRELS[0]}: the components (Button, TextField, SectionMessage...)
+Barrel (import only from here):
+- ${BARRELS[0]}: all components and containers (Frame, ${has.frame ? 'which every full page starts from, ' : ''}Page, Section, Card, Table, overlays, Button, TextField, SectionMessage...)
 
 Build in ${number} stages:
 ${stages.map((s, i) => `${i + 1}. ${s.text}`).join('\n')}
@@ -286,7 +285,8 @@ const headed = (page, title) => {
 const PRO_FAMILY = /\bfa-(?:sharp-duotone|sharp|duotone|light|thin)\b/;
 const GUIDELINES = 'design-system/guidelines';
 const AGENT_VIEWS = 'design-system/agent-views';
-const TEMPLATES_SRC = 'design-system/src/templates';
+const TEMPLATES_SRC = 'design-system/src/components/containers';
+const TABLE_DOC = 'design-system/src/components/text-and-data-display/Table/index.md';
 /**
  * Templates a plain word of a query names, which lead the results. Kept for `Card`: "a grid of cards" or "a kanban
  * with draggable cards" names the template in one word, but BM25 over its name and summary ranks Table and Section above it
@@ -408,7 +408,7 @@ function scanTopics(root) {
     }
   }
   for (const sub of TEMPLATE_COMPONENTS) {
-    const rel = `${TEMPLATES_SRC}/${sub}/index.md`;
+    const rel = sub === 'Table' ? TABLE_DOC : `${TEMPLATES_SRC}/${sub}/index.md`;
     if (!fs.existsSync(path.join(root, rel))) continue;
     const kebab = sub.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
     const short = kebab;
@@ -1207,7 +1207,8 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
   const isBriefGuide = (rel) =>
     rel.startsWith(`${AGENT_VIEWS}/patterns/`) ||
     rel.startsWith(`${AGENT_VIEWS}/templates/`) ||
-    rel.startsWith(`${TEMPLATES_SRC}/`);
+    rel.startsWith(`${TEMPLATES_SRC}/`) ||
+    rel === TABLE_DOC;
   const summarizeGuide = (rel, fullText) => {
     const parts = fullText.split(/\n(?=## )/);
     const header = parts[0].trim();

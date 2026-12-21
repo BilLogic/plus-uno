@@ -12,7 +12,7 @@ A screen starts from a container (`@/components`) and each choice from its patte
 | **2. Blocks** | The `Section` and `Card` containers and the `Table` on the grid, and which pattern governs each situation (Filtering, Search, Forms, Common actions, Navigation, Notifications, Indicators, Empty, Loading, Errors, Disabled, Read-only, Overflow) | `ds_find` kit answer · `ds guide <pattern>` · [`PatternsOverview.md`](../agent-views/patterns/PatternsOverview.md) |
 | **3. Pieces** | Each slot's components (`@/components`), props and values, or a local one if none fits | `ds_find` → `ds_get` · `components/index.md` · [`local-components.md`](../../docs/engineering/local-components.md) |
 | **4. Polish** | Spacing, typography, color, radius and elevation tokens by role, copy, accessibility | `ds_tokens("<role>")` · `ds guide <foundation>` · [`foundations/overview.md`](foundations/overview.md) · [`tokens.md`](../agent-views/tokens/tokens.md) |
-| **5. Motion** | What animates, with `--ds-motion-*` tokens or the library's `@/templates` helpers, and any sound | `ds guide motion` · [`motion/library.md`](../agent-views/motion/library.md) · [`SoundOverview.mdx`](../src/styles/SoundOverview.mdx) |
+| **5. Motion** | What animates, with `--ds-motion-*` tokens or the library's `@/components` helpers, and any sound | `ds guide motion` · [`motion/library.md`](../agent-views/motion/library.md) · [`SoundOverview.mdx`](../src/styles/SoundOverview.mdx) |
 
 Any Figma work: [`registry-load-gate.md`](figma/registry-load-gate.md), then [`mcp-guide.md`](figma/mcp-guide.md) and [`component-alignment.md`](figma/component-alignment.md).
 

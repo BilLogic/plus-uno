@@ -51,15 +51,15 @@ const propTypeKeys = (source, name) => {
 };
 
 test('the Section Slots table lists every public prop', () => {
-  const page = read('design-system/src/templates/Section/Section.mdx');
+  const page = read('design-system/src/components/containers/Section/Section.mdx');
   const slots = page.slice(page.indexOf('## Slots'), page.indexOf('The bulk bar lives'));
-  for (const prop of propTypeKeys(read('design-system/src/templates/Section/Section.jsx'), 'Section')) {
+  for (const prop of propTypeKeys(read('design-system/src/components/containers/Section/Section.jsx'), 'Section')) {
     assert.ok(new RegExp(`<code>${prop}[<="]`).test(slots), `the Slots table lists ${prop}`);
   }
 });
 
 test('the Section page states the narrow behavior the code has', () => {
-  const page = read('design-system/src/templates/Section/Section.mdx');
+  const page = read('design-system/src/components/containers/Section/Section.mdx');
   assert.match(page, /filters fold into one Filter button and the views scroll sideways/);
   assert.doesNotMatch(page, /Primary keeps only its icon|Search collapses|extra pills fold/);
 });
@@ -67,11 +67,11 @@ test('the Section page states the narrow behavior the code has', () => {
 test('Section carries no glossary avoid-word of its own: its hand-kept aliases and its summary', () => {
   const aliases = JSON.parse(read('design-system/agent-views/_aliases.json')).components.Section;
   assert.ok(!aliases.includes('toolbar'), 'toolbar is not a Section alias');
-  assert.doesNotMatch(read('design-system/src/templates/Section/Section.jsx'), /with its header, toolbar and tabs/);
+  assert.doesNotMatch(read('design-system/src/components/containers/Section/Section.jsx'), /with its header, toolbar and tabs/);
 });
 
 test('the Panel page floats Details at every width, credits Escape to the Frame and lists every part', () => {
-  const page = read('design-system/src/templates/Panel/Panel.mdx');
+  const page = read('design-system/src/components/containers/Panel/Panel.mdx');
   assert.doesNotMatch(page, /Docked from 1168; floating under it|floating at every width is Planned/);
   assert.doesNotMatch(page, /footer, and Escape to close/);
   assert.match(page, /Details floats over the right of the Page at every width/);
@@ -84,14 +84,14 @@ test('the Panel page floats Details at every width, credits Escape to the Frame 
 });
 
 test('the Details demo puts Edit in the title row, where Common actions says, not in the body', () => {
-  const demo = read('design-system/src/templates/Panel/panelDemo.jsx');
+  const demo = read('design-system/src/components/containers/Panel/panelDemo.jsx');
   assert.doesNotMatch(demo, /<div><Button text="Edit"/);
   assert.match(demo, /actions=\{\(\s*<>\s*\{!editing && onEdit \? <Button text="Edit"/);
 });
 
 test('the Table page names the footer gap its styles use and when the count shows', () => {
-  const page = read('design-system/src/templates/Table/Table.mdx');
-  assert.match(read('design-system/src/templates/Table/Table.scss'), /gap: var\(--table-inline\)/);
+  const page = read('design-system/src/components/text-and-data-display/Table/Table.mdx');
+  assert.match(read('design-system/src/components/text-and-data-display/Table/TableContainer.scss'), /gap: var\(--table-inline\)/);
   assert.match(page, /gap between the table and the footer slot/);
   assert.doesNotMatch(page, /Gap between the table and footer, and inside/);
   assert.match(page, /at the end of the Search row/);
@@ -100,7 +100,7 @@ test('the Table page names the footer gap its styles use and when the count show
 });
 
 test('the Table page labels the two footer gaps apart', () => {
-  const file = 'design-system/src/templates/Table/Table.mdx';
+  const file = 'design-system/src/components/text-and-data-display/Table/Table.mdx';
   const page = read(file);
   assert.match(page, /Footer slot \(Table\)/, file);
   assert.match(page, /Footer the shell draws \(Dynamic\/Tree\)/, file);

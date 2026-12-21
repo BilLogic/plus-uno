@@ -68,7 +68,7 @@ test('a malformed key or an unknown key type fails', () => {
 // declared by that page, and points at it.
 import { foldedEntriesOf } from './generate-component-registry-from-storybook.js';
 
-const FOLDED_PAGE = 'design-system/src/templates/Page/Page.mdx';
+const FOLDED_PAGE = 'design-system/src/components/containers/Page/Page.mdx';
 const foldedSource = (record) => `export const foldedFigmaMeta = ${JSON.stringify(record)};\n\n<Meta of={PageStories} />\n`;
 
 test('each key of foldedFigmaMeta is an entry of its own, with the Storybook id of the page that documents it', () => {

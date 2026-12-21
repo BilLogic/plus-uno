@@ -47,20 +47,20 @@ export const docLink = (rule) => `${RULES_DOC}#${rule.replace('/', '')}`;
 
 const SCRIPT = /\.(jsx|js|mjs|cjs|tsx|ts)$/;
 const STYLE = /\.(scss|css)$/;
-const DS_STYLE_ROOTS = ['design-system/src/components', 'design-system/src/templates', ...SHARED_UI_ROOTS];
+const DS_STYLE_ROOTS = ['design-system/src/components', ...SHARED_UI_ROOTS];
 export const isDsStyle = (path) => STYLE.test(path) && DS_STYLE_ROOTS.some((root) => path.startsWith(`${root}/`));
 const MARKUP = /\.html$/;
 
 /**
- * Specifiers that are a public barrel: the components and the templates. The
- * capture is the barrel's canonical `@/` name, whichever alias wrote it.
+ * Specifiers that are a public barrel: the components barrel. The capture is
+ * `@/components`, whichever alias wrote it.
  */
-const BARREL = /^(?:@|@plus-ds)\/(components|templates)\/?$/;
+const BARREL = /^(?:@|@plus-ds)\/(components)\/?$/;
 const barrelOf = (source) => `@/${source.match(BARREL)[1]}`;
 /** The barrel a manifest record imports from: its import line's specifier, or `@/components`. */
 const homeOf = (record) => record.import?.match(/from '([^']+)'/)?.[1] ?? '@/components';
-/** Specifiers that reach past a barrel into design-system source. */
-const DEEP = /^(?:@|@plus-ds)\/(?:components|templates|dataviz)\/.+|(?:^|\/)design-system\/(?:src\/)?components(?:\/|$)|(?:^|\/)design-system\/src\//;
+/** Specifiers that reach past a barrel into design-system source or use the retired @/templates barrel. */
+const DEEP = /^(?:@|@plus-ds)\/(?:components\/.+|templates(?:\/.*)?|dataviz\/.+)|(?:^|\/)design-system\/(?:src\/)?components(?:\/|$)|(?:^|\/)design-system\/src\//;
 
 /**
  * Props every component takes without declaring them: React's own, and the
@@ -990,7 +990,7 @@ function pageEscapes(text, add, story = false) {
       'ds/page-starts-from-pattern',
       root.index,
       `the page's outer element is a hand-styled \`<${root.name}>\`, not a template`,
-      "start the page from a template: `Frame` with the PLUS `Sidebar` (import { Frame } from '@/templates'), or `Page` or `Card` (@/templates)",
+      "start the page from a template: `Frame` with the PLUS `Sidebar` (import { Frame } from '@/components'), or `Page` or `Card` (@/components)",
     );
   }
 }

@@ -73,8 +73,8 @@ export const STORYBOOK_ROOT = '.storybook';
 
 const COMPONENTS_BARREL = '@/components';
 
-/** The public barrels consumer code imports the design system from. */
-export const BARRELS = [COMPONENTS_BARREL, '@/templates'];
+/** The public barrel consumer code imports the design system from. */
+export const BARRELS = [COMPONENTS_BARREL];
 
 /** The design-system folder under `root`: `design-system/` in a repo, `root` itself in a package. */
 function dsDir(root) {

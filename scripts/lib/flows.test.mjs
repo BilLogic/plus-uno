@@ -45,8 +45,7 @@ export default { title: 'Flows/Area/Demo', component: DemoFlow };
 
 export const WholeFlow = {};
 `,
-  [`${DIR}/DemoFlow.jsx`]: `import { Button } from '@/components';
-import { Frame, Page } from '@/templates';
+  [`${DIR}/DemoFlow.jsx`]: `import { Button, Frame, Page } from '@/components';
 import { STEPS } from './steps.js';
 
 export const FLOW_PATTERNS = ['Errors'];
@@ -62,7 +61,7 @@ import Row from './Row.jsx';
 const OneStep = { id: 'one', patterns: ['Forms', 'AI suggests, you decide'], Screen: () => <TextField label="x" /> };
 export default OneStep;
 `,
-  [`${DIR}/Row.jsx`]: `import { Table } from '@/templates';
+  [`${DIR}/Row.jsx`]: `import { Table } from '@/components';
 export default () => <Table />;
 `,
   [`${DIR}/helper.js`]: `export const helper = 1;\n`,
@@ -77,7 +76,7 @@ export const Invalid = {};
 export default { title: 'Flows/Area/Demo/Another', component: DemoFlow, args: { initialScreen: 'another' } };
 export const Default = {};
 `,
-  [`${DIR}/AnotherConfirmation.jsx`]: `import { Modal } from '@/templates';
+  [`${DIR}/AnotherConfirmation.jsx`]: `import { Modal } from '@/components';
 import { Button } from '@/components';
 export default () => <Modal><Button text="ok" /></Modal>;
 `,
@@ -126,8 +125,8 @@ test('a Screen lists its own components and the templates with the Flow frame\'s
   const one = screenNamed(flow, 'One');
   const another = screenNamed(flow, 'Another');
   // Own file and a local import of it; never a fixtures or play file, nor the Flow frame's components.
-  assert.deepEqual(one.templates, ['Frame', 'Page', 'Table']);
-  assert.deepEqual(one.components, ['TextField']);
+  assert.deepEqual(one.templates, ['Frame', 'Page']);
+  assert.deepEqual(one.components, ['Table', 'TextField']);
   assert.deepEqual(another.templates, ['Frame', 'Modal', 'Page']);
   assert.deepEqual(another.components, ['Button']);
   assert.equal(one.source, `${DIR}/OneStep.jsx`);
@@ -200,15 +199,15 @@ const DemoFlow = () => <Shell><Button text="Next" /><Other /></Shell>;
 export default DemoFlow;
 `,
     'design-system/src/flows/area/Shell.jsx': `import { FooterActions } from '@/components';
-import { Frame, Page } from '@/templates';
+import { Frame, Page } from '@/components';
 export default ({ children }) => <Frame><Page>{children}<FooterActions /></Page></Frame>;
 `,
-    'design-system/src/flows/area/other/OtherFlow.jsx': `import { Table } from '@/templates';
+    'design-system/src/flows/area/other/OtherFlow.jsx': `import { Table } from '@/components';
 export default () => <Table />;
 `,
   });
   assert.deepEqual(flow.frame.templates, ['Frame', 'Page']);
-  assert.deepEqual(flow.frame.components, ['Button', 'FooterActions']);
+  assert.deepEqual(flow.frame.components, ['Button', 'FooterActions', 'Table']);
   assert.match(renderFlowView(flow), /main template `Frame`/);
 });
 
@@ -221,7 +220,7 @@ const DemoFlow = () => <FlowShell><Button text="Next" /></FlowShell>;
 export default DemoFlow;
 `,
     'design-system/src/flows/shared/FlowShell.jsx': `import { FooterActions } from '@/components';
-import { Frame, Page } from '@/templates';
+import { Frame, Page } from '@/components';
 export default ({ children }) => <Frame><Page>{children}<FooterActions /></Page></Frame>;
 `,
   });

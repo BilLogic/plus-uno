@@ -42,11 +42,10 @@ describe('sourceOf', () => {
     });
 
     it('imports only the names the snippet uses, from the barrels the module imports them from', () => {
-        const code = sourceOf("import React, { useState } from 'react';\nimport { Frame, Page } from '@/templates';\nimport { Button } from '@/components';\n\nconst A = () => {\n    const [x] = useState(0);\n    return <Frame><Button text=\"a\" /></Frame>;\n};\n", 'A');
+        const code = sourceOf("import React, { useState } from 'react';\nimport { Frame, Page, Button } from '@/components';\n\nconst A = () => {\n    const [x] = useState(0);\n    return <Frame><Button text=\"a\" /></Frame>;\n};\n", 'A');
         expect(code.split('\n\n')[0]).toBe([
             "import { useState } from 'react';",
-            "import { Frame } from '@/templates';",
-            "import { Button } from '@/components';",
+            "import { Frame, Button } from '@/components';",
         ].join('\n'));
     });
 

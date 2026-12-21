@@ -48,8 +48,8 @@ const COMPONENTS_ROOT = path.join(REPO_ROOT, 'design-system/src/components');
 const CHECK = process.argv.includes('--check');
 const UPDATE = process.argv.includes('--update');
 const BASELINE = 'scripts/baselines/component-docs.json';
-/** Every folder a generated doc is written under: the components, the pattern barrels' folders, the assets. */
-const DOC_ROOTS = ['components', 'templates', 'assets'].map((d) => path.join(REPO_ROOT, 'design-system/src', d));
+/** Every folder a generated doc is written under: the components and the assets. */
+const DOC_ROOTS = ['components', 'assets'].map((d) => path.join(REPO_ROOT, 'design-system/src', d));
 /** The record's own explanation, written once when `--update` creates it; the file is its home after that. */
 const RECORD_WHY =
   'Prop rows and components the generated component docs leave undescribed, as `<Component> <prop>` or `<Component> (summary)`. ' +
@@ -434,34 +434,6 @@ function manifestEntryOf({ name, group, jsx, summary, props, defaults, descripti
 }
 
 /**
- * The templates barrel's components, parsed from source the way a component
- * is. A template's file is named for the folder its barrel line points at, not
- * for its export: `Section` is `templates/Section/Section.jsx`. Each template
- * gets a generated doc beside its source, as a component does.
- */
-function templateEntries() {
-  const spec = '@/templates';
-  const dir = path.join(REPO_ROOT, 'design-system/src', spec.slice(2));
-  const { components, aliases } = readBarrel(REPO_ROOT, spec, {
-    onUnresolved: (star) => fail(`${spec} barrel: cannot resolve \`export * from '${star}'\``),
-  });
-  const templates = [];
-  const parsed = [];
-  for (const name of components) {
-    templates.push({ name, from: spec });
-    const folder = aliases[name] ?? name;
-    const jsx = path.join(dir, folder, `${folder}.jsx`);
-    if (!fs.existsSync(jsx)) {
-      fail(`${spec} exports ${name}, and ${rel(jsx)} is not a file: its props cannot be read`);
-      continue;
-    }
-    const built = parseEntry({ name, group: path.basename(dir).toLowerCase(), jsx });
-    if (built) parsed.push(built.entry);
-  }
-  return { templates, parsed };
-}
-
-/**
  * Barrel components implemented outside src/components/, in
  * src/assets/<Name>/<Name>.jsx (the Logo), parsed the way a component is.
  */
@@ -555,9 +527,8 @@ const { components: exports } = readBarrel(REPO_ROOT, '@/components', {
 });
 // The design system ships from this repo's root package; its version is the one to stamp.
 const { version } = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-const { templates, parsed: parsedTemplates } = templateEntries();
 manifestEntries.push(...assetEntries(exports, new Set(manifestEntries.map((e) => e.name))));
-const manifest = buildComponentsManifest({ exports, components: manifestEntries, templates, parsedTemplates, version });
+const manifest = buildComponentsManifest({ exports, components: manifestEntries, version });
 written.push([path.join(AGENT_ROOT, 'components.json'), serializeManifest(manifest, 'npm run generate:agent')]);
 const slots = documents('design-system/src', { root: REPO_ROOT, ext: ['.json'] })
   .filter((file) => file.endsWith('.slots.json'))
@@ -615,7 +586,7 @@ for (const [name, entry] of parsedByName) {
  * folder to parse. Its page still owns that folder's index.md: the component's
  * props with the template page's text, so every template has one agent file.
  */
-for (const template of context.pages.filter((p) => p.kind === 'template' && p.doc.startsWith('design-system/src/templates/') && !p.component)) {
+for (const template of context.pages.filter((p) => p.kind === 'template' && p.doc.startsWith('design-system/src/components/containers/') && !p.component)) {
   const record = manifest.components.find((r) => r.name === template.name && r.kind !== 'template' && r.source);
   const pageFile = template.doc.replace(/index\.md$/, `${template.name}.mdx`);
   if (!record || !fs.existsSync(path.join(REPO_ROOT, pageFile))) continue;

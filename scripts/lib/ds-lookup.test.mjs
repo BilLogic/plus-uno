@@ -74,11 +74,11 @@ test('a bare accept or dismiss does not route to the AI suggests, you decide pag
   assert.ok(hit.includes('AI suggests, you decide'));
 });
 
-test('find answers "card" with Card as a template from @/templates', () => {
+test('find answers "card" with Card as a template from @/components', () => {
   const { results, next } = lookup.find('card');
   const card = results.find((r) => r.name === 'Card');
   assert.equal(card.kind, 'template');
-  assert.equal(card.import, "import { Card } from '@/templates';");
+  assert.equal(card.import, "import { Card } from '@/components';");
   assert.match(next, /ds_get/);
 });
 
@@ -204,7 +204,7 @@ test('tokens returns steps with intent and leaves primitives out', () => {
 /** A lookup over a tree whose index lacks a layer: its pages' topics, its pages, or its flows. */
 function lookupWithout(tmp, { templates = false, patterns = false, flows = false } = {}) {
   const index = parseDsIndex(fs.readFileSync(path.join(REPO_ROOT, DS_INDEX), 'utf8'));
-  const gone = [templates && 'design-system/agent-views/templates/', templates && 'design-system/src/templates/', patterns && 'design-system/agent-views/patterns/'].filter(Boolean);
+  const gone = [templates && 'design-system/agent-views/templates/', templates && 'design-system/src/components/containers/', patterns && 'design-system/agent-views/patterns/'].filter(Boolean);
   for (const [topic, rel] of Object.entries(index.topics)) if (gone.some((g) => rel.startsWith(g))) delete index.topics[topic];
   index.contextPages = index.contextPages.filter((p) => !(templates && p.kind === 'template') && !(patterns && p.kind === 'pattern'));
   if (patterns) for (const edge of Object.values(index.backEdges)) edge.governedBy = [];
@@ -252,10 +252,9 @@ test('a tree without template pages, pattern pages or flows sends an orientation
 test('guide returns the orientation, a guideline and a rule section', () => {
   assert.equal(lookup.guide().text, ORIENTATION);
   assert.match(ORIENTATION, /Template, then blocks, then pieces/);
-  // Both barrels are named: a missing index into BARRELS renders as the word `undefined`.
+  // The barrel is named: a missing index into BARRELS renders as the word `undefined`.
   assert.doesNotMatch(ORIENTATION, /undefined/);
-  assert.match(ORIENTATION, /^- @\/templates: the templates/m);
-  assert.match(ORIENTATION, /^- @\/components: the components/m);
+  assert.match(ORIENTATION, /^- @\/components: all components and containers/m);
   assert.equal(lookup.guide('layout').path, 'design-system/agent-views/templates/TemplatesOverview.md');
   assert.equal(lookup.guide('layout formulas').path, 'design-system/agent-views/templates/TemplatesOverview.md');
   assert.equal(lookup.guide('a11y').path, 'design-system/agent-views/foundations/Accessibility.md');
@@ -290,7 +289,7 @@ test('guide answers pattern, template and foundation topics and situation aliase
 
   for (const alias of ['toolbar', 'view bar', 'view-bar', 'section']) {
     const g = lookup.guide(alias);
-    assert.equal(g.path, 'design-system/src/templates/Section/index.md', alias);
+    assert.equal(g.path, 'design-system/src/components/containers/Section/index.md', alias);
     assert.equal(g.brief, true, `${alias} is brief by default`);
     assert.match(g.text, /^# Section\n/, alias);
     assert.match(g.text, /^## Sections$/m, alias);
@@ -337,12 +336,12 @@ test('guide answers pattern, template and foundation topics and situation aliase
     ['ai-suggests-you-decide', 'design-system/agent-views/ai/AiSuggestions.md'],
     ['patterns', 'design-system/agent-views/patterns/PatternsOverview.md'],
     ['pattern', 'design-system/agent-views/patterns/PatternsOverview.md'],
-    ['frame', 'design-system/src/templates/Frame/index.md'],
-    ['card', 'design-system/src/templates/Card/index.md'],
-    ['table', 'design-system/src/templates/Table/index.md'],
-    ['modal', 'design-system/src/templates/Modal/index.md'],
-    ['panel', 'design-system/src/templates/Panel/index.md'],
-    ['popup', 'design-system/src/templates/Popup/index.md'],
+    ['frame', 'design-system/src/components/containers/Frame/index.md'],
+    ['card', 'design-system/src/components/containers/Card/index.md'],
+    ['table', 'design-system/src/components/text-and-data-display/Table/index.md'],
+    ['modal', 'design-system/src/components/containers/Modal/index.md'],
+    ['panel', 'design-system/src/components/containers/Panel/index.md'],
+    ['popup', 'design-system/src/components/containers/Popup/index.md'],
     ['foundations', 'design-system/agent-views/foundations/FoundationsOverview.md'],
     ['motion', 'design-system/agent-views/foundations/MotionPhysics.md'],
     ['transitions', 'design-system/agent-views/foundations/MotionTransitions.md'],
@@ -422,7 +421,7 @@ test('get returns the generated doc byte for byte, for a component, a flat compo
   for (const [name, file] of [
     ['Dialog', 'design-system/src/components/messaging/Dialog/index.md'],
     ['Fieldset', 'design-system/src/components/forms-and-inputs/Fieldset.md'],
-    ['Card', 'design-system/src/templates/Card/index.md'],
+    ['Card', 'design-system/src/components/containers/Card/index.md'],
   ]) {
     const result = lookup.get([name]);
     assert.equal(render('get', result), fs.readFileSync(path.join(REPO_ROOT, file), 'utf8'), name);
@@ -433,7 +432,7 @@ test('get returns the generated doc byte for byte, for a component, a flat compo
 test('a get section is that part of the same text', () => {
   const full = render('get', lookup.get(['Modal']));
   const a11y = render('get', lookup.get(['Modal'], 'a11y'));
-  assert.match(a11y, /^# Modal\n\nimport \{ Modal \} from '@\/templates';\n\n## Accessibility\n/);
+  assert.match(a11y, /^# Modal\n\nimport \{ Modal \} from '@\/components';\n\n## Accessibility\n/);
   assert.ok(full.includes(a11y.slice(a11y.indexOf('## Accessibility'))));
   assert.doesNotMatch(full, /figma\.com|Next:/);
 });
@@ -630,24 +629,27 @@ test('editing a docs page, component, guideline or rule doc without regenerating
   }
 });
 
-test('a template answers under its new name from @/templates, as a template, and its old name still answers', () => {
+test('a template answers under its new name from @/components, as a template, and its old name still answers', () => {
   const answer = (n) => lookup.get([n]).records[0];
-  for (const name of ['Frame', 'Page', 'Section', 'Card', 'Table', 'Modal', 'Panel']) {
+  for (const name of ['Frame', 'Page', 'Section', 'Card', 'Modal', 'Panel']) {
     const a = answer(name);
     assert.equal(a.status, 'exists', name);
     assert.equal(a.kind, 'template', name);
-    assert.equal(a.import, `import { ${name} } from '@/templates';`);
+    assert.equal(a.import, `import { ${name} } from '@/components';`);
   }
+  const table = answer('Table');
+  assert.equal(table.status, 'exists');
+  assert.equal(table.kind, 'component');
+  assert.equal(table.import, "import { Table } from '@/components';");
   assert.equal(answer('Section').status, 'exists');
   assert.equal(answer('Card').status, 'exists');
   assert.equal(answer('Popup').status, 'exists');
   assert.ok(lookup.find('Section').results.some((r) => r.name === 'Section' && r.kind === 'template'));
 });
 
-test('the check accepts the old and the new template imports', () => {
+test('the check accepts container imports from @/components', () => {
   const rules = (code) => lookup.check({ code, path: 'prototypes/a.jsx' }).findings.map((f) => f.rule);
-  assert.ok(!rules("import { Section } from '@/templates';\nexport const X = () => <Section title=\"a\" />;").includes('ds/unknown-component'));
-  assert.ok(!rules("import { Section } from '@/templates';\nexport const X = () => <Section title=\"a\" />;").includes('ds/unknown-component'));
+  assert.ok(!rules("import { Section } from '@/components';\nexport const X = () => <Section title=\"a\" />;").includes('ds/unknown-component'));
 });
 
 test('the orientation names template tokens, never pattern tokens', () => {

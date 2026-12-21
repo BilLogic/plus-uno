@@ -21,7 +21,7 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 const PAGES = {
   FooterActions: 'design-system/src/components/buttons/FooterActions/FooterActions.mdx',
   Button: 'design-system/src/components/buttons/Button/Button.mdx',
-  Modal: 'design-system/src/templates/Modal/Modal.mdx',
+  Modal: 'design-system/src/components/containers/Modal/Modal.mdx',
 };
 
 const read = (rel) => fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');

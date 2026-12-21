@@ -47,7 +47,7 @@ test('partBuiltFrom extracts components and templates drawn as JSX in source', (
   const src = `
     import React from 'react';
     import { Button, Link } from '@/components';
-    import { Card } from '@/templates';
+    import { Card } from '@/components';
     import Unused from './Unused.jsx';
 
     export default () => (
@@ -73,7 +73,7 @@ test('buildFlowParts discovers a second Flow and Part on a fixture tree with no 
       `,
       [`${dir}/CheckoutFlow.jsx`]: `
         import React from 'react';
-        import { Frame } from '@/templates';
+        import { Frame } from '@/components';
         export default () => <Frame />;
       `,
       [`${dir}/Review.stories.jsx`]: `
@@ -89,7 +89,7 @@ test('buildFlowParts discovers a second Flow and Part on a fixture tree with no 
       [`${dir}/CheckoutSummary.jsx`]: `
         import React from 'react';
         import { Button } from '@/components';
-        import { Card } from '@/templates';
+        import { Card } from '@/components';
         export const PART_PATTERNS = ['Forms'];
         export default function CheckoutSummary() {
           return <Card><Button text="Confirm" /></Card>;

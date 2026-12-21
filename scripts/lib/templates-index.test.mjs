@@ -9,8 +9,8 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 
 /** What the facts answer for each name: a template, a component, or nothing. */
 const ANSWERS = {
-  Frame: { status: 'exists', kind: 'template', import: "import { Frame } from '@/templates';", source: 'p/Frame.jsx' },
-  Card: { status: 'exists', kind: 'template', import: "import { Card } from '@/templates';", source: 'p/Card.jsx' },
+  Frame: { status: 'exists', kind: 'template', import: "import { Frame } from '@/components';", source: 'p/Frame.jsx' },
+  Card: { status: 'exists', kind: 'template', import: "import { Card } from '@/components';", source: 'p/Card.jsx' },
   Popup: { status: 'exists', kind: 'component', import: "import { Popup } from '@/components';", source: 'c/Popup.jsx' },
 };
 const lookup = (name) => ANSWERS[name] ?? { status: 'unknown', kind: null, import: null, source: null };
@@ -27,7 +27,7 @@ test('A NAME THE FACTS DO NOT HOLD FAILS', () => {
 });
 
 test('a row that keeps an import or a doc fails: those come from source', () => {
-  const problems = checkTemplates([{ ...row('Frame'), import: '@/templates', doc: 'x.mdx' }], env([]));
+  const problems = checkTemplates([{ ...row('Frame'), import: '@/components', doc: 'x.mdx' }], env([]));
   assert.deepEqual(problems, ['Frame: `import`, `doc` come from source; a row keeps only group, name and use']);
 });
 
@@ -53,7 +53,7 @@ test('rows of one group print the group once, and a template whose facts say com
   const out = renderTemplates([row('Frame', 'Shell'), row('Card', 'Blocks'), row('Popup', 'Blocks')], {
     from: 'design-system/agent-views/components',
     lookup: (n) => answers[n],
-    pageOf: (name) => (name === 'Popup' ? 'design-system/src/templates/Popup/Popup.mdx' : null),
+    pageOf: (name) => (name === 'Popup' ? 'design-system/src/components/containers/Popup/Popup.mdx' : null),
   });
   assert.match(out, /\| Shell \| \[`Frame`\]/);
   assert.match(out, /\| Blocks \| \[`Card`\]/);
@@ -67,7 +67,8 @@ test('each committed row reads as its page first line, and the groups are the th
   assert.deepEqual(rows.map((r) => r.name), ['Frame', 'Page', 'Section', 'Card', 'Table', 'Modal', 'Panel', 'Popup']);
   assert.deepEqual([...new Set(rows.map((r) => r.group))], ['Shell', 'Blocks', 'Data display', 'Overlays']);
   for (const r of rows) {
-    const mdx = fs.readFileSync(path.join(REPO_ROOT, `design-system/src/templates/${r.name}/${r.name}.mdx`), 'utf8');
+    const mdxPath = r.name === 'Table' ? 'design-system/src/components/text-and-data-display/Table/Table.mdx' : `design-system/src/components/containers/${r.name}/${r.name}.mdx`;
+    const mdx = fs.readFileSync(path.join(REPO_ROOT, mdxPath), 'utf8');
     const purpose = mdx.match(/purpose="([^"]+)"/)?.[1];
     assert.equal(r.use, purpose, `${r.name} row is its page's purpose`);
   }

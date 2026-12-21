@@ -46,7 +46,7 @@ import { SHARED_UI_ROOTS } from './lib/ds-facts.mjs';
 import { byRoot, main } from './lib/findings.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ROOTS = ['design-system/src/components', 'design-system/src/templates', 'design-system/src/styles', ...SHARED_UI_ROOTS];
+const ROOTS = ['design-system/src/components', 'design-system/src/styles', ...SHARED_UI_ROOTS];
 const EXT = ['.scss', '.css', '.jsx', '.js', '.tsx'];
 const EXCLUDED = /\.(stories|test)\.[jt]sx?$/;
 

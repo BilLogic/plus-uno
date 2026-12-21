@@ -110,9 +110,9 @@ test('coverage follows fixture titles and taxonomy sources, including attached p
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'landing-pages-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const files = {
-    'storybook.taxonomy.json': JSON.stringify({ rootSources: { Containers: ['design-system/src/templates/'], Patterns: ['design-system/src/storybook-docs/patterns/'], Flows: ['design-system/src/flows/'], Screens: ['design-system/src/screens/'] } }),
-    'design-system/src/templates/New.mdx': 'import * as S from "./New.stories.js";\n<Meta of={S} name="Usage guide" />',
-    'design-system/src/templates/New.stories.js': 'export default { title: "Components/Containers/New page" };',
+    'storybook.taxonomy.json': JSON.stringify({ rootSources: { Containers: ['design-system/src/components/containers/'], Patterns: ['design-system/src/storybook-docs/patterns/'], Flows: ['design-system/src/flows/'], Screens: ['design-system/src/screens/'] } }),
+    'design-system/src/components/containers/New.mdx': 'import * as S from "./New.stories.js";\n<Meta of={S} name="Usage guide" />',
+    'design-system/src/components/containers/New.stories.js': 'export default { title: "Components/Containers/New page" };',
     'design-system/src/styles/New.mdx': '<Meta title="Foundations/New foundation" />',
     'design-system/src/storybook-docs/patterns/New.mdx': '<Meta title="Patterns/New pattern" />',
     'design-system/src/Other.mdx': '<Meta title="Components/Other" />',
@@ -126,6 +126,6 @@ test('coverage follows fixture titles and taxonomy sources, including attached p
   assert.deepEqual(coveredPages(root), [
     { file: 'design-system/src/storybook-docs/patterns/New.mdx', id: 'patterns-new-pattern' },
     { file: 'design-system/src/styles/New.mdx', id: 'foundations-new-foundation' },
-    { file: 'design-system/src/templates/New.mdx', id: 'components-containers-new-page' },
+    { file: 'design-system/src/components/containers/New.mdx', id: 'components-containers-new-page' },
   ]);
 });

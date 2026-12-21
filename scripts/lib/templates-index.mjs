@@ -31,9 +31,9 @@ const FOLDED_INTO = {};
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-/** A template's own page in the templates folder, where there is one (Popup's source is a component, its page is not). */
+/** A template's own page in the containers folder, where there is one (Popup's source is a component, its page is here). */
 const templatePage = (name) => {
-  const doc = `design-system/src/templates/${name}/${name}.mdx`;
+  const doc = `design-system/src/components/containers/${name}/${name}.mdx`;
   return fs.existsSync(path.join(REPO, doc)) ? doc : null;
 };
 

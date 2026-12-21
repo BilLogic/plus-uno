@@ -33,8 +33,8 @@ export function deprecationOf(description) {
 }
 
 /**
- * One record per barrel export, each with its `kind`: a `component` from
- * `@/components`, or a `template` from `@/templates`. A component the barrel does not export is not part of the
+ * One record per barrel export, each with its `kind`: a `component` or a
+ * `template` (container) from `@/components`. A component the barrel does not export is not part of the
  * public surface and is left out; an export with no parsed component (a hook,
  * a constant) is still listed, with `props: null`, so the manifest and the
  * existence index agree name for name.
@@ -60,7 +60,11 @@ export function buildComponentsManifest({ exports, components, templates = [], p
   const parsedComponents = new Map(components.map((c) => [c.name, c]));
   const parsedTemplate = new Map(parsedTemplates.map((c) => [c.name, c]));
   const records = [
-    ...[...componentNames].map((name) => recordOf(name, parsedComponents.get(name), 'component', '@/components')),
+    ...[...componentNames].map((name) => {
+      const parsed = parsedComponents.get(name);
+      const kind = !templates.length && parsed?.group === 'containers' ? 'template' : 'component';
+      return recordOf(name, parsed, kind, '@/components');
+    }),
     ...templates.map(({ name, from }) => recordOf(name, parsedTemplate.get(name), 'template', from)),
   ];
   // `behavior.uses` holds what the file imported from PLUS paths; only a component or template is a use, and never itself.
