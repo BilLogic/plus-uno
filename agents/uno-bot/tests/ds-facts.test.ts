@@ -87,7 +87,7 @@ test("'does PLUS have a card?' resolves to the Card container and its import, fr
   const { answer } = facts.find("card");
   assert.equal(answer.name, "Card");
   assert.equal(answer.status, "exists");
-  assert.equal(answer.kind, "template");
+  assert.equal(answer.kind, "container");
   assert.equal(answer.import, "import { Card } from '@/components';");
   // A name matched in another case reads the same record.
   const old = facts.find("CARD").answer;

@@ -1,11 +1,11 @@
 /**
  * `npm run check:storybook-categories` — component folders and Storybook titles
- * speak Atlassian's categories.
+ * speak the DS category list.
  *
- * WHY IT EXISTS. Components are grouped the way atlassian.design/components
- * groups them: the code folder under `design-system/src/components/` is the
+ * WHY IT EXISTS. Components are grouped by the category list in this file
+ * (`COMPONENT_CATEGORIES`): the code folder under `design-system/src/components/` is the
  * category in kebab case, the Storybook group is the same category in sentence
- * case, and the groups sit in Atlassian's order. Three places say it — the
+ * case, and the groups sit in the list's order. Three places say it — the
  * folders, every story file's `title:`, and `storybook.taxonomy.json` — and a
  * story copied from an older file carries the old group with it
  * (`Components/Actions/…`, `Components/Status and loading/…`) into a sidebar
@@ -13,7 +13,7 @@
  * its own, so nothing else goes red.
  *
  * WHAT IT ASSERTS.
- *   1. The taxonomy's component groups are Atlassian categories, in Atlassian's
+ *   1. The taxonomy's component groups are categories from that list, in its
  *      order, and the sidebar sort lists them in that same order.
  *   2. Every folder directly under `components/` is a category's kebab-case
  *      name, or `_internal`.
@@ -65,7 +65,7 @@
  * `aiComponents`, titled `AI UI/Components/<name>`, and lives under
  * `design-system/src/components/ai/`.
  *
- * The categories are Atlassian's, read live from atlassian.design/components on
+ * The categories are the sidebar's, fixed on
  * 2026-10-24. Only the ones with members are used; adding a member to another
  * is adding its folder, its taxonomy group and its sort entry together.
  */
@@ -92,7 +92,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
  * Utilities last. Layout and structure and Overlays and layering hold only the
  * pages still to fold into a container page.
  */
-export const ATLASSIAN_CATEGORIES = [
+export const COMPONENT_CATEGORIES = [
   'Containers',
   'Buttons',
   'Forms and inputs',
@@ -584,17 +584,17 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
     ];
   }
 
-  // (1) The taxonomy's groups: Atlassian categories, Atlassian order, sort agrees.
+  // (1) The taxonomy's groups: listed categories, listed order, sort agrees.
   const groups = Object.keys(taxonomy.componentGroups ?? {});
-  const unknown = groups.filter((g) => !ATLASSIAN_CATEGORIES.includes(g));
+  const unknown = groups.filter((g) => !COMPONENT_CATEGORIES.includes(g));
   for (const g of unknown) {
-    found.push(`storybook.taxonomy.json  component group "${g}" is not an Atlassian category.`);
+    found.push(`storybook.taxonomy.json  component group "${g}" is not a listed category.`);
   }
-  const known = groups.filter((g) => ATLASSIAN_CATEGORIES.includes(g));
-  const ordered = [...known].sort((a, b) => ATLASSIAN_CATEGORIES.indexOf(a) - ATLASSIAN_CATEGORIES.indexOf(b));
+  const known = groups.filter((g) => COMPONENT_CATEGORIES.includes(g));
+  const ordered = [...known].sort((a, b) => COMPONENT_CATEGORIES.indexOf(a) - COMPONENT_CATEGORIES.indexOf(b));
   if (known.join('|') !== ordered.join('|')) {
     found.push(
-      `storybook.taxonomy.json  componentGroups are out of Atlassian's order.\n` +
+      `storybook.taxonomy.json  componentGroups are out of the listed order.\n` +
         `      -> Expected ${ordered.join(' · ')}.`,
     );
   }
@@ -830,7 +830,7 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
 export function summary({ repoRoot = REPO_ROOT } = {}) {
   const { taxonomy, stories } = inputs(repoRoot);
   const groups = Object.keys(taxonomy.componentGroups ?? {});
-  return `${stories.length} component story file(s) across ${groups.length} Atlassian categories, folders and titles agree.`;
+  return `${stories.length} component story file(s) across ${groups.length} categories, folders and titles agree.`;
 }
 
 main(import.meta.url, 'check:storybook-categories', { run, summary });

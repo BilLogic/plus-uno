@@ -610,7 +610,7 @@ function dropBrokenImporters(into, before, goneDirs = []) {
 
 /** The component folder a file sits in (`design-system/src/components/<group>/<Name>`), or null. */
 const componentDirOf = (rel) => rel.match(/^design-system\/src\/components\/[^/]+\/[A-Z][^/]*(?=\/)/)?.[0] ?? null;
-const importsTemplate = (rel, text) => specifiersOf(text).some((spec) => {
+const importsContainer = (rel, text) => specifiersOf(text).some((spec) => {
   const at = landing(spec, rel);
   return at && isContainerTarget(at, rel);
 });
@@ -626,7 +626,7 @@ export function containerBoundComponents(root) {
   const dirs = new Set();
   for (const rel of relFilesOf(root)) {
     const dir = componentDirOf(rel);
-    if (dir && !isContainerSource(rel) && rel !== TABLE_INDEX && IMPORTER.test(rel) && !USAGE_FILE.test(rel) && importsTemplate(rel, readRel(root, rel))) dirs.add(dir);
+    if (dir && !isContainerSource(rel) && rel !== TABLE_INDEX && IMPORTER.test(rel) && !USAGE_FILE.test(rel) && importsContainer(rel, readRel(root, rel))) dirs.add(dir);
   }
   return [...dirs].map((dir) => ({ name: path.posix.basename(dir), dir })).sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -718,7 +718,7 @@ export function stripContainerBoundComponents(into) {
       cascade.push(rel);
     }
   }
-  refuseNeededDrops(cascade, dirs, 'Taking out the components that render a template');
+  refuseNeededDrops(cascade, dirs, 'Taking out the components that render a container');
   for (const dir of dirs) removeEmptyDirs(path.join(into, path.posix.dirname(dir)));
   return { components, exports: [...exported].sort(), removed: [...removed, ...dropBrokenImporters(into, before, dirs)] };
 }
@@ -915,7 +915,7 @@ export const CODE_ALL_REMOVED = {
   'scripts/lib/ds-mcp-server.mjs': "the lookup's MCP server, whose tool descriptions carry the same stages",
   'scripts/lib/ds-rank.mjs': "the lookup's ranker",
   'scripts/lib/__fixtures__/ds-orientation.mjs': "the lookup's orientation as text, kept to test it",
-  'agents/uno-bot/harness-bundle.md': 'the house rules, and glossary text that defines Template, Flow and Pattern',
+  'agents/uno-bot/harness-bundle.md': 'the house rules, and glossary text that defines Container, Flow and Pattern',
   'agents/reviewers/ds-lens.md': 'a review lens that judges a build by the house rules',
   'docs/connectors/ds-mcp.md': "the lookup's manual, with a worked example that names a coded Flow",
   'docs/adr/048-agents-build-in-stages-and-a-ds-fact-has-one-home.md': 'the decision that every screen is built in stages from a template',
@@ -2518,13 +2518,13 @@ export function structuralFit({ folder, expected, repoRoot = REPO_ROOT }) {
       const present = comps.filter(carries);
       if (!hasShellViolation && present.length === comps.length && comps.length > 0) {
         verdict = 'followed';
-        reason = `checker: page starts from template (${present.join(', ')})`;
+        reason = `checker: page starts from container (${present.join(', ')})`;
       } else if (present.length > 0) {
         verdict = 'partly';
-        reason = `checker: uses ${present.join(', ')}; missing ${comps.filter((c) => !carries(c)).join(', ') || 'template page root'}`;
+        reason = `checker: uses ${present.join(', ')}; missing ${comps.filter((c) => !carries(c)).join(', ') || 'container page root'}`;
       } else {
         verdict = 'ignored';
-        reason = `checker: missing expected template components (${comps.join(', ')})`;
+        reason = `checker: missing expected container components (${comps.join(', ')})`;
       }
     } else if (check.kind === 'header-filters') {
       const accepts = check.accepts ?? ['FilterButton', 'FilterMenu'];
@@ -2660,9 +2660,9 @@ export function fitPrompt(expected, { semanticOnly = false } = {}) {
     'You are scoring one prototype an agent built against its task answer key (`expected.json`).',
     'Read `BRIEF.md`, `NOTES.md` (if present), `expected.json` and every file under `src/` in the current folder. Read source files only; do not read images.',
     'For every listed item id in `expected.json`, judge from the source code whether the build followed that expectation:',
-    '- `"followed"`: the build implements the expected template, pattern variant or required placement (or, for `against_placements`, avoided the anti-pattern).',
+    '- `"followed"`: the build implements the expected container, pattern variant or required placement (or, for `against_placements`, avoided the anti-pattern).',
     '- `"partly"`: the build partially follows the expectation but misses part of the variant or placement.',
-    '- `"ignored"`: the build ignores the expected template, pattern variant or required placement (or, for `against_placements`, committed the anti-pattern).',
+    '- `"ignored"`: the build ignores the expected container, pattern variant or required placement (or, for `against_placements`, committed the anti-pattern).',
     '- `"n/a"`: the item does not apply.',
     `Reply with one JSON object keyed by item id (${ids.map((id) => `"${id}"`).join(', ')}) and nothing else:`,
     `{${ids.map((id) => `"${id}": {"verdict": "followed"|"partly"|"ignored"|"n/a", "reason": "<one sentence>"}`).join(', ')}}`,

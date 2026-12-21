@@ -2061,7 +2061,7 @@ test('code-only against essentials: no file is held by code-only alone, and what
   // Component source stays in code-only; no Flow, container or pattern page does.
   for (const rel of ['design-system/src/components/index.js', 'design-system/src/components/forms-and-inputs/Select/Select.jsx']) assert.ok(fs.existsSync(path.join(c['code-only'], rel)), `code-only keeps ${rel}`);
   const held = listCopy(c['code-only']);
-  assert.deepEqual(held.filter((f) => FLOW_FILES.test(f) || CONTAINER_DOC_PATHS(f) || PATTERN_DOC_PATHS(f)), [], 'code-only holds no Flow, template or pattern page');
+  assert.deepEqual(held.filter((f) => FLOW_FILES.test(f) || CONTAINER_DOC_PATHS(f) || PATTERN_DOC_PATHS(f)), [], 'code-only holds no Flow, container or pattern page');
   // A file both hold differs only by a harness pointer: the rules file, the hooks, and the checker's script entry.
   const { changed, unexplained } = contentDiff(c.essentials, c['code-only'], insertedByCuts());
   const harnessPointers = ['AGENTS.md', '.claude/settings.json', 'package.json'];
@@ -2146,7 +2146,7 @@ test('essentials: the container docs, the Flows and the pattern docs are gone fr
   assert.deepEqual(index.entries.filter((e) => ['template', 'container'].includes(e.kind)).map((e) => e.name), [], 'no container entry');
   const containerNames = full.entries.filter((e) => ['template', 'container'].includes(e.kind) || /\/containers\/|\/Table\/Table\.jsx$/.test(e.source)).map((e) => e.name);
   assert.ok(containerNames.includes('Table') && containerNames.includes('Frame'), 'the full lookup holds the containers and Table');
-  assert.deepEqual(index.barrels['@/components'].filter((n) => containerNames.includes(n)), [], 'the barrel list offers no template name');
+  assert.deepEqual(index.barrels['@/components'].filter((n) => containerNames.includes(n)), [], 'the barrel list offers no container name');
   assert.ok(full.barrels['@/components'].includes('Frame'), 'the full lookup does offer them');
   for (const entry of index.entries) assert.ok(fs.existsSync(path.join(c.essentials, entry.source)), `${entry.name}'s source is in the copy`);
   // Read for the layers' pages; the container source, and the stories and docs pages that imported a container, are cut too, and a pointer at one of those is not this check's.
@@ -2170,13 +2170,13 @@ test('essentials: the container docs, the Flows and the pattern docs are gone fr
   }
   assert.equal(lookup.guide('flow reflection').status, 'unknown');
   const kit = lookup.find('Build a student list screen with search and filters').kit;
-  assert.equal(kit.container, undefined, 'the kit names no template');
+  assert.equal(kit.container, undefined, 'the kit names no container');
   assert.deepEqual(kit.patterns, [], 'the kit names no pattern');
   assert.equal(kit.flow, undefined);
   assert.ok(kit.components.length >= 3);
   const found = lookup.find('Forms');
   assert.ok(!found.results.some((r) => ['pattern', 'template', 'container', 'guide'].includes(r.kind)), 'find returns no page');
-  assert.ok(!lookup.find('Frame').results.some((r) => ['template', 'container'].includes(r.kind)), 'no template is found');
+  assert.ok(!lookup.find('Frame').results.some((r) => ['template', 'container'].includes(r.kind)), 'no container is found');
   assert.notEqual(lookup.get('Frame').records[0].status, 'exists', 'nor is one a name');
   // `ds get Frame` prints no container guidance: not the summary the full index has.
   const frameSummary = full.entries.find((e) => e.name === 'Frame').summary;
@@ -2200,7 +2200,7 @@ test('templates-flows: the container docs, the reference screens and the Flows s
   const { createLookup, render } = await import('./lib/ds-lookup.mjs');
   const c = ladderCopies();
   const index = readIndex(c['templates-flows']);
-  assert.ok(index.contextPages.length && index.contextPages.every((p) => ['template', 'container'].includes(p.kind)), 'template pages only');
+  assert.ok(index.contextPages.length && index.contextPages.every((p) => ['template', 'container'].includes(p.kind)), 'container pages only');
   assert.equal(index.referenceScreens.length, 2);
   assert.ok(index.flows.length >= 10);
   for (const flow of index.flows) {
@@ -2322,7 +2322,7 @@ test('the components that render a container are found by rule and gone from bot
   assert.deepEqual(evalMod.containerBoundComponents(c['templates-flows']), bound, 'the rung above holds them');
   for (const arm of ['code-only', 'essentials']) {
     const files = listCopy(c[arm]);
-    assert.deepEqual(evalMod.containerBoundComponents(c[arm]), [], `${arm}: no component renders a template`);
+    assert.deepEqual(evalMod.containerBoundComponents(c[arm]), [], `${arm}: no component renders a container`);
     for (const { dir } of bound) assert.ok(!files.some((f) => f.startsWith(`${dir}/`)), `${arm}: ${dir} is gone`);
     const barrel = copyFile(c[arm], 'design-system/src/components/index.js');
     for (const { name } of bound) assert.doesNotMatch(barrel, new RegExp(`\\b${name}\\b`), `${arm}: the barrel exports no ${name}`);
@@ -2330,7 +2330,7 @@ test('the components that render a container are found by rule and gone from bot
   }
   // At essentials the checker's facts, the lookup and the index docs list neither a container nor a removed component.
   const facts = JSON.parse(copyFile(c.essentials, 'design-system/agent-views/components.json'));
-  assert.deepEqual(facts.components.filter((e) => ['template', 'container'].includes(e.kind)).map((e) => e.name), [], 'components.json lists no template as importable');
+  assert.deepEqual(facts.components.filter((e) => ['template', 'container'].includes(e.kind)).map((e) => e.name), [], 'components.json lists no container as importable');
   assert.ok(JSON.parse(copyFile(c['templates-flows'], 'design-system/agent-views/components.json')).components.some((e) => ['template', 'container'].includes(e.kind)), 'the rung above lists them');
   const index = parseDsIndex(copyFile(c.essentials, 'design-system/agent-views/ds-index.json'));
   const names = new Set(bound.map((b) => b.name));
@@ -2404,7 +2404,7 @@ test('current: the copy is the commit less the Flows and the eval, as before: th
     for (const rel of ['design-system/src/components/containers/Page/index.js', 'design-system/src/pages/ListPage/ListPage.jsx', 'design-system/src/components/forms-and-inputs/Select/Select.stories.jsx', 'design-system/src/storybook-docs/lib/template-page.jsx', '.claude/settings.json']) {
       assert.equal(copyFile(root, rel), fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'), `${rel} as committed`);
     }
-    assert.equal(readIndex(root).entries.filter((e) => ['template', 'container'].includes(e.kind)).length, readIndex(REPO_ROOT).entries.filter((e) => ['template', 'container'].includes(e.kind)).length, 'every template entry stays');
+    assert.equal(readIndex(root).entries.filter((e) => ['template', 'container'].includes(e.kind)).length, readIndex(REPO_ROOT).entries.filter((e) => ['template', 'container'].includes(e.kind)).length, 'every container entry stays');
   } finally { fs.rmSync(into, { recursive: true, force: true }); }
 });
 
@@ -2764,6 +2764,8 @@ const RENAMED_WORDING_FILES = [
   // The "Related" bullets that name a container page ("- Frame: use when ..."): this module reads the page titles from `agent-views/containers/`, the previous module from the old `templates/` folder.
   // The Containers overview's pattern column, which `templates-flows` cuts: this module finds the page at `agent-views/containers/`, the previous module looks in the old folder.
   'design-system/agent-views/containers/TemplatesOverview.md',
+  // The skill's pattern index points at the container docs' folder, which moved to `agent-views/containers/`; the previous module's copy still names the old folder.
+  'skills/uno-research/references/patterns-index.json',
   'design-system/src/components/messaging/Banner/index.md',
   'design-system/src/components/navigation/Sidebar/index.md',
   'docs/adr/048-agents-build-in-stages-and-a-ds-fact-has-one-home.md',
