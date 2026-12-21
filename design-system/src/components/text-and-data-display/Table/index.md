@@ -2,11 +2,11 @@
 
 # Table
 
-Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The template draws no default footer: the slot is the contract. Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table. A Dynamic or Tree table already draws its own footer and empty state, so the template's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two. Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`).
+Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The Table draws no default footer: the slot is the contract. Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table. A Dynamic or Tree table already draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two. Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`).
 
 How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
 
-`StaticTable`, `DynamicTable` and `TreeTable` are the components for the three table kinds; the template takes any of them.
+`StaticTable`, `DynamicTable` and `TreeTable` are the components for the three table kinds; the Table takes any of them.
 
 The examples on this page follow the toolbar's Color mode switch.
 
@@ -230,7 +230,7 @@ Don't: A link in the row, where a press means two things.
 - Selection is never color alone. The row's checkbox is checked, and the head row says "2 selected".
 - A scroll region takes keyboard focus, and a name from the table's label, only while its rows overflow it: sideways, or past `maxHeight`. A table that fits takes no tab stop.
 - When empty, the empty state replaces the table with no table roles left behind, and keeps the table's accessible name when one was provided.
-- Name the table with its `label`, or `label` on the template for the empty state box, when no caption names it.
+- Name the table with its `label`, or `label` on the Table for the empty state box, when no caption names it.
 
 ### Static table accessibility
 
@@ -275,7 +275,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 
 1. **Head row.** Names the columns. Its rule is the bold border.
 2. **Rows.** The data you pass as `tbody`. Each draws a thin rule, and there is no zebra striping.
-3. **Footer** (optional). The `footer` slot under the rows, aligned to the end: the range, the page-size Select and Pagination. The template draws no default footer: the slot is the contract. On a narrow screen its parts wrap onto lines of their own, and the pager stays at the end. It hides while the empty state shows. A Dynamic or Tree table draws its own footer and empty state, so the template's `footer`, `emptyState` and `empty` are for a Static table.
+3. **Footer** (optional). The `footer` slot under the rows, aligned to the end: the range, the page-size Select and Pagination. The Table draws no default footer: the slot is the contract. On a narrow screen its parts wrap onto lines of their own, and the pager stays at the end. It hides while the empty state shows. A Dynamic or Tree table draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` are for a Static table.
 4. **Empty state.** The `emptyState` slot, which replaces the whole table (head row, caption and footer included) when `empty` is true; with `empty` and no `emptyState`, the table renders normally.
 
 ### States
@@ -432,7 +432,7 @@ Row states are layered over each cell's fill, never swapped for it.
 | `kind` | enum | — | The kind of table to draw when no table is passed as `children` |
 | `tableProps` | object | — | Props for the table a `kind` draws: its head, rows, label and state |
 | `children` | node | — | The table itself, a `StaticTable`, `DynamicTable` or `TreeTable`; wins over `kind` |
-| `footer` | node | — | Footer slot under a Static table (range, page-size Select, Pagination); the template draws no default. Not drawn around a Dynamic or Tree table, which has its own; hidden while the empty state shows |
+| `footer` | node | — | Footer slot under a Static table (range, page-size Select, Pagination); the Table draws no default. Not drawn around a Dynamic or Tree table, which has its own; hidden while the empty state shows |
 | `emptyState` | node | — | Empty-state slot: replaces a Static table and its footer when `empty` is true; a Dynamic or Tree table draws its own |
 | `empty` | bool | `false` | Replace the table with the `emptyState` slot; with `empty` and no `emptyState`, the table renders normally |
 | `label` | string | — | The table's accessible name, kept on the empty state box when the table is replaced |

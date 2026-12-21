@@ -2,38 +2,38 @@
 <!-- Load when: animating a component | Route: design-system/guidelines/overview.md -->
 # Motion · Library
 
-Every template's, pattern's and component's enter, exit and change motion, one line per event, grouped by tier: templates, then patterns, then components. Tokens are read as `--ds-motion-*`; Sound names the sound an event plays (`sound.*`), when, and its condition, and is empty when silent. The same rows sit in each page's Motion section. A page absent here does not move.
+Every container's, pattern's and component's enter, exit and change motion, one line per event, grouped by tier: containers, then patterns, then components. Tokens are read as `--ds-motion-*`; Sound names the sound an event plays (`sound.*`), when, and its condition, and is empty when silent. The same rows sit in each page's Motion section. A page absent here does not move.
 
 | Name | Tier | Event | Transition | Tokens | Sound |
 | --- | --- | --- | --- | --- | --- |
-| Blanket | template | enter | Open and close an overlay | `--ds-motion-appearance-default` |  |
-| Blanket | template | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
-| Card | template | change | Update a value or state | `--ds-motion-appearance-fast` |  |
-| Card | template | milestone | Load content | `--ds-motion-spatial-default` | `sound.done.milestone` on land: onboarding complete, first session, goal reached, term start or end, achievement claimed; goal reached is shared, so the student hears it |
-| Frame | template | sidebar-open | Dock and undock a panel | `--ds-motion-spatial-default` |  |
-| Frame | template | sidebar-close | Dock and undock a panel | `--ds-motion-spatial-fast` |  |
-| Frame | template | panel-dock | Dock and undock a panel | `--ds-motion-spatial-slow` · `--ds-motion-appearance-fast` |  |
-| Frame | template | panel-undock | Dock and undock a panel | `--ds-motion-spatial-default` |  |
-| Frame | template | step | Step to the next or previous | `--ds-motion-spatial-default` · `--ds-motion-appearance-fast` |  |
-| Modal | template | enter | Open and close an overlay | `--ds-motion-spatial-default` · `--ds-motion-appearance-default` |  |
-| Modal | template | exit | Open and close an overlay | `--ds-motion-spatial-exit` · `--ds-motion-appearance-fast` |  |
-| Modal | template | swap | Swap content in place | `--ds-motion-appearance-fast` |  |
-| Page | template | title | Scroll to a spot on the page | `--ds-motion-linear` |  |
-| Page | template | anchor | Scroll to a spot on the page | `--ds-motion-linear` |  |
-| Page | template | tabs-shadow | Update a value or state | `--ds-motion-appearance-fast` |  |
-| Panel | template | floating-enter | Dock and undock a panel | `--ds-motion-spatial-default` |  |
-| Panel | template | floating-exit | Dock and undock a panel | `--ds-motion-spatial-fast` |  |
-| Panel | template | start-enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
-| Panel | template | start-exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
-| Panel | template | narrow-enter | Open and close an overlay | `--ds-motion-spatial-slow` |  |
-| Panel | template | narrow-exit | Open and close an overlay | `--ds-motion-spatial-default` |  |
-| Popup | template | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
-| Popup | template | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
-| Section | template | view-bar | Swap content in place | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
-| Section | template | detail | Expand and collapse | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
-| Section | template | body | Load content | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
-| Section | template | footer | Step to the next or previous | `--ds-motion-spatial-default` |  |
-| Table | template | selection | Update a value or state | `--ds-motion-appearance-fast` |  |
+| Blanket | container | enter | Open and close an overlay | `--ds-motion-appearance-default` |  |
+| Blanket | container | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
+| Card | container | change | Update a value or state | `--ds-motion-appearance-fast` |  |
+| Card | container | milestone | Load content | `--ds-motion-spatial-default` | `sound.done.milestone` on land: onboarding complete, first session, goal reached, term start or end, achievement claimed; goal reached is shared, so the student hears it |
+| Frame | container | sidebar-open | Dock and undock a panel | `--ds-motion-spatial-default` |  |
+| Frame | container | sidebar-close | Dock and undock a panel | `--ds-motion-spatial-fast` |  |
+| Frame | container | panel-dock | Dock and undock a panel | `--ds-motion-spatial-slow` · `--ds-motion-appearance-fast` |  |
+| Frame | container | panel-undock | Dock and undock a panel | `--ds-motion-spatial-default` |  |
+| Frame | container | step | Step to the next or previous | `--ds-motion-spatial-default` · `--ds-motion-appearance-fast` |  |
+| Modal | container | enter | Open and close an overlay | `--ds-motion-spatial-default` · `--ds-motion-appearance-default` |  |
+| Modal | container | exit | Open and close an overlay | `--ds-motion-spatial-exit` · `--ds-motion-appearance-fast` |  |
+| Modal | container | swap | Swap content in place | `--ds-motion-appearance-fast` |  |
+| Page | container | title | Scroll to a spot on the page | `--ds-motion-linear` |  |
+| Page | container | anchor | Scroll to a spot on the page | `--ds-motion-linear` |  |
+| Page | container | tabs-shadow | Update a value or state | `--ds-motion-appearance-fast` |  |
+| Panel | container | floating-enter | Dock and undock a panel | `--ds-motion-spatial-default` |  |
+| Panel | container | floating-exit | Dock and undock a panel | `--ds-motion-spatial-fast` |  |
+| Panel | container | start-enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
+| Panel | container | start-exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
+| Panel | container | narrow-enter | Open and close an overlay | `--ds-motion-spatial-slow` |  |
+| Panel | container | narrow-exit | Open and close an overlay | `--ds-motion-spatial-default` |  |
+| Popup | container | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
+| Popup | container | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
+| Section | container | view-bar | Swap content in place | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
+| Section | container | detail | Expand and collapse | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
+| Section | container | body | Load content | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
+| Section | container | footer | Step to the next or previous | `--ds-motion-spatial-default` |  |
+| Table | container | selection | Update a value or state | `--ds-motion-appearance-fast` |  |
 | AI suggests, you decide | pattern | decide | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Common actions | pattern | selection | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Common actions | pattern | confirm | Open and close an overlay | `--ds-motion-appearance-fast` | `sound.done.sent` on land: only a call-off or lead request sent; other confirms stay silent |
