@@ -2,7 +2,7 @@
 "plus-ds": major
 ---
 
-**Breaking:** Remove deprecated `is…` boolean prop aliases, `resolveLegacyProps`, and `warnRenamed` from all PLUS components, templates, hooks (`useTagOpen`, `useOpenState`), `TagContext`, `Pagination.Navigator`, option shapes, and trigger render functions.
+**Breaking:** Remove deprecated `is…` boolean prop aliases, `resolveLegacyProps`, and `warnRenamed` from all PLUS components, templates, hooks (`useTagOpen`, `useOpenState`), `TagContext`, `Pagination.Navigator`, option shapes, and trigger render functions. Remove `@base-ui/react` completely; every interactive component and docs surface now runs on `@ui-sdk/react` / `@ui-sdk/core` (requiring React `>=19.0.0` as a peer dependency).
 
 ### Upgrade table
 
