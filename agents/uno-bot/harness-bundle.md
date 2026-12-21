@@ -15,22 +15,22 @@ one escaped string. To change what the bot is told, edit the doc, then run
 
 ## Manifest
 
-Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` list. **103,993 chars from 9 files**, against an assembled budget of 175,500 (71,507 to spare), and a floor of 16,384 + 4,000 (implicit cache, GEMINI_REGION global), 83,609 above it. The floor is the minimum the cache in force will hold — Google's implicit cache on the `global` endpoint, the explicit `cachedContents` cache on a regional one — chosen by `GEMINI_REGION` in `agents/uno-bot/wrangler.toml`; a bundle cut under it ships uncached.
+Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` list. **103,946 chars from 9 files**, against an assembled budget of 175,500 (71,554 to spare), and a floor of 16,384 + 4,000 (implicit cache, GEMINI_REGION global), 83,562 above it. The floor is the minimum the cache in force will hold — Google's implicit cache on the `global` endpoint, the explicit `cachedContents` cache on a regional one — chosen by `GEMINI_REGION` in `agents/uno-bot/wrangler.toml`; a bundle cut under it ships uncached.
 
 | # | Section | Doc | Chars | Running total | Budget |
 |--:|---------|-----|------:|--------------:|--------|
-| 1 | constitution | [`AGENTS.md`](../../AGENTS.md) | 4,878 (−3,203 ide-only) | 4,878 | 20,000 (constitution) |
-| 2 | constitution | [`GLOSSARY.md`](../../GLOSSARY.md) | 19,998 | 24,905 | 20,000 (constitution) |
-| 3 | persona | [`agents/uno-bot/AGENT.md`](../../agents/uno-bot/AGENT.md) | 21,702 | 46,648 | 22,048 (persona) |
-| 4 | bot-skills | pointer lines (bot-skills — read_reference by name) | 1,593 | 48,294 | — |
-| 5 | scheduled-actions | pointer lines (scheduled-actions — read_reference by name) | 1,188 | 49,542 | — |
-| 6 | connectors | [`docs/connectors/figma/overview.md`](../../docs/connectors/figma/overview.md) | 5,401 (−203 ide-only) | 54,994 | — |
-| 7 | connectors | [`docs/connectors/notion/overview.md`](../../docs/connectors/notion/overview.md) | 11,377 (−369 ide-only) | 66,423 | — |
-| 8 | connectors | [`docs/connectors/slack/overview.md`](../../docs/connectors/slack/overview.md) | 20,902 (−8,489 ide-only) | 87,376 | — |
-| 9 | connectors | [`docs/connectors/supabase/blueprint-navigation.md`](../../docs/connectors/supabase/blueprint-navigation.md) | 3,037 | 90,479 | — |
-| 10 | connectors | [`docs/connectors/supabase/blueprint.md`](../../docs/connectors/supabase/blueprint.md) | 6,522 | 97,056 | — |
-| 11 | connectors | [`docs/connectors/supabase/overview.md`](../../docs/connectors/supabase/overview.md) | 6,027 (−1,734 ide-only) | 103,137 | — |
-| 12 | connectors | pointer lines (connectors — read_reference by name) | 803 | 103,993 | — |
+| 1 | constitution | [`AGENTS.md`](../../AGENTS.md) | 4,831 (−3,203 ide-only) | 4,831 | 20,000 (constitution) |
+| 2 | constitution | [`GLOSSARY.md`](../../GLOSSARY.md) | 19,998 | 24,858 | 20,000 (constitution) |
+| 3 | persona | [`agents/uno-bot/AGENT.md`](../../agents/uno-bot/AGENT.md) | 21,702 | 46,601 | 22,048 (persona) |
+| 4 | bot-skills | pointer lines (bot-skills — read_reference by name) | 1,593 | 48,247 | — |
+| 5 | scheduled-actions | pointer lines (scheduled-actions — read_reference by name) | 1,188 | 49,495 | — |
+| 6 | connectors | [`docs/connectors/figma/overview.md`](../../docs/connectors/figma/overview.md) | 5,401 (−203 ide-only) | 54,947 | — |
+| 7 | connectors | [`docs/connectors/notion/overview.md`](../../docs/connectors/notion/overview.md) | 11,377 (−369 ide-only) | 66,376 | — |
+| 8 | connectors | [`docs/connectors/slack/overview.md`](../../docs/connectors/slack/overview.md) | 20,902 (−8,489 ide-only) | 87,329 | — |
+| 9 | connectors | [`docs/connectors/supabase/blueprint-navigation.md`](../../docs/connectors/supabase/blueprint-navigation.md) | 3,037 | 90,432 | — |
+| 10 | connectors | [`docs/connectors/supabase/blueprint.md`](../../docs/connectors/supabase/blueprint.md) | 6,522 | 97,009 | — |
+| 11 | connectors | [`docs/connectors/supabase/overview.md`](../../docs/connectors/supabase/overview.md) | 6,027 (−1,734 ide-only) | 103,090 | — |
+| 12 | connectors | pointer lines (connectors — read_reference by name) | 803 | 103,946 | — |
 
 `Chars` is the body as it ships, after `<!-- ide-only -->` regions are dropped; the strip is shown
 where it happened. Per-file budgets are asserted on the body BEFORE that strip, so an IDE-only
@@ -42,7 +42,7 @@ artifact once a persona or bot-skill budget is blown.
 
 ## Disclosed references
 
-These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **19 reference(s), 167,827 chars.**
+These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **19 reference(s), 167,811 chars.**
 
 | Name | Doc | Chars |
 |------|-----|------:|
@@ -53,7 +53,7 @@ These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/gener
 | `docs/connectors/notion/page-writing` | [`docs/connectors/notion/page-writing.md`](../../docs/connectors/notion/page-writing.md) | 6,437 |
 | `docs/connectors/slack/shapes` | [`docs/connectors/slack/shapes.md`](../../docs/connectors/slack/shapes.md) | 26,854 |
 | `docs/connectors/supabase/blueprint-schema` | [`docs/connectors/supabase/blueprint-schema.md`](../../docs/connectors/supabase/blueprint-schema.md) | 25,988 |
-| `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 24,918 |
+| `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 24,902 |
 | `docs/engineering/operations` | [`docs/engineering/operations.md`](../../docs/engineering/operations.md) | 7,307 |
 | `draft-a-prd` | [`agents/uno-bot/skills/draft-a-prd/SKILL.md`](../../agents/uno-bot/skills/draft-a-prd/SKILL.md) | 4,557 |
 | `ds-precedence` | [`agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md`](../../agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md) | 1,967 |
@@ -121,7 +121,7 @@ Every embodiment, including Slack.
 2. **Props are read from source** (`read-source-first`, `no-hallucinated-props`): open the component's source before using a prop, and use only the props it declares.
 3. **Icons are Font Awesome Free** (`FA-Free-only`): `fa-solid`, `fa-regular`, `fa-brands`.
 4. **Notion writes follow `docs/connectors/notion/`**: select options, pillars, features and OKRs exact-match the database's own; a missing value is a question for the requester.
-5. **PLUS components first; behavior and drag on ui-sdk** (`PLUS-components-first`): PLUS components before any other framework; new interactive behavior (open/closed state, focus, keyboard) and drag build on `@ui-sdk/react`, styled on `--ds-*` tokens (ADR-055); components on Base UI wait for their own move; all other markup, Storybook docs chrome included, is PLUS components and `--ds-*` tokens. PLUS ships no Bootstrap (ADR-042).
+5. **PLUS components first; behavior and drag on ui-sdk** (`PLUS-components-first`): PLUS components before any other framework; new interactive behavior (open/closed state, focus, keyboard) and drag build on `@ui-sdk/react`, styled on `--ds-*` tokens (ADR-055); all other markup, Storybook docs chrome included, is PLUS components and `--ds-*` tokens. PLUS ships no Bootstrap (ADR-042).
 
 
 ## Knowledge
@@ -2228,7 +2228,7 @@ A label that offers something the AI proposes, which a person accepts or dismiss
 _Avoid_: "AI chip"
 
 **Fieldset**:
-A legend plus the fields it groups: one `fieldset` and `legend`, built on Base UI. The base `RadioGroup` and a Checkbox group compose on top of.
+A legend plus the fields it groups: one `fieldset` and `legend`, built on ui-sdk. The base `RadioGroup` and a Checkbox group compose on top of.
 _Avoid_: "field group"
 
 **Radio group**:
@@ -2274,7 +2274,7 @@ The behavior, drag and agent layer (`@ui-sdk/react`, `@ui-sdk/core`) that new an
 _Avoid_: Bootstrap or React-Bootstrap as a precedent; PLUS ships neither (ADR-042)
 
 **Base UI**:
-The previous behavior layer kept by unmigrated components until their own move to **ui-sdk** (ADR-037, superseded by ADR-055).
+The previous behavior layer, retired once every component moved to **ui-sdk** (ADR-037, superseded by ADR-055).
 
 **FieldBox / FieldFrame**:
 FieldBox is an input's box (leading and trailing slots, density, radius); FieldFrame carries its label, caption and error, and is the only piece choice controls share.

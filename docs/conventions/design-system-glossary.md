@@ -191,7 +191,7 @@ A label that offers something the AI proposes, which a person accepts or dismiss
 _Avoid_: "AI chip"
 
 **Fieldset**:
-A legend plus the fields it groups: one `fieldset` and `legend`, built on Base UI. The base `RadioGroup` and a Checkbox group compose on top of.
+A legend plus the fields it groups: one `fieldset` and `legend`, built on ui-sdk. The base `RadioGroup` and a Checkbox group compose on top of.
 _Avoid_: "field group"
 
 **Radio group**:
@@ -237,7 +237,7 @@ The behavior, drag and agent layer (`@ui-sdk/react`, `@ui-sdk/core`) that new an
 _Avoid_: Bootstrap or React-Bootstrap as a precedent; PLUS ships neither (ADR-042)
 
 **Base UI**:
-The previous behavior layer kept by unmigrated components until their own move to **ui-sdk** (ADR-037, superseded by ADR-055).
+The previous behavior layer, retired once every component moved to **ui-sdk** (ADR-037, superseded by ADR-055).
 
 **FieldBox / FieldFrame**:
 FieldBox is an input's box (leading and trailing slots, density, radius); FieldFrame carries its label, caption and error, and is the only piece choice controls share.

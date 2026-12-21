@@ -9,13 +9,13 @@
  *
  * Returns one line per escape; empty when the demo is contained.
  */
-/** Clipped from every side to nothing: Base UI's visually hidden style, whatever size the box is drawn at. */
+/** Clipped from every side to nothing: ui-sdk's visually hidden style, whatever size the box is drawn at. */
 const CLIPPED_TO_NOTHING = /^inset\(50%\)$/;
 
 /**
- * Visible and bigger than a visually hidden 1px box (Base UI parks its hidden
+ * Visible and bigger than a visually hidden 1px box (ui-sdk parks its hidden
  * inputs that way), and not clipped to nothing (the Range thumb's input keeps
- * Base UI's clip at a full control size).
+ * ui-sdk's clip at a full control size).
  */
 const isShown = (el, win) => {
     const style = win.getComputedStyle(el);

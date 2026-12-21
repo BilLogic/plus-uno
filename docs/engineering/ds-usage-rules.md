@@ -101,7 +101,7 @@ Use the component the template names and read the guide the fix points to.
 
 ## ds/no-raw-control
 
-**fail.** A raw `<button>`, `<input>`, `<select>` or `<textarea>`, or a click handler (`onClick`) on a raw `<div>`, outside a file that builds on `@ui-sdk/react` or `@base-ui/react`, or a `render` prop.
+**fail.** A raw `<button>`, `<input>`, `<select>` or `<textarea>`, or a click handler (`onClick`) on a raw `<div>`, outside a file that builds on `@ui-sdk/react` or a `render` prop.
 
 Use the PLUS component the fix names (`Button`, `IconButton`, `CloseButton`, `TextField`, `SearchField`, `Checkbox`, `Radio`, `Toggle`, `Range`, `Select`, `PopupSelect`, `FilterButton`, `FilterMenu`, `TextArea`, `Card`), or build new interactive behavior on `@ui-sdk/react`.
 

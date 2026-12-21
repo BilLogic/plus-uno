@@ -44,8 +44,8 @@ describe('InlineEdit spacing', () => {
     });
 });
 
-// The editor's keys and blur are hand-written: Base UI has no inline-edit
-// part (ADR-037). These hold them.
+// The editor's keys and blur are hand-written: ui-sdk has no inline-edit
+// part. These hold them.
 describe('InlineEdit keyboard', () => {
     const setup = (props = {}) => {
         const onConfirm = vi.fn();
