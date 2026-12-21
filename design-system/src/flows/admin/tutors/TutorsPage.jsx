@@ -205,25 +205,25 @@ export const TutorsPageBody = ({
 
     // Add tutors modal state
     const [addTutorsModal, setAddTutorsModal] = useState({
-        isOpen: defaultAddTutorsModal?.isOpen ?? false,
+        open: defaultAddTutorsModal?.open ?? false,
         defaultActiveTab: defaultAddTutorsModal?.defaultActiveTab ?? defaultAddTutorsModal?.initialTab ?? 'individual',
         defaultStep: defaultAddTutorsModal?.defaultStep ?? defaultAddTutorsModal?.step ?? 'upload',
         defaultFailed: defaultAddTutorsModal?.defaultFailed ?? defaultAddTutorsModal?.failed ?? false,
         defaultTried: defaultAddTutorsModal?.defaultTried ?? defaultAddTutorsModal?.tried ?? false,
         initialValues: defaultAddTutorsModal?.initialValues ?? null,
     });
-    const isAddTutorsOpen = addTutorsModal.isOpen;
+    const isAddTutorsOpen = addTutorsModal.open;
 
     const [internalAddResult, setInternalAddResult] = useState(null);
     const addResult = addResultProp !== undefined ? addResultProp : internalAddResult;
 
     const handleOpenAddTutors = () => {
         onAddTutors?.();
-        setAddTutorsModal((prev) => ({ ...prev, isOpen: true }));
+        setAddTutorsModal((prev) => ({ ...prev, open: true }));
     };
 
     const handleCloseAddTutors = () => {
-        setAddTutorsModal((prev) => ({ ...prev, isOpen: false }));
+        setAddTutorsModal((prev) => ({ ...prev, open: false }));
     };
 
     const handleAddTutorSuccess = (data) => {
@@ -307,7 +307,7 @@ export const TutorsPageBody = ({
     };
 
     // Export modal state
-    const initialModalOpen = defaultExportModal?.isOpen ?? false;
+    const initialModalOpen = defaultExportModal?.open ?? false;
     const initialModalMode = defaultExportModal?.mode ?? (defaultSelectedRowKeys?.length > 0 ? 'selected' : 'list');
 
     const [isExportModalOpen, setIsExportModalOpen] = useState(initialModalOpen);
@@ -1053,9 +1053,9 @@ TutorsPageBody.propTypes = {
     }),
     /** Called when the remind result Flag is dismissed. */
     onDismissRemindResult: PropTypes.func,
-    /** Default Export modal state: { isOpen: bool, mode: 'list' | 'selected' }. */
+    /** Default Export modal state: { open: bool, mode: 'list' | 'selected' }. */
     defaultExportModal: PropTypes.shape({
-        isOpen: PropTypes.bool,
+        open: PropTypes.bool,
         mode: PropTypes.oneOf(['list', 'selected']),
     }),
     /** Called when Export is confirmed in the modal with { tutorIds, view, filters }. */
@@ -1068,9 +1068,9 @@ TutorsPageBody.propTypes = {
     onAddTutors: PropTypes.func,
     /** Called when sidebar Inbox bell is clicked. */
     onInbox: PropTypes.func,
-    /** Default Add tutors modal state: { isOpen: bool, initialTab, step, failed, tried, initialValues }. */
+    /** Default Add tutors modal state: { open: bool, initialTab, step, failed, tried, initialValues }. */
     defaultAddTutorsModal: PropTypes.shape({
-        isOpen: PropTypes.bool,
+        open: PropTypes.bool,
         initialTab: PropTypes.oneOf(['individual', 'multiple']),
         step: PropTypes.oneOf(['upload', 'parsing', 'rows']),
         failed: PropTypes.bool,

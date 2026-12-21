@@ -402,10 +402,10 @@ export const TutorRecordPageBody = ({
                         />
                     )}
                 >
-                    <ButtonItem isDisabled>
+                    <ButtonItem disabled>
                         Make lead tutor
                     </ButtonItem>
-                    <ButtonItem isDisabled>
+                    <ButtonItem disabled>
                         Move to another supervisor
                     </ButtonItem>
                     <ButtonItem onClick={handleOpenRemoveModal}>

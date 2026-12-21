@@ -61,6 +61,8 @@ Link.propTypes = {
     rel: PropTypes.string,
     /** Draws the new-window glyph and appends it to the accessible name. Also defaults `target` to `_blank`. */
     isOpenInNewWindow: PropTypes.bool,
+    /** Runs on a click or an Enter press on the anchor; call `event.preventDefault()` to stay on the page and act in place. */
+    onClick: PropTypes.func,
     /** Extra class names added to the anchor beside the component's own. */
     className: PropTypes.string,
     /** The link text. Required, since it names the link. */
