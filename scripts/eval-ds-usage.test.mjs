@@ -2222,7 +2222,7 @@ test('templates-flows: the template docs, the reference screens and the Flows st
 
   // The build rules keep the template and name no pattern.
   const agents = copyFile(c['templates-flows'], 'AGENTS.md');
-  assert.match(agents, /a screen starts from a template, built in stages/);
+  assert.match(agents, /a screen starts from a container, built in stages/);
   assert.doesNotMatch(agents, /each choice from its pattern/);
   const overview = copyFile(c['templates-flows'], 'design-system/guidelines/overview.md');
   assert.match(overview, /\*\*Template\*\*/);

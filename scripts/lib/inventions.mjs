@@ -129,7 +129,7 @@ export function renderInventions(inventions) {
 export function renderSelfCheck() {
   return (
     `## Before you finish\n\n` +
-    `Re-read what you wrote for container and pattern fit: a full page sits in a container (\`Frame\` with the PLUS \`Sidebar\` and \`Page\`), each section, card, table or overlay uses its container from the Containers table above, and each situation (filtering, search, forms, common actions, notifications, empty, loading, errors) follows its governing pattern.\n\n` +
+    `Re-read what you wrote for container and pattern fit: a full page sits in a container (\`Frame\` with the PLUS \`Sidebar\` and \`Page\`), each section, card, table or overlay uses its container from the table above, and each situation (filtering, search, forms, common actions, notifications, empty, loading, errors) follows its governing pattern.\n\n` +
     `Then run \`npm run check:ds-usage -- <your files>\` and fix what it reports; its rules are \`docs/engineering/ds-usage-rules.md\`.\n`
   );
 }

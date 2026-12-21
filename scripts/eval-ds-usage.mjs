@@ -320,7 +320,7 @@ export const LAYER_POINTERS = {
       [/A screen starts from a container \(`@\/templates`\) and each choice from its pattern, built in five stages\. A brief-shaped `ds_find` query \(or three or more names\) returns the kit for all five((?:, with the nearest Flow as a worked example)?)\./, 'A screen starts from a container (`@/templates`), built in four stages. A brief-shaped `ds_find` query (or three or more names) returns the kit for all four$1.'],
     ],
     'design-system/agent-views/README.md': [/^\| `patterns\/<Name>\.md` \|[^\n]*\n/m],
-    'design-system/agent-views/components/index.md': [[/^Re-read what you wrote for container and pattern fit:[^\n]*\n/m, 'Re-read what you wrote for container fit: a full page sits in a container (`Frame` with the PLUS `Sidebar` and `Page`), and each section, card, table or overlay uses its container from the Containers table above.\n']],
+    'design-system/agent-views/components/index.md': [[/^Re-read what you wrote for container and pattern fit:[^\n]*\n/m, 'Re-read what you wrote for container fit: a full page sits in a container (`Frame` with the PLUS `Sidebar` and `Page`), and each section, card, table or overlay uses its container from the table above.\n']],
     'skills/uno-maintain/references/production-checklist.md': [/ \(explain on press: `design-system\/agent-views\/patterns\/Disabled\.md`\)/],
     'skills/uno-review/references/catch-patterns.md': [/\n`design-system\/agent-views\/patterns\/Disabled\.md` \(explain on press\)\nand `docs\/engineering\/coding\.md`/],
     'skills/uno-review/references/storybook-component-docs.md': [/^- \*\*Patterns \(`Patterns\/<Name>`\):\*\*[^\n]*\n/m, /`design-system\/agent-views\/patterns\/Disabled\.md`, `design-system\/agent-views\/patterns\/Forms\.md`, and /],

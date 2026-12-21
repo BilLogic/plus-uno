@@ -62,7 +62,7 @@ test('the header renders a table per kind with the right-hand names, and the sel
 test('renderSelfCheck keeps one fit re-read and drops items that restate the checker', () => {
   const selfCheck = renderSelfCheck();
   assert.match(selfCheck, /## Before you finish/);
-  assert.match(selfCheck, /template/i);
+  assert.match(selfCheck, /container/i);
   assert.match(selfCheck, /pattern/i);
   assert.doesNotMatch(selfCheck, /1\. Every component/);
   assert.doesNotMatch(selfCheck, /2\. Every prop/);
