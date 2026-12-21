@@ -48,6 +48,8 @@ jobs:
         with:
           node-version-file: ".nvmrc"
           registry-url: https://registry.npmjs.org
+      - name: Verify CLI snapshot and barrel exports
+        run: npm run check:cli-snapshot
       - name: Pack and dry-run the publish
         run: npm publish --dry-run
         working-directory: packages/cli
@@ -68,6 +70,8 @@ jobs:
         with:
           node-version-file: ".nvmrc"
           registry-url: https://registry.npmjs.org
+      - name: Verify CLI snapshot and barrel exports
+        run: npm run check:cli-snapshot
       # Trusted publishing needs npm 11.5.1 or newer; the Node floor in .nvmrc ships an older npm.
       - name: Use an npm that supports trusted publishing
         run: npm install -g npm@^11.5.1
