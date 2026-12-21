@@ -33,8 +33,8 @@ export function inCheckout(repoRoot) {
   }
 }
 
-/** Every file on disk under `roots`, repo-relative and sorted: `node_modules` and dot folders skipped. */
-function filesOnDisk(repoRoot, roots) {
+/** Every file on disk under `roots`, repo-relative and sorted: `node_modules` and dot folders skipped. Exported for a build output git ignores (the baked CLI package). */
+export function filesOnDisk(repoRoot, roots) {
   const out = [];
   const walk = (rel) => {
     const abs = path.join(repoRoot, rel);
