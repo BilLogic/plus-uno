@@ -398,15 +398,14 @@ export const WorkLoading = {
     },
 };
 
-/** Work with students, the load failed: the danger message with Try again under the column heads. */
+/** Work with students, the load failed: the picture, what happened and Try again under the column heads. */
 export const WorkLoadError = {
     name: 'Work with students: load error',
     args: { initialStage: 'work-with-students', rosterStatus: 'error' },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Work with students');
-        const text = canvas.getByText('Could not load students for this session. Try again, or reload the page.');
-        const message = text.closest('.plus-section-message');
+        const message = canvas.getByRole('heading', { name: 'Could not load students for this session' }).closest('[role="alert"]');
         const tableWidth = studentsTable(canvas).getBoundingClientRect().width;
         // Measured where there is layout (the browser run); jsdom draws nothing.
         if (tableWidth > 0) await expect(message.getBoundingClientRect().width, 'the message spans the table').toBeGreaterThan(tableWidth * 0.9);

@@ -758,6 +758,7 @@ export const AccountRow = {
 /**
  * The unread count sits beside the bell, not over it: its left edge is right of the glyph's center line,
  * its bottom edge is about 2 below the glyph's top, and it ends inside the Sidebar, whatever the count.
+ * It is bold info, so it reads as something waiting.
  */
 export const InboxCount = {
     render: (args) => (
@@ -779,7 +780,8 @@ export const InboxCount = {
             await expect(c.bottom - g.top, 'its bottom edge is about 2 below the glyph top').toBeCloseTo(2, 0);
             await expect(c.height, 'the count is 16 high').toBeCloseTo(16, 0);
             await expect(c.right, 'it ends inside the Sidebar').toBeLessThanOrEqual(rect(sidebar).right);
-            await expect(getComputedStyle(count).backgroundColor, 'on a solid ground').not.toBe('rgba(0, 0, 0, 0)');
+            await expect(getComputedStyle(count).backgroundColor, 'on the bold info ground').toBe(tokenColor(canvasElement, '--ds-background-information-bold'));
+            await expect(getComputedStyle(count).backgroundImage, 'nothing painted over it').toBe('none');
         }
     },
 };

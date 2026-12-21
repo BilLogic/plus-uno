@@ -334,6 +334,7 @@ const FlagsTable = ({
     const errorView = (
         <EmptyState
             spacing="compact"
+            image={<Illustration scene="couldnt-load" size={160} />}
             header="Flags didn’t load"
             description="The recordings service didn’t respond. Decisions you saved are kept."
             primaryAction={<Button appearance="primary" iconBefore="arrow-rotate-right" text="Try again" onClick={() => onRetry?.()} />}

@@ -3,11 +3,12 @@ import PropTypes from 'prop-types';
 
 import {
     Avatar,
+    Button,
     ButtonItem,
     DynamicTable,
     EmptyState,
     IconButton,
-    SectionMessage,
+    Illustration,
     Skeleton,
     StatusTag,
     VisuallyHidden,
@@ -198,15 +199,16 @@ export const recordedShape = PropTypes.shape({
     engagement: PropTypes.oneOf(ENGAGEMENT_OPTIONS),
 });
 
-/** The load error, drawn across the whole table under the head row. */
+/** The load error, drawn across the whole table under the head row, and announced as it appears. */
 const LoadError = ({ onRetry }) => (
-    <SectionMessage
-        appearance="danger"
-        dismissible={false}
-        actions={[{ text: 'Try again', onClick: () => onRetry?.() }]}
-    >
-        Could not load students for this session. Try again, or reload the page.
-    </SectionMessage>
+    <EmptyState
+        role="alert"
+        spacing="compact"
+        image={<Illustration scene="couldnt-load" size={160} />}
+        header="Could not load students for this session"
+        description="Try again, or reload the page."
+        primaryAction={<Button appearance="primary" text="Try again" onClick={() => onRetry?.()} />}
+    />
 );
 
 LoadError.propTypes = { onRetry: PropTypes.func };

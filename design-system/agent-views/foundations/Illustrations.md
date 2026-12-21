@@ -18,7 +18,7 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
 
 | Scene | When to use | Size | Where used |
 | --- | --- | --- | --- |
-| `couldnt-load` | A view or panel failed to load. | 240 | Clip library, Lesson, Lessons and Onboarding module error states. |
+| `couldnt-load` | A view or panel failed to load. | 160 or 240 | Clip library, Lesson, Lessons and Onboarding module error states; Flags, Tutors and session Student tables, Tutor record and Feedback. |
 | `couldnt-load-object` | The same failure where people are too much; the objects of the moment. | 240 | Not placed yet. |
 | `connected` | Alias of `couldnt-load-object`: an account or calendar connects. | 160 | Not placed: no screen connects an account or calendar. |
 | `no-students-yet` | Nothing here yet, and students are on the way. | 240 | EmptyState example. |

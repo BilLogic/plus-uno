@@ -1256,11 +1256,12 @@
       "builtFrom": {
         "components": [
           "Avatar",
+          "Button",
           "ButtonItem",
           "DynamicTable",
           "EmptyState",
           "IconButton",
-          "SectionMessage",
+          "Illustration",
           "Skeleton",
           "StatusTag",
           "VisuallyHidden"
