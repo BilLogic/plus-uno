@@ -1,9 +1,13 @@
 /**
  * The helper files a component reaches, for `behaviorOf` to read their
- * `@ui-sdk/react/*` parts: files of the component's own folder, `_internal`
- * files, and `design-system/src/lib` helpers, followed through their own
- * imports. Never another PLUS component (that is "Composes"), and never
- * `lib/agentLayer`, which is the agent layer and not a part.
+ * `@ui-sdk/*` parts: support files that belong to no one component's public
+ * API, wherever they sit (its own folder, a shared `Table/` or `_internal/`
+ * folder, `design-system/src/lib`), followed through their own imports.
+ *
+ * Never another PLUS component: a component's main file (`<Name>/<Name>.jsx`,
+ * a flat `<Group>/<Name>.jsx`, a template's) or its index, and the barrels,
+ * are "Composes", not helpers. Never `lib/agentLayer`, which is the agent
+ * layer and not a part.
  *
  * A helper that only re-exports (`lib/field/index.js`) is followed only to the
  * modules that export a name the importer takes. Reading is injected as
@@ -54,22 +58,40 @@ function reexportsOf(source) {
  *   `jsx` the component's absolute path, `source` its text
  * @returns {{path: string, source: string}[]} the helper files, in the order found
  */
-export function helperSources({ jsx, name, source, root, read }) {
-  const lib = path.join(root, 'design-system/src/lib') + path.sep;
-  const dir = path.dirname(jsx);
-  // A flat component shares its folder with other components, so it has none of its own.
-  const own = path.basename(dir) === name ? dir + path.sep : null;
+export function helperSources({ jsx, source, root, read }) {
+  const src = path.join(root, 'design-system/src');
+  const isComponent = (p) => {
+    const rel = path.relative(src, p).split(path.sep);
+    const file = rel[rel.length - 1];
+    const base = file.replace(/\.[jt]sx?$/, '');
+    const area = rel[0];
+    if (area !== 'components' && area !== 'templates') return false;
+    const groupDepth = area === 'components' ? 2 : 1; // segments above a component's folder or flat file
+    // A barrel: `components/index.js`, `templates/index.js`, `components/<group>/index.js`.
+    if (base === 'index' && rel.length <= groupDepth + 1) return true;
+    const capital = /^[A-Z]/.test(base);
+    // Flat: `<Group>/<Name>.jsx`.
+    if (rel.length === groupDepth + 1) return capital && /\.[jt]sx$/.test(file);
+    if (rel.length !== groupDepth + 2 || (rel[groupDepth] !== base && base !== 'index')) return false;
+    // In its folder: `<Name>/<Name>.jsx`, or `<Name>/index.*` beside a `<Name>.jsx`.
+    if (base === 'index') {
+      const name = rel[groupDepth];
+      return /^[A-Z]/.test(name) && ['.jsx', '.tsx'].some((e) => read(path.join(path.dirname(p), name + e)) !== null);
+    }
+    return capital && /\.[jt]sx$/.test(file);
+  };
   const allowed = (p) =>
+    ['components', 'templates', 'lib'].includes(path.relative(src, p).split(path.sep)[0]) &&
     !/\.(?:test|stories)\.[jt]sx?$/.test(p) &&
     !/[\\/]lib[\\/]agentLayer\.[jt]sx?$/.test(p) &&
-    (p.startsWith(lib) || p.includes(`${path.sep}_internal${path.sep}`) || (own && p.startsWith(own)));
+    !isComponent(p);
 
   const found = [];
   const seen = new Set([`${jsx}|*`]);
   const follow = (from, text, wanted) => {
     const edges = edgesOf(text);
     // A barrel: only the re-exports that carry a name the importer asked for.
-    const exports = reexportsOf(text).filter((r) => wanted === null || wanted === undefined || r.names === null || r.names.some((n) => wanted.includes(n)));
+    const exports = reexportsOf(text).filter((r) => wanted === undefined || wanted === null || r.names === null || r.names.some((n) => wanted.includes(n)));
     for (const { names, spec } of [...edges, ...exports]) {
       const target = resolveSpec(spec, from, root).find((p) => allowed(p) && read(p) !== null);
       // Keyed by the names taken too: a barrel reached again for other names is read again.

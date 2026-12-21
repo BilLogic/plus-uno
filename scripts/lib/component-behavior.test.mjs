@@ -124,9 +124,15 @@ const render = (behavior) => {
   return renderComponent(componentFacts(manifest, 'X'), null);
 };
 
-test('the page says it plainly when there is no ui-sdk part', () => {
+test('the page says it plainly when there is no ui-sdk part but something else to say', () => {
+  const text = render({ parts: [], uses: [], agent: [], states: [], events: ['onClick'] });
+  assert.equal(sectionsOf(text, SECTION_TITLES.behavior), '## Behavior\n\nNo ui-sdk part.\nEvents: `onClick`.');
+});
+
+test('a page with no part, no composed component, no agent layer, no state and no event has no Behavior block', () => {
   const text = render({ parts: [], uses: [], agent: [], states: [], events: [] });
-  assert.equal(sectionsOf(text, SECTION_TITLES.behavior), '## Behavior\n\nNo ui-sdk part.');
+  assert.equal(sectionsOf(text, SECTION_TITLES.behavior), null);
+  assert.doesNotMatch(text, /## Behavior/);
 });
 
 test('the page lists parts, composed components, agent layer, states and events', () => {
@@ -160,4 +166,68 @@ test('a wrapper with no part of its own says what it composes', () => {
 test('a record with no behavior has no section', () => {
   const manifest = { components: [{ name: 'X', kind: 'component', group: 'g', source: 'a/X/X.jsx', props: [] }] };
   assert.equal(sectionsOf(renderComponent(componentFacts(manifest, 'X'), null), SECTION_TITLES.behavior), null);
+});
+
+test('a mergeProps-only import is a utility, not a part; a name that is a part makes it one', () => {
+  assert.deepEqual(behaviorOf(`import { mergeProps } from '@ui-sdk/react/primitive';`, []).parts, []);
+  assert.deepEqual(behaviorOf(`import { mergeProps, usePart } from '@ui-sdk/react/primitive';`, []).parts, ['react/primitive']);
+  assert.deepEqual(behaviorOf(`import { usePart } from '@ui-sdk/react/primitive';`, []).parts, ['react/primitive']);
+  assert.deepEqual(behaviorOf('', [], [`import { mergeProps } from '@ui-sdk/react/primitive';`]).parts, []);
+});
+
+test('ui-sdk core reached through a helper counts', () => {
+  assert.deepEqual(behaviorOf('', [], [`import { definePrimitive } from '@ui-sdk/core';`, `import { createTreeCollection } from '@ui-sdk/core/tree';`]).parts, ['core', 'core/tree']);
+});
+
+test('import type is not a part', () => {
+  const source = `import type { TabsProps } from '@ui-sdk/react/tabs';\nimport { Menu } from '@ui-sdk/react/menu';\n`;
+  assert.deepEqual(behaviorOf(source, []).parts, ['react/menu']);
+});
+
+test('a /* inside a string does not hide the imports after it', () => {
+  const source = `const GLOB = 'src/**/*.js';\nimport { Tabs } from '@ui-sdk/react/tabs';\n`;
+  assert.deepEqual(behaviorOf(source, []).parts, ['react/tabs']);
+});
+
+test('an import inside a multi-line block comment is not a part', () => {
+  const source = `/**\n * Was\nimport { Old } from '@ui-sdk/react/old';\n */\nimport { Tabs } from '@ui-sdk/react/tabs';\n`;
+  assert.deepEqual(behaviorOf(source, []).parts, ['react/tabs']);
+});
+
+test('a getter or setter key is its own name, not get or set', () => {
+  const source = `useAgentLayer({ name: 'x', state: { get open() { return o; }, set size(v) {}, get: 1 } }, <a />);`;
+  assert.deepEqual(behaviorOf(source, []).agent, [{ name: 'x', state: ['open', 'size', 'get'] }]);
+});
+
+test('a state object is the nearest declaration before the call, not another function\'s', () => {
+  const source = `const Other = () => { const state = { wrong: 1 }; return null; };
+const Mine = () => {
+  const state = { right: 1 };
+  return useAgentLayer({ name: 'mine', state }, <a />);
+};`;
+  assert.deepEqual(behaviorOf(source, []).agent, [{ name: 'mine', state: ['right'] }]);
+  const after = `const A = () => useAgentLayer({ name: 'a', state }, <a />);\nconst state = { late: 1 };`;
+  assert.deepEqual(behaviorOf(after, []).agent, [{ name: 'a' }]);
+});
+
+test('error, busy and pressed are states', () => {
+  const b = behaviorOf('', props(['error', 'bool'], ['isBusy', 'bool'], ['pressed', 'bool'], ['hidden', 'bool']));
+  assert.deepEqual(b.states, ['error', 'isBusy', 'pressed']);
+});
+
+test('an agent layer whose name is not static is kept, and says so', () => {
+  const source = `const A = ({ id }) => useAgentLayer({ name: \`item-\${id}\`, state: { open } }, <a />);\nconst B = ({ agent }) => useAgentLayer(agent, <b />);`;
+  assert.deepEqual(behaviorOf(source, []).agent, [{ name: null, state: ['open'] }]);
+  const text = render({ parts: [], uses: [], agent: [{ name: null, state: ['open'] }], states: [], events: [] });
+  assert.match(sectionsOf(text, SECTION_TITLES.behavior), /\nAgent layer \(name not static\): state `open`\.$/);
+});
+
+test('a name default on a multi-line parameter list is found', () => {
+  const source = `const Wrap = ({\n  name = 'tag',\n  state,\n  children,\n}) => useAgentLayer({ name, state }, children);`;
+  assert.deepEqual(behaviorOf(source, []).agent, [{ name: 'tag' }]);
+});
+
+test('useAgentLayer in a comment is not a call', () => {
+  const source = `/**\n * Wraps useAgentLayer(config, element).\n */\n// useAgentLayer({ name: 'x' }, y)\nexport const A = () => null;`;
+  assert.deepEqual(behaviorOf(source, []).agent, []);
 });

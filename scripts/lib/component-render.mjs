@@ -34,7 +34,7 @@ import path from 'node:path';
 import { contextLabel, contextLines, contextList } from './component-context.mjs';
 
 import { AUTHORED_SECTIONS, coverageOf } from './authored-coverage.mjs';
-import { behaviorLines } from './component-behavior.mjs';
+import { behaviorLines, hasBehavior } from './component-behavior.mjs';
 import { sectionText } from './docs-page.mjs';
 import { motionLineOf, motionRowOf, motionSectionOf } from './tokens/motion-docs.mjs';
 
@@ -209,7 +209,7 @@ export function renderComponent(facts, docs, edges) {
       if (sub.props.length) d += propsTable(sub.props);
     }
   }
-  if (facts.behavior) d += `## Behavior\n\n${behaviorLines(facts.behavior).join('\n')}\n\n`;
+  if (facts.behavior && hasBehavior(facts.behavior)) d += `## Behavior\n\n${behaviorLines(facts.behavior).join('\n')}\n\n`;
   if (facts.tokens?.length) {
     d += `## Tokens touched\n\n${facts.tokens.map(code).join(' · ')}\n\n`;
     d += `From ${code(sibling(facts.source, '.scss'))}. Override these through the token layer, never with a literal.\n\n`;

@@ -405,7 +405,7 @@ function parseEntry({ name, group, jsx }) {
     ...(stories ? { stories: storyExports(stories) } : {}),
     ...(tokens.length ? { tokens } : {}),
     ...(subs.length ? { subComponents: subs } : {}),
-    behavior: behaviorOf(source, props, helperSources({ jsx, name, source, root: REPO_ROOT, read: readOrNull }).map((h) => h.source)),
+    behavior: behaviorOf(source, props, helperSources({ jsx, source, root: REPO_ROOT, read: readOrNull }).map((h) => h.source)),
   };
   return { entry, gaps };
 }
