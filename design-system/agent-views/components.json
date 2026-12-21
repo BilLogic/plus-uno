@@ -11746,18 +11746,9 @@
           "name": "open",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Whether the modal is open. Controlled by the parent: set it to false in `onClose` to close.",
-          "deprecated": null
-        },
-        {
-          "name": "show",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `open`.",
           "deprecated": null
         },
         {
@@ -11958,8 +11949,7 @@
         "agent": [],
         "states": [
           "loading",
-          "open",
-          "show"
+          "open"
         ],
         "events": [
           "onTabChange",
@@ -13406,18 +13396,9 @@
           "name": "defaultOpen",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Whether the popup starts open when uncontrolled.",
-          "deprecated": null
-        },
-        {
-          "name": "defaultShow",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `defaultOpen`.",
           "deprecated": null
         },
         {
@@ -13430,30 +13411,12 @@
           "deprecated": null
         },
         {
-          "name": "show",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `open`.",
-          "deprecated": null
-        },
-        {
           "name": "onOpenChange",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
           "description": "Called with the next open state and ui-sdk's change details (`reason`, `event`, `source`, `cancel()`). Calling `cancel()` keeps the popup as it is.",
-          "deprecated": null
-        },
-        {
-          "name": "onToggle",
-          "type": "func",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `onOpenChange`.",
           "deprecated": null
         },
         {
@@ -13579,13 +13542,10 @@
         "agent": [],
         "states": [
           "defaultOpen",
-          "defaultShow",
-          "open",
-          "show"
+          "open"
         ],
         "events": [
-          "onOpenChange",
-          "onToggle"
+          "onOpenChange"
         ]
       }
     },
@@ -22912,15 +22872,6 @@
           "deprecated": null
         },
         {
-          "name": "show",
-          "type": "bool",
-          "required": false,
-          "default": null,
-          "values": null,
-          "description": "Deprecated alias for `open`.",
-          "deprecated": null
-        },
-        {
           "name": "delayShow",
           "type": "number",
           "required": false,
@@ -22981,8 +22932,7 @@
         "uses": [],
         "agent": [],
         "states": [
-          "open",
-          "show"
+          "open"
         ],
         "events": []
       }

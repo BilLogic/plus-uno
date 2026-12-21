@@ -225,6 +225,8 @@ const Cascader = ({
     const focusRequest = useRef(null);
     const isOpenRef = useRef(isOpen);
     isOpenRef.current = isOpen;
+    // The last full choice. A half path set while choosing is not kept here.
+    const settledRef = useRef(value || []);
 
     const fieldId = useFieldId(id);
     const menuId = `${fieldId}-menu`;
@@ -233,6 +235,7 @@ const Cascader = ({
     // Sync with value prop; when open, the visible columns follow too.
     useEffect(() => {
         const next = value || [];
+        settledRef.current = next;
         setPath(next);
         if (isOpenRef.current) setTrail(next);
     }, [value]);
@@ -272,8 +275,19 @@ const Cascader = ({
         setIsOpen(true);
     }, [disabled, path]);
 
-    const closeAndReturnFocus = useCallback(() => {
+    // Every close without a commit: a half path goes back to the last full choice.
+    const dismiss = useCallback(() => {
+        setPath(settledRef.current);
         setIsOpen(false);
+    }, []);
+
+    // Disabled while open closes the menu the same way.
+    useEffect(() => {
+        if (disabled && isOpenRef.current) dismiss();
+    }, [disabled, dismiss]);
+
+    const closeAndReturnFocus = useCallback(() => {
+        dismiss();
         if (inputRef.current) inputRef.current.focus();
     }, []);
 
@@ -281,13 +295,13 @@ const Cascader = ({
         if (reason === 'escape') {
             closeAndReturnFocus();
         } else {
-            setIsOpen(false);
+            dismiss();
         }
-    }, [closeAndReturnFocus]);
+    }, [closeAndReturnFocus, dismiss]);
 
     const handleInputClick = () => {
         if (disabled) return;
-        if (isOpen) setIsOpen(false);
+        if (isOpen) dismiss();
         else openMenu();
     };
 
@@ -301,7 +315,7 @@ const Cascader = ({
             openMenu();
         } else if (event.key === 'Escape' && isOpen) {
             event.preventDefault();
-            setIsOpen(false);
+            dismiss();
         }
     };
 
@@ -309,6 +323,7 @@ const Cascader = ({
         onValueChange?.(next, details);
         if (details?.canceled) return;
         onChange?.(next);
+        settledRef.current = next;
         setPath(next);
         if (returnFocus) {
             closeAndReturnFocus();
@@ -358,7 +373,7 @@ const Cascader = ({
 
     const agentActions = useMemo(() => ({
         // Not `open` and `close`: with a list as the value, ui-sdk reads those as "open which item?".
-        setOpen: (next) => (next ? openMenu() : setIsOpen(false)),
+        setOpen: (next) => (next ? openMenu() : dismiss()),
         setValue: (next) => {
             if (disabled || !Array.isArray(next) || next.length === 0) return;
             let levelOptions = options;
@@ -378,7 +393,7 @@ const Cascader = ({
             }
             commit(resolved, { reason: 'agent', event: null }, { returnFocus: false });
         },
-    }), [disabled, options, openMenu, commit]);
+    }), [disabled, options, openMenu, dismiss, commit]);
 
     const tone = invalid ? 'invalid' : 'help';
     const tones = toneProps(tone);
