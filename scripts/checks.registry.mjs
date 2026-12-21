@@ -361,7 +361,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/check-agent-layer.mjs',
-    guards: 'every interactive component having a ui-sdk agent layer, with unmigrated components listed in scripts/exceptions.json.',
+    guards: 'every interactive component having a ui-sdk agent layer, with a component that only draws another one listed in scripts/exceptions.json with its reason.',
   },
   {
     name: 'check:old-system',
