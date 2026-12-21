@@ -41,11 +41,11 @@ describe('componentIdentity', () => {
       }),
     ).toEqual({
       name: 'Button',
-      group: 'forms-and-inputs',
+      group: 'buttons',
       dir: 'design-system/src/components/buttons/Button',
       source: 'design-system/src/components/buttons/Button/Button.jsx',
       generatedDoc: 'design-system/src/components/buttons/Button/index.md',
-      groupIndex: 'design-system/src/components/forms-and-inputs/index.md',
+      groupIndex: 'design-system/src/components/buttons/index.md',
       entryFile: 'design-system/src/components/buttons/Button/Button.stories.jsx',
     });
   });
@@ -117,7 +117,7 @@ describe('which docs pages are tabbed', () => {
 
   it('tabs a pattern page in its own folder', () => {
     expect(isTabbedDocsPage('design-system/src/templates/Modal/Modal.mdx')).toBe(true);
-    expect(isTabbedDocsPage('./design-system/src/templates/PageComponents/Containers/PageTemplates.mdx')).toBe(true);
+    expect(isTabbedDocsPage('./design-system/src/templates/PageTemplates/PageTemplates.mdx')).toBe(true);
   });
 
   it('tabs a docs-only pattern page in its own folder under storybook-docs/patterns', () => {
@@ -146,7 +146,7 @@ describe('importLineFor', () => {
   });
 
   it('shows no import line on a docs-only pattern page, whose props are not its own export', () => {
-    const from = importSourceFor({ importPath: './design-system/src/templates/PageComponents/Containers/PageTemplates.stories.jsx' }, false);
+    const from = importSourceFor({ importPath: './design-system/src/templates/PageTemplates/PageTemplates.stories.jsx' }, false);
     expect(from).toBeNull();
     expect(importLineFor('PageLayout', from)).toBeNull();
   });
@@ -255,9 +255,9 @@ describe('the Harness tab', () => {
   });
 
   it('is absent for a pattern page with no generated file beside it', () => {
-    expect(fs.existsSync(path.join(REPO_ROOT, 'design-system/src/templates/PageComponents/Containers/index.md'))).toBe(false);
+    expect(fs.existsSync(path.join(REPO_ROOT, 'design-system/src/templates/PageTemplates/index.md'))).toBe(false);
     expect(
-      agentViewEntry(modules, { importPath: './design-system/src/templates/PageComponents/Containers/PageTemplates.stories.jsx' }),
+      agentViewEntry(modules, { importPath: './design-system/src/templates/PageTemplates/PageTemplates.stories.jsx' }),
     ).toBeNull();
   });
 

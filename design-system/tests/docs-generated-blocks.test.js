@@ -13,7 +13,7 @@ const root = path.resolve(__dirname, '../..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 const BUTTONS = ['Button', 'ButtonGroup', 'CloseButton', 'FilterButton', 'IconButton', 'LinkButton', 'LinkIconButton', 'SplitButton'].map(
-  (name) => `design-system/src/components/forms-and-inputs/${name}/${name}.mdx`,
+  (name) => `design-system/src/components/buttons/${name}/${name}.mdx`,
 );
 
 const FORMS_PART_1 = [
@@ -23,11 +23,12 @@ const FORMS_PART_1 = [
   'DateTimePicker/DateTimePicker',
   'DatePicker/DatePicker',
   'TimePicker/TimePicker',
-  'DropdownMenu/DropdownMenu',
   'Fieldset',
   'FileUpload/FileUpload',
   'LabelAndCaption',
 ].map((name) => `design-system/src/components/forms-and-inputs/${name}.mdx`);
+
+const DROPDOWN = ['design-system/src/components/buttons/DropdownMenu/DropdownMenu.mdx'];
 
 const FORMS_PART_2 = [
   'Radio/Radio',
@@ -84,7 +85,7 @@ describe('generated docs blocks', () => {
     expect(mdx).not.toMatch(/<th>(Prop|Property|Default)<\/th>/);
   });
 
-  it.each([...FORMS_PART_1, ...FORMS_PART_2, ...FORMS_PART_3, ...LABELS, ...AI, ...MESSAGING, ...NAVIGATION])('%s authors no props table and carries the template headings', (file) => {
+  it.each([...FORMS_PART_1, ...DROPDOWN, ...FORMS_PART_2, ...FORMS_PART_3, ...LABELS, ...AI, ...MESSAGING, ...NAVIGATION])('%s authors no props table and carries the template headings', (file) => {
     const mdx = read(file);
     expect(mdx).not.toMatch(/^## Properties/m);
     expect(mdx).not.toMatch(/<th>(Prop|Property|Default)<\/th>/);

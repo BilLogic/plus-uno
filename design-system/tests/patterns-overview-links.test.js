@@ -83,7 +83,7 @@ describe('the Patterns overview', () => {
 
 describe('the Containers overview', () => {
     it('links every pattern in its Patterns column', () => {
-        const rows = bodyRows(section(templates, 'Which template for which job'));
+        const rows = bodyRows(section(templates, 'Which container for which job'));
         expect(rows.length).toBeGreaterThan(0);
         rows.forEach((row) => {
             const cell = cells(row)[2];

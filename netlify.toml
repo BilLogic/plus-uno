@@ -319,14 +319,14 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/components-layout-and-structure-accordion-disabled--docs" }
-  to = "/storybook/?path=/docs/components-text-and-data-display-accordion-disabled--docs"
+  to = "/storybook/?path=/docs/components-text-and-data-display-accordion--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/components-layout-and-structure-slide-content-escaping--docs" }
-  to = "/storybook/?path=/docs/components-text-and-data-display-slide-content-escaping--docs"
+  to = "/storybook/?path=/docs/components-text-and-data-display-carousel--docs"
   status = 301
   force = true
 
