@@ -41,7 +41,9 @@ d. **One human check-in after the Container stage.** Once Stage 1 is
    designer before building Blocks, Pieces, Polish and Motion. Headless runs
    continue through all five stages in one pass.
 e. **Reuse ladder (method §4):** take the lowest rung that fits; a local
-   component goes under `prototypes/<slug>/src/components/`.
+   component goes under `prototypes/<slug>/src/components/`. A component meant
+   for the design system follows `design-system/guidelines/documentation-ia.md`
+   § Adding a component.
 f. Playground or WIP pages in Figma → summon **writers/figma**
    (obeys `docs/connectors/figma/overview.md`).
 
