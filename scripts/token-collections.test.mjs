@@ -107,15 +107,15 @@ test('a token carries its resolved value, its dark value where the dark mode cha
 
 test('frame tokens sit on Spacing and size and layer tokens on Elevation and layers', () => {
   assert.equal(where('--page-pad').collection, 'spacing');
-  assert.equal(where('--page-pad').scope, 'templates');
+  assert.equal(where('--page-pad').scope, 'components');
   assert.equal(where('--frame-sidebar-width').collection, 'spacing');
   assert.equal(where('--layer-modal').collection, 'elevation');
   assert.equal(where('--layer-frame-sidebar').collection, 'elevation');
-  assert.equal(where('--layer-frame-sidebar').scope, 'templates');
+  assert.equal(where('--layer-frame-sidebar').scope, 'components');
   assert.equal(where('--card-pad').scope, 'components');
 });
 
-test('scope follows the family: page-level tokens are Templates, card, modal, popup and table are Components', () => {
+test('scope follows the family: page, section, card, modal, popup and table are Components', () => {
   const scopeOf = (family) => {
     const scopes = new Set();
     for (const name of names) {
@@ -125,8 +125,7 @@ test('scope follows the family: page-level tokens are Templates, card, modal, po
     }
     return [...scopes];
   };
-  for (const f of ['page', 'section']) assert.deepEqual(scopeOf(f), ['templates'], f);
-  for (const f of ['card', 'modal', 'popup', 'table']) assert.deepEqual(scopeOf(f), ['components'], f);
+  for (const f of ['page', 'section', 'card', 'modal', 'popup', 'table']) assert.deepEqual(scopeOf(f), ['components'], f);
 });
 
 test('the audit names no token twice and gives each a proposed name', () => {

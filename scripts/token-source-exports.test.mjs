@@ -18,15 +18,18 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 const SOURCE_DIR = path.join(REPO_ROOT, TOKEN_DIR, 'source');
 const WEB_SYNTAX = /^var\((--[a-z0-9-]+)\)$/;
 
-test('token source filenames and frame-layer collections hold no patterns name', () => {
+test('token source filenames and frame-layer collections hold no patterns or templates name', () => {
   const files = fs.readdirSync(SOURCE_DIR).filter((f) => f.endsWith('.json'));
   assert.ok(files.length > 0, 'no token source files found');
   for (const file of files) {
     assert.doesNotMatch(file, /\bpatterns\b/, `${file} still uses a patterns collection name`);
+    assert.doesNotMatch(file, /\btemplates\b/, `${file} still uses a templates collection name`);
   }
   for (const { name, heading } of FRAME_LAYER_COLLECTIONS) {
     assert.doesNotMatch(name, /\bpatterns\b/, `collection "${name}" still uses patterns`);
     assert.doesNotMatch(heading, /\bpatterns\b/, `heading "${heading}" still uses patterns`);
+    assert.doesNotMatch(name, /\btemplates\b/, `collection "${name}" still uses templates`);
+    assert.doesNotMatch(heading, /\btemplates\b/, `heading "${heading}" still uses templates`);
   }
 });
 

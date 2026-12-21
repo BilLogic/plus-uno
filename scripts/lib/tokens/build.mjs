@@ -104,10 +104,9 @@ export const SPRINGS = ${JSON.stringify(table, null, 2)};
 `;
 }
 
-/** The four tiers, in the order they are written, and the SCSS heading each gets. */
+/** The three ladder tiers (plus layers), in the order they are written, and the SCSS heading each gets. */
 const LADDER_TIERS = [
   { tier: 'semantics', file: '_semantics.scss', collection: 'spacing / semantics', heading: 'Semantics (ADR-038 ladder)' },
-  { tier: 'templates', file: '_templates.scss', collection: 'spacing / templates', heading: 'Templates (ADR-038 ladder)' },
   { tier: 'components', file: '_components.scss', collection: 'spacing / components', heading: 'Components (ADR-038 ladder)' },
   { tier: 'layers', file: '_layers.scss', collection: 'layers', heading: 'Layers (ADR-038 ladder; not a spacing family)' },
 ];
@@ -119,6 +118,8 @@ const movedRows = () => TOKEN_LADDER.filter((row) => row.old !== row.new);
 export const COLLECTION_RENAMES = [
   { from: 'color / foundations', to: 'color / semantics' },
   { from: 'opacity', to: 'color / opacity', note: "the disabled-opacity variable moves here; code's --ds-opacity-disabled is unaffected" },
+  { from: 'spacing / templates', to: 'spacing / components', note: 'templates tier merged into components (containers live inside Components)' },
+  { from: 'color / templates', to: 'color / semantics', note: 'templates tier merged into components; component colors live in color / semantics' },
 ];
 
 /** The value one ladder row declares: its `ref`, or a `var()` of the primitive `value` names. */
@@ -129,8 +130,9 @@ function tierScss({ tier, heading }) {
   const rows = movedRows().filter((r) => r.tier === tier && !r.primitive);
   const byGroup = new Map();
   for (const row of rows) {
-    if (!byGroup.has(row.group)) byGroup.set(row.group, []);
-    byGroup.get(row.group).push(row);
+    const label = row.subgroup ? `${row.group} / ${row.subgroup}` : row.group;
+    if (!byGroup.has(label)) byGroup.set(label, []);
+    byGroup.get(label).push(row);
   }
   let scss = `/**
  * ${heading}
@@ -281,10 +283,10 @@ export function motionPayload() {
 
 /** @returns {string} `architecture/token-tiers-name-map.md`: every ladder token, by tier. */
 export function nameMapMarkdown() {
-  const tiers = ['semantics', 'templates', 'components', 'layers'];
+  const tiers = ['semantics', 'components', 'layers'];
   const title = (t) => t[0].toUpperCase() + t.slice(1);
   let body = `---
-summary: Token ladder (ADR-038) — every token across all four tiers, by group
+summary: Token ladder (ADR-038) — every token across all three tiers, by group
 ---
 
 <!-- Tier: 2 -->
@@ -292,18 +294,26 @@ summary: Token ladder (ADR-038) — every token across all four tiers, by group
 
 Generated from \`scripts/lib/tokens/plan.mjs\`'s \`TOKEN_LADDER\` by \`npm run generate:design-tokens\` — never hand-edit.
 
-One plan, four tiers, most general to most specific: **primitives** (\`--space-*\` / \`--radius-*\` / \`--stroke-*\` / \`--size-*\`, Figma-sourced, \`generate-all-tokens.js\`) -> **semantics** -> **templates** -> **components**, plus **layers** as its own z-index family. Figma collection names: \`spacing / primitives\`, \`spacing / semantics\`, \`spacing / templates\`, \`spacing / components\`, \`layers\`.
+One plan, three tiers, most general to most specific: **primitives** (\`--space-*\` / \`--radius-*\` / \`--stroke-*\` / \`--size-*\`, Figma-sourced, \`generate-all-tokens.js\`) -> **semantics** -> **components**, plus **layers** as its own z-index family. Figma collection names: \`spacing / primitives\`, \`spacing / semantics\`, \`spacing / components\`, \`layers\`.
 
-Every token below is declared by the generator in \`design-system/src/tokens/ladder/_semantics.scss\`, \`_templates.scss\`, \`_components.scss\` or \`_layers.scss\`, with its own value, except a row marked *declared elsewhere*, whose name its own source file already declares.
+Every token below is declared by the generator in \`design-system/src/tokens/ladder/_semantics.scss\`, \`_components.scss\` or \`_layers.scss\`, with its own value, except a row marked *declared elsewhere*, whose name its own source file already declares.
 
 `;
   for (const tier of tiers) {
     const rows = TOKEN_LADDER.filter((r) => r.tier === tier);
     if (!rows.length) continue;
-    body += `## ${title(tier)}\n\n| Group | Token | Note |\n|---|---|---|\n`;
-    for (const row of rows) {
-      const elsewhere = row.old === row.new ? ' (declared elsewhere)' : '';
-      body += `| ${row.group} | \`${row.new}\`${elsewhere} | ${row.note ?? ''} |\n`;
+    if (tier === 'components') {
+      body += `## ${title(tier)}\n\n| Group | Component | Token | Note |\n|---|---|---|---|\n`;
+      for (const row of rows) {
+        const elsewhere = row.old === row.new ? ' (declared elsewhere)' : '';
+        body += `| ${row.group} | ${row.subgroup ?? ''} | \`${row.new}\`${elsewhere} | ${row.note ?? ''} |\n`;
+      }
+    } else {
+      body += `## ${title(tier)}\n\n| Group | Token | Note |\n|---|---|---|\n`;
+      for (const row of rows) {
+        const elsewhere = row.old === row.new ? ' (declared elsewhere)' : '';
+        body += `| ${row.group} | \`${row.new}\`${elsewhere} | ${row.note ?? ''} |\n`;
+      }
     }
     body += '\n';
   }

@@ -45,9 +45,9 @@ const ROLES = {
   sidebarIcon: ['--ds-icon-subtle', 'Sidebar.scss'],
   // Section and Card
   // A Section draws no surface; a sunken box inside one is a sunken Card.
-  cardSurface: ['--ds-surface-raised', '_templates.scss'],
-  cardSunken: ['--ds-surface-sunken', '_templates.scss'],
-  cardShadow: ['--ds-shadow-raised', '_templates.scss'],
+  cardSurface: ['--ds-surface-raised', '_components.scss'],
+  cardSunken: ['--ds-surface-sunken', '_components.scss'],
+  cardShadow: ['--ds-shadow-raised', '_components.scss'],
   // Overlays
   popupSurface: ['--ds-surface-overlay', 'Popup.scss'],
   popupShadow: ['--ds-shadow-overlay', 'Popup.scss'],
@@ -59,7 +59,7 @@ const ROLES = {
   // A floating Panel (peek or overlay) takes Frame's overlay shadow; a docked one has none.
   panelFloatingShadow: ['--ds-shadow-overlay', 'Frame.scss'],
   modalSurface: ['--ds-surface-material-overlay', 'Dialog.scss'],
-  modalShadow: ['--ds-shadow-blocking', '_templates.scss'],
+  modalShadow: ['--ds-shadow-blocking', '_components.scss'],
   modalDivider: ['--ds-border', 'Dialog.scss'],
   blanket: ['--ds-blanket', 'Modal.scss'],
   // Material: the overlay fill is `modalSurface`/`sidebarOverlaySurface`; media and control have no

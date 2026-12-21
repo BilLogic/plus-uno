@@ -91,7 +91,6 @@ const SURFACES = [
   { file: 'design-system/src/components/buttons/DropdownMenu/DropdownMenu.scss', rule: '.plus-dropdown-menu {', shadow: '--ds-shadow-overlay', fill: '--ds-surface-overlay' },
 ];
 
-const TEMPLATES_FILE = 'design-system/src/tokens/ladder/_templates.scss';
 const COMPONENTS_FILE = 'design-system/src/tokens/ladder/_components.scss';
 
 function tokenMap(relFile) {
@@ -103,7 +102,7 @@ function tokenMap(relFile) {
   return map;
 }
 
-const TOKEN_DEFINITIONS = new Map([...tokenMap(TEMPLATES_FILE), ...tokenMap(COMPONENTS_FILE)]);
+const TOKEN_DEFINITIONS = tokenMap(COMPONENTS_FILE);
 function resolveTemplateValue(value) {
   if (!value) return value;
   const m = /^var\((--(?:modal|dialog|card)-[a-z0-9-]+)\)$/.exec(value.trim());

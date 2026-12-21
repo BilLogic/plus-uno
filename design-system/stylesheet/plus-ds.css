@@ -291,7 +291,7 @@
   }
   /**
    * Frame and Layer Tokens
-   * Generated from the spacing / layout, spacing / templates and color / templates
+   * Generated from the spacing / layout and spacing / components
    * sets in Figma. spacing / layout has modes Medium (768px) · Large (1024px) ·
    * X-Large (1440px): the Medium value is in :root, wider modes override below.
    *
@@ -5378,13 +5378,13 @@
     }
   }
   /**
-   * Templates (ADR-038 ladder)
+   * Components (ADR-038 ladder)
    * Generated from scripts/lib/tokens/plan.mjs's TOKEN_LADDER — never hand-edit.
    * Each row declares its own value; a responsive row repeats under the media
    * query the plan names for it, below the :root block.
    */
   :root {
-    /* Frame */
+    /* Containers / Frame */
     --frame-head-band: var(--type-line-height-225); /* 36: the top band the Sidebar logo row and the page's first line share */
     --frame-sidebar-width: var(--width-1500);
     --frame-sidebar-pad: var(--space-075); /* the Sidebar pads 12 on every side */
@@ -5393,11 +5393,14 @@
     --frame-sidebar-group-gap: var(--space-125); /* two Sidebar groups sit 20 apart */
     --frame-sidebar-row-radius: var(--radius-control-md); /* the rounding of a Sidebar row (8) */
     --frame-footer-height: calc(var(--frame-sidebar-pad) + var(--stack-md) + var(--control-md)); /* 52: the multi-step footer under its hairline */
-    /* Page */
+    /* Containers / Page */
     --page-pad-x-compact: var(--space-150);
     --page-pad-y-default: var(--space-150);
     --page-border-width: var(--stroke-2);
-    /* Panel */
+    --page-text-line: var(--type-line-height-150);
+    --page-header-stack: var(--space-100);
+    --page-header-gap: var(--space-150);
+    /* Containers / Panel */
     --panel-min-width: var(--width-2000); /* the narrowest the splitter allows (320) */
     --panel-width-default: var(--width-2500); /* the width a Panel opens at (400) */
     --panel-max-width: var(--size-4000); /* the widest the splitter allows (640) */
@@ -5407,24 +5410,18 @@
     --panel-inline-sm: var(--space-025);
     --panel-inline-md: var(--space-075);
     --panel-inline-lg: var(--space-100);
-    /* Card */
+    --inbox-width: calc(var(--width-2000) + var(--space-250)); /* 360px */
+    /* Containers / Card */
     --card-pad: var(--space-100);
     --card-radius: var(--radius-xxl);
     --card-border-width: var(--border-width-default);
     --card-title-font-lg: var(--heading-md);
     --card-description-font: var(--body-default);
-    /* Table */
-    --table-radius: var(--radius-xl);
-    --table-inline: var(--inline-md);
-    --table-stack: var(--space-050);
-    --table-footer-height: var(--height-300);
-    --table-empty-radius: var(--radius-xxl);
-    --table-overflow-reach: var(--space-150);
-    /* Blanket */
+    /* Containers / Blanket */
     --blanket-pad-x: var(--space-100);
     --blanket-pad-y: var(--space-400);
     --blanket-max-height-modal: calc(100dvh - 2 * var(--blanket-pad-y)); /* a calc() of the pad above: code only, no Figma variable */
-    /* Modal */
+    /* Containers / Modal */
     --modal-pad: var(--space-125);
     --modal-radius: var(--radius-xxl);
     --modal-width-4-col: 269px; /* 4 screen-grid columns plus 2 × 20 modal pad at 768 · 1024 · 1440 */
@@ -5432,16 +5429,215 @@
     --modal-width-8-col: 515px;
     --modal-width-10-col: 637px;
     --modal-body-min-height: var(--height-500);
-    /* Popup */
+    --dialog-pad: var(--space-125);
+    --dialog-stack-sm: var(--space-050);
+    --dialog-stack-md: var(--space-100);
+    --dialog-stack-lg: var(--space-150);
+    --dialog-inline-sm: var(--space-050);
+    --dialog-inline-md: var(--space-100);
+    --dialog-inline-lg: var(--space-150);
+    --dialog-radius: var(--radius-xxl);
+    --dialog-body-min-height: var(--height-500);
+    /* Containers / Popup */
     --popup-radius: var(--radius-xl);
     --popup-width-3-col: 200px; /* 3 · 4 screen-grid columns plus 2 × 16 popup pad at 768 · 1024 · 1440 */
     --popup-width-4-col: 261px;
+    --popup-min-width: var(--width-1000);
+    --popup-max-width: var(--width-2000);
+    --popup-clip-reach: var(--space-300);
+    /* Containers / Checklist */
+    --checklist-action-width: calc(var(--space-400) * 2); /* 128px; 96px remains for the ProgressBar when a 32px dismiss IconButton takes the end */
+    --checklist-action-min-width: var(--size-750); /* 120px floor */
+    /* Buttons / Button */
+    --button-radius-default: calc(var(--radius-control-lg) - var(--pad-x-xs)); /* nests in a 40-high field: its radius 10 minus the 4 slot inset = 6 */
+    --button-radius-compact: calc(var(--radius-control-md) - var(--pad-x-xs)); /* nests in a 32-high field: its radius 8 minus the 4 slot inset = 4 */
+    --button-radius-spacious: var(--radius-control-lg); /* 48-high footer button; pairs with --control-xl */
+    /* Buttons / Menu group */
+    --menu-group-min-width: var(--size-1400);
+    /* Forms and inputs / Calendar */
+    --calendar-day-sm: var(--control-sm);
+    --calendar-day-md: var(--control-md);
+    --calendar-day-lg: var(--control-lg);
+    --calendar-cell-sm: calc(var(--calendar-day-sm) + var(--space-0125) * 2);
+    /* Forms and inputs / Checkbox */
+    --choice-control-size: 16px;
+    --checkbox-control-size: var(--choice-control-size);
+    /* Forms and inputs / Choice tile */
+    --choice-tile-width: var(--size-1400);
+    /* Forms and inputs / File item */
+    --file-item-height: calc(var(--space-300) + var(--space-050));
+    /* Forms and inputs / Radio */
+    --radio-control-size: var(--choice-control-size);
+    --radio-control-size-10: 10px; /* RadioGroup size 10 */
+    --radio-control-size-14: 14px; /* RadioGroup size 14 */
+    /* Forms and inputs / Choice grid */
+    --choice-grid-control-size-10: 10px; /* ChoiceGrid size 12 */
+    --choice-grid-control-size-12: 12px; /* ChoiceGrid size 14 and 16 */
+    /* Forms and inputs / Range */
+    --range-dot-size-8: 8px; /* Range size 8 */
+    --range-dot-size-12: 12px; /* Range size 12 */
+    --range-dot-size-16: 16px; /* Range size 16 */
+    --range-dot-size-default: 20px; /* Range with no size */
+    --range-track-height-4: 4px; /* Range size 8, and the default */
+    --range-track-height-6: 6px; /* Range size 12 */
+    --range-track-height-8: 8px; /* Range size 16 */
+    /* Forms and inputs / Toggle */
+    --toggle-track-height-16: 16px; /* Toggle size 16 */
+    --toggle-track-height-20: 20px; /* Toggle size 20 */
+    --toggle-track-width-16: 32px; /* Toggle size 16 */
+    --toggle-track-width-20: 40px; /* Toggle size 20 */
+    --toggle-pad: var(--space-0125); /* both sizes */
+    /* Forms and inputs / Setting row */
+    --setting-row-pad-y: var(--space-075);
+    --setting-row-end-min-height: var(--type-line-height-125);
+    --setting-row-select-min-width: var(--size-1000);
+    /* Forms and inputs / Listbox */
+    --listbox-max-width: 320px;
+    --listbox-min-height: 140px;
+    --listbox-max-height: 300px;
+    /* Forms and inputs / Option menu */
+    --option-menu-width: 240px;
+    /* Forms and inputs / Option row */
+    --option-row-indent-step: var(--space-125);
+    --option-row-control-gap: var(--space-0625);
+    --option-row-dot-size: var(--space-050);
+    /* Forms and inputs / Field */
+    --field-gap: var(--space-0625);
+    /* Forms and inputs / Radio group */
+    --radio-group-inline-gap: var(--space-0625);
+    /* Forms and inputs / Rating */
+    --rating-gap: var(--space-0625);
+    /* Forms and inputs / Rich text editor */
+    --rich-text-editor-max-width: 56rem;
+    /* Forms and inputs / Comment */
+    --comment-pad: var(--space-100);
+    --comment-gap: var(--space-100);
+    --comment-replies-stack: var(--space-100);
+    --comment-replies-indent: var(--space-150);
+    /* Forms and inputs / Color picker */
+    --picker-area-height: calc(var(--space-400) * 2);
+    --picker-track-height: var(--space-075);
+    --picker-chip-radius: var(--radius-sm);
+    --picker-thumb-size: var(--space-100);
+    /* Forms and inputs / Select */
+    --select-check-size: 14px; /* the OptionRow check mark (14), as Radio keeps its own 14 */
+    /* Images and icons / Image cropper */
+    --cropper-edge: var(--space-075);
+    --cropper-frame-pad: var(--space-125);
+    --cropper-handle-radius: var(--radius-md);
+    --cropper-handle-size: var(--space-100);
+    --cropper-max-height: var(--size-2500);
+    --cropper-radius: var(--radius-lg);
+    /* Images and icons / Avatar */
+    --avatar-size-96: calc(var(--space-300) * 2);
+    --avatar-size-128: calc(var(--space-400) * 2);
+    /* Progress and loading / Progress indicator */
+    --progress-indicator-dot-size-8: var(--space-050); /* ProgressIndicator size 8 */
+    --progress-indicator-dot-size-12: var(--size-075); /* ProgressIndicator size 12 */
+    /* Progress and loading / Skeleton */
+    --skeleton-height: var(--space-400);
+    --skeleton-circle-size: var(--space-200);
+    --skeleton-text-height: var(--space-100);
+    --skeleton-status-width: var(--space-400);
+    --skeleton-status-width-spacious: calc(var(--space-500) + var(--space-050));
+    --skeleton-tag-width: calc(var(--space-400) + var(--space-050));
+    --skeleton-tag-width-person: var(--space-500);
+    --skeleton-tag-width-narrow: calc(var(--space-250) + var(--space-100));
+    --skeleton-tag-width-widest: calc(var(--space-500) + var(--space-050));
+    /* Progress and loading / Progress tracker */
+    --progress-tracker-connector-width: var(--space-150);
+    --progress-tracker-dot-size: var(--space-050);
+    /* Progress and loading / Spinner */
+    --spinner-size-sm: var(--size-100);
+    --spinner-size-md: var(--size-150);
+    --spinner-size-lg: var(--size-300);
+    /* Progress and loading / Progress bar */
+    --progress-bar-height: var(--space-050);
+    /* Progress and loading / Progress ring */
+    --progress-ring-stroke: var(--stroke-2);
+    /* Messaging / Flag */
+    --flag-min-height: calc(var(--size-1000) + var(--size-750));
+    --flag-pad: var(--space-125);
+    --flag-offset: var(--space-125);
+    --flag-radius-timer: var(--space-025);
+    --flag-timer-height: var(--space-025);
+    /* Messaging / Spotlight */
+    --spotlight-width: var(--width-2500);
+    --spotlight-media-height: calc(var(--size-750) + var(--space-150));
+    --spotlight-screen-pad: var(--space-100);
+    --spotlight-pad: var(--space-150);
+    --spotlight-gap: var(--space-100);
+    --spotlight-footer-stack: var(--space-150);
+    /* Tags / Count tag */
+    --count-tag-dot-size: var(--space-050);
+    --count-tag-ring-width: var(--stroke-2);
+    /* Tags / Tag */
+    --tag-dot-size: var(--space-0625);
+    --tag-pad-x-end-compact: var(--space-0125);
+    --tag-gap-compact: var(--space-0125);
+    --tag-pad-x-end: var(--space-0375);
+    --tag-gap: var(--space-0375);
+    /* Text and data display / Table */
+    --table-radius: var(--radius-xl);
+    --table-inline: var(--inline-md);
+    --table-stack: var(--space-050);
+    --table-footer-height: var(--height-300);
+    --table-empty-radius: var(--radius-xxl);
+    --table-overflow-reach: var(--space-150);
+    --table-cell-max-width: var(--size-300);
+    --table-fit-cell-max-width: var(--size-750);
+    --table-fill-cell-min-width: var(--size-750);
+    --table-message-gap: var(--space-0625);
+    /* Text and data display / Carousel */
+    --carousel-control-offset: var(--space-0625);
+    --carousel-control-pad: var(--space-100);
+    --carousel-control-size: var(--space-300);
+    --carousel-slide-min-height-compact: var(--size-1000);
+    --carousel-slide-min-height: var(--size-1400);
+    --carousel-slide-min-height-spacious: var(--size-2500);
+    --carousel-indicator-width-compact: var(--size-300);
+    --carousel-indicator-width: var(--size-750);
+    --carousel-indicator-height-compact: var(--space-025);
+    --carousel-indicator-height: var(--space-0375);
+    --carousel-indicator-height-spacious: var(--space-050);
+    --carousel-slide-max-width: 1000px;
+    /* Text and data display / Timeline */
+    --timeline-dot-size: var(--space-0625);
+    --timeline-event-radius: var(--radius-sm);
+    --timeline-gap: var(--space-125);
+    /* Text and data display / Waterfall */
+    --waterfall-bar-height: var(--size-075);
+    --waterfall-bar-label-width: var(--space-400);
+    --waterfall-bar-min-width: var(--space-025);
+    --waterfall-bar-radius: var(--radius-sm);
+    /* Utilities / Scroll bar */
+    --scroll-bar-size: var(--space-0375);
+    --scroll-bar-max-height: calc(var(--size-1000) * 2);
+    /* AI UI / AI message */
+    --ai-message-caret-width: var(--space-0125);
+    /* AI UI / AI source trail */
+    --ai-source-trail-column-width: var(--width-1500);
+    --ai-source-trail-node-size: var(--size-150);
+    --ai-source-trail-line-height: var(--size-150);
+    --ai-source-trail-time-width: var(--size-300);
+    --ai-source-trail-wave-height: var(--size-250);
+    /* AI UI / AI note cleanup */
+    --ai-note-cleanup-dot-size: var(--space-0375);
+    /* AI UI / AI chat */
+    --ai-chat-width: var(--width-2500);
+    --ai-chat-height: calc(var(--height-2000) * 2); /* 640px */
+    --ai-chat-fab-size: var(--height-300);
+    /* AI UI / Prompt input */
+    --prompt-input-min-height: var(--height-250);
+    --prompt-input-line: var(--type-line-height-125);
+    /* Screens / Join row */
+    --join-row-width: 520px;
   }
   /* Mode-sensitive aliases re-evaluate at subtree mode or contrast boundaries. */
   :root,
   [data-color-mode],
   [data-contrast-mode] {
-    /* Card */
+    /* Containers / Card */
     --card-surface-sunken: var(--ds-surface-sunken);
     --card-surface-default: var(--ds-surface);
     --card-surface-raised: var(--ds-surface-raised);
@@ -5453,12 +5649,13 @@
     --card-shadow-overlay: var(--ds-shadow-overlay);
     --card-text: var(--ds-text);
     --card-text-subtle: var(--ds-text-subtle);
-    /* Table */
-    --table-empty-surface: var(--ds-surface-sunken);
-    /* Blanket */
+    /* Containers / Blanket */
     --blanket-fill: var(--ds-blanket);
-    /* Modal */
+    /* Containers / Modal */
     --modal-shadow: var(--ds-shadow-blocking);
+    --dialog-shadow: var(--ds-shadow-blocking);
+    /* Text and data display / Table */
+    --table-empty-surface: var(--ds-surface-sunken);
   }
   @media (max-height: 639.98px) {
     :root {
@@ -5484,223 +5681,6 @@
       --popup-width-3-col: 328px;
       --popup-width-4-col: 432px;
     }
-  }
-  /**
-   * Components (ADR-038 ladder)
-   * Generated from scripts/lib/tokens/plan.mjs's TOKEN_LADDER — never hand-edit.
-   * Each row declares its own value; a responsive row repeats under the media
-   * query the plan names for it, below the :root block.
-   */
-  :root {
-    /* Button */
-    --button-radius-default: calc(var(--radius-control-lg) - var(--pad-x-xs)); /* nests in a 40-high field: its radius 10 minus the 4 slot inset = 6 */
-    --button-radius-compact: calc(var(--radius-control-md) - var(--pad-x-xs)); /* nests in a 32-high field: its radius 8 minus the 4 slot inset = 4 */
-    --button-radius-spacious: var(--radius-control-lg); /* 48-high footer button; pairs with --control-xl */
-    /* Dialog */
-    --dialog-pad: var(--space-125);
-    --dialog-stack-sm: var(--space-050);
-    --dialog-stack-md: var(--space-100);
-    --dialog-stack-lg: var(--space-150);
-    --dialog-inline-sm: var(--space-050);
-    --dialog-inline-md: var(--space-100);
-    --dialog-inline-lg: var(--space-150);
-    --dialog-radius: var(--radius-xxl);
-    --dialog-body-min-height: var(--height-500);
-    /* Calendar */
-    --calendar-day-sm: var(--control-sm);
-    --calendar-day-md: var(--control-md);
-    --calendar-day-lg: var(--control-lg);
-    --calendar-cell-sm: calc(var(--calendar-day-sm) + var(--space-0125) * 2);
-    /* Progress indicator */
-    --progress-indicator-dot-size-8: var(--space-050); /* ProgressIndicator size 8 */
-    --progress-indicator-dot-size-12: var(--size-075); /* ProgressIndicator size 12 */
-    /* Checkbox */
-    --choice-control-size: 16px;
-    --checkbox-control-size: var(--choice-control-size);
-    /* Choice tile */
-    --choice-tile-width: var(--size-1400);
-    /* File item */
-    --file-item-height: calc(var(--space-300) + var(--space-050));
-    /* Radio */
-    --radio-control-size: var(--choice-control-size);
-    --radio-control-size-10: 10px; /* RadioGroup size 10 */
-    --radio-control-size-14: 14px; /* RadioGroup size 14 */
-    /* Choice grid */
-    --choice-grid-control-size-10: 10px; /* ChoiceGrid size 12 */
-    --choice-grid-control-size-12: 12px; /* ChoiceGrid size 14 and 16 */
-    /* Range */
-    --range-dot-size-8: 8px; /* Range size 8 */
-    --range-dot-size-12: 12px; /* Range size 12 */
-    --range-dot-size-16: 16px; /* Range size 16 */
-    --range-dot-size-default: 20px; /* Range with no size */
-    --range-track-height-4: 4px; /* Range size 8, and the default */
-    --range-track-height-6: 6px; /* Range size 12 */
-    --range-track-height-8: 8px; /* Range size 16 */
-    /* Toggle */
-    --toggle-track-height-16: 16px; /* Toggle size 16 */
-    --toggle-track-height-20: 20px; /* Toggle size 20 */
-    --toggle-track-width-16: 32px; /* Toggle size 16 */
-    --toggle-track-width-20: 40px; /* Toggle size 20 */
-    --toggle-pad: var(--space-0125); /* both sizes */
-    /* Setting row */
-    --setting-row-pad-y: var(--space-075);
-    --setting-row-end-min-height: var(--type-line-height-125);
-    --setting-row-select-min-width: var(--size-1000);
-    /* Listbox */
-    --listbox-max-width: 320px;
-    --listbox-min-height: 140px;
-    --listbox-max-height: 300px;
-    /* Join row */
-    --join-row-width: 520px;
-    /* Option menu */
-    --option-menu-width: 240px;
-    /* Checklist */
-    --checklist-action-width: calc(var(--space-400) * 2); /* 128px; 96px remains for the ProgressBar when a 32px dismiss IconButton takes the end */
-    --checklist-action-min-width: var(--size-750); /* 120px floor */
-    /* Option row */
-    --option-row-indent-step: var(--space-125);
-    --option-row-control-gap: var(--space-0625);
-    --option-row-dot-size: var(--space-050);
-    /* Count tag */
-    --count-tag-dot-size: var(--space-050);
-    --count-tag-ring-width: var(--stroke-2);
-    /* Field */
-    --field-gap: var(--space-0625);
-    /* Radio group */
-    --radio-group-inline-gap: var(--space-0625);
-    /* Rating */
-    --rating-gap: var(--space-0625);
-    /* Rich text editor */
-    --rich-text-editor-max-width: 56rem;
-    /* AI message */
-    --ai-message-caret-width: var(--space-0125);
-    /* AI source trail */
-    --ai-source-trail-column-width: var(--width-1500);
-    --ai-source-trail-node-size: var(--size-150);
-    --ai-source-trail-line-height: var(--size-150);
-    --ai-source-trail-time-width: var(--size-300);
-    --ai-source-trail-wave-height: var(--size-250);
-    /* AI note cleanup */
-    --ai-note-cleanup-dot-size: var(--space-0375);
-    /* Tag */
-    --tag-dot-size: var(--space-0625);
-    --tag-pad-x-end-compact: var(--space-0125);
-    --tag-gap-compact: var(--space-0125);
-    --tag-pad-x-end: var(--space-0375);
-    --tag-gap: var(--space-0375);
-    /* Carousel */
-    --carousel-control-offset: var(--space-0625);
-    --carousel-control-pad: var(--space-100);
-    --carousel-control-size: var(--space-300);
-    --carousel-slide-min-height-compact: var(--size-1000);
-    --carousel-slide-min-height: var(--size-1400);
-    --carousel-slide-min-height-spacious: var(--size-2500);
-    --carousel-indicator-width-compact: var(--size-300);
-    --carousel-indicator-width: var(--size-750);
-    --carousel-indicator-height-compact: var(--space-025);
-    --carousel-indicator-height: var(--space-0375);
-    --carousel-indicator-height-spacious: var(--space-050);
-    --carousel-slide-max-width: 1000px;
-    /* Scroll bar */
-    --scroll-bar-size: var(--space-0375);
-    --scroll-bar-max-height: calc(var(--size-1000) * 2);
-    /* Skeleton */
-    --skeleton-height: var(--space-400);
-    --skeleton-circle-size: var(--space-200);
-    --skeleton-text-height: var(--space-100);
-    --skeleton-status-width: var(--space-400);
-    --skeleton-status-width-spacious: calc(var(--space-500) + var(--space-050));
-    --skeleton-tag-width: calc(var(--space-400) + var(--space-050));
-    --skeleton-tag-width-person: var(--space-500);
-    --skeleton-tag-width-narrow: calc(var(--space-250) + var(--space-100));
-    --skeleton-tag-width-widest: calc(var(--space-500) + var(--space-050));
-    /* Flag */
-    --flag-min-height: calc(var(--size-1000) + var(--size-750));
-    --flag-pad: var(--space-125);
-    --flag-offset: var(--space-125);
-    --flag-radius-timer: var(--space-025);
-    --flag-timer-height: var(--space-025);
-    /* Spotlight */
-    --spotlight-width: var(--width-2500);
-    --spotlight-media-height: calc(var(--size-750) + var(--space-150));
-    --spotlight-screen-pad: var(--space-100);
-    --spotlight-pad: var(--space-150);
-    --spotlight-gap: var(--space-100);
-    --spotlight-footer-stack: var(--space-150);
-    /* Menu group */
-    --menu-group-min-width: var(--size-1400);
-    /* Popup */
-    --popup-min-width: var(--width-1000);
-    --popup-max-width: var(--width-2000);
-    --popup-clip-reach: var(--space-300);
-    /* AI chat */
-    --ai-chat-width: var(--width-2500);
-    --ai-chat-height: calc(var(--height-2000) * 2); /* 640px */
-    --ai-chat-fab-size: var(--height-300);
-    /* Prompt input */
-    --prompt-input-min-height: var(--height-250);
-    --prompt-input-line: var(--type-line-height-125);
-    /* Page text */
-    --page-text-line: var(--type-line-height-150);
-    /* Inbox */
-    --inbox-width: calc(var(--width-2000) + var(--space-250)); /* 360px */
-    /* Table */
-    --table-cell-max-width: var(--size-300);
-    --table-fit-cell-max-width: var(--size-750);
-    --table-fill-cell-min-width: var(--size-750);
-    --table-message-gap: var(--space-0625);
-    /* Page header */
-    --page-header-stack: var(--space-100);
-    --page-header-gap: var(--space-150);
-    /* Comment */
-    --comment-pad: var(--space-100);
-    --comment-gap: var(--space-100);
-    --comment-replies-stack: var(--space-100);
-    --comment-replies-indent: var(--space-150);
-    /* Progress tracker */
-    --progress-tracker-connector-width: var(--space-150);
-    --progress-tracker-dot-size: var(--space-050);
-    /* Timeline */
-    --timeline-dot-size: var(--space-0625);
-    --timeline-event-radius: var(--radius-sm);
-    --timeline-gap: var(--space-125);
-    /* Color picker */
-    --picker-area-height: calc(var(--space-400) * 2);
-    --picker-track-height: var(--space-075);
-    --picker-chip-radius: var(--radius-sm);
-    --picker-thumb-size: var(--space-100);
-    /* Waterfall */
-    --waterfall-bar-height: var(--size-075);
-    --waterfall-bar-label-width: var(--space-400);
-    --waterfall-bar-min-width: var(--space-025);
-    --waterfall-bar-radius: var(--radius-sm);
-    /* Image cropper */
-    --cropper-edge: var(--space-075);
-    --cropper-frame-pad: var(--space-125);
-    --cropper-handle-radius: var(--radius-md);
-    --cropper-handle-size: var(--space-100);
-    --cropper-max-height: var(--size-2500);
-    --cropper-radius: var(--radius-lg);
-    /* Avatar */
-    --avatar-size-96: calc(var(--space-300) * 2);
-    --avatar-size-128: calc(var(--space-400) * 2);
-    /* Spinner */
-    --spinner-size-sm: var(--size-100);
-    --spinner-size-md: var(--size-150);
-    --spinner-size-lg: var(--size-300);
-    /* Progress bar */
-    --progress-bar-height: var(--space-050);
-    /* Progress ring */
-    --progress-ring-stroke: var(--stroke-2);
-    /* Select */
-    --select-check-size: 14px; /* the OptionRow check mark (14), as Radio keeps its own 14 */
-  }
-  /* Mode-sensitive aliases re-evaluate at subtree mode or contrast boundaries. */
-  :root,
-  [data-color-mode],
-  [data-contrast-mode] {
-    /* Dialog */
-    --dialog-shadow: var(--ds-shadow-blocking);
   }
   /**
    * Layers (ADR-038 ladder; not a spacing family)
@@ -6114,7 +6094,7 @@
   /**
    * The tallest a layer gets: the screen less Overlay/pad-y above and below.
    * An inline Blanket sets `--plus-overlay-max-height` from its stand-in screen;
-   * otherwise it is `--dialog-max-height`, which the Modal container sets.
+   * otherwise it is `--modal-max-height`, which the Modal container sets.
    */
   .plus-dialog {
     --plus-overlay-screen-pad: var(--inline-2xl);
@@ -6139,7 +6119,7 @@
     gap: var(--dialog-stack-md);
     padding: var(--dialog-pad);
     overflow: hidden;
-    max-height: var(--plus-overlay-max-height, var(--dialog-max-height, 100dvh));
+    max-height: var(--plus-overlay-max-height, var(--modal-max-height, 100dvh));
     box-sizing: border-box;
   }
   .plus-dialog-width-4-col {
@@ -6155,7 +6135,7 @@
     --plus-overlay-span: 10;
   }
   .plus-dialog-height-fill {
-    height: var(--plus-overlay-max-height, var(--dialog-max-height, 100dvh));
+    height: var(--plus-overlay-max-height, var(--modal-max-height, 100dvh));
   }
   .plus-dialog.plus-dialog-body-only {
     background-color: transparent;
@@ -6229,9 +6209,9 @@
     min-height: var(--dialog-body-min-height);
     overflow-y: auto;
     overflow-x: hidden;
-    --dialog-body-ring-room: calc(var(--focus-ring-width) + var(--focus-ring-offset));
-    margin: calc(-1 * var(--dialog-body-ring-room));
-    padding: var(--dialog-body-ring-room);
+    --modal-body-ring-room: calc(var(--focus-ring-width) + var(--focus-ring-offset));
+    margin: calc(-1 * var(--modal-body-ring-room));
+    padding: var(--modal-body-ring-room);
   }
   .plus-dialog.plus-dialog-body-only .plus-dialog-body {
     margin: 0;
@@ -6366,7 +6346,7 @@
     --dialog-inline-sm: var(--modal-inline-sm);
     --dialog-radius: var(--modal-radius);
     --dialog-body-min-height: var(--modal-body-min-height);
-    --dialog-max-height: var(--blanket-max-height-modal);
+    --modal-max-height: var(--blanket-max-height-modal);
     box-shadow: var(--modal-shadow);
   }
   .plus-modal .plus-fieldset {
@@ -6880,7 +6860,7 @@
   /**
    * The tallest a layer gets: the screen less Overlay/pad-y above and below.
    * An inline Blanket sets `--plus-overlay-max-height` from its stand-in screen;
-   * otherwise it is `--dialog-max-height`, which the Modal container sets.
+   * otherwise it is `--modal-max-height`, which the Modal container sets.
    */
   /*
    * Popup Component Styles: the Popup container's Popup.

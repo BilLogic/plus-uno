@@ -22,7 +22,7 @@
     gap: var(--dialog-stack-md);
     padding: var(--dialog-pad);
     overflow: hidden;
-    max-height: var(--plus-overlay-max-height, var(--dialog-max-height, 100dvh));
+    max-height: var(--plus-overlay-max-height, var(--modal-max-height, 100dvh));
     box-sizing: border-box;
 }
 
@@ -43,7 +43,7 @@
 }
 
 .plus-dialog-height-fill {
-    height: var(--plus-overlay-max-height, var(--dialog-max-height, 100dvh));
+    height: var(--plus-overlay-max-height, var(--modal-max-height, 100dvh));
 }
 
 .plus-dialog.plus-dialog-body-only {
@@ -135,9 +135,9 @@
     // wide as the body draws its focus ring outside itself. The body reaches
     // out by the ring's size and pads the same amount back in: content keeps
     // its place and the ring shows whole.
-    --dialog-body-ring-room: calc(var(--focus-ring-width) + var(--focus-ring-offset));
-    margin: calc(-1 * var(--dialog-body-ring-room));
-    padding: var(--dialog-body-ring-room);
+    --modal-body-ring-room: calc(var(--focus-ring-width) + var(--focus-ring-offset));
+    margin: calc(-1 * var(--modal-body-ring-room));
+    padding: var(--modal-body-ring-room);
 }
 
 .plus-dialog.plus-dialog-body-only .plus-dialog-body {
