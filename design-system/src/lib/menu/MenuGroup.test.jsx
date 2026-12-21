@@ -45,7 +45,7 @@ describe('MenuGroup', () => {
         render(
             <MenuGroup>
                 <ButtonItem>One</ButtonItem>
-                <ButtonItem isDisabled>Two</ButtonItem>
+                <ButtonItem disabled>Two</ButtonItem>
                 <ButtonItem>Three</ButtonItem>
             </MenuGroup>
         );

@@ -40,9 +40,9 @@ describe('Disabled live cases and TypeCard links', () => {
     it('prints each example from its own source', () => {
         expect(Object.keys(CODE)).toEqual(['ReasonInCaption', 'ReasonInTooltip', 'LeftOutOfMenu', 'DimmedInMenu']);
         expect(CODE.ReasonInCaption).toContain('caption="Choose a school first."');
-        expect(CODE.DimmedInMenu).toContain('<ButtonItem isDisabled');
+        expect(CODE.DimmedInMenu).toContain('<ButtonItem disabled');
         expect(CODE.DimmedInMenu).toContain('const moreTrigger');
-        expect(CODE.DimmedInMenu).not.toContain('isOpen');
+        expect(CODE.DimmedInMenu).not.toMatch(/<DropdownMenu[^>]*\s(isOpen|open)\b/s);
         for (const code of Object.values(CODE)) expect(code).not.toMatch(/Example\.|storybook-docs/);
     });
 

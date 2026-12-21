@@ -14,7 +14,7 @@ authored half, counted rather than assumed.
 - **[DynamicTable](DynamicTable/index.md)** — Use `DynamicTable` for a table of sessions or records where people act on the data: sort a column, filter or search the rows, select some for a bulk action, or split a long result across numbered pages. It holds its own sort and page until the page passes `sortKey` or `page`.
   - For a fixed grid people only read or a nested hierarchy, use `Table`.
 - **[Facts](Facts/index.md)** — Use `Facts` to show a few facts about one thing, such as a school's name and the date it was created, when the reader only needs to read them.
-  - For a value the reader can select and copy from a field, use `TextField` with `isReadOnly`.
+  - For a value the reader can select and copy from a field, use `TextField` with `readOnly`.
   - For facts about many things in rows, use `Table`.
 - **[Heading](Heading/index.md)** — Use `Heading` for every heading in the product: a page title, a section header, a card title. Never style plain text to look like a heading: a sighted-only "heading" breaks navigation by heading for anyone using assistive technology.
   - For a page's top title row with breadcrumbs and actions, use `PageHeader`.

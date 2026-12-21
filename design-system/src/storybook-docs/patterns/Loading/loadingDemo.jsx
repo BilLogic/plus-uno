@@ -163,7 +163,7 @@ export const LoadingMenu = ({ band = 'shape' }) => {
         <div ref={setMount} style={{ position: 'relative', boxSizing: 'border-box', padding: 'var(--page-pad)', minBlockSize: MENU_ROOM }}>
             {mount && (
                 <DropdownMenu
-                    isOpen
+                    open
                     onOpenChange={noop}
                     container={mount}
                     isLoading={band === 'shape'}

@@ -97,7 +97,7 @@ Don't: An icon in the children, beside the default one.
 ### Put field errors on the field, not in a SectionMessage. {#put-field-errors-on-the-field-not-in-a-sectionmessage}
 
 An error about one input belongs to that input's own error state, such as
-`TextField`'s `isInvalid` and `errorMessage`, not in a section message above it.
+`TextField`'s `invalid` and `errorMessage`, not in a section message above it.
 A rejected submit is the exception: a danger section message at the top of the
 form says what was refused, and each field named still shows its own error.
 

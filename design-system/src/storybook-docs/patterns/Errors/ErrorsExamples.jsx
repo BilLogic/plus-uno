@@ -17,11 +17,11 @@ export const MessageOnField = () => {
     return (
         <TextField
             label="School email"
-            isRequired
+            required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             onBlur={() => setTouched(true)}
-            isInvalid={invalid}
+            invalid={invalid}
             errorMessage={invalid ? 'Enter a full email, like name@school.org' : undefined}
         />
     );
@@ -35,10 +35,10 @@ export const BorderAndTooltip = () => {
             <div style={{ inlineSize: '100%' }}>
                 <TextField
                     label="School email"
-                    isRequired
+                    required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    isInvalid={invalid}
+                    invalid={invalid}
                 />
             </div>
         </Tooltip>

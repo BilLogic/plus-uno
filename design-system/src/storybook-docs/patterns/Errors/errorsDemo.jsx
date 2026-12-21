@@ -45,10 +45,10 @@ export const FieldError = ({ padded = true }) => {
     const field = (
         <TextField
             label="School email"
-            isRequired
+            required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            isInvalid={invalid}
+            invalid={invalid}
             errorMessage={invalid ? 'Enter a full email, like name@school.org' : undefined}
         />
     );
@@ -157,7 +157,7 @@ export const MenuError = () => {
         <div ref={setMount} style={{ position: 'relative', boxSizing: 'border-box', padding: 'var(--page-pad)', minBlockSize: 'var(--card-min-width-lg)' }}>
             {mount && (
                 <DropdownMenu
-                    isOpen
+                    open
                     onOpenChange={noop}
                     container={mount}
                     hasError={hasError}

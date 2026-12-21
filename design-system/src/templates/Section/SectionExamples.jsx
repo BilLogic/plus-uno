@@ -633,11 +633,11 @@ export const ReflectionQueue = () => {
                     actions={(
                         <>
                             <PanelUpAction
-                                isDisabled={activeIndex === 0}
+                                disabled={activeIndex === 0}
                                 onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
                             />
                             <PanelDownAction
-                                isDisabled={activeIndex === queueStudents.length - 1}
+                                disabled={activeIndex === queueStudents.length - 1}
                                 onClick={() => setActiveIndex((i) => Math.min(queueStudents.length - 1, i + 1))}
                             />
                             <PanelCloseAction onClick={() => setIsPanelOpen(false)} />
