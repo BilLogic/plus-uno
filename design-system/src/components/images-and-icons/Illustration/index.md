@@ -100,8 +100,4 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Image` · `ImageCropper` · 
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
-## Behavior
-
-No ui-sdk part.
-
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

@@ -103,10 +103,6 @@ Same group: `Accordion` · `Carousel` · `CodeBlock` · `DynamicTable` · `Facts
 | `children` | node | — | The code, as text. |
 | `className` | string | `''` | Extra classes for placement, such as spacing. |
 
-## Behavior
-
-No ui-sdk part.
-
 ## Tokens touched
 
 `--code-default` · `--ds-background-neutral` · `--ds-text-code-default` · `--pad-x-xs` · `--radius-md`

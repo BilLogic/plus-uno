@@ -76,10 +76,6 @@ The logomark's glows and fills use fixed `--ds-logo-*` brand tokens (`Logo.scss`
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
-## Behavior
-
-No ui-sdk part.
-
 ## Tokens touched
 
 `--ds-logo-glow-dark-0` · `--ds-logo-glow-dark-1` · `--ds-logo-glow-dark-2` · `--ds-logo-glow-dark-3` · `--ds-logo-glow-dark-4` · `--ds-logo-glow-light-0` · `--ds-logo-glow-light-1` · `--ds-logo-glow-light-2` · `--ds-logo-glow-light-3` · `--ds-logo-glow-light-4` · `--ds-logo-ground` · `--ds-logo-mark` · `--ds-logo-mark-reversed` · `--ds-logo-plus` · `--ds-logo-tile` · `--ds-logo-tile-dark` · `--ds-logo-wordmark` · `--ds-logo-wordmark-reversed` · `--ds-logo-wordmark-stroke` · `--ds-text`

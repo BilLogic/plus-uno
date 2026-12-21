@@ -140,10 +140,6 @@ Same group: `Separator` · `VisuallyHidden`
 | `className` | string | `''` | — |
 | `style` | object | — | — |
 
-## Behavior
-
-No ui-sdk part.
-
 ## Tokens touched
 
 `--ds-border` · `--ds-border-bold` · `--radius-md` · `--scroll-bar-size`

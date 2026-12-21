@@ -170,7 +170,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/popover`, `react/primitive`. Composes: `Button`, `CloseButton`.
+ui-sdk: `react/popover`. Composes: `Button`, `CloseButton`.
 States: `open`.
 Events: `onDismiss`.
 

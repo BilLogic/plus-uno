@@ -185,7 +185,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/field`, `react/primitive`, `react/trigger-menu`. Composes: `FileItem`, `GenerativeBorder`, `IconButton`, `Tag`, `VisuallyHidden`.
+ui-sdk: `react/field`, `react/trigger-menu`. Composes: `FileItem`, `GenerativeBorder`, `IconButton`, `Tag`, `VisuallyHidden`.
 Agent layer `prompt-input`: state `label`, `value`, `skill`, `skills`, `attachments`, `loading`, `canSend`, `disabled`; actions `setValue`, `setSkill`.
 States: `isLoading`, `disabled`.
 Events: `onChange`, `onSubmit`, `onStop`, `onAddFiles`, `onSkillChange`, `onKeyDown`.

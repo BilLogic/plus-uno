@@ -196,7 +196,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/menu`, `react/primitive`. Composes: `Button`, `Icon`, `Spinner`.
+ui-sdk: `react/menu`. Composes: `Button`, `Icon`, `Spinner`.
 States: `open`, `defaultOpen`, `isLoading`.
 Events: `onOpenChange`, `onRetry`.
 

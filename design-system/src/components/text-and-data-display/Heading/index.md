@@ -126,10 +126,6 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
-## Behavior
-
-No ui-sdk part.
-
 ## Tokens touched
 
 `--ds-text` · `--ds-text-inverse` · `--ds-text-warning-inverse` · `--heading-lg` · `--heading-lg-tracking` · `--heading-md` · `--heading-md-tracking` · `--heading-sm` · `--heading-sm-tracking` · `--heading-xl` · `--heading-xl-tracking` · `--heading-xs` · `--heading-xs-tracking` · `--heading-xxl` · `--heading-xxl-tracking` · `--heading-xxs` · `--heading-xxs-tracking`

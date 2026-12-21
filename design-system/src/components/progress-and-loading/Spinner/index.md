@@ -140,10 +140,6 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `ProgressT
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
-## Behavior
-
-No ui-sdk part.
-
 ## Tokens touched
 
 `--ds-icon-inverse` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--icon-sm` · `--plus-spinner-size` · `--radius-full` · `--spinner-size-lg` · `--spinner-size-md` · `--spinner-size-sm`

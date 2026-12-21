@@ -476,7 +476,6 @@
       "behavior": {
         "parts": [
           "react/dialog",
-          "react/primitive",
           "react/scroll-area"
         ],
         "uses": [
@@ -1550,8 +1549,7 @@
       ],
       "behavior": {
         "parts": [
-          "react/menu",
-          "react/primitive"
+          "react/menu"
         ],
         "uses": [
           "DropdownMenu"
@@ -3118,27 +3116,14 @@
         "parts": [
           "react/field",
           "react/listbox",
-          "react/popover",
-          "react/primitive"
+          "react/popover"
         ],
         "uses": [
           "Icon"
         ],
         "agent": [
           {
-            "name": "cascader",
-            "state": [
-              "value",
-              "options",
-              "open",
-              "disabled",
-              "invalid",
-              "required"
-            ],
-            "actions": [
-              "setOpen",
-              "setValue"
-            ]
+            "name": "cascader"
           }
         ],
         "states": [
@@ -4752,6 +4737,7 @@
       "behavior": {
         "parts": [
           "react/command",
+          "react/field",
           "react/shortcuts"
         ],
         "uses": [
@@ -5543,7 +5529,6 @@
           "react/calendar",
           "react/field",
           "react/popover",
-          "react/primitive",
           "react/radio"
         ],
         "uses": [
@@ -6646,8 +6631,7 @@
       ],
       "behavior": {
         "parts": [
-          "react/menu",
-          "react/primitive"
+          "react/menu"
         ],
         "uses": [
           "Button",
@@ -7089,6 +7073,8 @@
       ],
       "behavior": {
         "parts": [
+          "core",
+          "react/menu",
           "react/primitive"
         ],
         "uses": [
@@ -8919,18 +8905,7 @@
         ],
         "agent": [
           {
-            "name": "flag",
-            "state": [
-              "appearance",
-              "expanded",
-              "paused",
-              "dismissible"
-            ],
-            "actions": [
-              "dismiss",
-              "expand",
-              "collapse"
-            ]
+            "name": null
           }
         ],
         "states": [
@@ -9392,8 +9367,7 @@
       ],
       "behavior": {
         "parts": [
-          "react/dialog",
-          "react/primitive"
+          "react/dialog"
         ],
         "uses": [
           "Breadcrumb",
@@ -11976,8 +11950,7 @@
       ],
       "behavior": {
         "parts": [
-          "react/dialog",
-          "react/primitive"
+          "react/dialog"
         ],
         "uses": [
           "Dialog"
@@ -12163,8 +12136,7 @@
       "behavior": {
         "parts": [
           "react/collapsible",
-          "react/navigation-menu",
-          "react/primitive"
+          "react/navigation-menu"
         ],
         "uses": [
           "Button",
@@ -13333,8 +13305,7 @@
       ],
       "behavior": {
         "parts": [
-          "react/dialog",
-          "react/primitive"
+          "react/dialog"
         ],
         "uses": [
           "Heading",
@@ -13602,8 +13573,7 @@
       "behavior": {
         "parts": [
           "react/hover-card",
-          "react/popover",
-          "react/primitive"
+          "react/popover"
         ],
         "uses": [],
         "agent": [],
@@ -13826,10 +13796,10 @@
       ],
       "behavior": {
         "parts": [
+          "core/text-match",
           "react/combobox",
           "react/field",
           "react/listbox",
-          "react/primitive",
           "react/select"
         ],
         "uses": [
@@ -14666,7 +14636,6 @@
       "behavior": {
         "parts": [
           "react/field",
-          "react/primitive",
           "react/trigger-menu"
         ],
         "uses": [
@@ -16068,7 +16037,6 @@
       "behavior": {
         "parts": [
           "react/menu",
-          "react/primitive",
           "react/toolbar"
         ],
         "uses": [
@@ -16576,8 +16544,7 @@
           "core/text-match",
           "react/autocomplete",
           "react/field",
-          "react/input",
-          "react/primitive"
+          "react/input"
         ],
         "uses": [
           "Icon",
@@ -17014,8 +16981,7 @@
       ],
       "behavior": {
         "parts": [
-          "react/collapsible",
-          "react/primitive"
+          "react/collapsible"
         ],
         "uses": [
           "Button",
@@ -17904,10 +17870,10 @@
       ],
       "behavior": {
         "parts": [
+          "core/text-match",
           "react/combobox",
           "react/field",
           "react/listbox",
-          "react/primitive",
           "react/select"
         ],
         "uses": [
@@ -19243,8 +19209,7 @@
       ],
       "behavior": {
         "parts": [
-          "react/popover",
-          "react/primitive"
+          "react/popover"
         ],
         "uses": [
           "Button",
@@ -20373,7 +20338,6 @@
       "behavior": {
         "parts": [
           "react/menu",
-          "react/primitive",
           "react/tabs"
         ],
         "uses": [
@@ -20951,8 +20915,7 @@
       ],
       "behavior": {
         "parts": [
-          "react/menu",
-          "react/primitive"
+          "react/menu"
         ],
         "uses": [
           "DropdownMenu",
@@ -21301,6 +21264,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/combobox",
           "react/field",
           "react/listbox",
@@ -23011,7 +22975,6 @@
       ],
       "behavior": {
         "parts": [
-          "react/primitive",
           "react/tooltip"
         ],
         "uses": [],
@@ -23200,6 +23163,7 @@
       ],
       "behavior": {
         "parts": [
+          "core/tree",
           "react/tree"
         ],
         "uses": [],
@@ -23435,9 +23399,9 @@
       ],
       "behavior": {
         "parts": [
+          "core/tree",
           "react/field",
           "react/popover",
-          "react/primitive",
           "react/tree"
         ],
         "uses": [
@@ -23445,20 +23409,7 @@
         ],
         "agent": [
           {
-            "name": "tree-select",
-            "state": [
-              "value",
-              "options",
-              "open",
-              "multiple",
-              "disabled",
-              "invalid",
-              "required"
-            ],
-            "actions": [
-              "setOpen",
-              "setValue"
-            ]
+            "name": "tree-select"
           }
         ],
         "states": [
@@ -23617,6 +23568,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/primitive"
         ],
         "uses": [

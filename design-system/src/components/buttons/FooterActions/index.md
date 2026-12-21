@@ -148,10 +148,6 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | `className` | string | — | Extra class names added to the footer grid container. |
 | `style` | object | — | Inline style overrides on the footer grid container. |
 
-## Behavior
-
-No ui-sdk part.
-
 ## Tokens touched
 
 `--footer-height` · `--inline-md`

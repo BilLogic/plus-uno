@@ -228,7 +228,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/dialog`, `react/primitive`. Composes: `Breadcrumb`, `IconButton`.
+ui-sdk: `react/dialog`. Composes: `Breadcrumb`, `IconButton`.
 Agent layer `frame`: state `sidebar`, `panel`, `panelWidth`; actions `setSidebarOpen`, `setPanelOpen`.
 Events: `onPanelOpenChange`.
 

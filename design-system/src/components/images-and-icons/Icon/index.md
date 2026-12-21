@@ -104,10 +104,6 @@ Same group: `Avatar` · `AvatarGroup` · `Illustration` · `Image` · `ImageCrop
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
-## Behavior
-
-No ui-sdk part.
-
 ## Tokens touched
 
 `--ds-icon` · `--ds-icon-brand` · `--ds-icon-danger` · `--ds-icon-disabled` · `--ds-icon-discovery` · `--ds-icon-information` · `--ds-icon-inverse` · `--ds-icon-selected` · `--ds-icon-subtle` · `--ds-icon-subtlest` · `--ds-icon-success` · `--ds-icon-warning` · `--ds-icon-warning-inverse` · `--icon-md` · `--icon-sm`

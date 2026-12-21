@@ -124,7 +124,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/menu`, `react/primitive`. Composes: `DropdownMenu`.
+ui-sdk: `react/menu`. Composes: `DropdownMenu`.
 
 ## Figma
 

@@ -308,7 +308,7 @@ Details resizes from 320 to 640 by drag or keys at 1024 and above, is capped at 
 
 ## Behavior
 
-ui-sdk: `react/dialog`, `react/primitive`. Composes: `Heading`, `Icon`, `IconButton`.
+ui-sdk: `react/dialog`. Composes: `Heading`, `Icon`, `IconButton`.
 
 ## Tokens touched
 

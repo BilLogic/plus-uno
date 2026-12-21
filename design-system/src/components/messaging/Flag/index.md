@@ -232,7 +232,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 ## Behavior
 
 ui-sdk: `core/toast`, `react/primitive`. Composes: `Button`, `CloseButton`, `Icon`, `IconButton`, `ProgressBar`.
-Agent layer `flag`: state `appearance`, `expanded`, `paused`, `dismissible`; actions `dismiss`, `expand`, `collapse`.
+Agent layer (name not static).
 States: `defaultExpanded`, `open`, `show`.
 Events: `onDismiss`, `onExited`.
 

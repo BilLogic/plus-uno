@@ -148,7 +148,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/primitive`. Composes: `Icon`, `Spinner`.
+ui-sdk: `core`, `react/primitive`. Composes: `Icon`, `Spinner`.
 Events: `onExpandedChange`.
 
 ## Tokens touched

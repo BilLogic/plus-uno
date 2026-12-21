@@ -156,7 +156,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/combobox`, `react/field`, `react/listbox`, `react/primitive`, `react/select`. Composes: `FilterButton`, `Icon`, `Popup`.
+ui-sdk: `core/text-match`, `react/combobox`, `react/field`, `react/listbox`, `react/select`. Composes: `FilterButton`, `Icon`, `Popup`.
 States: `open`, `defaultOpen`.
 Events: `onValueChange`, `onChange`, `onOpenChange`.
 

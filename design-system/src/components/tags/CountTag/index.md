@@ -142,10 +142,6 @@ Same group: `ChangeTag` · `CompetencyTag` · `DateTag` · `StatusTag` · `Tag` 
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
-## Behavior
-
-No ui-sdk part.
-
 ## Tokens touched
 
 `--body-sm` · `--control-sm` · `--count-tag-dot-size` · `--count-tag-ring-width` · `--ds-background-danger` · `--ds-background-danger-bold` · `--ds-background-discovery` · `--ds-background-discovery-bold` · `--ds-background-information` · `--ds-background-information-bold` · `--ds-background-neutral` · `--ds-background-neutral-bold` · `--ds-background-success` · `--ds-background-success-bold` · `--ds-background-warning` · `--ds-background-warning-bold` · `--ds-icon-danger` · `--ds-icon-discovery` · `--ds-icon-information` · `--ds-icon-subtle` · `--ds-icon-success` · `--ds-icon-warning` · `--ds-surface` · `--ds-text` · `--ds-text-danger` · `--ds-text-discovery` · `--ds-text-information` · `--ds-text-inverse` · `--ds-text-subtle` · `--ds-text-success` · `--ds-text-warning` · `--ds-text-warning-inverse` · `--pad-x-xs` · `--plus-count-min` · `--plus-count-size` · `--radius-full` · `--radius-md`

@@ -183,7 +183,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/dialog`, `react/primitive`, `react/scroll-area`. Composes: `AiIcon`, `AiMessage`, `DropdownMenu`, `Frame`, `IconButton`, `Popup`, `PromptInput`, `PromptStarters`, `Tag`, `VisuallyHidden`.
+ui-sdk: `react/dialog`, `react/scroll-area`. Composes: `AiIcon`, `AiMessage`, `DropdownMenu`, `Frame`, `IconButton`, `Popup`, `PromptInput`, `PromptStarters`, `Tag`, `VisuallyHidden`.
 Agent layer `ai-chat`: state `label`, `mode`, `loading`, `messages`; actions `setMode`.
 States: `defaultOpen`.
 Events: `onModeChange`, `onFeedback`.

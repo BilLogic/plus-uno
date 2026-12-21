@@ -256,7 +256,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/dialog`, `react/primitive`. Composes: `Dialog`.
+ui-sdk: `react/dialog`. Composes: `Dialog`.
 States: `loading`, `open`, `show`.
 Events: `onTabChange`, `onClose`, `onOpenChange`.
 
