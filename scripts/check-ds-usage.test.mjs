@@ -302,7 +302,7 @@ export const Bad = { render: () => <div className="shell" /> };`;
 test('flags old open/close prop names passed to Modal, Popup, and Tooltip, and stays quiet on valid parts', () => {
   const ctx = contextOf(ROOT);
   const badCases = [
-    { code: "import { Modal } from '@/templates';\nexport default () => <Modal show />;", comp: 'Modal', prop: 'show' },
+    { code: "import { Modal } from '@/components';\nexport default () => <Modal show />;", comp: 'Modal', prop: 'show' },
     { code: "import { Popup, Button } from '@/components';\nexport default () => <Popup trigger={<Button text=\"x\" />} show>Body</Popup>;", comp: 'Popup', prop: 'show' },
     { code: "import { Popup, Button } from '@/components';\nexport default () => <Popup trigger={<Button text=\"x\" />} defaultShow>Body</Popup>;", comp: 'Popup', prop: 'defaultShow' },
     { code: "import { Popup, Button } from '@/components';\nexport default () => <Popup trigger={<Button text=\"x\" />} onToggle={() => {}}>Body</Popup>;", comp: 'Popup', prop: 'onToggle' },

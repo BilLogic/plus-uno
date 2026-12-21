@@ -46,7 +46,7 @@ authored half, counted rather than assumed.
 |-----------|------:|:---:|:---:|:---:|
 | [Card](Card/index.md) | 19 | ✅ | ✅ | ✅ |
 | [Frame](Frame/index.md) | 22 | ✅ | ✅ | ✅ |
-| [Modal](Modal/index.md) | 32 | ✅ | ✅ | ✅ |
+| [Modal](Modal/index.md) | 31 | ✅ | ✅ | ✅ |
 | [Page](Page/index.md) | 8 | ✅ | ✅ | ✅ |
 | [Panel](Panel/index.md) | 3 | ✅ | ✅ | ✅ |
 | [Section](Section/index.md) | 33 | ✅ | ✅ | ✅ |
