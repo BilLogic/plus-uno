@@ -13,7 +13,10 @@ import { BARE_BOOLEANS, isName } from '../../design-system/src/lib/legacyProps.j
 
 export { BARE_BOOLEANS, isName };
 
-const OLD_TO_BARE = new Map(BARE_BOOLEANS.map((bare) => [isName(bare), bare]));
+const OLD_TO_BARE = new Map([
+  ...BARE_BOOLEANS.map((bare) => [isName(bare), bare]),
+  ['isInboxOpen', 'inboxOpen'],
+]);
 
 /** Names that stand for a look or a kind, with the one name to use. */
 export const RENAMED = { variant: 'appearance', tone: 'appearance or type' };
