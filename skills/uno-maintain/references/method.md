@@ -29,7 +29,7 @@ Every intake is one of four **trigger types** — improvement (could be better) 
 | Notion | doc stale or missing | author / refresh the doc |
 | Supabase | blueprint stale vs operational reality (journey changed, no requirement doc involved) | update the blueprint via `writers/blueprint` — pair a PRD only when a requirement doc exists for that flow (`docs/connectors/supabase/overview.md` § Two sources) |
 
-The taxonomy is the harness map — when a new component joins the harness, this table must grow.
+The taxonomy is the harness map — when a new component joins the harness, this table must grow. A new design-system component follows `design-system/guidelines/documentation-ia.md` § Adding a component.
 
 **Record:** an intake lives as a **Roadmap DB card** — `Product Pillar: Universal`, lifecycle in the `Intake Status` property (card mechanics: `docs/connectors/notion/overview.md`). Every intake names its **evidence** (file / frame / message link) in the card body and a **suggested severity**. Separate from Decisions DB **Evidence** (URL property on durable design/product decisions).
 
