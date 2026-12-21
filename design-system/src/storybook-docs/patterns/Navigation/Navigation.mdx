@@ -24,10 +24,10 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
     links={{
         label: 'Uses',
         items: [
-            { title: 'Frame', href: './?path=/docs/containers-frame--docs' },
-            { title: 'Page', href: './?path=/docs/containers-page--docs' },
-            { title: 'Section', href: './?path=/docs/containers-section--docs' },
-            { title: 'Modal', href: './?path=/docs/containers-modal--docs' },
+            { title: 'Frame', href: './?path=/docs/components-containers-frame--docs' },
+            { title: 'Page', href: './?path=/docs/components-containers-page--docs' },
+            { title: 'Section', href: './?path=/docs/components-containers-section--docs' },
+            { title: 'Modal', href: './?path=/docs/components-containers-modal--docs' },
         ],
     }}
 />
@@ -71,7 +71,7 @@ Four tiers, from the whole app down to one record. A quick look is a layer, not 
 
 <ComponentExample of={NavigationStories.KeyAreaPage} title="An area page" description="Nothing to climb out of, so no breadcrumb. The collection's add action is the Primary in its Section's title row." />
 
-<ComponentExample of={NavigationStories.KeyMultiStepTask} title="A multi-step task" description={<>A long task swaps the Sidebar's rows for its steps: Back at the top returns, no breadcrumb. Its layout is on <a target="_top" href="./?path=/docs/containers-frame--docs">Frame</a>.</>} />
+<ComponentExample of={NavigationStories.KeyMultiStepTask} title="A multi-step task" description={<>A long task swaps the Sidebar's rows for its steps: Back at the top returns, no breadcrumb. Its layout is on <a target="_top" href="./?path=/docs/components-containers-frame--docs">Frame</a>.</>} />
 
 </div>
 
@@ -113,7 +113,7 @@ Choose the navigation tier first; it sets the control, placement and motion. Nav
 
 ### Opening a record
 
-Least room to most. Pick the lowest step that fits. The picture is on <a target="_top" href="./?path=/docs/containers-overview--docs">Containers</a>.
+Least room to most. Pick the lowest step that fits. The picture is on <a target="_top" href="./?path=/docs/components-containers-overview--docs">Containers</a>.
 
 <DocsTable>
 <thead>
@@ -121,7 +121,7 @@ Least room to most. Pick the lowest step that fits. The picture is on <a target=
 </thead>
 <tbody>
 <tr><td>1 · Expand the row</td><td>A few more lines, links at most.</td></tr>
-<tr><td>2 · Section detail</td><td>An inline expand inside a <a target="_top" href="./?path=/docs/containers-section--docs">Section</a>.</td></tr>
+<tr><td>2 · Section detail</td><td>An inline expand inside a <a target="_top" href="./?path=/docs/components-containers-section--docs">Section</a>.</td></tr>
 <tr><td>3 · Details Panel</td><td>On a queue page (floating over the list), or a quick look or short edit from a table.</td></tr>
 <tr><td>4 · Modal</td><td>A rare, critical task with fewer than five fields.</td></tr>
 <tr><td>5 · Its own page</td><td>Complex or stepped work, or anything worth a URL. The breadcrumb appears.</td></tr>
@@ -136,7 +136,7 @@ Least room to most. Pick the lowest step that fits. The picture is on <a target=
 
 - For narrowing a collection rather than switching views, follow <a target="_top" href="./?path=/docs/patterns-filtering--docs">Filtering</a>; filters combine, views do not.
 - For more pills than fit, fold the extras into "More"; keep page tabs to five. On a narrow page (under 768), page tabs scroll sideways and pill views become one menu.
-- For a decision that blocks the page, use a <a target="_top" href="./?path=/docs/containers-modal--docs">Modal</a>, not a page.
+- For a decision that blocks the page, use a <a target="_top" href="./?path=/docs/components-containers-modal--docs">Modal</a>, not a page.
 
 </div>
 
@@ -190,13 +190,13 @@ Only the selected indicator glides. Nothing slides between views.
 
 <RuleTag kind="review" />
 
-Expand the row, then Section detail, then the Details Panel, then a Modal, then its own page. Section detail and the Details Panel both stay: Section detail expands in place (see <a target="_top" href="./?path=/docs/containers-section--docs">Section</a>), and the Details Panel floats over the right of the list on a queue page or opens from a table.
+Expand the row, then Section detail, then the Details Panel, then a Modal, then its own page. Section detail and the Details Panel both stay: Section detail expands in place (see <a target="_top" href="./?path=/docs/components-containers-section--docs">Section</a>), and the Details Panel floats over the right of the list on a queue page or opens from a table.
 
 ### Give a long task its steps in the inner sidebar.
 
 <RuleTag kind="automatic" />
 
-The steps replace the Sidebar's rows and Back returns to them; no breadcrumb. The inner sidebar has no account row, so Profile, Help Center, Log out and the Inbox bell wait behind Back. How the steps, the page and the footer sit is on <a target="_top" href="./?path=/docs/containers-frame--docs">Frame</a>.
+The steps replace the Sidebar's rows and Back returns to them; no breadcrumb. The inner sidebar has no account row, so Profile, Help Center, Log out and the Inbox bell wait behind Back. How the steps, the page and the footer sit is on <a target="_top" href="./?path=/docs/components-containers-frame--docs">Frame</a>.
 
 ### Name an open item by when and who.
 
@@ -259,7 +259,7 @@ The steps replace the Sidebar's rows and Back returns to them; no breadcrumb. Th
 - <a target="_top" href="./?path=/docs/patterns-search--docs">Search</a>: use for narrowing as you type inside a view.
 - <a target="_top" href="./?path=/docs/patterns-filtering--docs">Filtering</a>: use for narrowing a view by attributes.
 - <a target="_top" href="./?path=/docs/patterns-indicators--docs">Indicators</a>: use for counts on Sidebar items.
-- <a target="_top" href="./?path=/docs/containers-frame--docs">Frame</a>, <a target="_top" href="./?path=/docs/containers-page--docs">Page</a>, <a target="_top" href="./?path=/docs/containers-section--docs">Section</a>: use for the drawn shells.
+- <a target="_top" href="./?path=/docs/components-containers-frame--docs">Frame</a>, <a target="_top" href="./?path=/docs/components-containers-page--docs">Page</a>, <a target="_top" href="./?path=/docs/components-containers-section--docs">Section</a>: use for the drawn shells.
 - `Sidebar`, `Breadcrumb`, `Tabs`, `PageHeader`, `PopupSelect`: the components.
 
 </div>

@@ -128,138 +128,188 @@
   status = 301
   force = true
 
-# The Templates layer was renamed Containers on 2026-12-20, so each of its docs
-# ids moved from templates-* to containers-*: each old id lands on its page.
+# On 2026-12-20 the Templates root became Components › Containers, Table moved to
+# Text and data display, and seven components moved category (Layout and structure
+# and Overlays and layering dissolving): each old docs id lands on its page.
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-overview--docs" }
-  to = "/storybook/?path=/docs/containers-overview--docs"
+  to = "/storybook/?path=/docs/components-containers-overview--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-frame--docs" }
-  to = "/storybook/?path=/docs/containers-frame--docs"
+  to = "/storybook/?path=/docs/components-containers-frame--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-page--docs" }
-  to = "/storybook/?path=/docs/containers-page--docs"
+  to = "/storybook/?path=/docs/components-containers-page--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-section--docs" }
-  to = "/storybook/?path=/docs/containers-section--docs"
+  to = "/storybook/?path=/docs/components-containers-section--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-card--docs" }
-  to = "/storybook/?path=/docs/containers-card--docs"
+  to = "/storybook/?path=/docs/components-containers-card--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-table--docs" }
-  to = "/storybook/?path=/docs/containers-table--docs"
+  to = "/storybook/?path=/docs/components-text-and-data-display-table--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-modal--docs" }
-  to = "/storybook/?path=/docs/containers-modal--docs"
+  to = "/storybook/?path=/docs/components-containers-modal--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-panel--docs" }
-  to = "/storybook/?path=/docs/containers-panel--docs"
+  to = "/storybook/?path=/docs/components-containers-panel--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-popup--docs" }
-  to = "/storybook/?path=/docs/containers-popup--docs"
+  to = "/storybook/?path=/docs/components-containers-popup--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-layout-and-structure-accordion--docs" }
+  to = "/storybook/?path=/docs/components-text-and-data-display-accordion--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-layout-and-structure-carousel--docs" }
+  to = "/storybook/?path=/docs/components-text-and-data-display-carousel--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-layout-and-structure-scrollbar--docs" }
+  to = "/storybook/?path=/docs/components-utilities-scrollbar--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-layout-and-structure-separator--docs" }
+  to = "/storybook/?path=/docs/components-utilities-separator--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-text-and-data-display-visually-hidden--docs" }
+  to = "/storybook/?path=/docs/components-utilities-visually-hidden--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-overlays-and-layering-command-menu--docs" }
+  to = "/storybook/?path=/docs/components-navigation-command-menu--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/components-overlays-and-layering-tooltip--docs" }
+  to = "/storybook/?path=/docs/components-messaging-tooltip--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-frame-frame--docs" }
-  to = "/storybook/?path=/docs/containers-frame--docs"
+  to = "/storybook/?path=/docs/components-containers-frame--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-page-page--docs" }
-  to = "/storybook/?path=/docs/containers-page--docs"
+  to = "/storybook/?path=/docs/components-containers-page--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-section-section--docs" }
-  to = "/storybook/?path=/docs/containers-section--docs"
+  to = "/storybook/?path=/docs/components-containers-section--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-modal-modal--docs" }
-  to = "/storybook/?path=/docs/containers-modal--docs"
+  to = "/storybook/?path=/docs/components-containers-modal--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-panel-panel--docs" }
-  to = "/storybook/?path=/docs/containers-panel--docs"
+  to = "/storybook/?path=/docs/components-containers-panel--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-popup-popup--docs" }
-  to = "/storybook/?path=/docs/containers-popup--docs"
+  to = "/storybook/?path=/docs/components-containers-popup--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-page-heading-outline--docs" }
-  to = "/storybook/?path=/docs/containers-page--docs#heading-outline"
+  to = "/storybook/?path=/docs/components-containers-page--docs#heading-outline"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-modal-backdrop--docs" }
-  to = "/storybook/?path=/docs/containers-modal--docs#blanket"
+  to = "/storybook/?path=/docs/components-containers-modal--docs#blanket"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-templates-and-patterns--docs" }
-  to = "/storybook/?path=/docs/containers-overview--docs#containers-and-patterns"
+  to = "/storybook/?path=/docs/components-containers-overview--docs#containers-and-patterns"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-section-card--docs" }
-  to = "/storybook/?path=/docs/containers-card--docs"
+  to = "/storybook/?path=/docs/components-containers-card--docs"
   status = 301
   force = true
 
@@ -273,7 +323,7 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/templates-section-table--docs" }
-  to = "/storybook/?path=/docs/containers-table--docs"
+  to = "/storybook/?path=/docs/components-text-and-data-display-table--docs"
   status = 301
   force = true
 
@@ -665,7 +715,7 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/components-messaging-modal--docs" }
-  to = "/storybook/?path=/docs/containers-modal--docs"
+  to = "/storybook/?path=/docs/components-containers-modal--docs"
   status = 301
   force = true
 
@@ -805,49 +855,49 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--confirm-view" }
-  to = "/storybook/?path=/story/containers-modal--key-confirm-inside"
+  to = "/storybook/?path=/story/components-containers-modal--key-confirm-inside"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--confirm-view-escape" }
-  to = "/storybook/?path=/story/containers-modal--live-behavior"
+  to = "/storybook/?path=/story/components-containers-modal--live-behavior"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--modal-over-modal-refused" }
-  to = "/storybook/?path=/story/containers-modal--stack-modal-on-modal-refused"
+  to = "/storybook/?path=/story/components-containers-modal--stack-modal-on-modal-refused"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--blocking-shadow" }
-  to = "/storybook/?path=/story/containers-modal--blocking-shadow"
+  to = "/storybook/?path=/story/components-containers-modal--blocking-shadow"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--select-keeps-overlay-shadow" }
-  to = "/storybook/?path=/story/containers-modal--select-keeps-overlay-shadow"
+  to = "/storybook/?path=/story/components-containers-modal--select-keeps-overlay-shadow"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--motion-open-and-close" }
-  to = "/storybook/?path=/story/containers-modal--motion-open-close"
+  to = "/storybook/?path=/story/components-containers-modal--motion-open-close"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/components-messaging-modal--motion-reduced" }
-  to = "/storybook/?path=/story/containers-modal--motion-reduced"
+  to = "/storybook/?path=/story/components-containers-modal--motion-reduced"
   status = 301
   force = true
 
@@ -856,7 +906,7 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/story/templates-table--overview" }
-  to = "/storybook/?path=/story/containers-table--static-kind"
+  to = "/storybook/?path=/story/components-text-and-data-display-table--static-kind"
   status = 301
   force = true
 

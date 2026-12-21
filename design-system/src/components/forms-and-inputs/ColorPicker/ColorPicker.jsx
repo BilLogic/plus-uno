@@ -12,7 +12,7 @@ import {
 import useFieldId from '../useFieldId';
 import Button from '../Button';
 import Icon from '../../images-and-icons/Icon';
-import Separator from '../../layout-and-structure/Separator';
+import Separator from '../../utilities/Separator';
 import Popup from '../../overlays-and-layering/Popup';
 import { useAgentLayer } from '../../../lib/agentLayer';
 import { COLOR_PRESETS, colorName, isSolidColor, needsDarkCheck } from './colorPresets';

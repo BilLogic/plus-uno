@@ -6,8 +6,6 @@ Tree: a list where items open to show the items inside them. Supports single sel
 
 **Import:** `import { Tree } from '@/components';`
 
-**Used in:** Table (`ds guide table`)
-
 **Governed by:** Common actions (`ds guide common-actions`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/text-and-data-display/Tree/Tree.jsx`
@@ -80,7 +78,7 @@ Mark an unloaded branch with an empty `children` array, then update `items` insi
 - `Accordion`: use for stacked sections of content.
 - `Cascader`: use for choosing one hierarchical path across columns.
 
-Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit` · `SortableList` · `StaticTable` · `Timeline` · `TreeTable` · `VisuallyHidden` · `Waterfall`
+Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit` · `SortableList` · `StaticTable` · `Timeline` · `TreeTable` · `Waterfall`
 
 ## Parts
 

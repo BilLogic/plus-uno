@@ -20,6 +20,9 @@ import { loadFacts } from './ds-facts.mjs';
 
 export const TEMPLATES_FILE = 'design-system/agent-views/_templates.json';
 
+/** Groups for a part the `@/templates` barrel exports that is not a container (Table, until the code move). */
+export const NOT_CONTAINERS = new Set(['Data display']);
+
 /** The fields a row may carry: everything else comes from source. */
 const ROW_FIELDS = new Set(['group', 'name', 'use']);
 
@@ -65,16 +68,20 @@ export function checkTemplates(rows, { lookup, exists, required, pageOf }) {
 /** The section, with doc links relative to the folder the index is written in. */
 export function renderTemplates(rows, { from, lookup, pageOf }) {
   const link = (doc) => path.relative(from, doc).split(path.sep).join('/');
-  let out = `## Containers: start a page, section, card, table or overlay here\n\n`;
-  out += `A template is a shell that owns the frame (fill, pad, radius, elevation) and leaves you slots to fill. `;
+  let out = `## Containers: start a page, section, card or overlay here\n\n`;
+  out += `A container holds and arranges other components: it owns the frame (fill, pad, radius, elevation) and leaves you slots to fill. `;
   out += `Build a page or a container from these before writing a \`div\` with its own flex or grid. `;
   out += `Each one's props are on its page (linked) and in its source.\n\n`;
   out += `| Group | Name | Import | Reach for it when |\n|---|---|---|---|\n`;
   let group = null;
-  for (const r of rows) {
+  for (const r of rows.filter((row) => !NOT_CONTAINERS.has(row.group))) {
     const answer = lookup(r.name);
     out += `| ${r.group === group ? ' ' : r.group} | [\`${r.name}\`](${link(docOf(answer, r.name, pageOf))}) | \`${answer.import}\` | ${r.use} |\n`;
     group = r.group;
+  }
+  for (const r of rows.filter((row) => NOT_CONTAINERS.has(row.group))) {
+    const answer = lookup(r.name);
+    out += `\n[\`${r.name}\`](${link(docOf(answer, r.name, pageOf))}) (\`${answer.import}\`) is not a container: its job is showing data, so it sits under ${r.group}. ${r.use}\n`;
   }
   return `${out}\n`;
 }

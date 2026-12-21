@@ -173,7 +173,7 @@ describe('Page surface', () => {
 describe('Page reference screens', () => {
     const referenceSource = readFileSync(join(__dirname, 'ReferenceScreens.stories.jsx'), 'utf8');
 
-    it('keeps the reference screens out of the sidebar, so Containers/Page is one entry', () => {
+    it('keeps the reference screens out of the sidebar, so Components/Containers/Page is one entry', () => {
         const meta = referenceSource.slice(referenceSource.indexOf('export default'), referenceSource.indexOf('};', referenceSource.indexOf('export default')));
         expect(meta).toContain("'!dev'");
     });

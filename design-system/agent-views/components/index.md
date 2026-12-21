@@ -81,9 +81,9 @@ Names agents reach for that this system does not have, or has retired. Write the
 | `--ds-on-surface` | `--ds-text`, `--ds-text-subtle` |
 | `--size-element-*, --element-*` | `--pad-x-md`, `--stack-md`, `--radius-md` (retired; these are the commonest replacements, and check:ds-usage names the exact one for each old name) |
 
-## Containers: start a page, section, card, table or overlay here
+## Containers: start a page, section, card or overlay here
 
-A template is a shell that owns the frame (fill, pad, radius, elevation) and leaves you slots to fill. Build a page or a container from these before writing a `div` with its own flex or grid. Each one's props are on its page (linked) and in its source.
+A container holds and arranges other components: it owns the frame (fill, pad, radius, elevation) and leaves you slots to fill. Build a page or a container from these before writing a `div` with its own flex or grid. Each one's props are on its page (linked) and in its source.
 
 | Group | Name | Import | Reach for it when |
 |---|---|---|---|
@@ -91,14 +91,15 @@ A template is a shell that owns the frame (fill, pad, radius, elevation) and lea
 |   | [`Page`](../../src/templates/Page/Page.mdx) | `import { Page } from '@/templates';` | The content inside a Frame: a page header, then Sections on the 12-column grid. Three types: default, full width and reading. |
 | Blocks | [`Section`](../../src/templates/Section/Section.mdx) | `import { Section } from '@/templates';` | A span of the page grid under one heading: a header, a body, and an optional side, detail and footer. The header owns the title row, the views and the filters. |
 |   | [`Card`](../../src/templates/Card/Card.mdx) | `import { Card } from '@/templates';` | A container for one student, session, metric or other object, with slots for an image, header, body and footer. |
-|   | [`Table`](../../src/templates/Table/Table.mdx) | `import { Table } from '@/templates';` | How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state. |
 | Overlays | [`Modal`](../../src/templates/Modal/Modal.mdx) | `import { Modal } from '@/templates';` | A dialog for one task before anything else can happen, centered over a Blanket. Four types: Passive, Active, Acknowledge and Steps. |
 |   | [`Panel`](../../src/templates/Panel/Panel.mdx) | `import { Panel } from '@/templates';` | A full-height layer with no Blanket. Details floats over the right of the Page at every width; Notifications, the Inbox, sits at the start beside the Sidebar. Two types: Details and Notifications. Only the AI panel docks, as a Frame region. |
 |   | [`Popup`](../../src/templates/Popup/Popup.mdx) | `import { Popup } from '@/components';` | A floating layer that hangs off its trigger and closes on an outside click. Six types: menu, profile menu, select list, content, filter menu and stacked filter menu. |
 
+[`Table`](../../src/templates/Table/Table.mdx) (`import { Table } from '@/templates';`) is not a container: its job is showing data, so it sits under Data display. How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
+
 ## UI components (111)
 
-- [Accordion](../../src/components/layout-and-structure/Accordion/index.md)
+- [Accordion](../../src/components/text-and-data-display/Accordion/index.md)
 - [AiChat](../../src/components/ai/AiChat/index.md)
 - [AiIcon](../../src/components/ai/AiIcon/index.md)
 - [AiMessage](../../src/components/ai/AiMessage/index.md)
@@ -112,7 +113,7 @@ A template is a shell that owns the frame (fill, pad, radius, elevation) and lea
 - [Button](../../src/components/forms-and-inputs/Button/index.md)
 - [ButtonGroup](../../src/components/forms-and-inputs/ButtonGroup/index.md)
 - [Calendar](../../src/components/forms-and-inputs/Calendar/index.md)
-- [Carousel](../../src/components/layout-and-structure/Carousel/index.md)
+- [Carousel](../../src/components/text-and-data-display/Carousel/index.md)
 - [Cascader](../../src/components/forms-and-inputs/Cascader/index.md)
 - [ChangeTag](../../src/components/labels/ChangeTag/index.md)
 - [Checkbox](../../src/components/forms-and-inputs/Checkbox/index.md)
@@ -122,7 +123,7 @@ A template is a shell that owns the frame (fill, pad, radius, elevation) and lea
 - [Code](../../src/components/text-and-data-display/Code/index.md)
 - [CodeBlock](../../src/components/text-and-data-display/CodeBlock/index.md)
 - [ColorPicker](../../src/components/forms-and-inputs/ColorPicker/index.md)
-- [CommandMenu](../../src/components/overlays-and-layering/CommandMenu/index.md)
+- [CommandMenu](../../src/components/navigation/CommandMenu/index.md)
 - [Comment](../../src/components/forms-and-inputs/Comment/index.md)
 - [CompetencyTag](../../src/components/labels/CompetencyTag/index.md)
 - [CountTag](../../src/components/labels/CountTag/index.md)
@@ -177,12 +178,12 @@ A template is a shell that owns the frame (fill, pad, radius, elevation) and lea
 - [Range](../../src/components/forms-and-inputs/Range/index.md)
 - [Rating](../../src/components/forms-and-inputs/Rating/index.md)
 - [RichTextEditor](../../src/components/forms-and-inputs/RichTextEditor/index.md)
-- [ScrollBar](../../src/components/layout-and-structure/ScrollBar/index.md)
+- [ScrollBar](../../src/components/utilities/ScrollBar/index.md)
 - [SearchField](../../src/components/forms-and-inputs/SearchField/index.md)
 - [SectionMessage](../../src/components/messaging/SectionMessage/index.md)
 - [SegmentedControl](../../src/components/forms-and-inputs/SegmentedControl/index.md)
 - [Select](../../src/components/forms-and-inputs/Select/index.md)
-- [Separator](../../src/components/layout-and-structure/Separator/index.md)
+- [Separator](../../src/components/utilities/Separator/index.md)
 - [SettingRow](../../src/components/forms-and-inputs/SettingRow/index.md)
 - [Sidebar](../../src/components/navigation/Sidebar/index.md)
 - [Skeleton](../../src/components/loading/Skeleton/index.md)
@@ -203,11 +204,11 @@ A template is a shell that owns the frame (fill, pad, radius, elevation) and lea
 - [TimePicker](../../src/components/forms-and-inputs/TimePicker/index.md)
 - [Timeline](../../src/components/text-and-data-display/Timeline/index.md)
 - [Toggle](../../src/components/forms-and-inputs/Toggle/index.md)
-- [Tooltip](../../src/components/overlays-and-layering/Tooltip/index.md)
+- [Tooltip](../../src/components/messaging/Tooltip/index.md)
 - [Tree](../../src/components/text-and-data-display/Tree/index.md)
 - [TreeSelect](../../src/components/forms-and-inputs/TreeSelect/index.md)
 - [TreeTable](../../src/components/text-and-data-display/TreeTable/index.md)
-- [VisuallyHidden](../../src/components/text-and-data-display/VisuallyHidden/index.md)
+- [VisuallyHidden](../../src/components/utilities/VisuallyHidden/index.md)
 - [Waterfall](../../src/components/text-and-data-display/Waterfall/index.md)
 
 ## Before you finish

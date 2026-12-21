@@ -34,7 +34,7 @@ const TARGETS = [
     'design-system/src/components/labels/CountTag/CountTag.scss',
     'design-system/src/components/labels/Tag/Tag.scss',
     'design-system/src/templates/Modal/Modal.scss',
-    'design-system/src/components/overlays-and-layering/Tooltip/Tooltip.scss',
+    'design-system/src/components/messaging/Tooltip/Tooltip.scss',
 ];
 
 describe('form and remaining components read tier tokens, never primitives, fallbacks, or raw px/rem', () => {

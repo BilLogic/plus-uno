@@ -12,7 +12,7 @@ Also asked as: summary card, object card.
 
 **Import:** `import { Card } from '@/templates';`
 
-**Used in:** Card (`ds guide card`); Section (`ds guide section`); Table (`ds guide table`)
+**Used in:** Card (`ds guide card`); Section (`ds guide section`)
 
 **Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Forms (`ds guide forms`); Overflow (`ds guide overflow`)
 

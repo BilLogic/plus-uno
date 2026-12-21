@@ -4,7 +4,7 @@ import { useAgentLayer } from '@/lib/agentLayer';
 import { resolveLegacyProps } from '@/lib/legacyProps';
 import { devWarn } from '../../../lib/devWarn';
 import CountTag from '../CountTag';
-import Tooltip from '../../overlays-and-layering/Tooltip';
+import Tooltip from '../../messaging/Tooltip';
 import { useIsTruncated } from '../../../lib/useIsTruncated';
 import Icon from '../../images-and-icons/Icon';
 import './Tag.scss';

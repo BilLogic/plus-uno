@@ -24,7 +24,7 @@ test('brief-shaped list, queue, review and detail queries return reference stori
     assert.ok(reference, query);
     assert.equal(reference.name, query.includes('detail') ? 'Detail with panel' : 'List with filters');
     assert.match(reference.file, /ReferenceScreens\.stories\.jsx$/);
-    assert.match(reference.url, /\/storybook\/\?path=\/story\/containers-page-reference-screens--/);
+    assert.match(reference.url, /\/storybook\/\?path=\/story\/components-containers-page-reference-screens--/);
     assert.match(render('find', result), /reference.*ReferenceScreens\.stories\.jsx#/);
     assert.match(render('find', result), /https:\/\/plus-uno.netlify.app\/storybook/);
   }

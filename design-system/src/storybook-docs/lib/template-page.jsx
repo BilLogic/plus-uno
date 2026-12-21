@@ -145,7 +145,7 @@ TypeCard.propTypes = {
     title: PropTypes.string.isRequired,
     /** The width the story lays out at, when the type needs more than the shared stage (a Frame docks its Sidebar from 1024 of its own width, inside the window's border). */
     stage: PropTypes.number,
-    /** A same-page anchor (`#list`) or a docs id (`containers-frame`): the thumbnail and title link to that live example or page. */
+    /** A same-page anchor (`#list`) or a docs id (`components-containers-frame`): the thumbnail and title link to that live example or page. */
     to: PropTypes.string,
     /** A CSS aspect ratio (`16 / 10`) that crops every thumbnail to one height. */
     thumbRatio: PropTypes.string,

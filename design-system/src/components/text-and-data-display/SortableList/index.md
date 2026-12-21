@@ -44,7 +44,7 @@ Write concise labels that scan quickly while dragging or counting positions.
 - `TagInput`: to reorder options where people pick them.
 - `DynamicTable`: to sort rows by a column.
 
-Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit` · `StaticTable` · `Timeline` · `Tree` · `TreeTable` · `VisuallyHidden` · `Waterfall`
+Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit` · `StaticTable` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 

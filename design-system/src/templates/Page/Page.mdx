@@ -35,15 +35,15 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 <Meta of={PageStories} tags={['dev']} />
 
 <DocsLanding
-    page="containers-page"
+    page="components-containers-page"
     eyebrow="Container"
     title="Page"
     purpose="The content inside a Frame: a page header, then Sections on the 12-column grid. Three types: default, full width and reading."
     links={{
         label: 'Uses',
         items: [
-            { title: 'Section', href: './?path=/docs/containers-section--docs' },
-            { title: 'Card', href: './?path=/docs/containers-card--docs' },
+            { title: 'Section', href: './?path=/docs/components-containers-section--docs' },
+            { title: 'Card', href: './?path=/docs/components-containers-card--docs' },
         ],
     }}
 />
@@ -178,7 +178,7 @@ The outline keeps a page's headings in one order, so a reader and assistive tech
     <DsCanvasQuiet of={HeadingOutlineStories.PageSectionSubsection} />
 </DocsCanvasShell>
 
-Use one h1 per page. Each Section opens with an h2, and a subsection inside it with an h3. Do not skip a level to get a different size: the size follows from the level. Container titles keep their own sizes on their templates: <DocsLink id="containers-card">Card</DocsLink>, <DocsLink id="containers-modal">Modal</DocsLink> and <DocsLink id="containers-popup">Popup</DocsLink>.
+Use one h1 per page. Each Section opens with an h2, and a subsection inside it with an h3. Do not skip a level to get a different size: the size follows from the level. Container titles keep their own sizes on their templates: <DocsLink id="components-containers-card">Card</DocsLink>, <DocsLink id="components-containers-modal">Modal</DocsLink> and <DocsLink id="components-containers-popup">Popup</DocsLink>.
 
 ### Group labels
 
@@ -246,7 +246,7 @@ A menu's label names a group, and a table's labels are column headers. Neither j
 
 Use Page for the content of every default Frame. It carries the page header, the one h1, and the Sections under it. The default type caps the grid at 1232; full width is for a page that fills the window, such as chat, a board or a wide table; reading caps it at 864 for text people read through.
 
-A Section shows its title row when the page, or the active page tab, holds several Sections, or when the Section has actions; the title then names the collection. A page or tab with one Section and no actions hides that Section's title (`isTitleHidden`). See <DocsLink id="containers-section">Section</DocsLink>.
+A Section shows its title row when the page, or the active page tab, holds several Sections, or when the Section has actions; the title then names the collection. A page or tab with one Section and no actions hides that Section's title (`isTitleHidden`). See <DocsLink id="components-containers-section">Section</DocsLink>.
 
 </div>
 
@@ -388,9 +388,9 @@ Which tier a message belongs to: the <DocsLink id="patterns-notifications">Notif
 
 ## Related
 
-- <DocsLink id="containers-frame">Frame</DocsLink>: use when deciding which type the page sits in.
-- <DocsLink id="containers-section">Section</DocsLink>: use when a region needs its own heading, views or detail.
-- <DocsLink id="containers-card">Card</DocsLink>: use when one object has a shape already agreed, or a checklist is built.
+- <DocsLink id="components-containers-frame">Frame</DocsLink>: use when deciding which type the page sits in.
+- <DocsLink id="components-containers-section">Section</DocsLink>: use when a region needs its own heading, views or detail.
+- <DocsLink id="components-containers-card">Card</DocsLink>: use when one object has a shape already agreed, or a checklist is built.
 - <DocsLink id="patterns-overview">Patterns</DocsLink>: use when deciding where a breadcrumb or a tab belongs (Navigation), or choosing the StatusTag beside the title (Indicators).
 
 </div>

@@ -12,7 +12,7 @@ import GenerativeBorder from '../GenerativeBorder';
 import TriggerList from './TriggerList';
 import FileItem from '../../forms-and-inputs/FileItem';
 import Tag from '../../labels/Tag';
-import VisuallyHidden from '../../text-and-data-display/VisuallyHidden';
+import VisuallyHidden from '../../utilities/VisuallyHidden';
 import SkillIcon from './SkillIcon';
 import './PromptInput.scss';
 

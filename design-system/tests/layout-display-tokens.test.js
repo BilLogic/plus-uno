@@ -31,7 +31,7 @@ const TARGETS = [
     { file: 'design-system/src/components/forms-and-inputs/Comment/Comment.scss' },
     { file: 'design-system/src/components/messaging/Spotlight/Spotlight.scss' },
     { file: 'design-system/src/components/status-indicators/ProgressTracker/ProgressTracker.scss' },
-    { file: 'design-system/src/components/layout-and-structure/Carousel/Carousel.scss', allowContainerQuery: true },
+    { file: 'design-system/src/components/text-and-data-display/Carousel/Carousel.scss', allowContainerQuery: true },
 ];
 
 describe('layout and display components read tier tokens, never primitives or raw px/rem', () => {

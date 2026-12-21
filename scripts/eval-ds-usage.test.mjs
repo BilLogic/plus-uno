@@ -2064,7 +2064,7 @@ test('code-only: nothing in the copy points at a template page, a pattern page o
   const scan = danglingPointers(c['code-only'], c.control, { counted: (f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f) });
   assert.deepEqual(scan.left, [], 'nothing in the copy points at a page that is not there');
   assert.ok(scan.removed.length > 50 && scan.removed.every((f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f)), 'the removed files read are the two layers');
-  assert.ok(scan.ids.includes('containers-page') && scan.ids.includes('patterns-forms'), 'the Storybook ids of both layers are checked');
+  assert.ok(scan.ids.includes('components-containers-page') && scan.ids.includes('patterns-forms'), 'the Storybook ids of both layers are checked');
 });
 
 test('neighboring rungs differ in contents only where a cut took out that layer\'s pointer or text: nothing in a lower rung is new', () => {
@@ -2132,7 +2132,7 @@ test('essentials: the template docs, the Flows and the pattern docs are gone fro
   const scan = danglingPointers(c.essentials, c['with-flows'], { counted: (f) => TEMPLATE_DOC_PATHS(f) || PATTERN_DOC_PATHS(f) });
   assert.deepEqual(scan.left, [], 'nothing in the copy points at a page that is not there');
   for (const t of ['templates', 'frame', 'patterns', 'forms', 'filtering', 'common-actions', 'ai-suggests-you-decide']) assert.ok(scan.goneTopics.includes(t), t);
-  assert.ok(scan.ids.includes('containers-page') && scan.ids.includes('patterns-forms'), 'the Storybook ids of both layers are checked');
+  assert.ok(scan.ids.includes('components-containers-page') && scan.ids.includes('patterns-forms'), 'the Storybook ids of both layers are checked');
 
   const lookup = createLookup(c.essentials);
   // What the lookup sends names none of it: the guide with no argument, the instructions, each tool's text.
@@ -2225,7 +2225,7 @@ test('templates-flows: the template docs, the reference screens and the Flows st
   assert.match(agents, /a screen starts from a container, built in stages/);
   assert.doesNotMatch(agents, /each choice from its pattern/);
   const overview = copyFile(c['templates-flows'], 'design-system/guidelines/overview.md');
-  assert.match(overview, /\*\*Template\*\*/);
+  assert.match(overview, /\*\*Container\*\*/);
   assert.doesNotMatch(overview, /\*\*(?:\d\. )?Blocks\*\*[^\n]*(?:Filtering, Search|governs)|ds guide <pattern>|PatternsOverview/);
   const componentsIndex = copyFile(c['templates-flows'], 'design-system/agent-views/components/index.md');
   assert.match(componentsIndex, /^## Containers: start a page/m, 'the Containers table stays');
@@ -2728,7 +2728,10 @@ test('every arm but code-all is byte-identical to what the eval prepared before:
       // The one deliberate difference: the OpenAI CLI builder is answer-key material too, so the copies drop it as well.
       const engineStrip = ['scripts/lib/codex-agent.mjs', 'scripts/lib/codex-agent.test.mjs'];
       assert.deepEqual(files, listCopy(then).filter((rel) => !engineStrip.includes(rel)), `${arm}: the same files`);
-      const differing = files.filter((rel) => !fs.readFileSync(path.join(now, rel)).equals(fs.readFileSync(path.join(then, rel))));
+      // The other deliberate difference: the build stages were renamed Container, Blocks, ..., so this module's stage cut
+      // matches INDEX.md and SETUP.md where the previous module's "Template, Blocks" cut no longer does. Drop once main has this module.
+      const renamedStages = ['INDEX.md', 'SETUP.md'];
+      const differing = files.filter((rel) => !renamedStages.includes(rel) && !fs.readFileSync(path.join(now, rel)).equals(fs.readFileSync(path.join(then, rel))));
       assert.deepEqual(differing, [], `${arm}: the same bytes`);
     }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -2779,7 +2782,7 @@ function unresolvedImports(root) {
 /** The lookup's entry points and the guidance files the harness cut leaves, which a `code-all` copy does not hold. */
 const CODE_ALL_GONE = ['scripts/ds.mjs', 'scripts/ds-mcp.mjs', 'scripts/lib/ds-lookup.mjs', 'scripts/lib/ds-mcp-server.mjs', 'netlify/functions/ds-mcp/index.mjs', 'agents/uno-bot/harness-bundle.md', 'agents/reviewers/ds-lens.md', 'docs/connectors/ds-mcp.md'];
 /** What a doc says that points at a Flow, a template or pattern doc, the lookup, or a house rule. */
-const CODE_ALL_GUIDANCE = new RegExp(`${FLOW_MENTION.source}|design-system/src/(?:flows|templates)\\b|agent-views/(?:templates|patterns|flows)\\b|storybook-docs/(?:templates|patterns)\\b|TemplatesOverview|PatternsOverview|\\bds_(?:find|guide)\\b|Governed by|DS-knowledge-is-law|no-duplicate-components|read-source-first|no-hallucinated-props|FA-Free-only|PLUS-components-first|tokens-over-literals|no-deep-imports|templates-first|Figma-registries-are-law`, 'i');
+const CODE_ALL_GUIDANCE = new RegExp(`${FLOW_MENTION.source}|design-system/src/(?:flows|templates)\\b|agent-views/(?:templates|patterns|flows)\\b|storybook-docs/(?:templates|patterns)\\b|TemplatesOverview|PatternsOverview|\\bds_(?:find|guide)\\b|Governed by|DS-knowledge-is-law|no-duplicate-components|read-source-first|no-hallucinated-props|FA-Free-only|PLUS-components-first|tokens-over-literals|no-deep-imports|containers-first|Figma-registries-are-law`, 'i');
 const DS_TESTS = 'design-system/tests/';
 /** What a `code-all` copy holds that the arm does not allow, one line each. `tests` are the files a `code-only` copy holds under `design-system/tests`. */
 function codeAllLeaks(root, { task, tests }) {

@@ -12,7 +12,7 @@ describe('HeroCard', () => {
   });
 
   it('draws no text', () => {
-    render(<HeroCard page="containers-page" />);
+    render(<HeroCard page="components-containers-page" />);
     const card = screen.getByRole('img');
     expect(document.createTreeWalker(card, NodeFilter.SHOW_TEXT).nextNode()).toBeNull();
   });

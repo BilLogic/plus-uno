@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { useAgentLayer } from '@/lib/agentLayer';
-import VisuallyHidden from '@/components/text-and-data-display/VisuallyHidden';
+import VisuallyHidden from '@/components/utilities/VisuallyHidden';
 import Icon from '../../images-and-icons/Icon';
 import './Link.scss';
 

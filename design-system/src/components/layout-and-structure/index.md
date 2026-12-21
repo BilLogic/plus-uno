@@ -2,35 +2,19 @@
 
 # Layout and structure
 
-5 components. Each row links to the generated facts; the three columns after it are the
+1 component. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[Accordion](Accordion/index.md)** — Use `Accordion` when a page carries several long, independent sections and only one of them matters at a time — a settings page, a FAQ, the optional detail under a form. Each item is collapsed until asked for, so the page keeps its shape and the headers stay a readable index of what is there.
-  - For switching between alternative views of the same content, use `Tabs`.
-- **[Carousel](Carousel/index.md)** — Use `Carousel` for a few equal panels a person is invited to look through: what is new, a short tour, a handful of featured items. Every slide but one is hidden at any moment, so nothing a person must read or act on belongs in it.
-  - For switching between alternative views of the same content, use `Tabs`.
-  - For a short guided tour of a new feature, use `Spotlight`.
 - **[PageHeader](PageHeader/index.md)** — Use `PageHeader` once per page layout, at the top of the Page container's body, to carry the page's title and primary action or page-level actions. A page that is one form has none: its page-level Section header is the title (Forms). Pass a `Breadcrumb` in `breadcrumbs` above the title, page-level controls in `actions` at the end of the title row, and `Tabs` or a filter bar in `bottomBar` below it. `disableTitleStyles` lets a custom node such as `InlineEdit` replace the default heading wrapper.
   - For a heading inside a region of the page rather than the page itself, use `Heading`.
-- **[ScrollBar](ScrollBar/index.md)** — Use `ScrollBar` when a region has to scroll inside a page that does not — a long list in a fixed panel, a wide table in a narrow column. It caps the height, turns on overflow, and applies the design system's thin scrollbar so the region does not draw the platform's default one.
-  - For a long list that should page rather than scroll, use `Pagination`.
-  - For content the user opens rather than scrolls past, use `Accordion`.
-- **[Separator](Separator/index.md)** — Use `Separator` between two groups of content when space alone does not keep them apart. The Log in card uses it, with the word "or", between the log in buttons and Try a demo.
-  - For groups that each have a title, use `Section` or `Card`; the title and space already separate them.
-  - For lines between the rows of a list or table, use the lines `Accordion`, `SettingRow` and `Table` draw themselves.
-  - For groups of rows in a menu, use the line a `DropdownMenu` section draws itself.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [Accordion](Accordion/index.md) | 13 | ✅ | ✅ | ✅ |
-| [Carousel](Carousel/index.md) | 15 | ✅ | ✅ | ✅ |
 | [PageHeader](PageHeader/index.md) | 8 | ✅ | ✅ | ✅ |
-| [ScrollBar](ScrollBar/index.md) | 7 | ✅ | ✅ | ✅ |
-| [Separator](Separator/index.md) | 4 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 5/5 (100%) · Correct/incorrect 5/5 (100%) · Accessibility 5/5 (100%)
+**Authored coverage:** When to use 1/1 (100%) · Correct/incorrect 1/1 (100%) · Accessibility 1/1 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

@@ -4,7 +4,7 @@
  *
  *   docsIndex(root)       { [docsId]: Set<slug> }  every MDX page's docs id and heading slugs
  *   crossLinksIn(text)    [{ id, anchor, line }]   the docs links a page writes
- *   deadCrossLinks(root)  { failures, count }      links into Containers/ or Patterns/ that land nowhere
+ *   deadCrossLinks(root)  { failures, count }      links into Components/Containers/ or Patterns/ that land nowhere
  *
  * Read statically, with no Storybook build, so it runs in check:harness:
  *
@@ -26,7 +26,7 @@ import { pagesUnder } from './docs-page.mjs';
 import { readStorybookPage } from './storybook-pages.mjs';
 
 /** The roots whose pages are all MDX, so every link into them can be resolved from source. */
-export const CHECKED_ROOTS = ['containers-', 'patterns-'];
+export const CHECKED_ROOTS = ['components-containers-', 'patterns-'];
 
 const LINK = /path=\/docs\/([a-z0-9][a-z0-9-]*--docs)(?:#([a-z0-9][a-z0-9-]*))?/g;
 
@@ -61,7 +61,7 @@ export function crossLinksIn(text) {
   return [...text.matchAll(LINK)].map((m) => ({ id: m[1], anchor: m[2] ?? null, line: lineAt(m.index) }));
 }
 
-/** Links into Containers/ or Patterns/ whose page or heading does not exist. */
+/** Links into Components/Containers/ or Patterns/ whose page or heading does not exist. */
 export function deadCrossLinks(root) {
   const index = docsIndex(root);
   const failures = [];

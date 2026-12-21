@@ -32,13 +32,13 @@ Stays in-lens: product intent belongs to uno-lens, accessibility to a11y-lens.
 
 `rule or guideline ID · severity · file:line · what to change · re-entry point`
 
-- **Rule or guideline ID**: a checker rule (`ds/no-deep-import`), an `AGENTS.md` hard-rule name (`templates-first`), or a guideline path with its section.
+- **Rule or guideline ID**: a checker rule (`ds/no-deep-import`), an `AGENTS.md` hard-rule name (`containers-first`), or a guideline path with its section.
 - **Severity**: graded on `skills/uno-review/references/method.md` § Findings & severity, which also says how the checker's levels map.
 - **What to change**: for an escape, the checker's `fix`; for judgement, the component, container, pattern or guideline to use instead.
 - **Re-entry point**: where in `skills/uno-prototype` the fix belongs (method.md § Verdict & re-entry).
 
 ## Conventions it obeys
 
-- `AGENTS.md` § Hard rules, by name. The checker enforces `DS-knowledge-is-law`, `no-deep-imports`, `no-hallucinated-props`, `tokens-over-literals` and `FA-Free-only` for consumer code; this lens's judgement covers `templates-first`, `PLUS-components-first`, `no-duplicate-components`, `read-source-first`, `Storybook-validation` and `no-hand-edited-generated-files`.
+- `AGENTS.md` § Hard rules, by name. The checker enforces `DS-knowledge-is-law`, `no-deep-imports`, `no-hallucinated-props`, `tokens-over-literals` and `FA-Free-only` for consumer code; this lens's judgement covers `containers-first`, `PLUS-components-first`, `no-duplicate-components`, `read-source-first`, `Storybook-validation` and `no-hand-edited-generated-files`.
 - Rules for each escape: `docs/engineering/ds-usage-rules.md`.
 - Scored by: `docs/evals/rubrics/uno-review.md` (recall/precision on the golden defect set)

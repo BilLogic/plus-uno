@@ -8,7 +8,7 @@ Also asked as: title, headline.
 
 **Import:** `import { Heading } from '@/components';`
 
-**Used in:** Card (`ds guide card`); Page (`ds guide page`); Section (`ds guide section`); Table (`ds guide table`)
+**Used in:** Card (`ds guide card`); Page (`ds guide page`); Section (`ds guide section`)
 
 **Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Empty (`ds guide empty`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Navigation (`ds guide navigation`)
 
@@ -70,7 +70,7 @@ Don't: The default ink on a dark ground, which barely reads.
 - `PageHeader`: use when rendering a page's top title row, which uses `Heading` by default.
 - Typography: use when checking the heading scale and document outline rules.
 
-Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `InlineEdit` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `TreeTable` · `VisuallyHidden` · `Waterfall`
+Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `InlineEdit` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 

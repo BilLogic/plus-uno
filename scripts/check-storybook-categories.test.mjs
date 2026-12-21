@@ -230,8 +230,8 @@ test('the roots run Components, Containers, Patterns and Screens before Flows, w
 
 test('a container page and a pattern page in their own roots are green', () => {
   const root = fixture({
-    'design-system/src/templates/Frame/Frame.stories.jsx': story('Containers/Frame'),
-    'design-system/src/storybook-docs/templates/Overview.mdx': '<Meta title="Containers/Overview" />\n',
+    'design-system/src/templates/Frame/Frame.stories.jsx': story('Components/Containers/Frame'),
+    'design-system/src/storybook-docs/templates/Overview.mdx': '<Meta title="Components/Containers/Overview" />\n',
     'design-system/src/storybook-docs/patterns/Overview.mdx': '<Meta title="Patterns/Overview" />\n',
   });
   assert.deepEqual(messages(root), []);
@@ -240,7 +240,7 @@ test('a container page and a pattern page in their own roots are green', () => {
 test('a container page titled under Patterns, or a pattern page under Containers, goes red', () => {
   const root = fixture({
     'design-system/src/templates/Frame/Frame.stories.jsx': story('Patterns/Frame'),
-    'design-system/src/storybook-docs/patterns/Filtering.mdx': '<Meta title="Containers/Filtering" />\n',
+    'design-system/src/storybook-docs/patterns/Filtering.mdx': '<Meta title="Components/Containers/Filtering" />\n',
   });
   const found = messages(root);
   assert.ok(found.some((m) => m.includes('Frame.stories.jsx') && m.includes('belongs under "Containers"')));
@@ -249,7 +249,7 @@ test('a container page titled under Patterns, or a pattern page under Containers
 
 test('a page under a root with no source folder listed for it goes red', () => {
   const root = fixture({
-    'design-system/src/somewhere/Loose.mdx': '<Meta title="Containers/Loose" />\n',
+    'design-system/src/somewhere/Loose.mdx': '<Meta title="Components/Containers/Loose" />\n',
   });
   assert.ok(messages(root).some((m) => m.includes('Loose.mdx') && m.includes('not under a source folder listed for "Containers"')));
 });
@@ -467,7 +467,7 @@ test('a page under a root the sidebar sort does not list goes red', () => {
 test('a Flows page outside the flows source folder, and a flows-folder page outside Flows, go red', () => {
   const root = fixture({
     'design-system/src/somewhere/Loose.mdx': phaseFlowPage,
-    'design-system/src/flows/Stray.mdx': '<Meta title="Containers/Stray" />\n',
+    'design-system/src/flows/Stray.mdx': '<Meta title="Components/Containers/Stray" />\n',
   });
   const found = messages(root);
   assert.ok(found.some((m) => m.includes('Loose.mdx') && m.includes('not under a source folder listed for "Flows"')));

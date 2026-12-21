@@ -8,7 +8,7 @@ Also asked as: no data, zero state, blank slate.
 
 **Import:** `import { EmptyState } from '@/components';`
 
-**Used in:** Section (`ds guide section`); Table (`ds guide table`)
+**Used in:** Section (`ds guide section`)
 
 **Governed by:** Empty (`ds guide empty`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Notifications (`ds guide notifications`); Search (`ds guide search`)
 
@@ -106,7 +106,7 @@ Don't: An EmptyState under a Static table with an empty body.
 - `Illustration`: use when placing a PLUS character in the `image` slot.
 - Empty: use when choosing empty and error states across pages, sections and tables.
 
-Same group: `Banner` · `Dialog` · `Flag` · `InlineMessage` · `NotificationItem` · `SectionMessage` · `Spotlight`
+Same group: `Banner` · `Dialog` · `Flag` · `InlineMessage` · `NotificationItem` · `SectionMessage` · `Spotlight` · `Tooltip`
 
 ## Parts
 

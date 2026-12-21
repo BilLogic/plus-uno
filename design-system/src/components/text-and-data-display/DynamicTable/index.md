@@ -8,7 +8,7 @@ Also asked as: data table, interactive table.
 
 **Import:** `import { DynamicTable } from '@/components';`
 
-**Used in:** Section (`ds guide section`); Table (`ds guide table`)
+**Used in:** Section (`ds guide section`)
 
 **Governed by:** Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Overflow (`ds guide overflow`); Search (`ds guide search`)
 
@@ -107,7 +107,7 @@ Don't: The whole list loaded to page on the screen, when it is thousands of rows
 - Table: use when choosing between Static, Dynamic and Tree tables.
 - Section: use when placing search, filters and actions in the toolbar above the table; selected rows never change it.
 
-Same group: `Code` · `CodeBlock` · `Facts` · `Heading` · `InlineEdit` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `TreeTable` · `VisuallyHidden` · `Waterfall`
+Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `Facts` · `Heading` · `InlineEdit` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Widths
 

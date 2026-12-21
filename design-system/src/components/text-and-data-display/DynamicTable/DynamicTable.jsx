@@ -5,7 +5,7 @@ import Pagination from '@/components/navigation/Pagination';
 import Select from '@/components/forms-and-inputs/Select';
 import Spinner from '@/components/loading/Spinner';
 import Checkbox from '@/components/forms-and-inputs/Checkbox';
-import VisuallyHidden from '@/components/text-and-data-display/VisuallyHidden';
+import VisuallyHidden from '@/components/utilities/VisuallyHidden';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import HeadCell from '../Table/HeadCell';
 import TableBulkActions from '../Table/TableBulkActions';

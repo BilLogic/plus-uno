@@ -10,7 +10,7 @@ Also asked as: page template, page shell, page layout, full page, new page, surf
 
 **Import:** `import { Frame } from '@/templates';`
 
-**Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Page (`ds guide page`); Panel (`ds guide panel`); Table (`ds guide table`)
+**Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Page (`ds guide page`); Panel (`ds guide panel`)
 
 **Governed by:** Common actions (`ds guide common-actions`); Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`)
 

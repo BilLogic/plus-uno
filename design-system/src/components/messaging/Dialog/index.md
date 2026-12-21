@@ -123,7 +123,7 @@ Don't: Render a bare `Dialog` over page content on your own.
 - `Modal` container: use when the `Dialog` must sit on a Blanket with portal, focus trap, Escape and scroll lock.
 - `FooterActions`: use when placing three actions or a leading action across the Dialog's four-track footer slot.
 
-Same group: `Banner` · `EmptyState` · `Flag` · `InlineMessage` · `NotificationItem` · `SectionMessage` · `Spotlight`
+Same group: `Banner` · `EmptyState` · `Flag` · `InlineMessage` · `NotificationItem` · `SectionMessage` · `Spotlight` · `Tooltip`
 
 ## Parts
 

@@ -203,14 +203,14 @@ test('each Library row exposes href (null when unlinked) and tier-aware links fo
     { name: 'Orphan', tier: 'pattern', events: { change: { transition: 'Swap content in place', appearance: 'appearance.fast' } } },
   ];
   const links = {
-    'template:Popup': '?path=/docs/containers-popup--docs#motion',
+    'template:Popup': '?path=/docs/components-containers-popup--docs#motion',
     'component:Popup': '?path=/docs/components-overlays-and-layering-popup--docs#motion',
   };
   const rows = motionLibraryOf(shared, links);
   assert.deepEqual(
     rows.map((r) => ({ tier: r.tier, name: r.name, href: r.href })),
     [
-      { tier: 'template', name: 'Popup', href: '?path=/docs/containers-popup--docs#motion' },
+      { tier: 'template', name: 'Popup', href: '?path=/docs/components-containers-popup--docs#motion' },
       { tier: 'pattern', name: 'Orphan', href: null },
       { tier: 'component', name: 'Popup', href: '?path=/docs/components-overlays-and-layering-popup--docs#motion' },
     ],
@@ -220,11 +220,11 @@ test('each Library row exposes href (null when unlinked) and tier-aware links fo
 test('the live Library links shared template/component names to their own pages and sets null where absent', () => {
   const live = motionLibraryOf();
   const find = (tier, name) => live.find((r) => r.tier === tier && r.name === name);
-  assert.equal(find('template', 'Panel').href, '?path=/docs/containers-panel--docs#motion');
+  assert.equal(find('template', 'Panel').href, '?path=/docs/components-containers-panel--docs#motion');
   assert.equal(find('component', 'Panel'), undefined);
-  assert.equal(find('template', 'Popup').href, '?path=/docs/containers-popup--docs#motion');
+  assert.equal(find('template', 'Popup').href, '?path=/docs/components-containers-popup--docs#motion');
   assert.equal(find('component', 'Popup').href, '?path=/docs/components-overlays-and-layering-popup--docs#motion');
-  assert.equal(find('template', 'Blanket').href, '?path=/docs/containers-modal--docs#blanket-motion');
+  assert.equal(find('template', 'Blanket').href, '?path=/docs/components-containers-modal--docs#blanket-motion');
   assert.equal(find('component', 'Sidebar').href, '?path=/docs/components-navigation-navigation-system-navigation-system--docs#motion');
   assert.equal(find('pattern', 'Errors').href, '?path=/docs/patterns-states-errors--docs#motion');
 });

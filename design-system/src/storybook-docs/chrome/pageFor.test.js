@@ -17,7 +17,7 @@ describe('pageFor: the browser bar names the page a story shows', () => {
     });
 
     it('falls back to the app itself for a story with no known page', () => {
-        for (const storyTitle of ['Containers/Frame', 'Flows/Onboarding/Employment & Access/Journey', 'Screens', 'Screens/Overview', '', undefined]) {
+        for (const storyTitle of ['Components/Containers/Frame', 'Flows/Onboarding/Employment & Access/Journey', 'Screens', 'Screens/Overview', '', undefined]) {
             expect(pageFor(storyTitle), String(storyTitle)).toEqual({ title: '', path: '/app' });
         }
     });
@@ -26,6 +26,6 @@ describe('pageFor: the browser bar names the page a story shows', () => {
         const storyTitle = 'Screens/Admin/Tutors/Detail';
         expect(pageFor(storyTitle, { browserPage: { title: 'Ada Park' } })).toEqual({ title: 'Ada Park', path: '/app/admin/tutors' });
         expect(pageFor(storyTitle, { browserPage: { path: '/app/admin/tutors/ada-park' } })).toEqual({ title: 'Tutors', path: '/app/admin/tutors/ada-park' });
-        expect(pageFor('Containers/Frame', { browserPage: { title: 'Students', path: '/app/students' } })).toEqual({ title: 'Students', path: '/app/students' });
+        expect(pageFor('Components/Containers/Frame', { browserPage: { title: 'Students', path: '/app/students' } })).toEqual({ title: 'Students', path: '/app/students' });
     });
 });

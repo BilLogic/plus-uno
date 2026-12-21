@@ -52,6 +52,6 @@ describe('Content pages', () => {
         for (const id of ['flag', 'section-message', 'inline-message', 'banner', 'empty-state', 'spotlight']) {
             expect(text).toContain(`components-messaging-${id}`);
         }
-        expect(text).toContain('containers-modal');
+        expect(text).toContain('components-containers-modal');
     });
 });

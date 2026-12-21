@@ -43,7 +43,7 @@ test('a template the facts hold and the list leaves out fails', () => {
 
 test('rendering takes the import line and the doc from the facts', () => {
   const out = renderTemplates([row('Frame', 'Templates'), row('Card')], { from: 'design-system/agent-views/components', lookup, pageOf: () => null });
-  assert.match(out, /^## Containers: start a page, section, card, table or overlay here/m);
+  assert.match(out, /^## Containers: start a page, section, card or overlay here/m);
   assert.match(out, /\| Templates \| \[`Frame`\]\(\.\.\/\.\.\/\.\.\/p\/Frame\.mdx\) \| `import \{ Frame \} from '@\/templates';` \| x \|/);
   assert.match(out, /\| Card \| \[`Card`\]/);
 });
@@ -60,12 +60,12 @@ test('rows of one group print the group once, and a template whose facts say com
   assert.match(out, /\|\s+\| \[`Popup`\]\(\.\.\/\.\.\/src\/templates\/Popup\/Popup\.mdx\)/);
 });
 
-test('each committed row reads as its template page first line, and the groups are the three layers', async () => {
+test('each committed row reads as its page first line, and the groups are the three container groups plus Data display', async () => {
   const { readTemplates } = await import('./templates-index.mjs');
   const fs = await import('node:fs');
   const rows = readTemplates(REPO_ROOT);
   assert.deepEqual(rows.map((r) => r.name), ['Frame', 'Page', 'Section', 'Card', 'Table', 'Modal', 'Panel', 'Popup']);
-  assert.deepEqual([...new Set(rows.map((r) => r.group))], ['Shell', 'Blocks', 'Overlays']);
+  assert.deepEqual([...new Set(rows.map((r) => r.group))], ['Shell', 'Blocks', 'Data display', 'Overlays']);
   for (const r of rows) {
     const mdx = fs.readFileSync(path.join(REPO_ROOT, `design-system/src/templates/${r.name}/${r.name}.mdx`), 'utf8');
     const purpose = mdx.match(/purpose="([^"]+)"/)?.[1];

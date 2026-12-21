@@ -142,7 +142,7 @@ Two types, picked by what the layer holds.
 
 <ComponentExample of={S.Flipped} title="Flipped" description="With no room below, the layer opens above." />
 
-<ComponentExample of={S.Loading} title="Loading" description={<>One row: <DocsLink id="containers-panel">Loading</DocsLink>.</>} />
+<ComponentExample of={S.Loading} title="Loading" description={<>One row: <DocsLink id="components-containers-panel">Loading</DocsLink>.</>} />
 
 ## Sizes
 

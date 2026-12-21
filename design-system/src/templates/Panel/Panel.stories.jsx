@@ -34,8 +34,8 @@ const settledLayout = (Story) => <MotionPreferenceContext.Provider value><Story 
 
 export default {
     decorators: [settledLayout],
-    // The page's figures and tests: `!dev` keeps them out of the sidebar. Panel.mdx attaches to this meta, so the page is Containers/Panel.
-    title: 'Containers/Panel',
+    // The page's figures and tests: `!dev` keeps them out of the sidebar. Panel.mdx attaches to this meta, so the page is Components/Containers/Panel.
+    title: 'Components/Containers/Panel',
     component: PanelContainer,
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'padded' },

@@ -13,7 +13,7 @@ import DropdownMenu, { ButtonItem } from '../../forms-and-inputs/DropdownMenu';
 import Icon from '../../images-and-icons/Icon';
 import IconButton from '../../forms-and-inputs/IconButton';
 import Logo from '../../images-and-icons/Logo';
-import Tooltip from '../../overlays-and-layering/Tooltip';
+import Tooltip from '../../messaging/Tooltip';
 import { useSidebarControl } from '@/lib/sidebarControl';
 import { warnRenamed } from '@/lib/legacyProps';
 import SidebarAccount, { ACCOUNT_ROLES } from './SidebarAccount';

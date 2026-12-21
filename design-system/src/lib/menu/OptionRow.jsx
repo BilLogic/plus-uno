@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import Tooltip from '@/components/overlays-and-layering/Tooltip/Tooltip';
+import Tooltip from '@/components/messaging/Tooltip/Tooltip';
 import { useIsTruncated } from '@/lib/useIsTruncated';
 import Icon from '@/components/images-and-icons/Icon';
 import './OptionRow.scss';

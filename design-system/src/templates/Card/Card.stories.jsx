@@ -86,7 +86,7 @@ function CardRowsDemo() {
 }
 
 export default {
-    title: 'Containers/Card',
+    title: 'Components/Containers/Card',
     component: Card,
     tags: ['!dev', '!autodocs'],
     argTypes: {

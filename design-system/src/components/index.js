@@ -77,11 +77,7 @@ export { default as StatusTag, STATUS_TAG_APPEARANCES, STATUS_TAG_MATERIALS, STA
 export { default as Tag, AVATAR_TAG_TYPES, resolveTagKind, TAG_COLOR_OF_CURRICULUM, TAG_COLORS, TAG_MATERIAL_COLORS, TAG_MATERIALS, TAG_TYPES, TagContext, useTagContext } from '@/components/labels/Tag';
 export { default as TagGroup, TAG_GROUP_ALIGNMENTS, TAG_GROUP_OVERFLOWS } from '@/components/labels/TagGroup';
 
-export { default as Accordion } from '@/components/layout-and-structure/Accordion';
-export { default as Carousel } from '@/components/layout-and-structure/Carousel';
 export { default as PageHeader } from '@/components/layout-and-structure/PageHeader';
-export { default as ScrollBar } from '@/components/layout-and-structure/ScrollBar';
-export { default as Separator } from '@/components/layout-and-structure/Separator';
 
 export { default as ProgressBar, PROGRESS_BAR_APPEARANCES, PROGRESS_BAR_TYPES } from '@/components/loading/ProgressBar';
 export { default as ProgressRing, PROGRESS_RING_APPEARANCES, PROGRESS_RING_SIZES } from '@/components/loading/ProgressRing';
@@ -96,21 +92,23 @@ export { default as InlineMessage, INLINE_MESSAGE_APPEARANCES } from '@/componen
 export { default as NotificationItem } from '@/components/messaging/NotificationItem';
 export { default as SectionMessage, SECTION_MESSAGE_APPEARANCES, SECTION_MESSAGE_ICONS } from '@/components/messaging/SectionMessage';
 export { default as Spotlight, SPOTLIGHT_PLACEMENTS, SpotlightAction, SpotlightProvider, SpotlightTarget } from '@/components/messaging/Spotlight';
+export { default as Tooltip } from '@/components/messaging/Tooltip';
 
 export { default as Breadcrumb } from '@/components/navigation/Breadcrumb';
+export { default as CommandMenu } from '@/components/navigation/CommandMenu';
 export { default as Link, LINK_APPEARANCES } from '@/components/navigation/Link';
 export { default as NavigationMenu } from '@/components/navigation/NavigationMenu';
 export { default as Pagination, PAGINATION_NAVIGATORS, PAGINATION_SPACINGS } from '@/components/navigation/Pagination';
 export { default as Sidebar, ACCOUNT_ROLES, clearOpenTabs, createOpenTabsStore, getOpenTabsStore, lockMessage, OPEN_TABS_STORAGE_KEY, OpenTabsProvider, SIDEBAR_RECENT_TABS, SIDEBAR_SECTIONS_STORAGE_KEY, SidebarAccount, SidebarTab, trainingCount, useOpenTabs } from '@/components/navigation/Sidebar';
 export { default as Tabs } from '@/components/navigation/Tabs';
 
-export { default as CommandMenu } from '@/components/overlays-and-layering/CommandMenu';
 export { default as Popup, acceptsExpandedState, POPUP_WIDTH_PX, POPUP_WIDTHS } from '@/components/overlays-and-layering/Popup';
-export { default as Tooltip } from '@/components/overlays-and-layering/Tooltip';
 
 export { default as ProgressIndicator, PROGRESS_INDICATOR_APPEARANCES, PROGRESS_INDICATOR_SIZES, PROGRESS_INDICATOR_SPACINGS } from '@/components/status-indicators/ProgressIndicator';
 export { default as ProgressTracker, PROGRESS_TRACKER_ORIENTATIONS, PROGRESS_TRACKER_SPACINGS, PROGRESS_TRACKER_STATUSES } from '@/components/status-indicators/ProgressTracker';
 
+export { default as Accordion } from '@/components/text-and-data-display/Accordion';
+export { default as Carousel } from '@/components/text-and-data-display/Carousel';
 export { default as Code } from '@/components/text-and-data-display/Code';
 export { default as CodeBlock, parseHighlight } from '@/components/text-and-data-display/CodeBlock';
 export { default as DynamicTable } from '@/components/text-and-data-display/DynamicTable';
@@ -123,8 +121,11 @@ export { HeadCell, TableBulkActions, TableCell, TableEmptyBox, TableFooter, Tabl
 export { default as Timeline, TIMELINE_STATUSES } from '@/components/text-and-data-display/Timeline';
 export { default as Tree } from '@/components/text-and-data-display/Tree';
 export { default as TreeTable } from '@/components/text-and-data-display/TreeTable';
-export { default as VisuallyHidden } from '@/components/text-and-data-display/VisuallyHidden';
 export { default as Waterfall, createWaterfallController, WATERFALL_STATUSES } from '@/components/text-and-data-display/Waterfall';
+
+export { default as ScrollBar } from '@/components/utilities/ScrollBar';
+export { default as Separator } from '@/components/utilities/Separator';
+export { default as VisuallyHidden } from '@/components/utilities/VisuallyHidden';
 
 // Siblings of components/, not groups inside it.
 export * from '@/dataviz';

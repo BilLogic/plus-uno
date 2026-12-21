@@ -13,10 +13,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/layout-and-structure/Accordion/Accordion.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/layout-and-structure/Accordion",
-        "source": "design-system/src/components/layout-and-structure/Accordion/Accordion.jsx",
-        "storybookId": "components-layout-and-structure-accordion--docs"
+        "mdxPath": "design-system/src/components/text-and-data-display/Accordion/Accordion.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/Accordion",
+        "source": "design-system/src/components/text-and-data-display/Accordion/Accordion.jsx",
+        "storybookId": "components-text-and-data-display-accordion--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -613,10 +613,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/layout-and-structure/Carousel/Carousel.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/layout-and-structure/Carousel",
-        "source": "design-system/src/components/layout-and-structure/Carousel/Carousel.jsx",
-        "storybookId": "components-layout-and-structure-carousel--docs"
+        "mdxPath": "design-system/src/components/text-and-data-display/Carousel/Carousel.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/Carousel",
+        "source": "design-system/src/components/text-and-data-display/Carousel/Carousel.jsx",
+        "storybookId": "components-text-and-data-display-carousel--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -2619,10 +2619,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/layout-and-structure/ScrollBar/ScrollBar.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/layout-and-structure/ScrollBar",
-        "source": "design-system/src/components/layout-and-structure/ScrollBar/ScrollBar.jsx",
-        "storybookId": "components-layout-and-structure-scrollbar--docs"
+        "mdxPath": "design-system/src/components/utilities/ScrollBar/ScrollBar.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/utilities/ScrollBar",
+        "source": "design-system/src/components/utilities/ScrollBar/ScrollBar.jsx",
+        "storybookId": "components-utilities-scrollbar--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -3553,10 +3553,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/overlays-and-layering/Tooltip/Tooltip.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/overlays-and-layering/Tooltip",
-        "source": "design-system/src/components/overlays-and-layering/Tooltip/Tooltip.jsx",
-        "storybookId": "components-overlays-and-layering-tooltip--docs"
+        "mdxPath": "design-system/src/components/messaging/Tooltip/Tooltip.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/messaging/Tooltip",
+        "source": "design-system/src/components/messaging/Tooltip/Tooltip.jsx",
+        "storybookId": "components-messaging-tooltip--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -3644,10 +3644,10 @@
       "code": {
         "import": "@/components",
         "export": "default",
-        "mdxPath": "design-system/src/components/text-and-data-display/VisuallyHidden/VisuallyHidden.mdx",
-        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/VisuallyHidden",
-        "source": "design-system/src/components/text-and-data-display/VisuallyHidden/VisuallyHidden.jsx",
-        "storybookId": "components-text-and-data-display-visually-hidden--docs"
+        "mdxPath": "design-system/src/components/utilities/VisuallyHidden/VisuallyHidden.mdx",
+        "githubLink": "https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/utilities/VisuallyHidden",
+        "source": "design-system/src/components/utilities/VisuallyHidden/VisuallyHidden.jsx",
+        "storybookId": "components-utilities-visually-hidden--docs"
       },
       "figma": {
         "fileKey": "PHmUnivNcuL93FFbW41iQO",

@@ -102,10 +102,8 @@ title is a custom element already carrying its own heading semantics.
 
 ## Related
 
-- [Section](?path=/docs/containers-section--docs): use when heading a section inside a page.
+- [Section](?path=/docs/components-containers-section--docs): use when heading a section inside a page.
 - `Breadcrumb`: use when rendering the hierarchy trail above the page title.
-
-Same group: `Accordion` · `Carousel` · `ScrollBar` · `Separator`
 
 ## Parts
 

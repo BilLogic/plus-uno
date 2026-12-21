@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 import { devWarn } from '../../../lib/devWarn';
 
-import VisuallyHidden from '@/components/text-and-data-display/VisuallyHidden';
+import VisuallyHidden from '@/components/utilities/VisuallyHidden';
 import Icon from '../../images-and-icons/Icon';
 import './ChangeTag.scss';
 

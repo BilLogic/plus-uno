@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { resolveLegacyProps } from '@/lib/legacyProps';
 import { Button } from '../Button/Button';
-import Tooltip from '../../overlays-and-layering/Tooltip/Tooltip';
+import Tooltip from '../../messaging/Tooltip/Tooltip';
 import './IconButton.scss';
 
 export const ICON_BUTTON_APPEARANCES = ['default', 'subtle', 'primary', 'discovery'];

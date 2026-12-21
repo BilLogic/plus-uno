@@ -3,14 +3,14 @@
  * page, which has no component to read props from, so its file is made from the
  * page alone.
  *
- *   docsAgentPages(root)                     [{ file, kind, title }]  every Containers/ and Patterns/ page
+ *   docsAgentPages(root)                     [{ file, kind, title }]  every Components/Containers/ and Patterns/ page
  *   renderDocsAgentFile(source, {file, kind})  the file's text
  *   agentFilePath(file)                      where that page's file lives
  *   pagesMissingManifestTag(root)            the pages the Storybook MCP would not serve
  *   syncDocsAgentFiles(root, {check})        write every file, or with `check` report the stale ones
  *
  * A page is a docs-only page when it has no component source and its `<Meta>`
- * sits under `Containers/`, `Patterns/` or `Foundations/`, or under `AI UI/` with
+ * sits under `Components/Containers/`, `Patterns/` or `Foundations/`, or under `AI UI/` with
  * the `manifest` tag (an AI UI page that governs how components are used, as
  * AI suggests, you decide does; the other AI UI pages carry no agent file). Its file is
  * `design-system/agent-views/<root>/<name>.md`, beside the other generated

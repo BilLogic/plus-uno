@@ -6,15 +6,15 @@ import { PLATES } from './TemplateHeroes.jsx';
 import { PAINT } from '../illustrations/paint.js';
 
 const TEMPLATE_IDS = [
-    'containers-overview',
-    'containers-frame',
-    'containers-page',
-    'containers-section',
-    'containers-card',
-    'containers-table',
-    'containers-modal',
-    'containers-panel',
-    'containers-popup',
+    'components-containers-overview',
+    'components-containers-frame',
+    'components-containers-page',
+    'components-containers-section',
+    'components-containers-card',
+    'components-text-and-data-display-table',
+    'components-containers-modal',
+    'components-containers-panel',
+    'components-containers-popup',
 ];
 
 const ACCENT = 'var(--ds-background-brand-bold)';
@@ -49,7 +49,7 @@ describe('Templates heroes', () => {
 
 
 describe('Templates Overview: the flat exploded view', () => {
-    const draw = () => render(React.createElement(HEROES['containers-overview'].Hero)).container;
+    const draw = () => render(React.createElement(HEROES['components-containers-overview'].Hero)).container;
 
     it('draws four plates, back to front, each with the same flat turn and no perspective', () => {
         const plates = [...draw().querySelectorAll('[data-plate]')];

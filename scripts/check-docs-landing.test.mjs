@@ -88,8 +88,8 @@ test('a landing page with a body Contents block fails; without one it is silent'
 });
 
 test('an overview card naming a hero the registry lacks fails', () => {
-  const source = `${landing('containers-overview')}\n<TypeCard hero="templates-ghost" title="Ghost" />\n<TypeCard hero="containers-overview" title="Real" />\n`;
-  const found = checkPage({ file: 'Overview.mdx', source, id: 'containers-overview', heroes: ['containers-overview'] });
+  const source = `${landing('components-containers-overview')}\n<TypeCard hero="templates-ghost" title="Ghost" />\n<TypeCard hero="components-containers-overview" title="Real" />\n`;
+  const found = checkPage({ file: 'Overview.mdx', source, id: 'components-containers-overview', heroes: ['components-containers-overview'] });
   assert.equal(found.length, 1, found.join('\n'));
   assert.match(found[0], /hero="templates-ghost"/);
 });
@@ -111,7 +111,7 @@ test('coverage follows fixture titles and taxonomy sources, including attached p
   const files = {
     'storybook.taxonomy.json': JSON.stringify({ rootSources: { Containers: ['design-system/src/templates/'], Patterns: ['design-system/src/storybook-docs/patterns/'], Flows: ['design-system/src/flows/'], Screens: ['design-system/src/screens/'] } }),
     'design-system/src/templates/New.mdx': 'import * as S from "./New.stories.js";\n<Meta of={S} name="Usage guide" />',
-    'design-system/src/templates/New.stories.js': 'export default { title: "Containers/New page" };',
+    'design-system/src/templates/New.stories.js': 'export default { title: "Components/Containers/New page" };',
     'design-system/src/styles/New.mdx': '<Meta title="Foundations/New foundation" />',
     'design-system/src/storybook-docs/patterns/New.mdx': '<Meta title="Patterns/New pattern" />',
     'design-system/src/Other.mdx': '<Meta title="Components/Other" />',
@@ -125,6 +125,6 @@ test('coverage follows fixture titles and taxonomy sources, including attached p
   assert.deepEqual(coveredPages(root), [
     { file: 'design-system/src/storybook-docs/patterns/New.mdx', id: 'patterns-new-pattern' },
     { file: 'design-system/src/styles/New.mdx', id: 'foundations-new-foundation' },
-    { file: 'design-system/src/templates/New.mdx', id: 'containers-new-page' },
+    { file: 'design-system/src/templates/New.mdx', id: 'components-containers-new-page' },
   ]);
 });

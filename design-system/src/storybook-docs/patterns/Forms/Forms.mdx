@@ -22,10 +22,10 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
     links={{
         label: 'Uses',
         items: [
-            { title: 'Modal', href: './?path=/docs/containers-modal--docs' },
-            { title: 'Panel', href: './?path=/docs/containers-panel--docs' },
-            { title: 'Section', href: './?path=/docs/containers-section--docs' },
-            { title: 'Frame', href: './?path=/docs/containers-frame--docs' },
+            { title: 'Modal', href: './?path=/docs/components-containers-modal--docs' },
+            { title: 'Panel', href: './?path=/docs/components-containers-panel--docs' },
+            { title: 'Section', href: './?path=/docs/components-containers-section--docs' },
+            { title: 'Frame', href: './?path=/docs/components-containers-frame--docs' },
         ],
     }}
 />
@@ -49,15 +49,15 @@ There is no Form component or container. A form is a `Fieldset` of fields inside
 <TypeCard of={FormsStories.KindSteps} to="#in-steps" title="In steps" stage={STAGE}>A long form someone works through.</TypeCard>
 </TypeGrid>
 
-<ComponentExample of={FormsStories.KindSettingsPage} title="Settings" description={<>Hosted by the <DocsLink id="containers-section">Section</DocsLink> page header: its title is the page's h1, and a settings page saved by one submit puts its groups in subsections.</>} />
+<ComponentExample of={FormsStories.KindSettingsPage} title="Settings" description={<>Hosted by the <DocsLink id="components-containers-section">Section</DocsLink> page header: its title is the page's h1, and a settings page saved by one submit puts its groups in subsections.</>} />
 
 <ComponentExample of={FormsStories.KindInstantSettings} title="Instant settings" description="Settings that apply at once sit in grouped SettingRows under section headings on the page, dividing rows with `--border-width-default` and no card per row: Toggle (with no own label), compact Select, and connection rows with StatusTag beside the label and Button at the end. Flipping a Toggle saves immediately and confirms with a Flag." />
 
-<ComponentExample of={FormsStories.KindCreate} title="Create" description={<>Hosted by a <DocsLink id="containers-modal">Modal</DocsLink>, which owns its footer. A confirm on the way out stays in the same Modal.</>} />
+<ComponentExample of={FormsStories.KindCreate} title="Create" description={<>Hosted by a <DocsLink id="components-containers-modal">Modal</DocsLink>, which owns its footer. A confirm on the way out stays in the same Modal.</>} />
 
-<ComponentExample of={FormsStories.KindQuickEdit} title="Quick edit" description={<>Hosted by a <DocsLink id="containers-panel">Panel</DocsLink>, which owns its footer and shows it only while editing.</>} />
+<ComponentExample of={FormsStories.KindQuickEdit} title="Quick edit" description={<>Hosted by a <DocsLink id="components-containers-panel">Panel</DocsLink>, which owns its footer and shows it only while editing.</>} />
 
-<ComponentExample of={FormsStories.KindSteps} title="In steps" description={<>Hosted by the multi-step task on <DocsLink id="containers-frame">Frame</DocsLink>: one group of fields per step, under the steps in the Sidebar. The task owns the footer, one for every step, whatever the question: Save and exit as a link at the start, Back, then Next or Finish. There is no centered Back and Continue and no progress dots. The footer rule: <DocsLink id="patterns-common-actions">Common actions</DocsLink>.</>} />
+<ComponentExample of={FormsStories.KindSteps} title="In steps" description={<>Hosted by the multi-step task on <DocsLink id="components-containers-frame">Frame</DocsLink>: one group of fields per step, under the steps in the Sidebar. The task owns the footer, one for every step, whatever the question: Save and exit as a link at the start, Back, then Next or Finish. There is no centered Back and Continue and no progress dots. The footer rule: <DocsLink id="patterns-common-actions">Common actions</DocsLink>.</>} />
 
 </div>
 
@@ -128,10 +128,10 @@ Use Forms when a page asks for input that is saved together: adding a student, l
 <tr><th>The form…</th><th>Kind</th><th>Host</th></tr>
 </thead>
 <tbody>
-<tr><td>is saved by one submit on its own page: settings, a profile, a record's edit form</td><td>Settings</td><td><DocsLink id="containers-section">Section</DocsLink> page header on the Page</td></tr>
-<tr><td>is rare and critical, with fewer than five fields</td><td>Create</td><td><DocsLink id="containers-modal">Modal</DocsLink>, 8-col</td></tr>
-<tr><td>is a short edit of a row, with the page still in view</td><td>Quick edit</td><td><DocsLink id="containers-panel">Panel</DocsLink>, Details</td></tr>
-<tr><td>is long, or has sections someone works through</td><td>In steps</td><td>Multi-step task on <DocsLink id="containers-frame">Frame</DocsLink></td></tr>
+<tr><td>is saved by one submit on its own page: settings, a profile, a record's edit form</td><td>Settings</td><td><DocsLink id="components-containers-section">Section</DocsLink> page header on the Page</td></tr>
+<tr><td>is rare and critical, with fewer than five fields</td><td>Create</td><td><DocsLink id="components-containers-modal">Modal</DocsLink>, 8-col</td></tr>
+<tr><td>is a short edit of a row, with the page still in view</td><td>Quick edit</td><td><DocsLink id="components-containers-panel">Panel</DocsLink>, Details</td></tr>
+<tr><td>is long, or has sections someone works through</td><td>In steps</td><td>Multi-step task on <DocsLink id="components-containers-frame">Frame</DocsLink></td></tr>
 <tr><td>asks for one value read far more than changed</td><td>None: inline edit</td><td>The record, which saves on its own</td></tr>
 </tbody>
 </DocsTable>
@@ -147,7 +147,7 @@ Where the buttons sit and in which look is each host's footer, and <DocsLink id=
 - For one value on a record page, use `InlineEdit`; it saves on its own.
 - For settings that apply at once, group `SettingRow` items under section headings on the page; a `Toggle` never waits for Save.
 - For a filter, follow <a target="_top" href="./?path=/docs/patterns-filtering--docs">Filtering</a>: filters are not a form.
-- For a decision with no fields, use <a target="_top" href="./?path=/docs/containers-modal--docs">Modal</a> · Active.
+- For a decision with no fields, use <a target="_top" href="./?path=/docs/components-containers-modal--docs">Modal</a> · Active.
 
 </div>
 
@@ -331,7 +331,7 @@ Editing a row opens a Panel so the person keeps the page in view. A Modal is for
 <tr><td>Rejection at the top</td><td>`SectionMessage`</td><td>A danger message; scrolling it into view is Planned <PlannedTag />.</td></tr>
 <tr><td>Choices</td><td>`RadioGroup`, `CheckboxGroup`, `Select`, `DatePicker`</td><td>A control that cannot be wrong; pictured tiles for one big question per step.</td></tr>
 <tr><td>Settings rows</td><td>`SettingRow`, `Toggle`, `Select`, `StatusTag`, `Flag`</td><td>Divided rows under section headings with no card per row; flipping a toggle confirms via Flag.</td></tr>
-<tr><td>Hosts</td><td><a target="_top" href="./?path=/docs/containers-section--docs">Section</a>, <a target="_top" href="./?path=/docs/containers-panel--docs">Panel</a>, <a target="_top" href="./?path=/docs/containers-modal--docs">Modal</a>, <a target="_top" href="./?path=/docs/containers-frame--docs">Frame</a></td><td>A page (under its Section header, no Section around the fields), a Panel, a Modal, or the multi-step task on Frame. Each owns its footer.</td></tr>
+<tr><td>Hosts</td><td><a target="_top" href="./?path=/docs/components-containers-section--docs">Section</a>, <a target="_top" href="./?path=/docs/components-containers-panel--docs">Panel</a>, <a target="_top" href="./?path=/docs/components-containers-modal--docs">Modal</a>, <a target="_top" href="./?path=/docs/components-containers-frame--docs">Frame</a></td><td>A page (under its Section header, no Section around the fields), a Panel, a Modal, or the multi-step task on Frame. Each owns its footer.</td></tr>
 <tr><td>Confirm view</td><td>Modal</td><td>Swapped in place today. <PlannedTag /> A confirm view prop is Planned.</td></tr>
 </tbody>
 </DocsTable>
@@ -343,7 +343,7 @@ Editing a row opens a Panel so the person keeps the page in view. A Modal is for
 ## Related
 
 - <a target="_top" href="./?path=/docs/patterns-common-actions--docs">Common actions</a>: use for where the buttons sit and which look they take.
-- <a target="_top" href="./?path=/docs/containers-modal--docs">Modal</a>, <a target="_top" href="./?path=/docs/containers-panel--docs">Panel</a>, <a target="_top" href="./?path=/docs/containers-frame--docs">Frame</a>: use for each host's layout and footer.
+- <a target="_top" href="./?path=/docs/components-containers-modal--docs">Modal</a>, <a target="_top" href="./?path=/docs/components-containers-panel--docs">Panel</a>, <a target="_top" href="./?path=/docs/components-containers-frame--docs">Frame</a>: use for each host's layout and footer.
 - <a target="_top" href="./?path=/docs/patterns-states-loading--docs">Loading</a>: use for a form that is sending.
 - <a target="_top" href="./?path=/docs/patterns-states-disabled--docs">Disabled</a>: use for a submit that cannot run yet.
 - <a target="_top" href="./?path=/docs/patterns-states-errors--docs">Errors</a>: use for where a failed save shows.

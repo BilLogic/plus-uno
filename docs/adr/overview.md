@@ -45,7 +45,7 @@ Worker source, the guard script, the OAuth handler — and carry the same
 - [ADR-045](045-radius-follows-role-not-size.md): Radius follows role and nesting.
 - [ADR-046](046-drag-runs-on-pragmatic-drag-and-drop.md): the drag exception to Base UI (superseded 2026-12-19 by [ADR-055](055-ui-sdk-is-the-behavior-layer-for-every-component-and-drag.md)).
 - [ADR-047](047-the-design-system-ships-outside-the-repo.md): the design system ships through the `@plus-uno/cli` package; supersedes ADR-006.
-- [ADR-048](048-agents-build-in-stages-and-a-ds-fact-has-one-home.md): agents build in five stages (`templates-first`), and each DS fact has one authored home; `guidelines/composition/` retires.
+- [ADR-048](048-agents-build-in-stages-and-a-ds-fact-has-one-home.md): agents build in five stages (`containers-first`), and each DS fact has one authored home; `guidelines/composition/` retires.
 - [ADR-049](049-motion-docs-teach-with-kit-demos.md): motion docs teach with kit demos; real components are tests and examples.
 - [ADR-050](050-an-empty-table-is-replaced-by-its-empty-state.md): empty and no-results tables in the Table template and `DynamicTable` replace the whole table with `EmptyState`.
 - [ADR-051](051-a-page-header-title-is-the-page-h1.md): `PageHeader` renders its title as the page's `h1` at `Heading` `large` (`24/28`) by default, with `titleAs="h2"` for subordinate headers.
@@ -53,6 +53,7 @@ Worker source, the guard script, the OAuth handler — and carry the same
 - [ADR-053](053-gemini-api-key-is-the-canonical-gemini-credential.md): uno-bot's Gemini adapter authenticates with the Gemini API key whenever it is set and falls back to the Vertex service account loudly; supersedes ADR-018.
 - [ADR-054](054-flows-replace-specs-and-the-canvas-is-the-redesigns-source.md): a Flow is one user story as a series of coded screens, a top-level Storybook root, a top-level Storybook root built from Core that replaces the Specs set; for a redesign the canvas boards plus logged rulings are the source.
 - [ADR-055](055-ui-sdk-is-the-behavior-layer-for-every-component-and-drag.md): `ui-sdk` (`@ui-sdk/core` and `@ui-sdk/react`, pinned) is the behavior layer for every interactive PLUS component and for drag, with an agent layer in Storybook and prototypes; **supersedes [ADR-037](037-base-ui-is-the-behavior-layer-for-every-component.md) and [ADR-046](046-drag-runs-on-pragmatic-drag-and-drop.md)** (2026-12-19; existing Base UI code stays until each component moves; Pragmatic drag and drop is gone since 2026-12-20).
+- [ADR-056](056-a-container-is-a-component-whose-job-is-arranging-others.md): a container is a component whose main job is holding and arranging other components; Containers are the first Components category, Table is a component, and `templates-first` becomes `containers-first`.
 
 ## Writing a new one
 

@@ -20649,7 +20649,7 @@
     gap: var(--card-inline-md);
   }
   /**
-   * Frame container (Containers/Frame): the app frame, holding the Sidebar, the
+   * Frame container (Components/Containers/Frame): the app frame, holding the Sidebar, the
    * Page and the Panel. Every length is a Layout, Frame or Page token; the
    * per-breakpoint values come from the tokens' own media queries.
    */
@@ -21192,7 +21192,7 @@
     pointer-events: none;
   }
   /**
-   * Page container (Containers/Page)
+   * Page container (Components/Containers/Page)
    * One Page surface: `--ds-surface` edge to edge, `--page-pad` on every side (none inside a Frame,
    * which owns the pad); no radius, border or shadow; stack stays `--page-stack-sm · md · lg`.
    */
@@ -21381,7 +21381,7 @@
     }
   }
   /**
-   * Section container (Containers/Section)
+   * Section container (Components/Containers/Section)
    * A span of the page grid: no fill, no pad, never elevated. Parts stack
    * Section/stack-md; the header's rows stack Section/stack-sm.
    */
@@ -21705,7 +21705,7 @@
     min-width: 0;
   }
   /**
-   * Table container (Containers/Table)
+   * Table container (Components/Text and data display/Table)
    * The arrangement under a Section header: the table, then its footer, with the
    * empty state box in their place when there are no rows. The table kinds own
    * their cells, rows and sticky edges; the template reads only its own tokens.

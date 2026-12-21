@@ -62,8 +62,8 @@ const FrameWithSlots = (args) => (
 );
 
 export default {
-    title: 'Containers/Frame',
-    id: 'containers-frame',
+    title: 'Components/Containers/Frame',
+    id: 'components-containers-frame',
     component: Frame,
     tags: ['!dev', '!autodocs'],
     // Every Frame story is a whole app page, so each takes the toolbar's browser chrome.

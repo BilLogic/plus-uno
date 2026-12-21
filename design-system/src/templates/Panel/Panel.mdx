@@ -30,16 +30,16 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 <Meta of={PanelStories} tags={['dev']} />
 
 <DocsLanding
-    page="containers-panel"
+    page="components-containers-panel"
     eyebrow="Container"
     title="Panel"
     purpose="A full-height layer with no Blanket. Details floats over the right of the Page at every width; Notifications, the Inbox, sits at the start beside the Sidebar. Two types: Details and Notifications. Only the AI panel docks, as a Frame region."
     links={{
         label: 'Uses',
         items: [
-            { title: 'Section', href: './?path=/docs/containers-section--docs' },
-            { title: 'Modal', href: './?path=/docs/containers-modal--docs' },
-            { title: 'Frame', href: './?path=/docs/containers-frame--docs' },
+            { title: 'Section', href: './?path=/docs/components-containers-section--docs' },
+            { title: 'Modal', href: './?path=/docs/components-containers-modal--docs' },
+            { title: 'Frame', href: './?path=/docs/components-containers-frame--docs' },
         ],
     }}
 />
@@ -299,11 +299,11 @@ The page keeps scrolling and stays clickable. A press on the page outside the Pa
 <DoDontPair
     stacked="Each figure is a full page with a Panel over it, too wide to halve."
     doExample={<FloatsNoBlanket />}
-    doFullSize="?path=/story/containers-panel--full-size-floats-no-blanket"
+    doFullSize="?path=/story/components-containers-panel--full-size-floats-no-blanket"
     doCode={CODE.FloatsNoBlanket}
     doCaption="The Panel floats on its shadow and the page beside it stays undimmed."
     dontExample={<PanelOnBlanket />}
-    dontFullSize="?path=/story/containers-panel--full-size-panel-on-blanket"
+    dontFullSize="?path=/story/components-containers-panel--full-size-panel-on-blanket"
     dontCode={CODE.DetailsInModal}
     dontCaption="The same details in a Modal: a Blanket dims the whole page."
 />
@@ -317,11 +317,11 @@ Another row swaps the content; opening the Inbox replaces Details, and opening D
 <DoDontPair
     stacked="Each figure is a full page with a Panel over it, too wide to halve."
     doExample={<OneFloatingPanel />}
-    doFullSize="?path=/story/containers-panel--full-size-one-floating-panel"
+    doFullSize="?path=/story/components-containers-panel--full-size-one-floating-panel"
     doCode={CODE.OneFloatingPanel}
     doCaption="One Panel; another row swaps what it shows."
     dontExample={<TwoFloatingPanels />}
-    dontFullSize="?path=/story/containers-panel--full-size-two-floating-panels"
+    dontFullSize="?path=/story/components-containers-panel--full-size-two-floating-panels"
     dontCode={CODE.TwoFloatingPanels}
     dontCaption="Two Panels open at once, the second covering the first."
 />
@@ -358,10 +358,10 @@ The docked AI panel here is a second Panel in the docked slot; its own placement
 <DoDontPair
     stacked="Each figure is a full page with two Panels, too wide to halve."
     doExample={<BesideAiPanel />}
-    doFullSize="?path=/story/containers-panel--full-size-beside-ai-panel"
+    doFullSize="?path=/story/components-containers-panel--full-size-beside-ai-panel"
     doCaption="The floating Panel beside the docked AI panel, both fully visible."
     dontExample={<CoversAiPanel />}
-    dontFullSize="?path=/story/containers-panel--full-size-covers-ai-panel"
+    dontFullSize="?path=/story/components-containers-panel--full-size-covers-ai-panel"
     dontCaption="The floating Panel drawn over the AI panel, hiding part of it."
 />
 
@@ -468,9 +468,9 @@ For the step up when the quick look is not enough.
 
 ## Related
 
-- <DocsLink id="containers-frame">Frame</DocsLink>: use when the question is the AI panel, which is a Frame region.
-- <DocsLink id="containers-section">Section</DocsLink>: use when a row or card opens in place inside its Section.
-- <DocsLink id="containers-modal">Modal</DocsLink>: use when the task needs full attention.
+- <DocsLink id="components-containers-frame">Frame</DocsLink>: use when the question is the AI panel, which is a Frame region.
+- <DocsLink id="components-containers-section">Section</DocsLink>: use when a row or card opens in place inside its Section.
+- <DocsLink id="components-containers-modal">Modal</DocsLink>: use when the task needs full attention.
 - <DocsLink id="patterns-forms">Forms</DocsLink>: use when the Panel edits a record.
 - <DocsLink id="patterns-overview">Patterns</DocsLink>: use when you need the rules around a Panel: Navigation, Empty, Notifications.
 

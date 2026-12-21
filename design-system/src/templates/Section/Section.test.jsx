@@ -24,7 +24,7 @@ vi.mock('@storybook/addon-docs/blocks', () => ({
  * The Section container follows the Figma Section: no fill and no pad of its
  * own, a `_Section header` of five types, a body laid out single, split or
  * as subsections, an optional footer, a toolbar, and a loading header. Sizes and colors are asserted in the browser,
- * in the `Containers/Section` stories; this file holds structure.
+ * in the `Components/Containers/Section` stories; this file holds structure.
  */
 const section = (container) => container.querySelector('section');
 
@@ -186,7 +186,7 @@ describe('Template docs live examples', () => {
             <div>
                 <TypeCard thumb={<div>Thumb</div>} title="List" to="#list">The view bar alone.</TypeCard>
                 <TypeCard thumb={<div>Thumb</div>} title="View bar, one view" to="#view-bar-one-view">One pill.</TypeCard>
-                <TypeCard thumb={<div>Thumb</div>} title="Frame" to="containers-frame">The shell.</TypeCard>
+                <TypeCard thumb={<div>Thumb</div>} title="Frame" to="components-containers-frame">The shell.</TypeCard>
                 <ComponentExample of={{}} title="List" description="The view bar alone." />
                 <ComponentExample of={{}} title="View bar, one view" description="One pill." />
             </div>,
@@ -194,7 +194,7 @@ describe('Template docs live examples', () => {
 
         const listLink = screen.getByRole('link', { name: 'List' });
         expect(listLink).toHaveAttribute('href', '#list');
-        expect(screen.getByRole('link', { name: 'Frame' })).toHaveAttribute('href', '?path=/docs/containers-frame--docs');
+        expect(screen.getByRole('link', { name: 'Frame' })).toHaveAttribute('href', '?path=/docs/components-containers-frame--docs');
         expect(screen.getAllByRole('link')).toHaveLength(3);
 
         const thumbs = container.querySelectorAll('[data-type-thumb]');

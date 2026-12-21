@@ -19,7 +19,7 @@ Load order is a bundle-level fact, declared once in the bundler's `SECTIONS` lis
 
 | # | Section | Doc | Chars | Running total | Budget |
 |--:|---------|-----|------:|--------------:|--------|
-| 1 | constitution | [`AGENTS.md`](../../AGENTS.md) | 4,878 (−3,205 ide-only) | 4,878 | 20,000 (constitution) |
+| 1 | constitution | [`AGENTS.md`](../../AGENTS.md) | 4,878 (−3,271 ide-only) | 4,878 | 20,000 (constitution) |
 | 2 | constitution | [`GLOSSARY.md`](../../GLOSSARY.md) | 19,999 | 24,906 | 20,000 (constitution) |
 | 3 | persona | [`agents/uno-bot/AGENT.md`](../../agents/uno-bot/AGENT.md) | 21,702 | 46,649 | 22,048 (persona) |
 | 4 | bot-skills | pointer lines (bot-skills — read_reference by name) | 1,593 | 48,295 | — |
@@ -42,7 +42,7 @@ artifact once a persona or bot-skill budget is blown.
 
 ## Disclosed references
 
-These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **19 reference(s), 168,098 chars.**
+These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/generated/references.ts` — the map the `read_reference` tool serves — instead of the prompt. They cost the prompt nothing and load only on the turns whose pointer fires. **19 reference(s), 168,467 chars.**
 
 | Name | Doc | Chars |
 |------|-----|------:|
@@ -53,7 +53,7 @@ These docs declare `disclosure: reference` and ship in `agents/uno-bot/src/gener
 | `docs/connectors/notion/page-writing` | [`docs/connectors/notion/page-writing.md`](../../docs/connectors/notion/page-writing.md) | 6,437 |
 | `docs/connectors/slack/shapes` | [`docs/connectors/slack/shapes.md`](../../docs/connectors/slack/shapes.md) | 26,854 |
 | `docs/connectors/supabase/blueprint-schema` | [`docs/connectors/supabase/blueprint-schema.md`](../../docs/connectors/supabase/blueprint-schema.md) | 25,988 |
-| `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 25,189 |
+| `docs/conventions/design-system-glossary` | [`docs/conventions/design-system-glossary.md`](../../docs/conventions/design-system-glossary.md) | 25,558 |
 | `docs/engineering/operations` | [`docs/engineering/operations.md`](../../docs/engineering/operations.md) | 7,307 |
 | `draft-a-prd` | [`agents/uno-bot/skills/draft-a-prd/SKILL.md`](../../agents/uno-bot/skills/draft-a-prd/SKILL.md) | 4,557 |
 | `ds-precedence` | [`agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md`](../../agents/uno-bot/scheduled-actions/ds-precedence/ACTION.md) | 1,967 |
@@ -2052,7 +2052,7 @@ Code-free guidance for a situation, shown on annotated **Container**s used as th
 _Avoid_: "layout component", "practice"
 
 **Container**:
-An arrangement of components with named **Slot**s, holding its key scenarios and key states and linking to each component for the rest: **Frame**, **Page**, **Section**, **Card**, **Table**, **Modal**, **Panel** and **Popup**. There is no Form container: a form is a `Fieldset` of fields in one of these hosts, and the host owns the title and the footer. The tie-break: behavior splits out into a component, and a container that only redraws one component stays a component. How pieces sit in one container goes on that container's page; a rule that holds across two or more containers is a **Pattern**. The code folder is still `design-system/src/templates/` and the import is `@/templates`.
+A component whose main job is holding and arranging other components, with rules about what goes inside: **Frame**, **Page**, **Section**, **Card**, **Modal**, **Panel** and **Popup**. Pick a component's category by its main job: if its main props are areas for other components (`children`, `header`, `footer`, `actions`), it is a container; if they are items, rows or a label, it is not, so **Table** (its job is showing data) is a component under Text and data display. A container carries two kinds of rules: the nesting order (Frame holds Page, Page holds Section, Section holds Card; Modal, Panel and Popup open on top and are never placed inside a Card) and each **Slot**'s accepts list. There is no Form container: a form is a `Fieldset` of fields in one of these hosts. How pieces sit in one container goes on that container's page; a rule that holds across two or more containers is a **Pattern**. Containers are the first category under Components in Storybook. The code folder is still `design-system/src/templates/` and the import is `@/templates`.
 _Avoid_: "template" for this layer (most systems mean a whole-page layout by it), "starter", "page template" for the **Frame** alone
 
 **Frame**:

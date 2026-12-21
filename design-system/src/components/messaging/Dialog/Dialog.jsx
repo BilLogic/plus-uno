@@ -7,7 +7,7 @@ import Skeleton from '@/components/loading/Skeleton';
 import Tabs from '@/components/navigation/Tabs';
 import { HeadingLevelContext } from '@/lib/headingLevel';
 // The body scrolls on the system's own thin scrollbar.
-import '@/components/layout-and-structure/ScrollBar/ScrollBar.scss';
+import '@/components/utilities/ScrollBar/ScrollBar.scss';
 import './Dialog.scss';
 
 /** Safe CSS length / custom-property patterns for Dialog width. */

@@ -126,17 +126,17 @@ describe('DoDontPair and DoDontCard', () => {
             <DoDontPair
                 doExample={<span>Do</span>}
                 doCaption="Do it."
-                doFullSize="?path=/story/containers-modal--full-size-confirm-narrow"
+                doFullSize="?path=/story/components-containers-modal--full-size-confirm-narrow"
                 dontExample={<span>Dont</span>}
                 dontCaption="Don't."
-                dontFullSize="?path=/story/containers-modal--full-size-confirm-wide"
+                dontFullSize="?path=/story/components-containers-modal--full-size-confirm-wide"
             />,
         );
         const links = document.querySelectorAll('a.sb-ds-dodont-card__full-size');
         expect([...links].map((a) => a.textContent)).toEqual(['Open full size', 'Open full size']);
         expect([...links].map((a) => a.getAttribute('href'))).toEqual([
-            '?path=/story/containers-modal--full-size-confirm-narrow',
-            '?path=/story/containers-modal--full-size-confirm-wide',
+            '?path=/story/components-containers-modal--full-size-confirm-narrow',
+            '?path=/story/components-containers-modal--full-size-confirm-wide',
         ]);
     });
 });

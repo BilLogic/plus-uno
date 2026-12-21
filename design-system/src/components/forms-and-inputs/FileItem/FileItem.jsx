@@ -11,7 +11,7 @@ import ProgressRing from '@/components/loading/ProgressRing';
 import Link from '@/components/navigation/Link';
 import Popup from '@/components/overlays-and-layering/Popup';
 import ClippedTooltip from '@/lib/ClippedTooltip';
-import VisuallyHidden from '@/components/text-and-data-display/VisuallyHidden';
+import VisuallyHidden from '@/components/utilities/VisuallyHidden';
 import FileUploadContext from '../_internal/FileUploadContext';
 import './FileItem.scss';
 

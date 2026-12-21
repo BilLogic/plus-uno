@@ -69,18 +69,18 @@
 // @import "../components/Form/Form"; // forms live under src/components/forms-and-inputs/
 // @import "../components/DatePicker/DatePicker"; // no DatePicker in components/
 // @import "../components/Radio/Radio"; // no Radio in components/
-@include meta.load-css("../components/layout-and-structure/Carousel/Carousel");
+@include meta.load-css("../components/text-and-data-display/Carousel/Carousel");
 @include meta.load-css("../components/loading/ProgressBar/ProgressBar");
 @include meta.load-css("../components/loading/Spinner/Spinner");
 @include meta.load-css("../components/overlays-and-layering/Popup/Popup");
 @include meta.load-css("../components/navigation/Pagination/Pagination");
-@include meta.load-css("../components/overlays-and-layering/Tooltip/Tooltip");
+@include meta.load-css("../components/messaging/Tooltip/Tooltip");
 @include meta.load-css("../components/messaging/Flag/Flag");
 // @import "../components/forms-and-inputs/RichTextEditor/RichTextEditor"; // no RichTextEditor.scss in components/
 @include meta.load-css("../components/text-and-data-display/Table/Table");
 @include meta.load-css("../components/navigation/Tabs/Tabs");
 @include meta.load-css("../components/messaging/SectionMessage/SectionMessage");
-@include meta.load-css("../components/layout-and-structure/Accordion/Accordion");
+@include meta.load-css("../components/text-and-data-display/Accordion/Accordion");
 @include meta.load-css("../assets/Logo/Logo");
 
 // Base Styles

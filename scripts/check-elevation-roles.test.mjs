@@ -159,7 +159,7 @@ for (const surface of SURFACES) {
 }
 
 test('Tooltip.scss draws a flat label: neutral bold fill, no box-shadow', () => {
-  const source = fs.readFileSync(path.join(REPO_ROOT, 'design-system/src/components/overlays-and-layering/Tooltip/Tooltip.scss'), 'utf8');
+  const source = fs.readFileSync(path.join(REPO_ROOT, 'design-system/src/components/messaging/Tooltip/Tooltip.scss'), 'utf8');
   const start = source.indexOf('.plus-tooltip {');
   assert.ok(start >= 0, 'rule ".plus-tooltip {" is gone');
   const block = source.slice(start, source.indexOf('}', start));
@@ -168,7 +168,7 @@ test('Tooltip.scss draws a flat label: neutral bold fill, no box-shadow', () => 
 });
 
 test('Tooltip.scss sits on --layer-tooltip, above a Modal, and keeps an outline edge in forced colors', () => {
-  const source = fs.readFileSync(path.join(REPO_ROOT, 'design-system/src/components/overlays-and-layering/Tooltip/Tooltip.scss'), 'utf8');
+  const source = fs.readFileSync(path.join(REPO_ROOT, 'design-system/src/components/messaging/Tooltip/Tooltip.scss'), 'utf8');
   // The layer sits on the surface itself: a docked Sidebar would cover it without --layer-tooltip.
   const start = source.indexOf('.plus-tooltip {');
   assert.notEqual(start, -1, 'Tooltip.scss has no .plus-tooltip rule');

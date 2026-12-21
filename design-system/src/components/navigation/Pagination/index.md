@@ -8,8 +8,6 @@ Also asked as: paging, pager, next page, page numbers.
 
 **Import:** `import { Pagination } from '@/components';`
 
-**Used in:** Table (`ds guide table`)
-
 **Governed by:** Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/navigation/Pagination/Pagination.jsx`
@@ -129,9 +127,9 @@ Don't: Only a window of numbers, with no total.
 ## Related
 
 - `DynamicTable`: use when pairing `Pagination` with sorting and filtering on a multi-page table.
-- [Table](?path=/docs/containers-table--docs): use when laying out a table footer with row counts and pagination.
+- [Table](?path=/docs/components-text-and-data-display-table--docs): use when laying out a table footer with row counts and pagination.
 
-Same group: `Breadcrumb` · `Link` · `NavigationMenu` · `Sidebar` · `Tabs`
+Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Sidebar` · `Tabs`
 
 ## Parts
 

@@ -8,8 +8,6 @@ Also asked as: basic table.
 
 **Import:** `import { StaticTable } from '@/components';`
 
-**Used in:** Table (`ds guide table`)
-
 **Governed by:** Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/text-and-data-display/StaticTable/StaticTable.jsx`
@@ -61,7 +59,7 @@ Don't: Every cell wrapped, so rows grow uneven.
 - `CountTag`: use when showing a numeric count inside a cell.
 - Table: use when choosing between Static, Dynamic and Tree tables.
 
-Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit` · `SortableList` · `Timeline` · `Tree` · `TreeTable` · `VisuallyHidden` · `Waterfall`
+Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit` · `SortableList` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 

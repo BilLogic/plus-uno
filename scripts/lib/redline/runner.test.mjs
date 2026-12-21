@@ -54,7 +54,7 @@ const makeFinding = (overrides = {}) => ({
 test('areaOf extracts the top-level title segment and falls back cleanly', () => {
   assert.equal(areaOf('Flows/Post-session/Write a reflection'), 'Flows');
   assert.equal(areaOf('Screens/Toolkit/Reflection'), 'Screens');
-  assert.equal(areaOf('Containers/Card'), 'Containers');
+  assert.equal(areaOf('Components/Containers/Card'), 'Containers');
   assert.equal(areaOf('Components/Forms and inputs/Button/Button'), 'Components');
   assert.equal(areaOf('Standalone'), 'Standalone');
   assert.equal(areaOf(''), '(unknown)');
@@ -95,9 +95,9 @@ test('selectStories keeps only story entries and skips docs entries', () => {
         importPath: './Home.stories.jsx',
         tags: ['test'],
       },
-      'containers-card--default': {
-        id: 'containers-card--default',
-        title: 'Containers/Card',
+      'components-containers-card--default': {
+        id: 'components-containers-card--default',
+        title: 'Components/Containers/Card',
         name: 'Default',
         type: 'story',
         importPath: './Card.stories.jsx',
@@ -113,7 +113,7 @@ test('selectStories keeps only story entries and skips docs entries', () => {
       ['components-button--overview', 'Components'],
       ['flows-onboarding--start', 'Flows'],
       ['screens-home--default', 'Screens'],
-      ['containers-card--default', 'Containers'],
+      ['components-containers-card--default', 'Containers'],
     ],
   );
 });
@@ -147,12 +147,12 @@ test('selectStories supports optional string or RegExp filter against id and tit
   const index = {
     entries: {
       'flows-a--one': { id: 'flows-a--one', title: 'Flows/A', name: 'One', type: 'story' },
-      'containers-card--one': { id: 'containers-card--one', title: 'Containers/Card', name: 'One', type: 'story' },
-      'containers-card--docs': { id: 'containers-card--docs', title: 'Containers/Card', name: 'Docs', type: 'docs' },
+      'components-containers-card--one': { id: 'components-containers-card--one', title: 'Components/Containers/Card', name: 'One', type: 'story' },
+      'components-containers-card--docs': { id: 'components-containers-card--docs', title: 'Components/Containers/Card', name: 'Docs', type: 'docs' },
     },
   };
 
-  assert.deepEqual(selectStories(index, { filter: 'Containers' }).map((s) => s.id), ['containers-card--one']);
+  assert.deepEqual(selectStories(index, { filter: 'Containers' }).map((s) => s.id), ['components-containers-card--one']);
   assert.deepEqual(selectStories(index, { filter: /^flows-/ }).map((s) => s.id), ['flows-a--one']);
 });
 

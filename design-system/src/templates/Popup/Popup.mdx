@@ -32,16 +32,16 @@ import {
 <Meta of={PopupStories} tags={['dev']} />
 
 <DocsLanding
-    page="containers-popup"
+    page="components-containers-popup"
     eyebrow="Container"
     title="Popup"
     purpose="A floating layer that hangs off its trigger and closes on an outside click. Six types: menu, profile menu, select list, content, filter menu and stacked filter menu."
     links={{
         label: 'Uses',
         items: [
-            { title: 'Section', href: './?path=/docs/containers-section--docs' },
-            { title: 'Panel', href: './?path=/docs/containers-panel--docs' },
-            { title: 'Modal', href: './?path=/docs/containers-modal--docs' },
+            { title: 'Section', href: './?path=/docs/components-containers-section--docs' },
+            { title: 'Panel', href: './?path=/docs/components-containers-panel--docs' },
+            { title: 'Modal', href: './?path=/docs/components-containers-modal--docs' },
             { title: 'Popup component', href: './?path=/docs/components-overlays-and-layering-popup--docs' },
         ],
     }}
@@ -315,11 +315,11 @@ An outside click closes a Popup and loses what was typed.
 
 <DoDontPair
     doExample={<FieldsInModalCase />}
-    doFullSize="?path=/story/containers-popup--full-size-fields-in-modal-case"
+    doFullSize="?path=/story/components-containers-popup--full-size-fields-in-modal-case"
     doCode={CODE.FieldsInModal}
     doCaption="Fields to finish go in a Modal, over its Blanket."
     dontExample={<FormInPopupCase />}
-    dontFullSize="?path=/story/containers-popup--full-size-form-in-popup-case"
+    dontFullSize="?path=/story/components-containers-popup--full-size-form-in-popup-case"
     dontCode={CODE.FormInPopup}
     dontCaption="A form in a Popup: an outside click loses what was typed."
 />
@@ -389,9 +389,9 @@ When a list applies, and the words Clear and Reset filters: <DocsLink id="patter
 
 ## Related
 
-- <DocsLink id="containers-section">Section</DocsLink>: use when a Popup opens from a Section header: a filter trigger's list, the Filter menu or More.
-- <DocsLink id="containers-modal">Modal</DocsLink>: use when the content must be finished before going on.
-- <DocsLink id="containers-panel">Panel</DocsLink>: use when the content is wider than 4-col or outlives a click.
+- <DocsLink id="components-containers-section">Section</DocsLink>: use when a Popup opens from a Section header: a filter trigger's list, the Filter menu or More.
+- <DocsLink id="components-containers-modal">Modal</DocsLink>: use when the content must be finished before going on.
+- <DocsLink id="components-containers-panel">Panel</DocsLink>: use when the content is wider than 4-col or outlives a click.
 - <DocsLink id="patterns-overview">Patterns</DocsLink>: use when you need the rules around a Popup: Filtering, Overflow, Loading, Disabled.
 - <DocsLink id="components-overlays-and-layering-popup">Popup</DocsLink>: use when you need its props and states.
 

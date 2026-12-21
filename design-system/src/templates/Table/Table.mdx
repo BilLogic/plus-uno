@@ -30,14 +30,14 @@ import {
 <Meta of={TableStories} tags={['dev']} />
 
 <DocsLanding
-    page="containers-table"
-    eyebrow="Container"
+    page="components-text-and-data-display-table"
+    eyebrow="Component"
     title="Table"
     purpose="How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state."
     links={{
         label: 'Uses',
         items: [
-            { title: 'Section', href: './?path=/docs/containers-section--docs' },
+            { title: 'Section', href: './?path=/docs/components-containers-section--docs' },
             { title: 'Static table', href: './?path=/docs/components-text-and-data-display-static-table--docs' },
             { title: 'Dynamic table', href: './?path=/docs/components-text-and-data-display-dynamic-table--docs' },
             { title: 'Tree table', href: './?path=/docs/components-text-and-data-display-tree-table--docs' },
@@ -190,7 +190,7 @@ Row states are layered over each cell's fill, never swapped for it.
 <tr><td><code>--ds-text</code>, <code>--body-default</code></td><td>14/20</td><td>Body cells.</td></tr>
 <tr><td><code>--ds-text-subtle</code>, <code>--heading-xxs</code></td><td>color, type</td><td>Head cells, message rows, and empty-state wrapper text.</td></tr>
 <tr><td><code>--table-pad-x-cell</code>, <code>--table-pad-y-cell</code></td><td>length</td><td>Cell padding, message row padding, and plain empty-state wrapper padding.</td></tr>
-<tr><td>Footer slot (Table container): <code>--table-inline</code>, <code>--table-footer-height</code></td><td>8, 48</td><td>The gap between the table and the footer slot, the gap between controls in the footer, and the footer row height.</td></tr>
+<tr><td>Footer slot (Table): <code>--table-inline</code>, <code>--table-footer-height</code></td><td>8, 48</td><td>The gap between the table and the footer slot, the gap between controls in the footer, and the footer row height.</td></tr>
 <tr><td><code>--table-empty-surface</code>, <code>--table-empty-radius</code></td><td>color, 16</td><td>The sunken background and card-rounded corners of the empty state box.</td></tr>
 <tr><td><code>--ds-background-neutral-subtle-hovered</code>, <code>-pressed</code></td><td>color</td><td>A hovered and a pressed row.</td></tr>
 <tr><td><code>--ds-background-selected</code>, <code>-hovered</code>, <code>-pressed</code></td><td>color</td><td>A selected row.</td></tr>
@@ -312,10 +312,10 @@ Never mix a Static, Dynamic or Tree table in one Section either.
 
 ## Related
 
-- <DocsLink id="containers-section">Section</DocsLink>: use when the table needs the header rows that sit above it.
+- <DocsLink id="components-containers-section">Section</DocsLink>: use when the table needs the header rows that sit above it.
 - <DocsLink id="components-text-and-data-display-static-table">Static table</DocsLink>, <DocsLink id="components-text-and-data-display-dynamic-table">Dynamic table</DocsLink> and <DocsLink id="components-text-and-data-display-tree-table">Tree table</DocsLink>: use when building the table yourself, one per type.
 - <DocsLink id="components-navigation-pagination">Pagination</DocsLink>: use when the rows span pages and the footer slot needs a pager.
-- <DocsLink id="containers-card">Card</DocsLink>: use when showing a few objects people scan; a table never sits inside a card.
+- <DocsLink id="components-containers-card">Card</DocsLink>: use when showing a few objects people scan; a table never sits inside a card.
 
 </div>
 

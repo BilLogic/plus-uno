@@ -95,7 +95,7 @@ Reserve `elemAfter` for a single primary action like Log in so the header stays 
 - `DropdownMenu`: opens a menu of actions from a button.
 - `Link`: inline text link.
 
-Same group: `Breadcrumb` · `Link` · `Pagination` · `Sidebar` · `Tabs`
+Same group: `Breadcrumb` · `CommandMenu` · `Link` · `Pagination` · `Sidebar` · `Tabs`
 
 ## Parts
 

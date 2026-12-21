@@ -10,4 +10,3 @@
 - [Panel](../../src/templates/Panel/index.md)
 - [Popup](../../src/templates/Popup/index.md)
 - [Section](../../src/templates/Section/index.md)
-- [Table](../../src/templates/Table/index.md)

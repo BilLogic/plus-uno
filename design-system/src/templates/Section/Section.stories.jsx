@@ -53,7 +53,7 @@ const settledLayout = (Story) => <MotionPreferenceContext.Provider value><Story 
 
 export default {
     decorators: [settledLayout],
-    title: 'Containers/Section',
+    title: 'Components/Containers/Section',
     component: Section,
     tags: ['!dev', '!autodocs'],
     argTypes: {

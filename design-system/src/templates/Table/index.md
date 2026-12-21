@@ -14,7 +14,7 @@ Also asked as: list of records, data table on a page, table with sortable column
 
 **Import:** `import { Table } from '@/templates';`
 
-**Used in:** Modal (`ds guide modal`); Section (`ds guide section`); Table (`ds guide table`)
+**Used in:** Modal (`ds guide modal`); Section (`ds guide section`)
 
 **Governed by:** Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`); Search (`ds guide search`)
 
@@ -142,7 +142,7 @@ Row states are layered over each cell's fill, never swapped for it.
 | `--ds-text`, `--body-default` | 14/20 | Body cells. |
 | `--ds-text-subtle`, `--heading-xxs` | color, type | Head cells, message rows, and empty-state wrapper text. |
 | `--table-pad-x-cell`, `--table-pad-y-cell` | length | Cell padding, message row padding, and plain empty-state wrapper padding. |
-| Footer slot (Table container): `--table-inline`, `--table-footer-height` | 8, 48 | The gap between the table and the footer slot, the gap between controls in the footer, and the footer row height. |
+| Footer slot (Table): `--table-inline`, `--table-footer-height` | 8, 48 | The gap between the table and the footer slot, the gap between controls in the footer, and the footer row height. |
 | `--table-empty-surface`, `--table-empty-radius` | color, 16 | The sunken background and card-rounded corners of the empty state box. |
 | `--ds-background-neutral-subtle-hovered`, `-pressed` | color | A hovered and a pressed row. |
 | `--ds-background-selected`, `-hovered`, `-pressed` | color | A selected row. |

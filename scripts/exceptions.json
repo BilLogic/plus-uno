@@ -231,7 +231,7 @@
           "reason": "Keep the existing 2px small mark; the control roles are 6/8/10px and would change its shape."
         },
         {
-          "at": "design-system/src/components/layout-and-structure/ScrollBar/ScrollBar.scss",
+          "at": "design-system/src/components/utilities/ScrollBar/ScrollBar.scss",
           "token": "--radius-md",
           "reason": "Keep the existing 4px corner; the control roles are 6/8/10px and require a visual decision."
         },

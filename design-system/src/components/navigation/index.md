@@ -2,7 +2,7 @@
 
 # Navigation
 
-6 components. Each row links to the generated facts; the three columns after it are the
+7 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -11,6 +11,10 @@ authored half, counted rather than assumed.
   - For progress through a sequence of steps, use `ProgressTracker`.
   - For moving between sibling views of the same subject, use `Tabs`.
   - For a persistent hierarchy the user browses rather than retraces, use `Sidebar`.
+- **[CommandMenu](CommandMenu/index.md)** — No PLUS screen uses `CommandMenu` yet. It fits workflows where people repeat the same few tasks or jump between pages many times a day and want a fast keyboard path.
+  - `SearchField`: use to find a record on the current page.
+  - `DropdownMenu`: use for a short list of actions tied to one item or button.
+  - `Select`: use to choose one value for a form field.
 - **[Link](Link/index.md)** — Use `Link` for navigation inside a sentence or a block of text — "see the session report," "view the full report." `Link`'s appearances are for inline text, not for a control that stands on its own.
   - For a standalone navigation action styled like a button, use `LinkButton`.
   - For an action that triggers in-page behavior rather than navigating to a URL, use `Button`.
@@ -36,13 +40,14 @@ authored half, counted rather than assumed.
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
 | [Breadcrumb](Breadcrumb/index.md) | 6 | ✅ | ✅ | ✅ |
+| [CommandMenu](CommandMenu/index.md) | 13 | ✅ | ✕ | ✅ |
 | [Link](Link/index.md) | 8 | ✅ | ✅ | ✅ |
 | [NavigationMenu](NavigationMenu/index.md) | 11 | ✅ | ✕ | ✅ |
 | [Pagination](Pagination/index.md) | 11 | ✅ | ✅ | ✅ |
 | [Sidebar](Sidebar/index.md) | 35 | ✅ | ✅ | ✅ |
 | [Tabs](Tabs/index.md) | 12 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 6/6 (100%) · Correct/incorrect 5/6 (83%) · Accessibility 6/6 (100%)
+**Authored coverage:** When to use 7/7 (100%) · Correct/incorrect 5/7 (71%) · Accessibility 7/7 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

@@ -27,7 +27,7 @@ import { FitStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { ACCOUNT } from '@/storybook-docs/lib/template-demo.jsx';
 
 export default {
-    title: 'Containers/Page/Reference screens',
+    title: 'Components/Containers/Page/Reference screens',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },
 };

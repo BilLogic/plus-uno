@@ -4,7 +4,7 @@ import { resolveLegacyProps } from '@/lib/legacyProps';
 import { nameContainingVisibleText } from '../../../lib/accessibleName';
 import { devWarn } from '../../../lib/devWarn';
 
-import Tooltip from '../../overlays-and-layering/Tooltip';
+import Tooltip from '../../messaging/Tooltip';
 import useTagOpen from '../useTagOpen';
 import { useIsTruncated } from '../../../lib/useIsTruncated';
 import Icon from '../../images-and-icons/Icon';

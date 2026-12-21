@@ -8,8 +8,6 @@ Also asked as: table tree, nested table.
 
 **Import:** `import { TreeTable } from '@/components';`
 
-**Used in:** Table (`ds guide table`)
-
 **Source:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.jsx`
 
 **Stories:** `design-system/src/components/text-and-data-display/TreeTable/TreeTable.stories.jsx` — Overview, LoadingChildren, Keyboard, ExpandOnRowPress, Rest, Focused, Interactive, MotionOpenClose, MotionReduced
@@ -87,7 +85,7 @@ Don't: A link in the row, where a press means two things.
 - `DynamicTable`: use when sorting, selecting or paging flat rows on the same table shell.
 - Table: use when choosing between Static, Dynamic and Tree tables.
 
-Same group: `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `VisuallyHidden` · `Waterfall`
+Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `InlineEdit` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `Waterfall`
 
 ## Parts
 

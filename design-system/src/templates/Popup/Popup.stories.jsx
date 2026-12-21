@@ -21,8 +21,8 @@ const { TYPE_STAGE } = Demo;
  * edge and offset come from the tokens.
  */
 export default {
-    // The page's figures and tests: `!dev` keeps them out of the sidebar. Popup.mdx attaches to this meta, so the page is Containers/Popup.
-    title: 'Containers/Popup',
+    // The page's figures and tests: `!dev` keeps them out of the sidebar. Popup.mdx attaches to this meta, so the page is Components/Containers/Popup.
+    title: 'Components/Containers/Popup',
     tags: ['!dev', '!autodocs'],
 };
 

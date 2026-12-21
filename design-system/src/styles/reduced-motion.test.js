@@ -90,7 +90,7 @@ describe('reduced motion', () => {
         'components/forms-and-inputs/Toggle/Toggle.scss',
         'components/forms-and-inputs/Cascader/Cascader.scss',
         'components/forms-and-inputs/TreeSelect/TreeSelect.scss',
-        'components/layout-and-structure/Accordion/Accordion.scss',
+        'components/text-and-data-display/Accordion/Accordion.scss',
         'components/navigation/Sidebar/Sidebar.scss',
         'templates/Section/Section.scss',
     ];
@@ -139,8 +139,8 @@ describe('reduced motion', () => {
 
     it.each([
         ['components/forms-and-inputs/SegmentedControl/SegmentedControl.scss', '.plus-segmented-control__indicator'],
-        ['components/layout-and-structure/Carousel/Carousel.scss', '.plus-carousel-track'],
-        ['components/layout-and-structure/Carousel/Carousel.scss', '.plus-carousel-caption-inner'],
+        ['components/text-and-data-display/Carousel/Carousel.scss', '.plus-carousel-track'],
+        ['components/text-and-data-display/Carousel/Carousel.scss', '.plus-carousel-caption-inner'],
     ])('%s fades %s by its data-fade value', (path, selector) => {
         const css = compile(path);
         expect(css).toContain(`${selector}[data-fade=off]`);

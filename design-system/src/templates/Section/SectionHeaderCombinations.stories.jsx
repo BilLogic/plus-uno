@@ -114,7 +114,7 @@ const HEADER_CASES = [
 ];
 
 export default {
-    title: 'Containers/Section/Header combinations',
+    title: 'Components/Containers/Section/Header combinations',
     tags: ['!dev', '!autodocs'],
 };
 

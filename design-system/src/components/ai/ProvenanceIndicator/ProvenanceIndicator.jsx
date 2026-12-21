@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import AiIcon from '../AiIcon';
 import StatusTag from '../../labels/StatusTag';
 import Tag from '../../labels/Tag';
-import VisuallyHidden from '../../text-and-data-display/VisuallyHidden';
+import VisuallyHidden from '../../utilities/VisuallyHidden';
 import './ProvenanceIndicator.scss';
 
 export const PROVENANCE_SOURCES = ['ai', 'research-team', 'supervisor'];

@@ -26,17 +26,17 @@
  *      not "Text Field". An all-caps acronym (AI, API) is allowed.
  *   5. No tracked file names a retired folder path.
  *   6. The sidebar's roots lead in this order: Get started, Foundations,
- *      Components, Containers, Patterns, AI UI, Screens, Flows, Data
- *      visualizations.
+ *      Components, Patterns, AI UI, Screens, Flows, Data visualizations.
+ *      Containers is the first Components category.
  *   7. Every docs page and story file under `design-system/src/` is titled
  *      under a root the sidebar sort lists, so a page left under a retired
  *      root (`Getting started/…`, `Foundations/Patterns/…`) cannot open a
  *      stray top-level entry of its own.
  *   8. A page lives under the root its source folder belongs to. The taxonomy's
  *      `rootSources` lists the source folders (or file prefixes) of each of
- *      Containers, Patterns, Flows and Screens: a page titled under one of those
- *      roots sits in one of that root's sources, and a page in one of a root's
- *      sources is titled under that root.
+ *      Components/Containers, Patterns, Flows and Screens (a key is a title
+ *      prefix): a page titled under one of those keys sits in one of that key's
+ *      sources, and a page in one of a key's sources is titled under that key.
  *   9. Flows are titled under one of the six blueprint phases and one blueprint scenario
  *      (`Flows/<Phase>/<Scenario>/<Flow>`, plus `Flows/Overview`); a Flow page directly in
  *      a phase folder is red. Screens sit under one of the five app areas:
@@ -79,8 +79,13 @@ export { storyMetaTitle as metaTitle, storybookTitle as docsTitle } from './lib/
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-/** atlassian.design/components, in the order the site lists them. */
+/**
+ * The Components categories, in sidebar order: Containers first (the parts that
+ * hold and arrange other components), then atlassian.design/components in the
+ * order the site lists them, then Utilities.
+ */
 export const ATLASSIAN_CATEGORIES = [
+  'Containers',
   'Forms and inputs',
   'Images and icons',
   'Labels',
@@ -92,6 +97,7 @@ export const ATLASSIAN_CATEGORIES = [
   'Primitives',
   'Status indicators',
   'Text and data display',
+  'Utilities',
 ];
 
 /** Where an AI component is titled: `AI UI/Components/<name>`. */
@@ -99,15 +105,13 @@ export const AI_ROOT = 'AI UI';
 export const AI_COMPONENTS = 'Components';
 
 /**
- * The sidebar's roots, in order. Containers come before Patterns because a
- * pattern's examples are containers; Screens come before Flows because a Flow
- * is made of Screens.
+ * The sidebar's roots, in order. Containers are a Components category, not a
+ * root; Screens come before Flows because a Flow is made of Screens.
  */
 export const SITE_SECTIONS = [
   'Get started',
   'Foundations',
   'Components',
-  'Containers',
   'Patterns',
   'AI UI',
   'Screens',
@@ -564,20 +568,24 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
     }
   }
 
-  // (8) Containers, Patterns, Flows and Screens pages live in their own root's sources.
+  // (8) Components/Containers, Patterns, Flows and Screens pages live in their own root's sources.
   const sources = taxonomy.rootSources ?? {};
   const rootOf = (rel) =>
     Object.keys(sources).find((r) => (sources[r] ?? []).some((prefix) => rel.startsWith(prefix)));
+  const keyOf = (title) =>
+    Object.keys(sources)
+      .filter((k) => title === k || title.startsWith(`${k}/`))
+      .sort((a, b) => b.length - a.length)[0];
   for (const { rel, title } of pages) {
     if (title === null) continue;
-    const root = title.split('/')[0];
+    const root = keyOf(title);
     const home = rootOf(rel);
     if (home && root !== home) {
       found.push(
         `${rel}  is titled "${title}" but sits in the ${home} sources.\n` +
           `      -> It belongs under "${home}": retitle it ${home}/…, or move the file out of ${home}'s source folder.`,
       );
-    } else if (!home && root in sources) {
+    } else if (!home && root) {
       found.push(
         `${rel}  is titled "${title}" but is not under a source folder listed for "${root}".\n` +
           `      -> Move it into one of ${(sources[root] ?? []).join(', ')}, or list its folder in rootSources.`,

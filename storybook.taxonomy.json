@@ -6,7 +6,6 @@
     "Get started/",
     "Foundations/",
     "Components/",
-    "Containers/",
     "Patterns/",
     "AI UI/",
     "Screens/",
@@ -14,6 +13,16 @@
     "Data visualizations/"
   ],
   "componentGroups": {
+    "Containers": [
+      "Overview",
+      "Frame",
+      "Page",
+      "Section",
+      "Card",
+      "Modal",
+      "Panel",
+      "Popup"
+    ],
     "Forms and inputs": [
       "Button",
       "Icon button",
@@ -46,6 +55,7 @@
       "Range",
       "Rating",
       "Rich text editor",
+      "Search field",
       "Segmented control",
       "Select",
       "Cascader",
@@ -77,12 +87,7 @@
       "Tag group"
     ],
     "Layout and structure": [
-      "Accordion",
-      "Carousel",
-      "Page header",
-      "Panel",
-      "Scrollbar",
-      "Separator"
+      "Page header"
     ],
     "Loading": [
       "Progress bar",
@@ -98,10 +103,12 @@
       "Inline message",
       "Notification item",
       "Section message",
-      "Spotlight"
+      "Spotlight",
+      "Tooltip"
     ],
     "Navigation": [
       "Breadcrumbs",
+      "Command menu",
       "Link",
       "Navigation menu",
       "Navigation system",
@@ -110,37 +117,43 @@
       "Tabs"
     ],
     "Overlays and layering": [
-      "Command menu",
-      "Popup",
-      "Tooltip"
+      "Popup"
     ],
     "Status indicators": [
       "Progress indicator",
       "Progress tracker"
     ],
     "Text and data display": [
+      "Accordion",
+      "Carousel",
       "Code",
       "Code block",
+      "Facts",
       "Heading",
       "Inline edit",
+      "Sortable list",
+      "Table",
       "Static table",
       "Dynamic table",
       "Tree",
       "Tree table",
       "Timeline",
-      "Visually hidden",
       "Waterfall"
+    ],
+    "Utilities": [
+      "Scrollbar",
+      "Separator",
+      "Visually hidden"
     ]
   },
   "$aiComponentsComment": "AI components: titled AI UI/Components/<name>, folder lives under components/ai/ (check:storybook-categories).",
   "$rootSourcesComment": "Source folders (or file prefixes) of each shared root. A page titled under one of these roots sits in one of its sources, and a page in a source is titled under that root (check:storybook-categories).",
   "rootSources": {
-    "Containers": [
+    "Components/Containers": [
       "design-system/src/templates/Frame/",
       "design-system/src/templates/Page/",
       "design-system/src/templates/Section/",
       "design-system/src/templates/Card/",
-      "design-system/src/templates/Table/",
       "design-system/src/templates/Modal/",
       "design-system/src/templates/Panel/",
       "design-system/src/templates/Popup/",
@@ -267,6 +280,29 @@
     ],
     "Components",
     [
+      "Containers",
+      [
+        "Overview",
+        "Frame",
+        "Page",
+        "Section",
+        [
+          "Section"
+        ],
+        "Card",
+        "Modal",
+        [
+          "Modal"
+        ],
+        "Panel",
+        [
+          "Panel"
+        ],
+        "Popup",
+        [
+          "Popup"
+        ]
+      ],
       "Forms and inputs",
       [
         "Button",
@@ -315,6 +351,7 @@
         "Range",
         "Rating",
         "Rich text editor",
+        "Search field",
         "Segmented control",
         "Select",
         [
@@ -355,11 +392,7 @@
       ],
       "Layout and structure",
       [
-        "Accordion",
-        "Carousel",
-        "Page header",
-        "Panel",
-        "Scrollbar"
+        "Page header"
       ],
       "Loading",
       [
@@ -377,11 +410,13 @@
         "Inline message",
         "Notification item",
         "Section message",
-        "Spotlight"
+        "Spotlight",
+        "Tooltip"
       ],
       "Navigation",
       [
         "Breadcrumbs",
+        "Command menu",
         "Link",
         "Navigation menu",
         "Navigation system",
@@ -394,9 +429,7 @@
       ],
       "Overlays and layering",
       [
-        "Command menu",
-        "Popup",
-        "Tooltip"
+        "Popup"
       ],
       "Status indicators",
       [
@@ -405,44 +438,29 @@
       ],
       "Text and data display",
       [
+        "Accordion",
+        "Carousel",
         "Code",
         [
           "Code",
           "Code block"
         ],
+        "Facts",
         "Heading",
         "Inline edit",
+        "Sortable list",
+        "Table",
         "Static table",
         "Dynamic table",
         "Tree",
         "Tree table",
-        "Visually hidden",
         "Waterfall"
-      ]
-    ],
-    "Containers",
-    [
-      "Overview",
-      "Frame",
-      "Page",
-      "Section",
-      [
-        "Section"
       ],
-      "Card",
-      "Table",
-      "Form",
-      "Modal",
+      "Utilities",
       [
-        "Modal"
-      ],
-      "Panel",
-      [
-        "Panel"
-      ],
-      "Popup",
-      [
-        "Popup"
+        "Scrollbar",
+        "Separator",
+        "Visually hidden"
       ]
     ],
     "Patterns",
@@ -506,7 +524,7 @@
       ]
     ],
     "Screens",
-        [
+    [
       "Overview",
       "Home",
       [

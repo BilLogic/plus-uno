@@ -49,7 +49,7 @@ The design system's documentation, published at [plus-uno.netlify.app/storybook]
 
 - **Get started**: design, develop, working with AI, content design.
 - **Foundations**: tokens, color, typography, spacing, layout and grid, elevation, motion, iconography, accessibility.
-- **Components**: grouped by job, from Forms and inputs to Overlays and layering.
+- **Components**: grouped by job, from Containers to Utilities.
 - **Templates**: the page structure (Frame, Sidebar, Page, Panel, Section) and overlays. **Patterns**: guidance for a situation, such as Filtering or Forms.
 - **AI**: the AI chat and the components it is built from.
 - **Flows**: one user story per page, by blueprint phase. **Screens**: one page for each app page, by area, with its states and nested Parts.

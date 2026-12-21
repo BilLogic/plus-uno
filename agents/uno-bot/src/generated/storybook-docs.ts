@@ -343,24 +343,9 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-labels-tag-group--docs"
   ],
   [
-    "design-system/src/components/layout-and-structure/Accordion/",
-    "Accordion",
-    "components-layout-and-structure-accordion--docs"
-  ],
-  [
-    "design-system/src/components/layout-and-structure/Carousel/",
-    "Carousel",
-    "components-layout-and-structure-carousel--docs"
-  ],
-  [
     "design-system/src/components/layout-and-structure/PageHeader/",
     "PageHeader",
     "components-layout-and-structure-page-header--docs"
-  ],
-  [
-    "design-system/src/components/layout-and-structure/ScrollBar/",
-    "ScrollBar",
-    "components-layout-and-structure-scrollbar--docs"
   ],
   [
     "design-system/src/components/loading/ProgressBar/",
@@ -423,6 +408,11 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-messaging-spotlight--docs"
   ],
   [
+    "design-system/src/components/messaging/Tooltip/",
+    "Tooltip",
+    "components-messaging-tooltip--docs"
+  ],
+  [
     "design-system/src/components/navigation/Breadcrumb/",
     "Breadcrumb",
     "components-navigation-breadcrumbs--docs"
@@ -458,11 +448,6 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-overlays-and-layering-popup--docs"
   ],
   [
-    "design-system/src/components/overlays-and-layering/Tooltip/",
-    "Tooltip",
-    "components-overlays-and-layering-tooltip--docs"
-  ],
-  [
     "design-system/src/components/status-indicators/ProgressIndicator/",
     "ProgressIndicator",
     "components-status-indicators-progress-indicator--docs"
@@ -471,6 +456,16 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "design-system/src/components/status-indicators/ProgressTracker/",
     "ProgressTracker",
     "components-status-indicators-progress-tracker--docs"
+  ],
+  [
+    "design-system/src/components/text-and-data-display/Accordion/",
+    "Accordion",
+    "components-text-and-data-display-accordion--docs"
+  ],
+  [
+    "design-system/src/components/text-and-data-display/Carousel/",
+    "Carousel",
+    "components-text-and-data-display-carousel--docs"
   ],
   [
     "design-system/src/components/text-and-data-display/Code/",
@@ -513,8 +508,13 @@ export const STORYBOOK_DOCS: ReadonlyArray<readonly [string, string, string]> = 
     "components-text-and-data-display-tree-table--docs"
   ],
   [
-    "design-system/src/components/text-and-data-display/VisuallyHidden/",
+    "design-system/src/components/utilities/ScrollBar/",
+    "ScrollBar",
+    "components-utilities-scrollbar--docs"
+  ],
+  [
+    "design-system/src/components/utilities/VisuallyHidden/",
     "VisuallyHidden",
-    "components-text-and-data-display-visually-hidden--docs"
+    "components-utilities-visually-hidden--docs"
   ]
 ];

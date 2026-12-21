@@ -54,7 +54,7 @@
         "design-system/src/components/labels/Tag/Tag.scss|--radius-sm": {
           "count": 3
         },
-        "design-system/src/components/layout-and-structure/ScrollBar/ScrollBar.scss|--radius-md": {
+        "design-system/src/components/utilities/ScrollBar/ScrollBar.scss|--radius-md": {
           "count": 1
         },
         "design-system/src/components/loading/Skeleton/Skeleton.scss|--radius-md": {

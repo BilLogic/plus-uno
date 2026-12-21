@@ -208,7 +208,7 @@ import * as SectionStories from './Section.stories.jsx';
 
 ### Drop the Filter icon while a filter side shows.
 `;
-const SECTION_STORIES = "export default { title: 'Containers/Section' };\n";
+const SECTION_STORIES = "export default { title: 'Components/Containers/Section' };\n";
 const pattern = (href) => `import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Patterns/Filtering" />
@@ -222,7 +222,7 @@ const crossRepo = (href) => repo('# Router\n', {
 });
 
 test('a cross-link to a rule another page owns resolves, by page id and rule slug', () => {
-  const r = crossRepo('containers-section--docs#order-the-end-of-the-bar-format-switch-search-filters-more-primary');
+  const r = crossRepo('components-containers-section--docs#order-the-end-of-the-bar-format-switch-search-filters-more-primary');
   try {
     const { failures, crossLinks } = sweep(r.root);
     assert.deepEqual(failures, []);
@@ -236,18 +236,18 @@ test('a cross-link to a page titled by its Meta resolves too', () => {
 });
 
 test('a cross-link to a template or pattern page that does not exist fails and names it', () => {
-  const r = crossRepo('containers-sections--docs#order-the-end-of-the-bar-format-switch-search-filters-more-primary');
+  const r = crossRepo('components-containers-sections--docs#order-the-end-of-the-bar-format-switch-search-filters-more-primary');
   try {
     const { failures } = sweep(r.root);
     assert.equal(failures.length, 1);
     assert.match(failures[0], /Filtering\.mdx/);
-    assert.match(failures[0], /containers-sections--docs/);
+    assert.match(failures[0], /components-containers-sections--docs/);
     assert.match(failures[0], /no page/);
   } finally { r.done(); }
 });
 
 test('a cross-link to a rule that was renamed fails and names the anchor', () => {
-  const r = crossRepo('containers-section--docs#order-the-right-side');
+  const r = crossRepo('components-containers-section--docs#order-the-right-side');
   try {
     const { failures } = sweep(r.root);
     assert.equal(failures.length, 1);
@@ -310,7 +310,7 @@ test('#2513: router, engineering docs, and skills point at @plus-uno/cli, ds-mcp
   assert.match(sbDocs, /design-system\/agent-views\/components\/index\.md/);
   assert.match(sbDocs, /storybook\.taxonomy\.json/);
   assert.match(sbDocs, /Harness/);
-  assert.match(sbDocs, /Containers/);
+  assert.match(sbDocs, /Components/Containers/);
   assert.match(sbDocs, /Patterns/);
   assert.doesNotMatch(sbDocs, /\|\s*Forms and inputs\s*\|/);
 });

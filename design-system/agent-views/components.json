@@ -6,8 +6,8 @@
       "name": "Accordion",
       "kind": "component",
       "import": "import { Accordion } from '@/components';",
-      "group": "layout-and-structure",
-      "source": "design-system/src/components/layout-and-structure/Accordion/Accordion.jsx",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/Accordion/Accordion.jsx",
       "summary": "Accordion: stacked headings that each open to show their content.",
       "props": [
         {
@@ -2455,8 +2455,8 @@
       "name": "Carousel",
       "kind": "component",
       "import": "import { Carousel } from '@/components';",
-      "group": "layout-and-structure",
-      "source": "design-system/src/components/layout-and-structure/Carousel/Carousel.jsx",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/Carousel/Carousel.jsx",
       "summary": "A centered stage of slides: the active one full size and, with `peek`, one neighbor on each side, smaller, faded, drained of color and turned toward it. Built on ui-sdk's Carousel for native scrolling, drag, keyboard, loop, autoplay holding and agent access. Under it, a play button whose ring fills over the slide's time, a progress indicator whose current dot stretches into a bar that fills on the same CSS clock, and a caption that changes with the slide. Under reduced motion it never moves on its own: arrows replace the play button, the current bar shows full and every move fades in place. - **Old props:** `defaultIndex` (0-based) and `onSlideChange` still work; `defaultPage` (1-based) wins when both are given, and both callbacks run.",
       "props": [
         {
@@ -4273,8 +4273,8 @@
       "name": "CommandMenu",
       "kind": "component",
       "import": "import { CommandMenu } from '@/components';",
-      "group": "overlays-and-layering",
-      "source": "design-system/src/components/overlays-and-layering/CommandMenu/CommandMenu.jsx",
+      "group": "navigation",
+      "source": "design-system/src/components/navigation/CommandMenu/CommandMenu.jsx",
       "summary": "Search for an action and run it from the keyboard. Opens inside `Modal` with a search field, grouped actions, shortcuts, and keyboard hints.",
       "props": [
         {
@@ -14998,8 +14998,8 @@
       "name": "ScrollBar",
       "kind": "component",
       "import": "import { ScrollBar } from '@/components';",
-      "group": "layout-and-structure",
-      "source": "design-system/src/components/layout-and-structure/ScrollBar/ScrollBar.jsx",
+      "group": "utilities",
+      "source": "design-system/src/components/utilities/ScrollBar/ScrollBar.jsx",
       "summary": "ScrollBar — a wrapper that applies the Design System's tokenized custom scrollbar styling (thin width, border-colored thumb, transparent track) to its scrollable content.",
       "props": [
         {
@@ -16704,8 +16704,8 @@
       "name": "Separator",
       "kind": "component",
       "import": "import { Separator } from '@/components';",
-      "group": "layout-and-structure",
-      "source": "design-system/src/components/layout-and-structure/Separator/Separator.jsx",
+      "group": "utilities",
+      "source": "design-system/src/components/utilities/Separator/Separator.jsx",
       "summary": "A thin line between groups of content, horizontal or vertical. A horizontal line can hold one short word, such as \"or\". It only divides: it takes no focus and has no hover or disabled state. With a word, the word is plain text between two drawn lines. The `separator` role hides its children from screen readers, so that line does not take it.",
       "props": [
         {
@@ -21423,8 +21423,8 @@
       "name": "Tooltip",
       "kind": "component",
       "import": "import { Tooltip } from '@/components';",
-      "group": "overlays-and-layering",
-      "source": "design-system/src/components/overlays-and-layering/Tooltip/Tooltip.jsx",
+      "group": "messaging",
+      "source": "design-system/src/components/messaging/Tooltip/Tooltip.jsx",
       "summary": "One line of help on hover or focus, built on `@ui-sdk/react/tooltip`.",
       "props": [
         {
@@ -22092,8 +22092,8 @@
       "name": "VisuallyHidden",
       "kind": "component",
       "import": "import { VisuallyHidden } from '@/components';",
-      "group": "text-and-data-display",
-      "source": "design-system/src/components/text-and-data-display/VisuallyHidden/VisuallyHidden.jsx",
+      "group": "utilities",
+      "source": "design-system/src/components/utilities/VisuallyHidden/VisuallyHidden.jsx",
       "summary": "Text that assistive technology reads and nobody sees: a one-pixel, clipped span taken out of the flow. It is the `.visually-hidden` class `main.scss` defines, which the rest of the system already uses by class name, given a component so the caller never types the class. It paints nothing, so it takes no tokens.",
       "props": [
         {
