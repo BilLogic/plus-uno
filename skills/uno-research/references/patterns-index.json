@@ -11,7 +11,7 @@
     },
     {
       "name": "plus_component_first",
-      "rule": "Prefer PLUS components and templates before generic framework primitives.",
+      "rule": "Prefer PLUS components and containers before generic framework primitives.",
       "references": [
         "design-system/src/components",
         "design-system/src/components/forms-and-inputs",

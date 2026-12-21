@@ -74,7 +74,7 @@
     "section": "Major page region.",
     "table": "Structured tabular layout.",
     "modal": "Overlay dialog surface.",
-    "template": "Higher-level composition (Frame, Page, Section, Card, Table, overlays) in design-system/src/components/containers."
+    "container": "Higher-level composition (Frame, Page, Section, Card, Table, overlays) in design-system/src/components/containers."
   },
   "token_prefixes": [
     "--ds-*",
