@@ -156,7 +156,7 @@ const Thread = ({ item, supervisor, tutorName, onReply }) => {
                     <TextArea
                         label={`Reply to ${supervisor}`}
                         value={draft}
-                        isInvalid={isMissing}
+                        invalid={isMissing}
                         errorMessage={REPLY_MISSING}
                         onChange={(event) => {
                             setDraft(event.target.value);
@@ -198,14 +198,14 @@ const excerptTitle = ({ title, time }) => [title, time].filter(Boolean).join(' Â
  * and Learn more when the item has a lesson or a clip. The rating is Core
  * `FeedbackRating`: Helpful, or Send after Not helpful or Inaccurate, folds
  * the item to a "Rated â€¦" tag and puts focus on its row. Each item is its
- * own Accordion container; the page opens one at a time through `isOpen`
+ * own Accordion container; the page opens one at a time through `open`
  * and `onOpenChange`.
  */
 const FeedbackItem = ({
     item,
     supervisor = 'Sam R.',
     tutorName = 'Jordan Diaz',
-    isOpen,
+    open: openProp,
     defaultOpen = false,
     onOpenChange = () => {},
     onRate = () => {},
@@ -215,11 +215,11 @@ const FeedbackItem = ({
     const [ownOpen, setOwnOpen] = useState(defaultOpen);
     const [ratedAs, setRatedAs] = useState(null);
     const rootRef = useRef(null);
-    const open = isOpen ?? ownOpen;
+    const open = openProp ?? ownOpen;
     const kindIcon = KIND_ICON[item.kind];
 
     const setOpen = (next) => {
-        if (isOpen === undefined) setOwnOpen(next);
+        if (openProp === undefined) setOwnOpen(next);
         onOpenChange(next);
     };
 
@@ -301,7 +301,7 @@ FeedbackItem.propTypes = {
     /** The tutor's name on a reply they send. */
     tutorName: PropTypes.string,
     /** Whether the item is open, when the page owns it. */
-    isOpen: PropTypes.bool,
+    open: PropTypes.bool,
     /** Whether the item starts open, when it holds its own state. */
     defaultOpen: PropTypes.bool,
     /** Called with the next open state when the row is pressed. */

@@ -18,7 +18,7 @@ Current, Earlier, NewTutor, NoRecordings, Loading, LoadError
 
 ## Parts
 
-- **Feedback item:** Feedback item: one Doing well or Try next item. Closed, it is one line: the sentence, the meter on an AI item, who wrote it and whether the supervisor approved it. Open, it says why it matters, then the excerpt behind an AI item and its rating, or the supervisor's note and a Reply, and Learn more when the item has a lesson or a clip. The rating is Core `FeedbackRating`: Helpful, or Send after Not helpful or Inaccurate, folds the item to a "Rated …" tag and puts focus on its row. Each item is its own Accordion container; the page opens one at a time through `isOpen` and `onOpenChange`.
+- **Feedback item:** Feedback item: one Doing well or Try next item. Closed, it is one line: the sentence, the meter on an AI item, who wrote it and whether the supervisor approved it. Open, it says why it matters, then the excerpt behind an AI item and its rating, or the supervisor's note and a Reply, and Learn more when the item has a lesson or a clip. The rating is Core `FeedbackRating`: Helpful, or Send after Not helpful or Inaccurate, folds the item to a "Rated …" tag and puts focus on its row. Each item is its own Accordion container; the page opens one at a time through `open` and `onOpenChange`.
 - **Feedback streak:** Feedback streak: the first block under the Feedback page title, with no card around it. A flame and the headline count the sessions in a row with a reflection on time (within 24 hours); a dot per session in the period marks each one on time or late; the summary gives the sessions, the reflections on time and, when it happened, that the tutor tried last period's tip.
 
 ## Flows

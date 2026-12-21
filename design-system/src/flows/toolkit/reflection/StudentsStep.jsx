@@ -244,7 +244,7 @@ export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers,
                             key={id}
                             student={student}
                             index={index}
-                            isOpen={isOpen}
+                            open={isOpen}
                             isComplete={left === 0}
                             recorded={recorded}
                             note={note}
@@ -323,7 +323,7 @@ export const StudentsView = ({ session, answers, flowAnswers }) => {
                         key={id}
                         student={student}
                         index={index}
-                        isOpen={open.includes(id)}
+                        open={open.includes(id)}
                         isComplete={questionsLeft(answers, id) === 0}
                         recorded={recorded}
                         note={note}

@@ -679,7 +679,7 @@ const StudentModal = ({
             <span style={nameEdit ? END_EDITING : END}>
                 {view === 'main' ? (
                     <DropdownMenu
-                        isOpen={moreOpen}
+                        open={moreOpen}
                         onOpenChange={setMoreOpen}
                         placement="bottom-end"
                         trigger={<IconButton icon="ellipsis" label={MORE} appearance="subtle" />}
@@ -751,7 +751,7 @@ const StudentModal = ({
                         change(event.target.value);
                     }}
                     caption={caption}
-                    isInvalid={long || failed}
+                    invalid={long || failed}
                     errorMessage={errorMessage}
                 />
                 <VisuallyHidden role="status">{saved ? 'Note saved' : ''}</VisuallyHidden>

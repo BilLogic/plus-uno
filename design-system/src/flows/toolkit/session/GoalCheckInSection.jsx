@@ -353,7 +353,7 @@ const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
                     isLabelHidden
                     placeholder="Write your own"
                     value={draft.ifOwn}
-                    isInvalid={missing.ifOwn}
+                    invalid={missing.ifOwn}
                     errorMessage={errorOf('ifOwn')}
                     onChange={(event) => onChange({ ifOwn: event.target.value })}
                 />
@@ -377,7 +377,7 @@ const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
                     isLabelHidden
                     placeholder="Write your own"
                     value={draft.thenOwn}
-                    isInvalid={missing.thenOwn}
+                    invalid={missing.thenOwn}
                     errorMessage={errorOf('thenOwn')}
                     onChange={(event) => onChange({ thenOwn: event.target.value })}
                 />
