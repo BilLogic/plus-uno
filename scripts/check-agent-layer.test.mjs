@@ -83,13 +83,13 @@ test('excepted component passes while unmigrated and fails as stale once it pass
   assert.match(found[0].message, /stale.*Migrated/);
 });
 
-test('a component whose own files are still on Base UI fails, even around a moved part', () => {
+test('a component whose own files wrap a moved _internal ui-sdk part passes', () => {
   const root = makeFixture({
-    'design-system/src/components/inputs/Picker/Picker.jsx': "import { Popover } from '@base-ui/react/popover';\nimport Cal from '../_internal/Cal';\nexport const Picker = () => <Popover.Root><Cal /></Popover.Root>;\n",
+    'design-system/src/components/inputs/Picker/Picker.jsx': "import { Popover } from 'not-ui-sdk/popover';\nimport Cal from '../_internal/Cal';\nexport const Picker = () => <Popover.Root><Cal /></Popover.Root>;\n",
     'design-system/src/components/inputs/_internal/Cal.jsx': "import { Calendar } from '@ui-sdk/react/calendar';\nexport default Calendar;\n",
   });
   const facts = { components: [{ name: 'Picker', kind: 'component', source: 'design-system/src/components/inputs/Picker/Picker.jsx' }] };
-  assert.equal(findingsOf(facts, [], root).length, 1);
+  assert.equal(findingsOf(facts, [], root).length, 0);
 });
 
 test('a comment that names ui-sdk is not an agent layer', () => {

@@ -196,6 +196,11 @@
           "reason": "Keep the existing 2px small mark; the control roles are 6/8/10px and would change its shape."
         },
         {
+          "at": "design-system/src/components/ai/Suggestion/Suggestion.scss",
+          "token": "--radius-md",
+          "reason": "Keep the existing 4px corner; the control roles are 6/8/10px and require a visual decision."
+        },
+        {
           "at": "design-system/src/components/labels/ChangeTag/ChangeTag.scss",
           "token": "--radius-md",
           "reason": "Keep the existing 4px corner; the control roles are 6/8/10px and require a visual decision."
@@ -212,11 +217,6 @@
         },
         {
           "at": "design-system/src/components/labels/StatusTag/StatusTag.scss",
-          "token": "--radius-md",
-          "reason": "Keep the existing 4px corner; the control roles are 6/8/10px and require a visual decision."
-        },
-        {
-          "at": "design-system/src/components/ai/Suggestion/Suggestion.scss",
           "token": "--radius-md",
           "reason": "Keep the existing 4px corner; the control roles are 6/8/10px and require a visual decision."
         },

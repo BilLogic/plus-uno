@@ -516,7 +516,7 @@ test('patterns: importing template and pattern motion helpers from @/templates p
     assert.deepEqual(escapesIn({ path: 'prototypes/x/src/App.jsx', text: code }, realCtx), []);
     });
 
-    test('ds/no-raw-control: raw form controls and clickable divs fail outside a Base UI part', () => {
+    test('ds/no-raw-control: raw form controls and clickable divs fail outside a ui-sdk part', () => {
     const found = escapesIn(
     {
       path: 'prototypes/x/src/App.jsx',
@@ -543,7 +543,7 @@ test('patterns: importing template and pattern motion helpers from @/templates p
     escapesIn(
       {
         path: 'prototypes/x/src/components/LocalMenu.jsx',
-        text: "import { Popover } from '@base-ui/react/popover';\nexport default () => <Popover.Trigger render={<button type=\"button\">Open</button>} />;",
+        text: "import { Popover } from 'not-ui-sdk/popover';\nexport default () => <Popover.Trigger render={<button type=\"button\">Open</button>} />;",
       },
       ctx,
     ),
