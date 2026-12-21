@@ -2395,7 +2395,7 @@
     },
     {
       "name": "Card",
-      "kind": "template",
+      "kind": "container",
       "import": "import { Card } from '@/components';",
       "group": "containers",
       "source": "design-system/src/components/containers/Card/Card.jsx",
@@ -8993,7 +8993,7 @@
     },
     {
       "name": "Frame",
-      "kind": "template",
+      "kind": "container",
       "import": "import { Frame } from '@/components';",
       "group": "containers",
       "source": "design-system/src/components/containers/Frame/Frame.jsx",
@@ -11562,7 +11562,7 @@
     },
     {
       "name": "Modal",
-      "kind": "template",
+      "kind": "container",
       "import": "import { Modal } from '@/components';",
       "group": "containers",
       "source": "design-system/src/components/containers/Modal/Modal.jsx",
@@ -12708,7 +12708,7 @@
     },
     {
       "name": "Page",
-      "kind": "template",
+      "kind": "container",
       "import": "import { Page } from '@/components';",
       "group": "containers",
       "source": "design-system/src/components/containers/Page/Page.jsx",
@@ -13209,7 +13209,7 @@
     },
     {
       "name": "Panel",
-      "kind": "template",
+      "kind": "container",
       "import": "import { Panel } from '@/components';",
       "group": "containers",
       "source": "design-system/src/components/containers/Panel/Panel.jsx",
@@ -16539,7 +16539,7 @@
     },
     {
       "name": "Section",
-      "kind": "template",
+      "kind": "container",
       "import": "import { Section } from '@/components';",
       "group": "containers",
       "source": "design-system/src/components/containers/Section/Section.jsx",
