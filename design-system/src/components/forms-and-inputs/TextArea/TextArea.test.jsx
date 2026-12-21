@@ -28,7 +28,7 @@ describe('TextArea, naming', () => {
     });
 
     it('describes the field with its caption, and marks it required for assistive technology', () => {
-        render(<TextArea label="Session notes" caption="Visible to your supervisor." isRequired />);
+        render(<TextArea label="Session notes" caption="Visible to your supervisor." required />);
         expect(field()).toHaveAccessibleDescription('Visible to your supervisor.');
         expect(field()).toHaveAttribute('aria-required', 'true');
     });
@@ -92,8 +92,8 @@ describe('TextArea, typing', () => {
 });
 
 describe('TextArea, validation', () => {
-    it('shows isInvalid as aria-invalid with the error message tied by aria-describedby', () => {
-        render(<TextArea label="Session notes" isInvalid errorMessage="Add a little more detail." />);
+    it('shows invalid as aria-invalid with the error message tied by aria-describedby', () => {
+        render(<TextArea label="Session notes" invalid errorMessage="Add a little more detail." />);
         expect(field()).toHaveAttribute('aria-invalid', 'true');
         expect(field()).toHaveAccessibleDescription('Add a little more detail.');
         expect(screen.getByRole('alert')).toHaveTextContent('Add a little more detail.');
@@ -108,7 +108,7 @@ describe('TextArea, validation', () => {
                     label="Session notes"
                     value={value}
                     onChange={(event) => setValue(event.target.value)}
-                    isInvalid={value.length < 10}
+                    invalid={value.length < 10}
                     errorMessage="Add more detail."
                 />
             );
@@ -131,7 +131,7 @@ describe('TextArea, validation', () => {
     it('keeps a described-by the page passes, beside its own message', () => {
         render(
             <>
-                <TextArea label="Session notes" isInvalid errorMessage="Add more detail." aria-describedby="page-note" />
+                <TextArea label="Session notes" invalid errorMessage="Add more detail." aria-describedby="page-note" />
                 <p id="page-note">Visible to your supervisor</p>
             </>,
         );
@@ -141,7 +141,7 @@ describe('TextArea, validation', () => {
 
     it('lets an error win over a warning and a success, and a warning over a success', () => {
         const { rerender } = render(
-            <TextArea label="Session notes" isInvalid errorMessage="Bad." warningMessage="Hmm." successMessage="Good." />,
+            <TextArea label="Session notes" invalid errorMessage="Bad." warningMessage="Hmm." successMessage="Good." />,
         );
         expect(field()).toHaveAccessibleDescription('Bad.');
         rerender(<TextArea label="Session notes" warningMessage="Hmm." successMessage="Good." />);
@@ -161,7 +161,7 @@ describe('TextArea, validation', () => {
                     value={value}
                     onChange={(event) => setValue(event.target.value)}
                     onBlur={() => setTouched(true)}
-                    isInvalid={touched && value.length < 10}
+                    invalid={touched && value.length < 10}
                     errorMessage="Add more detail."
                 />
             );
@@ -183,7 +183,7 @@ describe('TextArea, validation', () => {
         const onSubmit = vi.fn((event) => event.preventDefault());
         const { container } = render(
             <form onSubmit={onSubmit}>
-                <TextArea label="Session notes" name="notes" isRequired />
+                <TextArea label="Session notes" name="notes" required />
                 <button type="submit">Send</button>
             </form>,
         );
@@ -202,7 +202,7 @@ describe('TextArea, validation', () => {
     it('does not hold a form back for a disabled or read-only required field', () => {
         const { container } = render(
             <form>
-                <TextArea label="Session notes" name="notes" isRequired isReadOnly />
+                <TextArea label="Session notes" name="notes" required readOnly />
             </form>,
         );
         expect(container.querySelector('form')).toBeValid();
@@ -214,7 +214,7 @@ describe('TextArea, disabled and read-only', () => {
         const user = userEvent.setup();
         render(
             <form data-testid="form">
-                <TextArea label="Session notes" name="notes" defaultValue="Slope." isDisabled />
+                <TextArea label="Session notes" name="notes" defaultValue="Slope." disabled />
             </form>,
         );
         expect(field()).toBeDisabled();
@@ -230,7 +230,7 @@ describe('TextArea, disabled and read-only', () => {
         const onChange = vi.fn();
         render(
             <form data-testid="form">
-                <TextArea label="Session notes" name="notes" defaultValue="Slope." isReadOnly onChange={onChange} />
+                <TextArea label="Session notes" name="notes" defaultValue="Slope." readOnly onChange={onChange} />
             </form>,
         );
         await user.tab();
@@ -352,7 +352,7 @@ describe('TextArea, subtle (edit in place)', () => {
 
 describe('TextArea, invalid', () => {
     it('draws the danger border but no danger icon, which only the single-line fields carry', () => {
-        const { container } = render(<TextArea label="Notes" isInvalid errorMessage="Add a note." />);
+        const { container } = render(<TextArea label="Notes" invalid errorMessage="Add a note." />);
         expect(container.querySelector('.plus-field--invalid')).not.toBeNull();
         expect(container.querySelector('.plus-field__invalid-icon')).toBeNull();
     });

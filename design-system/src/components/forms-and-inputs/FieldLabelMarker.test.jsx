@@ -43,7 +43,7 @@ describe('Form label minority markers', () => {
 
     it('Fieldset preserves screen-reader required name and supports labelMarker without star symbols', () => {
         const { container, rerender } = render(
-            <Fieldset legend="Notify me by" isRequired>
+            <Fieldset legend="Notify me by" required>
                 <Checkbox name="n1" label="Email" />
             </Fieldset>
         );
@@ -55,7 +55,7 @@ describe('Form label minority markers', () => {
 
         // When required is the minority, visible "(required)" is rendered once (not duplicated).
         rerender(
-            <Fieldset legend="Notify me by" isRequired labelMarker="required">
+            <Fieldset legend="Notify me by" required labelMarker="required">
                 <Checkbox name="n1" label="Email" />
             </Fieldset>
         );
@@ -72,22 +72,22 @@ describe('Form label minority markers', () => {
         expect(legend).toHaveTextContent(/^Extras \(optional\)$/);
     });
 
-    it('isRequired sets aria-required/required without rendering a star symbol on any form field', () => {
+    it('required sets aria-required/required without rendering a star symbol on any form field', () => {
         const { container } = render(
             <div>
-                <TextField id="tf" label="Student" isRequired />
-                <TextArea id="ta" label="Summary" isRequired />
-                <Select id="sel" label="Site" options={[{ value: 'a', label: 'Site A' }]} isRequired />
-                <Cascader id="cas" label="Location" options={[{ value: 'pgh', label: 'Pittsburgh' }]} isRequired />
-                <TreeSelect id="tree" label="Topic" options={[{ value: 'alg', label: 'Algebra' }]} isRequired />
-                <TagInput id="tags" label="Tags" options={['Math']} isRequired />
-                <Checkbox id="cb" label="Agree" isRequired />
-                <CheckboxGroup legend="Subjects" options={['Math', 'Reading']} isRequired />
-                <Radio id="rad" name="rad" value="1" label="Weekly" isRequired />
-                <RadioGroup name="rg" legend="Format" options={['In person', 'Video']} isRequired />
-                <DateTimePicker id="dt" label="Session time" isRequired />
-                <FileUpload id="fu" label="Worksheet" isRequired />
-                <Rating id="rat" label="Session rating" value={0} isRequired />
+                <TextField id="tf" label="Student" required />
+                <TextArea id="ta" label="Summary" required />
+                <Select id="sel" label="Site" options={[{ value: 'a', label: 'Site A' }]} required />
+                <Cascader id="cas" label="Location" options={[{ value: 'pgh', label: 'Pittsburgh' }]} required />
+                <TreeSelect id="tree" label="Topic" options={[{ value: 'alg', label: 'Algebra' }]} required />
+                <TagInput id="tags" label="Tags" options={['Math']} required />
+                <Checkbox id="cb" label="Agree" required />
+                <CheckboxGroup legend="Subjects" options={['Math', 'Reading']} required />
+                <Radio id="rad" name="rad" value="1" label="Weekly" required />
+                <RadioGroup name="rg" legend="Format" options={['In person', 'Video']} required />
+                <DateTimePicker id="dt" label="Session time" required />
+                <FileUpload id="fu" label="Worksheet" required />
+                <Rating id="rat" label="Session rating" value={0} required />
             </div>
         );
 
@@ -110,7 +110,7 @@ describe('Form label minority markers', () => {
         const { container } = render(
             <div>
                 <TextField id="tf-opt" label="Notes" labelMarker="optional" />
-                <TextField id="tf-req" label="Email" isRequired labelMarker="required" />
+                <TextField id="tf-req" label="Email" required labelMarker="required" />
                 <Select
                     id="sel-opt"
                     label="Secondary site"
@@ -119,10 +119,10 @@ describe('Form label minority markers', () => {
                     options={[{ value: 'a', label: 'Site A' }]}
                 />
                 <CheckboxGroup legend="Extra topics" options={['Geometry']} labelMarker="optional" />
-                <RadioGroup name="rg-req" legend="Attendance" options={['Present', 'Absent']} isRequired labelMarker="required" />
+                <RadioGroup name="rg-req" legend="Attendance" options={['Present', 'Absent']} required labelMarker="required" />
                 <DateTimePicker id="dt-opt" label="Follow-up" labelMarker="optional" />
                 <FileUpload id="fu-opt" label="Attachment" labelMarker="optional" />
-                <Rating id="rat-req" label="Confidence" value={0} isRequired labelMarker="required" />
+                <Rating id="rat-req" label="Confidence" value={0} required labelMarker="required" />
             </div>
         );
 
@@ -162,11 +162,11 @@ describe('Form label minority markers', () => {
     it('a visible (required) is hidden from assistive tech when aria-required already says it; (optional) stays announced', () => {
         const { container } = render(
             <div>
-                <TextField id="a1" label="Email" isRequired labelMarker="required" />
-                <Checkbox id="a2" label="Agree" isRequired labelMarker="required" />
-                <FileUpload id="a3" label="Worksheet" isRequired labelMarker="required" />
-                <DateTimePicker id="a4" label="When" isRequired labelMarker="required" />
-                <Rating id="a5" label="Rate" value={0} isRequired labelMarker="required" />
+                <TextField id="a1" label="Email" required labelMarker="required" />
+                <Checkbox id="a2" label="Agree" required labelMarker="required" />
+                <FileUpload id="a3" label="Worksheet" required labelMarker="required" />
+                <DateTimePicker id="a4" label="When" required labelMarker="required" />
+                <Rating id="a5" label="Rate" value={0} required labelMarker="required" />
                 <TextField id="a6" label="Notes" labelMarker="optional" />
                 <TextField id="a7" label="Name" labelMarker="required" />
             </div>

@@ -148,7 +148,7 @@ describe('SearchField, active', () => {
 describe('SearchField, disabled and loading', () => {
     it('is disabled: not focusable, not typeable, and offers no clear button', async () => {
         const user = userEvent.setup();
-        render(<SearchField placeholder="Search students" defaultValue="ada" isDisabled />);
+        render(<SearchField placeholder="Search students" defaultValue="ada" disabled />);
         expect(search()).toBeDisabled();
         await user.tab();
         expect(search()).not.toHaveFocus();
@@ -489,7 +489,7 @@ describe('SearchField, focused panel', () => {
 
     it('stays shut while disabled', async () => {
         const user = userEvent.setup();
-        render(<SearchField placeholder="Search students" mode="focused" recent={['Ada']} isDisabled />);
+        render(<SearchField placeholder="Search students" mode="focused" recent={['Ada']} disabled />);
         await user.click(combo());
         expect(panel()).toBeNull();
     });

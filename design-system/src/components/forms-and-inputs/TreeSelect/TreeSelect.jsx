@@ -305,7 +305,7 @@ const TreeSelect = (rawProps) => {
     return (
         <FieldFrame disabled={disabled} invalid={tone === 'invalid'} className={className} style={style}>
             {label && (
-                <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} isRequired={required} info={info} name={typeof label === 'string' ? label : undefined}>
+                <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} required={required} info={info} name={typeof label === 'string' ? label : undefined}>
                     {label}
                 </FieldLabel>
             )}

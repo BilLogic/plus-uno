@@ -118,7 +118,7 @@ const TextArea = (rawProps) => {
 
     return (
         <FieldFrame disabled={disabled} invalid={tone === 'invalid'} className={`plus-text-area ${className}`.trim()} style={style}>
-            <FieldLabel htmlFor={fieldId} labelMarker={labelMarker} isRequired={required} info={info} hidden={isLabelHidden}>
+            <FieldLabel htmlFor={fieldId} labelMarker={labelMarker} required={required} info={info} hidden={isLabelHidden}>
                 {label}
             </FieldLabel>
             <FieldBox

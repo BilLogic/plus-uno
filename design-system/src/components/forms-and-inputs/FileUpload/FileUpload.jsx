@@ -82,7 +82,7 @@ const FileUpload = (rawProps) => {
     }, [fileItems]);
 
     const contextValue = useMemo(
-        () => ({ isDisabled: disabled, isReadOnly: readOnly }),
+        () => ({ disabled, readOnly }),
         [disabled, readOnly]
     );
 
@@ -243,7 +243,7 @@ const FileUpload = (rawProps) => {
                     <div className="plus-file-upload-label-row">
                         {label && (
                             <label htmlFor={fieldId} className={`plus-file-upload-label ${disabled ? 'plus-file-upload-label-disabled' : ''}`}>
-                                {label}<LabelMarker marker={labelMarker} isRequired={required} />
+                                {label}<LabelMarker marker={labelMarker} required={required} />
                             </label>
                         )}
                         {batchStatus && (

@@ -146,7 +146,7 @@ export const Count = () => {
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 maxLength={120}
-                isInvalid={value.length < 40}
+                invalid={value.length < 40}
                 errorMessage="Add a little more detail."
             />
         </div>
@@ -241,10 +241,10 @@ Interactive.args = {
     spacing: 'default',
     appearance: 'standard',
     rows: 3,
-    isInvalid: false,
+    invalid: false,
     errorMessage: '',
-    isDisabled: false,
-    isReadOnly: false,
+    disabled: false,
+    readOnly: false,
 };
 
 /** One story per state, for the Examples tab. */

@@ -112,19 +112,19 @@ export const Layout = () => (
         <section>
             <h6 className="heading-sm" style={{ marginBottom: 'var(--stack-2xl)' }}>Default</h6>
             <div style={stack}>
-                <TextField id="layout-email" type="email" label="Email address" isRequired placeholder="Enter your email" caption="We'll never share your email with anyone else." />
+                <TextField id="layout-email" type="email" label="Email address" required placeholder="Enter your email" caption="We'll never share your email with anyone else." />
             </div>
         </section>
         <section>
             <h6 className="heading-sm" style={{ marginBottom: 'var(--stack-2xl)' }}>Success</h6>
             <div style={stack}>
-                <TextField id="layout-username" label="Username" isRequired defaultValue="john_doe" successMessage="Username is available." />
+                <TextField id="layout-username" label="Username" required defaultValue="john_doe" successMessage="Username is available." />
             </div>
         </section>
         <section>
             <h6 className="heading-sm" style={{ marginBottom: 'var(--stack-2xl)' }}>Error</h6>
             <div style={stack}>
-                <TextField id="layout-password" type="password" label="Password" isRequired defaultValue="123" isInvalid errorMessage="Password must be at least 8 characters long." />
+                <TextField id="layout-password" type="password" label="Password" required defaultValue="123" invalid errorMessage="Password must be at least 8 characters long." />
             </div>
         </section>
         <section>
@@ -136,7 +136,7 @@ export const Layout = () => (
         <section>
             <h6 className="heading-sm" style={{ marginBottom: 'var(--stack-2xl)' }}>Disabled</h6>
             <div style={stack}>
-                <TextField id="layout-account-type" label="Account type" isRequired defaultValue="Premium" isDisabled />
+                <TextField id="layout-account-type" label="Account type" required defaultValue="Premium" disabled />
             </div>
         </section>
     </div>

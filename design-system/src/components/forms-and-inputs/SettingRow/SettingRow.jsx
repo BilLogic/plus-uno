@@ -77,20 +77,21 @@ const SettingRow = (rawProps) => {
             ...(error && controlElement.props['aria-invalid'] === undefined ? { 'aria-invalid': true } : {}),
         };
 
-        if (disabledProp) {
-            if (isDomElement && controlElement.props.disabled === undefined) {
-                extraProps.disabled = true;
-            } else if (!isDomElement && controlElement.props.isDisabled === undefined) {
-                extraProps.isDisabled = true;
-            }
+        if (
+            disabledProp
+            && controlElement.props.disabled === undefined
+            && (isDomElement || controlElement.props.isDisabled === undefined)
+        ) {
+            extraProps.disabled = true;
         }
 
-        if (readOnlyProp && !hasOwnActionText) {
-            if (isDomElement && controlElement.props.readOnly === undefined) {
-                extraProps.readOnly = true;
-            } else if (!isDomElement && controlElement.props.isReadOnly === undefined) {
-                extraProps.isReadOnly = true;
-            }
+        if (
+            readOnlyProp
+            && !hasOwnActionText
+            && controlElement.props.readOnly === undefined
+            && (isDomElement || controlElement.props.isReadOnly === undefined)
+        ) {
+            extraProps.readOnly = true;
         }
 
         renderedControl = React.cloneElement(controlElement, extraProps);

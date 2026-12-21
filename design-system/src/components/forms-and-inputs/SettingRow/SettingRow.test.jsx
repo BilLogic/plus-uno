@@ -146,7 +146,7 @@ describe('SettingRow', () => {
                 label="SMS alerts"
                 description="Text me when a student cancels within two hours."
                 error="Could not save SMS alerts. Check your connection and try again."
-                control={<Toggle isChecked={false} onChange={() => {}} />}
+                control={<Toggle checked={false} onChange={() => {}} />}
             />
         );
 
@@ -169,7 +169,7 @@ describe('SettingRow', () => {
             <SettingRow
                 label="Auto-record sessions"
                 description="Start cloud recording when a video room opens."
-                control={<Toggle isChecked isLoading onChange={onReadOnlyChange} />}
+                control={<Toggle checked isLoading onChange={onReadOnlyChange} />}
             />
         );
 
@@ -184,7 +184,7 @@ describe('SettingRow', () => {
                 label="Calendar invites"
                 description="Connect Google Calendar above to send invites automatically."
                 disabled
-                control={<Toggle isChecked={false} onChange={onReadOnlyChange} />}
+                control={<Toggle checked={false} onChange={onReadOnlyChange} />}
             />
         );
 

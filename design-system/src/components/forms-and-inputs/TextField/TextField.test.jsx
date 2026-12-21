@@ -49,7 +49,7 @@ describe('TextField, naming', () => {
     });
 
     it('marks the field required for assistive technology', () => {
-        render(<TextField label="Email" isRequired />);
+        render(<TextField label="Email" required />);
         expect(field()).toHaveAttribute('aria-required', 'true');
     });
 });
@@ -121,22 +121,22 @@ describe('TextField, typing', () => {
 });
 
 describe('TextField, validation', () => {
-    it('shows isInvalid as aria-invalid with the error message tied by aria-describedby', () => {
-        render(<TextField label="Email" isInvalid errorMessage="Enter an email like name@school.edu." />);
+    it('shows invalid as aria-invalid with the error message tied by aria-describedby', () => {
+        render(<TextField label="Email" invalid errorMessage="Enter an email like name@school.edu." />);
         expect(field()).toHaveAttribute('aria-invalid', 'true');
         expect(field()).toHaveAccessibleDescription('Enter an email like name@school.edu.');
         expect(screen.getByRole('alert')).toHaveTextContent('Enter an email like name@school.edu.');
     });
 
     it('falls back to the caption when invalid with no error message', () => {
-        render(<TextField label="Email" isInvalid caption="Required." />);
+        render(<TextField label="Email" invalid caption="Required." />);
         expect(field()).toHaveAccessibleDescription('Required.');
     });
 
     it('keeps a described-by the page passed, beside its own message', () => {
         render(
             <>
-                <TextField label="Email" isInvalid errorMessage="Wrong." aria-describedby="page-note" />
+                <TextField label="Email" invalid errorMessage="Wrong." aria-describedby="page-note" />
                 <p id="page-note">Used for reminders</p>
             </>,
         );
@@ -156,7 +156,7 @@ describe('TextField, validation', () => {
                     value={value}
                     onChange={(event) => setValue(event.target.value)}
                     onBlur={() => setTouched(true)}
-                    isInvalid={bad}
+                    invalid={bad}
                     errorMessage="Enter an email."
                 />
             );
@@ -185,7 +185,7 @@ describe('TextField, validation', () => {
     });
 
     it('lets an error win over a warning and a success', () => {
-        render(<TextField label="Link" isInvalid errorMessage="Bad." warningMessage="Hmm." successMessage="Good." />);
+        render(<TextField label="Link" invalid errorMessage="Bad." warningMessage="Hmm." successMessage="Good." />);
         expect(field('Link')).toHaveAccessibleDescription('Bad.');
     });
 
@@ -194,7 +194,7 @@ describe('TextField, validation', () => {
         const onSubmit = vi.fn((event) => event.preventDefault());
         const { container } = render(
             <form onSubmit={onSubmit}>
-                <TextField label="Email" name="email" isRequired />
+                <TextField label="Email" name="email" required />
                 <button type="submit">Send</button>
             </form>,
         );
@@ -213,7 +213,7 @@ describe('TextField, validation', () => {
     it('does not hold a form back for a disabled or read-only required field', () => {
         const { container } = render(
             <form>
-                <TextField label="Email" name="email" isRequired isReadOnly />
+                <TextField label="Email" name="email" required readOnly />
             </form>,
         );
         expect(container.querySelector('form')).toBeValid();
@@ -225,7 +225,7 @@ describe('TextField, disabled and read-only', () => {
         const user = userEvent.setup();
         render(
             <form data-testid="form">
-                <TextField label="Email" name="email" defaultValue="ada@x.edu" isDisabled />
+                <TextField label="Email" name="email" defaultValue="ada@x.edu" disabled />
             </form>,
         );
         expect(field()).toBeDisabled();
@@ -241,7 +241,7 @@ describe('TextField, disabled and read-only', () => {
         const onChange = vi.fn();
         render(
             <form data-testid="form">
-                <TextField label="Email" name="email" defaultValue="ada@x.edu" isReadOnly onChange={onChange} />
+                <TextField label="Email" name="email" defaultValue="ada@x.edu" readOnly onChange={onChange} />
             </form>,
         );
         await user.tab();
@@ -406,10 +406,10 @@ describe('TextField, number', () => {
     });
 
     it('hides the steppers when read-only and disables them when disabled', () => {
-        const { unmount } = number({ defaultValue: 4, isReadOnly: true });
+        const { unmount } = number({ defaultValue: 4, readOnly: true });
         expect(screen.queryByRole('button')).toBeNull();
         unmount();
-        number({ defaultValue: 4, isDisabled: true });
+        number({ defaultValue: 4, disabled: true });
         expect(screen.getByRole('button', { name: 'Increase Grade' })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'Decrease Grade' })).toBeDisabled();
     });
@@ -471,7 +471,7 @@ describe('TextField, subtle (edit in place)', () => {
     it('does not edit in place when read-only', async () => {
         const user = userEvent.setup();
         const onSave = vi.fn();
-        render(<TextField label="Grade level" appearance="subtle" defaultValue="8th" isReadOnly onSave={onSave} />);
+        render(<TextField label="Grade level" appearance="subtle" defaultValue="8th" readOnly onSave={onSave} />);
         await user.click(field('Grade level'));
         await user.keyboard('x{Enter}');
         expect(field('Grade level')).toHaveValue('8th');
@@ -483,7 +483,7 @@ describe('TextField, invalid icon', () => {
     it('draws one decorative danger icon in the box when invalid, and none when valid', () => {
         const { container, rerender } = render(<TextField label="Email" />);
         expect(container.querySelector('.plus-field__invalid-icon')).toBeNull();
-        rerender(<TextField label="Email" isInvalid errorMessage="Enter an email." />);
+        rerender(<TextField label="Email" invalid errorMessage="Enter an email." />);
         const icons = container.querySelectorAll('.plus-field__invalid-icon');
         expect(icons).toHaveLength(1);
         expect(icons[0]).toHaveClass('fa-circle-exclamation');

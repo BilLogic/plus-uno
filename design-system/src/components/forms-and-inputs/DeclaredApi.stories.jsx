@@ -63,7 +63,7 @@ export const SelectRequired = () => (
             id="dapi-school"
             options={schoolOptions}
             placeholder="Select a school"
-            isRequired
+            required
         />
         <Select
             id="dapi-optional"
@@ -131,7 +131,7 @@ SelectFocusAndBlur.play = async ({ canvasElement }) => {
 /**
  * A controlled `Dropdown` can close again.
  *
- * `isOpen` alone is a one-way door: the component only ever wrote to its
+ * `open` alone is a one-way door: the component only ever wrote to its
  * internal state, which a controlled caller is not reading. `onToggle` has to
  * fire for the toggle button, for an item click, and for a click outside —
  * all three are the ways a menu gets dismissed.
@@ -144,7 +144,7 @@ export const DropdownControlledToggle = () => {
             <DropdownMenu
                 id="dapi-menu"
                 trigger={<Button>Actions</Button>}
-                isOpen={open}
+                open={open}
                 onOpenChange={setOpen}
             >
                 <ButtonItem onClick={() => {}}>Rename</ButtonItem>
@@ -183,7 +183,7 @@ DropdownControlledToggle.play = async ({ canvasElement }) => {
 };
 
 /**
- * The uncontrolled contract the fix must not disturb: no `isOpen`, no
+ * The uncontrolled contract the fix must not disturb: no `open`, no
  * `onOpenChange`, and the component still opens and closes on its own.
  */
 export const DropdownUncontrolled = () => (

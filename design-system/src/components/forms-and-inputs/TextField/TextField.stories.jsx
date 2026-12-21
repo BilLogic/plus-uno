@@ -70,7 +70,7 @@ export const Overview = () => (
             id="text-field-overview"
             label="Tutor email"
             placeholder="name@school.edu"
-            isRequired
+            required
             elemAfterInput={icon('icons')}
         />
     </div>
@@ -192,12 +192,12 @@ export const Interactive = (args) => {
 Interactive.args = {
     spacing: 'default',
     appearance: 'standard',
-    isDisabled: false,
-    isReadOnly: false,
-    isInvalid: false,
+    disabled: false,
+    readOnly: false,
+    invalid: false,
     errorMessage: '',
     isLabelHidden: false,
-    isRequired: true,
+    required: true,
     label: 'Tutor email',
     placeholder: 'name@school.edu',
 };
@@ -211,7 +211,7 @@ export const Anatomy = () => (
         <TextField
             id="text-field-anatomy"
             label="Full name"
-            isRequired
+            required
             info="As it appears on your school ID."
             caption="Your first and last name."
             placeholder="Your name"
@@ -259,7 +259,7 @@ export const ErrorAndCount = () => {
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 maxLength={30}
-                isInvalid
+                invalid
                 errorMessage="Keep it to one line."
             />
         </div>
@@ -440,7 +440,7 @@ Subtle.play = async ({ canvasElement, args }) => {
 export const CaptionColors = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)', maxWidth: 'var(--field-width-lg)' }}>
         <TextField id="caption-help" label="Email" caption="We only use it for reminders." />
-        <TextField id="caption-invalid" label="Phone" isInvalid errorMessage="Enter a 10-digit number" />
+        <TextField id="caption-invalid" label="Phone" invalid errorMessage="Enter a 10-digit number" />
     </div>
 );
 CaptionColors.parameters = { docs: { disable: true } };
