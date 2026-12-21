@@ -51,6 +51,13 @@
  *      `Foundations/Expression/Motion/<name>` is listed, and a listed name has a page.
  *      This is where the first-pass "Durations and easings" page was caught.
  *      Foundations › Expression › Sound follows the same rule, with no required Library page.
+ *  14. Every component is declared. A folder under a category's folder that holds a story is
+ *      listed under that category in the taxonomy's `componentGroups`, and every listed name has
+ *      a story (a page titled `Components/<category>/<name>`, or a story file or folder named
+ *      for it under the category's folder).
+ *  15. A component page's name is not the name of a chart (Data visualizations), a pattern or an
+ *      AI UI component; "Waterfall" and "Waterfall chart" are two names. A name two pages share on
+ *      purpose is listed under `sharedNames` in scripts/exceptions.json, with its reason.
  *  13. A Part is one sidebar entry: a Screens title that no Screen page shares has no visible child
  *      story. Each state is tagged `!dev` and renders on the Part page.
  *
@@ -453,6 +460,96 @@ export function partStateFindings(pages, read) {
   return findings;
 }
 
+/** `Radio group` -> `radiogroup`: the folder or file name a component's name is written as, compared without case. */
+const unitKey = (name) => name.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
+
+/**
+ * A component is declared when its folder (a directory under its category's folder that holds a
+ * story) is listed in `componentGroups` under that category, and every listed name has a story:
+ * a page titled `Components/<category>/<name>`, or a story file or folder named for it
+ * under the category's folder (a part such as Sidebar tab sits in its parent's folder).
+ * Containers' pages sit in the templates source until their folder moves, so a title is enough there.
+ *
+ * @returns {string[]}
+ */
+export function componentDeclarationFindings({ taxonomy, tracked, pages }) {
+  const found = [];
+  const groups = taxonomy.componentGroups ?? {};
+  for (const [category, names] of Object.entries(groups)) {
+    const base = `${COMPONENTS_DIR}${folderOf(category)}/`;
+    const units = new Set();
+    const folders = new Set();
+    for (const rel of tracked) {
+      if (!rel.startsWith(base) || !/\.stories\.[jt]sx?$/.test(rel)) continue;
+      const segs = rel.slice(base.length).split('/');
+      segs.forEach((seg, i) => units.add(unitKey(i === segs.length - 1 ? seg.replace(/\..*$/, '') : seg)));
+      if (segs.length > 1 && !segs[0].startsWith('_')) folders.add(segs[0]);
+    }
+    const titled = new Set(
+      pages.filter(({ title }) => title?.startsWith(`Components/${category}/`)).map(({ title }) => title.split('/')[2]),
+    );
+    const listed = new Set(names.map(unitKey));
+    for (const name of names) {
+      if (!titled.has(name) && !units.has(unitKey(name))) {
+        found.push(
+          `storybook.taxonomy.json  ${category} lists "${name}", but it has no story.\n` +
+            `      -> Add its story, titled Components/${category}/${name}, or drop the entry.`,
+        );
+      }
+    }
+    for (const folder of [...folders].sort()) {
+      if (!listed.has(unitKey(folder))) {
+        found.push(
+          `${base}${folder}/  has a story but is not listed under "${category}" in storybook.taxonomy.json componentGroups.\n` +
+            `      -> Declare it: list its name under ${category} (documentation-ia.md § Adding a component).`,
+        );
+      }
+    }
+  }
+  return found;
+}
+
+/**
+ * A component page's name (`Components/<category>/<name>`) is not the name of a chart page under
+ * Data visualizations, a pattern page, or an AI UI component. "Waterfall" and "Waterfall chart"
+ * are two names. A section's Overview page is no name. A name two pages share on purpose is
+ * listed with its reason under `sharedNames` in scripts/exceptions.json.
+ *
+ * @returns {string[]}
+ */
+export function nameClashFindings({ pages }) {
+  const found = [];
+  const allowed = new Set(loadExceptions('check:storybook-categories', 'sharedNames').map((e) => e.at.toLowerCase()));
+  const others = new Map();
+  for (const { title } of pages) {
+    if (!title) continue;
+    const segs = title.split('/');
+    let kind = null;
+    if (segs[0] === 'AI UI' && segs[1] === AI_COMPONENTS) kind = 'an AI UI component';
+    else if (segs[0] === 'Data visualizations') kind = 'a chart';
+    else if (segs[0] === 'Patterns') kind = 'a pattern';
+    if (!kind || segs.length < 2) continue;
+    const key = segs[segs.length - 1].toLowerCase();
+    if (!others.has(key)) others.set(key, { title, kind });
+  }
+  const reported = new Set();
+  for (const { rel, title } of pages) {
+    const segs = title?.split('/') ?? [];
+    if (segs[0] !== 'Components' || segs.length < 3) continue;
+    const key = segs[2].toLowerCase();
+    if (key === 'overview' || allowed.has(key) || reported.has(`${key}:${segs[1]}`)) continue;
+    const clash = others.get(key);
+    if (clash) {
+      reported.add(`${key}:${segs[1]}`);
+      found.push(
+        `${rel}  is titled "${title}", the name of ${clash.kind} ("${clash.title}").\n` +
+          `      -> Pick a name no chart, pattern or AI part has (documentation-ia.md § Adding a component), or list it under sharedNames in scripts/exceptions.json with its reason.`,
+      );
+    }
+  }
+  return found;
+}
+
 const inputs = byRoot((repoRoot) => {
   const taxonomy = JSON.parse(fs.readFileSync(path.join(repoRoot, 'storybook.taxonomy.json'), 'utf8'));
   const tracked = trackedFiles(repoRoot);
@@ -558,6 +655,13 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
       }
     }
   }
+
+  // (14) Every component is declared: its folder is listed in `componentGroups`, and every listed
+  // name has a story. The page-title side of the same rule is (3): a story titled outside a category is red.
+  for (const message of componentDeclarationFindings({ taxonomy, tracked, pages })) found.push(message);
+
+  // (15) A component page does not share its title with a chart, a pattern or an AI part.
+  for (const message of nameClashFindings({ pages })) found.push(message);
 
   // (6) Site sections lead the sidebar.
   const roots = sortRoots(taxonomy);

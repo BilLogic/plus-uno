@@ -415,6 +415,16 @@
           "at": "scripts/retirement-parity.test.mjs",
           "reason": "Its parity test holds the retired folder list as the check spelled it before, to prove the move changed nothing."
         }
+      ],
+      "sharedNames": [
+        {
+          "at": "Button",
+          "reason": "The AI UI page documents how Button looks and behaves inside an AI surface; it is the same component, not a second part."
+        },
+        {
+          "at": "Icon",
+          "reason": "The AI UI Icon is the AI mark of the one Icon part, so the two pages are one component's two faces."
+        }
       ]
     },
     "check:worker-host": {

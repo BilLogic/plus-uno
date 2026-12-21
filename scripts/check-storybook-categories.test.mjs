@@ -652,3 +652,83 @@ test('the real Screens shelf has no Part or Screen with a visible child story', 
   const found = run({ repoRoot: REPO_ROOT }).map((f) => f.message).filter((m) => m.includes('child stor'));
   assert.deepEqual(found, []);
 });
+
+/** The fixture with its taxonomy's component groups replaced, and the file re-added so git sees it. */
+function fixtureWithGroups(files, componentGroups, extra = {}) {
+  const root = fixture(files);
+  const file = path.join(root, 'storybook.taxonomy.json');
+  fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), componentGroups, ...extra }));
+  execFileSync('git', ['add', '-A'], { cwd: root });
+  return root;
+}
+const GROUPS = { 'Forms and inputs': [], Tags: ['Tag'] };
+
+test('a component declared under its category, with a story, is green', () => {
+  const root = fixtureWithGroups(
+    { 'design-system/src/components/tags/Tag/Tag.stories.jsx': story('Components/Tags/Tag') },
+    GROUPS,
+  );
+  assert.deepEqual(messages(root), []);
+});
+
+test('a component story with no category, or an unknown one, goes red', () => {
+  const root = fixture({
+    'design-system/src/components/tags/Bare.stories.jsx': story('Components/Bare'),
+    'design-system/src/components/tags/Odd.stories.jsx': story('Components/Gadgets/Odd'),
+  });
+  const found = messages(root);
+  assert.ok(found.some((m) => m.includes('Bare.stories.jsx') && m.includes('outside every component category')));
+  assert.ok(found.some((m) => m.includes('Odd.stories.jsx') && m.includes('outside every component category')));
+});
+
+test('a component folder with a story but no componentGroups entry goes red', () => {
+  const root = fixtureWithGroups(
+    { 'design-system/src/components/tags/Badge/Badge.stories.jsx': story('Components/Tags/Badge') },
+    GROUPS,
+  );
+  const found = messages(root);
+  assert.ok(found.some((m) => m.includes('components/tags/Badge/') && m.includes('not listed under "Tags"')));
+  assert.ok(found.some((m) => m.includes('Tags lists "Tag"') && m.includes('no story')));
+});
+
+test('a componentGroups entry with no story goes red', () => {
+  const root = fixtureWithGroups({}, { 'Forms and inputs': ['Ghost'], Tags: [] });
+  assert.ok(messages(root).some((m) => m.includes('Forms and inputs lists "Ghost"') && m.includes('no story')));
+});
+
+test('a part kept in its parent folder counts as a story for its own entry', () => {
+  const root = fixtureWithGroups(
+    {
+      'design-system/src/components/tags/Tag/Tag.stories.jsx': story('Components/Tags/Tag'),
+      'design-system/src/components/tags/Tag/TagGroup.stories.jsx': story('Components/Tags/Tag group'),
+    },
+    { 'Forms and inputs': [], Tags: ['Tag', 'Tag group'] },
+  );
+  assert.deepEqual(messages(root), []);
+});
+
+test('a component page titled as a chart, a pattern or an AI part goes red; Waterfall beside Waterfall chart does not', () => {
+  const root = fixtureWithGroups(
+    {
+      'design-system/src/components/tags/Bar/Bar.stories.jsx': story('Components/Tags/Bar chart'),
+      'design-system/src/components/tags/Wizard/Wizard.stories.jsx': story('Components/Tags/Wizard'),
+      'design-system/src/components/tags/Waterfall/Waterfall.stories.jsx': story('Components/Tags/Waterfall'),
+      'design-system/src/components/tags/Suggest/Suggest.stories.jsx': story('Components/Tags/AI message'),
+      'design-system/src/storybook-docs/charts/Bar.mdx': "{/* */}\nexport default { title: 'Data visualizations/Bar chart' };\n",
+      'design-system/src/storybook-docs/charts/Waterfall.stories.jsx': story('Data visualizations/Waterfall chart'),
+      'design-system/src/storybook-docs/patterns/Wizard.stories.jsx': story('Patterns/Wizard'),
+      'design-system/src/components/ai/AiMessage.stories.jsx': story('AI UI/Components/AI message'),
+    },
+    { 'Forms and inputs': [], Tags: ['Bar chart', 'Wizard', 'Waterfall', 'AI message'] },
+  );
+  const clash = messages(root).filter((m) => m.includes('the name of'));
+  assert.ok(clash.some((m) => m.includes('Bar.stories.jsx') && m.includes('a chart')), clash.join('\n'));
+  assert.ok(clash.some((m) => m.includes('Wizard.stories.jsx') && m.includes('a pattern')));
+  assert.ok(clash.some((m) => m.includes('Suggest.stories.jsx') && m.includes('an AI UI component')));
+  assert.ok(!clash.some((m) => m.includes('Waterfall.stories.jsx')));
+});
+
+test('the real tree declares every component: no entry without a story, no folder without an entry, no clash', () => {
+  const found = run({ repoRoot: REPO_ROOT }).map((f) => f.message);
+  assert.deepEqual(found.filter((m) => m.includes('has no story') || m.includes('not listed under') || m.includes('the name of')), []);
+});
