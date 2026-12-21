@@ -23,7 +23,7 @@
  * WHERE THE FACTS COME FROM. The generated manifests
  * (`agent-views/components.json`, `tokens.json`: components and patterns,
  * each with its kind, import, props and values), the hand-kept
- * lists (`_inventions.json`; `_templates.json`, which adds only a container's group
+ * lists (`_inventions.json`; `_containers.json`, which adds only a container's group
  * and when to reach for it; `_aliases.json`, the other words a component is
  * asked by, as `lookup(name).aliases`), the glossary's design-system avoid-words
  * (`docs/conventions/design-system-glossary.md`, read through `ds-vocabulary.mjs` and appended to those aliases;
@@ -203,7 +203,7 @@ export function loadFacts(root) {
   const inventions = optional('_inventions.json', { components: [], props: [], tokens: [] });
   const containersRaw = fs.existsSync(path.join(views, '_containers.json'))
     ? readJson(path.join(views, '_containers.json'))
-    : optional('_templates.json', { containers: [] });
+    : optional('_containers.json', { containers: [] });
   const containers = containersRaw.containers ?? containersRaw.templates ?? [];
   const placements = [
     ...placementsFromSlots(optional('_slots.json', { slots: [] })),

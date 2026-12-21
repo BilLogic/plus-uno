@@ -63,7 +63,7 @@ const AGENT_DOCS = import.meta.glob(
     '../components/*/*.md',
     '!../components/*/index.md',
     '../assets/*/index.md',
-    '../../agent-views/templates/*.md',
+    '../../agent-views/containers/*.md',
     '../../agent-views/patterns/*.md',
     '../../agent-views/foundations/*.md',
   ],

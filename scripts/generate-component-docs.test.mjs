@@ -201,7 +201,7 @@ test('generated container slot JSDoc carries the governing pattern where source 
 
 test('the container index lists the seven current containers and their overview', async () => {
   const fs = await import('node:fs');
-  const text = fs.readFileSync('design-system/agent-views/templates/index.md', 'utf8');
+  const text = fs.readFileSync('design-system/agent-views/containers/index.md', 'utf8');
   for (const name of ['Frame', 'Page', 'Panel', 'Card', 'Modal', 'Section', 'Popup', 'Overview']) assert.ok(text.includes(`[${name}](`));
   assert.equal(text.split('\n').filter((line) => line.startsWith('- [')).length, 8);
 });

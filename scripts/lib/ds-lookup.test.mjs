@@ -75,8 +75,8 @@ test('a bare accept or dismiss does not route to the AI suggests, you decide pag
 });
 
 test('find answers "card" with Card as a container from @/components', () => {
-  const result = lookup.find('card');
-  const card = result.results.find((r) => r.name === 'Card');
+  const { results, next } = lookup.find('card');
+  const card = results.find((r) => r.name === 'Card');
   assert.equal(card.kind, 'container');
   assert.equal(card.import, "import { Card } from '@/components';");
   assert.match(next, /ds_get/);

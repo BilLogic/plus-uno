@@ -81,7 +81,7 @@ const PATTERNS_ROOT = 'design-system/src/components/containers';
 const PATTERN_PAGES_ROOT = 'design-system/src/storybook-docs/patterns';
 const TEMPLATE_PAGES_ROOT = 'design-system/src/storybook-docs/templates';
 const STYLES_ROOT = 'design-system/src/styles';
-const TEMPLATE_AGENT_FILES = 'design-system/agent-views/templates';
+const TEMPLATE_AGENT_FILES = 'design-system/agent-views/containers';
 const PATTERN_AGENT_FILES = 'design-system/agent-views/patterns';
 const FOUNDATION_AGENT_FILES = 'design-system/agent-views/foundations';
 

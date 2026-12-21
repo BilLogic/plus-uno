@@ -1826,7 +1826,7 @@ test.after(() => {
 });
 
 const CONTAINER_DOC_PATHS = (rel) =>
-  /^design-system\/(?:agent-views\/templates|src\/storybook-docs\/templates)\//.test(rel) ||
+  /^design-system\/(?:agent-views\/(?:templates|containers)|src\/storybook-docs\/templates)\//.test(rel) ||
   ['design-system/agent-views/_containers.json', 'design-system/agent-views/reference-screens.json', 'design-system/src/components/containers/Page/ReferenceScreens.stories.jsx'].includes(rel) ||
   /^design-system\/src\/components\/containers\/[^/]+\/(?:index\.md|[^/]+\.mdx)$/.test(rel) ||
   /^design-system\/src\/components\/text-and-data-display\/Table\/(?:index\.md|Table\.mdx)$/.test(rel);
@@ -2255,7 +2255,7 @@ test('templates-flows: the container docs, the reference screens and the Flows s
   // The container docs name no pattern: not in the Containers overview, and not as a rule handed to one.
   const docs = listCopy(c['templates-flows']).filter((rel) => CONTAINER_DOC_FILES.test(rel));
   assert.ok(docs.length > 14, `the template docs are there (${docs.length})`);
-  const overviewMd = copyFile(c['templates-flows'], 'design-system/agent-views/templates/TemplatesOverview.md');
+  const overviewMd = copyFile(c['templates-flows'], 'design-system/agent-views/containers/TemplatesOverview.md');
   assert.doesNotMatch(overviewMd, /^\| Scenario \| Container \| Patterns/m);
   assert.match(overviewMd, /^\| Scenario \| Container \| Components \|/m);
   assert.match(overviewMd, /^## Frame, Screen, Flow/m, 'the Frame, Screen, Flow part stays');
@@ -2761,6 +2761,11 @@ const RENAMED_WORDING_FILES = [
   'design-system/src/styles/ContentMessages.mdx',
   'design-system/src/components/containers/Frame/Frame.mdx',
   'design-system/src/components/containers/Frame/index.md',
+  // The "Related" bullets that name a container page ("- Frame: use when ..."): this module reads the page titles from `agent-views/containers/`, the previous module from the old `templates/` folder.
+  // The Containers overview's pattern column, which `templates-flows` cuts: this module finds the page at `agent-views/containers/`, the previous module looks in the old folder.
+  'design-system/agent-views/containers/TemplatesOverview.md',
+  'design-system/src/components/messaging/Banner/index.md',
+  'design-system/src/components/navigation/Sidebar/index.md',
   'docs/adr/048-agents-build-in-stages-and-a-ds-fact-has-one-home.md',
   'skills/uno-review/references/storybook-component-docs.md',
 ];
@@ -2787,9 +2792,12 @@ test('every arm but code-all is byte-identical to what the eval prepared before:
       const files = listCopy(now);
       // The one deliberate difference: the OpenAI CLI builder is answer-key material too, so the copies drop it as well.
       const engineStrip = ['scripts/lib/codex-agent.mjs', 'scripts/lib/codex-agent.test.mjs'];
-      // The next: the hand-kept container roster was renamed `_templates.json` to `_containers.json`. This module strips it with the container docs
-      // (as `_templates.json` was), where the previous module still names the old file and leaves it. Drop once main has this module.
-      const rosterRename = armsWithoutContainers.includes(arm) ? ['design-system/agent-views/_containers.json'] : [];
+      // The next: the generated container docs moved from `agent-views/templates/` to `agent-views/containers/` and the hand-kept roster from `_templates.json`
+      // to `_containers.json`. This module strips them with the container docs (as the old paths were), where the previous module names the old paths and leaves
+      // them. Drop once main has this module.
+      const rosterRename = armsWithoutContainers.includes(arm)
+        ? ['design-system/agent-views/_containers.json', 'design-system/agent-views/containers/TemplatesOverview.md', 'design-system/agent-views/containers/index.md']
+        : [];
       assert.deepEqual(files, listCopy(then).filter((rel) => !engineStrip.includes(rel) && !rosterRename.includes(rel)), `${arm}: the same files`);
       // The other deliberate difference: the build stages were renamed Container, Blocks, ..., so this module's stage cut
       // matches INDEX.md and SETUP.md where the previous module's "Template, Blocks" cut no longer does. Drop once main has this module.
