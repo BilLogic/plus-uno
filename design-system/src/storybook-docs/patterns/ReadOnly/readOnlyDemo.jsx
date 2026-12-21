@@ -8,7 +8,7 @@ import { typeStyle } from '../../lib/type-style.js';
 
 /**
  * The Read-only pattern's examples, drawn with the real fields in their
- * `isReadOnly` state. Each picture is in the state its heading names, through
+ * `readOnly` state. Each picture is in the state its heading names, through
  * props: the docs page runs no plays.
  *
  *   ReadOnlyField    a TextField set by someone else, the reason in its caption

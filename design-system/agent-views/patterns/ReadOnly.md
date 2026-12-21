@@ -90,7 +90,7 @@ Read-only reads these motion tokens and no literal duration or curve.
 
 **Checked:** Automatic
 
-It can be reached, read, selected and copied. `isReadOnly` sets `aria-readonly` on the controls that carry the role; the text keeps its color and the fill goes neutral. There is no hover change and the cursor is an arrow.
+It can be reached, read, selected and copied. `readOnly` sets `aria-readonly` on the controls that carry the role; the text keeps its color and the fill goes neutral. There is no hover change and the cursor is an arrow.
 
 ### Drop the interactive cues. {#drop-the-interactive-cues}
 

@@ -222,7 +222,7 @@ export const webAppSourceSnippets = {
         '  label="Label"',
         '  placeholder="Placeholder"',
         '  value=""',
-        '  isRequired',
+        '  required',
         '  elemAfterInput={<i className="fa-solid fa-icons" aria-hidden="true" />}',
         '/>'
     ]),
@@ -360,7 +360,7 @@ export const webAppSourceSnippets = {
         '<DateTimePicker',
         '  id="datetime-overview"',
         '  label="Month"',
-        '  isRequired',
+        '  required',
         '  showSectionLabels={false}',
         '/>'
     ]),
