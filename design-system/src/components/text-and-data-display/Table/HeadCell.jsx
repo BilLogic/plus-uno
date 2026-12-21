@@ -25,17 +25,20 @@ const SORTS = {
  *
  * - `label`: the column name. Required, since it names the column for
  *   assistive technology even when `isIconOnlyHeader` hides it.
+ * - `shortLabel`: a shorter label drawn in place of `label`. `label` stays the
+ *   full name: it is the accessible name, and the tooltip always shows it
+ *   (with the sort action on a sortable header), on hover and focus.
  * - `icon`: Font Awesome Free name for the column's data type, such as
  *   `calendar`. Drawn at the small icon size.
  * - `isSortable`: renders the sort button. `sort` is `none` | `ascending` |
  *   `descending`; the page owns it and gets the requested direction from
  *   `onSort`. The unsorted arrow shows on hover and focus; a sorted column
  *   keeps its arrow.
- * - `shouldTruncate`: off by default, so a header wraps onto more lines and is
- *   read whole. Turn it on for a header that must stay on one line: it ends in
- *   an ellipsis, with a tooltip holding the full label while it is clipped.
- *   Pass `width` (or fix the column elsewhere) so there is a width to clip
- *   against.
+ * - `shouldTruncate`: a header always stays on one line and its column is never
+ *   narrower than the label and sort icon. Turn this on to let the column be
+ *   narrower than its label: it ends in an ellipsis, with a tooltip holding the
+ *   full label while it is clipped. Pass `width` (or fix the column elsewhere)
+ *   so there is a width to clip against.
  * - `align`: `text` | `number` | `icon`
  * - `isIconOnlyHeader`: draws the icon alone; the label rides in
  *   VisuallyHidden.
@@ -44,6 +47,7 @@ const SORTS = {
  */
 const HeadCell = ({
     label,
+    shortLabel,
     icon,
     isSortable = false,
     sort = 'none',
@@ -76,20 +80,23 @@ const HeadCell = ({
         'plus-table-head-cell',
         `plus-table-cell--align-${alignName(align)}`,
         truncate && 'plus-table-head-cell--truncate',
-        showLabel && !truncate && !isSortable && 'plus-table-head-cell--wrap',
         isSortable && 'plus-table-head-cell--sortable',
         className
     );
 
     // The tooltip goes on whatever takes focus: the sort button, or, on a
-    // header with nothing to press, the label's own box while it is clipped.
+    // header with nothing to press, the label's own box while it is clipped or short.
     const action = SORTS[NEXT_SORT[sortState]].action;
-    const clippedText = truncate ? label : '';
+    const hasShortLabel = Boolean(shortLabel) && showLabel;
+    const fullText = isSortable ? `${label}. ${action}` : label;
+    // A short label always has more to say; a full one that fits leaves the sort button its action.
+    const actionText = isSortable ? action : undefined;
+    const textWhenFits = hasShortLabel ? fullText : actionText;
 
     const inner = (
         <ClippedTooltip
-            text={isSortable && clippedText ? `${label}. ${action}` : clippedText}
-            textWhenFits={isSortable ? action : undefined}
+            text={truncate || hasShortLabel ? fullText : ''}
+            textWhenFits={textWhenFits}
             deps={[truncate]}
         >
             {({ measureRef, truncated }) => {
@@ -97,12 +104,16 @@ const HeadCell = ({
                     <>
                         {typeIcon}
                         {showLabel ? (
-                            <span
-                                ref={measureRef}
-                                className={classes('plus-table-head-cell-label', truncate && 'plus-table-head-cell-label--truncate')}
-                            >
-                                {label}
-                            </span>
+                            <>
+                                <span
+                                    aria-hidden={hasShortLabel ? 'true' : undefined}
+                                    ref={measureRef}
+                                    className={classes('plus-table-head-cell-label', truncate && 'plus-table-head-cell-label--truncate')}
+                                >
+                                    {hasShortLabel ? shortLabel : label}
+                                </span>
+                                {hasShortLabel && <VisuallyHidden>{label}</VisuallyHidden>}
+                            </>
                         ) : (
                             <VisuallyHidden>{label}</VisuallyHidden>
                         )}
@@ -129,7 +140,7 @@ const HeadCell = ({
                     );
                 }
                 return (
-                    <div className="plus-table-head-cell-inner" tabIndex={truncated ? 0 : undefined}>
+                    <div className="plus-table-head-cell-inner" tabIndex={truncated || hasShortLabel ? 0 : undefined}>
                         {body}
                     </div>
                 );
@@ -162,7 +173,9 @@ HeadCell.propTypes = {
     sort: PropTypes.oneOf(['none', 'ascending', 'descending']),
     /** Called with the direction a press asks for: `ascending`, `descending` or `none`. */
     onSort: PropTypes.func,
-    /** Keep the header to one line, with an ellipsis and a tooltip while clipped. Off by default: the header wraps. */
+    /** A shorter label drawn in place of `label`; the full `label` stays the accessible name and the tooltip. */
+    shortLabel: PropTypes.string,
+    /** Let the column be narrower than its label: an ellipsis and a tooltip while clipped. Off by default: the column fits its label. */
     shouldTruncate: PropTypes.bool,
     /** `text`, `number` or `icon`; the older `left`, `right`, `center`, `start`, `end` still map. */
     align: PropTypes.oneOf(['text', 'number', 'icon', 'left', 'right', 'center', 'start', 'end']),

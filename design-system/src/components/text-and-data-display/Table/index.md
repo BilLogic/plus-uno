@@ -157,7 +157,7 @@ Don't: Emphasis on every cell, so nothing stands out.
 
 **Checked:** Review
 
-The Tooltip is on only while the cell is clipped, and the row keeps its height. A header wraps by default; one that must stay on one line sets `shouldTruncate`. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The Tooltip is on only while the cell is clipped, and the row keeps its height. A header stays on one line; see Dynamic table widths. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Keep a cell to one line. {#keep-a-cell-to-one-line}
 

@@ -269,7 +269,7 @@ const HeadRow = ({ children }) => (
 );
 
 export const HeadCells = {
-    parameters: { docs: { description: { story: 'The head cell holds a label and an optional type icon (Font Awesome Free, 12 tall). It aligns as text, number or icon, and with `isIconOnlyHeader` draws the icon alone while the label stays for screen readers. A label too long for its width wraps onto more lines; with `shouldTruncate` it stays on one line, ends in an ellipsis and shows in full in a tooltip. Header links and buttons are not allowed; the sort button is the only control.' } } },
+    parameters: { docs: { description: { story: 'The head cell holds a label and an optional type icon (Font Awesome Free, 12 tall). It aligns as text, number or icon, and with `isIconOnlyHeader` draws the icon alone while the label stays for screen readers. A label stays on one line and its column fits it; with `shouldTruncate` the column may be narrower, and the label ends in an ellipsis and shows in full in a tooltip. Header links and buttons are not allowed; the sort button is the only control.' } } },
     render: () => (
         <HeadRow>
             <HeadCell label="Student" icon="user" width="160px" /* demo frame */ />
@@ -407,22 +407,24 @@ export const Overflow = {
     },
 };
 
-/** Wrap: a header takes more lines instead of ending in an ellipsis, and the cells under it still truncate. A header that must stay on one line sets `shouldTruncate`. */
-export const OverflowWrappedHeader = {
+/** One line: a long header keeps one line and widens its column instead of wrapping or ending in an ellipsis; the table scrolls sideways inside its region. */
+export const OverflowOneLineHeader = {
     render: () => (
         <div style={{ width: '280px' /* demo frame */ }}>
-            <HeadRow>
-                <HeadCell label="Tutor reflection and supervisor feedback, as submitted after the session" width={'120px' /* demo frame */} />
-                <HeadCell label="Sessions" align="number" width={'120px' /* demo frame */} />
-            </HeadRow>
+            <StaticTable
+                headers={['Tutor reflection and supervisor feedback, as submitted after the session', { text: 'Sessions', align: 'number' }]}
+                rows={[['Fractions', { content: '3', align: 'number' }]]}
+            />
         </div>
     ),
     play: async ({ canvasElement }) => {
-        const head = within(canvasElement).getByRole('columnheader', { name: /Tutor reflection/ });
-        const label = head.querySelector('.plus-table-head-cell-label');
-        await expect(getComputedStyle(label).textOverflow).not.toBe('ellipsis');
-        await expect(label.scrollWidth, 'the whole header is shown').toBeLessThanOrEqual(label.clientWidth + 1);
-        await expect(label.getBoundingClientRect().height, 'it took more than one line').toBeGreaterThan(24);
-        await expectNoSilentClip(canvasElement);
+        const canvas = within(canvasElement);
+        const head = canvas.getByRole('columnheader', { name: /Tutor reflection/ });
+        const row = canvas.getAllByRole('row')[1];
+        await expect(Math.round(head.getBoundingClientRect().height), 'the head row is as tall as a body row').toBe(Math.round(row.getBoundingClientRect().height));
+        const scroller = canvasElement.querySelector('.plus-table-scroll');
+        await expect(scroller.scrollWidth, 'the table scrolls inside its region').toBeGreaterThan(scroller.clientWidth);
+        await waitFor(() => expect(scroller, 'and a keyboard can reach it').toHaveAttribute('tabindex', '0'));
+        await expectInsideWell(canvasElement.querySelector('.plus-table-wrapper'), canvasElement.firstElementChild);
     },
 };

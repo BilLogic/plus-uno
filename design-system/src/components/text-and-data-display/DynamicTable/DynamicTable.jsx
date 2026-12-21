@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import EmptyState from '@/components/messaging/EmptyState';
 import Pagination from '@/components/navigation/Pagination';
@@ -9,7 +9,7 @@ import VisuallyHidden from '@/components/utilities/VisuallyHidden';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import HeadCell from '../Table/HeadCell';
 import TableBulkActions from '../Table/TableBulkActions';
-import { dynamicTable, MIN_COLUMN_WIDTH, MAX_COLUMN_WIDTH } from '../Table/tableBehavior';
+import { dynamicTable, MAX_COLUMN_WIDTH } from '../Table/tableBehavior';
 import { TableCell, TableRow, TableFooter, TableShell } from '../Table/TableParts';
 import '../Table/Table.scss';
 import '../Table/DynamicTreeTable.scss';
@@ -53,7 +53,6 @@ const ResizeHandle = ({ handle, id, label }) => usePart(
                 tabIndex={0}
                 aria-orientation="vertical"
                 aria-label={`Resize ${label}`}
-                aria-valuemin={MIN_COLUMN_WIDTH}
                 aria-valuemax={MAX_COLUMN_WIDTH}
                 className="plus-table-head-cell-resize"
             />
@@ -125,7 +124,8 @@ const useNarrow = () => {
  * - **Data.** `head` is one object, `{ cells }`, never a list:
  *   `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }`
  *   cell per column. `rows` is `{ key, cells, onClick }` with one `{ key, content }`
- *   per column. A column sorts by its cells' `key`.
+ *   per column. A column sorts by its cells' `key`. A head cell's `shortLabel`
+ *   is drawn in place of `content`, which stays the full name for the tooltip and screen readers.
  * - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as
  *   the column's header for assistive technology and draws nothing, for a
  *   column of row buttons. The cell keeps its width. A sortable column stays
@@ -163,8 +163,10 @@ const useNarrow = () => {
  *   squeezing. The first column fills the room from a minimum width and the
  *   rest size to their content: text that truncates stops at a cap and ends
  *   in an ellipsis; wrapping cells, head labels, tags and buttons are not
- *   capped. A head cell's `width` turns this off; `isFixedSize` holds every
- *   column to its set width. Put the main text column first: it takes the room.
+ *   capped. A head label stays on one line and its column is never narrower
+ *   than the label and sort icon. A head cell's `width` turns this off;
+ *   `isFixedSize` and resized columns hold their set widths, and there a head
+ *   label ends in an ellipsis with its tooltip. Put the main text column first: it takes the room.
  *   With set widths the table is never narrower than its columns add up to
  *   (a column with no `width` counts its `minWidth`, or the shared minimum):
  *   under that it scrolls sideways.
@@ -311,14 +313,6 @@ const DynamicTable = ({
     const [hasShownBulkBar, setHasShownBulkBar] = useState(false);
     if (showsBulkBar && !hasShownBulkBar) setHasShownBulkBar(true);
 
-    // A header on several lines makes the head row taller than a row. The bar
-    // takes that height, so the row does not shrink when it swaps in.
-    const headRowRef = useRef(null);
-    const headRowHeight = useRef(0);
-    useLayoutEffect(() => {
-        if (!showsBulkBar && headRowRef.current) headRowHeight.current = headRowRef.current.offsetHeight;
-    });
-
     const highlighted = [].concat(highlightedRowIndex ?? []);
 
     const isEmptyState = bodyState === 'empty' || bodyState === 'no results';
@@ -419,6 +413,7 @@ const DynamicTable = ({
                 key={cell.key ?? index}
                 data-column-key={columns[index].key}
                 label={columns[index].label}
+                shortLabel={cell.shortLabel}
                 icon={cell.icon}
                 isSortable={Boolean(cell.isSortable)}
                 sort={cell.isSortable && cell.key === sortKey ? sortOrder : 'none'}
@@ -427,7 +422,8 @@ const DynamicTable = ({
                 width={resized && index < lastColumn ? undefined : cell.width}
                 // The column's own floor, so it holds beside other columns with no width.
                 style={!cell.width && cell.minWidth && !(resized && index < lastColumn) ? { minWidth: cell.minWidth } : undefined}
-                shouldTruncate={cell.shouldTruncate ?? false}
+                // Fixed layout ignores a label's width, so there the label clips with its tooltip.
+                shouldTruncate={Boolean(cell.shouldTruncate) || isFixedSize || resized}
                 // A hidden label is read, not drawn; a type icon or a sort arrow still shows.
                 isIconOnlyHeader={Boolean(cell.isLabelHidden)}
                 className={classes(columnClass(index))}
@@ -479,7 +475,7 @@ const DynamicTable = ({
                     ))}
                 </colgroup>
                 <thead>
-                    <tr ref={headRowRef} className={classes(showsBulkBar && 'plus-dynamic-table-head--bulk', !showsBulkBar && hasShownBulkBar && 'plus-dynamic-table-head--returned')}>
+                    <tr className={classes(showsBulkBar && 'plus-dynamic-table-head--bulk', !showsBulkBar && hasShownBulkBar && 'plus-dynamic-table-head--returned')}>
                         {isSelectable && (
                             <th scope="col" className="plus-table-head-cell plus-table-cell--align-icon plus-dynamic-table-select">
                                 <Checkbox
@@ -494,7 +490,6 @@ const DynamicTable = ({
                         {showsBulkBar ? (
                             <th
                                 colSpan={head.cells.length}
-                                style={headRowHeight.current ? { height: headRowHeight.current } : undefined}
                                 className={classes(
                                     'plus-table-head-cell plus-dynamic-table-bulk',
                                     // A sort button is as tall as the row inside the cell's rule; the bar matches it.
@@ -614,6 +609,8 @@ DynamicTable.propTypes = {
         cells: PropTypes.arrayOf(PropTypes.shape({
             key: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
             content: PropTypes.string,
+            /** A shorter label drawn in place of `content`. `content` stays the full name: the accessible name, the resize handle's name and the tooltip. */
+            shortLabel: PropTypes.string,
             isSortable: PropTypes.bool,
             /** The column's width, as a CSS length. */
             width: PropTypes.string,

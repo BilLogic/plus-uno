@@ -486,19 +486,19 @@ export const TutorsPageBody = ({
 
     const isOnboardingView = currentView === 'onboarding';
 
-    // Table head columns. Each holds the width its values need, so the long
-    // headers wrap over their short values and Next session shows whole; the
-    // tutor takes the rest.
+    // Table head columns. Each holds the width its values need, and no header
+    // wraps: a long name draws a short label (the full name stays in its
+    // Tooltip), and Next session shows whole; the tutor takes the rest.
     const head = useMemo(() => ({
         cells: [
             { key: 'name', content: 'Tutor', isSortable: true, minWidth: 'calc(var(--width-500) * 1.9)' },
             { key: 'status', content: 'Status', isSortable: true, width: 'calc(var(--width-500) * 1.2)' },
             { key: 'role', content: 'Role', isSortable: true, width: 'var(--width-500)' },
             { key: 'missing', content: 'Missing', isSortable: true, width: 'calc(var(--width-500) * 1.25)' },
-            { key: 'unexcused', content: 'Unexcused this term', isSortable: true, width: 'calc(var(--width-500) * 1.5)' },
+            { key: 'unexcused', content: 'Unexcused this term', shortLabel: 'Unexcused', isSortable: true, width: 'calc(var(--width-500) * 1.45)' },
             {
                 key: isOnboardingView ? 'onboardingSteps' : 'attendance',
-                content: isOnboardingView ? 'Onboarding steps' : '% attendance',
+                content: isOnboardingView ? 'Onboarding steps' : 'Attendance',
                 isSortable: true,
                 width: isOnboardingView ? 'calc(var(--width-500) * 2.1)' : 'calc(var(--width-500) * 1.55)',
             },

@@ -904,12 +904,12 @@ export const DisabledRow = {
     },
 };
 
-/** Wrap: a long header takes more lines by default and never ends in an ellipsis. The sort button stays inside the cell and grows with it, the bulk bar takes the taller head row's height when it swaps in, and a header set to `shouldTruncate` stays on one line. */
-export const WrappedHeaders = {
+/** One line: a long header stays on one line and widens its column, so the table scrolls sideways instead. The sort arrow stays inside the cell, the head row is as tall as a body row and the bulk bar keeps that height. A header set to `shouldTruncate` ends in an ellipsis, and `shortLabel` draws a short label while the full name stays the accessible name. */
+export const OneLineHeaders = {
     args: {
         head: {
             cells: [
-                { key: 'student', content: 'Student', isSortable: true, width: '140px' /* demo frame */ },
+                { key: 'student', content: 'Student name', shortLabel: 'Student', isSortable: true, width: '140px' /* demo frame */ },
                 { key: 'note', content: 'Tutor reflection and supervisor feedback, as submitted after the session', isSortable: true, width: '160px' /* demo frame */ },
                 { key: 'topic', content: 'Topic covered in the most recent session', shouldTruncate: true, width: '120px' /* demo frame */ },
             ],
@@ -930,17 +930,22 @@ export const WrappedHeaders = {
         const noteLabel = note.querySelector('.plus-table-head-cell-label');
         await expect(getComputedStyle(noteLabel).textOverflow, 'no ellipsis').not.toBe('ellipsis');
         await expect(noteLabel.scrollWidth, 'the whole header shows').toBeLessThanOrEqual(noteLabel.clientWidth + 1);
-        await expect(noteLabel.getBoundingClientRect().height, 'it took more than one line').toBeGreaterThan(24);
-        const button = within(note).getByRole('button');
+        await expect(noteLabel.getBoundingClientRect().height, 'it stays on one line').toBeLessThan(24);
         const arrow = note.querySelector('.plus-table-head-cell-sort');
         const cellBox = note.getBoundingClientRect();
-        await expect(button.getBoundingClientRect().height, 'the sort button fills the taller cell').toBeGreaterThanOrEqual(Math.floor(cellBox.height) - 1);
         await expect(arrow.getBoundingClientRect().right, 'the sort arrow stays inside the cell').toBeLessThanOrEqual(cellBox.right + 1);
         const rowHeight = canvasElement.querySelector('tbody tr').getBoundingClientRect().height;
         const restHeight = headRow().getBoundingClientRect().height;
-        await expect(restHeight, 'the head row grew past a body row').toBeGreaterThan(rowHeight);
+        await expect(Math.round(restHeight), 'the head row is as tall as a body row').toBe(Math.round(rowHeight));
+        const scroller = canvasElement.querySelector('.plus-table-shell-scroll');
+        await expect(scroller.scrollWidth, 'the table scrolls sideways').toBeGreaterThan(scroller.clientWidth);
         const topic = canvas.getByRole('columnheader', { name: /Topic covered/ });
-        await expect(getComputedStyle(topic.querySelector('.plus-table-head-cell-label')).textOverflow, 'the opt-in header truncates').toBe('ellipsis');
+        const topicLabel = topic.querySelector('.plus-table-head-cell-label');
+        await expect(getComputedStyle(topicLabel).textOverflow, 'the opt-in header truncates').toBe('ellipsis');
+        await expect(topicLabel.scrollWidth, 'and is clipped').toBeGreaterThan(topicLabel.clientWidth);
+        const student = canvas.getByRole('columnheader', { name: /Student name/ });
+        await expect(student.querySelector('.plus-table-head-cell-label'), 'the short label is drawn').toHaveTextContent('Student');
+        await expect(student.querySelector('.plus-table-head-cell-label')).toHaveAttribute('aria-hidden', 'true');
         await userEvent.click(note.querySelector('button'));
         await expect(note).toHaveAttribute('aria-sort', 'ascending');
         await userEvent.click(canvas.getByRole('checkbox', { name: 'Select row 1' }));
@@ -989,7 +994,7 @@ export const Interactive = {
     args: { ...Default.args }
 };
 
-/** Page: a table with more rows than a page shows one page and a pager in its footer, never growing past it. A cell longer than its column truncates with a Tooltip; a header wraps onto more lines by default and a header that must stay on one line sets `shouldTruncate`. */
+/** Page: a table with more rows than a page shows one page and a pager in its footer, never growing past it. A cell longer than its column truncates with a Tooltip; a header stays on one line and widens its column, and only a header set to `shouldTruncate` ends in an ellipsis. */
 export const Overflow = {
     args: {
         head: {
@@ -1015,6 +1020,7 @@ export const Overflow = {
         const head = canvas.getByRole('columnheader', { name: /Tutor reflection/ });
         const label = head.querySelector('.plus-table-head-cell-label');
         await expect(label.scrollWidth, 'the header is shown whole').toBeLessThanOrEqual(label.clientWidth + 1);
+        await expect(label.getBoundingClientRect().height, 'the header stays on one line').toBeLessThan(24);
         await waitFor(() => expect(canvas.getAllByText(LONG_SENTENCE), 'the page has settled').toHaveLength(1));
         const note = within(bodyRows(canvas)[0]).getAllByRole('cell')[1].querySelector('.plus-table-cell-text');
         await waitFor(() => expect(note.scrollWidth).toBeGreaterThan(note.clientWidth));
@@ -1064,6 +1070,12 @@ export const ResizableColumns = {
             { keys: '[/MouseLeft]', coords: { clientX: x + 40, clientY: y } }
         ]);
         await waitFor(() => expect(Math.round(student.getBoundingClientRect().width)).toBeGreaterThan(Math.round(dragFrom)));
+        // Home stops at the label: no label is cut.
+        handle.focus();
+        await userEvent.keyboard('{Home}');
+        await waitFor(() => expect(Math.round(student.getBoundingClientRect().width)).toBeLessThanOrEqual(Number(handle.getAttribute('aria-valuemin')) + 1));
+        const label = student.querySelector('.plus-table-head-cell-label');
+        await expect(label.scrollWidth, 'the label is not cut').toBeLessThanOrEqual(label.clientWidth + 1);
     }
 };
 
@@ -1094,48 +1106,6 @@ export const WrappedRows = {
         }
         await expect(height(wrapped), 'two lines make the row 48 tall').toBe(48);
         await expect(height(one), 'one line keeps the row at 40').toBe(40);
-    }
-};
-
-/** A head label on two lines keeps its block padding and grows the head row, plain or sortable; a one-line head row stays at the row height. */
-export const WrappedHeadRow = {
-    args: {
-        label: 'Tutors',
-        isFixedSize: true,
-        isSelectable: true,
-        head: {
-            cells: [
-                { key: 'tutor', content: 'Tutor' },
-                { key: 'unexcused', content: 'Unexcused this term', align: 'number', width: '104px' /* demo frame */ },
-                { key: 'excused', content: 'Excused this school term', isSortable: true, width: '136px' /* demo frame */ }
-            ]
-        },
-        rows: ['Marcus Lee', 'Sofia Ramirez'].map((name) => ({ key: name, cells: [{ key: name, content: name }, { key: 1, content: '1' }, { key: 2, content: '2' }] }))
-    },
-    render: (args) => (
-        <div style={{ display: 'grid', gap: 'var(--stack-lg)', width: '720px' /* demo frame */ }}>
-            <DynamicTable {...args} />
-            <DynamicTable {...args} label="Tutors, 32 rows, no sort" size={32} head={{ cells: args.head.cells.map((cell) => ({ ...cell, isSortable: false })) }} />
-            <DynamicTable {...args} label="Tutors, one-line heads" head={{ cells: [args.head.cells[0], { key: 'calls', content: 'Call-offs' }, { key: 'last', content: 'Last', isSortable: true }] }} />
-        </div>
-    ),
-    play: async ({ canvasElement }) => {
-        const [two, dense, one] = canvasElement.querySelectorAll('thead tr:not(.plus-dynamic-table-sizer)');
-        const height = (el) => Math.round(el.getBoundingClientRect().height);
-        const room = (cell) => {
-            const c = cell.getBoundingClientRect();
-            const label = cell.querySelector('.plus-table-head-cell-label').getBoundingClientRect();
-            return [label.height, label.top - c.top, c.bottom - label.bottom].map(Math.round);
-        };
-        // A sort button brings its own room, so the table without one shows the plain head's.
-        for (const row of [two, dense]) {
-            const [select, , plain, last] = row.children;
-            await expect(room(plain), 'two lines, 4 above and 4 below').toEqual([32, 4, 4]);
-            await expect(room(last), 'the same room with a sort button and without').toEqual([32, 4, 4]);
-            await expect(height(row), 'two lines make the head row 40 tall').toBe(40);
-            await expect(getComputedStyle(select).padding, 'the checkbox column has no inset').toBe('0px');
-        }
-        await expect(height(one), 'one line keeps the head row at 40').toBe(40);
     }
 };
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { HeadCell } from '.';
 
@@ -21,21 +22,63 @@ describe('HeadCell', () => {
         expect(th).toHaveStyle({ width: '120px' });
     });
 
-    it('wraps by default and truncates on request', () => {
+    it('stays on one line by default and truncates on request', () => {
         const { rerender } = inHead(<HeadCell label="Long label" />);
         const th = screen.getByRole('columnheader');
         expect(th).not.toHaveClass('plus-table-head-cell--truncate');
-        expect(th).toHaveClass('plus-table-head-cell--wrap');
+        expect(th).not.toHaveClass('plus-table-head-cell--wrap');
         expect(document.querySelector('.plus-table-head-cell-label')).not.toHaveClass('plus-table-head-cell-label--truncate');
         rerender(<table><thead><tr><HeadCell label="Long label" shouldTruncate /></tr></thead></table>);
         expect(screen.getByRole('columnheader')).toHaveClass('plus-table-head-cell--truncate');
-        expect(screen.getByRole('columnheader')).not.toHaveClass('plus-table-head-cell--wrap');
+        expect(document.querySelector('.plus-table-head-cell-label')).toHaveClass('plus-table-head-cell-label--truncate');
     });
 
-    it('keeps the sort button in a wrapping header', () => {
-        inHead(<HeadCell label="A long header that wraps" isSortable />);
+    it('keeps the sort button in a long header', () => {
+        inHead(<HeadCell label="A long header that stays on one line" isSortable />);
         expect(screen.getByRole('columnheader')).not.toHaveClass('plus-table-head-cell--truncate');
         expect(screen.getByRole('button')).toBeInTheDocument();
+    });
+
+    describe('shortLabel', () => {
+        it('draws the short label and keeps the full name as the accessible name', () => {
+            inHead(<HeadCell label="Unexcused this term" shortLabel="Unexcused" />);
+            expect(screen.getByRole('columnheader', { name: 'Unexcused this term' })).toBeInTheDocument();
+            const drawn = document.querySelector('.plus-table-head-cell-label');
+            expect(drawn).toHaveTextContent('Unexcused');
+            expect(drawn).toHaveAttribute('aria-hidden', 'true');
+            expect(document.querySelector('.visually-hidden')).toHaveTextContent('Unexcused this term');
+        });
+
+        it('names a sortable header by its full name', () => {
+            inHead(<HeadCell label="Unexcused this term" shortLabel="Unexcused" isSortable />);
+            expect(screen.getByRole('button', { name: /Unexcused this term/ })).toBeInTheDocument();
+        });
+
+        it('shows the full name and the action in the tooltip on focus', async () => {
+            const user = userEvent.setup();
+            inHead(<HeadCell label="Unexcused this term" shortLabel="Unexcused" isSortable />);
+            await user.tab();
+            expect(screen.getByRole('button')).toHaveFocus();
+            expect(await screen.findByRole('tooltip')).toHaveTextContent('Unexcused this term. Sort ascending');
+        });
+
+        it('shows the full name in the tooltip on hover when not sortable', async () => {
+            const user = userEvent.setup();
+            inHead(<HeadCell label="Unexcused this term" shortLabel="Unexcused" />);
+            await user.hover(document.querySelector('.plus-table-head-cell-inner'));
+            expect(await screen.findByRole('tooltip')).toHaveTextContent('Unexcused this term');
+        });
+
+        it('makes a header with nothing to press focusable', () => {
+            inHead(<HeadCell label="Unexcused this term" shortLabel="Unexcused" />);
+            expect(document.querySelector('.plus-table-head-cell-inner')).toHaveAttribute('tabindex', '0');
+        });
+
+        it('is ignored when only the icon shows', () => {
+            inHead(<HeadCell label="Unexcused this term" shortLabel="Unexcused" icon="fa-solid fa-flag" isIconOnlyHeader />);
+            expect(screen.getByRole('columnheader', { name: 'Unexcused this term' })).toBeInTheDocument();
+            expect(document.querySelector('.plus-table-head-cell-label')).toBeNull();
+        });
     });
 
     it('draws the type icon, hidden from assistive technology', () => {

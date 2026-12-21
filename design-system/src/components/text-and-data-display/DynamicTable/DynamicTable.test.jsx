@@ -259,6 +259,21 @@ describe('DynamicTable', () => {
         expect(screen.getByRole('table')).toHaveClass('plus-dynamic-table-table--fixed');
     });
 
+    it('draws a head cell\'s shortLabel and keeps its content as the full name', () => {
+        const shortHead = { cells: head.cells.map((cell, i) => (i === 2 ? { ...cell, content: 'Grade this term', shortLabel: 'Grade' } : cell)) };
+        render(<DynamicTable head={shortHead} rows={rows} />);
+        const th = screen.getByRole('columnheader', { name: 'Grade this term' });
+        expect(th.querySelector('.plus-table-head-cell-label')).toHaveTextContent('Grade');
+        expect(th.querySelector('.plus-table-head-cell-label')).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('truncates every head label when columns are fixed', () => {
+        const { rerender } = render(<DynamicTable head={head} rows={rows} />);
+        expect(screen.getAllByRole('columnheader')[0]).not.toHaveClass('plus-table-head-cell--truncate');
+        rerender(<DynamicTable head={head} rows={rows} isFixedSize />);
+        screen.getAllByRole('columnheader').forEach((th) => expect(th).toHaveClass('plus-table-head-cell--truncate'));
+    });
+
     it('lets the first column fill and the rest size to their content', () => {
         render(<DynamicTable head={head} rows={rows} />);
         const [first, second] = screen.getAllByRole('columnheader');
