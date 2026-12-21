@@ -40,7 +40,7 @@ Worker source, the guard script, the OAuth handler — and carry the same
 
 ## Harness round records (2026-11-13)
 
-- [ADR-036](036-base-ui-for-ai-components.md) is active-with-correction: ADR-042 removes its historical Bootstrap fallback, and ADR-055 moves new AI behavior to ui-sdk.
+- [ADR-036](036-base-ui-for-ai-components.md) is superseded by [ADR-055](055-ui-sdk-is-the-behavior-layer-for-every-component-and-drag.md) (2026-12-21): all AI components now run on ui-sdk.
 - [ADR-044](044-a-panel-floats-without-a-backdrop.md): a Panel floats without a Backdrop; Drawer retires.
 - [ADR-045](045-radius-follows-role-not-size.md): Radius follows role and nesting.
 - [ADR-046](046-drag-runs-on-pragmatic-drag-and-drop.md): the drag exception to Base UI (superseded 2026-12-19 by [ADR-055](055-ui-sdk-is-the-behavior-layer-for-every-component-and-drag.md)).

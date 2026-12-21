@@ -6,7 +6,6 @@ import { mergeProps } from '@ui-sdk/react/primitive';
  * stacked-overlay count for Modals, `useLayer` for ui-sdk floating layers,
  * Escape coordination between ui-sdk layers and the surfaces the Frame hosts
  * (its floating Sidebar and Panel area), and the two product rules that hang off the Modal stack.
- * Nothing in the design system's templates is on Base UI.
  *
  * - **Portal container.** `getOverlayPortalRoot()` is `document.body` itself
  *   (no dedicated wrapper, so tests and tools reading body's direct children

@@ -1,3 +1,5 @@
+@use '../../styles/state' as *;
+
 // The docs' floating button and the actions it discloses. Tokens only; light,
 // dark and both contrast modes come from the tokens the buttons already use.
 .plus-docs-fab {
@@ -29,24 +31,27 @@
     transition: transform var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
 }
 
-.plus-docs-fab__trigger[data-popup-open] .plus-btn-visual {
+.plus-docs-fab__trigger[aria-expanded="true"] .plus-btn-visual {
     transform: rotate(45deg);
 }
 
-// The Positioner portals to <body>, so it carries its own layer.
-.plus-docs-fab__positioner {
-    z-index: var(--layer-popup);
-}
-
 .plus-docs-fab__menu {
+    z-index: var(--layer-popup);
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: var(--stack-sm);
-    outline: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    @include plus-ring-reset;
     transition:
         opacity var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast),
         transform var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+
+    &[hidden] {
+        display: none;
+    }
 
     &[data-starting-style],
     &[data-ending-style] {

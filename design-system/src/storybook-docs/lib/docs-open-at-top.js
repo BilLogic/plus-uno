@@ -5,8 +5,8 @@
  * partway down and the sticky "On this page" nav sits off at the scroll
  * position. So, until the reader first touches the page, every `focus()` call
  * on a docs page is made with `preventScroll: true`, even where the caller asks
- * for `false` (Base UI's focus manager does). That covers our own calls and the
- * ones inside Base UI, whichever component makes them.
+ * for `false` (ui-sdk's focus manager does). That covers our own calls and the
+ * ones inside ui-sdk, whichever component makes them.
  *
  * The stories keep real focus behavior: each call checks that the preview is
  * showing a docs page. The manager swaps stories and docs pages inside one

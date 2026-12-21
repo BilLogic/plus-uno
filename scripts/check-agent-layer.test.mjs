@@ -83,9 +83,9 @@ test('excepted component passes while unmigrated and fails as stale once it pass
   assert.match(found[0].message, /stale.*Migrated/);
 });
 
-test('a component whose own files are still on Base UI fails, even around a moved part', () => {
+test('a component whose own files use another behavior library fails, even around a moved _internal ui-sdk part', () => {
   const root = makeFixture({
-    'design-system/src/components/inputs/Picker/Picker.jsx': "import { Popover } from '@base-ui/react/popover';\nimport Cal from '../_internal/Cal';\nexport const Picker = () => <Popover.Root><Cal /></Popover.Root>;\n",
+    'design-system/src/components/inputs/Picker/Picker.jsx': "import { Popover } from '@radix-ui/react-popover';\nimport Cal from '../_internal/Cal';\nexport const Picker = () => <Popover.Root><Cal /></Popover.Root>;\n",
     'design-system/src/components/inputs/_internal/Cal.jsx': "import { Calendar } from '@ui-sdk/react/calendar';\nexport default Calendar;\n",
   });
   const facts = { components: [{ name: 'Picker', kind: 'component', source: 'design-system/src/components/inputs/Picker/Picker.jsx' }] };

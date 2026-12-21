@@ -76,13 +76,31 @@ describe('DocsFab', () => {
     it('activates a link with Space and closes the menu', async () => {
         const { user } = await openFab();
         const [marketplace] = await screen.findAllByRole('menuitem');
-        const click = vi.fn((e) => e.preventDefault());
+        const click = vi.fn();
         marketplace.addEventListener('click', click);
         await user.keyboard('{ArrowDown}');
         await waitFor(() => expect(marketplace).toHaveFocus());
         await user.keyboard(' ');
         expect(click).toHaveBeenCalled();
         await waitFor(() => expect(screen.queryAllByRole('menuitem')).toHaveLength(0));
+    });
+
+    it('keeps the menu open when an item click is canceled (preventDefault)', async () => {
+        const { user } = await openFab(
+            <DocsFab
+                aiAgent={(
+                    <IconButton
+                        icon="wand-magic-sparkles"
+                        label="AI agent"
+                        shape="circle"
+                        onClick={(e) => e.preventDefault()}
+                    />
+                )}
+            />,
+        );
+        const item = await screen.findByRole('menuitem', { name: 'AI agent' });
+        await user.click(item);
+        expect(screen.getAllByRole('menuitem')).toHaveLength(3);
     });
 
     it('closes on an outside click', async () => {

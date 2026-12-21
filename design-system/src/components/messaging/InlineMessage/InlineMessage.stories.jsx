@@ -238,7 +238,6 @@ export const BestPracticesLive = {
             await expect(well.scrollWidth).toBeLessThanOrEqual(well.clientWidth + 1);
             for (const el of [well, ...well.querySelectorAll('*')]) {
                 await expect(['1', 'normal']).toContain(win.getComputedStyle(el).zoom);
-                if (el.hasAttribute('data-base-ui-focus-guard')) continue;
                 const rect = el.getBoundingClientRect();
                 if (rect.width > 0) {
                     await expect(rect.left).toBeGreaterThanOrEqual(cardRect.left - 1);

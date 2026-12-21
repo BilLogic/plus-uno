@@ -6,7 +6,6 @@ import pkg from '../../../../package.json';
 /** One row per package PLUS builds on. `pkg` is the name in `package.json`, whose pin is the version shown; a row without one says where its version comes from. */
 export const TECH_STACK = [
     { name: 'ui-sdk', pkg: '@ui-sdk/react', usedFor: 'Headless behavior, drag and agent layer for interactive components (with @ui-sdk/core)', wrappedBy: 'Every interactive component and template; the ui-sdk page lists each one', id: 'get-started-develop-ui-sdk' },
-    { name: 'Base UI', pkg: '@base-ui/react', usedFor: 'Headless behavior in a few places outside the components', wrappedBy: 'No component; the Base UI page names what is left', id: 'get-started-develop-base-ui' },
     { name: 'Font Awesome Free', version: '7.2.0', usedFor: 'Icon glyphs', wrappedBy: 'Icon', id: 'get-started-develop-font-awesome' },
     { name: 'Highcharts', pkg: 'highcharts', usedFor: 'Chart rendering (non-commercial license)', wrappedBy: 'Data visualizations chart components, via highcharts-react-official', id: 'get-started-develop-highcharts' },
     { name: 'Motion', pkg: 'motion', usedFor: 'Interruptible spring presence and height transitions', wrappedBy: 'Flag, Accordion, TreeSelect, TreeTable', id: 'get-started-develop-motion' },

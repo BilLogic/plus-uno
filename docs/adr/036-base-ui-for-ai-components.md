@@ -1,11 +1,13 @@
 ---
 embodiment: ide
 summary: PLUS AI components use Base UI (@base-ui/react, pinned) as their headless behavior layer, styled with SCSS on --ds-* tokens; Assistant UI is gone, later widened by ADR-037 and corrected by ADR-042 to remove Bootstrap, and replaced by ADR-055 for new behavior (2026-11-03)
-status: active-with-correction
-verified: 2026-12-19
+status: superseded
+verified: 2026-12-21
 ---
 
 # ADR-036: Base UI for AI components (2026-11-03)
+
+> **Superseded (2026-12-21) by [ADR-055](055-ui-sdk-is-the-behavior-layer-for-every-component-and-drag.md).** All AI components now run on ui-sdk.
 
 > **Correction (2026-11-13).** [ADR-042](042-plus-ships-no-bootstrap.md) removes Bootstrap from all product UI; the Bootstrap fallback below is historical.
 

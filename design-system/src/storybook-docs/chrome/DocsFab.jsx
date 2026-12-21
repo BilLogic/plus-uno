@@ -1,7 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Menu } from '@base-ui/react/menu';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '@ui-sdk/react/menu';
 import { IconButton, LinkIconButton } from '@/components';
+import { pageLayerProps } from '@/lib/overlay';
 import './DocsFab.scss';
 
 /** The Notion catalog of prototypes; the in-app /market route is retired. */
@@ -19,7 +20,7 @@ export const BLUEPRINT_LOGO_SRC = 'uno-bot/logos/uno-blueprint.png';
  * discloses, above it and top to bottom: AI agent, Prototype Marketplace,
  * Uno Blueprint.
  *
- * Built on Base UI's Menu rather than Popover: the actions are a short set of
+ * Built on ui-sdk's Menu rather than Popover: the actions are a short set of
  * links, so the menu's roving focus (arrow keys), Escape-to-close with focus
  * returned to the trigger, and outside-press dismissal come with it.
  *
@@ -30,8 +31,8 @@ export const BLUEPRINT_LOGO_SRC = 'uno-bot/logos/uno-blueprint.png';
  */
 export const DocsFab = ({ aiAgent = null }) => (
     <div className="plus-docs-fab">
-        <Menu.Root modal={false}>
-            <Menu.Trigger
+        <Menu modal={false}>
+            <MenuTrigger
                 render={(
                     <IconButton
                         shape="circle"
@@ -43,42 +44,45 @@ export const DocsFab = ({ aiAgent = null }) => (
                     />
                 )}
             />
-            <Menu.Portal>
-                <Menu.Positioner side="top" align="center" sideOffset={8} className="plus-docs-fab__positioner">
-                    <Menu.Popup className="plus-docs-fab__menu" aria-label="Prototype links">
-                        {aiAgent && <Menu.Item closeOnClick render={aiAgent} />}
-                        <Menu.Item
-                            closeOnClick
-                            render={(
-                                <LinkIconButton
-                                    shape="circle"
-                                    className="plus-docs-fab__button"
-                                    icon="store"
-                                    label="Prototype Marketplace"
-                                    tooltip="Prototype Marketplace"
-                                    href={MARKETPLACE_HREF}
-                                    target="_blank"
-                                />
-                            )}
+            <MenuContent
+                {...pageLayerProps('--layer-popup')}
+                side="top"
+                align="center"
+                sideOffset={8}
+                className="plus-docs-fab__menu"
+                aria-label="Prototype links"
+            >
+                {aiAgent && <MenuItem closeOnSelect render={aiAgent} />}
+                <MenuItem
+                    closeOnSelect
+                    render={(
+                        <LinkIconButton
+                            shape="circle"
+                            className="plus-docs-fab__button"
+                            icon="store"
+                            label="Prototype Marketplace"
+                            tooltip="Prototype Marketplace"
+                            href={MARKETPLACE_HREF}
+                            target="_blank"
                         />
-                        <Menu.Item
-                            closeOnClick
-                            render={(
-                                <LinkIconButton
-                                    shape="circle"
-                                    className="plus-docs-fab__button"
-                                    icon={<img className="plus-docs-fab__logo" src={BLUEPRINT_LOGO_SRC} alt="" />}
-                                    label="Uno Blueprint"
-                                    tooltip="Uno Blueprint"
-                                    href={BLUEPRINT_HREF}
-                                    target="_top"
-                                />
-                            )}
+                    )}
+                />
+                <MenuItem
+                    closeOnSelect
+                    render={(
+                        <LinkIconButton
+                            shape="circle"
+                            className="plus-docs-fab__button"
+                            icon={<img className="plus-docs-fab__logo" src={BLUEPRINT_LOGO_SRC} alt="" />}
+                            label="Uno Blueprint"
+                            tooltip="Uno Blueprint"
+                            href={BLUEPRINT_HREF}
+                            target="_top"
                         />
-                    </Menu.Popup>
-                </Menu.Positioner>
-            </Menu.Portal>
-        </Menu.Root>
+                    )}
+                />
+            </MenuContent>
+        </Menu>
     </div>
 );
 

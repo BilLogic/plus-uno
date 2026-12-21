@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Button } from '@base-ui/react/button';
+import { Button } from '@ui-sdk/react/button';
 import { animate } from 'motion';
 import { bindDrag, dragThreshold } from '@ui-sdk/core';
 import { useReducedMotion } from 'motion/react';
@@ -13,7 +13,7 @@ import { dropInto, dropOnto, locate, orderKey, step } from './drag-model.js';
 /**
  * Reorder items, with a hand on them: drag within a list, drag between two
  * lists, or move by keyboard through each item's grab handle. Built on
- * ui-sdk for the pointer and Base UI for the handle; every
+ * ui-sdk for the pointer and the handle; every
  * motion reads a spring token, never a time of its own.
  *
  *  - What you carry follows by weight (02-physics § Weight): a tag trails on
