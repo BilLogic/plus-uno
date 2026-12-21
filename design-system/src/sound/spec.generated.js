@@ -486,7 +486,7 @@ export const SOUND_SPEC = {
 export const SOUND_MOMENTS = [
   {
     "row": "Card",
-    "tier": "template",
+    "tier": "container",
     "event": "milestone",
     "transition": "Load content",
     "token": "done.milestone",
