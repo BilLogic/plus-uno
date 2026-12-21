@@ -5,7 +5,6 @@ import DropdownMenu, { ButtonItem, LinkItem, Section } from '../../forms-and-inp
 import Icon from '../../images-and-icons/Icon';
 import IconButton from '../../forms-and-inputs/IconButton';
 import CountTag from '../../labels/CountTag';
-import { warnRenamed } from '@/lib/legacyProps';
 
 /** The roles an account can hold. */
 export const ACCOUNT_ROLES = ['Tutor', 'Lead', 'Admin'];
@@ -39,14 +38,11 @@ const SidebarAccount = ({
     onSignOut,
     helpHref,
     inboxCount = 0,
-    inboxOpen: inboxOpenProp,
-    isInboxOpen,
+    inboxOpen = false,
     onInbox,
     defaultMenuOpen = false,
     className = '',
 }) => {
-    if (isInboxOpen !== undefined) warnRenamed('Sidebar', 'isInboxOpen', 'inboxOpen');
-    const inboxOpen = inboxOpenProp ?? isInboxOpen ?? false;
     const [open, setOpen] = useState(defaultMenuOpen);
     const shown = preferredName || name;
     const initials = initialsOf(name);
@@ -143,8 +139,6 @@ SidebarAccount.propTypes = {
     inboxCount: PropTypes.number,
     /** The Inbox is open: the bell takes the selected fill */
     inboxOpen: PropTypes.bool,
-    /** Deprecated alias for `inboxOpen`. */
-    isInboxOpen: PropTypes.bool,
     /** The bell's press; the bell is drawn only when this is set */
     onInbox: PropTypes.func,
     /** Start with the menu open (stories) */

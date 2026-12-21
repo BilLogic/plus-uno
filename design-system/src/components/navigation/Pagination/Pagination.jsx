@@ -45,7 +45,7 @@ PaginationPage.propTypes = {
  * keeps the control in the tab order with `aria-disabled`, so a screen reader
  * user finds it and hears why it does nothing.
  */
-const PaginationNavigator = ({ direction, navigator = 'icon', label, isDisabled = false, onSelect }) => (
+const PaginationNavigator = ({ direction, navigator = 'icon', label, disabled = false, onSelect }) => (
     <li className="plus-pagination__item">
         <button
             type="button"
@@ -54,9 +54,9 @@ const PaginationNavigator = ({ direction, navigator = 'icon', label, isDisabled 
                 navigator === 'icon' && 'plus-pagination__navigator--icon'
             )}
             aria-label={navigator === 'icon' ? label : undefined}
-            aria-disabled={isDisabled ? 'true' : undefined}
+            aria-disabled={disabled ? 'true' : undefined}
             onClick={() => {
-                if (!isDisabled && onSelect) onSelect();
+                if (!disabled && onSelect) onSelect();
             }}
         >
             {navigator === 'icon'
@@ -74,7 +74,7 @@ PaginationNavigator.propTypes = {
     /** The control's name: its accessible name with `icon`, its visible text with `text`. */
     label: PropTypes.string.isRequired,
     /** Keeps the control in the tab order with `aria-disabled`, and pressing it does nothing. */
-    isDisabled: PropTypes.bool,
+    disabled: PropTypes.bool,
     /** Called with no arguments when the control is pressed and not disabled. */
     onSelect: PropTypes.func,
 };
@@ -146,7 +146,7 @@ const Pagination = ({
                     direction="previous"
                     navigator={navigator}
                     label={previousLabel}
-                    isDisabled={currentPage <= 1}
+                    disabled={currentPage <= 1}
                     onSelect={() => goTo(currentPage - 1)}
                 />
 
@@ -175,7 +175,7 @@ const Pagination = ({
                     direction="next"
                     navigator={navigator}
                     label={nextLabel}
-                    isDisabled={currentPage >= totalPages}
+                    disabled={currentPage >= totalPages}
                     onSelect={() => goTo(currentPage + 1)}
                 />
             </ul>
