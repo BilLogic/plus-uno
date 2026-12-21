@@ -10,12 +10,12 @@
       "screen": "Tutor signature capture page",
       "template": "Frame + Page + Card",
       "variant": "Frame \u00b7 Default / Page \u00b7 Default / Card",
-      "page": "design-system/src/templates/Page/index.md",
+      "page": "design-system/src/components/containers/Page/index.md",
       "section": "Usage",
       "pages": [
-        "design-system/src/templates/Frame/index.md",
-        "design-system/src/templates/Page/index.md",
-        "design-system/src/templates/Card/index.md"
+        "design-system/src/components/containers/Frame/index.md",
+        "design-system/src/components/containers/Page/index.md",
+        "design-system/src/components/containers/Card/index.md"
       ],
       "guides": [
         "frame",
@@ -51,7 +51,7 @@
     {
       "id": "signature-in-card",
       "placement": "Local signature drawing surface inside Card",
-      "page": "design-system/src/templates/Card/index.md",
+      "page": "design-system/src/components/containers/Card/index.md",
       "section": "Usage",
       "scoring": "checker",
       "check": {

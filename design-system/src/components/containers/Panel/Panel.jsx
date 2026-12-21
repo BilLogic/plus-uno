@@ -199,8 +199,10 @@ export const PanelContainer = ({ width, className, style, children, ...props }) 
 PanelContainer.propTypes = {
     /** Falls back to the nearest PanelProvider's width, then `--panel-width-default` (400). Inside the Frame's Panel area it fills the area instead. */
     width: PropTypes.string,
+    /** Extra class names added to the panel element beside the component's own. */
     className: PropTypes.string,
     /**
+     * Panel parts: header, body and footer.
      * @ds-context Used in: Panel.children (ds guide panel)
      */
     children: PropTypes.node,

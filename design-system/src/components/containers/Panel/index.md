@@ -6,23 +6,23 @@ PanelContainer: the panel's own surface, at a fixed or the provider's width.
 
 A full-height layer with no Blanket. Details floats over the right of the Page at every width; Notifications, the Inbox, sits at the start beside the Sidebar. Two types: Details and Notifications. Only the AI panel docks, as a Frame region.
 
-Import the Panel and its parts from `@/templates`. This template documents the parts and its layout within the Frame.
+Import the Panel and its parts from `@/components`. This template documents the parts and its layout within the Frame.
 
 Also asked as: right panel, detail panel, side pane, slide-over, sheet, side sheet, off-canvas, right sidebar, side panel, inspector.
 
 > Implemented as `PanelContainer` in the source and exported as `Panel`. Import the exported name; read the source under the implementation name.
 
-**Import:** `import { Panel } from '@/templates';`
+**Import:** `import { Panel } from '@/components';`
 
 **Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Modal (`ds guide modal`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)
 
 **Governed by:** Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Forms (`ds guide forms`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Search (`ds guide search`)
 
-**Source:** `design-system/src/templates/Panel/Panel.jsx`
+**Source:** `design-system/src/components/containers/Panel/Panel.jsx`
 
-**Stories:** `design-system/src/templates/Panel/Panel.stories.jsx` — TypeDetails, TypeNotifications, AnatomyDetails, AnatomyNotifications, ResponsiveWidth, Width, TitleBesidePageIsH2, TitleBlockingIsH1, KeyEditing, KeyWithForm, KeyRecordGone, KeyUnder1024, FullComposition, MinimalHeaderAndBody, WidthFromProvider, Playground, Rest, Hovered, Pressed, Focused, FullSizeFloatsNoBlanket, FullSizePanelOnBlanket, FullSizeOneFloatingPanel, FullSizeTwoFloatingPanels, FullSizeBesideAiPanel, FullSizeCoversAiPanel, OverlayOpensAndCloses, OverlayOpensInView
+**Stories:** `design-system/src/components/containers/Panel/Panel.stories.jsx` — TypeDetails, TypeNotifications, AnatomyDetails, AnatomyNotifications, ResponsiveWidth, Width, TitleBesidePageIsH2, TitleBlockingIsH1, KeyEditing, KeyWithForm, KeyRecordGone, KeyUnder1024, FullComposition, MinimalHeaderAndBody, WidthFromProvider, Playground, Rest, Hovered, Pressed, Focused, FullSizeFloatsNoBlanket, FullSizePanelOnBlanket, FullSizeOneFloatingPanel, FullSizeTwoFloatingPanels, FullSizeBesideAiPanel, FullSizeCoversAiPanel, OverlayOpensAndCloses, OverlayOpensInView
 
-**Storybook page:** `design-system/src/templates/Panel/Panel.mdx`
+**Storybook page:** `design-system/src/components/containers/Panel/Panel.mdx`
 
 **Motion:** floating-enter `spatial.default` · floating-exit `spatial.fast` · start-enter `appearance.fast` · start-exit `appearance.fast` · narrow-enter `spatial.slow` · narrow-exit `spatial.default`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -174,7 +174,7 @@ For the step up when the quick look is not enough.
 - Forms: use when the Panel edits a record.
 - Patterns: use when you need the rules around a Panel: Navigation, Empty, Notifications.
 
-Same group: `Card` · `Frame` · `Modal` · `Page` · `Section` · `Table`
+Same group: `Card` · `Frame` · `Modal` · `Page` · `Section`
 
 ## Types
 
@@ -260,7 +260,7 @@ A floating Panel and the docked AI panel sit side by side, and the AI panel is n
 ## Slots
 
 ```jsx
-import { Frame, PanelContainer, PanelHeader, PanelBody, PanelFooter, PanelOverlay } from '@/templates';
+import { Frame, PanelContainer, PanelHeader, PanelBody, PanelFooter, PanelOverlay } from '@/components';
 ```
 
 The Panel components are the parts: header with its fixed actions, subheader, body, footer and disclaimer. The Frame hosts one (`panelKind="details"`, the default, for Details; `'ai'` for the dockable AI panel), and closes it on Escape. The template is its filled layout, one per type. The AI panel is the Frame's `panel` region.
@@ -303,8 +303,8 @@ Details resizes from 320 to 640 by drag or keys at 1024 and above, is capped at 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `width` | string | — | The Frame\'s own width, in px. |
-| `className` | string | — | — |
-| `children` | node | — | — |
+| `className` | string | — | Extra class names added to the panel element beside the component's own. |
+| `children` | node | — | Panel parts: header, body and footer. |
 
 ## Behavior
 
@@ -314,6 +314,6 @@ ui-sdk: `react/dialog`. Composes: `Heading`, `Icon`, `IconButton`.
 
 `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-border` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-text-subtle` · `--frame-sidebar-width` · `--inbox-width` · `--layer-dialog` · `--panel-inline-lg` · `--panel-inline-md` · `--panel-inline-sm` · `--panel-pad` · `--panel-pad-y` · `--panel-subheader-pad-y` · `--panel-width-default`
 
-From `design-system/src/templates/Panel/Panel.scss`. Override these through the token layer, never with a literal.
+From `design-system/src/components/containers/Panel/Panel.scss`. Override these through the token layer, never with a literal.
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

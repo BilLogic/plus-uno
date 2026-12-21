@@ -22,7 +22,7 @@ import { isEntry } from './lib/findings.mjs';
 import { checkArtifacts, writeArtifacts } from './lib/generated-artifact.js';
 import { renderSelfCheck } from './lib/inventions.mjs';
 import { loadRetirement } from './lib/retirement.mjs';
-import { readTemplates, renderTemplates } from './lib/templates-index.mjs';
+import { NOT_CONTAINERS, readTemplates, renderTemplates } from './lib/templates-index.mjs';
 
 /** Repo-relative path of a component's generated doc, or null if it has none. */
 function generatedDocFor(name) {
@@ -59,9 +59,13 @@ function renderComponentIndex(components, aliases) {
   doc += `props, variants, tokens touched — derived from source.\n\n`;
   doc += loadRetirement(REPO_ROOT).notHereTable();
   const facts = loadFacts(REPO_ROOT);
-  doc += renderTemplates(readTemplates(REPO_ROOT), { from: 'design-system/agent-views/components', lookup: (name) => facts.lookup(name) });
-  doc += `## UI components (${components.length})\n\n`;
-  doc += components
+  const rows = readTemplates(REPO_ROOT);
+  doc += renderTemplates(rows, { from: 'design-system/agent-views/components', lookup: (name) => facts.lookup(name) });
+  // The containers and Table have their own section above; this list is the rest of the barrel.
+  const shown = new Set(rows.filter((r) => NOT_CONTAINERS.has(r.group) || facts.lookup(r.name).kind === 'template').map((r) => r.name));
+  const listed = components.filter((name) => !shown.has(name));
+  doc += `## UI components (${listed.length})\n\n`;
+  doc += listed
     .map((name) => {
       const generated = generatedDocFor(name);
       if (generated) return `- [${name}](${generated})`;

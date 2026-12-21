@@ -12,17 +12,17 @@ The examples on this page follow the toolbar's Color mode switch.
 
 Also asked as: list of records, data table on a page, table with sortable columns, records with filters, rows and columns, grid, table pattern.
 
-**Import:** `import { Table } from '@/templates';`
+**Import:** `import { Table } from '@/components';`
 
 **Used in:** Modal (`ds guide modal`); Section (`ds guide section`)
 
 **Governed by:** Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`); Search (`ds guide search`)
 
-**Source:** `design-system/src/templates/Table/Table.jsx`
+**Source:** `design-system/src/components/text-and-data-display/Table/Table.jsx`
 
-**Stories:** `design-system/src/templates/Table/Table.stories.jsx` — StaticKind, DynamicKind, TreeKind, TableAsChild, EmptyState, EmptyHiddenByFilter, EmptyNothingToCreate, Interactive
+**Stories:** `design-system/src/components/text-and-data-display/Table/Table.stories.jsx` — StaticKind, DynamicKind, TreeKind, TableAsChild, EmptyState, EmptyHiddenByFilter, EmptyNothingToCreate, Interactive
 
-**Storybook page:** `design-system/src/templates/Table/Table.mdx`
+**Storybook page:** `design-system/src/components/text-and-data-display/Table/Table.mdx`
 
 **Motion:** selection `appearance.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -269,7 +269,7 @@ Don't: A link in the row, where a press means two things.
 - Table: use when choosing between Static, Dynamic and Tree tables.
 - `DynamicTable`: use when sorting, selecting or paging flat rows on the same table shell.
 
-Same group: `Card` · `Frame` · `Modal` · `Page` · `Panel` · `Section`
+Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 
@@ -436,7 +436,7 @@ Row states are layered over each cell's fill, never swapped for it.
 | `emptyState` | node | — | Empty-state slot: replaces a Static table and its footer when `empty` is true; a Dynamic or Tree table draws its own |
 | `empty` | bool | `false` | Replace the table with the `emptyState` slot; with `empty` and no `emptyState`, the table renders normally |
 | `label` | string | — | The table's accessible name, kept on the empty state box when the table is replaced |
-| `className` | string | `''` | — |
+| `className` | string | `''` | Extra class names added to the table wrapper beside the component's own. |
 | `title` | node | — | The Section title above the table; passed to the Section |
 | `description` | node | — | Optional description under the title; passed to the Section |
 | `actions` | node | — | Actions slot in the Section's title row; passed to the Section |
@@ -466,8 +466,8 @@ Events: `onClearAll`.
 
 ## Tokens touched
 
-`--table-inline`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-sm` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-background-warning-bold` · `--ds-border` · `--ds-border-bold` · `--ds-border-focused` · `--ds-text` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-width` · `--heading-xxs` · `--heading-xxs-tracking` · `--icon-md` · `--icon-sm` · `--inline-md` · `--plus-table-cell-max-width` · `--plus-table-row-height` · `--plus-table-rule` · `--radius-md` · `--row-height-lg` · `--row-height-md` · `--row-height-sm` · `--table-cell-max-width` · `--table-footer-height` · `--table-inline` · `--table-pad-x-cell` · `--table-pad-y-cell` · `--table-radius` · `--type-weight-medium`
 
-From `design-system/src/templates/Table/Table.scss`. Override these through the token layer, never with a literal.
+From `design-system/src/components/text-and-data-display/Table/Table.scss`. Override these through the token layer, never with a literal.
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

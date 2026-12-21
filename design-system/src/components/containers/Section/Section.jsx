@@ -559,6 +559,7 @@ const Section = ({
 };
 
 Section.propTypes = {
+    /** Id set on the section element. */
     id: PropTypes.string,
     /** Section title: an h2 at Heading/medium 20, or an h3 at Heading/small 16 inside another section
      * @ds-context Used in: Section.title (ds guide section)
@@ -663,7 +664,9 @@ Section.propTypes = {
     isTitleHidden: PropTypes.bool,
     /** Makes the section a region named by its title, for a section that stands apart as a landmark */
     named: PropTypes.bool,
+    /** Extra class names added to the section element beside the component's own. */
     className: PropTypes.string,
+    /** Inline styles on the section element. */
     style: PropTypes.object,
     /** Content slot; with `layout="split"`, the main column
      * @ds-context Used in: Section.children (ds guide section)

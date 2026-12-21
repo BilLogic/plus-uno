@@ -49,7 +49,7 @@ Don't: Every cell wrapped, so rows grow uneven.
 
 ## Related
 
-Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
+Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `Table` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 

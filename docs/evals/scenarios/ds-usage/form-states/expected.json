@@ -13,9 +13,9 @@
       "page": "design-system/agent-views/patterns/Forms.md",
       "section": "Parts",
       "pages": [
-        "design-system/src/templates/Frame/index.md",
-        "design-system/src/templates/Page/index.md",
-        "design-system/src/templates/Section/index.md",
+        "design-system/src/components/containers/Frame/index.md",
+        "design-system/src/components/containers/Page/index.md",
+        "design-system/src/components/containers/Section/index.md",
         "design-system/agent-views/patterns/Forms.md"
       ],
       "guides": ["frame", "page", "section", "form", "templates"],

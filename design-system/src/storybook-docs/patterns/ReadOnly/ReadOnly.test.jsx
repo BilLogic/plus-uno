@@ -44,7 +44,7 @@ describe('ReadOnly live cases and TypeCard links', () => {
         expect(Object.keys(CODE)).toEqual(['ReadableWithReason', 'FadedNoReason', 'PlainValue', 'FieldForFixedValue']);
         expect(CODE.ReadableWithReason).toContain('readOnly caption="Set by your supervisor."');
         expect(CODE.FadedNoReason).toContain('const column');
-        expect(CODE.PlainValue).toContain("import { Section } from '@/templates';");
+        expect(CODE.PlainValue).toContain("import { Section } from '@/components';");
         expect(CODE.PlainValue).toContain('<Facts items=');
         expect(CODE.PlainValue).not.toContain('<dl');
         for (const code of Object.values(CODE)) expect(code).not.toMatch(/Example\.|storybook-docs/);

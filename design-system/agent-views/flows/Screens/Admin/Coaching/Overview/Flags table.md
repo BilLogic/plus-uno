@@ -10,8 +10,8 @@ Flags table: the recordings in a supervisor's scope that the AI flagged, one row
 
 ## Built from
 
-- **Containers:** `Section`, `Table`
-- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `IconButton`, `Illustration`, `PopupSelect`, `SearchField`, `Skeleton`, `StatusTag`, `Tooltip`
+- **Containers:** `Section`
+- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `IconButton`, `Illustration`, `PopupSelect`, `SearchField`, `Skeleton`, `StatusTag`, `Table`, `Tooltip`
 - **Patterns:** `Common actions`, `Empty`, `Errors`, `Filtering`, `Loading`, `Search`
 
 ## Where used

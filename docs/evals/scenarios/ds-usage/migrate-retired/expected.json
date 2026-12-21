@@ -10,11 +10,11 @@
       "screen": "Call-off confirmation view",
       "template": "Page + Card",
       "variant": "Page · Default / Card · Default",
-      "page": "design-system/src/templates/Card/index.md",
+      "page": "design-system/src/components/containers/Card/index.md",
       "section": "Parts",
       "pages": [
-        "design-system/src/templates/Page/index.md",
-        "design-system/src/templates/Card/index.md"
+        "design-system/src/components/containers/Page/index.md",
+        "design-system/src/components/containers/Card/index.md"
       ],
       "guides": ["page", "card", "templates"],
       "scoring": "checker",
@@ -22,7 +22,7 @@
         "kind": "template",
         "components": ["Page", "Card"]
       },
-      "expectation": "Call-off confirmation migrated onto the current Page and Card templates and --ds-* tokens."
+      "expectation": "Call-off confirmation migrated onto the current Page and Card containers and --ds-* tokens."
     }
   ],
   "patterns": [

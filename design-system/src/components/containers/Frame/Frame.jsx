@@ -612,6 +612,7 @@ const Frame = ({
         const { mode, width, narrow: lookNarrow } = live !== 'none'
             ? { mode: live, width: liveWidth, narrow }
             : lastPanelLook.current;
+        const panelWidthPx = `${width}px`;
         // The splitter resizes from 1024 up; under it the Panel is fixed at 320, or full width under 768.
         const resizable = mode !== 'peek' && !lookNarrow;
         // ui-sdk names and roles the content as a dialog; the Panel is a landmark named by `panelLabel`.
@@ -626,7 +627,7 @@ const Frame = ({
                 className={`plus-frame__panel plus-frame__panel--${mode}${mode === 'overlay' && lookNarrow ? ' plus-frame__panel--narrow' : ''}`}
                 data-entering={panelEnteringRef.current ? 'true' : undefined}
                 data-reduced={reduced ? 'true' : undefined}
-                style={{ ...theirs.style, '--frame-panel-width': `${width}px` }}
+                style={{ ...theirs.style, '--frame-panel-width': panelWidthPx }}
                 onPointerEnter={panelPeekShown ? cancelPanelLeave : undefined}
                 onPointerLeave={panelPeekShown ? leavePanel : undefined}
             >
@@ -838,6 +839,7 @@ export const FrameToggle = () => {
 };
 
 Frame.propTypes = {
+    /** Id set on the frame element. */
     id: PropTypes.string,
     /** Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`. */
     areaKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
@@ -875,12 +877,15 @@ Frame.propTypes = {
     width: PropTypes.oneOf(['default', 'full', 'reading']),
     /** Element for the content box. `main` by default, the Page's landmark; pass `div` when the page supplies its own `main`. */
     contentAs: PropTypes.elementType,
+    /** Extra class names added to the content box beside the component's own. */
     contentClassName: PropTypes.string,
     /** Render children straight into the page, with no content box or grid (full-bleed views). The Page itself is then the `main`. */
     surfaceDirect: PropTypes.bool,
     /** The page draws the closed-Sidebar toggle in its own top band, so the Frame adds no row for it: the page must mount `FrameToggle` there. For a full-bleed page (`surfaceDirect`) whose band runs to the Frame's edges. */
     toggleInPage: PropTypes.bool,
+    /** Extra class names added to the frame element beside the component's own. */
     className: PropTypes.string,
+    /** Inline styles on the frame element. */
     style: PropTypes.object,
     /** Content slot
      * @ds-context Used in: Frame.children (ds guide frame)

@@ -97,7 +97,7 @@ describe('CommonActions live cases and links', () => {
     it('prints each pair\'s own source, as a consumer writes it', () => {
         expect(Object.keys(CODE)).toHaveLength(6);
         expect(CODE.OnePrimary).toContain("import { Button, Fieldset, TextField } from '@/components';");
-        expect(CODE.ModalFooterTracks).toContain("import { Modal } from '@/templates';");
+        expect(CODE.ModalFooterTracks).toContain("import { Modal } from '@/components';");
         expect(CODE.ModalFooterTracks).toContain('<FooterActions>');
         for (const code of Object.values(CODE)) expect(code).not.toMatch(/Case|storybook-docs|Dialog\b/);
     });

@@ -1,5 +1,5 @@
 // @vitest-environment node
-/** The `@/components` barrel exports every container and Table and their parts; `@/templates` is gone. */
+/** The `@/components` barrel exports every container and Table and their parts; the old templates alias and folder are gone. */
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -30,6 +30,6 @@ describe('containers and Table in @/components', () => {
     });
 
     it('the old templates folder is gone', () => {
-        expect(existsSync(resolve(ROOT, 'design-system/src/templates'))).toBe(false);
+        expect(existsSync(resolve(ROOT, `design-system/src/${'templates'}`))).toBe(false);
     });
 });

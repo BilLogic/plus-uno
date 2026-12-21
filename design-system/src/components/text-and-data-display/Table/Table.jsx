@@ -93,6 +93,7 @@ Table.propTypes = {
     empty: PropTypes.bool,
     /** The table's accessible name, kept on the empty state box when the table is replaced */
     label: PropTypes.string,
+    /** Extra class names added to the table wrapper beside the component's own. */
     className: PropTypes.string,
     /** The Section title above the table; passed to the Section
      * @ds-context Used in: Table.title (ds guide table)

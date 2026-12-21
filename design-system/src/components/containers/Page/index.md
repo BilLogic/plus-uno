@@ -8,17 +8,17 @@ The content inside a Frame: a page header, then Sections on the 12-column grid. 
 
 Also asked as: surface.
 
-**Import:** `import { Page } from '@/templates';`
+**Import:** `import { Page } from '@/components';`
 
 **Used in:** Frame (`ds guide frame`); Modal (`ds guide modal`); Page (`ds guide page`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)
 
 **Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Empty (`ds guide empty`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); +4 more
 
-**Source:** `design-system/src/templates/Page/Page.jsx`
+**Source:** `design-system/src/components/containers/Page/Page.jsx`
 
-**Stories:** `design-system/src/templates/Page/Page.stories.jsx` — Overview, WithTitle, HeaderAndBanner, OptionalSlots, ColorModes, MediumPad, Interactive, TypeDefault, TypeFullWidth, TypeReading, AnatomyRecord, ScenarioArea, ScenarioSeveralSections, ScenarioRecordTabs, ScenarioTwoLevels, KeyBanner, ResponsiveWidth, MotionSwitchViews, MotionSwitchViewsReduced, MotionScrollToSpot, MotionScrollToSpotReduced
+**Stories:** `design-system/src/components/containers/Page/Page.stories.jsx` — Overview, WithTitle, HeaderAndBanner, OptionalSlots, ColorModes, MediumPad, Interactive, TypeDefault, TypeFullWidth, TypeReading, AnatomyRecord, ScenarioArea, ScenarioSeveralSections, ScenarioRecordTabs, ScenarioTwoLevels, KeyBanner, ResponsiveWidth, MotionSwitchViews, MotionSwitchViewsReduced, MotionScrollToSpot, MotionScrollToSpotReduced
 
-**Storybook page:** `design-system/src/templates/Page/Page.mdx`
+**Storybook page:** `design-system/src/components/containers/Page/Page.mdx`
 
 **Motion:** title `linear` · anchor `linear` · tabs-shadow `appearance.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -201,7 +201,7 @@ title is a custom element already carrying its own heading semantics.
 - Patterns: use when deciding where a breadcrumb or a tab belongs (Navigation), or choosing the StatusTag beside the title (Indicators).
 - `Breadcrumb`: use when rendering the hierarchy trail above the page title.
 
-Same group: `Card` · `Frame` · `Modal` · `Panel` · `Section` · `Table`
+Same group: `Card` · `Frame` · `Modal` · `Panel` · `Section`
 
 ## Types
 
@@ -302,19 +302,19 @@ Drag the width control. It sets the Frame's width, and the docked Sidebar takes 
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | — |
+| `id` | string | — | Id set on the page element. |
 | `as` | elementType | — | Render element / component |
 | `title` | node | — | The page's title: its one h1, at Heading/xxlarge 32. Leave it unset on a Page that is not a whole page. |
 | `header` | node | — | One PageHeader with the page's h1, actions and tabs. Replaces title. |
 | `banner` | node | — | One page Banner below the header. Governed by Notifications (ds guide notifications). |
-| `className` | string | `''` | — |
-| `style` | object | — | — |
+| `className` | string | `''` | Extra class names added to the page element beside the component's own. |
+| `style` | object | — | Inline styles on the page element. |
 | `children` | node | — | Content slot |
 
 ## Tokens touched
 
 `--ds-surface` · `--ds-text` · `--frame-head-band` · `--heading-xxl` · `--heading-xxl-tracking` · `--page-pad` · `--page-stack-md`
 
-From `design-system/src/templates/Page/Page.scss`. Override these through the token layer, never with a literal.
+From `design-system/src/components/containers/Page/Page.scss`. Override these through the token layer, never with a literal.
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

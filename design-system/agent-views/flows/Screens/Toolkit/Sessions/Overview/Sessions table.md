@@ -10,8 +10,8 @@ The Sessions list: Open to you (fill-ins and weekly slots that fit the tutor's w
 
 ## Built from
 
-- **Containers:** `Table`
-- **Components:** `Button`, `ButtonItem`, `CountTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Icon`, `IconButton`, `Illustration`, `PopupSelect`, `SearchField`, `SegmentedControl`, `StatusTag`, `Tabs`, `Tooltip`
+- **Containers:** none
+- **Components:** `Button`, `ButtonItem`, `CountTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Icon`, `IconButton`, `Illustration`, `PopupSelect`, `SearchField`, `SegmentedControl`, `StatusTag`, `Table`, `Tabs`, `Tooltip`
 - **Patterns:** `Empty`, `Filtering`, `Overflow`
 
 ## Where used

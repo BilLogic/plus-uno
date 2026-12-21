@@ -2,13 +2,12 @@ import React, { useEffect, useState } from 'react';
 
 import Avatar, { initialsOf } from '../../images-and-icons/Avatar';
 import Button from '../../buttons/Button';
-import DropdownMenu, { ButtonItem, LinkItem } from '../../buttons/DropdownMenu';
+import DropdownMenu, { ButtonItem, DropdownMenuSection, LinkItem } from '../../buttons/DropdownMenu';
 import FilterMenu from '../../forms-and-inputs/FilterMenu';
 import IconButton from '../../buttons/IconButton';
 import Icon from '../../images-and-icons/Icon';
 import Popup from '../../overlays-and-layering/Popup';
 import PopupSelect from '../../forms-and-inputs/PopupSelect';
-import Section from '../Section';
 
 /**
  * The Popup container's examples: the real PLUS parts, each layer held open in a
@@ -131,11 +130,11 @@ export const ProfileMenu = ({ mount, ...props }) => (
         trigger={<Button text={'\u200BMaya Chen'} appearance="subtle" spacing="compact" iconBefore={<Avatar initials={initialsOf('Maya Chen')} size={24} />} aria-label={`${initialsOf('Maya Chen')} Maya Chen, Tutor: account menu`} />}
         {...props}
     >
-        <Section title="Maya Chen · Tutor" className="plus-sidebar-account__menu">
+        <DropdownMenuSection title="Maya Chen · Tutor" className="plus-sidebar-account__menu">
             <ButtonItem elemBefore={<Icon name="user" />}>Profile</ButtonItem>
             <LinkItem href="#help" elemBefore={<Icon name="circle-question" />}>Help Center</LinkItem>
             <ButtonItem elemBefore={<Icon name="arrow-right-from-bracket" />}>Log out</ButtonItem>
-        </Section>
+        </DropdownMenuSection>
     </DropdownMenu>
 );
 

@@ -16,9 +16,9 @@ Also asked as: popover, flyout, dropdown panel, inline dialog.
 
 **Source:** `design-system/src/components/overlays-and-layering/Popup/Popup.jsx`
 
-**Stories:** `design-system/src/templates/Popup/Popup.stories.jsx` — TypeMenu, TypeSelectList, TypeFilterMenu, TypeFilterMenuStacked, TypeProfileMenu, TypeContent, AnatomyFilterMenu, WidthSteps, Placement, KeyLongLabel, KeyLoading, KeyLoadFailed, KeyOpensWithAFade, KeyFlipped, KeyFilterApplied, FullSizeFieldsInModalCase, FullSizeFormInPopupCase
+**Stories:** `design-system/src/components/containers/Popup/Popup.stories.jsx` — TypeMenu, TypeSelectList, TypeFilterMenu, TypeFilterMenuStacked, TypeProfileMenu, TypeContent, AnatomyFilterMenu, WidthSteps, Placement, KeyLongLabel, KeyLoading, KeyLoadFailed, KeyOpensWithAFade, KeyFlipped, KeyFilterApplied, FullSizeFieldsInModalCase, FullSizeFormInPopupCase
 
-**Storybook page:** `design-system/src/templates/Popup/Popup.mdx`
+**Storybook page:** `design-system/src/components/containers/Popup/Popup.mdx`
 
 **Motion:** enter `appearance.fast` · exit `appearance.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 

@@ -8,17 +8,17 @@ A span of the page grid under one heading: a header, a body, and an optional sid
 
 Also asked as: page section, section header, card group, block, region.
 
-**Import:** `import { Section } from '@/templates';`
+**Import:** `import { Section } from '@/components';`
 
 **Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Page (`ds guide page`); Section (`ds guide section`)
 
 **Governed by:** Filtering (`design-system/agent-views/patterns/Filtering.md`, `ds guide filtering`) — Quick filters (1–3 categories, short lists) use `FilterButton`, not `Select`.; AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Errors (`ds guide errors`); +8 more
 
-**Source:** `design-system/src/templates/Section/Section.jsx`
+**Source:** `design-system/src/components/containers/Section/Section.jsx`
 
-**Stories:** `design-system/src/templates/Section/Section.stories.jsx` — Overview, HeaderDefault, HeaderCustom, LayoutSingle, LayoutSplit, LayoutSubsections, SunkenCard, DetailIsSunkenCard, CardNesting, NoSurfaceNoPad, Footer, Anatomy, Levels, SearchInHeader, CountBesideSearch, LoadingDefault, LoadingSearchAndFilters, LoadingFullHeader, LoadingScaled, LoadingViews, Interactive, ColorModes, SplitLayout, Spacing, Detail, TypeList, TypeQueue, TypeCards, TypeStats, TypeDetails, TypeMainAndSide, TypeForm, TypeSubsections, Full, FiltersApplied, NoViews, TitleHidden, ViewsOnly, ManyFilters, WrappedFilters, RowsSelected, Narrow, Subsection, SideAtEnd, FilterSideAtStart, ResponsiveWidth, WithTable, EmptyInTable, AnatomyQueue
+**Stories:** `design-system/src/components/containers/Section/Section.stories.jsx` — Overview, HeaderDefault, HeaderCustom, LayoutSingle, LayoutSplit, LayoutSubsections, SunkenCard, DetailIsSunkenCard, CardNesting, NoSurfaceNoPad, Footer, Anatomy, Levels, SearchInHeader, CountBesideSearch, LoadingDefault, LoadingSearchAndFilters, LoadingFullHeader, LoadingScaled, LoadingViews, Interactive, ColorModes, SplitLayout, Spacing, Detail, TypeList, TypeQueue, TypeCards, TypeStats, TypeDetails, TypeMainAndSide, TypeForm, TypeSubsections, Full, FiltersApplied, NoViews, TitleHidden, ViewsOnly, ManyFilters, WrappedFilters, RowsSelected, Narrow, Subsection, SideAtEnd, FilterSideAtStart, ResponsiveWidth, WithTable, EmptyInTable, AnatomyQueue
 
-**Storybook page:** `design-system/src/templates/Section/Section.mdx`
+**Storybook page:** `design-system/src/components/containers/Section/Section.mdx`
 
 **Motion:** view-bar `spatial.fast` + `appearance.fast` · detail `spatial.fast` + `appearance.fast` · body `spatial.fast` + `appearance.fast` · footer `spatial.default`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -163,7 +163,7 @@ Don't: Two tables share one Section and one header; search and filters no longer
 - Filtering: use when picking a filter tier for the header.
 - Patterns: use when the question is the search field's behavior (Search) or an empty body (Empty).
 
-Same group: `Card` · `Frame` · `Modal` · `Page` · `Panel` · `Table`
+Same group: `Card` · `Frame` · `Modal` · `Page` · `Panel`
 
 ## Types
 
@@ -248,7 +248,7 @@ The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, a
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | — |
+| `id` | string | — | Id set on the section element. |
 | `title` | node | — | Section title: an h2 at Heading/medium 20, or an h3 at Heading/small 16 inside another section |
 | `description` | node | — | Optional description under the title, Body/default |
 | `actions` | node | — | Actions slot, aligned to the end of the title row: More (an IconButton at `appearance="default"`), then the labeled Primary, last. Actions live only here, so a Section with actions shows its title row. Under 768 a primary Button with an `iconBefore` draws as an icon-only primary IconButton named by its text, keeping its other props, so the title row stays one row. The Primary must be a `Button` placed directly here, or inside a Fragment; a component that renders one is not folded. |
@@ -278,8 +278,8 @@ The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, a
 | `spacing` | enum | `'default'` | Space between the header, the body and the footer (Section/stack tokens); `default` is the Figma value |
 | `isTitleHidden` | bool | `false` | Hides the title visually and keeps it as the Section's heading and accessible name. Set it when the page (or the active page tab) has one Section with no actions: the page title is enough, so the Section starts at the rows it needs. Several Sections, or a Section with actions, show the title row. |
 | `named` | bool | `false` | Makes the section a region named by its title, for a section that stands apart as a landmark |
-| `className` | string | `''` | — |
-| `style` | object | — | — |
+| `className` | string | `''` | Extra class names added to the section element beside the component's own. |
+| `style` | object | — | Inline styles on the section element. |
 | `children` | node | — | Content slot; with `layout="split"`, the main column |
 
 ## Variants
@@ -304,6 +304,6 @@ Events: `onClearAll`, `onOpenFilters`, `onDetailOpenChange`.
 
 `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--card-stack-md` · `--control-md` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--grid-gutter` · `--heading-md` · `--heading-md-tracking` · `--heading-sm` · `--heading-sm-tracking` · `--heading-xs` · `--heading-xs-tracking` · `--heading-xxl` · `--heading-xxl-tracking` · `--inline-md` · `--section-min-width-main` · `--section-min-width-side` · `--section-stack-lg` · `--section-stack-md` · `--section-stack-sm` · `--stack-sm`
 
-From `design-system/src/templates/Section/Section.scss`. Override these through the token layer, never with a literal.
+From `design-system/src/components/containers/Section/Section.scss`. Override these through the token layer, never with a literal.
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

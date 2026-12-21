@@ -108,7 +108,7 @@ function useDialogTabs(tabs, { activeTab, defaultActiveTab, onTabChange }) {
  * slots. Sizes from the screen grid (`4-col · 6-col · 8-col · 10-col`) and
  * renders inline with no Blanket and no modal behavior. For a blocking overlay
  * dialog with Blanket, portal, focus trap, Escape and scroll lock, use the
- * `Modal` container from `@/templates`.
+ * `Modal` container from `@/components`.
  */
 const Dialog = React.forwardRef(({
     id,

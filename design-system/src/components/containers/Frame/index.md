@@ -8,17 +8,17 @@ Every full page starts in the app frame: the Sidebar beside the Page, with the A
 
 Also asked as: page template, page shell, page layout, full page, new page, surface container.
 
-**Import:** `import { Frame } from '@/templates';`
+**Import:** `import { Frame } from '@/components';`
 
 **Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Page (`ds guide page`); Panel (`ds guide panel`)
 
 **Governed by:** Common actions (`ds guide common-actions`); Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`)
 
-**Source:** `design-system/src/templates/Frame/Frame.jsx`
+**Source:** `design-system/src/components/containers/Frame/Frame.jsx`
 
-**Stories:** `design-system/src/templates/Frame/Frame.stories.jsx` — Overview, WithoutBrowserFrame, ColorModes, Reading, DocsOverview, DocsReading, DocsContentGrid, PairWithSidebar, PairWithoutSidebar, PairTitleInHeader, Interactive, Floating, Medium768, FloatingSidebarEscapeAt768, PopupTooltipKeepsSidebarAt768, Large1024, CtrlBracketToggle, CtrlBracketAt768, SidebarMeetsPage, XLarge1440, PageInset1440, Wide1600, ReadingAt1440, ContentGrid, ModalClosesFloatingSidebar, ModalFromFloatingSidebar, ModalTooltipKeepsEscapeAt768, ModalLeavesDockedSidebar, ModalClosesOverlaySidebarAt768, PanelDockedAt1440, PanelAutoCollapsesSidebarAt1200, PanelOverlayAt1100, SidebarByHandWinsAt1300, ModalLeavesPanelOpen, ModalOverOverlayPanelAt1100, OverlayPanelIsModalAt1100, DockedPanelIsNotModalAt1440, PanelFieldKeepsEscapeAt1100, OverlayPanelTooltipEscapeAt768, TooltipEscapeClosesItsSurfaceAt1100, DetailTooltipKeepsPanelAt1100, DetailTooltipKeepsPeekAt1100, PanelPopupTooltipKeepsPanelAt768, PanelFieldKeepsEscapeOverHoverTooltipAt1100, DockedPanelTooltipEscapeAt1440, PanelModalTooltipKeepsEscapeAt1100, DockedPanelLeavesEscapeAt1200, DockedPanelTakesLostFocusAt1200, HeaderTriggerTogglesOverlayAt1100, OverlaySplitterKeepsSidebarAt1100, OneOverlayAt768, FullWidthUnder768, SplitterKeyboardAt1440, SplitterDragAt1440, PanelRememberedForTheTab, PanelPeek, NoPanelPeekByDefault, StateSidebarDocked, StateSidebarClosed, StateSidebarPeek, StateSidebarFloating, StatePanelDocked, StatePanelPeek, StatePanelOverlay, StatePanelFullWidth, StatePanelNarrowest, StatePanelWidest, StateSidebarAndPanel, StatePanelCollapsesSidebar, StatePanelOnBlanket, StateWithModal, StateModalClosesFloating, StateAt768, StateAt1024, StateAt1440, TypeDefault, LayoutMultiStepTask, LayoutMultiStepTaskLeaves, TypeBare, AnatomyDefault, ResponsiveWidth, KeyPanelCollapsesSidebar, KeyUnder1024, SidebarCollapseMotion, SidebarCollapseMotionReduced, SidebarPeekMotion, SidebarPeekMotionReduced, PanelDockMotion, PanelDockMotionReduced, PanelOverlayMotion, PanelOverlayMotionReduced, PanelPeekMotion, PanelPeekMotionReduced, BreakpointReflowMotion, BreakpointReflowMotionReduced, MotionGoToArea, MotionGoToAreaReduced, MotionDrillAndClimb, MotionDrillAndClimbReduced, MotionDrillDeeper, MotionDrillDeeperReduced, MotionClimbTwoLevels, MotionClimbTwoLevelsReduced, MotionRecordOverlay, MotionRecordOverlayReduced, MotionStepDown, MotionStepDownReduced, FullSizeMultiStepInnerSidebar, FullSizeMultiStepStepsInPage, FullSizeBareColumn, FullSizeBareWithSidebar, MultiStepFooterAt1440, MultiStepFooterAt1280, MultiStepExampleFooterAt1440, MultiStepExampleFooterAt1280, TopBandWithoutBreadcrumb, TopBandWithBreadcrumb, PageWithoutControlsScrollsByKeyboard
+**Stories:** `design-system/src/components/containers/Frame/Frame.stories.jsx` — Overview, WithoutBrowserFrame, ColorModes, Reading, DocsOverview, DocsReading, DocsContentGrid, PairWithSidebar, PairWithoutSidebar, PairTitleInHeader, Interactive, Floating, Medium768, FloatingSidebarEscapeAt768, PopupTooltipKeepsSidebarAt768, Large1024, CtrlBracketToggle, CtrlBracketAt768, SidebarMeetsPage, XLarge1440, PageInset1440, Wide1600, ReadingAt1440, ContentGrid, ModalClosesFloatingSidebar, ModalFromFloatingSidebar, ModalTooltipKeepsEscapeAt768, ModalLeavesDockedSidebar, ModalClosesOverlaySidebarAt768, PanelDockedAt1440, PanelAutoCollapsesSidebarAt1200, PanelOverlayAt1100, SidebarByHandWinsAt1300, ModalLeavesPanelOpen, ModalOverOverlayPanelAt1100, OverlayPanelIsModalAt1100, DockedPanelIsNotModalAt1440, PanelFieldKeepsEscapeAt1100, OverlayPanelTooltipEscapeAt768, TooltipEscapeClosesItsSurfaceAt1100, DetailTooltipKeepsPanelAt1100, DetailTooltipKeepsPeekAt1100, PanelPopupTooltipKeepsPanelAt768, PanelFieldKeepsEscapeOverHoverTooltipAt1100, DockedPanelTooltipEscapeAt1440, PanelModalTooltipKeepsEscapeAt1100, DockedPanelLeavesEscapeAt1200, DockedPanelTakesLostFocusAt1200, HeaderTriggerTogglesOverlayAt1100, OverlaySplitterKeepsSidebarAt1100, OneOverlayAt768, FullWidthUnder768, SplitterKeyboardAt1440, SplitterDragAt1440, PanelRememberedForTheTab, PanelPeek, NoPanelPeekByDefault, StateSidebarDocked, StateSidebarClosed, StateSidebarPeek, StateSidebarFloating, StatePanelDocked, StatePanelPeek, StatePanelOverlay, StatePanelFullWidth, StatePanelNarrowest, StatePanelWidest, StateSidebarAndPanel, StatePanelCollapsesSidebar, StatePanelOnBlanket, StateWithModal, StateModalClosesFloating, StateAt768, StateAt1024, StateAt1440, TypeDefault, LayoutMultiStepTask, LayoutMultiStepTaskLeaves, TypeBare, AnatomyDefault, ResponsiveWidth, KeyPanelCollapsesSidebar, KeyUnder1024, SidebarCollapseMotion, SidebarCollapseMotionReduced, SidebarPeekMotion, SidebarPeekMotionReduced, PanelDockMotion, PanelDockMotionReduced, PanelOverlayMotion, PanelOverlayMotionReduced, PanelPeekMotion, PanelPeekMotionReduced, BreakpointReflowMotion, BreakpointReflowMotionReduced, MotionGoToArea, MotionGoToAreaReduced, MotionDrillAndClimb, MotionDrillAndClimbReduced, MotionDrillDeeper, MotionDrillDeeperReduced, MotionClimbTwoLevels, MotionClimbTwoLevelsReduced, MotionRecordOverlay, MotionRecordOverlayReduced, MotionStepDown, MotionStepDownReduced, FullSizeMultiStepInnerSidebar, FullSizeMultiStepStepsInPage, FullSizeBareColumn, FullSizeBareWithSidebar, MultiStepFooterAt1440, MultiStepFooterAt1280, MultiStepExampleFooterAt1440, MultiStepExampleFooterAt1280, TopBandWithoutBreadcrumb, TopBandWithBreadcrumb, PageWithoutControlsScrollsByKeyboard
 
-**Storybook page:** `design-system/src/templates/Frame/Frame.mdx`
+**Storybook page:** `design-system/src/components/containers/Frame/Frame.mdx`
 
 **Motion:** sidebar-open `spatial.default` · sidebar-close `spatial.fast` · panel-dock `spatial.slow` + `appearance.fast` · panel-undock `spatial.default` · step `spatial.default` + `appearance.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -29,8 +29,7 @@ Use Frame for every page of the app. It owns the frame sizes and the Sidebar's b
 Every default Frame passes `sidebar={<Sidebar user activeId />}`. The Sidebar brings the app's navigation itself, so a brief that names none still gets it. `user` is `tutor` or `supervisor`; `activeId` is the row of the page's area. Only the bare type has no Sidebar.
 
 ```jsx
-import { PageHeader, Sidebar } from '@/components';
-import { Frame, Page } from '@/templates';
+import { PageHeader, Sidebar, Frame, Page } from '@/components';
 
 <Frame sidebar={<Sidebar user="supervisor" activeId="admin-sessions" />}>
     <Page header={<PageHeader title="Sessions" />} />
@@ -127,7 +126,7 @@ Elevation and fills follow Elevation.
 - Panel: use when the work should float beside the page, not replace it.
 - Grid: use when you need the column math the Frame is sized by.
 
-Same group: `Card` · `Modal` · `Page` · `Panel` · `Section` · `Table`
+Same group: `Card` · `Modal` · `Page` · `Panel` · `Section`
 
 ## Types
 
@@ -195,7 +194,7 @@ Lengths are in pixels. Where the layout mode changes a value, the columns read M
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | — |
+| `id` | string | — | Id set on the frame element. |
 | `areaKey` | string or number | — | Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`. |
 | `header` | node | — | The Page's header row, the top band (36 high, y 24 to 60), level with the logo row: the breadcrumb. While the Sidebar is closed it follows the toggle. |
 | `sidebar` | node | — | The Sidebar, `<Sidebar user activeId />`: every default Frame passes one. Without it there is no Sidebar and no toggle (the bare type). |
@@ -211,11 +210,11 @@ Lengths are in pixels. Where the layout mode changes a value, the columns read M
 | `panelStorageKey` | string | `PANEL_STORAGE_KEY` | The sessionStorage key the Panel's width and open state are kept under; null keeps nothing. |
 | `width` | enum | `'default'` | Content type: default caps the grid at 1232, full has no cap (chat, a board, a wide table), reading caps it at 864. |
 | `contentAs` | elementType | — | Element for the content box. `main` by default, the Page's landmark; pass `div` when the page supplies its own `main`. |
-| `contentClassName` | string | `''` | — |
+| `contentClassName` | string | `''` | Extra class names added to the content box beside the component's own. |
 | `surfaceDirect` | bool | `false` | Render children straight into the page, with no content box or grid (full-bleed views). The Page itself is then the `main`. |
 | `toggleInPage` | bool | `false` | The page draws the closed-Sidebar toggle in its own top band, so the Frame adds no row for it: the page must mount `FrameToggle` there. For a full-bleed page (`surfaceDirect`) whose band runs to the Frame's edges. |
-| `className` | string | `''` | — |
-| `style` | object | — | — |
+| `className` | string | `''` | Extra class names added to the frame element beside the component's own. |
+| `style` | object | — | Inline styles on the frame element. |
 | `children` | node | — | Content slot |
 
 ## Variants
@@ -236,6 +235,6 @@ Events: `onPanelOpenChange`.
 
 `--border-width-default` · `--content-max-width` · `--content-max-width-reading` · `--content-min-width` · `--ds-border` · `--ds-border-material` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-default` · `--ds-motion-spatial-default-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-motion-spatial-slow` · `--ds-motion-spatial-slow-duration` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-material-overlay` · `--ds-surface-sunken` · `--ds-text` · `--focus-ring-width` · `--frame-head-band` · `--frame-panel-width` · `--frame-sidebar-pad` · `--frame-sidebar-width` · `--grid-columns` · `--grid-gutter` · `--inline-md` · `--layer-frame-docked-edge` · `--layer-frame-edge` · `--layer-frame-panel-peek` · `--layer-frame-sidebar` · `--layer-frame-splitter` · `--pad-x-sm` · `--pad-x-xs` · `--page-pad` · `--page-stack-md` · `--page-stack-sm` · `--panel-width-default`
 
-From `design-system/src/templates/Frame/Frame.scss`. Override these through the token layer, never with a literal.
+From `design-system/src/components/containers/Frame/Frame.scss`. Override these through the token layer, never with a literal.
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

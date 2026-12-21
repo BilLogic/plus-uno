@@ -10,17 +10,17 @@ The examples on this page follow the toolbar's Color mode switch.
 
 Also asked as: summary card, object card.
 
-**Import:** `import { Card } from '@/templates';`
+**Import:** `import { Card } from '@/components';`
 
 **Used in:** Card (`ds guide card`); Section (`ds guide section`)
 
 **Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Forms (`ds guide forms`); Overflow (`ds guide overflow`)
 
-**Source:** `design-system/src/templates/Card/Card.jsx`
+**Source:** `design-system/src/components/containers/Card/Card.jsx`
 
-**Stories:** `design-system/src/templates/Card/Card.stories.jsx` — Overview, Interactive, Elevation, Anatomy, Jobs, MinWidth224, MinWidth304, MinWidth480, ImageWide, ImageStandard, ImageSquare, ImageDarkVariant, ImageRatioGrid, ImageRatioDefault, ImageTop, ImageTopHovered, ImageTopPressed, ImageTopDragging, ImageStart, ImageStartHovered, ImageStartPressed, ImageStartDragging, ImageEnd, ImageEndHovered, ImageEndPressed, ImageEndDragging, ImageStartHalf, ImageEndHalf, ImageTopIgnoresSplit, BodyOnly, WithFooter, CustomHeader, SurfaceSunken, SurfaceDefault, SurfaceRaised, Static, Clickable, ClickableFocus, Dragging, ForcedColors, LoadingCard, Rows, PlacementBoundary, Overflow
+**Stories:** `design-system/src/components/containers/Card/Card.stories.jsx` — Overview, Interactive, Elevation, Anatomy, Jobs, MinWidth224, MinWidth304, MinWidth480, ImageWide, ImageStandard, ImageSquare, ImageDarkVariant, ImageRatioGrid, ImageRatioDefault, ImageTop, ImageTopHovered, ImageTopPressed, ImageTopDragging, ImageStart, ImageStartHovered, ImageStartPressed, ImageStartDragging, ImageEnd, ImageEndHovered, ImageEndPressed, ImageEndDragging, ImageStartHalf, ImageEndHalf, ImageTopIgnoresSplit, BodyOnly, WithFooter, CustomHeader, SurfaceSunken, SurfaceDefault, SurfaceRaised, Static, Clickable, ClickableFocus, Dragging, ForcedColors, LoadingCard, Rows, PlacementBoundary, Overflow
 
-**Storybook page:** `design-system/src/templates/Card/Card.mdx`
+**Storybook page:** `design-system/src/components/containers/Card/Card.mdx`
 
 **Motion:** change `appearance.fast` · milestone `spatial.default`, sound `sound.done.milestone`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -119,7 +119,7 @@ A card's footer actions hug the start, under the content. One action that goes s
 - Page: use when setting the content area's own fill, header and elevation.
 - Modal: use when something must be decided before the page can continue.
 
-Same group: `Frame` · `Modal` · `Page` · `Panel` · `Section` · `Table`
+Same group: `Frame` · `Modal` · `Page` · `Panel` · `Section`
 
 ## Parts
 
@@ -171,7 +171,7 @@ The image sits above (or, in a side layout, beside) a padded frame, and the head
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | — |
+| `id` | string | — | Id set on the card element. |
 | `title` | node | — | The card's title, in the card title type (`styles/_card-title.scss`), tagged one heading level below its section |
 | `description` | node | — | Body/default 14 under the title |
 | `actions` | node | — | Actions at the end of the header row: buttons, a pager or an overflow |
@@ -187,8 +187,8 @@ The image sits above (or, in a side layout, beside) a padded frame, and the head
 | `onClick` | func | — | Click handler, passed to the card's root element. Its presence adds the clickable class: a pointer cursor and the hover lift. It adds no role or tab stop; pass `role` and `tabIndex` for a card clickable as a whole. |
 | `onKeyDown` | func | — | Key handler, passed to the card's root element. A card clickable as a whole takes Enter and Space here, beside its `role` and `tabIndex`. |
 | `dragging` | bool | `false` | The card is being dragged: it lifts to the overlay pair |
-| `className` | string | `''` | — |
-| `style` | object | — | — |
+| `className` | string | `''` | Extra class names added to the card element beside the component's own. |
+| `style` | object | — | Inline styles on the card element. |
 | `children` | node | — | Body content slot |
 
 ## Variants
@@ -216,6 +216,6 @@ Events: `onClick`, `onKeyDown`.
 
 `--body-default-tracking` · `--card-border-default` · `--card-border-width` · `--card-description-font` · `--card-inline-md` · `--card-pad` · `--card-radius` · `--card-shadow-overlay` · `--card-shadow-raised` · `--card-stack-lg` · `--card-stack-md` · `--card-stack-sm` · `--card-surface-default` · `--card-surface-overlay` · `--card-surface-raised` · `--card-surface-raised-hovered` · `--card-surface-raised-pressed` · `--card-surface-sunken` · `--card-text` · `--card-text-subtle` · `--card-title-font-lg` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-utility-elevation-surface-current` · `--focus-ring-width` · `--heading-md-tracking`
 
-From `design-system/src/templates/Card/Card.scss`. Override these through the token layer, never with a literal.
+From `design-system/src/components/containers/Card/Card.scss`. Override these through the token layer, never with a literal.
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

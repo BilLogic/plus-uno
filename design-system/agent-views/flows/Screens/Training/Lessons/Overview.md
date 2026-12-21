@@ -31,5 +31,5 @@ No parts declared.
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Card`, `Frame`, `Page`, `Section`, `Table`
-- **Components:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Icon`, `Illustration`, `Image`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`
+- **Template:** `Card`, `Frame`, `Page`, `Section`
+- **Components:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Icon`, `Illustration`, `Image`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Table`, `Tabs`, `Tile`

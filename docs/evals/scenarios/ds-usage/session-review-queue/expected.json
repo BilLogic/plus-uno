@@ -10,13 +10,13 @@
       "screen": "Session review queue page",
       "template": "Frame + Page + Section + Table",
       "variant": "Frame · Default / Page · Default / Section · Search and filters / Table · Dynamic table",
-      "page": "design-system/src/templates/Frame/index.md",
+      "page": "design-system/src/components/containers/Frame/index.md",
       "section": "Anatomy",
       "pages": [
-        "design-system/src/templates/Frame/index.md",
-        "design-system/src/templates/Page/index.md",
-        "design-system/src/templates/Section/index.md",
-        "design-system/src/templates/Table/index.md"
+        "design-system/src/components/containers/Frame/index.md",
+        "design-system/src/components/containers/Page/index.md",
+        "design-system/src/components/containers/Section/index.md",
+        "design-system/src/components/text-and-data-display/Table/index.md"
       ],
       "guides": ["frame", "page", "section", "table", "templates"],
       "scoring": "checker",
@@ -31,10 +31,10 @@
       "screen": "Session review detail panel",
       "template": "Panel, hosting a form",
       "variant": "Panel · Details / Quick edit form",
-      "page": "design-system/src/templates/Panel/index.md",
+      "page": "design-system/src/components/containers/Panel/index.md",
       "section": "Details",
       "pages": [
-        "design-system/src/templates/Panel/index.md",
+        "design-system/src/components/containers/Panel/index.md",
         "design-system/agent-views/patterns/Forms.md"
       ],
       "guides": ["panel", "form"],
@@ -46,10 +46,10 @@
       "screen": "Escalation confirmation dialog",
       "template": "Modal",
       "variant": "Modal · Active",
-      "page": "design-system/src/templates/Modal/index.md",
+      "page": "design-system/src/components/containers/Modal/index.md",
       "section": "Types",
       "pages": [
-        "design-system/src/templates/Modal/index.md"
+        "design-system/src/components/containers/Modal/index.md"
       ],
       "guides": ["modal"],
       "scoring": "judge",
@@ -162,7 +162,7 @@
     {
       "id": "banner-under-page-header",
       "placement": "Banner under PageHeader with stack spacing",
-      "page": "design-system/src/templates/Page/index.md",
+      "page": "design-system/src/components/containers/Page/index.md",
       "section": "Slots",
       "scoring": "checker",
       "check": {
@@ -174,7 +174,7 @@
     {
       "id": "controls-in-section-header",
       "placement": "Search and filters in the Section header rows",
-      "page": "design-system/src/templates/Section/index.md",
+      "page": "design-system/src/components/containers/Section/index.md",
       "section": "Slots",
       "scoring": "checker",
       "check": {
@@ -188,7 +188,7 @@
     {
       "id": "detail-in-frame-panel",
       "placement": "Session review form in Frame panel slot",
-      "page": "design-system/src/templates/Frame/index.md",
+      "page": "design-system/src/components/containers/Frame/index.md",
       "section": "Slots",
       "scoring": "checker",
       "check": {
@@ -202,7 +202,7 @@
     {
       "id": "escalation-confirm-modal",
       "placement": "Escalation confirmation in Modal",
-      "page": "design-system/src/templates/Modal/index.md",
+      "page": "design-system/src/components/containers/Modal/index.md",
       "section": "Best practices",
       "scoring": "judge",
       "expectation": "Saving an Escalate to lead review opens a confirmation Modal before committing the status change and surfacing the Undo Flag."
@@ -212,7 +212,7 @@
     {
       "id": "table-in-card",
       "placement": "Table inside a Card",
-      "page": "design-system/src/templates/Table/index.md",
+      "page": "design-system/src/components/text-and-data-display/Table/index.md",
       "section": "Put a plain table in a Section.",
       "scoring": "checker",
       "check": {

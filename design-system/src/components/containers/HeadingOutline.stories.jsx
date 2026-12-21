@@ -1,7 +1,7 @@
 import React from 'react';
 import { expect, within } from 'storybook/test';
 
-import DropdownMenu, { ButtonItem, Section as MenuSection } from '../buttons/DropdownMenu';
+import DropdownMenu, { ButtonItem, DropdownMenuSection as MenuSection } from '../buttons/DropdownMenu';
 import Popup from '../overlays-and-layering/Popup';
 import StaticTable from '../text-and-data-display/StaticTable';
 import Flag from '../messaging/Flag';

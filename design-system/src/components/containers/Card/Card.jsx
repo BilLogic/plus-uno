@@ -127,6 +127,7 @@ const Card = ({
 };
 
 Card.propTypes = {
+    /** Id set on the card element. */
     id: PropTypes.string,
     /** The card's title, in the card title type (`styles/_card-title.scss`), tagged one heading level below its section
      * @ds-context Used in: Card.title (ds guide card)
@@ -180,7 +181,9 @@ Card.propTypes = {
     onKeyDown: PropTypes.func,
     /** The card is being dragged: it lifts to the overlay pair */
     dragging: PropTypes.bool,
+    /** Extra class names added to the card element beside the component's own. */
     className: PropTypes.string,
+    /** Inline styles on the card element. */
     style: PropTypes.object,
     /** Body content slot
      * @ds-context Used in: Card.children (ds guide card)

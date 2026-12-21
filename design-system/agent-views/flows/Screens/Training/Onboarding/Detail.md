@@ -28,5 +28,5 @@ No parts declared.
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Template:** `Frame`, `FrameToggle`, `Page`, `StepStage`
-- **Components:** `Button`, `EmptyState`, `FooterActions`, `Heading`, `Icon`, `Illustration`, `Image`, `LinkButton`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `TextArea`, `VisuallyHidden`
+- **Template:** `Frame`, `FrameToggle`, `Page`
+- **Components:** `Button`, `EmptyState`, `FooterActions`, `Heading`, `Icon`, `Illustration`, `Image`, `LinkButton`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `StepStage`, `TextArea`, `VisuallyHidden`

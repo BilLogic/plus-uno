@@ -23,7 +23,7 @@ authored half, counted rather than assumed.
 - **[CloseButton](CloseButton/index.md)** — Use `CloseButton` wherever a surface closes as a whole, such as the corner of a `Modal`, the end of a `SectionMessage`, a `Flag` or a `Panel`.
   - For removing one item from a set or using a different glyph, use `IconButton`.
   - For a labeled Cancel action in a footer, use `Button`.
-- **[DropdownMenu](DropdownMenu/index.md)** — Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links (`Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`).
+- **[DropdownMenu](DropdownMenu/index.md)** — Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links (`DropdownMenuSection`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`).
   - For picking a value in a form field, use `Select`.
   - For picking a single view or filter value from a button, use `PopupSelect`.
   - For one primary action joined to an angle menu of related actions, use `SplitButton`.

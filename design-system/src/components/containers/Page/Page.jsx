@@ -59,6 +59,7 @@ const Page = ({
 };
 
 Page.propTypes = {
+    /** Id set on the page element. */
     id: PropTypes.string,
     /** Render element / component */
     as: PropTypes.elementType,
@@ -75,7 +76,9 @@ Page.propTypes = {
      * @ds-context Used in: Page.banner (ds guide page)
      */
     banner: PropTypes.node,
+    /** Extra class names added to the page element beside the component's own. */
     className: PropTypes.string,
+    /** Inline styles on the page element. */
     style: PropTypes.object,
     /** Content slot
      * @ds-context Used in: Page.children (ds guide page)

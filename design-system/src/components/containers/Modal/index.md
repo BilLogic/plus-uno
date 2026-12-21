@@ -8,17 +8,17 @@ A dialog for one task before anything else can happen, centered over a Blanket. 
 
 Also asked as: confirm, confirmation dialog, destructive confirm, popup window.
 
-**Import:** `import { Modal } from '@/templates';`
+**Import:** `import { Modal } from '@/components';`
 
 **Used in:** Card (`ds guide card`); Modal (`ds guide modal`); Panel (`ds guide panel`); Popup (`ds guide popup`)
 
 **Governed by:** Common actions (`ds guide common-actions`); Errors (`ds guide errors`); Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`)
 
-**Source:** `design-system/src/templates/Modal/Modal.jsx`
+**Source:** `design-system/src/components/containers/Modal/Modal.jsx`
 
-**Stories:** `design-system/src/templates/Modal/Modal.stories.jsx` — Overview, Widths, Heights, Tabs, BodyMinHeight, CustomHeader, Divider, Loading, WidthsAtEveryScreen, Width4Col, Width6Col, Width8Col, Width10Col, HugLong, HeightFill, TabsStill, Interactive, LiveBehavior, StaticBlanketRefusesToClose, BlockingShadow, SelectKeepsOverlayShadow, EveryPopupOpensAboveIt, InlineSelectOverRaisedContent, TypePassive, TypeActive, TypeAcknowledge, TypeSteps, AnatomyActive, WidthStrip, ResponsiveWidth, TierActive, TierDanger, TierTypeName, FooterOne, FooterTwo, FooterThree, FooterLeadingAction, FooterDestructive, FooterNarrow, KeyLongContent, KeyLoading, KeyWithForm, KeyConfirmInside, StackConfirmOverPanel, StackModalOnModalRefused, BlanketInline, BlanketPads, BlanketScreenGrid, BlanketInteractive, BlanketLayers, BlanketConfirmOverPanel, BlanketPercentHeight, MotionOpenClose, MotionReduced, BlanketMotionOpenClose, BlanketMotionReduced, Overflow, FullSizeConfirmNarrow, FullSizeConfirmWide, FullSizeConfirmsInside, FullSizeModalOnModal, FullSizeFooterPinnedModal, FullSizeButtonInBodyModal, FullSizeStepsFooterModal, FullSizeTabsForStepsModal
+**Stories:** `design-system/src/components/containers/Modal/Modal.stories.jsx` — Overview, Widths, Heights, Tabs, BodyMinHeight, CustomHeader, Divider, Loading, WidthsAtEveryScreen, Width4Col, Width6Col, Width8Col, Width10Col, HugLong, HeightFill, TabsStill, Interactive, LiveBehavior, StaticBlanketRefusesToClose, BlockingShadow, SelectKeepsOverlayShadow, EveryPopupOpensAboveIt, InlineSelectOverRaisedContent, TypePassive, TypeActive, TypeAcknowledge, TypeSteps, AnatomyActive, WidthStrip, ResponsiveWidth, TierActive, TierDanger, TierTypeName, FooterOne, FooterTwo, FooterThree, FooterLeadingAction, FooterDestructive, FooterNarrow, KeyLongContent, KeyLoading, KeyWithForm, KeyConfirmInside, StackConfirmOverPanel, StackModalOnModalRefused, BlanketInline, BlanketPads, BlanketScreenGrid, BlanketInteractive, BlanketLayers, BlanketConfirmOverPanel, BlanketPercentHeight, MotionOpenClose, MotionReduced, BlanketMotionOpenClose, BlanketMotionReduced, Overflow, FullSizeConfirmNarrow, FullSizeConfirmWide, FullSizeConfirmsInside, FullSizeModalOnModal, FullSizeFooterPinnedModal, FullSizeButtonInBodyModal, FullSizeStepsFooterModal, FullSizeTabsForStepsModal
 
-**Storybook page:** `design-system/src/templates/Modal/Modal.mdx`
+**Storybook page:** `design-system/src/components/containers/Modal/Modal.mdx`
 
 **Motion:** enter `spatial.default` + `appearance.default` · exit `spatial.exit` + `appearance.fast` · swap `appearance.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -35,7 +35,7 @@ Use a Modal when the next step has to happen before anything else can: a confirm
 
 ### Dialog usage
 
-Use `Dialog` as the panel inside the Modal container, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` container from `@/templates`.
+Use `Dialog` as the panel inside the Modal container, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` container from `@/components`.
 
 The footer runs on `FooterActions`: pass `primaryButton` and `secondaryButton`
 as objects for a `50/50` pair (or `primaryButton` alone for the right half), or
@@ -77,7 +77,7 @@ Modal reads these motion tokens and no literal duration or curve.
 - For a short aside off a control, use `Popup`.
 - For a long or stepped task, use `Frame`.
 - For a passing notice, use `Flag`.
-- For a blocking overlay over the page, use `Modal` (`@/templates`), which adds the Blanket, focus trap, Escape and scroll lock.
+- For a blocking overlay over the page, use `Modal` (`@/components`), which adds the Blanket, focus trap, Escape and scroll lock.
 - For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner.
 - For a task that keeps the page in view, use `Panel`, floating: a row's details, filters, a short edit.
 - For a small aside anchored to a control, use `Popup`.
@@ -183,7 +183,7 @@ Don't: A confirm dialog with no footer action.
 
 A title takes more lines and never ends in an ellipsis; the close button keeps its place. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
-### Use `Modal` from `@/templates` when a task needs a Blanket and focus trap. {#use-modal-from-templates-when-a-task-needs-a-blanket-and-focus-trap}
+### Use `Modal` from `@/components` when a task needs a Blanket and focus trap. {#use-modal-from-components-when-a-task-needs-a-blanket-and-focus-trap}
 
 **Checked:** Review
 
@@ -229,7 +229,7 @@ Don't: Render a bare `Dialog` over page content on your own.
 - `Modal` container: use when the `Dialog` must sit on a Blanket with portal, focus trap, Escape and scroll lock.
 - `FooterActions`: use when placing three actions or a leading action across the Dialog's four-track footer slot.
 
-Same group: `Card` · `Frame` · `Page` · `Panel` · `Section` · `Table`
+Same group: `Card` · `Frame` · `Page` · `Panel` · `Section`
 
 ## Types
 
@@ -301,8 +301,7 @@ touched in the Harness tab.
 ## Slots
 
 ```jsx
-import { Modal } from '@/templates';
-import { Button } from '@/components';
+import { Button, Modal } from '@/components';
 ```
 
 `Modal` places `Dialog` (`@/components`) on the Blanket with ui-sdk's portal, focus trap, Escape, scroll lock and focus return.
@@ -400,6 +399,6 @@ Events: `onTabChange`, `onClose`, `onOpenChange`.
 
 `--blanket-max-height-modal` · `--blanket-pad-x` · `--blanket-pad-y` · `--ds-blanket` · `--layer-blanket` · `--layer-modal` · `--modal-body-min-height` · `--modal-inline-sm` · `--modal-pad` · `--modal-radius` · `--modal-shadow` · `--modal-stack-md` · `--modal-stack-sm` · `--plus-overlay-origin` · `--plus-overlay-screen` · `--plus-overlay-screen-height` · `--transform-origin`
 
-From `design-system/src/templates/Modal/Modal.scss`. Override these through the token layer, never with a literal.
+From `design-system/src/components/containers/Modal/Modal.scss`. Override these through the token layer, never with a literal.
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

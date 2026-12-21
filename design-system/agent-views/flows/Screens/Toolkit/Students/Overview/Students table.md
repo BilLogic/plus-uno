@@ -10,8 +10,8 @@ The Students list: everyone a tutor has tutored this semester, one row per stude
 
 ## Built from
 
-- **Containers:** `Table`
-- **Components:** `Avatar`, `Button`, `DynamicTable`, `EmptyState`, `IconButton`, `Illustration`, `SearchField`, `Skeleton`, `StatusTag`, `Tabs`, `VisuallyHidden`
+- **Containers:** none
+- **Components:** `Avatar`, `Button`, `DynamicTable`, `EmptyState`, `IconButton`, `Illustration`, `SearchField`, `Skeleton`, `StatusTag`, `Table`, `Tabs`, `VisuallyHidden`
 - **Patterns:** `Empty`, `Loading`, `Navigation`, `Overflow`, `Search`
 
 ## Where used

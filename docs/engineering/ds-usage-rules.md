@@ -30,7 +30,7 @@ Write a component listed in `design-system/agent-views/components/index.md`. Whe
 
 ## ds/no-deep-import
 
-**fail.** An import that reaches past a barrel: `@/components/<group>/<Name>`, `@/templates/…`, `@/dataviz/…`, or any path into `design-system/src/components` or `design-system/src/`.
+**fail.** An import that reaches past a barrel: `@/components/<group>/<Name>`, `@/dataviz/…`, or any path into `design-system/src/components` or `design-system/src/`.
 
 Import from the barrel: `import { Button } from '@/components';`. Stylesheets (`@/styles/…`) are their own entry point.
 
