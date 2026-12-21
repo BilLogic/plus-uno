@@ -63,13 +63,13 @@ export const InvalidFieldsPointAtTheirMessage = () => (
         <TextField
             id="va-email"
             label="Email address"
-            isInvalid
+            invalid
             errorMessage="Use the address your school gave you."
         />
         <TextField type="number"
             id="va-sessions"
             label="Sessions"
-            isInvalid
+            invalid
             errorMessage="Ten sessions is the maximum."
         />
         <FileUpload
@@ -83,7 +83,7 @@ export const InvalidFieldsPointAtTheirMessage = () => (
             id="va-starts"
             name="starts"
             label="Session start"
-            isInvalid
+            invalid
             errorMessage="Start time must be in the future."
         />
     </div>
@@ -150,7 +150,7 @@ export const CallerDescriptionIsKept = () => (
             id="va-phone"
             label="Phone"
             aria-describedby="va-phone-help"
-            isInvalid
+            invalid
             errorMessage="That is not a UK number."
         />
         <p id="va-phone-help">Include the area code.</p>

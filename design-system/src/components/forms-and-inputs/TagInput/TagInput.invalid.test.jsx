@@ -8,7 +8,7 @@ describe('TagInput, invalid icon', () => {
     it('draws one decorative danger icon in the box when invalid, and none when valid', () => {
         const { container, rerender } = render(<TagInput label="Topics" options={OPTIONS} />);
         expect(container.querySelector('.plus-field__invalid-icon')).toBeNull();
-        rerender(<TagInput label="Topics" options={OPTIONS} isInvalid errorMessage="Pick a topic" />);
+        rerender(<TagInput label="Topics" options={OPTIONS} invalid errorMessage="Pick a topic" />);
         const icons = container.querySelectorAll('.plus-field__invalid-icon');
         expect(icons).toHaveLength(1);
         expect(icons[0]).toHaveClass('fa-circle-exclamation');

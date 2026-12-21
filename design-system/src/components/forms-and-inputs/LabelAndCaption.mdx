@@ -198,9 +198,9 @@ An instruction reads badly in a screen reader's list of form fields, where the l
 In a form where most fields are required, mark only the optional ones `"(optional)"`. In a form where most fields are optional, mark only the required ones `"(required)"`. Never mark both sides, and never use a separate color or symbol.
 
 <DoDontPair
-    doExample={<FigureStack><TextField label="Student name" isRequired defaultValue="Maya Johnson" /><TextField label="Grade" isRequired defaultValue="Grade 8" /><TextField label="Notes" labelMarker="optional" placeholder="Anything we should know?" /></FigureStack>}
+    doExample={<FigureStack><TextField label="Student name" required defaultValue="Maya Johnson" /><TextField label="Grade" required defaultValue="Grade 8" /><TextField label="Notes" labelMarker="optional" placeholder="Anything we should know?" /></FigureStack>}
     doCaption="Only the minority field carries a marker."
-    dontExample={<FigureStack><TextField label="Student name" isRequired labelMarker="required" defaultValue="Maya Johnson" /><TextField label="Grade" isRequired labelMarker="required" defaultValue="Grade 8" /><TextField label="Notes" labelMarker="optional" placeholder="Anything we should know?" /></FigureStack>}
+    dontExample={<FigureStack><TextField label="Student name" required labelMarker="required" defaultValue="Maya Johnson" /><TextField label="Grade" required labelMarker="required" defaultValue="Grade 8" /><TextField label="Notes" labelMarker="optional" placeholder="Anything we should know?" /></FigureStack>}
     dontCaption="Every field carries a marker, so none stands out."
 />
 
@@ -209,9 +209,9 @@ In a form where most fields are required, mark only the optional ones `"(optiona
 A danger caption should say what to do. The state colors the line; the words do the work.
 
 <DoDontPair
-    doExample={<TextField label="Session date" defaultValue="Oct 2" isInvalid errorMessage="Choose a date after today." />}
+    doExample={<TextField label="Session date" defaultValue="Oct 2" invalid errorMessage="Choose a date after today." />}
     doCaption="The error says what to do."
-    dontExample={<TextField label="Session date" defaultValue="Oct 2" isInvalid errorMessage="Invalid date." />}
+    dontExample={<TextField label="Session date" defaultValue="Oct 2" invalid errorMessage="Invalid date." />}
     dontCaption="The error only says something is wrong."
 />
 
@@ -249,7 +249,7 @@ when they need it, and it is low contrast by design. Put help in a caption.
 <TextField label="Phone" caption="Include the area code" />
 
 // A message tied to success, warning or failure.
-<TextField label="Phone" isInvalid errorMessage="Enter a 10-digit number." />
+<TextField label="Phone" invalid errorMessage="Enter a 10-digit number." />
 <TextField label="Phone" warningMessage="This number looks like a landline." />
 <TextField label="Phone" successMessage="Number verified." />
 ```
@@ -291,7 +291,7 @@ when they need it, and it is low contrast by design. Put help in a caption.
   `FileUpload` and `DateTimePicker` give the message an id and point the
   control at it, and mark an invalid field `aria-invalid`. Your own
   `aria-describedby` is composed with theirs, not replaced by it.
-- **`isRequired` sets `aria-required` regardless of the label marker.** Whether
+- **`required` sets `aria-required` regardless of the label marker.** Whether
   a required field carries `labelMarker="required"` or stays unmarked because
   most of the form is required, screen readers still receive `aria-required` on
   the control.

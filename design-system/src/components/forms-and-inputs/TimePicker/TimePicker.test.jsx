@@ -61,12 +61,12 @@ describe('TimePicker', () => {
     });
 
     it('draws the field invalid', () => {
-        const { container } = render(<TimePicker aria-label="Time" isInvalid />);
+        const { container } = render(<TimePicker aria-label="Time" invalid />);
         expect(container.querySelector('.plus-field')).toHaveClass('plus-field--invalid');
     });
 
     it('disables the combobox when disabled', () => {
-        render(<TimePicker aria-label="Time" isDisabled value="02:30 PM" />);
+        render(<TimePicker aria-label="Time" disabled value="02:30 PM" />);
         expect(screen.getByRole('combobox', { name: 'Time' })).toBeDisabled();
     });
 });

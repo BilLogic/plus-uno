@@ -81,7 +81,7 @@ const OverviewExample = () => {
                     description="Send an email before each scheduled tutoring session."
                     control={(
                         <Toggle
-                            isChecked={reminders}
+                            checked={reminders}
                             onChange={(e) => setReminders(e.target.checked)}
                         />
                     )}
@@ -282,7 +282,7 @@ export const Saving = {
             <SettingRow
                 label="Auto-record sessions"
                 description="Start cloud recording automatically when a video session opens."
-                control={<Toggle isChecked isLoading />}
+                control={<Toggle checked isLoading />}
             />
         </div>
     ),
@@ -310,12 +310,12 @@ const SavedExample = () => {
             <SettingRow
                 label="Session reminders"
                 description="Send an email before each scheduled tutoring session."
-                control={<Toggle isChecked={checked} onChange={handleChange('Session reminders', setChecked)} />}
+                control={<Toggle checked={checked} onChange={handleChange('Session reminders', setChecked)} />}
             />
             <SettingRow
                 label="Weekly digest"
                 description="Receive a Monday summary of completed sessions."
-                control={<Toggle isChecked={digest} onChange={handleChange('Weekly digest', setDigest)} />}
+                control={<Toggle checked={digest} onChange={handleChange('Weekly digest', setDigest)} />}
             />
             {flagTitle && (
                 <FlagGroup containerPosition="absolute">
@@ -352,7 +352,7 @@ export const ErrorState = {
                 label="SMS alerts"
                 description="Text me when a student cancels within two hours of a session."
                 error="Could not save SMS alerts. Check your connection and try again."
-                control={<Toggle isChecked={false} onChange={() => {}} />}
+                control={<Toggle checked={false} onChange={() => {}} />}
             />
         </div>
     ),
@@ -377,7 +377,7 @@ export const DisabledWithReason = {
                 label="Calendar invites"
                 description="Connect Google Calendar above to send invites automatically."
                 disabled
-                control={<Toggle isChecked={false} onChange={() => {}} />}
+                control={<Toggle checked={false} onChange={() => {}} />}
             />
         </div>
     ),
@@ -473,7 +473,7 @@ export const Overflow = {
                 label={LONG_SCHOOL}
                 description={LONG_SENTENCE}
                 status={<StatusTag appearance="success">Connected</StatusTag>}
-                control={<Toggle isChecked onChange={() => {}} />}
+                control={<Toggle checked onChange={() => {}} />}
             />
         </div>
     ),

@@ -47,7 +47,7 @@ export const CheckboxGroup = () => {
         setReasons((prev) => (checked ? [...prev, value] : prev.filter((v) => v !== value)));
     };
     return (
-        <Fieldset legend="Reason for request" isRequired>
+        <Fieldset legend="Reason for request" required>
             {[
                 { value: 'fewer-tutors', label: 'Fewer tutors than expected' },
                 { value: 'more-students', label: 'More students than expected' },
@@ -57,7 +57,7 @@ export const CheckboxGroup = () => {
                     name="checkbox-group-reason"
                     value={option.value}
                     label={option.label}
-                    isChecked={reasons.includes(option.value)}
+                    checked={reasons.includes(option.value)}
                     onChange={(event) => toggle(option.value, event.target.checked)}
                 />
             ))}
@@ -73,13 +73,13 @@ CheckboxGroup.play = async ({ canvasElement }) => {
 
 export const WithRequiredAndError = () => (
     <div style={stack}>
-        <Fieldset legend="Required" isRequired labelMarker="required">
+        <Fieldset legend="Required" required labelMarker="required">
             <Checkbox name="fs-required" label="I agree" />
         </Fieldset>
         <Fieldset legend="Invalid" error="Choose at least one.">
             <Checkbox name="fs-invalid" label="Option" />
         </Fieldset>
-        <Fieldset legend="Disabled" isDisabled>
+        <Fieldset legend="Disabled" disabled>
             <Checkbox name="fs-disabled" label="Option" />
         </Fieldset>
     </div>

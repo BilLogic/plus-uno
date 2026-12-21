@@ -243,7 +243,7 @@ export const ForwardedProps = () => (
         <DateTimePicker
             name="starts"
             label="Session start"
-            isInvalid
+            invalid
             aria-describedby="fp-starts-error"
             data-testid="session-start-field"
         />

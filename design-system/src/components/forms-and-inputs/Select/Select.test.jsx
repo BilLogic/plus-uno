@@ -167,7 +167,7 @@ describe('Select, single', () => {
             <Select
                 label="School"
                 onChange={onChange}
-                options={[...SCHOOLS, { value: 'closed', label: 'Closed Campus', isDisabled: true }]}
+                options={[...SCHOOLS, { value: 'closed', label: 'Closed Campus', disabled: true }]}
             />,
         );
         await user.click(field());
@@ -199,10 +199,10 @@ describe('Select, clearing', () => {
     });
 
     it('cannot be emptied when required, unless clearable says so', () => {
-        const { rerender } = render(<Select label="School" options={SCHOOLS} defaultValue="north" isRequired />);
+        const { rerender } = render(<Select label="School" options={SCHOOLS} defaultValue="north" required />);
         expect(screen.queryByRole('button', { name: 'Clear school' })).toBeNull();
         expect(field()).toHaveAttribute('aria-required', 'true');
-        rerender(<Select label="School" options={SCHOOLS} defaultValue="north" isRequired clearable />);
+        rerender(<Select label="School" options={SCHOOLS} defaultValue="north" required clearable />);
         expect(screen.getByRole('button', { name: 'Clear school' })).toBeInTheDocument();
     });
 
@@ -361,7 +361,7 @@ describe('Select, disabled, read-only and waiting', () => {
     it('does not open, take focus or change when disabled', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="School" isDisabled options={SCHOOLS} defaultValue="north" onChange={onChange} />);
+        render(<Select label="School" disabled options={SCHOOLS} defaultValue="north" onChange={onChange} />);
         expect(field()).toBeDisabled();
         await user.click(field());
         await user.keyboard('{ArrowDown}{Enter}');
@@ -372,7 +372,7 @@ describe('Select, disabled, read-only and waiting', () => {
     it('shows the value but does not open or change when read-only, and stays focusable', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<Select label="School" isReadOnly options={SCHOOLS} defaultValue="north" onChange={onChange} />);
+        render(<Select label="School" readOnly options={SCHOOLS} defaultValue="north" onChange={onChange} />);
         expect(field()).toHaveAttribute('aria-readonly', 'true');
         expect(field()).not.toBeDisabled();
         await user.tab();
@@ -434,7 +434,7 @@ describe('Select, messages', () => {
     });
 
     it('replaces the caption with the error message and marks the field invalid', () => {
-        render(<Select label="School" options={SCHOOLS} caption="Help" isInvalid errorMessage="Pick a school" />);
+        render(<Select label="School" options={SCHOOLS} caption="Help" invalid errorMessage="Pick a school" />);
         expect(field()).toHaveAttribute('aria-invalid', 'true');
         expect(screen.getByText('Pick a school')).toBeInTheDocument();
         expect(screen.queryByText('Help')).toBeNull();
@@ -468,7 +468,7 @@ describe('Select, in a form', () => {
         const onSubmit = vi.fn((event) => event.preventDefault());
         const { container } = render(
             <form onSubmit={onSubmit}>
-                <Select label="School" name="school" isRequired options={SCHOOLS} />
+                <Select label="School" name="school" required options={SCHOOLS} />
                 <button type="submit">Send</button>
             </form>,
         );
@@ -491,7 +491,7 @@ describe('Select, in a form', () => {
         const valid = (props) => {
             const { container, unmount } = render(
                 <form>
-                    <Select label="Schools" isMulti name="schools" isRequired options={SCHOOLS} {...props} />
+                    <Select label="Schools" isMulti name="schools" required options={SCHOOLS} {...props} />
                 </form>,
             );
             const ok = !container.querySelector('form').matches(':invalid');
@@ -505,7 +505,7 @@ describe('Select, in a form', () => {
     it('does not hold a form back for a read-only required field', () => {
         const { container } = render(
             <form>
-                <Select label="School" name="school" isRequired isReadOnly options={SCHOOLS} />
+                <Select label="School" name="school" required readOnly options={SCHOOLS} />
             </form>,
         );
         expect(container.querySelector('form')).toBeValid();
@@ -539,7 +539,7 @@ describe('Select, in a form', () => {
         const user = userEvent.setup();
         const { container, rerender } = render(
             <form>
-                <Select label="School" name="school" options={SCHOOLS} defaultValue="north" isDisabled />
+                <Select label="School" name="school" options={SCHOOLS} defaultValue="north" disabled />
             </form>,
         );
         expect(submitted(container.querySelector('form'))).toEqual([]);
@@ -590,7 +590,7 @@ describe('Select, invalid icon', () => {
     it('draws one decorative danger icon in the box when invalid, and none when valid', () => {
         const { container, rerender } = render(<Select label="School" options={SCHOOLS} />);
         expect(container.querySelector('.plus-field__invalid-icon')).toBeNull();
-        rerender(<Select label="School" options={SCHOOLS} isInvalid errorMessage="Pick a school" />);
+        rerender(<Select label="School" options={SCHOOLS} invalid errorMessage="Pick a school" />);
         const icons = container.querySelectorAll('.plus-field__invalid-icon');
         expect(icons).toHaveLength(1);
         expect(icons[0]).toHaveClass('fa-circle-exclamation');
