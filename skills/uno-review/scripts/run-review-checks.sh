@@ -49,6 +49,22 @@ else
     echo ""
 fi
 
+# 2. Design-system files: every interactive component has an agent layer
+#    (rules: docs/engineering/ds-usage-rules.md; prototypes are held to
+#    ds/no-raw-control above). The check reads the whole design system, so a
+#    failure may name a component outside the target.
+case "$(cd "$TARGET" && pwd)/" in
+    "$REPO_ROOT"/design-system/*)
+        if LAYER=$(node "$REPO_ROOT/scripts/check-agent-layer.mjs" 2>&1); then
+            pass "Every interactive component has an agent layer (check:agent-layer)"
+        else
+            fail "Interactive component without an agent layer (check:agent-layer):"
+            echo "$LAYER" | head -40
+            echo ""
+        fi
+        ;;
+esac
+
 echo "==="
 echo "Results: $PASS passed, $WARN warnings, $FAIL failures"
 

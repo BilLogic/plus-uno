@@ -489,7 +489,7 @@
         },
         {
           "at": "Dialog",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+          "reason": "draws Button and Close button, which have the agent layer; the check reads only its own files"
         },
         {
           "at": "FilterButton",
@@ -521,7 +521,7 @@
         },
         {
           "at": "Page",
-          "reason": "component has not moved to ui-sdk yet; keep until its migration ticket"
+          "reason": "display only; its click handler only smooth-scrolls # links to a place on the page"
         },
         {
           "at": "PromptStarters",

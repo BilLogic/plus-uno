@@ -5,9 +5,9 @@
  * A component built on `@ui-sdk/react/*` already has an agent layer; a custom
  * interactive component gets one through `useAgentLayer` (`@/lib/agentLayer`) or
  * `definePrimitive`. Display-only components are exempt, decided from their
- * source rather than a hand-written list. Components still waiting to move to
- * ui-sdk are listed in `scripts/exceptions.json` under `check:agent-layer.allowed`
- * and fail as stale once they pass.
+ * source rather than a hand-written list. A component that only draws another
+ * PLUS component, or only looks interactive, is listed in `scripts/exceptions.json`
+ * under `check:agent-layer.allowed` with its reason, and fails as stale once it passes.
  *
  * Run: `npm run check:agent-layer`.
  */
