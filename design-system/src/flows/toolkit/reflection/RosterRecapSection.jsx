@@ -16,7 +16,7 @@ import { ROSTER_CHANGES } from './WrapUpStep.fixtures.js';
 const RosterRecapSection = ({
     rosterChanges = ROSTER_CHANGES,
     supervisor = 'Sam R.',
-    isOpen = true,
+    open = true,
     inAccordion = false,
     onToggle,
     eventKey = 'wrap-up-roster',
@@ -67,7 +67,7 @@ const RosterRecapSection = ({
     if (inAccordion) return item;
 
     return (
-        <Accordion activeKey={isOpen ? [eventKey] : []} onSelect={onToggle}>
+        <Accordion activeKey={open ? [eventKey] : []} onSelect={onToggle}>
             {item}
         </Accordion>
     );
@@ -83,7 +83,7 @@ RosterRecapSection.propTypes = {
         }),
     ),
     supervisor: PropTypes.string,
-    isOpen: PropTypes.bool,
+    open: PropTypes.bool,
     inAccordion: PropTypes.bool,
     onToggle: PropTypes.func,
     eventKey: PropTypes.string,

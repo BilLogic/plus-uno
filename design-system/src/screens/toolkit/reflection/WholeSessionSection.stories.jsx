@@ -33,7 +33,7 @@ const defaultProps = {
         concern: { choices: ['No'], description: '' },
     },
     supervisor: 'Sam R.',
-    isOpen: true,
+    open: true,
     showErrors: false,
     onAnswersChange: fn(),
     inAccordion: false,
@@ -89,7 +89,7 @@ export const Open = {
     name: 'Open',
     args: {
         answers: { rating: 0, worked: [], better: [], aiAnswer: '', concern: { choices: [], description: '' } },
-        isOpen: true,
+        open: true,
         showErrors: false,
         inAccordion: false,
     },
@@ -101,7 +101,7 @@ export const UnansweredOnSubmit = {
     name: 'Unanswered on submit',
     args: {
         answers: { rating: 0, worked: [], better: [], aiAnswer: '', concern: { choices: [], description: '' } },
-        isOpen: true,
+        open: true,
         showErrors: true,
         inAccordion: false,
     },
@@ -113,7 +113,7 @@ export const Rated2 = {
     name: 'Rated 2',
     args: {
         answers: { rating: 2, better: ['Tech friction'], worked: [], aiAnswer: '', concern: { choices: ['No'], description: '' } },
-        isOpen: true,
+        open: true,
         showErrors: false,
         inAccordion: false,
     },
@@ -125,7 +125,7 @@ export const Rated3 = {
     name: 'Rated 3',
     args: {
         answers: { rating: 3, better: ['Pacing'], worked: ['Good pacing'], aiAnswer: '', concern: { choices: ['No'], description: '' } },
-        isOpen: true,
+        open: true,
         showErrors: false,
         inAccordion: false,
     },
@@ -137,7 +137,7 @@ export const Rated5 = {
     name: 'Rated 5',
     args: {
         answers: { rating: 5, better: [], worked: ['Clear structure', 'Good pacing'], aiAnswer: '', concern: { choices: ['No'], description: '' } },
-        isOpen: true,
+        open: true,
         showErrors: false,
         inAccordion: false,
     },
@@ -149,7 +149,7 @@ export const RatedFollowUpUnansweredOnSubmit = {
     name: 'Rated, follow-up unanswered on submit',
     args: {
         answers: { rating: 4, better: [], worked: [], aiAnswer: '', concern: { choices: [], description: '' } },
-        isOpen: true,
+        open: true,
         showErrors: true,
         inAccordion: false,
     },

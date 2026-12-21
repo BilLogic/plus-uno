@@ -39,7 +39,7 @@ const RecordingUploadSection = ({
     files,
     recording,
     onChange,
-    isDisabled = false,
+    disabled = false,
     validation = 'none',
     validationMessage,
     children,
@@ -75,7 +75,7 @@ const RecordingUploadSection = ({
                 id={id}
                 description="Upload the whole Zoom folder so video, audio and chat come in together."
                 allowFolders
-                disabled={isDisabled}
+                disabled={disabled}
                 validation={validation}
                 validationMessage={validationMessage}
                 onChange={pick}
@@ -110,7 +110,7 @@ RecordingUploadSection.propTypes = {
     /** Receives the next `{ state, percent }`. */
     onChange: PropTypes.func.isRequired,
     /** Turns the field off, as "I did not record this session" does. */
-    isDisabled: PropTypes.bool,
+    disabled: PropTypes.bool,
     /** The field's validation state, passed to FileUpload. */
     validation: PropTypes.oneOf(['none', 'invalid', 'valid']),
     /** The message under the field for its validation state. */
