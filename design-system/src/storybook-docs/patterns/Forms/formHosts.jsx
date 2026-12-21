@@ -39,23 +39,23 @@ export const FormFields = ({ values, onChange, errors = {}, onBlurField, subject
     <Fieldset legend="Session">
         <TextField
             label="Student"
-            isRequired
+            required
             value={values.student}
             onChange={(e) => onChange({ ...values, student: e.target.value })}
             onBlur={() => onBlurField?.('student')}
-            isInvalid={Boolean(errors.student)}
+            invalid={Boolean(errors.student)}
             errorMessage={errors.student}
             caption="First and last name, as on the roster."
             inputRef={setRef?.('student')}
         />
         <Select
             label="Site"
-            isRequired
+            required
             options={SITES}
             value={values.site}
             onChange={(v) => onChange({ ...values, site: v })}
-            isDisabled={subjectWaits}
-            isInvalid={Boolean(errors.site)}
+            disabled={subjectWaits}
+            invalid={Boolean(errors.site)}
             errorMessage={errors.site}
             caption={subjectWaits ? 'Choose a student first.' : undefined}
         />
@@ -273,13 +273,13 @@ export const FormInSteps = ({ start = 0 }) => {
                         <Fieldset legend="Schedule">
                             <TextField
                                 label="Session date"
-                                isRequired
+                                required
                                 value={schedule.date}
                                 onChange={(e) => setSchedule((s) => ({ ...s, date: e.target.value }))}
                             />
                             <TextField
                                 label="Start time"
-                                isRequired
+                                required
                                 value={schedule.time}
                                 onChange={(e) => setSchedule((s) => ({ ...s, time: e.target.value }))}
                             />

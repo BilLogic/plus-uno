@@ -222,7 +222,7 @@ export const webAppSourceSnippets = {
         '  label="Label"',
         '  placeholder="Placeholder"',
         '  value=""',
-        '  isRequired',
+        '  required',
         '  elemAfterInput={<i className="fa-solid fa-icons" aria-hidden="true" />}',
         '/>'
     ]),
@@ -250,7 +250,7 @@ export const webAppSourceSnippets = {
     ]),
     formRadio: snippet([
         '<>',
-        '  <Radio id="radio-overview-1" name="radio-overview" label="Option 1" value="option1" isChecked/>',
+        '  <Radio id="radio-overview-1" name="radio-overview" label="Option 1" value="option1" checked/>',
         '  <Radio id="radio-overview-2" name="radio-overview" label="Option 2" value="option2"/>',
         '</>'
     ]),
@@ -360,7 +360,7 @@ export const webAppSourceSnippets = {
         '<DateTimePicker',
         '  id="datetime-overview"',
         '  label="Month"',
-        '  isRequired',
+        '  required',
         '  showSectionLabels={false}',
         '/>'
     ]),

@@ -140,7 +140,7 @@ FlagTitle.play = async ({ canvasElement }) => {
 /** A menu group's label is Label/eyebrow; a table's column headers are Heading/xxsmall. */
 export const GroupLabels = () => (
     <div style={{ display: 'flex', gap: 'var(--inline-2xl)', alignItems: 'flex-start' }}>
-        <DropdownMenu isOpen trigger={<Button>Sort</Button>}>
+        <DropdownMenu open trigger={<Button>Sort</Button>}>
             <MenuSection title="Order">
                 <ButtonItem onClick={() => {}}>Newest</ButtonItem>
                 <ButtonItem onClick={() => {}}>Oldest</ButtonItem>

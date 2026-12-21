@@ -28,10 +28,10 @@ export const ModalStage = ({ children, width = '6-col', height = 'hug', screenWi
 );
 
 /** Two buttons: 50/50 split across the full width, secondary (Default) left, Primary or Danger right. */
-export const TwoCells = ({ secondary = 'Discard', cancel, action, appearance = 'primary', buttonSpacing, isDisabled = false, onAction, onSecondary, onCancel }) => (
+export const TwoCells = ({ secondary = 'Discard', cancel, action, appearance = 'primary', buttonSpacing, disabled = false, onAction, onSecondary, onCancel }) => (
     <FooterActions>
         <Button text={cancel ?? secondary} spacing={buttonSpacing} onClick={onSecondary ?? onCancel} />
-        <Button text={action} appearance={appearance} spacing={buttonSpacing} disabled={isDisabled} onClick={onAction} />
+        <Button text={action} appearance={appearance} spacing={buttonSpacing} disabled={disabled} onClick={onAction} />
     </FooterActions>
 );
 
@@ -139,7 +139,7 @@ export const TierTypeName = () => {
     return (
         <ModalStage
             title="Delete group?"
-            footer={<TwoCells secondary="Archive instead" action="Delete group" appearance="danger" isDisabled={typed !== GROUP_NAME} />}
+            footer={<TwoCells secondary="Archive instead" action="Delete group" appearance="danger" disabled={typed !== GROUP_NAME} />}
         >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--modal-stack-md)' }}>
                 {text('This removes the group and its sessions. This cannot be undone.')}
@@ -177,7 +177,7 @@ export const LongContent = () => (
 
 /** Loading: no skeleton on the Modal itself; the body shows its content's own loading state. */
 export const LoadingBody = () => (
-    <ModalStage title="Session history" footer={<TwoCells secondary="Discard" action="Export" isDisabled />}>
+    <ModalStage title="Session history" footer={<TwoCells secondary="Discard" action="Export" disabled />}>
         <Skeleton preset="text" lines={4} />
     </ModalStage>
 );

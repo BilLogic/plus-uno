@@ -285,7 +285,7 @@ describe('agent layer across PLUS components', () => {
                 <FileItem
                     name="locked.pdf"
                     status="done"
-                    isDisabled
+                    disabled
                     onRemove={onRemove}
                 />
             </div>

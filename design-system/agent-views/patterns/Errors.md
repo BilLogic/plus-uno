@@ -163,6 +163,6 @@ From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#Errors`
 import { TextField } from '@/components';
 
 function ErrorExample() {
-    return <TextField label="Student name" isInvalid errorMessage="Enter the student name." />;
+    return <TextField label="Student name" invalid errorMessage="Enter the student name." />;
 }
 ```

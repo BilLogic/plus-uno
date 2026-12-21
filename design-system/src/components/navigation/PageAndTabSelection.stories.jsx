@@ -106,7 +106,7 @@ export const TabSelection = () => {
             >
                 <Tabs.Tab eventKey="overview">Overview</Tabs.Tab>
                 <Tabs.Tab eventKey="attendees">Attendees</Tabs.Tab>
-                <Tabs.Tab eventKey="billing" isDisabled>Billing</Tabs.Tab>
+                <Tabs.Tab eventKey="billing" disabled>Billing</Tabs.Tab>
             </Tabs>
             <p data-testid="panel">{`Panel: ${active}`}</p>
             <p data-testid="select-log">{log.join(',')}</p>

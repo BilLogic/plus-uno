@@ -168,7 +168,7 @@ describe('Tabs — keyboard', () => {
         render(
             <Tabs defaultActiveKey="one">
                 <Tabs.Tab eventKey="one">One</Tabs.Tab>
-                <Tabs.Tab eventKey="two" isDisabled>
+                <Tabs.Tab eventKey="two" disabled>
                     Two
                 </Tabs.Tab>
                 <Tabs.Tab eventKey="three">Three</Tabs.Tab>

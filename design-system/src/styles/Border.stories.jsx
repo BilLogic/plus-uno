@@ -45,7 +45,7 @@ export const PairWidthWithColor = {
                     id="border-pair-invalid"
                     label="Session"
                     defaultValue="Lincoln Middle"
-                    isInvalid
+                    invalid
                     errorMessage="Validation message"
                 />
                 <span style={captionStyle}>Invalid: Border/default + color/border/danger</span>
@@ -60,7 +60,7 @@ export const PairWidthWithColor = {
                 <span style={captionStyle}>Focused: Border/focused + color/border/focused</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                <TextField id="border-pair-disabled" label="Session" defaultValue="Lincoln Middle" isDisabled />
+                <TextField id="border-pair-disabled" label="Session" defaultValue="Lincoln Middle" disabled />
                 <span style={captionStyle}>Disabled: Border/default + color/border/disabled</span>
             </div>
         </div>

@@ -6,7 +6,7 @@ import { DocsOverlayBoundary } from './docs-overlay-boundary.jsx';
  * Shared live InlineMessage demo for the Best practices DoDontPair blocks on
  * `InlineMessage.mdx` and the `BestPracticesLive` story in `InlineMessage.stories.jsx`.
  *
- * It renders the component once, controlled with `isOpen`. An open-at-rest
+ * It renders the component once, controlled with `open`. An open-at-rest
  * card (`defaultOpen`) ignores an outside press, so pressing another example
  * does not close it, but only until the person first changes it. After a press
  * on its trigger or Escape it is an ordinary popup that an outside press closes.
@@ -41,7 +41,7 @@ export const LiveInlineMessage = ({
                     label={label}
                     title={title}
                     placement="bottom"
-                    isOpen={open}
+                    open={open}
                     onOpenChange={handleOpenChange}
                 >
                     {children}
