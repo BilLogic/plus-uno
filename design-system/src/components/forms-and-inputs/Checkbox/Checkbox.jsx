@@ -130,7 +130,7 @@ const Checkbox = (rawProps) => {
                 >
                     <CheckboxIndicator keepMounted className="plus-form-checkbox-indicator" />
                 </SdkCheckbox>
-                <FieldLabel htmlFor={fieldId} labelMarker={labelMarker} isRequired={required} name={name} className="plus-form-checkbox-label">
+                <FieldLabel htmlFor={fieldId} labelMarker={labelMarker} required={required} name={name} className="plus-form-checkbox-label">
                     {label}
                 </FieldLabel>
                 {isSoft && (

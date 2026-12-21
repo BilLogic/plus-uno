@@ -110,7 +110,7 @@ const Rating = (rawProps) => {
         <div className={wrapperClasses} style={style} {...props}>
             {hasLabel && (
                 <span id={labelId} className="plus-rating-label">
-                    {label}<LabelMarker marker={labelMarker} isRequired={required} />
+                    {label}<LabelMarker marker={labelMarker} required={required} />
                 </span>
             )}
             <SdkRating
