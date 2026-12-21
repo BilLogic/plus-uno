@@ -276,6 +276,15 @@ describe('Cascader', () => {
         expect(screen.getByRole('alert')).toHaveTextContent('Pick a region');
     });
 
+    it('sets aria-required when required and disables the trigger when disabled', () => {
+        const { rerender } = render(<Harness required />);
+        const trigger = screen.getByRole('combobox', { name: 'Region' });
+        expect(trigger).toHaveAttribute('aria-required', 'true');
+
+        rerender(<Harness disabled />);
+        expect(trigger).toBeDisabled();
+    });
+
     it('draws rows at 32 with spacing="compact"', async () => {
         const user = userEvent.setup();
         render(<Harness spacing="compact" />);

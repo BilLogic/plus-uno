@@ -18,7 +18,7 @@ export const SEGMENTED_CONTROL_SPACINGS = ['default', 'compact'];
 const MAX_SEGMENTS = 5;
 const MAX_ICON_ONLY_SEGMENTS = 6;
 
-const isOff = (option) => Boolean(option.disabled ?? option.isDisabled);
+const isOff = (option) => Boolean(option.disabled);
 
 /**
  * The raised chip under the selected segment. ui-sdk measures the segment and
