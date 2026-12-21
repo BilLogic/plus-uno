@@ -119,6 +119,15 @@ const expectReflectionsLayout = async (canvas) => {
     await expect(tabBox.left - ring, 'the focus ring is not cut at the left').toBeGreaterThanOrEqual(viewsBox.left - 0.5);
 };
 
+/**
+ * Runs a layout check at the width the boards draw. The test runner's own
+ * window is narrower, so without this the check would skip itself there.
+ */
+const atDrawnWidth = async (run) => {
+    if (navigator.userAgent.includes('jsdom')) return;
+    await withTestViewport(1280, 900, run);
+};
+
 /** Walks beyond a drawn board: run as tests, left out of the Storybook sidebar. */
 const TEST = ['!dev'];
 
@@ -305,8 +314,10 @@ export const Owed = {
         await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Omar');
         await expect(canvas.getByText('1–9 of 9')).toBeInTheDocument();
         await expectActionHeaderHidden(canvas);
-        await expectSchoolHeaderOneLine(canvas);
-        await expectReflectionsLayout(canvas);
+        await atDrawnWidth(async () => {
+            await expectSchoolHeaderOneLine(canvas);
+            await expectReflectionsLayout(canvas);
+        });
     },
 };
 
@@ -368,7 +379,7 @@ export const FilterByPills = {
 
         await userEvent.click(pill(canvas, 'All'));
         await expect(bodyRows(canvas)).toHaveLength(9);
-        await expectReflectionsLayout(canvas);
+        await atDrawnWidth(() => expectReflectionsLayout(canvas));
     },
 };
 

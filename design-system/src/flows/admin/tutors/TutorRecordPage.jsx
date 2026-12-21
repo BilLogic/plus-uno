@@ -16,6 +16,7 @@ import {
     Heading,
     Icon,
     IconButton,
+    Illustration,
     Link,
     PageHeader,
     SectionMessage,
@@ -325,6 +326,7 @@ export const TutorRecordPageBody = ({
                     <div style={{ marginBlockStart: 'var(--stack-xl)' }}>
                         <EmptyState
                             spacing="compact"
+                            image={<Illustration scene="couldnt-load" size={160} />}
                             header="Tutor record didn’t load"
                             description="The record timed out. Nothing was changed."
                             primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}

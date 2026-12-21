@@ -5,6 +5,7 @@ import PropTypes from 'prop-types';
 import {
     Avatar,
     Button,
+    DateTag,
     DynamicTable,
     EmptyState,
     FilterButton,
@@ -48,20 +49,22 @@ export const EXCUSED_FLAGS = 'approvals-excused-flags';
 const ROWS_PER_PAGE = 8;
 
 // Column widths, in steps of the smallest width token, each as narrow as its widest drawn value with the
-// cell's padding: the longest name with its avatar, a weekly change's "Every Fri 1:40 PM · weekly" with its
-// icon, the "Notice" and "Coverage" headers on one line with their sort icons, "Unexcused this term" narrower
-// in To decide (wrapping to two lines so Reason gets the width left) and on one line in Automated, and the
-// compact Decide button. Reason sets no width, only a floor, so the table gives it all the width left beside the selection
-// column; it wraps.
+// cell's padding: the longest name with its avatar, a weekly change's icon and "Wednesdays 12:50 PM", the
+// "Notice" and "Coverage" headers on one line with their sort icons, the Notice tag ("From Nov 27" with its
+// icon) in To decide, "Unexcused this term" narrower in To decide (wrapping to two lines so Reason gets the
+// width left) and on one line in Automated, and the compact Decide button. Reason sets no width, only a
+// floor that holds its longest word, so the table gives it all the width left beside the selection column; it
+// wraps.
 const WIDTH = {
     tutor: 'calc(var(--width-500) * 2.05)',
-    session: 'calc(var(--width-500) * 2.69)',
+    session: 'calc(var(--width-500) * 2.35)',
     notice: 'calc(var(--width-500) * 1.25)',
+    noticeQueue: 'calc(var(--width-500) * 1.5)',
     unexcused: 'calc(var(--width-500) * 2.2)',
     unexcusedQueue: 'calc(var(--width-500) * 1.5)',
     coverage: 'calc(var(--width-500) * 1.375)',
     decide: 'calc(var(--width-500) * 1.05)',
-    reason: 'var(--width-500)',
+    reason: 'calc(var(--width-500) * 1.25)',
     // Decided and Automated: a one-line session, the outcome tag, who decided, the rule's wording.
     // Note (Decided) and Decided (Automated) set none and take the width left.
     when: 'calc(var(--width-500) * 2.5)',
@@ -103,15 +106,26 @@ const timeOf = (request) => formatTime(startOf(request));
 const weekdaysOf = (request) => `${startOf(request).toLocaleDateString('en-US', { weekday: 'long' })}s`;
 
 /**
- * Everything the decision Panel and its buttons say about one request,
- * worded from the request's own fields.
+ * How a request's session is staffed without this tutor, worked out from its `seats` and `filled`:
+ * the `label` to show, whether it `warns`, and a finite `rank` that sorts problems first
+ * (No lead, then the most seats short, then Covered). `leadMade`: its fill-in was made lead here.
  */
-export const describeRequest = (request) => {
+export const coverageOf = (request, leadMade = false) => {
+    const short = request.seats - request.filled;
+    if (request.noLead && !leadMade) return { label: 'No lead', warns: true, rank: Number.MIN_SAFE_INTEGER };
+    if (short > 0) return { label: `${short} short`, warns: true, rank: -short };
+    return { label: 'Covered', warns: false, rank: 0 };
+};
+
+/**
+ * Everything the decision Panel and its buttons say about one request,
+ * worded from the request's own fields and whether its fill-in was made lead.
+ */
+export const describeRequest = (request, leadMade = false) => {
     const weekly = request.type === 'weekly';
     const first = firstNameOf(request.name);
-    const unexcused = weekly ? 0 : request.unexcused;
     let staffTip = 'Staffing is the same either way';
-    if (request.noLead) staffTip = 'Excused or Unexcused, the session still needs a lead';
+    if (request.noLead && !leadMade) staffTip = 'Excused or Unexcused, the session still needs a lead';
     else if (weekly) staffTip = 'The open seat goes to fill-ins';
     let noTip = `Marked unexcused. Makes ${request.unexcused + 1} this term.`;
     if (weekly) noTip = `${first} stays on ${request.schoolShort} ${weekdaysOf(request)} and gets your note.`;
@@ -123,8 +137,11 @@ export const describeRequest = (request) => {
             ? `Asked ${request.asked} · from ${request.startsFrom}`
             : `One-time · asked ${request.asked}, ${request.noticeHours} hours before`,
         session: `${request.when} · ${request.school}`,
+        staffing: request.noLead
+            ? `${request.staffing} · ${leadMade ? `${request.fillIn} leads` : 'no lead'}`
+            : request.staffing,
         staffTip,
-        unexcusedLabel: `${unexcused} unexcused this term`,
+        unexcusedLabel: `${request.unexcused} unexcused this term`,
         history: request.history ?? NO_HISTORY,
         noButton: weekly ? 'Decline' : 'Unexcused',
         yesButton: weekly ? 'Approve and next' : 'Excuse, next',
@@ -155,7 +172,7 @@ const SORT_VALUES = {
     session: (r) => startOf(r).getTime(),
     notice: (r) => r.noticeHours,
     unexcused: (r) => r.unexcused,
-    coverage: (r) => r.coverage,
+    coverage: (r, leadsMade) => coverageOf(r, leadsMade[r.id]).rank,
 };
 
 const includes = (term, ...fields) => {
@@ -196,7 +213,7 @@ Fact.propTypes = {
  * with what it does written beside it.
  */
 export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNext, onClose, onNo, onYes, onOpenTutor }) => {
-    const d = describeRequest(request);
+    const d = describeRequest(request, leadMade);
     const noId = `approvals-no-${request.id}`;
     const yesId = `approvals-yes-${request.id}`;
     return (
@@ -222,7 +239,7 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
                             <Fact label="Session">{d.session}</Fact>
                             <Fact label="Staffing">
                                 <span style={{ display: 'flex', flexDirection: 'column' }}>
-                                    <span>{request.staffing}</span>
+                                    <span>{d.staffing}</span>
                                     <span style={subtle}>{d.staffTip}</span>
                                 </span>
                             </Fact>
@@ -329,6 +346,19 @@ const TutorCell = ({ name }) => (
 
 TutorCell.propTypes = {
     name: PropTypes.string.isRequired,
+};
+
+/** A coverage cell: a problem in a warning tag, "Covered" as quiet text. */
+const CoverageCell = ({ request, leadMade }) => {
+    const { label, warns } = coverageOf(request, leadMade);
+    return warns
+        ? <StatusTag appearance="warning">{label}</StatusTag>
+        : <span style={subtle}>{label}</span>;
+};
+
+CoverageCell.propTypes = {
+    request: PropTypes.object.isRequired,
+    leadMade: PropTypes.bool,
 };
 
 /**
@@ -446,7 +476,7 @@ const ApprovalsTable = ({
     const [scope, setScope] = useState(defaultScope);
     const [search, setSearch] = useState(defaultSearch);
     const [filters, setFilters] = useState(NO_FILTERS);
-    const [sort, setSort] = useState({ key: 'notice', order: 'ascending' });
+    const [sort, setSort] = useState({ key: 'session', order: 'ascending' });
     const [decided, setDecided] = useState({});
     const [leadsMade, setLeadsMade] = useState({});
     const [selectedId, setSelectedId] = useState(defaultSelectedId);
@@ -476,9 +506,9 @@ const ApprovalsTable = ({
         const direction = sort.order === 'descending' ? -1 : 1;
         return list
             .map((r, i) => ({ r, i }))
-            .sort((x, y) => compare(value(x.r), value(y.r)) * direction || x.i - y.i)
+            .sort((x, y) => compare(value(x.r, leadsMade), value(y.r, leadsMade)) * direction || x.i - y.i)
             .map(({ r }) => r);
-    }, [inScope, search, filters, sort]);
+    }, [inScope, search, filters, sort, leadsMade]);
 
     const decidedInScope = decidedRows.filter((d) => scope === ALL || d.isMine);
     const decidedShown = decidedInScope.filter((d) => matchesDecided(d, search));
@@ -720,7 +750,7 @@ const ApprovalsTable = ({
         cells: [
             { key: 'name', content: 'Tutor', isSortable: true, width: WIDTH.tutor },
             { key: 'session', content: 'Session', isSortable: true, width: WIDTH.session },
-            { key: 'notice', content: 'Notice', isSortable: true, align: 'end', width: WIDTH.notice },
+            { key: 'notice', content: 'Notice', isSortable: true, width: WIDTH.noticeQueue },
             { key: 'unexcused', content: 'Unexcused this term', isSortable: true, width: WIDTH.unexcusedQueue },
             { key: 'coverage', content: 'Coverage', isSortable: true, width: WIDTH.coverage },
             // Reason wraps, so it can give room back: the table fits a 1280 screen before it scrolls sideways.
@@ -742,20 +772,19 @@ const ApprovalsTable = ({
                             {r.type === 'weekly' && (
                                 <Tooltip text="Weekly change"><span><Icon name="repeat" label="Weekly change" /></span></Tooltip>
                             )}
-                            <span>{r.type === 'weekly' ? `${r.when} · weekly` : r.when}</span>
+                            <span>{r.type === 'weekly' ? `${weekdaysOf(r)} ${timeOf(r)}` : r.when}</span>
                         </span>
                         <span className="body-sm" style={subtle}>{r.school}</span>
                     </span>
                 ),
             },
-            { key: r.noticeHours, content: r.notice, align: 'end' },
-            { key: r.unexcused, content: String(r.unexcused) },
             {
-                key: r.coverage,
-                content: r.coverageWarns
-                    ? <StatusTag appearance="warning">{r.coverage}</StatusTag>
-                    : <span style={subtle}>{r.coverage}</span>,
+                key: r.noticeHours,
+                // Always neutral: yellow in this table marks only a session that still needs someone.
+                content: <DateTag>{r.type === 'weekly' ? `From ${r.startsFrom}` : `${r.noticeHours} h before`}</DateTag>,
             },
+            { key: r.unexcused, content: String(r.unexcused) },
+            { key: coverageOf(r, leadsMade[r.id]).rank, content: <CoverageCell request={r} leadMade={leadsMade[r.id]} /> },
             // The reason is the one free-text cell: it wraps rather than clips.
             { key: r.reason, content: <span style={subtle}>{r.reason}</span>, overflow: 'wrap' },
             {
@@ -1133,11 +1162,11 @@ ApprovalsTable.propTypes = {
         startsAt: PropTypes.string.isRequired,
         school: PropTypes.string.isRequired,
         schoolShort: PropTypes.string.isRequired,
-        notice: PropTypes.string.isRequired,
         noticeHours: PropTypes.number.isRequired,
+        startsFrom: PropTypes.string,
         unexcused: PropTypes.number.isRequired,
-        coverage: PropTypes.string.isRequired,
-        coverageWarns: PropTypes.bool,
+        seats: PropTypes.number.isRequired,
+        filled: PropTypes.number.isRequired,
         noLead: PropTypes.bool,
         reason: PropTypes.string.isRequired,
         isMine: PropTypes.bool,

@@ -6,6 +6,7 @@ import {
     EmptyState,
     FilterButton,
     Heading,
+    Illustration,
     PageHeader,
     PopupSelect,
     Sidebar,
@@ -124,6 +125,7 @@ const LoadError = ({ onRetry }) => (
     <div role="alert">
         <EmptyState
             spacing="compact"
+            image={<Illustration scene="couldnt-load" size={160} />}
             header="Your feedback didn’t load"
             description="Check your connection, then try again."
             primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}

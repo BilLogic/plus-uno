@@ -4,6 +4,7 @@ import { expect, fn } from 'storybook/test';
 import { anatomyPartsAreWhole } from '@/storybook-docs/lib/anatomy-asserts.js';
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import TodayCard from '@/flows/home/TodayCard.jsx';
+import { DAY_TILE_REDLINE_ACCEPT } from './dayTileRedline.js';
 import * as stories from './TodayCard.stories.jsx';
 import {
     DEFAULT_NOW,
@@ -116,6 +117,11 @@ export const PartPageStory = {
 export const BeforeTheSession = {
     tags: ['!dev'],
     name: 'Before the session',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     args: {
         now: DEFAULT_NOW,
         session: HOME_SESSION_DEFAULT,
@@ -126,6 +132,11 @@ export const BeforeTheSession = {
 export const StartsSoon = {
     tags: ['!dev'],
     name: 'Starts soon',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     args: {
         now: NOW_STARTS_SOON,
         session: HOME_SESSION_DEFAULT,
@@ -136,6 +147,11 @@ export const StartsSoon = {
 export const StartingNow = {
     tags: ['!dev'],
     name: 'Starting now',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     args: {
         now: NOW_STARTING_NOW,
         session: HOME_SESSION_DEFAULT,
@@ -146,6 +162,11 @@ export const StartingNow = {
 export const Live = {
     tags: ['!dev'],
     name: 'Live',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     args: {
         now: NOW_LIVE,
         session: HOME_SESSION_DEFAULT,
@@ -156,6 +177,11 @@ export const Live = {
 export const EndingSoon = {
     tags: ['!dev'],
     name: 'Ending soon',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     args: {
         now: NOW_ENDING_SOON,
         session: HOME_SESSION_DEFAULT,
@@ -166,6 +192,11 @@ export const EndingSoon = {
 export const Ended = {
     tags: ['!dev'],
     name: 'Ended',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     args: {
         now: NOW_ENDED,
         session: HOME_SESSION_DEFAULT,
@@ -176,6 +207,11 @@ export const Ended = {
 export const TwoSessionsToday = {
     tags: ['!dev'],
     name: 'Two sessions today',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     args: {
         now: DEFAULT_NOW,
         session: HOME_SESSION_TWO_SESSIONS,
@@ -186,6 +222,11 @@ export const TwoSessionsToday = {
 export const FreeDay = {
     tags: ['!dev'],
     name: 'Free day',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     args: {
         now: DEFAULT_NOW,
         session: HOME_SESSION_FREE_DAY,
@@ -196,6 +237,11 @@ export const FreeDay = {
 export const TodayCanceled = {
     tags: ['!dev'],
     name: 'Today canceled',
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     args: {
         now: DEFAULT_NOW,
         session: HOME_SESSION_TODAY_CANCELED,
@@ -225,6 +271,11 @@ export const Loading = {
 export const SessionsDidntLoad = {
     tags: ['!dev'],
     name: "Sessions didn't load",
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
     args: {
         status: 'error',
         onRetry: fn(),

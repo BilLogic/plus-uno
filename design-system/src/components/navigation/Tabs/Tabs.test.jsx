@@ -32,6 +32,26 @@ describe('Tabs — roles', () => {
         expect(within(tablist).getAllByRole('tab')).toHaveLength(3);
     });
 
+    it('names the tablist with aria-label and does not place it on the root', () => {
+        const { container } = renderTabs({ 'aria-label': 'Sections' });
+        expect(screen.getByRole('tablist', { name: 'Sections' })).toBeInTheDocument();
+        expect(container.firstChild).not.toHaveAttribute('aria-label');
+    });
+
+    it('names the tablist with aria-labelledby and does not place it on the root', () => {
+        const { container } = render(
+            <div>
+                <h2 id="tabs-heading">Sections</h2>
+                <Tabs defaultValue="one" aria-labelledby="tabs-heading">
+                    <Tabs.Tab value="one">One</Tabs.Tab>
+                    <Tabs.Tab value="two">Two</Tabs.Tab>
+                </Tabs>
+            </div>,
+        );
+        expect(screen.getByRole('tablist', { name: 'Sections' })).toBeInTheDocument();
+        expect(container.querySelector('.plus-tabs')).not.toHaveAttribute('aria-labelledby');
+    });
+
     it('marks exactly the active tab aria-selected', () => {
         renderTabs();
         const [one, two, three] = screen.getAllByRole('tab');
