@@ -535,6 +535,285 @@ describe('Cascader', () => {
             await run({ action: 'setOpen', args: [false] });
             expect(entry().open).toBe(false);
         });
+
+        it('restores agentState value and trigger display when setOpen(false) closes an incomplete half-path', async () => {
+            const agent = createAgent();
+            const user = userEvent.setup();
+            render(<Harness options={DISTRICTS} label="Location" initial={['south', 'jefferson', 'grade-7']} />);
+            const trigger = screen.getByRole('combobox', { name: 'Location' });
+            const entry = () => agent.snapshot().find((item) => item.component === 'cascader');
+
+            await user.click(trigger);
+            await user.click(screen.getByRole('option', { name: 'North District' }));
+            expect(trigger).toHaveValue('North District');
+            expect(entry().value).toEqual(['north']);
+
+            let result;
+            agent.act({ steps: [{ ref: entry().ref, action: 'setOpen', args: [false] }] }).then((done) => { result = done; });
+            await waitFor(() => expect(result).toBeDefined());
+            expect(result.error).toBeUndefined();
+
+            expect(entry().open).toBe(false);
+            expect(entry().value).toEqual(['south', 'jefferson', 'grade-7']);
+            expect(trigger).toHaveValue('South District / Jefferson Middle / Grade 7');
+        });
+    });
+
+    describe('half-path cancellation', () => {
+        it('restores previous full choice and fires neither onChange nor onValueChange when closing by Escape with a half path', async () => {
+            const user = userEvent.setup();
+            const onChange = vi.fn();
+            const onValueChange = vi.fn();
+            render(
+                <Harness
+                    options={DISTRICTS}
+                    label="Location"
+                    initial={['south', 'jefferson', 'grade-7']}
+                    onChange={onChange}
+                    onValueChange={onValueChange}
+                />
+            );
+            const trigger = screen.getByRole('combobox', { name: 'Location' });
+            expect(trigger).toHaveValue('South District / Jefferson Middle / Grade 7');
+
+            await user.click(trigger);
+            await user.click(screen.getByRole('option', { name: 'North District' }));
+            expect(trigger).toHaveValue('North District');
+            expect(onChange).not.toHaveBeenCalled();
+            expect(onValueChange).not.toHaveBeenCalled();
+
+            await user.keyboard('{Escape}');
+            expect(screen.queryByRole('listbox')).toBeNull();
+            expect(trigger).toHaveValue('South District / Jefferson Middle / Grade 7');
+            expect(onChange).not.toHaveBeenCalled();
+            expect(onValueChange).not.toHaveBeenCalled();
+
+            // Opening again starts from the restored choice
+            await user.click(trigger);
+            expect(screen.getByRole('listbox', { name: 'Options under South District' })).toBeInTheDocument();
+            expect(screen.getByRole('listbox', { name: 'Options under Jefferson Middle' })).toBeInTheDocument();
+            expect(screen.getByRole('option', { name: 'South District' })).toHaveAttribute('aria-selected', 'true');
+        });
+
+        it('restores placeholder when closing by Escape with no earlier choice', async () => {
+            const user = userEvent.setup();
+            const onChange = vi.fn();
+            const onValueChange = vi.fn();
+            render(
+                <Harness
+                    options={DISTRICTS}
+                    label="Location"
+                    initial={[]}
+                    onChange={onChange}
+                    onValueChange={onValueChange}
+                />
+            );
+            const trigger = screen.getByRole('combobox', { name: 'Location' });
+            expect(trigger).toHaveValue('');
+
+            await user.click(trigger);
+            await user.click(screen.getByRole('option', { name: 'North District' }));
+            expect(trigger).toHaveValue('North District');
+
+            await user.keyboard('{Escape}');
+            expect(screen.queryByRole('listbox')).toBeNull();
+            expect(trigger).toHaveValue('');
+            expect(onChange).not.toHaveBeenCalled();
+            expect(onValueChange).not.toHaveBeenCalled();
+
+            // Opening again starts from empty choice
+            await user.click(trigger);
+            expect(screen.getAllByRole('listbox')).toHaveLength(1);
+            expect(screen.getByRole('listbox', { name: 'Options' })).toBeInTheDocument();
+            expect(screen.getByRole('option', { name: 'North District' })).toHaveAttribute('aria-selected', 'false');
+        });
+
+        it('restores previous full choice when closing by press outside', async () => {
+            const user = userEvent.setup();
+            const onChange = vi.fn();
+            const onValueChange = vi.fn();
+            render(
+                <>
+                    <Harness
+                        options={DISTRICTS}
+                        label="Location"
+                        initial={['south', 'jefferson', 'grade-7']}
+                        onChange={onChange}
+                        onValueChange={onValueChange}
+                    />
+                    <button type="button">Outside element</button>
+                </>
+            );
+            const trigger = screen.getByRole('combobox', { name: 'Location' });
+
+            await user.click(trigger);
+            await user.click(screen.getByRole('option', { name: 'North District' }));
+            expect(trigger).toHaveValue('North District');
+
+            await user.click(screen.getByRole('button', { name: 'Outside element' }));
+            await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+            expect(trigger).toHaveValue('South District / Jefferson Middle / Grade 7');
+            expect(onChange).not.toHaveBeenCalled();
+            expect(onValueChange).not.toHaveBeenCalled();
+        });
+
+        it('restores previous full choice when closing by Tab', async () => {
+            const user = userEvent.setup();
+            render(
+                <>
+                    <Harness
+                        options={DISTRICTS}
+                        label="Location"
+                        initial={['south', 'jefferson', 'grade-7']}
+                    />
+                    <button type="button">Next field</button>
+                </>
+            );
+            const trigger = screen.getByRole('combobox', { name: 'Location' });
+
+            await user.click(trigger);
+            const north = screen.getByRole('option', { name: 'North District' });
+            await user.click(north);
+            expect(trigger).toHaveValue('North District');
+
+            // Tab runs through the open columns, then out of the popup to the next field.
+            const next = screen.getByRole('button', { name: 'Next field' });
+            for (let i = 0; i < 8 && document.activeElement !== next; i++) await user.tab();
+            expect(next).toHaveFocus();
+            await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+            expect(trigger).toHaveValue('South District / Jefferson Middle / Grade 7');
+        });
+
+        it('restores last full choice for uncontrolled Cascaders', async () => {
+            const user = userEvent.setup();
+            const onChange = vi.fn();
+            const onValueChange = vi.fn();
+            render(
+                <Cascader
+                    id="cc-uncontrolled"
+                    label="Location"
+                    options={DISTRICTS}
+                    onChange={onChange}
+                    onValueChange={onValueChange}
+                />
+            );
+            const trigger = screen.getByRole('combobox', { name: 'Location' });
+
+            // Finishing a choice commits and becomes the choice to restore
+            await user.click(trigger);
+            await user.click(screen.getByRole('option', { name: 'North District' }));
+            await user.click(screen.getByRole('option', { name: 'Lincoln Middle' }));
+            await user.click(screen.getByRole('option', { name: 'Grade 6' }));
+            expect(trigger).toHaveValue('North District / Lincoln Middle / Grade 6');
+            expect(onChange).toHaveBeenCalledTimes(1);
+            expect(onValueChange).toHaveBeenCalledTimes(1);
+
+            // Open again, click South District (half path), then Escape
+            await user.click(trigger);
+            await user.click(screen.getByRole('option', { name: 'South District' }));
+            expect(trigger).toHaveValue('South District');
+
+            await user.keyboard('{Escape}');
+            expect(screen.queryByRole('listbox')).toBeNull();
+            expect(trigger).toHaveValue('North District / Lincoln Middle / Grade 6');
+            expect(onChange).toHaveBeenCalledTimes(1);
+            expect(onValueChange).toHaveBeenCalledTimes(1);
+        });
+
+        it('restores placeholder for uncontrolled Cascaders with no initial choice', async () => {
+            const user = userEvent.setup();
+            render(
+                <Cascader
+                    id="cc-uncontrolled-empty"
+                    label="Location"
+                    options={DISTRICTS}
+                    placeholder="Choose district"
+                />
+            );
+            const trigger = screen.getByRole('combobox', { name: 'Location' });
+            expect(trigger).toHaveValue('');
+
+            await user.click(trigger);
+            await user.click(screen.getByRole('option', { name: 'North District' }));
+            expect(trigger).toHaveValue('North District');
+
+            await user.keyboard('{Escape}');
+            expect(screen.queryByRole('listbox')).toBeNull();
+            expect(trigger).toHaveValue('');
+        });
+
+        it('restores when Escape is pressed on the trigger or the field is clicked', async () => {
+            const user = userEvent.setup();
+            render(<Harness options={DISTRICTS} label="Location" initial={['south', 'jefferson', 'grade-7']} />);
+            const trigger = screen.getByRole('combobox', { name: 'Location' });
+            const full = 'South District / Jefferson Middle / Grade 7';
+
+            await user.click(trigger);
+            await user.click(screen.getByRole('option', { name: 'North District' }));
+            expect(trigger).toHaveValue('North District');
+            act(() => trigger.focus());
+            await user.keyboard('{Escape}');
+            expect(screen.queryByRole('listbox')).toBeNull();
+            expect(trigger).toHaveValue(full);
+
+            await user.click(trigger);
+            await user.click(screen.getByRole('option', { name: 'North District' }));
+            expect(trigger).toHaveValue('North District');
+            await user.click(trigger);
+            expect(screen.queryByRole('listbox')).toBeNull();
+            expect(trigger).toHaveValue(full);
+        });
+
+        it('shows a value changed by the page while open, and restores to it', async () => {
+            const user = userEvent.setup();
+            const { rerender } = render(
+                <Cascader label="Location" options={DISTRICTS} value={['south', 'jefferson', 'grade-7']} />
+            );
+            const trigger = screen.getByRole('combobox', { name: 'Location' });
+            await user.click(trigger);
+            await user.click(screen.getByRole('option', { name: 'North District' }));
+            rerender(<Cascader label="Location" options={DISTRICTS} value={['north', 'lincoln', 'grade-6']} />);
+            expect(trigger).toHaveValue('North District / Lincoln Middle / Grade 6');
+            await user.click(screen.getByRole('option', { name: 'South District' }));
+            await user.keyboard('{Escape}');
+            expect(trigger).toHaveValue('North District / Lincoln Middle / Grade 6');
+        });
+
+        it('restores the old choice when onValueChange cancels the last pick', async () => {
+            const user = userEvent.setup();
+            const onChange = vi.fn();
+            render(
+                <Cascader
+                    label="Location"
+                    options={DISTRICTS}
+                    onChange={onChange}
+                    onValueChange={(_next, details) => details.cancel()}
+                />
+            );
+            const trigger = screen.getByRole('combobox', { name: 'Location' });
+            await user.click(trigger);
+            await user.click(screen.getByRole('option', { name: 'North District' }));
+            await user.click(screen.getByRole('option', { name: 'Lincoln Middle' }));
+            await user.click(screen.getByRole('option', { name: 'Grade 6' }));
+            expect(onChange).not.toHaveBeenCalled();
+            expect(screen.getByRole('listbox', { name: 'Options' })).toBeInTheDocument();
+            await user.keyboard('{Escape}');
+            expect(screen.queryByRole('listbox')).toBeNull();
+            expect(trigger).toHaveValue('');
+        });
+
+        it('restores when disabled turns on while open', async () => {
+            const user = userEvent.setup();
+            const FULL = ['south', 'jefferson', 'grade-7'];
+            const { rerender } = render(
+                <Cascader label="Location" options={DISTRICTS} value={FULL} />
+            );
+            const trigger = screen.getByRole('combobox', { name: 'Location' });
+            await user.click(trigger);
+            await user.click(screen.getByRole('option', { name: 'North District' }));
+            rerender(<Cascader label="Location" options={DISTRICTS} value={FULL} disabled />);
+            await waitFor(() => expect(trigger).toHaveValue('South District / Jefferson Middle / Grade 7'));
+        });
     });
 });
 
