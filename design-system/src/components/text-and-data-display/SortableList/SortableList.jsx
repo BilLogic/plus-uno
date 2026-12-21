@@ -2,7 +2,6 @@ import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState }
 import PropTypes from 'prop-types';
 import { announce } from '@ui-sdk/core';
 import { usePart } from '@ui-sdk/react/primitive';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import { dropLine, useSortable } from '@/lib/sortable';
 import Icon from '../../images-and-icons/Icon';
 import IconButton from '@/components/forms-and-inputs/IconButton';
@@ -33,20 +32,19 @@ function normalizeOrder(ids, items) {
 /**
  * `SortableList` -- a list people put in order by dragging or from the keyboard.
  */
-function SortableList(rawProps) {
-  const {
-    items,
-    value,
-    defaultValue,
-    onValueChange,
-    label,
-    numbered = false,
-    onRemove,
-    disabled = false,
-    className,
-    ref,
-    ...rest
-  } = resolveLegacyProps('SortableList', rawProps);
+function SortableList({
+  items,
+  value,
+  defaultValue,
+  onValueChange,
+  label,
+  numbered = false,
+  onRemove,
+  disabled = false,
+  className,
+  ref,
+  ...rest
+}) {
 
   const keysId = useId();
   const isControlled = value !== undefined;

@@ -1,6 +1,5 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import Popup from '../../overlays-and-layering/Popup/Popup';
 import { IconButton } from '../../forms-and-inputs/IconButton/IconButton';
 import { messageIcon } from '../messageAppearance';
@@ -27,20 +26,19 @@ const INLINE_MESSAGE_ICONS = {
  * message. Built on Popup so placement, dismissal and focus return are
  * shared with every other popup in the system.
  */
-export const InlineMessage = (rawProps) => {
-    const {
-        appearance = 'info',
-        label,
-        title,
-        secondaryText,
-        placement = 'bottom-start',
-        defaultOpen = false,
-        open,
-        onOpenChange,
-        children,
-        className = '',
-        id,
-    } = resolveLegacyProps('InlineMessage', rawProps);
+export const InlineMessage = ({
+    appearance = 'info',
+    label,
+    title,
+    secondaryText,
+    placement = 'bottom-start',
+    defaultOpen = false,
+    open,
+    onOpenChange,
+    children,
+    className = '',
+    id,
+}) => {
     const { glyph, token } = INLINE_MESSAGE_ICONS[appearance];
 
     return (
@@ -89,8 +87,6 @@ InlineMessage.propTypes = {
     defaultOpen: PropTypes.bool,
     /** Controls whether the popup is open. Pair with `onOpenChange`. */
     open: PropTypes.bool,
-    /** @deprecated Use `open`. */
-    isOpen: PropTypes.bool,
     /** Called with the next open state and ui-sdk's change details, `onOpenChange(isOpen, details)`, when a press, Escape or an outside press changes it. `details.cancel()` keeps the popup as it is. */
     onOpenChange: PropTypes.func,
     /** The popup's body content. */

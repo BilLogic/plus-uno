@@ -2,7 +2,6 @@ import React, { createContext, useContext, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle } from '@ui-sdk/react/popover';
-import { resolveLegacyProps } from '@/lib/legacyProps';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useLayer } from '@/lib/overlay';
 import { Button } from '../../forms-and-inputs/Button/Button';
@@ -82,21 +81,20 @@ SpotlightAction.propTypes = {
  * Spotlight: a one-step onboarding callout anchored to a `SpotlightTarget`,
  * built on `@ui-sdk/react/popover`.
  */
-export const Spotlight = (rawProps) => {
-    const {
-        target,
-        placement = 'bottom',
-        headline,
-        children,
-        media,
-        stepCount,
-        primaryAction,
-        secondaryAction,
-        dismissible = true,
-        onDismiss,
-        open = true,
-        className,
-    } = resolveLegacyProps('Spotlight', rawProps);
+export const Spotlight = ({
+    target,
+    placement = 'bottom',
+    headline,
+    children,
+    media,
+    stepCount,
+    primaryAction,
+    secondaryAction,
+    dismissible = true,
+    onDismiss,
+    open = true,
+    className,
+}) => {
 
     const contextAnchor = useContext(SpotlightContext);
     const anchor = target ?? contextAnchor;
@@ -165,8 +163,6 @@ Spotlight.propTypes = {
     onDismiss: PropTypes.func,
     /** Controls whether the spotlight is open. */
     open: PropTypes.bool,
-    /** Deprecated alias for `open`. */
-    isOpen: PropTypes.bool,
     className: PropTypes.string,
 };
 

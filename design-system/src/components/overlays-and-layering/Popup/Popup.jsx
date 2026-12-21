@@ -2,7 +2,6 @@ import React, { useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@ui-sdk/react/hover-card';
-import { warnRenamed } from '@/lib/legacyProps';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { POPUP_PLACEMENTS, isButtonLike, renderTrigger, useLayer } from '@/lib/overlay';
@@ -71,10 +70,6 @@ const Popup = ({
     id,
     ...props
 }) => {
-    if (show !== undefined) warnRenamed('Popup', 'show', 'open');
-    if (defaultShow !== undefined) warnRenamed('Popup', 'defaultShow', 'defaultOpen');
-    if (onToggle !== undefined) warnRenamed('Popup', 'onToggle', 'onOpenChange');
-
     const controlledOpen = openProp !== undefined ? openProp : show;
     const resolvedDefaultOpen = defaultOpenProp !== undefined ? defaultOpenProp : (defaultShow ?? false);
     const resolvedOnOpenChange = onOpenChangeProp ?? onToggle;
