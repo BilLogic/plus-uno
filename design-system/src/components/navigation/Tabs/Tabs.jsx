@@ -639,7 +639,7 @@ const Tabs = ({
                 select(originalKey, details);
             }}
             className={rootClasses}
-            {...(isMenu && stripLabelledBy !== undefined ? { 'aria-labelledby': stripLabelledBy } : {})}
+            aria-labelledby={isMenu ? stripLabelledBy : undefined}
             {...rootProps}
         >
             <span ref={indicatorRef} className="plus-tabs-indicator" aria-hidden="true" />

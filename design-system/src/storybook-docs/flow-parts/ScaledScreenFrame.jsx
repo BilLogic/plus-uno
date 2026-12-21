@@ -101,38 +101,39 @@ export const ScaledScreenFrame = ({ storyId, label, href, linkText }) => {
         let timer;
         let channel;
 
-        const finish = (handBackFocus = true) => {
+        const finish = () => {
             if (released) return;
             released = true;
             clearTimeout(timer);
             channel?.off?.(STORY_FINISHED, onStoryFinished);
             if (turnRef.current?.finish === finish) turnRef.current = null;
             /* Hand back picture focus before releasing so the next frame does not steal it. */
-            if (handBackFocus && hrefRef.current) {
+            if (hrefRef.current) {
                 finishedRef.current = true;
                 returnFocus(containerRef.current, previousFocusRef.current, true);
             }
             release();
         };
-        const onStoryFinished = () => finish(true);
+        const onStoryFinished = () => finish();
 
         const attachLoad = (iframe) => {
             if (cancelled || released) return;
             channel = storyChannel(iframe);
             if (!channel) {
-                finish(true);
+                finish();
                 return;
             }
             channel.on?.(STORY_FINISHED, onStoryFinished);
             if (channel.last?.(STORY_FINISHED)) {
-                finish(true);
+                finish();
             }
         };
 
         const release = requestTurn(() => {
             if (cancelled) return;
             turnRef.current = { storyId, finish, attachLoad };
-            timer = setTimeout(() => finish(true), TURN_TIMEOUT_MS);
+            /* A story still playing keeps its focus; only its place in the queue goes. */
+            timer = setTimeout(() => release(), TURN_TIMEOUT_MS);
             setTurnStoryId(storyId);
         });
 
@@ -143,6 +144,7 @@ export const ScaledScreenFrame = ({ storyId, label, href, linkText }) => {
             if (turnRef.current?.finish === finish) turnRef.current = null;
             released = true;
             release();
+            setTurnStoryId(null);
         };
     }, [near, storyId]);
 

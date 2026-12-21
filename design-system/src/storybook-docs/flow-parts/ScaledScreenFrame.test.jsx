@@ -257,6 +257,53 @@ describe('ScaledScreenFrame', () => {
         expect(second.querySelector('iframe')?.getAttribute('src')).toContain(SECOND_STORY_ID);
     });
 
+    it('leaves focus with a story that is still playing when its turn times out', () => {
+        vi.useFakeTimers();
+        vi.spyOn(window, 'focus').mockImplementation(() => {});
+        const { container, getByRole } = render(
+            <div>
+                <button type="button">Before frame</button>
+                <ScaledScreenFrame storyId={STORY_ID} label="First screen" href={SCREEN_HREF} />
+            </div>,
+        );
+        const button = getByRole('button', { name: 'Before frame' });
+        const iframe = container.querySelector('iframe');
+        let onFinished;
+        iframe.contentWindow.__STORYBOOK_ADDONS_CHANNEL__ = {
+            last: () => undefined,
+            on: (name, listener) => { onFinished = listener; },
+        };
+        button.focus();
+        fireEvent.load(iframe);
+        iframe.focus();
+
+        act(() => { vi.advanceTimersByTime(TURN_TIMEOUT_MS); });
+        expect(document.activeElement).toBe(iframe);
+
+        act(() => { onFinished(); });
+        expect(document.activeElement).toBe(button);
+    });
+
+    it('waits for a new turn when the story changes away and back', () => {
+        const page = (secondStoryId) => (
+            <div>
+                <ScaledScreenFrame storyId="first--story" label="First screen" />
+                <ScaledScreenFrame storyId={secondStoryId} label="Second screen" />
+            </div>
+        );
+        const { container, rerender } = render(page(STORY_ID));
+        const [first, second] = container.querySelectorAll('[data-scaled-screen-frame]');
+        fireEvent.load(first.querySelector('iframe'));
+        expect(second.querySelector('iframe')).not.toBeNull();
+
+        const third = render(<ScaledScreenFrame storyId="third--story" label="Third screen" />);
+        rerender(page(SECOND_STORY_ID));
+        expect(third.container.querySelector('iframe')).not.toBeNull();
+        expect(second.querySelector('iframe')).toBeNull();
+        rerender(page(STORY_ID));
+        expect(second.querySelector('iframe')).toBeNull();
+    });
+
     it('releases the turn after load when no Storybook channel is reachable or storyFinished already fired', () => {
         const { container, unmount } = render(
             <div>
